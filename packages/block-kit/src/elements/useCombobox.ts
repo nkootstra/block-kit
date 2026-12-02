@@ -166,6 +166,20 @@ export function useCombobox({
       onSubmitQuery?.(query.trim());
       return;
     }
+    // A list without the typed look still keeps its first match highlighted as you type, and the
+    // first arrow key then stays on it (the selection dialog: typing, ArrowDown, Enter picks it).
+    if (
+      !typedHighlight &&
+      open &&
+      typed &&
+      query.trim() !== "" &&
+      nav.active >= 0 &&
+      (e.key === "ArrowDown" || e.key === "ArrowUp")
+    ) {
+      setTyped(false);
+      e.preventDefault();
+      return;
+    }
     if (
       typedHighlight &&
       open &&
