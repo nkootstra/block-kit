@@ -2386,12 +2386,12 @@
   },
   "catalog/input/multi-users-select@focus-field-1+dark": {
     "payload": "2880cf0a802d42f8101e0c93fd6a32a23e9b0d9185541506cb7a5e0ab0ba514d",
-    "reference": "024fb43f4fe08a632fbcfe4d2817ebfa41998a9d6f535e936110787e49f7a073",
+    "reference": "6133870b340cc45eac184eadd6465acaf75065100b0b5cc0adb9fc0b84827b44",
     "captured": "2026-12-02"
   },
   "catalog/input/multi-users-select@focus-field-1+mobile": {
     "payload": "2880cf0a802d42f8101e0c93fd6a32a23e9b0d9185541506cb7a5e0ab0ba514d",
-    "reference": "ece4f5b8a7253ed1c05fa7b4e8e9fc6d258990cde1fa34c2a691acc8330e885e",
+    "reference": "1323f58f49a93cfd3c399cb5adee76c72ea5f674a58ee1f7665a57d42c1ec2c3",
     "captured": "2026-12-02"
   },
   "catalog/input/multi-users-select@hover-field-1": {
@@ -6711,12 +6711,12 @@
   },
   "extra/fidelity/multi-channels-select/empty@focus-field-1+dark": {
     "payload": "7540d5ae9fb690c0e28a8619d123b30d096d785d3e969227bf6cbf0f588c73c9",
-    "reference": "cf535b26a1692ee69da22911c9541b7301da109a9fed8a76472e3563e6eefeda",
+    "reference": "703dfc1ffee0732517c9088f729ab77c9f01a9c2987f1e2be535081554a2beb2",
     "captured": "2026-12-02"
   },
   "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": {
     "payload": "7540d5ae9fb690c0e28a8619d123b30d096d785d3e969227bf6cbf0f588c73c9",
-    "reference": "a422c9ec1d2b1a34f4054dba869c1bee0c4f584e8b68096f73cc64d5e20800a6",
+    "reference": "939a183ca8e59a9487521a2b81c28853be0916c000cf59e84dfcae8ad522e399",
     "captured": "2026-12-02"
   },
   "extra/fidelity/multi-channels-select/empty@hover-field-1": {
