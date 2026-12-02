@@ -33,7 +33,9 @@
           "action_id": "multiline",
           "multiline": true,
           "dispatch_action_config": {
-            "trigger_actions_on": ["on_enter_pressed"]
+            "trigger_actions_on": [
+              "on_enter_pressed"
+            ]
           }
         }
       }

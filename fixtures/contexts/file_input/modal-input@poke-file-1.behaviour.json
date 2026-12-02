@@ -60,9 +60,15 @@
         "target": null,
         "role": "dialog",
         "name": "Add file",
-        "where": "page"
+        "where": "layer"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
       "tooltip": null,
       "busy": false,
@@ -74,9 +80,15 @@
         "target": null,
         "role": "dialog",
         "name": "Add file",
-        "where": "page"
+        "where": "layer"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
       "tooltip": null,
       "busy": false,

@@ -16,13 +16,7 @@
   "observations": [
     {
       "focus": null,
-      "layers": [
-        {
-          "kind": "dialog",
-          "role": "dialog",
-          "scrollTop": 0
-        }
-      ],
+      "layers": [],
       "activeOption": null,
       "tooltip": null,
       "busy": false,

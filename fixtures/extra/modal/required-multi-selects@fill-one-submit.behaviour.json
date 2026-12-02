@@ -51,7 +51,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select options",
+        "name": "Static",
         "where": "preview"
       },
       "layers": [
@@ -105,61 +105,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select options",
-        "where": "preview"
-      },
-      "layers": [
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        }
-      ],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "true",
-          "value": "",
-          "disabled": "false"
-        },
-        "field-2": {
-          "expanded": "false",
-          "value": "",
-          "disabled": "false"
-        },
-        "field-3": {
-          "expanded": "false",
-          "value": "",
-          "disabled": "false"
-        },
-        "field-4": {
-          "expanded": "false",
-          "value": "",
-          "disabled": "false"
-        },
-        "field-5": {
-          "value": "",
-          "disabled": "false"
-        },
-        "option-1": {
-          "selected": "false"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Select options",
+        "name": "Static",
         "where": "preview"
       },
       "layers": [],
@@ -169,7 +115,134 @@
       "controls": {
         "field-1": {
           "expanded": "false",
+          "value": "Option 1",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
           "value": "",
+          "disabled": "false"
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "false"
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "false"
+        },
+        "field-5": {
+          "value": "",
+          "disabled": "false"
+        }
+      },
+      "action": {
+        "type": "block_actions",
+        "user": {
+          "id": "U00000000",
+          "username": "user",
+          "name": "user",
+          "team_id": "T00000000"
+        },
+        "api_app_id": "<api_app_id>",
+        "token": "<token>",
+        "container": {
+          "type": "message",
+          "text": "The contents of the original message where the action originated"
+        },
+        "trigger_id": "<trigger_id>",
+        "team": {
+          "id": "T00000000",
+          "domain": "workspace"
+        },
+        "enterprise": null,
+        "is_enterprise_install": false,
+        "state": {
+          "values": {
+            "<block_id>": {
+              "static": {
+                "type": "multi_static_select",
+                "selected_options": [
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Option 1",
+                      "emoji": true
+                    },
+                    "value": "value-1"
+                  }
+                ]
+              }
+            },
+            "<block_id_2>": {
+              "users": {
+                "type": "multi_users_select",
+                "selected_users": []
+              }
+            },
+            "<block_id_3>": {
+              "conversations": {
+                "type": "multi_conversations_select",
+                "selected_conversations": []
+              }
+            },
+            "<block_id_4>": {
+              "channels": {
+                "type": "multi_channels_select",
+                "selected_channels": []
+              }
+            },
+            "<block_id_5>": {
+              "external": {
+                "type": "multi_external_select",
+                "selected_options": []
+              }
+            }
+          }
+        },
+        "response_url": "<response_url>",
+        "actions": [
+          {
+            "type": "multi_static_select",
+            "block_id": "<block_id>",
+            "action_id": "static",
+            "selected_options": [
+              {
+                "text": {
+                  "type": "plain_text",
+                  "text": "Option 1",
+                  "emoji": true
+                },
+                "value": "value-1"
+              }
+            ],
+            "placeholder": {
+              "type": "plain_text",
+              "text": "Select options",
+              "emoji": true
+            },
+            "action_ts": "<action_ts>"
+          }
+        ]
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Static",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Option 1",
           "disabled": "false"
         },
         "field-2": {
@@ -208,7 +281,7 @@
       "controls": {
         "field-1": {
           "expanded": "false",
-          "value": "",
+          "value": "Option 1",
           "disabled": "false"
         },
         "field-2": {
@@ -386,7 +459,16 @@
               "<block_id>": {
                 "static": {
                   "type": "multi_static_select",
-                  "selected_options": []
+                  "selected_options": [
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "Option 1",
+                        "emoji": true
+                      },
+                      "value": "value-1"
+                    }
+                  ]
                 }
               },
               "<block_id_2>": {

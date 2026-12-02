@@ -4,6 +4,9 @@
       "click": "field-1"
     },
     {
+      "type": "slackbot"
+    },
+    {
       "key": "Enter"
     }
   ],
@@ -35,7 +38,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": "<member>",
+      "activeOption": "<channel>",
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -74,6 +77,46 @@
           "selected": "false"
         },
         "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Select a conversation",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "slackbot"
+        },
+        "option-1": {
           "selected": "false"
         }
       },

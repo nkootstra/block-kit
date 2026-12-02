@@ -4,6 +4,9 @@
       "click": "field-1"
     },
     {
+      "type": "slackbot"
+    },
+    {
       "key": "Enter"
     },
     {
@@ -32,7 +35,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select users",
+        "name": "Label",
         "where": "preview"
       },
       "layers": [
@@ -62,6 +65,12 @@
         },
         "option-4": {
           "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
         }
       },
       "action": null
@@ -70,7 +79,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select users",
+        "name": "Label",
         "where": "preview"
       },
       "layers": [
@@ -86,20 +95,31 @@
       "controls": {
         "field-1": {
           "expanded": "true",
-          "value": "<member>",
+          "value": "slackbot",
           "disabled": "false"
         },
         "option-1": {
           "selected": "false"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        },
-        "option-4": {
-          "selected": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Label",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "<member>",
+          "disabled": "false"
         }
       },
       "action": {
@@ -128,7 +148,9 @@
             "<block_id>": {
               "multi_users": {
                 "type": "multi_users_select",
-                "selected_users": ["U0000001"]
+                "selected_users": [
+                  "U0000001"
+                ]
               }
             }
           }
@@ -139,7 +161,9 @@
             "type": "multi_users_select",
             "block_id": "<block_id>",
             "action_id": "multi_users",
-            "selected_users": ["U0000001"],
+            "selected_users": [
+              "U0000001"
+            ],
             "action_ts": "<action_ts>"
           }
         ]
@@ -149,7 +173,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select users",
+        "name": "Label",
         "where": "preview"
       },
       "layers": [],
@@ -231,7 +255,9 @@
               "<block_id>": {
                 "multi_users": {
                   "type": "multi_users_select",
-                  "selected_users": ["U0000001"]
+                  "selected_users": [
+                    "U0000001"
+                  ]
                 }
               }
             }

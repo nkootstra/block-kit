@@ -10,6 +10,9 @@
       }
     },
     {
+      "type": "slackbot"
+    },
+    {
       "key": "ArrowDown"
     },
     {
@@ -135,6 +138,56 @@
         },
         "option-11": {
           "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "combobox",
+        "name": "Select conversations",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        },
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "value": "Select channels"
+        },
+        "field-2": {
+          "value": "1 selected"
+        },
+        "field-3": {
+          "value": "Select users"
+        },
+        "option-1": {
+          "selected": "false"
         }
       },
       "action": null
@@ -166,42 +219,12 @@
           "value": "Select channels"
         },
         "field-2": {
-          "value": "Select conversations"
+          "value": "1 selected"
         },
         "field-3": {
           "value": "Select users"
         },
         "option-1": {
-          "selected": "false"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        },
-        "option-4": {
-          "selected": "false"
-        },
-        "option-5": {
-          "selected": "false"
-        },
-        "option-6": {
-          "selected": "false"
-        },
-        "option-7": {
-          "selected": "false"
-        },
-        "option-8": {
-          "selected": "false"
-        },
-        "option-9": {
-          "selected": "false"
-        },
-        "option-10": {
-          "selected": "false"
-        },
-        "option-11": {
           "selected": "false"
         }
       },
@@ -229,7 +252,7 @@
           "value": "Select channels"
         },
         "field-2": {
-          "value": "1 selected"
+          "value": "2 selected"
         },
         "field-3": {
           "value": "Select users"
@@ -241,7 +264,7 @@
       "focus": {
         "target": "field-2",
         "role": "button",
-        "name": "1 selected",
+        "name": "2 selected",
         "where": "preview"
       },
       "layers": [],
@@ -253,7 +276,7 @@
           "value": "Select channels"
         },
         "field-2": {
-          "value": "1 selected"
+          "value": "2 selected"
         },
         "field-3": {
           "value": "Select users"
@@ -285,7 +308,10 @@
             "<block_id>": {
               "conversations": {
                 "type": "multi_conversations_select",
-                "selected_conversations": ["U0000001"]
+                "selected_conversations": [
+                  "C0000001",
+                  "U0000001"
+                ]
               }
             }
           }
@@ -296,7 +322,10 @@
             "type": "multi_conversations_select",
             "block_id": "<block_id>",
             "action_id": "conversations",
-            "selected_conversations": ["U0000001"],
+            "selected_conversations": [
+              "C0000001",
+              "U0000001"
+            ],
             "action_ts": "<action_ts>"
           }
         ]

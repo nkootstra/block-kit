@@ -127,10 +127,10 @@
         {
           "kind": "popover",
           "role": "listbox",
-          "scrollTop": 124
+          "scrollTop": 0
         }
       ],
-      "activeOption": "11:00 AM",
+      "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -169,7 +169,7 @@
           "selected": "false"
         },
         "option-10": {
-          "selected": "true"
+          "selected": "false"
         },
         "option-11": {
           "selected": "false"
@@ -178,7 +178,7 @@
           "selected": "false"
         },
         "option-13": {
-          "selected": "false"
+          "selected": "true"
         },
         "option-14": {
           "selected": "false"
@@ -196,9 +196,6 @@
           "selected": "false"
         },
         "option-19": {
-          "selected": "false"
-        },
-        "option-20": {
           "selected": "false"
         }
       },
@@ -215,10 +212,10 @@
         {
           "kind": "popover",
           "role": "listbox",
-          "scrollTop": 152
+          "scrollTop": 0
         }
       ],
-      "activeOption": "12:00 PM",
+      "activeOption": "Clear selection",
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -254,7 +251,7 @@
           "selected": "false"
         },
         "option-9": {
-          "selected": "true"
+          "selected": "false"
         },
         "option-10": {
           "selected": "false"
@@ -266,7 +263,7 @@
           "selected": "false"
         },
         "option-13": {
-          "selected": "false"
+          "selected": "true"
         },
         "option-14": {
           "selected": "false"
@@ -284,9 +281,6 @@
           "selected": "false"
         },
         "option-19": {
-          "selected": "false"
-        },
-        "option-20": {
           "selected": "false"
         }
       },
@@ -305,11 +299,11 @@
       "busy": false,
       "controls": {
         "field-1": {
-          "value": "January 1st, 2026"
+          "value": ""
         },
         "field-2": {
           "expanded": "false",
-          "value": "12:00 PM"
+          "value": ""
         }
       },
       "action": {
@@ -338,7 +332,7 @@
             "<block_id>": {
               "datetime": {
                 "type": "datetimepicker",
-                "selected_date_time": 1767265200
+                "selected_date_time": null
               }
             }
           }
@@ -349,7 +343,7 @@
             "type": "datetimepicker",
             "block_id": "<block_id>",
             "action_id": "datetime",
-            "selected_date_time": 1767265200,
+            "selected_date_time": null,
             "initial_date_time": 1767261600,
             "action_ts": "<action_ts>"
           }

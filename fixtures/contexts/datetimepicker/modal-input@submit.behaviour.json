@@ -100,10 +100,10 @@
         {
           "kind": "popover",
           "role": "listbox",
-          "scrollTop": 96
+          "scrollTop": 0
         }
       ],
-      "activeOption": "11:00 AM",
+      "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -142,13 +142,13 @@
           "selected": "false"
         },
         "option-10": {
-          "selected": "true"
+          "selected": "false"
         },
         "option-11": {
           "selected": "false"
         },
         "option-12": {
-          "selected": "false"
+          "selected": "true"
         },
         "option-13": {
           "selected": "false"
@@ -169,9 +169,6 @@
           "selected": "false"
         },
         "option-19": {
-          "selected": "false"
-        },
-        "option-20": {
           "selected": "false"
         }
       },
@@ -188,10 +185,10 @@
         {
           "kind": "popover",
           "role": "listbox",
-          "scrollTop": 124
+          "scrollTop": 0
         }
       ],
-      "activeOption": "12:00 PM",
+      "activeOption": "12:00 AM",
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -227,7 +224,7 @@
           "selected": "false"
         },
         "option-9": {
-          "selected": "true"
+          "selected": "false"
         },
         "option-10": {
           "selected": "false"
@@ -236,7 +233,7 @@
           "selected": "false"
         },
         "option-12": {
-          "selected": "false"
+          "selected": "true"
         },
         "option-13": {
           "selected": "false"
@@ -257,9 +254,6 @@
           "selected": "false"
         },
         "option-19": {
-          "selected": "false"
-        },
-        "option-20": {
           "selected": "false"
         }
       },
@@ -282,7 +276,7 @@
         },
         "field-2": {
           "expanded": "false",
-          "value": "12:00 PM"
+          "value": "12:00 AM"
         }
       },
       "action": {
@@ -311,7 +305,7 @@
             "<block_id>": {
               "datetime": {
                 "type": "datetimepicker",
-                "selected_date_time": 1767265200
+                "selected_date_time": 1767222000
               }
             }
           }
@@ -322,7 +316,7 @@
             "type": "datetimepicker",
             "block_id": "<block_id>",
             "action_id": "datetime",
-            "selected_date_time": 1767265200,
+            "selected_date_time": 1767222000,
             "initial_date_time": 1767261600,
             "action_ts": "<action_ts>"
           }
@@ -346,7 +340,7 @@
         },
         "field-2": {
           "expanded": "false",
-          "value": "12:00 PM"
+          "value": "12:00 AM"
         }
       },
       "action": {
@@ -393,7 +387,7 @@
               "<block_id>": {
                 "datetime": {
                   "type": "datetimepicker",
-                  "selected_date_time": 1767265200
+                  "selected_date_time": 1767222000
                 }
               }
             }

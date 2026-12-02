@@ -116,10 +116,21 @@
       "action": null
     },
     {
-      "focus": null,
-      "layers": [],
+      "focus": {
+        "target": "menu-1",
+        "role": "button",
+        "name": "More actions",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "More actions",
       "busy": false,
       "controls": {
         "expand-1": {

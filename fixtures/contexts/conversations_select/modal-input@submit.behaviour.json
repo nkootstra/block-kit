@@ -4,6 +4,9 @@
       "click": "field-1"
     },
     {
+      "type": "slackbot"
+    },
+    {
       "key": "Enter"
     },
     {
@@ -78,6 +81,46 @@
         },
         "option-11": {
           "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Label",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "slackbot"
+        },
+        "option-1": {
+          "selected": "false"
         }
       },
       "action": null
@@ -125,7 +168,7 @@
             "<block_id>": {
               "conversations": {
                 "type": "conversations_select",
-                "selected_conversation": "C0000001"
+                "selected_conversation": "U0000001"
               }
             }
           }
@@ -136,7 +179,7 @@
             "type": "conversations_select",
             "block_id": "<block_id>",
             "action_id": "conversations",
-            "selected_conversation": "C0000001",
+            "selected_conversation": "U0000001",
             "action_ts": "<action_ts>"
           }
         ]
@@ -207,7 +250,7 @@
               "<block_id>": {
                 "conversations": {
                   "type": "conversations_select",
-                  "selected_conversation": "C0000001"
+                  "selected_conversation": "U0000001"
                 }
               }
             }

@@ -248,9 +248,9 @@
     },
     {
       "focus": {
-        "target": "input-2",
-        "role": "textbox",
-        "name": "Details(optional)",
+        "target": "checkbox-1",
+        "role": "checkbox",
+        "name": "Email me updates",
         "where": "preview"
       },
       "layers": [],
