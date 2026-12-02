@@ -122,7 +122,7 @@
 /* The hairline Slack draws above the footer while text runs past the editor, in the colour of the
    editor's border. */
 .sbk-rich-text-input__footer--divided {
-  box-shadow: 0 -1px 0 var(--sbk-composer-border);
+  box-shadow: 0 -1px 0 var(--sbk-composer-divider);
 }
 
 .sbk-rich-text-input__action {

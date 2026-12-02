@@ -4598,14 +4598,14 @@ describe.each(engines)("%s", (engine) => {
   describe("rich text input surfaces", () => {
     const SURFACES = {
       light: {
-        box: ["rgb(255, 255, 255)", "rgba(29, 28, 29, 0.13)"],
+        box: ["rgb(255, 255, 255)", "rgba(94, 93, 96, 0.13)"],
         toolbar: "rgb(248, 248, 248)",
         tool: CONTENT_SEC,
         separator: "rgb(234, 234, 234)",
       },
       dark: {
-        box: ["rgb(34, 37, 41)", "rgb(86, 88, 86)"],
-        toolbar: "rgb(34, 37, 41)",
+        box: ["rgb(33, 36, 40)", "rgb(86, 88, 86)"],
+        toolbar: "rgb(33, 36, 40)",
         tool: "rgb(185, 186, 189)", // content-sec, dark
         separator: "rgb(33, 36, 40)",
       },

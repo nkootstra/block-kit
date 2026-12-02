@@ -319,10 +319,11 @@
     --sbk-keycap-border: rgba(121, 124, 129, 0.3);
     --sbk-menu-divider: #35373b;
     --sbk-menu-faint-text: rgba(232, 232, 232, 0.7);
-    --sbk-composer-bg: #222529;
+    --sbk-composer-bg: #212428;
     --sbk-composer-border: #565856;
+    --sbk-composer-divider: rgba(232, 232, 232, 0.13);
     --sbk-composer-border-focus: #797c81;
-    --sbk-composer-toolbar-bg: #222529;
+    --sbk-composer-toolbar-bg: #212428;
     --sbk-composer-tool: rgba(232, 232, 232, 0.7);
     --sbk-composer-separator: #212428;
     --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
@@ -499,10 +500,11 @@
   --sbk-keycap-border: rgba(121, 124, 129, 0.3);
   --sbk-menu-divider: #35373b;
   --sbk-menu-faint-text: rgba(232, 232, 232, 0.7);
-  --sbk-composer-bg: #222529;
+  --sbk-composer-bg: #212428;
   --sbk-composer-border: #565856;
+  --sbk-composer-divider: rgba(232, 232, 232, 0.13);
   --sbk-composer-border-focus: #797c81;
-  --sbk-composer-toolbar-bg: #222529;
+  --sbk-composer-toolbar-bg: #212428;
   --sbk-composer-tool: rgba(232, 232, 232, 0.7);
   --sbk-composer-separator: #212428;
   --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
