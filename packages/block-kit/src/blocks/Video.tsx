@@ -15,10 +15,16 @@ function PlayIcon() {
   );
 }
 
+/** Slack's inline `caret-down-filled` icon, a 20 unit box drawn at 15px. */
 function CaretDownIcon() {
   return (
-    <svg viewBox="0 0 15 15" width="15" height="15" aria-hidden="true">
-      <path d="M5 8h6v2l-3 2.6L5 10z" fill="currentColor" />
+    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+      <path
+        d="M13.75 7.25h-7.5a.75.75 0 0 0-.576 1.23l3.75 4.5a.75.75 0 0 0 1.152 0l3.75-4.5a.75.75 0 0 0-.576-1.23"
+        fill="currentColor"
+        fillRule="evenodd"
+        clipRule="evenodd"
+      />
     </svg>
   );
 }

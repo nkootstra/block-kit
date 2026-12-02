@@ -62,6 +62,12 @@
   line-height: 15px;
 }
 
+.sbk-video__expand svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+
 .sbk-video__frame {
   display: block;
   position: relative;

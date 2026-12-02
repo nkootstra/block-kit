@@ -8,27 +8,28 @@ import { Text } from "../Text";
 import type { BlockProps, Json } from "../types";
 
 /**
- * The caret Slack shows after an image's file-size caption: its icon font's filled triangle,
- * pointing down while shown and right while hidden. Paths are the font's glyphs (2000 units to the
- * em, 1700 above the baseline), so they sit in the 15px box exactly as Slack's glyph does.
+ * The caret Slack shows after an image's file-size caption: its inline `caret-down-filled` icon
+ * while the image is shown and `caret-right-filled` while it is hidden, in a 20 unit box drawn at
+ * 15px. (Slack used to draw it from its icon font; these are the paths its markup carries now.)
  */
-const CARET_GLYPHS = {
-  down: "M1410 911C1463 971 1427 1050 1348 1050H652C573 1050 537 971 590 911L937 521C972 481 1028 481 1063 521Z",
+const CARET_PATHS = {
+  down: "M13.75 7.25h-7.5a.75.75 0 0 0-.576 1.23l3.75 4.5a.75.75 0 0 0 1.152 0l3.75-4.5a.75.75 0 0 0-.576-1.23",
   right:
-    "M1279 687C1319 722 1319 778 1279 813L889 1160C829 1213 750 1177 750 1098V402C750 323 829 287 889 340Z",
+    "M13.22 9.423a.75.75 0 0 1 .001 1.151l-4.49 3.755a.75.75 0 0 1-1.231-.575V6.25a.75.75 0 0 1 1.23-.575z",
 };
 
 function ExpandCaret({ expanded }: { expanded: boolean }) {
   return (
     <svg
       className={expanded ? "sbk-image__caret" : "sbk-image__caret sbk-image__caret--collapsed"}
-      viewBox="0 0 2000 2000"
+      viewBox="0 0 20 20"
       aria-hidden="true"
     >
       <path
-        transform="matrix(1 0 0 -1 0 1700)"
         fill="currentColor"
-        d={expanded ? CARET_GLYPHS.down : CARET_GLYPHS.right}
+        fillRule={expanded ? "evenodd" : undefined}
+        clipRule={expanded ? "evenodd" : undefined}
+        d={expanded ? CARET_PATHS.down : CARET_PATHS.right}
       />
     </svg>
   );
