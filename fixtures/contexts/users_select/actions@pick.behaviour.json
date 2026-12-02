@@ -4,9 +4,6 @@
       "click": "field-1"
     },
     {
-      "type": "slackbot"
-    },
-    {
       "key": "Enter"
     }
   ],
@@ -56,40 +53,6 @@
           "selected": "false"
         },
         "option-4": {
-          "selected": "false"
-        },
-        "option-5": {
-          "selected": "false"
-        },
-        "option-6": {
-          "selected": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Select a user",
-        "where": "preview"
-      },
-      "layers": [
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        }
-      ],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "true",
-          "value": "slackbot"
-        },
-        "option-1": {
           "selected": "false"
         }
       },

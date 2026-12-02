@@ -38,7 +38,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": "<channel>",
+      "activeOption": "<member>",
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -77,18 +77,6 @@
           "selected": "false"
         },
         "option-11": {
-          "selected": "false"
-        },
-        "option-12": {
-          "selected": "false"
-        },
-        "option-13": {
-          "selected": "false"
-        },
-        "option-14": {
-          "selected": "false"
-        },
-        "option-15": {
           "selected": "false"
         }
       },
@@ -147,18 +135,6 @@
           "selected": "false"
         },
         "option-11": {
-          "selected": "false"
-        },
-        "option-12": {
-          "selected": "false"
-        },
-        "option-13": {
-          "selected": "false"
-        },
-        "option-14": {
-          "selected": "false"
-        },
-        "option-15": {
           "selected": "false"
         }
       },

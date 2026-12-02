@@ -4,9 +4,6 @@
       "click": "field-1"
     },
     {
-      "type": "slackbot"
-    },
-    {
       "key": "Enter"
     },
     {
@@ -35,7 +32,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Label",
+        "name": "Select users",
         "where": "preview"
       },
       "layers": [
@@ -65,12 +62,6 @@
         },
         "option-4": {
           "selected": "false"
-        },
-        "option-5": {
-          "selected": "false"
-        },
-        "option-6": {
-          "selected": "false"
         }
       },
       "action": null
@@ -79,7 +70,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Label",
+        "name": "Select users",
         "where": "preview"
       },
       "layers": [
@@ -95,31 +86,20 @@
       "controls": {
         "field-1": {
           "expanded": "true",
-          "value": "slackbot",
+          "value": "<member>",
           "disabled": "false"
         },
         "option-1": {
           "selected": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Label",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "false",
-          "value": "<member>",
-          "disabled": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "true"
         }
       },
       "action": {
@@ -169,7 +149,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Label",
+        "name": "Select users",
         "where": "preview"
       },
       "layers": [],

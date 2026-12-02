@@ -24,7 +24,7 @@
       "<block_id>": {
         "datetime": {
           "type": "datetimepicker",
-          "selected_date_time": null
+          "selected_date_time": 1767265200
         }
       }
     }
@@ -35,7 +35,7 @@
       "type": "datetimepicker",
       "block_id": "<block_id>",
       "action_id": "datetime",
-      "selected_date_time": null,
+      "selected_date_time": 1767265200,
       "initial_date_time": 1767261600,
       "action_ts": "<action_ts>"
     }

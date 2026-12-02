@@ -10,9 +10,6 @@
       }
     },
     {
-      "type": "slackbot"
-    },
-    {
       "key": "ArrowDown"
     },
     {
@@ -117,50 +114,6 @@
         },
         "option-4": {
           "selected": "false"
-        },
-        "option-5": {
-          "selected": "false"
-        },
-        "option-6": {
-          "selected": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "combobox",
-        "name": "Select users",
-        "where": "layer"
-      },
-      "layers": [
-        {
-          "kind": "dialog",
-          "role": "dialog",
-          "scrollTop": 0
-        },
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        }
-      ],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "value": "Select channels"
-        },
-        "field-2": {
-          "value": "Select conversations"
-        },
-        "field-3": {
-          "value": "Select users"
-        },
-        "option-1": {
-          "selected": "false"
         }
       },
       "action": null
@@ -198,6 +151,15 @@
           "value": "Select users"
         },
         "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
           "selected": "false"
         }
       },

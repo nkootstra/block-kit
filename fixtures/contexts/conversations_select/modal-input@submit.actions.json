@@ -46,7 +46,7 @@
         "<block_id>": {
           "conversations": {
             "type": "conversations_select",
-            "selected_conversation": "U0000001"
+            "selected_conversation": "C0000001"
           }
         }
       }
