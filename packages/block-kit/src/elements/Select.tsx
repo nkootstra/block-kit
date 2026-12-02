@@ -463,8 +463,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
     // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
     initialIndex: typeable ? 0 : Math.max(0, flatOptions.findIndex(isSelected)),
-    // Opened with a click, Slack's multi-select highlights no row (Block Kit Builder).
-    clickedIndex: multi ? -1 : undefined,
+    // Opened with a click, Slack's multi-select field greys its first row and shows an Enter key
+    // on it, as when it's opened by keyboard (`catalog/input/multi-static-select@open`); a
+    // multi-select's dialog opened from a section accessory highlights no row.
+    clickedIndex: fieldTyped ? 0 : multi ? -1 : undefined,
+    clickedTyped: fieldTyped,
     // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder).
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
