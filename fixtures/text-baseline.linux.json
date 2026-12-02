@@ -559,17 +559,29 @@
   "catalog/input/multi-static-select@pick+mobile+dark": [],
   "catalog/input/multi-users-select": [],
   "catalog/input/multi-users-select@dark": [],
-  "catalog/input/multi-users-select@focus-field-1+dark": [],
-  "catalog/input/multi-users-select@focus-field-1+mobile": [],
+  "catalog/input/multi-users-select@focus-field-1+dark": [
+    "extra|Enter|0"
+  ],
+  "catalog/input/multi-users-select@focus-field-1+mobile": [
+    "extra|Enter|0"
+  ],
   "catalog/input/multi-users-select@hover-field-1": [],
   "catalog/input/multi-users-select@hover-field-1+dark": [],
   "catalog/input/multi-users-select@hover-field-1+mobile": [],
   "catalog/input/multi-users-select@mobile": [],
   "catalog/input/multi-users-select@mobile+dark": [],
-  "catalog/input/multi-users-select@open": [],
-  "catalog/input/multi-users-select@open+dark": [],
-  "catalog/input/multi-users-select@open+mobile": [],
-  "catalog/input/multi-users-select@open+mobile+dark": [],
+  "catalog/input/multi-users-select@open": [
+    "extra|Enter|0"
+  ],
+  "catalog/input/multi-users-select@open+dark": [
+    "extra|Enter|0"
+  ],
+  "catalog/input/multi-users-select@open+mobile": [
+    "extra|Enter|0"
+  ],
+  "catalog/input/multi-users-select@open+mobile+dark": [
+    "extra|Enter|0"
+  ],
   "catalog/input/multi-users-select@pick": [],
   "catalog/input/multi-users-select@pick+dark": [],
   "catalog/input/multiline-plain-text-input": [],
@@ -1127,8 +1139,12 @@
   "contexts/multi_users_select/accessory@pick+mobile+dark": [],
   "contexts/multi_users_select/modal-input": [],
   "contexts/multi_users_select/modal-input@dark": [],
-  "contexts/multi_users_select/modal-input@open": [],
-  "contexts/multi_users_select/modal-input@open+dark": [],
+  "contexts/multi_users_select/modal-input@open": [
+    "extra|Enter|0"
+  ],
+  "contexts/multi_users_select/modal-input@open+dark": [
+    "extra|Enter|0"
+  ],
   "contexts/multiline_plain_text_input/modal-input": [],
   "contexts/multiline_plain_text_input/modal-input@dark": [],
   "contexts/number_input/modal-input": [],
@@ -1558,31 +1574,51 @@
   "extra/fidelity/modal-frame/long-content@dark": [],
   "extra/fidelity/multi-channels-select/empty": [],
   "extra/fidelity/multi-channels-select/empty@dark": [],
-  "extra/fidelity/multi-channels-select/empty@focus-field-1+dark": [],
-  "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": [],
+  "extra/fidelity/multi-channels-select/empty@focus-field-1+dark": [
+    "extra|Enter|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": [
+    "extra|Enter|0"
+  ],
   "extra/fidelity/multi-channels-select/empty@hover-field-1": [],
   "extra/fidelity/multi-channels-select/empty@hover-field-1+dark": [],
   "extra/fidelity/multi-channels-select/empty@hover-field-1+mobile": [],
   "extra/fidelity/multi-channels-select/empty@mobile": [],
   "extra/fidelity/multi-channels-select/empty@mobile+dark": [],
-  "extra/fidelity/multi-channels-select/empty@open": [],
-  "extra/fidelity/multi-channels-select/empty@open+dark": [],
-  "extra/fidelity/multi-channels-select/empty@open+mobile": [],
-  "extra/fidelity/multi-channels-select/empty@open+mobile+dark": [],
+  "extra/fidelity/multi-channels-select/empty@open": [
+    "extra|Enter|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@open+dark": [
+    "extra|Enter|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@open+mobile": [
+    "extra|Enter|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@open+mobile+dark": [
+    "extra|Enter|0"
+  ],
   "extra/fidelity/multi-channels-select/empty@pick": [],
   "extra/fidelity/multi-channels-select/empty@pick+dark": [],
   "extra/fidelity/multi-channels-select/long-content": [],
   "extra/fidelity/multi-channels-select/long-content@dark": [],
   "extra/fidelity/multi-channels-select/long-content@mobile": [],
   "extra/fidelity/multi-channels-select/long-content@mobile+dark": [],
-  "extra/fidelity/multi-channels-select/long-content@open": [],
-  "extra/fidelity/multi-channels-select/long-content@open+dark": [],
+  "extra/fidelity/multi-channels-select/long-content@open": [
+    "extra|Enter|0"
+  ],
+  "extra/fidelity/multi-channels-select/long-content@open+dark": [
+    "extra|Enter|0"
+  ],
   "extra/fidelity/multi-channels-select/open": [],
   "extra/fidelity/multi-channels-select/open@dark": [],
   "extra/fidelity/multi-channels-select/open@mobile": [],
   "extra/fidelity/multi-channels-select/open@mobile+dark": [],
-  "extra/fidelity/multi-channels-select/open@open": [],
-  "extra/fidelity/multi-channels-select/open@open+dark": [],
+  "extra/fidelity/multi-channels-select/open@open": [
+    "extra|Enter|0"
+  ],
+  "extra/fidelity/multi-channels-select/open@open+dark": [
+    "extra|Enter|0"
+  ],
   "extra/fidelity/multi-conversations-select/initial-value": [],
   "extra/fidelity/multi-conversations-select/initial-value@dark": [],
   "extra/fidelity/multi-conversations-select/initial-value@dialog": [],
@@ -1654,8 +1690,12 @@
   "extra/fidelity/multi-static-select/many-items@dark": [],
   "extra/fidelity/multi-static-select/many-items@mobile": [],
   "extra/fidelity/multi-static-select/many-items@mobile+dark": [],
-  "extra/fidelity/multi-static-select/many-items@open": [],
-  "extra/fidelity/multi-static-select/many-items@open+dark": [],
+  "extra/fidelity/multi-static-select/many-items@open": [
+    "x|Enter|0"
+  ],
+  "extra/fidelity/multi-static-select/many-items@open+dark": [
+    "x|Enter|0"
+  ],
   "extra/fidelity/multi-static-select/mixed": [],
   "extra/fidelity/multi-static-select/mixed@dark": [],
   "extra/fidelity/multi-static-select/mixed@mobile": [],
@@ -1666,8 +1706,12 @@
   "extra/fidelity/multi-users-select/initial-value@dark": [],
   "extra/fidelity/multi-users-select/initial-value@mobile": [],
   "extra/fidelity/multi-users-select/initial-value@mobile+dark": [],
-  "extra/fidelity/multi-users-select/initial-value@open": [],
-  "extra/fidelity/multi-users-select/initial-value@open+dark": [],
+  "extra/fidelity/multi-users-select/initial-value@open": [
+    "extra|Enter|0"
+  ],
+  "extra/fidelity/multi-users-select/initial-value@open+dark": [
+    "extra|Enter|0"
+  ],
   "extra/fidelity/multi-users-select/long-content": [
     "missing|onto several lines at the desktop width, and further still on a|0"
   ],
@@ -1681,10 +1725,12 @@
     "missing|enough to wrap onto several lines at the|0"
   ],
   "extra/fidelity/multi-users-select/long-content@open": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
+    "missing|onto several lines at the desktop width, and further still on a|0",
+    "extra|Enter|0"
   ],
   "extra/fidelity/multi-users-select/long-content@open+dark": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
+    "missing|onto several lines at the desktop width, and further still on a|0",
+    "extra|Enter|0"
   ],
   "extra/fidelity/number-input/long-content": [],
   "extra/fidelity/number-input/long-content@dark": [],
