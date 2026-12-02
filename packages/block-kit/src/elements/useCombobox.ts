@@ -132,6 +132,7 @@ export function useCombobox({
     },
     onOpen: () => setOpenState(true),
     listRef,
+    noneStop: true,
   });
 
   /** Keys for the input, or for a container around a button trigger and its list. */

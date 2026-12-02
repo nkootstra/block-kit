@@ -13,6 +13,7 @@ export function useMenuNavigation({
   onClose,
   onOpen,
   listRef,
+  noneStop = false,
 }: {
   open: boolean;
   count: number;
@@ -23,6 +24,11 @@ export function useMenuNavigation({
   onOpen?: () => void;
   /** The scrolling list; the active row is kept in view as the keyboard moves it. */
   listRef?: RefObject<HTMLElement | null>;
+  /**
+   * Whether the arrow keys pass through "no row highlighted" between the last row and the first,
+   * as Slack's select lists do. Its menus wrap straight from one end to the other.
+   */
+  noneStop?: boolean;
 }) {
   const [active, setActive] = useState(-1);
 
@@ -52,11 +58,15 @@ export function useMenuNavigation({
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
-        setActive((i) => (count === 0 ? -1 : (i + 1) % count));
+        setActive((i) =>
+          count === 0 ? -1 : noneStop && i === count - 1 ? -1 : (i + 1) % count,
+        );
         break;
       case "ArrowUp":
         e.preventDefault();
-        setActive((i) => (count === 0 ? -1 : i <= 0 ? count - 1 : i - 1));
+        setActive((i) =>
+          count === 0 ? -1 : noneStop && i === 0 ? -1 : i <= 0 ? count - 1 : i - 1,
+        );
         break;
       case "Home":
         e.preventDefault();
