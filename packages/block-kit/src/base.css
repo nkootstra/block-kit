@@ -129,6 +129,8 @@
      separators. */
   --sbk-composer-bg: #fff;
   --sbk-composer-border: rgba(94, 93, 96, 0.13);
+  /* The hairline above the footer of a long editor kept its colour when the box's border changed. */
+  --sbk-composer-divider: rgba(29, 28, 29, 0.13);
   /* Its border while the editor has focus: Slack darkens it rather than drawing the focus ring. */
   --sbk-composer-border-focus: rgba(94, 93, 96, 0.45);
   --sbk-composer-toolbar-bg: #f8f8f8;
