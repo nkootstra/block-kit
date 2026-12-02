@@ -1573,7 +1573,7 @@
   "extra/fidelity/rich-text-input/long-content": 0,
   "extra/fidelity/rich-text-input/long-content@dark": 0.02,
   "extra/fidelity/rich-text-input/many-lines": 0.08,
-  "extra/fidelity/rich-text-input/many-lines@dark": 0.28,
+  "extra/fidelity/rich-text-input/many-lines@dark": 0.1,
   "extra/fidelity/rich-text-input/mixed": 0,
   "extra/fidelity/rich-text-input/mixed@dark": 0.02,
   "extra/fidelity/rich-text-list-record/default": 0,
