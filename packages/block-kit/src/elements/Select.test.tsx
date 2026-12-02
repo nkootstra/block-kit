@@ -342,6 +342,24 @@ describe("<Select> multi-select picks", () => {
       screen.getByRole("option", { name: "A" }).id,
     );
   });
+
+  // Block Kit Builder: `contexts/static_select/accessory@scroll-field-1` cycles Option 1, 2, 3,
+  // nothing, Option 1; a menu wraps straight round, a select list stops on nothing first.
+  it("passes through no highlighted option between the last option and the first", () => {
+    render(<Select element={element} blockId="b1" />);
+    const trigger = screen.getByRole("combobox");
+    fireEvent.click(trigger);
+    const count = screen.getAllByRole("option").length;
+    const active = () => trigger.getAttribute("aria-activedescendant");
+    for (let i = 0; i < count + 2; i++) fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    const seen: (string | null)[] = [];
+    for (let i = 0; i < count + 1; i++) {
+      seen.push(active());
+      fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    }
+    expect(seen).toContain(null);
+    expect(new Set(seen.filter(Boolean)).size).toBe(count);
+  });
 });
 
 describe("<Select> users_select / channels_select", () => {
@@ -1025,6 +1043,31 @@ describe("<Select> list states", () => {
     fireEvent.keyDown(control, { key: "ArrowDown" });
     const alpha = screen.getByText("Alpha").closest("[data-active]");
     expect([Boolean(alpha), alpha?.hasAttribute("data-typed")]).toEqual([true, false]);
+  });
+
+  // Block Kit Builder: the typed (grey) row is Slack's `--pseudo-active`, not its active option.
+  it("names no active option while the typed highlight is showing", () => {
+    render(
+      <BlockKitProvider>
+        <Select
+          element={
+            {
+              ...static3,
+              type: "multi_static_select",
+              options: [opt("a", "Alpha"), opt("b", "Bravo")],
+            } as unknown as SelectElement
+          }
+          blockId="b1"
+        />
+      </BlockKitProvider>,
+    );
+    const control = screen.getByRole("combobox");
+    fireEvent.click(control, { detail: 1 });
+    expect(control.getAttribute("aria-activedescendant")).toBeNull();
+    fireEvent.keyDown(control, { key: "ArrowDown" });
+    expect(control.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: /Alpha/ }).id,
+    );
   });
 
   it("separates option groups with a divider", () => {

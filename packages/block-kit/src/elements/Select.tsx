@@ -468,6 +468,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // multi-select's dialog opened from a section accessory highlights no row.
     clickedIndex: fieldTyped ? 0 : multi ? -1 : undefined,
     clickedTyped: fieldTyped,
+    keyOpenTyped: !(multi && flatOptions.some(isSelected)),
     // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder).
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
@@ -476,7 +477,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       await selectItem(optionToItem(option));
       // After Enter picks an option, Slack's multi-select list stays open with no row highlighted;
       // the next arrow key starts again from the first (contexts/multi_static_select/modal-input).
-      if (multi) combo.clearHighlight();
+      // From the typed highlight, a multi-select field's list closes instead (Block Kit Builder,
+      // `extra/modal/required-multi-selects@fill-one-submit`).
+      if (multi) {
+        if (fieldTyped && combo.typed) combo.setOpen(false);
+        else combo.clearHighlight();
+      }
     },
     // No live directory to search against: typing an id/value and pressing Enter selects it
     // directly, our approximation for external/users/conversations/channels selects.
