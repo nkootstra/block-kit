@@ -38,9 +38,10 @@
 
 .sbk-image__caret {
   display: inline-block;
+  flex-shrink: 0;
   width: 15px;
   height: 15px;
-  vertical-align: middle;
+  vertical-align: -0.125em;
 }
 
 .sbk-image__frame {
