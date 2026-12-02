@@ -118,12 +118,63 @@ const channel = (n: number, isPrivate: boolean): DirectoryEntry => ({
   private: isPrivate,
 });
 
-const builderDirectory = (source: string): DirectoryEntry[] =>
-  source === "users"
-    ? BUILDER_USERS
+/**
+ * The members a reference's open list shows, as `directoryOrder` (tools/visual) wrote them:
+ * `User Two:badge=AGENT:presence=active`, flags after the name for the signed-in member (`you`),
+ * a badge, a full name after the presence icon (`real`) and the presence icon. Slackbot's slot has
+ * Slack's bot avatar.
+ */
+function listedUser(entry: string): DirectoryEntry {
+  const [name = "", ...flags] = entry.split(":");
+  const flag = (key: string) => flags.find((f) => f.startsWith(`${key}=`))?.slice(key.length + 1);
+  const presence = flag("presence") === "dnd" ? "snoozed" : flag("presence");
+  const badge = flag("badge");
+  return {
+    type: "user",
+    id: name.toUpperCase().replace(/ /g, "_"),
+    name,
+    ...(flags.includes("real") ? { realName: name } : {}),
+    ...(flags.includes("you") ? { self: true } : {}),
+    ...(badge ? { badge, bot: true } : {}),
+    ...(presence === "active" || presence === "snoozed" || presence === "slackbot"
+      ? { presence }
+      : {}),
+    avatarUrl: presence === "slackbot" ? SLACKBOT_AVATAR : GREY_AVATAR,
+  };
+}
+
+/** The channels a reference's open list shows, `channel-one:private` for a private one. */
+function listedChannel(entry: string): DirectoryEntry {
+  const [name = "", ...flags] = entry.split(":");
+  return {
+    type: "channel",
+    id: name.toUpperCase().replace(/-/g, "_"),
+    name,
+    private: flags.includes("private"),
+  };
+}
+
+const builderDirectory = (
+  source: string,
+  listedUsers: DirectoryEntry[],
+  listedChannels: DirectoryEntry[],
+): DirectoryEntry[] => {
+  const users = listedUsers.length > 0 ? listedUsers : BUILDER_USERS;
+  const defaults = [1, 2, 3, 4, 5, 6, 7].map((n) =>
+    channel(n, source === "conversations" && n <= 4),
+  );
+  // The channels the list shows, with the Builder workspace's seven behind them, and any the list
+  // shows beyond the seven (a workspace with more channels).
+  const channels = [
+    ...listedChannels,
+    ...defaults.filter((d) => !listedChannels.some((l) => l.name === d.name)),
+  ];
+  return source === "users"
+    ? users
     : source === "channels"
-      ? [1, 2, 3].map((n) => channel(n, false))
-      : [...BUILDER_USERS, ...[1, 2, 3, 4, 5, 6, 7].map((n) => channel(n, n <= 4))];
+      ? channels.slice(0, Math.max(3, listedChannels.length))
+      : [...users, ...channels];
+};
 
 /**
  * The Builder lists members and channels by the workspace's recent activity, and redaction numbers
@@ -134,6 +185,10 @@ const builderDirectory = (source: string): DirectoryEntry[] =>
  */
 function builderResolvers(listed: string[], icon: string | undefined): Resolvers {
   const order = listed.map((entry) => entry.split(":")[0]!);
+  // A list that shows members shows the ones its rows describe; one that shows none keeps the
+  // Builder workspace's four.
+  const listedUsers = listed.filter((entry) => entry.startsWith("User ")).map(listedUser);
+  const listedChannels = listed.filter((entry) => entry.startsWith("channel-")).map(listedChannel);
   const rank = (entry: DirectoryEntry) => {
     const at = order.indexOf(entry.name);
     return at === -1 ? order.length : at;
@@ -143,7 +198,12 @@ function builderResolvers(listed: string[], icon: string | undefined): Resolvers
   const listsChannels = order.some((name) => name.startsWith("channel-"));
   const shown = (entry: DirectoryEntry): DirectoryEntry =>
     entry.type === "channel" && listsChannels
-      ? { ...entry, private: listed.includes(`${entry.name}:private`) }
+      ? {
+          ...entry,
+          private: listed.some(
+            (l) => l.split(":").slice(1).includes("private") && l.split(":")[0] === entry.name,
+          ),
+        }
       : entry;
   return {
     ...BUILDER_SAMPLE_FILES,
@@ -155,8 +215,8 @@ function builderResolvers(listed: string[], icon: string | undefined): Resolvers
     app: () => (icon ? { iconUrl: icon } : undefined),
     directory: (source) =>
       listed.length === 0
-        ? builderDirectory(source)
-        : builderDirectory(source)
+        ? builderDirectory(source, [], [])
+        : builderDirectory(source, listedUsers, listedChannels)
             .map(shown)
             .toSorted((a, b) => rank(a) - rank(b)),
   };
