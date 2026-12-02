@@ -30,6 +30,7 @@ export function useCombobox({
   onOpenChange,
   keepQuery = false,
   typedHighlight = false,
+  clickedTyped = false,
   highlightOnType = true,
   holdFirstArrow = true,
   chosenAsPlaceholder = true,
@@ -47,6 +48,11 @@ export function useCombobox({
    * opens on a click with no row highlighted; the first arrow key highlights the first.
    */
   clickedIndex?: number;
+  /**
+   * Whether a click that opens the list starts on the typed highlight (grey, with an Enter key)
+   * instead of the blue one. Slack's multi-select does (`catalog/input/multi-static-select@open`).
+   */
+  clickedTyped?: boolean;
   onChoose: (index: number) => void;
   /** Enter with no highlighted row, e.g. a typed value the list doesn't offer. */
   onSubmitQuery?: (query: string) => void;
@@ -105,9 +111,9 @@ export function useCombobox({
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
   useEffect(() => {
-    if (open) setTyped(!pointerOpen.current);
+    if (open) setTyped(!pointerOpen.current || clickedTyped);
     else pointerOpen.current = false;
-  }, [open]);
+  }, [open, clickedTyped]);
 
   function setOpen(next: boolean) {
     setOpenState(next);

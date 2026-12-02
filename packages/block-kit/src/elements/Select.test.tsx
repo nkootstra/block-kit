@@ -287,8 +287,8 @@ describe("<Select> multi-select keyboard focus", () => {
   it("opens its list when tabbed into in an input block, as a click does, as Slack's does", () => {
     renderIn(true);
     expect(screen.getByRole("listbox")).toBeTruthy();
-    // No keyboard highlight and no Enter hint, as when a click opens it.
-    expect(document.querySelector("[data-typed]")).toBeNull();
+    // The first row is greyed with an Enter hint, as when a click opens it.
+    expect(document.querySelector("[data-typed]")).toBeTruthy();
   });
 
   it("stays closed when tabbed into outside an input block", () => {
@@ -1000,7 +1000,7 @@ describe("<Select> list states", () => {
     ).toBeNull();
   });
 
-  it("opens a clicked multi-select with no row highlighted, as Slack does", () => {
+  it("opens a clicked multi-select on its first row, greyed with an Enter key, as Slack does", () => {
     render(
       <BlockKitProvider>
         <Select
@@ -1018,9 +1018,10 @@ describe("<Select> list states", () => {
     const control = screen.getByRole("combobox");
     // A pointer click (`detail` 1), not the button's Enter or Space.
     fireEvent.click(control, { detail: 1 });
-    expect(document.querySelector("[data-active]")).toBeNull();
-    expect(screen.queryByText("Enter")).toBeNull();
-    // The first arrow key highlights the first row in the keyboard (blue) highlight.
+    const first = screen.getByText("Alpha").closest("[data-active]");
+    expect([Boolean(first), first?.hasAttribute("data-typed")]).toEqual([true, true]);
+    expect(screen.getByText("Enter")).toBeTruthy();
+    // The first arrow key turns it into the keyboard (blue) highlight, on the same row.
     fireEvent.keyDown(control, { key: "ArrowDown" });
     const alpha = screen.getByText("Alpha").closest("[data-active]");
     expect([Boolean(alpha), alpha?.hasAttribute("data-typed")]).toEqual([true, false]);
