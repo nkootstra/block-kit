@@ -59,7 +59,7 @@
       "focus": {
         "target": null,
         "role": "menu",
-        "name": "View as table Download chart data Copy as image",
+        "name": "View as tableDownload chart dataCopy as image",
         "where": "layer"
       },
       "layers": [
@@ -79,7 +79,7 @@
       "focus": {
         "target": null,
         "role": "menu",
-        "name": "View as table Download chart data Copy as image",
+        "name": "View as tableDownload chart dataCopy as image",
         "where": "layer"
       },
       "layers": [

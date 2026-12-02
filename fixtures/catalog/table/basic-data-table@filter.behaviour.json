@@ -43,7 +43,13 @@
   "observations": [
     {
       "focus": null,
-      "layers": [],
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
       "tooltip": null,
       "busy": false,
@@ -60,12 +66,7 @@
       }
     },
     {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
+      "focus": null,
       "layers": [],
       "activeOption": null,
       "tooltip": null,
@@ -79,218 +80,14 @@
         },
         "column-3": {
           "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
         }
       },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "column-3": {
-          "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "column-3": {
-          "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "column-3": {
-          "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "column-3": {
-          "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "column-3": {
-          "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "column-3": {
-          "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "column-3": {
-          "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {},
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {},
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "searchbox",
-        "name": "Filter table…",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {},
       "action": null
     },
     {
@@ -308,6 +105,262 @@
         },
         "column-3": {
           "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-1": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
         }
       },
       "action": null

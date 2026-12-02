@@ -27,7 +27,12 @@
       }
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "checkbox-1",
+        "role": "checkbox",
+        "name": "Option 1",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,

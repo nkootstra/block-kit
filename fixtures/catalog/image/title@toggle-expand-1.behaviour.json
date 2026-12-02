@@ -19,7 +19,7 @@
       "busy": false,
       "controls": {
         "expand-1": {
-          "expanded": "true"
+          "expanded": "false"
         }
       }
     },
@@ -36,25 +36,7 @@
       "busy": false,
       "controls": {
         "expand-1": {
-          "expanded": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "expand-1",
-        "role": "button",
-        "name": "image",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "expand-1": {
-          "expanded": "false"
+          "expanded": "true"
         }
       },
       "action": null
@@ -73,6 +55,24 @@
       "controls": {
         "expand-1": {
           "expanded": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "expand-1",
+        "role": "button",
+        "name": "image",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "false"
         }
       },
       "action": null

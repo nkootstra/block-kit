@@ -22,10 +22,10 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": true,
+      "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "false",
+          "expanded": "true",
           "disabled": "false"
         }
       }
@@ -35,10 +35,10 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": true,
+      "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "false",
+          "expanded": "true",
           "disabled": "false"
         }
       },
@@ -49,7 +49,26 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": true,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "Tasks performed: Demonstrating Task Card Block Features...",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
       "controls": {
         "pill-1": {
           "expanded": "false",
@@ -68,10 +87,10 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": true,
+      "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "true",
+          "expanded": "false",
           "disabled": "false"
         }
       },
@@ -87,29 +106,10 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": true,
+      "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "true",
-          "disabled": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "pill-1",
-        "role": "button",
-        "name": "Tasks performed: Demonstrating Task Card Block Features...",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": true,
-      "controls": {
-        "pill-1": {
-          "expanded": "true",
+          "expanded": "false",
           "disabled": "false"
         }
       },

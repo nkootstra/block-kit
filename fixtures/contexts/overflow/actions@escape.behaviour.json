@@ -37,7 +37,12 @@
       "action": null
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "overflow-1",
+        "role": "button",
+        "name": "More options",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,

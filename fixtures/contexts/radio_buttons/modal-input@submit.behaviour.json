@@ -27,7 +27,12 @@
       }
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "radio-1",
+        "role": "radio",
+        "name": "Option 1",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,

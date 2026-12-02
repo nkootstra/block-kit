@@ -65,7 +65,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select channels",
+        "name": "Channels",
         "where": "preview"
       },
       "layers": [
@@ -92,6 +92,12 @@
         },
         "option-3": {
           "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
         }
       },
       "action": null
@@ -100,7 +106,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select channels",
+        "name": "Channels",
         "where": "preview"
       },
       "layers": [
@@ -127,6 +133,12 @@
         },
         "option-3": {
           "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
         }
       },
       "action": null
@@ -135,7 +147,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select channels",
+        "name": "Channels",
         "where": "preview"
       },
       "layers": [],

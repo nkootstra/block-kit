@@ -62,7 +62,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Search tags",
+        "name": "Tags (up to 3)",
         "where": "preview"
       },
       "layers": [
@@ -92,7 +92,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Search tags",
+        "name": "Tags (up to 3)",
         "where": "preview"
       },
       "layers": [
@@ -122,7 +122,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Search tags",
+        "name": "Tags (up to 3)",
         "where": "preview"
       },
       "layers": [],
