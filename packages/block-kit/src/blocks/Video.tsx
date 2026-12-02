@@ -4,11 +4,12 @@ import { imageUrl } from "../safeUrl";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
 
+/** Slack's inline `play-filled` icon. */
 function PlayIcon() {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
       <path
-        d="M4 5.3a1 1 0 0 1 1.5-.9l10.4 5.7a1 1 0 0 1 0 1.8l-10.4 5.7A1 1 0 0 1 4 16.7z"
+        d="M5.884 1.92c-1.5-.876-3.384.206-3.384 1.943V16.14c0 1.736 1.884 2.818 3.384 1.943l10.523-6.138c1.488-.869 1.488-3.02 0-3.887z"
         fill="currentColor"
       />
     </svg>
