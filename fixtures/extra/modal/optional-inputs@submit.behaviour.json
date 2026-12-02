@@ -194,9 +194,7 @@
             "<block_id_3>": {
               "channels": {
                 "type": "multi_channels_select",
-                "selected_channels": [
-                  "C0000001"
-                ]
+                "selected_channels": ["C0000001"]
               }
             },
             "<block_id_4>": {
@@ -224,9 +222,7 @@
             "type": "multi_channels_select",
             "block_id": "<block_id_3>",
             "action_id": "channels",
-            "selected_channels": [
-              "C0000001"
-            ],
+            "selected_channels": ["C0000001"],
             "action_ts": "<action_ts>"
           }
         ]
@@ -445,17 +441,13 @@
             "<block_id_3>": {
               "channels": {
                 "type": "multi_channels_select",
-                "selected_channels": [
-                  "C0000001"
-                ]
+                "selected_channels": ["C0000001"]
               }
             },
             "<block_id_4>": {
               "conversations": {
                 "type": "multi_conversations_select",
-                "selected_conversations": [
-                  "C0000001"
-                ]
+                "selected_conversations": ["C0000001"]
               }
             },
             "<block_id_5>": {
@@ -477,9 +469,7 @@
             "type": "multi_conversations_select",
             "block_id": "<block_id_4>",
             "action_id": "conversations",
-            "selected_conversations": [
-              "C0000001"
-            ],
+            "selected_conversations": ["C0000001"],
             "action_ts": "<action_ts>"
           }
         ]
@@ -560,18 +550,13 @@
             "<block_id_3>": {
               "channels": {
                 "type": "multi_channels_select",
-                "selected_channels": [
-                  "C0000001"
-                ]
+                "selected_channels": ["C0000001"]
               }
             },
             "<block_id_4>": {
               "conversations": {
                 "type": "multi_conversations_select",
-                "selected_conversations": [
-                  "C0000001",
-                  "U0000001"
-                ]
+                "selected_conversations": ["C0000001", "U0000001"]
               }
             },
             "<block_id_5>": {
@@ -593,10 +578,7 @@
             "type": "multi_conversations_select",
             "block_id": "<block_id_4>",
             "action_id": "conversations",
-            "selected_conversations": [
-              "C0000001",
-              "U0000001"
-            ],
+            "selected_conversations": ["C0000001", "U0000001"],
             "action_ts": "<action_ts>"
           }
         ]

@@ -281,9 +281,7 @@
             "<block_id>": {
               "users": {
                 "type": "multi_users_select",
-                "selected_users": [
-                  "U0000001"
-                ]
+                "selected_users": ["U0000001"]
               }
             }
           }
@@ -294,9 +292,7 @@
             "type": "multi_users_select",
             "block_id": "<block_id>",
             "action_id": "users",
-            "selected_users": [
-              "U0000001"
-            ],
+            "selected_users": ["U0000001"],
             "action_ts": "<action_ts>"
           }
         ]
