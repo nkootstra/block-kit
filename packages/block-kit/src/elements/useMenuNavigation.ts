@@ -58,9 +58,7 @@ export function useMenuNavigation({
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
-        setActive((i) =>
-          count === 0 ? -1 : noneStop && i === count - 1 ? -1 : (i + 1) % count,
-        );
+        setActive((i) => (count === 0 ? -1 : noneStop && i === count - 1 ? -1 : (i + 1) % count));
         break;
       case "ArrowUp":
         e.preventDefault();

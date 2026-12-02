@@ -44,6 +44,20 @@ async function pick(...labels: string[]) {
 }
 
 describe("a multi_static_select section accessory", () => {
+  // Block Kit Builder: `contexts/multi_static_select/accessory@dialog-tab` Tabs into the field, its
+  // list opens, and the next Tab picks the first row and stays on the field.
+  it("picks the first row when Tab leaves the field's open list", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    const field = within(dialog()).getByRole("combobox");
+    act(() => field.focus());
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    await keyDownAsync(field, "Tab");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(within(dialog()).getByText("Alpha")).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+  });
+
   it("opens Slack's Select options dialog and sends one action on Confirm", async () => {
     const onAction = renderAccessory();
     fireEvent.click(trigger());

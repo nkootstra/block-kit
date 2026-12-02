@@ -33,6 +33,8 @@ export function useCombobox({
   clickedTyped = false,
   highlightOnType = true,
   holdFirstArrow = true,
+  tabPicksTyped = false,
+  keyOpenTyped = true,
   chosenAsPlaceholder = true,
   hoverHighlight = true,
 }: {
@@ -88,6 +90,16 @@ export function useCombobox({
    */
   holdFirstArrow?: boolean;
   /**
+   * Whether Tab on the typed highlight picks that row. Slack's multi-select dialog does, and the
+   * next Tab leaves the field (`contexts/multi_static_select/accessory@dialog-tab`).
+   */
+  tabPicksTyped?: boolean;
+  /**
+   * Whether a list opened by the keyboard starts on the typed highlight. Slack's multi-select
+   * with a pick already made opens on a keyboard-highlighted row instead.
+   */
+  keyOpenTyped?: boolean;
+  /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
    */
@@ -111,9 +123,9 @@ export function useCombobox({
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
   useEffect(() => {
-    if (open) setTyped(!pointerOpen.current || clickedTyped);
+    if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
     else pointerOpen.current = false;
-  }, [open, clickedTyped]);
+  }, [open, clickedTyped, keyOpenTyped]);
 
   function setOpen(next: boolean) {
     setOpenState(next);
@@ -138,6 +150,14 @@ export function useCombobox({
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.key === "Tab") {
+      if (open && tabPicksTyped && typed && count > 0 && !e.shiftKey) {
+        // Tab from the typed highlight, which sits on the first row until a key moves it, picks
+        // that row and leaves focus where it is.
+        e.preventDefault();
+        onChoose(nav.active >= 0 ? nav.active : 0);
+        setOpen(false);
+        return;
+      }
       if (open) setOpen(false);
       return;
     }
@@ -177,7 +197,10 @@ export function useCombobox({
       "aria-autocomplete": "list" as const,
       "aria-expanded": open,
       "aria-controls": open ? listId : undefined,
-      "aria-activedescendant": open && nav.active >= 0 ? optionId(nav.active) : undefined,
+      // The typed highlight is a grey row, not Slack's active option: it names none until an arrow
+      // key (or the pointer) makes the highlight the keyboard's.
+      "aria-activedescendant":
+        open && nav.active >= 0 && !(typedHighlight && typed) ? optionId(nav.active) : undefined,
       "aria-label": label,
       // While open, the chosen value stays visible as the placeholder until something is typed.
       placeholder: open && chosenAsPlaceholder ? (display ?? placeholder) : placeholder,

@@ -82,7 +82,8 @@
       root: "#sbk-render",
       popovers: ".sbk-popover, .sbk-confirm, .sbk-select-dialog, .sbk-chart-table",
       dialogs: '[role="dialog"], [role="alertdialog"]',
-      activeOption: "[data-active]",
+      // The typed highlight is Slack's `--pseudo-active`, which `--active` leaves out.
+      activeOption: "[data-active]:not([data-typed])",
       kinds: {
         button: ".sbk-button",
         overflow: ".sbk-overflow__button",

@@ -1045,6 +1045,31 @@ describe("<Select> list states", () => {
     expect([Boolean(alpha), alpha?.hasAttribute("data-typed")]).toEqual([true, false]);
   });
 
+  // Block Kit Builder: the typed (grey) row is Slack's `--pseudo-active`, not its active option.
+  it("names no active option while the typed highlight is showing", () => {
+    render(
+      <BlockKitProvider>
+        <Select
+          element={
+            {
+              ...static3,
+              type: "multi_static_select",
+              options: [opt("a", "Alpha"), opt("b", "Bravo")],
+            } as unknown as SelectElement
+          }
+          blockId="b1"
+        />
+      </BlockKitProvider>,
+    );
+    const control = screen.getByRole("combobox");
+    fireEvent.click(control, { detail: 1 });
+    expect(control.getAttribute("aria-activedescendant")).toBeNull();
+    fireEvent.keyDown(control, { key: "ArrowDown" });
+    expect(control.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: /Alpha/ }).id,
+    );
+  });
+
   it("separates option groups with a divider", () => {
     const input = renderSelect({
       ...static3,
