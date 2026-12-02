@@ -601,8 +601,8 @@
   },
   "catalog/agents/message-feedback@focus-feedback-1+mobile+dark": {
     "payload": "244eeeb7db99806f921e82725cd66dc5d952ce698fdc3118a48fe83f4e7d0e3d",
-    "reference": "bf44b17bc26a98055ef79426397fbe217a3d1d769dce1518a8a48cd9d2071298",
-    "captured": "2026-12-02"
+    "reference": "6cdc654f2748baa2a38475dbdeb446779b8c6d517562e711db53652c43e39dc2",
+    "captured": "2026-11-16"
   },
   "catalog/agents/message-feedback@focus-icon-1": {
     "payload": "244eeeb7db99806f921e82725cd66dc5d952ce698fdc3118a48fe83f4e7d0e3d",
@@ -1301,8 +1301,8 @@
   },
   "catalog/card-and-carousel/carousel@focus-arrow-1": {
     "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
-    "reference": "93b2d5648cbdc48d14ba4041df138bb0f45d0e5f2b9b2c5790d9d705aefd46af",
-    "captured": "2026-12-02"
+    "reference": "9a7768a2892103ba33d472c89c9842d586bef59f80c773534f89807e32df2f56",
+    "captured": "2026-11-16"
   },
   "catalog/card-and-carousel/carousel@focus-arrow-2+dark": {
     "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
@@ -6956,8 +6956,8 @@
   },
   "extra/fidelity/multi-external-select/empty@hover-field-1+dark": {
     "payload": "8d2901f6e357a0c26cae5e09c7f28078ef6e63f076cddd6d3eece14ed67d155c",
-    "reference": "c404ca7fde3ccb10f19ebfe78d05ecb86b0f00350f3af395ee9e8d39fb58385a",
-    "captured": "2026-12-02"
+    "reference": "c36e71722c071cbfc8733261a7ffd90b5cf27111eb233996175ab83a057adfc0",
+    "captured": "2026-11-16"
   },
   "extra/fidelity/multi-external-select/empty@hover-field-1+mobile": {
     "payload": "8d2901f6e357a0c26cae5e09c7f28078ef6e63f076cddd6d3eece14ed67d155c",
@@ -7911,8 +7911,8 @@
   },
   "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": {
     "payload": "a6df72dc3bce92db7659849235a3513b308316c3e7b8df189fe9d56e23882af0",
-    "reference": "d27766e0972b2a8af55353bcf84a525e7064802c2500c4b3b60e47275f188f8c",
-    "captured": "2026-12-02"
+    "reference": "3e7208f8fe5cfb9a361100169fd448b99ecba847d8bf13eb332bff670b5063ab",
+    "captured": "2026-11-19"
   },
   "extra/fidelity/rich-text-list-record/default@mobile": {
     "payload": "a6df72dc3bce92db7659849235a3513b308316c3e7b8df189fe9d56e23882af0",
