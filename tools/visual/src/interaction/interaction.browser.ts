@@ -3080,6 +3080,7 @@ describe.each(engines)("%s", (engine) => {
           // Bars are in series order, then category order: Wednesday's first bar is the third.
           const at = await center(page, ".sbk-chart__bar", 2);
           await page.mouse.move(at.x, at.y);
+          await settle(page);
           const bars = await paint(page, ".sbk-chart__bar", "fill");
           const pointer = await page.locator(".sbk-chart__pointer").evaluate((el) => ({
             stroke: getComputedStyle(el).stroke,
@@ -3109,6 +3110,7 @@ describe.each(engines)("%s", (engine) => {
           const box = (await page.locator(".sbk-chart__svg").boundingBox())!;
           // Just right of the middle of the plot: Wednesday is the nearest of five categories.
           await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.9);
+          await settle(page);
           expect({
             lines: await paint(page, ".sbk-chart__line", "stroke"),
             pointer: await page.locator(".sbk-chart__pointer").count(),
@@ -3120,6 +3122,7 @@ describe.each(engines)("%s", (engine) => {
           const page = await harness.open(await chart("area-multi-series", theme));
           const box = (await page.locator(".sbk-chart__svg").boundingBox())!;
           await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.9);
+          await settle(page);
           expect({
             lines: await paint(page, ".sbk-chart__line", "stroke"),
             pointer: await page.locator(".sbk-chart__pointer").count(),
