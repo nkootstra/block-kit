@@ -75,9 +75,6 @@ export function SelectDialog({
     // As in Slack, a click opens the list with nothing highlighted; ArrowDown highlights the first.
     clickedIndex: -1,
     hoverHighlight: false,
-    // The list opens on focus and keeps the typed highlight, so a Tab picks the first row.
-    clickedTyped: true,
-    tabPicksTyped: true,
     onChoose: (i) => {
       const option = rows[i];
       if (option) toggle(option);
