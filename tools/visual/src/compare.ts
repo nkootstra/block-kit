@@ -470,10 +470,35 @@ for (const name of names) {
   if (icon) url.searchParams.set("icon", icon.replace(/&amp;/g, "&"));
   const listed = directoryOrder(
     await refPage.evaluate(() =>
-      [...document.querySelectorAll('[role="option"]')].map((o) => ({
-        text: o.textContent ?? "",
-        locked: !!o.querySelector('[data-qa="lock"]'),
-      })),
+      [...document.querySelectorAll('[role="option"]')].map((o) => {
+        const text = o.textContent ?? "";
+        const nameEl = o.querySelector('[data-qa="member_name"]');
+        const presence = o
+          .querySelector('[data-qa="presence_indicator"]')
+          ?.getAttribute("data-qa-type");
+        const name = nameEl?.childNodes[0]?.textContent?.trim() ?? "";
+        const extra = [...(nameEl?.querySelectorAll("span") ?? [])]
+          .map((e) => e.textContent?.trim() ?? "")
+          .find((t) => t && t !== "(you)");
+        return {
+          text,
+          locked: !!o.querySelector('[data-qa="lock"]'),
+          member: nameEl
+            ? {
+                you: /\(you\)/.test(nameEl.textContent ?? ""),
+                badge: extra,
+                real: name !== "" && text.split(name).length > 2,
+                presence: presence?.includes("dnd")
+                  ? ("dnd" as const)
+                  : presence?.includes("slackbot")
+                    ? ("slackbot" as const)
+                    : presence?.includes("member")
+                      ? ("active" as const)
+                      : undefined,
+              }
+            : undefined,
+        };
+      }),
     ),
   );
   if (listed.length > 0) url.searchParams.set("directory", listed.join(","));

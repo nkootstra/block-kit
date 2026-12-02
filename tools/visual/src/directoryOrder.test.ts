@@ -20,4 +20,30 @@ describe("directoryOrder", () => {
       "channel-one",
     ]);
   });
+
+  test("carries what a member's row shows as flags", () => {
+    expect(
+      directoryOrder([
+        {
+          text: "User One(you)",
+          locked: false,
+          member: { you: true, real: false, presence: "dnd" },
+        },
+        {
+          text: "User TwoAGENT",
+          locked: false,
+          member: { you: false, badge: "AGENT", real: false, presence: "active" },
+        },
+        {
+          text: "User ThreeUser Three",
+          locked: false,
+          member: { you: false, real: true, presence: "slackbot" },
+        },
+      ]),
+    ).toEqual([
+      "User One:you:presence=dnd",
+      "User Two:badge=AGENT:presence=active",
+      "User Three:real:presence=slackbot",
+    ]);
+  });
 });
