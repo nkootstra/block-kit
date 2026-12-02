@@ -354,7 +354,7 @@ a.sbk-mention {
 .sbk-mention--broadcast {
   color: var(--sbk-broadcast-text);
   background: var(--sbk-broadcast-bg);
-  border-radius: 3px;
+  border-radius: 2px;
   padding: 1px 2px;
   font-weight: 700;
 }
@@ -363,7 +363,7 @@ a.sbk-mention {
   display: inline;
   color: var(--sbk-mention-private-text);
   background: var(--sbk-mention-private-bg);
-  border-radius: 3px;
+  border-radius: 2px;
   padding: 0 2px 1px 0;
 }
 
