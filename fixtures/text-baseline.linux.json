@@ -649,12 +649,8 @@
   "catalog/rich-text/kitchen-sink@focus-copy-1+dark": [
     "x|Copy|0"
   ],
-  "catalog/rich-text/kitchen-sink@focus-copy-1+mobile": [
-    "x|Copy|0"
-  ],
-  "catalog/rich-text/kitchen-sink@focus-copy-1+mobile+dark": [
-    "x|Copy|0"
-  ],
+  "catalog/rich-text/kitchen-sink@focus-copy-1+mobile": [],
+  "catalog/rich-text/kitchen-sink@focus-copy-1+mobile+dark": [],
   "catalog/rich-text/kitchen-sink@full": [],
   "catalog/rich-text/kitchen-sink@hover-copy-1": [
     "x|Copy|0"
@@ -662,12 +658,8 @@
   "catalog/rich-text/kitchen-sink@hover-copy-1+dark": [
     "x|Copy|0"
   ],
-  "catalog/rich-text/kitchen-sink@hover-copy-1+mobile": [
-    "x|Copy|0"
-  ],
-  "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": [
-    "x|Copy|0"
-  ],
+  "catalog/rich-text/kitchen-sink@hover-copy-1+mobile": [],
+  "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": [],
   "catalog/rich-text/kitchen-sink@mobile": [],
   "catalog/rich-text/kitchen-sink@mobile+dark": [],
   "catalog/rich-text/kitchen-sink@mobile+full": [],
