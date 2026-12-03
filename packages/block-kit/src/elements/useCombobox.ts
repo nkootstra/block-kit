@@ -34,6 +34,7 @@ export function useCombobox({
   highlightOnType = true,
   holdFirstArrow = true,
   keyOpenTyped = true,
+  tabPicks = false,
   chosenAsPlaceholder = true,
   hoverHighlight = true,
 }: {
@@ -94,6 +95,11 @@ export function useCombobox({
    */
   keyOpenTyped?: boolean;
   /**
+   * Whether Tab with a highlighted row picks it and closes the list, leaving the focus where it
+   * is. Slack's selection dialog does (`contexts/multi_static_select/accessory@dialog-tab`).
+   */
+  tabPicks?: boolean;
+  /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
    */
@@ -144,6 +150,12 @@ export function useCombobox({
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.key === "Tab") {
+      if (tabPicks && open && !e.shiftKey && nav.active >= 0) {
+        e.preventDefault();
+        onChoose(nav.active);
+        setOpen(false);
+        return;
+      }
       if (open) setOpen(false);
       return;
     }

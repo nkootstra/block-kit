@@ -75,6 +75,8 @@ export function SelectDialog({
     // As in Slack, a click opens the list with nothing highlighted; ArrowDown highlights the first.
     clickedIndex: -1,
     hoverHighlight: false,
+    typedHighlight: true,
+    tabPicks: true,
     onChoose: (i) => {
       const option = rows[i];
       if (option) toggle(option);
@@ -88,6 +90,9 @@ export function SelectDialog({
       : undefined,
     listRef,
   });
+
+  // Set by a press on the field, so its focus event opens the list as a click does.
+  const pressed = useRef(false);
 
   // Focus moves to the dialog once, when it opens. Slack focuses the dialog rather than its field,
   // so the field opens at rest (no focus ring) and Tab moves into it.
@@ -179,9 +184,17 @@ export function SelectDialog({
             )}
             <input
               {...combo.inputProps(undefined, placeholder)}
-              // Slack's field opens its list when it takes the focus, with nothing highlighted.
+              // Slack's field opens its list when it takes the focus: a press leaves nothing
+              // highlighted, and Tab greys the first row, which the next Tab picks.
+              onPointerDown={() => {
+                pressed.current = true;
+              }}
               onFocus={() => {
-                if (!combo.open) combo.openAsClicked();
+                const byPress = pressed.current;
+                pressed.current = false;
+                if (combo.open) return;
+                if (byPress) combo.openAsClicked();
+                else combo.setOpen(true);
               }}
               placeholder=""
               className="sbk-select-dialog__input"
@@ -209,6 +222,7 @@ export function SelectDialog({
                     role="option"
                     aria-selected={chosen(option)}
                     className={`sbk-select__option${chosen(option) ? " sbk-select__option--selected" : ""}`}
+                    data-typed={(combo.typed && combo.active === i) || undefined}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => toggle(option)}
                     {...combo.optionProps(i)}
@@ -216,6 +230,11 @@ export function SelectDialog({
                     <span className="sbk-select__option-text">
                       <Text text={option.text} />
                     </span>
+                    {combo.typed && combo.active === i && (
+                      <span className="sbk-select__shortcut" aria-hidden="true">
+                        <span className="sbk-select__keycap">Enter</span>
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>

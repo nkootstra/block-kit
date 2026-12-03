@@ -183,6 +183,19 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.getByRole("listbox")).toBeTruthy();
   });
 
+  // `contexts/multi_static_select/accessory@dialog-tab`: Tab onto the field opens its list on a
+  // greyed first row, and the next Tab picks that row and closes the list.
+  it("picks the greyed first row on Tab", async () => {
+    renderAccessory();
+    await act(async () => fireEvent.click(trigger()));
+    const field = within(dialog()).getByRole("combobox");
+    await act(async () => fireEvent.focus(field));
+    expect(screen.getByRole("option", { name: /Alpha/ }).hasAttribute("data-typed")).toBe(true);
+    await keyDownAsync(field, "Tab");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(within(dialog()).getByText("Alpha")).toBeTruthy();
+  });
+
   it("leaves a hovered row unhighlighted, as Slack's dialog list does", async () => {
     renderAccessory();
     fireEvent.click(trigger());
