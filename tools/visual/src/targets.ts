@@ -97,9 +97,10 @@ export const SLACK: Record<Kind, string> = {
   radio: "input.c-input_radio",
   // Plain text, number, email and URL inputs, single or multiline. Only the plain text input carries
   // a p-block_kit_ class; the number input has its own data-qa, and the email and URL inputs are bare
-  // c-input_text inputs of their type (a date picker's input is type text).
+  // c-input_text inputs of their type (a date picker's input is type text). In a modal the Builder
+  // no longer gives the plain text input a p-block_kit_ class, so a modal's own are matched by class.
   input:
-    'input[class*="p-block_kit_"][class*="_input_element"], textarea[class*="p-block_kit_"], input[data-qa="block-kit-number-input-element"], input.c-input_text[type="email"], input.c-input_text[type="url"]',
+    'input[class*="p-block_kit_"][class*="_input_element"], textarea[class*="p-block_kit_"], input[data-qa="block-kit-number-input-element"], input.c-input_text[type="email"], input.c-input_text[type="url"], .p-bkb_preview_modal input.c-input_text:not(.c-select_input):not(.c-date_picker_input):not([role="combobox"]), .p-bkb_preview_modal textarea.c-input_textarea',
   submit: ".p-bkb_preview_modal__submit",
   cancel: ".p-bkb_preview_modal__cancel",
   // A mrkdwn, rich text or markdown link; not an image's link or an icon button drawn as a link.

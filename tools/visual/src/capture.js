@@ -271,7 +271,7 @@ async ({
     checkbox: "input.c-input_checkbox",
     radio: "input.c-input_radio",
     input:
-      'input[class*="p-block_kit_"][class*="_input_element"], textarea[class*="p-block_kit_"], input[data-qa="block-kit-number-input-element"], input.c-input_text[type="email"], input.c-input_text[type="url"]',
+      'input[class*="p-block_kit_"][class*="_input_element"], textarea[class*="p-block_kit_"], input[data-qa="block-kit-number-input-element"], input.c-input_text[type="email"], input.c-input_text[type="url"], .p-bkb_preview_modal input.c-input_text:not(.c-select_input):not(.c-date_picker_input):not([role="combobox"]), .p-bkb_preview_modal textarea.c-input_textarea',
     submit: ".p-bkb_preview_modal__submit",
     cancel: ".p-bkb_preview_modal__cancel",
     link: "a.c-link.c-link--underline, .p-rich_text_section a.c-link",
