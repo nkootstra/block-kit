@@ -712,7 +712,7 @@ function classifyCell(
  * modal's `submit_disabled` and a chart menu's Copy as image item.
  */
 const DISABLED_APPLIES = new Set(["modal-frame", "data_visualization"]);
-export const NOT_APPLICABLE_DISABLED = "Block Kit can't disable elements (maintainer decision)";
+const NOT_APPLICABLE_DISABLED = "Block Kit can't disable elements (maintainer decision)";
 
 export function notApplicable(component: Component, state: Cell["state"]): string | undefined {
   if (state === "disabled" && !DISABLED_APPLIES.has(component.id)) return NOT_APPLICABLE_DISABLED;
@@ -723,7 +723,7 @@ export function notApplicable(component: Component, state: Cell["state"]): strin
  * What the verification session showed Block Kit Builder never renders, so no capture of it
  * records Slack's fact: only the real Slack client does.
  */
-export const BUILDER_NEVER = {
+const BUILDER_NEVER = {
   validation:
     "Block Kit Builder doesn't validate a modal: Submit sends view_submission with required fields empty and shows no errors (verification session); only the real Slack client does",
   toolbar:
@@ -788,7 +788,7 @@ function notApplicableAt(component: Component, cell: CellKey): string | undefine
 }
 
 /** Adds the states Builder's stylesheets reveal to each component's own. */
-export function withDiscoveredStates(components: Component[], discovery: Discovery): Component[] {
+function withDiscoveredStates(components: Component[], discovery: Discovery): Component[] {
   return components.map((c) => {
     const found = discovery.byComponent.get(c.id);
     if (!found) return c;
@@ -1020,7 +1020,7 @@ export function batches(inventory: Inventory, components: Component[]): Batch[] 
  * The surface a cell is captured on: a modal for validation and view payloads, otherwise a message
  * when the component goes in one (the Builder's default, with the mobile width), else its own.
  */
-export function captureSurface(cell: Cell, report: ComponentReport): Surface {
+function captureSurface(cell: Cell, report: ComponentReport): Surface {
   const modal =
     cell.state === "validation-error" ||
     cell.state === "view_submission" ||

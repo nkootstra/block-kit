@@ -26,7 +26,7 @@ const RAW_TEXT = new Set(["script", "style"]);
  * stripping, so tag-name case, closing-tag spacing or a split tag can't let their content through.
  * A `<` that doesn't open a tag (another `<` comes before its `>`) is text.
  */
-export function textNodes(html: string): string[] {
+function textNodes(html: string): string[] {
   const lower = html.toLowerCase();
   const texts: string[] = [];
   let text = "";
@@ -63,7 +63,7 @@ export function textNodes(html: string): string[] {
 }
 
 /** Every string in a payload. */
-export function payloadStrings(value: unknown, out: string[] = []): string[] {
+function payloadStrings(value: unknown, out: string[] = []): string[] {
   if (typeof value === "string") out.push(value);
   else if (value && typeof value === "object")
     for (const item of Object.values(value)) payloadStrings(item, out);

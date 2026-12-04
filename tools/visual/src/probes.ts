@@ -184,7 +184,7 @@ export async function readProbes(root = FIXTURES): Promise<Map<string, Probe>> {
  * The elements a `{ role }` target can be: the role written down, or the one an element has by its
  * tag. capture.js and the package's payload test carry the same list.
  */
-export const IMPLICIT_ROLES: Record<string, string> = {
+const IMPLICIT_ROLES: Record<string, string> = {
   link: "a[href]",
   button: "button",
   checkbox: 'input[type="checkbox"]',
@@ -192,7 +192,7 @@ export const IMPLICIT_ROLES: Record<string, string> = {
   textbox: 'textarea, input:not([type]), input[type="text"]',
 };
 
-export const roleSelector = (role: string) =>
+const roleSelector = (role: string) =>
   [`[role="${role}"]`, IMPLICIT_ROLES[role]].filter(Boolean).join(", ");
 
 /** Our element for a step's target, on the playground's render page or the interaction harness. */

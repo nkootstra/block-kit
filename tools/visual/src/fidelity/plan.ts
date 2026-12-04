@@ -904,7 +904,7 @@ export function capturePlan(
     }
     if (!planned) {
       unplanned.push(cell);
-      if (found.length > 0) recordedOnly.add(cellKey(cell));
+      recordedOnly.add(cellKey(cell));
     }
   }
 

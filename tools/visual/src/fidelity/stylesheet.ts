@@ -17,7 +17,7 @@
  * nothing is reported, as out of scope with a reason (Slack client UI that isn't Block Kit) or as
  * unmapped for review, never dropped.
  */
-import { type FactKind, STATES, type StateId, type Width } from "./axes";
+import type { FactKind, StateId, Width } from "./axes";
 
 export interface DiscoveryRule {
   selector: string;
@@ -648,6 +648,3 @@ export function discover(rules: DiscoveryRule[], known: Set<string>): Discovery 
     rules: totals,
   };
 }
-
-/** Whether a string is one of the inventory's states. */
-export const isState = (s: string): s is StateId => (STATES as readonly string[]).includes(s);

@@ -244,7 +244,7 @@ function summary(report: DriftReport): string {
   ].join(", ");
 }
 
-export function formatText(report: DriftReport): string {
+function formatText(report: DriftReport): string {
   const lines: string[] = [];
   for (const { name, captured, changes } of report.drifted) {
     lines.push(`drifted   ${name} (captured ${captured})`);
