@@ -44,6 +44,8 @@ import { Glob } from "bun";
 import type { ElementHandle, Page } from "playwright";
 import { parseInputState } from "./names";
 import { findTarget, OURS, ourRoot, parseTarget } from "./targets";
+import { option, PLAYGROUND, positional } from "./args";
+import { FIXTURES } from "./paths";
 
 export type TargetSpec = string | { role: string; name: string };
 export type Step =
@@ -82,7 +84,6 @@ export interface Behaviour {
   changed?: boolean;
 }
 
-const FIXTURES = join(import.meta.dir, "../../../fixtures");
 const LABEL = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Interactions every fixture can have; a snapshot step's label can't reuse one. */
 const RESERVED = new Set(["open", "confirm", "dialog", "submit-errors", "scrolled-end"]);
@@ -396,8 +397,8 @@ export function describeStep(step: Step | undefined): string {
 if (import.meta.main) {
   const { chromium } = await import("playwright");
   const args = process.argv.slice(2);
-  const base = args.find((a) => a.startsWith("--base="))?.slice(7) ?? "http://localhost:5180";
-  const prefixes = args.filter((a) => !a.startsWith("--"));
+  const base = option(args, "base") ?? PLAYGROUND;
+  const prefixes = positional(args);
   const browser = await chromium.launch();
   const page = await browser.newPage({
     viewport: { width: 1200, height: 900 },

@@ -16,15 +16,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { prepareReferences, readCaptureFile } from "./captured";
-import {
-  FIXTURES,
-  hashPayload,
-  payloadName,
-  readLock,
-  readPayloads,
-  sha256,
-  writeLock,
-} from "./lock";
+import { hashPayload, payloadName, readLock, readPayloads, sha256, writeLock } from "./lock";
 import {
   isRecordingName,
   lastAction,
@@ -33,6 +25,7 @@ import {
   redactor,
 } from "./recordings";
 import { readRedactions } from "./redact";
+import { FIXTURES } from "./paths";
 
 const source = process.argv[2];
 const redactions = await readRedactions();

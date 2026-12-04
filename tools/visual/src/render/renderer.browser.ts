@@ -1,16 +1,16 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { PNG } from "pngjs";
 import { createRenderer, type Renderer } from "./renderer";
+import { FIXTURES, PACKAGE } from "../paths";
 
-const ROOT = resolve(import.meta.dir, "../../../..");
-const fixture = (name: string) => Bun.file(join(ROOT, `fixtures/${name}.json`)).text();
+const fixture = (name: string) => Bun.file(join(FIXTURES, `${name}.json`)).text();
 const approval = await fixture("message/approval");
 
 let renderer: Renderer;
 beforeAll(async () => {
-  renderer = await createRenderer(join(ROOT, "packages/block-kit"));
+  renderer = await createRenderer(PACKAGE);
 });
 afterAll(() => renderer.close());
 
@@ -35,7 +35,7 @@ describe("renderer", () => {
   });
 
   it("keeps the light theme light on a system set to dark mode", async () => {
-    const dark = await createRenderer(join(ROOT, "packages/block-kit"), {
+    const dark = await createRenderer(PACKAGE, {
       systemColorScheme: "dark",
     });
     try {
@@ -100,7 +100,7 @@ describe("renderer", () => {
     // Every renderer in a process gets the same answer for a URL (compare.ts renders the base and
     // the head with two of them), however the server's answer changes in between.
     it("gives two renderers the same answer, fetched once", async () => {
-      const other = await createRenderer(join(ROOT, "packages/block-kit"));
+      const other = await createRenderer(PACKAGE);
       try {
         const first = await renderer.render(imageBlock("changing"), "light");
         const second = await other.render(imageBlock("changing"), "light");

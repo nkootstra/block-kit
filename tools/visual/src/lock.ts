@@ -4,14 +4,14 @@
  * a normalize rule rewrites one; verify() then tells a snapshot that still shows its payload apart
  * from one whose payload changed since (stale) or whose HTML was edited by hand.
  */
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { Glob } from "bun";
 import { metaJson } from "./meta";
 import { isReferenceName, parseReferenceName } from "./names";
 import { leaks } from "./redact";
 import { fixtureSentences, foreignState, foreignText, missingText } from "./stale";
+import { FIXTURES } from "./paths";
 
-export const FIXTURES = resolve(import.meta.dir, "../../../fixtures");
 export const LOCK = join(FIXTURES, "references.lock.json");
 
 export interface LockEntry {

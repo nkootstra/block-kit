@@ -2,16 +2,16 @@
 // snapshot.js freezes the Builder preview into a reference. These cases build small pages the way
 // Slack lays them out, snapshot them, replay the snapshot and check it lays out like the original.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { collectTextRuns } from "./collectTextRuns";
 import { createHarness, type Harness, settle } from "./interaction/harness";
 import { metaJson } from "./meta";
+import { FIXTURES } from "./paths";
 
 setDefaultTimeout(30_000);
 
 const SNAPSHOT = await Bun.file(join(import.meta.dir, "snapshot.js")).text();
-const ROOT = resolve(import.meta.dir, "../../..");
 
 let browser: Browser;
 let page: Page;
@@ -272,7 +272,7 @@ describe("snapshot.js", () => {
     "extra/rich-text/mentions-and-styles",
   ]) {
     it(`replays ${name} with every box where it was`, async () => {
-      const json = JSON.parse(await Bun.file(join(ROOT, `fixtures/${name}.json`)).text());
+      const json = JSON.parse(await Bun.file(join(FIXTURES, `${name}.json`)).text());
       const mount = Array.isArray(json)
         ? { blocks: json }
         : json.type === "modal" || json.type === "home"

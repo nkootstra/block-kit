@@ -1,11 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { join } from "node:path";
 import { Glob } from "bun";
 import { parseReferenceName } from "./names";
 import { readProbes, type Step } from "./probes";
 import { calendarDayName, OPEN_STATES, STATES, stateFor } from "./states";
-
-const FIXTURES = join(import.meta.dir, "../../../fixtures");
+import { FIXTURES } from "./paths";
 
 /** Whether a probe snapshot taken after `steps` keeps the pointer where they left it. */
 const keeps = (steps: Step[]) =>

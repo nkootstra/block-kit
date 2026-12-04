@@ -20,6 +20,7 @@ import { hashPayload, type Lock, readLock, readPayloads, readReferences } from "
 import { META_SCRIPT, readMeta } from "./meta";
 import type { CaptureFile } from "./recordings";
 import { readRedactions } from "./redact";
+import { positional } from "./args";
 
 export interface Drifted {
   name: string;
@@ -308,7 +309,7 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const flag = (name: string) =>
     args.filter((a) => a.startsWith(`--${name}=`)).map((a) => a.slice(name.length + 3));
-  const source = args.find((a) => !a.startsWith("--"));
+  const source = positional(args)[0];
   const [capture, redactions, lock, references, payloads] = await Promise.all([
     readCaptureFile(source),
     readRedactions(),

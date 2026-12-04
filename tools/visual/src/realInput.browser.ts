@@ -14,6 +14,7 @@ import { observeOurs, replay } from "./probes";
 import { diffStateStyles, ourStateStyles } from "./stateStyles";
 import { ourTarget, stateFor } from "./states";
 import { findTarget, parseTarget, SLACK } from "./targets";
+import { FIXTURES } from "./paths";
 
 setDefaultTimeout(30_000);
 
@@ -1414,7 +1415,6 @@ describe("capture.js fixes from the third Builder run", () => {
 });
 
 describe("Slack's controls by address, in the captured references", () => {
-  const FIXTURES = join(import.meta.dir, "../../../fixtures");
   /** The `address` control in a reference, as capture.js finds it: its tag, input type and text. */
   async function control(reference: string, address: string) {
     const page = await browser.newPage();

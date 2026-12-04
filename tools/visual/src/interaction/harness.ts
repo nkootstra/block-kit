@@ -1,8 +1,9 @@
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { type Browser, type BrowserType, chromium, firefox, type Page, webkit } from "playwright";
 import { inlineFonts } from "../render/fonts";
 import { bundle } from "../render/renderer";
 import { routeSamples } from "../samples";
+import { PACKAGE } from "../paths";
 
 /** What to draw: a message's blocks, or a modal or Home tab view. */
 export interface Mount {
@@ -27,15 +28,12 @@ export interface Mount {
 export const ENGINES = { chromium, firefox, webkit } satisfies Record<string, BrowserType>;
 export type Engine = keyof typeof ENGINES;
 
-const ROOT = resolve(import.meta.dir, "../../../..");
-const LIB = join(ROOT, "packages/block-kit");
-
 let assets: Promise<[string, string]> | undefined;
 /** The library, React and the fonts in one script and one stylesheet, built once per process. */
 function pageAssets() {
   assets ??= Promise.all([
-    bundle(join(import.meta.dir, "page.tsx"), LIB),
-    bundle(join(import.meta.dir, "../render/page.css"), LIB).then(inlineFonts),
+    bundle(join(import.meta.dir, "page.tsx"), PACKAGE),
+    bundle(join(import.meta.dir, "../render/page.css"), PACKAGE).then(inlineFonts),
   ]);
   return assets;
 }

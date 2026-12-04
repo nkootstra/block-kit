@@ -27,8 +27,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Glob } from "bun";
-import { FIXTURES, readPayloads, readReferences } from "./lock";
+import { readPayloads, readReferences } from "./lock";
 import { KIND_OF_ELEMENT, KINDS } from "./targets";
+import { FIXTURES } from "./paths";
 
 export const OPENS =
   /^(multi_)?(static|external|users|conversations|channels)_select$|^(datepicker|timepicker|datetimepicker|overflow)$/;

@@ -3,15 +3,14 @@
 // The visual comparison, the renderer and the interaction harness show sample images
 // (cdn.block-kit.dev/samples/) from their committed copies, so CI never needs the network for them.
 import { afterAll, afterEach, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
-import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { createHarness, type Harness } from "./interaction/harness";
 import { createRenderer } from "./render/renderer";
 import { routeSamples } from "./samples";
+import { PACKAGE } from "./paths";
 
 setDefaultTimeout(30_000);
 
-const ROOT = resolve(import.meta.dir, "../../..");
 const LAKE = "https://cdn.block-kit.dev/samples/mountain-lake.d12ac6fc.jpg"; // 400 x 300
 const MISSING = "https://cdn.block-kit.dev/samples/missing.00000000.jpg";
 
@@ -85,7 +84,7 @@ describe("the renderer", () => {
       fetched.push(String(input instanceof Request ? input.url : input));
       return realFetch(input, init);
     }) as typeof fetch;
-    const renderer = await createRenderer(join(ROOT, "packages/block-kit"));
+    const renderer = await createRenderer(PACKAGE);
     try {
       await renderer.render(JSON.stringify({ blocks: [imageBlock(LAKE)] }), "light");
     } finally {
