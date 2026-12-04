@@ -24,6 +24,7 @@ import {
   VARIES,
   type Width,
   WIDTHS,
+  PAYLOAD_STATES,
 } from "./axes";
 import { behaviourEvidence, type ReferenceMeta, referenceEvidence } from "./captures";
 import { type Component, surfaceOf } from "./components";
@@ -284,7 +285,7 @@ const TOGGLES: Record<string, string[]> = {
 };
 
 /** The element type a payload recording's first action reports, e.g. "timepicker". */
-function pickedIn(recording: unknown): string | undefined {
+export function pickedIn(recording: unknown): string | undefined {
   const type = (recording as { actions?: { type?: unknown }[] } | undefined)?.actions?.[0]?.type;
   return typeof type === "string" ? type : undefined;
 }
@@ -337,7 +338,7 @@ export function cellsOf(c: Component): CellKey[] {
   return cells;
 }
 
-const key = (c: Pick<Cell, "component" | "state" | "theme" | "width" | "fact">) =>
+export const cellKey = (c: Pick<Cell, "component" | "state" | "theme" | "width" | "fact">) =>
   `${c.component}|${c.state}|${c.theme}|${c.width}|${c.fact}`;
 
 /** What each fact kind's evidence is, cell by cell. */
@@ -347,7 +348,7 @@ function evidence(components: Component[], sources: Sources, hits: Map<string, H
     cell: Pick<Cell, "component" | "state" | "theme" | "width" | "fact">,
     what: string,
   ) => {
-    const k = key(cell);
+    const k = cellKey(cell);
     if (!found.has(k)) found.set(k, new Set());
     found.get(k)!.add(what);
   };
@@ -523,15 +524,7 @@ export function fixtureInteraction(c: Component, state: StateId): string | undef
 }
 
 const INTERACTION_STATES = new Set<StateId>(["hover", "focus-visible", "pressed"]);
-const PAYLOAD_DRIVEN = new Set<StateId>([
-  "default",
-  "empty",
-  "initial-value",
-  "long-content",
-  "many-items",
-  "mixed",
-  "disabled",
-]);
+const PAYLOAD_DRIVEN = new Set<StateId>([...PAYLOAD_STATES, "disabled"]);
 
 /** How an uncovered cell can be captured (see Capture). */
 export function classify(
@@ -852,7 +845,7 @@ export function buildInventory(curated: Component[], sources: Sources): Inventor
   for (const c of components) {
     const curatedStates = curatedOf(c.id).states;
     for (const cell of cellsOf(c)) {
-      const all = [...(found.get(key(cell)) ?? [])].toSorted();
+      const all = [...(found.get(cellKey(cell)) ?? [])].toSorted();
       const value = (4 - c.tier) * STATE_WEIGHT[cell.state];
       const na = notApplicable(c, cell.state) ?? notApplicableAt(curatedOf(c.id), cell);
       const rules = rulesFor(discovery?.byComponent.get(c.id)?.get(cell.state as StateId), cell);

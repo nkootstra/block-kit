@@ -5,14 +5,14 @@
  * `@submit-errors`, and behaviour recordings (probes.ts). Pure, so it can be tested on small
  * inputs; generate.ts reads the metas and recordings.
  */
-import { objects } from "../coverage";
+import { MULTI_SELECT, objects } from "../coverage";
 import { metaJson } from "../meta";
 import type { InputState } from "../names";
 import { parseInputState, parseReferenceName } from "../names";
 import type { Behaviour, Step } from "../probes";
 import { KIND_OF_ELEMENT, type Kind, parseTarget } from "../targets";
 import type { FactKind, StateId, Theme, Width } from "./axes";
-import type { Component } from "./components";
+import { BLOCK_KEYS, type Component } from "./components";
 
 type Obj = Record<string, unknown>;
 
@@ -242,7 +242,6 @@ const ENTITIES = new Set([
 ]);
 /** An emoji shortcode: `:name:` with a letter or a sign in it (`:+1:`), so a time's `:30:` isn't one. */
 const SHORTCODE = /:[a-z0-9_+-]*[a-z+-][a-z0-9_+-]*:/g;
-const BLOCK_KEYS = new Set([undefined, "blocks", "child_blocks"]);
 /**
  * mrkdwn's `<@U…>`, `<#C…>`, `<!subteam^…>`, `<!here>`, `<https://…>` and bare URLs (which Slack links
  * too), markdown's `[a](b)`, in the order they appear.
@@ -297,9 +296,7 @@ const componentAt = (payload: unknown, address: string): string | undefined => {
   if (target.kind === "confirm" || target.kind === "deny") {
     const nodes = [...objects(payload)];
     if (nodes.some(([o]) => "confirm" in o)) return "confirm";
-    return nodes.some(
-      ([o, key]) => key === "accessory" && /^multi_.*select$/.test(o.type as string),
-    )
+    return nodes.some(([o, key]) => key === "accessory" && MULTI_SELECT.test(o.type as string))
       ? "select-dialog"
       : undefined;
   }
@@ -326,7 +323,7 @@ const TABLE = "View as table";
 export const opensDialog = (payload: unknown, address: string) => {
   const t = parseTarget(address);
   const c = t && controlNodes(payload)[t.kind]?.[t.index - 1];
-  return c?.key === "accessory" && /^multi_.*select$/.test(String(c.node.type));
+  return c?.key === "accessory" && MULTI_SELECT.test(String(c.node.type));
 };
 
 /** The components a fixture holds that have `state`. */

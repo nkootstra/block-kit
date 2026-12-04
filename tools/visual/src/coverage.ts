@@ -31,6 +31,8 @@ import { readPayloads, readReferences } from "./lock";
 import { KIND_OF_ELEMENT, KINDS } from "./targets";
 import { FIXTURES } from "./paths";
 
+/** Any multi-select; as a section accessory it opens the selection dialog. */
+export const MULTI_SELECT = /^multi_.*select$/;
 export const OPENS =
   /^(multi_)?(static|external|users|conversations|channels)_select$|^(datepicker|timepicker|datetimepicker|overflow)$/;
 /** Blocks whose content can be wider than the preview and scroll sideways. */
@@ -65,7 +67,7 @@ export function expectedStates(payload: unknown): string[] {
   if (all.some(([o]) => OPENS.test(type(o)))) states.push("@open", "@open+dark");
   if (all.some(([o]) => INTERACTIVE.test(type(o)) && "confirm" in o))
     states.push("@confirm", "@confirm+dark");
-  if (all.some(([o, key]) => key === "accessory" && /^multi_.*select$/.test(type(o))))
+  if (all.some(([o, key]) => key === "accessory" && MULTI_SELECT.test(type(o))))
     states.push("@dialog", "@dialog+dark");
   if (all.some(([o]) => WIDE.test(type(o))))
     states.push(

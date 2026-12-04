@@ -12,13 +12,14 @@
  * greedily: the one covering the most valuable uncovered cells first. Within a session, the items
  * capture.js performs itself come first, then those that need real input.
  */
-import { expectedStates, objects } from "../coverage";
+import { expectedStates, MULTI_SELECT, objects, OPENS } from "../coverage";
 import { formatReferenceName, parseReferenceName } from "../names";
 import { type Probe, probeSnapshots, type Step } from "../probes";
 import { STATES } from "../states";
 import { KINDS, LAYER_KINDS, parseTarget, UNFOCUSABLE, UNVERIFIED } from "../targets";
 import {
   type FactKind,
+  PAYLOAD_STATES,
   type PayloadEvent,
   STATES as STATE_IDS,
   type StateId,
@@ -37,10 +38,12 @@ import {
 import { type Component, surfaceOf } from "./components";
 import {
   type Cell,
+  cellKey,
   firstOpener,
   fixtureInteraction,
   type Inventory,
   fidelityDir,
+  pickedIn,
   showsState,
 } from "./inventory";
 
@@ -51,14 +54,6 @@ export const SESSION_SIZE = 25;
 
 /** States capture.js performs itself (states.ts OPEN_STATES); any other waits for a real click. */
 const AUTOMATIC = new Set(["open", "confirm", "dialog"]);
-const PAYLOAD_STATES = new Set<StateId>([
-  "default",
-  "empty",
-  "initial-value",
-  "long-content",
-  "many-items",
-  "mixed",
-]);
 
 /**
  * - `rest`: a plain reference (it also records state styles and scroll containers).
@@ -217,8 +212,6 @@ export function needsFileSubstitute(payload: unknown): boolean {
       Object.values(o).some((v) => typeof v === "string" && v.includes(FILE_PLACEHOLDER)),
   );
 }
-
-const cellKey = (c: Cell) => `${c.component}|${c.state}|${c.theme}|${c.width}|${c.fact}`;
 
 /** The first button and the first section accessory in a payload, in document order. */
 function firsts(payload: unknown) {
@@ -504,8 +497,8 @@ export function pickedTypes(recordings: Map<string, unknown>): Map<string, strin
   const out = new Map<string, string>();
   for (const [name, recording] of recordings) {
     const [fixture, interaction] = name.split("@");
-    const type = (recording as { actions?: { type?: unknown }[] } | undefined)?.actions?.[0]?.type;
-    if (interaction === "pick" && typeof type === "string") out.set(fixture!, type);
+    const type = pickedIn(recording);
+    if (interaction === "pick" && type !== undefined) out.set(fixture!, type);
   }
   return out;
 }
@@ -539,12 +532,7 @@ export function revealSteps(payload: unknown, address: string): Step[] {
  */
 function openerHasChips(payload: unknown): boolean {
   for (const [o] of objects(payload))
-    if (
-      typeof o.type === "string" &&
-      /^(multi_)?(static|external|users|conversations|channels)_select$|^(datepicker|timepicker|datetimepicker|overflow)$/.test(
-        o.type,
-      )
-    )
+    if (typeof o.type === "string" && OPENS.test(o.type))
       return (
         o.type.startsWith("multi_") &&
         Object.keys(o).some(
@@ -1210,7 +1198,7 @@ function snapshotProbes(
     // A section accessory's multi-select opens the selection dialog, whose Cancel and Confirm are
     // the confirm dialog's buttons to Slack and to our addresses (targets.ts).
     const dialog = (controlNodes(payload).field ?? []).findIndex(
-      (c) => c.key === "accessory" && /^multi_.*select$/.test(String(c.node.type)),
+      (c) => c.key === "accessory" && MULTI_SELECT.test(String(c.node.type)),
     );
     if (dialog >= 0 && confirming < 0)
       for (const tabs of [3, 4])
