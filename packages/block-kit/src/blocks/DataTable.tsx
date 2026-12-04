@@ -24,7 +24,7 @@ const PAGE_BUTTONS = 5;
  * the window clamped at both ends (measured in Block Kit Builder on an 8-page table: page 4 shows
  * 2 to 6, page 8 shows 4 to 8).
  */
-export function pageWindow(current: number, total: number): number[] {
+function pageWindow(current: number, total: number): number[] {
   const count = Math.min(PAGE_BUTTONS, total);
   const start = Math.max(0, Math.min(current - Math.floor(PAGE_BUTTONS / 2), total - count));
   return Array.from({ length: count }, (_, i) => start + i);
