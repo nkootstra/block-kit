@@ -15,11 +15,19 @@ describe("control addresses", () => {
   // capture.js and observe.js run pasted into the Builder, without imports, so they carry the
   // selectors themselves.
   it("keeps the selectors the Builder-side scripts carry in step", async () => {
-    const [capture, observe, payloadTest] = await Promise.all([
-      read("capture.js"),
-      read("observe.js"),
-      read("../../../packages/block-kit/src/actionPayloads.test.tsx"),
-    ]);
+    // Only code counts: a selector left behind in a comment isn't one the script uses.
+    const code = (source: string) =>
+      source
+        .split("\n")
+        .filter((line) => !/^\s*(\/\/|\/?\*)/.test(line))
+        .join("\n");
+    const [capture, observe, payloadTest] = (
+      await Promise.all([
+        read("capture.js"),
+        read("observe.js"),
+        read("../../../packages/block-kit/src/actionPayloads.test.tsx"),
+      ])
+    ).map(code) as [string, string, string];
     const literal = (selector: string) => JSON.stringify(selector).slice(1, -1);
     for (const kind of KINDS) {
       for (const source of [capture, observe]) {
