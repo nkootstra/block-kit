@@ -6,14 +6,14 @@
  */
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { option, PLAYGROUND } from "./args";
+import { numberOption, option, PLAYGROUND } from "./args";
 import { FIXTURES } from "./paths";
 
 const args = process.argv.slice(2);
 const name = args.find((a) => !a.startsWith("--"));
 if (!name) throw new Error("usage: inspect.ts <fixture> [--ours] [--depth=N]");
 const ours = args.includes("--ours");
-const depth = Number(option(args, "depth") ?? 40);
+const depth = numberOption(args, "depth", 40);
 const base = option(args, "base") ?? PLAYGROUND;
 
 // Linux hints fonts unless told not to, which skews text widths away from the macOS-captured

@@ -94,7 +94,7 @@ import {
   type TextRun,
   type TextRunReport,
 } from "./textRuns";
-import { option, PLAYGROUND, positional } from "./args";
+import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES, ROOT } from "./paths";
 
 const OUT = join(ROOT, "test-results/visual");
@@ -106,7 +106,7 @@ const check = args.includes("--check");
 const updateBaseline = args.find((a) => /^--update-baseline(=lower)?$/.test(a));
 const lowerOnly = updateBaseline === "--update-baseline=lower";
 const allowIncrease = args.includes("--allow-increase");
-const scale = Number(option(args, "scale") ?? 1);
+const scale = numberOption(args, "scale", 1);
 if (scale !== 1 && (check || updateBaseline)) {
   throw new Error(
     "--scale renders at a different size than the baselines; drop --check/--update-baseline",
@@ -116,7 +116,7 @@ const shardSpec = option(args, "shard");
 if (shardSpec && updateBaseline) {
   throw new Error("--shard runs part of the fixtures; drop it to update the baseline");
 }
-const tolerance = Number(option(args, "tolerance") ?? TOLERANCE);
+const tolerance = numberOption(args, "tolerance", TOLERANCE);
 const BASELINE = join(FIXTURES, `visual-baseline.${process.platform}.json`);
 const checkBaselineArg = option(args, "baseline");
 const CHECK_BASELINE = checkBaselineArg ? resolve(checkBaselineArg) : BASELINE;

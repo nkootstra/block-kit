@@ -23,14 +23,14 @@ import {
   updateBaselines,
 } from "./baseline";
 import type { TextBaseline } from "./textRuns";
-import { option, positional } from "./args";
+import { numberOption, option, positional } from "./args";
 import { FIXTURES } from "./paths";
 
 const args = process.argv.slice(2);
 const updateBaseline = args.find((a) => /^--update-baseline(=lower)?$/.test(a));
 if (!updateBaseline) throw new Error("pass --update-baseline or --update-baseline=lower");
 const lowerOnly = updateBaseline === "--update-baseline=lower";
-const tolerance = Number(option(args, "tolerance") ?? TOLERANCE);
+const tolerance = numberOption(args, "tolerance", TOLERANCE);
 const platform = option(args, "platform") ?? process.platform;
 const files = positional(args);
 if (files.length === 0) throw new Error("pass the slices' report.json files");
