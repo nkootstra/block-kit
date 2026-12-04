@@ -35,9 +35,9 @@ interface Hover {
 }
 
 // Measured across every reference fixture — from 2-digit negative deltas ("-2") to 5-character
-// values ("1,800") — Slack always reserves a fixed 74px gutter for the y-axis label + tick
-// numbers, rather than sizing it to the tick text. `ticks` is kept as a parameter so a future
-// fixture with unusually long labels can widen this without changing every call site.
+// values ("1,800") — Slack reserves a fixed 74px gutter for the y-axis label + tick numbers,
+// rather than sizing it to the tick text. Ticks of six characters or more widen it, by 8px a
+// character.
 function leftMarginFor(ticks: number[]): number {
   const maxLen = Math.max(...ticks.map((t) => formatTick(t).length), 1);
   return Math.max(74, 34 + maxLen * 8);

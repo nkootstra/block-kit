@@ -1,6 +1,6 @@
 /**
  * The capture capabilities the inventory's `b` cells need (inventory.ts Capture), each with a short
- * design. None is implemented yet; generate.ts prints them with the number of cells each unlocks.
+ * design. generate.ts prints them with the number of cells each still leaves uncovered.
  */
 import type { Capture } from "./inventory";
 

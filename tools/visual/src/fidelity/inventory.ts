@@ -219,10 +219,6 @@ export function payloadStates(node: Obj): StateId[] {
 }
 
 /**
- * The states a reference shows of each component in its fixture: the payload states without an
- * interaction; with one, the state it put a component in.
- */
-/**
  * Interactions captures.ts reads instead (real input, the scrolled end, a submitted modal, a probe's
  * snapshot): they don't put any component in its toggled state.
  */
@@ -236,6 +232,10 @@ function capturedElsewhere(fixture: string, interaction: string, probes?: Set<st
   }
 }
 
+/**
+ * The states a reference shows of each component in its fixture: the payload states without an
+ * interaction; with one, the state it put a component in.
+ */
 function referenceStates(
   interaction: string | undefined,
   component: Component,
@@ -757,7 +757,6 @@ export function unobservableInBuilder(c: Component, state: Cell["state"]): strin
   return undefined;
 }
 
-/** Cells that don't apply at a width: a surface variant on a surface without a mobile preview. */
 /** Blocks Slack lays out within the 512px desktop preview: nothing scrolls sideways there. */
 const FITS_DESKTOP = new Set([
   "data_visualization",
@@ -767,6 +766,7 @@ const FITS_DESKTOP = new Set([
   "rich_text.rich_text_preformatted",
 ]);
 
+/** Cells that don't apply at a width: a surface variant on a surface without a mobile preview. */
 function notApplicableAt(component: Component, cell: CellKey): string | undefined {
   if (
     (cell.state === "scrolled-end" || cell.state === "full-content") &&
