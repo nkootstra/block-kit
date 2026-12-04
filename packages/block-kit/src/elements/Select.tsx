@@ -4,7 +4,7 @@ import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
 import { ChannelHashIcon, ChevronDownIcon, CloseIcon, LockIcon, SearchIcon } from "../icons";
 import type { OptionsResponse } from "../payloads";
-import { asArray, asObject, asString, objectsIn } from "../payloadValues";
+import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import { Text } from "../Text";
 import type { ElementProps, Json } from "../types";
@@ -64,13 +64,6 @@ interface Item {
   id: string;
   label: string;
   option?: PlainTextOption;
-}
-
-/** The options in `value` that can be listed: objects whose text object holds a string. */
-function optionsIn(value: unknown): PlainTextOption[] {
-  return objectsIn<PlainTextOption>(value).filter(
-    (option) => typeof asObject(option.text)?.text === "string",
-  );
 }
 
 function optionToItem(option: PlainTextOption): Item {
@@ -283,14 +276,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   }, []);
 
   function buildState() {
-    const field = fieldName(source, multi);
-    const first = items[0];
-    const value = multi
-      ? items.map((i) => itemToPayload(source, i))
-      : first
-        ? itemToPayload(source, first)
-        : undefined;
-    return { type: element.type, [field]: value };
+    return { type: element.type, ...buildStateFor(items) };
   }
 
   async function commit(next: Item[]) {
@@ -776,17 +762,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     );
   }
 
+  const maxInfo = element.max_selected_items && (
+    <p className="sbk-select__max-info">
+      {`You can select up to ${element.max_selected_items} ${element.max_selected_items === 1 ? "item" : "items"}.`}
+    </p>
+  );
+
   if (fieldTyped) {
     return (
       <div
         className={`sbk-select sbk-select--multi sbk-select--field-typed${items.length > 0 ? " sbk-select--chips" : ""}${sizeClass}`}
         ref={rootRef}
       >
-        {element.max_selected_items && (
-          <p className="sbk-select__max-info">
-            {`You can select up to ${element.max_selected_items} ${element.max_selected_items === 1 ? "item" : "items"}.`}
-          </p>
-        )}
+        {maxInfo}
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div
           className="sbk-select__control"
@@ -840,11 +828,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       ref={rootRef}
       onKeyDown={combo.onKeyDown}
     >
-      {multi && element.max_selected_items && (
-        <p className="sbk-select__max-info">
-          {`You can select up to ${element.max_selected_items} ${element.max_selected_items === 1 ? "item" : "items"}.`}
-        </p>
-      )}
+      {multi && maxInfo}
       <button
         ref={triggerRef}
         type="button"
