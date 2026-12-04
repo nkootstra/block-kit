@@ -5,7 +5,7 @@
  * one's doesn't, can only be such a leftover.
  */
 
-const META = /<script type="application\/json" id="sbk-reference-meta">([\s\S]*?)<\/script>/;
+import { metaJson } from "./meta";
 
 const unescapeHtml = (s: string) =>
   s
@@ -81,7 +81,7 @@ export function fixtureSentences(payloads: Iterable<unknown>): Set<string> {
 
 /** The text in `html` that another fixture writes and its own payload doesn't. */
 export function foreignText(html: string, sentences: Set<string>): string[] {
-  const payload = JSON.parse(html.match(META)?.[1] ?? "{}").payload ?? null;
+  const payload = JSON.parse(metaJson(html) ?? "{}").payload ?? null;
   const own = new Set(payloadStrings(payload).map((s) => s.trim()));
   // Formatting splits a string into several text nodes ("*Section 1.* This sentence…"), so a
   // run of the payload's own text can equal another fixture's whole string.
@@ -155,7 +155,7 @@ const words = (text: string) => text.toLowerCase().match(/[a-z]{4,}/g) ?? [];
  * placeholder and a control's accessible name are attributes, not text, so they count too.
  */
 export function missingText(html: string): string[] {
-  const payload = JSON.parse(html.match(META)?.[1] ?? "{}").payload ?? null;
+  const payload = JSON.parse(metaJson(html) ?? "{}").payload ?? null;
   const sentences = [...fixtureSentences([shownStrings(payload)])];
   const shown = new Set(
     words([...textNodes(html), ...attributeText(html)].map(unescapeHtml).join(" ")),

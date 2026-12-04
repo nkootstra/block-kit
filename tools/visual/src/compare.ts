@@ -76,6 +76,7 @@ import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { LAUNCH_OPTIONS } from "./launch";
 import { loadReference } from "./loadReference";
+import { readMeta } from "./meta";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor } from "./layout";
 import { pad, parseRgb, type Rgb } from "./pad";
@@ -382,10 +383,7 @@ const probes = await readProbes();
 
 for (const name of names) {
   const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
-  const meta = JSON.parse(
-    html.match(/<script type="application\/json" id="sbk-reference-meta">(.*?)<\/script>/s)?.[1] ??
-      "{}",
-  ) as Meta;
+  const meta = readMeta<Meta>(html) ?? ({} as Meta);
   const icon = html.match(
     /<img[^>]*class="(?:p-bkb_preview__app_icon|p-bkb_preview_modal__title_icon)"[^>]*src="([^"]+)"/,
   )?.[1];

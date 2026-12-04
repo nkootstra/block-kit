@@ -17,6 +17,7 @@
  */
 import { type Skipped, prepareReferences, readCaptureFile } from "./captured";
 import { hashPayload, type Lock, readLock, readPayloads, readReferences } from "./lock";
+import { META_SCRIPT, readMeta } from "./meta";
 import type { CaptureFile } from "./recordings";
 import { readRedactions } from "./redact";
 
@@ -42,13 +43,9 @@ export interface DriftReport {
   notCaptured: string[];
 }
 
-const META = /<script type="application\/json" id="sbk-reference-meta">([\s\S]*?)<\/script>/;
-
 function meta(html: string): Record<string, unknown> | undefined {
-  const json = META.exec(html)?.[1];
-  if (json === undefined) return undefined;
   try {
-    return JSON.parse(json) as Record<string, unknown>;
+    return readMeta(html);
   } catch {
     return undefined;
   }
@@ -56,7 +53,7 @@ function meta(html: string): Record<string, unknown> | undefined {
 
 /** The snapshot without the moment it was taken, which differs on every capture. */
 function comparable(html: string): string {
-  return html.replace(META, (script) => script.replace(/"capturedAt":"[^"]*",?/, ""));
+  return html.replace(META_SCRIPT, (script) => script.replace(/"capturedAt":"[^"]*",?/, ""));
 }
 
 /** Whether the snapshot shows the payload `hash` records; capture.js wraps a bare block array. */
@@ -123,7 +120,7 @@ export function compareCapture(options: {
 
 /** Elements (by their opening tag) and non-blank text, the meta script left out. */
 function nodes(html: string): string[] {
-  const tokens = html.replace(META, "").match(/<[^>]*>|[^<]+/g) ?? [];
+  const tokens = html.replace(META_SCRIPT, "").match(/<[^>]*>|[^<]+/g) ?? [];
   return tokens.filter((t) => (t.startsWith("<") ? !/^<[/!]/.test(t) : t.trim() !== ""));
 }
 

@@ -6,6 +6,7 @@
  * inputs; generate.ts reads the metas and recordings.
  */
 import { objects } from "../coverage";
+import { metaJson } from "../meta";
 import type { InputState } from "../names";
 import { parseInputState, parseReferenceName } from "../names";
 import type { Behaviour, Step } from "../probes";
@@ -53,7 +54,7 @@ export interface Evidence {
 /** Reads the parts of a reference's meta the inventory counts. */
 export function referenceMeta(html: string): ReferenceMeta {
   const tooltip = html.includes('data-qa="tooltip-tip"');
-  const json = /id="sbk-reference-meta"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  const json = metaJson(html);
   if (!json) return tooltip ? { tooltip } : {};
   const meta = JSON.parse(json) as {
     stateStyles?: Record<string, { target: string; states: Record<string, unknown> }>;

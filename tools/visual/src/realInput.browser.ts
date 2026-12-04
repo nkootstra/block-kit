@@ -9,6 +9,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { createHarness, type Harness, settle } from "./interaction/harness";
+import { metaJson } from "./meta";
 import { observeOurs, replay } from "./probes";
 import { diffStateStyles, ourStateStyles } from "./stateStyles";
 import { ourTarget, stateFor } from "./states";
@@ -188,8 +189,7 @@ async function capture(
   return { page, output, seen };
 }
 
-const meta = (html: string) =>
-  JSON.parse(/id="sbk-reference-meta">(\{.*?\})</.exec(html)?.[1] ?? "{}");
+const meta = (html: string) => JSON.parse(metaJson(html) ?? "{}");
 /** The inlined style of the frozen element with the given data-ref. */
 const frozenStyle = (html: string, ref: string) =>
   new RegExp(`<[a-z]+ [^>]*data-ref="${ref}"[^>]*>`).exec(html)?.[0] ?? "";
