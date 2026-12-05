@@ -69,6 +69,31 @@ window.mountBlockKit = ({
       </div>
     </BlockKitProvider>,
   );
-  // Two frames: one to commit, one for effects that measure the DOM to settle.
-  return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+  return drawn();
 };
+
+/**
+ * Resolves once the drawing has stopped changing. React commits in a task of its own, and an effect
+ * that measures the DOM (a chart's ResizeObserver, a label's text width) draws again a frame or
+ * more later: until then a chart is laid out 406px wide and scaled to fit, so a box measured too
+ * early is not where the pointer will land. A fixed number of frames is too few on a busy machine.
+ */
+function drawn(): Promise<void> {
+  const STILL_FRAMES = 3;
+  const MAX_FRAMES = 300;
+  const container = document.getElementById("root") as HTMLElement;
+  return new Promise((done) => {
+    let last = "";
+    let still = 0;
+    let frames = 0;
+    const frame = () => {
+      const now = container.innerHTML;
+      still = now !== "" && now === last ? still + 1 : 0;
+      last = now;
+      frames += 1;
+      if (still >= STILL_FRAMES || frames >= MAX_FRAMES) done();
+      else requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+}
