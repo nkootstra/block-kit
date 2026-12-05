@@ -15,6 +15,31 @@ afterEach(() => {
 });
 
 describe("<DataVisualization>", () => {
+  // Read from Block Kit Builder: a y-axis of "-9,000 | -6,000 | … | 6,000" ends its numbers 66px
+  // in, the same as one of "0 | 100 | 200".
+  it("keeps the y-axis numbers 66px in when they are six characters wide", () => {
+    const block = {
+      type: "data_visualization",
+      title: "Net change",
+      chart: {
+        type: "bar",
+        series: [
+          {
+            name: "Messages",
+            data: [
+              { label: "Mon", value: -8000 },
+              { label: "Tue", value: 2000 },
+              { label: "Wed", value: 5000 },
+            ],
+          },
+        ],
+        axis_config: { categories: ["Mon", "Tue", "Wed"], x_label: "Day", y_label: "Messages" },
+      },
+    };
+    render(<DataVisualization block={asDataVizBlock(block)} blockId="b1" index={0} />);
+    expect(screen.getByText("-9,000").getAttribute("transform")).toMatch(/^translate\(66 /);
+  });
+
   it("renders a line chart with one path per series and a legend entry per series", () => {
     const block = {
       type: "data_visualization",

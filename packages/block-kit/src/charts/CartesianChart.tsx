@@ -34,14 +34,10 @@ interface Hover {
   box: { left: number; top: number; width: number; height: number };
 }
 
-// Measured across every reference fixture — from 2-digit negative deltas ("-2") to 5-character
-// values ("1,800") — Slack reserves a fixed 74px gutter for the y-axis label + tick numbers,
-// rather than sizing it to the tick text. Ticks of six characters or more widen it, by 8px a
-// character.
-function leftMarginFor(ticks: number[]): number {
-  const maxLen = Math.max(...ticks.map((t) => formatTick(t).length), 1);
-  return Math.max(74, 34 + maxLen * 8);
-}
+// Slack reserves a fixed 74px gutter for the y-axis label and tick numbers rather than sizing it
+// to the tick text: measured across every reference fixture and, in Block Kit Builder, from "0" to
+// "-9,000" and "1.5T".
+const PLOT_LEFT = 74;
 
 export function CartesianChart({
   type,
@@ -72,16 +68,16 @@ export function CartesianChart({
   const slots = type === "bar" ? n : n - 1;
   const room = (left: number) => (slots > 0 ? (width - rightMargin - left) / slots : Infinity);
   const longestLabel = Math.max(0, ...categories.map((c) => c.length)) * LABEL_CHAR_WIDTH;
-  const rotated = longestLabel > room(leftMarginFor(scale.ticks));
+  const rotated = longestLabel > room(PLOT_LEFT);
   // Turned labels hang down to the left of their category, so the first one pushes the plot in.
   // Its x is the plot's left edge plus half a band for bars, the edge itself for points.
   const firstLabelOffset = type === "bar" ? 1 / (2 * n) : 0;
   const plotLeft = rotated
     ? Math.max(
-        leftMarginFor(scale.ticks),
+        PLOT_LEFT,
         (ROTATED_FIRST_LABEL_X - (width - rightMargin) * firstLabelOffset) / (1 - firstLabelOffset),
       )
-    : leftMarginFor(scale.ticks);
+    : PLOT_LEFT;
   const plotRight = Math.max(plotLeft + 1, width - rightMargin);
   const plotWidth = plotRight - plotLeft;
   const plotTop = rotated ? ROTATED_PLOT_TOP : PLOT_TOP;
