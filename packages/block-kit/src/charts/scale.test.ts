@@ -45,6 +45,18 @@ describe("formatTick", () => {
     expect(formatTick(0)).toBe("0");
     expect(formatTick(-200)).toBe("-200");
   });
+
+  // Read from Block Kit Builder's y-axes: "8,000 | 10K | 12K", "-30K | 0 | 30K", "900K | 1.2M",
+  // "500M | 1B | 1.5B".
+  it("shortens ten thousand and up the way Slack's Builder does", () => {
+    expect(formatTick(8000)).toBe("8,000");
+    expect(formatTick(10000)).toBe("10K");
+    expect(formatTick(-30000)).toBe("-30K");
+    expect(formatTick(900000)).toBe("900K");
+    expect(formatTick(1200000)).toBe("1.2M");
+    expect(formatTick(1000000000)).toBe("1B");
+    expect(formatTick(1500000000)).toBe("1.5B");
+  });
 });
 
 describe("crispLine", () => {
