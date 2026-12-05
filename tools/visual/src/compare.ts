@@ -76,6 +76,7 @@ import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { LAUNCH_OPTIONS } from "./launch";
 import { loadReference } from "./loadReference";
+import { readMeta } from "./meta";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor } from "./layout";
 import { pad, parseRgb, type Rgb } from "./pad";
@@ -93,34 +94,34 @@ import {
   type TextRun,
   type TextRunReport,
 } from "./textRuns";
+import { numberOption, option, PLAYGROUND, positional } from "./args";
+import { FIXTURES, ROOT } from "./paths";
 
-const ROOT = resolve(import.meta.dir, "../../..");
-const FIXTURES = join(ROOT, "fixtures");
 const OUT = join(ROOT, "test-results/visual");
 
 const args = process.argv.slice(2);
-const base = args.find((a) => a.startsWith("--base="))?.slice(7) ?? "http://localhost:5180";
-const prefixes = args.filter((a) => !a.startsWith("--"));
+const base = option(args, "base") ?? PLAYGROUND;
+const prefixes = positional(args);
 const check = args.includes("--check");
 const updateBaseline = args.find((a) => /^--update-baseline(=lower)?$/.test(a));
 const lowerOnly = updateBaseline === "--update-baseline=lower";
 const allowIncrease = args.includes("--allow-increase");
-const scale = Number(args.find((a) => a.startsWith("--scale="))?.slice(8) ?? 1);
+const scale = numberOption(args, "scale", 1);
 if (scale !== 1 && (check || updateBaseline)) {
   throw new Error(
     "--scale renders at a different size than the baselines; drop --check/--update-baseline",
   );
 }
-const shardSpec = args.find((a) => a.startsWith("--shard="))?.slice(8);
+const shardSpec = option(args, "shard");
 if (shardSpec && updateBaseline) {
   throw new Error("--shard runs part of the fixtures; drop it to update the baseline");
 }
-const tolerance = Number(args.find((a) => a.startsWith("--tolerance="))?.slice(12) ?? TOLERANCE);
+const tolerance = numberOption(args, "tolerance", TOLERANCE);
 const BASELINE = join(FIXTURES, `visual-baseline.${process.platform}.json`);
-const checkBaselineArg = args.find((a) => a.startsWith("--baseline="))?.slice(11);
+const checkBaselineArg = option(args, "baseline");
 const CHECK_BASELINE = checkBaselineArg ? resolve(checkBaselineArg) : BASELINE;
 const TEXT_BASELINE = join(FIXTURES, `text-baseline.${process.platform}.json`);
-const checkTextBaselineArg = args.find((a) => a.startsWith("--text-baseline="))?.slice(16);
+const checkTextBaselineArg = option(args, "text-baseline");
 const CHECK_TEXT_BASELINE = checkTextBaselineArg ? resolve(checkTextBaselineArg) : TEXT_BASELINE;
 
 interface Meta {
@@ -382,10 +383,7 @@ const probes = await readProbes();
 
 for (const name of names) {
   const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
-  const meta = JSON.parse(
-    html.match(/<script type="application\/json" id="sbk-reference-meta">(.*?)<\/script>/s)?.[1] ??
-      "{}",
-  ) as Meta;
+  const meta = readMeta<Meta>(html) ?? ({} as Meta);
   const icon = html.match(
     /<img[^>]*class="(?:p-bkb_preview__app_icon|p-bkb_preview_modal__title_icon)"[^>]*src="([^"]+)"/,
   )?.[1];

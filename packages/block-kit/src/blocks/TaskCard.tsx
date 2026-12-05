@@ -27,8 +27,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
   const [expanded, setExpanded] = useState(false);
   const statusId = useId();
   const sources = objectsIn<TaskCardSource>(block.sources);
-  // Slack disables the toggle, and drops its caret, when the card has nothing to reveal. Here it is
-  // plain text then, so it isn't a tab stop that controls nothing.
+  // Slack disables the toggle, and drops its caret, when the card has nothing to reveal.
   const expandable = Boolean(block.details || block.output || sources.length > 0);
   const pillContent = (
     <span className="sbk-task-card__pill-content">

@@ -16,9 +16,9 @@ import { dirname, join, resolve } from "node:path";
 import { Glob } from "bun";
 import { diffPngs } from "./diff";
 import { createRenderer, type Theme } from "./renderer";
+import { option, positional } from "../args";
+import { FIXTURES, PACKAGE, ROOT } from "../paths";
 
-const ROOT = resolve(import.meta.dir, "../../../..");
-const FIXTURES = join(ROOT, "fixtures");
 const THEMES: Theme[] = ["light", "dark"];
 
 export interface Manifest {
@@ -88,9 +88,7 @@ async function listFixtures(prefixes: string[]): Promise<string[]> {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  const option = (name: string) =>
-    args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
-  const base = option("base");
+  const base = option(args, "base");
   if (!base) {
     console.error(
       "Usage: render-diff.ts --base=<packages/block-kit> [--head=…] [--out=…] [prefix…]",
@@ -99,9 +97,9 @@ if (import.meta.main) {
   }
   const manifest = await renderDiff({
     base: resolve(base),
-    head: resolve(option("head") ?? join(ROOT, "packages/block-kit")),
-    out: resolve(option("out") ?? join(ROOT, "test-results/render-diff")),
-    only: args.filter((a) => !a.startsWith("--")),
+    head: resolve(option(args, "head") ?? PACKAGE),
+    out: resolve(option(args, "out") ?? join(ROOT, "test-results/render-diff")),
+    only: positional(args),
   });
   console.log(
     `${manifest.rendered} renders, ${manifest.changed.length} changed, ${manifest.failed.length} failed`,

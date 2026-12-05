@@ -3,9 +3,10 @@ import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { compareCapture, describeChanges, formatMarkdown } from "./drift";
-import { FIXTURES, hashPayload, type Lock, LOCK, readReferences, sha256 } from "./lock";
+import { hashPayload, type Lock, LOCK, readReferences, sha256 } from "./lock";
 import { normalize } from "./normalize";
 import { parseCaptureFile } from "./recordings";
+import { FIXTURES } from "./paths";
 
 const payload = { blocks: [{ type: "section", text: { type: "mrkdwn", text: "Hello" } }] };
 const other = { blocks: [{ type: "section", text: { type: "mrkdwn", text: "Goodbye" } }] };

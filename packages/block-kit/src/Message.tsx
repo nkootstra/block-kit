@@ -12,15 +12,10 @@ import type { AnyBlock } from "@slack/types";
 import { useMemo, useState } from "react";
 import { Blocks } from "./Blocks";
 import { actionTs, type MessageApi, type MessageUpdate, SurfaceScope } from "./context";
+import { ordinal } from "./elements/dateFormat";
 import { Mrkdwn } from "./Mrkdwn";
 import { Tooltip } from "./Tooltip";
 import { Link } from "./Link";
-
-function ordinal(n: number): string {
-  const v = n % 100;
-  if (v >= 11 && v <= 13) return `${n}th`;
-  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
-}
 
 /** Slack's timestamp tooltip, e.g. "Monday, September 27th at 4:54:45 AM". */
 function fullTimestamp(time: Date, timeZone?: string): string {

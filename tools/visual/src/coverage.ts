@@ -25,11 +25,14 @@
  * test-results/visual/coverage.json and coverage.md. It reports; it doesn't fail.
  */
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { Glob } from "bun";
-import { FIXTURES, readPayloads, readReferences } from "./lock";
+import { readPayloads, readReferences } from "./lock";
 import { KIND_OF_ELEMENT, KINDS } from "./targets";
+import { FIXTURES, ROOT } from "./paths";
 
+/** Any multi-select; as a section accessory it opens the selection dialog. */
+export const MULTI_SELECT = /^multi_.*select$/;
 export const OPENS =
   /^(multi_)?(static|external|users|conversations|channels)_select$|^(datepicker|timepicker|datetimepicker|overflow)$/;
 /** Blocks whose content can be wider than the preview and scroll sideways. */
@@ -64,7 +67,7 @@ export function expectedStates(payload: unknown): string[] {
   if (all.some(([o]) => OPENS.test(type(o)))) states.push("@open", "@open+dark");
   if (all.some(([o]) => INTERACTIVE.test(type(o)) && "confirm" in o))
     states.push("@confirm", "@confirm+dark");
-  if (all.some(([o, key]) => key === "accessory" && /^multi_.*select$/.test(type(o))))
+  if (all.some(([o, key]) => key === "accessory" && MULTI_SELECT.test(type(o))))
     states.push("@dialog", "@dialog+dark");
   if (all.some(([o]) => WIDE.test(type(o))))
     states.push(
@@ -211,7 +214,7 @@ if (import.meta.main) {
     if (r.missing.length > 0)
       lines.push(`  ${r.fixture}: ${r.missing.map((s) => s || "light").join(", ")}`);
   console.log(lines.join("\n"));
-  const out = resolve(import.meta.dir, "../../../test-results/visual");
+  const out = join(ROOT, "test-results/visual");
   await mkdir(out, { recursive: true });
   await writeFile(join(out, "coverage.json"), JSON.stringify(report, null, 2));
   await writeFile(

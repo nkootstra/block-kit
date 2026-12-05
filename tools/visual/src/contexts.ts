@@ -11,7 +11,8 @@
 import { mkdir, rm } from "node:fs/promises";
 import { Glob } from "bun";
 import { dirname, join } from "node:path";
-import { FIXTURES, isFixturePayload } from "./lock";
+import { isFixturePayload } from "./lock";
+import { FIXTURES } from "./paths";
 
 export const CONTEXTS = ["actions", "accessory", "modal-input", "home"] as const;
 export type Context = (typeof CONTEXTS)[number];

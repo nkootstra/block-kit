@@ -24,6 +24,7 @@ import {
   VARIES,
   type Width,
   WIDTHS,
+  PAYLOAD_STATES,
 } from "./axes";
 import { behaviourEvidence, type ReferenceMeta, referenceEvidence } from "./captures";
 import { type Component, surfaceOf } from "./components";
@@ -218,10 +219,6 @@ export function payloadStates(node: Obj): StateId[] {
 }
 
 /**
- * The states a reference shows of each component in its fixture: the payload states without an
- * interaction; with one, the state it put a component in.
- */
-/**
  * Interactions captures.ts reads instead (real input, the scrolled end, a submitted modal, a probe's
  * snapshot): they don't put any component in its toggled state.
  */
@@ -235,6 +232,10 @@ function capturedElsewhere(fixture: string, interaction: string, probes?: Set<st
   }
 }
 
+/**
+ * The states a reference shows of each component in its fixture: the payload states without an
+ * interaction; with one, the state it put a component in.
+ */
 function referenceStates(
   interaction: string | undefined,
   component: Component,
@@ -284,7 +285,7 @@ const TOGGLES: Record<string, string[]> = {
 };
 
 /** The element type a payload recording's first action reports, e.g. "timepicker". */
-function pickedIn(recording: unknown): string | undefined {
+export function pickedIn(recording: unknown): string | undefined {
   const type = (recording as { actions?: { type?: unknown }[] } | undefined)?.actions?.[0]?.type;
   return typeof type === "string" ? type : undefined;
 }
@@ -337,7 +338,7 @@ export function cellsOf(c: Component): CellKey[] {
   return cells;
 }
 
-const key = (c: Pick<Cell, "component" | "state" | "theme" | "width" | "fact">) =>
+export const cellKey = (c: Pick<Cell, "component" | "state" | "theme" | "width" | "fact">) =>
   `${c.component}|${c.state}|${c.theme}|${c.width}|${c.fact}`;
 
 /** What each fact kind's evidence is, cell by cell. */
@@ -347,7 +348,7 @@ function evidence(components: Component[], sources: Sources, hits: Map<string, H
     cell: Pick<Cell, "component" | "state" | "theme" | "width" | "fact">,
     what: string,
   ) => {
-    const k = key(cell);
+    const k = cellKey(cell);
     if (!found.has(k)) found.set(k, new Set());
     found.get(k)!.add(what);
   };
@@ -523,15 +524,7 @@ export function fixtureInteraction(c: Component, state: StateId): string | undef
 }
 
 const INTERACTION_STATES = new Set<StateId>(["hover", "focus-visible", "pressed"]);
-const PAYLOAD_DRIVEN = new Set<StateId>([
-  "default",
-  "empty",
-  "initial-value",
-  "long-content",
-  "many-items",
-  "mixed",
-  "disabled",
-]);
+const PAYLOAD_DRIVEN = new Set<StateId>([...PAYLOAD_STATES, "disabled"]);
 
 /** How an uncovered cell can be captured (see Capture). */
 export function classify(
@@ -719,7 +712,7 @@ function classifyCell(
  * modal's `submit_disabled` and a chart menu's Copy as image item.
  */
 const DISABLED_APPLIES = new Set(["modal-frame", "data_visualization"]);
-export const NOT_APPLICABLE_DISABLED = "Block Kit can't disable elements (maintainer decision)";
+const NOT_APPLICABLE_DISABLED = "Block Kit can't disable elements (maintainer decision)";
 
 export function notApplicable(component: Component, state: Cell["state"]): string | undefined {
   if (state === "disabled" && !DISABLED_APPLIES.has(component.id)) return NOT_APPLICABLE_DISABLED;
@@ -730,7 +723,7 @@ export function notApplicable(component: Component, state: Cell["state"]): strin
  * What the verification session showed Block Kit Builder never renders, so no capture of it
  * records Slack's fact: only the real Slack client does.
  */
-export const BUILDER_NEVER = {
+const BUILDER_NEVER = {
   validation:
     "Block Kit Builder doesn't validate a modal: Submit sends view_submission with required fields empty and shows no errors (verification session); only the real Slack client does",
   toolbar:
@@ -764,7 +757,6 @@ export function unobservableInBuilder(c: Component, state: Cell["state"]): strin
   return undefined;
 }
 
-/** Cells that don't apply at a width: a surface variant on a surface without a mobile preview. */
 /** Blocks Slack lays out within the 512px desktop preview: nothing scrolls sideways there. */
 const FITS_DESKTOP = new Set([
   "data_visualization",
@@ -774,6 +766,7 @@ const FITS_DESKTOP = new Set([
   "rich_text.rich_text_preformatted",
 ]);
 
+/** Cells that don't apply at a width: a surface variant on a surface without a mobile preview. */
 function notApplicableAt(component: Component, cell: CellKey): string | undefined {
   if (
     (cell.state === "scrolled-end" || cell.state === "full-content") &&
@@ -795,7 +788,7 @@ function notApplicableAt(component: Component, cell: CellKey): string | undefine
 }
 
 /** Adds the states Builder's stylesheets reveal to each component's own. */
-export function withDiscoveredStates(components: Component[], discovery: Discovery): Component[] {
+function withDiscoveredStates(components: Component[], discovery: Discovery): Component[] {
   return components.map((c) => {
     const found = discovery.byComponent.get(c.id);
     if (!found) return c;
@@ -852,7 +845,7 @@ export function buildInventory(curated: Component[], sources: Sources): Inventor
   for (const c of components) {
     const curatedStates = curatedOf(c.id).states;
     for (const cell of cellsOf(c)) {
-      const all = [...(found.get(key(cell)) ?? [])].toSorted();
+      const all = [...(found.get(cellKey(cell)) ?? [])].toSorted();
       const value = (4 - c.tier) * STATE_WEIGHT[cell.state];
       const na = notApplicable(c, cell.state) ?? notApplicableAt(curatedOf(c.id), cell);
       const rules = rulesFor(discovery?.byComponent.get(c.id)?.get(cell.state as StateId), cell);
@@ -1027,7 +1020,7 @@ export function batches(inventory: Inventory, components: Component[]): Batch[] 
  * The surface a cell is captured on: a modal for validation and view payloads, otherwise a message
  * when the component goes in one (the Builder's default, with the mobile width), else its own.
  */
-export function captureSurface(cell: Cell, report: ComponentReport): Surface {
+function captureSurface(cell: Cell, report: ComponentReport): Surface {
   const modal =
     cell.state === "validation-error" ||
     cell.state === "view_submission" ||

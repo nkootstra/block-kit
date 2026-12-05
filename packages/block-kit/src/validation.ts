@@ -1,5 +1,5 @@
 import type { ElementState, StateValues } from "./context";
-import { asObject, asString, objectsIn, own } from "./payloadValues";
+import { asObject, asString, blockIdOf, objectsIn, own } from "./payloadValues";
 import type { Json } from "./types";
 
 /**
@@ -113,7 +113,7 @@ export function validateView(
   objectsIn<Json>(blocks).forEach((block, index) => {
     const element = asObject<Json>(block.element);
     if (block.type !== "input" || !element) return;
-    const blockId = typeof block.block_id === "string" ? block.block_id : `block-${index}`;
+    const blockId = blockIdOf(block, index);
     const row = asObject<Record<string, ElementState>>(own(state, blockId));
     const entry = row && own(row, asString(element.action_id) ?? "");
 

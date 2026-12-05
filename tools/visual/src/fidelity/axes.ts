@@ -89,6 +89,16 @@ export const FACT_STATES: Record<Exclude<FactKind, "payload">, readonly StateId[
   ],
 };
 
+/** States a fixture's payload produces by itself, with no interaction. */
+export const PAYLOAD_STATES: ReadonlySet<StateId> = new Set<StateId>([
+  "default",
+  "empty",
+  "initial-value",
+  "long-content",
+  "many-items",
+  "mixed",
+]);
+
 /**
  * States about horizontal overflow: they differ by width for behaviour too (whether the block
  * scrolls sideways, and from what minimum width), so their behaviour cells get a width.
