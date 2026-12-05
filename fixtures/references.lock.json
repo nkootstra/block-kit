@@ -2176,23 +2176,23 @@
   },
   "catalog/image/slack-image": {
     "payload": "63fc6d9cf77e5b13f0cd8f93764146d8f4838c01a5427a82c525b8cbb954e5f2",
-    "reference": "bfd5da0ab54afbf697dc6a94b70c0f768443987c17975ea08e0ffa1f86a6b28d",
-    "captured": "2026-11-18"
+    "reference": "c88904d6336610cdf8d7123643b8da6ab8bf518158e6786aa3ca9ce4a7768525",
+    "captured": "2026-12-03"
   },
   "catalog/image/slack-image@dark": {
     "payload": "63fc6d9cf77e5b13f0cd8f93764146d8f4838c01a5427a82c525b8cbb954e5f2",
-    "reference": "255a116f993983525782a9bade2ef913bb8f119f079419c86fd57d2524d05df1",
-    "captured": "2026-11-18"
+    "reference": "45356101a79684f13924dc82257bc4caa857879ff62776b19107ee29ec230a87",
+    "captured": "2026-12-03"
   },
   "catalog/image/slack-image@mobile": {
     "payload": "63fc6d9cf77e5b13f0cd8f93764146d8f4838c01a5427a82c525b8cbb954e5f2",
-    "reference": "bfaadda53b62843e86e440e0d0a9691d3b9401ff17ba402cfeebfbf3e8540e55",
-    "captured": "2026-11-18"
+    "reference": "3a800dd7b6dec3142388ba7cce640ceb2c8bc77a4c74690507ab68f40b4b28f9",
+    "captured": "2026-12-03"
   },
   "catalog/image/slack-image@mobile+dark": {
     "payload": "63fc6d9cf77e5b13f0cd8f93764146d8f4838c01a5427a82c525b8cbb954e5f2",
-    "reference": "10985313a37f2bccca948dcbc788ca047c78984f8aed5a0a573beade91eda559",
-    "captured": "2026-11-18"
+    "reference": "d0b71d26913fb77bc627397db4618ab85e24ba910bf9eabd945b64db90364580",
+    "captured": "2026-12-03"
   },
   "catalog/image/title": {
     "payload": "4fcd8b354d2cc4b8ccbbd8a1053722549923320f786e99cc05db3ae34135f16f",
@@ -3361,23 +3361,23 @@
   },
   "catalog/section/slack-image": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
-    "reference": "b8c1bad88452d94e6ee9c97ed0542f33d57f968d512138ed10e1e5adf6163f45",
-    "captured": "2026-11-18"
+    "reference": "0d55c64696f9fd3a22f673527fa3717d7dcbe6eb08d8c588078f77411767f767",
+    "captured": "2026-12-03"
   },
   "catalog/section/slack-image@dark": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
-    "reference": "027a6165c2615dd1ba70a24b2ef8e0402c5ebc7d137016dceeafe1c7a8b43d2c",
-    "captured": "2026-11-18"
+    "reference": "ada801b4df3d44407fb1ee076a802944cd0e458de3bdc1a248b22977978d6d6b",
+    "captured": "2026-12-03"
   },
   "catalog/section/slack-image@mobile": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
-    "reference": "fbba9a397e7e50436e007ce5c586851140c1d228b6816e692462575f063e04b1",
-    "captured": "2026-11-18"
+    "reference": "379980cc321e87004dcd1fa5652771dcb80823f6523af91552dff8bbfc4998cb",
+    "captured": "2026-12-03"
   },
   "catalog/section/slack-image@mobile+dark": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
-    "reference": "dae34752b542f536ee21d39c99530c599843a9faaabe8ba2fb4eb5860e6f64a1",
-    "captured": "2026-11-18"
+    "reference": "5f4e0141b78fdeffa17b5c8c3c351f0281a5e61c25713ac6910f6561e62f10f0",
+    "captured": "2026-12-03"
   },
   "catalog/section/static-select": {
     "payload": "09524f971ea3eb0d8ed28eba84c719df4692905b58ed7dc2f4eab180b6518f64",
