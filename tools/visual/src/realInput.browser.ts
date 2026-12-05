@@ -983,9 +983,7 @@ describe("probes that capture a state reached in more than one step, and scroll 
 
 describe("our video player and tooltips", () => {
   it("hovers an icon button, then finds its tooltip as tooltip-1 in the open layers", async () => {
-    const mount = await Bun.file(
-      join(import.meta.dir, "../../../fixtures/extra/fidelity/icon-button/mixed.json"),
-    ).json();
+    const mount = await Bun.file(join(FIXTURES, "extra/fidelity/icon-button/mixed.json")).json();
     const page = await harness.open(Array.isArray(mount) ? { blocks: mount } : mount);
     const observations = await replay(page, [{ hover: "icon-1" }, { wait: 1000 }]);
     expect(observations.at(-1)!.tooltip).toBeTruthy();

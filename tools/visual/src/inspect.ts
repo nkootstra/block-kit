@@ -6,11 +6,11 @@
  */
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { numberOption, option, PLAYGROUND } from "./args";
+import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES } from "./paths";
 
 const args = process.argv.slice(2);
-const name = args.find((a) => !a.startsWith("--"));
+const name = positional(args)[0];
 if (!name) throw new Error("usage: inspect.ts <fixture> [--ours] [--depth=N]");
 const ours = args.includes("--ours");
 const depth = numberOption(args, "depth", 40);

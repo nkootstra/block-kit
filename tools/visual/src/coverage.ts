@@ -25,11 +25,11 @@
  * test-results/visual/coverage.json and coverage.md. It reports; it doesn't fail.
  */
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { Glob } from "bun";
 import { readPayloads, readReferences } from "./lock";
 import { KIND_OF_ELEMENT, KINDS } from "./targets";
-import { FIXTURES } from "./paths";
+import { FIXTURES, ROOT } from "./paths";
 
 /** Any multi-select; as a section accessory it opens the selection dialog. */
 export const MULTI_SELECT = /^multi_.*select$/;
@@ -214,7 +214,7 @@ if (import.meta.main) {
     if (r.missing.length > 0)
       lines.push(`  ${r.fixture}: ${r.missing.map((s) => s || "light").join(", ")}`);
   console.log(lines.join("\n"));
-  const out = resolve(import.meta.dir, "../../../test-results/visual");
+  const out = join(ROOT, "test-results/visual");
   await mkdir(out, { recursive: true });
   await writeFile(join(out, "coverage.json"), JSON.stringify(report, null, 2));
   await writeFile(
