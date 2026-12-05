@@ -49,6 +49,7 @@
   },
   "scripts": {
     "build": "tsdown",
+    "prepublishOnly": "node -e \"if(!process.env.GITHUB_ACTIONS){console.error('Releases run from Actions → Release → Run workflow, which publishes through trusted publishing. Never publish from a machine.');process.exit(1)}\"",
     "dev": "tsdown --watch",
     "test": "vitest run",
     "type-check": "tsc --noEmit"

@@ -1,6 +1,7 @@
 name: AI Attribution
 
-# AGENTS.md: commits carry no AI attribution. Attribution is for people.
+# Commits carry no AI attribution. Attribution is for people. The commit hook
+# (scripts/commit-rules.ts) refuses the same trailers locally.
 #
 # A co-author is not judged by name. Names are no signal either way: Claude
 # and Devin are human given names too, and any list of product names is stale
@@ -148,7 +149,7 @@ jobs:
 
           if [ "$FAILED" -ne 0 ]; then
             echo ""
-            echo "  AGENTS.md: commits carry no AI co-author trailers or \"Generated with\""
+            echo "  CONTRIBUTING.md: commits carry no AI co-author trailers or \"Generated with\""
             echo "  footers. Co-authoring a person is fine and never rejected."
             echo ""
             echo "  To fix the last commit:"

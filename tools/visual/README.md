@@ -36,6 +36,10 @@ bun run compare
 
 Open `test-results/visual/index.html` for side-by-side reference / ours / diff images.
 
+CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
+`visual-baseline.darwin.json` is for local runs only; keep it current with
+`bun run compare -- --update-baseline`.
+
 Fixtures only show sample images from `cdn.block-kit.dev/samples/` (see
 [`fixtures/assets/samples/CREDITS.md`](../../fixtures/assets/samples/CREDITS.md)). The comparison,
 the renderer and the interaction tests serve them from `fixtures/assets/samples/`
@@ -661,30 +665,6 @@ Disabled states are not applicable (Block Kit can't disable an element) except a
 Desktop/Mobile select are independent. They keep a `verify` flag until the first such capture
 confirms the Mobile preview follows the dark theme.
 
-## Keeping references factual
-
-A reference is only worth comparing against while it shows what Slack renders for the fixture's
-current payload. `fixtures/references.lock.json` records, for each reference, a hash of the payload
-it was captured from, a hash of its HTML and the capture date. `import.ts` and `renormalize.ts` keep
-it up to date, and `bun run references:check` (part of CI) fails when:
-
-- a fixture's payload changed since its reference was captured: recapture it;
-- a reference's HTML was edited by hand: express the change as a normalize rule instead;
-- a reference isn't in the lock file, or the lock file lists one that no longer exists;
-- a reference shows text another fixture's payload writes and its own doesn't (`stale.ts`): Block
-  Kit Builder refused the payload and kept showing the previous one, while the snapshot still
-  recorded the refused payload from the URL. The same goes for a reference that shows not one word
-  of its own payload's sentences (a confirm dialog's text aside, which waits for a click).
-
-It also fails when a fixture, a doc, the landing page, the playground or a package test shows an
-image that isn't a committed sample on `cdn.block-kit.dev` or on a placeholder host.
-
-A fixture without a reference is listed but doesn't fail; it just isn't compared yet.
-
-References, the lock file and the baselines are owned by the maintainers (`.github/CODEOWNERS`).
-Contributors add or edit fixture payloads and leave the rest to a maintainer, who captures the
-references in Block Kit Builder.
-
 ## Checking references against today's Builder
 
 `references:check` proves a reference still shows its fixture's payload, not that Slack still
@@ -708,45 +688,6 @@ every reference against what it renders today:
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the
    comparison, and open a pull request.
-
-## Baselines in CI
-
-The Visual workflow keeps the Linux baseline without anyone editing it by hand:
-
-- A pull request is compared only when it touches something the comparison renders: the package,
-  the playground, `fixtures/`, `tools/visual/` or the dependencies. Otherwise the comparison is
-  skipped, which counts as passing.
-- The fixtures are compared in eight parallel `compare-shard` jobs (`--shard`), about 7
-  minutes each instead of about 50 in one; each spends a few minutes installing and starting the
-  playground, so more slices save less. The `compare` job, the check the ruleset requires, passes
-  when all eight did and fails when one failed. A run superseded by a newer push or label is
-  cancelled, and its `compare` is skipped rather than failed; the newer run reports the check.
-  Every label a person adds or removes compares again, whichever label it is: GitHub reads the
-  required check from the head commit's latest run of the workflow, so a label's run that left
-  `compare` out blocked the merge, and one that skipped it would turn a failed comparison green.
-  The Labeler's labels don't start a run. A manual run compares every fixture in one job.
-- A pull request is checked against the **base branch's** baseline, so it can't loosen its own
-  check. A fixture with no entry yet is reported, not failed. A maintainer accepts a deliberate
-  regression with the `visual-baseline-increase` label.
-- After a merge, the workflow records the new numbers on `main` and commits them: new fixtures and
-  improvements beyond the tolerance always, increases only when a PR merged since the last recorded
-  run carried the label. The slices only measure and upload their `report.json`; once all eight
-  succeeded, the `record` job merges them with `merge-baseline.ts`, which refuses unless they cover
-  every reference, then commits both baselines in one commit on top of `main` as it is then, so a
-  run that waited behind another builds on the baseline that one committed. If a slice fails,
-  nothing is recorded and the next push records it. `record` pushes with the `VISUAL_DEPLOY_KEY`
-  deploy key, which the `protect main` ruleset lets bypass the pull request requirement. CI runs on
-  that commit, so a release can be cut from it; the Visual workflow ignores it, since only the
-  baseline changed.
-- Runs on `main` queue up and are never cancelled once they start. While one runs, a newer push
-  replaces a run that is still waiting, so that run's PR is never measured on its own. That is why
-  `record` looks for the label on every PR merged since the last successful run on `main` (up to
-  100 merges), not only the one it measures: an increase accepted in a replaced or failed run is
-  still recorded.
-- Running the workflow manually with `update_baseline` regenerates the whole file as an artifact.
-
-`visual-baseline.darwin.json` is for local runs only; keep it current with
-`bun run compare -- --update-baseline`.
 
 ## Render diff
 
@@ -891,4 +832,4 @@ the test's `INTERACTIONS`. Recordings are maintainer-owned, like the references.
 In CI, the Visual workflow's `render-diff` job runs this for every pull request the comparison
 covers and uploads the result. The Visual preview workflow then checks the artifact
 (`src/render/publish.ts`), uploads the renders to R2 and comments on the pull request, only when
-something changed. [`docs/README.md`](../../docs/README.md#visual-previews) describes the setup.
+something changed. [`docs/README.md`](../../docs/README.md#one-time-setup) covers the R2 bucket it needs.

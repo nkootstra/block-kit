@@ -94,7 +94,11 @@ instead, see https://docs.block-kit.dev/guides/connecting-your-app.md: `httpTran
 in the browser, `createInteractionRelay({ requestUrl, signingSecret, token? })` on the server. The
 relay is development and preview tooling (it signs whatever it's sent): keep the signing secret on
 the server, set the same `token` on both whenever the route is reachable beyond the developer's
-machine, and never deploy it in front of a production app.
+machine, and never deploy it in front of a production app. A failed delivery reaches
+`httpTransport`'s `onError` as an `InteractionError`: `error.result` is the app's reply for a non-2xx
+status, `undefined` when the request never arrived. `encodeInteraction(payload)` and
+`readInteractionResponse(response)` (from `/transport` and `/server`) are the wire format on their
+own, for a custom transport or around `postSigned`.
 
 **Rule: every payload the provider reports is built in the browser.** Server code that acts on one
 verifies Slack's request signature, takes the acting user from its own session rather than the

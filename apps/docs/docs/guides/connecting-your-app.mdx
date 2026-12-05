@@ -107,6 +107,51 @@ export function App() {
 reply is parsed and applied to the modal automatically, and a `block_suggestion`'s reply fills the
 external select, the same as if you'd wired up `onSubmit`/`onOptions` by hand.
 
+### When delivery fails
+
+`onError` receives an `InteractionError`, and the `onSubmit` and `onOptions` the transport returns
+reject with the same error. Its `result` tells the two failures apart: it holds the app's reply when
+the app answered with a non-2xx status, and is `undefined` when the request never arrived.
+
+```tsx
+import { httpTransport, type InteractionError } from "@nkootstra/block-kit/transport";
+
+const transport = httpTransport({
+  url: "/api/slack/relay",
+  onError: (payload, error: InteractionError) => {
+    if (error.result) console.error("the app answered", error.result.status, error.result.raw);
+    else console.error(error.message);
+  },
+});
+```
+
+<TypeTable
+  type={{
+    ok: {
+      type: "boolean",
+      required: true,
+      description: "Whether the app answered with a 2xx status.",
+    },
+    status: {
+      type: "number",
+      required: true,
+      description: "The HTTP status of the reply.",
+    },
+    responseAction: {
+      type: "ViewResponseAction",
+      description: "The reply, when it carries a `response_action` (a `view_submission` ack).",
+    },
+    raw: {
+      type: "unknown",
+      description:
+        "The reply's body: parsed JSON, the text when it isn't JSON, or nothing when empty.",
+    },
+  }}
+/>
+
+That shape is `InteractionResult`: what `onResponse` receives, what `error.result` holds and what
+[`sendInteraction`](#signing-without-the-relay) resolves to.
+
 ## Server: createInteractionRelay
 
 `@nkootstra/block-kit/server` runs on your server (it imports `node:crypto`) and exports a plain
@@ -280,8 +325,41 @@ console.log(result.status, result.responseAction);
       description:
         "postSigned, plus JSON-encoding the payload and parsing the app's response_action reply.",
     },
+    encodeInteraction: {
+      type: "(payload: unknown) => string",
+      description:
+        "The body Slack sends for a payload: `payload=<URL-encoded JSON>`. What postSigned expects as `body`.",
+    },
+    readInteractionResponse: {
+      type: "(response: Response) => Promise<InteractionResult>",
+      description:
+        "Reads an app's reply into `ok`, `status`, `raw` and, for a view_submission ack, `responseAction`.",
+    },
   }}
 />
+
+`sendInteraction` is the two outer helpers around `postSigned`. Call them yourself when you need the
+`Response` in between, for example to read a header before the body:
+
+```ts
+import {
+  encodeInteraction,
+  postSigned,
+  readInteractionResponse,
+} from "@nkootstra/block-kit/server";
+
+const response = await postSigned({
+  requestUrl: process.env.SLACK_REQUEST_URL!,
+  signingSecret: process.env.SLACK_SIGNING_SECRET!,
+  body: encodeInteraction(payload),
+});
+console.log(response.headers.get("content-type"));
+const result = await readInteractionResponse(response);
+```
+
+`encodeInteraction`, `readInteractionResponse` and `InteractionError` are also exported from
+`@nkootstra/block-kit/transport`, where they don't sign anything: use them to write your own
+transport in place of `httpTransport`, one that sends payloads the way your app expects them.
 
 ## Related
 

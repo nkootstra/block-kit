@@ -17,8 +17,8 @@
 ## Checklist
 
 - [ ] Tests cover the change
-- [ ] Docs match the change (`apps/docs`, `docs/README.md`, `packages/block-kit/README.md`, `AGENTS.md`)
-- [ ] `bun run lint`, `bun run format:check`, `bun run type-check` and `bun run test` pass locally
+- [ ] Docs match the change (`apps/docs`, `docs/README.md`, `packages/block-kit/README.md`)
+- [ ] `bun run check` passes locally
 - [ ] Commits are signed and show as verified on GitHub
 - [ ] Commits carry no AI attribution trailers
 - [ ] PR title and commit subjects follow `type(scope): subject`

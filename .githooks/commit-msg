@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuses a commit whose message breaks the rules in scripts/commit-rules.ts. Without bun on PATH
+# (a git client that starts with a bare environment) the check is left to the pull request.
+if ! command -v bun >/dev/null 2>&1; then
+  echo "commit-msg: bun isn't on PATH, so the commit message wasn't checked here; CI checks it." >&2
+  exit 0
+fi
+exec bun "$(git rev-parse --show-toplevel)/scripts/commit-rules.ts" "$1"

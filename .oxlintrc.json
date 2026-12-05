@@ -31,6 +31,33 @@
     "react/set-state-in-effect": "warn",
     "react/immutability": "warn"
   },
+  "overrides": [
+    {
+      // The Slack bot token stays on a server: nothing a browser runs constructs a WebClient.
+      // examples/ is covered by scripts/check-examples.ts, which reads what the browser downloads.
+      "files": ["apps/**", "packages/block-kit/src/**"],
+      "excludeFiles": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "apps/docs/worker/**",
+        "apps/site/worker/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@slack/web-api",
+                "allowTypeImports": true,
+                "message": "A WebClient needs the bot token, which must not reach a browser. Construct it on your server and pass resolvers in."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "ignorePatterns": [
     "**/dist/**",
     "**/.turbo/**",
