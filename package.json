@@ -21,6 +21,9 @@
     "compare": "bun tools/visual/src/compare.ts",
     "compare:check": "bun tools/visual/src/compare.ts --check",
     "references:check": "bun tools/visual/src/references.ts --check",
+    "repo:check": "bun scripts/check-repo.ts",
+    "check": "bun run format:check && bun run lint && bun run repo:check && bun run references:check && bun test scripts && SLACK_BOT_TOKEN=xoxb-block-kit-canary turbo run build type-check test && bun scripts/check-examples.ts --smoke",
+    "prepare": "bun scripts/install-hooks.ts",
     "coverage:visual": "bun tools/visual/src/coverage.ts",
     "emoji": "bun tools/emoji-data/generate.ts"
   },

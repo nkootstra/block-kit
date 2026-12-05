@@ -10,8 +10,9 @@ name: Conventional Commits
 # 'edited' is left out: renaming a PR doesn't change its commits, and a
 # skipped run would count as passing.
 #
-# Keep TYPES and PATTERN identical to pr-title.yml, and in sync with AGENTS.md
-# and the template's "Type of change" boxes.
+# TYPES and PATTERN are the ones in scripts/commit-rules.ts and pr-title.yml;
+# scripts/check-repo.ts fails when they drift. Keep the template's "Type of change"
+# boxes in sync with them.
 
 on:
   pull_request:
