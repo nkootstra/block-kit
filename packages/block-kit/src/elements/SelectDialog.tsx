@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { CloseIcon } from "../icons";
 import { Text } from "../Text";
+import { matchesQuery } from "./matchesQuery";
 import { MENU_GAP, Popover } from "./Popover";
 import { useCombobox } from "./useCombobox";
 
@@ -58,7 +59,7 @@ export function SelectDialog({
     changed.current?.(draft);
   }, [draft]);
 
-  const rows = options.filter((o) => o.text.text.toLowerCase().includes(query.toLowerCase()));
+  const rows = options.filter((o) => matchesQuery(o.text.text, query));
   const chosen = (option: PlainTextOption) => draft.some((d) => optionId(d) === optionId(option));
   const toggle = (option: PlainTextOption) =>
     setDraft((current) =>
