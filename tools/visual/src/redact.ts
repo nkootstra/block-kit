@@ -13,6 +13,7 @@
  * IDs the fixture itself uses (`U0123456789`) are its own placeholders and stay.
  */
 import { join } from "node:path";
+import { metaJson } from "./meta";
 
 /** A real Slack ID: a type letter, `0`, and at least eight more characters. Placeholders are shorter. */
 // Slack's own system users (USLACKBOT, USLACKSECURITY) aren't shaped like a member's ID, but they
@@ -95,7 +96,7 @@ function outsideDataUris(html: string, fn: (part: string) => string): string {
 
 /** The Slack IDs the fixture's own payload uses: placeholders the fixture chose, not real ones. */
 function fixtureIds(html: string): Set<string> {
-  const meta = html.match(/id="sbk-reference-meta">([\s\S]*?)<\/script>/)?.[1];
+  const meta = metaJson(html);
   if (!meta) return new Set();
   try {
     const { payload } = JSON.parse(meta) as { payload?: unknown };

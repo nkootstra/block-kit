@@ -7,9 +7,10 @@
  * that still matched its lock entry, so a hand edit can't ride along with a normalize rule.
  */
 import { join } from "node:path";
-import { FIXTURES, readLock, readReferences, sha256, writeLock } from "./lock";
+import { readLock, readReferences, sha256, writeLock } from "./lock";
 import { normalize } from "./normalize";
 import { readRedactions } from "./redact";
+import { FIXTURES } from "./paths";
 
 const redactions = await readRedactions();
 const lock = await readLock();

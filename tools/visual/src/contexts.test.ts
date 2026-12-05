@@ -2,7 +2,8 @@ import { describe, expect, it } from "bun:test";
 import { join } from "node:path";
 import { Glob } from "bun";
 import { allowed, CONTEXTS, ELEMENTS, fixtureFor } from "./contexts";
-import { FIXTURES, isFixturePayload } from "./lock";
+import { isFixturePayload } from "./lock";
+import { FIXTURES } from "./paths";
 
 describe("context fixtures", () => {
   it("follows where Slack allows each element", () => {

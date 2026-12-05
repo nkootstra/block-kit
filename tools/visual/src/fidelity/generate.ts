@@ -16,7 +16,8 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Glob } from "bun";
 import { readRecordings } from "../coverage";
-import { FIXTURES, readPayloads, readReferences } from "../lock";
+import { readPayloads, readReferences } from "../lock";
+import { metaJson } from "../meta";
 import { type Behaviour, probeSnapshots, readProbes } from "../probes";
 import { referenceMeta } from "./captures";
 import { COMPONENTS } from "./components";
@@ -43,13 +44,13 @@ import {
   type Sources,
   summarize,
 } from "./inventory";
+import { FIXTURES, PACKAGE, ROOT } from "../paths";
 
-const ROOT = resolve(import.meta.dir, "../../../..");
-const PACKAGE = join(ROOT, "packages/block-kit/src");
+const SOURCE = join(PACKAGE, "src");
 
 /** Whether a reference's meta recorded any transition or animation. */
 export function metaHasMotion(html: string): boolean {
-  const meta = /id="sbk-reference-meta"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  const meta = metaJson(html);
   if (!meta) return false;
   const motion = (JSON.parse(meta) as { motion?: Record<string, Record<string, string>> }).motion;
   return Object.values(motion ?? {}).some(
@@ -89,7 +90,7 @@ export function discoveryPath(args: string[]): string | undefined {
   return path;
 }
 
-const read = (path: string) => Bun.file(join(PACKAGE, path)).text();
+const read = (path: string) => Bun.file(join(SOURCE, path)).text();
 
 async function readSources(stylesheet?: string): Promise<Sources> {
   const [payloads, references, recordingNames] = await Promise.all([

@@ -1,16 +1,15 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
 // How the library's dark theme looks, checked through real renders.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { PNG } from "pngjs";
 import { createRenderer, type Renderer } from "./renderer";
-
-const ROOT = resolve(import.meta.dir, "../../../..");
+import { FIXTURES, PACKAGE } from "../paths";
 
 const renderers: Record<string, Renderer> = {};
 beforeAll(async () => {
   for (const themeVia of ["provider", "html"] as const) {
-    renderers[themeVia] = await createRenderer(join(ROOT, "packages/block-kit"), { themeVia });
+    renderers[themeVia] = await createRenderer(PACKAGE, { themeVia });
   }
 });
 afterAll(() => Promise.all(Object.values(renderers).map((r) => r.close())));
@@ -42,7 +41,7 @@ describe.each(["provider", "html"])("dark theme set through the %s", (themeVia) 
 
   it("fills chart areas with dark tints", async () => {
     const chart = await Bun.file(
-      join(ROOT, "fixtures/catalog/data-visualization/area-multi-series.json"),
+      join(FIXTURES, "catalog/data-visualization/area-multi-series.json"),
     ).text();
     expect(await lightShare(renderers[themeVia]!, chart)).toBeLessThan(0.05);
   });

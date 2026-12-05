@@ -296,7 +296,7 @@ const byValue = (p: Page, value: string) =>
  * The open states, replayed on any fixture: each opens the fixture's FIRST control of its kind,
  * in document order, so a capture must open that same control in the Builder (capture.js does).
  */
-export const OPENERS = {
+const OPENERS = {
   /** A select, multi-select, time list, datepicker or datetime picker calendar, or overflow menu. */
   open: [
     ".sbk-select__control",
@@ -314,7 +314,7 @@ export const OPENERS = {
 } as const;
 
 /** Whether the reference's first field (outside its popovers) was captured with a focus ring. */
-export function referenceFieldFocused(reference: Page): Promise<boolean> {
+function referenceFieldFocused(reference: Page): Promise<boolean> {
   return reference.evaluate(() => {
     const field = [...document.querySelectorAll<HTMLInputElement>("#sbk-reference input")].find(
       (input) => !input.closest("[data-sbk-layer]"),

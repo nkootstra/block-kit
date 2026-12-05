@@ -9,10 +9,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { createHarness, type Harness, settle } from "./interaction/harness";
+import { metaJson } from "./meta";
 import { observeOurs, replay } from "./probes";
 import { diffStateStyles, ourStateStyles } from "./stateStyles";
 import { ourTarget, stateFor } from "./states";
 import { findTarget, parseTarget, SLACK } from "./targets";
+import { FIXTURES } from "./paths";
 
 setDefaultTimeout(30_000);
 
@@ -188,8 +190,7 @@ async function capture(
   return { page, output, seen };
 }
 
-const meta = (html: string) =>
-  JSON.parse(/id="sbk-reference-meta">(\{.*?\})</.exec(html)?.[1] ?? "{}");
+const meta = (html: string) => JSON.parse(metaJson(html) ?? "{}");
 /** The inlined style of the frozen element with the given data-ref. */
 const frozenStyle = (html: string, ref: string) =>
   new RegExp(`<[a-z]+ [^>]*data-ref="${ref}"[^>]*>`).exec(html)?.[0] ?? "";
@@ -982,9 +983,7 @@ describe("probes that capture a state reached in more than one step, and scroll 
 
 describe("our video player and tooltips", () => {
   it("hovers an icon button, then finds its tooltip as tooltip-1 in the open layers", async () => {
-    const mount = await Bun.file(
-      join(import.meta.dir, "../../../fixtures/extra/fidelity/icon-button/mixed.json"),
-    ).json();
+    const mount = await Bun.file(join(FIXTURES, "extra/fidelity/icon-button/mixed.json")).json();
     const page = await harness.open(Array.isArray(mount) ? { blocks: mount } : mount);
     const observations = await replay(page, [{ hover: "icon-1" }, { wait: 1000 }]);
     expect(observations.at(-1)!.tooltip).toBeTruthy();
@@ -1414,7 +1413,6 @@ describe("capture.js fixes from the third Builder run", () => {
 });
 
 describe("Slack's controls by address, in the captured references", () => {
-  const FIXTURES = join(import.meta.dir, "../../../fixtures");
   /** The `address` control in a reference, as capture.js finds it: its tag, input type and text. */
   async function control(reference: string, address: string) {
     const page = await browser.newPage();

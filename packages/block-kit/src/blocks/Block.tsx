@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { classModifier, inert } from "../payloadValues";
+import { blockIdOf, classModifier, inert } from "../payloadValues";
 import { Unsupported } from "../elements/Unsupported";
 import type { Json } from "../types";
 import { blockComponents } from ".";
@@ -18,7 +18,7 @@ export function Block({ block: blockProp, index }: { block: Json; index: number 
   if (depth >= MAX_DEPTH) return null;
   // `Block` is exported, so a block can arrive without passing through `Blocks`.
   const block = inert(blockProp);
-  const blockId = typeof block.block_id === "string" ? block.block_id : `block-${index}`;
+  const blockId = blockIdOf(block, index);
   // Own keys only: a type of "constructor" would find a function on Object.prototype. Inline rather
   // than `own()`, which the static-components lint reads as a component created during render.
   const Component =

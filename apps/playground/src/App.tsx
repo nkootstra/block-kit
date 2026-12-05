@@ -31,13 +31,13 @@ function readDelivery(): Delivery {
 
 type Fixture = { name: string; json: string };
 
+/** Every fixture the picker already offers by name, left out of the dev-only list. */
+const OFFERED = new Set(examples.map((e) => e.name));
+
 /**
  * Every fixture, for the dev server's "Test fixtures" group. A production build ships only the
  * curated examples, so this never loads there.
  */
-/** Every fixture the picker already offers by name, left out of the dev-only list. */
-const OFFERED = new Set(examples.map((e) => e.name));
-
 function useTestFixtures(): Fixture[] {
   const [fixtures, setFixtures] = useState<Fixture[]>([]);
   useEffect(() => {

@@ -2,15 +2,16 @@
 // snapshot.js freezes the Builder preview into a reference. These cases build small pages the way
 // Slack lays them out, snapshot them, replay the snapshot and check it lays out like the original.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { collectTextRuns } from "./collectTextRuns";
 import { createHarness, type Harness, settle } from "./interaction/harness";
+import { metaJson } from "./meta";
+import { FIXTURES } from "./paths";
 
 setDefaultTimeout(30_000);
 
 const SNAPSHOT = await Bun.file(join(import.meta.dir, "snapshot.js")).text();
-const ROOT = resolve(import.meta.dir, "../../..");
 
 let browser: Browser;
 let page: Page;
@@ -271,7 +272,7 @@ describe("snapshot.js", () => {
     "extra/rich-text/mentions-and-styles",
   ]) {
     it(`replays ${name} with every box where it was`, async () => {
-      const json = JSON.parse(await Bun.file(join(ROOT, `fixtures/${name}.json`)).text());
+      const json = JSON.parse(await Bun.file(join(FIXTURES, `${name}.json`)).text());
       const mount = Array.isArray(json)
         ? { blocks: json }
         : json.type === "modal" || json.type === "home"
@@ -303,11 +304,7 @@ describe("snapshot.js", () => {
         `<!doctype html><body style="margin:0"><div class="p-bkb_preview__message" style="width:400px">${BUTTON}</div></body>`,
       );
       const html = await snapshot(page);
-      const meta = JSON.parse(
-        html.match(
-          /<script type="application\/json" id="sbk-reference-meta">(.*?)<\/script>/s,
-        )![1]!,
-      );
+      const meta = JSON.parse(metaJson(html)!);
       const ref = html.match(/<button id="save"[^>]*data-ref="(\d+)"/)?.[1];
       expect(meta.motion[ref!]).toMatchObject({
         "transition-property": "background-color",
@@ -330,11 +327,7 @@ describe("snapshot.js", () => {
         `<!doctype html><body style="margin:0"><div class="p-bkb_preview__message" style="width:400px"><div class="dragWrapper___5blE" style="transition:box-shadow 160ms"><p>Text</p></div></div></body>`,
       );
       const html = await snapshot(page);
-      const meta = JSON.parse(
-        html.match(
-          /<script type="application\/json" id="sbk-reference-meta">(.*?)<\/script>/s,
-        )![1]!,
-      );
+      const meta = JSON.parse(metaJson(html)!);
       expect(meta.motion).toEqual({});
     });
 
@@ -354,12 +347,7 @@ describe("snapshot.js", () => {
   });
 
   describe("open states", () => {
-    const metaOf = (html: string) =>
-      JSON.parse(
-        html.match(
-          /<script type="application\/json" id="sbk-reference-meta">(.*?)<\/script>/s,
-        )![1]!,
-      );
+    const metaOf = (html: string) => JSON.parse(metaJson(html)!);
     // Slack mounts menus and dialogs in a .ReactModalPortal at the end of <body>, outside the
     // preview: a select list sits under its field, a calendar may stick out to the left of the
     // preview, and a confirm dialog is centred in the window.

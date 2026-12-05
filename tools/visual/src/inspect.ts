@@ -4,22 +4,23 @@
  *
  *   bun tools/visual/src/inspect.ts message/approval [--ours] [--depth=12]
  */
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { chromium } from "playwright";
+import { numberOption, option, PLAYGROUND, positional } from "./args";
+import { FIXTURES } from "./paths";
 
-const ROOT = resolve(import.meta.dir, "../../..");
 const args = process.argv.slice(2);
-const name = args.find((a) => !a.startsWith("--"));
+const name = positional(args)[0];
 if (!name) throw new Error("usage: inspect.ts <fixture> [--ours] [--depth=N]");
 const ours = args.includes("--ours");
-const depth = Number(args.find((a) => a.startsWith("--depth="))?.slice(8) ?? 40);
-const base = args.find((a) => a.startsWith("--base="))?.slice(7) ?? "http://localhost:5180";
+const depth = numberOption(args, "depth", 40);
+const base = option(args, "base") ?? PLAYGROUND;
 
 // Linux hints fonts unless told not to, which skews text widths away from the macOS-captured
 // references; see compare.ts.
 const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
-const html = await Bun.file(join(ROOT, "fixtures", `${name}.reference.html`)).text();
+const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
 const width = html.match(/"width":(\d+)/)?.[1] ?? "512";
 if (ours) {
   await page.goto(`${base}/?render=${encodeURIComponent(name)}&width=${width}`);

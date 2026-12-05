@@ -5,6 +5,8 @@
  * so a value typed as a string here may be a number, an array or an object.
  */
 
+import type { PlainTextOption } from "@slack/types";
+
 const HEX_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 /** A CSS hex colour (`#` and 3, 4, 6 or 8 hex digits), or `undefined`. */
@@ -40,6 +42,18 @@ export function asObject<T = Record<string, unknown>>(value: unknown): T | undef
 /** The objects in `value` when it is an array, skipping anything else (nulls, strings, arrays). */
 export function objectsIn<T = Record<string, unknown>>(value: unknown): T[] {
   return asArray(value).filter((item) => asObject(item) !== undefined) as T[];
+}
+
+/** The options in `value` that can be listed: objects whose text object holds a string. */
+export function optionsIn(value: unknown): PlainTextOption[] {
+  return objectsIn<PlainTextOption>(value).filter(
+    (option) => typeof asObject(option.text)?.text === "string",
+  );
+}
+
+/** A block's `block_id`, or the one it gets from its position when the payload gives none. */
+export function blockIdOf(block: Record<string, unknown>, index: number): string {
+  return typeof block.block_id === "string" ? block.block_id : `block-${index}`;
 }
 
 /** `value` if it is a string, or `undefined`. */

@@ -60,20 +60,6 @@ export function SearchIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function CheckIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M2.5 7.2L5.3 10L11.5 3.5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /** Slack's `trash` glyph. */
 export function TrashIcon(props: SVGProps<SVGSVGElement>) {
   return (

@@ -7,7 +7,7 @@
 // something differently, the case says so. SBK_ENGINES=firefox,webkit runs only those engines, so
 // CI can run each in its own job.
 import { afterAll, afterEach, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import type { Page } from "playwright";
 import { reveal } from "../probes";
 import {
@@ -20,13 +20,13 @@ import {
   settle,
   tabTo,
 } from "./harness";
+import { FIXTURES } from "../paths";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
 
-const ROOT = resolve(import.meta.dir, "../../../..");
 const fixture = async (name: string): Promise<Mount> =>
-  JSON.parse(await Bun.file(join(ROOT, `fixtures/${name}.json`)).text());
+  JSON.parse(await Bun.file(join(FIXTURES, `${name}.json`)).text());
 
 const BLUE = "rgb(18, 100, 163)"; // #1264a3, Slack's focus ring and checked blue
 const RED = "rgb(224, 30, 90)"; // #e01e5a, Slack's invalid focus ring
