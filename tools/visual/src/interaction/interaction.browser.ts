@@ -3421,7 +3421,9 @@ describe.each(engines)("%s", (engine) => {
     // contexts/datetimepicker/modal-input@submit: Slack opens the time list scrolled so the chosen
     // time, highlighted, sits above the list's 12px bottom padding (scrollTop 96 for 11:00 AM,
     // where flush with the edge would be 84), and keeps that gap as ArrowDown moves on.
-    it("keeps the list's bottom padding below the highlighted time", async () => {
+    // Slack scrolls the chosen time into view with the list's bottom padding below it, without
+    // highlighting it (contexts/datetimepicker/modal-input@submit, scrollTop 96).
+    it("keeps the list's bottom padding below the chosen time", async () => {
       const page = await harness.open({
         blocks: [
           {
@@ -3434,13 +3436,10 @@ describe.each(engines)("%s", (engine) => {
       const gap = () =>
         page.evaluate(() => {
           const list = document.querySelector(".sbk-timepicker__menu")!.getBoundingClientRect();
-          const row = document.querySelector(".sbk-timepicker__option[data-active]")!;
+          const row = document.querySelector('.sbk-timepicker__option[aria-selected="true"]')!;
           return Math.round(list.bottom - row.getBoundingClientRect().bottom);
         });
       await page.click(TIME);
-      await settle(page);
-      expect(await gap()).toBe(12);
-      await page.keyboard.press("ArrowDown");
       await settle(page);
       expect(await gap()).toBe(12);
     });

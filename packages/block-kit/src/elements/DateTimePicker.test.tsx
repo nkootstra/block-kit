@@ -225,6 +225,21 @@ describe("<DateTimePicker>", () => {
       expect(screen.getAllByRole("option")[0]!.textContent).toBe("Clear selection");
     });
 
+    // contexts/datetimepicker/actions@keyboard (6 December 2026): Slack opens the list with no row
+    // highlighted, as its timepicker does, so the first ArrowDown lands on the first row, here
+    // "Clear selection", and Enter takes it.
+    it("opens with nothing highlighted and starts ArrowDown at the first row", async () => {
+      const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
+      fireEvent.click(timeInput());
+      const input = timeInput();
+      expect(input.getAttribute("aria-activedescendant")).toBeNull();
+      await keyDownAsync(input, "ArrowDown");
+      const active = input.getAttribute("aria-activedescendant");
+      expect(active && document.getElementById(active)?.textContent).toBe("Clear selection");
+      await keyDownAsync(input, "Enter");
+      expect(sent(onAction).selected_date_time).toBeNull();
+    });
+
     it("takes a typed time that isn't on the hour", async () => {
       const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
       await typeTime("2:15 PM");

@@ -144,7 +144,10 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     query,
     onQueryChange: setQuery,
     count: rows.length,
-    initialIndex: value ? rows.indexOf(value.time) : -1,
+    // Slack opens the list with no row highlighted, as its timepicker does, so the first ArrowDown
+    // lands on the first row ("Clear selection", or 12:00 AM) (contexts/datetimepicker/
+    // actions@keyboard, 6 December 2026). The chosen time is still scrolled into view, below.
+    initialIndex: -1,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
@@ -167,6 +170,14 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     selectOnOpen.current = true;
     setQuery(formatTime(value.time));
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [combo.open]);
+  // The open list shows the chosen time, scrolled to the nearest edge of the list (Slack's
+  // `scrollTop` 124 in an actions block, 96 in a modal's input block).
+  useClientLayoutEffect(() => {
+    if (!combo.open) return;
+    listRef.current
+      ?.querySelector<HTMLElement>('[aria-selected="true"]')
+      ?.scrollIntoView?.({ block: "nearest" });
   }, [combo.open]);
   useClientLayoutEffect(() => {
     if (!selectOnOpen.current) return;
