@@ -100,7 +100,7 @@
         {
           "kind": "popover",
           "role": "listbox",
-          "scrollTop": 0
+          "scrollTop": 96
         }
       ],
       "activeOption": null,
@@ -142,13 +142,13 @@
           "selected": "false"
         },
         "option-10": {
-          "selected": "false"
+          "selected": "true"
         },
         "option-11": {
           "selected": "false"
         },
         "option-12": {
-          "selected": "true"
+          "selected": "false"
         },
         "option-13": {
           "selected": "false"
@@ -169,6 +169,9 @@
           "selected": "false"
         },
         "option-19": {
+          "selected": "false"
+        },
+        "option-20": {
           "selected": "false"
         }
       },
@@ -227,33 +230,6 @@
           "selected": "false"
         },
         "option-10": {
-          "selected": "false"
-        },
-        "option-11": {
-          "selected": "false"
-        },
-        "option-12": {
-          "selected": "true"
-        },
-        "option-13": {
-          "selected": "false"
-        },
-        "option-14": {
-          "selected": "false"
-        },
-        "option-15": {
-          "selected": "false"
-        },
-        "option-16": {
-          "selected": "false"
-        },
-        "option-17": {
-          "selected": "false"
-        },
-        "option-18": {
-          "selected": "false"
-        },
-        "option-19": {
           "selected": "false"
         }
       },
