@@ -44,6 +44,8 @@ import { Glob } from "bun";
 import type { ElementHandle, Page } from "playwright";
 import { parseInputState } from "./names";
 import { findTarget, OURS, ourRoot, parseTarget } from "./targets";
+import { option, PLAYGROUND, positional } from "./args";
+import { FIXTURES } from "./paths";
 
 export type TargetSpec = string | { role: string; name: string };
 export type Step =
@@ -82,7 +84,6 @@ export interface Behaviour {
   changed?: boolean;
 }
 
-const FIXTURES = join(import.meta.dir, "../../../fixtures");
 const LABEL = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Interactions every fixture can have; a snapshot step's label can't reuse one. */
 const RESERVED = new Set(["open", "confirm", "dialog", "submit-errors", "scrolled-end"]);
@@ -183,7 +184,7 @@ export async function readProbes(root = FIXTURES): Promise<Map<string, Probe>> {
  * The elements a `{ role }` target can be: the role written down, or the one an element has by its
  * tag. capture.js and the package's payload test carry the same list.
  */
-export const IMPLICIT_ROLES: Record<string, string> = {
+const IMPLICIT_ROLES: Record<string, string> = {
   link: "a[href]",
   button: "button",
   checkbox: 'input[type="checkbox"]',
@@ -191,7 +192,7 @@ export const IMPLICIT_ROLES: Record<string, string> = {
   textbox: 'textarea, input:not([type]), input[type="text"]',
 };
 
-export const roleSelector = (role: string) =>
+const roleSelector = (role: string) =>
   [`[role="${role}"]`, IMPLICIT_ROLES[role]].filter(Boolean).join(", ");
 
 /** Our element for a step's target, on the playground's render page or the interaction harness. */
@@ -396,8 +397,8 @@ export function describeStep(step: Step | undefined): string {
 if (import.meta.main) {
   const { chromium } = await import("playwright");
   const args = process.argv.slice(2);
-  const base = args.find((a) => a.startsWith("--base="))?.slice(7) ?? "http://localhost:5180";
-  const prefixes = args.filter((a) => !a.startsWith("--"));
+  const base = option(args, "base") ?? PLAYGROUND;
+  const prefixes = positional(args);
   const browser = await chromium.launch();
   const page = await browser.newPage({
     viewport: { width: 1200, height: 900 },

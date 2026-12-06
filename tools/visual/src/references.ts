@@ -9,9 +9,10 @@
  * doc, site or playground source or package test shows an image that isn't one of our samples on
  * cdn.block-kit.dev with a committed copy (samples.ts).
  */
-import { FIXTURES, readLock, readPayloads, readReferences, verify } from "./lock";
+import { readLock, readPayloads, readReferences, verify } from "./lock";
 import { checkRecordings } from "./recordings";
 import { checkSampleImages, readSampleSources } from "./samples";
+import { FIXTURES } from "./paths";
 
 const check = process.argv.includes("--check");
 const [lock, references, payloads, sources] = await Promise.all([

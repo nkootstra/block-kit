@@ -14,6 +14,15 @@ describe("<Mrkdwn>", () => {
     );
   });
 
+  it("shows the locked pill only for a channel id long enough to be one", () => {
+    const { container } = render(
+      <Mrkdwn text="<#C0123456789> <#C12345678> <#C1234567> <#G0123456789>" />,
+    );
+    expect(container.querySelectorAll(".sbk-mention--private")).toHaveLength(3);
+    const raw = [...container.querySelectorAll(".sbk-mention--raw")].map((e) => e.textContent);
+    expect(raw).toEqual(["#C1234567"]);
+  });
+
   it("renders mentions the way Slack shows unresolved ids", () => {
     const { container } = render(<Mrkdwn text="<@U123> <#C123> <!here> <!subteam^S123|@devs>" />);
     // An unresolved inline `<@id>` mention falls back to plain "@id" text (no pill/highlight),
@@ -26,7 +35,10 @@ describe("<Mrkdwn>", () => {
     expect(slug?.tagName).toBe("SPAN");
     expect(slug?.textContent).toBe("@U123");
     expect(slug?.getAttribute("aria-label")).toBeNull();
-    expect(screen.getByText("Private channel")).toBeTruthy();
+    // An id too short to be a channel's (Slack's are nine characters or more) is plain "#C123"
+    // text in a span of its own, not the locked pill (fixtures/extra/fidelity/mrkdwn-channel/mixed).
+    expect(container.querySelector(".sbk-mention--private")).toBeNull();
+    expect(container.querySelector(".sbk-mention--raw")?.textContent).toBe("#C123");
     expect(screen.getByText("@here").className).toContain("sbk-mention--broadcast");
     // Subteam mentions show Slack's empty outline for a missing user group even though a `|label`
     // was given (message/mrkdwn).

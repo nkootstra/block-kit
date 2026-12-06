@@ -8,6 +8,7 @@
  * `refused` names the fixture as the evidence.
  */
 import { objects } from "../coverage";
+import { BLOCK_KEYS } from "./components";
 
 type Obj = Record<string, unknown>;
 
@@ -41,7 +42,6 @@ const more = (v: unknown, max: number) =>
   Array.isArray(v) && v.length > max ? `${v.length} items` : undefined;
 const fewer = (v: unknown, min: number) =>
   Array.isArray(v) && v.length < min ? `${v.length} items` : undefined;
-const BLOCK_KEYS = new Set([undefined, "blocks", "child_blocks"]);
 const isBlock = (o: Obj, key: string | undefined, type: string) =>
   o.type === type && BLOCK_KEYS.has(key);
 const SELECTS = /^(multi_)?static_select$/;

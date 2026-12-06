@@ -10,8 +10,8 @@ export const color = stylex.defineVars({
   lineHover: "rgb(10 10 10 / 0.3)",
   ink: "#0a0a0a",
   muted: "#6b6b6b",
-  accent: "#2f5be0",
-  accentWash: "rgb(47 91 224 / 0.1)",
+  accent: "#3565fd",
+  accentWash: "rgb(53 101 253 / 0.1)",
   danger: "#b4233c",
   dangerBg: "#fdeef1",
   // Slack's message background, so the preview sits on what it would sit on in Slack.

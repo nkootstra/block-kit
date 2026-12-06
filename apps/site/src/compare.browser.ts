@@ -1,10 +1,8 @@
 // Needs Chromium, Firefox and WebKit (`bunx playwright install chromium firefox webkit`) and a built
 // site; run with `bun run --cwd apps/site test:browser`, which builds it first.
 //
-// The "Check it against Slack" comparison: the Divider slider's thumb must sit under the image's
-// divider line at every position, so dragging either one reads as dragging the same thing. Its
-// intro (islands/CompareDemo.tsx) must stay out of the way: it doesn't play with reduced motion,
-// and the reader's input stops it for good.
+// The "Check it against Slack" comparison: its divider must land exactly where the reader clicks
+// or drags, and move with the arrow keys.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -30,34 +28,10 @@ beforeAll(() => {
 });
 afterAll(() => server?.stop(true));
 
-/**
- * Where the thumb's centre sits for a value, measured rather than assumed: each engine draws its
- * own thumb. With `step="any"`, a click on the track sets the value whose thumb centre is under the
- * pointer, so two clicks give the linear map from value to thumb centre.
- */
-async function thumbCentre(page: Page): Promise<(value: number) => number> {
-  const range = page.locator("[data-compare-range]");
-  const box = (await range.boundingBox())!;
-  const y = box.y + box.height / 2;
-  await range.evaluate((el) => {
-    (el as HTMLInputElement).step = "any";
-  });
-  const valueAt = async (x: number) => {
-    await page.mouse.click(x, y);
-    return page.evaluate(() => (window as unknown as { __raw: number }).__raw);
-  };
-  // Clicks land on whole pixels in Firefox and WebKit, so sample across the track and fit a line
-  // rather than extrapolating from two points.
-  const xs = [0.15, 0.3, 0.45, 0.55, 0.7, 0.85].map((f) => Math.round(box.x + box.width * f));
-  const vs: number[] = [];
-  for (const x of xs) vs.push(await valueAt(x));
-  const n = xs.length;
-  const mv = vs.reduce((a, b) => a + b, 0) / n;
-  const mx = xs.reduce((a, b) => a + b, 0) / n;
-  const slope =
-    xs.reduce((acc, x, i) => acc + (vs[i]! - mv) * (x - mx), 0) /
-    vs.reduce((acc, v) => acc + (v - mv) ** 2, 0);
-  return (value) => mx + (value - mv) * slope;
+/** The divider line's centre, in page pixels. */
+async function lineCentre(page: Page): Promise<number> {
+  const line = (await page.locator(".compare__line").boundingBox())!;
+  return line.x + line.width / 2;
 }
 
 /** The divider line's centre, after setting the split through the slider. */
@@ -67,13 +41,12 @@ async function dividerAt(page: Page, value: number): Promise<number> {
     input.value = String(v);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }, value);
-  const line = (await page.locator(".compare__line").boundingBox())!;
-  return line.x + line.width / 2;
+  return lineCentre(page);
 }
 
 const ENGINES = { chromium, firefox, webkit } as const;
 const WIDTHS = [1280, 390] as const;
-const VALUES = [0, 25, 50, 75, 100] as const;
+const FRACTIONS = [0.1, 0.3, 0.5, 0.7, 0.9] as const;
 
 for (const [name, engine] of Object.entries(ENGINES)) {
   describe(name, () => {
@@ -84,67 +57,74 @@ for (const [name, engine] of Object.entries(ENGINES)) {
     afterAll(() => browser?.close());
 
     for (const width of WIDTHS) {
-      it(`keeps the slider's thumb under the divider at ${width}px`, async () => {
+      it(`puts the divider where the reader clicks and drags at ${width}px`, async () => {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
-        // The value a click on the track produced, before the page's handler rounds it.
-        await page.addInitScript(() => {
-          window.addEventListener(
-            "input",
-            (event) => {
-              const target = event.target as HTMLInputElement;
-              if (target.matches?.("[data-compare-range]")) {
-                (window as unknown as { __raw: number }).__raw = Number(target.value);
-              }
-            },
-            true,
-          );
-        });
         await page.goto(`${server.url}`);
         await page.locator("#compare").scrollIntoViewIfNeeded();
-        const thumb = await thumbCentre(page);
+        const box = (await page.locator("[data-compare]").boundingBox())!;
+        const y = box.y + box.height / 4;
         const offsets: number[] = [];
-        for (const value of VALUES) {
-          offsets.push(Math.round((thumb(value) - (await dividerAt(page, value))) * 10) / 10);
+        for (const f of FRACTIONS) {
+          const x = Math.round(box.x + box.width * f);
+          await page.mouse.click(x, y);
+          offsets.push(Math.round(((await lineCentre(page)) - x) * 10) / 10);
         }
-        console.log(
-          `${name} ${width}px thumb − divider at ${VALUES.join("/")}%: ${offsets.join(", ")}`,
-        );
+        // A drag follows the pointer and ends where it's let go.
+        const from = Math.round(box.x + box.width * 0.2);
+        const to = Math.round(box.x + box.width * 0.8);
+        await page.mouse.move(from, y);
+        await page.mouse.down();
+        await page.mouse.move(to, y, { steps: 5 });
+        await page.mouse.up();
+        offsets.push(Math.round(((await lineCentre(page)) - to) * 10) / 10);
+        console.log(`${name} ${width}px divider − pointer: ${offsets.join(", ")}`);
         expect(Math.max(...offsets.map(Math.abs))).toBeLessThanOrEqual(1);
         await page.close();
       });
 
-      it(`doesn't play the intro with reduced motion at ${width}px`, async () => {
-        const page = await browser.newPage({
-          viewport: { width, height: 900 },
-          reducedMotion: "reduce",
-        });
-        await page.goto(`${server.url}`);
-        await page.locator("#compare").scrollIntoViewIfNeeded();
-        await page.waitForTimeout(600);
-        const state = await page.locator("[data-compare]").evaluate((el) => ({
-          intro: el.classList.contains("compare--intro"),
-          split: (document.querySelector("[data-compare-range]") as HTMLInputElement).value,
-        }));
-        expect(state).toEqual({ intro: false, split: "50" });
-        await page.close();
-      });
-
-      it(`stops the intro for the reader's input at ${width}px`, async () => {
+      it(`moves the divider with the arrow keys at ${width}px`, async () => {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         await page.goto(`${server.url}`);
         await page.locator("#compare").scrollIntoViewIfNeeded();
-        await page.waitForSelector(".compare--intro");
-        await dividerAt(page, 20);
-        // Longer than the whole intro: nothing may move the divider back.
-        await page.waitForTimeout(5500);
-        const after = await page.locator("[data-compare]").evaluate((el) => ({
-          intro: el.classList.contains("compare--intro"),
+        await dividerAt(page, 50);
+        await page.locator("[data-compare-range]").focus();
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("ArrowRight");
+        const state = await page.locator("[data-compare]").evaluate((el) => ({
           split: (document.querySelector("[data-compare-range]") as HTMLInputElement).value,
           line: getComputedStyle(el).getPropertyValue("--split").trim(),
         }));
-        expect(after).toEqual({ intro: false, split: "20", line: "20%" });
+        expect(state).toEqual({ split: "52", line: "52%" });
         await page.close();
       });
+
+      for (const pageTheme of ["light", "dark"] as const) {
+        it(`shows one Slack theme at a time on a ${pageTheme} page at ${width}px`, async () => {
+          const page = await browser.newPage({ viewport: { width, height: 900 } });
+          await page.addInitScript((t) => localStorage.setItem("theme", t), pageTheme);
+          await page.goto(`${server.url}`);
+          await page.locator("#compare").scrollIntoViewIfNeeded();
+          /** The Slack themes whose captures and caption are on screen. */
+          const shown = () =>
+            page.evaluate(() => {
+              const visible = (selector: string) =>
+                [...document.querySelectorAll<HTMLElement>(selector)]
+                  .filter((el) => el.getClientRects().length > 0)
+                  .map((el) => el.dataset.compareTheme);
+              return {
+                captures: visible(".compare__set[data-compare-theme]"),
+                caption: visible(".compare__caption [data-compare-theme]"),
+              };
+            });
+          // Until the reader picks one, the captures follow the page.
+          expect(await shown()).toEqual({ captures: [pageTheme], caption: [pageTheme] });
+          for (const theme of ["light", "dark", "light"] as const) {
+            await page.locator(`[data-slack-theme-option="${theme}"]`).click();
+            expect(await shown()).toEqual({ captures: [theme], caption: [theme] });
+          }
+          await page.close();
+        });
+      }
 
       it(`fits the page at ${width}px`, async () => {
         const page = await browser.newPage({ viewport: { width, height: 900 } });

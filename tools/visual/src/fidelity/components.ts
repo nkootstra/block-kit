@@ -6,6 +6,7 @@
  * Each entry lists the states it has (axes.ts), the payloads it sends, how to find it in a fixture
  * payload, where the package implements it, and what Block Kit Builder can't show of it.
  */
+import { MULTI_SELECT } from "../coverage";
 import type { FactKind, PayloadEvent, StateId, Surface } from "./axes";
 
 type Obj = Record<string, unknown>;
@@ -116,7 +117,8 @@ const DIRECTORY_GAPS: Partial<Component> = {
 const NOT_IN_BUILDER =
   "Block Kit Builder's preview doesn't draw it; it needs a capture from a real Slack client";
 
-const BLOCK_KEYS = new Set([undefined, "blocks", "child_blocks"]);
+/** The keys a block sits under: a surface's `blocks` or a container's `child_blocks`. */
+export const BLOCK_KEYS = new Set([undefined, "blocks", "child_blocks"]);
 const block =
   (type: string): Matcher =>
   (o, key) =>
@@ -914,7 +916,7 @@ export const COMPONENTS: Component[] = [
     surfaces: ["message", "home"],
     tier: 2,
     states: ["open", "hover", "focus-visible", "pressed", "selected"],
-    match: (o, key) => key === "accessory" && /^multi_.*select$/.test(o.type as string),
+    match: (o, key) => key === "accessory" && MULTI_SELECT.test(o.type as string),
     impl: { file: "packages/block-kit/src/elements/SelectDialog.tsx" },
   },
   {

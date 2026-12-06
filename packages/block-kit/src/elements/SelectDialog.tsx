@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { CloseIcon } from "../icons";
 import { Text } from "../Text";
+import { matchesQuery } from "./matchesQuery";
 import { MENU_GAP, Popover } from "./Popover";
 import { useCombobox } from "./useCombobox";
 
@@ -58,7 +59,7 @@ export function SelectDialog({
     changed.current?.(draft);
   }, [draft]);
 
-  const rows = options.filter((o) => o.text.text.toLowerCase().includes(query.toLowerCase()));
+  const rows = options.filter((o) => matchesQuery(o.text.text, query));
   const chosen = (option: PlainTextOption) => draft.some((d) => optionId(d) === optionId(option));
   const toggle = (option: PlainTextOption) =>
     setDraft((current) =>
@@ -72,8 +73,9 @@ export function SelectDialog({
     onQueryChange: setQuery,
     count: rows.length,
     initialIndex: 0,
-    // As in Slack, a click opens the list with nothing highlighted; ArrowDown highlights the first.
-    clickedIndex: -1,
+    // As in Slack, a click opens the list on a greyed first row with an Enter key, as Tab does, and
+    // hovering another row leaves it there (`contexts/multi_static_select/accessory@open-hover-option-1`).
+    clickedTyped: true,
     hoverHighlight: false,
     typedHighlight: true,
     tabPicks: true,
@@ -184,8 +186,8 @@ export function SelectDialog({
             )}
             <input
               {...combo.inputProps(undefined, placeholder)}
-              // Slack's field opens its list when it takes the focus: a press leaves nothing
-              // highlighted, and Tab greys the first row, which the next Tab picks.
+              // Slack's field opens its list when it takes the focus, on a greyed first row that
+              // Tab picks.
               onPointerDown={() => {
                 pressed.current = true;
               }}
@@ -224,11 +226,19 @@ export function SelectDialog({
                     className={`sbk-select__option${chosen(option) ? " sbk-select__option--selected" : ""}`}
                     data-typed={(combo.typed && combo.active === i) || undefined}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => toggle(option)}
+                    // Slack's grey first row goes once a click picks
+                    // (`contexts/multi_static_select/accessory@open-pick-option-1`).
+                    onClick={() => {
+                      toggle(option);
+                      combo.clearHighlight();
+                    }}
                     {...combo.optionProps(i)}
                   >
-                    <span className="sbk-select__option-text">
-                      <Text text={option.text} />
+                    {/* The label takes the row's free width, so the Enter key sits at its end. */}
+                    <span className="sbk-select__option-label">
+                      <span className="sbk-select__option-text">
+                        <Text text={option.text} />
+                      </span>
                     </span>
                     {combo.typed && combo.active === i && (
                       <span className="sbk-select__shortcut" aria-hidden="true">

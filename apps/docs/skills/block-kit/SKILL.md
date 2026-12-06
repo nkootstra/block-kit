@@ -94,7 +94,11 @@ instead, see https://docs.block-kit.dev/guides/connecting-your-app.md: `httpTran
 in the browser, `createInteractionRelay({ requestUrl, signingSecret, token? })` on the server. The
 relay is development and preview tooling (it signs whatever it's sent): keep the signing secret on
 the server, set the same `token` on both whenever the route is reachable beyond the developer's
-machine, and never deploy it in front of a production app.
+machine, and never deploy it in front of a production app. A failed delivery reaches
+`httpTransport`'s `onError` as an `InteractionError`: `error.result` is the app's reply for a non-2xx
+status, `undefined` when the request never arrived. `encodeInteraction(payload)` and
+`readInteractionResponse(response)` (from `/transport` and `/server`) are the wire format on their
+own, for a custom transport or around `postSigned`.
 
 **Rule: every payload the provider reports is built in the browser.** Server code that acts on one
 verifies Slack's request signature, takes the acting user from its own session rather than the
@@ -227,7 +231,7 @@ These props, and `resolvers`, are functions:
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
-  `linkComponent` needn't forward them); an unresolved channel mention says why its name is hidden.
+  `linkComponent` needn't forward them); an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text).
 - **Charts** are never narrower than 400px, as in Slack: in a narrower message the card scrolls
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).
   Hovering a bar, point or slice shows Slack's tooltip, which slides after the pointer and fades in

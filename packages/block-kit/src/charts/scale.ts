@@ -33,9 +33,11 @@ export function niceLinearScale(dataMin: number, dataMax: number, targetInterval
   return { min: niceMin, max: niceMax, step, ticks };
 }
 
-/** Matches Slack's `1,200`-style tick labels. */
+const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+/** Slack's tick labels: `1,200` below ten thousand, `10K`, `1.2M` and `1.5B` from there up. */
 export function formatTick(value: number): string {
-  return value.toLocaleString("en-US");
+  return Math.abs(value) >= 10_000 ? COMPACT.format(value) : value.toLocaleString("en-US");
 }
 
 /**

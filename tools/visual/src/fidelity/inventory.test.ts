@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { type Component, COMPONENTS } from "./components";
 import { caseLabels, checkMapping, discoveryPath, metaHasMotion, registryKeys } from "./generate";
 import { FINDINGS } from "./findings";
@@ -17,8 +17,8 @@ import {
   type Sources,
   summarize,
 } from "./inventory";
+import { PACKAGE } from "../paths";
 
-const ROOT = resolve(import.meta.dir, "../../../..");
 const byId = (id: string) => COMPONENTS.find((c) => c.id === id)!;
 
 const known = (registry: string, type: string) =>
@@ -71,7 +71,7 @@ describe("components", () => {
   });
 
   it("has an entry for every type the package renders", async () => {
-    const src = join(ROOT, "packages/block-kit/src");
+    const src = join(PACKAGE, "src");
     const blocks = registryKeys(
       await Bun.file(join(src, "blocks/index.ts")).text(),
       "blockComponents",

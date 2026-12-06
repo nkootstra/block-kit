@@ -4,7 +4,7 @@ import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
 import { ChannelHashIcon, ChevronDownIcon, CloseIcon, LockIcon, SearchIcon } from "../icons";
 import type { OptionsResponse } from "../payloads";
-import { asArray, asObject, asString, objectsIn } from "../payloadValues";
+import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import { Text } from "../Text";
 import type { ElementProps, Json } from "../types";
@@ -14,6 +14,7 @@ import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
 import { DIALOG_TRIGGER_MAX, truncate } from "./truncate";
+import { matchesQuery } from "./matchesQuery";
 import { SelectDialog } from "./SelectDialog";
 
 /**
@@ -64,13 +65,6 @@ interface Item {
   id: string;
   label: string;
   option?: PlainTextOption;
-}
-
-/** The options in `value` that can be listed: objects whose text object holds a string. */
-function optionsIn(value: unknown): PlainTextOption[] {
-  return objectsIn<PlainTextOption>(value).filter(
-    (option) => typeof asObject(option.text)?.text === "string",
-  );
 }
 
 function optionToItem(option: PlainTextOption): Item {
@@ -145,21 +139,6 @@ function matchesConversationFilter(
   if (include.length === 0) return true;
   const kind = entry.type === "user" ? "im" : entry.private ? "private" : "public";
   return include.includes(kind);
-}
-
-/**
- * Whether `text` matches what's typed, as Slack's lists filter: case-insensitively, at the start of
- * the text or of any word in it (after a space, hyphen, bracket or other punctuation), never in the
- * middle of a word.
- */
-export function matchesQuery(text: string, query: string): boolean {
-  const q = query.toLowerCase();
-  if (!q) return true;
-  const t = text.toLowerCase();
-  for (let i = t.indexOf(q); i !== -1; i = t.indexOf(q, i + 1)) {
-    if (i === 0 || !/[\p{L}\p{N}]/u.test(t[i - 1]!)) return true;
-  }
-  return false;
 }
 
 /** Slack's default `min_query_length` for an `external_select`. */
@@ -283,14 +262,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   }, []);
 
   function buildState() {
-    const field = fieldName(source, multi);
-    const first = items[0];
-    const value = multi
-      ? items.map((i) => itemToPayload(source, i))
-      : first
-        ? itemToPayload(source, first)
-        : undefined;
-    return { type: element.type, [field]: value };
+    return { type: element.type, ...buildStateFor(items) };
   }
 
   async function commit(next: Item[]) {
@@ -596,7 +568,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             aria-disabled="true"
             aria-selected="false"
           >
-            {/* Slack's `no-results-message`, the same faint text for both. */}
+            {/* Slack's `no-results-message`, the same text for both. */}
             <span className="sbk-select__no-results">
               {emptyMessage === "nothing" ? "😕 Nothing could be found." : emptyMessage}
             </span>
@@ -776,17 +748,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     );
   }
 
+  const maxInfo = element.max_selected_items && (
+    <p className="sbk-select__max-info">
+      {`You can select up to ${element.max_selected_items} ${element.max_selected_items === 1 ? "item" : "items"}.`}
+    </p>
+  );
+
   if (fieldTyped) {
     return (
       <div
         className={`sbk-select sbk-select--multi sbk-select--field-typed${items.length > 0 ? " sbk-select--chips" : ""}${sizeClass}`}
         ref={rootRef}
       >
-        {element.max_selected_items && (
-          <p className="sbk-select__max-info">
-            {`You can select up to ${element.max_selected_items} ${element.max_selected_items === 1 ? "item" : "items"}.`}
-          </p>
-        )}
+        {maxInfo}
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div
           className="sbk-select__control"
@@ -840,11 +814,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       ref={rootRef}
       onKeyDown={combo.onKeyDown}
     >
-      {multi && element.max_selected_items && (
-        <p className="sbk-select__max-info">
-          {`You can select up to ${element.max_selected_items} ${element.max_selected_items === 1 ? "item" : "items"}.`}
-        </p>
-      )}
+      {multi && maxInfo}
       <button
         ref={triggerRef}
         type="button"

@@ -9,11 +9,11 @@
  * checkSampleImages() refuses an image on any other host, except the placeholder ones.
  */
 import { existsSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { join, relative } from "node:path";
 import { Glob } from "bun";
 import type { BrowserContext, Page } from "playwright";
+import { ROOT } from "./paths";
 
-const ROOT = resolve(import.meta.dir, "../../..");
 export const SAMPLES = join(ROOT, "fixtures/assets/samples");
 export const SAMPLE_BASE = "https://cdn.block-kit.dev/samples/";
 

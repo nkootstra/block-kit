@@ -97,7 +97,7 @@ function renderNode(
           {`#${name}`}
         </MentionLink>
       ) : (
-        <PrivateChannel />
+        <UnresolvedChannel id={node.id} />
       );
     }
     case "broadcast":
@@ -120,6 +120,15 @@ function renderNode(
     case "emoji":
       return <Emoji name={node.name} skinTone={node.skinTone} size={emojiSize} />;
   }
+}
+
+/**
+ * A channel mention no resolver names. Slack's ids are nine characters or more; a shorter one
+ * isn't a channel Slack could look up, so it shows the raw `#id` as text in a span of its own,
+ * and only a real-looking id gets the locked pill (extra/fidelity/mrkdwn-channel/mixed).
+ */
+export function UnresolvedChannel({ id }: { id: string }) {
+  return id.length >= 9 ? <PrivateChannel /> : <span className="sbk-mention--raw">{`#${id}`}</span>;
 }
 
 /**

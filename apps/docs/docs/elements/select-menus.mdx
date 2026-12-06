@@ -113,45 +113,8 @@ Each data source adds its own fields, covered in its section below.
 
 Options come from a fixed list you provide: `options`, or `option_groups` to label clusters of
 them. Slack caps `options` and `option_groups` at 100 entries each (see [Limits](/reference/limits)),
-and a select can carry one or the other, never both.
-
-Like Slack's, a single `static_select` or `external_select` is typed into: its field is a text
-input (`role="combobox"`) that shows the chosen option. Clicking it opens the list under the field
-with the chosen option highlighted, or the first one, with or without `option_groups`. A chosen
-option is marked with a check and `aria-selected`, and the field
-shows the placeholder while the list is open. In an `input` block the list is a little wider than
-the field, and screen readers name the field by the block's label, as in Slack, rather than its
-placeholder; a multi-select you type into is named the same way. Typing narrows the list to the options with a word that starts with what you typed
-("york" finds "New York", "ork" finds nothing), so there's no separate search box; an
-`external_select` searches the app instead. When nothing matches, the list says "😕 Nothing could
-be found.", Slack's wording, emoji included, so a screen reader reads the emoji's name too. Escape
-and Tab close the list and keep what you typed, for the next time it opens.
-
-The highlight works as in Slack. A list opened with the keyboard, and the first match while you
-type, starts on a lighter highlight (grey) with an **Enter** key on the row, and Enter picks it. The
-first arrow key turns it into the keyboard highlight (blue), and later presses move it. A long list
-scrolls to keep the highlighted row and the list's 12px padding below it in view, as Slack's does. In a
-typed-into select, either highlight makes the row the field's `aria-activedescendant`, so a screen
-reader announces it as it moves. Option groups get a heading each, with their options indented under it and a rule between
-groups.
-
-The single users, conversations and channels selects are typed into the same way. Outside a
-section accessory, so are the multi-selects: as in Slack, you type into the field after the chosen
-options, and the list has no search box of its own. A `multi_external_select`'s list shows only the
-app's options or the minimum-query hint. A
-multi-select ticks the options it already has, in place; like Slack's, its list doesn't repeat them
-in a separate "Selected" group. In an `input` block its list is a little wider than
-the field. Tabbing into a multi-select in an `input` block opens its list, as Slack's does. Picking
-with Enter keeps a multi-select's list open for the next pick, with no option highlighted until the
-next arrow key; a click closes it and leaves the field
-focused, with its focus ring. A single static select also stays focused after a click pick, as
-Slack's does; a users, conversations or channels select lets focus go. An `external_select` asks for "Type a minimum of
-N characters to see options." until the query reaches its `min_query_length`.
-
-That message, "Nothing could be found." and the rows themselves are list content, not a live
-region: a screen reader reads them when it moves into the list, not when they change. The number of
-results isn't announced. If a minimum query length matters to your users, say so in the input
-block's `hint` as well.
+and a select can carry one or the other, never both. Option groups get a heading each, with their
+options indented under it and a rule between groups.
 
 <Preview
   payload={{
@@ -187,11 +150,73 @@ block's `hint` as well.
   }}
 />
 
+<TypeTable
+  type={{
+    options: {
+      type: "PlainTextOption[]",
+      description: "Up to 100 options. Omit if `option_groups` is set.",
+    },
+    option_groups: {
+      type: "OptionGroup[]",
+      description:
+        "Up to 100 labeled groups of options, each up to 100 options. Omit if `options` is set.",
+    },
+    initial_option: {
+      type: "PlainTextOption",
+      description:
+        "Preselected on load. Must exactly match one entry in `options`/`option_groups`, as Slack requires. If no option has its `value`, the field still shows its text and `state` reports it, but no row is checked. Single-select only.",
+    },
+    initial_options: {
+      type: "PlainTextOption[]",
+      description: "Preselected on load, one per chip. Multi-select only.",
+    },
+  }}
+/>
+
+#### Typing and the list
+
+Like Slack's, a single `static_select` or `external_select` is typed into: its field is a text
+input (`role="combobox"`) that shows the chosen option. The single users, conversations and
+channels selects are typed into the same way. Outside a section accessory, so are the
+multi-selects: as in Slack, you type into the field after the chosen options, and the list has no
+search box of its own.
+
+Clicking the field opens the list under it with the chosen option highlighted, or the first one,
+with or without `option_groups`. A chosen option is marked with a check and `aria-selected`, and
+the field shows the placeholder while the list is open. In an `input` block the list is a little
+wider than the field, and screen readers name the field by the block's label, as in Slack, rather
+than its placeholder; a multi-select you type into is named the same way.
+
+Typing narrows the list to the options with a word that starts with what you typed ("york" finds
+"New York", "ork" finds nothing), so there's no separate search box; an `external_select` searches
+the app instead. When nothing
+matches, the list says "😕 Nothing could be found.", Slack's wording, emoji included, so a screen
+reader reads the emoji's name too. An `external_select` asks for "Type a minimum of N characters
+to see options." until the query reaches its `min_query_length`, and a `multi_external_select`'s
+list shows only the app's options or that hint.
+
+The highlight works as in Slack. A list opened with the keyboard, and the first match while you
+type, starts on a lighter highlight (grey) with an **Enter** key on the row; the first arrow key
+turns it into the keyboard highlight (blue). A long list scrolls to keep the highlighted row and
+the list's 12px padding below it in view, as Slack's does. In a typed-into select, either highlight
+makes the row the field's `aria-activedescendant`, so a screen reader announces it as it moves.
+
+A multi-select ticks the options it already has, in place; like Slack's, its list doesn't repeat
+them in a separate "Selected" group. A click pick closes a multi-select's list and leaves the field
+focused, with its focus ring. A single static select also stays focused after a click pick, as
+Slack's does; a users, conversations or channels select lets focus go.
+
+That minimum-query message, "Nothing could be found." and the rows themselves are list content,
+not a live region: a screen reader reads them when it moves into the list, not when they change.
+The number of results isn't announced. If a minimum query length matters to your users, say so in
+the input block's `hint` as well.
+
+#### Multi-select in an input block
+
 As an `input` block, a multi-static-select shows selected options as removable chips inside the
 field, and grows to fit them. Empty, any multi-select in an `input` block shows its placeholder
 across the whole field and cuts it off after the first line at a whole word, with no "…", as Slack
-does. A chip's "x" removes it on click, or with Enter or Space once it has keyboard focus; either
-way the action fires with the remaining `selected_options`:
+does. Removing a chip with its "x" fires the action with the remaining `selected_options`:
 
 <Preview
   payload={{
@@ -220,25 +245,26 @@ way the action fires with the remaining `selected_options`:
   }}
 />
 
+#### Multi-select as a section accessory
+
 As a section accessory, a multi-select (static, users, conversations or channels) is a small
 button, as in Slack: it reads the placeholder ("Select options"), then "2 selected" once options are
 chosen. A placeholder over 30 characters shows its first 30 and "…" there. Clicking it opens a dialog
 titled with the placeholder, on one line that ends in "…" when it doesn't fit, with the field and
-its chips. The empty field shows the placeholder again, cut off after its first line. A chip shows a chosen conversation or channel by its resolved name, or as a "Private
-channel" pill when nobody resolves its ID, as Slack does. Its
-list holds the options, or for a users, conversations or channels select the `resolvers.directory`
-entries; typing filters it by name. In a directory select, Enter with no row highlighted adds
-what you typed as an ID, which stands in for Slack's search of the workspace.
-A click opens the list with nothing highlighted; the first arrow key highlights the first option,
-and hovering a row doesn't highlight it.
+its chips. The empty field shows the placeholder again, cut off after its first line. A chip shows a
+chosen conversation or channel by its resolved name, or as a "Private channel" pill when nobody
+resolves its ID, as Slack does. Its list holds the options, or for a users, conversations or
+channels select the `resolvers.directory` entries; typing filters it by name. A click opens the list
+as Tab does, with the first row greyed and an **Enter** key on it; the first arrow key turns that
+into the blue highlight, and hovering a row doesn't move it.
+
 The list stays open while you pick, and each pick shows on the button at once ("2 selected"), as it
 does in the Slack client, but nothing is sent until **Confirm**, which fires one action with every
 pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).
 Escape and the close button keep the picks without sending them, and the dialog opens with them
-next time; **Cancel** goes back to the picks the dialog opened with. Focus moves to the
-dialog itself rather than to its field, as it does in Slack; Tab reaches the close button, then
-the field, which opens its list, then Cancel and Confirm, and wraps back to the close button: focus
-stays in the dialog until it closes. Focus returns to the button when the dialog closes.
+next time; **Cancel** goes back to the picks the dialog opened with. Focus moves to the dialog
+itself rather than to its field, as it does in Slack, stays in the dialog until it closes, and
+returns to the button when it does.
 
 <Preview
   actions
@@ -260,29 +286,6 @@ stays in the dialog until it closes. Focus returns to the button when the dialog
         },
       },
     ],
-  }}
-/>
-
-<TypeTable
-  type={{
-    options: {
-      type: "PlainTextOption[]",
-      description: "Up to 100 options. Omit if `option_groups` is set.",
-    },
-    option_groups: {
-      type: "OptionGroup[]",
-      description:
-        "Up to 100 labeled groups of options, each up to 100 options. Omit if `options` is set.",
-    },
-    initial_option: {
-      type: "PlainTextOption",
-      description:
-        "Preselected on load. Must exactly match one entry in `options`/`option_groups`, as Slack requires. If no option has its `value`, the field still shows its text and `state` reports it, but no row is checked. Single-select only.",
-    },
-    initial_options: {
-      type: "PlainTextOption[]",
-      description: "Preselected on load, one per chip. Multi-select only.",
-    },
   }}
 />
 
@@ -662,6 +665,23 @@ content-sized outline button rather than the full-width dropdown a single-select
     },
   }}
 />
+
+## Keyboard
+
+Every select works with the keyboard as Slack's does, except where the table says otherwise.
+
+| Key                | Where                                                | What it does                                                                                                                        |
+| ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Typing             | A typed-into field                                   | Narrows the list to the matches                                                                                                     |
+| ArrowDown, ArrowUp | The list                                             | The first press turns the grey highlight blue, or highlights the first option when nothing is highlighted; later presses move it    |
+| Enter              | The list                                             | Picks the highlighted option. A multi-select's list stays open for the next pick, with nothing highlighted until the next arrow key |
+| Enter              | An `external_select` without an `onOptions` handler  | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                          |
+| Enter              | A directory select's dialog, with no row highlighted | Adds what you typed as an ID, standing in for Slack's search of the workspace                                                       |
+| Escape, Tab        | An open list                                         | Closes it and keeps what you typed, for the next time it opens                                                                      |
+| Tab                | Into a multi-select in an `input` block              | Opens its list                                                                                                                      |
+| Enter, Space       | A focused chip's "x"                                 | Removes the chip and fires the action                                                                                               |
+| Escape             | A section-accessory multi-select's dialog            | Closes it, keeping the picks without sending them                                                                                   |
+| Tab                | A section-accessory multi-select's dialog            | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button        |
 
 ## Interactivity
 
