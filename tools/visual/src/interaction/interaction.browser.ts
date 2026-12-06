@@ -3421,7 +3421,9 @@ describe.each(engines)("%s", (engine) => {
     // contexts/datetimepicker/modal-input@submit: Slack opens the time list scrolled so the chosen
     // time, highlighted, sits above the list's 12px bottom padding (scrollTop 96 for 11:00 AM,
     // where flush with the edge would be 84), and keeps that gap as ArrowDown moves on.
-    it("keeps the list's bottom padding below the highlighted time", async () => {
+    // Slack scrolls the chosen time into view with the list's bottom padding below it, without
+    // highlighting it (contexts/datetimepicker/modal-input@submit, scrollTop 96).
+    it("keeps the list's bottom padding below the chosen time", async () => {
       const page = await harness.open({
         blocks: [
           {
@@ -3434,13 +3436,10 @@ describe.each(engines)("%s", (engine) => {
       const gap = () =>
         page.evaluate(() => {
           const list = document.querySelector(".sbk-timepicker__menu")!.getBoundingClientRect();
-          const row = document.querySelector(".sbk-timepicker__option[data-active]")!;
+          const row = document.querySelector('.sbk-timepicker__option[aria-selected="true"]')!;
           return Math.round(list.bottom - row.getBoundingClientRect().bottom);
         });
       await page.click(TIME);
-      await settle(page);
-      expect(await gap()).toBe(12);
-      await page.keyboard.press("ArrowDown");
       await settle(page);
       expect(await gap()).toBe(12);
     });
@@ -3506,6 +3505,25 @@ describe.each(engines)("%s", (engine) => {
       expect(geometry.weekdayLeft).toBe(24.5);
       expect(geometry.weekdayLineHeight).toBeCloseTo(19.5, 2);
       expect(geometry.firstDayTop).toBeCloseTo(101.5, 1);
+    });
+
+    // contexts/datepicker/actions@open: Slack's calendar is a popover holding a month grid, not a
+    // dialog. Our rows and gridcells are `display: contents`, which every engine must still expose.
+    it("exposes the month as a grid of gridcells, and the arrows still cross weeks", async () => {
+      const page = await harness.open(datepicker);
+      await page.click(".sbk-datepicker__input");
+      const grid = page.getByRole("grid", { name: "April 1990" });
+      expect([
+        await page.getByRole("dialog").count(),
+        await grid.getByRole("columnheader").count(),
+        await grid.getByRole("row").count(),
+        await grid.getByRole("gridcell", { selected: true }).textContent(),
+      ]).toEqual([0, 7, 6, "28"]);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowUp");
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("data-date"))).toBe(
+        "1990-04-21",
+      );
     });
 
     it("opens over the field's bottom edge with its right edge on the field's", async () => {
