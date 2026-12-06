@@ -2816,12 +2816,12 @@
   },
   "catalog/rich-text/kitchen-sink@focus-copy-1+mobile": {
     "payload": "acca2933df7d5634d1265dbe7893fd3588d091fece4d61617eaeae29c3ac3b49",
-    "reference": "2f4d6685c6ca7e7aedc5e03267b02b343f9dfc8c625ab0bf6e448319fa941ab1",
+    "reference": "97daf738dbf2abf7b352d72c10f9371040cb41783b82f99a62b0a8fa0cb9a0aa",
     "captured": "2026-12-06"
   },
   "catalog/rich-text/kitchen-sink@focus-copy-1+mobile+dark": {
     "payload": "acca2933df7d5634d1265dbe7893fd3588d091fece4d61617eaeae29c3ac3b49",
-    "reference": "74eeeacaac6b6ec961689cd1632cf32344cb54e9479cd34b64ebcf2d52690ff9",
+    "reference": "c648aeb2a702cf904744730c0a131ee89b39005e37df87568980598ed6f2b783",
     "captured": "2026-12-06"
   },
   "catalog/rich-text/kitchen-sink@full": {
@@ -2841,12 +2841,12 @@
   },
   "catalog/rich-text/kitchen-sink@hover-copy-1+mobile": {
     "payload": "acca2933df7d5634d1265dbe7893fd3588d091fece4d61617eaeae29c3ac3b49",
-    "reference": "b44126380451c2aeebcc8221c1175adfe5d3f11f1f6ee758dbd3fd94a82b14ff",
+    "reference": "01cc4851218799c49efc5e416efd26808afccd19e8e913f31c93cd03239ab9cb",
     "captured": "2026-12-06"
   },
   "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": {
     "payload": "acca2933df7d5634d1265dbe7893fd3588d091fece4d61617eaeae29c3ac3b49",
-    "reference": "03ebf25741c8a7d0cd98a5b32b88c7c8db744f00a8639f5d7bef065eac6737c6",
+    "reference": "8e47c1d73cbb4b5cc9da059f48b07ac56daba1a035418980b759cd2f7a307d59",
     "captured": "2026-12-06"
   },
   "catalog/rich-text/kitchen-sink@mobile": {
