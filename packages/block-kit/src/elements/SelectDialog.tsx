@@ -73,8 +73,9 @@ export function SelectDialog({
     onQueryChange: setQuery,
     count: rows.length,
     initialIndex: 0,
-    // As in Slack, a click opens the list with nothing highlighted; ArrowDown highlights the first.
-    clickedIndex: -1,
+    // As in Slack, a click opens the list on a greyed first row with an Enter key, as Tab does, and
+    // hovering another row leaves it there (`contexts/multi_static_select/accessory@open-hover-option-1`).
+    clickedTyped: true,
     hoverHighlight: false,
     typedHighlight: true,
     tabPicks: true,
@@ -185,8 +186,8 @@ export function SelectDialog({
             )}
             <input
               {...combo.inputProps(undefined, placeholder)}
-              // Slack's field opens its list when it takes the focus: a press leaves nothing
-              // highlighted, and Tab greys the first row, which the next Tab picks.
+              // Slack's field opens its list when it takes the focus, on a greyed first row that
+              // Tab picks.
               onPointerDown={() => {
                 pressed.current = true;
               }}
