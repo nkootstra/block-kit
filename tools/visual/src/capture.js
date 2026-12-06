@@ -1464,8 +1464,10 @@ async ({
         const opener = preview()?.querySelector(OPENERS[want.interaction]);
         // A typed-into select opens on a real click. A scripted press neither focuses it (no focus
         // ring) nor empties a chosen option to the placeholder, as a click does (Block Kit Builder,
-        // 16 October 2026). A stand-in page (`adapter`) keeps the scripted press.
-        if (!adapter && opener?.matches("input.c-select_input")) {
+        // 16 October 2026). A date field too: on a scripted press Slack's calendar takes the focus
+        // onto its opening day and washes it blue, which a click or a key never does (6 December
+        // 2026). A stand-in page (`adapter`) keeps the scripted press.
+        if (!adapter && opener?.matches("input.c-select_input, .c-date_picker_input")) {
           const { x, y, box } = center(opener);
           await ask(name, { do: "click", target: "field-1", x, y, box }, () =>
             opened(want.interaction),
