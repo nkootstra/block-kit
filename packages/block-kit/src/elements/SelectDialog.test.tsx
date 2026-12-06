@@ -148,13 +148,17 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.queryAllByRole("option")).toEqual([]);
   });
 
-  // `contexts/multi_static_select/accessory@open-focus-option-1`: a click opens the list with no
-  // option highlighted, and ArrowDown highlights the first.
-  it("opens its list on a click with nothing highlighted", async () => {
+  // `contexts/multi_static_select/accessory@open-hover-option-1`: a click opens the list on a greyed
+  // first row with an Enter key, and ArrowDown highlights that row
+  // (`contexts/multi_static_select/accessory@open-focus-option-1`).
+  it("opens its list on a click with the first row greyed", async () => {
     renderAccessory();
     fireEvent.click(trigger());
     const field = within(dialog()).getByRole("combobox");
     await act(async () => fireEvent.click(field));
+    const alpha = screen.getByRole("option", { name: /Alpha/ });
+    expect(alpha.hasAttribute("data-typed")).toBe(true);
+    expect(alpha.textContent).toContain("Enter");
     expect(field.getAttribute("aria-activedescendant")).toBeNull();
     await keyDownAsync(field, "ArrowDown");
     const active = field.getAttribute("aria-activedescendant");
@@ -210,7 +214,18 @@ describe("a multi_static_select section accessory", () => {
     expect(within(dialog()).getByText("Alpha")).toBeTruthy();
   });
 
-  it("leaves a hovered row unhighlighted, as Slack's dialog list does", async () => {
+  it("drops the greyed first row once a click picks", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    const field = within(dialog()).getByRole("combobox");
+    await act(async () => fireEvent.click(field));
+    await act(async () => fireEvent.click(screen.getByRole("option", { name: /Bravo/ })));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(document.querySelector("[data-typed]")).toBeNull();
+    expect(screen.getByRole("listbox").textContent).not.toContain("Enter");
+  });
+
+  it("leaves a hovered row unhighlighted and the first row greyed, as Slack's dialog list does", async () => {
     renderAccessory();
     fireEvent.click(trigger());
     const field = within(dialog()).getByRole("combobox");
@@ -219,6 +234,7 @@ describe("a multi_static_select section accessory", () => {
     fireEvent.mouseEnter(bravo);
     fireEvent.mouseMove(bravo);
     expect(bravo.hasAttribute("data-active")).toBe(false);
+    expect(screen.getByRole("option", { name: /Alpha/ }).hasAttribute("data-typed")).toBe(true);
     expect(field.getAttribute("aria-activedescendant")).toBeNull();
   });
 });

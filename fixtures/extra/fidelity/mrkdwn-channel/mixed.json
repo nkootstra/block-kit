@@ -1,0 +1,23 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Full ID: <#C0123456789>\nShort ID: <#C123>\nEight characters: <#C1234567>\nNine characters: <#C12345678>\nPrivate ID: <#G0123456789>"
+      }
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            { "type": "text", "text": "Rich text short ID: " },
+            { "type": "channel", "channel_id": "C123" }
+          ]
+        }
+      ]
+    }
+  ]
+}

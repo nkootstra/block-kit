@@ -43,6 +43,9 @@
 
 .sbk-modal__title {
   flex: 1 1 auto;
+  /* Slack draws the title in its strongest text colour, lighter than the body text in the dark theme
+     (#f8f8f8, Block Kit Builder, 6 December 2026). */
+  color: var(--sbk-text);
   min-width: 0;
   margin: 0;
   font-size: 22px;

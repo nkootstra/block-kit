@@ -568,7 +568,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             aria-disabled="true"
             aria-selected="false"
           >
-            {/* Slack's `no-results-message`, the same faint text for both. */}
+            {/* Slack's `no-results-message`, the same text for both. */}
             <span className="sbk-select__no-results">
               {emptyMessage === "nothing" ? "😕 Nothing could be found." : emptyMessage}
             </span>
