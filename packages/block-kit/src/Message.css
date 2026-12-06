@@ -228,7 +228,7 @@
   :root:not([data-theme="light"]) {
     --sbk-text: #f8f8f8;
     --sbk-text-body: #d1d2d3;
-    --sbk-block-error-text: #e8e8e8;
+    --sbk-block-error-text: #9a9b9e;
     --sbk-link: #2ba5ce;
     --sbk-code-text: #e8912d;
     --sbk-code-bg: rgba(232, 232, 232, 0.04);
@@ -408,7 +408,7 @@
   color-scheme: dark;
   --sbk-text: #f8f8f8;
   --sbk-text-body: #d1d2d3;
-  --sbk-block-error-text: #e8e8e8;
+  --sbk-block-error-text: #9a9b9e;
   --sbk-link: #2ba5ce;
   --sbk-code-text: #e8912d;
   --sbk-code-bg: rgba(232, 232, 232, 0.04);

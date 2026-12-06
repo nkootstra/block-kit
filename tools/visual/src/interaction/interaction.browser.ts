@@ -4772,8 +4772,8 @@ describe.each(engines)("%s", (engine) => {
         what: "the unrenderable-block message",
         fixture: "catalog/container/with-callout",
         selector: ".sbk-block-error__message",
-        light: "rgb(29, 28, 29)",
-        dark: "rgb(232, 232, 232)",
+        light: "rgb(94, 93, 96)",
+        dark: "rgb(154, 155, 158)",
       },
     ];
 
