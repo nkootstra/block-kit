@@ -9,11 +9,14 @@ export default defineConfig({
   markdown: { imageZoom: false },
   // Without an analytics adapter the "Was this page helpful?" answers aren't recorded anywhere.
   feedback: false,
+  // Leaves out the `X-Powered-By: Blume` header, which tells nobody reading the docs anything.
+  poweredBy: false,
   // Dates each page from its last commit; CI checks out the full history for it.
   lastModified: "git",
   // Each GitHub release becomes a page under /changelog, listed newest first at /changelog with an
   // RSS feed. The notes come from the release's PR titles; set GITHUB_TOKEN to avoid GitHub's
-  // anonymous rate limit. docs/changelog/index.mdx owns the /changelog page so it can link the
+  // anonymous rate limit. patches/blume@2.2.7.patch builds each release page's meta description
+  // from those titles without their conventional-commit type, author and PR link. docs/changelog/index.mdx owns the /changelog page so it can link the
   // Upgrading guide; keep its description in step with `changelog.description` below.
   content: {
     sources: [
