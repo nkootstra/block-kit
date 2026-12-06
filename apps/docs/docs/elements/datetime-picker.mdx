@@ -9,17 +9,12 @@ seo:
 ---
 
 `datetimepicker` shows a date field and a time field side by side, which set a single Unix
-timestamp together. In a message too narrow for both, such as on a phone, the time field moves
-under the date field and each takes the full width, as in Slack. The date field is the
-[date picker](/elements/date-picker)'s field: it opens the same calendar, takes a typed date, and
-selects its date when tabbed into. The time field opens the same hourly list as the
-[time picker](/elements/time-picker), typeable for a time off the hour. Unlike the time picker's,
-it opens with the chosen time highlighted and scrolled into view; reopened, the field holds that
-time as selected text, so typing replaces it. As in Slack, screen readers
-call the time field "Date and time Time", or the input block's label followed by "Time" (for
-example "When to meet Time"). Slack allows it in `actions`
-and `input` blocks, in messages and modals; it isn't available as a section accessory or in App
-Home.
+timestamp together.
+
+:::note[Where it works]
+Slack allows it in `actions` and `input` blocks, in messages and modals. It isn't available as a
+section accessory or in App Home.
+:::
 
 <Preview
   actions
@@ -38,6 +33,17 @@ Home.
     ],
   }}
 />
+
+The date field is the [date picker](/elements/date-picker)'s field: it opens the same calendar,
+takes a typed date, and selects its date when tabbed into. The time field opens the same hourly
+list as the [time picker](/elements/time-picker), typeable for a time off the hour. Unlike the time
+picker's, it opens with the chosen time highlighted and scrolled into view; reopened, the field
+holds that time as selected text, so typing replaces it. As in Slack, screen readers call the time
+field "Date and time Time", or the input block's label followed by "Time" (for example "When to
+meet Time").
+
+In a message too narrow for both fields, such as on a phone, the time field moves under the date
+field and each takes the full width, as in Slack.
 
 ## Fields
 
@@ -65,7 +71,7 @@ Home.
     focus_on_load: {
       type: "boolean",
       description:
-        "Focuses this element when its modal opens. Only one element per view. Slack ignores it in messages.",
+        "Focuses this element when its modal loads. Only one element per view. Slack ignores it in messages.",
       default: "false",
     },
   }}

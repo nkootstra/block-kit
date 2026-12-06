@@ -11,6 +11,14 @@ export const SITE_NAME = "Block Kit for React";
 export const DOCS = "https://docs.block-kit.dev";
 export const GITHUB = "https://github.com/nkootstra/block-kit";
 export const NPM = "https://www.npmjs.com/package/@nkootstra/block-kit";
+export const LICENSE = "https://github.com/nkootstra/block-kit/blob/main/LICENSE";
+
+/** The footer's copyright line, as the LICENSE states it: from the first year to the build's. */
+export function copyright(now = new Date()): string {
+  const first = 2026;
+  const year = now.getFullYear();
+  return `© ${year > first ? `${first}–${year}` : first} Niels Kootstra`;
+}
 /** The playground: paste Block Kit JSON and see it rendered, in the browser. */
 export const PLAYGROUND = "https://play.block-kit.dev";
 
