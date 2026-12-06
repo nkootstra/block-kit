@@ -106,7 +106,7 @@
   margin: -8px 0 8px;
   font-size: 15px;
   line-height: 22.5px;
-  color: var(--sbk-text-sec);
+  color: var(--sbk-content-sec);
 }
 
 /* With no chevron, Slack's placeholder runs to the field's right edge (`right: 0`), into the
@@ -770,7 +770,8 @@
 .sbk-select__no-results {
   min-width: 0;
   overflow: hidden;
-  color: var(--sbk-menu-faint-text);
+  /* Slack's disabled option row: #454447, #b9babd in dark. */
+  color: var(--sbk-content-sec);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

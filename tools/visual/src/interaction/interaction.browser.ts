@@ -1431,8 +1431,8 @@ describe.each(engines)("%s", (engine) => {
 
     // Captured in Block Kit Builder (`extra/actions/more-elements@open`): the external select is
     // typed into; its list opens at 322 x 52, 12px left of the field and over its bottom 4px, with
-    // the minimum-length hint in the faint no-results text.
-    it("opens a typed-into external select on its faint minimum-length hint", async () => {
+    // the minimum-length hint in the no-results text.
+    it("opens a typed-into external select on its minimum-length hint", async () => {
       const page = await harness.open({
         blocks: [
           {
@@ -1460,7 +1460,7 @@ describe.each(engines)("%s", (engine) => {
         Math.round(menu.height),
       ]).toEqual([-12, -4, 322, 52]);
       const hint = page.getByText("Type a minimum of 2 characters to see options.");
-      expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe("rgba(29, 28, 29, 0.7)");
+      expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(69, 68, 71)");
     });
 
     /** Opens the list from the keyboard: focus the field, then ArrowDown. */
@@ -1534,7 +1534,7 @@ describe.each(engines)("%s", (engine) => {
         "😕 Nothing could be found.",
       );
       expect((await css(page, ".sbk-select__no-results", ["color"])).color).toBe(
-        "rgba(29, 28, 29, 0.7)",
+        "rgb(69, 68, 71)",
       );
     });
 
@@ -4337,7 +4337,7 @@ describe.each(engines)("%s", (engine) => {
       expect(rule).toEqual(["rgb(53, 55, 59)"]);
     });
 
-    it("writes Nothing could be found in Slack's dark faint text", async () => {
+    it("writes Nothing could be found in Slack's dark secondary text", async () => {
       const page = await harness.open(groups);
       await page.click(".sbk-select__control");
       await page.keyboard.type("zzz");
@@ -4346,7 +4346,7 @@ describe.each(engines)("%s", (engine) => {
         .getByText("Nothing could be found.", { exact: false })
         .first()
         .evaluate((el) => getComputedStyle(el).color);
-      expect(color).toBe("rgba(232, 232, 232, 0.7)");
+      expect(color).toBe("rgb(185, 186, 189)");
     });
   });
 
@@ -4843,7 +4843,7 @@ describe.each(engines)("%s", (engine) => {
         ],
       });
       await settle(page);
-      expect(await prop(page, ".sbk-select__max-info")).toBe("rgb(171, 171, 173)");
+      expect(await prop(page, ".sbk-select__max-info")).toBe("rgb(185, 186, 189)");
     });
 
     // An input block's radio group ends with the last option's own 8px margin, as in Slack:

@@ -124,7 +124,6 @@
   --sbk-keycap-border: rgba(94, 93, 96, 0.13);
   --sbk-menu-divider: rgb(221, 221, 221);
   /* "😕 Nothing could be found.": the list's text at 70%. */
-  --sbk-menu-faint-text: rgba(29, 28, 29, 0.7);
   /* Slack's rich text composer (`c-wysiwyg_container`): box, formatting bar, its buttons and
      separators. */
   --sbk-composer-bg: #fff;
