@@ -40,6 +40,8 @@
 }
 
 .sbk-message__sender {
+  /* Slack's dark theme sets the app name lighter (#f8f8f8) than the message text (#d1d2d3). */
+  color: var(--sbk-text);
   margin-right: 5px;
   font-weight: 900;
 }
