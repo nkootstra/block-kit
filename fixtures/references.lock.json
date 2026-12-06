@@ -6699,6 +6699,16 @@
     "reference": "5208035b9f94c2e0859a44f295c0181baf8e6ee48fe137c3532685865be2901e",
     "captured": "2026-11-18"
   },
+  "extra/fidelity/mrkdwn-channel/mixed": {
+    "payload": "a8333523ccde54fbbea6b162e42db5f0a76a9076870af3dfc3f776e693060d82",
+    "reference": "9c55eb2a174ed191746de7c3a0413f3acc3888a8d3c310c5b59247b69a635f31",
+    "captured": "2026-12-06"
+  },
+  "extra/fidelity/mrkdwn-channel/mixed@dark": {
+    "payload": "a8333523ccde54fbbea6b162e42db5f0a76a9076870af3dfc3f776e693060d82",
+    "reference": "fefd9d324f71ccab6dd3cf8162575c04db08abc05b0b78c042c034ed8348790b",
+    "captured": "2026-12-06"
+  },
   "extra/fidelity/multi-channels-select/empty": {
     "payload": "7540d5ae9fb690c0e28a8619d123b30d096d785d3e969227bf6cbf0f588c73c9",
     "reference": "d9ff6669a45800fbb2d19f73b4d381736def3c5f53d4df53461e103614e893fb",

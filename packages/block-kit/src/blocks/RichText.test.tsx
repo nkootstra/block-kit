@@ -25,6 +25,25 @@ describe("<RichText>", () => {
     expect(screen.getByText("italic").tagName).toBe("I");
   });
 
+  it("shows an unresolved channel's locked pill only for an id long enough to be one", () => {
+    const block = {
+      type: "rich_text",
+      elements: [
+        {
+          type: "rich_text_section",
+          elements: [
+            { type: "channel", channel_id: "C0123456789" },
+            { type: "text", text: " " },
+            { type: "channel", channel_id: "C123" },
+          ],
+        },
+      ],
+    };
+    const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
+    expect(screen.getAllByText("Private channel")).toHaveLength(1);
+    expect(container.querySelector(".sbk-mention--raw")?.textContent).toBe("#C123");
+  });
+
   it("renders a tag as a pill holding its text", () => {
     const block = {
       type: "rich_text",
