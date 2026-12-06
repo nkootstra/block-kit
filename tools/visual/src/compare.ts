@@ -207,20 +207,26 @@ const recordedSelection = (p: Page) =>
   );
 
 /**
- * Selects the same text in our focused field when the reference recorded a selection and ours has
- * none. The Builder's Tab into a text field selects its value, as a Tab into ours does; our states
- * focus by script, which doesn't (catalog/actions/timepicker@focus-field-1+dark).
+ * Gives our focused field the selection the reference recorded. The Builder's Tab into a text field
+ * selects its value, as a Tab into ours does; our states focus by script, which doesn't
+ * (catalog/actions/timepicker@focus-field-1+dark). A reference that recorded none had only a
+ * caret, so ours drops its selection: a real click into Slack's date field sometimes selects the
+ * date and sometimes leaves a caret, where ours always selects it
+ * (contexts/datetimepicker/modal-input@open+dark, 6 December 2026).
  */
-const mirrorSelection = (p: Page, selection: string | null) =>
-  selection === null
-    ? undefined
-    : p.evaluate((selection) => {
-        const field = document.activeElement;
-        if (!(field instanceof HTMLInputElement) || field.selectionStart !== field.selectionEnd)
-          return;
-        const [start, end] = selection.split(" ").map(Number);
-        field.setSelectionRange(start ?? 0, end ?? 0);
-      }, selection);
+const mirrorSelection = (p: Page, recorded: string | null) =>
+  p.evaluate((recorded) => {
+    const field = document.activeElement;
+    // A checkbox, radio or email field has no selection to set (selectionStart is null).
+    if (!(field instanceof HTMLInputElement) || field.selectionStart === null) return;
+    if (recorded === null) {
+      field.setSelectionRange(field.selectionEnd, field.selectionEnd);
+      return;
+    }
+    if (field.selectionStart !== field.selectionEnd) return;
+    const [start, end] = recorded.split(" ").map(Number);
+    field.setSelectionRange(start ?? 0, end ?? 0);
+  }, recorded);
 
 /**
  * snapshot.js draws a dialog after the preview in the page's flow, and the preview can end on a
