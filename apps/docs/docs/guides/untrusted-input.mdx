@@ -10,6 +10,18 @@ Two kinds of data cross the renderer: the Block Kit JSON it draws, which comes f
 the payload, and the interactions it reports, which come from the browser. Neither is something your
 app should trust as is. This page lists what the package checks for you and what stays your job.
 
+Your server's part, each explained below:
+
+- Accept a request as Slack's only when its [signature checks out](#interactions-come-from-the-browser).
+- Take the acting user from your own session, not from the payload.
+- Check every selected value against the options, IDs and range you offered.
+- Check counts and lengths again, such as a multi-select's
+  [`max_selected_items`](/elements/select-menus#fields).
+- Check an uploaded file's real type and size; the payload's are the browser's claims.
+- Cap and rate limit your `onOptions` endpoint.
+- [Escape text](#text-you-put-into-mrkdwn) someone else typed before you put it in mrkdwn.
+- Have [resolvers](#resolvers-return-your-data-to-the-page) return only what the viewer may see.
+
 ## What the renderer checks
 
 - **Markup:** the renderer builds every block with React elements and never sets HTML from a
@@ -86,7 +98,7 @@ without the page at all. On the server:
   the range you accept. Without an `onOptions` handler the preview lets someone type any value into
   an `external_select` and press Enter, and a users, conversations or channels select accepts a typed
   ID; a forged request can carry anything.
-- **Enforce limits again.** `max_selected_items`, `min_length`, `max_length`, `min_value` and
+- **Enforce limits again.** [`max_selected_items`](/elements/select-menus#fields), `min_length`, `max_length`, `min_value` and
   `max_value` shape what the controls let someone enter, and [validation](/guides/validation)
   checks them before submitting, but a request built by hand skips both. Slack's own limits are in
   [Limits](/reference/limits).

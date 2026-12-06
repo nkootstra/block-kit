@@ -11,10 +11,18 @@ seo:
 `datepicker` opens a calendar popup for choosing one date. Use it in an `actions` block or a
 section's accessory for a quick date pick, or in an `input` block to collect a date in a modal.
 
-As in Slack, you can also type a date into the field: `05/01/1990`, `5/1/90`, `1990-05-01`,
-`May 1, 1990` or the field's own long form, `May 1st, 1990`. Enter takes it and keeps the calendar
-open, leaving the field takes it too, and text that isn't a date is ignored. Escape drops what you
-typed, puts the chosen date back and closes the calendar.
+As in Slack, you can also type a date into the field. These all read as 1 May 1990:
+
+| Typed                          | Format                                                                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `05/01/1990`, `5/1/1990`       | Month, day and year                                                                                                     |
+| `5/1/90`                       | Month, day and a two-digit year: `69`–`99` in the 1900s, `00`–`68` in the 2000s                                         |
+| `1990-05-01`, `1990-5-1`       | Year, month and day                                                                                                     |
+| `May 1, 1990`, `May 1st, 1990` | The month's name or its first three letters or more, then the day and year; the field's own long form is the second one |
+
+Enter takes the date and keeps the calendar open, leaving the field takes it too, and text that
+isn't a date is ignored. Escape drops what you typed, puts the chosen date back and closes the
+calendar.
 
 <Preview
   actions
@@ -53,7 +61,7 @@ typed, puts the chosen date back and closes the calendar.
     initial_date: {
       type: "string",
       description:
-        "The date selected when the element loads, as `YYYY-MM-DD`. Anything else (`1990-13-45`, `tomorrow`) is left out: the field starts empty and the action doesn't echo it.",
+        "The date selected when the element loads, as `YYYY-MM-DD`. Anything else (`1990-13-45`, `tomorrow`) is left out: the field starts empty and the action doesn't echo it (see [Interactivity](#interactivity)).",
     },
     placeholder: {
       type: "PlainTextElement",
