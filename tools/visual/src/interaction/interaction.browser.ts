@@ -4681,7 +4681,7 @@ describe.each(engines)("%s", (engine) => {
         fixture: "catalog/section/plain-text",
         selector: ".sbk-message__sender",
         light: "rgb(29, 28, 29)",
-        dark: "rgb(209, 210, 211)",
+        dark: "rgb(248, 248, 248)",
       },
       {
         what: "the timestamp",
