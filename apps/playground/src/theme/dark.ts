@@ -10,8 +10,8 @@ export const darkTheme = stylex.createTheme(color, {
   lineHover: "rgb(250 250 250 / 0.32)",
   ink: "#fafafa",
   muted: "#a3a3a3",
-  accent: "#8aa5ff",
-  accentWash: "rgb(138 165 255 / 0.14)",
+  accent: "#4e78fd",
+  accentWash: "rgb(78 120 253 / 0.14)",
   danger: "#ff8fa3",
   dangerBg: "#2a1217",
   // Slack's dark message background.
