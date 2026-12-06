@@ -1533,9 +1533,7 @@ describe.each(engines)("%s", (engine) => {
       expect(await page.locator(".sbk-select__option").textContent()).toBe(
         "😕 Nothing could be found.",
       );
-      expect((await css(page, ".sbk-select__no-results", ["color"])).color).toBe(
-        "rgb(69, 68, 71)",
-      );
+      expect((await css(page, ".sbk-select__no-results", ["color"])).color).toBe("rgb(69, 68, 71)");
     });
 
     it("heads option groups with 28px labels and splits them with a 16px rule", async () => {
