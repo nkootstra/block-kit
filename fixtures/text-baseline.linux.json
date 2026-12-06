@@ -336,17 +336,7 @@
     "y|several bugs reported by the team.|0",
     "y|Action Button|0"
   ],
-  "catalog/card-and-carousel/carousel@scrolled+mobile+dark": [
-    "y|Your App|0",
-    "y|APP|0",
-    "y|12:00 PM|0",
-    "y|Sample Card Title|0",
-    "y|This is a subtitle|0",
-    "y|Check out the latest updates to our project. We|0",
-    "y|shipped new features this week and fixed|0",
-    "y|several bugs reported by the team.|0",
-    "y|Action Button|0"
-  ],
+  "catalog/card-and-carousel/carousel@scrolled+mobile+dark": [],
   "catalog/condition/client-platforms": [],
   "catalog/condition/client-platforms@dark": [],
   "catalog/condition/client-platforms@mobile": [],
@@ -411,10 +401,7 @@
   "catalog/container/standard-width@dark": [],
   "catalog/container/standard-width@mobile": [],
   "catalog/container/standard-width@mobile+dark": [],
-  "catalog/container/with-callout": [
-    "missing|Workspace|0",
-    "extra|This content could not be displayed.|0"
-  ],
+  "catalog/container/with-callout": [],
   "catalog/container/with-callout@dark": [],
   "catalog/container/with-callout@mobile": [],
   "catalog/container/with-callout@mobile+dark": [],
@@ -1548,6 +1535,8 @@
   "extra/fidelity/message-attachments/long-content@mobile+dark": [],
   "extra/fidelity/modal-frame/long-content": [],
   "extra/fidelity/modal-frame/long-content@dark": [],
+  "extra/fidelity/mrkdwn-channel/mixed": [],
+  "extra/fidelity/mrkdwn-channel/mixed@dark": [],
   "extra/fidelity/multi-channels-select/empty": [],
   "extra/fidelity/multi-channels-select/empty@dark": [],
   "extra/fidelity/multi-channels-select/empty@focus-field-1+dark": [],
@@ -1801,18 +1790,12 @@
     "missing|10|0",
     "extra|11|0"
   ],
-  "extra/fidelity/rich-text-date/mixed@dark": [
-    "missing|10|0",
-    "extra|11|0"
-  ],
+  "extra/fidelity/rich-text-date/mixed@dark": [],
   "extra/fidelity/rich-text-date/mixed@mobile": [
     "missing|10 months ago|0",
     "extra|11 months ago|0"
   ],
-  "extra/fidelity/rich-text-date/mixed@mobile+dark": [
-    "missing|10 months ago|0",
-    "extra|11 months ago|0"
-  ],
+  "extra/fidelity/rich-text-date/mixed@mobile+dark": [],
   "extra/fidelity/rich-text-emoji/mixed": [],
   "extra/fidelity/rich-text-emoji/mixed@dark": [],
   "extra/fidelity/rich-text-emoji/mixed@mobile": [],
