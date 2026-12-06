@@ -18,7 +18,9 @@ import proofOursDark from "../assets/proof/deploy-approval-dark.actual.png";
 import proofDiffDark from "../assets/proof/deploy-approval-dark.diff.png";
 import proofSlackDark from "../assets/proof/deploy-approval-dark.reference.png";
 import { PIXELS } from "../lib/proof";
-import { BLOCKS, blockDocs, DOCS, GITHUB, INSTALL, NPM, PLAYGROUND, SITE_NAME, description, headline, title } from "../lib/site";
+import { BLOCKS, blockDocs,
+  copyright, DOCS, GITHUB, INSTALL,
+  LICENSE, NPM, PLAYGROUND, SITE_NAME, description, headline, title } from "../lib/site";
 
 // The social card, rendered by tools/video (`bun run --cwd tools/video render`): an animated GIF
 // for platforms that animate og:image, an MP4 for those that play og:video, and the GIF's first
@@ -185,95 +187,104 @@ const structuredData = {
       </div>
     </header>
 
-    <main id="main" class="column">
-      <h1>{headline}</h1>
-      <p class="lede">
-        @nkootstra/block-kit takes the Block Kit JSON your Slack app sends and draws the message, modal
-        or Home tab the way Slack does, with the same spacing, fonts and colours. Buttons and menus work, and hand
-        you the payloads Slack would.
-      </p>
-      <p class="lede">
-        Block Kit Builder only runs inside Slack. This is for everywhere else: an admin panel, a
-        template gallery, an approval queue, a test harness for your bot.
-      </p>
+    <main id="main">
+      <div class="column hero">
+        <div class="hero__copy">
+          <h1>{headline}</h1>
+          <p class="lede">
+            @nkootstra/block-kit takes the Block Kit JSON your Slack app sends and draws the message, modal
+            or Home tab the way Slack does, with the same spacing, fonts and colours. Buttons and menus work, and hand
+            you the payloads Slack would.
+          </p>
+          <p class="lede lede--second">
+            Block Kit Builder only runs inside Slack. This is for everywhere else: an admin panel, a
+            template gallery, an approval queue, a test harness for your bot.
+          </p>
 
-      <div class="install" data-install>
-        <div class="install__bar">
-          <div class="install__managers" role="group" aria-label="Package manager">
-            {
-              INSTALL.map(({ manager, command }, i) => (
-                <button type="button" data-manager={manager} data-command={command} aria-pressed={i === 0 ? "true" : "false"}>
-                  {manager}
-                </button>
-              ))
-            }
+          <div class="actions">
+            <a class="button button--primary" href={`${DOCS}/quickstart`}>Read the quickstart</a>
+            <a class="button" href={PLAYGROUND}>Try the Block Kit playground</a>
           </div>
-          <button type="button" class="install__copy" data-copy>
-            <svg class="install__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" data-copy-icon="copy">
-              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
-              <path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"></path>
-            </svg>
-            <svg class="install__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" data-copy-icon="done">
-              <path d="m3 8.5 3 3 7-7"></path>
-            </svg>
-            <span data-copy-label>Copy</span><span class="sr-only"> install command</span>
-          </button>
-          <span class="sr-only" role="status" data-copy-status></span>
         </div>
-        <div class="install__command" data-scroll-fade>
-          <div class="install__scroll" role="region" aria-label="Install command" data-scroll>
-            <code
-              ><span class="install__prompt">$ </span>{
-                INSTALL.map(({ manager, command }) => (
-                  <span class="install__line" data-command-for={manager}>{command}</span>
+
+        <div class="hero__demo">
+          <AgentDemo client:load />
+        </div>
+
+        <div class="install" data-install>
+          <div class="install__bar">
+            <div class="install__managers" role="group" aria-label="Package manager">
+              {
+                INSTALL.map(({ manager, command }, i) => (
+                  <button type="button" data-manager={manager} data-command={command} aria-pressed={i === 0 ? "true" : "false"}>
+                    {manager}
+                  </button>
                 ))
-              }</code
-            >
+              }
+            </div>
+            <button type="button" class="install__copy" data-copy>
+              <svg class="install__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" data-copy-icon="copy">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
+                <path d="M10.5 3.5v-.5a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"></path>
+              </svg>
+              <svg class="install__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" data-copy-icon="done">
+                <path d="m3 8.5 3 3 7-7"></path>
+              </svg>
+              <span data-copy-label>Copy</span><span class="sr-only"> install command</span>
+            </button>
+            <span class="sr-only" role="status" data-copy-status></span>
+          </div>
+          <div class="install__command" data-scroll-fade>
+            <div class="install__scroll" role="region" aria-label="Install command" data-scroll>
+              <code
+                ><span class="install__prompt">$ </span>{
+                  INSTALL.map(({ manager, command }) => (
+                    <span class="install__line" data-command-for={manager}>{command}</span>
+                  ))
+                }</code
+              >
+            </div>
           </div>
         </div>
       </div>
-      <p class="next">
-        <a href={`${DOCS}/quickstart`}>Read the quickstart <span aria-hidden="true">→</span></a>
-        <span class="next__hint">Add the stylesheet, render a message, handle a click.</span>
-      </p>
-      <p class="next">
-        <a href={PLAYGROUND}>Try it in the Block Kit playground <span aria-hidden="true">→</span></a>
-        <span class="next__hint">Paste your JSON and see it rendered. No install, no sign-in.</span>
-      </p>
 
-      <AgentDemo client:load />
-
-      <section id="interactive" aria-labelledby="interactive-title">
-        <h2 id="interactive-title">Buttons that work</h2>
-        <p class="section__text">
-          Buttons, menus, pickers and inputs work. <code>onPayload</code> receives the <code
-            >block_actions</code
-          > payload Slack would send your app, and a signed relay can forward it to your Bolt app.
-        </p>
-        <div class="section__body">
+      <section id="interactive" class="column split" aria-labelledby="interactive-title">
+        <div class="split__text">
+          <h2 id="interactive-title">Buttons that work</h2>
+          <p class="section__text">
+            Buttons, menus, pickers and inputs work. <code>onPayload</code> receives the <code
+              >block_actions</code
+            > payload Slack would send your app, and a signed relay can forward it to your Bolt app.
+          </p>
+        </div>
+        <div class="split__body">
           <ActionDemo client:load />
         </div>
       </section>
 
-      <section id="compare" aria-labelledby="compare-title">
-        <h2 id="compare-title">Check it against Slack</h2>
-        <p class="section__text">
-          Each block is checked, pixel by pixel, against a capture of Slack's own rendering. This one
-          matches in all of its {PIXELS.toLocaleString("en-US")} pixels, in Slack's light theme and
-          its dark one. Drag across it, or show the difference.
-        </p>
-        <div class="section__body">
+      <section id="compare" class="column split" aria-labelledby="compare-title">
+        <div class="split__text">
+          <h2 id="compare-title">Check it against Slack</h2>
+          <p class="section__text">
+            Each block is checked, pixel by pixel, against a capture of Slack's own rendering. This one
+            matches in all of its {PIXELS.toLocaleString("en-US")} pixels, in Slack's light theme and
+            its dark one. Drag across it, or show the difference.
+          </p>
+        </div>
+        <div class="split__body">
           <CompareDemo client:load light={proofLight} dark={proofDark} />
         </div>
       </section>
 
-      <section id="blocks" aria-labelledby="blocks-title">
-        <h2 id="blocks-title">Blocks</h2>
-        <p class="section__text">
-          Each one links to its docs page and live examples, including the newer agent blocks such
-          as <code>plan</code> and <code>task_card</code>.
-        </p>
-        <ul class="blocks">
+      <section id="blocks" class="column split" aria-labelledby="blocks-title">
+        <div class="split__text">
+          <h2 id="blocks-title">Blocks</h2>
+          <p class="section__text">
+            Each one links to its docs page and live examples, including the newer agent blocks such
+            as <code>plan</code> and <code>task_card</code>.
+          </p>
+        </div>
+        <ul class="blocks split__body">
           {
             BLOCKS.map((type) => (
               <li>
@@ -287,14 +298,20 @@ const structuredData = {
         </ul>
       </section>
 
-      <p class="next next--end">
-        Render your first message and handle a click: <a href={`${DOCS}/quickstart`}>read the quickstart</a>.
-      </p>
+      <section class="column closing" aria-labelledby="closing-title">
+        <h2 id="closing-title">Render your first message and handle a click.</h2>
+        <div class="actions">
+          <a class="button button--primary" href={`${DOCS}/quickstart`}>Read the quickstart</a>
+        </div>
+      </section>
     </main>
 
     <footer class="column">
       <div class="footer">
-        <span>MIT licensed. Not affiliated with Slack.</span>
+        <p class="footer__legal">
+          <span>{copyright()}.</span>
+          <span><a href={LICENSE}>MIT licensed</a>. Not affiliated with Slack.</span>
+        </p>
         <nav aria-label="Footer">
           <a href={DOCS}>Docs</a>
           <a href={PLAYGROUND}>Playground</a>

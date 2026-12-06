@@ -4,7 +4,9 @@ import { filesystem, githubReleases } from "blume/sources";
 export default defineConfig({
   title: "Block Kit for React",
   description: "Render Slack Block Kit JSON in React, pixel-for-pixel the way Slack does.",
-  theme: { accent: "purple", radius: "md", mode: "system" },
+  // The logo's blue, as block-kit.dev uses it: a deeper shade on white so links clear 4.5:1, the
+  // logo's own on the dark page.
+  theme: { accent: { light: "#3565fd", dark: "#4e78fd" }, radius: "md", mode: "system" },
   // Zoom would hijack clicks on images inside previews (emoji, image blocks).
   markdown: { imageZoom: false },
   // Without an analytics adapter the "Was this page helpful?" answers aren't recorded anywhere.

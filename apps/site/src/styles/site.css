@@ -1,4 +1,5 @@
-/* block-kit.dev: one column, two themes. The package's own stylesheet follows `data-theme` on
+/* block-kit.dev: two themes. Prose keeps a reading measure; the live messages and the evidence
+   take the width beside it. The package's own stylesheet follows `data-theme` on
    <html> too, so the live messages switch with the page. */
 
 :root {
@@ -9,14 +10,21 @@
   --ink: #0a0a0a;
   --body: #404040;
   --muted: #6b6b6b;
-  --accent: #2f5be0;
-  /* Success: the comparison's badge and scan. */
+  /* The logo's blue: focus rings, the chosen tab, selection. 3.87:1 on white, enough for those
+     but not for text, so links take the same hue a step deeper (4.74:1). */
+  --accent: #4e78fd;
+  --grip-active: var(--accent);
+  --accent-text: #3565fd;
+  /* Success: the comparison's badge. */
   --ok: #007a5a;
-  /* JSON in the code panels: keys, strings and punctuation. */
+  /* JSON in onPayload's log: keys, strings and punctuation. */
   --code-key: #2f5be0;
   --code-string: #0f7b4f;
   --code-punct: #6b6b6b;
   --frame-bg: #fff;
+  /* The chosen option in a pill toggle, raised off its track; also the divider's handle. */
+  --selected: #fff;
+  --selected-line: #e0e0e0;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.08);
   --gutter: 20px;
   /* Astro's <Font> defines these, each with a metric-matched fallback (astro.config.mjs). */
@@ -34,13 +42,20 @@
   --ink: #fafafa;
   --body: #d4d4d4;
   --muted: #a3a3a3;
-  --accent: #8aa5ff;
+  /* The logo's blue holds 5.12:1 on the dark background, so text uses it as is. */
+  --accent: #4e78fd;
+  /* The divider's grip bars on a dark handle: a lighter step of the logo blue, 4.5:1 on #2e2e2e. */
+  --grip-active: #6b8ffd;
+  --accent-text: #4e78fd;
   --ok: #2bac76;
   --code-key: #8aa5ff;
   --code-string: #a7e3b8;
   --code-punct: #8a8a8a;
   /* Slack's dark message background, so the messages sit on what they'd sit on in Slack. */
   --frame-bg: #1a1d21;
+  /* Lighter than the track, not darker: dark surfaces rise towards the light. */
+  --selected: #2e2e2e;
+  --selected-line: #404040;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
@@ -131,7 +146,7 @@ pre {
 }
 
 .column {
-  max-width: calc(640px + 2 * var(--gutter));
+  max-width: calc(1120px + 2 * var(--gutter));
   margin: 0 auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left));
   padding-right: max(var(--gutter), env(safe-area-inset-right));
@@ -144,8 +159,9 @@ pre {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 20px;
-  padding-bottom: 20px;
+  min-height: 64px;
+  padding-top: 10px;
+  padding-bottom: 10px;
   font-size: 14px;
 }
 
@@ -158,6 +174,8 @@ pre {
   white-space: nowrap;
   text-decoration: none;
   min-height: 44px;
+  /* Below 340px only the logo shows; it still needs a thumb-sized target. */
+  min-width: 44px;
 }
 
 .nav__links,
@@ -193,8 +211,8 @@ pre {
   }
 }
 
-/* The changelog and the playground are in the footer too (the playground also under the install
-   command); on a phone the nav keeps the two links people come for. */
+/* The changelog and the playground are in the footer too (the playground also beside the
+   quickstart button); on a phone the nav keeps the two links people come for. */
 @media (max-width: 559px) {
   .nav__link--wide {
     display: none;
@@ -268,11 +286,11 @@ pre {
 [data-theme-choice="light"] [data-theme-option="light"],
 [data-theme-choice="dark"] [data-theme-option="dark"],
 [data-theme-choice="system"] [data-theme-option="system"] {
-  background: var(--bg);
+  background: var(--selected);
   color: var(--ink);
   box-shadow:
-    0 0 0 1px var(--line),
-    0 1px 2px rgb(0 0 0 / 0.06);
+    0 0 0 1px var(--selected-line),
+    0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 @media (hover: hover) {
@@ -284,27 +302,180 @@ pre {
 /* Intro */
 
 main {
-  padding-top: 64px;
+  padding-top: 72px;
   padding-bottom: 96px;
+}
+
+/* Copy on the left at a reading measure, the live message on the right; stacked below 1024px. */
+/* minmax(0, …): the install command doesn't wrap, and must scroll inside its box, not widen the page.
+   On a phone the install command comes before the message; on a wide screen it runs under both
+   columns, where the whole command fits. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy" "install" "demo";
+  gap: 24px;
+}
+
+.hero__copy {
+  grid-area: copy;
+}
+
+.hero__demo {
+  grid-area: demo;
+  margin-top: 24px;
+}
+
+.hero .install {
+  grid-area: install;
+  margin-top: 0;
+}
+
+/* On a wide screen the install box is as wide as its longest command, not the whole row: every
+   command sits in one grid cell and only the chosen one shows, so switching never resizes it. */
+@media (min-width: 1024px) {
+  .hero .install {
+    justify-self: start;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .hero .install code {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+  }
+
+  /* A grid item drops trailing spaces; keep the one after "$". */
+  .hero .install__prompt {
+    white-space: pre;
+  }
+
+  .hero .install__line {
+    display: block;
+    grid-area: 1 / 2;
+    visibility: hidden;
+  }
+
+  :root:not([data-pm]) .hero [data-command-for="npm"],
+  [data-pm="npm"] .hero [data-command-for="npm"],
+  [data-pm="pnpm"] .hero [data-command-for="pnpm"],
+  [data-pm="yarn"] .hero [data-command-for="yarn"],
+  [data-pm="bun"] .hero [data-command-for="bun"] {
+    visibility: visible;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "copy demo" "install install";
+    column-gap: 64px;
+    row-gap: 48px;
+    align-items: start;
+  }
+
+  .hero__demo {
+    margin-top: 0;
+  }
+}
+
+.hero__copy {
+  max-width: 34em;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(28px, 6vw, 32px);
-  line-height: 1.15;
+  /* 32px on the narrowest phones, so the headline takes three lines there, not four. */
+  font-size: clamp(32px, 9vw, 52px);
+  line-height: 1.04;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.lede {
-  margin: 16px 0 0;
-  color: var(--body);
+  letter-spacing: -0.045em;
   text-wrap: pretty;
 }
 
-.lede + .lede {
+.lede {
+  margin: 24px 0 0;
+  color: var(--body);
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.lede--second {
   margin-top: 12px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* The site's own calls to action: one filled, one outlined. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.button--primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--surface);
+    border-color: color-mix(in oklab, var(--ink) 25%, var(--line));
+  }
+
+  .button--primary:hover {
+    background: color-mix(in oklab, var(--ink) 85%, var(--bg));
+    border-color: color-mix(in oklab, var(--ink) 85%, var(--bg));
+  }
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:focus-visible {
+  border-radius: 999px;
+}
+
+@media (pointer: coarse) {
+  .button {
+    height: 44px;
+  }
+}
+
+/* On a wide screen the message sits level with the headline. */
+.hero__demo .demo {
+  margin-top: 0;
+}
+
+@media (max-width: 1023px) {
+  .hero__demo {
+    max-width: 640px;
+  }
 }
 
 .install {
@@ -532,7 +703,7 @@ h1 {
 
 .next a {
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
@@ -545,12 +716,6 @@ h1 {
 .next__hint {
   font-size: 13px;
   color: var(--muted);
-}
-
-.next--end {
-  margin-top: 72px;
-  display: block;
-  color: var(--body);
 }
 
 /* Buttons that belong to the site, not to Slack */
@@ -671,22 +836,69 @@ h1 {
 
 /* Sections */
 
+/* Each section starts on a hairline. On a wide screen its heading and text sit on the left, beside
+   what they describe; below 1024px they stack. */
 section {
-  margin-top: 80px;
   scroll-margin-top: 24px;
+}
+
+/* Two classes, so this wins over .column's `margin: 0 auto`. */
+.column.split,
+.column.closing {
+  margin-top: 96px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.split::before {
+  content: "";
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-bottom: 40px;
+  background: var(--line-soft);
+}
+
+@media (min-width: 1024px) {
+  .split {
+    /* The hero's columns, so every demo starts on the same line. */
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 64px;
+    row-gap: 0;
+  }
+
+  /* The heading stays in view while a tall demo scrolls past it. */
+  .split__text {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+  }
+}
+
+.split__body {
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .split__body {
+    max-width: 640px;
+  }
 }
 
 h2 {
   margin: 0;
-  font-size: 20px;
-  line-height: 1.3;
+  font-size: clamp(24px, 4vw, 30px);
+  line-height: 1.15;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .section__text {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   max-width: 36em;
   color: var(--body);
   text-wrap: pretty;
@@ -694,10 +906,6 @@ h2 {
 
 .section__text code {
   font-size: 13px;
-}
-
-.section__body {
-  margin-top: 20px;
 }
 
 .log {
@@ -725,8 +933,11 @@ h2 {
 /* As wide as its frame. The captures stay at their own 512px (scaling them would blur the pixels
    this is about); the rest is the background they were captured on, which the frame's matches:
    white, and Slack's dark message background. */
+/* As wide as the captures and no wider, so the divider's range is the message itself: in a wider
+   frame, the half of the range past the capture's edge moved the divider over empty background. */
 .compare {
   position: relative;
+  max-width: 512px;
   background: var(--frame-bg);
   touch-action: pan-y;
   cursor: ew-resize;
@@ -766,57 +977,175 @@ h2 {
   display: inline;
 }
 
+/* Once the reader picks one of Slack's themes, the captures, their frame and the caption show it
+   whatever the page's theme. */
+/* `:root` in each, to outrank the page-theme rules above whatever the page's theme. */
+:root .compare-demo[data-slack-theme] [data-compare-theme] {
+  display: none;
+}
+
+:root .compare-demo[data-slack-theme="light"] .compare__set[data-compare-theme="light"],
+:root .compare-demo[data-slack-theme="dark"] .compare__set[data-compare-theme="dark"] {
+  display: block;
+}
+
+:root .compare-demo[data-slack-theme="light"] span[data-compare-theme="light"],
+:root .compare-demo[data-slack-theme="dark"] span[data-compare-theme="dark"] {
+  display: inline;
+}
+
+.compare-demo[data-slack-theme="light"] .compare__frame {
+  --bg: #fff;
+  --surface: #fafafa;
+  --line: #e5e5e5;
+  --ink: #0a0a0a;
+  --muted: #6b6b6b;
+  --frame-bg: #fff;
+  --selected: #fff;
+  --selected-line: #e0e0e0;
+  color: var(--ink);
+  --grip-active: var(--accent);
+  color-scheme: light;
+}
+
+.compare-demo[data-slack-theme="dark"] .compare__frame {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --line: #2e2e2e;
+  --ink: #fafafa;
+  --muted: #a3a3a3;
+  --frame-bg: #1a1d21;
+  --selected: #2e2e2e;
+  --selected-line: #404040;
+  --grip-active: #6b8ffd;
+  color: var(--ink);
+  color-scheme: dark;
+}
+
 .compare__top {
   position: absolute;
   inset: 0;
   clip-path: inset(0 0 0 var(--split, 50%));
 }
 
+/* The divider: a hairline with a halo in the capture's own background, so it stays distinct from
+   the text it crosses, in ink at rest and in the logo's blue while it's being pointed at, dragged
+   or moved with the keys. */
 .compare__line {
+  --divider: color-mix(in oklab, var(--ink) 55%, transparent);
   position: absolute;
   top: 0;
   bottom: 0;
   left: var(--split, 50%);
-  width: 2px;
-  margin-left: -1px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+  width: 1px;
+  margin-left: -0.5px;
 }
 
-/* A handle on the divider, so it reads as something to drag. */
+/* The line runs in two pieces that stop short of the grip and fade out at the frame's edges, so
+   it reads as part of the control rather than a cut through the message. */
+.compare__line::before,
+.compare__line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  background: var(--divider);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--frame-bg) 70%, transparent);
+  transition: background-color 0.15s ease;
+}
+
+.compare__line::before {
+  top: 0;
+  bottom: calc(50% + 26px);
+  mask-image: linear-gradient(to bottom, transparent, #000 48px);
+}
+
+.compare__line::after {
+  top: calc(50% + 26px);
+  bottom: 0;
+  mask-image: linear-gradient(to top, transparent, #000 48px);
+}
+
+/* A grip on the divider: a slim upright pill, so it reads as something to drag sideways and covers
+   less of the message than a round button would. */
 .compare__handle {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 40px;
   translate: -50% -50%;
   border-radius: 999px;
-  background: #fff;
+  background: var(--selected);
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.1),
-    0 2px 6px rgb(0 0 0 / 0.15);
+    0 0 0 1px var(--selected-line),
+    0 1px 3px rgb(0 0 0 / 0.12);
+  transition:
+    box-shadow 0.15s ease,
+    scale 0.15s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Two short bars, the usual mark for "grab here". */
 .compare__handle::before,
 .compare__handle::after {
   content: "";
   position: absolute;
   top: 50%;
-  width: 6px;
-  height: 6px;
-  border: solid #6b6b6b;
-  border-width: 0 0 1.5px 1.5px;
+  width: 2px;
+  height: 14px;
+  translate: 0 -50%;
+  border-radius: 1px;
+  background: var(--muted);
+  transition: background-color 0.15s ease;
 }
 
 .compare__handle::before {
-  left: 7px;
-  transform: translateY(-50%) rotate(45deg);
+  left: calc(50% - 4px);
 }
 
 .compare__handle::after {
-  right: 7px;
-  transform: translateY(-50%) rotate(-135deg);
+  left: calc(50% + 2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compare:hover .compare__line {
+    --divider: var(--accent);
+  }
+
+  .compare:hover .compare__handle {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 1px 3px rgb(0 0 0 / 0.12);
+  }
+
+  .compare:hover .compare__handle::before,
+  .compare:hover .compare__handle::after {
+    background: var(--grip-active);
+  }
+}
+
+.compare:has(.compare__range:focus-visible) .compare__line,
+.compare[data-dragging] .compare__line {
+  --divider: var(--accent);
+}
+
+.compare:has(.compare__range:focus-visible) .compare__handle::before,
+.compare:has(.compare__range:focus-visible) .compare__handle::after,
+.compare[data-dragging] .compare__handle::before,
+.compare[data-dragging] .compare__handle::after {
+  background: var(--grip-active);
+}
+
+/* Held: the grip lifts a little under the pointer. */
+.compare[data-dragging] {
+  cursor: grabbing;
+}
+
+.compare[data-dragging] .compare__handle {
+  scale: 1.08;
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 2px 8px rgb(0 0 0 / 0.18);
 }
 
 /* The captures are 512px wide, shown at that size inside a frame that follows the page's theme,
@@ -825,120 +1154,128 @@ h2 {
   padding: 12px;
 }
 
+/* No wider than the captures and the frame's padding and border, so on a tablet the labels, the
+   theme switch and the Difference button sit with the message instead of out at the column's edge. */
+.compare-demo {
+  max-width: calc(512px + 2 * 16px + 2px);
+}
+
 @media (min-width: 480px) {
   .compare__frame {
     padding: 16px;
   }
 }
 
+/* No border of its own: the frame's background is the one the captures were taken on, so the
+   message sits in the frame the way it sits in Slack. */
 .compare__frame .compare {
   border-radius: 6px;
-  outline: 1px solid var(--line);
 }
 
-.compare__legend {
+/* The result first: how many pixels match, and which of Slack's themes the captures are in. */
+.compare__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+}
+
+/* Two options, one chosen: the same pill as the page's theme toggle. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.segmented button {
+  position: relative;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12px/1 var(--font-sans);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+/* 28px to look at, 44px to hit. */
+.segmented button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -1px;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--selected-line),
+    0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* The ring follows the pill, a step outside it (the global rule would square its corners). */
+/* Raised above its neighbours too, so the chosen pill beside it doesn't cover the ring. */
+.theme button:focus-visible,
+.segmented button:focus-visible {
+  z-index: 1;
+  border-radius: 999px;
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segmented button:hover {
+    color: var(--ink);
+  }
+}
+
+.compare__sides {
   display: flex;
   justify-content: space-between;
-  margin: 0 0 8px;
+  margin-top: 8px;
   font: 12px/1.4 var(--font-mono);
   color: var(--muted);
 }
 
+/* The divider's keyboard control: unseen, since the handle on the image shows its value, and
+   untouchable, so a touch on the image still scrolls the page. Its focus ring goes on the handle. */
+.compare__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.compare:has(.compare__range:focus-visible) .compare__handle {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
 .compare__caption {
-  margin: 8px 0 0;
-  font-size: 12px;
+  flex: 1 1 14em;
+  margin: 0;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .compare__controls {
   margin-top: 12px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   font-size: 13px;
   color: var(--muted);
-}
-
-/* The Divider slider, as wide as the comparison so its thumb sits under the divider line. A range
-   input's thumb centre travels from half a thumb in from each end, so the input is one thumb
-   wider than the image and pulled half a thumb out on each side: the centre then runs from the
-   image's left edge to its right edge. The thumb has a fixed size in every engine for that, and
-   the frame's padding (12px, 16px from 480px) holds the half thumb that sticks out. The visible track is drawn on
-   the wrapper, so it spans exactly the image. */
-.compare__slider {
-  --thumb: 20px;
-  position: relative;
-  margin: 6px 0 0;
-}
-
-.compare__slider::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 4px;
-  translate: 0 -50%;
-  border-radius: 999px;
-  background: var(--line);
-  pointer-events: none;
-}
-
-.compare__slider input {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  width: calc(100% + var(--thumb));
-  height: 32px;
-  margin: 0 calc(var(--thumb) / -2);
-  padding: 0;
-  background: transparent;
-  appearance: none;
-  cursor: ew-resize;
-}
-
-.compare__slider input::-webkit-slider-runnable-track {
-  height: 4px;
-  background: transparent;
-}
-
-.compare__slider input::-moz-range-track {
-  height: 4px;
-  background: transparent;
-}
-
-.compare__slider input::-webkit-slider-thumb {
-  box-sizing: border-box;
-  width: var(--thumb);
-  height: var(--thumb);
-  margin-top: calc((4px - var(--thumb)) / 2);
-  border: 2px solid var(--bg);
-  border-radius: 999px;
-  background: var(--accent);
-  appearance: none;
-}
-
-.compare__slider input::-moz-range-thumb {
-  box-sizing: border-box;
-  width: var(--thumb);
-  height: var(--thumb);
-  border: 2px solid var(--bg);
-  border-radius: 999px;
-  background: var(--accent);
-}
-
-.compare__slider input:focus {
-  outline: none;
-}
-
-.compare__slider input:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.compare__slider input:focus-visible::-moz-range-thumb {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .compare__note {
@@ -947,78 +1284,15 @@ h2 {
   color: var(--muted);
 }
 
-/* The comparison's intro (islands/CompareDemo.tsx) draws from custom properties on .compare; their
-   defaults are the finished comparison, which is also what the server renders. */
-.compare__slack {
-  opacity: var(--slack, 1);
-}
-
-.compare__line {
-  opacity: var(--line, 1);
-}
-
-/* While the message builds, block-kit's capture shows down to --reveal, with a short soft edge. */
-.compare--intro .compare__top img[data-compare-ours] {
-  --edge: calc(var(--reveal, 1) * 100%);
-  mask-image: linear-gradient(
-    #000 var(--edge),
-    transparent calc(var(--edge) + var(--feather, 0) * 100%)
-  );
-}
-
-/* The scan: the diff over what's been scanned, and the line scanning. */
-.compare img.compare__scanned {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: var(--diff, 0);
-  clip-path: inset(0 0 calc((1 - var(--scan, 0)) * 100%) 0);
-}
-
-.compare:not(.compare--intro) .compare__scanned,
-.compare:not(.compare--intro) .compare__scan {
-  display: none;
-}
-
-.compare__scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--scan, 0) * 100%);
-  height: 2px;
-  margin-top: -1px;
-  background: var(--ok);
-  opacity: var(--scan-line, 0);
-  pointer-events: none;
-}
-
-.compare__scan::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  height: 28px;
-  background: linear-gradient(to top, color-mix(in srgb, var(--ok) 14%, transparent), transparent);
-}
-
-.compare__scan span {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: var(--ok);
-  color: #fff;
-  font: 11px/1.4 var(--font-mono);
-}
-
-/* The count of matching pixels, beside the controls. */
+/* The count of matching pixels, in the comparison's header. */
 .compare__badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-right: auto;
+  gap: 8px;
+  font-size: 14px;
+  /* Wraps into even lines on a phone, not one with a lone "Slack". */
+  text-wrap: balance;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1032,57 +1306,7 @@ h2 {
   font-weight: 600;
 }
 
-.ghost:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* The message's payload, typed in by the intro: a code panel like the install box above it,
-   as wide as the comparison below. */
-.proof-code {
-  --proof-line: 20px;
-  margin: 0 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.proof-code__bar {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--line);
-  font: 500 12px/1 var(--font-mono);
-  color: var(--muted);
-}
-
-.proof-code__body {
-  position: relative;
-  height: calc(8 * var(--proof-line) + 24px);
-  padding: 12px 16px;
-  overflow: hidden;
-  mask-image: linear-gradient(transparent 0, #000 14px);
-}
-
-.proof-code__pre {
-  margin: 0;
-  font: 12.5px / var(--proof-line) var(--font-mono);
-  color: var(--body);
-  white-space: pre;
-}
-
-.proof-code__caret {
-  display: inline-block;
-  width: 2px;
-  height: 14px;
-  margin-left: 1px;
-  vertical-align: -2px;
-  background: var(--accent);
-}
-
-/* JSON in the code panels: the payload editor and onPayload's log. */
+/* JSON in onPayload's log. */
 .tok-key {
   color: var(--code-key);
 }
@@ -1098,15 +1322,25 @@ h2 {
 /* Block list */
 
 .blocks {
-  margin: 20px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 24px;
+  align-self: start;
+}
+
+/* The first row starts on a rule, so the list reads as a ruled grid. */
+.blocks li:nth-child(-n + 3) a {
+  border-top: 1px solid var(--line-soft);
 }
 
 @media (max-width: 479px) {
+  .blocks li:nth-child(3) a {
+    border-top: 0;
+  }
+
   .blocks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1126,7 +1360,7 @@ h2 {
 
 @media (hover: hover) {
   .blocks a:hover {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 }
 
@@ -1136,6 +1370,20 @@ h2 {
 
 .section__text code {
   overflow-wrap: anywhere;
+}
+
+/* Closing call to action */
+
+.closing::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-bottom: 40px;
+  background: var(--line-soft);
+}
+
+.closing .actions {
+  margin-top: 24px;
 }
 
 /* Footer */
@@ -1180,10 +1428,36 @@ h2 {
   display: block;
 }
 
-.footer > span {
-  display: inline-flex;
+/* Copyright and licence. Each sentence keeps together and the two wrap as units on a phone. */
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0 0.35em;
   min-height: 44px;
+  margin: 0;
+}
+
+.footer__legal span {
+  white-space: nowrap;
+}
+
+/* A link inside the sentence, not one of the nav's 44px targets. */
+.footer .footer__legal a {
+  display: inline;
+  min-height: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+}
+
+/* On a phone the licence line sits above the links, both from the left edge. */
+@media (max-width: 559px) {
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
 }
 
 @media (hover: hover) {
@@ -1197,8 +1471,13 @@ h2 {
     padding-top: 40px;
   }
 
-  section {
+  .column.split,
+  .column.closing {
     margin-top: 64px;
+  }
+
+  .split::before {
+    margin-bottom: 24px;
   }
 }
 
@@ -1208,8 +1487,14 @@ h2 {
     transition: background-color 0.15s ease;
   }
 
-  .ghost:active {
+  .ghost:active,
+  .button:active {
     transform: none;
+  }
+
+  /* The held grip changes colour but doesn't grow. */
+  .compare[data-dragging] .compare__handle {
+    scale: none;
   }
 
   /* The install command's edge fades appear and go without easing in. */
@@ -1223,6 +1508,7 @@ h2 {
   [data-theme-choice="light"] [data-theme-option="light"],
   [data-theme-choice="dark"] [data-theme-option="dark"],
   [data-theme-choice="system"] [data-theme-option="system"],
+  .segmented button[aria-pressed="true"],
   .ghost[aria-pressed="true"] {
     outline: 2px solid CanvasText;
     outline-offset: -2px;
