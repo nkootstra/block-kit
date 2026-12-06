@@ -4679,6 +4679,23 @@ describe.each(engines)("%s", (engine) => {
   // text a little softer (#d1d2d3) than cards, charts, data tables, container titles and alerts
   // (#f8f8f8), and secondary text (timestamp, context, image titles, video bylines) in #ababad.
   // Light values are the ones the light references already match.
+  // Block Kit Builder, 6 December 2026: a modal's title is #f8f8f8 in the dark theme, lighter than
+  // its body text, like the sender name (contexts/external_select/modal-input@dark).
+  for (const [theme, color] of [
+    ["light", "rgb(29, 28, 29)"],
+    ["dark", "rgb(248, 248, 248)"],
+  ] as const) {
+    it(`colours a modal's title in ${theme}`, async () => {
+      const page = await harness.open({
+        view: { type: "modal", title: plain("Title"), blocks: [] },
+        theme,
+      });
+      expect(
+        await page.locator(".sbk-modal__title").evaluate((el) => getComputedStyle(el).color),
+      ).toBe(color);
+    });
+  }
+
   describe("text colours in both themes", () => {
     /** The computed `color` (or another property) of the first match, after transitions. */
     const prop = (page: Page, selector: string, name = "color") =>
