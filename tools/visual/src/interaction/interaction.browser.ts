@@ -1060,6 +1060,36 @@ describe.each(engines)("%s", (engine) => {
       });
     });
 
+    // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
+    // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
+    // the row's right, and a click pick drops it (`accessory@open-pick-option-1`).
+    it("opens the dialog's list on a grey first row with the Enter key at its end", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_static_select",
+              action_id: "m",
+              placeholder: plain("Select options"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.click(".sbk-select-dialog__input");
+      await settle(page);
+      const typed = ".sbk-select__menu [data-typed]";
+      expect(await page.locator(typed).textContent()).toBe("AlphaEnter");
+      const row = (await page.locator(typed).boundingBox())!;
+      const key = (await page.locator(`${typed} .sbk-select__keycap`).boundingBox())!;
+      expect(Math.round(row.x + row.width - (key.x + key.width))).toBe(24);
+      await page.click('.sbk-select__menu [role="option"]:nth-child(2)');
+      expect(await page.locator(".sbk-select__menu [data-typed]").count()).toBe(0);
+    });
+
     // Captured in Block Kit Builder (`@dialog` references): users and conversations multi-selects
     // open the same selection dialog, titled with their placeholder.
     for (const [type, title] of [

@@ -214,6 +214,17 @@ describe("a multi_static_select section accessory", () => {
     expect(within(dialog()).getByText("Alpha")).toBeTruthy();
   });
 
+  it("drops the greyed first row once a click picks", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    const field = within(dialog()).getByRole("combobox");
+    await act(async () => fireEvent.click(field));
+    await act(async () => fireEvent.click(screen.getByRole("option", { name: /Bravo/ })));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(document.querySelector("[data-typed]")).toBeNull();
+    expect(screen.getByRole("listbox").textContent).not.toContain("Enter");
+  });
+
   it("leaves a hovered row unhighlighted and the first row greyed, as Slack's dialog list does", async () => {
     renderAccessory();
     fireEvent.click(trigger());

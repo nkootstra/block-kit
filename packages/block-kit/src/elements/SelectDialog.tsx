@@ -226,11 +226,19 @@ export function SelectDialog({
                     className={`sbk-select__option${chosen(option) ? " sbk-select__option--selected" : ""}`}
                     data-typed={(combo.typed && combo.active === i) || undefined}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => toggle(option)}
+                    // Slack's grey first row goes once a click picks
+                    // (`contexts/multi_static_select/accessory@open-pick-option-1`).
+                    onClick={() => {
+                      toggle(option);
+                      combo.clearHighlight();
+                    }}
                     {...combo.optionProps(i)}
                   >
-                    <span className="sbk-select__option-text">
-                      <Text text={option.text} />
+                    {/* The label takes the row's free width, so the Enter key sits at its end. */}
+                    <span className="sbk-select__option-label">
+                      <span className="sbk-select__option-text">
+                        <Text text={option.text} />
+                      </span>
                     </span>
                     {combo.typed && combo.active === i && (
                       <span className="sbk-select__shortcut" aria-hidden="true">
