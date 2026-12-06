@@ -1170,6 +1170,8 @@ async ({
     };
     reordered("before the snapshot,");
     if (!holds()) throw new Error(`${refName}: the ${held.input} didn't hold until the snapshot`);
+    // Where the preview sat when its popovers were placed, before hiding the scrollbar moves it.
+    const placed = preview()?.getBoundingClientRect();
     const scrollbars = await hideScrollbars();
     const full = want.full ? await widen() : undefined;
     let html;
@@ -1181,6 +1183,7 @@ async ({
         stateStyles: stateStyles && !want.interaction && !want.full,
         ...(held && { input: held }),
         ...(full && { full: full.info }),
+        ...(placed && { layerOrigin: { x: placed.x, y: placed.y } }),
       });
     } finally {
       full?.undo();
