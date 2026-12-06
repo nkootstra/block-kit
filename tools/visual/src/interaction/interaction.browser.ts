@@ -1060,6 +1060,36 @@ describe.each(engines)("%s", (engine) => {
       });
     });
 
+    // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
+    // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
+    // the row's right, and a click pick drops it (`accessory@open-pick-option-1`).
+    it("opens the dialog's list on a grey first row with the Enter key at its end", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_static_select",
+              action_id: "m",
+              placeholder: plain("Select options"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.click(".sbk-select-dialog__input");
+      await settle(page);
+      const typed = ".sbk-select__menu [data-typed]";
+      expect(await page.locator(typed).textContent()).toBe("AlphaEnter");
+      const row = (await page.locator(typed).boundingBox())!;
+      const key = (await page.locator(`${typed} .sbk-select__keycap`).boundingBox())!;
+      expect(Math.round(row.x + row.width - (key.x + key.width))).toBe(24);
+      await page.click('.sbk-select__menu [role="option"]:nth-child(2)');
+      expect(await page.locator(".sbk-select__menu [data-typed]").count()).toBe(0);
+    });
+
     // Captured in Block Kit Builder (`@dialog` references): users and conversations multi-selects
     // open the same selection dialog, titled with their placeholder.
     for (const [type, title] of [
@@ -1431,8 +1461,8 @@ describe.each(engines)("%s", (engine) => {
 
     // Captured in Block Kit Builder (`extra/actions/more-elements@open`): the external select is
     // typed into; its list opens at 322 x 52, 12px left of the field and over its bottom 4px, with
-    // the minimum-length hint in the faint no-results text.
-    it("opens a typed-into external select on its faint minimum-length hint", async () => {
+    // the minimum-length hint in the no-results text.
+    it("opens a typed-into external select on its minimum-length hint", async () => {
       const page = await harness.open({
         blocks: [
           {
@@ -1460,7 +1490,7 @@ describe.each(engines)("%s", (engine) => {
         Math.round(menu.height),
       ]).toEqual([-12, -4, 322, 52]);
       const hint = page.getByText("Type a minimum of 2 characters to see options.");
-      expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe("rgba(29, 28, 29, 0.7)");
+      expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(69, 68, 71)");
     });
 
     /** Opens the list from the keyboard: focus the field, then ArrowDown. */
@@ -1533,9 +1563,7 @@ describe.each(engines)("%s", (engine) => {
       expect(await page.locator(".sbk-select__option").textContent()).toBe(
         "😕 Nothing could be found.",
       );
-      expect((await css(page, ".sbk-select__no-results", ["color"])).color).toBe(
-        "rgba(29, 28, 29, 0.7)",
-      );
+      expect((await css(page, ".sbk-select__no-results", ["color"])).color).toBe("rgb(69, 68, 71)");
     });
 
     it("heads option groups with 28px labels and splits them with a 16px rule", async () => {
@@ -4337,7 +4365,7 @@ describe.each(engines)("%s", (engine) => {
       expect(rule).toEqual(["rgb(53, 55, 59)"]);
     });
 
-    it("writes Nothing could be found in Slack's dark faint text", async () => {
+    it("writes Nothing could be found in Slack's dark secondary text", async () => {
       const page = await harness.open(groups);
       await page.click(".sbk-select__control");
       await page.keyboard.type("zzz");
@@ -4346,7 +4374,7 @@ describe.each(engines)("%s", (engine) => {
         .getByText("Nothing could be found.", { exact: false })
         .first()
         .evaluate((el) => getComputedStyle(el).color);
-      expect(color).toBe("rgba(232, 232, 232, 0.7)");
+      expect(color).toBe("rgb(185, 186, 189)");
     });
   });
 
@@ -4681,7 +4709,7 @@ describe.each(engines)("%s", (engine) => {
         fixture: "catalog/section/plain-text",
         selector: ".sbk-message__sender",
         light: "rgb(29, 28, 29)",
-        dark: "rgb(209, 210, 211)",
+        dark: "rgb(248, 248, 248)",
       },
       {
         what: "the timestamp",
@@ -4772,8 +4800,8 @@ describe.each(engines)("%s", (engine) => {
         what: "the unrenderable-block message",
         fixture: "catalog/container/with-callout",
         selector: ".sbk-block-error__message",
-        light: "rgb(29, 28, 29)",
-        dark: "rgb(232, 232, 232)",
+        light: "rgb(94, 93, 96)",
+        dark: "rgb(154, 155, 158)",
       },
     ];
 
@@ -4843,7 +4871,7 @@ describe.each(engines)("%s", (engine) => {
         ],
       });
       await settle(page);
-      expect(await prop(page, ".sbk-select__max-info")).toBe("rgb(171, 171, 173)");
+      expect(await prop(page, ".sbk-select__max-info")).toBe("rgb(185, 186, 189)");
     });
 
     // An input block's radio group ends with the last option's own 8px margin, as in Slack:

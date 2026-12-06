@@ -8,8 +8,8 @@
   --sbk-text: #1d1c1d;
   /* The text messages and blocks inherit; Slack draws it a little softer than --sbk-text in dark. */
   --sbk-text-body: #1d1c1d;
-  /* "This content could not be displayed.", at half opacity. */
-  --sbk-block-error-text: #1d1c1d;
+  /* "This content could not be displayed.", Slack's p-block_kit_error_message. */
+  --sbk-block-error-text: #5e5d60;
   --sbk-link: #1264a3;
   --sbk-code-text: rgb(192, 19, 67);
   --sbk-code-bg: rgba(29, 28, 29, 0.04);
@@ -124,7 +124,6 @@
   --sbk-keycap-border: rgba(94, 93, 96, 0.13);
   --sbk-menu-divider: rgb(221, 221, 221);
   /* "😕 Nothing could be found.": the list's text at 70%. */
-  --sbk-menu-faint-text: rgba(29, 28, 29, 0.7);
   /* Slack's rich text composer (`c-wysiwyg_container`): box, formatting bar, its buttons and
      separators. */
   --sbk-composer-bg: #fff;

@@ -120,7 +120,8 @@ cached that id yet: not an error, not the raw id:
   `|name`) renders as a locked "Private channel" pill, since Slack can't show a name for a channel the
   viewer isn't in either. Resting the pointer on it shows Slack's hover card explaining why: "You
   don't have access to this channel (ex. it's private or in a workspace you're not a part of), so
-  its name isn't shown".
+  its name isn't shown". An id shorter than nine characters (`<#C123>`) isn't one Slack could look
+  up, so it shows as plain `#C123` text instead, in mrkdwn and `rich_text` alike.
 - **A usergroup mention**, in mrkdwn or `rich_text`, shows Slack's empty outline until resolved,
   with an "Unavailable user group info" tooltip. There's no unresolved fallback text for subteams,
   matching Slack.

@@ -14,6 +14,8 @@
 //   recorded as the meta's `input`.
 // - `full`: for a `+full` capture, what capture.js widened (`{ widenedBy, expanded }`), recorded as
 //   the meta's `full`.
+// - `layerOrigin`: where the preview sat (`{ x, y }`) when its popovers were laid out, before
+//   capture.js hid the pane's scrollbar and the preview moved; popovers are placed relative to it.
 async (win = window, options = {}) => {
   const doc = win.document;
   const FIXED_TIME = "12:00 PM";
@@ -513,7 +515,10 @@ async (win = window, options = {}) => {
   // page, outside the preview. Each is frozen too, as a layer: a popover (anchored to a field) is
   // placed where it sat relative to the preview, so the reference shows both as they were laid
   // out; a dialog (centred in the window) is kept on its own, since its position says nothing.
-  const origin = root.getBoundingClientRect();
+  // A popover was placed against the preview before the pane's scrollbar was hidden, which can move
+  // the preview and not the popover (a tooltip on a tall mobile payload sat 4px off, Block Kit
+  // Builder, 6 December 2026); it stays where it was relative to the preview.
+  const origin = options.layerOrigin ?? root.getBoundingClientRect();
   const visual = (content) => {
     let el = content;
     while (el) {

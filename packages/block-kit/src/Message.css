@@ -40,6 +40,8 @@
 }
 
 .sbk-message__sender {
+  /* Slack's dark theme sets the app name lighter (#f8f8f8) than the message text (#d1d2d3). */
+  color: var(--sbk-text);
   margin-right: 5px;
   font-weight: 900;
 }
@@ -226,7 +228,7 @@
   :root:not([data-theme="light"]) {
     --sbk-text: #f8f8f8;
     --sbk-text-body: #d1d2d3;
-    --sbk-block-error-text: #e8e8e8;
+    --sbk-block-error-text: #9a9b9e;
     --sbk-link: #2ba5ce;
     --sbk-code-text: #e8912d;
     --sbk-code-bg: rgba(232, 232, 232, 0.04);
@@ -318,7 +320,6 @@
     --sbk-keycap-bg: #212428;
     --sbk-keycap-border: rgba(121, 124, 129, 0.3);
     --sbk-menu-divider: #35373b;
-    --sbk-menu-faint-text: rgba(232, 232, 232, 0.7);
     --sbk-composer-bg: #212428;
     --sbk-composer-border: #565856;
     --sbk-composer-divider: rgba(232, 232, 232, 0.13);
@@ -407,7 +408,7 @@
   color-scheme: dark;
   --sbk-text: #f8f8f8;
   --sbk-text-body: #d1d2d3;
-  --sbk-block-error-text: #e8e8e8;
+  --sbk-block-error-text: #9a9b9e;
   --sbk-link: #2ba5ce;
   --sbk-code-text: #e8912d;
   --sbk-code-bg: rgba(232, 232, 232, 0.04);
@@ -499,7 +500,6 @@
   --sbk-keycap-bg: #212428;
   --sbk-keycap-border: rgba(121, 124, 129, 0.3);
   --sbk-menu-divider: #35373b;
-  --sbk-menu-faint-text: rgba(232, 232, 232, 0.7);
   --sbk-composer-bg: #212428;
   --sbk-composer-border: #565856;
   --sbk-composer-divider: rgba(232, 232, 232, 0.13);

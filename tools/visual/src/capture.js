@@ -271,7 +271,7 @@ async ({
     checkbox: "input.c-input_checkbox",
     radio: "input.c-input_radio",
     input:
-      'input[class*="p-block_kit_"][class*="_input_element"], textarea[class*="p-block_kit_"], input[data-qa="block-kit-number-input-element"], input.c-input_text[type="email"], input.c-input_text[type="url"], .p-bkb_preview_modal input.c-input_text:not(.c-select_input):not(.c-date_picker_input):not([role="combobox"]), .p-bkb_preview_modal textarea.c-input_textarea',
+      'input[class*="p-block_kit_"][class*="_input_element"], textarea[class*="p-block_kit_"], input[data-qa="block-kit-number-input-element"], input.c-input_text[type="email"], input.c-input_text[type="url"], input.c-input_text:not([type]):not(.c-select_input):not(.c-date_picker_input):not(.c-date_picker__select_input):not([role="combobox"]), input.c-input_text[type="text"]:not(.c-select_input):not(.c-date_picker_input):not(.c-date_picker__select_input):not([role="combobox"]), textarea.c-input_textarea',
     submit: ".p-bkb_preview_modal__submit",
     cancel: ".p-bkb_preview_modal__cancel",
     link: "a.c-link.c-link--underline, .p-rich_text_section a.c-link",
@@ -1170,6 +1170,8 @@ async ({
     };
     reordered("before the snapshot,");
     if (!holds()) throw new Error(`${refName}: the ${held.input} didn't hold until the snapshot`);
+    // Where the preview sat when its popovers were placed, before hiding the scrollbar moves it.
+    const placed = preview()?.getBoundingClientRect();
     const scrollbars = await hideScrollbars();
     const full = want.full ? await widen() : undefined;
     let html;
@@ -1181,6 +1183,7 @@ async ({
         stateStyles: stateStyles && !want.interaction && !want.full,
         ...(held && { input: held }),
         ...(full && { full: full.info }),
+        ...(placed && { layerOrigin: { x: placed.x, y: placed.y } }),
       });
     } finally {
       full?.undo();

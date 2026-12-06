@@ -15,7 +15,7 @@ import { Emoji } from "../emoji";
 import { skinToneOf } from "../emoji/lookup";
 import { LinkHoverCard } from "../HoverCard";
 import { Link, MentionLink } from "../Link";
-import { PrivateChannel } from "../Mrkdwn";
+import { UnresolvedChannel } from "../Mrkdwn";
 import type { BlockProps } from "../types";
 import { PrivateUser, UnavailableUsergroup, UserMention } from "../UserMention";
 import {
@@ -320,7 +320,7 @@ export function renderLeaf(
           {`#${name}`}
         </MentionLink>
       ) : (
-        <PrivateChannel />
+        <UnresolvedChannel id={el.channel_id} />
       );
       break;
     }
