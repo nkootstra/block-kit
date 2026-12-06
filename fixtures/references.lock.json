@@ -3361,8 +3361,8 @@
   },
   "catalog/section/slack-image": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
-    "reference": "b8c1bad88452d94e6ee9c97ed0542f33d57f968d512138ed10e1e5adf6163f45",
-    "captured": "2026-11-18"
+    "reference": "0d55c64696f9fd3a22f673527fa3717d7dcbe6eb08d8c588078f77411767f767",
+    "captured": "2026-12-03"
   },
   "catalog/section/slack-image@dark": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
@@ -3371,8 +3371,8 @@
   },
   "catalog/section/slack-image@mobile": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
-    "reference": "fbba9a397e7e50436e007ce5c586851140c1d228b6816e692462575f063e04b1",
-    "captured": "2026-11-18"
+    "reference": "379980cc321e87004dcd1fa5652771dcb80823f6523af91552dff8bbfc4998cb",
+    "captured": "2026-12-03"
   },
   "catalog/section/slack-image@mobile+dark": {
     "payload": "b4bcba058acfaf67f9ee76ccde6670150ba69b5aedfdfcd79c10203844cf2f16",
