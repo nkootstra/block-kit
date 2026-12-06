@@ -6321,12 +6321,12 @@
   },
   "extra/fidelity/datepicker/empty@open": {
     "payload": "58f26f1334491e3a64d01844a8a882afc2a3ad2153fa1ea096846386c3e0be2b",
-    "reference": "cc312d40164fd7b3ac8ef689318f4bca7159516865d2b69f6ee52d7903cf2c07",
+    "reference": "4ee5d39ec04b50a83c50c84ca88dbcb3123730e7dea3996a68b02c1924318833",
     "captured": "2026-12-06"
   },
   "extra/fidelity/datepicker/empty@open+dark": {
     "payload": "58f26f1334491e3a64d01844a8a882afc2a3ad2153fa1ea096846386c3e0be2b",
-    "reference": "df55ee280107c31247118ab3da4a5985f068229fad5bfb73a2c32c9d5e870b9e",
+    "reference": "8ca04fad86b400f8d7ece4c67fc7f4ee1337c8b1d8bd220856c7a41240b0b2f2",
     "captured": "2026-12-06"
   },
   "extra/fidelity/datetimepicker/empty": {
