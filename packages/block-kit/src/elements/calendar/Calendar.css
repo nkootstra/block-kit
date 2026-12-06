@@ -65,6 +65,12 @@
   text-align: center;
 }
 
+/* A week's row and a day's gridcell only carry the grid's roles; the days are the grid's items. */
+.sbk-calendar__week,
+.sbk-calendar__day {
+  display: contents;
+}
+
 /* Slack's weekday cells start half a pixel further right than the day grid. */
 .sbk-calendar__weekdays {
   margin-left: 0.5px;

@@ -404,7 +404,7 @@ describe("<DateTimePicker>", () => {
       renderPicker({ initial_date_time: ts("2025-12-31T23:00:00Z") });
       expect([dateText(), timeText()]).toEqual(["January 1st, 2026", "12:00 AM"]);
       fireEvent.click(dateInput());
-      expect(screen.getByRole("button", { pressed: true }).textContent).toBe("1");
+      expect(screen.getByRole("gridcell", { selected: true }).textContent).toBe("1");
     });
 
     it("counts today in that zone", async () => {

@@ -53,13 +53,13 @@ export function CalendarPopover({
         if (focusOnOpen()) focusCalendarDay(popupRef.current);
       }}
     >
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape closes the dialog, wherever focus is in it */}
+      {/* Slack's dropdown is a plain popover around the month grid, not a dialog
+          (contexts/datepicker/actions@open). */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape closes the calendar, wherever focus is in it */}
       <div
         className="sbk-datepicker__popup"
         // React 18's types want a ref to a non-null element; the object is the same either way.
         ref={popupRef as RefObject<HTMLDivElement>}
-        role="dialog"
-        aria-label="Choose a date"
         onKeyDown={(e) => {
           if (e.key !== "Escape") return;
           e.preventDefault();

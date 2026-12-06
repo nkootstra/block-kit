@@ -178,7 +178,9 @@ describe("<DatePicker>", () => {
     const onAction = vi.fn();
     let state: StateValues = {};
     const input = inInput(true, { onAction, onStateChange: (s) => (state = s) });
-    expect(screen.getByText("15").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("15").closest("[role=gridcell]")?.getAttribute("aria-selected")).toBe(
+      "true",
+    );
     await clickAsync(screen.getByText("Clear selection"));
     expect(state.b1?.a1).toEqual({ type: "datepicker", selected_date: null });
     expect(input.value).toBe("");
@@ -414,6 +416,40 @@ describe("<DatePicker>", () => {
         expect.anything(),
       );
       expect(input.value).toBe("05/06/1990");
+    });
+  });
+
+  // contexts/datepicker/actions@open: Slack's calendar is a popover, not a dialog, holding a
+  // read-only month grid named after the month, with a column header per weekday and each day a
+  // gridcell around its button.
+  describe("accessibility, as Slack's calendar", () => {
+    it("draws the month as a grid in a popover, not a dialog", () => {
+      open();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      const grid = screen.getByRole("grid", { name: "April 1990" });
+      expect(grid.getAttribute("aria-readonly")).toBe("true");
+      const headers = screen.getAllByRole("columnheader").map((h) => h.getAttribute("aria-label"));
+      expect(headers).toEqual([
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ]);
+      // The weekday row and five weeks.
+      expect(screen.getAllByRole("row")).toHaveLength(6);
+    });
+
+    it("marks the chosen day's gridcell selected and names each day in full", () => {
+      open();
+      const day = screen.getByRole("button", { name: "Saturday, April 28th, 1990" });
+      const cell = day.closest("[role=gridcell]");
+      expect(cell?.getAttribute("aria-selected")).toBe("true");
+      expect(day.hasAttribute("aria-pressed")).toBe(false);
+      const other = screen.getByRole("button", { name: "Sunday, April 1st, 1990" });
+      expect(other.closest("[role=gridcell]")?.getAttribute("aria-selected")).toBe("false");
     });
   });
 

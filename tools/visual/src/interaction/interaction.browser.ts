@@ -3507,6 +3507,25 @@ describe.each(engines)("%s", (engine) => {
       expect(geometry.firstDayTop).toBeCloseTo(101.5, 1);
     });
 
+    // contexts/datepicker/actions@open: Slack's calendar is a popover holding a month grid, not a
+    // dialog. Our rows and gridcells are `display: contents`, which every engine must still expose.
+    it("exposes the month as a grid of gridcells, and the arrows still cross weeks", async () => {
+      const page = await harness.open(datepicker);
+      await page.click(".sbk-datepicker__input");
+      const grid = page.getByRole("grid", { name: "April 1990" });
+      expect([
+        await page.getByRole("dialog").count(),
+        await grid.getByRole("columnheader").count(),
+        await grid.getByRole("row").count(),
+        await grid.getByRole("gridcell", { selected: true }).textContent(),
+      ]).toEqual([0, 7, 6, "28"]);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowUp");
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("data-date"))).toBe(
+        "1990-04-21",
+      );
+    });
+
     it("opens over the field's bottom edge with its right edge on the field's", async () => {
       const page = await harness.open({
         blocks: [

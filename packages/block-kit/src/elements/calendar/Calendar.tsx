@@ -60,6 +60,8 @@ function NavButton({
 }
 
 /** A day's name in full, as Slack labels its day buttons: "Saturday, April 28th, 1990". */
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 function dayLabel(iso: string): string {
   const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
@@ -134,6 +136,9 @@ export function Calendar({ value, onSelect, onClear }: CalendarProps) {
     ...Array(startWeekday).fill(null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
+  const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) =>
+    cells.slice(w * 7, w * 7 + 7),
+  );
   const today = todayISO();
   const lastRow = Math.floor((startWeekday + daysInMonth - 1) / 7);
   const lastRowFull = (startWeekday + daysInMonth) % 7 === 0;
@@ -174,46 +179,70 @@ export function Calendar({ value, onSelect, onClear }: CalendarProps) {
           <NavButton icon="next-month" label="Next month" onClick={() => go(1)} />
           <NavButton icon="next-year" label="Next year" onClick={() => go(12)} />
         </div>
-        <div className="sbk-calendar__weekdays">
-          {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((w) => (
-            <span key={w}>{w}</span>
-          ))}
-        </div>
-        <div
-          className={`sbk-calendar__grid${keyboard ? " sbk-calendar__grid--keyboard" : ""}`}
-          ref={gridRef}
-          onKeyDown={onGridKeyDown}
-          onPointerDown={() => setKeyboard(false)}
-        >
-          {cells.map((day, i) => {
-            if (day === null)
-              return <span key={i} className="sbk-calendar__cell sbk-calendar__cell--empty" />;
-            const iso = toISO(year, month, day);
-            const classes = [
-              "sbk-calendar__cell",
-              ...corners(day).map((c) => `sbk-calendar__cell--${c}`),
-            ];
-            if (iso === value) classes.push("sbk-calendar__cell--selected");
-            if (iso === today) classes.push("sbk-calendar__cell--today");
-            if (iso === tabStop) classes.push("sbk-calendar__cell--active");
-            return (
-              <button
-                type="button"
-                key={iso}
-                className={classes.join(" ")}
-                aria-pressed={iso === value}
-                aria-current={iso === today ? "date" : undefined}
-                data-date={iso}
-                aria-label={dayLabel(iso)}
-                tabIndex={iso === tabStop ? 0 : -1}
-                onFocus={() => setFocused(iso)}
-                // A click from Enter or Space has no presses to count (`detail` 0).
-                onClick={(e) => onSelect(iso, e.detail > 0)}
-              >
-                {day}
-              </button>
-            );
-          })}
+        {/* Slack's `c-calendar_month`: a read-only grid named after the month, a column header per
+            weekday, and each day a gridcell around its button
+            (contexts/datepicker/actions@open). Rows and cells are `display: contents`, so the
+            days stay items of the CSS grid. */}
+        <div role="grid" aria-readonly="true" aria-label={monthLabel}>
+          <div className="sbk-calendar__weekdays" role="row">
+            {WEEKDAYS.map((w) => (
+              <span key={w} role="columnheader" aria-label={w}>
+                {w.slice(0, 2)}
+              </span>
+            ))}
+          </div>
+          <div
+            className={`sbk-calendar__grid${keyboard ? " sbk-calendar__grid--keyboard" : ""}`}
+            ref={gridRef}
+            onKeyDown={onGridKeyDown}
+            onPointerDown={() => setKeyboard(false)}
+          >
+            {weeks.map((week, w) => (
+              <div key={w} role="row" className="sbk-calendar__week">
+                {week.map((day, d) => {
+                  const i = w * 7 + d;
+                  if (day === null)
+                    return (
+                      <span
+                        key={i}
+                        role="gridcell"
+                        className="sbk-calendar__cell sbk-calendar__cell--empty"
+                      />
+                    );
+                  const iso = toISO(year, month, day);
+                  const classes = [
+                    "sbk-calendar__cell",
+                    ...corners(day).map((c) => `sbk-calendar__cell--${c}`),
+                  ];
+                  if (iso === value) classes.push("sbk-calendar__cell--selected");
+                  if (iso === today) classes.push("sbk-calendar__cell--today");
+                  if (iso === tabStop) classes.push("sbk-calendar__cell--active");
+                  return (
+                    <span
+                      key={iso}
+                      role="gridcell"
+                      aria-selected={iso === value}
+                      className="sbk-calendar__day"
+                    >
+                      <button
+                        type="button"
+                        className={classes.join(" ")}
+                        aria-current={iso === today ? "date" : undefined}
+                        data-date={iso}
+                        aria-label={dayLabel(iso)}
+                        tabIndex={iso === tabStop ? 0 : -1}
+                        onFocus={() => setFocused(iso)}
+                        // A click from Enter or Space has no presses to count (`detail` 0).
+                        onClick={(e) => onSelect(iso, e.detail > 0)}
+                      >
+                        {day}
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       {/* Slack's `c-date_picker__clear_selection_container` sits below the calendar box, across the
