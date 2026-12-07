@@ -115,8 +115,9 @@ describe("<Button>", () => {
     expect(onAction.mock.calls[0]![0]).toMatchObject({ text: { type: "plain_text", text } });
   });
 
-  // Slack leaves nothing focused after a pointer click (interactive/update-message@click-button-1).
-  // A browser's click from Enter or Space has `detail` 0.
+  // Slack leaves nothing focused after a press, by pointer (interactive/update-message@click-button-1)
+  // or keyboard (@enter-button-2, @space-button-2). A browser's click from Enter or Space has
+  // `detail` 0.
   describe("focus after a press", () => {
     async function press(button: HTMLElement, detail: number) {
       button.focus();
@@ -138,7 +139,7 @@ describe("<Button>", () => {
       expect(onAction).toHaveBeenCalledTimes(1);
     });
 
-    it("keeps the focus on a button pressed with the keyboard", async () => {
+    it("drops the focus after Enter or Space, as Slack does", async () => {
       const onAction = vi.fn();
       render(
         <BlockKitProvider onAction={onAction}>
@@ -147,7 +148,7 @@ describe("<Button>", () => {
       );
       const button = screen.getByRole("button", { name: "Approve" });
       await press(button, 0);
-      expect(document.activeElement).toBe(button);
+      expect(document.activeElement).toBe(document.body);
       expect(onAction).toHaveBeenCalledTimes(1);
     });
 
