@@ -231,6 +231,13 @@ export interface PayloadContext {
   message?: MessageApi;
 }
 
+/**
+ * What `onAction` and `onPayload` may return. A promise (any thenable) marks the action as waiting
+ * on the app: its block shows a spinner, as Slack does, until the promise settles. Anything else is
+ * ignored, so handlers written to return nothing, or a value, keep working.
+ */
+export type ActionResult = void | PromiseLike<unknown> | unknown;
+
 /** What `onSubmit` may return: Slack's `response_action` ack, or nothing to just close the modal. */
 export type SubmitResult = ViewResponseAction | undefined | void;
 
@@ -254,12 +261,12 @@ export interface BlockKitContextValue {
   surface: Surface;
   /** The provider's `theme`. Popovers, tooltips and dialogs render outside its wrapper, so they set it themselves. */
   theme?: "light" | "dark";
-  onAction?: (action: BlockAction, context: ActionContext) => void;
+  onAction?: (action: BlockAction, context: ActionContext) => ActionResult;
   /** Same actions as `onAction`, wrapped in the full Slack `block_actions` payload (team/user/container/...). */
   onPayload?: (
     payload: ReturnType<typeof buildBlockActionsPayload>,
     context: PayloadContext,
-  ) => void;
+  ) => ActionResult;
   /** Called with a `view_submission` payload when a `<Modal>`'s Submit button is pressed. */
   onSubmit?: (
     payload: ReturnType<typeof buildViewSubmissionPayload>,
@@ -284,12 +291,13 @@ export interface BlockKitContextValue {
   seedValue: (blockId: string, actionId: string, value: ElementState) => void;
   /**
    * Reports an action, passing the current state along. `scope` is the surface it happened in;
-   * surfaces bind it for their elements, so elements never pass it themselves.
+   * surfaces bind it for their elements, so elements never pass it themselves. Returns a promise
+   * while `onAction` or `onPayload` is still handling the action.
    */
   dispatch: (
     action: Partial<Pick<BlockAction, "action_ts">> & Omit<BlockAction, "action_ts">,
     scope?: SurfaceScopeValue,
-  ) => void;
+  ) => void | Promise<void>;
   /** Identity fields (team/user/trigger_id/...) used to build full Slack payloads. */
   identity: PayloadIdentity;
   /**
@@ -316,6 +324,19 @@ export interface BlockKitContextValue {
 }
 
 const noop = () => {};
+
+/**
+ * One promise for the handlers still working on an action, or undefined when none returned one.
+ * It never rejects: a failed handler only ends the wait.
+ */
+function settled(results: ActionResult[]): Promise<void> | undefined {
+  const pending = results.filter(
+    (r): r is PromiseLike<unknown> =>
+      typeof (r as PromiseLike<unknown> | undefined)?.then === "function",
+  );
+  if (pending.length === 0) return undefined;
+  return Promise.allSettled(pending).then(() => {});
+}
 const noopId = () => "";
 const noopViews: ViewsApi = {
   open: noopId,
@@ -348,17 +369,22 @@ const StateContext = createContext<StateValues>({});
 export interface BlockKitProviderProps {
   children: ReactNode;
   surface?: Surface;
-  onAction?: (action: BlockAction, context: ActionContext) => void;
+  /**
+   * Called with every action a user takes (a button press, a selection, ...). Return a promise
+   * while the app handles it, e.g. the request to its server: the action's block shows a spinner,
+   * as Slack does while it waits for the app, until the promise settles.
+   */
+  onAction?: (action: BlockAction, context: ActionContext) => ActionResult;
   /**
    * Same actions as `onAction`, wrapped in the full Slack `block_actions` payload (team, user,
    * container, response_url, ...) that an app's request URL would receive. Requires the surface
    * being rendered (`<Message>`, `<Modal>`, `<HomeTab>`) to know its container, which they do
-   * automatically.
+   * automatically. A returned promise shows the spinner, as with `onAction`.
    */
   onPayload?: (
     payload: ReturnType<typeof buildBlockActionsPayload>,
     context: PayloadContext,
-  ) => void;
+  ) => ActionResult;
   /**
    * Called with a `view_submission` payload when a `<Modal>`'s Submit button is pressed. For a
    * modal opened through `views`, return a `response_action` (`errors`, `update`, `push`,
@@ -588,14 +614,24 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
         action_ts: action.action_ts ?? actionTs(),
       } as BlockAction);
       const message = scope?.message;
-      onAction?.(full, { state: stateRef.current, views, message });
+      const results: ActionResult[] = [
+        onAction?.(full, { state: stateRef.current, views, message }),
+      ];
       const container = scope?.container ?? containerRef.current;
       if (onPayload && container) {
-        onPayload(
-          buildBlockActionsPayload({ action: full, state: stateRef.current, container, identity }),
-          { views, message },
+        results.push(
+          onPayload(
+            buildBlockActionsPayload({
+              action: full,
+              state: stateRef.current,
+              container,
+              identity,
+            }),
+            { views, message },
+          ),
         );
       }
+      return settled(results);
     },
     [onAction, onPayload, identity, views],
   );
@@ -798,6 +834,43 @@ export function SurfaceScope({ container, message, errors, children }: SurfaceSc
     [context, surface, scopedDispatch, scopedLoadOptions, errors],
   );
   return <BlockKitContext.Provider value={value}>{children}</BlockKitContext.Provider>;
+}
+
+/**
+ * Tracks the actions sent from the elements below it: `children` gets `true` while one of them is
+ * still being handled (`onAction` or `onPayload` returned a promise that hasn't settled). The
+ * actions block and a section's accessory use it to show Slack's spinner while the app works.
+ */
+export function TrackActions({ children }: { children: (pending: boolean) => ReactNode }) {
+  const context = useBlockKitConfig();
+  const [pending, setPending] = useState(0);
+  // A message.update() or delete() in the handler can unmount the block before its promise settles.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const { dispatch } = context;
+  const tracked = useCallback<BlockKitContextValue["dispatch"]>(
+    (action, scope) => {
+      const result = dispatch(action, scope);
+      if (result) {
+        setPending((n) => n + 1);
+        void result.then(() => {
+          if (mounted.current) setPending((n) => n - 1);
+        });
+      }
+      return result;
+    },
+    [dispatch],
+  );
+  const value = useMemo<BlockKitConfig>(
+    () => ({ ...context, dispatch: tracked }),
+    [context, tracked],
+  );
+  return <BlockKitContext.Provider value={value}>{children(pending > 0)}</BlockKitContext.Provider>;
 }
 
 /**

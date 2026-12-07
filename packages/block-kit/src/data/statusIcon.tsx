@@ -7,10 +7,16 @@ export type TaskStatus = "complete" | "in_progress" | "pending" | "error" | stri
  * Slack's `c-infinite_spinner`: two stacked arcs (head + tail) rotating on slightly different
  * easing curves, so the arc appears to stretch and shrink as it spins.
  */
-export function SpinnerIcon({ size = 12 }: { size?: number }) {
+export function SpinnerIcon({
+  size = 12,
+  className = "sbk-status-icon sbk-status-icon--spinner",
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
     <span
-      className="sbk-status-icon sbk-status-icon--spinner sbk-spinner"
+      className={`${className} sbk-spinner`}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

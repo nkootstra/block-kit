@@ -1,8 +1,10 @@
 import { asObject, classModifier, objectsIn } from "../payloadValues";
 import type { SectionBlock } from "@slack/types";
+import { TrackActions } from "../context";
 import { SectionAccessoryContext } from "../elements/accessoryContext";
 import { Element } from "../elements/Element";
 import { Text, type TextObject } from "../Text";
+import { PendingSpinner } from "./Actions";
 import type { BlockProps, Json } from "../types";
 
 /** Accessories Slack stacks full-width below the text instead of beside it. */
@@ -35,13 +37,20 @@ export function Section({ block, blockId }: BlockProps<SectionBlock>) {
         )}
       </div>
       {accessory && (
-        <div
-          className={`sbk-section__accessory sbk-section__accessory--${classModifier(accessory.type) ?? "unsupported"}`}
-        >
-          <SectionAccessoryContext.Provider value={true}>
-            <Element element={accessory} blockId={blockId} />
-          </SectionAccessoryContext.Provider>
-        </div>
+        <TrackActions>
+          {(pending) => (
+            <div
+              className={`sbk-section__accessory sbk-section__accessory--${classModifier(accessory.type) ?? "unsupported"}`}
+              aria-busy={pending || undefined}
+            >
+              <SectionAccessoryContext.Provider value={true}>
+                <Element element={accessory} blockId={blockId} />
+              </SectionAccessoryContext.Provider>
+              {/* While the app handles the accessory's action, as Slack does. */}
+              {pending && <PendingSpinner className="sbk-section__spinner" />}
+            </div>
+          )}
+        </TrackActions>
       )}
     </div>
   );

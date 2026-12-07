@@ -201,7 +201,8 @@ Add `confirm` to make a destructive action ask first. See
 ## Interactivity
 
 Clicking a button (after any confirm dialog is accepted) calls `onAction` with a `button` action
-and, if `url` is set, opens it in a new tab:
+and, if `url` is set, opens it in a new tab. Return a promise from `onAction` and the block shows a
+spinner until it settles ([Waiting on your app](/guides/interactivity#waiting-on-your-app)):
 
 ```json
 {

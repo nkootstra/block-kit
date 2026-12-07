@@ -85,7 +85,8 @@ export type InteractionTransport = Required<
 
 /**
  * Sends every interaction a `BlockKitProvider` produces to an app over HTTP, in place of the
- * local handlers: `block_actions` and `view_closed` are fire-and-forget, a `view_submission`'s
+ * local handlers: a `block_actions` shows Slack's spinner on its block until the app answers,
+ * `view_closed` is fire-and-forget, a `view_submission`'s
  * `response_action` ack is applied to the modal, and a `block_suggestion`'s reply fills the
  * external select.
  *
@@ -126,13 +127,19 @@ export function httpTransport(options: HttpTransportOptions): InteractionTranspo
     }
     return result;
   };
-  // Nothing awaits these; failures are reported through `onError` instead.
+  // Failures are reported through `onError` instead of rejecting.
+  const deliver = (payload: unknown) =>
+    send(payload).then(
+      () => {},
+      () => {},
+    );
   const fireAndForget = (payload: unknown) => {
-    send(payload).catch(() => {});
+    void deliver(payload);
   };
 
   return {
-    onPayload: fireAndForget,
+    // Returned, so the action's block shows a spinner until the app has answered.
+    onPayload: deliver,
     onClose: fireAndForget,
     onSubmit: async (payload) => (await send(payload)).responseAction,
     onOptions: async (payload) => (await send(payload)).raw as OptionsResponse,

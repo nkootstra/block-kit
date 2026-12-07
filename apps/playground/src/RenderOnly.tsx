@@ -233,6 +233,9 @@ export function RenderOnly({ params }: { params: URLSearchParams }) {
   // Left unset for light, so the existing references render exactly as before.
   const theme = params.get("theme") === "dark" ? ("dark" as const) : undefined;
   const fixture = fixtures.find((f) => f.name === name);
+  // `?hold`: actions never finish, as in the Builder while a `holdActions` probe holds its
+  // blocks.actionsPreview request, so the spinner a pending action shows stays up.
+  const onAction = params.has("hold") ? () => new Promise<never>(() => {}) : undefined;
   const resolvers = builderResolvers(
     params.get("directory")?.split(",") ?? [],
     params.get("icon") ?? undefined,
@@ -258,6 +261,7 @@ export function RenderOnly({ params }: { params: URLSearchParams }) {
         theme={theme}
         resolvers={resolvers}
         identity={BUILDER_IDENTITY}
+        onAction={onAction}
       >
         <div id="sbk-render" style={{ width }}>
           <View view={view} icon={params.get("icon") ?? undefined} />
@@ -277,6 +281,7 @@ export function RenderOnly({ params }: { params: URLSearchParams }) {
       theme={theme}
       resolvers={resolvers}
       identity={BUILDER_IDENTITY}
+      onAction={onAction}
     >
       <div id="sbk-render" style={{ width }}>
         <Message

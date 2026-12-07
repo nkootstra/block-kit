@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   describeStep,
   diffObservations,
+  heldSnapshots,
   type Observation,
   parseProbe,
   probeSnapshots,
@@ -46,6 +47,26 @@ describe("probes", () => {
       { steps: [{ snapshot: "Bad Name" }] },
     ])
       expect(() => parseProbe(bad)).toThrow();
+  });
+
+  it("reads holdActions and lists the references it holds", () => {
+    expect(parseProbe({ holdActions: true, steps: [{ click: "button-1" }] })).toEqual({
+      holdActions: true,
+      steps: [{ click: "button-1" }],
+    });
+    expect(() => parseProbe({ holdActions: "yes", steps: [{ click: "button-1" }] })).toThrow();
+    const probes = new Map([
+      [
+        "a/b@click-button-1",
+        parseProbe({
+          holdActions: true,
+          steps: [{ click: "button-1" }, { snapshot: "mid-click" }],
+          snapshot: true,
+        }),
+      ],
+      ["a/b@open", parseProbe({ steps: [{ click: "field-1" }], snapshot: true })],
+    ]);
+    expect([...heldSnapshots(probes)].sort()).toEqual(["a/b@click-button-1", "a/b@mid-click"]);
   });
 
   it("lists where ours behaves differently, step by step", () => {

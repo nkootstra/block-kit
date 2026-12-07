@@ -244,6 +244,9 @@ workflow's trigger metadata, without actually invoking a trigger URL.
   actions
 />
 
+While a promise returned from `onAction` or `onPayload` is pending, a spinner shows after the
+block's elements ([Waiting on your app](/guides/interactivity#waiting-on-your-app)).
+
 Each element type dispatches a different shape of `onAction` payload, all sharing `type`,
 `action_id`, `block_id`, and `action_ts`:
 

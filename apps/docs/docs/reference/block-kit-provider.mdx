@@ -30,14 +30,14 @@ One provider can hold several surfaces. Each action still carries the message or
 <TypeTable
   type={{
     onAction: {
-      type: "(action: BlockAction, context: ActionContext) => void",
+      type: "(action: BlockAction, context: ActionContext) => void | Promise<unknown>",
       description:
-        "Called for every action: a click, a selection, a date picked. `action` is exactly the payload's `actions[0]`, with text objects normalized as Slack echoes them (`emoji: true`, `verbatim: false`). `context` has `state`, `views` and, for actions in a message, `message`.",
+        "Called for every action: a click, a selection, a date picked. `action` is exactly the payload's `actions[0]`, with text objects normalized as Slack echoes them (`emoji: true`, `verbatim: false`). `context` has `state`, `views` and, for actions in a message, `message`. Return a promise while your app handles it and the block that sent it shows Slack's spinner until it settles ([Waiting on your app](/guides/interactivity#waiting-on-your-app)).",
     },
     onPayload: {
-      type: "(payload: BlockActionsPayload, context: PayloadContext) => void",
+      type: "(payload: BlockActionsPayload, context: PayloadContext) => void | Promise<unknown>",
       description:
-        "The same actions, wrapped in the full `block_actions` payload your request URL would receive: team, user, container, `response_url` and `state`. Use it to forward actions to an existing app.",
+        "The same actions, wrapped in the full `block_actions` payload your request URL would receive: team, user, container, `response_url` and `state`. Use it to forward actions to an existing app. A returned promise shows the spinner, as with `onAction`.",
     },
     onSubmit: {
       type: "(payload, context: { views }) => SubmitResult | Promise<SubmitResult>",

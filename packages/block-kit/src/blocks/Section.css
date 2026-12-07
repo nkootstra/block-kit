@@ -38,3 +38,12 @@
 .sbk-section--stacked .sbk-section__accessory {
   margin: 4px 0;
 }
+
+/* Slack's `p-section_block__icons`: the spinner while the app handles the accessory's action, 24px,
+   2px below the accessory's top and 6px past its right edge, out of the flow (measured in Block Kit
+   Builder with its blocks.actionsPreview request held open). */
+.sbk-section__spinner {
+  position: absolute;
+  top: 2px;
+  right: -30px;
+}

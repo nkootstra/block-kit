@@ -59,6 +59,11 @@ export interface PreviewProps {
   code?: boolean;
   /** Log `onAction` calls under the preview, so readers see what their handler would receive. */
   actions?: boolean;
+  /**
+   * Milliseconds a stand-in app takes to answer a button: `onAction` returns a promise that
+   * settles then, so the preview shows the spinner Slack shows while it waits for the app.
+   */
+  latency?: number;
   /** A modal to open, as `views.open` would, whenever a button in the preview is clicked. */
   opens?: unknown;
   /** Render the message as ephemeral ("Only visible to you"). */
@@ -196,6 +201,7 @@ export default function Preview({
   payload: original,
   code = false,
   actions = false,
+  latency,
   opens,
   ephemeral = false,
   links = false,
@@ -280,6 +286,8 @@ export default function Preview({
                 clearTimeout(pendingState.current);
                 if (actions) log({ kind: "action", action });
                 if (opens && action.type === "button") views.open(opens as ModalView);
+                if (latency && action.type === "button")
+                  return new Promise<void>((resolve) => setTimeout(resolve, latency));
               }}
             >
               {view ? (

@@ -1,0 +1,12 @@
+{
+  "holdActions": true,
+  "steps": [
+    {
+      "click": "button-1"
+    },
+    {
+      "wait": 500
+    }
+  ],
+  "snapshot": true
+}

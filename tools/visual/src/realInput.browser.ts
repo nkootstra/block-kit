@@ -544,6 +544,85 @@ const TABS = `<!doctype html><html><body>
   </script>
 </body></html>`;
 
+/**
+ * A stand-in for the Builder's actions block: a click shows Slack's spinner while its
+ * blocks.actionsPreview request is in flight, as the Builder does.
+ */
+const ACTIONS_REQUEST = `<!doctype html><html><body>
+  <div class="p-bkb_preview__message" style="width:512px">
+    <div class="p-actions_block">
+      <button class="c-button" type="button">Approve</button>
+      <div class="p-action_block__icons"></div>
+    </div>
+  </div>
+  <script>
+    const icons = document.querySelector(".p-action_block__icons");
+    document.querySelector(".c-button").addEventListener("click", () => {
+      icons.innerHTML = '<div data-qa="infinite_spinner" class="infiniteSpinner__x"></div>';
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "https://builder.test/api/blocks.actionsPreview");
+      xhr.addEventListener("loadend", () => { icons.innerHTML = ""; window.answered = true; });
+      xhr.send("payload");
+    });
+    window.adapter = {
+      load: async () => {}, theme: () => "light", setTheme: async () => {},
+      previewSize: () => "desktop", setPreviewSize: async () => {},
+    };
+  </script>
+</body></html>`;
+
+describe("capture.js holding the Builder's action requests", () => {
+  const answer = async (page: Page) => {
+    await page.route("https://builder.test/**", (route) =>
+      route.fulfill({ body: '{"ok":true}', headers: { "access-control-allow-origin": "*" } }),
+    );
+  };
+
+  it("keeps the spinner up through a holdActions probe, then sends the request", async () => {
+    const { page, output } = await capture(
+      ACTIONS_REQUEST,
+      [
+        {
+          name: "interactive/update-message@click-button-1",
+          payload: {},
+          probe: { holdActions: true, steps: [{ click: "button-1" }, { wait: 300 }] },
+        },
+      ],
+      { real: false },
+      answer,
+    );
+    const recording = output.behaviour["interactive/update-message@click-button-1"];
+    expect(recording.holdActions).toBe(true);
+    expect(recording.observations.map((o: { busy: boolean }) => o.busy)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+    // Released once the probe is done: the Builder gets its answer and the spinner goes.
+    await page.waitForFunction(() => (window as unknown as { answered?: boolean }).answered);
+    expect(await page.locator('[data-qa="infinite_spinner"]').count()).toBe(0);
+    await page.close();
+  });
+
+  it("lets the request through without holdActions, so the spinner is gone by the next step", async () => {
+    const { page, output } = await capture(
+      ACTIONS_REQUEST,
+      [
+        {
+          name: "interactive/update-message@click-quick",
+          payload: {},
+          probe: { steps: [{ click: "button-1" }, { wait: 300 }] },
+        },
+      ],
+      { real: false },
+      answer,
+    );
+    const { observations } = output.behaviour["interactive/update-message@click-quick"];
+    expect(observations.at(-1).busy).toBe(false);
+    await page.close();
+  });
+});
+
 describe("capture.js reading Actions Preview", () => {
   it("selects the Actions Preview tab and records the payload each step produced", async () => {
     const { page, output } = await capture(

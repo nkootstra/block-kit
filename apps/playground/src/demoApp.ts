@@ -128,7 +128,20 @@ function decisionBlocks(verdict: string) {
   ] as ViewLike["blocks"];
 }
 
-export function demoAction(action: BlockAction, { views, message }: ActionContext) {
+/**
+ * How long the stand-in app takes to answer a button, so its actions block shows Slack's spinner
+ * meanwhile, as Block Kit Builder does for every button press.
+ */
+const APP_LATENCY_MS = 800;
+
+export function demoAction(action: BlockAction, context: ActionContext) {
+  if (action.type !== "button") return respond(action, context);
+  return new Promise<void>((resolve) => setTimeout(resolve, APP_LATENCY_MS)).then(() =>
+    respond(action, context),
+  );
+}
+
+function respond(action: BlockAction, { views, message }: ActionContext) {
   if (action.action_id === "demo_approve") {
     message?.update({ blocks: decisionBlocks(":white_check_mark: Approved") });
   }

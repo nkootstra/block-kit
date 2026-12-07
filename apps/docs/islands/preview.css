@@ -32,7 +32,8 @@
 
 /* Slack's own canvas. Its tokens follow the site's light/dark theme, like the Slack app. */
 .bkd-preview__stage {
-  padding: 1rem;
+  /* Slack keeps a 36px gutter right of a message; a section accessory's spinner draws in it. */
+  padding: 1rem 36px 1rem 1rem;
   background: var(--sbk-bg);
 }
 
