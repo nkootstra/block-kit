@@ -65,9 +65,16 @@
   opacity: 1;
 }
 
-/* While the layer below shows the chosen time, the input's own copy of it is transparent. */
+/* While the layer below shows the chosen time, the input's own copy of it is transparent, and so
+   is its selection: a Tab into the field selects that hidden text, and Slack's
+   `c-select_input--offscreen` shows no highlight over the overlay. */
 .sbk-datetimepicker__input--behind {
   color: transparent;
+}
+
+.sbk-datetimepicker__input--behind::selection {
+  color: transparent;
+  background: transparent;
 }
 
 /* Slack's `c-select_input__content`: the chosen time drawn over the field where the input's text
