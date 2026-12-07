@@ -226,6 +226,9 @@ These props, and `resolvers`, are functions:
   including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colours
   (`--sbk-chart-1` to `-12`, and `-lift` for hover) and area chart fills (`--sbk-chart-area-1` to
   `-12`).
+- **Focus after a button press:** a `button` lets go of the focus once it's clicked or pressed
+  with Enter or Space, as in Slack (Tab still moves on from it). A `confirm` dialog takes the
+  focus and gives it back to its button.
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.

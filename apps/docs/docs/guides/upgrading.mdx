@@ -29,6 +29,13 @@ You don't need to change anything, but two kinds of app will see it without aski
 Beside an accessory, the spinner draws up to 30px past the message's right edge. If the message's
 container clips its overflow, leave that much room on the right.
 
+### A pressed button no longer keeps the focus
+
+After a click, or Enter or Space, a `button` element now leaves nothing focused, as Slack does; Tab
+still moves on to the next control. A button with a `confirm` dialog still gets the focus back when
+the dialog closes. If your own tests press a button and then expect it to have the focus, expect
+`document.body` instead, or focus the button again first.
+
 ## 0.6
 
 ### Downloaded cells can't run as spreadsheet formulas (0.6.2)
