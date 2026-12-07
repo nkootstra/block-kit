@@ -593,8 +593,9 @@ a.sbk-mention {
   text-decoration: none;
 }
 
-/* Slack's date link underlines while hovered, pressed or focused, and keyboard focus shows that
-   underline instead of the ring (extra/fidelity/rich-text-date/mixed). */
+/* Slack's date link underlines while hovered, pressed or focused by a press. Keyboard focus shows
+   the shared ring with 4px corners and no underline, as other links do (checked in Block Kit
+   Builder, in a message and in a modal). */
 @media (hover: hover) and (pointer: fine) {
   .sbk-link--date:hover {
     text-decoration: underline;
@@ -602,14 +603,12 @@ a.sbk-mention {
 }
 
 .sbk-link--date:active,
-.sbk-link--date:focus,
-.sbk-link--date:focus-visible {
+.sbk-link--date:focus:not(:focus-visible) {
   text-decoration: underline;
 }
 
 .sbk-link--date:focus-visible {
-  outline-offset: 0;
-  box-shadow: none;
+  border-radius: 4px;
 }
 
 /* Keyboard focus shouldn't also paint the pointer's hover shadow on outline buttons. */
