@@ -227,10 +227,16 @@
 }
 
 /* While the overlay below shows the chosen option, the input's own copy of it is transparent, as
-   Slack's `c-select_input--offscreen` is. */
+   Slack's `c-select_input--offscreen` is, and so is its selection: a Tab into the field selects
+   that hidden text, and Slack shows no highlight over the overlay. */
 .sbk-select__input--behind,
 .sbk-select__input--behind::placeholder {
   color: transparent;
+}
+
+.sbk-select__input--behind::selection {
+  color: transparent;
+  background: transparent;
 }
 
 /* Slack's `c-select_input__content`: the chosen option drawn in a layer over the whole field, where

@@ -391,10 +391,12 @@ a.sbk-mention {
 
 /* Slack's toggle-bar blocks (plan, task_card) slide open and shut: \`transition: height 0.25s\` on
    the block, clipped (data/Collapse.tsx). \`flow-root\` keeps the content's margins inside the
-   height being animated. */
+   height being animated. Slack's clip reaches 8px past the block's edge, so a focused task's ring
+   (5px past the task) isn't cut off. */
 .sbk-collapse {
   display: flow-root;
   overflow: clip;
+  overflow-clip-margin: 8px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -466,8 +468,9 @@ a.sbk-mention {
 
 .sbk-text-input,
 .sbk-datepicker__input,
-.sbk-datetimepicker__time-input,
 .sbk-select__control,
+/* Not the datetime picker's time field: Slack's
+   (contexts/datetimepicker/modal-input@focus-field-2) rings it at once. */
 .sbk-timepicker__control {
   transition:
     border 80ms ease-out,
@@ -476,15 +479,13 @@ a.sbk-mention {
 
 .sbk-text-input:focus,
 .sbk-datepicker__input:focus,
-.sbk-datetimepicker__time-input:focus,
 .sbk-select__control:focus-visible,
 .sbk-select__control[aria-expanded="true"],
 .sbk-select--typeable .sbk-select__control:focus-within,
 .sbk-select--field-typed .sbk-select__control:focus-within,
 .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
 .sbk-timepicker__control:focus-within,
-.sbk-datetimepicker__control:focus-visible,
-.sbk-datetimepicker__control[aria-expanded="true"] {
+.sbk-datetimepicker__control--time:focus-within {
   outline: none;
   border-color: transparent;
   box-shadow: var(--sbk-focus-shadow);
@@ -505,15 +506,13 @@ a.sbk-mention {
   .sbk-text-input:focus,
   .sbk-rich-text-input:focus-within,
   .sbk-datepicker__input:focus,
-  .sbk-datetimepicker__time-input:focus,
   .sbk-select__control:focus-visible,
   .sbk-select__control[aria-expanded="true"],
   .sbk-select--typeable .sbk-select__control:focus-within,
   .sbk-select--field-typed .sbk-select__control:focus-within,
   .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
   .sbk-timepicker__control:focus-within,
-  .sbk-datetimepicker__control:focus-visible,
-  .sbk-datetimepicker__control[aria-expanded="true"] {
+  .sbk-datetimepicker__control--time:focus-within {
     outline: 2px solid;
   }
 }
@@ -528,7 +527,8 @@ a.sbk-mention {
 .sbk-input__element .sbk-select--multi .sbk-select__control[aria-invalid="true"]:focus,
 .sbk-select--typeable .sbk-select__control:has([aria-invalid="true"]):focus-within,
 .sbk-select--field-typed .sbk-select__control:has([aria-invalid="true"]):focus-within,
-.sbk-timepicker__control:has([aria-invalid="true"]):focus-within {
+.sbk-timepicker__control:has([aria-invalid="true"]):focus-within,
+.sbk-datetimepicker__control--time:has([aria-invalid="true"]):focus-within {
   border-color: transparent;
   box-shadow: var(--sbk-focus-shadow-invalid);
 }
@@ -591,8 +591,9 @@ a.sbk-mention {
   text-decoration: none;
 }
 
-/* Slack's date link underlines while hovered, pressed or focused, and keyboard focus shows that
-   underline instead of the ring (extra/fidelity/rich-text-date/mixed). */
+/* Slack's date link underlines while hovered, pressed or focused by a press. Keyboard focus shows
+   the shared ring with 4px corners and no underline, as other links do (checked in Block Kit
+   Builder, in a message and in a modal). */
 @media (hover: hover) and (pointer: fine) {
   .sbk-link--date:hover {
     text-decoration: underline;
@@ -600,14 +601,12 @@ a.sbk-mention {
 }
 
 .sbk-link--date:active,
-.sbk-link--date:focus,
-.sbk-link--date:focus-visible {
+.sbk-link--date:focus:not(:focus-visible) {
   text-decoration: underline;
 }
 
 .sbk-link--date:focus-visible {
-  outline-offset: 0;
-  box-shadow: none;
+  border-radius: 4px;
 }
 
 /* Keyboard focus shouldn't also paint the pointer's hover shadow on outline buttons. */

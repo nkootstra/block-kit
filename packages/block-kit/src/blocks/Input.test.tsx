@@ -274,6 +274,23 @@ describe("<Input> block", () => {
       expect(field.hasAttribute("aria-invalid")).toBe(false);
       expect(field.hasAttribute("aria-describedby")).toBe(false);
     });
+
+    it("marks both fields of a datetime picker invalid and describes them with the error", () => {
+      render(
+        <BlockKitProvider errors={{ b1: "That won't work" }}>
+          <Input
+            block={block({ element: { type: "datetimepicker", action_id: "a1" } })}
+            blockId="b1"
+            index={0}
+          />
+        </BlockKitProvider>,
+      );
+      for (const field of [screen.getByRole("textbox"), screen.getByRole("combobox")]) {
+        expect(field.getAttribute("aria-invalid")).toBe("true");
+        const description = document.getElementById(field.getAttribute("aria-describedby") ?? "");
+        expect(description?.textContent).toBe("That won't work");
+      }
+    });
   });
 
   describe("dispatch_action", () => {

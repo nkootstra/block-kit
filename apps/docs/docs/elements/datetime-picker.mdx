@@ -36,7 +36,9 @@ section accessory or in App Home.
 
 The date field is the [date picker](/elements/date-picker)'s field: it opens the same calendar,
 takes a typed date, and selects its date when tabbed into. The time field opens the same hourly
-list as the [time picker](/elements/time-picker), typeable for a time off the hour. It opens with
+list as the [time picker](/elements/time-picker), typeable for a time off the hour, and shows the
+same focus ring while it has focus (red while an input block shows an error, on both fields). As
+in Slack, tabbing into it shows no highlight over the chosen time. It opens with
 the chosen time scrolled into view but, as in Slack, nothing highlighted: the first ArrowDown starts
 at the top row, "Clear selection" when that's offered. Reopened, the field holds the chosen time as
 selected text, so typing replaces it. As in Slack, screen readers call the time

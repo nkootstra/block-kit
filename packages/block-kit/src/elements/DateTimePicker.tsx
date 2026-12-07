@@ -10,7 +10,12 @@ import { DateField, useDateField } from "./DateField";
 import { fromWallClock, ordinal, timeZoneLabel, wallClock } from "./dateFormat";
 import { MENU_GAP, Popover } from "./Popover";
 import { formatTime, parseTime, TIMES } from "./TimePicker";
-import { useInClearableInput, useInInputBlock, useInputLabelId } from "./inputBlockContext";
+import {
+  useInClearableInput,
+  useInInputBlock,
+  useInputLabelId,
+  useInvalidProps,
+} from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 
@@ -62,6 +67,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   // value may be left empty (contexts/datetimepicker/modal-input@open has none).
   const inInputBlock = useInInputBlock();
   const clearableInput = useInClearableInput();
+  const invalid = useInvalidProps();
   const clearable = !inInputBlock || clearableInput;
   const zone = timeZone ?? "UTC";
   const initial = initialTimestamp(element.initial_date_time);
@@ -205,7 +211,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
       <div className="sbk-datetimepicker__row">
         <div className="sbk-datetimepicker__column">
           <div className="sbk-datepicker sbk-datepicker--medium" ref={dateFieldRef}>
-            <DateField field={dateField} placeholder="Select a date" />
+            <DateField field={dateField} placeholder="Select a date" invalid={invalid} />
           </div>
         </div>
         <div className="sbk-datetimepicker__column">
@@ -217,6 +223,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
             <ClockIcon className="sbk-datetimepicker__icon" />
             <input
               {...input}
+              {...invalid}
               className={`sbk-datetimepicker__input${overlay ? " sbk-datetimepicker__input--behind" : ""}`}
             />
             <ChevronDownIcon className="sbk-datetimepicker__chevron" />
