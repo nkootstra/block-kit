@@ -18,10 +18,10 @@
     "@fontsource/lato": "^5.3.0",
     "@nkootstra/block-kit": "workspace:*",
     "@slack/types": "^3.3.1",
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
