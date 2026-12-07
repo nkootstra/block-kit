@@ -468,9 +468,9 @@ a.sbk-mention {
 
 .sbk-text-input,
 .sbk-datepicker__input,
-.sbk-datetimepicker__time-input,
 .sbk-select__control,
-.sbk-timepicker__control {
+.sbk-timepicker__control,
+.sbk-datetimepicker__control--time {
   transition:
     border 80ms ease-out,
     box-shadow 80ms ease-out;
@@ -478,15 +478,13 @@ a.sbk-mention {
 
 .sbk-text-input:focus,
 .sbk-datepicker__input:focus,
-.sbk-datetimepicker__time-input:focus,
 .sbk-select__control:focus-visible,
 .sbk-select__control[aria-expanded="true"],
 .sbk-select--typeable .sbk-select__control:focus-within,
 .sbk-select--field-typed .sbk-select__control:focus-within,
 .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
 .sbk-timepicker__control:focus-within,
-.sbk-datetimepicker__control:focus-visible,
-.sbk-datetimepicker__control[aria-expanded="true"] {
+.sbk-datetimepicker__control--time:focus-within {
   outline: none;
   border-color: transparent;
   box-shadow: var(--sbk-focus-shadow);
@@ -507,15 +505,13 @@ a.sbk-mention {
   .sbk-text-input:focus,
   .sbk-rich-text-input:focus-within,
   .sbk-datepicker__input:focus,
-  .sbk-datetimepicker__time-input:focus,
   .sbk-select__control:focus-visible,
   .sbk-select__control[aria-expanded="true"],
   .sbk-select--typeable .sbk-select__control:focus-within,
   .sbk-select--field-typed .sbk-select__control:focus-within,
   .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
   .sbk-timepicker__control:focus-within,
-  .sbk-datetimepicker__control:focus-visible,
-  .sbk-datetimepicker__control[aria-expanded="true"] {
+  .sbk-datetimepicker__control--time:focus-within {
     outline: 2px solid;
   }
 }
@@ -530,7 +526,8 @@ a.sbk-mention {
 .sbk-input__element .sbk-select--multi .sbk-select__control[aria-invalid="true"]:focus,
 .sbk-select--typeable .sbk-select__control:has([aria-invalid="true"]):focus-within,
 .sbk-select--field-typed .sbk-select__control:has([aria-invalid="true"]):focus-within,
-.sbk-timepicker__control:has([aria-invalid="true"]):focus-within {
+.sbk-timepicker__control:has([aria-invalid="true"]):focus-within,
+.sbk-datetimepicker__control--time:has([aria-invalid="true"]):focus-within {
   border-color: transparent;
   box-shadow: var(--sbk-focus-shadow-invalid);
 }
