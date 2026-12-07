@@ -469,8 +469,9 @@ a.sbk-mention {
 .sbk-text-input,
 .sbk-datepicker__input,
 .sbk-select__control,
-.sbk-timepicker__control,
-.sbk-datetimepicker__control--time {
+/* Not the datetime picker's time field: Slack's
+   (contexts/datetimepicker/modal-input@focus-field-2) rings it at once. */
+.sbk-timepicker__control {
   transition:
     border 80ms ease-out,
     box-shadow 80ms ease-out;
