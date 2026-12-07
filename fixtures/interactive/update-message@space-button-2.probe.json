@@ -1,0 +1,17 @@
+{
+  "holdActions": true,
+  "steps": [
+    {
+      "click": "button-1"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "key": "Space"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}
