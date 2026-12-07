@@ -15,15 +15,15 @@ name: Docs preview
 #   where it deploys. Nothing from the comment or the pull request reaches a shell except through
 #   quoted environment variables. Changes to the Worker show up in previews once they merge.
 # - Closing the pull request deletes its Preview and marks its old docs-preview deployments
-#   inactive. That runs on pull_request_target, which never checks out the pull request's code.
+#   inactive. That runs on workflow_run of pull-request-events.yml, from the default branch, and
+#   never checks out the pull request's code. (It used pull_request_target, which GitHub blocks in
+#   public repositories by default; a pull_request run would get no secrets for a fork.)
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Pull request events]
     types: [completed]
   issue_comment:
     types: [created]
-  pull_request_target:
-    types: [closed]
 
 permissions: {}
 
@@ -36,6 +36,7 @@ jobs:
     name: Find the pull request
     if: >-
       github.event_name == 'workflow_run' &&
+      github.event.workflow_run.name == 'CI' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
@@ -248,7 +249,10 @@ jobs:
 
   cleanup:
     name: Delete the preview
-    if: github.event_name == 'pull_request_target'
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.name == 'Pull request events' &&
+      github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -257,19 +261,38 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      PR: ${{ github.event.pull_request.number }}
     steps:
+      # Every event on a pull request runs this; only a closed one has a Preview to delete. A fork's
+      # run lists no pull requests, so look the pull request up by its head.
+      - id: pr
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          number=$(gh api -X GET "repos/$REPO/pulls" -f state=closed -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            --jq '.[] | select(.head.sha == env.HEAD_SHA) | .number' | head -n 1)
+          if [ -z "$number" ]; then
+            echo "$HEAD_SHA is not the head of a closed pull request; nothing to delete."
+            exit 0
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
       # The default branch, never the pull request: its tools/deploy/bun.lock pins the Wrangler that
       # runs with the Cloudflare token.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.pr.outputs.number != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - if: steps.pr.outputs.number != ''
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
       # Only a pull request this workflow commented on can have a Preview.
       - id: comment
+        if: steps.pr.outputs.number != ''
+        env:
+          PR: ${{ steps.pr.outputs.number }}
         run: |
           id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id' |
@@ -288,6 +311,7 @@ jobs:
         # bash with pipefail, so a failed delete fails the `if` despite the tee.
         shell: bash
         env:
+          PR: ${{ steps.pr.outputs.number }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -301,6 +325,8 @@ jobs:
       - if: steps.comment.outputs.id
         name: Mark the pull request's deployments inactive
         # bash with pipefail, so a failed listing fails the step.
+        env:
+          PR: ${{ steps.pr.outputs.number }}
         shell: bash
         run: |
           gh api --paginate "repos/$REPO/deployments?environment=docs-preview" --jq '.[].id' |
