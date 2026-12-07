@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "snapshot": "expanded-focus-tab-1"
+    }
+  ]
+}

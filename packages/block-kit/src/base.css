@@ -391,10 +391,12 @@ a.sbk-mention {
 
 /* Slack's toggle-bar blocks (plan, task_card) slide open and shut: \`transition: height 0.25s\` on
    the block, clipped (data/Collapse.tsx). \`flow-root\` keeps the content's margins inside the
-   height being animated. */
+   height being animated. Slack's clip reaches 8px past the block's edge, so a focused task's ring
+   (5px past the task) isn't cut off. */
 .sbk-collapse {
   display: flow-root;
   overflow: clip;
+  overflow-clip-margin: 8px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
