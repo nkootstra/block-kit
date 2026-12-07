@@ -34,9 +34,9 @@ Two functions matter for custom elements:
         'Records an input\'s current value in `state`, as Slack does for `view.state.values`. `value` is an `ElementState`: a `type` plus the element\'s value fields, for example `{ type: "plain_text_input", value: "hi" }`. `undefined` removes it from `state`.',
     },
     dispatch: {
-      type: "(action) => void",
+      type: "(action) => void | Promise<void>",
       description:
-        "Reports an action to `onAction` and `onPayload`. Pass `type`, `action_id` and `block_id`, plus fields such as `value`; `action_ts` is filled in for you.",
+        "Reports an action to `onAction` and `onPayload`. Pass `type`, `action_id` and `block_id`, plus fields such as `value`; `action_ts` is filled in for you. Returns a promise while a handler is still working on it; inside an `actions` block or a section accessory the spinner shows meanwhile.",
     },
   }}
 />

@@ -57,8 +57,9 @@ describe("httpTransport", () => {
     await expect(transport.onSubmit(payload as never, {} as never)).rejects.toBeInstanceOf(
       InteractionError,
     );
-    transport.onPayload(payload as never, {} as never);
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledTimes(2));
+    // Resolves, so the block's spinner ends; the failure goes to onError.
+    await expect(transport.onPayload(payload as never, {} as never)).resolves.toBeUndefined();
+    expect(onError).toHaveBeenCalledTimes(2);
     expect(onResponse).toHaveBeenCalledWith(payload, expect.objectContaining({ status: 500 }));
   });
 

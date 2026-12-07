@@ -1,5 +1,7 @@
 import type { ActionsBlock } from "@slack/types";
 import { useState } from "react";
+import { TrackActions } from "../context";
+import { SpinnerIcon } from "../data/statusIcon";
 import { Element } from "../elements/Element";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
@@ -20,29 +22,44 @@ export function Actions({ block, blockId }: BlockProps<ActionsBlock>) {
   const elements = objectsIn<Json>(block.elements);
   const hidden = expanded ? 0 : Math.max(0, elements.length - VISIBLE_ELEMENTS);
   return (
-    <div className="sbk-actions">
-      {elements.slice(0, elements.length - hidden).map((element, i) => {
-        const fullWidth = FULL_WIDTH_TYPES.has(element.type as string);
-        return (
-          <div
-            key={asString(element.action_id) ?? i}
-            className={`sbk-actions__action${fullWidth ? " sbk-actions__action--full-width" : ""}`}
-          >
-            <Element element={element} blockId={blockId} />
-          </div>
-        );
-      })}
-      {hidden > 0 && (
-        <div className="sbk-actions__action">
-          <button
-            type="button"
-            className="sbk-button sbk-actions__more"
-            onClick={() => setExpanded(true)}
-          >
-            {`+ ${hidden} more`}
-          </button>
+    <TrackActions>
+      {(pending) => (
+        <div className="sbk-actions" aria-busy={pending || undefined}>
+          {elements.slice(0, elements.length - hidden).map((element, i) => {
+            const fullWidth = FULL_WIDTH_TYPES.has(element.type as string);
+            return (
+              <div
+                key={asString(element.action_id) ?? i}
+                className={`sbk-actions__action${fullWidth ? " sbk-actions__action--full-width" : ""}`}
+              >
+                <Element element={element} blockId={blockId} />
+              </div>
+            );
+          })}
+          {hidden > 0 && (
+            <div className="sbk-actions__action">
+              <button
+                type="button"
+                className="sbk-button sbk-actions__more"
+                onClick={() => setExpanded(true)}
+              >
+                {`+ ${hidden} more`}
+              </button>
+            </div>
+          )}
+          {/* While the app handles an action (onAction/onPayload returned a promise), as Slack does. */}
+          {pending && <PendingSpinner className="sbk-actions__spinner" />}
         </div>
       )}
+    </TrackActions>
+  );
+}
+
+/** Slack's `p-block-kit-element__loading`: a 24px blue spinner, placed by `className`. */
+export function PendingSpinner({ className }: { className: string }) {
+  return (
+    <div className={className}>
+      <SpinnerIcon size={24} className="sbk-pending-spinner" />
     </div>
   );
 }

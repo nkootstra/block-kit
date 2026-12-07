@@ -19,3 +19,23 @@
 .sbk-button.sbk-actions__more {
   padding: 0 12px;
 }
+
+/* The spinner shown while the app handles an action (`onAction`/`onPayload` returned a promise).
+   Slack's `p-action_block__icons` holds a 24px `c-infinite_spinner` (large, blue), placed
+   absolutely 13px below the block's top and 3px past the last button, so it never makes the row
+   wrap. A zero-width flex item after the last element puts ours in the same place (measured in Block
+   Kit Builder with its blocks.actionsPreview request held open). */
+.sbk-actions__spinner {
+  align-self: flex-start;
+  /* No box of its own: the spinner (13px down, 24px tall) would otherwise make the row 1px taller. */
+  width: 0;
+  height: 0;
+  margin: 13px 0 0 -5px;
+}
+
+/* Shared by the actions block and a section's accessory (Section.css). Slack's spinner is blue in
+   light mode (`#1264a3`); its dark colour isn't captured yet, so it follows the link colour. */
+.sbk-pending-spinner {
+  display: block;
+  color: var(--sbk-link);
+}

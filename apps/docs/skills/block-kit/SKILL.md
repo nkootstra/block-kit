@@ -66,7 +66,10 @@ export function Preview() {
 `block_actions` payload's `actions` array, exactly as Slack sends it: echoed text objects carry
 `emoji: true` (plain_text) or `verbatim: false` (mrkdwn). The second argument answers the way an app would:
 `message.update` replaces the message (like `response_url` with `replace_original`), `views` opens,
-pushes or updates modals, and `state` holds the current value of every input.
+pushes or updates modals, and `state` holds the current value of every input. Return a promise from
+`onAction` or `onPayload` while the app works and Slack's spinner shows after the `actions` block's
+elements, or beside the section accessory, that sent the action, with `aria-busy="true"`, until it
+settles, resolved or rejected. Handlers that return anything else show no spinner.
 
 ```tsx
 import {
@@ -76,8 +79,9 @@ import {
   type BlockAction,
 } from "@nkootstra/block-kit";
 
-function handleAction(action: BlockAction, { message }: ActionContext) {
+async function handleAction(action: BlockAction, { message }: ActionContext) {
   if (action.action_id === "approve") {
+    await fetch("/api/approve", { method: "POST" }); // the block shows a spinner meanwhile
     message?.update({
       blocks: [{ type: "section", text: { type: "mrkdwn", text: ":white_check_mark: Approved" } }],
     });

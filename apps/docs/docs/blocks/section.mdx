@@ -311,6 +311,9 @@ Buttons include `value` (and `url`/`style` when set); other selects include
 `selected_option`, `selected_options`, `selected_date`, or `selected_conversation` in place
 of `selected_user`, matching the field Slack documents for that element.
 
+While a promise returned from `onAction` or `onPayload` is pending, a spinner shows beside the
+accessory ([Waiting on your app](/guides/interactivity#waiting-on-your-app)).
+
 ## Related
 
 <CardGroup cols={2}>

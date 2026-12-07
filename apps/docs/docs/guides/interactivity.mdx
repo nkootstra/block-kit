@@ -202,6 +202,65 @@ onAction={(action, { message }) => {
 from the surface entirely (the `<Message>` renders nothing after that). Both act only on the message
 the action came from, so unrelated messages elsewhere on the page are untouched.
 
+## Waiting on your app
+
+In Slack, a button or menu that sends an action shows a spinner beside its block until the app has
+answered. Return a promise from `onAction` (or `onPayload`) while yours works, such as the request to
+your server, and the block shows the same spinner until the promise settles:
+
+```tsx
+onAction={async (action, { message }) => {
+  if (action.action_id !== "approve") return;
+  const res = await fetch("/api/approve", { method: "POST" });
+  message?.update({ blocks: await res.json() });
+}}
+```
+
+Click a button below: this preview's handler takes a second to answer.
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "section",
+        text: { type: "mrkdwn", text: "*Ada Lovelace* requested access to *Billing dashboard*." },
+        accessory: {
+          type: "button",
+          action_id: "details",
+          text: { type: "plain_text", text: "Details" },
+        },
+      },
+      {
+        type: "actions",
+        block_id: "decision",
+        elements: [
+          {
+            type: "button",
+            action_id: "approve",
+            style: "primary",
+            text: { type: "plain_text", text: "Approve" },
+          },
+          {
+            type: "button",
+            action_id: "deny",
+            style: "danger",
+            text: { type: "plain_text", text: "Deny" },
+          },
+        ],
+      },
+    ],
+  }}
+  latency={1000}
+/>
+
+The spinner sits after the elements of the `actions` block the action came from, or beside the
+section accessory that sent it, which gets `aria-busy="true"`. A rejected promise ends it the same
+way a resolved one does. Beside an accessory, the spinner draws up to 30px past the message's right
+edge, in the gutter Slack keeps there, so leave that much room if the message's container clips its
+overflow. A handler that returns nothing, or any value that
+isn't a promise, shows no spinner, as before. [`httpTransport`](/guides/connecting-your-app) returns
+its request, so actions sent to an app show the spinner until the app replies.
+
 ## onPayload: the full Slack payload
 
 `onAction` gives you the one action plus convenient handles. If you'd rather work with the exact JSON

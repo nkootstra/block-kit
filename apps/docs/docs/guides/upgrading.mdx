@@ -10,6 +10,25 @@ The [changelog](/changelog) lists every change in a release. This page covers on
 can change how your app behaves, newest first, and what to do about each. While the package is on
 0.x, a minor release (0.5, 0.6) can contain breaking changes; a patch release doesn't.
 
+## 0.10
+
+### Actions show a spinner while your app answers
+
+When `onAction` or `onPayload` returns a promise, the block the action came from now shows Slack's
+spinner until the promise settles: after an `actions` block's elements, or beside a section's
+accessory. See [Waiting on your app](/guides/interactivity#waiting-on-your-app).
+
+You don't need to change anything, but two kinds of app will see it without asking for it:
+
+- An `async` handler always returns a promise, so its block spins until the handler finishes. If
+  yours awaits work the reader shouldn't wait for, such as logging or analytics, start that work
+  without awaiting it.
+- `httpTransport` now returns its request from `onPayload`, so with it every action spins until
+  your app replies, as it does in Slack.
+
+Beside an accessory, the spinner draws up to 30px past the message's right edge. If the message's
+container clips its overflow, leave that much room on the right.
+
 ## 0.6
 
 ### Downloaded cells can't run as spreadsheet formulas (0.6.2)

@@ -103,7 +103,9 @@ export function App() {
   }}
 />
 
-`block_actions` and `view_closed` are sent fire-and-forget. A `view_submission`'s `response_action`
+A `block_actions` shows Slack's spinner on its block until the app replies (see
+[Waiting on your app](/guides/interactivity#waiting-on-your-app)); `view_closed` is sent
+fire-and-forget. A `view_submission`'s `response_action`
 reply is parsed and applied to the modal automatically, and a `block_suggestion`'s reply fills the
 external select, the same as if you'd wired up `onSubmit`/`onOptions` by hand.
 

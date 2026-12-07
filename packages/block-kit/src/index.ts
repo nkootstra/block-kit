@@ -22,6 +22,7 @@ export {
   type Resolvers,
   type StackedView,
   type StateValues,
+  type ActionResult,
   type SubmitResult,
   type Surface,
   SurfaceScope,
