@@ -5,12 +5,17 @@ name: Labeler
 # notes (.github/release.yml): only PRs labeled `package` are listed, grouped by type. Type labels
 # go only on `package` PRs because a release category matches any of its labels.
 #
-# pull_request_target, because a fork's pull_request token can't write labels. It's safe: nothing
-# here checks out or runs the PR's code; labeler reads the changed paths through the API.
+# It runs on workflow_run of pull-request-events.yml rather than on pull_request_target, which
+# GitHub blocks in public repositories by default. workflow_run runs this file from the default
+# branch with the base repository's token, also for a fork's pull request, which a pull_request
+# token couldn't label. It's safe for the same reason pull_request_target was: nothing here checks
+# out or runs the PR's code; labeler reads the changed paths through the API, and the head branch
+# name only reaches a shell as a quoted environment variable.
 
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize, reopened]
+  workflow_run:
+    workflows: [Pull request events]
+    types: [completed]
 
 permissions: {}
 
@@ -18,19 +23,41 @@ jobs:
   label:
     name: Label by paths and title
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request'
     permissions:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
-        with:
-          sync-labels: true
-
-      - name: Label by title
+      # workflow_run lists no pull requests for forks, so look the pull request up by its head. A
+      # closed one is left as it was labeled.
+      - id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          number=$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            --jq '.[] | select(.head.sha == env.HEAD_SHA) | .number' | head -n 1)
+          if [ -z "$number" ]; then
+            echo "$HEAD_SHA is not the head of an open pull request; nothing to label."
+            exit 0
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - if: steps.pr.outputs.number != ''
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: true
+          pr-number: ${{ steps.pr.outputs.number }}
+
+      - name: Label by title
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           # Read the title and the labels labeler just synced from the API, so a re-run sees the
           # current ones.

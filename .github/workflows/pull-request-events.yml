@@ -1,0 +1,27 @@
+name: Pull request events
+
+# Starts the workflows that need write access when a pull request changes: labeler.yml labels it,
+# and docs-preview.yml deletes its docs Preview once it closes. They run on `workflow_run` of this
+# workflow, from the default branch, with the base repository's token.
+#
+# They used to run on pull_request_target, which GitHub blocks in public repositories by default
+# since December 2026 (https://gh.io/securely-using-pull_request_target). This workflow runs on
+# pull_request instead: it has no permissions or secrets, checks nothing out and runs nothing from
+# the pull request, so a fork's pull request can trigger it safely. The workflows it starts look the
+# pull request up from the run's head, as a fork's run lists no pull requests.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, closed]
+
+permissions: {}
+
+jobs:
+  record:
+    name: Record the pull request event
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          ACTION: ${{ github.event.action }}
+          PR: ${{ github.event.pull_request.number }}
+        run: echo "Pull request $PR was $ACTION."
