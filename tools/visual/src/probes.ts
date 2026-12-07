@@ -60,6 +60,12 @@ export type Step =
 export interface Probe {
   steps: Step[];
   snapshot?: boolean;
+  /**
+   * Holds Block Kit Builder's blocks.actionsPreview requests until the probe ends, so the spinner
+   * an action shows while the app answers stays up to be observed and snapshotted. Ours replays it
+   * with a render page whose actions never finish (`?hold`).
+   */
+  holdActions?: boolean;
 }
 
 export interface Observation {
@@ -82,6 +88,8 @@ export interface Behaviour {
   observations: Observation[];
   /** `@submit-errors` only: whether pressing submit changed the preview. */
   changed?: boolean;
+  /** Recorded by a `holdActions` probe: replay it on a render page that holds actions too. */
+  holdActions?: boolean;
 }
 
 const LABEL = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -107,13 +115,16 @@ function parseTargetSpec(value: unknown, where: string): TargetSpec {
 
 /** Validates a probe file's contents. */
 export function parseProbe(value: unknown): Probe {
-  const raw = value as { steps?: unknown; snapshot?: unknown } | null;
+  const raw = value as { steps?: unknown; snapshot?: unknown; holdActions?: unknown } | null;
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.steps) || raw.steps.length === 0)
     throw new Error("a probe is { steps: [...] } with at least one step");
   for (const key of Object.keys(raw))
-    if (key !== "steps" && key !== "snapshot") throw new Error(`a probe has no "${key}"`);
+    if (!["steps", "snapshot", "holdActions"].includes(key))
+      throw new Error(`a probe has no "${key}"`);
   if (raw.snapshot !== undefined && typeof raw.snapshot !== "boolean")
     throw new Error("snapshot is true or false");
+  if (raw.holdActions !== undefined && typeof raw.holdActions !== "boolean")
+    throw new Error("holdActions is true or false");
   const steps = raw.steps.map((s, i): Step => {
     const step = s as Record<string, unknown>;
     const where = `step ${i + 1}`;
@@ -147,7 +158,11 @@ export function parseProbe(value: unknown): Probe {
     }
     throw new Error(`${where}: ${kind} ${JSON.stringify(v)} isn't a step`);
   });
-  return raw.snapshot ? { steps, snapshot: true } : { steps };
+  return {
+    steps,
+    ...(raw.snapshot === true && { snapshot: true }),
+    ...(raw.holdActions === true && { holdActions: true }),
+  };
 }
 
 /**
@@ -162,6 +177,18 @@ export function probeSnapshots(probes: Map<string, Probe>): Map<string, Step[]> 
       if ("snapshot" in step) out.set(`${fixture}@${step.snapshot}`, probe.steps.slice(0, i));
     });
     if (probe.snapshot) out.set(name, probe.steps);
+  }
+  return out;
+}
+
+/** The references taken by a `holdActions` probe, which ours renders with its actions held. */
+export function heldSnapshots(probes: Map<string, Probe>): Set<string> {
+  const out = new Set<string>();
+  for (const [name, probe] of probes) {
+    if (!probe.holdActions) continue;
+    const fixture = name.split("@")[0]!;
+    for (const step of probe.steps) if ("snapshot" in step) out.add(`${fixture}@${step.snapshot}`);
+    if (probe.snapshot) out.add(name);
   }
   return out;
 }
@@ -419,6 +446,7 @@ if (import.meta.main) {
     ).type;
     url.searchParams.set("render", fixture);
     url.searchParams.set("width", surface === "modal" ? "520" : "512");
+    if (recording.holdActions) url.searchParams.set("hold", "");
     await page.goto(url.href, { waitUntil: "load" });
     await page.waitForSelector("#sbk-render > *");
     await page.mouse.move(1190, 890);

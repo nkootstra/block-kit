@@ -138,6 +138,7 @@
   };
   const at = SIDES[side];
   const root = doc.querySelector(at.root);
+  const BUSY = '[aria-busy="true"], [class*="spinner" i], [data-qa="infinite_spinner"]';
   const outermost = (els) => els.filter((el) => !els.some((o) => o !== el && o.contains(el)));
   // A layer's own box can be empty (ours is a positioned wrapper); it's open when anything in it
   // takes room.
@@ -320,9 +321,9 @@
       );
       return tip ? text(tip) : null;
     })(),
-    busy:
-      !!root?.querySelector('[aria-busy="true"], [class*="spinner"]') ||
-      layers.some((l) => l.querySelector('[aria-busy="true"], [class*="spinner"]')),
+    // Slack's spinner is `infiniteSpinner__<hash>` with `data-qa="infinite_spinner"`: match the class
+    // case-insensitively, or a lowercase "spinner" misses it.
+    busy: !!root?.querySelector(BUSY) || layers.some((l) => l.querySelector(BUSY)),
     controls,
   };
 };

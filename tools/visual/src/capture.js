@@ -35,6 +35,8 @@
 // preview, each with real input by default (the same instructions; `real: false` dispatches scripted
 // events instead), and records what `observe` (observe.js, pasted as `window.sbkObserve`) sees before
 // the first step and after each. With `snapshot: true` it ends with a reference under its name.
+// With `holdActions: true` the Builder's blocks.actionsPreview requests wait until the probe ends,
+// so the spinner an action shows while the app answers stays up (below).
 //
 // Actions Preview. Before and after each interaction or step the runner reads the payload Block Kit
 // Builder's Actions Preview shows (`actions`, a function returning its text, overrides the reader);
@@ -792,6 +794,31 @@ async ({
       return inputShowPicker.call(this);
     };
 
+  // `holdActions` probes. The Builder shows its "waiting on the app" spinner (`p-action_block__icons`)
+  // only while its blocks.actionsPreview request is in flight, about 130ms, too short to observe or
+  // snapshot. A probe that sets it holds those requests from its first step until it has finished
+  // (its snapshot included), then sends them, so the spinner stays up as it does for a slow app.
+  const xhrProto = win.XMLHttpRequest.prototype;
+  const { open: xhrOpen, send: xhrSend } = xhrProto;
+  let releaseActions;
+  const holdActions = () => {
+    const queued = [];
+    xhrProto.open = function open(method, url, ...rest) {
+      this.sbkActions = String(url).includes("blocks.actionsPreview");
+      return xhrOpen.call(this, method, url, ...rest);
+    };
+    xhrProto.send = function send(...args) {
+      if (!this.sbkActions) return xhrSend.apply(this, args);
+      queued.push(() => xhrSend.apply(this, args));
+    };
+    releaseActions = () => {
+      xhrProto.open = xhrOpen;
+      xhrProto.send = xhrSend;
+      releaseActions = undefined;
+      for (const send of queued) send();
+    };
+  };
+
   // `+full`: widens the preview by the most any horizontal scroll container hides, then expands
   // any container that still overflows (one with a width of its own) to its content, through one
   // temporary stylesheet so the page's style attributes aren't touched. Returns what it did and how
@@ -1395,6 +1422,7 @@ async ({
         // snapshots: its behaviour and payloads were recorded in light, at desktop width.
         const snapshotOnly = item.snapshotOnly || want.theme === "dark" || want.mobile;
         const steps = probe.steps ?? [];
+        if (probe.holdActions) holdActions();
         const observations = [observe(win, { side: "slack" })];
         const modifiers = name.split("@")[1].split("+").slice(1);
         let hovered;
@@ -1413,10 +1441,16 @@ async ({
             });
           } else hovered = await runStep(name, step, i, steps.length);
           await sleep(Math.min(400, settle || 1));
-          const action = snapshotOnly ? null : await newAction(before);
+          // A held request leaves Actions Preview as it was: nothing to wait for.
+          const action = snapshotOnly || releaseActions ? null : await newAction(before);
           observations.push({ ...observe(win, { side: "slack" }), action });
         }
-        if (!snapshotOnly) record("behaviour", actionKey, { steps, observations });
+        if (!snapshotOnly)
+          record("behaviour", actionKey, {
+            ...(probe.holdActions && { holdActions: true }),
+            steps,
+            observations,
+          });
         // A probe that ends on a hover holds it through its snapshot.
         if (probe.snapshot && hovered) {
           const el = hovered;
@@ -1527,11 +1561,13 @@ async ({
         if (action) record("actions", actionKey, action);
       }
       if (probe && !probe.snapshot) {
+        releaseActions?.();
         await dismissAll();
         await flush();
         continue;
       }
       await freezeAs(name, { want, held, holds });
+      releaseActions?.();
       previous = preview()?.innerHTML ?? "";
 
       if (want.interaction) await dismissAll();
@@ -1544,6 +1580,7 @@ async ({
     throw error;
   } finally {
     // What a failed item recorded before it failed (a mid-probe reference) is kept too.
+    releaseActions?.();
     await flush();
     win.sbkCaptureRunning = false;
     win.open = open;

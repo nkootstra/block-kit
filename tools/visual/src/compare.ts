@@ -82,7 +82,7 @@ import { type Box, cropBox, type Layer, roomFor } from "./layout";
 import { pad, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
 import { type Image, loadImage, routeSamples } from "./samples";
-import { readProbes } from "./probes";
+import { heldSnapshots, readProbes } from "./probes";
 import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
 import { shard } from "./shard";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
@@ -386,6 +386,7 @@ const fontFaces = [...faces.values()].join("\n");
 const results: Result[] = [];
 const sharedPage = await context.newPage();
 const probes = await readProbes();
+const held = heldSnapshots(probes);
 
 for (const name of names) {
   const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
@@ -472,6 +473,9 @@ for (const name of names) {
   url.searchParams.set("width", String(meta.width));
   if (parsed.theme === "dark") url.searchParams.set("theme", "dark");
   if (icon) url.searchParams.set("icon", icon.replace(/&amp;/g, "&"));
+  // Taken while the Builder held the action's request: ours holds its actions the same way.
+  if (parsed.interaction && held.has(`${parsed.fixture}@${parsed.interaction}`))
+    url.searchParams.set("hold", "");
   const listed = directoryOrder(
     await refPage.evaluate(() =>
       [...document.querySelectorAll('[role="option"]')].map((o) => {

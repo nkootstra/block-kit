@@ -777,6 +777,15 @@ visible }`), so a probe that reaches an option or a dialog button with the keybo
 highlighted option is recorded too (`focus.active`). Block Kit Builder doesn't validate a
 modal, so a probe that fills a field wrongly and submits records what's sent, not error styles.
 
+`"holdActions": true` holds the Builder's `blocks.actionsPreview` requests from the probe's first
+step until it's done, snapshot included, then sends them. The Builder shows the spinner an action
+gets while the app answers (`p-action_block__icons`, `p-section_block__icons`) only while that
+request is in flight, about 130ms, too briefly to observe or snapshot. Holding it keeps the spinner
+up, as a slow app would; Actions Preview doesn't change meanwhile, so those steps record no payload.
+Ours replays it, and compare.ts renders its references, on a render page whose actions never finish
+(`?hold`). `interactive/update-message@click-button-1` and `contexts/button/accessory@click-button-1`
+use it.
+
 `bun tools/visual/src/bundle.ts` lists the probes ready to pass as capture items. In the Builder,
 `capture.js` performs each step with real input (above) and records what `observe.js` sees before
 the first step and after each: the focused element (its address, role, accessible name, and whether
