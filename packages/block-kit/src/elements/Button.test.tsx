@@ -1,5 +1,5 @@
 import type { Button as ButtonElement } from "@slack/types";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "./Button";
@@ -113,5 +113,69 @@ describe("<Button>", () => {
       screen.getByRole("button", { name: "This sentence is here to make the text l…" }),
     );
     expect(onAction.mock.calls[0]![0]).toMatchObject({ text: { type: "plain_text", text } });
+  });
+
+  // Slack leaves nothing focused after a pointer click (interactive/update-message@click-button-1).
+  // A browser's click from Enter or Space has `detail` 0.
+  describe("focus after a press", () => {
+    async function press(button: HTMLElement, detail: number) {
+      button.focus();
+      await act(async () => {
+        fireEvent.click(button, { detail });
+      });
+    }
+
+    it("drops the focus after a pointer click, as Slack does", async () => {
+      const onAction = vi.fn();
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <Button element={textElement("Approve", { action_id: "a1" })} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      const button = screen.getByRole("button", { name: "Approve" });
+      await press(button, 1);
+      expect(document.activeElement).toBe(document.body);
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the focus on a button pressed with the keyboard", async () => {
+      const onAction = vi.fn();
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <Button element={textElement("Approve", { action_id: "a1" })} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      const button = screen.getByRole("button", { name: "Approve" });
+      await press(button, 0);
+      expect(document.activeElement).toBe(button);
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    // extra/actions/more-elements@confirm-escape: the dialog hands the focus back to the button.
+    it("gives the focus back to a clicked button whose confirm dialog is cancelled", async () => {
+      const onAction = vi.fn();
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <Button
+            element={textElement("Delete", {
+              action_id: "a1",
+              confirm: {
+                title: { type: "plain_text", text: "Are you sure?" },
+                text: { type: "plain_text", text: "This cannot be undone." },
+                confirm: { type: "plain_text", text: "Do it" },
+                deny: { type: "plain_text", text: "Cancel" },
+              },
+            })}
+            blockId="b1"
+          />
+        </BlockKitProvider>,
+      );
+      const button = screen.getByRole("button", { name: "Delete" });
+      await press(button, 1);
+      expect(screen.getByRole("alertdialog")).toBeTruthy();
+      await clickAsync(screen.getByRole("button", { name: "Cancel" }));
+      expect(document.activeElement).toBe(button);
+      expect(onAction).not.toHaveBeenCalled();
+    });
   });
 });

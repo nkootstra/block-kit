@@ -1,5 +1,6 @@
 import { asObject, asString, classModifier } from "../payloadValues";
 import type { Button as ButtonElement, PlainTextElement } from "@slack/types";
+import type { MouseEvent } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
 import { safeUrl } from "../safeUrl";
@@ -14,7 +15,13 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
     .filter(Boolean)
     .join(" ");
 
-  const handleClick = async () => {
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    // Slack leaves nothing focused after a pointer click on a plain button
+    // (interactive/update-message@click-button-1, contexts/button/accessory@click-button-1);
+    // Tab still moves on from it (extra/fidelity/actions/many-items@tab-button-1). A click with
+    // `detail` 0 came from Enter or Space, and keeps the focus. A confirm
+    // dialog takes the focus and gives it back to the button, so that one keeps it too.
+    if (event.detail > 0 && !element.confirm) event.currentTarget.blur();
     if (!(await ask())) return;
     dispatch({
       type: "button",
