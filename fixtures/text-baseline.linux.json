@@ -196,6 +196,10 @@
   "catalog/agents/plan-error@mobile+dark": [],
   "catalog/agents/plan@dark": [],
   "catalog/agents/plan@expanded": [],
+  "catalog/agents/plan@expanded-focus-tab-1": [],
+  "catalog/agents/plan@expanded-focus-tab-1+dark": [],
+  "catalog/agents/plan@expanded-focus-tab-1+mobile": [],
+  "catalog/agents/plan@expanded-focus-tab-1+mobile+dark": [],
   "catalog/agents/plan@expanded-focus-tab-3": [],
   "catalog/agents/plan@expanded-focus-tab-3+dark": [],
   "catalog/agents/plan@expanded-focus-tab-3+mobile": [],
@@ -1006,6 +1010,7 @@
   "contexts/datetimepicker/actions@pick+dark": [],
   "contexts/datetimepicker/modal-input": [],
   "contexts/datetimepicker/modal-input@dark": [],
+  "contexts/datetimepicker/modal-input@focus-field-2": [],
   "contexts/datetimepicker/modal-input@open": [],
   "contexts/datetimepicker/modal-input@open+dark": [],
   "contexts/email_text_input/modal-input": [],
@@ -1791,6 +1796,10 @@
     "extra|11|0"
   ],
   "extra/fidelity/rich-text-date/mixed@dark": [],
+  "extra/fidelity/rich-text-date/mixed@focus-link-1": [],
+  "extra/fidelity/rich-text-date/mixed@focus-link-1+dark": [],
+  "extra/fidelity/rich-text-date/mixed@focus-link-1+mobile": [],
+  "extra/fidelity/rich-text-date/mixed@focus-link-1+mobile+dark": [],
   "extra/fidelity/rich-text-date/mixed@mobile": [
     "missing|10 months ago|0",
     "extra|11 months ago|0"
