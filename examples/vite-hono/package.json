@@ -10,10 +10,11 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@hono/bun": "^1.0.1",
     "@nkootstra/block-kit": "workspace:*",
     "@slack/types": "^3.3.1",
     "@slack/web-api": "^8.6.0",
-    "hono": "^4.13.23",
+    "hono": "^5.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
