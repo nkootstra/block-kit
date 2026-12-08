@@ -1,6 +1,6 @@
 import { createResolverRelay } from "@nkootstra/block-kit/server";
 import { Hono } from "hono";
-import { serveStatic } from "hono/bun";
+import { serveStatic } from "@hono/bun";
 import { blocks } from "./blocks";
 import { resolveNames } from "./mentions";
 import { fromOwnPage } from "./session";
