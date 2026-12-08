@@ -12,13 +12,13 @@
     "@block-kit/site": "workspace:*",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "@remotion/bundler": "4.0.548",
-    "@remotion/cli": "4.0.548",
-    "@remotion/renderer": "4.0.548",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
     "@types/bun": "^1.4.5",
     "@types/react": "19.3.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.549"
   }
 }
