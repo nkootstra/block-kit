@@ -688,6 +688,11 @@ every reference against what it renders today:
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the
    comparison, and open a pull request.
+5. When the drift is a change Slack made, rather than a capture fault or something the package
+   always got wrong, add an entry to
+   [`apps/docs/data/slack-changes.ts`](../../apps/docs/data/slack-changes.ts) in the pull request
+   that follows it. Its header says how; the entries are published at
+   [docs.block-kit.dev/slack-changes](https://docs.block-kit.dev/slack-changes) with an RSS feed.
 
 ## Render diff
 

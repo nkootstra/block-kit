@@ -5,6 +5,8 @@
 //   year without revalidation. Blume leaves them at `max-age=0, must-revalidate`.
 // - `/llms-full.txt` copies the whole site for agents; `noindex` keeps it out of search results,
 //   where the pages themselves belong. Agents can still fetch it.
+// - `/slack-changes/rss.xml`, which slack-changes-feed.ts writes as a static file, is served as
+//   `application/rss+xml`; without the rule it would go out with the assets' default XML type.
 // - Every response gets the security headers the landing page and the playground send, except a
 //   Content-Security-Policy: Blume writes its own inline scripts and can change them in any upgrade,
 //   and nothing here checks their hashes yet. The referrer is kept to the origin, so the projects
@@ -20,6 +22,8 @@ const rules = `
   Cache-Control: public, max-age=31536000, immutable
 /llms-full.txt
   X-Robots-Tag: noindex
+/slack-changes/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

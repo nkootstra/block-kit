@@ -1,6 +1,8 @@
 import { defineConfig } from "blume";
 import { filesystem, githubReleases } from "blume/sources";
 import { fidelityMarkdown } from "./components/fidelity-markdown";
+import { slackChanges } from "./data/slack-changes";
+import { renderSlackChangesMarkdown } from "./data/slack-changes-render";
 
 export default defineConfig({
   title: "Block Kit for React",
@@ -39,16 +41,23 @@ export default defineConfig({
     tabs: [
       { label: "Docs", path: "/" },
       { label: "Changelog", path: "/changelog" },
+      // What Slack itself changed in Block Kit, from data/slack-changes.ts, with its own feed at
+      // /slack-changes/rss.xml (scripts/slack-changes-feed.ts).
+      { label: "Slack changes", path: "/slack-changes" },
     ],
     // The playground renders pasted JSON without installing anything. Header actions hide on
     // phones, so the home page links it too.
     actions: [{ href: "https://play.block-kit.dev", label: "Playground" }],
   },
-  // Publishes skills/*/SKILL.md for agents at /.well-known/agent-skills/.
+  // Publishes skills/*/SKILL.md for agents at /.well-known/agent-skills/. The Markdown components
+  // give the Fidelity page's numbers and the /slack-changes list to the pages' Markdown copies,
+  // llms-full.txt and the MCP server, rather than their bare component tags.
   agents: {
     skills: "./skills",
-    // The Fidelity page's numbers in its Markdown copy, llms-full.txt and the MCP server.
-    markdownComponents: { Fidelity: fidelityMarkdown },
+    markdownComponents: {
+      Fidelity: fidelityMarkdown,
+      SlackChanges: () => renderSlackChangesMarkdown(slackChanges),
+    },
   },
   // Tells search engines and agents what the site documents: a free, MIT-licensed library.
   seo: {

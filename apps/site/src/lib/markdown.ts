@@ -73,6 +73,7 @@ ${BLOCKS.map((type) => `- [\`${type}\`](${blockDocs(type)})`).join("\n")}
 - [npm](${NPM})
 - [GitHub](${GITHUB})
 - [Changelog](${DOCS}/changelog)
+- [What changed in Slack's Block Kit](${DOCS}/slack-changes): changes Slack made, with an RSS feed
 `;
 }
 

@@ -1,0 +1,349 @@
+// What changed in Slack's Block Kit: changes in how Slack itself renders or behaves, as Block Kit
+// Builder shows them, each linking the pull request where the package followed. The docs render it
+// at /slack-changes (components/SlackChanges.astro) and scripts/slack-changes-feed.ts writes its RSS
+// feed at /slack-changes/rss.xml after the build. This is not the package's changelog: a fix for
+// something the package simply got wrong doesn't belong here.
+//
+// Adding an entry, when a recapture shows Slack changed something (see "Checking references against
+// today's Builder" in tools/visual/README.md):
+// 1. Only when the PR says Slack changed: a recapture shows drift, the Builder draws something new,
+//    or Slack shipped a new block or element. A difference the package always had is a plain fix.
+// 2. Add one entry per change, newest first. A PR that follows several changes gets one entry each.
+// 3. `date` is the day the package noticed: the merge date of the first PR in `prs`. Put Slack's
+//    own date, when a commit or PR names it, in `note`.
+// 4. `area` is the block or element type as Slack names it (`static_select`, `rich_text`), or the
+//    surface or part (App Home, modal, tooltips) when the change isn't one element's.
+// 5. `description` is one sentence saying what Slack does now, in Slack's terms rather than the
+//    package's. `before` and `after` are optional, for a value that changed. Text may use `code`
+//    spans for payload keys and values, and no other Markdown.
+// 6. `prs` are full pull request URLs in this repository; `id` is `date` plus a short slug, and is
+//    the entry's anchor and feed guid, so never change it once published.
+// `bun test` in apps/docs (data/slack-changes.test.ts) checks the shape, the order and the links.
+
+export type SlackChangeKind = "new" | "visual" | "behaviour";
+
+export interface SlackChange {
+  /** `YYYY-MM-DD-slug`: the entry's anchor on the page and its guid in the feed. */
+  id: string;
+  /** When the package noticed, `YYYY-MM-DD`: the merge date of the first PR in `prs`. */
+  date: string;
+  /** The block or element type (`static_select`), or the surface or part it touches. */
+  area: string;
+  /** A new block or element, a visual change, or a change in behaviour. */
+  kind: SlackChangeKind;
+  /** A short headline: the feed item's title. */
+  title: string;
+  /** One sentence: what Slack does now. */
+  description: string;
+  /** What Slack did before, when a single value changed. */
+  before?: string;
+  /** What Slack does now, when a single value changed. */
+  after?: string;
+  /** Anything else worth knowing, such as the date Slack made the change. */
+  note?: string;
+  /** The pull requests where the package followed, as full URLs. */
+  prs: string[];
+}
+
+const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${number}`;
+
+export const slackChanges: SlackChange[] = [
+  {
+    id: "2026-12-06-dark-app-name-and-modal-title",
+    date: "2026-12-06",
+    area: "message, modal",
+    kind: "visual",
+    title: "Lighter app name and modal title in the dark theme",
+    description:
+      "In the dark theme, Slack draws the app name above a message and a modal's title lighter than the message text.",
+    before: "#d1d2d3, the message text colour",
+    after: "#f8f8f8",
+    note: "The light theme is unchanged.",
+    prs: [pr(488)],
+  },
+  {
+    id: "2026-12-06-select-hint-colour",
+    date: "2026-12-06",
+    area: "select menus",
+    kind: "visual",
+    title: "Select hints in the secondary text colour",
+    description:
+      'A list\'s "Type a minimum of N characters…" and "Nothing could be found." rows, and a multi-select\'s "You can select up to N items.", use Slack\'s secondary content text colour.',
+    after: "#454447, #b9babd in the dark theme",
+    prs: [pr(488)],
+  },
+  {
+    id: "2026-12-06-contact-card-notice",
+    date: "2026-12-06",
+    area: "contact_card",
+    kind: "visual",
+    title: "Contact card notice in the tertiary text colour",
+    description:
+      "A contact card's \"This content could not be displayed.\" notice uses Slack's tertiary text colour instead of half-opacity text.",
+    after: "#5e5d60, #9a9b9e in the dark theme",
+    prs: [pr(488)],
+  },
+  {
+    id: "2026-12-06-multi-select-dialog-first-row",
+    date: "2026-12-06",
+    area: "multi-select dialog",
+    kind: "behaviour",
+    title: "The selection dialog opens on a greyed first row",
+    description:
+      "When a click opens the list in a section accessory's multi-select dialog, Slack starts on the first row, greyed with an Enter key at its end, as Tab does.",
+    prs: [pr(488)],
+  },
+  {
+    id: "2026-12-02-multi-select-click-first-row",
+    date: "2026-12-02",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "A clicked multi-select opens on its first row",
+    description:
+      "A multi-select's list opened by a click starts on its first row, greyed with an Enter key, as when the keyboard opens it.",
+    before: "No row highlighted until the first arrow key",
+    after: "First row greyed, with an Enter key",
+    prs: [pr(476)],
+  },
+  {
+    id: "2026-12-02-composer-colours",
+    date: "2026-12-02",
+    area: "rich_text_input",
+    kind: "visual",
+    title: "New rich text input border and dark background",
+    description:
+      "The rich text input has a new light-theme border colour and a new dark-theme background, formatting bar included.",
+    before: "Border rgba(29, 28, 29, 0.13), dark background #222529",
+    after: "Border rgba(94, 93, 96, 0.13), dark background #212428",
+    prs: [pr(475)],
+  },
+  {
+    id: "2026-12-02-media-svg-icons",
+    date: "2026-12-02",
+    area: "image, video",
+    kind: "visual",
+    title: "Image and video carets and the play button are SVG icons",
+    description:
+      "The caret after an image's file size and after a video's title, and the video's play button, are inline SVG icons instead of icon-font glyphs, which makes the caret's button shorter.",
+    before: "Caret button 17.2px tall",
+    after: "Caret button 15.4px tall",
+    prs: [pr(474)],
+  },
+  {
+    id: "2026-12-02-pill-corners",
+    date: "2026-12-02",
+    area: "rich_text",
+    kind: "visual",
+    title: "Smaller corners on mention, colour and entity pills",
+    description:
+      "The @here and @channel mention, a private channel mention, the colour swatch, the entity slugs, the Salesforce data field and the citation chip have 2px corners.",
+    before: "3px",
+    after: "2px",
+    note: "User mentions and code spans keep 3px.",
+    prs: [pr(473)],
+  },
+  {
+    id: "2026-11-17-tooltip-line-height",
+    date: "2026-11-17",
+    area: "tooltips",
+    kind: "visual",
+    title: "Shorter tooltips",
+    description:
+      "Tooltips set their 13px bold text on a 16.25px line, so a one-line tooltip is 32px tall.",
+    before: "18px line, 34px tall",
+    after: "16.25px line, 32px tall",
+    prs: [pr(406)],
+  },
+  {
+    id: "2026-11-17-video-byline",
+    date: "2026-11-17",
+    area: "video",
+    kind: "visual",
+    title: "New video byline colours",
+    description:
+      "A video's author and the separator after it use Slack's tertiary text colour, and the provider name is lighter in the dark theme.",
+    after: "Author #5e5d60 (#9a9b9e dark), provider #f8f8f8 in dark",
+    prs: [pr(406)],
+  },
+  {
+    id: "2026-11-16-grouped-list-highlight",
+    date: "2026-11-16",
+    area: "static_select",
+    kind: "behaviour",
+    title: "Grouped lists open on the chosen option",
+    description:
+      "A select with `option_groups` that a click opens highlights the chosen option, or the first one, as an ungrouped list does.",
+    before: "Nothing highlighted until a key or the pointer moved",
+    prs: [pr(403)],
+  },
+  {
+    id: "2026-11-16-datepicker-width",
+    date: "2026-11-16",
+    area: "datepicker",
+    kind: "visual",
+    title: "A narrower calendar",
+    description: "The datepicker's calendar popup is one pixel narrower.",
+    before: "349px",
+    after: "348px",
+    prs: [pr(403)],
+  },
+  {
+    id: "2026-11-16-preformatted-copy-space",
+    date: "2026-11-16",
+    area: "rich_text",
+    kind: "visual",
+    title: "Room for the code block's copy button",
+    description: "A preformatted block keeps 32px free on its right for its copy control.",
+    before: "8px",
+    after: "32px",
+    prs: [pr(403)],
+  },
+  {
+    id: "2026-11-16-dark-accent",
+    date: "2026-11-16",
+    area: "select menus, datepicker",
+    kind: "visual",
+    title: "A brighter dark-theme accent",
+    description:
+      "In the dark theme, a list's chosen row and the calendar's today use a brighter blue.",
+    before: "#1d9bd1",
+    after: "#2ba5ce",
+    prs: [pr(403)],
+  },
+  {
+    id: "2026-11-15-line-height",
+    date: "2026-11-15",
+    area: "message",
+    kind: "visual",
+    title: "Message text moves to a 22.5px line",
+    description:
+      "Body text uses a 1.5 line height, so 15px text sits on a 22.5px line, and 13px context, table, image-title and card-subtext text uses a 1.25 line height, a 16.25px line.",
+    before: "15px text on a 22px line",
+    after: "15px text on a 22.5px line",
+    note: "Slack made the change around 14 November 2026. Labels, checkbox and radio options, multi-line inputs and the video block keep their 22px line, and so does the confirm dialog (#410). Later PRs follow it in the Salesforce data field and the expanded plan.",
+    prs: [pr(402), pr(410), pr(413), pr(417)],
+  },
+  {
+    id: "2026-11-15-message-header",
+    date: "2026-11-15",
+    area: "message",
+    kind: "visual",
+    title: "A compact message header",
+    description:
+      "The message header is a compact 16.5px row with a 15px line, level with the top of the avatar.",
+    prs: [pr(402)],
+  },
+  {
+    id: "2026-11-15-card-buttons",
+    date: "2026-11-15",
+    area: "card",
+    kind: "visual",
+    title: "Card buttons split around danger",
+    description:
+      "With three buttons, a card puts the danger ones on the left and the rest on the right; with one or two, they all sit together on the right.",
+    note: "The order is still danger, default, primary.",
+    prs: [pr(402)],
+  },
+  {
+    id: "2026-11-15-rich-text-input",
+    date: "2026-11-15",
+    area: "rich_text_input",
+    kind: "visual",
+    title: "A taller rich text input with quieter buttons",
+    description:
+      "The formatting buttons take the footer's colour, the first one loses its left margin, and the editor grows to a taller default height cap.",
+    after: "196px height cap",
+    prs: [pr(402)],
+  },
+  {
+    id: "2026-11-15-multi-select-tokens",
+    date: "2026-11-15",
+    area: "multi-selects",
+    kind: "visual",
+    title: "Taller text tokens in multi-selects",
+    description:
+      "A multi-select's tokens with a text label are 29.5px tall, while user and channel tokens stay 28px.",
+    before: "28px",
+    after: "29.5px",
+    prs: [pr(402)],
+  },
+  {
+    id: "2026-11-15-app-home",
+    date: "2026-11-15",
+    area: "App Home",
+    kind: "visual",
+    title: "App Home drops its inset and shrinks its title",
+    description:
+      "The Home tab's blocks lose the inset Slack gave them in October, and its title is 15px with a 15px icon.",
+    before: "16px title and icon",
+    after: "15px title and icon",
+    prs: [pr(402), pr(403)],
+  },
+  {
+    id: "2026-10-25-container-bottom-margin",
+    date: "2026-10-25",
+    area: "container",
+    kind: "visual",
+    title: "8px below a container",
+    description: "A container block keeps 8px of margin below it.",
+    before: "No margin below",
+    after: "8px",
+    note: "Every container Block Kit Builder drew from 7 October 2026 on has it.",
+    prs: [pr(337), pr(338)],
+  },
+  {
+    id: "2026-10-16-static-select-field-again",
+    date: "2026-10-16",
+    area: "static_select",
+    kind: "behaviour",
+    title: "The static select is typed into again",
+    description:
+      "A single `static_select` is a field you type into again, a week after Slack made it a button.",
+    note: "Block Kit Builder drew the button from 9 to 15 October 2026.",
+    prs: [pr(229)],
+  },
+  {
+    id: "2026-10-15-app-home-inset",
+    date: "2026-10-15",
+    area: "App Home",
+    kind: "visual",
+    title: "App Home insets its blocks",
+    description:
+      "The Home tab's blocks sit 8px further in, with 12px of padding on three sides and 36px on the right.",
+    note: "Slack removed the inset again in November.",
+    prs: [pr(232)],
+  },
+  {
+    id: "2026-10-09-static-select-button",
+    date: "2026-10-09",
+    area: "static_select",
+    kind: "behaviour",
+    title: "The static select becomes a button",
+    description:
+      "A single `static_select` is a button showing the chosen option, or the placeholder between dashes (`--Select an item--`), and its list can't be typed into.",
+    note: "Slack went back to the typed-into field a week later.",
+    prs: [pr(187)],
+  },
+  {
+    id: "2026-10-06-card-icon-contain",
+    date: "2026-10-06",
+    area: "card",
+    kind: "visual",
+    title: "Card icons are letterboxed, not cropped",
+    description:
+      "A card shows a non-square icon whole in its 36px slot instead of cropping it; the hero image still fills its box.",
+    before: "`object-fit: cover`",
+    after: "`object-fit: contain`",
+    prs: [pr(83), pr(85)],
+  },
+  {
+    id: "2026-10-06-bordered-list-quote-group",
+    date: "2026-10-06",
+    area: "rich_text",
+    kind: "visual",
+    title: "A bordered list joins the quote after it",
+    description:
+      "A `rich_text_list` with `border: 1` sits in one quote group with the `rich_text_quote` elements right after it, under a single bar with 4px above and below.",
+    prs: [pr(83), pr(86)],
+  },
+];

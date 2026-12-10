@@ -1,0 +1,98 @@
+---
+// The /slack-changes list: every entry in data/slack-changes.ts, newest first, under a heading per
+// month, in the bordered rows Blume's <Changelog /> list uses. Each entry's id is its anchor, which
+// the RSS feed links. Registered in components.ts; data/slack-changes-render.ts writes the same list
+// as Markdown for the page's Markdown copy.
+import { slackChanges } from "../data/slack-changes";
+import { dayOf, monthOf, newestFirst, prLabel } from "../data/slack-changes-render";
+import { inlineMarkdown } from "./inline-markdown";
+
+const months: { month: string; changes: typeof slackChanges }[] = [];
+for (const change of newestFirst(slackChanges)) {
+  const month = monthOf(change.date);
+  const last = months.at(-1);
+  if (last?.month === month) last.changes.push(change);
+  else months.push({ month, changes: [change] });
+}
+
+const kinds = { new: "New", visual: "Visual", behaviour: "Behaviour" } as const;
+---
+
+<div class="not-prose mt-10 divide-y divide-border border-border border-y">
+  {
+    months.map(({ month, changes }) => (
+      <section aria-label={month} class="grid md:grid-cols-[8rem_minmax(0,1fr)] md:gap-x-8">
+        <h2 class="mt-0! pt-4! font-medium! text-muted-foreground text-sm! leading-5! tabular-nums max-md:pb-1">
+          {month}
+        </h2>
+        <ol class="m-0! list-none divide-y divide-border p-0!">
+          {changes.map((change) => (
+            <li class="m-0! scroll-mt-24 py-4" id={change.id}>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 class="m-0! font-medium text-foreground text-sm!">
+                  <a class="no-underline! hover:text-accent" href={`#${change.id}`}>
+                    {change.title}
+                  </a>
+                </h3>
+                <span class="rounded-full bg-muted px-2 py-0.5 font-medium text-[0.65rem] text-muted-foreground">
+                  {kinds[change.kind]}
+                </span>
+                <time
+                  class="ms-auto shrink-0 font-mono text-muted-foreground text-xs tabular-nums"
+                  datetime={change.date}
+                >
+                  {dayOf(change.date)}
+                </time>
+              </div>
+              <p class="bkd-slack-change mt-1! mb-0! font-mono text-muted-foreground text-xs">
+                {change.area}
+              </p>
+              <p class="bkd-slack-change mt-2! mb-0! text-foreground text-sm" set:html={inlineMarkdown(change.description)} />
+              {(change.before || change.after) && (
+                <dl class="bkd-slack-change mt-2! mb-0! grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
+                  {change.before && (
+                    <>
+                      <dt class="text-muted-foreground">Before</dt>
+                      <dd class="m-0!" set:html={inlineMarkdown(change.before)} />
+                    </>
+                  )}
+                  {change.after && (
+                    <>
+                      <dt class="text-muted-foreground">Now</dt>
+                      <dd class="m-0!" set:html={inlineMarkdown(change.after)} />
+                    </>
+                  )}
+                </dl>
+              )}
+              {change.note && (
+                <p class="bkd-slack-change mt-2! mb-0! text-muted-foreground text-sm" set:html={inlineMarkdown(change.note)} />
+              )}
+              <p class="mt-2! mb-0! text-muted-foreground text-sm">
+                Followed in{" "}
+                {change.prs.map((url, index) => (
+                  <>
+                    {index > 0 && ", "}
+                    <a class="text-accent" href={url}>
+                      {prLabel(url)}
+                    </a>
+                  </>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>
+
+<style is:global>
+  /* Code in an entry's text, in the site's own inline code style. */
+  .bkd-slack-change code {
+    font-family: var(--blume-font-mono, ui-monospace, monospace);
+    font-size: 0.95em;
+    padding: 0.1em 0.3em;
+    border-radius: 0.25rem;
+    background: var(--blume-muted);
+  }
+</style>
