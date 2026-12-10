@@ -2,11 +2,13 @@ import { writeFile } from "node:fs/promises";
 import { defineConfig } from "tsdown";
 import { collectCss, minifyCss } from "./build/css.ts";
 
-/** Inlines the `@import`s into one minified stylesheet, with a source map back to src/. */
+/**
+ * Inlines the `@import`s into one minified stylesheet. No source map: the package ships without
+ * them (see `sourcemap` below).
+ */
 async function bundleCss(entry: string, out: string): Promise<void> {
-  const { code, map } = minifyCss(await collectCss(entry), "dist");
-  await writeFile(out, `${code}\n/*# sourceMappingURL=styles.css.map */\n`);
-  await writeFile(`${out}.map`, JSON.stringify(map));
+  const { code } = minifyCss(await collectCss(entry), "dist");
+  await writeFile(out, `${code}\n`);
 }
 
 export default defineConfig({
@@ -20,7 +22,10 @@ export default defineConfig({
   format: "esm",
   platform: "neutral",
   dts: true,
-  sourcemap: true,
+  // No source maps in the package: they were about 60% of the tarball, mostly a copy of src/,
+  // and dist/index.js is unminified, with its comments and source file markers, so it reads well
+  // in a debugger without them.
+  sourcemap: false,
   clean: true,
   // Components use hooks and context, so React Server Components need them marked as client
   // code. The parser, relay and Web API entries stay importable from server code.
