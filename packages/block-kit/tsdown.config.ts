@@ -18,7 +18,11 @@ export default defineConfig({
     transport: "src/transport.ts",
     server: "src/interactivity/index.ts",
     "web-api": "src/web-api/index.ts",
+    testing: "src/testing/index.ts",
   },
+  // The testing entry imports the components by the package's own name, so a test renders the
+  // ones the app imports, and the main entry shares no chunk with it and stays one file.
+  external: [/^@nkootstra\/block-kit$/],
   format: "esm",
   platform: "neutral",
   dts: true,

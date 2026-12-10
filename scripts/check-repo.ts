@@ -341,6 +341,7 @@ const ENTRIES = [
   "packages/block-kit/src/transport.ts",
   "packages/block-kit/src/interactivity/index.ts",
   "packages/block-kit/src/web-api/index.ts",
+  "packages/block-kit/src/testing/index.ts",
 ];
 
 /**

@@ -1,0 +1,229 @@
+---
+title: Testing
+description: Unit-test the Block Kit your Slack app sends. Click, pick and type by action_id, then assert the exact payload Slack would send your app.
+seo:
+  description: "Unit-test Slack Block Kit messages and modals: click buttons, pick options and submit modals by action_id, then assert the block_actions and view_submission payloads Slack would send."
+  title: "Testing Slack Block Kit"
+---
+
+`@nkootstra/block-kit/testing` renders blocks or a view in your test's DOM and uses its elements
+the way a person would. Each interaction records the payload Slack would send your app:
+`block_actions`, `view_submission`, `view_closed` or `block_suggestion`. The payloads come from the
+same components and builders as the live preview, so a test checks what your app will receive.
+
+```ts
+import { renderBlocks } from "@nkootstra/block-kit/testing";
+import { expect, it } from "vitest";
+import { approvalMessage } from "../src/messages";
+
+it("sends the deploy id with Approve", async () => {
+  const ui = renderBlocks(approvalMessage({ deployId: "D-42" }));
+
+  await ui.click("approve");
+
+  expect(ui.lastAction).toMatchObject({ action_id: "approve", value: "D-42" });
+  expect(ui.lastPayload).toMatchObject({
+    type: "block_actions",
+    container: { type: "message", channel_id: "C0000000000" },
+  });
+});
+```
+
+## Setup
+
+The entry is supported in Vitest, with `environment: "jsdom"` or `"happy-dom"`: the package's own
+tests run it there, with React 19. It imports no test runner and no testing library, only `react`
+and `react-dom`, and uses React's `act`, which React exports from 18.3 on. Like the rest of the
+package it's an ES module only; it isn't tested in Jest.
+
+Importing the entry does two things to the test environment:
+
+- It sets `globalThis.IS_REACT_ACT_ENVIRONMENT = true`, which React's `act` expects in tests,
+  unless something has set it already.
+- Where the runner defines a global `afterEach` (Vitest with `globals: true`), it registers
+  `cleanup()` with it, which unmounts every surface after each test. Set the environment variable
+  `BLOCK_KIT_TESTING_NO_AUTO_CLEANUP=1` to turn that off.
+
+Without a global `afterEach`, call `cleanup()` in your own `afterEach`, or `ui.unmount()` when a test
+is done:
+
+```ts
+import { cleanup } from "@nkootstra/block-kit/testing";
+import { afterEach } from "vitest";
+
+afterEach(cleanup);
+```
+
+## Render a message, modal or Home tab
+
+`renderBlocks(blocks, options?)` renders a message's blocks. Its actions carry a `message`
+container with a fixed `message_ts` (`1700000000.000100`) and `channel_id` (`C0000000000`); change
+them with `ts` and `channelId`.
+
+`renderView(view, options?)` renders a modal, or a Home tab when `view.type` is `"home"`. Its
+actions carry a `view` container, and `submit()` sends `view_submission`.
+
+Both take the provider props an app answers with: `onAction`, `onPayload`, `onSubmit`, `onClose`
+and `onOptions`, plus `identity`, `resolvers`, `emoji` and `timeZone` (UTC unless you set one).
+Payloads use the placeholder team and user from [Payloads](/reference/payloads) unless `identity`
+says otherwise.
+
+`action_ts` is the time of the action, so compare payloads with `toMatchObject`, not `toEqual`.
+
+## Name an element
+
+Every interaction takes a target:
+
+- an `action_id`: `ui.click("approve")`;
+- a label, what the user reads on it: a button's text, its `accessibility_label`, an input block's
+  label or a select's placeholder: `ui.type("Title", "Printer on fire")`;
+- an object, when an `action_id` appears in more than one block:
+  `ui.click({ actionId: "approve", blockId: "deploy_42" })`.
+
+A target that matches nothing, or more than one element, throws and lists what's on the surface.
+When the same `action_id` sits in several branches of a `condition` block, the branch that renders
+is the one used. An element past the fifth in an `actions` block is reached through its "+ N more"
+button, as a user would, and buttons on a `carousel`'s cards are reached like any other.
+
+## Interact
+
+Every interaction resolves once the handlers it started have settled, with the payloads it sent.
+
+| Method                             | Works on                                                                                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `click(target)`                    | `button`, `workflow_button`, `icon_button`                                                                                                          |
+| `select(target, values, options?)` | static, external, users, conversations and channels selects and their multi versions, `overflow`, `radio_buttons`, `checkboxes`, `feedback_buttons` |
+| `deselect(target, values)`         | multi-selects and `checkboxes`                                                                                                                      |
+| `type(target, text, { enter? })`   | `plain_text_input`, `email_text_input`, `url_text_input`, `number_input`                                                                            |
+| `pickDate(target, "YYYY-MM-DD")`   | `datepicker`, and the date in a `datetimepicker`                                                                                                    |
+| `pickTime(target, "HH:mm")`        | `timepicker`, and the time in a `datetimepicker`                                                                                                    |
+| `submit()`                         | the modal's Submit button                                                                                                                           |
+| `close()`                          | the modal's close (X) button, which closes every modal in a stack                                                                                   |
+| `back()`                           | the close button in the modal's footer (its `close` text), which goes back to the modal below                                                       |
+
+A few things behave the way they do in Slack:
+
+- `select` picks options by `value` or by their text. A users, conversations or channels select
+  takes an ID; with `resolvers.directory` it picks the row, without it the ID is typed and taken
+  with Enter. A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
+- A multi-select that's a section accessory opens Slack's selection dialog: `select` picks every
+  value in it and presses Confirm, so one action is sent.
+- An element with a `confirm` dialog gets it accepted. Pass `{ confirm: false }` to press its deny
+  button instead, and nothing is sent.
+- Elements in an `input` block send no action unless the block sets `dispatch_action`; their
+  values reach `state.values`, which `ui.state` shows. A dispatching input sends on Enter
+  (`{ enter: true }`) or, with `on_character_entered`, once typing pauses.
+- An `external_select` asks `onOptions` for its options: `select` types `{ query }` (the value
+  unless you pass one), records the `block_suggestion` payload, and picks from the answer. Slack
+  asks only once the query is `min_query_length` characters long (3 unless the element says
+  otherwise), so a shorter value needs a longer `{ query }`; `select` throws without one.
+- `type` on an `on_character_entered` input and `select` on an external select wait for Slack's
+  pause in typing on the real clock (about 300 ms), so don't fake timers around those calls.
+- `feedback_buttons` takes `"positive"` or `"negative"`, or a button's `value` or text.
+- `rich_text_input` and `file_input` aren't supported yet; using one throws.
+
+## Read what's on the surface
+
+| Property or method    | What it holds                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `payloads`            | Every payload sent, oldest first. `lastPayload` is the latest.                                                                    |
+| `actions`             | Every action sent, as `block_actions.actions[0]`. `lastAction` is the latest.                                                     |
+| `state`               | The surface's `state.values`, as the next payload would carry them.                                                               |
+| `view`                | The modal on top: one your handlers opened or pushed, else the rendered view.                                                     |
+| `blocks`              | The blocks on top, after any `message.update`, `views.update` or `response_action`.                                               |
+| `errors`              | The input errors the modal shows, by `block_id`.                                                                                  |
+| `getText(target?)`    | The text a user reads on the surface, a block (`{ blockId }`) or an element, with whitespace collapsed; blocks on separate lines. |
+| `findElement(target)` | The element's rendered node, or `null`. `getElement` throws instead.                                                              |
+
+## Submit a modal
+
+`submit()` presses Submit and resolves with the `view_submission` payload, `state.values`
+included:
+
+```ts
+import { renderView } from "@nkootstra/block-kit/testing";
+import { newTicketModal } from "../src/views";
+
+it("submits the ticket's title and priority", async () => {
+  const ui = renderView(newTicketModal());
+
+  await ui.type("Title", "Printer on fire");
+  await ui.select("priority", "high");
+  const payload = await ui.submit();
+
+  expect(payload.view.state.values).toMatchObject({
+    title_block: { title: { type: "plain_text_input", value: "Printer on fire" } },
+    priority_block: { priority: { selected_option: { value: "high" } } },
+  });
+});
+```
+
+When Slack's own checks stop the submission, such as a required input left empty
+([Validation](/guides/validation)), nothing is sent and `submit()` rejects with a
+`SubmitBlockedError` whose `errors` hold the message under each input:
+
+```ts
+import { SubmitBlockedError } from "@nkootstra/block-kit/testing";
+
+await expect(ui.submit()).rejects.toBeInstanceOf(SubmitBlockedError);
+expect(ui.errors).toHaveProperty("title_block");
+```
+
+`onSubmit` answers the way your app's `ack` would. `errors` shows under the inputs, and `update`,
+`push` and `clear` change the modal; `ui.view` and the interactions follow them:
+
+```ts
+const ui = renderView(newTicketModal(), {
+  onSubmit: () => ({ response_action: "push", view: confirmationModal() }),
+});
+await ui.type("Title", "Printer on fire");
+await ui.select("priority", "high");
+await ui.submit();
+
+expect(ui.view?.callback_id).toBe("confirm_ticket");
+await ui.click("notify_team"); // a button in the pushed modal
+```
+
+Modals your `onAction` opens with `views.open` are followed the same way, and so is a message your
+handler replaces with `message.update`. In a stack of modals, `back()` presses the footer's close
+button and returns to the modal below; `close()` presses the X and closes them all. Either resolves
+with the `view_closed` payload when one is sent, which for a modal opened through `views` is only
+with `notify_on_close`.
+
+`ui.rerender(blocks)` swaps the blocks on the rendered message or view, as a new payload from your
+app would; for a view the rest of it stays. `ui.rerender(view)` replaces the whole view.
+
+A handler that throws, or returns a promise that rejects, makes the interaction reject with its
+error, so a broken handler fails the test.
+
+## Round trip through a Bolt app
+
+`boltTransport(app)` hands every payload to a `@slack/bolt` `App` in the same process, through its
+`processEvent`, with no server and no signing. Your `app.action`, `app.view` and `app.options`
+listeners run, and what `app.view` acks is applied to the modal:
+
+```ts
+import { App } from "@slack/bolt";
+import { boltTransport, renderView } from "@nkootstra/block-kit/testing";
+import { registerTicketListeners } from "../src/listeners";
+
+it("rejects a short title", async () => {
+  const app = new App({
+    signingSecret: "test-secret",
+    // Answers Bolt's authorization without calling Slack.
+    authorize: async () => ({ botToken: "xoxb-test", botId: "B0000000000" }),
+  });
+  registerTicketListeners(app);
+
+  const ui = renderView(newTicketModal(), boltTransport(app));
+  await ui.type("Title", "Hi");
+  await ui.select("priority", "low");
+  await ui.submit();
+
+  expect(ui.errors).toEqual({ title_block: "Say a bit more" });
+});
+```
+
+`sendToBolt(app, payload)` does the same for one payload, and resolves with what the listener
+passed to `ack()`. Listeners that call the Web API, such as `client.chat.postMessage`, still need it
+stubbed or pointed at an emulator.

@@ -216,6 +216,39 @@ These props, and `resolvers`, are functions:
   unlinked, no error).
 - **React Router, TanStack Start, Vite:** pass them to the provider directly.
 
+## Test the Block Kit an app sends
+
+`@nkootstra/block-kit/testing` renders blocks (`renderBlocks(blocks, options?)`) or a modal or Home
+tab (`renderView(view, options?)`) into the test's DOM (Vitest on jsdom or happy-dom; React 18.3+;
+not tested in Jest) and uses
+its elements by `action_id`, label or `{ actionId, blockId }`: `click`, `select`/`deselect` (by
+option value or text, or an ID for users/conversations/channels selects), `type(target, text, {
+enter? })`, `pickDate(target, "YYYY-MM-DD")`, `pickTime(target, "HH:mm")`, `submit()`, `close()` (the X, whole stack) and
+`back()` (the footer's close, one modal back). Each resolves once the handlers settle; assert `ui.lastAction`, `ui.lastPayload`,
+`ui.payloads`, `ui.state`, `ui.errors`, `ui.view` or `ui.getText(target?)`. Compare with
+`toMatchObject`: `action_ts` is the clock. `submit()` resolves with the `view_submission` payload,
+or rejects with `SubmitBlockedError` (`.errors`) when Slack's own checks stop it. Input-block
+elements send no action without `dispatch_action`. Options take `onAction`, `onSubmit` (return a
+`response_action`), `onOptions`, `identity`, `resolvers`; `boltTransport(app)` runs a Bolt app's
+listeners in process instead, and `sendToBolt(app, payload)` returns what one acked. Call
+`cleanup()` after each test unless the runner has a global `afterEach` (importing the entry
+registers it there unless `BLOCK_KIT_TESTING_NO_AUTO_CLEANUP` is set). An external select needs a
+`{ query }` of at least its `min_query_length` (default 3). Don't fake timers around `select` on an
+external select or `type` on an `on_character_entered` input: they wait on the real clock. Details:
+https://docs.block-kit.dev/guides/testing.md
+
+```ts
+import { renderView } from "@nkootstra/block-kit/testing";
+
+const ui = renderView(modal);
+await ui.type("Title", "Printer on fire");
+await ui.select("priority", "high");
+const payload = await ui.submit();
+expect(payload.view.state.values).toMatchObject({
+  title_block: { title: { value: "Printer on fire" } },
+});
+```
+
 ## Things that trip people up
 
 - **Server rendering:** the main entry ships `"use client"`, so import components straight into a
@@ -259,6 +292,7 @@ These props, and `resolvers`, are functions:
 | `@nkootstra/block-kit/transport`  | Browser-safe: interactions to the app, lookups to the relay |
 | `@nkootstra/block-kit/server`     | Server only, dev tooling: interaction and resolver relays   |
 | `@nkootstra/block-kit/web-api`    | Resolvers backed by the Slack Web API                       |
+| `@nkootstra/block-kit/testing`    | Tests only: use elements, assert the payloads Slack sends   |
 
 ## Where to look next
 
