@@ -1,5 +1,7 @@
 # Block Kit for React
 
+[![Checked against Slack](https://img.shields.io/endpoint?url=https%3A%2F%2Fdocs.block-kit.dev%2Ffidelity.json)](https://docs.block-kit.dev/fidelity)
+
 `@nkootstra/block-kit` renders Slack [Block Kit](https://docs.slack.dev/block-kit/) JSON in React, pixel-for-pixel the way Slack does. Pass it the `blocks` your app sends to `chat.postMessage` or `views.open` and it draws the message, modal or Home tab, with working buttons, menus, date pickers and inputs.
 
 Documentation: **<https://docs.block-kit.dev>**

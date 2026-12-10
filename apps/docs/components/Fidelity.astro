@@ -1,0 +1,245 @@
+---
+// The numbers on the Fidelity page (docs/fidelity.mdx), from `generated/fidelity.json`, which
+// scripts/fidelity.ts writes from the committed fixtures before every build. The page's prose holds
+// no numbers, so nothing here goes stale. Registered in components.ts. `part` picks the section:
+// - `summary`: how many captures, when they were taken, and how much of what's expected exists.
+// - `baseline`: what the Linux baselines record of the last comparison on main.
+// - `types`: per block, element or rich text element type (`kind`), the states it's captured in.
+// - `gaps`: what isn't captured, and what Block Kit Builder can't show at all.
+import data from "../generated/fidelity.json";
+import { day, HEADINGS as headings, missingLabel, n, pct, typeLabel as label } from "./fidelity-markdown";
+
+interface Props {
+  part: "summary" | "baseline" | "types" | "gaps";
+  kind?: "block" | "element" | "rich-text";
+}
+
+const { part, kind = "block" } = Astro.props;
+const { report, variants, labels, tolerance } = data;
+const docs = data.docs as Record<string, string>;
+type Variant = keyof typeof labels;
+
+const rows = report.types.filter((t) => t.kind === kind);
+
+const tile = "rounded-blume border border-border bg-muted/30 p-4";
+const figure = "block font-semibold text-2xl text-foreground tabular-nums";
+const caption = "mt-1 block text-muted-foreground text-sm";
+const cell = "px-2 py-1.5 text-right tabular-nums whitespace-nowrap";
+---
+
+{
+  part === "summary" && (
+    <div class="not-prose my-6 grid gap-3 sm:grid-cols-2">
+      <div class={tile}>
+        <span class={figure}>{n(report.references)}</span>
+        <span class={caption}>
+          captures of Slack's own rendering, of {n(report.fixtures)} payloads
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          <time datetime={report.captured.last ?? undefined}>{day(report.captured.last)}</time>
+        </span>
+        <span class={caption}>
+          last captured ({n(report.captured.onLast)} that day); the first on{" "}
+          <time datetime={report.captured.first ?? undefined}>{day(report.captured.first)}</time>
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          {n(report.coverage.states.have)} of {n(report.coverage.states.expected)}
+        </span>
+        <span class={caption}>
+          expected states captured{pct(report.coverage.states.have, report.coverage.states.expected)}:
+          light, dark, mobile, opened and scrolled
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          {n(report.coverage.input.have)} of {n(report.coverage.input.expected)}
+        </span>
+        <span class={caption}>
+          hover and focus states captured{pct(report.coverage.input.have, report.coverage.input.expected)}
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          {n(report.coverage.recordings.have)} of {n(report.coverage.recordings.expected)}
+        </span>
+        <span class={caption}>
+          interactive payloads with the action payload Slack sent recorded
+          {pct(report.coverage.recordings.have, report.coverage.recordings.expected)}
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          {n(report.coverage.behaviour.have)} of {n(report.coverage.behaviour.expected)}
+        </span>
+        <span class={caption}>
+          behaviour probes (keyboard, clicks, focus) with what Slack did recorded
+          {pct(report.coverage.behaviour.have, report.coverage.behaviour.expected)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+{
+  part === "baseline" && (
+    <div class="not-prose my-6 grid gap-3 sm:grid-cols-2">
+      <div class={tile}>
+        <span class={figure}>
+          {n(report.pixels.zero)} of {n(report.pixels.scored)}
+        </span>
+        <span class={caption}>
+          captures at 0.00% pixel mismatch{pct(report.pixels.zero, report.pixels.scored)}
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          {n(report.pixels.underOne)} of {n(report.pixels.scored)}
+        </span>
+        <span class={caption}>
+          captures at or under 1% mismatch{pct(report.pixels.underOne, report.pixels.scored)}
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          {report.pixels.worst ? `${report.pixels.worst.mismatch.toFixed(2)}%` : "None"}
+        </span>
+        <span class={caption}>
+          the largest mismatch recorded
+          {report.pixels.worst && (
+            <>
+              , in <code class="break-all">{report.pixels.worst.reference}</code>
+            </>
+          )}
+        </span>
+      </div>
+      <div class={tile}>
+        <span class={figure}>
+          {n(report.text.clean)} of {n(report.text.checked)}
+        </span>
+        <span class={caption}>
+          captures whose text runs match Slack's in position, width, font and colour
+          {pct(report.text.clean, report.text.checked)}
+        </span>
+      </div>
+      <p class="text-muted-foreground text-sm sm:col-span-2">
+        A pull request fails when any capture's mismatch grows by more than {tolerance} percentage
+        points, or a capture gains a text-run finding.
+      </p>
+    </div>
+  )
+}
+
+{
+  part === "types" && (
+    <div class="not-prose relative my-6 overflow-x-auto rounded-blume border border-border" role="region" aria-label={`Captures per ${kind === "rich-text" ? "rich text element" : kind} type`} tabindex="0">
+      <table class="w-full border-collapse text-sm">
+        <thead class="bg-muted/30 text-muted-foreground text-xs">
+          <tr>
+            <th scope="col" class="px-2 py-2 text-left font-medium">Type</th>
+            <th scope="col" class="px-2 py-2 text-right font-medium">Payloads</th>
+            {variants.map((v) => (
+              <th scope="col" class="px-2 py-2 text-right font-medium" title={labels[v as Variant]}>
+                {headings[v as Variant]}
+              </th>
+            ))}
+            <th scope="col" class="px-2 py-2 text-right font-medium" title="Captures recorded at 0.00% pixel mismatch, of those the baseline records">
+              At 0.00%
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((t) => (
+            <tr class="border-border border-t">
+              <th scope="row" class="px-2 py-1.5 text-left font-normal">
+                {docs[t.id] ? (
+                  <a class="font-mono text-accent text-xs underline-offset-2 hover:underline" href={docs[t.id]}>
+                    {label(t)}
+                  </a>
+                ) : (
+                  <code class="font-mono text-xs">{label(t)}</code>
+                )}
+              </th>
+              {t.fixtures === 0 ? (
+                <td class="px-2 py-1.5 text-muted-foreground" colspan={variants.length + 2}>
+                  {t.notCapturable.length > 0
+                    ? `Not captured: ${t.notCapturable[0]?.reason}.`
+                    : "No payload yet, so not compared."}
+                </td>
+              ) : (
+                <>
+                  <td class={cell}>{n(t.fixtures)}</td>
+                  {variants.map((v) => {
+                    const c = t.variants[v as Variant];
+                    if (c.expected === 0) {
+                      return (
+                        <td class={`${cell} text-muted-foreground`}>
+                          <span aria-hidden="true">–</span>
+                          <span class="sr-only">not applicable</span>
+                        </td>
+                      );
+                    }
+                    const short = c.have < c.expected;
+                    return (
+                      <td class={`${cell} ${short ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+                        {short ? `${c.have} of ${c.expected}` : `${c.have} ✓`}
+                      </td>
+                    );
+                  })}
+                  <td class={`${cell} text-muted-foreground`}>
+                    {t.pixels.scored === 0 ? "–" : `${n(t.pixels.zero)} of ${n(t.pixels.scored)}`}
+                  </td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+{
+  part === "gaps" && (
+    <div class="my-6">
+      <p>
+        Of the expected states, these have no capture yet:{" "}
+        {variants
+          .filter((v) => report.missing[v as Variant] > 0)
+          .map((v) => `${headings[v as Variant].toLowerCase()} ${n(report.missing[v as Variant])}`)
+          .join(", ") || "none"}
+        . Another {n(report.missing.notCapturable)} belong to payloads Block Kit Builder can't
+        render, listed below. Of the hover and focus states,{" "}
+        {n(report.coverage.input.expected - report.coverage.input.have)} have no capture yet.
+      </p>
+      <h3>What Block Kit Builder can't show</h3>
+      <ul>
+        {report.notCapturable.map((x) => (
+          <li>
+            <code>{x.fixture}</code>: {x.reason}.
+          </li>
+        ))}
+      </ul>
+      <h3>Missing captures per type</h3>
+      {report.types
+        .filter((t) => t.missing.length > 0)
+        .map((t) => (
+          <details class="my-2">
+            <summary>
+              <code>{label(t)}</code>: {n(t.missing.length)} missing
+            </summary>
+            <ul>
+              {t.missing.map((m) => (
+                <li>
+                  <code class="break-all">{missingLabel(m)}</code>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+    </div>
+  )
+}

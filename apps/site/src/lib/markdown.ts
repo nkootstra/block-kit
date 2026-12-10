@@ -2,6 +2,7 @@ import {
   BLOCKS,
   blockDocs,
   DOCS,
+  FIDELITY,
   GITHUB,
   INSTALL,
   NPM,
@@ -58,7 +59,7 @@ Buttons, menus, pickers and inputs work. \`onPayload\` receives the \`block_acti
 
 ## Checked against Slack
 
-Each block is checked, pixel by pixel, against a capture of Slack's own rendering.
+Each block is checked, pixel by pixel, against a capture of Slack's own rendering. [Fidelity](${FIDELITY}) shows how closely each block and element matches, and what isn't covered yet.
 
 ## Blocks
 

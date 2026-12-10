@@ -16,6 +16,9 @@ tools/visual/.auth/
 .env*.local
 # Blume docs build output
 .blume/
+# The docs' Fidelity page data and badge, written from fixtures/ by apps/docs/scripts/fidelity.ts
+apps/docs/generated/
+apps/docs/public/fidelity.json
 # Next.js build output and generated types (examples/nextjs)
 .next/
 next-env.d.ts

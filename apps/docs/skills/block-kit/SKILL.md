@@ -275,3 +275,5 @@ These props, and `resolvers`, are functions:
 - Linking mentions and links into your app: https://docs.block-kit.dev/guides/linking-to-your-app.md
 - Modals: https://docs.block-kit.dev/guides/modals.md
 - Theming: https://docs.block-kit.dev/guides/theming.md
+- How closely each block and element matches Slack, and which states aren't compared against a
+  capture of Slack's rendering yet: https://docs.block-kit.dev/fidelity.md

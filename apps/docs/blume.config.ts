@@ -1,5 +1,6 @@
 import { defineConfig } from "blume";
 import { filesystem, githubReleases } from "blume/sources";
+import { fidelityMarkdown } from "./components/fidelity-markdown";
 
 export default defineConfig({
   title: "Block Kit for React",
@@ -44,7 +45,11 @@ export default defineConfig({
     actions: [{ href: "https://play.block-kit.dev", label: "Playground" }],
   },
   // Publishes skills/*/SKILL.md for agents at /.well-known/agent-skills/.
-  agents: { skills: "./skills" },
+  agents: {
+    skills: "./skills",
+    // The Fidelity page's numbers in its Markdown copy, llms-full.txt and the MCP server.
+    markdownComponents: { Fidelity: fidelityMarkdown },
+  },
   // Tells search engines and agents what the site documents: a free, MIT-licensed library.
   seo: {
     // Cited as the publisher of the site and of every page in their JSON-LD.

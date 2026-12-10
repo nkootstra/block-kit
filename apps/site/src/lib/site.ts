@@ -11,6 +11,8 @@ export const SITE_NAME = "Block Kit for React";
 export const DOCS = "https://docs.block-kit.dev";
 export const GITHUB = "https://github.com/nkootstra/block-kit";
 export const NPM = "https://www.npmjs.com/package/@nkootstra/block-kit";
+/** The docs page that lists every capture the package is compared against, per block and element. */
+export const FIDELITY = `${DOCS}/fidelity`;
 export const LICENSE = "https://github.com/nkootstra/block-kit/blob/main/LICENSE";
 
 /** The footer's copyright line, as the LICENSE states it: from the first year to the build's. */
