@@ -1,5 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"], "allowImportingTsExtensions": true },
+  "compilerOptions": {
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    // The testing entry imports the components by the package's own name, so the build keeps it
+    // apart from the main entry. Here that name is the source.
+    "paths": { "@nkootstra/block-kit": ["./src/index.ts"] }
+  },
   "include": ["src", "build", "*.config.ts"]
 }

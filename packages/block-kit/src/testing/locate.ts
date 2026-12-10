@@ -1,0 +1,297 @@
+import { click } from "./dom";
+
+/** A block or element in a payload: any JSON object. */
+export type Json = Record<string, unknown>;
+
+/**
+ * What an interaction or query acts on: an element's `action_id`, or an object naming it by
+ * `actionId`, `blockId` and/or `label`. A string that's no `action_id` is tried as a label next,
+ * then as a `block_id`. `{ blockId }` alone names the whole block.
+ *
+ * A label is what the user reads on the element: a button's text, its `accessibility_label`, an
+ * input block's label or a select's placeholder.
+ */
+export type Target = string | { actionId?: string; blockId?: string; label?: string };
+
+/** Where an element sits in its block, which decides where it renders. */
+type Slot =
+  | { kind: "actions"; index: number }
+  | { kind: "context_actions"; index: number }
+  | { kind: "accessory" }
+  | { kind: "input" }
+  | { kind: "card"; index: number };
+
+/**
+ * One step from a block down to a block it holds: by `block_id`, as blocks render with
+ * `data-block-id`, or by position for a carousel's cards, which render without one.
+ */
+interface Step {
+  id: string;
+  /** The card's position in its carousel. */
+  item?: number;
+}
+
+/** A block or element found in the payload, with the blocks leading to it. */
+export interface Hit {
+  /** The `block_id` of each block from the top level down to the one holding the hit. */
+  path: string[];
+  steps: Step[];
+  block: Json;
+  element?: Json;
+  slot?: Slot;
+  /** In a branch of a condition block that doesn't render. */
+  hidden?: boolean;
+}
+
+function str(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function objects(value: unknown): Json[] {
+  return Array.isArray(value)
+    ? value.filter((v): v is Json => typeof v === "object" && v !== null && !Array.isArray(v))
+    : [];
+}
+
+function textOf(value: unknown): string | undefined {
+  return typeof value === "object" && value !== null ? str((value as Json).text) : undefined;
+}
+
+/**
+ * Whether a condition's case matches, as blocks/Condition.tsx decides: the renderer is Slack's
+ * desktop client, so only `client` conditions on `desktop` hold.
+ */
+function caseMatches(branch: Json): boolean {
+  return objects(branch.conditions).every((condition) => {
+    if (condition.type !== "client") return false;
+    const isDesktop = condition.value === "desktop";
+    return condition.op === "!=" ? !isDesktop : isDesktop;
+  });
+}
+
+/**
+ * The lists of blocks a block holds, each numbered from 0 as it renders, and whether it renders: a
+ * container's or callout's children, an unknown block's fallback, and each of a condition's
+ * branches, of which only the first matching case (else `default`) renders.
+ */
+function childLists(block: Json): Array<{ blocks: Json[]; shown: boolean }> {
+  const cases = objects(block.cases);
+  const matched = cases.findIndex(caseMatches);
+  return [
+    { blocks: objects(block.child_blocks), shown: true },
+    { blocks: objects(block.fallback), shown: true },
+    ...cases.map((c, i) => ({ blocks: objects(c.blocks), shown: i === matched })),
+    { blocks: objects(block.default), shown: matched < 0 },
+  ].filter((list) => list.blocks.length > 0);
+}
+
+/** Every block and element in `blocks`, depth first, in payload order. */
+export function walk(blocks: unknown): Hit[] {
+  const hits: Hit[] = [];
+  const visit = (block: Json, steps: Step[], hidden: boolean) => {
+    const path = steps.map((s) => s.id);
+    hits.push({ path, steps, block, hidden });
+    const add = (element: Json | undefined, slot: Slot) => {
+      if (element) hits.push({ path, steps, block, element, slot, hidden });
+    };
+    if (block.type === "actions") {
+      objects(block.elements).forEach((e, index) => add(e, { kind: "actions", index }));
+    } else if (block.type === "context_actions") {
+      objects(block.elements).forEach((e, index) => add(e, { kind: "context_actions", index }));
+    } else if (block.type === "section") {
+      add(objects([block.accessory])[0], { kind: "accessory" });
+    } else if (block.type === "input") {
+      add(objects([block.element])[0], { kind: "input" });
+    } else if (block.type === "card") {
+      objects(block.actions).forEach((e, index) => add(e, { kind: "card", index }));
+    }
+    for (const list of childLists(block)) {
+      list.blocks.forEach((child, i) =>
+        visit(
+          child,
+          [...steps, { id: str(child.block_id) ?? `block-${i}` }],
+          hidden || !list.shown,
+        ),
+      );
+    }
+    if (block.type === "carousel") {
+      // A carousel's cards use the id their actions carry, without a data-block-id of their own.
+      objects(block.elements).forEach((card, i) =>
+        visit(
+          card,
+          [...steps, { id: str(card.block_id) ?? `carousel-card-${i}`, item: i }],
+          hidden,
+        ),
+      );
+    }
+  };
+  objects(blocks).forEach((block, i) =>
+    visit(block, [{ id: str(block.block_id) ?? `block-${i}` }], false),
+  );
+  return hits;
+}
+
+/** The labels a user could name an element by. */
+function labelsOf(hit: Hit): string[] {
+  const element = hit.element;
+  if (!element) return [];
+  return [
+    textOf(element.text),
+    str(element.accessibility_label),
+    textOf(element.placeholder),
+    hit.slot?.kind === "input" ? textOf(hit.block.label) : undefined,
+  ].filter((label): label is string => label !== undefined);
+}
+
+function describe(hit: Hit): string {
+  const where = `block ${hit.path.join(" > ")}`;
+  if (!hit.element) return `the ${String(hit.block.type)} ${where}`;
+  return `the ${String(hit.element.type)} "${str(hit.element.action_id) ?? "(no action_id)"}" in ${where}`;
+}
+
+export function describeTarget(target: Target): string {
+  if (typeof target === "string") return `"${target}"`;
+  return Object.entries(target)
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `${k} "${String(v)}"`)
+    .join(", ");
+}
+
+/**
+ * The one block or element `target` names in `blocks`. When several match, only the rendered
+ * ones (by `rendered`) count: a condition block often repeats an element in a case and its
+ * default. Throws when nothing matches or more than one thing does, listing what it found.
+ */
+export function find(
+  blocks: unknown,
+  target: Target,
+  rendered: (hit: Hit) => boolean = () => true,
+): Hit {
+  const hits = walk(blocks);
+  const elements = hits.filter((h) => h.element);
+  let matches: Hit[];
+  if (typeof target === "string") {
+    matches = elements.filter((h) => h.element?.action_id === target);
+    if (matches.length === 0) matches = elements.filter((h) => labelsOf(h).includes(target));
+    if (matches.length === 0) matches = hits.filter((h) => !h.element && h.path.at(-1) === target);
+  } else {
+    const { actionId, blockId, label } = target;
+    if (actionId === undefined && label === undefined) {
+      matches = hits.filter((h) => !h.element && h.path.at(-1) === blockId);
+    } else {
+      matches = elements.filter(
+        (h) =>
+          (actionId === undefined || h.element?.action_id === actionId) &&
+          (blockId === undefined || h.path.at(-1) === blockId) &&
+          (label === undefined || labelsOf(h).includes(label)),
+      );
+    }
+  }
+  if (matches.length > 1) {
+    const shown = matches.filter(rendered);
+    if (shown.length > 0) matches = shown;
+  }
+  if (matches.length === 1) return matches[0]!;
+  const ids = elements.map((h) => str(h.element?.action_id)).filter(Boolean);
+  if (matches.length === 0) {
+    throw new Error(
+      `No element matches ${describeTarget(target)}. The action_ids on this surface: ${
+        ids.length > 0 ? ids.join(", ") : "none"
+      }.`,
+    );
+  }
+  throw new Error(
+    `${matches.length} elements match ${describeTarget(target)}: ${matches.map(describe).join("; ")}. Name one with { actionId, blockId }.`,
+  );
+}
+
+/** What owns a node: the nearest block, or carousel card, around it. */
+const OWNER = "[data-block-id], .sbk-carousel__item";
+
+/** The `[data-block-id]` nodes in `scope` whose nearest owner above them is `parent`. */
+function blockNodes(scope: HTMLElement, parent: HTMLElement | null): HTMLElement[] {
+  return [...scope.querySelectorAll<HTMLElement>("[data-block-id]")].filter((node) => {
+    const above = node.parentElement?.closest<HTMLElement>(OWNER) ?? null;
+    return parent ? above === parent : above === null || !scope.contains(above);
+  });
+}
+
+/** The nodes matching `selector` in `owner` that belong to it, not to a block or card in it. */
+function own(owner: HTMLElement, selector: string): HTMLElement[] {
+  return [...owner.querySelectorAll<HTMLElement>(selector)].filter(
+    (node) => node.closest(OWNER) === owner,
+  );
+}
+
+/**
+ * The rendered node of the block (or carousel card) the hit is in, or undefined when it isn't
+ * rendered.
+ */
+export function blockNode(root: HTMLElement, hit: Hit): HTMLElement | undefined {
+  // A condition's other branches can hold blocks with the same ids as the one it renders.
+  if (hit.hidden) return undefined;
+  let parent: HTMLElement | null = null;
+  for (const step of hit.steps) {
+    const next = stepInto(root, parent, step);
+    if (!next) return undefined;
+    parent = next;
+  }
+  return parent ?? undefined;
+}
+
+/** The block (or carousel card) `step` names under `parent`, or the top level when it's null. */
+function stepInto(
+  root: HTMLElement,
+  parent: HTMLElement | null,
+  step: Step,
+): HTMLElement | undefined {
+  if (step.item !== undefined && parent) {
+    return [...parent.querySelectorAll<HTMLElement>(".sbk-carousel__item")].filter(
+      (item) => item.parentElement?.closest(OWNER) === parent,
+    )[step.item];
+  }
+  return blockNodes(root, parent).find((node) => node.getAttribute("data-block-id") === step.id);
+}
+
+/**
+ * The rendered node of the hit: its block's node, or the wrapper the element renders in. Undefined
+ * when it isn't rendered, such as a block a condition left out, or an element past an actions
+ * block's fifth, which {@link expand} shows.
+ */
+export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
+  const block = blockNode(root, hit);
+  const slot = hit.slot;
+  if (!block || !slot) return block;
+  switch (slot.kind) {
+    case "actions":
+      // The "+ N more" button sits in a wrapper of its own, which is no element.
+      return own(block, ".sbk-actions__action").filter(
+        (wrapper) => !wrapper.querySelector(".sbk-actions__more"),
+      )[slot.index];
+    case "context_actions":
+      return own(block, ".sbk-context-actions__item")[slot.index];
+    case "accessory":
+      return own(block, ".sbk-section__accessory")[0];
+    case "input":
+      return own(block, ".sbk-input__element")[0];
+    case "card": {
+      // A card reorders its buttons by style, so they're told apart by their text.
+      const text = textOf(hit.element?.text);
+      return own(block, ".sbk-card__actions button").find((b) => b.textContent?.trim() === text);
+    }
+  }
+}
+
+/**
+ * {@link nodeOf}, first pressing an actions block's "+ N more" button when the element is one it
+ * hides, as a user would. Throws when the hit isn't rendered.
+ */
+export async function expand(root: HTMLElement, hit: Hit): Promise<HTMLElement> {
+  const block = blockNode(root, hit);
+  if (!block) throw new Error(`Block ${hit.path.join(" > ")} isn't rendered.`);
+  const more = hit.slot?.kind === "actions" ? own(block, ".sbk-actions__more")[0] : undefined;
+  if (more && !nodeOf(root, hit)) await click(more);
+  const found = nodeOf(root, hit);
+  if (!found) throw new Error(`${describe(hit)} isn't rendered.`);
+  return found;
+}

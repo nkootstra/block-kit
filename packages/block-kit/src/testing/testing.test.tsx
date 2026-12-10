@@ -1,0 +1,1152 @@
+import { App, LogLevel } from "@slack/bolt";
+import type { AnyBlock } from "@slack/types";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ViewLike } from "../index";
+import { readFileSync } from "node:fs";
+import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
+import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SUGGESTION_DELAY } from "./drivers";
+import { MAX_STACK } from "./render";
+import {
+  boltTransport,
+  cleanup,
+  renderBlocks,
+  renderView,
+  SubmitBlockedError,
+  sendToBolt,
+} from "./index";
+
+// Vitest here has no global afterEach, so the entry can't register its own cleanup.
+afterEach(cleanup);
+
+const text = (value: string) => ({ type: "plain_text" as const, text: value });
+const option = (label: string, value: string) => ({ text: text(label), value });
+
+const approval: AnyBlock[] = [
+  { type: "section", block_id: "intro", text: { type: "mrkdwn", text: "*Deploy* to production?" } },
+  {
+    type: "actions",
+    block_id: "decision",
+    elements: [
+      {
+        type: "button",
+        action_id: "approve",
+        text: text("Approve"),
+        value: "yes",
+        style: "primary",
+      },
+      {
+        type: "button",
+        action_id: "deny",
+        text: text("Deny"),
+        value: "no",
+        style: "danger",
+        confirm: {
+          title: text("Sure?"),
+          text: text("This stops the deploy."),
+          confirm: text("Stop it"),
+          deny: text("Keep going"),
+        },
+      },
+    ],
+  },
+];
+
+/** An actions block with one "go" button labelled `label`. */
+const goButton = (label: string) => ({
+  type: "actions",
+  elements: [{ type: "button", action_id: "go", text: text(label) }],
+});
+
+/** A card with an Open button whose action_id is `<id>_open`. */
+const openCard = (id: string, label: string) => ({
+  type: "card",
+  block_id: id,
+  body: { type: "mrkdwn", text: label },
+  actions: [{ type: "button", action_id: `${id}_open`, text: text("Open") }],
+});
+
+describe("renderBlocks", () => {
+  it("clicks a button by action_id and records Slack's block_actions payload", async () => {
+    const ui = renderBlocks(approval);
+    const sent = await ui.click("approve");
+
+    expect(sent).toHaveLength(1);
+    expect(ui.lastAction).toMatchObject({
+      type: "button",
+      action_id: "approve",
+      block_id: "decision",
+      value: "yes",
+      style: "primary",
+      text: { type: "plain_text", text: "Approve", emoji: true },
+    });
+    expect(ui.lastPayload).toMatchObject({
+      type: "block_actions",
+      user: { id: "U00000000" },
+      container: {
+        type: "message",
+        message_ts: "1700000000.000100",
+        channel_id: "C0000000000",
+        is_ephemeral: false,
+      },
+      actions: [{ action_id: "approve" }],
+    });
+  });
+
+  it("clicks by label, and stamps the identity it's given", async () => {
+    const ui = renderBlocks(approval, {
+      identity: { user: { id: "U0123456789", username: "ada" } },
+      channelId: "C0123456789",
+    });
+    await ui.click("Approve");
+    expect(ui.lastPayload).toMatchObject({
+      user: { id: "U0123456789" },
+      container: { channel_id: "C0123456789" },
+    });
+  });
+
+  it("accepts a confirmation dialog by default, and sends nothing when it's denied", async () => {
+    const ui = renderBlocks(approval);
+    expect(await ui.click("deny", { confirm: false })).toEqual([]);
+    expect(ui.actions).toHaveLength(0);
+
+    await ui.click("deny");
+    expect(ui.lastAction).toMatchObject({ action_id: "deny", value: "no" });
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  it("says which action_ids exist when a target matches nothing", async () => {
+    const ui = renderBlocks(approval);
+    await expect(ui.click("approve_all")).rejects.toThrow(
+      'No element matches "approve_all". The action_ids on this surface: approve, deny.',
+    );
+  });
+
+  it("asks for a block_id when an action_id is used twice", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "a",
+        elements: [{ type: "button", action_id: "go", text: text("Go") }],
+      },
+      {
+        type: "actions",
+        block_id: "b",
+        elements: [{ type: "button", action_id: "go", text: text("Go") }],
+      },
+    ]);
+    await expect(ui.click("go")).rejects.toThrow(/2 elements match "go"/);
+    await ui.click({ actionId: "go", blockId: "b" });
+    expect(ui.lastAction).toMatchObject({ block_id: "b" });
+  });
+
+  it("refuses an interaction the element doesn't have", async () => {
+    const ui = renderBlocks(approval);
+    await expect(ui.type("approve", "hi")).rejects.toThrow(/Can't type into the button "approve"/);
+  });
+
+  it("picks from static selects, overflow menus, radio buttons and checkboxes", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "controls",
+        elements: [
+          {
+            type: "static_select",
+            action_id: "priority",
+            placeholder: text("Priority"),
+            options: [option("Low", "low"), option("High", "high")],
+          },
+          {
+            type: "multi_static_select",
+            action_id: "labels",
+            placeholder: text("Labels"),
+            options: [option("Bug", "bug"), option("Docs", "docs"), option("UI", "ui")],
+          },
+          {
+            type: "overflow",
+            action_id: "more",
+            options: [option("Edit", "edit"), option("Archive", "archive")],
+          },
+        ],
+      },
+      {
+        type: "actions",
+        block_id: "choices",
+        elements: [
+          {
+            type: "radio_buttons",
+            action_id: "size",
+            options: [option("Small", "s"), option("Large", "l")],
+          },
+          {
+            type: "checkboxes",
+            action_id: "notify",
+            options: [option("Email", "email"), option("SMS", "sms")],
+          },
+        ],
+      },
+    ]);
+
+    await ui.select("priority", "high");
+    expect(ui.lastAction).toMatchObject({
+      type: "static_select",
+      action_id: "priority",
+      selected_option: { value: "high", text: { text: "High" } },
+    });
+
+    // By text as well as by value; a multi-select adds to what's chosen.
+    await ui.select("labels", ["bug", "Docs"]);
+    expect(ui.lastAction).toMatchObject({
+      action_id: "labels",
+      selected_options: [{ value: "bug" }, { value: "docs" }],
+    });
+    await ui.deselect("labels", "bug");
+    expect(ui.lastAction).toMatchObject({ selected_options: [{ value: "docs" }] });
+
+    await ui.select("more", "archive");
+    expect(ui.lastAction).toMatchObject({
+      type: "overflow",
+      selected_option: { value: "archive" },
+    });
+
+    await ui.select("size", "l");
+    expect(ui.lastAction).toMatchObject({ type: "radio_buttons", selected_option: { value: "l" } });
+
+    await ui.select("notify", ["email", "sms"]);
+    await ui.deselect("notify", "email");
+    expect(ui.lastAction).toMatchObject({
+      type: "checkboxes",
+      selected_options: [{ value: "sms" }],
+    });
+    expect(ui.state.choices?.notify).toMatchObject({ selected_options: [{ value: "sms" }] });
+  });
+
+  it("names the options a select shows when the value isn't one", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        elements: [
+          {
+            type: "static_select",
+            action_id: "priority",
+            options: [option("Low", "low"), option("High", "high")],
+          },
+        ],
+      },
+    ]);
+    await expect(ui.select("priority", "urgent")).rejects.toThrow(
+      /No option "urgent" .* Its list shows "Low", "High"/,
+    );
+  });
+
+  it("confirms a multi-select's selection dialog as a section accessory", async () => {
+    const ui = renderBlocks([
+      {
+        type: "section",
+        block_id: "pick",
+        text: { type: "mrkdwn", text: "Pick fruit" },
+        accessory: {
+          type: "multi_static_select",
+          action_id: "fruit",
+          placeholder: text("Fruit"),
+          options: [option("Apple", "apple"), option("Pear", "pear")],
+        },
+      },
+    ]);
+    const sent = await ui.select("fruit", ["apple", "pear"]);
+    expect(sent).toHaveLength(1);
+    expect(ui.lastAction).toMatchObject({
+      action_id: "fruit",
+      selected_options: [{ value: "apple" }, { value: "pear" }],
+    });
+  });
+
+  it("picks a user from the directory, or by ID without one", async () => {
+    const blocks: AnyBlock[] = [
+      {
+        type: "actions",
+        block_id: "assign",
+        elements: [{ type: "users_select", action_id: "assignee", placeholder: text("Assignee") }],
+      },
+    ];
+    const withDirectory = renderBlocks(blocks, {
+      resolvers: {
+        directory: () => [
+          { type: "user", id: "U0000000001", name: "Ada Lovelace" },
+          { type: "user", id: "U0000000002", name: "Grace Hopper" },
+        ],
+      },
+    });
+    await withDirectory.select("assignee", "U0000000002");
+    expect(withDirectory.lastAction).toMatchObject({ selected_user: "U0000000002" });
+    withDirectory.unmount();
+
+    const bare = renderBlocks(blocks);
+    await bare.select("assignee", "U0000000003");
+    expect(bare.lastAction).toMatchObject({ selected_user: "U0000000003" });
+  });
+
+  it("asks the app for an external select's options and records block_suggestion", async () => {
+    const ui = renderBlocks(
+      [
+        {
+          type: "actions",
+          block_id: "search",
+          elements: [
+            {
+              type: "external_select",
+              action_id: "ticket",
+              placeholder: text("Ticket"),
+              min_query_length: 2,
+            },
+          ],
+        },
+      ],
+      {
+        onOptions: (payload) => ({
+          options: [option(`Ticket matching ${payload.value}`, "T-1"), option("Other", "T-2")],
+        }),
+      },
+    );
+    await ui.select("ticket", "T-1", { query: "printer" });
+    expect(ui.payloads.map((p) => p.type)).toContain("block_suggestion");
+    expect(ui.payloads.find((p) => p.type === "block_suggestion")).toMatchObject({
+      action_id: "ticket",
+      value: "printer",
+    });
+    expect(ui.lastAction).toMatchObject({
+      type: "external_select",
+      selected_option: { value: "T-1", text: { text: "Ticket matching printer" } },
+    });
+  });
+
+  it("asks for a query as long as an external select's min_query_length", async () => {
+    const ui = renderBlocks(
+      [{ type: "actions", elements: [{ type: "external_select", action_id: "ticket" }] }],
+      { onOptions: () => ({ options: [option("T-1", "t1")] }) },
+    );
+    await expect(ui.select("ticket", "t1")).rejects.toThrow(
+      "asks the app for options once 3 characters are typed: pass { query } of at least 3 characters",
+    );
+    expect(ui.payloads).toEqual([]);
+    await ui.select("ticket", "t1", { query: "tic" });
+    expect(ui.lastAction).toMatchObject({ selected_option: { value: "t1" } });
+  });
+
+  it("follows a message the handler replaces, so its new buttons can be pressed", async () => {
+    const ui = renderBlocks(approval, {
+      onAction: (action, { message }) => {
+        if (action.action_id === "approve") {
+          message?.update({
+            blocks: [
+              {
+                type: "actions",
+                block_id: "after",
+                elements: [{ type: "button", action_id: "undo", text: text("Undo") }],
+              },
+            ],
+          });
+        }
+      },
+    });
+    await ui.click("approve");
+    expect(ui.getText()).toBe("Undo");
+    await ui.click("undo");
+    expect(ui.lastAction).toMatchObject({ action_id: "undo", block_id: "after" });
+  });
+
+  it("presses an actions block's + N more button to reach a hidden element", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        elements: Array.from({ length: 7 }, (_, i) => ({
+          type: "button" as const,
+          action_id: `b${i}`,
+          text: text(`Button ${i}`),
+        })),
+      },
+    ]);
+    expect(ui.findElement("b6")).toBeNull();
+    await ui.click("b6");
+    expect(ui.lastAction).toMatchObject({ action_id: "b6" });
+  });
+
+  it("presses the sixth element, not the + N more button in its place", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        elements: Array.from({ length: 7 }, (_, i) => ({
+          type: "button" as const,
+          action_id: `b${i}`,
+          text: text(`Button ${i}`),
+        })),
+      },
+    ]);
+    expect(ui.findElement("b5")).toBeNull();
+    expect(ui.findElement("b4")?.textContent).toBe("Button 4");
+    await ui.click("b5");
+    expect(ui.lastAction).toMatchObject({ action_id: "b5" });
+    expect(ui.getText("b5")).toBe("Button 5");
+  });
+
+  it("finds the element in the branch a condition block renders", async () => {
+    const ui = renderBlocks([
+      {
+        type: "condition",
+        block_id: "cond",
+        cases: [
+          {
+            conditions: [{ type: "client", op: "=", value: "mobile" }],
+            blocks: [goButton("Mobile")],
+          },
+          {
+            conditions: [{ type: "client", op: "=", value: "desktop" }],
+            blocks: [{ type: "divider" }, goButton("Desktop")],
+          },
+        ],
+        default: [goButton("Default")],
+      } as unknown as AnyBlock,
+    ]);
+    await ui.click("go");
+    // Numbered from 0 within the branch that renders, as the renderer does.
+    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "block-1" });
+    expect(ui.lastAction?.text).toMatchObject({ text: "Desktop" });
+  });
+
+  it("presses a button on a carousel's card", async () => {
+    const ui = renderBlocks([
+      {
+        type: "carousel",
+        block_id: "deck",
+        elements: [openCard("first", "One"), openCard("second", "Two")],
+      } as unknown as AnyBlock,
+    ]);
+    await ui.click("second_open");
+    expect(ui.lastAction).toMatchObject({ action_id: "second_open", block_id: "second" });
+    expect(ui.getText({ blockId: "second" })).toContain("Two");
+  });
+
+  it("reaches elements in nested blocks", async () => {
+    const ui = renderBlocks([
+      {
+        type: "container",
+        block_id: "outer",
+        child_blocks: [
+          {
+            type: "actions",
+            block_id: "inner",
+            elements: [{ type: "button", action_id: "deep", text: text("Deep") }],
+          },
+        ],
+      } as unknown as AnyBlock,
+    ]);
+    await ui.click("deep");
+    expect(ui.lastAction).toMatchObject({ action_id: "deep", block_id: "inner" });
+  });
+
+  it("reads the text on the surface, a block or an element", () => {
+    const ui = renderBlocks(approval);
+    expect(ui.getText()).toBe("Deploy to production?\nApprove Deny");
+    expect(ui.getText({ blockId: "intro" })).toBe("Deploy to production?");
+    expect(ui.getText("intro")).toBe("Deploy to production?");
+    expect(ui.getText("deny")).toBe("Deny");
+    expect(ui.getElement("approve").querySelector("button")?.textContent).toBe("Approve");
+  });
+
+  it("rejects with what a handler threw", async () => {
+    const ui = renderBlocks(approval, {
+      onPayload: async () => {
+        throw new Error("app is down");
+      },
+    });
+    await expect(ui.click("approve")).rejects.toThrow("app is down");
+  });
+
+  it("unmounts and removes its container", () => {
+    const ui = renderBlocks(approval);
+    const { container } = ui;
+    ui.unmount();
+    expect(container.isConnected).toBe(false);
+  });
+});
+
+const ticketModal: ViewLike = {
+  type: "modal",
+  callback_id: "new_ticket",
+  private_metadata: "channel=C0123456789",
+  title: text("New ticket"),
+  submit: text("Create"),
+  close: text("Cancel"),
+  blocks: [
+    {
+      type: "input",
+      block_id: "title_block",
+      label: text("Title"),
+      element: { type: "plain_text_input", action_id: "title" },
+    },
+    {
+      type: "input",
+      block_id: "priority_block",
+      label: text("Priority"),
+      element: {
+        type: "static_select",
+        action_id: "priority",
+        options: [option("Low", "low"), option("High", "high")],
+      },
+    },
+    {
+      type: "input",
+      block_id: "due_block",
+      label: text("Due"),
+      optional: true,
+      element: { type: "datepicker", action_id: "due" },
+    },
+    {
+      type: "input",
+      block_id: "time_block",
+      label: text("At"),
+      optional: true,
+      element: { type: "timepicker", action_id: "at" },
+    },
+  ],
+};
+
+describe("renderView", () => {
+  it("fills a modal by label and action_id, and returns the view_submission payload", async () => {
+    const ui = renderView(ticketModal);
+    await ui.type("Title", "Printer on fire");
+    await ui.select("priority", "high");
+    await ui.pickDate("due", "2026-12-24");
+    await ui.pickTime("at", "15:30");
+
+    // Input blocks don't dispatch actions without dispatch_action.
+    expect(ui.actions).toEqual([]);
+
+    const payload = await ui.submit();
+    expect(payload).toMatchObject({
+      type: "view_submission",
+      view: {
+        callback_id: "new_ticket",
+        private_metadata: "channel=C0123456789",
+        state: {
+          values: {
+            title_block: { title: { type: "plain_text_input", value: "Printer on fire" } },
+            priority_block: {
+              priority: { type: "static_select", selected_option: { value: "high" } },
+            },
+            due_block: { due: { type: "datepicker", selected_date: "2026-12-24" } },
+            time_block: { at: { type: "timepicker", selected_time: "15:30" } },
+          },
+        },
+      },
+    });
+    expect(ui.lastPayload).toBe(payload);
+  });
+
+  it("rejects with Slack's own errors when a required input is empty", async () => {
+    const ui = renderView(ticketModal);
+    const error = await ui.submit().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SubmitBlockedError);
+    expect((error as SubmitBlockedError).errors).toEqual({
+      title_block: expect.any(String),
+      priority_block: expect.any(String),
+    });
+    expect(ui.payloads).toEqual([]);
+    expect(Object.keys(ui.errors)).toEqual(["title_block", "priority_block"]);
+  });
+
+  it("shows the errors the app answers with", async () => {
+    const ui = renderView(ticketModal, {
+      onSubmit: () => ({ response_action: "errors", errors: { title_block: "Already filed" } }),
+    });
+    await ui.type("title", "Duplicate");
+    await ui.select("priority", "low");
+    await ui.submit();
+    expect(ui.errors).toEqual({ title_block: "Already filed" });
+  });
+
+  it("follows a pushed modal, so its elements can be used and submitted", async () => {
+    const confirmView: ViewLike = {
+      type: "modal",
+      callback_id: "confirm",
+      title: text("Confirm"),
+      submit: text("Yes"),
+      blocks: [
+        {
+          type: "actions",
+          block_id: "extra",
+          elements: [{ type: "button", action_id: "notify", text: text("Notify team") }],
+        },
+      ],
+    };
+    const ui = renderView(ticketModal, {
+      onSubmit: (payload) =>
+        payload.view.callback_id === "new_ticket"
+          ? { response_action: "push", view: confirmView }
+          : undefined,
+    });
+    await ui.type("title", "Printer on fire");
+    await ui.select("priority", "high");
+    await ui.submit();
+
+    expect(ui.view?.callback_id).toBe("confirm");
+    expect(ui.getText()).toBe("Notify team");
+    await ui.click("notify");
+    expect(ui.lastPayload).toMatchObject({
+      type: "block_actions",
+      view: { callback_id: "confirm" },
+      container: { type: "view" },
+    });
+    const second = await ui.submit();
+    expect(second.view.callback_id).toBe("confirm");
+    expect(ui.view?.callback_id).toBe("new_ticket");
+  });
+
+  it("follows modals the handlers open with views.open", async () => {
+    const ui = renderBlocks(
+      [
+        {
+          type: "actions",
+          elements: [{ type: "button", action_id: "open", text: text("Open") }],
+        },
+      ],
+      { onAction: (_, { views }) => void views.open(ticketModal) },
+    );
+    await ui.click("open");
+    expect(ui.view?.callback_id).toBe("new_ticket");
+    await ui.type("title", "From a message");
+    await ui.select("priority", "low");
+    const payload = await ui.submit();
+    expect(payload.view.state.values.title_block?.title).toMatchObject({ value: "From a message" });
+    expect(ui.view).toBeUndefined();
+  });
+
+  it("sends an input's action on Enter or as typing pauses when it dispatches", async () => {
+    const ui = renderView({
+      type: "modal",
+      title: text("Search"),
+      blocks: [
+        {
+          type: "input",
+          block_id: "on_enter",
+          dispatch_action: true,
+          label: text("Query"),
+          element: { type: "plain_text_input", action_id: "query" },
+        },
+        {
+          type: "input",
+          block_id: "live",
+          dispatch_action: true,
+          label: text("Live"),
+          element: {
+            type: "plain_text_input",
+            action_id: "live_query",
+            dispatch_action_config: { trigger_actions_on: ["on_character_entered"] },
+          },
+        },
+      ],
+    });
+    expect(await ui.type("query", "cats")).toEqual([]);
+    await ui.type("query", "cats", { enter: true });
+    expect(ui.lastAction).toMatchObject({ action_id: "query", value: "cats" });
+
+    await ui.type("live_query", "dogs");
+    expect(ui.lastAction).toMatchObject({ action_id: "live_query", value: "dogs" });
+  });
+
+  it("goes back from a pushed modal with its footer's close button", async () => {
+    const next: ViewLike = {
+      type: "modal",
+      callback_id: "step_two",
+      title: text("Step two"),
+      close: text("Back"),
+      notify_on_close: true,
+      blocks: [{ type: "section", text: text("Second step") }],
+    };
+    const ui = renderBlocks(
+      [
+        {
+          type: "actions",
+          elements: [{ type: "button", action_id: "start", text: text("Start") }],
+        },
+      ],
+      {
+        onAction: (_, { views }) => {
+          views.open(ticketModal);
+          views.push(next);
+        },
+      },
+    );
+    await ui.click("start");
+    expect(ui.view?.callback_id).toBe("step_two");
+    const closed = await ui.back();
+    expect(closed).toMatchObject({ type: "view_closed", view: { callback_id: "step_two" } });
+    expect(ui.view?.callback_id).toBe("new_ticket");
+    await ui.type("title", "Still here");
+    // The ticket modal sends no view_closed: it didn't ask for notify_on_close.
+    expect(await ui.back()).toBeUndefined();
+    expect(ui.view).toBeUndefined();
+    await expect(ui.back()).rejects.toThrow("Pressing the footer's close needs a modal on top.");
+  });
+
+  it("returns the view_closed payload when the modal is closed", async () => {
+    const ui = renderView(ticketModal);
+    await ui.type("title", "Never mind");
+    const closed = await ui.close();
+    expect(closed).toMatchObject({
+      type: "view_closed",
+      view: {
+        callback_id: "new_ticket",
+        state: { values: { title_block: { title: { value: "Never mind" } } } },
+      },
+    });
+  });
+
+  it("renders a Home tab and follows views.publish", async () => {
+    const ui = renderView(
+      {
+        type: "home",
+        blocks: [
+          {
+            type: "actions",
+            elements: [{ type: "button", action_id: "refresh", text: text("Refresh") }],
+          },
+        ],
+      },
+      {
+        onAction: (_, { views }) =>
+          views.publish({ type: "home", blocks: [{ type: "section", text: text("Refreshed") }] }),
+      },
+    );
+    await ui.click("refresh");
+    expect(ui.lastPayload).toMatchObject({ view: { type: "home" } });
+    expect(ui.getText()).toBe("Refreshed");
+  });
+});
+
+/** A Bolt app that authorizes every request without calling Slack. */
+function boltApp(): App {
+  return new App({
+    signingSecret: "test-signing-secret",
+    logLevel: LogLevel.ERROR,
+    authorize: async () => ({
+      botToken: "xoxb-test",
+      botId: "B00000000",
+      botUserId: "U00000000",
+    }),
+  });
+}
+
+describe("Bolt round trip", () => {
+  it("runs the app's action listener with the payload", async () => {
+    const app = boltApp();
+    const seen: string[] = [];
+    app.action("approve", async ({ ack, action, body }) => {
+      await ack();
+      if ("value" in action && action.value) seen.push(`${body.type}:${action.value}`);
+    });
+    const ui = renderBlocks(approval, boltTransport(app));
+    await ui.click("approve");
+    expect(seen).toEqual(["block_actions:yes"]);
+  });
+
+  it("applies what app.view acks to the modal", async () => {
+    const app = boltApp();
+    app.view("new_ticket", async ({ ack, view }) => {
+      const title = view.state.values.title_block?.title?.value ?? "";
+      if (title.length < 5) {
+        await ack({ response_action: "errors", errors: { title_block: "Say a bit more" } });
+      } else {
+        await ack();
+      }
+    });
+    const ui = renderView(ticketModal, boltTransport(app));
+    await ui.type("title", "Hi");
+    await ui.select("priority", "low");
+    await ui.submit();
+    expect(ui.errors).toEqual({ title_block: "Say a bit more" });
+
+    await ui.type("title", "Printer on fire");
+    await ui.submit();
+    expect(ui.errors).toEqual({});
+  });
+
+  it("returns what a listener acked", async () => {
+    const app = boltApp();
+    app.options("ticket", async ({ ack }) => {
+      await ack({ options: [option("T-1", "t1")] });
+    });
+    const acked = await sendToBolt(app, {
+      type: "block_suggestion",
+      action_id: "ticket",
+      block_id: "b",
+      value: "t",
+      team: { id: "T00000000", domain: "workspace" },
+      user: { id: "U00000000" },
+      api_app_id: "A00000000",
+      token: "verification-token",
+      container: { type: "message", message_ts: "1700000000.000100" },
+    });
+    expect(acked).toEqual({ options: [option("T-1", "t1")] });
+  });
+});
+
+/** The people and channels the directory selects list. */
+const directory = () => [
+  { type: "user" as const, id: "U0000000001", name: "Ada Lovelace" },
+  { type: "channel" as const, id: "C0000000001", name: "general" },
+  { type: "channel" as const, id: "C0000000002", name: "random" },
+];
+
+describe("every element the docs list", () => {
+  it("presses workflow, icon and card buttons, and feedback buttons", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "run",
+        elements: [
+          {
+            type: "workflow_button",
+            action_id: "run_workflow",
+            text: text("Run workflow"),
+            workflow: { trigger: { url: "https://slack.com/shortcuts/Ft0000000000/abc" } },
+          },
+        ],
+      },
+      {
+        type: "context_actions",
+        block_id: "row",
+        elements: [
+          {
+            type: "feedback_buttons",
+            action_id: "feedback",
+            positive_button: { text: text("Good"), value: "up" },
+            negative_button: { text: text("Bad"), value: "down" },
+          },
+          { type: "icon_button", action_id: "remove", icon: "trash", text: text("Remove") },
+        ],
+      },
+      {
+        type: "card",
+        block_id: "card",
+        body: { type: "mrkdwn", text: "A card" },
+        actions: [
+          { type: "button", action_id: "card_ok", style: "primary", text: text("OK") },
+          { type: "button", action_id: "card_no", style: "danger", text: text("No") },
+        ],
+      },
+    ] as unknown as AnyBlock[]);
+
+    await ui.click("run_workflow");
+    expect(ui.lastAction).toMatchObject({ type: "workflow_button", action_id: "run_workflow" });
+    await ui.click("remove");
+    expect(ui.lastAction).toMatchObject({ type: "icon_button", block_id: "row" });
+    await ui.select("feedback", "down");
+    expect(ui.lastAction).toMatchObject({ type: "feedback_buttons", value: "down" });
+    await ui.select("feedback", "positive");
+    expect(ui.lastAction).toMatchObject({ value: "up" });
+    await ui.click("card_no");
+    expect(ui.lastAction).toMatchObject({ action_id: "card_no", block_id: "card" });
+    await ui.click("card_ok");
+    expect(ui.lastAction).toMatchObject({ action_id: "card_ok" });
+  });
+
+  it("picks in conversations, channels and the multi directory selects", async () => {
+    const ui = renderBlocks(
+      [
+        {
+          type: "actions",
+          block_id: "pick",
+          elements: [
+            { type: "conversations_select", action_id: "conv", placeholder: text("Conversation") },
+            { type: "channels_select", action_id: "chan", placeholder: text("Channel") },
+            { type: "multi_users_select", action_id: "people", placeholder: text("People") },
+            {
+              type: "multi_conversations_select",
+              action_id: "convs",
+              placeholder: text("Conversations"),
+            },
+            { type: "multi_channels_select", action_id: "chans", placeholder: text("Channels") },
+          ],
+        },
+      ],
+      { resolvers: { directory } },
+    );
+    await ui.select("conv", "C0000000001");
+    expect(ui.lastAction).toMatchObject({ selected_conversation: "C0000000001" });
+    await ui.select("chan", "random");
+    expect(ui.lastAction).toMatchObject({ selected_channel: "C0000000002" });
+    await ui.select("people", ["U0000000001", "U0000000009"]);
+    expect(ui.lastAction).toMatchObject({ selected_users: ["U0000000001", "U0000000009"] });
+    await ui.deselect("people", "U0000000001");
+    expect(ui.lastAction).toMatchObject({ selected_users: ["U0000000009"] });
+    await ui.select("convs", ["C0000000001", "C0000000002"]);
+    expect(ui.lastAction).toMatchObject({ selected_conversations: ["C0000000001", "C0000000002"] });
+    await ui.select("chans", "C0000000002");
+    expect(ui.lastAction).toMatchObject({ selected_channels: ["C0000000002"] });
+  });
+
+  it("picks in a multi external select from the app's options", async () => {
+    const ui = renderBlocks(
+      [
+        {
+          type: "actions",
+          elements: [
+            { type: "multi_external_select", action_id: "tags", placeholder: text("Tags") },
+          ],
+        },
+      ],
+      { onOptions: () => ({ options: [option("Alpha", "a"), option("Beta", "b")] }) },
+    );
+    await ui.select("tags", ["a", "Beta"], { query: "any" });
+    expect(ui.lastAction).toMatchObject({
+      type: "multi_external_select",
+      selected_options: [{ value: "a" }, { value: "b" }],
+    });
+  });
+
+  it("deselects in a section accessory's selection dialog", async () => {
+    const ui = renderBlocks([
+      {
+        type: "section",
+        text: { type: "mrkdwn", text: "Fruit" },
+        accessory: {
+          type: "multi_static_select",
+          action_id: "fruit",
+          options: [option("Apple", "apple"), option("Pear", "pear")],
+          initial_options: [option("Apple", "apple"), option("Pear", "pear")],
+        },
+      },
+    ]);
+    const sent = await ui.deselect("fruit", "apple");
+    expect(sent).toHaveLength(1);
+    expect(ui.lastAction).toMatchObject({ selected_options: [{ value: "pear" }] });
+  });
+
+  it("fills email, URL, number and datetime inputs", async () => {
+    const ui = renderView({
+      type: "modal",
+      title: text("Profile"),
+      submit: text("Save"),
+      blocks: [
+        {
+          type: "input",
+          block_id: "email",
+          label: text("Email"),
+          element: { type: "email_text_input", action_id: "value" },
+        },
+        {
+          type: "input",
+          block_id: "site",
+          label: text("Website"),
+          element: { type: "url_text_input", action_id: "value" },
+        },
+        {
+          type: "input",
+          block_id: "age",
+          label: text("Age"),
+          element: { type: "number_input", action_id: "value", is_decimal_allowed: false },
+        },
+        {
+          type: "input",
+          block_id: "when",
+          label: text("When"),
+          element: { type: "datetimepicker", action_id: "value" },
+        },
+      ],
+    });
+    await ui.type("Email", "name@example.com");
+    await ui.type("Website", "https://example.com");
+    await ui.type("Age", "42");
+    await ui.pickDate("When", "2026-12-24");
+    await ui.pickTime("When", "09:15");
+    const payload = await ui.submit();
+    expect(payload.view.state.values).toMatchObject({
+      email: { value: { type: "email_text_input", value: "name@example.com" } },
+      site: { value: { type: "url_text_input", value: "https://example.com" } },
+      age: { value: { type: "number_input", value: "42" } },
+      // 2026-12-24 09:15 UTC, the tester's default zone.
+      when: { value: { type: "datetimepicker", selected_date_time: 1798103700 } },
+    });
+  });
+
+  it("names the element types it can't use", async () => {
+    const ui = renderView({
+      type: "modal",
+      title: text("Notes"),
+      blocks: [
+        {
+          type: "input",
+          block_id: "notes",
+          label: text("Notes"),
+          element: { type: "rich_text_input", action_id: "notes" },
+        },
+      ],
+    });
+    await expect(ui.type("notes", "hi")).rejects.toThrow(
+      /Can't type into the rich_text_input "notes": type into works on plain_text_input/,
+    );
+  });
+});
+
+describe("handler errors", () => {
+  it("rejects submit() when onSubmit throws before returning, and keeps the modal open", async () => {
+    const ui = renderView(ticketModal, {
+      onSubmit: () => {
+        throw new Error("no app");
+      },
+    });
+    await ui.type("title", "Printer on fire");
+    await ui.select("priority", "low");
+    await expect(ui.submit()).rejects.toThrow("no app");
+    expect(ui.getText("title")).toBe("Printer on fire");
+  });
+
+  it("rejects submit() when onSubmit's promise rejects", async () => {
+    const ui = renderView(ticketModal, { onSubmit: async () => Promise.reject(new Error("503")) });
+    await ui.type("title", "Printer on fire");
+    await ui.select("priority", "low");
+    await expect(ui.submit()).rejects.toThrow("503");
+  });
+
+  it("rejects close() when onClose throws", async () => {
+    const ui = renderView(ticketModal, {
+      onClose: () => {
+        throw new Error("close failed");
+      },
+    });
+    await expect(ui.close()).rejects.toThrow("close failed");
+  });
+
+  it("rejects select() when onOptions throws", async () => {
+    const ui = renderBlocks(
+      [{ type: "actions", elements: [{ type: "external_select", action_id: "ticket" }] }],
+      {
+        onOptions: () => {
+          throw new Error("search is down");
+        },
+      },
+    );
+    await expect(ui.select("ticket", "T-1")).rejects.toThrow("search is down");
+  });
+});
+
+describe("state, rerender and cleanup", () => {
+  it("reports the state of the surface on top", async () => {
+    const ui = renderBlocks(
+      [
+        {
+          type: "actions",
+          block_id: "row",
+          elements: [
+            {
+              type: "static_select",
+              action_id: "team",
+              options: [option("Red", "red"), option("Blue", "blue")],
+            },
+            { type: "button", action_id: "open", text: text("Open") },
+          ],
+        },
+      ],
+      {
+        onAction: (action, { views }) =>
+          void (action.action_id === "open" && views.open(ticketModal)),
+      },
+    );
+    await ui.select("team", "blue");
+    await ui.click("open");
+    await ui.type("title", "In the modal");
+    expect(ui.state.title_block?.title).toMatchObject({ value: "In the modal" });
+    await ui.close();
+    expect(ui.view).toBeUndefined();
+    expect(ui.state).toMatchObject({ row: { team: { selected_option: { value: "blue" } } } });
+    expect(ui.state).not.toHaveProperty("title_block");
+  });
+
+  it("rerenders a view's blocks, keeping the rest of the view", async () => {
+    const ui = renderView(ticketModal);
+    ui.rerender([{ type: "section", block_id: "only", text: text("Replaced") }]);
+    expect(ui.getText()).toBe("Replaced");
+    expect(ui.view?.callback_id).toBe("new_ticket");
+    const payload = await ui.submit();
+    expect(payload.view).toMatchObject({
+      callback_id: "new_ticket",
+      blocks: [{ block_id: "only" }],
+    });
+  });
+
+  it("leaves cleanup to the tests when BLOCK_KIT_TESTING_NO_AUTO_CLEANUP is set", async () => {
+    const registered: Array<() => void> = [];
+    vi.stubGlobal("afterEach", (fn: () => void) => registered.push(fn));
+    vi.stubEnv("BLOCK_KIT_TESTING_NO_AUTO_CLEANUP", "1");
+    vi.resetModules();
+    try {
+      await import("./render");
+      expect(registered).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("rerenders with new blocks", async () => {
+    const ui = renderBlocks(approval);
+    ui.rerender([
+      {
+        type: "actions",
+        block_id: "v2",
+        elements: [{ type: "button", action_id: "retry", text: text("Retry") }],
+      },
+    ]);
+    expect(ui.getText()).toBe("Retry");
+    await ui.click("retry");
+    expect(ui.lastAction).toMatchObject({ action_id: "retry", block_id: "v2" });
+  });
+
+  it("cleanup() unmounts every surface", () => {
+    const first = renderBlocks(approval);
+    const second = renderView(ticketModal);
+    cleanup();
+    expect(first.container.isConnected).toBe(false);
+    expect(second.container.isConnected).toBe(false);
+  });
+
+  it("registers cleanup with a global afterEach when the runner has one", async () => {
+    const registered: Array<() => void> = [];
+    vi.stubGlobal("afterEach", (fn: () => void) => registered.push(fn));
+    vi.resetModules();
+    try {
+      const fresh = await import("./render");
+      expect(registered).toEqual([fresh.cleanup]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+/**
+ * A numeric constant's value in a source file. Read from the source: exporting these would let the
+ * build inline them, and change the main bundle's bytes.
+ */
+function constant(file: string, name: string): number {
+  const match = new RegExp(`^const ${name} = (\\d+);$`, "m").exec(
+    readFileSync(new URL(file, import.meta.url), "utf8"),
+  );
+  expect(match, `${name} in ${file}`).not.toBeNull();
+  return Number(match![1]);
+}
+
+it("keeps the copied delays and limits equal to the renderer's", () => {
+  const debounce = constant("../elements/Select.tsx", "SUGGESTION_DEBOUNCE_MS");
+  expect(SUGGESTION_DELAY).toBeGreaterThan(debounce);
+  expect(SUGGESTION_DELAY - debounce).toBeLessThanOrEqual(100);
+  expect(DEFAULT_MIN_QUERY_LENGTH).toBe(
+    constant("../elements/Select.tsx", "DEFAULT_MIN_QUERY_LENGTH"),
+  );
+  expect(MAX_STACK).toBe(constant("../context.tsx", "MAX_STACK"));
+});
+
+it("waits as long as a dispatching input does", () => {
+  expect(CHARACTER_DELAY).toBeGreaterThan(CHARACTER_DISPATCH_DELAY);
+  expect(CHARACTER_DELAY - CHARACTER_DISPATCH_DELAY).toBeLessThanOrEqual(100);
+});
