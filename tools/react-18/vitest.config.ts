@@ -26,5 +26,7 @@ export default defineConfig({
     // The build test checks tsdown's config, which doesn't depend on the React version.
     exclude: ["**/node_modules/**", "src/build.test.ts"],
     server: { deps: { inline: [/@testing-library\/react/] } },
+    // Where `block-kit dev`'s vendor test finds the React it serves to its page: this workspace's.
+    env: { BLOCK_KIT_DEV_REACT_FROM: import.meta.url },
   },
 });

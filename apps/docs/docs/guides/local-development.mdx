@@ -1,0 +1,216 @@
+---
+title: Developing without Slack
+description: Run your Bolt or plain HTTP Slack app against a local Slack stand-in with npx @nkootstra/block-kit dev. No workspace, tunnel or bot token needed.
+seo:
+  title: "Develop a Slack app locally without a workspace"
+---
+
+`block-kit dev` is a local stand-in for Slack. It serves a browser page with a channel, your app's
+DM and Home tab, and the modal stack, all drawn with this package's components. Clicks there reach
+your app the way Slack's do, and your app's replies show up on the page. You don't need a Slack
+workspace, a tunnel or a real bot token.
+
+```sh
+npx @nkootstra/block-kit dev
+```
+
+Then open http://localhost:4000.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (localhost:4000)
+  participant E as block-kit dev
+  participant A as Your app (localhost:3000)
+  B->>E: Click, submit, close, type
+  E->>A: Signed POST to /slack/events
+  A-->>E: ack (response_action, options)
+  A->>E: chat.postMessage, views.open, respond()
+  E-->>B: The new message or modal
+```
+
+It runs your app unchanged, so the same code works against Slack: what you change is where the app
+sends its Web API calls.
+
+:::warning
+`block-kit dev` is development tooling. It signs whatever its page sends, so it listens on
+`127.0.0.1` only, answers only requests addressed to `localhost`, `127.0.0.1`, `[::1]` or the
+`--host` you gave it, and refuses requests that other websites send to its Web API. If you pass
+`--host 0.0.0.0` (for an app in a container), it answers every name, and anyone who can reach that
+port can send your app requests that pass its signature check.
+:::
+
+## Point your app at it
+
+Your app needs three settings: the signing secret, a bot token, and the Web API URL. With the
+defaults, set the secret to `block-kit-dev-secret`, use any token that starts with `xoxb-`, and use
+`http://localhost:4000/api/` as the API URL.
+
+### Bolt
+
+Pass the Web API URL as `clientOptions.slackApiUrl`. Bolt calls `auth.test` when it starts, so
+start `block-kit dev` first.
+
+```ts app.ts
+import { App } from "@slack/bolt";
+
+const app = new App({
+  token: process.env.SLACK_BOT_TOKEN, // xoxb-anything
+  signingSecret: process.env.SLACK_SIGNING_SECRET, // block-kit-dev-secret
+  clientOptions: { slackApiUrl: process.env.SLACK_API_URL }, // http://localhost:4000/api/
+});
+
+await app.start(3000);
+```
+
+Leave `SLACK_API_URL` unset in production and the client talks to Slack as usual. Bolt's default
+request URL is `http://localhost:3000/slack/events`, which is also where `block-kit dev` sends
+interactions by default. If your app listens on another port, pass `--app-port` (see
+[Options](#options)).
+
+### Plain HTTP
+
+An app without Bolt needs the same three settings:
+
+- Verify `X-Slack-Signature` and `X-Slack-Request-Timestamp` with the signing secret, as you
+  already do for Slack.
+- POST Web API calls to `http://localhost:4000/api/<method>` with
+  `Authorization: Bearer <token>`. JSON bodies, form bodies and the `@slack/web-api` client all
+  work.
+- POST to the `response_url` in each payload. It points back at `block-kit dev`.
+
+## What you can do in the page
+
+- **Type a message** in `#general` or the app's DM. Your app gets a `message` event, and an
+  `app_mention` too if you write `@Your app`.
+- **Run a slash command** by typing it, as in `/deploy v1.2.3`. Your app gets the command with a
+  `response_url` and a `trigger_id`, and its reply shows up as Slack would show it: only to you,
+  unless it sets `response_type: "in_channel"`.
+- **Open the app's Home tab.** Your app gets `app_home_opened`, and the tab shows whatever it
+  publishes with `views.publish`.
+- **Use the blocks.** Buttons, selects, inputs and the rest send `block_actions`. Modal
+  submits send `view_submission`, and an `external_select` sends `block_suggestion`. Closing a
+  modal sends `view_closed` when the view set `notify_on_close`.
+- **Watch the traffic.** The Activity panel lists every request in both directions, with its
+  payload and the reply. Click an entry to see them.
+
+**Clear everything** in the sidebar empties the channel, the modals and the Home tab.
+
+## What it emulates
+
+The fake Web API answers these methods with Slack's response shapes and error codes:
+
+| Method               | Notes                                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `auth.test`          | The app's bot user in a placeholder workspace                                                  |
+| `chat.postMessage`   | To `C0123456789` (`#general`), `D0123456789`, or the user ID `U0123456789`, which opens the DM |
+| `chat.postEphemeral` | Shown with Slack's "Only visible to you"                                                       |
+| `chat.update`        | Keeps the blocks and attachments the call leaves out, as Slack does                            |
+| `chat.delete`        | Only the bot's own messages                                                                    |
+| `views.open`         | Needs a fresh `trigger_id`: each one works once, for 3 seconds                                 |
+| `views.push`         | Up to Slack's limit of 3 views                                                                 |
+| `views.update`       | By `view_id` or `external_id`. A stale `hash` gets `hash_conflict`                             |
+| `views.publish`      | The Home tab                                                                                   |
+| `users.info`         | The user and the bot user                                                                      |
+| `conversations.info` | The two channels                                                                               |
+
+The `response_url` and `respond()` handle `replace_original`, `delete_original`,
+`response_type` and `thread_ts`. A `view_submission` ack's `response_action` (`errors`,
+`update`, `push`, `clear`) applies to the modal stack, and an empty ack closes the submitted view.
+
+Some mistakes fail in `block-kit dev` the way they fail in Slack:
+
+- calling `views.open` more than 3 seconds after the click, or twice with the same `trigger_id`;
+- a modal without a `title`, or with input blocks but no `submit`;
+- a message with no `text`, `blocks` or `attachments`.
+
+Like Slack, `block-kit dev` waits 3 seconds for your app to acknowledge, then gives up (see
+[Troubleshooting](#troubleshooting)).
+
+Any other method answers `unknown_method`, and the Activity panel shows the call.
+
+## Options
+
+If your app doesn't listen on port 3000, give its port:
+
+```sh
+npx @nkootstra/block-kit dev --app-port 3001
+```
+
+`--app-port 3001` is short for `--request-url http://localhost:3001/slack/events`, Bolt's default
+path. For any other path or host, pass `--request-url`. You can't pass both.
+
+| Flag               | Environment                                       | Default                              |
+| ------------------ | ------------------------------------------------- | ------------------------------------ |
+| `--port`           |                                                   | `4000`                               |
+| `--host`           |                                                   | `127.0.0.1`                          |
+| `--app-port`       |                                                   | `3000`                               |
+| `--request-url`    | `BLOCK_KIT_REQUEST_URL`, then `SLACK_REQUEST_URL` | `http://localhost:3000/slack/events` |
+| `--signing-secret` | `SLACK_SIGNING_SECRET`                            | `block-kit-dev-secret`               |
+| `--bot-token`      | `SLACK_BOT_TOKEN`                                 | Any `xoxb-` or `xoxp-` token         |
+| `--app-name`       |                                                   | `Your app`                           |
+| `--config`         |                                                   | None                                 |
+
+`--config` reads a JSON file with any of `port`, `host`, `appPort`, `requestUrl`, `signingSecret`,
+`botToken` and `appName`:
+
+```json block-kit-dev.json
+{ "appPort": 3001, "appName": "Deploy bot" }
+```
+
+For each option, a flag wins, then the environment, then the config file, then the default. So if
+your Bolt app's `.env` already sets `SLACK_SIGNING_SECRET`, start `block-kit dev` with the same
+environment and the two agree without a flag. When it starts, `block-kit dev` prints the request
+URL and port it settled on, and where the signing secret came from.
+
+When a bot token is set, the Web API answers any other token with `invalid_auth`, as Slack would.
+`SLACK_BOT_TOKEN` counts, so if it's set to a real token in your shell, start your app with that
+same variable.
+
+The page uses Lato and Roboto Mono, as Slack does, when your project has `@fontsource/lato` and
+`@fontsource/roboto-mono` installed. Without them it uses your system's fonts.
+
+## Troubleshooting
+
+When something goes wrong between `block-kit dev` and your app, a banner at the top of the page
+says what and what to check. The Activity panel keeps the same line on each failed request. The
+banner goes away as soon as a request to your app works again.
+
+| The page says                                   | What happened                                                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Couldn't reach `<url>`. Is your app running?    | Nothing listens at the request URL. Start the app, or point `--app-port` or `--request-url` at it. You don't need to restart `block-kit dev`: the next click works. |
+| Your app didn't answer … within 3 seconds       | Your app took longer than Slack's 3 seconds. Call `ack()` first, then do the slow work. Slack shows the user an error here, and so does `block-kit dev`.            |
+| Your app answered 401 (or 403) … signing secret | Your app rejected the signature. Give both the same secret: `--signing-secret`, or `SLACK_SIGNING_SECRET` for both.                                                 |
+| Your app answered 404 for `<path>`              | Your app has no route there. Bolt listens on `/slack/events`.                                                                                                       |
+| Your app answered 500 …                         | Your app threw. Its own logs have the stack trace.                                                                                                                  |
+| … with a body that isn't JSON                   | A `view_submission` or `block_suggestion` reply has to be JSON or empty.                                                                                            |
+| Lost the connection to block-kit dev            | `block-kit dev` stopped. The page reconnects by itself once it's back, with empty state.                                                                            |
+
+Nothing waits on a failure: a button's spinner stops, and a modal stays open with its submit button
+ready to try again. A slash command that fails also shows Slack's own error, such as
+`/deploy failed with the error "dispatch_failed"`.
+
+Some problems stop `block-kit dev` before the page loads:
+
+| You see                                         | What happened                                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `block-kit dev: can't find react and react-dom` | The page runs on the React your project has installed. Install `react` and `react-dom` (18 or 19) in the project you run `npx` from.                |
+| `block-kit dev: that port is taken`             | Something else listens on port 4000. Pick another with `--port`.                                                                                    |
+| `Forbidden: unexpected Host` in the browser     | You opened the page under a name other than `localhost`, `127.0.0.1` or `[::1]`. Open it at one of those, or pass that name or address as `--host`. |
+
+## Limits
+
+`block-kit dev` is one user in one workspace, with `#general` and the app's DM, so it can't check
+scopes, channel membership or rate limits. It doesn't emulate file uploads, reactions, scheduled
+messages, message shortcuts or the Events API's retries. Everything is kept in memory and is gone
+when you stop it. Test against a real workspace before you ship.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Connecting your app" href="/guides/connecting-your-app" icon="plug">
+    Relay interactions from your own page to your app, without the emulator.
+  </Card>
+  <Card title="Modals" href="/guides/modals" icon="app-window">
+    How the modal stack and `response_action` behave.
+  </Card>
+</CardGroup>

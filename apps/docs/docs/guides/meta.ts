@@ -10,6 +10,7 @@ export default defineMeta({
     "modals",
     "external-data",
     "connecting-your-app",
+    "local-development",
     "mentions-and-resolvers",
     "linking-to-your-app",
     "emoji",

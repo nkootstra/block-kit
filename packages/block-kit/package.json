@@ -28,6 +28,9 @@
     "url": "git+https://github.com/nkootstra/block-kit.git",
     "directory": "packages/block-kit"
   },
+  "bin": {
+    "block-kit": "./dist/cli.js"
+  },
   "files": [
     "dist"
   ],
@@ -70,6 +73,8 @@
     "@types/react-dom": "19.3.0",
     "happy-dom": "21.0.4",
     "jsdom": "31.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tsdown": "0.23.8"
   },
   "peerDependencies": {

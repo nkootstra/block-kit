@@ -294,6 +294,31 @@ expect(payload.view.state.values).toMatchObject({
 | `@nkootstra/block-kit/web-api`    | Resolvers backed by the Slack Web API                       |
 | `@nkootstra/block-kit/testing`    | Tests only: use elements, assert the payloads Slack sends   |
 
+## Developing a Slack app without Slack
+
+`npx @nkootstra/block-kit dev` (the package's `block-kit` command) runs a local Slack stand-in at
+http://localhost:4000. It has a channel, the app's DM and Home tab, and the modal stack. It sends
+`block_actions`, `view_submission`, `view_closed`, `block_suggestion`, slash commands and
+`message`/`app_mention`/`app_home_opened` events to the app's request URL, signed with the signing
+secret. It also answers `auth.test`, `chat.postMessage`/`postEphemeral`/`update`/`delete`,
+`views.open`/`push`/`update`/`publish`, `users.info`, `conversations.info` and `response_url`.
+
+- Defaults: request URL `http://localhost:3000/slack/events`, signing secret
+  `block-kit-dev-secret`, any `xoxb-` token. Change them with `--app-port <n>` (short for
+  `http://localhost:<n>/slack/events`) or `--request-url`, `--signing-secret` and `--bot-token`.
+  The environment variables are `BLOCK_KIT_REQUEST_URL` (or `SLACK_REQUEST_URL`),
+  `SLACK_SIGNING_SECRET` and `SLACK_BOT_TOKEN`. A flag wins, then the environment, then
+  `--config <file>`.
+- When the app is down, slow (over 3 seconds, as in Slack), or answers 401/403 (signing secrets
+  differ) or 404 (wrong path), the page's banner names the cause. It recovers without a restart.
+- The page runs on the project's installed `react` and `react-dom`; without them the command
+  exits with "can't find react and react-dom". It answers only requests addressed to `localhost`,
+  `127.0.0.1`, `[::1]` or its `--host`, and refuses cross-site requests to its Web API.
+- Bolt: `new App({ token, signingSecret, clientOptions: { slackApiUrl: "http://localhost:4000/api/" } })`.
+  Start `block-kit dev` first, because Bolt calls `auth.test` on start.
+- A `trigger_id` works once, for 3 seconds, as in Slack. Call `ack()` before `views.open`.
+- Details: https://docs.block-kit.dev/guides/local-development.md
+
 ## Where to look next
 
 - Every block: https://docs.block-kit.dev/blocks.md

@@ -122,6 +122,14 @@ function toViewOutput(view: ViewLike, state: StateValues, identity: ResolvedIden
 }
 
 /**
+ * A view as Slack stores and echoes it (`views.open`'s `view`, a payload's `view`). Not part of the
+ * package's public API: the `block-kit dev` emulator answers `views.*` with it.
+ */
+export function viewOutput(view: ViewLike, state: StateValues, identity?: PayloadIdentity) {
+  return toViewOutput(view, state, resolveIdentity(identity));
+}
+
+/**
  * A text object as Slack echoes it back: `plain_text` gains `emoji: true` and `mrkdwn` gains
  * `verbatim: false` unless the app set them.
  */
