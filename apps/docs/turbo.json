@@ -3,7 +3,9 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "passThroughEnv": ["GITHUB_TOKEN"]
+      "passThroughEnv": ["GITHUB_TOKEN"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/fixtures/**", "$TURBO_ROOT$/tools/visual/src/**"],
+      "outputs": ["dist/**", "generated/**", "public/fidelity.json"]
     },
     "type-check": {
       "dependsOn": ["^build", "build"]

@@ -1,0 +1,89 @@
+---
+title: Fidelity
+description: How closely @nkootstra/block-kit matches Slack, measured against captures of Slack's own rendering in Block Kit Builder, per block and element, with what isn't covered yet.
+sidebar:
+  label: Fidelity
+  order: 3.8
+seo:
+  title: "How closely the renderer matches Slack"
+  description: "Each block and element Block Kit Builder can show is compared, pixel by pixel and text run by text run, against captures of Slack's Block Kit Builder: in light, dark and mobile, opened and scrolled. See what's covered and what isn't yet."
+search:
+  keywords: [pixel perfect, visual regression, accuracy, block kit builder, screenshot comparison]
+---
+
+`@nkootstra/block-kit` is checked against Slack itself. Each payload in the repository's
+`fixtures/` folder is opened in Slack's Block Kit Builder and its preview captured: the HTML and
+styles Slack drew, in each state the payload can be in. The package's rendering of the same payload
+is then compared with that capture. Every number on this page is generated from those committed
+files when the docs are built.
+
+<Fidelity part="summary" />
+
+## How the comparison works
+
+1. **Capture.** A maintainer opens each payload in Block Kit Builder and saves the preview as a
+   reference: in the light and dark themes, at desktop and the Builder's mobile width, with each
+   menu, date picker or dialog opened, with wide content (charts, tables, carousels) scrolled to its
+   end, and with the pointer or keyboard focus on a control. A lock file records which payload each
+   capture shows and the day it was taken, and the repository's checks fail when a payload changes
+   without a new capture.
+2. **Render.** The comparison renders the same payload with this package in a browser, in the same
+   theme, width and state, replaying the same clicks, scrolls and key presses.
+3. **Compare pixels.** Both are screenshotted and compared pixel by pixel. Each capture's mismatch,
+   the share of pixels that differ, is recorded in a baseline file.
+4. **Compare text.** Every run of text is matched with Slack's and compared by position, width,
+   font and painted colour, which a pixel diff is too coarse to see.
+5. **Hold the line.** Every pull request that touches the package runs the comparison on Linux and
+   fails if any capture's mismatch grows past what the baseline on `main` records by more than the
+   tolerance [below](#where-it-stands), so a fix for one block can't quietly break another. A
+   maintainer can accept a deliberate increase, which the baseline then records.
+
+What Slack does is recorded as well as what it draws: the action payload the Builder's Actions
+Preview shows for a click, and how Slack's preview responds to clicks, keys and focus. Those
+recordings sit next to their payloads, and the summary above counts them.
+
+## Where it stands
+
+The baselines below are what the last comparison on `main` recorded, on Linux, where CI runs it.
+They aren't a pass mark: a capture that doesn't match yet is recorded with its mismatch, so it's
+visible here and can't get worse unnoticed.
+
+<Fidelity part="baseline" />
+
+## Per block and element
+
+Each row counts the payloads that use the type and, per state, how many of the captures they should
+have exist. A payload counts for every type in it, so rows overlap. An opened, scrolled, hover or
+focus state counts only for the type it applies to: a menu opening is the select's, not the divider
+next to it. A dash means the state doesn't apply: modals and Home tabs have no mobile preview in
+the Builder, and a divider can't be opened. **At 0.00%** is how many of the type's captures the
+baseline records with no pixel mismatch, to two decimals.
+
+### Blocks
+
+<Fidelity part="types" kind="block" />
+
+### Elements
+
+<Fidelity part="types" kind="element" />
+
+### Rich text elements
+
+<Fidelity part="types" kind="rich-text" />
+
+## What isn't covered
+
+Hover and focus captures are the newest kind and the furthest behind. Some payloads can't be
+captured at all, because Block Kit Builder refuses them or draws nothing for them, so they're only
+covered by the package's own tests.
+
+<Fidelity part="gaps" />
+
+## Badge
+
+The capture count is also published as a [Shields](https://shields.io) endpoint at
+[`/fidelity.json`](/fidelity.json), generated with this page:
+
+```md
+[![Checked against Slack](https://img.shields.io/endpoint?url=https%3A%2F%2Fdocs.block-kit.dev%2Ffidelity.json)](https://docs.block-kit.dev/fidelity)
+```

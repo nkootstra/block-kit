@@ -19,7 +19,7 @@ import proofDiffDark from "../assets/proof/deploy-approval-dark.diff.png";
 import proofSlackDark from "../assets/proof/deploy-approval-dark.reference.png";
 import { PIXELS } from "../lib/proof";
 import { BLOCKS, blockDocs,
-  copyright, DOCS, GITHUB, INSTALL,
+  copyright, DOCS, FIDELITY, GITHUB, INSTALL,
   LICENSE, NPM, PLAYGROUND, SITE_NAME, description, headline, title } from "../lib/site";
 
 // The social card, rendered by tools/video (`bun run --cwd tools/video render`): an animated GIF
@@ -269,6 +269,10 @@ const structuredData = {
             Each block is checked, pixel by pixel, against a capture of Slack's own rendering. This one
             matches in all of its {PIXELS.toLocaleString("en-US")} pixels, in Slack's light theme and
             its dark one. Drag across it, or show the difference.
+          </p>
+          <p class="section__text">
+            <a href={FIDELITY}>See how closely each block and element matches</a>, and what isn't
+            covered yet.
           </p>
         </div>
         <div class="split__body">

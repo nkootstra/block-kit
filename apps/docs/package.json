@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "blume dev",
-    "build": "blume build && bun scripts/mcp.ts && bun scripts/headers.ts",
+    "dev": "bun scripts/fidelity.ts && blume dev",
+    "build": "bun scripts/fidelity.ts && blume build && bun scripts/mcp.ts && bun scripts/headers.ts",
     "preview": "blume preview",
     "type-check": "blume check && tsc -p worker && tsc -p scripts",
     "validate": "blume validate",

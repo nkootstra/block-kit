@@ -9,5 +9,7 @@ export default defineComponents({
   mdx: {
     // Renders the inline Markdown in descriptions and defaults; see components/TypeTable.astro.
     TypeTable: "./components/TypeTable.astro",
+    // The Fidelity page's numbers, generated from the committed fixtures; see components/Fidelity.astro.
+    Fidelity: "./components/Fidelity.astro",
   },
 });
