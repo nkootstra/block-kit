@@ -33,6 +33,23 @@ export const INSTALL = [
   { manager: "bun", command: `bun add ${PACKAGES}` },
 ];
 
+/** Building a Slack agent: the guide to rendering its messages as its tasks finish. */
+export const AGENT_GUIDE = `${DOCS}/guides/agent-messages`;
+
+/**
+ * For the coding agent wiring the package in: the skill (apps/docs/skills/block-kit, which
+ * `npx skills add` finds in the repository) and the docs' MCP server, as installation.mdx gives them.
+ */
+export const MCP = `${DOCS}/mcp`;
+export const AGENT_SETUP = [
+  { label: "Install the agent skill", command: "npx skills add nkootstra/block-kit" },
+  {
+    label: "Add the docs MCP server (Claude Code)",
+    command: `claude mcp add --transport http block-kit ${MCP}`,
+  },
+];
+export const AGENT_DOCS = `${DOCS}/installation#give-your-coding-agent-the-docs`;
+
 /** Every block with a docs page, by its Block Kit `type`. */
 export const BLOCKS = [
   "actions",

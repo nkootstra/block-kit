@@ -11,6 +11,9 @@ Install: `npm install @nkootstra/block-kit @fontsource/lato @fontsource/roboto-m
 - [Installation](https://docs.block-kit.dev/installation): the package, its stylesheet and fonts
 - [Fidelity](https://docs.block-kit.dev/fidelity): how closely each block and element matches Slack's rendering, and what isn't covered yet
 - [Docs for agents](https://docs.block-kit.dev/llms.txt): the full docs index in this format
+- [Agent messages](https://docs.block-kit.dev/guides/agent-messages): preview a Slack AI agent's plan, task_card and feedback_buttons blocks, updated as its tasks finish
+- [Docs MCP server](https://docs.block-kit.dev/mcp): search the docs and read any page as Markdown (Streamable HTTP); for Claude Code, `claude mcp add --transport http block-kit https://docs.block-kit.dev/mcp`
+- Agent skill: `npx skills add nkootstra/block-kit` installs the package's setup, rules and pitfalls where a coding agent looks for skills
 - [Block Kit playground](https://play.block-kit.dev): paste Block Kit JSON and see it rendered as a message, modal or Home tab, no sign-in
 
 ## Project
