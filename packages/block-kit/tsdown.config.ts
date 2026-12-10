@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
-import { defineConfig } from "tsdown";
+import { dirname, relative, resolve } from "node:path";
+import { defineConfig, type UserConfig } from "tsdown";
 import { collectCss, minifyCss } from "./build/css.ts";
 
 /**
@@ -11,7 +12,8 @@ async function bundleCss(entry: string, out: string): Promise<void> {
   await writeFile(out, `${code}\n`);
 }
 
-export default defineConfig({
+/** The package's entry points, as `exports` lists them. */
+export const library = {
   entry: {
     index: "src/index.ts",
     mrkdwn: "src/parser/index.ts",
@@ -37,4 +39,53 @@ export default defineConfig({
   async onSuccess() {
     await bundleCss("src/styles.css", "dist/styles.css");
   },
-});
+} satisfies UserConfig;
+
+/**
+ * The `block-kit` command (`bin`). Node only; it serves dev-page.js and the library's files from
+ * dist/, and React and the markdown packages from their installs.
+ */
+const cli: UserConfig = {
+  entry: { cli: "src/dev/cli.ts" },
+  format: "esm",
+  platform: "node",
+  fixedExtension: false,
+  dts: false,
+  minify: true,
+  clean: false,
+  banner: "#!/usr/bin/env node",
+};
+
+/** Library sources the page imports, and the bare specifier it loads them by instead. */
+const LIBRARY_ENTRIES: Record<string, string> = {
+  "src/index.ts": "@nkootstra/block-kit",
+  "src/interactivity/transport.ts": "@nkootstra/block-kit/transport",
+};
+
+/**
+ * The page's own code. The components come from dist/index.js and React from the installed react
+ * and react-dom, through the page's import map, so neither is bundled into it.
+ */
+const devPage: UserConfig = {
+  format: "esm",
+  platform: "browser",
+  dts: false,
+  clean: false,
+  minify: true,
+  define: { "process.env.NODE_ENV": JSON.stringify("production") },
+  entry: { "dev-page": "src/dev/ui/main.tsx" },
+  deps: { neverBundle: [/^react(-dom)?(\/|$)/] },
+  plugins: [
+    {
+      name: "block-kit-dev-externals",
+      resolveId(source, importer) {
+        if (!importer || !source.startsWith(".")) return null;
+        const path = relative(process.cwd(), resolve(dirname(importer), source));
+        const entry = LIBRARY_ENTRIES[`${path.replace(/\.tsx?$/, "")}.ts`];
+        return entry ? { id: entry, external: true } : null;
+      },
+    },
+  ],
+};
+
+export default defineConfig([library, cli, devPage]);

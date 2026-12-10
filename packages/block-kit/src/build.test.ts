@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "tsdown";
 import { describe, expect, it } from "vitest";
-import config from "../tsdown.config";
+import { library as config } from "../tsdown.config";
 
 type Banner = (ctx: { format: "es"; fileName: string }) => string | undefined;
 
