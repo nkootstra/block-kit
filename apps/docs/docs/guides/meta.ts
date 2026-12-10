@@ -16,6 +16,7 @@ export default defineMeta({
     "emoji",
     "theming",
     "mrkdwn",
+    "agent-messages",
     "validation",
     "testing",
     "untrusted-input",
