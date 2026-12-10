@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/fidelity.ts && blume dev",
-    "build": "bun scripts/fidelity.ts && blume build && bun scripts/mcp.ts && bun scripts/headers.ts",
+    "build": "bun scripts/fidelity.ts && blume build && bun scripts/mcp.ts && bun scripts/slack-changes-feed.ts && bun scripts/headers.ts",
     "preview": "blume preview",
     "type-check": "blume check && tsc -p worker && tsc -p scripts",
     "validate": "blume validate",
-    "test": "bun test worker components islands"
+    "test": "bun test worker components islands data"
   },
   "dependencies": {
     "@fontsource/lato": "^5.3.1",

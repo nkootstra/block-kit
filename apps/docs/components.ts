@@ -11,5 +11,7 @@ export default defineComponents({
     TypeTable: "./components/TypeTable.astro",
     // The Fidelity page's numbers, generated from the committed fixtures; see components/Fidelity.astro.
     Fidelity: "./components/Fidelity.astro",
+    // The entries of data/slack-changes.ts on /slack-changes; see components/SlackChanges.astro.
+    SlackChanges: "./components/SlackChanges.astro",
   },
 });
