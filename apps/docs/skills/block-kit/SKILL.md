@@ -1,6 +1,6 @@
 ---
 name: block-kit
-description: Render Slack Block Kit JSON in a React app with @nkootstra/block-kit, the way Slack shows it. Use when previewing Slack messages, modals or Home tabs in React, handling their button and input actions in the browser, or setting up the package's stylesheet, fonts, theming or server rendering.
+description: Render Slack Block Kit JSON in a React app with @nkootstra/block-kit, the way Slack shows it. Use when previewing Slack messages, modals or Home tabs in React (including a Slack AI agent's plan, task_card and feedback_buttons blocks), handling their button and input actions in the browser, or setting up the package's stylesheet, fonts, theming or server rendering.
 ---
 
 # Block Kit for React
@@ -323,6 +323,8 @@ secret. It also answers `auth.test`, `chat.postMessage`/`postEphemeral`/`update`
 
 - Every block: https://docs.block-kit.dev/blocks.md
 - Every element: https://docs.block-kit.dev/elements.md
+- A Slack agent's messages (`plan`, `task_card`, `feedback_buttons`), updated as its tasks finish:
+  https://docs.block-kit.dev/guides/agent-messages.md
 - Complete payloads for common messages, modals and Home tabs: https://docs.block-kit.dev/examples.md
 - Slack's limits on blocks, elements and text, which the renderer doesn't enforce:
   https://docs.block-kit.dev/reference/limits.md

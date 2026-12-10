@@ -1,0 +1,184 @@
+---
+title: Preview your Slack agent's messages in React
+sidebar:
+  label: Agent messages
+description: Render the messages a Slack AI agent posts, its plan, task cards and feedback buttons, and update them in React as the agent works.
+seo:
+  title: "Preview Slack agent messages in React"
+  description: "Render a Slack AI agent's plan, task_card and feedback_buttons blocks in React the way Slack shows them, and update the message as each task finishes."
+search:
+  keywords:
+    [ai agent, slack agent, assistant, plan block, task card, feedback buttons, thinking steps]
+---
+
+A Slack agent's messages use blocks an ordinary bot message doesn't: a [`plan`](/blocks/plan) of
+tasks that tick over one by one, a [`task_card`](/blocks/task-card) for a single step, and
+[`feedback_buttons`](/elements/feedback-buttons) under the answer. The package draws all of them the
+way Slack does, so you can see what your agent will post before it reaches a workspace, or show the
+same messages in your own product: a run history, an approval queue, a test harness.
+
+<Preview
+  actions
+  payload={{
+    blocks: [
+      {
+        type: "rich_text",
+        elements: [
+          {
+            type: "rich_text_section",
+            elements: [{ type: "text", text: "Looking into last night's failed deploy." }],
+          },
+        ],
+      },
+      {
+        type: "plan",
+        title: "Investigate the failed deploy",
+        tasks: [
+          {
+            task_id: "task_1",
+            title: "Read the deploy log",
+            status: "complete",
+            output: {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_section",
+                  elements: [{ type: "text", text: "Step 4 of 6 timed out after 300s" }],
+                },
+              ],
+            },
+          },
+          { task_id: "task_2", title: "Compare with the last good run", status: "in_progress" },
+          { task_id: "task_3", title: "Suggest a fix", status: "pending" },
+        ],
+      },
+      {
+        type: "context_actions",
+        elements: [
+          {
+            type: "feedback_buttons",
+            action_id: "feedback",
+            positive_button: {
+              text: { type: "plain_text", text: "Good response" },
+              accessibility_label: "Good response",
+              value: "positive",
+            },
+            negative_button: {
+              text: { type: "plain_text", text: "Bad response" },
+              accessibility_label: "Bad response",
+              value: "negative",
+            },
+          },
+        ],
+      },
+    ],
+  }}
+/>
+
+As in Slack, the plan starts collapsed: open its pill to see each task's output.
+
+## Plan or task card
+
+- **`plan`** groups several tasks under one goal. Its pill shows a spinner while any task is pending
+  or in progress, then a check, or a warning if a task failed.
+- **`task_card`** is one task on its own, for a short step between paragraphs of the answer.
+
+Both take the same task fields (`task_id`, `title`, `status`, and optional `details`, `output` and
+`sources`); the [plan](/blocks/plan#fields) and [task card](/blocks/task-card#fields) pages list them.
+
+## Update the message as the agent works
+
+`<Message>` draws whatever blocks it's given, so a message that changes is a message rendered from
+state. Build the blocks from your agent's tasks and render them again when a task's status changes:
+the in-progress spinner, the finished task's output and the plan's own status follow.
+
+```tsx agent-run.tsx
+import { BlockKitProvider, Message, type MessageProps } from "@nkootstra/block-kit";
+
+type Status = "pending" | "in_progress" | "complete" | "error";
+
+export interface Task {
+  id: string;
+  title: string;
+  status: Status;
+  output?: string;
+}
+
+function richText(text: string) {
+  return {
+    type: "rich_text",
+    elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+  };
+}
+
+/** The agent's message for its tasks as they stand. */
+function agentBlocks(goal: string, tasks: Task[]) {
+  return [
+    {
+      type: "plan",
+      title: goal,
+      tasks: tasks.map((task) => ({
+        task_id: task.id,
+        title: task.title,
+        status: task.status,
+        ...(task.output ? { output: richText(task.output) } : {}),
+      })),
+    },
+    // `plan` is newer than @slack/types, so cast it to the blocks `<Message>` takes.
+  ] as unknown as MessageProps["blocks"];
+}
+
+export function AgentRun({ goal, tasks }: { goal: string; tasks: Task[] }) {
+  return (
+    <BlockKitProvider>
+      <Message app={{ name: "Deploy agent" }} blocks={agentBlocks(goal, tasks)} />
+    </BlockKitProvider>
+  );
+}
+```
+
+Where `tasks` comes from is up to your app: a polling hook, a server-sent event per task, or a
+recorded run you step through in a test. Each render takes the message as it stands, so send Slack
+the same blocks whenever the message changes there.
+
+## Collect feedback
+
+`feedback_buttons` sit in a `context_actions` block under the answer. A pick reaches `onAction`
+like any other action, with the button's `value`:
+
+```tsx
+<BlockKitProvider
+  onAction={(action) => {
+    if (action.action_id === "feedback") recordFeedback(action.value); // "positive" or "negative"
+  }}
+>
+  <Message blocks={blocks} />
+</BlockKitProvider>
+```
+
+The [feedback buttons](/elements/feedback-buttons#interactivity) page shows the whole action, and
+[Handling actions](/guides/interactivity) covers the rest of `onAction`, including the spinner a
+button's block shows while your app answers.
+
+## Let your coding agent build it
+
+If an agent writes this code for you, give it the docs: there's an agent skill for the package, and the
+docs run an MCP server that searches every page. [Give your coding agent the
+docs](/installation#give-your-coding-agent-the-docs) has the commands.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Plan" href="/blocks/plan" icon="list-checks">
+    Every field and status of the plan block.
+  </Card>
+  <Card title="Task card" href="/blocks/task-card" icon="square-check">
+    A single task with its details, output and sources.
+  </Card>
+  <Card title="Feedback buttons" href="/elements/feedback-buttons" icon="thumbs-up">
+    Thumbs up and down under an agent's answer.
+  </Card>
+  <Card title="Handling actions" href="/guides/interactivity" icon="mouse-pointer-click">
+    `onAction`, `state.values` and updating the message.
+  </Card>
+</CardGroup>

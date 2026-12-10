@@ -1,8 +1,31 @@
-# Block Kit for React
+<p align="center">
+  <img src="../apps/site/public/icon.svg" alt="" width="64" height="64" />
+</p>
 
-`@nkootstra/block-kit` renders Slack [Block Kit](https://docs.slack.dev/block-kit/) JSON in React, pixel-for-pixel the way Slack does. Pass it the `blocks` your app sends to `chat.postMessage` or `views.open` and it draws the message, modal or Home tab, with working buttons, menus, date pickers and inputs.
+<h1 align="center">Block Kit for React</h1>
 
-Documentation: **<https://docs.block-kit.dev>**
+<p align="center">
+  <code>@nkootstra/block-kit</code> renders Slack Block Kit JSON in React, pixel-for-pixel the way Slack does.
+</p>
+
+<p align="center">
+  <a href="https://block-kit.dev">Website</a> ·
+  <a href="https://docs.block-kit.dev">Docs</a> ·
+  <a href="https://play.block-kit.dev">Playground</a> ·
+  <a href="https://www.npmjs.com/package/@nkootstra/block-kit">npm</a>
+</p>
+
+[![The Block Kit JSON of a deploy approval message beside the message block-kit draws from it, with a badge saying its pixels match Slack's capture of the same message](../apps/site/public/social/card.png)](https://block-kit.dev/social/card.mp4)
+
+Pass it the [Block Kit](https://docs.slack.dev/block-kit/) `blocks` your app sends to
+`chat.postMessage` or `views.open` and it draws the message, modal or Home tab, with working
+buttons, menus, date pickers and inputs. That includes the blocks a Slack AI agent posts, such as
+`plan` and `task_card`, so you can preview your agent's messages outside Slack.
+
+**Checked against Slack itself.** The rendering is compared, pixel by pixel, against captures of
+Slack's own rendering from Block Kit Builder, in its light and dark themes and in its mobile
+preview. Every pull request that touches rendering runs the comparison.
+[`tools/visual`](../tools/visual/README.md) explains how.
 
 To try it without installing anything, paste your JSON into the [Block Kit playground](https://play.block-kit.dev): it renders the message, modal or Home tab with this package and shows the payload each click sends. No Slack sign-in.
 
@@ -48,6 +71,24 @@ The [installation guide](https://docs.block-kit.dev/installation) lists the rema
 | `@nkootstra/block-kit/server`     | Server only, development tooling: signs and relays interactions, and answers resolver lookups with the bot token |
 | `@nkootstra/block-kit/web-api`    | User, channel, usergroup and profile resolvers backed by the Slack Web API                                       |
 | `@nkootstra/block-kit/testing`    | Tests only: renders blocks or a view, uses its elements, and records the payloads Slack would send               |
+
+## For coding agents
+
+The docs run an MCP server at `https://docs.block-kit.dev/mcp`, and `npx skills add nkootstra/block-kit`
+installs the package's agent skill. [Give your coding agent the docs](https://docs.block-kit.dev/installation#give-your-coding-agent-the-docs)
+has the details.
+
+## Repository layout
+
+| Path                                          | What it is                                                                         |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [`packages/block-kit`](../packages/block-kit) | The published package                                                              |
+| [`apps/docs`](../apps/docs)                   | [docs.block-kit.dev](https://docs.block-kit.dev), and the agent skill              |
+| [`apps/playground`](../apps/playground)       | [play.block-kit.dev](https://play.block-kit.dev)                                   |
+| [`apps/site`](../apps/site)                   | [block-kit.dev](https://block-kit.dev)                                             |
+| [`fixtures`](../fixtures)                     | Block Kit payloads, with the captures of Slack's rendering they're checked against |
+| [`tools/visual`](../tools/visual/README.md)   | Captures Slack's rendering and compares ours against it                            |
+| [`examples`](../examples)                     | Next.js and Vite + Hono apps that keep the bot token on the server                 |
 
 ## Contributing
 
@@ -109,4 +150,4 @@ cd apps/docs && ../../tools/deploy/node_modules/.bin/wrangler deploy
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](../LICENSE). Not affiliated with Slack.

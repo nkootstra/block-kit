@@ -922,6 +922,11 @@ h2 {
   height: 200px;
 }
 
+.log--short {
+  /* One action as five lines of JSON, without the payload around it. */
+  height: 160px;
+}
+
 .log__title {
   display: block;
   margin-bottom: 6px;
@@ -1370,6 +1375,41 @@ h2 {
 
 .section__text code {
   overflow-wrap: anywhere;
+}
+
+/* Setup for coding agents: each command on its own line, scrolling sideways when it's longer than
+   the box, as the install command does. */
+
+.setup {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  /* minmax(0, …), so a long command scrolls inside its box instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.setup__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.setup pre {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font: 13px/1.5 var(--font-mono);
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+.setup pre:focus-visible {
+  outline-offset: 2px;
 }
 
 /* Closing call to action */

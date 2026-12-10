@@ -105,6 +105,12 @@ claude mcp add --transport http block-kit https://docs.block-kit.dev/mcp
 
 Other agents take the same URL as a Streamable HTTP server. Agents that don't use MCP can read [`llms.txt`](/llms.txt), which lists every page's Markdown copy.
 
+There's also an [agent skill](https://github.com/nkootstra/block-kit/blob/main/apps/docs/skills/block-kit/SKILL.md): the setup, the rules (such as keeping the bot token on the server) and the mistakes to avoid, which a coding agent loads when a task involves Block Kit in React. To install it where your agent looks for skills:
+
+```sh
+npx skills add nkootstra/block-kit
+```
+
 ## Next steps
 
 <CardGroup cols={2}>

@@ -4,6 +4,7 @@ import { Font, getImage } from "astro:assets";
 import "@nkootstra/block-kit/styles.css";
 import "../styles/site.css";
 import ActionDemo from "../islands/ActionDemo";
+import AgentAnswer from "../islands/AgentAnswer";
 import AgentDemo from "../islands/AgentDemo";
 import CompareDemo, { type ProofSet } from "../islands/CompareDemo";
 // `bun run compare -- message/deploy-approval --scale=2`: Slack's capture, ours and their pixel diff,
@@ -18,7 +19,7 @@ import proofOursDark from "../assets/proof/deploy-approval-dark.actual.png";
 import proofDiffDark from "../assets/proof/deploy-approval-dark.diff.png";
 import proofSlackDark from "../assets/proof/deploy-approval-dark.reference.png";
 import { PIXELS } from "../lib/proof";
-import { BLOCKS, blockDocs,
+import { AGENT_DOCS, AGENT_GUIDE, AGENT_SETUP, BLOCKS, blockDocs,
   copyright, DOCS, FIDELITY, GITHUB, INSTALL,
   LICENSE, NPM, PLAYGROUND, SITE_NAME, description, headline, title } from "../lib/site";
 
@@ -198,7 +199,8 @@ const structuredData = {
           </p>
           <p class="lede lede--second">
             Block Kit Builder only runs inside Slack. This is for everywhere else: an admin panel, a
-            template gallery, an approval queue, a test harness for your bot.
+            template gallery, an approval queue, a test harness for your bot, a preview of what your
+            AI agent will post.
           </p>
 
           <div class="actions">
@@ -248,6 +250,24 @@ const structuredData = {
         </div>
       </div>
 
+      <section id="agents" class="column split" aria-labelledby="agents-title">
+        <div class="split__text">
+          <h2 id="agents-title">Build your Slack agent's UI</h2>
+          <p class="section__text">
+            Slack's agent blocks render the way Slack draws them: the <code>plan</code> above with its
+            spinner, a <code>task_card</code> for a single step, and the feedback buttons under an
+            answer. Render the message from your agent's state and it updates as each task finishes,
+            so you see what your agent will post before it reaches a workspace.
+          </p>
+          <p class="next">
+            <a href={AGENT_GUIDE}>Read the agent messages guide <span aria-hidden="true">→</span></a>
+          </p>
+        </div>
+        <div class="split__body">
+          <AgentAnswer client:load />
+        </div>
+      </section>
+
       <section id="interactive" class="column split" aria-labelledby="interactive-title">
         <div class="split__text">
           <h2 id="interactive-title">Buttons that work</h2>
@@ -296,6 +316,31 @@ const structuredData = {
                   <span set:html={type.replaceAll("_", "_<wbr>")} />
                   <span class="blocks__arrow" aria-hidden="true">→</span>
                 </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="coding-agents" class="column split" aria-labelledby="coding-agents-title">
+        <div class="split__text">
+          <h2 id="coding-agents-title">Hand it to your coding agent</h2>
+          <p class="section__text">
+            The agent skill teaches a coding agent the package's setup, its rules (the bot token
+            stays on the server) and the mistakes to avoid. The docs' MCP server lets it search every
+            page and read it as Markdown.
+          </p>
+          <p class="next">
+            <a href={AGENT_DOCS}>Set up other agents <span aria-hidden="true">→</span></a>
+            <span class="next__hint">or read <a href={`${DOCS}/llms.txt`}>llms.txt</a></span>
+          </p>
+        </div>
+        <ul class="setup split__body">
+          {
+            AGENT_SETUP.map(({ label, command }) => (
+              <li>
+                <span class="setup__label">{label}</span>
+                <pre tabindex="0" role="region" aria-label={label}><code>{command}</code></pre>
               </li>
             ))
           }
