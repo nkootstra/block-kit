@@ -72,6 +72,24 @@ The [installation guide](https://docs.block-kit.dev/installation) lists the rema
 | `@nkootstra/block-kit/web-api`    | User, channel, usergroup and profile resolvers backed by the Slack Web API                                       |
 | `@nkootstra/block-kit/testing`    | Tests only: renders blocks or a view, uses its elements, and records the payloads Slack would send               |
 
+## Develop your Slack app without Slack
+
+```sh
+npx @nkootstra/block-kit dev
+```
+
+This starts a local stand-in for Slack at http://localhost:4000: a channel, your app's DM and Home
+tab, and its modals, drawn with this package. Clicks, modal submits, slash commands and messages go
+to your app's request URL (`http://localhost:3000/slack/events` by default), signed the way Slack
+signs them. Your app's Web API calls (`chat.postMessage`, `views.open`, `respond()`, ...) show up on
+the page. You don't need a workspace, a tunnel or a real bot token.
+
+For Bolt, set `signingSecret: "block-kit-dev-secret"`, use any `xoxb-` token and pass
+`clientOptions: { slackApiUrl: "http://localhost:4000/api/" }`. If your app isn't on port 3000, pass
+`--app-port`. The
+[guide](https://docs.block-kit.dev/guides/local-development) lists the methods it emulates and its
+options.
+
 ## For coding agents
 
 The docs run an MCP server at `https://docs.block-kit.dev/mcp`, and `npx skills add nkootstra/block-kit`
