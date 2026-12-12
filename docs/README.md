@@ -15,6 +15,10 @@
   <a href="https://www.npmjs.com/package/@nkootstra/block-kit">npm</a>
 </p>
 
+<p align="center">
+  <a href="https://docs.block-kit.dev/fidelity"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fdocs.block-kit.dev%2Ffidelity.json" alt="Checked against Slack" /></a>
+</p>
+
 [![The Block Kit JSON of a deploy approval message beside the message block-kit draws from it, with a badge saying its pixels match Slack's capture of the same message](../apps/site/public/social/card.png)](https://block-kit.dev/social/card.mp4)
 
 Pass it the [Block Kit](https://docs.slack.dev/block-kit/) `blocks` your app sends to
