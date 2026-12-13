@@ -228,9 +228,17 @@ function addModalScrollbar(html: string): string {
   return html.replace("</style>", `${css}\n</style>`);
 }
 
-/** Slack's `.dataTableBlockContainer` scrollbar rules, idle: an 8px track, its thumb hidden. */
+/**
+ * Slack's `.dataTableBlockContainer` scrollbar rules, idle: an 8px track, its thumb hidden. Since
+ * December 2026 the Builder hashes its CSS module classes (`JT5Zfy`), so the scroller is also found
+ * as the element wrapping the table itself (`<div id="data-table-…" role="table">`). The match relies
+ * on the attribute order snapshot.js writes (`class` first on the scroller, then `id` before `role` on
+ * the table), so a change there has to change this pattern too.
+ */
 function addDataTableScrollbar(html: string): string {
-  const scroller = html.match(/class="(dataTableBlockContainer__[\w-]+)/)?.[1];
+  const scroller =
+    html.match(/class="(dataTableBlockContainer__[\w-]+)/)?.[1] ??
+    html.match(/<div class="([\w-]+)"[^>]*><div id="data-table-[^"]*" role="table"/)?.[1];
   if (!scroller) return html;
   const rule = `.${scroller}::-webkit-scrollbar{`;
   if (html.includes(rule)) return html;
