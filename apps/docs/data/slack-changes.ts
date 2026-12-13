@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-13-button-focus-corners",
+    date: "2026-12-13",
+    area: "button, overflow",
+    kind: "visual",
+    title: "Focused buttons keep their corners",
+    description:
+      "A `button` or `overflow` menu button with keyboard focus keeps its 4px corners instead of rounding them to 8px.",
+    before: "8px",
+    after: "4px",
+    note: "Block Kit Builder showed 8px on 6 December 2026 and 4px on 13 December 2026. A file input's button and a confirm dialog's Cancel button still round to 8px.",
+    prs: [pr(525)],
+  },
+  {
     id: "2026-12-13-message-header-spacing",
     date: "2026-12-13",
     area: "message",

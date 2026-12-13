@@ -551,19 +551,24 @@ a.sbk-mention {
   box-shadow: var(--sbk-focus-shadow);
 }
 
-/* Slack marks a keyboard-focused button `c-button--focus-visible`. On an outline button that also
-   rounds it to 8px and makes its 1px border transparent, so the ring stands in for the border
-   (catalog/actions/button@focus-button-1, section/overflow@focus-overflow-1,
-   contexts/file_input/modal-input@focus-file-1), a confirm dialog's Cancel button too
-   (extra/actions/more-elements@confirm-focus-tab-2). Filled buttons keep their corners. */
+/* Slack marks a keyboard-focused button `c-button--focus-visible`. On an outline button that makes
+   its 1px border transparent, so the ring stands in for the border. A block's button and overflow
+   keep their corners (catalog/actions/button@focus-button-1, section/overflow@focus-overflow-1;
+   rounded to 8px until December 2026); a file input's button and a confirm dialog's Cancel button
+   round to 8px (contexts/file_input/modal-input@focus-file-1,
+   extra/actions/more-elements@confirm-focus-tab-2). Filled buttons keep their corners. */
 .sbk-button:not(.sbk-button--primary, .sbk-button--danger):focus-visible,
 .sbk-confirm__button--deny:focus-visible,
 .sbk-overflow__button:focus-visible,
 .sbk-file-input__button:focus-visible {
   border-color: transparent;
-  border-radius: 8px;
   /* Paint the fill under the transparent border, as Slack's does, or the ring shows through it. */
   background-clip: border-box;
+}
+
+.sbk-confirm__button--deny:focus-visible,
+.sbk-file-input__button:focus-visible {
+  border-radius: 8px;
 }
 
 /* Forced-colours mode drops the box-shadow ring; an outline in the system colour shows focus. */

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "./Button";
 import { clickAsync } from "./test-utils";
+import { cssRule } from "../cssRule";
 
 afterEach(cleanup);
 
@@ -178,5 +179,24 @@ describe("<Button>", () => {
       expect(document.activeElement).toBe(button);
       expect(onAction).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("focused button styles", () => {
+  const OUTLINE_FOCUS =
+    ".sbk-button:not(.sbk-button--primary, .sbk-button--danger):focus-visible,\n.sbk-confirm__button--deny:focus-visible,\n.sbk-overflow__button:focus-visible,\n.sbk-file-input__button:focus-visible";
+
+  it("lets a focused button or overflow keep its corners, as Slack does", () => {
+    const rule = cssRule("base.css", OUTLINE_FOCUS);
+    expect(rule).toContain("border-color: transparent");
+    expect(rule).not.toContain("border-radius");
+  });
+
+  it("still rounds a focused file input's button and a confirm dialog's Cancel button to 8px", () => {
+    const rule = cssRule(
+      "base.css",
+      ".sbk-confirm__button--deny:focus-visible,\n.sbk-file-input__button:focus-visible",
+    );
+    expect(rule).toContain("border-radius: 8px");
   });
 });
