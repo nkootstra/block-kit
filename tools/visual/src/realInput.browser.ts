@@ -400,18 +400,28 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
 
   it("finds a member or channel by the placeholder import.ts gives it, by its Slack ID", async () => {
     // import.ts numbers channels by ID, lowest first: Green's C0000003 is channel-one.
-    const ids = { Red: "C0000009", Green: "C0000003", Blue: "C0000005" };
+    // Each option's label carries its ID in data-qa, as Slack's do; the page reads them from
+    // window.sbkIds, set below.
     const channels = BUILDER.replace(
       `options.map((o) => '<div role="option">' + o + "</div>")`,
-      `options.map((o) => '<div role="option"><span data-qa="' + ${JSON.stringify(ids)}[o] + '">' + o + "</span></div>")`,
+      `options.map((o) => '<div role="option"><span data-qa="' + window.sbkIds[o] + '">' + o + "</span></div>")`,
     );
-    const { page, output } = await capture(channels, [
-      {
-        name: "catalog/actions/colours@pick",
-        payload: {},
-        steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-two" } }],
-      },
-    ]);
+    const ids = { Red: "C0000009", Green: "C0000003", Blue: "C0000005" };
+    const { page, output } = await capture(
+      channels,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-two" } }],
+        },
+      ],
+      {},
+      (p) =>
+        p.evaluate((map) => {
+          (window as unknown as { sbkIds: Record<string, string> }).sbkIds = map;
+        }, ids),
+    );
     expect(output.references["catalog/actions/colours@pick"]).toContain(">Blue</div>");
     await page.close();
   });
