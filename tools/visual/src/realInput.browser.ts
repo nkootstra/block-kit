@@ -4,7 +4,6 @@
 // downloaded capture file. A stand-in page plays the Builder, and Playwright's real pointer and
 // keyboard play the person following `sbkCaptureWaiting`, as the maintainer does in the Builder.
 // Our side runs on the interaction harness.
-import { calendarDayName } from "./states";
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -366,6 +365,26 @@ describe("capture.js holding real input", () => {
   });
 });
 
+/**
+ * The stand-in Builder with each option's label carrying a Slack ID in data-qa, as Slack's do, and
+ * the signed-in member marked "(you)". `labelOptions` gives the page its IDs, by option.
+ */
+const LABELLED = BUILDER.replace(
+  `options.map((o) => '<div role="option">' + o + "</div>")`,
+  `options.map((o) => '<div role="option"><span data-qa="' + window.sbkIds[o] + '">' + o + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
+);
+const labelOptions =
+  (ids: Record<string, string>, you?: string) =>
+  (page: Page): Promise<void> =>
+    page.evaluate(
+      ([map, me]) => {
+        const w = window as unknown as Record<string, unknown>;
+        w.sbkIds = map;
+        w.sbkYou = me;
+      },
+      [ids, you] as const,
+    );
+
 describe("capture.js performing a fixture-specific interaction from its steps", () => {
   it("runs the steps with real input instead of waiting for a person, then snapshots", async () => {
     const { page, output, seen } = await capture(BUILDER, [
@@ -399,44 +418,47 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
     await page.close();
   });
 
-  it("finds a member or channel by the placeholder import.ts gives it, by its Slack ID", async () => {
-    // import.ts numbers channels by ID, lowest first: Green's C0000003 is channel-one.
-    // Each option's label carries its ID in data-qa, as Slack's do; the page reads them from
-    // window.sbkIds, set below.
-    const channels = BUILDER.replace(
-      `options.map((o) => '<div role="option">' + o + "</div>")`,
-      `options.map((o) => '<div role="option"><span data-qa="' + window.sbkIds[o] + '">' + o + "</span></div>")`,
-    );
-    const ids = { Red: "C0000009", Green: "C0000003", Blue: "C0000005" };
+  it("finds a channel by the placeholder import.ts gives it, ranking the options' Slack IDs", async () => {
+    // import.ts numbers channels by ID, lowest first: Green's C0000003 is channel-one, though
+    // Green is the list's second option.
     const { page, output } = await capture(
-      channels,
+      LABELLED,
       [
         {
           name: "catalog/actions/colours@pick",
           payload: {},
-          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-two" } }],
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-one" } }],
         },
       ],
       {},
-      (p) =>
-        p.evaluate((map) => {
-          (window as unknown as { sbkIds: Record<string, string> }).sbkIds = map;
-        }, ids),
+      labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" }),
     );
-    expect(output.references["catalog/actions/colours@pick"]).toContain(">Blue</div>");
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("finds the signed-in member as User One, whatever its Slack ID", async () => {
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "User One" } }],
+        },
+      ],
+      {},
+      labelOptions({ Red: "U0000002", Green: "U0000009", Blue: "U0000005" }, "Green"),
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
     await page.close();
   });
 
   it("ranks members and channels across the run, as import.ts does, not within one list", async () => {
     // An earlier reference showed C0000001, which this list leaves out (a filtered select): across
     // the run it is channel-one, so Green's C0000003 is channel-two, not Blue's C0000005.
-    const channels = BUILDER.replace(
-      `options.map((o) => '<div role="option">' + o + "</div>")`,
-      `options.map((o) => '<div role="option"><span data-qa="' + window.sbkIds[o] + '">' + o + "</span></div>")`,
-    );
-    const ids = { Red: "C0000009", Green: "C0000003", Blue: "C0000005" };
     const { page, output } = await capture(
-      channels,
+      LABELLED,
       [
         { name: "catalog/actions/colours", payload: {} },
         {
@@ -446,9 +468,9 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
         },
       ],
       {},
-      (p) =>
-        p.evaluate((map) => {
-          (window as unknown as { sbkIds: Record<string, string> }).sbkIds = map;
+      async (p) => {
+        await labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" })(p);
+        await p.evaluate(() => {
           const seen = document.createElement("span");
           seen.className = "c-token";
           seen.dataset.qa = "C0000001";
@@ -462,17 +484,16 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
             seen.remove();
             return first && capture({ ...opts, items: opts.items.slice(1) });
           };
-        }, ids),
+        });
+      },
     );
     expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
     await page.close();
   });
 
-  it("clicks a calendar day named relative to today when the step runs", async () => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const name = `${tomorrow.toLocaleString("en-US", { weekday: "long" })}, ${calendarDayName(tomorrow)}`;
-    const { page, seen } = await capture(
+  it("clicks the calendar day named relative to the page's today, across a year end", async () => {
+    // Slack names a day button "Friday, January 1st, 2027"; today is New Year's Eve here.
+    const { page } = await capture(
       BUILDER,
       [
         {
@@ -482,15 +503,22 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
         },
       ],
       {},
-      (p) =>
-        p.evaluate((label) => {
-          const day = document.createElement("button");
-          day.setAttribute("aria-label", label);
-          day.textContent = "14";
-          document.querySelector(".p-bkb_preview__message")!.append(day);
-        }, name),
+      async (p) => {
+        await p.clock.setFixedTime(new Date(2026, 11, 31, 15, 0));
+        await p.evaluate(() => {
+          for (const label of ["Thursday, December 31st, 2026", "Friday, January 1st, 2027"]) {
+            const day = document.createElement("button");
+            day.setAttribute("aria-label", label);
+            day.textContent = label.split(" ")[2]!;
+            day.addEventListener("click", () => (document.body.dataset.picked = label));
+            document.querySelector(".p-bkb_preview__message")!.append(day);
+          }
+        });
+      },
     );
-    expect(seen.filter((s) => s.do === "click")).toHaveLength(1);
+    expect(await page.evaluate(() => document.body.dataset.picked)).toBe(
+      "Friday, January 1st, 2027",
+    );
     await page.close();
   });
 });
