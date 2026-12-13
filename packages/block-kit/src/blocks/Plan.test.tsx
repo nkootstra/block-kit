@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Json } from "../types";
 import { Plan } from "./Plan";
+import { cssRule } from "../cssRule";
 
 /** Plan's block prop is narrowed beyond `Json`; tests build plain JSON fixtures and cast in. */
 function asPlanBlock(value: object): ComponentProps<typeof Plan>["block"] {
@@ -279,5 +280,31 @@ describe("expanded tasks", () => {
       task.focus();
       expect(document.activeElement).toBe(task);
     }
+  });
+});
+
+describe("plan and task card styles", () => {
+  it("keeps a focused pill's 12px corners, as Slack does", () => {
+    expect(cssRule("blocks/Plan.css", ".sbk-plan__pill")).toContain("border-radius: 12px");
+    expect(cssRule("blocks/Plan.css", ".sbk-plan__pill:focus-visible")).not.toContain(
+      "border-radius",
+    );
+    expect(cssRule("blocks/TaskCard.css", ".sbk-task-card__pill")).toContain("border-radius: 12px");
+    expect(cssRule("blocks/TaskCard.css", ".sbk-task-card__pill:focus-visible")).not.toContain(
+      "border-radius",
+    );
+  });
+
+  it("leaves a running title as plain text until the shimmer animates", () => {
+    const title = cssRule(
+      "blocks/Plan.css",
+      ".sbk-plan__pill-title--running,\n.sbk-task-card__pill-title--running",
+    );
+    expect(title).toContain("background-clip: text");
+    expect(title).not.toContain("text-fill-color");
+    // The keyframes' first frame: the animation is what hides the text's own fill.
+    expect(cssRule("blocks/Plan.css", "@keyframes sbk-shimmer")).toContain(
+      "-webkit-text-fill-color: transparent",
+    );
   });
 });
