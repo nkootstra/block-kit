@@ -42,12 +42,12 @@
 .sbk-message__sender {
   /* Slack's dark theme sets the app name lighter (#f8f8f8) than the message text (#d1d2d3). */
   color: var(--sbk-text);
-  margin-right: 5px;
+  margin-right: 4px;
   font-weight: 900;
 }
 
 .sbk-message__badge {
-  margin-right: 5px;
+  margin-right: 4px;
   padding: 1px 3px;
   border-radius: 2px;
   font-size: 10px;
@@ -58,7 +58,7 @@
 }
 
 .sbk-message__time {
-  margin-right: 5px;
+  margin-right: 4px;
   font-size: 12px;
   line-height: 12px;
   color: var(--sbk-text-sec);

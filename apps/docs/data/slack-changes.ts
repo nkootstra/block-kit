@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-13-message-header-spacing",
+    date: "2026-12-13",
+    area: "message",
+    kind: "visual",
+    title: "Tighter spacing in the message header",
+    description:
+      "Slack leaves 4px after the app name, the APP badge and the timestamp above a message, so the timestamp sits 1px closer to the name.",
+    before: "5px",
+    after: "4px",
+    note: "Block Kit Builder showed 5px on 6 December 2026 and 4px on 13 December 2026.",
+    prs: [pr(518)],
+  },
+  {
     id: "2026-12-06-dark-app-name-and-modal-title",
     date: "2026-12-06",
     area: "message, modal",
