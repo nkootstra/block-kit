@@ -55,7 +55,7 @@ export const slackChanges: SlackChange[] = [
     kind: "visual",
     title: "Taller lines in confirmation dialogs",
     description:
-      "Slack sets a \`confirm\` dialog's text on 22.5px lines, so the dialog grows by half a pixel per line.",
+      "Slack sets a `confirm` dialog's text on 22.5px lines, so the dialog grows by half a pixel per line.",
     before: "22px",
     after: "22.5px",
     note: "Block Kit Builder showed 22px on 6 December 2026 and 22.5px on 13 December 2026.",
