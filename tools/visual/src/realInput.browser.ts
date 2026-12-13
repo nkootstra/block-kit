@@ -196,6 +196,26 @@ const frozenStyle = (html: string, ref: string) =>
   new RegExp(`<[a-z]+ [^>]*data-ref="${ref}"[^>]*>`).exec(html)?.[0] ?? "";
 
 describe("capture.js holding real input", () => {
+  it("closes a list an earlier item left open before a rest capture", async () => {
+    // Fidelity multi-selects were captured at rest with the list still open.
+    const { page, output } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button", payload: {} }],
+      {},
+      async (p) => {
+        await p.evaluate(() =>
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") document.querySelector(".ReactModalPortal")?.remove();
+          }),
+        );
+        await p.locator('[role="combobox"]').click();
+        await p.mouse.move(890, 590);
+      },
+    );
+    expect(output.references["catalog/actions/button"]).not.toContain('role="listbox"');
+    await page.close();
+  });
+
   it("moves the pointer off the preview before a rest capture", async () => {
     // A pointer left on the preview by an earlier item hovers it: the Builder then draws its block
     // chrome (a drag handle and a shadowed card), here the buttons' hover border.
