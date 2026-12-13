@@ -69,7 +69,12 @@ export const INTERACTIONS: Record<string, Step[]> = {
   "catalog/image/title@hidden": [{ click: "expand-1" }],
   "catalog/image/no-title@hidden": [{ click: "expand-1" }],
   "catalog/callout/callout@hidden": [{ click: "expand-1" }],
-  "catalog/callout/callout@menu": [{ hover: "menu-1" }, { click: "menu-1" }],
+  // Slack draws the image's More actions only while the image is hovered.
+  "catalog/callout/callout@menu": [
+    { hover: { role: "group", name: "Image" } },
+    { hover: "menu-1" },
+    { click: "menu-1" },
+  ],
   "catalog/card-and-carousel/carousel@scrolled": [{ click: "arrow-2" }],
   // The table's own More actions, in its header (not the message toolbar's `menu`), shown on hover.
   "catalog/table/basic-data-table@menu": [
