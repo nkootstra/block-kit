@@ -2,8 +2,9 @@
   margin: 0;
 }
 
+/* Slack's `c-label`: 22.5px lines since December 2026 (22px before). */
 .sbk-input__label {
-  font: 700 15px / 22px var(--sbk-font);
+  font: 700 15px / 22.5px var(--sbk-font);
   color: var(--sbk-text-body);
   margin-bottom: 8px;
 }
