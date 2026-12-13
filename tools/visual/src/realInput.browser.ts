@@ -385,6 +385,36 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
     expect(output.behaviour).toEqual({});
     await page.close();
   });
+
+  it("moves the pointer off the preview after the steps, unless they end on a hover", async () => {
+    const { page, seen } = await capture(BUILDER, [
+      { name: "catalog/actions/colours@pick", payload: {}, steps: [{ click: "button-1" }] },
+      { name: "catalog/actions/colours@over", payload: {}, steps: [{ hover: "button-1" }] },
+    ]);
+    const pick = seen.filter((s) => s.name === "catalog/actions/colours@pick").map((s) => s.do);
+    expect(pick).toEqual(["click", "move-away"]);
+    const over = seen.filter((s) => s.name === "catalog/actions/colours@over").map((s) => s.do);
+    expect(over).not.toContain("move-away");
+    await page.close();
+  });
+
+  it("finds a member or channel by the placeholder import.ts gives it, by its Slack ID", async () => {
+    // import.ts numbers channels by ID, lowest first: Green's C0000003 is channel-one.
+    const ids = { Red: "C0000009", Green: "C0000003", Blue: "C0000005" };
+    const channels = BUILDER.replace(
+      `options.map((o) => '<div role="option">' + o + "</div>")`,
+      `options.map((o) => '<div role="option"><span data-qa="' + ${JSON.stringify(ids)}[o] + '">' + o + "</span></div>")`,
+    );
+    const { page, output } = await capture(channels, [
+      {
+        name: "catalog/actions/colours@pick",
+        payload: {},
+        steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-two" } }],
+      },
+    ]);
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Blue</div>");
+    await page.close();
+  });
 });
 
 describe("capture.js running a behaviour probe", () => {

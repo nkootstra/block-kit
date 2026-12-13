@@ -1015,11 +1015,59 @@ async ({
   // A probe step's target: a control address, or `{ role, name }` anywhere in the preview and its
   // open layers (an option in an open list).
   const LAYERS = ".ReactModalPortal";
+  // A member or channel named by the placeholder import.ts gives it (redact.ts): "channel-one",
+  // "User Two". import.ts numbers them by Slack ID, lowest first, the signed-in member ("(you)")
+  // first, so an open list's option is found by ranking its options' IDs (the label's data-qa) the
+  // same way: a step can name it without the workspace's own name.
+  // As redact.ts ORDINALS.
+  const ORDINALS = [
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
+    "Twenty",
+  ];
+  const PLACEHOLDER = /^(?:channel-([a-z]+)|User ([A-Z][a-z]+))$/;
+  const byPlaceholder = (name) => {
+    const m = PLACEHOLDER.exec(name);
+    if (!m) return undefined;
+    const ordinal = m[1] ? m[1][0].toUpperCase() + m[1].slice(1) : m[2];
+    const n = ORDINALS.indexOf(ordinal);
+    const kind = m[1] ? /^C0/ : /^(?:[UW]0|USLACK)/;
+    const options = [...doc.querySelectorAll(`${LAYERS} [role="option"]`)]
+      .filter((el) => el.getClientRects().length > 0)
+      .map((el) => ({
+        el,
+        id: [...el.querySelectorAll("[data-qa]")]
+          .map((e) => e.getAttribute("data-qa"))
+          .find((id) => kind.test(id)),
+        self: /\(you\)/.test(el.textContent ?? ""),
+      }))
+      .filter((o) => o.id)
+      .toSorted((a, b) => Number(b.self) - Number(a.self) || (a.id < b.id ? -1 : 1));
+    return n < 0 ? undefined : options[n]?.el;
+  };
   const resolveStep = (spec) => {
     if (typeof spec === "string") {
       const t = target(spec);
       return t ? controls(preview(), t.kind)[t.index - 1] : undefined;
     }
+    if (spec.role === "option" && PLACEHOLDER.test(spec.name)) return byPlaceholder(spec.name);
     const scopes = [preview(), ...doc.querySelectorAll(LAYERS)].filter(Boolean);
     const text = (el) =>
       (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
@@ -1567,6 +1615,15 @@ async ({
           const el = hovered;
           held = { input: "hover", target: describe(last.hover) };
           holds = () => hovers(el);
+        } else if (preview()?.matches(":hover")) {
+          // A click leaves the pointer where it clicked, which can show a tooltip or the Builder's
+          // block chrome (an image's own actions over it) that a reference doesn't show.
+          await ask(
+            name,
+            { do: "move-away", target: "preview" },
+            () => !preview().matches(":hover"),
+          );
+          await sleep(Math.min(600, settle || 1));
         }
       } else if (want.interaction) {
         win.sbkCaptureReady = false;
