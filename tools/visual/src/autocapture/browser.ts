@@ -84,14 +84,29 @@ export async function launch(profile: string): Promise<{ context: BrowserContext
   return { context, page };
 }
 
+/**
+ * Where the Builder's editor is when `url` is another Builder page: signed in, Slack opens its
+ * templates gallery (`/block-kit-builder/<team>/templates`), which has no JSON editor. The editor
+ * is `/block-kit-builder/<team>/builder`, with the payload in the hash (one divider, so the preview
+ * renders). Undefined on the editor itself, outside the Builder, or before the team is known.
+ */
+export function editorUrl(url: string): string | undefined {
+  if (!isBuilderUrl(url)) return undefined;
+  const { pathname } = new URL(url);
+  const team = /block-kit-builder\/(T[A-Z0-9]+)/.exec(pathname)?.[1];
+  if (!team || /block-kit-builder\/T[A-Z0-9]+\/builder(\/|$)/.test(pathname)) return undefined;
+  const hash = encodeURIComponent(JSON.stringify({ blocks: [{ type: "divider" }] }));
+  return `https://app.slack.com/block-kit-builder/${team}/builder#${hash}`;
+}
+
 const PREVIEWS = ".p-bkb_preview__message, .p-bkb_preview_modal, .p-bkb_app_home";
 
 /**
  * Opens the Builder and waits until it shows its preview with the scripts in place. The first run
  * has no Slack session and Slack sends the window to its sign-in pages: until the window is back on
  * the Builder (Slack returns there after signing in) the runner only reads the window's URL, so it
- * never reloads, navigates or runs anything in a page the owner is typing into. It waits up to
- * `timeout`.
+ * never reloads, navigates or runs anything in a page the owner is typing into. On the Builder it
+ * opens the editor when Slack shows the templates gallery instead. It waits up to `timeout`.
  */
 export async function openBuilder(page: Page, timeout: number, log = console.log): Promise<void> {
   await page.goto(BUILDER_URL);
@@ -114,11 +129,15 @@ export async function waitForBuilder(
         .evaluate(
           (selector) =>
             typeof (window as unknown as { sbkCapture?: unknown }).sbkCapture === "function" &&
+            !!document.querySelector(".CodeMirror") &&
             !!document.querySelector(selector),
           PREVIEWS,
         )
         .catch(() => false));
     if (ready) return;
+    // On the Builder but not its editor (the templates gallery): open the editor.
+    const editor = editorUrl(page.url());
+    if (editor) await page.goto(editor).catch(() => {});
     if (Date.now() - t0 > timeout)
       throw new Error(`Block Kit Builder didn't open within ${Math.round(timeout / 60_000)} min`);
     if (!asked && !isBuilderUrl(page.url())) {

@@ -24,6 +24,7 @@ const BUILDER = `<!doctype html><html><head><style>
   .c-button:focus { outline: none; }
   .c-button:focus-visible { box-shadow: rgb(18, 100, 163) 0px 0px 0px 2px; }
 </style></head><body>
+  <div class="CodeMirror"></div>
   <div class="p-bkb_preview__message" style="width:512px;padding:20px">
     <button class="c-button" type="button">Approve</button>
     <button class="c-button" type="button">Deny</button>
@@ -58,7 +59,7 @@ const refuse = async (instruction: string) => {
 };
 
 describe("waitForBuilder", () => {
-  it("leaves a sign-in page alone while the owner types, and goes on once the Builder opens", async () => {
+  it("leaves a sign-in page alone while the owner types, then opens the Builder's editor", async () => {
     const context = await browser.newContext({ bypassCSP: true });
     await context.addInitScript({ content: await initScript() });
     await context.route("https://app.slack.com/**", (route) =>
@@ -66,7 +67,9 @@ describe("waitForBuilder", () => {
         contentType: "text/html",
         body: route.request().url().includes("workspace-signin")
           ? '<input id="workspace" placeholder="your-workspace">'
-          : BUILDER,
+          : route.request().url().includes("/templates")
+            ? '<div class="p-bkb_preview__message">a template</div>'
+            : BUILDER,
       }),
     );
     const page = await context.newPage();
@@ -82,10 +85,11 @@ describe("waitForBuilder", () => {
     expect(await page.inputValue("#workspace")).toBe("example-workspace");
     expect(navigations).toBe(0);
     expect(await page.evaluate(() => "sbkCapture" in window)).toBe(false);
-    // Signed in, Slack sends the window to the Builder.
-    await page.goto("https://app.slack.com/gantry/block-kit-builder");
+    // Signed in, Slack sends the window to the Builder's templates gallery, which has no editor.
+    await page.goto("https://app.slack.com/block-kit-builder/T0000001/templates");
     await waiting;
-    expect(navigations).toBe(1);
+    expect(new URL(page.url()).pathname).toBe("/block-kit-builder/T0000001/builder");
+    expect(navigations).toBe(2);
     expect(logs).toEqual([
       "Sign in to Slack in the Chromium window; the capture starts once the Builder opens.",
     ]);
