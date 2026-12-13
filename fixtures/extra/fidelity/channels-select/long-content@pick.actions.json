@@ -22,10 +22,6 @@
   "state": {
     "values": {
       "more": {
-        "due": {
-          "type": "datetimepicker",
-          "selected_date_time": 1767261600
-        },
         "channels": {
           "type": "channels_select",
           "selected_channel": "C0000001"

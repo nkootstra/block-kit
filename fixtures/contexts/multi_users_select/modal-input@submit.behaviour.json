@@ -4,6 +4,9 @@
       "click": "field-1"
     },
     {
+      "type": "slackbot"
+    },
+    {
       "key": "Enter"
     },
     {
@@ -16,6 +19,49 @@
   "observations": [
     {
       "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Label",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,
@@ -26,13 +72,14 @@
           "value": "",
           "disabled": "false"
         }
-      }
+      },
+      "action": null
     },
     {
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select users",
+        "name": "Label",
         "where": "preview"
       },
       "layers": [
@@ -42,25 +89,16 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": null,
+      "activeOption": "<member>",
       "tooltip": null,
       "busy": false,
       "controls": {
         "field-1": {
           "expanded": "true",
-          "value": "",
+          "value": "slackbot",
           "disabled": "false"
         },
         "option-1": {
-          "selected": "false"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        },
-        "option-4": {
           "selected": "false"
         }
       },
@@ -70,36 +108,18 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select users",
+        "name": "Label",
         "where": "preview"
       },
-      "layers": [
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        }
-      ],
+      "layers": [],
       "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {
         "field-1": {
-          "expanded": "true",
+          "expanded": "false",
           "value": "<member>",
           "disabled": "false"
-        },
-        "option-1": {
-          "selected": "false"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        },
-        "option-4": {
-          "selected": "true"
         }
       },
       "action": {
@@ -149,7 +169,7 @@
       "focus": {
         "target": "field-1",
         "role": "combobox",
-        "name": "Select users",
+        "name": "Label",
         "where": "preview"
       },
       "layers": [],

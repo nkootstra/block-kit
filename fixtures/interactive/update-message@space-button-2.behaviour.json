@@ -24,7 +24,30 @@
       "controls": {}
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "button-1",
+        "role": "button",
+        "name": "Approve",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "button-2",
+        "role": "button",
+        "name": "Deny",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,
@@ -43,20 +66,20 @@
       "activeOption": null,
       "tooltip": null,
       "busy": true,
-      "controls": {},
+      "controls": {
+        "button-2": {
+          "disabled": "true"
+        }
+      },
       "action": null
     },
     {
-      "focus": null,
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": true,
-      "controls": {},
-      "action": null
-    },
-    {
-      "focus": null,
+      "focus": {
+        "target": "button-2",
+        "role": "button",
+        "name": "Deny",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,

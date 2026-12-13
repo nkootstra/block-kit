@@ -21,27 +21,45 @@
     },
     {
       "focus": null,
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Remove",
       "busy": false,
       "controls": {},
       "action": null
     },
     {
       "focus": null,
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Remove",
       "busy": false,
       "controls": {},
       "action": null
     },
     {
       "focus": null,
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Remove",
       "busy": false,
       "controls": {},
       "action": null

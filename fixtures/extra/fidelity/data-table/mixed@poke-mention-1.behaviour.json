@@ -10,10 +10,16 @@
   "observations": [
     {
       "focus": null,
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
-      "busy": false,
+      "tooltip": "Private user info",
+      "busy": true,
       "controls": {
         "column-1": {
           "sort": "none"
@@ -23,6 +29,12 @@
         },
         "column-3": {
           "sort": "none"
+        },
+        "cell-3": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
         }
       }
     },
@@ -37,7 +49,7 @@
       ],
       "activeOption": null,
       "tooltip": "Private user info",
-      "busy": false,
+      "busy": true,
       "controls": {
         "column-1": {
           "sort": "none"
@@ -68,7 +80,7 @@
       ],
       "activeOption": null,
       "tooltip": "Private user info",
-      "busy": false,
+      "busy": true,
       "controls": {
         "column-1": {
           "sort": "none"

@@ -120,9 +120,9 @@
     },
     {
       "focus": {
-        "target": null,
-        "role": "combobox",
-        "name": "Select items",
+        "target": "deny-1",
+        "role": "button",
+        "name": "Cancel",
         "where": "layer"
       },
       "layers": [
@@ -137,16 +137,16 @@
       "busy": false,
       "controls": {
         "field-1": {
-          "value": "1 selected"
+          "value": "Select items"
         }
       },
       "action": null
     },
     {
       "focus": {
-        "target": null,
-        "role": "combobox",
-        "name": "Select items",
+        "target": "deny-1",
+        "role": "button",
+        "name": "Cancel",
         "where": "layer"
       },
       "layers": [
@@ -161,7 +161,7 @@
       "busy": false,
       "controls": {
         "field-1": {
-          "value": "1 selected"
+          "value": "Select items"
         }
       },
       "action": null
@@ -170,7 +170,7 @@
       "focus": {
         "target": "field-1",
         "role": "button",
-        "name": "1 selected",
+        "name": "Select items",
         "where": "preview"
       },
       "layers": [],
@@ -179,7 +179,7 @@
       "busy": false,
       "controls": {
         "field-1": {
-          "value": "1 selected"
+          "value": "Select items"
         }
       },
       "action": null
