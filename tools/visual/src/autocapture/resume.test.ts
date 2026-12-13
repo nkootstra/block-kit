@@ -1,0 +1,113 @@
+import { describe, expect, it } from "bun:test";
+import { hashPayload } from "../lock";
+import type { Item } from "./items";
+import { isCaptured, planRun, recoveryFor } from "./resume";
+
+const payload = { blocks: [] };
+const items: Item[] = [
+  { name: "message/approval", payload },
+  { name: "message/approval@dark", payload },
+  { name: "x@poke-1", payload, probe: { steps: [{ click: "button-1" }], snapshot: true } },
+];
+const now = new Date("2026-12-13T10:00:00Z");
+const hashes = Object.fromEntries(items.map((i) => [i.name, hashPayload(i.payload)]));
+const session = {
+  names: items.map((i) => i.name),
+  hashes,
+  started: "2026-12-12T09:00:00.000Z",
+};
+
+describe("isCaptured", () => {
+  it("counts a reference once recorded, a probe once its recording and snapshot are", () => {
+    const recorded = { references: ["message/approval", "x@poke-1"], behaviour: [] };
+    expect(isCaptured(items[0]!, recorded)).toBe(true);
+    expect(isCaptured(items[1]!, recorded)).toBe(false);
+    expect(isCaptured(items[2]!, recorded)).toBe(false);
+    expect(isCaptured(items[2]!, { ...recorded, behaviour: ["x@poke-1"] })).toBe(true);
+  });
+});
+
+describe("planRun", () => {
+  it("resumes an unfinished session of the same items from what the page recorded", () => {
+    const recorded = { references: ["message/approval"], behaviour: [] };
+    expect(planRun({ items, session, recorded, fresh: false, now })).toEqual({
+      reset: false,
+      forget: [],
+      session,
+      todo: items.slice(1),
+    });
+  });
+
+  it("leaves out the items this run gave up on", () => {
+    const recorded = { references: ["message/approval"], behaviour: [] };
+    const failed = new Set(["message/approval@dark"]);
+    expect(planRun({ items, session, recorded, fresh: false, now, failed }).todo).toEqual([
+      items[2]!,
+    ]);
+  });
+
+  it("starts over, clearing the page's records, without a session, for other items or --fresh", () => {
+    const recorded = { references: ["message/approval"], behaviour: [] };
+    const fresh = {
+      reset: true,
+      forget: [],
+      session: { names: session.names, hashes, started: now.toISOString() },
+      todo: items,
+    };
+    expect(planRun({ items, session: undefined, recorded, fresh: false, now })).toEqual(fresh);
+    expect(planRun({ items, session, recorded, fresh: true, now })).toEqual(fresh);
+    const other = { ...session, names: ["message/approval"] };
+    expect(planRun({ items, session: other, recorded, fresh: false, now })).toEqual(fresh);
+    // A session file from before payload hashes were kept.
+    const { hashes: _, ...unhashed } = session;
+    expect(
+      planRun({ items, session: unhashed as typeof session, recorded, fresh: false, now }),
+    ).toEqual(fresh);
+  });
+
+  it("recaptures an item whose payload changed since the session captured it", () => {
+    // Both captured; then message/approval's fixture is edited before the rerun.
+    const recorded = { references: ["message/approval", "message/approval@dark"], behaviour: [] };
+    const edited = { blocks: [{ type: "divider" }] };
+    const now2 = [{ ...items[0]!, payload: edited }, items[1]!, items[2]!];
+    const plan = planRun({ items: now2, session, recorded, fresh: false, now });
+    expect(plan.reset).toBe(false);
+    expect(plan.forget).toEqual(["message/approval"]);
+    expect(plan.todo.map((i) => i.name)).toEqual(["message/approval", "x@poke-1"]);
+    // The session now holds the new hash, so a stop after the recapture resumes without it.
+    expect(plan.session.hashes["message/approval"]).toBe(hashPayload(edited));
+    expect(plan.session.started).toBe(session.started);
+  });
+});
+
+describe("recoveryFor", () => {
+  it("reloads when the Builder's stylesheets or state drifted, or the page navigated", () => {
+    expect(
+      recoveryFor(
+        "Error: a@dark: before the snapshot, the Builder loaded a stylesheet that repeats rules it already had, which changes 2 styles in the preview (x); reload the Builder, paste snapshot.js and capture.js again, and resume",
+      ),
+    ).toBe("reload");
+    expect(recoveryFor("a: the Builder kept showing the previous payload")).toBe("reload");
+    expect(
+      recoveryFor(
+        "page.evaluate: Execution context was destroyed, most likely because of a navigation",
+      ),
+    ).toBe("reload");
+  });
+
+  it("retries in place when a held state or the focus slipped", () => {
+    expect(recoveryFor("a: the Builder page lost focus during the snapshot; resume")).toBe("retry");
+    expect(recoveryFor("a: the hover didn't hold until the snapshot")).toBe("retry");
+  });
+
+  it("gives up on what a rerun won't fix", () => {
+    expect(recoveryFor("make the window wider: the viewport is 1200px")).toBe("fatal");
+    expect(
+      recoveryFor(
+        "a: the Builder's preview is 660px wide, not 512px. The Builder remembers ... and reload",
+      ),
+    ).toBe("fatal");
+    expect(recoveryFor("a@expanded: timed out waiting for the interaction")).toBe("fatal");
+    expect(recoveryFor("TypeError: x is undefined")).toBe("fatal");
+  });
+});

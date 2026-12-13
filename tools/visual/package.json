@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "capture": "bun src/autocapture/main.ts",
     "import": "bun src/import.ts",
     "drift": "bun src/drift.ts",
     "compare": "bun src/compare.ts",
     "compare:check": "bun src/compare.ts --check",
     "type-check": "tsc --noEmit",
     "test": "bun test",
-    "test:browser": "bun test ./src/snapshot.browser.ts ./src/snapshotReplay.browser.ts ./src/render/renderer.browser.ts ./src/render/render-diff.browser.ts ./src/render/dark-theme.browser.ts ./src/collectTextRuns.browser.ts ./src/followBars.browser.ts ./src/loadReference.browser.ts ./src/launch.browser.ts ./src/capture.browser.ts ./src/states.browser.ts ./src/realInput.browser.ts ./src/interaction/interaction.browser.ts ./src/samples.browser.ts",
+    "test:browser": "bun test ./src/snapshot.browser.ts ./src/snapshotReplay.browser.ts ./src/render/renderer.browser.ts ./src/render/render-diff.browser.ts ./src/render/dark-theme.browser.ts ./src/collectTextRuns.browser.ts ./src/followBars.browser.ts ./src/loadReference.browser.ts ./src/launch.browser.ts ./src/capture.browser.ts ./src/states.browser.ts ./src/realInput.browser.ts ./src/interaction/interaction.browser.ts ./src/samples.browser.ts ./src/autocapture/autocapture.browser.ts",
     "test:interaction": "bun test ./src/interaction/interaction.browser.ts",
     "render:diff": "bun src/render/render-diff.ts"
   },

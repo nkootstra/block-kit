@@ -300,6 +300,63 @@ to the preview):
   popover open over a dialog (the multi-select dialog's list) is moved into the dialog's layer at
   its offset from the dialog, and compared with the dialog alongside our list.
 
+## Capture automatically
+
+```bash
+bun run capture message/approval
+```
+
+`bun run capture <prefix...>` (or `--all`) captures every reference under the prefixes (each
+state, theme and width `references.lock.json` has), every fixture under them without a reference
+yet, and every probe, in Block Kit Builder, without a person at the keyboard:
+
+- It opens Playwright's Chromium on a persistent profile in `tools/visual/.auth/chromium` (ignored
+  by git). The first run waits, 15 minutes by default (`--sign-in-timeout=<minutes>`), for the owner
+  to sign in to Slack in that window; later runs stay signed in. Until the window is on the
+  Builder (`app.slack.com/block-kit-builder`, where Slack returns after signing in) the runner only
+  reads its URL: it doesn't reload, navigate or inject anything into the sign-in, workspace, SSO or
+  2FA pages.
+- The context bypasses the Builder's CSP, and an init script puts `snapshot.js`, `capture.js` and
+  `observe.js` on the page before Slack's own scripts, so nothing is pasted. The script also sets
+  the Builder's pane split to half (`bkb_layout`), which a 512px message preview needs, and the
+  window is 1440px wide.
+- `--profile=<dir>` uses another profile directory. The session file of an unfinished run
+  (below) is kept next to it, as `capture-session.json`.
+- Chromium runs with background throttling and occlusion detection off, and Playwright emulates
+  focus, so a covered or background window keeps rendering frames and reports focus: the window
+  doesn't need to stay in front.
+- It follows every `window.sbkCaptureWaiting` instruction (`hover`, `move-away`, `click`, `key`,
+  `type`, and raising the window) with Playwright's trusted pointer and keyboard. A hover first
+  moves the pointer off the preview, so the page sees it arrive. A fixture-specific interaction
+  that only a person can perform is asked for at the terminal (do it in the window, press Enter);
+  without a terminal the run stops.
+- When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
+  state kept from an earlier payload), the runner reloads the Builder and resumes; after a slipped
+  focus or held state it retries in place. One item may stop `--retries=<n>` times (3).
+  Anything else stops the run.
+- What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
+  command again resumes where it stopped, and captures again any item whose fixture payload changed
+  in between. A run of other prefixes, or `--fresh`, starts over. The item list of the unfinished
+  run, with a hash of each payload, is kept in `tools/visual/.auth/capture-session.json`.
+- Ctrl-C stops the run and closes Chromium, also while it asks for a person at the terminal.
+- The result is written to `test-results/capture/block-kit-refs-<session>.json`
+  (`-partial` when the run stopped). It isn't redacted yet, so it stays out of git, pull requests
+  and issues. The runner then checks it with `drift.ts` (printed, and written as
+  `test-results/capture/drift-<session>.md`), and imports with `import.ts` only the references
+  that drifted, are new or were captured from a changed payload, plus every Actions Preview and
+  behaviour recording. Unchanged references keep their capture day. `--no-import` stops after
+  `drift.ts` and keeps the session, so the next run of the same prefixes exports it again without
+  capturing anything; pass `--fresh` to capture again.
+- `--unattended` runs with nobody at the Builder: it leaves out the references that need a person
+  (a fixture-specific interaction such as `@expanded` or `@sort-asc`, which `capture.js` leaves to
+  whoever runs it), lists them in `test-results/capture/needs-a-person.txt`, and gives up on an
+  item that keeps failing instead of stopping the run, listing it at the end. Everything else is
+  checked and imported as usual, and the run exits 1 when it gave up on anything.
+- `tools/visual/capture.local.json`, if present, is passed as `substitute` (below).
+
+Review the diff and the comparison as after a manual capture. The manual flow below is what the
+runner automates, and it still works where the runner can't go.
+
 ## Capture new references
 
 1. `bun tools/visual/src/bundle.ts [prefix...] | pbcopy` copies the fixture payloads.
