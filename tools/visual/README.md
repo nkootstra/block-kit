@@ -312,7 +312,10 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
 
 - It opens Playwright's Chromium on a persistent profile in `tools/visual/.auth/chromium` (ignored
   by git). The first run waits, 15 minutes by default (`--sign-in-timeout=<minutes>`), for the owner
-  to sign in to Slack in that window; later runs stay signed in.
+  to sign in to Slack in that window; later runs stay signed in. Until the window is on the
+  Builder (`app.slack.com/block-kit-builder`, where Slack returns after signing in) the runner only
+  reads its URL: it doesn't reload, navigate or inject anything into the sign-in, workspace, SSO or
+  2FA pages.
 - The context bypasses the Builder's CSP, and an init script puts `snapshot.js`, `capture.js` and
   `observe.js` on the page before Slack's own scripts, so nothing is pasted. The script also sets
   the Builder's pane split to half (`bkb_layout`), which a 512px message preview needs, and the
