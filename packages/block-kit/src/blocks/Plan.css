@@ -42,12 +42,11 @@
 
 /* Slack's `toggleBarButton toggleBarButtonSlim`: the slim variant cancels the toggle bar's hover tint
    (`.toggleBarButtonSlim:hover { background-color: transparent }`). Keyboard focus adds an inset
-   2px outline to Slack's button ring, with the corners tightened to 8px
-   (catalog/agents/plan-error@focus-pill-1+dark). */
+   2px outline to Slack's button ring and keeps the pill's 12px corners (8px until December 2026;
+   catalog/agents/plan-error@focus-pill-1+dark). */
 .sbk-plan__pill:focus-visible {
   outline: 2px solid var(--sbk-focus-ring);
   outline-offset: -2px;
-  border-radius: 8px;
   box-shadow: var(--sbk-focus-shadow);
 }
 
