@@ -25,10 +25,15 @@ const dialogPick = (field: string): Step[] => [
   { click: "confirm-1" },
 ];
 
-/** Opens a date field and clicks a day of its calendar, by the day button's name. */
-const day = (field: string, name: string): Step[] => [
+/** Opens a date field and clicks a day of its calendar, "Sunday, April 15th, 1990" in Slack's. */
+const day = (field: string, date: Date): Step[] => [
   { click: field },
-  { click: { role: "button", name } },
+  {
+    click: {
+      role: "button",
+      name: `${date.toLocaleString("en-US", { weekday: "long" })}, ${calendarDayName(date)}`,
+    },
+  },
 ];
 
 export const INTERACTIONS: Record<string, Step[]> = {
@@ -62,7 +67,7 @@ export const INTERACTIONS: Record<string, Step[]> = {
 
   "catalog/actions/all-selects@pick": pick("field-4", 2),
   "catalog/actions/all-selects@pick-static": pick("field-4", 2),
-  "catalog/actions/datepickers@pick": day("field-1", "April 15th, 1990"),
+  "catalog/actions/datepickers@pick": day("field-1", new Date(1990, 3, 15)),
   "catalog/actions/filtered-conversations-select@pick": pick("field-1", 1),
   "catalog/actions/radio-buttons@pick": [{ click: "radio-2" }],
   "catalog/actions/selects-with-initial-options@pick": pick("field-3", 1),
@@ -82,7 +87,7 @@ export const INTERACTIONS: Record<string, Step[]> = {
   "catalog/section/overflow@pick": [{ click: "overflow-1" }, { click: "menuitem-2" }],
   "catalog/section/radio-buttons@pick": [{ click: "radio-2" }],
   "catalog/section/users-select@pick": pick("field-1", 1),
-  "contexts/datetimepicker/actions@pick": day("field-1", "January 14th, 2026"),
+  "contexts/datetimepicker/actions@pick": day("field-1", new Date(2026, 0, 14)),
   "contexts/multi_static_select/accessory@pick": dialogPick("field-1"),
   "contexts/multi_users_select/accessory@pick": dialogPick("field-1"),
   "extra/actions/more-elements@pick": pick("field-2", 1),
@@ -92,7 +97,7 @@ export const INTERACTIONS: Record<string, Step[]> = {
   // "Tomorrow", the day after the capture, as ours picks it from the page's clock.
   "extra/fidelity/datetimepicker/empty@pick": day(
     "field-3",
-    calendarDayName(new Date(new Date().setDate(new Date().getDate() + 1))),
+    new Date(new Date().setDate(new Date().getDate() + 1)),
   ),
   "extra/fidelity/multi-channels-select/empty@pick": pick("field-1", 1),
   "extra/fidelity/option/long-content@pick": [{ click: "overflow-1" }, { click: "menuitem-1" }],
