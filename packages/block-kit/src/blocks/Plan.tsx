@@ -4,6 +4,7 @@ import { CaretIcon } from "../data/icons";
 import { RichTextMini } from "../data/richTextMini";
 import {
   aggregateStatus,
+  isRunning,
   StatusIcon,
   StatusText,
   type TaskStatus,
@@ -160,7 +161,11 @@ export function Plan({ block }: BlockProps<PlanBlock>) {
           <span className="sbk-plan__pill-icon">
             <StatusIcon status={status} />
           </span>
-          <span className="sbk-plan__pill-title">{asString(block.title)}</span>
+          <span
+            className={`sbk-plan__pill-title${isRunning(status) ? " sbk-plan__pill-title--running" : ""}`}
+          >
+            {asString(block.title)}
+          </span>
           <StatusText status={status} id={statusId} />
           <span className="sbk-plan__pill-chevron">
             <CaretIcon direction={expanded ? "down" : "right"} />

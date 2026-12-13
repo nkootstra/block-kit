@@ -1,6 +1,11 @@
 :root,
 [data-theme="light"] {
   --sbk-plan-text: rgb(94, 93, 96);
+  /* The running shimmer's gradient, edge to core, and the sparkle's colour at rest (see below). */
+  --sbk-shimmer-edge: rgb(181, 181, 186);
+  --sbk-shimmer-mid: rgb(124, 122, 127);
+  --sbk-shimmer-core: rgb(94, 93, 96);
+  --sbk-sparkle-rest: rgb(135, 135, 139);
 }
 
 .sbk-plan {
@@ -75,15 +80,78 @@
   color: var(--sbk-plan-text);
 }
 
-/* Slack's toggle-bar status colours: a grey check once done, a red warning on failure, a blue
-   spinner while running. The timeline's dots are grey, lighter while the step is waiting. */
+/* Slack's toggle-bar status colours: a grey check once done, a red warning on failure, a pulsing
+   sparkle while running (below). The timeline's dots are grey, lighter while the step is waiting. */
 .sbk-status-icon--complete,
 .sbk-status-icon--dot-complete {
   color: var(--sbk-content-sec);
 }
 
-.sbk-status-icon--spinner {
-  color: var(--sbk-link);
+/* While running, Slack shows `ai-sparkle-filled`, its colour pulsing between the shimmer's edge and
+   core. Paused (reduced motion, or a screenshot with animations off) it rests mid-pulse: the median
+   of the colours Slack's captures froze it at. */
+.sbk-status-icon--sparkle {
+  display: flex;
+  flex: 0 0 auto;
+  color: var(--sbk-sparkle-rest);
+}
+
+.sbk-status-icon--sparkle svg {
+  display: block;
+}
+
+/* A running toggle bar's title (the plan's, a task_card's; not a step's) shimmers: a darker band
+   sweeps across text painted with the gradient. The animation makes the text's own fill transparent
+   to show it, so with motion reduced, or paused for a screenshot, the title is plain text, as it is
+   in Slack's captures. */
+.sbk-plan__pill-title--running,
+.sbk-task-card__pill-title--running {
+  background-image: linear-gradient(
+    90deg,
+    var(--sbk-shimmer-edge) 0%,
+    var(--sbk-shimmer-mid) 40%,
+    var(--sbk-shimmer-core) 50%,
+    var(--sbk-shimmer-mid) 60%,
+    var(--sbk-shimmer-edge) 100%
+  );
+  background-size: 200% 100%;
+  background-position: 45% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sbk-status-icon--sparkle {
+    animation: sbk-sparkle-pulse 2.4s ease-in-out infinite;
+  }
+
+  .sbk-plan__pill-title--running,
+  .sbk-task-card__pill-title--running {
+    animation: sbk-shimmer 2.4s cubic-bezier(0.22, 0.01, 0.77, 0.99) infinite;
+  }
+}
+
+@keyframes sbk-sparkle-pulse {
+  0%,
+  100% {
+    color: var(--sbk-shimmer-edge);
+  }
+
+  50% {
+    color: var(--sbk-shimmer-core);
+  }
+}
+
+@keyframes sbk-shimmer {
+  from {
+    background-position: 100% 0;
+    -webkit-text-fill-color: transparent;
+  }
+
+  to {
+    background-position: -100% 0;
+    -webkit-text-fill-color: transparent;
+  }
 }
 
 .sbk-status-icon--error {
@@ -153,7 +221,7 @@
   background: transparent;
 }
 
-/* A 12x8 box: the 5px dot centres in it; the 12px spinner and 13px warning overhang it evenly. */
+/* A 12x8 box: the 5px dot centres in it; the 12px sparkle and 13px warning overhang it evenly. */
 .sbk-plan__task-icon {
   display: flex;
   flex: 0 0 auto;
