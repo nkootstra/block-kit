@@ -140,10 +140,11 @@ export const SLACK: Record<Kind, string> = {
   feedback: '[data-qa^="bk_feedback_button_"]',
   // A collapsible container's header.
   collapse: '[data-qa="bk_container_block_header"]',
-  // A plan's or task card's status pill, which expands it.
-  pill: '[class*="toggleBarButton"], [data-qa="bkb_block_name"] [role="group"] > button.c-button-unstyled[aria-expanded]',
+  // A plan's or task card's status pill, which expands it: the expanding button of a group without
+  // a data-qa (a collapsible container's group has one, and its header is `collapse`).
+  pill: '[class*="toggleBarButton"], [data-qa="bkb_block_name"] [role="group"]:not([data-qa]) > button.c-button-unstyled[aria-expanded]',
   // A plan's task header, which expands the task.
-  task: '[class*="taskHeaderCollapsible"], [data-qa="task-item"] > button[aria-expanded]',
+  task: '[class*="taskHeaderCollapsible"], [data-qa="task-item"] button.c-button-unstyled[aria-expanded]',
   contact: '[data-qa="bk_contact_card_block"]',
   // An image block's title toggle, which hides and shows the image (a video's title has one too,
   // which ours doesn't draw).
