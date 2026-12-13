@@ -1017,8 +1017,10 @@ async ({
   const LAYERS = ".ReactModalPortal";
   // A member or channel named by the placeholder import.ts gives it (redact.ts): "channel-one",
   // "User Two". import.ts numbers them by Slack ID, lowest first, the signed-in member ("(you)")
-  // first, so an open list's option is found by ranking its options' IDs (the label's data-qa) the
-  // same way: a step can name it without the workspace's own name.
+  // first, across every reference of the capture. So the option is found by ranking the IDs this
+  // run has shown (the references recorded so far and the page now: an option label's or a chip's
+  // data-qa) the same way, and taking the open list's option with the ID at that rank. A step can
+  // name it without the workspace's own name.
   // As redact.ts ORDINALS.
   const ORDINALS = [
     "One",
@@ -1043,24 +1045,48 @@ async ({
     "Twenty",
   ];
   const PLACEHOLDER = /^(?:channel-([a-z]+)|User ([A-Z][a-z]+))$/;
+  const SLACK_IDS = { channel: /^C0/, member: /^(?:[UW]0|USLACK)/ };
+  const QA_ID = /data-qa=\\?"((?:C0|U0|W0|USLACK)[A-Z0-9]+)\\?"/g;
+  const selfIds = (win.sbkCaptureSelfIds ??= new Set());
+  const idOf = (el, kind) =>
+    [...el.querySelectorAll("[data-qa]")]
+      .map((e) => e.getAttribute("data-qa"))
+      .find((id) => SLACK_IDS[kind].test(id));
   const byPlaceholder = (name) => {
     const m = PLACEHOLDER.exec(name);
     if (!m) return undefined;
-    const ordinal = m[1] ? m[1][0].toUpperCase() + m[1].slice(1) : m[2];
-    const n = ORDINALS.indexOf(ordinal);
-    const kind = m[1] ? /^C0/ : /^(?:[UW]0|USLACK)/;
+    const n = ORDINALS.indexOf(m[1] ? m[1][0].toUpperCase() + m[1].slice(1) : m[2]);
+    const kind = m[1] ? "channel" : "member";
     const options = [...doc.querySelectorAll(`${LAYERS} [role="option"]`)]
       .filter((el) => el.getClientRects().length > 0)
-      .map((el) => ({
-        el,
-        id: [...el.querySelectorAll("[data-qa]")]
-          .map((e) => e.getAttribute("data-qa"))
-          .find((id) => kind.test(id)),
-        self: /\(you\)/.test(el.textContent ?? ""),
-      }))
-      .filter((o) => o.id)
-      .toSorted((a, b) => Number(b.self) - Number(a.self) || (a.id < b.id ? -1 : 1));
-    return n < 0 ? undefined : options[n]?.el;
+      .map((el) => ({ el, id: idOf(el, kind) }))
+      .filter((o) => o.id);
+    for (const o of options) if (/\(you\)/.test(o.el.textContent ?? "")) selfIds.add(o.id);
+    const recorded = Object.values(win.sbkCaptureOutput?.references ?? {});
+    const seen = new Set(
+      [...recorded, doc.body.innerHTML]
+        .flatMap((html) => [...html.matchAll(QA_ID)].map((q) => q[1]))
+        .filter((id) => SLACK_IDS[kind].test(id)),
+    );
+    const ranked = [...seen].toSorted(
+      (a, b) => Number(selfIds.has(b)) - Number(selfIds.has(a)) || (a < b ? -1 : 1),
+    );
+    return n < 0 ? undefined : options.find((o) => o.id === ranked[n])?.el;
+  };
+  // A calendar day named relative to the day the step runs ("today+1"), as Slack's day buttons
+  // name it: "Monday, December 14th, 2026". A run that crosses midnight still picks the right day.
+  const RELATIVE_DAY = /^today([+-]\d+)?$/;
+  const dayName = (spec) => {
+    const m = RELATIVE_DAY.exec(spec);
+    if (!m) return spec;
+    const date = new Date();
+    date.setDate(date.getDate() + Number(m[1] ?? 0));
+    const day = date.getDate();
+    const suffix =
+      day % 100 >= 11 && day % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][day % 10] ?? "th");
+    const month = date.toLocaleString("en-US", { month: "long" });
+    const weekday = date.toLocaleString("en-US", { weekday: "long" });
+    return `${weekday}, ${month} ${day}${suffix}, ${date.getFullYear()}`;
   };
   const resolveStep = (spec) => {
     if (typeof spec === "string") {
@@ -1068,12 +1094,13 @@ async ({
       return t ? controls(preview(), t.kind)[t.index - 1] : undefined;
     }
     if (spec.role === "option" && PLACEHOLDER.test(spec.name)) return byPlaceholder(spec.name);
+    const name = spec.role === "button" ? dayName(spec.name) : spec.name;
     const scopes = [preview(), ...doc.querySelectorAll(LAYERS)].filter(Boolean);
     const text = (el) =>
       (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
     return scopes
       .flatMap((scope) => [...scope.querySelectorAll(roleSelector(spec.role))])
-      .find((el) => el.getClientRects().length > 0 && text(el) === spec.name);
+      .find((el) => el.getClientRects().length > 0 && text(el) === name);
   };
   // A control can render a moment after the preview settles (a contact card waits for its member):
   // a lookup gives it `lookup` ms to appear before the step fails.

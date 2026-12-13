@@ -119,11 +119,12 @@ export const INTERACTIONS: Record<string, Step[]> = {
   "extra/fidelity/channels-select/long-content@pick": pick("field-2", "channel-one"),
   "extra/fidelity/checkboxes/long-content@pick": [{ click: "checkbox-1" }],
   "extra/fidelity/confirm/long-content@pick": pick("field-2", "channel-one"),
-  // "Tomorrow", the day after the capture, as ours picks it from the page's clock.
-  "extra/fidelity/datetimepicker/empty@pick": day(
-    "field-3",
-    new Date(new Date().setDate(new Date().getDate() + 1)),
-  ),
+  // "Tomorrow", the day after the capture, as ours picks it from the page's clock. capture.js names
+  // the day when the step runs, so a run that crosses midnight still picks the right one.
+  "extra/fidelity/datetimepicker/empty@pick": [
+    { click: "field-3" },
+    { click: { role: "button", name: "today+1" } },
+  ],
   "extra/fidelity/multi-channels-select/empty@pick": multiPick("field-1", "channel-one"),
   "extra/fidelity/option/long-content@pick": [{ click: "overflow-1" }, { click: "menuitem-1" }],
   "extra/fidelity/users-select/long-content@pick": pick("field-2", "User One"),

@@ -4,6 +4,7 @@
 // downloaded capture file. A stand-in page plays the Builder, and Playwright's real pointer and
 // keyboard play the person following `sbkCaptureWaiting`, as the maintainer does in the Builder.
 // Our side runs on the interaction harness.
+import { calendarDayName } from "./states";
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -423,6 +424,73 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
         }, ids),
     );
     expect(output.references["catalog/actions/colours@pick"]).toContain(">Blue</div>");
+    await page.close();
+  });
+
+  it("ranks members and channels across the run, as import.ts does, not within one list", async () => {
+    // An earlier reference showed C0000001, which this list leaves out (a filtered select): across
+    // the run it is channel-one, so Green's C0000003 is channel-two, not Blue's C0000005.
+    const channels = BUILDER.replace(
+      `options.map((o) => '<div role="option">' + o + "</div>")`,
+      `options.map((o) => '<div role="option"><span data-qa="' + window.sbkIds[o] + '">' + o + "</span></div>")`,
+    );
+    const ids = { Red: "C0000009", Green: "C0000003", Blue: "C0000005" };
+    const { page, output } = await capture(
+      channels,
+      [
+        { name: "catalog/actions/colours", payload: {} },
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-two" } }],
+        },
+      ],
+      {},
+      (p) =>
+        p.evaluate((map) => {
+          (window as unknown as { sbkIds: Record<string, string> }).sbkIds = map;
+          const seen = document.createElement("span");
+          seen.className = "c-token";
+          seen.dataset.qa = "C0000001";
+          seen.textContent = "earlier";
+          document.querySelector(".p-bkb_preview__message")!.append(seen);
+          // Gone once the first item is captured, as the earlier list is.
+          const w = window as unknown as Record<string, any>;
+          const capture = w.capture;
+          w.capture = async (opts: { items: { name: string }[] }) => {
+            const first = await capture({ ...opts, items: opts.items.slice(0, 1) });
+            seen.remove();
+            return first && capture({ ...opts, items: opts.items.slice(1) });
+          };
+        }, ids),
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("clicks a calendar day named relative to today when the step runs", async () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const name = `${tomorrow.toLocaleString("en-US", { weekday: "long" })}, ${calendarDayName(tomorrow)}`;
+    const { page, seen } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: { role: "button", name: "today+1" } }],
+        },
+      ],
+      {},
+      (p) =>
+        p.evaluate((label) => {
+          const day = document.createElement("button");
+          day.setAttribute("aria-label", label);
+          day.textContent = "14";
+          document.querySelector(".p-bkb_preview__message")!.append(day);
+        }, name),
+    );
+    expect(seen.filter((s) => s.do === "click")).toHaveLength(1);
     await page.close();
   });
 });

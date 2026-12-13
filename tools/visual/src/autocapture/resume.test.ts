@@ -36,6 +36,12 @@ describe("isCaptured for a probe's snapshots", () => {
     expect(isCaptured(item, { references: ["x@a", "x@b"], behaviour: ["x@poke"] })).toBe(true);
   });
 
+  it("counts a probe run at +full by its references and its recording, kept without +full", () => {
+    const item = { name: "x@poke+full", payload, probe, references: ["x@a+full"] };
+    expect(isCaptured(item, { references: ["x@a+full"], behaviour: [] })).toBe(false);
+    expect(isCaptured(item, { references: ["x@a+full"], behaviour: ["x@poke"] })).toBe(true);
+  });
+
   it("counts a probe run in another theme or width by its references alone", () => {
     const item = { name: "x@poke+dark", payload, probe, references: ["x@a+dark"] };
     expect(isCaptured(item, { references: ["x@a+dark"], behaviour: [] })).toBe(true);

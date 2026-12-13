@@ -329,7 +329,10 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `type`, and raising the window) with Playwright's trusted pointer and keyboard. A hover first
   moves the pointer off the preview, so the page sees it arrive. A fixture-specific interaction
   listed in `src/interactions.ts` (`<fixture>@<interaction>` with a probe's steps, controls named
-  by address) is performed the same way, in every theme and width. One that isn't listed is asked
+  by address) is performed the same way, in every theme and width. A step names a member or channel
+  by the placeholder import.ts redacts it to (`User One`, `channel-one`), which `capture.js` finds
+  by ranking the Slack IDs the run has shown as redaction does, and a calendar day relative to the
+  day it runs (`today+1`). One that isn't listed is asked
   for at the terminal (do it in the window, press Enter); without a terminal the run stops. Add
   its steps to `interactions.ts` instead, to the same state `src/states.ts` replays on ours.
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
