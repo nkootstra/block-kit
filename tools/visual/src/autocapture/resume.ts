@@ -40,13 +40,16 @@ export function planRun(options: {
   recorded: Recorded;
   fresh: boolean;
   now: Date;
+  /** Items given up on in this run (`--unattended`), left out of what is still to capture. */
+  failed?: Set<string>;
 }): Plan {
-  const { items, session, recorded, fresh } = options;
+  const { items, session, recorded, fresh, failed = new Set() } = options;
   const names = items.map((i) => i.name);
   const same = session !== undefined && session.names.join("\n") === names.join("\n");
   if (fresh || !same)
     return { reset: true, session: { names, started: options.now.toISOString() }, todo: items };
-  return { reset: false, session, todo: items.filter((i) => !isCaptured(i, recorded)) };
+  const todo = items.filter((i) => !isCaptured(i, recorded) && !failed.has(i.name));
+  return { reset: false, session, todo };
 }
 
 /**

@@ -7,6 +7,7 @@ describe("parseCaptureArgs", () => {
       prefixes: ["message/approval", "catalog/"],
       fresh: false,
       import: true,
+      unattended: false,
       profile: PROFILE,
       signInTimeout: 15 * 60_000,
       retries: 3,
@@ -19,6 +20,7 @@ describe("parseCaptureArgs", () => {
       "message/approval",
       "--fresh",
       "--no-import",
+      "--unattended",
       "--profile=/tmp/p",
       "--sign-in-timeout=2",
       "--retries=0",
@@ -26,6 +28,7 @@ describe("parseCaptureArgs", () => {
     expect(args).toMatchObject({
       fresh: true,
       import: false,
+      unattended: true,
       profile: "/tmp/p",
       signInTimeout: 120_000,
       retries: 0,

@@ -343,6 +343,11 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   behaviour recording. Unchanged references keep their capture day. `--no-import` stops after
   `drift.ts` and keeps the session, so the next run of the same prefixes exports it again without
   capturing anything; pass `--fresh` to capture again.
+- `--unattended` runs with nobody at the Builder: it leaves out the references that need a person
+  (a fixture-specific interaction such as `@expanded` or `@sort-asc`, which `capture.js` leaves to
+  whoever runs it), lists them in `test-results/capture/needs-a-person.txt`, and gives up on an
+  item that keeps failing instead of stopping the run, listing it at the end. Everything else is
+  checked and imported as usual, and the run exits 1 when it gave up on anything.
 - `tools/visual/capture.local.json`, if present, is passed as `substitute` (below).
 
 Review the diff and the comparison as after a manual capture. The manual flow below is what the

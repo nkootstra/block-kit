@@ -31,6 +31,14 @@ describe("planRun", () => {
     });
   });
 
+  it("leaves out the items this run gave up on", () => {
+    const recorded = { references: ["message/approval"], behaviour: [] };
+    const failed = new Set(["message/approval@dark"]);
+    expect(planRun({ items, session, recorded, fresh: false, now, failed }).todo).toEqual([
+      items[2]!,
+    ]);
+  });
+
   it("starts over, clearing the page's records, without a session, for other items or --fresh", () => {
     const recorded = { references: ["message/approval"], behaviour: [] };
     const fresh = {

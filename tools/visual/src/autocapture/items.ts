@@ -1,5 +1,6 @@
 /** What `bun run capture` asks capture.js to capture. */
 import { payloadName } from "../lock";
+import { parseReferenceName } from "../names";
 import { type Probe, probeSnapshots } from "../probes";
 
 export interface Item {
@@ -36,4 +37,18 @@ export function captureItems(options: {
   for (const name of payloads.keys()) if (!items.has(name) && !byProbe.has(name)) add(name);
   for (const [name, probe] of probes) add(name, probe);
   return [...items.values()].toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The interactions capture.js performs by itself, besides holding a hover or keyboard focus. */
+const SCRIPTED = new Set(["open", "confirm", "dialog", "submit-errors", "scrolled-end"]);
+
+/**
+ * Whether capturing the item needs a person at the Builder: a fixture-specific interaction
+ * (`@expanded`, `@sort-asc`…) that capture.js leaves to whoever runs it. A probe's steps, a held
+ * hover or focus and the interactions it scripts are performed with trusted input instead.
+ */
+export function needsPerson(item: Item): boolean {
+  if (item.probe) return false;
+  const { interaction } = parseReferenceName(item.name);
+  return !!interaction && !SCRIPTED.has(interaction) && !/^(hover|focus)-/.test(interaction);
 }

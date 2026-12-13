@@ -14,12 +14,17 @@ export interface CaptureArgs {
   profile: string;
   /** How long the first run waits for the owner to sign in to Slack, in ms. */
   signInTimeout: number;
+  /**
+   * Run with nobody at the Builder: leave out what needs a person (items.ts `needsPerson`), and go
+   * on past an item that keeps failing instead of stopping the run.
+   */
+  unattended: boolean;
   /** How many times one item may stop and be resumed (after a reload) before the run gives up. */
   retries: number;
 }
 
 export const PROFILE = join(ROOT, "tools/visual/.auth/chromium");
-const FLAGS = ["--all", "--fresh", "--no-import"];
+const FLAGS = ["--all", "--fresh", "--no-import", "--unattended"];
 const OPTIONS = ["profile", "sign-in-timeout", "retries"];
 
 export function parseCaptureArgs(args: string[]): CaptureArgs {
@@ -42,6 +47,7 @@ export function parseCaptureArgs(args: string[]): CaptureArgs {
     prefixes,
     fresh: args.includes("--fresh"),
     import: !args.includes("--no-import"),
+    unattended: args.includes("--unattended"),
     profile: option(args, "profile") ?? PROFILE,
     signInTimeout: numberOption(args, "sign-in-timeout", 15) * 60_000,
     retries,

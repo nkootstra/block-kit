@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { captureItems } from "./items";
+import { captureItems, needsPerson } from "./items";
 
 const payloads = new Map<string, unknown>([
   ["message/approval", [{ type: "divider" }]],
@@ -45,5 +45,33 @@ describe("captureItems", () => {
         probe,
       },
     ]);
+  });
+});
+
+describe("needsPerson", () => {
+  const item = (name: string) => ({ name, payload });
+  const payload = { blocks: [] };
+
+  it("is false for rest captures, scripted interactions, held input and probes", () => {
+    for (const name of [
+      "a",
+      "a@dark",
+      "a@mobile+dark",
+      "a@open+dark",
+      "a@confirm",
+      "a@dialog",
+      "a@submit-errors",
+      "a@scrolled-end",
+      "a@hover-button-1+dark",
+      "a@focus-field-2",
+      "a+full",
+    ])
+      expect([name, needsPerson(item(name))]).toEqual([name, false]);
+    expect(needsPerson({ ...item("a@poke-1"), probe: { steps: [] } })).toBe(false);
+  });
+
+  it("is true for a fixture-specific interaction", () => {
+    expect(needsPerson(item("a@expanded"))).toBe(true);
+    expect(needsPerson(item("a@sort-asc+dark"))).toBe(true);
   });
 });

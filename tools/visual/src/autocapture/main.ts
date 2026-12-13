@@ -31,7 +31,7 @@ import {
   runCapture,
   waitForBuilder,
 } from "./browser";
-import { captureItems } from "./items";
+import { captureItems, needsPerson } from "./items";
 import { isEmpty, selectCaptured, toImport } from "./output";
 import { planRun, recoveryFor, type Session } from "./resume";
 
@@ -42,12 +42,16 @@ const LOCAL = join(ROOT, "tools/visual/capture.local.json");
 
 const lock = await readLock();
 const payloads = await readPayloads();
-const items = captureItems({
+const listed = captureItems({
   references: Object.keys(lock),
   payloads,
   probes: await readProbes(),
   prefixes: args.prefixes,
 });
+const forPerson = args.unattended ? listed.filter(needsPerson).map((i) => i.name) : [];
+const items = listed.filter((i) => !forPerson.includes(i.name));
+if (forPerson.length > 0)
+  console.log(`leaving out ${forPerson.length} items that need a person (--unattended)`);
 if (items.length === 0) throw new Error(`nothing to capture under ${args.prefixes.join(", ")}`);
 const substitute = (await Bun.file(LOCAL).exists()) ? await Bun.file(LOCAL).json() : {};
 
@@ -71,6 +75,7 @@ process.on("SIGINT", () => {
 });
 
 let failure: string | undefined;
+let gaveUp = false;
 try {
   await openBuilder(page, args.signInTimeout);
   const session = (await Bun.file(SESSION).exists())
@@ -93,31 +98,51 @@ try {
 
   let todo = plan.todo;
   const attempts = new Map<string, number>();
+  const failed = new Map<string, string>();
+  const remaining = async () =>
+    planRun({
+      items,
+      session: plan.session,
+      recorded: await recorded(page),
+      fresh: false,
+      now: new Date(),
+      failed: new Set(failed.keys()),
+    }).todo;
   while (todo.length > 0) {
     const error = await runCapture(page, todo, manual, { substitute });
     if (!error) break;
-    const stuck = todo[0]!.name;
-    const tries = (attempts.get(stuck) ?? 0) + 1;
-    attempts.set(stuck, tries);
-    const recovery = recoveryFor(error);
     console.warn(`stopped: ${error}`);
-    if (recovery === "fatal" || tries > args.retries) {
-      failure = error;
-      break;
-    }
-    if (recovery === "reload") {
+    const recovery = recoveryFor(error);
+    // A reload first: the page may have navigated, and a fresh Builder is the place to go on from.
+    if (recovery === "reload" || args.unattended) {
       console.log("reloading the Builder and resuming");
       await page.reload().catch(() => {});
       await waitForBuilder(page, args.signInTimeout);
     }
-    const kept = await recorded(page);
-    todo = planRun({
-      items,
-      session: plan.session,
-      recorded: kept,
-      fresh: false,
-      now: new Date(),
-    }).todo;
+    // The run stopped on the first item it hasn't recorded.
+    todo = await remaining();
+    const stuck = todo[0]?.name;
+    if (!stuck) break;
+    const tries = (attempts.get(stuck) ?? 0) + 1;
+    attempts.set(stuck, tries);
+    if (recovery !== "fatal" && tries <= args.retries) continue;
+    if (!args.unattended) {
+      failure = error;
+      break;
+    }
+    console.warn(`giving up on ${stuck}`);
+    failed.set(stuck, error);
+    todo = await remaining();
+  }
+  if (failed.size > 0) {
+    gaveUp = true;
+    console.warn(`gave up on ${failed.size} items:`);
+    for (const [name, error] of failed) console.warn(`  ${name}: ${error}`);
+  }
+  if (forPerson.length > 0) {
+    const list = join(OUT, "needs-a-person.txt");
+    await Bun.write(list, `${forPerson.join("\n")}\n`);
+    console.log(`left out for a person: ${list}`);
   }
 
   const capture = selectCaptured(await capturedOutput(page), items);
@@ -167,4 +192,4 @@ try {
 } finally {
   await close();
 }
-process.exit(failure ? 1 : 0);
+process.exit(failure || gaveUp ? 1 : 0);
