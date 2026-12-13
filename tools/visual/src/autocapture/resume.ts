@@ -25,11 +25,13 @@ export interface Recorded {
 }
 
 export function isCaptured(item: Item, recorded: Recorded): boolean {
-  if (!item.probe) return recorded.references.includes(item.name);
-  return (
-    recorded.behaviour.includes(item.name) &&
-    (!item.probe.snapshot || recorded.references.includes(item.name))
-  );
+  const references = item.references ?? (item.probe?.snapshot || !item.probe ? [item.name] : []);
+  const all = references.every((name) => recorded.references.includes(name));
+  // A probe run in another theme or width only takes snapshots; it records no behaviour. One at
+  // +full does, kept under the name without it, as capture.js keys every recording.
+  const snapshotOnly = /\+(dark|mobile)/.test(item.name);
+  const recording = item.name.replace(/\+(mobile|full|dark)/g, "");
+  return all && (!item.probe || snapshotOnly || recorded.behaviour.includes(recording));
 }
 
 export interface Plan {

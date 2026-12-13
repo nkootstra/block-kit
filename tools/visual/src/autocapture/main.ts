@@ -16,6 +16,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { compareCapture, formatMarkdown, formatText } from "../drift";
 import { readLock, readPayloads, readReferences } from "../lock";
+import { INTERACTIONS } from "../interactions";
 import { ROOT } from "../paths";
 import { readProbes } from "../probes";
 import { readRedactions } from "../redact";
@@ -49,6 +50,7 @@ const listed = captureItems({
   payloads,
   probes: await readProbes(),
   prefixes: args.prefixes,
+  interactions: INTERACTIONS,
 });
 const forPerson = args.unattended ? listed.filter(needsPerson).map((i) => i.name) : [];
 const items = listed.filter((i) => !forPerson.includes(i.name));

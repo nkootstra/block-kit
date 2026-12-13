@@ -328,8 +328,15 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
 - It follows every `window.sbkCaptureWaiting` instruction (`hover`, `move-away`, `click`, `key`,
   `type`, and raising the window) with Playwright's trusted pointer and keyboard. A hover first
   moves the pointer off the preview, so the page sees it arrive. A fixture-specific interaction
-  that only a person can perform is asked for at the terminal (do it in the window, press Enter);
-  without a terminal the run stops.
+  listed in `src/interactions.ts` (`<fixture>@<interaction>` with a probe's steps, controls named
+  by address) is performed the same way, in every theme and width. A step names a member or channel
+  by the placeholder import.ts redacts it to (`User One`, `channel-one`), which `capture.js` finds
+  by ranking the Slack IDs the run has shown as redaction does, and a calendar day relative to the
+  day it runs (`today+1`). One that isn't listed is asked
+  for at the terminal (do it in the window, press Enter); without a terminal the run stops. Add
+  its steps to `interactions.ts` instead, to the same state `src/states.ts` replays on ours.
+- A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
+  running the probe again in it, only taking its snapshots.
 - When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
   state kept from an earlier payload), the runner reloads the Builder and resumes; after a slipped
   focus or held state it retries in place. One item may stop `--retries=<n>` times (3).
@@ -348,8 +355,7 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `drift.ts` and keeps the session, so the next run of the same prefixes exports it again without
   capturing anything; pass `--fresh` to capture again.
 - `--unattended` runs with nobody at the Builder: it leaves out the references that need a person
-  (a fixture-specific interaction such as `@expanded` or `@sort-asc`, which `capture.js` leaves to
-  whoever runs it), lists them in `test-results/capture/needs-a-person.txt`, and gives up on an
+  (a fixture-specific interaction without steps in `interactions.ts`), lists them in `test-results/capture/needs-a-person.txt`, and gives up on an
   item that keeps failing instead of stopping the run, listing it at the end. Everything else is
   checked and imported as usual, and the run exits 1 when it gave up on anything.
 - `tools/visual/capture.local.json`, if present, is passed as `substitute` (below).
@@ -376,8 +382,9 @@ runner automates, and it still works where the runner can't go.
    For each item, `capture.js` switches the theme and preview width the name asks for, loads the
    payload (switching the surface when needed), waits for the preview to settle, performs `@open`,
    `@confirm` or `@dialog` on the first control of the kind, waits for transitions to finish,
-   snapshots, and closes what it opened. When a scripted click doesn't open a control, or the
-   interaction is fixture-specific, it waits: `window.sbkCaptureWaiting` names the item. Perform it
+   snapshots, and closes what it opened. An item with `steps` (a fixture-specific interaction from
+   `interactions.ts`) performs them as a probe does. When a scripted click doesn't open a control,
+   or the interaction is fixture-specific without steps, it waits: `window.sbkCaptureWaiting` names the item. Perform it
    with a real click and set `window.sbkCaptureReady = true`. A typed-into select (`c-select_input`)
    always asks for a real click to open, then for the pointer to move away: a scripted press
    doesn't focus it, so the open field lacks its focus ring, and leaves a chosen option in the

@@ -1015,17 +1015,92 @@ async ({
   // A probe step's target: a control address, or `{ role, name }` anywhere in the preview and its
   // open layers (an option in an open list).
   const LAYERS = ".ReactModalPortal";
+  // A member or channel named by the placeholder import.ts gives it (redact.ts): "channel-one",
+  // "User Two". import.ts numbers them by Slack ID, lowest first, the signed-in member ("(you)")
+  // first, across every reference of the capture. So the option is found by ranking the IDs this
+  // run has shown (the references recorded so far and the page now: an option label's or a chip's
+  // data-qa) the same way, and taking the open list's option with the ID at that rank. A step can
+  // name it without the workspace's own name.
+  // As redact.ts ORDINALS.
+  const ORDINALS = [
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
+    "Twenty",
+  ];
+  const PLACEHOLDER = /^(?:channel-([a-z]+)|User ([A-Z][a-z]+))$/;
+  const SLACK_IDS = { channel: /^C0/, member: /^(?:[UW]0|USLACK)/ };
+  const QA_ID = /data-qa=\\?"((?:C0|U0|W0|USLACK)[A-Z0-9]+)\\?"/g;
+  const selfIds = (win.sbkCaptureSelfIds ??= new Set());
+  const idOf = (el, kind) =>
+    [...el.querySelectorAll("[data-qa]")]
+      .map((e) => e.getAttribute("data-qa"))
+      .find((id) => SLACK_IDS[kind].test(id));
+  const byPlaceholder = (name) => {
+    const m = PLACEHOLDER.exec(name);
+    if (!m) return undefined;
+    const n = ORDINALS.indexOf(m[1] ? m[1][0].toUpperCase() + m[1].slice(1) : m[2]);
+    const kind = m[1] ? "channel" : "member";
+    const options = [...doc.querySelectorAll(`${LAYERS} [role="option"]`)]
+      .filter((el) => el.getClientRects().length > 0)
+      .map((el) => ({ el, id: idOf(el, kind) }))
+      .filter((o) => o.id);
+    for (const o of options) if (/\(you\)/.test(o.el.textContent ?? "")) selfIds.add(o.id);
+    const recorded = Object.values(win.sbkCaptureOutput?.references ?? {});
+    const seen = new Set(
+      [...recorded, doc.body.innerHTML]
+        .flatMap((html) => [...html.matchAll(QA_ID)].map((q) => q[1]))
+        .filter((id) => SLACK_IDS[kind].test(id)),
+    );
+    const ranked = [...seen].toSorted(
+      (a, b) => Number(selfIds.has(b)) - Number(selfIds.has(a)) || (a < b ? -1 : 1),
+    );
+    return n < 0 ? undefined : options.find((o) => o.id === ranked[n])?.el;
+  };
+  // A calendar day named relative to the day the step runs ("today+1"), as Slack's day buttons
+  // name it: "Monday, December 14th, 2026". A run that crosses midnight still picks the right day.
+  const RELATIVE_DAY = /^today([+-]\d+)?$/;
+  const dayName = (spec) => {
+    const m = RELATIVE_DAY.exec(spec);
+    if (!m) return spec;
+    const date = new Date();
+    date.setDate(date.getDate() + Number(m[1] ?? 0));
+    const day = date.getDate();
+    const suffix =
+      day % 100 >= 11 && day % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][day % 10] ?? "th");
+    const month = date.toLocaleString("en-US", { month: "long" });
+    const weekday = date.toLocaleString("en-US", { weekday: "long" });
+    return `${weekday}, ${month} ${day}${suffix}, ${date.getFullYear()}`;
+  };
   const resolveStep = (spec) => {
     if (typeof spec === "string") {
       const t = target(spec);
       return t ? controls(preview(), t.kind)[t.index - 1] : undefined;
     }
+    if (spec.role === "option" && PLACEHOLDER.test(spec.name)) return byPlaceholder(spec.name);
+    const name = spec.role === "button" ? dayName(spec.name) : spec.name;
     const scopes = [preview(), ...doc.querySelectorAll(LAYERS)].filter(Boolean);
     const text = (el) =>
       (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
     return scopes
       .flatMap((scope) => [...scope.querySelectorAll(roleSelector(spec.role))])
-      .find((el) => el.getClientRects().length > 0 && text(el) === spec.name);
+      .find((el) => el.getClientRects().length > 0 && text(el) === name);
   };
   // A control can render a moment after the preview settles (a contact card waits for its member):
   // a lookup gives it `lookup` ms to appear before the step fails.
@@ -1552,6 +1627,30 @@ async ({
           win.sbkCaptureSeq = (win.sbkCaptureSeq ?? 0) + 1;
           win.sbkCaptureWaiting = name;
           await waitFor(name, () => opened(want.interaction) || win.sbkCaptureReady);
+        }
+      } else if (want.interaction && item.steps) {
+        // A fixture-specific interaction written down as steps (autocapture/interactions.ts):
+        // performed with real input, as a probe's are, instead of by a person. A hover last is
+        // held through the snapshot.
+        let hovered;
+        for (const [i, step] of item.steps.entries()) {
+          hovered = await runStep(name, step, i, item.steps.length);
+          await sleep(Math.min(400, settle || 1));
+        }
+        const last = item.steps.at(-1);
+        if (hovered && last && "hover" in last) {
+          const el = hovered;
+          held = { input: "hover", target: describe(last.hover) };
+          holds = () => hovers(el);
+        } else if (preview()?.matches(":hover")) {
+          // A click leaves the pointer where it clicked, which can show a tooltip or the Builder's
+          // block chrome (an image's own actions over it) that a reference doesn't show.
+          await ask(
+            name,
+            { do: "move-away", target: "preview" },
+            () => !preview().matches(":hover"),
+          );
+          await sleep(Math.min(600, settle || 1));
         }
       } else if (want.interaction) {
         win.sbkCaptureReady = false;

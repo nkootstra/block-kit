@@ -27,6 +27,27 @@ describe("isCaptured", () => {
   });
 });
 
+describe("isCaptured for a probe's snapshots", () => {
+  const probe = { steps: [{ snapshot: "a" }, { snapshot: "b" }] };
+
+  it("counts a probe once its recording and every reference it lists are", () => {
+    const item = { name: "x@poke", payload, probe, references: ["x@a", "x@b"] };
+    expect(isCaptured(item, { references: ["x@a"], behaviour: ["x@poke"] })).toBe(false);
+    expect(isCaptured(item, { references: ["x@a", "x@b"], behaviour: ["x@poke"] })).toBe(true);
+  });
+
+  it("counts a probe run at +full by its references and its recording, kept without +full", () => {
+    const item = { name: "x@poke+full", payload, probe, references: ["x@a+full"] };
+    expect(isCaptured(item, { references: ["x@a+full"], behaviour: [] })).toBe(false);
+    expect(isCaptured(item, { references: ["x@a+full"], behaviour: ["x@poke"] })).toBe(true);
+  });
+
+  it("counts a probe run in another theme or width by its references alone", () => {
+    const item = { name: "x@poke+dark", payload, probe, references: ["x@a+dark"] };
+    expect(isCaptured(item, { references: ["x@a+dark"], behaviour: [] })).toBe(true);
+  });
+});
+
 describe("planRun", () => {
   it("resumes an unfinished session of the same items from what the page recorded", () => {
     const recorded = { references: ["message/approval"], behaviour: [] };

@@ -1,12 +1,16 @@
 /** What `bun run capture` asks capture.js to capture. */
 import { payloadName } from "../lock";
 import { parseReferenceName } from "../names";
-import { type Probe, probeSnapshots } from "../probes";
+import type { Probe, Step } from "../probes";
 
 export interface Item {
   name: string;
   payload: unknown;
   probe?: Probe;
+  /** A fixture-specific interaction's steps (interactions.ts), performed with trusted input. */
+  steps?: Step[];
+  /** The references a probe item keeps: the ones it takes (captureItems). */
+  references?: string[];
 }
 
 const asPayload = (json: unknown) => (Array.isArray(json) ? { blocks: json } : json);
@@ -14,28 +18,59 @@ const asPayload = (json: unknown) => (Array.isArray(json) ? { blocks: json } : j
 /**
  * The capture items under the prefixes (all of them with none), sorted by name: every committed
  * reference (its states, themes and widths) with its fixture's payload, every fixture that has no
- * reference yet, and every probe. A reference a probe takes (probes.ts `probeSnapshots`) is
- * captured by running the probe, not on its own.
+ * reference yet, and every probe. A reference a probe takes (its own name, or a snapshot step's
+ * label) is captured by running the probe, not on its own; one in another theme or width by running
+ * the probe in it (`<probe>+dark`), which only takes snapshots. A probe item lists the references it
+ * keeps: all it takes, or in another theme or width the committed ones. A reference of a
+ * fixture-specific interaction that `interactions` (keyed `<fixture>@<interaction>`) has steps for
+ * carries them.
  */
 export function captureItems(options: {
   references: Iterable<string>;
   payloads: Map<string, unknown>;
   probes: Map<string, Probe>;
   prefixes: string[];
+  interactions?: Record<string, Step[]>;
 }): Item[] {
-  const { payloads, probes, prefixes } = options;
+  const { payloads, probes, prefixes, interactions = {} } = options;
   const wanted = (name: string) =>
     prefixes.length === 0 || prefixes.some((prefix) => name.startsWith(prefix));
-  const byProbe = probeSnapshots(probes);
+  // The probe that takes each reference, by its name in light at desktop width.
+  const takenBy = new Map<string, string>();
+  for (const [name, probe] of probes) {
+    const fixture = name.split("@")[0]!;
+    for (const step of probe.steps)
+      if ("snapshot" in step) takenBy.set(`${fixture}@${step.snapshot}`, name);
+    if (probe.snapshot) takenBy.set(name, name);
+  }
   const items = new Map<string, Item>();
-  const add = (name: string, probe?: Probe) => {
+  const add = (name: string, extra: Partial<Item> = {}) => {
     const json = payloads.get(payloadName(name));
     if (json === undefined || !wanted(name)) return;
-    items.set(name, { name, payload: asPayload(json), ...(probe && { probe }) });
+    items.set(name, { name, payload: asPayload(json), ...extra });
   };
-  for (const name of options.references) if (!byProbe.has(name)) add(name);
-  for (const name of payloads.keys()) if (!items.has(name) && !byProbe.has(name)) add(name);
-  for (const [name, probe] of probes) add(name, probe);
+  const variants = new Map<string, { probe: string; references: string[] }>();
+  for (const name of options.references) {
+    const { fixture, interaction } = parseReferenceName(name);
+    const base = interaction ? `${fixture}@${interaction}` : fixture;
+    const probe = takenBy.get(base);
+    if (probe === undefined) {
+      const steps = interaction ? interactions[base] : undefined;
+      add(name, steps && { steps });
+    } else if (name !== base) {
+      const run = `${probe}${name.slice(base.length)}`;
+      const variant = variants.get(run) ?? { probe, references: [] };
+      variant.references.push(name);
+      variants.set(run, variant);
+    }
+  }
+  for (const name of payloads.keys()) if (!items.has(name) && !takenBy.has(name)) add(name);
+  for (const [name, probe] of probes) {
+    const references = [...takenBy].filter(([, by]) => by === name).map(([ref]) => ref);
+    add(name, { probe, references: references.toSorted() });
+  }
+  for (const [name, { probe, references }] of variants)
+    add(name, { probe: probes.get(probe)!, references: references.toSorted() });
   return [...items.values()].toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -45,10 +80,11 @@ const SCRIPTED = new Set(["open", "confirm", "dialog", "submit-errors", "scrolle
 /**
  * Whether capturing the item needs a person at the Builder: a fixture-specific interaction
  * (`@expanded`, `@sort-asc`…) that capture.js leaves to whoever runs it. A probe's steps, a held
- * hover or focus and the interactions it scripts are performed with trusted input instead.
+ * hover or focus, the interactions it scripts and an interaction's steps are performed with trusted
+ * input instead.
  */
 export function needsPerson(item: Item): boolean {
-  if (item.probe) return false;
+  if (item.probe || item.steps) return false;
   const { interaction } = parseReferenceName(item.name);
   return !!interaction && !SCRIPTED.has(interaction) && !/^(hover|focus)-/.test(interaction);
 }

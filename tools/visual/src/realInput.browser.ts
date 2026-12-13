@@ -365,6 +365,164 @@ describe("capture.js holding real input", () => {
   });
 });
 
+/**
+ * The stand-in Builder with each option's label carrying a Slack ID in data-qa, as Slack's do, and
+ * the signed-in member marked "(you)". `labelOptions` gives the page its IDs, by option.
+ */
+const LABELLED = BUILDER.replace(
+  `options.map((o) => '<div role="option">' + o + "</div>")`,
+  `options.map((o) => '<div role="option"><span data-qa="' + window.sbkIds[o] + '">' + o + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
+);
+const labelOptions =
+  (ids: Record<string, string>, you?: string) =>
+  (page: Page): Promise<void> =>
+    page.evaluate(
+      ([map, me]) => {
+        const w = window as unknown as Record<string, unknown>;
+        w.sbkIds = map;
+        w.sbkYou = me;
+      },
+      [ids, you] as const,
+    );
+
+describe("capture.js performing a fixture-specific interaction from its steps", () => {
+  it("runs the steps with real input instead of waiting for a person, then snapshots", async () => {
+    const { page, output, seen } = await capture(BUILDER, [
+      {
+        name: "catalog/actions/colours@pick",
+        payload: {},
+        steps: [{ click: "field-1" }, { click: { role: "option", name: "Green" } }],
+      },
+    ]);
+    expect(seen.map((s) => s.do)).toEqual(["click", "click"]);
+    const html = output.references["catalog/actions/colours@pick"];
+    expect(html).toContain(">Green</div>");
+    expect(html).not.toContain('role="listbox"');
+    // Like a person's pick: the payload it sent is recorded, and no behaviour.
+    expect(output.actions["catalog/actions/colours@pick"]).toMatchObject({
+      actions: [{ selected_option: { value: "Green" } }],
+    });
+    expect(output.behaviour).toEqual({});
+    await page.close();
+  });
+
+  it("moves the pointer off the preview after the steps, unless they end on a hover", async () => {
+    const { page, seen } = await capture(BUILDER, [
+      { name: "catalog/actions/colours@pick", payload: {}, steps: [{ click: "button-1" }] },
+      { name: "catalog/actions/colours@over", payload: {}, steps: [{ hover: "button-1" }] },
+    ]);
+    const pick = seen.filter((s) => s.name === "catalog/actions/colours@pick").map((s) => s.do);
+    expect(pick).toEqual(["click", "move-away"]);
+    const over = seen.filter((s) => s.name === "catalog/actions/colours@over").map((s) => s.do);
+    expect(over).not.toContain("move-away");
+    await page.close();
+  });
+
+  it("finds a channel by the placeholder import.ts gives it, ranking the options' Slack IDs", async () => {
+    // import.ts numbers channels by ID, lowest first: Green's C0000003 is channel-one, though
+    // Green is the list's second option.
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-one" } }],
+        },
+      ],
+      {},
+      labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" }),
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("finds the signed-in member as User One, whatever its Slack ID", async () => {
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "User One" } }],
+        },
+      ],
+      {},
+      labelOptions({ Red: "U0000002", Green: "U0000009", Blue: "U0000005" }, "Green"),
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("ranks members and channels across the run, as import.ts does, not within one list", async () => {
+    // An earlier reference showed C0000001, which this list leaves out (a filtered select): across
+    // the run it is channel-one, so Green's C0000003 is channel-two, not Blue's C0000005.
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        { name: "catalog/actions/colours", payload: {} },
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-two" } }],
+        },
+      ],
+      {},
+      async (p) => {
+        await labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" })(p);
+        await p.evaluate(() => {
+          const seen = document.createElement("span");
+          seen.className = "c-token";
+          seen.dataset.qa = "C0000001";
+          seen.textContent = "earlier";
+          document.querySelector(".p-bkb_preview__message")!.append(seen);
+          // Gone once the first item is captured, as the earlier list is.
+          const w = window as unknown as Record<string, any>;
+          const capture = w.capture;
+          w.capture = async (opts: { items: { name: string }[] }) => {
+            const first = await capture({ ...opts, items: opts.items.slice(0, 1) });
+            seen.remove();
+            return first && capture({ ...opts, items: opts.items.slice(1) });
+          };
+        });
+      },
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("clicks the calendar day named relative to the page's today, across a year end", async () => {
+    // Slack names a day button "Friday, January 1st, 2027"; today is New Year's Eve here.
+    const { page } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: { role: "button", name: "today+1" } }],
+        },
+      ],
+      {},
+      async (p) => {
+        await p.clock.setFixedTime(new Date(2026, 11, 31, 15, 0));
+        await p.evaluate(() => {
+          for (const label of ["Thursday, December 31st, 2026", "Friday, January 1st, 2027"]) {
+            const day = document.createElement("button");
+            day.setAttribute("aria-label", label);
+            day.textContent = label.split(" ")[2]!;
+            day.addEventListener("click", () => (document.body.dataset.picked = label));
+            document.querySelector(".p-bkb_preview__message")!.append(day);
+          }
+        });
+      },
+    );
+    expect(await page.evaluate(() => document.body.dataset.picked)).toBe(
+      "Friday, January 1st, 2027",
+    );
+    await page.close();
+  });
+});
+
 describe("capture.js running a behaviour probe", () => {
   const probe = {
     name: "catalog/actions/colours@arrows",
