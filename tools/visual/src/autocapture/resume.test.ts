@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { hashPayload } from "../lock";
 import type { Item } from "./items";
 import { isCaptured, planRun, recoveryFor } from "./resume";
 
@@ -9,7 +10,12 @@ const items: Item[] = [
   { name: "x@poke-1", payload, probe: { steps: [{ click: "button-1" }], snapshot: true } },
 ];
 const now = new Date("2026-12-13T10:00:00Z");
-const session = { names: items.map((i) => i.name), started: "2026-12-12T09:00:00.000Z" };
+const hashes = Object.fromEntries(items.map((i) => [i.name, hashPayload(i.payload)]));
+const session = {
+  names: items.map((i) => i.name),
+  hashes,
+  started: "2026-12-12T09:00:00.000Z",
+};
 
 describe("isCaptured", () => {
   it("counts a reference once recorded, a probe once its recording and snapshot are", () => {
@@ -26,6 +32,7 @@ describe("planRun", () => {
     const recorded = { references: ["message/approval"], behaviour: [] };
     expect(planRun({ items, session, recorded, fresh: false, now })).toEqual({
       reset: false,
+      forget: [],
       session,
       todo: items.slice(1),
     });
@@ -43,13 +50,33 @@ describe("planRun", () => {
     const recorded = { references: ["message/approval"], behaviour: [] };
     const fresh = {
       reset: true,
-      session: { names: session.names, started: now.toISOString() },
+      forget: [],
+      session: { names: session.names, hashes, started: now.toISOString() },
       todo: items,
     };
     expect(planRun({ items, session: undefined, recorded, fresh: false, now })).toEqual(fresh);
     expect(planRun({ items, session, recorded, fresh: true, now })).toEqual(fresh);
     const other = { ...session, names: ["message/approval"] };
     expect(planRun({ items, session: other, recorded, fresh: false, now })).toEqual(fresh);
+    // A session file from before payload hashes were kept.
+    const { hashes: _, ...unhashed } = session;
+    expect(
+      planRun({ items, session: unhashed as typeof session, recorded, fresh: false, now }),
+    ).toEqual(fresh);
+  });
+
+  it("recaptures an item whose payload changed since the session captured it", () => {
+    // Both captured; then message/approval's fixture is edited before the rerun.
+    const recorded = { references: ["message/approval", "message/approval@dark"], behaviour: [] };
+    const edited = { blocks: [{ type: "divider" }] };
+    const now2 = [{ ...items[0]!, payload: edited }, items[1]!, items[2]!];
+    const plan = planRun({ items: now2, session, recorded, fresh: false, now });
+    expect(plan.reset).toBe(false);
+    expect(plan.forget).toEqual(["message/approval"]);
+    expect(plan.todo.map((i) => i.name)).toEqual(["message/approval", "x@poke-1"]);
+    // The session now holds the new hash, so a stop after the recapture resumes without it.
+    expect(plan.session.hashes["message/approval"]).toBe(hashPayload(edited));
+    expect(plan.session.started).toBe(session.started);
   });
 });
 

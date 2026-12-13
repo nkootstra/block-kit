@@ -164,6 +164,37 @@ export async function recorded(page: Page): Promise<Recorded> {
   });
 }
 
+/**
+ * Drops what the page recorded for `names` (capture.js's IndexedDB records, `<section>/<name>`, an
+ * Actions Preview recording under the name without theme or width) and restores the rest, so an
+ * item whose payload changed is captured again rather than exported from the old payload.
+ */
+export async function forget(page: Page, names: string[]): Promise<void> {
+  if (names.length === 0) return;
+  const keys = names.flatMap((name) => [
+    `references/${name}`,
+    `behaviour/${name}`,
+    `actions/${name.replace(/\+(mobile|full|dark)/g, "")}`,
+  ]);
+  await page.evaluate(async (list) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("sbk-capture");
+      request.addEventListener("success", () => resolve(request.result));
+      request.addEventListener("error", () => reject(request.error));
+    });
+    if (db.objectStoreNames.contains("records")) {
+      const tx = db.transaction("records", "readwrite");
+      for (const key of list) tx.objectStore("records").delete(key);
+      await new Promise((resolve, reject) => {
+        tx.addEventListener("complete", resolve);
+        tx.addEventListener("error", () => reject(tx.error));
+      });
+    }
+    db.close();
+    await (window as unknown as Win).sbkCaptureRestore();
+  }, keys);
+}
+
 export const resetRecorded = (page: Page) =>
   page.evaluate(() => (window as unknown as Win).sbkCaptureReset());
 

@@ -13,7 +13,6 @@
  * captured from a changed payload through import.ts.
  */
 import { mkdir, rm } from "node:fs/promises";
-import { createInterface } from "node:readline/promises";
 import { dirname, join } from "node:path";
 import { compareCapture, formatMarkdown, formatText } from "../drift";
 import { readLock, readPayloads, readReferences } from "../lock";
@@ -23,6 +22,7 @@ import { readRedactions } from "../redact";
 import { parseCaptureArgs } from "./args";
 import {
   capturedOutput,
+  forget,
   launch,
   type Manual,
   openBuilder,
@@ -33,7 +33,9 @@ import {
 } from "./browser";
 import { captureItems, needsPerson } from "./items";
 import { isEmpty, selectCaptured, toImport } from "./output";
-import { planRun, recoveryFor, type Session } from "./resume";
+import { captureLoop } from "./loop";
+import { askPerson } from "./person";
+import { planRun, type Session } from "./resume";
 
 const args = parseCaptureArgs(process.argv.slice(2));
 const OUT = join(ROOT, "test-results/capture");
@@ -55,24 +57,24 @@ if (forPerson.length > 0)
 if (items.length === 0) throw new Error(`nothing to capture under ${args.prefixes.join(", ")}`);
 const substitute = (await Bun.file(LOCAL).exists()) ? await Bun.file(LOCAL).json() : {};
 
-/** A wait only a person can do: asked at the terminal, refused without one. */
-const manual: Manual = async (instruction) => {
-  if (!process.stdin.isTTY)
-    throw new Error(`${instruction}: needs a person at the Builder, and nobody is at the terminal`);
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  await rl.question(`Do this in the Chromium window, then press Enter: ${instruction}\n`);
-  rl.close();
-};
-
 await mkdir(dirname(args.profile), { recursive: true });
 const { context, page } = await launch(args.profile);
 const close = async () => {
   await context.close().catch(() => {});
 };
-process.on("SIGINT", () => {
+const interrupt = () => {
   console.log("\nstopped; run the same command again to resume");
   void close().then(() => process.exit(130));
-});
+};
+/** A wait only a person can do: asked at the terminal, refused without one. */
+const manual: Manual = (instruction) =>
+  askPerson(instruction, {
+    input: process.stdin,
+    output: process.stdout,
+    isTTY: !!process.stdin.isTTY,
+    onInterrupt: interrupt,
+  });
+process.on("SIGINT", interrupt);
 
 let failure: string | undefined;
 let gaveUp = false;
@@ -89,6 +91,10 @@ try {
     now: new Date(),
   });
   if (plan.reset) await resetRecorded(page);
+  if (plan.forget.length > 0) {
+    console.log(`recapturing ${plan.forget.length} items whose payload changed since the last run`);
+    await forget(page, plan.forget);
+  }
   await Bun.write(SESSION, JSON.stringify(plan.session));
   const done = items.length - plan.todo.length;
   console.log(
@@ -96,44 +102,28 @@ try {
       (done ? ` (${done} kept from the last run)` : ""),
   );
 
-  let todo = plan.todo;
-  const attempts = new Map<string, number>();
-  const failed = new Map<string, string>();
-  const remaining = async () =>
-    planRun({
-      items,
-      session: plan.session,
-      recorded: await recorded(page),
-      fresh: false,
-      now: new Date(),
-      failed: new Set(failed.keys()),
-    }).todo;
-  while (todo.length > 0) {
-    const error = await runCapture(page, todo, manual, { substitute });
-    if (!error) break;
-    console.warn(`stopped: ${error}`);
-    const recovery = recoveryFor(error);
-    // A reload first: the page may have navigated, and a fresh Builder is the place to go on from.
-    if (recovery === "reload" || args.unattended) {
-      console.log("reloading the Builder and resuming");
+  const result = await captureLoop({
+    todo: plan.todo,
+    retries: args.retries,
+    unattended: args.unattended,
+    capture: (todo) => runCapture(page, todo, manual, { substitute }),
+    reload: async () => {
       await page.reload().catch(() => {});
       await waitForBuilder(page, args.signInTimeout);
-    }
-    // The run stopped on the first item it hasn't recorded.
-    todo = await remaining();
-    const stuck = todo[0]?.name;
-    if (!stuck) break;
-    const tries = (attempts.get(stuck) ?? 0) + 1;
-    attempts.set(stuck, tries);
-    if (recovery !== "fatal" && tries <= args.retries) continue;
-    if (!args.unattended) {
-      failure = error;
-      break;
-    }
-    console.warn(`giving up on ${stuck}`);
-    failed.set(stuck, error);
-    todo = await remaining();
-  }
+    },
+    remaining: async (failed) =>
+      planRun({
+        items,
+        session: plan.session,
+        recorded: await recorded(page),
+        fresh: false,
+        now: new Date(),
+        failed,
+      }).todo,
+    log: console.warn,
+  });
+  failure = result.failure;
+  const failed = result.failed;
   if (failed.size > 0) {
     gaveUp = true;
     console.warn(`gave up on ${failed.size} items:`);

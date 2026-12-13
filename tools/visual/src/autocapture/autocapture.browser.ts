@@ -4,7 +4,7 @@
 // stop recovered from what the page kept in IndexedDB.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
-import { initScript, recorded, resetRecorded, runCapture, waitForBuilder } from "./browser";
+import { forget, initScript, recorded, resetRecorded, runCapture, waitForBuilder } from "./browser";
 
 setDefaultTimeout(30_000);
 
@@ -146,6 +146,24 @@ describe("runCapture", () => {
     expect(error).toBeUndefined();
     expect(await page.inputValue("input")).toBe("late");
     expect((await recorded(page)).behaviour).toEqual(["catalog/input/plain@type-1"]);
+    await page.context().close();
+  });
+
+  it("forgets the items whose payload changed, and keeps the rest", async () => {
+    const page = await open();
+    await runCapture(
+      page,
+      [
+        { name: "catalog/actions/button", payload: {} },
+        { name: "catalog/actions/button@dark", payload: {} },
+        { name: "catalog/other/thing", payload: {} },
+      ],
+      refuse,
+    );
+    await page.reload();
+    await recorded(page);
+    await forget(page, ["catalog/actions/button", "catalog/actions/button@dark"]);
+    expect((await recorded(page)).references).toEqual(["catalog/other/thing"]);
     await page.context().close();
   });
 

@@ -320,6 +320,8 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `observe.js` on the page before Slack's own scripts, so nothing is pasted. The script also sets
   the Builder's pane split to half (`bkb_layout`), which a 512px message preview needs, and the
   window is 1440px wide.
+- `--profile=<dir>` uses another profile directory. The session file of an unfinished run
+  (below) is kept next to it, as `capture-session.json`.
 - Chromium runs with background throttling and occlusion detection off, and Playwright emulates
   focus, so a covered or background window keeps rendering frames and reports focus: the window
   doesn't need to stay in front.
@@ -333,8 +335,10 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   focus or held state it retries in place. One item may stop `--retries=<n>` times (3).
   Anything else stops the run.
 - What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
-  command again resumes where it stopped. A run of other prefixes, or `--fresh`, starts over. The
-  item list of the unfinished run is kept in `tools/visual/.auth/capture-session.json`.
+  command again resumes where it stopped, and captures again any item whose fixture payload changed
+  in between. A run of other prefixes, or `--fresh`, starts over. The item list of the unfinished
+  run, with a hash of each payload, is kept in `tools/visual/.auth/capture-session.json`.
+- Ctrl-C stops the run and closes Chromium, also while it asks for a person at the terminal.
 - The result is written to `test-results/capture/block-kit-refs-<session>.json`
   (`-partial` when the run stopped). It isn't redacted yet, so it stays out of git, pull requests
   and issues. The runner then checks it with `drift.ts` (printed, and written as

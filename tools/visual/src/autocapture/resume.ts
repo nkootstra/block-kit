@@ -1,14 +1,20 @@
 /**
  * Resuming a capture. capture.js writes every reference and recording to the Builder page's
  * IndexedDB as it's recorded, so what a stopped run captured survives a reload, a crash or Ctrl-C.
- * Those records only count for the run that made them: the runner keeps the item list it started
- * in a session file next to the profile, and an unfinished session of the same items resumes; any
- * other start (other items, `--fresh`, a finished session) clears them first.
+ * Those records only count for the run that made them: the runner keeps the item list it started,
+ * with a hash of each item's payload, in a session file next to the profile. A later run of the
+ * same items resumes it, recapturing any item whose payload changed in between. Any other start
+ * clears the records first: other items, `--fresh`, or a session that ended by importing. A run
+ * with `--no-import` ends without importing and keeps its session, so the next run of the same
+ * items exports it again.
  */
+import { hashPayload } from "../lock";
 import type { Item } from "./items";
 
 export interface Session {
   names: string[];
+  /** `hashPayload` of each item's payload when it was captured, by name. */
+  hashes: Record<string, string>;
   started: string;
 }
 
@@ -29,10 +35,19 @@ export function isCaptured(item: Item, recorded: Recorded): boolean {
 export interface Plan {
   /** Clear the page's records (`sbkCaptureReset`) before capturing. */
   reset: boolean;
+  /**
+   * Items whose payload changed since the session captured them: drop their records
+   * (browser.ts `forget`) before capturing, so the old capture can't be exported under the new
+   * payload. Their names are already in `todo`.
+   */
+  forget: string[];
   session: Session;
   /** The items still to capture, in order. */
   todo: Item[];
 }
+
+const hashes = (items: Item[]) =>
+  Object.fromEntries(items.map((i) => [i.name, hashPayload(i.payload)]));
 
 export function planRun(options: {
   items: Item[];
@@ -45,11 +60,21 @@ export function planRun(options: {
 }): Plan {
   const { items, session, recorded, fresh, failed = new Set() } = options;
   const names = items.map((i) => i.name);
-  const same = session !== undefined && session.names.join("\n") === names.join("\n");
+  const now = hashes(items);
+  const same =
+    session !== undefined && !!session.hashes && session.names.join("\n") === names.join("\n");
   if (fresh || !same)
-    return { reset: true, session: { names, started: options.now.toISOString() }, todo: items };
-  const todo = items.filter((i) => !isCaptured(i, recorded) && !failed.has(i.name));
-  return { reset: false, session, todo };
+    return {
+      reset: true,
+      forget: [],
+      session: { names, hashes: now, started: options.now.toISOString() },
+      todo: items,
+    };
+  const forget = names.filter((name) => session.hashes[name] !== now[name]);
+  const todo = items.filter(
+    (i) => (forget.includes(i.name) || !isCaptured(i, recorded)) && !failed.has(i.name),
+  );
+  return { reset: false, forget, session: { ...session, hashes: now }, todo };
 }
 
 /**
