@@ -37,6 +37,37 @@ describe("normalize", () => {
     expect(normalize("<p>Acme</p>", { Acme: "Example" })).toBe("<p>Example</p>");
   });
 
+  describe("the Builder's block chrome, now that it hashes its class names", () => {
+    const shadow =
+      "box-shadow:rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 4px 12px 0px;";
+    const meta = (motion: Record<string, unknown>) =>
+      `<script type="application/json" id="sbk-reference-meta">${JSON.stringify({ width: 400, motion, targets: { "button-1": "4" } })}</script>`;
+    const block = (wrapperStyle: string) =>
+      `<div role="group" aria-label="Actions block, position 1 of 1" class="_5blEX E_D_Sg" draggable="true" style="${wrapperStyle}" data-ref="3">` +
+      '<div class="I4wgfj"><div class="p-bkb_preview__block"><button class="c-button" data-ref="4">Go</button></div></div>' +
+      '<div class="z8zkgf" data-ref="5"><button class="c-button-unstyled jNC8rS" data-qa="unstyled-button" aria-label="Actions block options" type="button" data-ref="6">' +
+      '<svg data-qa="reorder" aria-hidden="true"><path d="M0 0"></path></svg></button></div></div>';
+    const motion = {
+      "3": { "transition-property": "box-shadow", cursor: "grab" },
+      "4": { cursor: "pointer" },
+      "5": { "transition-property": "opacity" },
+      "6": { cursor: "pointer" },
+    };
+
+    it("drops the hover shadow, the drag handle's sidebar and their motion", () => {
+      expect(normalize(meta(motion) + block(`border-top-color:red;${shadow}margin-top:-4px`))).toBe(
+        meta({ "4": { cursor: "pointer" } }) +
+          '<div role="group" aria-label="Actions block, position 1 of 1" class="_5blEX E_D_Sg" draggable="true" style="border-top-color:red;margin-top:-4px" data-ref="3">' +
+          '<div class="I4wgfj"><div class="p-bkb_preview__block"><button class="c-button" data-ref="4">Go</button></div></div></div>',
+      );
+    });
+
+    it("leaves a reference without the chrome as it is", () => {
+      const html = `${meta({ "4": { cursor: "pointer" } })}<div class="p-bkb_preview__block"><button class="c-button" data-ref="4">Go</button></div>`;
+      expect(normalize(html)).toBe(html);
+    });
+  });
+
   it("drops the Builder's selection highlight from a block captured while selected", () => {
     const html =
       '<div role="group" class="dragWrapper___5blE isDraggable__E_D_S" draggable="true" style="border-top-color:red;' +

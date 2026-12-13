@@ -1555,6 +1555,12 @@ async ({
         doc.activeElement.blur();
         await sleep(Math.min(600, settle || 1));
       }
+      // Nor any hover: a pointer an earlier item left on the preview makes the Builder draw its
+      // block chrome (a drag handle, a shadowed card) and hovers whatever control is under it.
+      if (!probe && !input && !want.interaction && preview()?.matches(":hover")) {
+        await ask(name, { do: "move-away", target: "preview" }, () => !preview().matches(":hover"));
+        await sleep(Math.min(600, settle || 1));
+      }
       if (sends && !probe && want.interaction !== "submit-errors") {
         const action = await newAction(actionsBefore);
         if (action) record("actions", actionKey, action);

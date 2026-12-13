@@ -335,6 +335,23 @@ describe("snapshot.js", () => {
       expect(meta.motion).toEqual({});
     });
 
+    it("finds the Builder's block chrome by its attributes now that it hashes class names", async () => {
+      // Since December 2026 the Builder hashes its CSS module classes: `dragWrapper___5blE` is
+      // `_5blEX`, `blockContent__I4wgf` `I4wgfj` and `blockSidebar__z8zkg`, which holds the drag
+      // handle, `z8zkgf`.
+      await page.setContent(
+        `<!doctype html><body style="margin:0"><div class="p-bkb_preview__message" style="width:400px">` +
+          `<div role="group" aria-label="Actions block, position 1 of 1" class="_5blEX E_D_Sg" draggable="true" style="transition:box-shadow 160ms">` +
+          `<div class="I4wgfj" style="transition:opacity 160ms"><div class="p-bkb_preview__block"><p>Text</p></div></div>` +
+          `<div class="z8zkgf"><button class="c-button-unstyled jNC8rS" aria-label="Actions block options" type="button">⋮</button></div>` +
+          `</div></div></body>`,
+      );
+      const html = await snapshot(page);
+      expect(html).not.toContain("block options");
+      expect(html).toContain("<p");
+      expect(JSON.parse(metaJson(html)!).motion).toEqual({});
+    });
+
     it("reads the same motion from a reference as from the live page", async () => {
       const live = `<!doctype html><body style="margin:0"><div class="p-bkb_preview__message" style="width:400px">${BUTTON}</div></body>`;
       await page.setContent(live);

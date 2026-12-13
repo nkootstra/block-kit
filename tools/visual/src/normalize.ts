@@ -1,3 +1,4 @@
+import { META_SCRIPT } from "./meta";
 import { redact, type Sighting } from "./redact";
 
 /**
@@ -42,9 +43,11 @@ export function normalize(
 ): string {
   return redact(
     pinMissingText(
-      uprightPseudos(
-        wrapCarouselCards(
-          addDataTableScrollbar(addModalScrollbar(restoreGlyphs(restoreLayoutUnits(html)))),
+      dropBlockChrome(
+        uprightPseudos(
+          wrapCarouselCards(
+            addDataTableScrollbar(addModalScrollbar(restoreGlyphs(restoreLayoutUnits(html)))),
+          ),
         ),
       ),
     )
@@ -65,9 +68,6 @@ export function normalize(
       )
       .replace(/<a\b[^>]*\bhref="[^>]*>/g, (tag) =>
         /text-decoration:/.test(tag) ? tag : tag.replace(/style="/, 'style="text-decoration:none;'),
-      )
-      .replace(/<div\b[^>]*\bclass="dragWrapper[^>]*>/g, (tag) =>
-        tag.replace(/box-shadow:[^;"]*;?/, ""),
       )
       .replace(/<(input|textarea)\b[^>]*>/g, (tag) =>
         (/box-sizing:/.test(tag)
@@ -226,6 +226,45 @@ function addModalScrollbar(html: string): string {
     `.${MODAL_SCROLLBAR}::-webkit-scrollbar-track,.${MODAL_SCROLLBAR}::-webkit-scrollbar-thumb,.${MODAL_SCROLLBAR}::-webkit-scrollbar-corner{background:transparent}`,
   ].join("\n");
   return html.replace("</style>", `${css}\n</style>`);
+}
+
+/**
+ * The Builder's block chrome, which isn't part of how Slack renders the message: every block sits
+ * in a draggable group that draws a shadowed card while the pointer is on it or the block is
+ * selected, beside a sidebar holding the "<Block> block options" drag handle. snapshot.js leaves the
+ * sidebar out and records no motion for the group, but it found both by CSS module classes the
+ * Builder hashes since December 2026 (`dragWrapper___5blE` is `_5blEX`, `blockSidebar__z8zkg`
+ * `z8zkgf`), so references captured then still hold them. Drops the group's shadow, the sidebar,
+ * and the motion the meta recorded for either.
+ */
+function dropBlockChrome(html: string): string {
+  const refs: string[] = [];
+  const out = html
+    .replace(
+      /<div\b[^>]*>\s*<button\b[^>]*\baria-label="[^"]* block options"[^>]*>[\s\S]*?<\/button>\s*<\/div>/g,
+      (sidebar) => {
+        for (const [, ref] of sidebar.matchAll(/\bdata-ref="(\d+)"/g)) refs.push(ref!);
+        return "";
+      },
+    )
+    .replace(/<div\b[^>]*\bdraggable="true"[^>]*>/g, (tag) => {
+      if (!/\brole="group"/.test(tag)) return tag;
+      const ref = /\bdata-ref="(\d+)"/.exec(tag)?.[1];
+      if (ref) refs.push(ref);
+      return tag.replace(/box-shadow:[^;"]*;?/, "");
+    });
+  if (refs.length === 0) return out;
+  return out.replace(META_SCRIPT, (script, json: string) => {
+    const meta = JSON.parse(json) as { motion?: Record<string, unknown> };
+    const motion = meta.motion;
+    if (!motion || !refs.some((ref) => ref in motion)) return script;
+    for (const ref of refs) delete motion[ref];
+    // As snapshot.js writes it: `<` and anything past ASCII escaped.
+    const text = JSON.stringify(meta)
+      .replace(/</g, "\\u003c")
+      .replace(/[\u0080-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+    return script.replace(json, () => text);
+  });
 }
 
 /**

@@ -196,6 +196,24 @@ const frozenStyle = (html: string, ref: string) =>
   new RegExp(`<[a-z]+ [^>]*data-ref="${ref}"[^>]*>`).exec(html)?.[0] ?? "";
 
 describe("capture.js holding real input", () => {
+  it("moves the pointer off the preview before a rest capture", async () => {
+    // A pointer left on the preview by an earlier item hovers it: the Builder then draws its block
+    // chrome (a drag handle and a shadowed card), here the buttons' hover border.
+    const { page, output, seen } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button", payload: {} }],
+      {},
+      (p) => p.mouse.move(60, 40),
+    );
+    const html = output.references["catalog/actions/button"];
+    expect(seen.map((s) => s.do)).toEqual(["move-away"]);
+    const m = meta(html);
+    expect(frozenStyle(html, m.targets["button-1"])).toContain(
+      "border-top-color:rgb(200, 200, 200)",
+    );
+    await page.close();
+  });
+
   it("asks for the pointer on the control, snapshots it hovered and records the input", async () => {
     const { page, output, seen } = await capture(BUILDER, [
       { name: "catalog/actions/button@hover-button-2", payload: {} },

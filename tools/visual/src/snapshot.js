@@ -299,12 +299,27 @@ async (win = window, options = {}) => {
     }
   };
 
+  // The Builder's block chrome. It used to be found by its CSS module classes (`dragWrapper___5blE`,
+  // `blockSidebar__z8zkg`); since December 2026 the Builder hashes them (`_5blEX`, `z8zkgf`), so it
+  // is found by its attributes too: every block sits in a draggable group, whose content is one child
+  // and whose sidebar, holding the "<Block> block options" drag handle, another.
+  const chromeClass = (src, pattern) => [...src.classList].some((c) => pattern.test(c));
+  const blockWrapper = (el) => !!el?.matches?.('[draggable="true"][role="group"]');
+  const builderSidebar = (src) =>
+    chromeClass(src, /^(blockSidebar|dropIndicator)/) ||
+    (blockWrapper(src.parentElement) &&
+      !!src.querySelector(':scope > button[aria-label$=" block options"]'));
+  const builderWrapper = (src) =>
+    chromeClass(src, /^(dragWrapper|blockContent)/) ||
+    blockWrapper(src) ||
+    (blockWrapper(src.parentElement) && !!src.querySelector(":scope > .p-bkb_preview__block"));
+
   const freeze = (src, parent) => {
     if (src.nodeType === win.Node.TEXT_NODE) return doc.createTextNode(src.data);
     if (src.nodeType !== win.Node.ELEMENT_NODE) return null;
     if (/^(script|style|link|noscript|template)$/i.test(src.localName)) return null;
     // Builder chrome (drag handles, block menus) isn't part of how Slack renders the message.
-    if ([...src.classList].some((c) => /^(blockSidebar|dropIndicator)/.test(c))) return null;
+    if (builderSidebar(src)) return null;
     const cs = win.getComputedStyle(src);
     if (cs.display === "none") return null;
 
@@ -338,7 +353,7 @@ async (win = window, options = {}) => {
     el.setAttribute("style", diff(cs, base, parent, true, overrides));
     // The Builder's draggable block wrapper transitions its selection highlight; that's the
     // Builder's motion, not Slack's.
-    const builderChrome = [...src.classList].some((c) => /^(dragWrapper|blockContent)/.test(c));
+    const builderChrome = builderWrapper(src);
     const moves = builderChrome ? {} : motionOf(cs, base, parent);
     if (Object.keys(moves).length > 0) {
       el.setAttribute("data-ref", String(++refs));
