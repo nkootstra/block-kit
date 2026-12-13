@@ -18,6 +18,7 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "capture": "bun tools/visual/src/autocapture/main.ts",
     "compare": "bun tools/visual/src/compare.ts",
     "compare:check": "bun tools/visual/src/compare.ts --check",
     "references:check": "bun tools/visual/src/references.ts --check",

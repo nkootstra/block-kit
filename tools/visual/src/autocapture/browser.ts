@@ -1,0 +1,203 @@
+/**
+ * The Chromium `bun run capture` drives: a persistent profile that keeps the owner's Slack sign-in,
+ * the capture scripts injected before Block Kit Builder's own, and a driver that follows
+ * `window.sbkCaptureWaiting` with Playwright's trusted pointer and keyboard.
+ */
+import { join } from "node:path";
+import { type BrowserContext, chromium, type Page } from "playwright";
+import { describeManual, type Input, kindOf, perform, type Waiting } from "./instructions";
+import type { Item } from "./items";
+import type { Recorded } from "./resume";
+import type { CaptureFile } from "../recordings";
+
+export const BUILDER_URL = "https://app.slack.com/block-kit-builder";
+
+/**
+ * Chromium flags that keep the Builder rendering at full rate while its window is covered or in
+ * the background: capture.js waits for frames before every snapshot, and Slack's transitions only
+ * advance with them. Playwright already turns some of these off; they're repeated so the run
+ * doesn't depend on its defaults.
+ */
+export const CHROMIUM_ARGS = [
+  "--window-size=1440,1000",
+  "--disable-backgrounding-occluded-windows",
+  "--disable-renderer-backgrounding",
+  "--disable-background-timer-throttling",
+  "--disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling",
+];
+
+const read = (file: string) => Bun.file(join(import.meta.dir, "..", file)).text();
+
+/**
+ * The init script: snapshot.js, capture.js and observe.js on the Builder's window (its CSP blocks
+ * eval; the context bypasses CSP and the script runs before the page's own), and the Builder's
+ * pane split at half, which a 512px message preview needs (`bkb_layout`, tools/visual/README.md).
+ */
+export async function initScript(): Promise<string> {
+  const [snap, capture, observe] = await Promise.all([
+    read("snapshot.js"),
+    read("capture.js"),
+    read("observe.js"),
+  ]);
+  return `if (window.top === window && location.hostname === "app.slack.com") {
+  try {
+    const layout = JSON.parse(localStorage.getItem("bkb_layout") || "{}");
+    if (layout.codePaneRatio !== 0.5)
+      localStorage.setItem("bkb_layout", JSON.stringify({ ...layout, codePaneRatio: 0.5 }));
+  } catch {}
+  window.sbkSnap =
+${snap}
+  window.sbkCapture =
+${capture}
+  window.sbkObserve =
+${observe}
+}`;
+}
+
+export async function launch(profile: string): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await chromium.launchPersistentContext(profile, {
+    headless: false,
+    viewport: null,
+    bypassCSP: true,
+    args: CHROMIUM_ARGS,
+    // Without the automation switch Slack's sign-in (and Google's) treats it as a normal browser.
+    ignoreDefaultArgs: ["--enable-automation"],
+  });
+  await context.addInitScript({ content: await initScript() });
+  const page = context.pages()[0] ?? (await context.newPage());
+  return { context, page };
+}
+
+const PREVIEWS = ".p-bkb_preview__message, .p-bkb_preview_modal, .p-bkb_app_home";
+
+/**
+ * Opens the Builder and waits until it shows its preview with the scripts in place. The first run
+ * has no Slack session: it waits up to `timeout` for the owner to sign in in the window, and
+ * returns to the Builder when the sign-in lands elsewhere in Slack.
+ */
+export async function openBuilder(page: Page, timeout: number, log = console.log): Promise<void> {
+  await page.goto(BUILDER_URL);
+  const t0 = Date.now();
+  let asked = false;
+  for (;;) {
+    const ready = await page
+      .evaluate(
+        (selector) =>
+          typeof (window as unknown as { sbkCapture?: unknown }).sbkCapture === "function" &&
+          !!document.querySelector(selector),
+        PREVIEWS,
+      )
+      .catch(() => false);
+    if (ready) return;
+    if (Date.now() - t0 > timeout)
+      throw new Error(`Block Kit Builder didn't open within ${Math.round(timeout / 60_000)} min`);
+    if (!asked && Date.now() - t0 > 15_000) {
+      log("Sign in to Slack in the Chromium window; the capture starts once the Builder opens.");
+      asked = true;
+    }
+    const url = new URL(page.url());
+    if (url.hostname === "app.slack.com" && !url.pathname.startsWith("/block-kit-builder"))
+      await page.goto(BUILDER_URL).catch(() => {});
+    await page.waitForTimeout(2000);
+  }
+}
+
+type Win = Record<string, any>;
+
+/** Restores what earlier runs recorded in the page's IndexedDB and lists it. */
+export async function recorded(page: Page): Promise<Recorded> {
+  return page.evaluate(async () => {
+    const w = window as unknown as Win;
+    await w.sbkCapture({ items: [] });
+    const out = w.sbkCaptureOutput ?? {};
+    return {
+      references: Object.keys(out.references ?? {}),
+      behaviour: Object.keys(out.behaviour ?? {}),
+    };
+  });
+}
+
+export const resetRecorded = (page: Page) =>
+  page.evaluate(() => (window as unknown as Win).sbkCaptureReset());
+
+export async function capturedOutput(page: Page): Promise<CaptureFile> {
+  return JSON.parse(await page.evaluate(() => (window as unknown as Win).sbkCaptureJson()));
+}
+
+export function pageInput(page: Page): Input {
+  return {
+    move: (x, y) => page.mouse.move(x, y, { steps: 4 }),
+    click: (x, y) => page.mouse.click(x, y),
+    press: (key) => page.keyboard.press(key),
+    type: (text) => page.keyboard.type(text, { delay: 30 }),
+    front: () => page.bringToFront(),
+    wait: (ms) => page.waitForTimeout(ms),
+    waiting: (seq) =>
+      page.evaluate((s) => {
+        const w = window as unknown as Win;
+        return w.sbkCaptureWaiting !== undefined && w.sbkCaptureSeq === s;
+      }, seq),
+  };
+}
+
+/** Answers a wait only a person can do; the run fails when nobody is at the terminal. */
+export type Manual = (instruction: string) => Promise<void>;
+
+/**
+ * Runs capture.js on `items` and follows its instructions until it finishes. Resolves with the
+ * error it stopped on, if any. `options` go to capture.js as they are (`substitute`, `timeout`…).
+ */
+export async function runCapture(
+  page: Page,
+  items: Item[],
+  manual: Manual,
+  options: Record<string, unknown> = {},
+): Promise<string | undefined> {
+  // Start the run without awaiting it: it waits on the input this driver gives.
+  await page.evaluate(
+    ([list, opts]) => {
+      const w = window as unknown as Win;
+      w.sbkCaptureDone = undefined;
+      w.sbkCaptureRun = w
+        .sbkCapture({ items: list, snap: w.sbkSnap, observe: w.sbkObserve, ...opts })
+        .then(
+          () => (w.sbkCaptureDone = { ok: true }),
+          (e: unknown) => (w.sbkCaptureDone = { error: String(e) }),
+        );
+    },
+    [items, options] as const,
+  );
+  const input = pageInput(page);
+  let seq: number | undefined;
+  try {
+    for (;;) {
+      const next = await page.evaluate(
+        (s) => (window as unknown as Win).sbkAwaitInstruction(s, 1000),
+        seq,
+      );
+      if (next.done) break;
+      if (next.timeout) {
+        // The waits on the window itself set a string without a new number.
+        const waiting = await page.evaluate(() => (window as unknown as Win).sbkCaptureWaiting);
+        if (typeof waiting === "string" && kindOf(waiting) === "focus")
+          await perform(waiting, input);
+        continue;
+      }
+      seq = next.seq;
+      const instruction = next.instruction as Waiting & { do: string; name: string };
+      const waiting: Waiting = instruction.do === "manual" ? instruction.name : instruction;
+      if (await perform(waiting, input)) continue;
+      await manual(describeManual(waiting));
+      await page.evaluate(() => ((window as unknown as Win).sbkCaptureReady = true));
+    }
+    const done = await page.evaluate(async () => {
+      const w = window as unknown as Win;
+      await w.sbkCaptureRun;
+      return w.sbkCaptureDone as { ok?: true; error?: string };
+    });
+    return done.error;
+  } catch (error) {
+    // A reload or navigation ends the run with the page's context.
+    return String(error);
+  }
+}
