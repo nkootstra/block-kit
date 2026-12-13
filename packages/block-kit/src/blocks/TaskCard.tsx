@@ -26,6 +26,7 @@ interface TaskCardBlock extends Json {
 export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
   const [expanded, setExpanded] = useState(false);
   const statusId = useId();
+  const titleId = useId();
   const sources = objectsIn<TaskCardSource>(block.sources);
   // Slack disables the toggle, and drops its caret, when the card has nothing to reveal.
   const expandable = Boolean(block.details || block.output || sources.length > 0);
@@ -36,6 +37,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
       </span>
       <span
         className={`sbk-task-card__pill-title${isRunning(block.status) ? " sbk-task-card__pill-title--running" : ""}`}
+        id={titleId}
       >
         {asString(block.title)}
       </span>
@@ -49,7 +51,8 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
   );
 
   return (
-    <div className="sbk-task-card">
+    // Slack groups the card under the name "Task".
+    <div className="sbk-task-card" role="group" aria-label="Task">
       {/* Slack draws a card with nothing to reveal as a disabled toggle that still takes focus, and
           marks the others aria-disabled="false". */}
       <button
@@ -57,8 +60,8 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
         className="sbk-task-card__pill"
         aria-expanded={expanded}
         aria-disabled={!expandable}
-        // Slack's name for the pill; the status, which the pill shows only as an icon, describes it.
-        aria-label={`Tasks performed: ${asString(block.title) ?? ""}`}
+        // Named by its title, as Slack's is; the status, shown only as an icon, describes it.
+        aria-labelledby={titleId}
         aria-describedby={statusId}
         onClick={expandable ? () => setExpanded((value) => !value) : undefined}
       >

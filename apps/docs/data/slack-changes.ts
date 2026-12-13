@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-13-agent-pill-name",
+    date: "2026-12-13",
+    area: "plan, task_card",
+    kind: "behaviour",
+    title: "Plan and task card pills named by their title",
+    description:
+      'Slack names a `plan` or `task_card` pill by its title alone, and sets the block in a group named "Plan" or "Task".',
+    before: "Tasks performed: <title>",
+    after: "<title>",
+    note: 'Block Kit Builder used the "Tasks performed:" name on 6 December 2026 and the title on 13 December 2026.',
+    prs: [pr(523)],
+  },
+  {
     id: "2026-12-13-agent-sparkle",
     date: "2026-12-13",
     area: "plan, task_card",
