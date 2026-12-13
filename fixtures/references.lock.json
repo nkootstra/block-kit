@@ -9296,23 +9296,23 @@
   },
   "message/approval": {
     "payload": "0a60a29309bde4e49868104bc944b786fd2db2eec375089a10bb68a2d6e2a919",
-    "reference": "41b455cd74220193574f1bb2646e35a74aefc7ff2f06e6ffb979f5d0885a7acd",
-    "captured": "2026-11-14"
+    "reference": "05379bf46584f9c1a2fed05d61815ebe0c005862520ffd2a093446e3387dc9f9",
+    "captured": "2026-12-13"
   },
   "message/approval@dark": {
     "payload": "0a60a29309bde4e49868104bc944b786fd2db2eec375089a10bb68a2d6e2a919",
-    "reference": "fc1562df4189f2b80fc1a792be85a2e121efaf95a6d4577580733f7246362474",
-    "captured": "2026-12-06"
+    "reference": "61b8f236f21b732ed393e6951cb26d12c239743ec9b618c066ec6f5d36fdf772",
+    "captured": "2026-12-13"
   },
   "message/approval@mobile": {
     "payload": "0a60a29309bde4e49868104bc944b786fd2db2eec375089a10bb68a2d6e2a919",
-    "reference": "8818e11cd462bd277240c82b06a005eba30f25778a96f58a43e05fd8612c685b",
-    "captured": "2026-11-14"
+    "reference": "439f90b6f019bdc3b51f4e5e51d959afe5058cb330e9a125c7873d2708164e38",
+    "captured": "2026-12-13"
   },
   "message/approval@mobile+dark": {
     "payload": "0a60a29309bde4e49868104bc944b786fd2db2eec375089a10bb68a2d6e2a919",
-    "reference": "62a2fb55a35cdc96b46812c5d8291a15a56d3f68cdfb061c7098d13e56580d56",
-    "captured": "2026-12-06"
+    "reference": "6a631552dfa6e3754f2994272676cfc85fd9fa99d7615f88a096a894b8d0ee23",
+    "captured": "2026-12-13"
   },
   "message/deploy-approval": {
     "payload": "5a91d0acc9ef8b688d5b6ebe3f68f1174f3af9244a54b736908109137bd03bc0",
