@@ -1293,13 +1293,13 @@ async ({
   // container collapsed, a table sorted or paged, a carousel scrolled, an image or video hidden.
   // plan@mobile was captured expanded after plan@expanded, from the same payload.
   const STATEFUL_BLOCKS = /^(plan|task_card|container|data_table|carousel|image|video)$/;
-  const keepsState = (value) =>
-    Array.isArray(value)
-      ? value.some(keepsState)
-      : !!value &&
-        typeof value === "object" &&
-        ((typeof value.type === "string" && STATEFUL_BLOCKS.test(value.type)) ||
-          Object.values(value).some((v) => v && typeof v === "object" && keepsState(v)));
+  // Only blocks count, the payload's and a container's child blocks: an image element (a
+  // section's accessory, a context's) has no state, where an image block's title toggle does.
+  const blocksOf = (payload) => (Array.isArray(payload) ? payload : (payload?.blocks ?? []));
+  const keepsState = (payload) =>
+    blocksOf(payload).some(
+      (block) => STATEFUL_BLOCKS.test(block?.type ?? "") || keepsState(block?.child_blocks ?? []),
+    );
   const TEXT_INPUTS = /^(plain_text_input|number_input|email_text_input|url_text_input)$/;
   const INITIAL = ["initial_options", "initial_users", "initial_conversations", "initial_channels"];
   /** What the preview shows that its payload doesn't set, as "chips: 1, expected 0". */

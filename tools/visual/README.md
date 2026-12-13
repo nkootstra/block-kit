@@ -390,11 +390,20 @@ runner automates, and it still works where the runner can't go.
    uncovered, without clicking the preview), and stops if it lost focus during one.
    Block Kit Builder keeps an element's state across payloads, by block and action id: a
    multi-select's chosen "Red" stayed in every later payload with the same ids, even one whose
-   options don't have it. So `capture.js` first loads a neutral payload of the item's surface (one
-   divider), which unmounts every element, before any payload with interactive elements, and after
-   loading checks what the preview shows against what the payload sets: multi-select chips, text
-   input values, checked boxes and radios. A difference is retried once through the neutral payload;
-   then the run stops: reload the Builder and resume. What was captured is kept: besides
+   options don't have it. It keeps some blocks' own state by block id too: a plan or task card
+   expanded, a container collapsed, a data table sorted or paged, a carousel scrolled, an image or
+   video block hidden (`plan@mobile` was once captured expanded after `plan@expanded`). So
+   `capture.js` first loads a neutral payload of the item's surface (one divider), which unmounts
+   every element and block, before any payload with interactive elements or one of those blocks
+   (an image element, a section's accessory or a context's, has no state and doesn't count), and
+   after loading checks what the preview shows against what the payload sets: multi-select chips,
+   text input values, checked boxes and radios. A difference is retried once through the neutral
+   payload; then the run stops: reload the Builder and resume. A rest capture also starts from no
+   hover: when the pointer rests on the preview (left there by the item before), it asks for the
+   pointer to move away first, so the Builder's block chrome and a control's hover don't get in.
+   And it starts with no list open: a select list or menu an earlier item left open is closed with
+   Escape, and when it stays open the run stops with "a list an earlier item opened is still open;
+   reload the Builder and resume", which `bun run capture` does by itself. What was captured is kept: besides
    `window.sbkCaptureOutput`, each reference, payload and behaviour recording is written to the
    page's IndexedDB (database `sbk-capture`, store `records`, one record each) as it's recorded, and
    the item's writes are awaited before the next item starts. The first call after a reload picks it

@@ -679,6 +679,21 @@ describe("capture.js against the Builder keeping element state across payloads",
     expect(refs["catalog/agents/plan-again"]).toContain('aria-expanded="false"');
   });
 
+  it("starts an image block from a neutral payload, not a section showing an image element", async () => {
+    // An image block's title hides and shows the image, a state the Builder keeps; an image
+    // element (a section's accessory, a context's) has no state.
+    const image = { type: "image", image_url: "https://example.com/a.png", alt_text: "A" };
+    const section = { type: "section", text: { type: "mrkdwn", text: "Hi" }, accessory: image };
+    const { log } = await runState(true, [
+      { name: "a/section", payload: { blocks: [section] } },
+      {
+        name: "a/image",
+        payload: { blocks: [{ ...image, title: { type: "plain_text", text: "T" } }] },
+      },
+    ]);
+    expect(log).toEqual(["load neutral", "load neutral", "load neutral"]);
+  });
+
   it("stops when the preview still shows state its payload doesn't set", async () => {
     const { errors } = await runState(false, items);
     expect(errors).toHaveLength(1);
