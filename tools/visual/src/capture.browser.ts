@@ -632,6 +632,68 @@ describe("capture.js against the Builder keeping element state across payloads",
     expect(refs["extra/input/more-selects"]).not.toContain("c-token");
   });
 
+  it("starts a block that keeps its own state, a plan, from a neutral payload too", async () => {
+    // A plan has no element with an action id, but the Builder keeps whether it's expanded by its
+    // block id: plan@mobile was captured expanded after plan@expanded.
+    page = await browser.newPage();
+    await page.setContent(`<!doctype html><html><body>
+      <div class="p-bkb_preview__message" style="width:512px"></div>
+      <script>
+        window.log = [];
+        window.expanded = new Map();
+        window.adapter = {
+          load: async (payload) => {
+            const plans = (payload.blocks ?? []).filter((b) => b.type === "plan");
+            window.log.push("load " + (plans.length ? "plan" : "neutral"));
+            for (const k of [...window.expanded.keys()]) if (!plans.some((p) => p.block_id === k)) window.expanded.delete(k);
+            document.querySelector(".p-bkb_preview__message").innerHTML = plans
+              .map((p) => '<button aria-expanded="' + (window.expanded.get(p.block_id) ?? false) + '">Plan</button>')
+              .join("");
+          },
+          theme: () => "light", setTheme: async () => {},
+          previewSize: () => "desktop", setPreviewSize: async () => {},
+        };
+        window.snap = async () => document.querySelector(".p-bkb_preview__message").innerHTML;
+      </script>
+    </body></html>`);
+    await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+    const payload = { blocks: [{ type: "plan", block_id: "p1", title: "Plan", tasks: [] }] };
+    const refs = await page.evaluate(async (p) => {
+      const w = window as unknown as Record<string, any>;
+      await w.capture({
+        items: [{ name: "catalog/agents/plan", payload: p }],
+        snap: w.snap,
+        adapter: w.adapter,
+        settle: 0,
+      });
+      // An earlier item expanded the plan, as plan@expanded does.
+      w.expanded.set("p1", true);
+      await w.capture({
+        items: [{ name: "catalog/agents/plan-again", payload: p }],
+        snap: w.snap,
+        adapter: w.adapter,
+        settle: 0,
+      });
+      return w.sbkCaptureOutput.references;
+    }, payload);
+    expect(refs["catalog/agents/plan-again"]).toContain('aria-expanded="false"');
+  });
+
+  it("starts an image block from a neutral payload, not a section showing an image element", async () => {
+    // An image block's title hides and shows the image, a state the Builder keeps; an image
+    // element (a section's accessory, a context's) has no state.
+    const image = { type: "image", image_url: "https://example.com/a.png", alt_text: "A" };
+    const section = { type: "section", text: { type: "mrkdwn", text: "Hi" }, accessory: image };
+    const { log } = await runState(true, [
+      { name: "a/section", payload: { blocks: [section] } },
+      {
+        name: "a/image",
+        payload: { blocks: [{ ...image, title: { type: "plain_text", text: "T" } }] },
+      },
+    ]);
+    expect(log).toEqual(["load neutral", "load neutral", "load neutral"]);
+  });
+
   it("stops when the preview still shows state its payload doesn't set", async () => {
     const { errors } = await runState(false, items);
     expect(errors).toHaveLength(1);

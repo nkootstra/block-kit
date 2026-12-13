@@ -88,6 +88,12 @@ describe("recoveryFor", () => {
       ),
     ).toBe("reload");
     expect(recoveryFor("a: the Builder kept showing the previous payload")).toBe("reload");
+    // A multi-select's list ignores Escape, so only a fresh page closes one an earlier item opened.
+    expect(
+      recoveryFor(
+        "Error: a: a list an earlier item opened is still open; reload the Builder and resume",
+      ),
+    ).toBe("reload");
     expect(
       recoveryFor(
         "page.evaluate: Execution context was destroyed, most likely because of a navigation",

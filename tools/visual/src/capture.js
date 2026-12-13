@@ -1289,6 +1289,17 @@ async ({
     }
     return out;
   };
+  // Blocks the Builder keeps state for without an element: a plan or task card expanded, a
+  // container collapsed, a table sorted or paged, a carousel scrolled, an image or video hidden.
+  // plan@mobile was captured expanded after plan@expanded, from the same payload.
+  const STATEFUL_BLOCKS = /^(plan|task_card|container|data_table|carousel|image|video)$/;
+  // Only blocks count, the payload's and a container's child blocks: an image element (a
+  // section's accessory, a context's) has no state, where an image block's title toggle does.
+  const blocksOf = (payload) => (Array.isArray(payload) ? payload : (payload?.blocks ?? []));
+  const keepsState = (payload) =>
+    blocksOf(payload).some(
+      (block) => STATEFUL_BLOCKS.test(block?.type ?? "") || keepsState(block?.child_blocks ?? []),
+    );
   const TEXT_INPUTS = /^(plain_text_input|number_input|email_text_input|url_text_input)$/;
   const INITIAL = ["initial_options", "initial_users", "initial_conversations", "initial_channels"];
   /** What the preview shows that its payload doesn't set, as "chips: 1, expected 0". */
@@ -1362,7 +1373,7 @@ async ({
         throw new Error(`${name}: the Builder previews ${desktopOnly} only at desktop width`);
       // Load first: it switches the surface, and App Home and modals disable the size menu, so a
       // mobile message right after a modal couldn't set its width the other way round.
-      const stateful = elementsOf(payload).length > 0;
+      const stateful = elementsOf(payload).length > 0 || keepsState(payload);
       const neutral = async () => {
         await builder.load(NEUTRAL[surfaceOf(payload)]);
         if (!adapter) await settled(preview()?.innerHTML ?? "");
@@ -1553,6 +1564,22 @@ async ({
       // loads (a static select's focus ring was once captured as its rest state).
       if (!probe && !input && !want.interaction && preview()?.contains(doc.activeElement)) {
         doc.activeElement.blur();
+        await sleep(Math.min(600, settle || 1));
+      }
+      // Nor a list or menu an earlier item left open (fidelity multi-selects were captured so).
+      const leftOpen = () =>
+        doc.querySelector('.ReactModalPortal [role="listbox"], .ReactModalPortal [role="menu"]');
+      if (!probe && !input && !want.interaction && leftOpen()) {
+        await dismissAll();
+        if (leftOpen())
+          throw new Error(
+            `${name}: a list an earlier item opened is still open; reload the Builder and resume`,
+          );
+      }
+      // Nor any hover: a pointer an earlier item left on the preview makes the Builder draw its
+      // block chrome (a drag handle, a shadowed card) and hovers whatever control is under it.
+      if (!probe && !input && !want.interaction && preview()?.matches(":hover")) {
+        await ask(name, { do: "move-away", target: "preview" }, () => !preview().matches(":hover"));
         await sleep(Math.min(600, settle || 1));
       }
       if (sends && !probe && want.interaction !== "submit-errors") {

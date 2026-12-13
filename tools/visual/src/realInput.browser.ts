@@ -14,6 +14,7 @@ import { observeOurs, replay } from "./probes";
 import { diffStateStyles, ourStateStyles } from "./stateStyles";
 import { ourTarget, stateFor } from "./states";
 import { findTarget, parseTarget, SLACK } from "./targets";
+import { recoveryFor } from "./autocapture/resume";
 import { FIXTURES } from "./paths";
 
 setDefaultTimeout(30_000);
@@ -196,6 +197,62 @@ const frozenStyle = (html: string, ref: string) =>
   new RegExp(`<[a-z]+ [^>]*data-ref="${ref}"[^>]*>`).exec(html)?.[0] ?? "";
 
 describe("capture.js holding real input", () => {
+  it("closes a list an earlier item left open before a rest capture", async () => {
+    // Fidelity multi-selects were captured at rest with the list still open.
+    const { page, output } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button", payload: {} }],
+      {},
+      async (p) => {
+        await p.evaluate(() =>
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") document.querySelector(".ReactModalPortal")?.remove();
+          }),
+        );
+        await p.locator('[role="combobox"]').click();
+        await p.mouse.move(890, 590);
+      },
+    );
+    expect(output.references["catalog/actions/button"]).not.toContain('role="listbox"');
+    await page.close();
+  });
+
+  it("stops for a reload when a list left open ignores Escape", async () => {
+    // A multi-select's list ignores Escape; only a fresh page closes it.
+    const failed = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button", payload: {} }],
+      {},
+      async (p) => {
+        await p.locator('[role="combobox"]').click();
+        await p.mouse.move(890, 590);
+      },
+    ).then(
+      () => "",
+      (e: Error) => String(e),
+    );
+    expect(failed).toContain("a list an earlier item opened is still open");
+    expect(recoveryFor(failed)).toBe("reload");
+  });
+
+  it("moves the pointer off the preview before a rest capture", async () => {
+    // A pointer left on the preview by an earlier item hovers it: the Builder then draws its block
+    // chrome (a drag handle and a shadowed card), here the buttons' hover border.
+    const { page, output, seen } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button", payload: {} }],
+      {},
+      (p) => p.mouse.move(60, 40),
+    );
+    const html = output.references["catalog/actions/button"];
+    expect(seen.map((s) => s.do)).toEqual(["move-away"]);
+    const m = meta(html);
+    expect(frozenStyle(html, m.targets["button-1"])).toContain(
+      "border-top-color:rgb(200, 200, 200)",
+    );
+    await page.close();
+  });
+
   it("asks for the pointer on the control, snapshots it hovered and records the input", async () => {
     const { page, output, seen } = await capture(BUILDER, [
       { name: "catalog/actions/button@hover-button-2", payload: {} },
