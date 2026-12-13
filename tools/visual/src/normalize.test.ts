@@ -202,6 +202,15 @@ describe("normalize", () => {
     ).toHaveLength(2);
   });
 
+  it("finds the data table's scroller by what it holds once Slack hashes its class names", () => {
+    // Block Kit Builder, 13 December 2026: `dataTableBlockContainer__JT5Zf` became `JT5Zfy`.
+    const html =
+      "<style>\n</style></head>\n" +
+      '<body><div class="JT5Zfy" data-ref="6"><div id="data-table-jYeJN" role="table" class="qLFLv3"></div></div></body>';
+    const out = normalize(normalize(html));
+    expect(out.split(".JT5Zfy::-webkit-scrollbar{width:8px;height:8px}")).toHaveLength(2);
+  });
+
   it("keeps a link Slack doesn't underline free of the browser's default underline", () => {
     const html =
       '<a class="c-link" href="https://a.test" style="color:blue">a</a>' +

@@ -110,22 +110,22 @@ export const SLACK: Record<Kind, string> = {
   link: "a.c-link.c-link--underline, .p-rich_text_section a.c-link",
   // A user, channel, user group or broadcast mention, resolved or not.
   mention: '.c-member_slug, .c-mrkdwn__broadcast, .c-missing_text, [class*="c-missing_channel"]',
-  card: '[class^="card__"], [class*=" card__"]',
+  card: '[class^="card__"], [class*=" card__"], [data-qa="bk_card_block"]',
   // A carousel's scroll buttons, left before right.
   arrow: 'button[aria-label="Scroll left"], button[aria-label="Scroll right"]',
   // The More actions menu of an image block and of a chart.
-  menu: '[data-qa="more_attachment_actions"], [class*="chartActionsGroup"] .c-message_actions__button',
+  menu: '[data-qa="more_attachment_actions"], .c-message_actions__group .c-message_actions__button[aria-label="More actions"]',
   // A data table's sortable column header.
   column: '[role="columnheader"] button',
   // A data table's body cell, and the expand button Slack adds to one whose content overflows once
   // the pointer has rested on it.
-  cell: '[class*="dataTableBlockCellWrapper"]',
-  cellexpand: '[class*="dataTableBlockCellExpandButton"] button',
+  cell: '[data-qa="data-table-expandable-cell"]',
+  cellexpand: '[data-qa="data-table-expandable-cell"] button[aria-label="Expand cell"]',
   // A data table's pagination: back, each page, forward.
   page: '[data-qa^="c-pagination_"]',
   more: '.p-section_block [data-qa="show_more_button"], .p-section_block__show_more',
   // The message hover toolbar's buttons (not a chart's own actions).
-  action: '.c-message_actions__group:not([class*="chartActionsGroup"]) .c-message_actions__button',
+  action: '.c-message_actions__group .c-message_actions__button:not([aria-label="More actions"])',
   option: '.ReactModalPortal [role="option"]',
   menuitem: '.ReactModalPortal [role="menuitem"], .ReactModalPortal [role="menuitemradio"]',
   // A confirm dialog's buttons, and the selection dialog's, which Slack draws the same way.
@@ -141,9 +141,9 @@ export const SLACK: Record<Kind, string> = {
   // A collapsible container's header.
   collapse: '[data-qa="bk_container_block_header"]',
   // A plan's or task card's status pill, which expands it.
-  pill: '[class*="toggleBarButton"]',
+  pill: '[class*="toggleBarButton"], [data-qa="bkb_block_name"] [role="group"] > button.c-button-unstyled[aria-expanded]',
   // A plan's task header, which expands the task.
-  task: '[class*="taskHeaderCollapsible"]',
+  task: '[class*="taskHeaderCollapsible"], [data-qa="task-item"] > button[aria-expanded]',
   contact: '[data-qa="bk_contact_card_block"]',
   // An image block's title toggle, which hides and shows the image (a video's title has one too,
   // which ours doesn't draw).
