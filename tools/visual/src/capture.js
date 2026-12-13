@@ -1571,7 +1571,10 @@ async ({
         doc.querySelector('.ReactModalPortal [role="listbox"], .ReactModalPortal [role="menu"]');
       if (!probe && !input && !want.interaction && leftOpen()) {
         await dismissAll();
-        if (leftOpen()) throw new Error(`${name}: a list an earlier item opened is still open`);
+        if (leftOpen())
+          throw new Error(
+            `${name}: a list an earlier item opened is still open; reload the Builder and resume`,
+          );
       }
       // Nor any hover: a pointer an earlier item left on the preview makes the Builder draw its
       // block chrome (a drag handle, a shadowed card) and hovers whatever control is under it.

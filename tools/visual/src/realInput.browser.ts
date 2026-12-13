@@ -14,6 +14,7 @@ import { observeOurs, replay } from "./probes";
 import { diffStateStyles, ourStateStyles } from "./stateStyles";
 import { ourTarget, stateFor } from "./states";
 import { findTarget, parseTarget, SLACK } from "./targets";
+import { recoveryFor } from "./autocapture/resume";
 import { FIXTURES } from "./paths";
 
 setDefaultTimeout(30_000);
@@ -214,6 +215,24 @@ describe("capture.js holding real input", () => {
     );
     expect(output.references["catalog/actions/button"]).not.toContain('role="listbox"');
     await page.close();
+  });
+
+  it("stops for a reload when a list left open ignores Escape", async () => {
+    // A multi-select's list ignores Escape; only a fresh page closes it.
+    const failed = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button", payload: {} }],
+      {},
+      async (p) => {
+        await p.locator('[role="combobox"]').click();
+        await p.mouse.move(890, 590);
+      },
+    ).then(
+      () => "",
+      (e: Error) => String(e),
+    );
+    expect(failed).toContain("a list an earlier item opened is still open");
+    expect(recoveryFor(failed)).toBe("reload");
   });
 
   it("moves the pointer off the preview before a rest capture", async () => {
