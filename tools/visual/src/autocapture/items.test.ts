@@ -43,8 +43,68 @@ describe("captureItems", () => {
         name: "catalog/agents/feedback@poke-1",
         payload: { blocks: [{ type: "actions" }] },
         probe,
+        references: ["catalog/agents/feedback@clicked", "catalog/agents/feedback@poke-1"],
       },
     ]);
+  });
+
+  it("runs a probe again, only taking snapshots, for a theme or width of what it snapshots", () => {
+    const items = captureItems({
+      references: [
+        ...references,
+        "catalog/agents/feedback@clicked+dark",
+        "catalog/agents/feedback@clicked+mobile",
+        "catalog/agents/feedback@poke-1+mobile",
+      ],
+      payloads,
+      probes,
+      prefixes: ["catalog/agents/feedback@poke-1+"],
+    });
+    expect(items).toEqual([
+      {
+        name: "catalog/agents/feedback@poke-1+dark",
+        payload: { blocks: [{ type: "actions" }] },
+        probe,
+        references: ["catalog/agents/feedback@clicked+dark"],
+      },
+      {
+        name: "catalog/agents/feedback@poke-1+mobile",
+        payload: { blocks: [{ type: "actions" }] },
+        probe,
+        references: [
+          "catalog/agents/feedback@clicked+mobile",
+          "catalog/agents/feedback@poke-1+mobile",
+        ],
+      },
+    ]);
+    expect(items.map(needsPerson)).toEqual([false, false]);
+  });
+});
+
+describe("captureItems with interaction steps", () => {
+  const interactions = { "message/approval@expanded": [{ click: "pill-1" }] };
+
+  it("gives a fixture-specific interaction its steps, in every theme and width", () => {
+    const items = captureItems({
+      references: ["message/approval@expanded", "message/approval@expanded+mobile+dark"],
+      payloads,
+      probes: new Map(),
+      prefixes: ["message/approval@"],
+      interactions,
+    });
+    expect(items.map((i) => i.steps)).toEqual([[{ click: "pill-1" }], [{ click: "pill-1" }]]);
+    expect(items.map(needsPerson)).toEqual([false, false]);
+  });
+
+  it("gives other items no steps", () => {
+    const items = captureItems({
+      references: ["message/approval", "message/approval@sort-asc"],
+      payloads,
+      probes: new Map(),
+      prefixes: ["message/approval"],
+      interactions,
+    });
+    expect(items.every((i) => i.steps === undefined)).toBe(true);
   });
 });
 

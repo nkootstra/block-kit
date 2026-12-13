@@ -1553,6 +1553,21 @@ async ({
           win.sbkCaptureWaiting = name;
           await waitFor(name, () => opened(want.interaction) || win.sbkCaptureReady);
         }
+      } else if (want.interaction && item.steps) {
+        // A fixture-specific interaction written down as steps (autocapture/interactions.ts):
+        // performed with real input, as a probe's are, instead of by a person. A hover last is
+        // held through the snapshot.
+        let hovered;
+        for (const [i, step] of item.steps.entries()) {
+          hovered = await runStep(name, step, i, item.steps.length);
+          await sleep(Math.min(400, settle || 1));
+        }
+        const last = item.steps.at(-1);
+        if (hovered && last && "hover" in last) {
+          const el = hovered;
+          held = { input: "hover", target: describe(last.hover) };
+          holds = () => hovers(el);
+        }
       } else if (want.interaction) {
         win.sbkCaptureReady = false;
         win.sbkCaptureSeq = (win.sbkCaptureSeq ?? 0) + 1;

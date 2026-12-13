@@ -11,7 +11,7 @@ const pick = <T>(record: Record<string, T>, keep: Set<string>) =>
  * recording by the reference name without its theme and width.
  */
 export function selectCaptured(output: CaptureFile, items: Item[]): CaptureFile {
-  const names = new Set(items.map((i) => i.name));
+  const names = new Set(items.flatMap((i) => i.references ?? [i.name]));
   const recordings = new Set(items.map((i) => i.name.replace(/\+(mobile|full|dark)/g, "")));
   return {
     references: pick(output.references, names),

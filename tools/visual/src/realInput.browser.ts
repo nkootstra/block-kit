@@ -365,6 +365,28 @@ describe("capture.js holding real input", () => {
   });
 });
 
+describe("capture.js performing a fixture-specific interaction from its steps", () => {
+  it("runs the steps with real input instead of waiting for a person, then snapshots", async () => {
+    const { page, output, seen } = await capture(BUILDER, [
+      {
+        name: "catalog/actions/colours@pick",
+        payload: {},
+        steps: [{ click: "field-1" }, { click: { role: "option", name: "Green" } }],
+      },
+    ]);
+    expect(seen.map((s) => s.do)).toEqual(["click", "click"]);
+    const html = output.references["catalog/actions/colours@pick"];
+    expect(html).toContain(">Green</div>");
+    expect(html).not.toContain('role="listbox"');
+    // Like a person's pick: the payload it sent is recorded, and no behaviour.
+    expect(output.actions["catalog/actions/colours@pick"]).toMatchObject({
+      actions: [{ selected_option: { value: "Green" } }],
+    });
+    expect(output.behaviour).toEqual({});
+    await page.close();
+  });
+});
+
 describe("capture.js running a behaviour probe", () => {
   const probe = {
     name: "catalog/actions/colours@arrows",

@@ -27,6 +27,24 @@ describe("selectCaptured", () => {
   });
 });
 
+describe("selectCaptured with a probe's snapshots", () => {
+  it("keeps every reference an item lists, a probe's snapshots too", () => {
+    const output = {
+      references: { "t@filter-match": "<m>", "t@filter-empty": "<e>", "t@filter": "<f>" },
+      actions: {},
+      behaviour: { "t@filter": behaviour },
+    };
+    const probe = { steps: [] };
+    const items = [
+      { name: "t@filter", payload, probe, references: ["t@filter-empty", "t@filter-match"] },
+    ];
+    expect(selectCaptured(output, items).references).toEqual({
+      "t@filter-match": "<m>",
+      "t@filter-empty": "<e>",
+    });
+  });
+});
+
 describe("toImport", () => {
   it("leaves out unchanged references so they keep their capture day", () => {
     const capture = {
