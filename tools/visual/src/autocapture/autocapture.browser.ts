@@ -4,7 +4,7 @@
 // stop recovered from what the page kept in IndexedDB.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
-import { initScript, recorded, resetRecorded, runCapture } from "./browser";
+import { initScript, recorded, resetRecorded, runCapture, waitForBuilder } from "./browser";
 
 setDefaultTimeout(30_000);
 
@@ -56,6 +56,42 @@ async function open(): Promise<Page> {
 const refuse = async (instruction: string) => {
   throw new Error(`manual: ${instruction}`);
 };
+
+describe("waitForBuilder", () => {
+  it("leaves a sign-in page alone while the owner types, and goes on once the Builder opens", async () => {
+    const context = await browser.newContext({ bypassCSP: true });
+    await context.addInitScript({ content: await initScript() });
+    await context.route("https://app.slack.com/**", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: route.request().url().includes("workspace-signin")
+          ? '<input id="workspace" placeholder="your-workspace">'
+          : BUILDER,
+      }),
+    );
+    const page = await context.newPage();
+    await page.goto("https://app.slack.com/workspace-signin?redir=%2Fgantry%2Fblock-kit-builder");
+    let navigations = 0;
+    page.on("framenavigated", (frame) => {
+      if (frame === page.mainFrame()) navigations++;
+    });
+    const logs: string[] = [];
+    const waiting = waitForBuilder(page, 20_000, (m) => logs.push(m), 50);
+    // The owner takes a while to type the workspace name; dozens of polls pass meanwhile.
+    await page.locator("#workspace").pressSequentially("example-workspace", { delay: 100 });
+    expect(await page.inputValue("#workspace")).toBe("example-workspace");
+    expect(navigations).toBe(0);
+    expect(await page.evaluate(() => "sbkCapture" in window)).toBe(false);
+    // Signed in, Slack sends the window to the Builder.
+    await page.goto("https://app.slack.com/gantry/block-kit-builder");
+    await waiting;
+    expect(navigations).toBe(1);
+    expect(logs).toEqual([
+      "Sign in to Slack in the Chromium window; the capture starts once the Builder opens.",
+    ]);
+    await context.close();
+  });
+});
 
 describe("runCapture", () => {
   it("injects the scripts and splits the Builder's panes at half", async () => {

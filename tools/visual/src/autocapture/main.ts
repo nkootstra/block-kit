@@ -29,6 +29,7 @@ import {
   recorded,
   resetRecorded,
   runCapture,
+  waitForBuilder,
 } from "./browser";
 import { captureItems } from "./items";
 import { isEmpty, selectCaptured, toImport } from "./output";
@@ -107,7 +108,7 @@ try {
     if (recovery === "reload") {
       console.log("reloading the Builder and resuming");
       await page.reload().catch(() => {});
-      await openBuilder(page, args.signInTimeout);
+      await waitForBuilder(page, args.signInTimeout);
     }
     const kept = await recorded(page);
     todo = planRun({

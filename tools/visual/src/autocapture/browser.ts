@@ -12,6 +12,22 @@ import type { CaptureFile } from "../recordings";
 
 export const BUILDER_URL = "https://app.slack.com/block-kit-builder";
 
+/** The Builder's path; Slack also serves it under `/gantry/block-kit-builder`. */
+const BUILDER_PATH = /(^|\/)block-kit-builder(\/|$)/;
+
+/**
+ * Whether `url` is Block Kit Builder. Anywhere else (sign-in, the workspace picker, SSO, 2FA) the
+ * runner neither injects nor navigates, so it never interrupts the owner signing in.
+ */
+export function isBuilderUrl(url: string): boolean {
+  try {
+    const { hostname, pathname } = new URL(url);
+    return hostname === "app.slack.com" && BUILDER_PATH.test(pathname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Chromium flags that keep the Builder rendering at full rate while its window is covered or in
  * the background: capture.js waits for frames before every snapshot, and Slack's transitions only
@@ -39,7 +55,7 @@ export async function initScript(): Promise<string> {
     read("capture.js"),
     read("observe.js"),
   ]);
-  return `if (window.top === window && location.hostname === "app.slack.com") {
+  return `if (window.top === window && location.hostname === "app.slack.com" && ${BUILDER_PATH}.test(location.pathname)) {
   try {
     const layout = JSON.parse(localStorage.getItem("bkb_layout") || "{}");
     if (layout.codePaneRatio !== 0.5)
@@ -72,33 +88,45 @@ const PREVIEWS = ".p-bkb_preview__message, .p-bkb_preview_modal, .p-bkb_app_home
 
 /**
  * Opens the Builder and waits until it shows its preview with the scripts in place. The first run
- * has no Slack session: it waits up to `timeout` for the owner to sign in in the window, and
- * returns to the Builder when the sign-in lands elsewhere in Slack.
+ * has no Slack session and Slack sends the window to its sign-in pages: until the window is back on
+ * the Builder (Slack returns there after signing in) the runner only reads the window's URL, so it
+ * never reloads, navigates or runs anything in a page the owner is typing into. It waits up to
+ * `timeout`.
  */
 export async function openBuilder(page: Page, timeout: number, log = console.log): Promise<void> {
   await page.goto(BUILDER_URL);
+  await waitForBuilder(page, timeout, log);
+}
+
+/** Waits for the Builder without touching any page that isn't it (openBuilder). */
+export async function waitForBuilder(
+  page: Page,
+  timeout: number,
+  log = console.log,
+  poll = 1000,
+): Promise<void> {
   const t0 = Date.now();
   let asked = false;
   for (;;) {
-    const ready = await page
-      .evaluate(
-        (selector) =>
-          typeof (window as unknown as { sbkCapture?: unknown }).sbkCapture === "function" &&
-          !!document.querySelector(selector),
-        PREVIEWS,
-      )
-      .catch(() => false);
+    const ready =
+      isBuilderUrl(page.url()) &&
+      (await page
+        .evaluate(
+          (selector) =>
+            typeof (window as unknown as { sbkCapture?: unknown }).sbkCapture === "function" &&
+            !!document.querySelector(selector),
+          PREVIEWS,
+        )
+        .catch(() => false));
     if (ready) return;
     if (Date.now() - t0 > timeout)
       throw new Error(`Block Kit Builder didn't open within ${Math.round(timeout / 60_000)} min`);
-    if (!asked && Date.now() - t0 > 15_000) {
+    if (!asked && !isBuilderUrl(page.url())) {
       log("Sign in to Slack in the Chromium window; the capture starts once the Builder opens.");
       asked = true;
     }
-    const url = new URL(page.url());
-    if (url.hostname === "app.slack.com" && !url.pathname.startsWith("/block-kit-builder"))
-      await page.goto(BUILDER_URL).catch(() => {});
-    await page.waitForTimeout(2000);
+    // A plain timer: page.waitForTimeout would go through the page.
+    await Bun.sleep(poll);
   }
 }
 
