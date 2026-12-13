@@ -7481,28 +7481,28 @@
   },
   "extra/fidelity/plan/long-content": {
     "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
-    "reference": "037086e837e3b760eb968239bd3246e40b3d70a6ffa57d8a2a428363d8c7a43e",
-    "captured": "2026-11-14"
+    "reference": "76c9632af48d7c9738b6d09b9d4bf5d640239cb8f73736691f95d2e7d56b9fca",
+    "captured": "2026-12-13"
   },
   "extra/fidelity/plan/long-content@dark": {
     "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
-    "reference": "b7a3fa6d700c09a17e0a72c8a49ff6ef3d37f71488cdfc639ce643b35adc0a45",
-    "captured": "2026-12-06"
+    "reference": "acde9d22bb65cf3c9bfa9e3998fb8d8949ad3e4ed310a3f6c0330255bc20b07e",
+    "captured": "2026-12-13"
   },
   "extra/fidelity/plan/long-content@mobile": {
     "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
-    "reference": "df3ab2a6f0fb05ffe4a98755053e95db6c32eb33637aff098d870f3e38626c04",
-    "captured": "2026-11-14"
+    "reference": "7e6dedf6b381ebfc2982df60273ac6fb68b37810923a92d017b74e4006b42c53",
+    "captured": "2026-12-13"
   },
   "extra/fidelity/plan/long-content@mobile+dark": {
     "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
-    "reference": "28884cc65148a7dc51e63a705b31de2428daa90e836a3183575adb0bbd950a1e",
-    "captured": "2026-12-06"
+    "reference": "b1acc8ec70fda1f05a3febd4e3315da3f20c4eba061203482e279889a2ee9622",
+    "captured": "2026-12-13"
   },
   "extra/fidelity/plan/mixed": {
     "payload": "7e655d22fcd27d28721a0fef8a4abaac6cbf0a3374890d6a601397baca746ba2",
-    "reference": "42ad907e872979274e34b8968656644cb82b6ed12c8762ad8c53564c03de5d1d",
-    "captured": "2026-11-14"
+    "reference": "08793e769c733c5a74009610e483928636a31e8a488bff15826c1d1f2f9ead0f",
+    "captured": "2026-12-13"
   },
   "extra/fidelity/plan/mixed@dark": {
     "payload": "7e655d22fcd27d28721a0fef8a4abaac6cbf0a3374890d6a601397baca746ba2",
@@ -7511,8 +7511,8 @@
   },
   "extra/fidelity/plan/mixed@mobile": {
     "payload": "7e655d22fcd27d28721a0fef8a4abaac6cbf0a3374890d6a601397baca746ba2",
-    "reference": "1b6f981e09fd70761f5b3ea72332f6b0404e08064cd57a15e8270d46bb56e0b9",
-    "captured": "2026-11-14"
+    "reference": "248fcdbe2ee6657ede3a98c2a707d8e94409f13773321073743a8bdd2e81599f",
+    "captured": "2026-12-13"
   },
   "extra/fidelity/plan/mixed@mobile+dark": {
     "payload": "7e655d22fcd27d28721a0fef8a4abaac6cbf0a3374890d6a601397baca746ba2",
