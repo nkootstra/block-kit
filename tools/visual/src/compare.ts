@@ -54,6 +54,7 @@
  * reports the ones that disappeared; --update-baseline=lower only drops resolved findings (and adds
  * new fixtures), --update-baseline rewrites them. --text-baseline compares against another file.
  */
+import { referenceClock } from "./clock";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -422,14 +423,15 @@ for (const name of names) {
   // Slack's calendar marks the day the reference was captured as today, and ours marks the day the
   // comparison runs, so a calendar reference drifted a day each day. Ours gets a page whose clock
   // reads the capture day. A datetimepicker fills in the time of day when a date is picked, and a
-  // rich text `date` can read "9 months ago" or "Yesterday", so their pages read the capture time.
+  // rich text `date` can read "9 months ago" or "Yesterday", so their pages read the capture time
+  // (for a picked datetimepicker, the minute its time field shows: referenceClock).
   const today = html.match(
     /c-date_picker_calendar__date--is_today[^>]*?data-value="(\d{4}-\d{2}-\d{2})"/,
   )?.[1];
   const clock = today
     ? new Date(`${today}T12:00:00`)
     : meta.capturedAt && /"type":"(datetimepicker|date)"/.test(html)
-      ? new Date(meta.capturedAt)
+      ? referenceClock(html, new Date(meta.capturedAt))
       : undefined;
   // A fullscreen modal (a chart's "View as table") is as large as the window: draw ours in one
   // the size of the Builder's, so both modals get the same box.
