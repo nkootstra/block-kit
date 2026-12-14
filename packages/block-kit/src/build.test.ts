@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "tsdown";
@@ -66,6 +66,66 @@ describe("build", () => {
       rmSync(outDir, { recursive: true, force: true });
     }
   });
+
+  // Shiki (its core, regex engine and grammars, about 1 MB before a single language) is for code
+  // blocks that name a language. An app bundling the package must get it in chunks of their own,
+  // fetched when such a block renders, never in the chunks its page loads up front.
+  it("keeps Shiki out of the chunks an app loads before a code block names a language", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "block-kit-app-"));
+    try {
+      const entry = join(dir, "app.ts");
+      writeFileSync(
+        entry,
+        `export { Message } from ${JSON.stringify(join(process.cwd(), "src/index.ts"))};\n`,
+      );
+      const chunks: {
+        fileName: string;
+        isEntry: boolean;
+        imports: string[];
+        moduleIds: string[];
+      }[] = [];
+      await build({
+        entry: { app: entry },
+        outDir: join(dir, "dist"),
+        format: "esm",
+        platform: "browser",
+        dts: false,
+        sourcemap: false,
+        logLevel: "silent",
+        config: false,
+        // Bundled as an app's bundler would; React stays out only to keep the build quick.
+        deps: { alwaysBundle: [/^(?!react(-dom)?(\/|$))/], neverBundle: [/^react(-dom)?(\/|$)/] },
+        plugins: [
+          {
+            name: "record-chunks",
+            generateBundle(_options, bundle) {
+              for (const out of Object.values(bundle)) if (out.type === "chunk") chunks.push(out);
+            },
+          },
+        ],
+      });
+      const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+      const upFront = new Set<string>();
+      const visit = (name: string) => {
+        if (upFront.has(name) || !byName.has(name)) return; // React stays external.
+        upFront.add(name);
+        for (const next of byName.get(name)?.imports ?? []) visit(next);
+      };
+      for (const chunk of chunks) if (chunk.isEntry) visit(chunk.fileName);
+      const shiki = (ids: string[]) =>
+        ids.filter((id) => /[\\/]node_modules[\\/].*(shiki|@shikijs)[\\/]/.test(id));
+      const loadedUpFront = [...upFront].flatMap((name) => shiki(byName.get(name)!.moduleIds));
+      const loadedLater = chunks
+        .filter((chunk) => !upFront.has(chunk.fileName))
+        .flatMap((chunk) => shiki(chunk.moduleIds));
+      expect(loadedUpFront).toEqual([]);
+      // The check above would pass with no Shiki at all; it's there, only later.
+      expect(loadedLater.some((id) => /shiki[\\/]dist[\\/]core/.test(id))).toBe(true);
+      expect(loadedLater.some((id) => /langs[\\/]dist[\\/]typescript/.test(id))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   // The browser entries must not pull the Node Slack SDK into a page, or a bundler would ship it
   // (and invite a bot token in with it). Their sources may not import it, not even as a type.

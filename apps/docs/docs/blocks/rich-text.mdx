@@ -81,7 +81,7 @@ links, mentions, emoji, and dates.
     rich_text_preformatted: {
       type: '{ type: "rich_text_preformatted"; border?: number; elements: (RichTextText | RichTextLink)[] }',
       description:
-        "A monospace code block. A `language` renders it as a syntax-highlighted fenced code block with a copy button; without one it's a plain `<pre>`, whose links keep its text colour, with a copy button that shows on hover or keyboard focus. The copy buttons are drawn as Slack draws them and copy nothing. `border: 1` draws it inside a quote, as Slack does.",
+        "A monospace code block. A `language` renders it as a fenced code block with a copy button, line numbers and Slack's syntax colours, which load on demand (see the Markdown block's fenced code blocks); without one it's a plain `<pre>`, whose links keep its text colour, with a copy button that shows on hover or keyboard focus. The copy buttons are drawn as Slack draws them and copy nothing. `border: 1` draws it inside a quote, as Slack does.",
     },
   }}
 />

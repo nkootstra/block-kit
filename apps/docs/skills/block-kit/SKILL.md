@@ -144,6 +144,11 @@ loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobyt
 draws a resolved file at most 400 x 400, as Slack does, and without a resolver shows its alt-text
 placeholder.
 
+A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
+`language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with
+just that language's grammar. Nothing needs setting up, and a page with no such block loads no part
+of Shiki. Its colours are the `--sbk-code-*` CSS variables.
+
 `imageSize: (url) => bytes` gives an `image_url` image block's size for the same caption; Slack
 shows the size of the image it downloaded, and block-kit doesn't download it, so without this the
 caption is left out.

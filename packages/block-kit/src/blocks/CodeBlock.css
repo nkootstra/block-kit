@@ -22,6 +22,7 @@
   font-family: var(--sbk-font);
   font-size: 13px;
   font-weight: 700;
+  line-height: 19.5px;
 }
 
 .sbk-code-block__language {
@@ -60,13 +61,86 @@
   margin: 0;
   padding: 0 8px 8px;
   line-height: 18px;
-  color: var(--sbk-text-body);
+  /* The code theme's text colour: #1d1c1d, and #f8f8f8 rather than the body's #d1d2d3 in dark. */
+  color: var(--sbk-text);
   border-radius: 4px;
   tab-size: 4;
   -moz-tab-size: 4;
 }
 
+/* Each line is an inline block at least as wide as the code, so the number at its start, which
+   sticks to the left edge, stays in view however far the block scrolls. */
 .sbk-code-block__line {
-  display: block;
+  display: inline-block;
+  min-width: 100%;
   white-space: pre;
+}
+
+/* Slack's gutter: 35px numbers set right, fading into the code under them as it scrolls. */
+.sbk-code-block__line-number {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 35px;
+  margin-right: 10px;
+  padding-right: 10px;
+  color: var(--sbk-content-sec);
+  text-align: right;
+  background-image: linear-gradient(
+    to right,
+    var(--sbk-code-block-bg) 0%,
+    var(--sbk-code-block-bg) 75%,
+    transparent 100%
+  );
+}
+
+.sbk-code-block__token--comment {
+  color: var(--sbk-code-comment);
+}
+
+.sbk-code-block__token--string {
+  color: var(--sbk-code-string);
+}
+
+.sbk-code-block__token--escape,
+.sbk-code-block__token--punctuation {
+  color: var(--sbk-content-ter);
+}
+
+.sbk-code-block__token--constant {
+  color: var(--sbk-code-constant);
+}
+
+.sbk-code-block__token--entity {
+  color: var(--sbk-code-entity);
+}
+
+.sbk-code-block__token--invalid {
+  color: var(--sbk-code-invalid);
+  background-color: var(--sbk-code-invalid-bg);
+}
+
+.sbk-code-block__token--diff-range {
+  color: var(--sbk-code-constant);
+  background-color: var(--sbk-code-diff-range-bg);
+}
+
+.sbk-code-block__token--deleted {
+  color: var(--sbk-code-comment);
+  background-color: var(--sbk-code-deleted-bg);
+}
+
+.sbk-code-block__token--inserted {
+  color: var(--sbk-code-string);
+  background-color: var(--sbk-code-inserted-bg);
+}
+
+.sbk-code-block__token--italic {
+  font-style: italic;
+}
+
+.sbk-code-block__token--bold {
+  font-weight: 700;
 }

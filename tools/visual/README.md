@@ -45,6 +45,12 @@ root: nothing is scaled, and nothing inside moves relative to it. A difference t
 real layout difference. Fixtures with an open menu or popover keep their own crop and aren't
 moved.
 
+Both sides are screenshotted once fonts and images have loaded, and ours once every code block has
+its colours: a block that names a language is marked `data-sbk-highlighting` until Shiki and the
+grammar arrive. Both sides draw the same 15px scrollbar, except where Slack's takes no room in the
+references, which were captured with overlay scrollbars: a chart's, a table's and a code block's
+scroller get none on either side.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
