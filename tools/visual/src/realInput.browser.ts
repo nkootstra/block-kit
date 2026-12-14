@@ -368,12 +368,12 @@ describe("capture.js holding real input", () => {
 });
 
 /**
- * The stand-in Builder with each option's label carrying a Slack ID in data-qa, as Slack's do, and
- * the signed-in member marked "(you)". `labelOptions` gives the page its IDs, by option.
+ * The stand-in Builder with each option (Slack's `c-select_options_list__option`) labelled with a
+ * Slack ID in data-qa, as Slack's are, and the signed-in member marked "(you)". `labelOptions` gives the page its IDs, by option.
  */
 const LABELLED = BUILDER.replace(
   `options.map((o) => '<div role="option">' + o + "</div>")`,
-  `options.map((o) => '<div role="option"><span data-qa="' + window.sbkIds[o] + '">' + o + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
+  `options.map((o) => '<div role="option" class="c-select_options_list__option"><span data-qa="' + window.sbkIds[o] + '">' + o + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
 );
 const labelOptions =
   (ids: Record<string, string>, you?: string) =>
@@ -447,6 +447,33 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
       ],
       {},
       labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" }),
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("ranks only the IDs of options and tokens, as import.ts does", async () => {
+    // A channel mention in the message carries C0000001 too, but import.ts numbers only the
+    // channels a list or a picked token shows: Green's C0000003 stays channel-one.
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-one" } }],
+        },
+      ],
+      {},
+      async (p) => {
+        await labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" })(p);
+        await p.evaluate(() => {
+          const mention = document.createElement("a");
+          mention.dataset.qa = "C0000001";
+          mention.textContent = "#general";
+          document.querySelector(".p-bkb_preview__message")!.append(mention);
+        });
+      },
     );
     expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
     await page.close();
