@@ -1056,6 +1056,16 @@ async ({
   const PLACEHOLDER = /^(?:channel-([a-z]+)|User ([A-Z][a-z]+))$/;
   const SLACK_IDS = { channel: /^C0/, member: /^(?:[UW]0|USLACK)/ };
   const QA_ID = /data-qa=\\?"((?:C0|U0|W0|USLACK)[A-Z0-9]+)\\?"/g;
+  // As redact.ts ROW_START: where an option or a picked token starts. Only their IDs are numbered,
+  // the first in each row, not a mention's or anything else on the page.
+  const ROW_START = /\bclass=\\?"(?:c-select_options_list__option|c-token)[\s"\\]/g;
+  const rowIds = (html) => {
+    const starts = [...html.matchAll(ROW_START)].map((m) => m.index);
+    return starts.flatMap((at, i) => {
+      const id = html.slice(at, starts[i + 1]).match(new RegExp(QA_ID.source))?.[1];
+      return id ? [id] : [];
+    });
+  };
   const selfIds = (win.sbkCaptureSelfIds ??= new Set());
   const idOf = (el, kind) =>
     [...el.querySelectorAll("[data-qa]")]
@@ -1073,9 +1083,7 @@ async ({
     for (const o of options) if (/\(you\)/.test(o.el.textContent ?? "")) selfIds.add(o.id);
     const recorded = Object.values(win.sbkCaptureOutput?.references ?? {});
     const seen = new Set(
-      [...recorded, doc.body.innerHTML]
-        .flatMap((html) => [...html.matchAll(QA_ID)].map((q) => q[1]))
-        .filter((id) => SLACK_IDS[kind].test(id)),
+      [...recorded, doc.body.innerHTML].flatMap(rowIds).filter((id) => SLACK_IDS[kind].test(id)),
     );
     const ranked = [...seen].toSorted(
       (a, b) => Number(selfIds.has(b)) - Number(selfIds.has(a)) || (a < b ? -1 : 1),
@@ -1493,6 +1501,31 @@ async ({
             `${name}: the Builder kept state from an earlier item (${foreign.join("; ")}); ` +
               "reload the Builder (what was captured is kept), paste the scripts again and resume",
           );
+      }
+
+      // Slack highlights a code block with Shiki, which gives up on a line after 20ms: the first
+      // render after the Builder loads a grammar ends slow lines early, each as one token, and can
+      // mark a later brace invalid (catalog/markdown/code, 14 December 2026). Every later render
+      // is complete, so render the payload again and capture that one.
+      if (preview()?.querySelector("pre.shiki")) {
+        await neutral();
+        await builder.load(swap(payload));
+        if (!adapter) await settled(undefined);
+      }
+
+      // The Builder keeps an image hidden across payloads, the neutral one included: after
+      // callout@hidden+mobile hid it, callout@hidden+mobile+dark's own click showed it again. No
+      // payload hides an image, so one that loads hidden is an earlier item's; show it.
+      const hiddenImages = () => [
+        ...(preview()?.querySelectorAll(
+          '.c-expandable_trigger[aria-label="image"][aria-expanded="false"]',
+        ) ?? []),
+      ];
+      if (hiddenImages().length > 0) {
+        for (const toggle of hiddenImages()) press(toggle);
+        if (!adapter) await settled(undefined);
+        if (hiddenImages().length > 0)
+          throw new Error(`${name}: an image an earlier item hid stays hidden`);
       }
 
       const input = /^(hover|focus)-(.*)$/.exec(want.interaction ?? "");

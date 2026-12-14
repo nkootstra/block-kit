@@ -346,8 +346,9 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   listed in `src/interactions.ts` (`<fixture>@<interaction>` with a probe's steps, controls named
   by address) is performed the same way, in every theme and width. A step names a member or channel
   by the placeholder import.ts redacts it to (`User One`, `channel-one`), which `capture.js` finds
-  by ranking the Slack IDs the run has shown as redaction does, and a calendar day relative to the
-  day it runs (`today+1`). One that isn't listed is asked
+  by ranking the Slack IDs the run's options and picked tokens have shown, as redaction does (a
+  mention elsewhere on the page doesn't count), and a calendar day relative to the day it runs
+  (`today+1`). One that isn't listed is asked
   for at the terminal (do it in the window, press Enter); without a terminal the run stops. Add
   its steps to `interactions.ts` instead, to the same state `src/states.ts` replays on ours.
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
@@ -504,24 +505,28 @@ be held this way: it's recorded as state styles instead. `real: false` dispatche
 for clicks, keys and typing instead (a quick run; React's handlers see them, the browser's default
 actions don't).
 
-A hover counts only once the pointer moves onto the control after the instruction appears (a
-pointer resting there from an earlier item doesn't), and on the control or any wrapper drawing the
-same box (a time picker's value is an overlay beside its input). A click counts when the press went
-through the control (as it was when pressed: a feedback button swaps its icon on the press), a
-wrapper drawing its box or the select or picker field around it (a time picker's overlay and
-chevron, a date picker's calendar button), or landed inside the instruction's `box` whatever was on
-top there: an open menu's overlay that takes the click is Slack's behaviour, and the probe records
-it. A `type` step counts once the field reads the text or the keys were typed, so typing that
-closes a list half way (a space picks the highlighted option in Slack's static select) doesn't
-stall the run. A control that renders a moment after the preview settles (a contact card) gets
-`lookup` ms (5000) to appear before a step that addresses it fails. The preview only counts as
-settled once no contact card still shows its member placeholder (`member_name__missing`), which
-Slack shows while it looks the member up and which can outlast the settle time. Every wait is bounded: an
-instruction not done within `timeout` (120 s) fails the item, and a preview that doesn't settle
-within 60 s fails it with what it last saw. Every wait leaves out the time the
-tab was hidden, counted from `visibilitychange`, since a hidden tab's timers barely run. A tall
-payload gives the preview pane a scrollbar that takes 8px off the message; it's hidden while the
-preview is frozen, so the message keeps its full width.
+A hover counts only once the pointer moves onto the control after the instruction appears (a pointer
+resting there from an earlier item doesn't), and on the control or any wrapper drawing the same box
+(a time picker's value is an overlay beside its input). A click counts when the press went through
+the control (as it was when pressed: a feedback button swaps its icon on the press), a wrapper
+drawing its box or the select or picker field around it (a time picker's overlay and chevron, a date
+picker's calendar button), or landed inside the instruction's `box` whatever was on top there: an
+open menu's overlay that takes the click is Slack's behaviour, and the probe records it. A `type`
+step counts once the field reads the text or the keys were typed, so typing that closes a list half
+way (a space picks the highlighted option in Slack's static select) doesn't stall the run. A control
+that renders a moment after the preview settles (a contact card) gets `lookup` ms (5000) to appear
+before a step that addresses it fails. The preview only counts as settled once no contact card still
+shows its member placeholder (`member_name__missing`), which Slack shows while it looks the member
+up and which can outlast the settle time. The Builder also keeps an image hidden from one payload to
+the next, the neutral payload included, and no payload hides an image, so an image that loads hidden
+is shown again before the item goes on. Slack highlights a code block with Shiki, which gives up on
+a line after 20ms, so the first render after the Builder loads a grammar can end slow lines early; a
+payload that shows one is rendered again, and the capture takes that render. Every wait is bounded:
+an instruction not done within `timeout` (120 s) fails the item, and a preview that doesn't settle
+within 60 s fails it with what it last saw. Every wait leaves out the time the tab was hidden,
+counted from `visibilitychange`, since a hidden tab's timers barely run. A tall payload gives the
+preview pane a scrollbar that takes 8px off the message; it's hidden while the preview is frozen, so
+the message keeps its full width.
 
 A driver can wait for the next instruction instead of polling:
 `await sbkAwaitInstruction(prevSeq, timeoutMs, scale)` resolves with `{ seq, instruction, screen }`
