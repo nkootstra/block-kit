@@ -1495,6 +1495,21 @@ async ({
           );
       }
 
+      // The Builder keeps an image hidden across payloads, the neutral one included: after
+      // callout@hidden+mobile hid it, callout@hidden+mobile+dark's own click showed it again. No
+      // payload hides an image, so one that loads hidden is an earlier item's; show it.
+      const hiddenImages = () => [
+        ...(preview()?.querySelectorAll(
+          '.c-expandable_trigger[aria-label="image"][aria-expanded="false"]',
+        ) ?? []),
+      ];
+      if (hiddenImages().length > 0) {
+        for (const toggle of hiddenImages()) press(toggle);
+        if (!adapter) await settled(undefined);
+        if (hiddenImages().length > 0)
+          throw new Error(`${name}: an image an earlier item hid stays hidden`);
+      }
+
       const input = /^(hover|focus)-(.*)$/.exec(want.interaction ?? "");
       const actionKey = name.replace(/\+(mobile|full|dark)/g, "");
       // Only probes, submits and fixture-specific interactions send a payload; the others don't

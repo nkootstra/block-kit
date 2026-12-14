@@ -104,6 +104,21 @@ const REAL_BUILDER = `<!doctype html><html><body>
             '<div class="' + cls + '" style="width:' + (mobile ? 400 : 512) + 'px">' + v + "</div>";
           // Like Slack, a contact card shows a placeholder for its member while it looks them up,
           // here for longer than the runner's settle time, then shows what it found.
+          // Like the Builder, an image's hidden state outlives the payload: its toggle keeps
+          // whatever an earlier item left (\`window.imageHidden\`).
+          if (/"type": *"image"/.test(v)) {
+            const toggle = document.createElement("button");
+            toggle.className = "c-expandable_trigger";
+            toggle.setAttribute("aria-label", "image");
+            const show = () => toggle.setAttribute("aria-expanded", String(!window.imageHidden));
+            show();
+            toggle.addEventListener("click", () => {
+              window.imageHidden = !window.imageHidden;
+              window.log.push(window.imageHidden ? "image hidden" : "image shown");
+              show();
+            });
+            document.querySelector("#stage > div").append(toggle);
+          }
           if (v.includes('"contact_card"')) {
             const card = document.createElement("div");
             card.setAttribute("data-qa", "bk_contact_card_block");
@@ -174,9 +189,10 @@ const REAL_BUILDER = `<!doctype html><html><body>
   </script>
 </body></html>`;
 
-async function runReal(items: { name: string; payload: unknown }[]) {
+async function runReal(items: { name: string; payload: unknown }[], setup?: () => void) {
   page = await browser.newPage();
   await page.setContent(REAL_BUILDER);
+  if (setup) await page.evaluate(setup);
   await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
   return page.evaluate(async (list) => {
     const w = window as unknown as {
@@ -253,6 +269,33 @@ describe("capture.js with Slack's confirm dialog", () => {
 describe("capture.js against the real Builder's controls", () => {
   // `catalog/callout/callout` was captured twice with its contact card still looking up its
   // member: the preview had stopped changing for longer than the settle time by then.
+  // `catalog/callout/callout@hidden+mobile+dark` showed its image: the Builder still had it hidden
+  // from `@hidden+mobile`, so the item's own click showed it again.
+  it("shows an image an earlier item left hidden before capturing", async () => {
+    const { error, log } = await runReal(
+      [
+        {
+          name: "catalog/image/title",
+          payload: { blocks: [{ type: "image", image_url: "x.png", alt_text: "x" }] },
+        },
+      ],
+      () => ((window as unknown as { imageHidden: boolean }).imageHidden = true),
+    );
+    expect(error).toBeUndefined();
+    expect(log).toEqual(["image shown", "snap p-bkb_preview__message 512px"]);
+  });
+
+  it("leaves an image that loads shown alone", async () => {
+    const { error, log } = await runReal([
+      {
+        name: "catalog/image/title",
+        payload: { blocks: [{ type: "image", image_url: "x.png", alt_text: "x" }] },
+      },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log).toEqual(["snap p-bkb_preview__message 512px"]);
+  });
+
   it("waits for a contact card to finish looking up its member", async () => {
     const { error, log } = await runReal([
       {
