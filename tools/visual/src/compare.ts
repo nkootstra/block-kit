@@ -54,6 +54,7 @@
  * reports the ones that disappeared; --update-baseline=lower only drops resolved findings (and adds
  * new fixtures), --update-baseline rewrites them. --text-baseline compares against another file.
  */
+import { referenceClock } from "./clock";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -77,9 +78,11 @@ import { followResizedBars } from "./followBars";
 import { LAUNCH_OPTIONS } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
+import { sameCaptureRun } from "./sameCaptureRun";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
-import { type Box, cropBox, type Layer, roomFor } from "./layout";
-import { pad, parseRgb, type Rgb } from "./pad";
+import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
+import { useReferenceBackground } from "./background";
+import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
 import { type Image, loadImage, routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
@@ -169,7 +172,7 @@ const context = await browser.newContext({
   timezoneId: "UTC",
 });
 
-// The references were captured with classic 15px scrollbars (an overflowing code block reserves a
+// The references were captured with classic 15px scrollbars (an overflowing block reserves a
 // horizontal track below its last line), while headless Chromium hides them (--hide-scrollbars) and
 // macOS may overlay them. Give both sides the same fixed-size, fully styled scrollbar after every
 // load: an init script doesn't reach the document setContent() reuses, and a styled track without
@@ -184,6 +187,9 @@ const context = await browser.newContext({
 // hashes its class names (December 2026) the chart's is marked by markChartScrollers and the
 // table's found by its role; our
 // .sbk-dataviz-scroll, .sbk-table__scroll and .sbk-markdown__table-wrap) get the overlay's footprint instead: none.
+// So do code blocks' (Slack's bk_code_element_html, our .sbk-code-block__scroll) since their
+// references were captured again with overlay scrollbars (December 2026): Slack's frozen box ends
+// at its last line, and a 15px track made ours 15px taller (catalog/rich-text/preformatted).
 /**
  * Marks each chart's scroller in a reference, the block's outermost element around the chart, for
  * SCROLLBAR_CSS: the Builder hashes the class it had (`scrollContainer__…`), and a `:has()` rule
@@ -201,7 +207,7 @@ const markChartScrollers = (page: Page) =>
 const SCROLLBAR_CSS = `
 ::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(29, 28, 29, 0.35); border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
-[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar { width: 0; height: 0; }
+[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
 `;
 
 /** Selects again the text snapshot.js recorded as selected in the reference's focused field. */
@@ -317,13 +323,15 @@ await routeSamples(context);
 
 // A Slack file in a reference is redacted to SLACK_FILE_PLACEHOLDER (redact.ts), whichever of the
 // file's URLs Slack used (the original or a thumbnail). Serve both sides the committed copy of the
-// file the Builder showed, so they draw the same pixels; the playground's `slackFile` resolver
-// returns the same placeholder URL.
-const slackFile = await Bun.file(join(FIXTURES, "assets/slack-file.png")).arrayBuffer();
+// file the Builder showed (the beagle sample), so they draw the same pixels; the playground's
+// `slackFile` resolver returns the same placeholder URL.
+const slackFile = await Bun.file(
+  join(FIXTURES, "assets/samples/beagle.e3711bc4.jpg"),
+).arrayBuffer();
 await context.route(SLACK_FILE_PLACEHOLDER, (route) =>
   route.fulfill({
     body: Buffer.from(slackFile),
-    headers: { "content-type": "image/png", "access-control-allow-origin": "*" },
+    headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
   }),
 );
 
@@ -337,6 +345,9 @@ async function afterInteraction(page: Page, keepPointer = false) {
 }
 
 async function settle(page: Page) {
+  // A code block that names its language gets its colours once Shiki and the grammar load; it's
+  // marked `data-sbk-highlighting` until then.
+  await page.waitForFunction(() => !document.querySelector("[data-sbk-highlighting]"));
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
@@ -405,6 +416,38 @@ const sharedPage = await context.newPage();
 const probes = await readProbes();
 const held = heldSnapshots(probes);
 
+/** Each option row a reference shows, as directoryOrder reads it. Runs in the page. */
+const listedRows = () =>
+  [...document.querySelectorAll('[role="option"]')].map((o) => {
+    const text = o.textContent ?? "";
+    const nameEl = o.querySelector('[data-qa="member_name"]');
+    const presence = o
+      .querySelector('[data-qa="presence_indicator"]')
+      ?.getAttribute("data-qa-type");
+    const name = nameEl?.childNodes[0]?.textContent?.trim() ?? "";
+    const extra = [...(nameEl?.querySelectorAll("span") ?? [])]
+      .map((e) => e.textContent?.trim() ?? "")
+      .find((t) => t && t !== "(you)");
+    return {
+      text,
+      locked: !!o.querySelector('[data-qa="lock"]'),
+      member: nameEl
+        ? {
+            you: /\(you\)/.test(nameEl.textContent ?? ""),
+            badge: extra,
+            real: name !== "" && text.split(name).length > 2,
+            presence: presence?.includes("dnd")
+              ? ("dnd" as const)
+              : presence?.includes("slackbot")
+                ? ("slackbot" as const)
+                : presence?.includes("member")
+                  ? ("active" as const)
+                  : undefined,
+          }
+        : undefined,
+    };
+  });
+
 for (const name of names) {
   const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
@@ -414,18 +457,18 @@ for (const name of names) {
   // Slack's calendar marks the day the reference was captured as today, and ours marks the day the
   // comparison runs, so a calendar reference drifted a day each day. Ours gets a page whose clock
   // reads the capture day. A datetimepicker fills in the time of day when a date is picked, and a
-  // rich text `date` can read "9 months ago" or "Yesterday", so their pages read the capture time.
+  // rich text `date` can read "9 months ago" or "Yesterday", so their pages read the capture time
+  // (for a picked datetimepicker, the minute its time field shows: referenceClock).
   const today = html.match(
     /c-date_picker_calendar__date--is_today[^>]*?data-value="(\d{4}-\d{2}-\d{2})"/,
   )?.[1];
   const clock = today
     ? new Date(`${today}T12:00:00`)
     : meta.capturedAt && /"type":"(datetimepicker|date)"/.test(html)
-      ? new Date(meta.capturedAt)
+      ? referenceClock(html, new Date(meta.capturedAt))
       : undefined;
-  // A fullscreen modal (a chart's "View as table") is as large as the window: draw ours in one
-  // the size of the Builder's, so both modals get the same box.
-  const modalWindow = meta.layers?.some((l) => l.fullscreen) ? meta.window : undefined;
+  // A dialog is drawn in a window the size of the Builder's (layout.ts windowFor).
+  const modalWindow = windowFor(meta);
   const page = clock || modalWindow ? await context.newPage() : sharedPage;
   if (clock) await page.clock.setFixedTime(clock);
   if (modalWindow) await page.setViewportSize(modalWindow);
@@ -434,12 +477,9 @@ for (const name of names) {
   const layers = meta.layers ?? [];
   const dialog = layers.some((l) => l.kind === "dialog");
   const popovers = layers.some((l) => l.kind === "popover");
-  // The dark theme leaves parts of the message transparent; give our page the reference's
-  // background so only the rendering differs.
-  const pageBackground =
-    parsed.theme === "dark"
-      ? (html.match(/html,body\{margin:0;padding:0;background:([^}]+)\}/)?.[1] ?? "")
-      : "";
+  // Our page gets the reference's background in both themes: the dark theme leaves parts of the
+  // message transparent, and in either the Builder's 36px gutter right of a message shows it.
+  const pageBackground = referenceBackground(html);
   // What each side compares: the message, the message with its popovers, or a dialog with any
   // popover layOverDialog moved into it.
   const refTarget = dialog ? '[data-sbk-layer="dialog"] > *' : "#sbk-reference > *";
@@ -496,39 +536,24 @@ for (const name of names) {
   // Taken while the Builder held the action's request: ours holds its actions the same way.
   if (parsed.interaction && held.has(`${parsed.fixture}@${parsed.interaction}`))
     url.searchParams.set("hold", "");
-  const listed = directoryOrder(
-    await refPage.evaluate(() =>
-      [...document.querySelectorAll('[role="option"]')].map((o) => {
-        const text = o.textContent ?? "";
-        const nameEl = o.querySelector('[data-qa="member_name"]');
-        const presence = o
-          .querySelector('[data-qa="presence_indicator"]')
-          ?.getAttribute("data-qa-type");
-        const name = nameEl?.childNodes[0]?.textContent?.trim() ?? "";
-        const extra = [...(nameEl?.querySelectorAll("span") ?? [])]
-          .map((e) => e.textContent?.trim() ?? "")
-          .find((t) => t && t !== "(you)");
-        return {
-          text,
-          locked: !!o.querySelector('[data-qa="lock"]'),
-          member: nameEl
-            ? {
-                you: /\(you\)/.test(nameEl.textContent ?? ""),
-                badge: extra,
-                real: name !== "" && text.split(name).length > 2,
-                presence: presence?.includes("dnd")
-                  ? ("dnd" as const)
-                  : presence?.includes("slackbot")
-                    ? ("slackbot" as const)
-                    : presence?.includes("member")
-                      ? ("active" as const)
-                      : undefined,
-              }
-            : undefined,
-        };
-      }),
-    ),
-  );
+  // A pick shows its value, not the list: the list it picked from is the one the fixture's @open
+  // reference shows (filtered-conversations-select@pick picks by position), when the two were
+  // captured in the same run. One recaptured on its own later may list the workspace differently.
+  let listed = directoryOrder(await refPage.evaluate(listedRows));
+  const openSibling = join(FIXTURES, `${parsed.fixture}@open.reference.html`);
+  if (listed.length === 0 && parsed.interaction === "pick" && existsSync(openSibling)) {
+    const openHtml = await Bun.file(openSibling).text();
+    if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
+      const listPage = await context.newPage();
+      await listPage.setContent(openHtml);
+      listed = directoryOrder(await listPage.evaluate(listedRows));
+      await listPage.close();
+    } else {
+      console.warn(
+        `  ${name}: ${parsed.fixture}@open was captured in another run; its list is left out`,
+      );
+    }
+  }
   if (listed.length > 0) url.searchParams.set("directory", listed.join(","));
   const room = roomFor(layers);
   const errors: string[] = [];
@@ -541,8 +566,7 @@ for (const name of names) {
   try {
     await page.goto(url.href, { waitUntil: "load" });
     await page.addStyleTag({ content: fontFaces + SCROLLBAR_CSS });
-    if (pageBackground)
-      await page.addStyleTag({ content: `html,body{background:${pageBackground}}` });
+    await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)
       await page.addStyleTag({
@@ -603,7 +627,7 @@ for (const name of names) {
 
   const width = Math.max(reference.width, actual.width);
   const height = Math.max(reference.height, actual.height);
-  // Pad with the page's background: white for light references, the reference's own for dark.
+  // Pad with the reference's page background.
   const background = parseRgb(pageBackground);
   const a = pad(reference, width, height, background);
   const b = pad(actual, width, height, background);

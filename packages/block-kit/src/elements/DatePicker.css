@@ -26,8 +26,8 @@
 .sbk-datepicker__input {
   width: 100%;
   height: 28px;
-  /* Slack's small c-input_text: 8px / 7px vertical padding around an 18px line. */
-  padding: 8px 28px 7px;
+  /* Slack's small c-input_text: 8px vertical padding around an 18px line. */
+  padding: 8px 28px;
   font: 13px / 18px var(--sbk-font);
   color: var(--sbk-text);
   background: var(--sbk-bg);

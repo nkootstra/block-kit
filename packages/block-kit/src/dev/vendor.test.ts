@@ -12,7 +12,7 @@ import { version } from "react";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { assetPath } from "./emulator";
 import { IMPORT_MAP, ROUTES } from "./protocol";
-import { MARKDOWN_ENTRIES, REACT_ENTRIES, vendoredModules } from "./vendored";
+import { HIGHLIGHT_ENTRIES, MARKDOWN_ENTRIES, REACT_ENTRIES, vendoredModules } from "./vendored";
 
 /**
  * The modules `block-kit dev` builds from installed packages, loaded the way the page loads them:
@@ -146,7 +146,11 @@ describe("the page's import map", () => {
       ...Object.keys(manifest.dependencies),
       ...Object.keys(manifest.peerDependencies),
     ].filter((name) => name !== "@slack/types");
-    expect(Object.keys(IMPORT_MAP)).toEqual(expect.arrayContaining(runtime));
+    // The package imports Shiki by its subpaths only (shiki/core and the like).
+    const mapped = Object.keys(IMPORT_MAP).map((specifier) =>
+      specifier.startsWith("shiki/") ? "shiki" : specifier,
+    );
+    expect(mapped).toEqual(expect.arrayContaining(runtime));
     for (const name of ["react/jsx-runtime", "react-dom/client", "@nkootstra/block-kit"]) {
       expect(IMPORT_MAP).toHaveProperty([name]);
     }
@@ -162,7 +166,11 @@ describe("the page's import map", () => {
     });
     expect(unserved).toEqual([]);
     expect([...vendored!.keys()]).toEqual(
-      expect.arrayContaining([...Object.keys(REACT_ENTRIES), ...Object.keys(MARKDOWN_ENTRIES)]),
+      expect.arrayContaining([
+        ...Object.keys(REACT_ENTRIES),
+        ...Object.keys(MARKDOWN_ENTRIES),
+        ...Object.keys(HIGHLIGHT_ENTRIES),
+      ]),
     );
   });
 
@@ -178,5 +186,45 @@ describe("the page's import map", () => {
     expect(assetPath("fonts/lato/../../../secret.css")).toBe(false);
     expect(assetPath("fonts/other/400.css")).toBe(false);
     expect(assetPath("index.js.map")).toBe(false);
+  });
+});
+
+describe("the code highlighter block-kit dev serves", () => {
+  it("highlights a language it loads on demand", async () => {
+    const { createHighlighterCore } = (await load("shiki-core.js")) as {
+      createHighlighterCore: (options: object) => Promise<{
+        loadLanguage: (lang: unknown) => Promise<void>;
+        codeToTokens: (
+          code: string,
+          options: object,
+        ) => { tokens: { content: string; color?: string }[][] };
+      }>;
+    };
+    const { createJavaScriptRegexEngine } = (await load("shiki-engine-javascript.js")) as {
+      createJavaScriptRegexEngine: () => unknown;
+    };
+    const { bundledLanguages } = (await load("shiki-langs.js")) as {
+      bundledLanguages: Record<string, () => Promise<unknown>>;
+    };
+    const theme = {
+      name: "t",
+      settings: [
+        { settings: { foreground: "#000000" } },
+        { scope: ["string"], settings: { foreground: "#137700" } },
+      ],
+    };
+    const core = await createHighlighterCore({
+      themes: [theme],
+      langs: [],
+      engine: createJavaScriptRegexEngine(),
+    });
+    await core.loadLanguage(bundledLanguages.typescript!);
+    const [line] = core.codeToTokens('let s = "hi";', {
+      lang: "typescript",
+      theme: "t",
+      // The first run of a grammar in a busy suite can pass Shiki's default 500ms.
+      tokenizeTimeLimit: 0,
+    }).tokens;
+    expect(line!.find((token) => token.content === '"hi"')?.color).toBe("#137700");
   });
 });

@@ -113,6 +113,7 @@ function ago(time: number, now: number, locale: string): string {
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
   if (abs < 86_400) return rtf.format(Math.round(seconds / 3600), "hour");
   if (abs < 2_592_000) return rtf.format(Math.round(seconds / 86_400), "day");
-  if (abs < 31_536_000) return rtf.format(Math.round(seconds / 2_592_000), "month");
+  // Whole months, as Slack counts them: 11 months and 12 days ago is "11 months ago".
+  if (abs < 31_536_000) return rtf.format(Math.trunc(seconds / 2_592_000), "month");
   return rtf.format(Math.round(seconds / 31_536_000), "year");
 }

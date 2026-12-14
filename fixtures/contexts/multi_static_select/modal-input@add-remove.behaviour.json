@@ -76,6 +76,76 @@
         "name": "Label",
         "where": "preview"
       },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Label",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 1",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Label",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,
@@ -152,76 +222,6 @@
           }
         ]
       }
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Label",
-        "where": "preview"
-      },
-      "layers": [
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        }
-      ],
-      "activeOption": "Option 1",
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "true",
-          "value": "Option 1",
-          "disabled": "false"
-        },
-        "option-1": {
-          "selected": "true"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Label",
-        "where": "preview"
-      },
-      "layers": [
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        }
-      ],
-      "activeOption": "Option 1",
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "true",
-          "value": "Option 1",
-          "disabled": "false"
-        },
-        "option-1": {
-          "selected": "true"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        }
-      },
-      "action": null
     },
     {
       "focus": {

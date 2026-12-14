@@ -25,8 +25,11 @@ export function followResizedBars(
     bar.style.width = widths[i] ?? "";
   });
 
-  const dx = Math.round(pinned.left + pinned.width / 2 - (live.left + live.width / 2));
-  const dy = Math.round(pinned.top - live.top);
+  // A half pixel rounds away from zero, so a move up is as long as one down: Math.round takes -22.5
+  // to -22 but 22.5 to 23. Declared inside: the function runs in the page.
+  const whole = (n: number) => Math.sign(n) * Math.round(Math.abs(n));
+  const dx = whole(pinned.left + pinned.width / 2 - (live.left + live.width / 2));
+  const dy = whole(pinned.top - live.top);
   if (dx === 0 && dy === 0) return null;
   for (const layer of layers) {
     layer.style.left = `${Number.parseFloat(layer.style.left || "0") + dx}px`;

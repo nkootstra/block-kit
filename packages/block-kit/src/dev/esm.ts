@@ -4,13 +4,15 @@ import { fileURLToPath } from "node:url";
 
 /**
  * Serves installed ES module packages to the `block-kit dev` page: the parser chunk's markdown
- * dependencies, which the package already installs, so it doesn't carry a browser build of them.
+ * dependencies and the code highlighter's, which the package already installs, so it doesn't
+ * carry a browser build of them.
  *
  * `esModules(base, entries)` resolves each entry from `base` as a browser bundler would, with the
  * "browser", "import" and "default" export conditions, and walks the static imports of every file
  * it reaches. It doesn't use Node's resolver, which also applies the conditions Node was started
  * with: under `--conditions=development` it would pick these packages' development builds, which
- * import CommonJS. Each file is served under a flat name (`esm-<n>.js`) with its imports rewritten
+ * import CommonJS. It follows an `import("…")` of a literal too: Shiki loads each language that
+ * way. Each file is served under a flat name (`esm-<n>.js`) with its imports rewritten
  * to those names; an entry gets its own file name that re-exports the resolved module. Specifiers
  * that don't resolve stay as written: in these packages they only occur in JSDoc type comments
  * (`@import {Root} from 'mdast'`).
@@ -25,7 +27,8 @@ export function esModules(base: string, entries: Record<string, string>): Map<st
     const name = `esm-${names.size}.js`;
     names.set(file, name);
     const source = readFileSync(file, "utf8").replace(
-      /(\bfrom\s*|\bimport\s*)(["'])([^"'\n]+)\2/g,
+      // Not a key or property named `import` (Shiki's language list has `"import": () => import(…)`).
+      /(?<![\w$."'])(from\s*|import\s*\(?\s*)(["'])([^"'\n]+)\2/g,
       (match, keyword: string, quote: string, specifier: string) => {
         const target = resolveImport(specifier, file);
         return target ? `${keyword}${quote}./${visit(target)}${quote}` : match;

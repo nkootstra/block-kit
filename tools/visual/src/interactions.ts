@@ -75,7 +75,10 @@ export const INTERACTIONS: Record<string, Step[]> = {
     { hover: "menu-1" },
     { click: "menu-1" },
   ],
-  "catalog/card-and-carousel/carousel@scrolled": [{ click: "arrow-2" }],
+  // One press of the right arrow, 356px, by script: the Builder's Mobile preview's arrow takes
+  // focus but doesn't scroll (README, `@scrolled`), and a click and a script land on the same place
+  // on desktop. states.ts scrolls ours the same way.
+  "catalog/card-and-carousel/carousel@scrolled": [{ scroll: "scroller-1", left: 356 }],
   // The table's own More actions, in its header (not the message toolbar's `menu`), shown on hover.
   "catalog/table/basic-data-table@menu": [
     { hover: "column-1" },
@@ -94,7 +97,9 @@ export const INTERACTIONS: Record<string, Step[]> = {
   "catalog/actions/all-selects@pick": pick("field-4", 2),
   "catalog/actions/all-selects@pick-static": pick("field-4", 2),
   "catalog/actions/datepickers@pick": day("field-1", new Date(1990, 3, 15)),
-  "catalog/actions/filtered-conversations-select@pick": pick("field-1", "channel-one"),
+  // By position: the list shows only private channels, and "channel-one" is ranked across the whole
+  // run, so it can name a channel this list doesn't show. states.ts picks ours the same way.
+  "catalog/actions/filtered-conversations-select@pick": pick("field-1", 1),
   "catalog/actions/radio-buttons@pick": [{ click: "radio-2" }],
   "catalog/actions/selects-with-initial-options@pick": pick("field-3", "channel-one"),
   // A click on 12:00 AM leaves Slack's field unfocused; Enter would keep it focused and ringed.

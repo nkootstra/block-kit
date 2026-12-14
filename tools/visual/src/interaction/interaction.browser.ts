@@ -340,8 +340,8 @@ describe.each(engines)("%s", (engine) => {
         )!;
         const top = rows[0]!.top;
         return {
-          tops: rows.map((r) => Math.round(r.top - top)),
-          after: Math.round(after.getBoundingClientRect().top - top),
+          tops: rows.map((r) => r.top - top),
+          after: after.getBoundingClientRect().top - top,
         };
       }, row);
 
@@ -349,15 +349,15 @@ describe.each(engines)("%s", (engine) => {
       ["checkboxes", ".sbk-checkboxes__option"],
       ["radio_buttons", ".sbk-radio-buttons__option"],
     ] as const) {
-      it(`places ${type} options 30px apart`, async () => {
+      it(`places ${type} options 30.5px apart`, async () => {
         const page = await harness.open(group(type, 4));
-        expect((await layout(page, row)).tops).toEqual([0, 30, 60, 90]);
+        expect((await layout(page, row)).tops).toEqual([0, 30.5, 61, 91.5]);
       });
 
-      it(`grows a ${type} group by 30px per option`, async () => {
+      it(`grows a ${type} group by 30.5px per option`, async () => {
         const three = await layout(await harness.open(group(type, 3)), row);
         const four = await layout(await harness.open(group(type, 4)), row);
-        expect(four.after - three.after).toBe(30);
+        expect(four.after - three.after).toBe(30.5);
       });
     }
   });
@@ -1003,6 +1003,33 @@ describe.each(engines)("%s", (engine) => {
   });
 
   describe("multi-select section accessory", () => {
+    // `catalog/section/multi-conversations-select@focus-field-1`, captured 14 December 2026: the
+    // keyboard-focused button keeps its 4px corners under the ring, its border transparent (8px
+    // until December 2026, as Slack's other buttons).
+    it("keeps the focused button's 4px corners, as Slack's outline buttons now do", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_conversations_select",
+              action_id: "m",
+              placeholder: plain("Select conversations"),
+            },
+          },
+        ],
+      });
+      const control = ".sbk-section__accessory .sbk-select__control";
+      await tabTo(page, control);
+      await settle(page);
+      const focused = await page.$eval(control, (el) => {
+        const s = getComputedStyle(el);
+        return [s.borderTopLeftRadius, s.borderTopColor];
+      });
+      expect(focused).toEqual(["4px", "rgba(0, 0, 0, 0)"]);
+    });
+
     // Captured in Block Kit Builder (`catalog/section/multi-static-select@dialog`): a 520 x 208
     // dialog with a 68px header, the field 14px below it (468 x 36, 8px corners), and a 76px
     // footer of 36px modal buttons.
@@ -1903,6 +1930,75 @@ describe.each(engines)("%s", (engine) => {
     it("keeps the dark theme's hint grey", async () => {
       const page = await harness.open(hints("dark"));
       expect((await style(page, ".sbk-input__hint-text")).color).toBe("rgb(154, 155, 158)");
+    });
+  });
+
+  // Measured in the references captured in Block Kit Builder on 13 December 2026.
+  describe("input field metrics", () => {
+    const metrics = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const s = getComputedStyle(el);
+          return {
+            height: el.getBoundingClientRect().height,
+            padding: s.padding,
+            lineHeight: s.lineHeight,
+          };
+        });
+    const field = (element: Record<string, unknown>, hint?: string): Mount => ({
+      blocks: [
+        {
+          type: "input",
+          label: plain("Label"),
+          ...(hint ? { hint: plain(hint) } : {}),
+          element: { action_id: "f", ...element },
+        },
+      ],
+    });
+
+    // `catalog/input/plain-text-input`: Slack's small `c-input_text` pads 8px on every side.
+    it("pads a plain text input 8px on every side", async () => {
+      const page = await harness.open(field({ type: "plain_text_input" }));
+      expect(await metrics(page, ".sbk-text-input")).toEqual({
+        height: 28,
+        padding: "8px",
+        lineHeight: "18px",
+      });
+    });
+
+    // `catalog/input/datepicker`: 8px above and below the date, 28px beside it for the icons.
+    it("pads a date picker's field 8px above and below the date", async () => {
+      const page = await harness.open(field({ type: "datepicker", initial_date: "1990-04-28" }));
+      expect((await metrics(page, ".sbk-datepicker__input")).padding).toBe("8px 28px");
+    });
+
+    // `extra/input/text-inputs`: a hint is one 22.5px line, like the label above the field.
+    it("sets a hint on a 22.5px line", async () => {
+      const page = await harness.open(field({ type: "plain_text_input" }, "A hint"));
+      const hint = await metrics(page, ".sbk-input__hint");
+      expect({ height: hint.height, lineHeight: hint.lineHeight }).toEqual({
+        height: 22.5,
+        lineHeight: "22.5px",
+      });
+    });
+
+    // `extra/modal/dispatch-rich-text`: Slack's `c-button--medium` keeps the font's own line height.
+    it("keeps the modal footer buttons on the font's own line height", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Title"),
+          submit: plain("Submit"),
+          close: plain("Cancel"),
+          blocks: [{ type: "section", text: plain("Body") }],
+        },
+      });
+      const buttons = await page.$$eval(".sbk-modal__button", (els) =>
+        els.map((el) => getComputedStyle(el).lineHeight),
+      );
+      expect(buttons).toEqual(["normal", "normal"]);
     });
   });
 
@@ -3983,10 +4079,10 @@ describe.each(engines)("%s", (engine) => {
       await page.waitForSelector(".sbk-confirm");
       return page;
     };
-    // Captured in Block Kit Builder (`extra/actions/more-elements@confirm`): a 520 x 166 dialog with
-    // a 68px header whose 36px close button reaches 8px into the padding, one 22px body line and a
-    // 76px footer.
-    it("lays the confirm dialog out at Slack's 520 x 166, with a 36px close button", async () => {
+    // Captured in Block Kit Builder (`extra/actions/more-elements@confirm`): a 520 x 166.5 dialog
+    // with a 68px header whose 36px close button reaches 8px into the padding, one 22.5px body line
+    // and a 76px footer.
+    it("lays the confirm dialog out at Slack's 520 x 166.5, with a 36px close button", async () => {
       const page = await open();
       await settle(page);
       const geometry = await page.evaluate(() => {
@@ -3996,13 +4092,13 @@ describe.each(engines)("%s", (engine) => {
           return [r.x - dialog.x, r.y - dialog.y, r.width, r.height].map(Math.round);
         };
         return {
-          dialog: [Math.round(dialog.width), Math.round(dialog.height)],
+          dialog: [dialog.width, dialog.height],
           header: rel(".sbk-confirm__header"),
           close: rel(".sbk-confirm__close"),
         };
       });
       expect(geometry).toEqual({
-        dialog: [520, 166],
+        dialog: [520, 166.5],
         header: [0, 0, 520, 68],
         close: [468, 16, 36, 36],
       });
@@ -4041,18 +4137,18 @@ describe.each(engines)("%s", (engine) => {
       // Measured in Block Kit Builder (`extra/actions/more-elements@confirm`).
       expect((await css(page, ".sbk-confirm__close")).size).toBe("36 x 36");
       const body = await css(page, ".sbk-confirm__text");
-      // The dialog's body kept Slack's 22px line when message text moved to 22.5px in November 2026
-      // (every `@confirm` reference measures 22.0001px).
+      // On Slack's 22.5px line since December 2026 (22px before): `@confirm` references captured on
+      // 13 December measure 22.5px.
       expect({ padding: body.padding, font: body.font }).toEqual({
         padding: "0px 24px",
-        font: "400 15px/22px",
+        font: "400 15px/22.5px",
       });
       expect((await css(page, ".sbk-confirm__actions")).padding).toBe("20px 24px");
     });
 
-    // `extra/fidelity/confirm/long-content@confirm`: a mrkdwn body's wrapped lines sit 22px apart in
-    // Slack, not the 22.5px of message text.
-    it("keeps a mrkdwn body's wrapped lines on Slack's 22px line", async () => {
+    // `extra/fidelity/confirm/long-content@confirm`: a mrkdwn body's wrapped lines sit 22.5px apart
+    // in Slack, as message text does.
+    it("sets a mrkdwn body's wrapped lines on Slack's 22.5px line", async () => {
       const long = "This sentence is long enough to wrap onto several lines of the dialog. ".repeat(
         4,
       );
@@ -4072,7 +4168,7 @@ describe.each(engines)("%s", (engine) => {
         return { lines: tops.length, height: text.getBoundingClientRect().height };
       });
       expect(lines).toBeGreaterThan(2);
-      expect(height).toBe(lines * 22);
+      expect(height).toBe(lines * 22.5);
     });
 
     it("draws Slack's 36px dialog buttons", async () => {

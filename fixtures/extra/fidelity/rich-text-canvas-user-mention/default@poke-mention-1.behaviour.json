@@ -10,9 +10,15 @@
   "observations": [
     {
       "focus": null,
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Private user info",
       "busy": false,
       "controls": {}
     },

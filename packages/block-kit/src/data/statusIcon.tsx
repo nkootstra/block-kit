@@ -31,7 +31,7 @@ export function SpinnerIcon({
   );
 }
 
-/** Slack's filled check-circle, 13px on the toggle bar. */
+/** Slack's outline check-circle, 13px on the toggle bar. */
 export function CheckCircleIcon({ size = 13 }: { size?: number }) {
   return (
     <svg
@@ -45,9 +45,27 @@ export function CheckCircleIcon({ size = 13 }: { size?: number }) {
       <path
         fillRule="evenodd"
         clipRule="evenodd"
-        d="M10 19a9 9 0 1 0 0-18 9 9 0 0 0 0 18m3.722-11.315a.75.75 0 1 0-1.144-.97l-4.125 4.863-1.141-1.611a.75.75 0 1 0-1.224.867l1.7 2.4a.75.75 0 0 0 1.184.051z"
+        d="M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15M10 19a9 9 0 1 0 0-18 9 9 0 0 0 0 18m3.636-12.372a.75.75 0 0 0-1.058.087l-4.125 4.862-1.14-1.61a.75.75 0 0 0-1.225.867l1.7 2.4a.75.75 0 0 0 1.184.051l4.75-5.6a.75.75 0 0 0-.086-1.057"
       />
     </svg>
+  );
+}
+
+/**
+ * Slack's `ai-sparkle-filled`, 12px: what a running plan, step or task card shows. Its colour pulses
+ * (see Plan.css), so it sits in a span that carries the animation, as Slack's does.
+ */
+export function SparkleIcon({ size = 12 }: { size?: number }) {
+  return (
+    <span
+      className="sbk-status-icon sbk-status-icon--sparkle"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 20 20" width={size} height={size} fill="currentColor">
+        <path d="m13.141 10.421-2.405 1.2a3.73 3.73 0 0 0-1.67 1.668l-1.2 2.405a.465.465 0 0 1-.833 0l-1.2-2.405a3.73 3.73 0 0 0-1.67-1.667l-2.405-1.2a.465.465 0 0 1 0-.833l2.405-1.2a3.73 3.73 0 0 0 1.67-1.668l1.2-2.404a.465.465 0 0 1 .833 0l1.2 2.404a3.73 3.73 0 0 0 1.67 1.668l2.405 1.2a.465.465 0 0 1 0 .832m5.247 5.347-1.03-.517a1.6 1.6 0 0 1-.716-.715l-.518-1.03a.2.2 0 0 0-.357 0l-.518 1.03a1.6 1.6 0 0 1-.715.715l-1.031.517a.199.199 0 0 0 0 .358l1.03.517c.312.152.56.407.716.715l.518 1.03a.2.2 0 0 0 .357 0l.518-1.03a1.6 1.6 0 0 1 .715-.715l1.031-.517a.199.199 0 0 0 0-.358m0-11.894-1.03-.517a1.6 1.6 0 0 1-.716-.715l-.518-1.03a.2.2 0 0 0-.357 0l-.518 1.03a1.6 1.6 0 0 1-.715.715l-1.031.517a.2.2 0 0 0 0 .358l1.03.517c.312.152.56.407.716.715l.518 1.03a.2.2 0 0 0 .357 0l.518-1.03a1.6 1.6 0 0 1 .715-.715l1.031-.517a.2.2 0 0 0 0-.358" />
+      </svg>
+    </span>
   );
 }
 
@@ -110,16 +128,21 @@ export function StatusText({ status, id }: { status: TaskStatus; id?: string }) 
   );
 }
 
-/** The glyph on a toggle bar (the plan's or a task_card's): check, warning or spinner. */
+/** The glyph on a toggle bar (the plan's or a task_card's): check, warning or sparkle. */
 export function StatusIcon({ status }: { status: TaskStatus }) {
   if (status === "complete") return <CheckCircleIcon />;
   if (status === "error") return <ErrorIcon />;
-  return <SpinnerIcon />;
+  return <SparkleIcon />;
+}
+
+/** Whether a toggle bar shows its status as still running, so its title shimmers as Slack's does. */
+export function isRunning(status: TaskStatus): boolean {
+  return status !== "complete" && status !== "error";
 }
 
 /** One step on the plan's timeline: a dot once finished or while waiting, else as on the toggle. */
 export function TimelineIcon({ status }: { status: TaskStatus }) {
-  if (status === "in_progress") return <SpinnerIcon />;
+  if (status === "in_progress") return <SparkleIcon />;
   if (status === "error") return <ErrorIcon />;
   return <DotIcon status={status} />;
 }

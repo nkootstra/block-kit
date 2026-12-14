@@ -42,12 +42,12 @@
 .sbk-message__sender {
   /* Slack's dark theme sets the app name lighter (#f8f8f8) than the message text (#d1d2d3). */
   color: var(--sbk-text);
-  margin-right: 5px;
+  margin-right: 4px;
   font-weight: 900;
 }
 
 .sbk-message__badge {
-  margin-right: 5px;
+  margin-right: 4px;
   padding: 1px 3px;
   border-radius: 2px;
   font-size: 10px;
@@ -58,7 +58,7 @@
 }
 
 .sbk-message__time {
-  margin-right: 5px;
+  margin-right: 4px;
   font-size: 12px;
   line-height: 12px;
   color: var(--sbk-text-sec);
@@ -287,6 +287,15 @@
     --sbk-code-block-bg: #212428;
     --sbk-pre-text: #d1d2d3;
     --sbk-code-block-border: rgba(248, 248, 248, 0.06);
+    --sbk-code-comment: #df847c;
+    --sbk-code-string: #81bc69;
+    --sbk-code-constant: #899bdc;
+    --sbk-code-entity: #cfa1de;
+    --sbk-code-invalid: #efc2c0;
+    --sbk-code-invalid-bg: #350803;
+    --sbk-code-diff-range-bg: #0a165a;
+    --sbk-code-deleted-bg: #5a1005;
+    --sbk-code-inserted-bg: #123111;
     --sbk-menu-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.12);
     --sbk-menu-selected-text: #2ba5ce;
     --sbk-menu-separator: #797c814d;
@@ -372,6 +381,10 @@
     --sbk-data-table-match-bg: rgba(160, 115, 0, 0.18);
     --sbk-data-table-match-text: rgb(222, 167, 0);
     --sbk-plan-text: #9a9b9e;
+    --sbk-shimmer-edge: rgb(65, 69, 73);
+    --sbk-shimmer-mid: rgb(121, 124, 129);
+    --sbk-shimmer-core: rgb(154, 155, 158);
+    --sbk-sparkle-rest: rgb(87, 91, 94);
     --sbk-task-card-text: #9a9b9e;
     --sbk-alert-default-bg: #212428;
     --sbk-alert-default-border: #797c8180;
@@ -467,6 +480,15 @@
   --sbk-code-block-bg: #212428;
   --sbk-pre-text: #d1d2d3;
   --sbk-code-block-border: rgba(248, 248, 248, 0.06);
+  --sbk-code-comment: #df847c;
+  --sbk-code-string: #81bc69;
+  --sbk-code-constant: #899bdc;
+  --sbk-code-entity: #cfa1de;
+  --sbk-code-invalid: #efc2c0;
+  --sbk-code-invalid-bg: #350803;
+  --sbk-code-diff-range-bg: #0a165a;
+  --sbk-code-deleted-bg: #5a1005;
+  --sbk-code-inserted-bg: #123111;
   --sbk-menu-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.12);
   --sbk-menu-selected-text: #2ba5ce;
   --sbk-menu-separator: #797c814d;
@@ -552,6 +574,10 @@
   --sbk-data-table-match-bg: rgba(160, 115, 0, 0.18);
   --sbk-data-table-match-text: rgb(222, 167, 0);
   --sbk-plan-text: #9a9b9e;
+  --sbk-shimmer-edge: rgb(65, 69, 73);
+  --sbk-shimmer-mid: rgb(121, 124, 129);
+  --sbk-shimmer-core: rgb(154, 155, 158);
+  --sbk-sparkle-rest: rgb(87, 91, 94);
   --sbk-task-card-text: #9a9b9e;
   --sbk-alert-default-bg: #212428;
   --sbk-alert-default-border: #797c8180;

@@ -46,25 +46,6 @@
   "observations": [
     {
       "focus": null,
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "false",
-          "value": "",
-          "disabled": "false"
-        }
-      }
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Colours",
-        "where": "preview"
-      },
       "layers": [
         {
           "kind": "popover",
@@ -137,6 +118,25 @@
         },
         "option-19": {
           "selected": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "false"
         }
       },
       "action": null

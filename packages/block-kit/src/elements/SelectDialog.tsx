@@ -6,6 +6,7 @@ import { CloseIcon } from "../icons";
 import { Text } from "../Text";
 import { matchesQuery } from "./matchesQuery";
 import { MENU_GAP, Popover } from "./Popover";
+import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
 
 const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
@@ -234,6 +235,9 @@ export function SelectDialog({
                     }}
                     {...combo.optionProps(i)}
                   >
+                    {/* A picked row stays in the list, ticked
+                        (`contexts/multi_static_select/accessory@open-pick-option-1`). */}
+                    {chosen(option) && <SelectCheck />}
                     {/* The label takes the row's free width, so the Enter key sits at its end. */}
                     <span className="sbk-select__option-label">
                       <span className="sbk-select__option-text">

@@ -52,7 +52,9 @@ export function useCombobox({
   clickedIndex?: number;
   /**
    * Whether a click that opens the list starts on the typed highlight (grey, with an Enter key)
-   * instead of the blue one. Slack's multi-select does (`catalog/input/multi-static-select@open`).
+   * instead of the blue one. Slack's section accessory multi-select dialog does
+   * (`contexts/multi_static_select/accessory@open-hover-option-1`); its multi-select field no
+   * longer does (December 2026).
    */
   clickedTyped?: boolean;
   onChoose: (index: number) => void;

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { Checkboxes } from "./Checkboxes";
 import { clickAsync } from "./test-utils";
+import { cssRule } from "../cssRule";
 
 afterEach(cleanup);
 
@@ -97,5 +98,13 @@ describe("<Checkboxes>", () => {
     );
     expect(screen.getByText("A")).toBeTruthy();
     expect(screen.getByText("First option")).toBeTruthy();
+  });
+});
+
+describe("<Checkboxes> styles", () => {
+  it("sets each option on Slack's 22.5px lines", () => {
+    expect(cssRule("elements/Checkboxes.css", ".sbk-checkboxes__option")).toContain(
+      "line-height: 22.5px",
+    );
   });
 });

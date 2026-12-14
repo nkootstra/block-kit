@@ -13,6 +13,9 @@
       "click": "field-4"
     },
     {
+      "type": "slackbot"
+    },
+    {
       "key": "Enter"
     },
     {
@@ -60,7 +63,7 @@
       "focus": {
         "target": "scroller-1",
         "role": "combobox",
-        "name": "Select channels",
+        "name": "Channels(optional)",
         "where": "preview"
       },
       "layers": [
@@ -100,6 +103,12 @@
         "option-3": {
           "selected": "false"
         },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
         "scroller-1": {
           "expanded": "true",
           "scrollLeft": 0,
@@ -114,7 +123,7 @@
       "focus": {
         "target": "scroller-1",
         "role": "combobox",
-        "name": "Select channels",
+        "name": "Channels(optional)",
         "where": "preview"
       },
       "layers": [
@@ -154,6 +163,12 @@
         "option-3": {
           "selected": "false"
         },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
         "scroller-1": {
           "expanded": "true",
           "scrollLeft": 0,
@@ -168,7 +183,7 @@
       "focus": {
         "target": "scroller-1",
         "role": "combobox",
-        "name": "Select channels",
+        "name": "Channels(optional)",
         "where": "preview"
       },
       "layers": [],
@@ -207,7 +222,7 @@
       "focus": {
         "target": "scroller-1",
         "role": "combobox",
-        "name": "Select conversations",
+        "name": "Conversations(optional)",
         "where": "preview"
       },
       "layers": [
@@ -271,6 +286,18 @@
         "option-11": {
           "selected": "false"
         },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
         "scroller-1": {
           "expanded": "false",
           "scrollLeft": 0,
@@ -285,7 +312,7 @@
       "focus": {
         "target": "scroller-1",
         "role": "combobox",
-        "name": "Select conversations",
+        "name": "Conversations(optional)",
         "where": "preview"
       },
       "layers": [
@@ -295,7 +322,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": null,
+      "activeOption": "<member>",
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -313,40 +340,10 @@
         },
         "field-4": {
           "expanded": "true",
-          "value": "",
+          "value": "slackbot",
           "disabled": "false"
         },
         "option-1": {
-          "selected": "false"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        },
-        "option-4": {
-          "selected": "false"
-        },
-        "option-5": {
-          "selected": "false"
-        },
-        "option-6": {
-          "selected": "false"
-        },
-        "option-7": {
-          "selected": "false"
-        },
-        "option-8": {
-          "selected": "false"
-        },
-        "option-9": {
-          "selected": "false"
-        },
-        "option-10": {
-          "selected": "false"
-        },
-        "option-11": {
           "selected": "false"
         },
         "scroller-1": {
@@ -363,7 +360,7 @@
       "focus": {
         "target": "scroller-1",
         "role": "combobox",
-        "name": "Select conversations",
+        "name": "Conversations(optional)",
         "where": "preview"
       },
       "layers": [],
@@ -385,7 +382,116 @@
         },
         "field-4": {
           "expanded": "false",
+          "value": "<member>",
+          "disabled": "false"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": {
+        "type": "block_actions",
+        "user": {
+          "id": "U00000000",
+          "username": "user",
+          "name": "user",
+          "team_id": "T00000000"
+        },
+        "api_app_id": "<api_app_id>",
+        "token": "<token>",
+        "container": {
+          "type": "message",
+          "text": "The contents of the original message where the action originated"
+        },
+        "trigger_id": "<trigger_id>",
+        "team": {
+          "id": "T00000000",
+          "domain": "workspace"
+        },
+        "enterprise": null,
+        "is_enterprise_install": false,
+        "state": {
+          "values": {
+            "<block_id>": {
+              "external": {
+                "type": "external_select",
+                "selected_option": null
+              }
+            },
+            "<block_id_2>": {
+              "external_multi": {
+                "type": "multi_external_select",
+                "selected_options": []
+              }
+            },
+            "<block_id_3>": {
+              "channels": {
+                "type": "multi_channels_select",
+                "selected_channels": []
+              }
+            },
+            "<block_id_4>": {
+              "conversations": {
+                "type": "multi_conversations_select",
+                "selected_conversations": ["U0000001"]
+              }
+            },
+            "<block_id_5>": {
+              "notes": {
+                "type": "rich_text_input"
+              }
+            },
+            "<block_id_6>": {
+              "file": {
+                "type": "file_input",
+                "files": []
+              }
+            }
+          }
+        },
+        "response_url": "<response_url>",
+        "actions": [
+          {
+            "type": "multi_conversations_select",
+            "block_id": "<block_id_4>",
+            "action_id": "conversations",
+            "selected_conversations": ["U0000001"],
+            "action_ts": "<action_ts>"
+          }
+        ]
+      }
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "combobox",
+        "name": "Conversations(optional)",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "value": ""
+        },
+        "field-2": {
           "value": "",
+          "disabled": "false"
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "false"
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": "<member>",
           "disabled": "false"
         },
         "scroller-1": {
@@ -424,7 +530,7 @@
         },
         "field-4": {
           "expanded": "false",
-          "value": "",
+          "value": "<member>",
           "disabled": "false"
         },
         "scroller-1": {

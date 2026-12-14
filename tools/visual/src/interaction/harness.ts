@@ -30,9 +30,10 @@ export type Engine = keyof typeof ENGINES;
 
 let assets: Promise<[string, string]> | undefined;
 /** The library, React and the fonts in one script and one stylesheet, built once per process. */
-function pageAssets() {
+export function pageAssets() {
   assets ??= Promise.all([
-    bundle(join(import.meta.dir, "page.tsx"), PACKAGE),
+    // Interaction needs no syntax highlighting: Shiki's grammars would make the script 9.8 MB.
+    bundle(join(import.meta.dir, "page.tsx"), PACKAGE, { grammars: false }),
     bundle(join(import.meta.dir, "../render/page.css"), PACKAGE).then(inlineFonts),
   ]);
   return assets;
@@ -82,6 +83,20 @@ export async function createHarness(engine: Engine): Promise<Harness> {
       await page.addScriptTag({ content: script });
       await page.evaluate((m) => window.mountBlockKit(m), mount);
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      // An image takes no room until it loads (a callout measured 242px tall before its image and
+      // 595px after), so a test that measures the page would race the sample's response.
+      await page.evaluate(() =>
+        Promise.all(
+          [...document.images].map((img) =>
+            img.complete
+              ? undefined
+              : new Promise((r) => {
+                  img.addEventListener("load", r, { once: true });
+                  img.addEventListener("error", r, { once: true });
+                }),
+          ),
+        ).then(() => undefined),
+      );
       // Park the pointer where nothing is, so no state starts out hovered.
       const size = page.viewportSize()!;
       await page.mouse.move(size.width - 10, size.height - 10);

@@ -86,9 +86,15 @@
         "name": "Input with plain_text_input block options",
         "where": "preview"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Click for options",
       "busy": false,
       "controls": {
         "field-1": {

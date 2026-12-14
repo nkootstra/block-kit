@@ -10,6 +10,9 @@
       }
     },
     {
+      "type": "slackbot"
+    },
+    {
       "key": "ArrowDown"
     },
     {
@@ -135,6 +138,18 @@
         },
         "option-11": {
           "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
         }
       },
       "action": null
@@ -173,35 +188,81 @@
         },
         "option-1": {
           "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "combobox",
+        "name": "Select conversations",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
         },
-        "option-2": {
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "value": "Select channels"
+        },
+        "field-2": {
+          "value": "Select conversations"
+        },
+        "field-3": {
+          "value": "Select users"
+        },
+        "option-1": {
           "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "combobox",
+        "name": "Select conversations",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
         },
-        "option-3": {
-          "selected": "false"
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "value": "Select channels"
         },
-        "option-4": {
-          "selected": "false"
+        "field-2": {
+          "value": "Select conversations"
         },
-        "option-5": {
-          "selected": "false"
+        "field-3": {
+          "value": "Select users"
         },
-        "option-6": {
-          "selected": "false"
-        },
-        "option-7": {
-          "selected": "false"
-        },
-        "option-8": {
-          "selected": "false"
-        },
-        "option-9": {
-          "selected": "false"
-        },
-        "option-10": {
-          "selected": "false"
-        },
-        "option-11": {
+        "option-1": {
           "selected": "false"
         }
       },
@@ -229,78 +290,13 @@
           "value": "Select channels"
         },
         "field-2": {
-          "value": "1 selected"
+          "value": "Select conversations"
         },
         "field-3": {
           "value": "Select users"
         }
       },
       "action": null
-    },
-    {
-      "focus": {
-        "target": "field-2",
-        "role": "button",
-        "name": "1 selected",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "value": "Select channels"
-        },
-        "field-2": {
-          "value": "1 selected"
-        },
-        "field-3": {
-          "value": "Select users"
-        }
-      },
-      "action": {
-        "type": "block_actions",
-        "user": {
-          "id": "U00000000",
-          "username": "user",
-          "name": "user",
-          "team_id": "T00000000"
-        },
-        "api_app_id": "<api_app_id>",
-        "token": "<token>",
-        "container": {
-          "type": "message",
-          "text": "The contents of the original message where the action originated"
-        },
-        "trigger_id": "<trigger_id>",
-        "team": {
-          "id": "T00000000",
-          "domain": "workspace"
-        },
-        "enterprise": null,
-        "is_enterprise_install": false,
-        "state": {
-          "values": {
-            "<block_id>": {
-              "conversations": {
-                "type": "multi_conversations_select",
-                "selected_conversations": ["U0000001"]
-              }
-            }
-          }
-        },
-        "response_url": "<response_url>",
-        "actions": [
-          {
-            "type": "multi_conversations_select",
-            "block_id": "<block_id>",
-            "action_id": "conversations",
-            "selected_conversations": ["U0000001"],
-            "action_ts": "<action_ts>"
-          }
-        ]
-      }
     }
   ]
 }

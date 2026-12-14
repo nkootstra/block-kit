@@ -6,9 +6,10 @@
 .sbk-checkboxes__option {
   display: flex;
   align-items: flex-start;
-  /* Slack's option label: 8px below every option, the last one included, in every context. */
+  /* Slack's option label (`c-label`): 8px below every option, the last one included, in every
+     context, on 22.5px lines since December 2026 (22px before). */
   margin-bottom: 8px;
-  line-height: 22px;
+  line-height: 22.5px;
   cursor: pointer;
 }
 

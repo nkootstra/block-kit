@@ -16,6 +16,7 @@ import { SectionAccessoryContext } from "./accessoryContext";
 import { DIALOG_TRIGGER_MAX, truncate } from "./truncate";
 import { matchesQuery } from "./matchesQuery";
 import { SelectDialog } from "./SelectDialog";
+import { SelectCheck } from "./SelectCheck";
 
 /**
  * One component renders every `*_select` element. The 5 data sources (static, external, users,
@@ -435,11 +436,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
     // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
     initialIndex: typeable ? 0 : Math.max(0, flatOptions.findIndex(isSelected)),
-    // Opened with a click, Slack's multi-select field greys its first row and shows an Enter key
-    // on it, as when it's opened by keyboard (`catalog/input/multi-static-select@open`); a
-    // multi-select's dialog opened from a section accessory highlights no row.
-    clickedIndex: fieldTyped ? 0 : multi ? -1 : undefined,
-    clickedTyped: fieldTyped,
+    // Opened with a click, Slack's multi-select highlights no row and shows no Enter key
+    // (`catalog/input/multi-static-select@open`, Block Kit Builder since 13 December 2026); the
+    // first arrow key highlights the first row.
+    clickedIndex: multi ? -1 : undefined,
     keyOpenTyped: !(multi && flatOptions.some(isSelected)),
     // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder).
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
@@ -449,8 +449,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       await selectItem(optionToItem(option));
       // After Enter picks an option, Slack's multi-select list stays open with no row highlighted;
       // the next arrow key starts again from the first (contexts/multi_static_select/modal-input).
-      // From the typed highlight, a multi-select field's list closes instead (Block Kit Builder,
-      // `extra/modal/required-multi-selects@fill-one-submit`).
+      // From the typed highlight, which a keyboard open still gives a typed field, its list closes
+      // instead, as Slack's did when a click gave it (Block Kit Builder, 2 December 2026).
       if (multi) {
         if (fieldTyped && combo.typed) combo.setOpen(false);
         else combo.clearHighlight();
@@ -1016,24 +1016,7 @@ function SelectOption({
       onClick={onSelect}
       {...navProps}
     >
-      {check && (
-        <svg
-          className="sbk-select__check"
-          viewBox="0 0 16 22"
-          width="16"
-          height="22"
-          aria-hidden="true"
-        >
-          <path
-            d="M4.5 11.2 7 13.7l4.5-5.1"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {check && <SelectCheck />}
       <span className="sbk-select__option-label">
         {content !== undefined ? (
           content

@@ -19,7 +19,7 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": false,
+      "busy": true,
       "controls": {
         "column-1": {
           "sort": "none"
@@ -37,7 +37,7 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": false,
+      "busy": true,
       "controls": {
         "column-1": {
           "sort": "none"
@@ -51,7 +51,13 @@
         "cell-1": {
           "expanded": "false"
         },
+        "cell-4": {
+          "expanded": "false"
+        },
         "cellexpand-1": {
+          "expanded": "false"
+        },
+        "cellexpand-2": {
           "expanded": "false"
         }
       },
@@ -62,7 +68,7 @@
       "layers": [],
       "activeOption": null,
       "tooltip": null,
-      "busy": false,
+      "busy": true,
       "controls": {
         "column-1": {
           "sort": "none"
@@ -74,6 +80,48 @@
           "sort": "none"
         },
         "cell-1": {
+          "expanded": "false"
+        },
+        "cell-4": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        },
+        "cellexpand-2": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Cell content",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-4": {
           "expanded": "false"
         },
         "cellexpand-1": {
@@ -98,7 +146,7 @@
       ],
       "activeOption": null,
       "tooltip": null,
-      "busy": false,
+      "busy": true,
       "controls": {
         "column-1": {
           "sort": "none"
@@ -108,36 +156,12 @@
         },
         "column-3": {
           "sort": "none"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "dialog",
-        "name": "Cell content",
-        "where": "layer"
-      },
-      "layers": [
-        {
-          "kind": "dialog",
-          "role": "dialog",
-          "scrollTop": 0
-        }
-      ],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "column-1": {
-          "sort": "none"
         },
-        "column-2": {
-          "sort": "none"
+        "cell-4": {
+          "expanded": "false"
         },
-        "column-3": {
-          "sort": "none"
+        "cellexpand-1": {
+          "expanded": "false"
         }
       },
       "action": null

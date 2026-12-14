@@ -193,6 +193,17 @@ async function capture(
   return { page, output, seen };
 }
 
+/** Makes the stand-in's Deny button open a confirm dialog, as a button with a confirm does. */
+const confirmOnDeny = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    document.querySelector(".c-button--danger")!.addEventListener("click", () => {
+      const portal = document.createElement("div");
+      portal.className = "ReactModalPortal";
+      portal.innerHTML = '<div role="alertdialog">Are you sure?</div>';
+      document.body.append(portal);
+    });
+  });
+
 const meta = (html: string) => JSON.parse(metaJson(html) ?? "{}");
 /** The inlined style of the frozen element with the given data-ref. */
 const frozenStyle = (html: string, ref: string) =>
@@ -369,12 +380,19 @@ describe("capture.js holding real input", () => {
 
 /**
  * The stand-in Builder with each option (Slack's `c-select_options_list__option`) labelled with a
- * Slack ID in data-qa, as Slack's are, and the signed-in member marked "(you)". `labelOptions` gives the page its IDs, by option.
+ * Slack ID in data-qa ahead of the name, as Slack's are: a channel's name in
+ * `c-channel_entity__name`, a member's in `data-qa="member_name"`, the signed-in member marked
+ * "(you)". `labelOptions` gives the page its IDs, by option.
  */
 const LABELLED = BUILDER.replace(
   `options.map((o) => '<div role="option">' + o + "</div>")`,
-  `options.map((o) => '<div role="option" class="c-select_options_list__option"><span data-qa="' + window.sbkIds[o] + '">' + o + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
+  `options.map((o) => '<div role="option" class="c-select_options_list__option"><span data-qa="' + window.sbkIds[o] + '">' + (window.sbkIds[o].startsWith("C") ? '<span class="c-channel_entity__name">' : '<span data-qa="member_name">') + o + "</span>" + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
 );
+/** Appends `html` to the stand-in's message, as a picked token or a mention Slack draws there. */
+const appendToMessage = (page: Page, html: string) =>
+  page.evaluate((h) => {
+    document.querySelector(".p-bkb_preview__message")!.insertAdjacentHTML("beforeend", h);
+  }, html);
 const labelOptions =
   (ids: Record<string, string>, you?: string) =>
   (page: Page): Promise<void> =>
@@ -411,13 +429,75 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
   // `extra/fidelity/icon-button/mixed@confirm`: the confirm is on the second icon button, while
   // the scripted `@confirm` presses the first button it finds and then waits for a person.
   it("performs the steps of an interaction capture.js would otherwise script", async () => {
-    const { page, seen } = await capture(BUILDER, [
-      { name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-2" }] },
-    ]);
+    const { page, seen } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-2" }] }],
+      {},
+      confirmOnDeny,
+    );
     expect(seen.map((s) => [s.do, s.target])).toEqual([
       ["click", "button-2"],
       ["move-away", "preview"],
     ]);
+    await page.close();
+  });
+
+  it("fails an item whose steps don't open the dialog its name says", async () => {
+    // Approve opens nothing: an @confirm reference without its dialog would be wrong.
+    const items = [
+      { name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-1" }] },
+    ];
+    // Not `expect(...).rejects`, which Bun's timeout can't end (browserTests.test.ts).
+    const error = await capture(BUILDER, items, { lookup: 300 }, confirmOnDeny).then(
+      () => undefined,
+      (e: Error) => e.message,
+    );
+    expect(error).toBe(
+      "Error: catalog/actions/colours@confirm: its steps don't open the dialog its @confirm name says",
+    );
+  });
+
+  it("presses a key once the open list stops redrawing", async () => {
+    // Slack's multi-select keeps its list open after a pick and redraws it for a moment; an Escape
+    // pressed then is lost and the list stays open (catalog/input/multi-users-select@pick).
+    const { page, output } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: "option-2" }, { key: "Escape" }],
+        },
+      ],
+      {},
+      (p) =>
+        p.evaluate(() => {
+          let redrawing = false;
+          document.addEventListener(
+            "mousedown",
+            (e) => {
+              const option = (e.target as Element).closest('[role="option"]');
+              if (!option) return;
+              e.stopImmediatePropagation();
+              option.setAttribute("aria-selected", "true");
+              redrawing = true;
+              let n = 0;
+              const redraw = setInterval(() => {
+                option.setAttribute("data-redraw", String(++n));
+                if (n < 12) return;
+                clearInterval(redraw);
+                redrawing = false;
+              }, 30);
+            },
+            true,
+          );
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !redrawing)
+              document.querySelector(".ReactModalPortal")?.remove();
+          });
+        }),
+    );
+    expect(output.references["catalog/actions/colours@pick"]).not.toContain('role="listbox"');
     await page.close();
   });
 
@@ -479,6 +559,58 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
     await page.close();
   });
 
+  it("leaves the payload's own IDs out of the ranking, as import.ts does", async () => {
+    // A token for the payload's initial channel carries C0000001, but import.ts keeps the IDs the
+    // fixture chose and numbers only the rest: Green's C0000003 stays channel-one.
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: { blocks: [{ type: "input", element: { initial_channels: ["C0000001"] } }] },
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-one" } }],
+        },
+      ],
+      {},
+      async (p) => {
+        await labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" })(p);
+        await appendToMessage(
+          p,
+          '<span class="c-token"><span data-qa="C0000001"></span>' +
+            '<span class="c-channel_entity__name">general</span></span>',
+        );
+      },
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("takes a token's ID from ahead of its name, not from a mention after it", async () => {
+    // The token carries no ID of its own; the mention's C0000001 follows its name, so import.ts
+    // ties no ID to the token and numbers only the options: Green's C0000003 is channel-one.
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-one" } }],
+        },
+      ],
+      {},
+      async (p) => {
+        await labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" })(p);
+        await appendToMessage(
+          p,
+          '<span class="c-token"><span class="c-channel_entity__name">general</span></span>' +
+            '<a data-qa="C0000001">#random</a>',
+        );
+      },
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
   it("finds the signed-in member as User One, whatever its Slack ID", async () => {
     const { page, output } = await capture(
       LABELLED,
@@ -515,8 +647,8 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
         await p.evaluate(() => {
           const seen = document.createElement("span");
           seen.className = "c-token";
-          seen.dataset.qa = "C0000001";
-          seen.textContent = "earlier";
+          seen.innerHTML =
+            '<span data-qa="C0000001"></span><span class="c-channel_entity__name">earlier</span>';
           document.querySelector(".p-bkb_preview__message")!.append(seen);
           // Gone once the first item is captured, as the earlier list is.
           const w = window as unknown as Record<string, any>;
@@ -952,6 +1084,63 @@ describe("capture.js reading Actions Preview", () => {
       );
     });
     expect(actions).toEqual([undefined, null]);
+    await page.close();
+  });
+
+  it("ignores the earlier payload when Actions Preview blanks and shows it again", async () => {
+    const page = await browser.newPage();
+    await page.setContent(TABS);
+    await page.addScriptTag({
+      content: `window.capture = ${CAPTURE}; window.observe = ${OBSERVE};`,
+    });
+    const actions = await page.evaluate(async () => {
+      const w = window as unknown as Record<string, any>;
+      // The previous item's payload, in place before this item starts.
+      document.getElementById("pick")!.click();
+      await new Promise((r) => setTimeout(r, 400));
+      // Two controls that send nothing: one blanks the pane to "{}", the other shows what it held
+      // again, as a pane drawn afresh does. Neither is this item's action.
+      const pane = document.getElementById("pane") as unknown as {
+        CodeMirror: { getValue: () => string };
+      };
+      const read = pane.CodeMirror.getValue;
+      let blank = false;
+      pane.CodeMirror.getValue = () => (blank ? "{}" : read());
+      const preview = document.querySelector(".p-bkb_preview__message")!;
+      for (const [label, value] of [
+        ["Blank", true],
+        ["Again", false],
+      ] as const) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => (blank = value));
+        preview.append(button);
+      }
+      await w.capture({
+        items: [
+          {
+            name: "catalog/actions/button@blank",
+            payload: {},
+            probe: {
+              steps: [
+                { click: { role: "button", name: "Blank" } },
+                { click: { role: "button", name: "Again" } },
+              ],
+            },
+          },
+        ],
+        snap: async () => "",
+        observe: w.observe,
+        adapter: w.adapter,
+        settle: 0,
+        real: false,
+      });
+      return w.sbkCaptureOutput.behaviour["catalog/actions/button@blank"].observations.map(
+        (o: { action: unknown }) => o.action,
+      );
+    });
+    expect(actions).toEqual([undefined, null, null]);
     await page.close();
   });
 
@@ -1418,7 +1607,7 @@ describe("capture.js real-input fixes from the Builder run", () => {
         observe: w.observe,
         adapter: w.adapter,
         settle: 0,
-        timeout: 1000,
+        timeout: 2000,
       }).then(
         () => (w.done = "ok"),
         (e: Error) => (w.done = String(e)),
@@ -1429,13 +1618,18 @@ describe("capture.js real-input fixes from the Builder run", () => {
         Object.defineProperty(document, "visibilityState", { value: s, configurable: true });
         document.dispatchEvent(new Event("visibilitychange"));
       }, state);
-    await page.waitForTimeout(300);
+    // Hidden only once the wait has started, and moved onto the button as soon as it's visible
+    // again: the visible time is a few round trips, far inside the 2000ms timeout even on a loaded
+    // machine, while the 3000ms hidden would exceed it if it counted. With fixed waits around it
+    // and a 1000ms timeout, a loaded run timed out (1 in 20).
+    const first = await page.evaluate(() =>
+      (window as unknown as Record<string, any>).sbkAwaitInstruction(undefined, 5000),
+    );
+    expect(first.instruction).toMatchObject({ do: "hover", target: "button-1" });
     await hide("hidden");
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
     await hide("visible");
-    await page.waitForTimeout(200);
-    const box = (await page.locator(".c-button").boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.move(first.instruction.x, first.instruction.y);
     await page.waitForFunction(() => (window as unknown as Record<string, any>).done);
     expect(await page.evaluate(() => (window as unknown as Record<string, any>).done)).toBe("ok");
     await page.close();

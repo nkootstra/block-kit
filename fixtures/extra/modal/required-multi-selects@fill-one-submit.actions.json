@@ -153,16 +153,7 @@
         "<block_id>": {
           "static": {
             "type": "multi_static_select",
-            "selected_options": [
-              {
-                "text": {
-                  "type": "plain_text",
-                  "text": "Option 1",
-                  "emoji": true
-                },
-                "value": "value-1"
-              }
-            ]
+            "selected_options": []
           }
         },
         "<block_id_2>": {

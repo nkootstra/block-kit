@@ -81,7 +81,7 @@ links, mentions, emoji, and dates.
     rich_text_preformatted: {
       type: '{ type: "rich_text_preformatted"; border?: number; elements: (RichTextText | RichTextLink)[] }',
       description:
-        "A monospace code block. A `language` renders it as a syntax-highlighted fenced code block with a copy button; without one it's a plain `<pre>`, whose links keep its text colour, with a copy button that shows on hover or keyboard focus. The copy buttons are drawn as Slack draws them and copy nothing. `border: 1` draws it inside a quote, as Slack does.",
+        "A monospace code block. A `language` renders it as a fenced code block with a copy button, line numbers and Slack's syntax colours, which load on demand (see the Markdown block's fenced code blocks); without one it's a plain `<pre>`, whose links keep its text colour, with a copy button that shows on hover or keyboard focus. The copy buttons are drawn as Slack draws them and copy nothing. `border: 1` draws it inside a quote, as Slack does.",
     },
   }}
 />
@@ -533,6 +533,9 @@ shows it to someone who can't open it, whatever `text` the payload gives:
 | `work_object_mention` | A blue pill with the app's icon and the element's `text`, linked to `url` |
 | `attachment_mention`  | The element's `text` as a link to `url`, without an underline             |
 | `citation`            | A small blue chip, "1 · 🔗 example.com", linked to `url`                  |
+
+Resting the pointer on a `message_mention` shows Slack's hover card: "You don't have access to this
+message (it may be private, in a workspace you're not a part of, or deleted)".
 
 A citation shows its `index`, then `details.display_name` (or its `text`) after Slack's link icon.
 

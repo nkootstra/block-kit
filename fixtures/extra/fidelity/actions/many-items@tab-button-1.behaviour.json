@@ -23,12 +23,21 @@
       "controls": {}
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "button-1",
+        "role": "button",
+        "name": "Approve",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,
       "busy": false,
-      "controls": {},
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        }
+      },
       "action": {
         "type": "block_actions",
         "user": {

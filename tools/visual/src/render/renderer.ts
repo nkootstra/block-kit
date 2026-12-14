@@ -137,8 +137,15 @@ const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => 
 /**
  * Bundles a page entry for the browser with `@nkootstra/block-kit` pointing at `libRoot`'s source.
  * React always comes from this tool, so another checkout's source shares one copy with the page.
+ * The bundle is one file, so a code block's lazily loaded Shiki grammars all land in it (9.8 MB
+ * against 1.34 MB without). `grammars: false` leaves them out: Shiki then knows no language, and a
+ * code block that names one stays plain, which a page that only tests interaction can afford.
  */
-export async function bundle(entry: string, libRoot: string): Promise<string> {
+export async function bundle(
+  entry: string,
+  libRoot: string,
+  { grammars = true }: { grammars?: boolean } = {},
+): Promise<string> {
   const here = import.meta.dir;
   const plugin: BunPlugin = {
     name: "block-kit-source",
@@ -152,6 +159,16 @@ export async function bundle(entry: string, libRoot: string): Promise<string> {
       build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, (args) => ({
         path: Bun.resolveSync(args.path, here),
       }));
+      if (!grammars) {
+        build.onResolve({ filter: /^shiki\/langs$/ }, () => ({
+          path: "shiki/langs",
+          namespace: "no-grammars",
+        }));
+        build.onLoad({ filter: /.*/, namespace: "no-grammars" }, () => ({
+          contents: "export const bundledLanguagesInfo = []; export const bundledLanguages = {};",
+          loader: "js",
+        }));
+      }
     },
   };
   const result = await Bun.build({

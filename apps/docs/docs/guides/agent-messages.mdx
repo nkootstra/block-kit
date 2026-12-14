@@ -79,8 +79,8 @@ As in Slack, the plan starts collapsed: open its pill to see each task's output.
 
 ## Plan or task card
 
-- **`plan`** groups several tasks under one goal. Its pill shows a spinner while any task is pending
-  or in progress, then a check, or a warning if a task failed.
+- **`plan`** groups several tasks under one goal. Its pill shows a pulsing sparkle, and its title
+  shimmers, while any task is pending or in progress; then a check, or a warning if a task failed.
 - **`task_card`** is one task on its own, for a short step between paragraphs of the answer.
 
 Both take the same task fields (`task_id`, `title`, `status`, and optional `details`, `output` and
@@ -90,7 +90,7 @@ Both take the same task fields (`task_id`, `title`, `status`, and optional `deta
 
 `<Message>` draws whatever blocks it's given, so a message that changes is a message rendered from
 state. Build the blocks from your agent's tasks and render them again when a task's status changes:
-the in-progress spinner, the finished task's output and the plan's own status follow.
+the in-progress sparkle, the finished task's output and the plan's own status follow.
 
 ```tsx agent-run.tsx
 import { BlockKitProvider, Message, type MessageProps } from "@nkootstra/block-kit";

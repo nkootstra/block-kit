@@ -130,7 +130,7 @@
           "scrollTop": 124
         }
       ],
-      "activeOption": null,
+      "activeOption": "11:00 AM",
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -215,10 +215,10 @@
         {
           "kind": "popover",
           "role": "listbox",
-          "scrollTop": 0
+          "scrollTop": 152
         }
       ],
-      "activeOption": "Clear selection",
+      "activeOption": "12:00 PM",
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -254,9 +254,39 @@
           "selected": "false"
         },
         "option-9": {
-          "selected": "false"
+          "selected": "true"
         },
         "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        },
+        "option-20": {
           "selected": "false"
         }
       },
@@ -275,11 +305,11 @@
       "busy": false,
       "controls": {
         "field-1": {
-          "value": ""
+          "value": "January 1st, 2026"
         },
         "field-2": {
           "expanded": "false",
-          "value": ""
+          "value": "12:00 PM"
         }
       },
       "action": {
@@ -308,7 +338,7 @@
             "<block_id>": {
               "datetime": {
                 "type": "datetimepicker",
-                "selected_date_time": null
+                "selected_date_time": 1767265200
               }
             }
           }
@@ -319,7 +349,7 @@
             "type": "datetimepicker",
             "block_id": "<block_id>",
             "action_id": "datetime",
-            "selected_date_time": null,
+            "selected_date_time": 1767265200,
             "initial_date_time": 1767261600,
             "action_ts": "<action_ts>"
           }

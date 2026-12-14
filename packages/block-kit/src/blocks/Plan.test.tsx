@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Json } from "../types";
 import { Plan } from "./Plan";
+import { cssRule } from "../cssRule";
 
 /** Plan's block prop is narrowed beyond `Json`; tests build plain JSON fixtures and cast in. */
 function asPlanBlock(value: object): ComponentProps<typeof Plan>["block"] {
@@ -178,9 +179,9 @@ describe("<Plan>", () => {
     expect(screen.getByRole("listitem", { name: "Organizing tasks" })).toBeTruthy();
   });
 
-  it("names its pill as Slack does and describes it by the plan's overall status", () => {
+  it("names its pill by the plan's title and describes it by the plan's overall status", () => {
     render(<Plan block={planOf("complete", "error")} blockId="b1" index={0} />);
-    const name = "Tasks performed: Plan";
+    const name = "Plan";
     expect(screen.getByRole("button", { name, description: "failed" })).toBeTruthy();
     cleanup();
     render(<Plan block={planOf("complete", "pending")} blockId="b1" index={0} />);
@@ -188,6 +189,13 @@ describe("<Plan>", () => {
     cleanup();
     render(<Plan block={planOf("complete")} blockId="b1" index={0} />);
     expect(screen.getByRole("button", { name, description: "complete" })).toBeTruthy();
+  });
+
+  it("sets the plan in a group named Plan, as Slack does", () => {
+    const block = asPlanBlock({ type: "plan", title: "Ship the release", tasks: [] });
+    render(<Plan block={block} blockId="b1" index={0} />);
+    const group = screen.getByRole("group", { name: "Plan" });
+    expect(group.contains(screen.getByRole("button", { name: "Ship the release" }))).toBe(true);
   });
 
   it("keeps the status text out of sight, so the plan looks the same", () => {
@@ -199,7 +207,7 @@ describe("<Plan>", () => {
 
   it("treats the plan as in progress overall when any task is still running", () => {
     const { container } = render(<Plan block={asPlanBlock(block)} blockId="b1" index={0} />);
-    expect(container.querySelector(".sbk-status-icon--spinner")).toBeTruthy();
+    expect(container.querySelector(".sbk-status-icon--sparkle")).toBeTruthy();
   });
 
   it("treats a plan with only complete tasks as complete overall", () => {
@@ -209,13 +217,45 @@ describe("<Plan>", () => {
     };
     const { container } = render(<Plan block={asPlanBlock(allDone)} blockId="b1" index={0} />);
     expect(container.querySelector(".sbk-status-icon--complete")).toBeTruthy();
-    expect(container.querySelector(".sbk-status-icon--spinner")).toBeNull();
+    expect(container.querySelector(".sbk-status-icon--sparkle")).toBeNull();
   });
-  it("keeps the spinner while any task is unfinished, even after one failed", () => {
+  it("keeps the sparkle while any task is unfinished, even after one failed", () => {
     const { container } = render(
       <Plan block={planOf("complete", "error", "pending")} blockId="b1" index={0} />,
     );
-    expect(container.querySelector(".sbk-status-icon--spinner")).toBeTruthy();
+    expect(container.querySelector(".sbk-status-icon--sparkle")).toBeTruthy();
+  });
+
+  it("shows Slack's outline check once every task is complete", () => {
+    const { container } = render(<Plan block={planOf("complete")} blockId="b1" index={0} />);
+    const check = container.querySelector(".sbk-plan__pill-icon .sbk-status-icon--complete path");
+    expect(check?.getAttribute("d")).toBe(
+      "M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15M10 19a9 9 0 1 0 0-18 9 9 0 0 0 0 18m3.636-12.372a.75.75 0 0 0-1.058.087l-4.125 4.862-1.14-1.61a.75.75 0 0 0-1.225.867l1.7 2.4a.75.75 0 0 0 1.184.051l4.75-5.6a.75.75 0 0 0-.086-1.057",
+    );
+  });
+
+  it("shimmers the pill's title while the plan runs, and stops once it has finished", () => {
+    const { container } = render(
+      <Plan block={planOf("complete", "in_progress")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector(".sbk-plan__pill-title--running")?.textContent).toBe("Plan");
+    cleanup();
+    const done = render(<Plan block={planOf("complete", "error")} blockId="b1" index={0} />);
+    expect(done.container.querySelector(".sbk-plan__pill-title")?.textContent).toBe("Plan");
+    expect(done.container.querySelector(".sbk-plan__pill-title--running")).toBeNull();
+  });
+
+  it("marks only the running step on the timeline with Slack's sparkle", () => {
+    const { container } = render(
+      <Plan block={planOf("complete", "in_progress", "pending")} blockId="b1" index={0} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Plan/ }));
+    const icons = [...container.querySelectorAll(".sbk-plan__task-icon .sbk-status-icon")];
+    expect(icons.map((icon) => icon.classList.contains("sbk-status-icon--sparkle"))).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 
   it("shows the warning icon once every task has finished and one failed", () => {
@@ -247,5 +287,31 @@ describe("expanded tasks", () => {
       task.focus();
       expect(document.activeElement).toBe(task);
     }
+  });
+});
+
+describe("plan and task card styles", () => {
+  it("keeps a focused pill's 12px corners, as Slack does", () => {
+    expect(cssRule("blocks/Plan.css", ".sbk-plan__pill")).toContain("border-radius: 12px");
+    expect(cssRule("blocks/Plan.css", ".sbk-plan__pill:focus-visible")).not.toContain(
+      "border-radius",
+    );
+    expect(cssRule("blocks/TaskCard.css", ".sbk-task-card__pill")).toContain("border-radius: 12px");
+    expect(cssRule("blocks/TaskCard.css", ".sbk-task-card__pill:focus-visible")).not.toContain(
+      "border-radius",
+    );
+  });
+
+  it("leaves a running title as plain text until the shimmer animates", () => {
+    const title = cssRule(
+      "blocks/Plan.css",
+      ".sbk-plan__pill-title--running,\n.sbk-task-card__pill-title--running",
+    );
+    expect(title).toContain("background-clip: text");
+    expect(title).not.toContain("text-fill-color");
+    // The keyframes' first frame: the animation is what hides the text's own fill.
+    expect(cssRule("blocks/Plan.css", "@keyframes sbk-shimmer")).toContain(
+      "-webkit-text-fill-color: transparent",
+    );
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cropBox, roomFor } from "./layout";
+import { cropBox, roomFor, windowFor } from "./layout";
 
 describe("open-state layout", () => {
   it("crops the message and its popover, on both sides, with one box relative to the message", () => {
@@ -44,5 +44,22 @@ describe("open-state layout", () => {
       top: 16,
     });
     expect(roomFor([])).toEqual({ left: 0, top: 0 });
+  });
+});
+
+describe("windowFor", () => {
+  const window = { width: 1280, height: 721 };
+  const box = { x: 0, y: 0, width: 520, height: 212 };
+
+  it("draws ours in the window a dialog or fullscreen modal was captured in", () => {
+    expect(windowFor({ layers: [{ kind: "dialog", ...box }], window })).toEqual(window);
+    expect(windowFor({ layers: [{ kind: "dialog", ...box, fullscreen: true }], window })).toEqual(
+      window,
+    );
+  });
+
+  it("keeps the shared window for a popover alone, or a reference that recorded none", () => {
+    expect(windowFor({ layers: [{ kind: "popover", ...box }], window })).toBeUndefined();
+    expect(windowFor({ layers: [{ kind: "dialog", ...box }] })).toBeUndefined();
   });
 });

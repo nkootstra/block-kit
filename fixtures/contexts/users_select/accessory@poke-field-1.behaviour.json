@@ -91,6 +91,12 @@
         },
         "option-4": {
           "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
         }
       },
       "action": null
@@ -127,6 +133,12 @@
           "selected": "false"
         },
         "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
           "selected": "false"
         }
       },

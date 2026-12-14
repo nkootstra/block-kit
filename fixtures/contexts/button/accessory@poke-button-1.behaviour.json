@@ -44,12 +44,21 @@
       "action": null
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "button-1",
+        "role": "button",
+        "name": "Click me",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,
       "busy": false,
-      "controls": {},
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        }
+      },
       "action": {
         "type": "block_actions",
         "user": {
@@ -92,7 +101,12 @@
       }
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "button-1",
+        "role": "button",
+        "name": "Click me",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,
@@ -101,7 +115,12 @@
       "action": null
     },
     {
-      "focus": null,
+      "focus": {
+        "target": "button-1",
+        "role": "button",
+        "name": "Click me",
+        "where": "preview"
+      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,

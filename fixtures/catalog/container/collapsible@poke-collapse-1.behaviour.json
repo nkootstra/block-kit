@@ -26,6 +26,9 @@
       "controls": {
         "collapse-1": {
           "expanded": "true"
+        },
+        "pill-1": {
+          "expanded": "true"
         }
       }
     },
@@ -38,6 +41,9 @@
       "controls": {
         "collapse-1": {
           "expanded": "true"
+        },
+        "pill-1": {
+          "expanded": "true"
         }
       },
       "action": null
@@ -51,13 +57,16 @@
       "controls": {
         "collapse-1": {
           "expanded": "true"
+        },
+        "pill-1": {
+          "expanded": "true"
         }
       },
       "action": null
     },
     {
       "focus": {
-        "target": "collapse-1",
+        "target": "pill-1",
         "role": "button",
         "name": "Collapsible Container (Expanded)",
         "where": "preview"
@@ -69,13 +78,16 @@
       "controls": {
         "collapse-1": {
           "expanded": "false"
+        },
+        "pill-1": {
+          "expanded": "false"
         }
       },
       "action": null
     },
     {
       "focus": {
-        "target": "collapse-1",
+        "target": "pill-1",
         "role": "button",
         "name": "Collapsible Container (Expanded)",
         "where": "preview"
@@ -87,13 +99,16 @@
       "controls": {
         "collapse-1": {
           "expanded": "false"
+        },
+        "pill-1": {
+          "expanded": "false"
         }
       },
       "action": null
     },
     {
       "focus": {
-        "target": "collapse-1",
+        "target": "pill-1",
         "role": "button",
         "name": "Collapsible Container (Expanded)",
         "where": "preview"
@@ -104,6 +119,9 @@
       "busy": false,
       "controls": {
         "collapse-1": {
+          "expanded": "false"
+        },
+        "pill-1": {
           "expanded": "false"
         }
       },

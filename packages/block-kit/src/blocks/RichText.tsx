@@ -9,11 +9,11 @@ import type {
   RichTextSection,
 } from "@slack/types";
 import { formatSlackDate } from "../parser";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type HTMLAttributes, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
 import { skinToneOf } from "../emoji/lookup";
-import { LinkHoverCard } from "../HoverCard";
+import { HoverCard, LinkHoverCard } from "../HoverCard";
 import { Link, MentionLink } from "../Link";
 import { UnresolvedChannel } from "../Mrkdwn";
 import type { BlockProps } from "../types";
@@ -390,8 +390,18 @@ export function renderLeaf(
     case "workflow_mention":
       content = <Slug icon={<TrashIcon />} label="Deleted workflow" disabled />;
       break;
+    // Hovered, Slack's message mention says why it can't show the message, in a hover card like a
+    // private channel's but with 12px padding, from the mention's left edge (default@hover-entity-1).
     case "message_mention":
-      content = <Slug icon={<MessageIcon />} label="Private message" disabled />;
+      content = (
+        <HoverCard
+          align="start"
+          className="sbk-hover-card--message"
+          content="You don’t have access to this message (it may be private, in a workspace you’re not a part of, or deleted)"
+        >
+          <Slug icon={<MessageIcon />} label="Private message" disabled />
+        </HoverCard>
+      );
       break;
     case "file":
       content = <Slug icon={<EyeClosedIcon />} label="Hidden file" disabled />;
@@ -465,11 +475,20 @@ export function renderLeaf(
   return applyStyle(content, el.style);
 }
 
-/** Slack's `p-rich_text_slug`: an entity as an inline pill, its icon before its label. A greyed
- * out (`--disabled`) one is something the viewer can't open. */
-function Slug({ icon, label, disabled }: { icon: ReactNode; label: string; disabled?: boolean }) {
+/**
+ * Slack's `p-rich_text_slug`: an entity as an inline pill, its icon before its label. A greyed out
+ * (`--disabled`) one is something the viewer can't open. Other props (a HoverCard's handlers) go to
+ * its span.
+ */
+function Slug({
+  icon,
+  label,
+  disabled,
+  ...rest
+}: { icon: ReactNode; label: string; disabled?: boolean } & HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
+      {...rest}
       className={
         disabled ? "sbk-rich-text__slug sbk-rich-text__slug--disabled" : "sbk-rich-text__slug"
       }

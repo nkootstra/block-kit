@@ -45,6 +45,12 @@ root: nothing is scaled, and nothing inside moves relative to it. A difference t
 real layout difference. Fixtures with an open menu or popover keep their own crop and aren't
 moved.
 
+Both sides are screenshotted once fonts and images have loaded, and ours once every code block has
+its colours: a block that names a language is marked `data-sbk-highlighting` until Shiki and the
+grammar arrive. Both sides draw the same 15px scrollbar, except where Slack's takes no room in the
+references, which were captured with overlay scrollbars: a chart's, a table's and a code block's
+scroller get none on either side.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
@@ -146,11 +152,12 @@ A reference is a fixture captured in one state (`names.ts`):
   mean, and checks only its text runs.
 - **`@scrolled-end`:** the first horizontal scroll container that overflows (a chart's card, a
   table, a carousel), scrolled fully to the right.
-- **`@scrolled`:** a carousel scrolled by one press of its right arrow, 356px. The capture waits
-  while you scroll it. In the Builder's Mobile preview the arrow takes focus but doesn't scroll
-  (25 October 2026), so scroll the gallery there by script (`scrollTo({ left: 356 })`) with the
-  pointer off the preview. `references:check` refuses a `@scrolled…` reference whose scroll
-  containers are all at their start.
+- **`@scrolled`:** a carousel scrolled as far as one press of its right arrow, 356px. In the
+  Builder's Mobile preview the arrow takes focus but doesn't scroll (25 October 2026, again on 14
+  December 2026), so the capture step scrolls the gallery by script
+  (`{ scroll: "scroller-1", left: 356 }`) with the pointer off the preview, and states.ts scrolls
+  ours the same way. `references:check` refuses a `@scrolled…` reference whose scroll containers
+  are all at their start.
 - A [behaviour probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
   (`@submit-short`).
 - **`+mobile`:** the Builder's Mobile preview; ours is rendered at that width.
@@ -296,18 +303,25 @@ to the preview):
   message, that holds both sides' message and popovers (`layout.ts`), and moves our message away
   from the window's edge so our popover isn't pushed inward. A popover a few pixels off shows as a
   diff instead of shifting the whole image. The text check reads the popover's text too. Slack's
-  calendar marks the capture day as today, so `compare.ts` renders ours with the page's clock set
-  to that day (the `--is_today` date's `data-value`), not the day the comparison runs. A
-  datetimepicker fills in the time of day when a date is picked, so a reference with one gets the
-  capture time (the meta's `capturedAt`) instead. The comparison runs in UTC, so ours shows that
-  time in UTC, not in the zone it was captured in, but the same on every run. `normalize.ts` pins
-  every unresolved mention's placeholder bar to 120px and keeps the width Slack drew it at in
-  `data-sbk-live-width`; a tooltip Slack placed over the hovered mention against those widths is
-  moved as far as pinning moved the mention, onto another line if need be (`followBars.ts`).
+  calendar marks the capture day as today, so `compare.ts` renders ours with the page's clock set to
+  that day (the `--is_today` date's `data-value`), not the day the comparison runs. A datetimepicker
+  fills in the time of day when a date is picked, so a reference with one gets the capture time (the
+  meta's `capturedAt`) instead. Slack reads its clock at the pick, a few seconds before the
+  snapshot, so when the time field shows the minute before the capture's, ours reads the last moment
+  of that minute (`clock.ts`). Ours shows it in Europe/Amsterdam, where the references were
+  captured. `normalize.ts` pins every unresolved mention's placeholder bar to 120px and keeps the
+  width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
+  against those widths is moved as far as pinning moved the mention, onto another line if need be
+  (`followBars.ts`).
 - A **dialog** (a confirm dialog, the multi-select dialog) is centred in the window, so its position
   says nothing; it's compared on its own, against ours (`.sbk-confirm`, `.sbk-select-dialog`). A
   popover open over a dialog (the multi-select dialog's list) is moved into the dialog's layer at
-  its offset from the dialog, and compared with the dialog alongside our list.
+  its offset from the dialog, and compared with the dialog alongside our list. Centred, a dialog's
+  top falls on the quarter pixel the window's height leaves, and Slack places a list over it on a
+  whole pixel, so the list's offset from the dialog follows the window (117 or 118px in
+  `contexts/multi_static_select/accessory@open-pick-option-1`). snapshot.js records the window with
+  any dialog (`meta.window`), and compare.ts draws ours in one that size (`layout.ts` `windowFor`);
+  a reference captured before has none, and ours is drawn in the shared window.
 
 ## Capture automatically
 
@@ -341,7 +355,7 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   by address) is performed the same way, in every theme and width. A step names a member or channel
   by the placeholder import.ts redacts it to (`User One`, `channel-one`), which `capture.js` finds
   by ranking the Slack IDs the run's options and picked tokens have shown, as redaction does (a
-  mention elsewhere on the page doesn't count), and a calendar day relative to the day it runs
+  mention elsewhere on the page and an ID the payload itself uses don't count), and a calendar day relative to the day it runs
   (`today+1`). One that isn't listed is asked
   for at the terminal (do it in the window, press Enter); without a terminal the run stops. Add
   its steps to `interactions.ts` instead, to the same state `src/states.ts` replays on ours.
@@ -393,7 +407,9 @@ runner automates, and it still works where the runner can't go.
    payload (switching the surface when needed), waits for the preview to settle, performs `@open`,
    `@confirm` or `@dialog` on the first control of the kind, waits for transitions to finish,
    snapshots, and closes what it opened. An item with `steps` (a fixture-specific interaction from
-   `interactions.ts`) performs them as a probe does. When a scripted click doesn't open a control,
+   `interactions.ts`) performs them as a probe does, and fails if steps standing in for `@open`,
+   `@confirm` or `@dialog` don't open the list or dialog within `lookup` ms. When a scripted click
+   doesn't open a control,
    or the interaction is fixture-specific without steps, it waits: `window.sbkCaptureWaiting` names the item. Perform it
    with a real click and set `window.sbkCaptureReady = true`. A typed-into select (`c-select_input`)
    always asks for a real click to open, then for the pointer to move away: a scripted press
@@ -460,7 +476,8 @@ A fixture that needs a real workspace file (`slack_file`) carries the placeholde
 (`https://files.slack.com/files-pri/T0000001-F0000001/file`). Map it to the file's link in
 `tools/visual/capture.local.json` (`{ "<placeholder>": "<link>" }`, ignored by git) and pass
 that object as `substitute`: only the Builder sees the link, and `import.ts` redacts it again.
-The comparison serves `fixtures/assets/slack-file.png`, a copy of that file, for the placeholder
+The file is the beagle sample (`fixtures/assets/samples/beagle.e3711bc4.jpg`), uploaded to the
+owner's own direct message, and the comparison serves that sample for the placeholder
 to both sides.
 
 3. Copy the resulting `refs` JSON and write it to `fixtures/` with
@@ -499,24 +516,27 @@ be held this way: it's recorded as state styles instead. `real: false` dispatche
 for clicks, keys and typing instead (a quick run; React's handlers see them, the browser's default
 actions don't).
 
-A hover counts only once the pointer moves onto the control after the instruction appears (a pointer
-resting there from an earlier item doesn't), and on the control or any wrapper drawing the same box
-(a time picker's value is an overlay beside its input). A click counts when the press went through
-the control (as it was when pressed: a feedback button swaps its icon on the press), a wrapper
-drawing its box or the select or picker field around it (a time picker's overlay and chevron, a date
-picker's calendar button), or landed inside the instruction's `box` whatever was on top there: an
-open menu's overlay that takes the click is Slack's behaviour, and the probe records it. A `type`
-step counts once the field reads the text or the keys were typed, so typing that closes a list half
-way (a space picks the highlighted option in Slack's static select) doesn't stall the run. A control
-that renders a moment after the preview settles (a contact card) gets `lookup` ms (5000) to appear
-before a step that addresses it fails. The preview only counts as settled once no contact card still
-shows its member placeholder (`member_name__missing`), which Slack shows while it looks the member
-up and which can outlast the settle time. The Builder also keeps an image hidden from one payload to
-the next, the neutral payload included, and no payload hides an image, so an image that loads hidden
-is shown again before the item goes on. Slack highlights a code block with Shiki, which gives up on
-a line after 20ms, so the first render after the Builder loads a grammar can end slow lines early; a
-payload that shows one is rendered again, and the capture takes that render. Every wait is bounded:
-an instruction not done within `timeout` (120 s) fails the item, and a preview that doesn't settle
+A hover counts only once the pointer moves onto the control after the instruction appears (a
+pointer resting there from an earlier item doesn't), and on the control or any wrapper drawing the
+same box (a time picker's value is an overlay beside its input). A click counts when the press went
+through the control (as it was when pressed: a feedback button swaps its icon on the press), a
+wrapper drawing its box or the select or picker field around it (a time picker's overlay and
+chevron, a date picker's calendar button), or landed inside the instruction's `box` whatever was on
+top there: an open menu's overlay that takes the click is Slack's behaviour, and the probe records
+it. A `key` step waits until the preview and its open layers have stopped changing for 300ms (or
+the settle time, if shorter): Slack redraws a multi-select's list for a moment after a pick, and an
+Escape pressed meanwhile leaves it open. A `type` step counts once the field reads the text or the
+keys were typed, so typing that closes a list half way (a space picks the highlighted option in
+Slack's static select) doesn't stall the run. A control that renders a moment after the preview
+settles (a contact card) gets `lookup` ms (5000) to appear before a step that addresses it fails.
+The preview only counts as settled once no contact card still shows its member placeholder
+(`member_name__missing`), which Slack shows while it looks the member up and which can outlast the
+settle time. The Builder also keeps an image hidden from one payload to the next, the neutral
+payload included, and no payload hides an image, so an image that loads hidden is shown again
+before the item goes on. Slack highlights a code block with Shiki, which gives up on a line after
+20ms, so the first render after the Builder loads a grammar can end slow lines early; a payload
+that shows one is rendered again, and the capture takes that render. Every wait is bounded: an
+instruction not done within `timeout` (120 s) fails the item, and a preview that doesn't settle
 within 60 s fails it with what it last saw. Every wait leaves out the time the tab was hidden,
 counted from `visibilitychange`, since a hidden tab's timers barely run. A tall payload gives the
 preview pane a scrollbar that takes 8px off the message; it's hidden while the preview is frozen, so
@@ -568,10 +588,13 @@ files (`files.slack.com`, `slack-files.com` and permalink URLs, also URL-encoded
 `U0000001`. IDs the fixture's own payload uses
 (`U0123456789`) are kept. Slack marks all of these up, so no list of real names is needed; a name
 that only appears as plain text goes in `tools/visual/redact.local.json`
-(`{ "Real name": "Placeholder" }`), which is ignored by git. The snapshot froze each name's
-element at the real name's width, so redaction also releases the width, `flex-basis`, `max-width`
-and `min-width` on a placeholder's own element and on a wrapper holding only it; the placeholder
-lays out at its own width, and whatever follows it (a presence dot) moves with it.
+(`{ "Real name": "Placeholder" }`), which is ignored by git. The snapshot froze each name's element
+at the real name's width, so redaction also releases the width, `flex-basis`, `max-width` and
+`min-width` on a placeholder's own element and on a wrapper holding only it; the placeholder lays
+out at its own width, and whatever follows it (a presence dot) moves with it. In a select the
+measured sizes of every box around the name are released up to the box sized to fit it: a member's
+primary content, a channel's entity text, or the field's value showing a picked member or channel,
+which clips what overflows it.
 
 The Builder lists members and channels by the workspace's recent activity, so the order of an
 open list, and which of its channels are private, differ between capture sessions. Redaction
@@ -580,9 +603,12 @@ numbers them by their Slack ID rather than by where they appear: the signed-in m
 reference of the capture first, so a picked token without an ID, or a list showing only some of
 them, gets the same placeholder as the open list. The IDs are only held in memory while
 importing. References captured before this numbered members as they appeared, and nothing in them
-says who is who any more, so they keep their numbering until they are captured again. The comparison reads both from the reference's open list
-(`directoryOrder.ts`) and passes them to the render page as `&directory=User One,channel-one:private,…`,
-which lists its placeholder directory the same way.
+says who is who any more, so they keep their numbering until they are captured again. The comparison
+reads both from the reference's open list (`directoryOrder.ts`) and passes them to the render page
+as `&directory=User One,channel-one:private,…`, which lists its placeholder directory the same
+way. A `@pick` reference shows the picked value, not the list, so it takes the list from the
+fixture's `@open` reference when the two were captured within a day of each other
+(`sameCaptureRun.ts`); one captured in another run may list the workspace differently.
 
 `references:check` fails on a reference that still contains a member, channel or workspace name,
 an avatar URL, a profile link, a file URL, the workspace's subdomain, or a Slack ID its fixture

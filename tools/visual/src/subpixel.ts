@@ -43,6 +43,10 @@ export function rootOrigin(selector: string): Origin {
  * `top`, positioning it relatively if it isn't positioned yet, so it moves without changing the
  * layout around it or inside it. Returns where it starts afterwards. Runs in the page through
  * `page.evaluate`, so it must stay self-contained.
+ *
+ * Only the first match moves, as `rootOrigin` measures only the first: every fixture has one
+ * root. A selector list matching two sibling roots would leave the second where it was, up to
+ * half a pixel off the first.
  */
 export function moveRoot([selector, dx, dy]: [string, number, number]): Origin {
   const root = document.querySelector<HTMLElement>(selector);

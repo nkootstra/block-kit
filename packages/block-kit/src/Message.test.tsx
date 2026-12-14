@@ -1,5 +1,7 @@
 import type { AnyBlock } from "@slack/types";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ActionContext, type BlockAction, BlockKitProvider } from "./context";
 import { clickAsync } from "./elements/test-utils";
@@ -181,5 +183,17 @@ describe("<Message>", () => {
       message_ts: "1700000000.000200",
       channel_id: "C2",
     });
+  });
+});
+
+describe("the message header", () => {
+  it("spaces the app name, APP badge and timestamp 4px apart, as Slack has since December 2026", () => {
+    // jsdom doesn't lay out, so read the rules (message/approval: Slack's header went from 5px to
+    // 4px between the captures of 6 and 13 December 2026).
+    const css = readFileSync(join(__dirname, "Message.css"), "utf8");
+    for (const part of ["sender", "badge", "time"]) {
+      const rule = css.match(new RegExp(`\\.sbk-message__${part}\\s*\\{([^}]*)\\}`))?.[1];
+      expect([part, rule?.match(/margin-right:\s*([^;]+);/)?.[1]]).toEqual([part, "4px"]);
+    }
   });
 });
