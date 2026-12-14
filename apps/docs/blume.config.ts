@@ -20,7 +20,7 @@ export default defineConfig({
   lastModified: "git",
   // Each GitHub release becomes a page under /changelog, listed newest first at /changelog with an
   // RSS feed. The notes come from the release's PR titles; set GITHUB_TOKEN to avoid GitHub's
-  // anonymous rate limit. patches/blume@2.2.7.patch builds each release page's meta description
+  // anonymous rate limit. patches/blume@2.3.0.patch builds each release page's meta description
   // from those titles without their conventional-commit type, author and PR link. docs/changelog/index.mdx owns the /changelog page so it can link the
   // Upgrading guide; keep its description in step with `changelog.description` below.
   content: {
