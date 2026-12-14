@@ -369,12 +369,19 @@ describe("capture.js holding real input", () => {
 
 /**
  * The stand-in Builder with each option (Slack's `c-select_options_list__option`) labelled with a
- * Slack ID in data-qa, as Slack's are, and the signed-in member marked "(you)". `labelOptions` gives the page its IDs, by option.
+ * Slack ID in data-qa ahead of the name, as Slack's are: a channel's name in
+ * `c-channel_entity__name`, a member's in `data-qa="member_name"`, the signed-in member marked
+ * "(you)". `labelOptions` gives the page its IDs, by option.
  */
 const LABELLED = BUILDER.replace(
   `options.map((o) => '<div role="option">' + o + "</div>")`,
-  `options.map((o) => '<div role="option" class="c-select_options_list__option"><span data-qa="' + window.sbkIds[o] + '">' + o + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
+  `options.map((o) => '<div role="option" class="c-select_options_list__option"><span data-qa="' + window.sbkIds[o] + '">' + (window.sbkIds[o].startsWith("C") ? '<span class="c-channel_entity__name">' : '<span data-qa="member_name">') + o + "</span>" + (window.sbkYou === o ? " (you)" : "") + "</span></div>")`,
 );
+/** Appends `html` to the stand-in's message, as a picked token or a mention Slack draws there. */
+const appendToMessage = (page: Page, html: string) =>
+  page.evaluate((h) => {
+    document.querySelector(".p-bkb_preview__message")!.insertAdjacentHTML("beforeend", h);
+  }, html);
 const labelOptions =
   (ids: Record<string, string>, you?: string) =>
   (page: Page): Promise<void> =>
@@ -479,6 +486,58 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
     await page.close();
   });
 
+  it("leaves the payload's own IDs out of the ranking, as import.ts does", async () => {
+    // A token for the payload's initial channel carries C0000001, but import.ts keeps the IDs the
+    // fixture chose and numbers only the rest: Green's C0000003 stays channel-one.
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: { blocks: [{ type: "input", element: { initial_channels: ["C0000001"] } }] },
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-one" } }],
+        },
+      ],
+      {},
+      async (p) => {
+        await labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" })(p);
+        await appendToMessage(
+          p,
+          '<span class="c-token"><span data-qa="C0000001"></span>' +
+            '<span class="c-channel_entity__name">general</span></span>',
+        );
+      },
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
+  it("takes a token's ID from ahead of its name, not from a mention after it", async () => {
+    // The token carries no ID of its own; the mention's C0000001 follows its name, so import.ts
+    // ties no ID to the token and numbers only the options: Green's C0000003 is channel-one.
+    const { page, output } = await capture(
+      LABELLED,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "channel-one" } }],
+        },
+      ],
+      {},
+      async (p) => {
+        await labelOptions({ Red: "C0000009", Green: "C0000003", Blue: "C0000005" })(p);
+        await appendToMessage(
+          p,
+          '<span class="c-token"><span class="c-channel_entity__name">general</span></span>' +
+            '<a data-qa="C0000001">#random</a>',
+        );
+      },
+    );
+    expect(output.references["catalog/actions/colours@pick"]).toContain(">Green</div>");
+    await page.close();
+  });
+
   it("finds the signed-in member as User One, whatever its Slack ID", async () => {
     const { page, output } = await capture(
       LABELLED,
@@ -515,8 +574,8 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
         await p.evaluate(() => {
           const seen = document.createElement("span");
           seen.className = "c-token";
-          seen.dataset.qa = "C0000001";
-          seen.textContent = "earlier";
+          seen.innerHTML =
+            '<span data-qa="C0000001"></span><span class="c-channel_entity__name">earlier</span>';
           document.querySelector(".p-bkb_preview__message")!.append(seen);
           // Gone once the first item is captured, as the earlier list is.
           const w = window as unknown as Record<string, any>;

@@ -1056,15 +1056,40 @@ async ({
   const PLACEHOLDER = /^(?:channel-([a-z]+)|User ([A-Z][a-z]+))$/;
   const SLACK_IDS = { channel: /^C0/, member: /^(?:[UW]0|USLACK)/ };
   const QA_ID = /data-qa=\\?"((?:C0|U0|W0|USLACK)[A-Z0-9]+)\\?"/g;
-  // As redact.ts ROW_START: where an option or a picked token starts. Only their IDs are numbered,
-  // the first in each row, not a mention's or anything else on the page.
+  // As redact.ts sightings(): where an option or a picked token starts, and the name in it. A
+  // name's ID is the last one between its row's start and the name, from no earlier name on, and
+  // not one the payload itself uses (the fixture chose those). A mention or anything else on the
+  // page is not numbered.
   const ROW_START = /\bclass=\\?"(?:c-select_options_list__option|c-token)[\s"\\]/g;
-  const rowIds = (html) => {
+  const NAME = {
+    member: /<[a-z]+\b[^>]*\bdata-qa=\\?"member_name\\?"[^>]*>([^<]+)</g,
+    channel: /<[a-z]+\b[^>]*\bclass=\\?"c-channel_entity__name\b[^"\\]*\\?"[^>]*>([^<]+)</g,
+  };
+  const ID_TEXT = /\b(?:C0|U0|W0|USLACK)[A-Z0-9]+\b/g;
+  const idsIn = (payload) => new Set(JSON.stringify(payload ?? null).match(ID_TEXT) ?? []);
+  const META = /id=\\?"sbk-reference-meta\\?"[^>]*>([\s\S]*?)<\/script>/;
+  const recordedIds = (html) => {
+    try {
+      return idsIn(JSON.parse(META.exec(html)?.[1] ?? "{}").payload);
+    } catch {
+      return new Set();
+    }
+  };
+  const rowIds = (html, kind, own) => {
     const starts = [...html.matchAll(ROW_START)].map((m) => m.index);
-    return starts.flatMap((at, i) => {
-      const id = html.slice(at, starts[i + 1]).match(new RegExp(QA_ID.source))?.[1];
-      return id ? [id] : [];
-    });
+    const ids = [];
+    let previous = 0;
+    for (const m of html.matchAll(NAME[kind])) {
+      const row = starts.findLast((at) => at < m.index) ?? -1;
+      const from = previous;
+      previous = m.index + m[0].length;
+      if (row < from || PLACEHOLDER.test(m[1].trim())) continue;
+      const id = [...html.slice(row, m.index).matchAll(QA_ID)]
+        .map((q) => q[1])
+        .findLast((candidate) => SLACK_IDS[kind].test(candidate) && !own.has(candidate));
+      if (id) ids.push(id);
+    }
+    return ids;
   };
   const selfIds = (win.sbkCaptureSelfIds ??= new Set());
   const idOf = (el, kind) =>
@@ -1082,9 +1107,10 @@ async ({
       .filter((o) => o.id);
     for (const o of options) if (/\(you\)/.test(o.el.textContent ?? "")) selfIds.add(o.id);
     const recorded = Object.values(win.sbkCaptureOutput?.references ?? {});
-    const seen = new Set(
-      [...recorded, doc.body.innerHTML].flatMap(rowIds).filter((id) => SLACK_IDS[kind].test(id)),
-    );
+    const seen = new Set([
+      ...recorded.flatMap((html) => rowIds(html, kind, recordedIds(html))),
+      ...rowIds(doc.body.innerHTML, kind, shownIds),
+    ]);
     const ranked = [...seen].toSorted(
       (a, b) => Number(selfIds.has(b)) - Number(selfIds.has(a)) || (a < b ? -1 : 1),
     );
@@ -1435,6 +1461,8 @@ async ({
     return out;
   };
   let urlButtons = [];
+  // The Slack IDs the payload on show uses: the fixture's own, never numbered.
+  let shownIds = new Set();
 
   const references = {};
   if (reset) refuse("capture.js no longer takes reset: true; call window.sbkCaptureReset() first");
@@ -1447,6 +1475,7 @@ async ({
       const { name, payload, probe } = item;
       const want = parse(name);
       urlButtons = buttonsWithUrls(payload);
+      shownIds = idsIn(swap(payload));
       // Without focus the Builder draws an open select without its focus ring, and a modal can be
       // frozen mid fade-in: started from DevTools in its own window, the page has neither. Wait for a
       // click into the page.
