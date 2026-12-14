@@ -107,8 +107,12 @@ paragraph before whatever follows it:
 
 ### Fenced code blocks
 
-A fenced code block with a language tag renders with a language label and copy button, the same
-chrome used by `rich_text`'s preformatted sections:
+A fenced code block with a language tag renders as Slack draws it: a language label, a copy button,
+line numbers that stay put while the code scrolls sideways, and Slack's syntax colours. It's the
+same block a `rich_text` preformatted section with a `language` gets. The colours come from
+[Shiki](https://shiki.style), which is loaded only when a block names a language, along with that
+language's grammar alone, so a page with no such block loads none of it. Until they arrive, the
+code shows uncoloured; a language Shiki doesn't know stays that way.
 
 <Preview
   code

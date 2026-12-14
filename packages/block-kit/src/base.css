@@ -74,6 +74,17 @@
   /* A rich text preformatted block's text: the body colour in light, #d1d2d3 in Slack's dark theme. */
   --sbk-pre-text: var(--sbk-text);
   --sbk-code-block-border: rgba(29, 28, 29, 0.06);
+  /* A code block's syntax colours, from Slack's palette (its tomato, cilantro, indigo and
+     aubergine): comments, strings, constants, names, and the invalid and diff marks. */
+  --sbk-code-comment: #ad2e12;
+  --sbk-code-string: #137700;
+  --sbk-code-constant: #2840a9;
+  --sbk-code-entity: #83388a;
+  --sbk-code-invalid: #781a09;
+  --sbk-code-invalid-bg: #ffebeb;
+  --sbk-code-diff-range-bg: #dce3fa;
+  --sbk-code-deleted-bg: #ffd6d5;
+  --sbk-code-inserted-bg: #d7f5c8;
   --sbk-menu-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.12);
   --sbk-menu-selected-text: #1264a3;
   --sbk-menu-separator: rgba(29, 28, 29, 0.13);

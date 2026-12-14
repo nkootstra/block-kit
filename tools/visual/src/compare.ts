@@ -169,7 +169,7 @@ const context = await browser.newContext({
   timezoneId: "UTC",
 });
 
-// The references were captured with classic 15px scrollbars (an overflowing code block reserves a
+// The references were captured with classic 15px scrollbars (an overflowing block reserves a
 // horizontal track below its last line), while headless Chromium hides them (--hide-scrollbars) and
 // macOS may overlay them. Give both sides the same fixed-size, fully styled scrollbar after every
 // load: an init script doesn't reach the document setContent() reuses, and a styled track without
@@ -184,6 +184,9 @@ const context = await browser.newContext({
 // hashes its class names (December 2026) the chart's is marked by markChartScrollers and the
 // table's found by its role; our
 // .sbk-dataviz-scroll, .sbk-table__scroll and .sbk-markdown__table-wrap) get the overlay's footprint instead: none.
+// So do code blocks' (Slack's bk_code_element_html, our .sbk-code-block__scroll) since their
+// references were captured again with overlay scrollbars (December 2026): Slack's frozen box ends
+// at its last line, and a 15px track made ours 15px taller (catalog/rich-text/preformatted).
 /**
  * Marks each chart's scroller in a reference, the block's outermost element around the chart, for
  * SCROLLBAR_CSS: the Builder hashes the class it had (`scrollContainer__…`), and a `:has()` rule
@@ -201,7 +204,7 @@ const markChartScrollers = (page: Page) =>
 const SCROLLBAR_CSS = `
 ::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(29, 28, 29, 0.35); border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
-[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar { width: 0; height: 0; }
+[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
 `;
 
 /** Selects again the text snapshot.js recorded as selected in the reference's focused field. */
@@ -337,6 +340,9 @@ async function afterInteraction(page: Page, keepPointer = false) {
 }
 
 async function settle(page: Page) {
+  // A code block that names its language gets its colours once Shiki and the grammar load; it's
+  // marked `data-sbk-highlighting` until then.
+  await page.waitForFunction(() => !document.querySelector("[data-sbk-highlighting]"));
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(

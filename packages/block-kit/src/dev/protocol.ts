@@ -21,7 +21,7 @@ export const ROUTES = {
  * The page's import map. The page's own code (dist/dev-page.js) and the package's browser files
  * (dist/index.js and its chunks, dist/transport.js) keep their bare imports, and the browser
  * resolves them here: React from the installed react and react-dom (see commonjs.ts), the parser
- * chunk's dependencies from their installed packages (see esm.ts), and the package from its own
+ * chunk's and the code highlighter's dependencies from their installed packages (see esm.ts), and the package from its own
  * dist files. `vendor.test.ts` checks it covers every runtime dependency and points only at files
  * the emulator serves.
  */
@@ -33,6 +33,9 @@ export const IMPORT_MAP: Record<string, string> = {
   "mdast-util-from-markdown": `${ROUTES.assets}mdast-util-from-markdown.js`,
   "mdast-util-gfm": `${ROUTES.assets}mdast-util-gfm.js`,
   "micromark-extension-gfm": `${ROUTES.assets}micromark-extension-gfm.js`,
+  "shiki/core": `${ROUTES.assets}shiki-core.js`,
+  "shiki/engine/javascript": `${ROUTES.assets}shiki-engine-javascript.js`,
+  "shiki/langs": `${ROUTES.assets}shiki-langs.js`,
   "@nkootstra/block-kit": `${ROUTES.assets}index.js`,
   "@nkootstra/block-kit/transport": `${ROUTES.assets}transport.js`,
 };

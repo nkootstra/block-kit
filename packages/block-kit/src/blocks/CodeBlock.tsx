@@ -5,8 +5,10 @@
  * scrolling, non-wrapping code area where each source line is its own line-box.
  */
 
+import { Fragment, useEffect, useState } from "react";
 import { CopyIcon } from "../icons";
 import { own } from "../payloadValues";
+import type { CodeToken } from "./highlight";
 
 const LANGUAGE_LABELS: Record<string, string> = {
   js: "JavaScript",
@@ -60,8 +62,62 @@ export interface CodeBlockProps {
   code: string;
 }
 
+/** Results by language and code, so a block that renders again shows its colours at once. */
+const results = new Map<string, CodeToken[][] | null>();
+const RESULTS_KEPT = 200;
+const key = (code: string, language: string) => `${language.trim().toLowerCase()}\n${code}`;
+const highlighted = (code: string, language: string) => results.get(key(code, language));
+
+/** Tokenizes `code`, loading the highlighter (and with it Shiki) the first time. */
+async function highlight(code: string, language: string): Promise<CodeToken[][] | null> {
+  const known = highlighted(code, language);
+  if (known !== undefined) return known;
+  const tokens = await (await import("./highlight")).highlight(code, language);
+  if (results.size >= RESULTS_KEPT) results.delete(results.keys().next().value!);
+  results.set(key(code, language), tokens);
+  return tokens;
+}
+
+/**
+ * The block's lines as Shiki tokenizes them, once they are: `undefined` while the highlighter (or
+ * the language's grammar) loads, and `null` for a language Shiki doesn't know.
+ */
+function useHighlight(code: string, language: string): CodeToken[][] | null | undefined {
+  const [result, setResult] = useState(() => ({
+    code,
+    language,
+    tokens: highlighted(code, language),
+  }));
+  const current =
+    result.code === code && result.language === language
+      ? result.tokens
+      : highlighted(code, language);
+  useEffect(() => {
+    if (current !== undefined) return;
+    let live = true;
+    highlight(code, language).then(
+      (tokens) => live && setResult({ code, language, tokens }),
+      () => live && setResult({ code, language, tokens: null }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [code, language, current]);
+  return current;
+}
+
+function tokenClass(token: CodeToken): string | undefined {
+  const names = [
+    token.kind && `sbk-code-block__token--${token.kind}`,
+    token.italic && "sbk-code-block__token--italic",
+    token.bold && "sbk-code-block__token--bold",
+  ].filter(Boolean);
+  return names.length ? names.join(" ") : undefined;
+}
+
 export function CodeBlock({ language, code }: CodeBlockProps) {
   const lines = code.split("\n");
+  const tokens = useHighlight(code, language);
   return (
     <div className="sbk-code-block">
       <div className="sbk-code-block__box">
@@ -72,12 +128,31 @@ export function CodeBlock({ language, code }: CodeBlockProps) {
           </button>
         </div>
         <div className="sbk-code-block__scroll">
-          <pre className="sbk-code-block__code">
+          {/* `data-sbk-highlighting` marks a block whose colours are still on their way, so a
+              screenshot can wait for them. */}
+          <pre
+            className="sbk-code-block__code"
+            data-sbk-highlighting={tokens === undefined ? "" : undefined}
+          >
             <code>
               {lines.map((line, i) => (
-                <span key={i} className="sbk-code-block__line">
-                  {line || " "}
-                </span>
+                <Fragment key={i}>
+                  {/* Each line is an inline block as wide as the longest, so its sticky number
+                      stays in view however far the block scrolls; newlines break them. */}
+                  {i > 0 && "\n"}
+                  <span className="sbk-code-block__line">
+                    <span className="sbk-code-block__line-number" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    {tokens?.[i]
+                      ? tokens[i].map((token, j) => (
+                          <span key={j} className={tokenClass(token)}>
+                            {token.text}
+                          </span>
+                        ))
+                      : line}
+                  </span>
+                </Fragment>
               ))}
             </code>
           </pre>

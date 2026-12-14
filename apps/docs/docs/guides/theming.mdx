@@ -172,7 +172,31 @@ value (a hex colour, say) before you write it into a `--sbk-*` property: a CSS v
     "--sbk-pre-text": { type: "color", description: "Rich text preformatted block text." },
     "--sbk-code-block-bg": {
       type: "color",
-      description: "The Markdown block's fenced code box background.",
+      description:
+        "A code block's background, when it names a language (a Markdown fence or a `rich_text_preformatted` with `language`).",
+    },
+    "--sbk-code-comment": {
+      type: "color",
+      description:
+        "A code block's comments; its deleted diff lines too, over `--sbk-code-deleted-bg`.",
+    },
+    "--sbk-code-string": {
+      type: "color",
+      description:
+        "A code block's strings and regular expressions; its inserted diff lines too, over `--sbk-code-inserted-bg`.",
+    },
+    "--sbk-code-constant": {
+      type: "color",
+      description:
+        "A code block's numbers and other constants; its diff ranges too, over `--sbk-code-diff-range-bg`.",
+    },
+    "--sbk-code-entity": {
+      type: "color",
+      description: "A code block's names: functions, classes, types and tags.",
+    },
+    "--sbk-code-invalid": {
+      type: "color",
+      description: "Code the grammar marks invalid, over `--sbk-code-invalid-bg`.",
     },
     "--sbk-focus-ring": {
       type: "color",

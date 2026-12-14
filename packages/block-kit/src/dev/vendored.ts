@@ -16,11 +16,18 @@ export const MARKDOWN_ENTRIES: Record<string, string> = {
   "micromark-extension-gfm.js": "micromark-extension-gfm",
 };
 
+/** The code highlighter's entries (see blocks/highlight.ts), likewise. */
+export const HIGHLIGHT_ENTRIES: Record<string, string> = {
+  "shiki-core.js": "shiki/core",
+  "shiki-engine-javascript.js": "shiki/engine/javascript",
+  "shiki-langs.js": "shiki/langs",
+};
+
 /**
  * The modules the page loads from installed packages rather than from dist/, by file name under
  * `ROUTES.assets`. React comes from the first of `reactFrom` that has it installed (the project's
- * own install, then the one next to this package); the markdown packages from `markdownFrom`,
- * which is this package's own dependencies. `undefined` when no React is found.
+ * own install, then the one next to this package); the markdown packages and Shiki from
+ * `markdownFrom`, which is this package's own dependencies. `undefined` when no React is found.
  */
 export function vendoredModules(
   reactFrom: string[],
@@ -33,7 +40,10 @@ export function vendoredModules(
     } catch {
       continue; // Not installed there.
     }
-    return new Map([...react, ...esModules(markdownFrom, MARKDOWN_ENTRIES)]);
+    return new Map([
+      ...react,
+      ...esModules(markdownFrom, { ...MARKDOWN_ENTRIES, ...HIGHLIGHT_ENTRIES }),
+    ]);
   }
   return undefined;
 }
