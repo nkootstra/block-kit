@@ -42,10 +42,10 @@
   cursor: default;
 }
 
+/* Keyboard focus keeps the pill's 12px corners, as the plan's does. */
 .sbk-task-card__pill:focus-visible {
   outline: 2px solid var(--sbk-focus-ring);
   outline-offset: -2px;
-  border-radius: 8px;
   box-shadow: var(--sbk-focus-shadow);
 }
 

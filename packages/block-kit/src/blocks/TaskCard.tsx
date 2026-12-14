@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { CaretIcon } from "../data/icons";
 import { RichTextMini } from "../data/richTextMini";
-import { DotIcon, StatusIcon, StatusText, type TaskStatus } from "../data/statusIcon";
+import { DotIcon, isRunning, StatusIcon, StatusText, type TaskStatus } from "../data/statusIcon";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
@@ -34,7 +34,11 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
       <span className="sbk-task-card__pill-icon">
         <StatusIcon status={block.status} />
       </span>
-      <span className="sbk-task-card__pill-title">{asString(block.title)}</span>
+      <span
+        className={`sbk-task-card__pill-title${isRunning(block.status) ? " sbk-task-card__pill-title--running" : ""}`}
+      >
+        {asString(block.title)}
+      </span>
       <StatusText status={block.status} id={statusId} />
       {expandable ? (
         <span className="sbk-task-card__pill-chevron">

@@ -141,7 +141,7 @@ A plan's tasks share the same shape as a standalone [task card](/blocks/task-car
     status: {
       type: '"pending" | "in_progress" | "complete" | "error"',
       description:
-        "The task's state. On the timeline, `in_progress` shows a blue spinner, `error` a red warning, and `complete` and `pending` a grey dot, lighter while pending.",
+        "The task's state. On the timeline, `in_progress` shows a pulsing grey sparkle, `error` a red warning, and `complete` and `pending` a grey dot, lighter while pending.",
       required: true,
     },
     details: {
@@ -159,8 +159,8 @@ A plan's tasks share the same shape as a standalone [task card](/blocks/task-car
   }}
 />
 
-The plan's own collapsed pill shows one status for the whole plan: in progress (a spinner) while any
-task is still pending or in progress, then failed (a warning) if any task's status is `error`, else
+The plan's own collapsed pill shows one status for the whole plan: in progress (a pulsing sparkle, with a
+shimmer across the title) while any task is still pending or in progress, then failed (a warning) if any task's status is `error`, else
 complete (a check).
 
 ## Examples

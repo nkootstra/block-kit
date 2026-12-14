@@ -49,6 +49,30 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-13-agent-sparkle",
+    date: "2026-12-13",
+    area: "plan, task_card",
+    kind: "visual",
+    title: "A sparkle and a shimmer for running agent tasks",
+    description:
+      "While a `plan` or `task_card` is `pending` or `in_progress`, Slack shows a sparkle whose colour pulses where the spinner was, sweeps a shimmer across the toggle's title, and marks a finished one with an outline check instead of a filled one.",
+    note: "Block Kit Builder showed the spinner on 6 December 2026 and the sparkle on 13 December 2026. The plan's timeline marks its running step with the same sparkle.",
+    prs: [pr(522)],
+  },
+  {
+    id: "2026-12-13-agent-pill-focus-corners",
+    date: "2026-12-13",
+    area: "plan, task_card",
+    kind: "visual",
+    title: "Rounder focus ring on plan and task card pills",
+    description:
+      "A `plan` or `task_card` pill with keyboard focus keeps its 12px corners instead of tightening them to 8px.",
+    before: "8px",
+    after: "12px",
+    note: "Block Kit Builder showed 8px on 6 December 2026 and 12px on 13 December 2026.",
+    prs: [pr(522)],
+  },
+  {
     id: "2026-12-13-button-focus-corners",
     date: "2026-12-13",
     area: "button, overflow",

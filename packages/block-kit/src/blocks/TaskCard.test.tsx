@@ -89,17 +89,36 @@ describe("<TaskCard>", () => {
     expect(screen.getByRole("button", { description: "pending" })).toBeTruthy();
   });
 
-  it("shows a spinner icon while the task is in progress", () => {
+  it("shows Slack's sparkle and shimmers the title while the task is in progress", () => {
     const { container } = render(
       <TaskCard block={asTaskCardBlock(block)} blockId="b1" index={0} />,
     );
-    expect(container.querySelector(".sbk-status-icon--spinner")).toBeTruthy();
+    expect(
+      container.querySelector(".sbk-task-card__pill-icon .sbk-status-icon--sparkle"),
+    ).toBeTruthy();
+    expect(container.querySelector(".sbk-task-card__pill-title--running")?.textContent).toBe(
+      "Demonstrating Task Card Block Features",
+    );
+  });
+
+  it("stops the shimmer once the task has finished", () => {
+    for (const status of ["complete", "error"]) {
+      const { container } = render(
+        <TaskCard block={asTaskCardBlock({ ...block, status })} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector(".sbk-task-card__pill-title")).toBeTruthy();
+      expect(container.querySelector(".sbk-task-card__pill-title--running")).toBeNull();
+      expect(container.querySelector(".sbk-status-icon--sparkle")).toBeNull();
+      cleanup();
+    }
   });
 
   it("shows a check icon when the task is complete", () => {
     const done = { ...block, status: "complete" };
     const { container } = render(<TaskCard block={asTaskCardBlock(done)} blockId="b1" index={0} />);
-    expect(container.querySelector(".sbk-status-icon--complete")).toBeTruthy();
+    expect(container.querySelector(".sbk-status-icon--complete path")?.getAttribute("d")).toBe(
+      "M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15M10 19a9 9 0 1 0 0-18 9 9 0 0 0 0 18m3.636-12.372a.75.75 0 0 0-1.058.087l-4.125 4.862-1.14-1.61a.75.75 0 0 0-1.225.867l1.7 2.4a.75.75 0 0 0 1.184.051l4.75-5.6a.75.75 0 0 0-.086-1.057",
+    );
   });
 
   it("shows Slack's warning icon when the task failed", () => {
