@@ -151,6 +151,8 @@
   font: inherit;
   font-weight: 700;
   font-size: 15px;
+  /* Slack's `c-button--medium` keeps the font's own line height. */
+  line-height: normal;
   cursor: pointer;
   /* Slack's `c-button`: every colour change eases on the same 80ms curve. */
   transition-property: color, background-color, border-color;

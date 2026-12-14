@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { RadioButtons } from "./RadioButtons";
 import { clickAsync } from "./test-utils";
+import { cssRule } from "../cssRule";
 
 afterEach(cleanup);
 
@@ -136,5 +137,13 @@ describe("<RadioButtons>", () => {
     );
     const radios = screen.getAllByRole("radio") as HTMLInputElement[];
     expect(radios[0]!.name).toBe(radios[1]!.name);
+  });
+});
+
+describe("<RadioButtons> styles", () => {
+  it("sets each option on Slack's 22.5px lines", () => {
+    expect(cssRule("elements/RadioButtons.css", ".sbk-radio-buttons__option")).toContain(
+      "line-height: 22.5px",
+    );
   });
 });

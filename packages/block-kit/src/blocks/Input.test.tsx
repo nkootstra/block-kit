@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Input } from "./Input";
+import { cssRule } from "../cssRule";
 
 afterEach(cleanup);
 
@@ -324,5 +325,11 @@ describe("<Input> block", () => {
         expect.anything(),
       );
     });
+  });
+});
+
+describe("<Input> label styles", () => {
+  it("sets the label on Slack's 22.5px lines", () => {
+    expect(cssRule("blocks/Input.css", ".sbk-input__label")).toContain("font: 700 15px / 22.5px");
   });
 });

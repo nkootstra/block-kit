@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "../elements/Button";
 import { clickAsync } from "../elements/test-utils";
+import { cssRule } from "../cssRule";
 
 afterEach(cleanup);
 
@@ -115,5 +116,13 @@ describe("confirm dialog", () => {
     await openDialog();
     const confirm = screen.getByRole("button", { name: "Delete it" });
     expect(confirm.classList.contains("sbk-modal-layer")).toBe(false);
+  });
+});
+
+describe("confirm dialog styles", () => {
+  it("sets the dialog's text on Slack's 22.5px lines", () => {
+    expect(cssRule("confirm/ConfirmDialog.css", ".sbk-confirm__text")).toContain(
+      "line-height: 22.5px",
+    );
   });
 });

@@ -49,6 +49,32 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-13-confirm-line-height",
+    date: "2026-12-13",
+    area: "confirm",
+    kind: "visual",
+    title: "Taller lines in confirmation dialogs",
+    description:
+      "Slack sets a `confirm` dialog's text on 22.5px lines, so the dialog grows by half a pixel per line.",
+    before: "22px",
+    after: "22.5px",
+    note: "Block Kit Builder showed 22px on 6 December 2026 and 22.5px on 13 December 2026.",
+    prs: [pr(524)],
+  },
+  {
+    id: "2026-12-13-label-line-height",
+    date: "2026-12-13",
+    area: "input, checkboxes, radio_buttons",
+    kind: "visual",
+    title: "Taller lines in input labels, hints and checkbox and radio options",
+    description:
+      "Slack sets an `input` block's label and hint and each `checkboxes` and `radio_buttons` option on 22.5px lines, so forms grow by half a pixel per line.",
+    before: "22px",
+    after: "22.5px",
+    note: "Block Kit Builder showed 22px on 6 December 2026 and 22.5px on 13 December 2026.",
+    prs: [pr(524)],
+  },
+  {
     id: "2026-12-13-agent-pill-name",
     date: "2026-12-13",
     area: "plan, task_card",
