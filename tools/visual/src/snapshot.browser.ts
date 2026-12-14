@@ -289,6 +289,10 @@ describe("snapshot.js", () => {
         root.classList.add("p-bkb_preview__message");
         root.style.width = "520px";
       });
+      // The new width re-measures a data table's cells, and a cell that now overflows adds its
+      // Expand cell button a render later. Measured before that render, the live page had two
+      // buttons fewer than the replay (118 boxes against 126) in CI.
+      await settle(live);
       const before = await live.evaluate(allBoxes);
       const html = await snapshot(live);
       await live.setContent(html);

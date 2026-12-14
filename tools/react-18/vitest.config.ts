@@ -23,6 +23,8 @@ export default defineConfig({
   test: {
     root: "../../packages/block-kit",
     environment: "jsdom",
+    // The package's own setup, which unmounts what each test rendered.
+    setupFiles: ["./vitest.setup.ts"],
     // The build test checks tsdown's config, which doesn't depend on the React version.
     exclude: ["**/node_modules/**", "src/build.test.ts"],
     server: { deps: { inline: [/@testing-library\/react/] } },
