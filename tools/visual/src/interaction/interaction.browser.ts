@@ -1906,6 +1906,75 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  // Measured in the references captured in Block Kit Builder on 13 December 2026.
+  describe("input field metrics", () => {
+    const metrics = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const s = getComputedStyle(el);
+          return {
+            height: el.getBoundingClientRect().height,
+            padding: s.padding,
+            lineHeight: s.lineHeight,
+          };
+        });
+    const field = (element: Record<string, unknown>, hint?: string): Mount => ({
+      blocks: [
+        {
+          type: "input",
+          label: plain("Label"),
+          ...(hint ? { hint: plain(hint) } : {}),
+          element: { action_id: "f", ...element },
+        },
+      ],
+    });
+
+    // `catalog/input/plain-text-input`: Slack's small `c-input_text` pads 8px on every side.
+    it("pads a plain text input 8px on every side", async () => {
+      const page = await harness.open(field({ type: "plain_text_input" }));
+      expect(await metrics(page, ".sbk-text-input")).toEqual({
+        height: 28,
+        padding: "8px",
+        lineHeight: "18px",
+      });
+    });
+
+    // `catalog/input/datepicker`: 8px above and below the date, 28px beside it for the icons.
+    it("pads a date picker's field 8px above and below the date", async () => {
+      const page = await harness.open(field({ type: "datepicker", initial_date: "1990-04-28" }));
+      expect((await metrics(page, ".sbk-datepicker__input")).padding).toBe("8px 28px");
+    });
+
+    // `extra/input/text-inputs`: a hint is one 22.5px line, like the label above the field.
+    it("sets a hint on a 22.5px line", async () => {
+      const page = await harness.open(field({ type: "plain_text_input" }, "A hint"));
+      const hint = await metrics(page, ".sbk-input__hint");
+      expect({ height: hint.height, lineHeight: hint.lineHeight }).toEqual({
+        height: 22.5,
+        lineHeight: "22.5px",
+      });
+    });
+
+    // `extra/modal/dispatch-rich-text`: Slack's `c-button--medium` keeps the font's own line height.
+    it("keeps the modal footer buttons on the font's own line height", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Title"),
+          submit: plain("Submit"),
+          close: plain("Cancel"),
+          blocks: [{ type: "section", text: plain("Body") }],
+        },
+      });
+      const buttons = await page.$$eval(".sbk-modal__button", (els) =>
+        els.map((el) => getComputedStyle(el).lineHeight),
+      );
+      expect(buttons).toEqual(["normal", "normal"]);
+    });
+  });
+
   describe("invalid inputs", () => {
     const invalid: Mount = {
       errors: { text: "Required", select: "Required", date: "Required", time: "Required" },
