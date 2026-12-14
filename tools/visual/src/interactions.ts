@@ -75,7 +75,10 @@ export const INTERACTIONS: Record<string, Step[]> = {
     { hover: "menu-1" },
     { click: "menu-1" },
   ],
-  "catalog/card-and-carousel/carousel@scrolled": [{ click: "arrow-2" }],
+  // One press of the right arrow, 356px, by script: the Builder's Mobile preview's arrow takes
+  // focus but doesn't scroll (README, `@scrolled`), and a click and a script land on the same place
+  // on desktop. states.ts scrolls ours the same way.
+  "catalog/card-and-carousel/carousel@scrolled": [{ scroll: "scroller-1", left: 356 }],
   // The table's own More actions, in its header (not the message toolbar's `menu`), shown on hover.
   "catalog/table/basic-data-table@menu": [
     { hover: "column-1" },
