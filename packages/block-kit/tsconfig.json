@@ -7,5 +7,5 @@
     // apart from the main entry. Here that name is the source.
     "paths": { "@nkootstra/block-kit": ["./src/index.ts"] }
   },
-  "include": ["src", "build", "*.config.ts"]
+  "include": ["src", "build", "*.config.ts", "vitest.setup.ts"]
 }
