@@ -154,9 +154,10 @@ A reference is a fixture captured in one state (`names.ts`):
   table, a carousel), scrolled fully to the right.
 - **`@scrolled`:** a carousel scrolled as far as one press of its right arrow, 356px. In the
   Builder's Mobile preview the arrow takes focus but doesn't scroll (25 October 2026, again on 14
-  December 2026), so the capture step scrolls the gallery by script (`{ scroll: "scroller-1",
-  left: 356 }`) with the pointer off the preview, and compare.ts scrolls ours the same way. `references:check` refuses a `@scrolled…` reference whose scroll
-  containers are all at their start.
+  December 2026), so the capture step scrolls the gallery by script
+  (`{ scroll: "scroller-1", left: 356 }`) with the pointer off the preview, and compare.ts scrolls
+  ours the same way. `references:check` refuses a `@scrolled…` reference whose scroll containers
+  are all at their start.
 - A [behaviour probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
   (`@submit-short`).
 - **`+mobile`:** the Builder's Mobile preview; ours is rendered at that width.
