@@ -1495,6 +1495,16 @@ async ({
           );
       }
 
+      // Slack highlights a code block with Shiki, which gives up on a line after 20ms: the first
+      // render after the Builder loads a grammar ends slow lines early, each as one token, and can
+      // mark a later brace invalid (catalog/markdown/code, 14 December 2026). Every later render
+      // is complete, so render the payload again and capture that one.
+      if (preview()?.querySelector("pre.shiki")) {
+        await neutral();
+        await builder.load(swap(payload));
+        if (!adapter) await settled(undefined);
+      }
+
       // The Builder keeps an image hidden across payloads, the neutral one included: after
       // callout@hidden+mobile hid it, callout@hidden+mobile+dark's own click showed it again. No
       // payload hides an image, so one that loads hidden is an earlier item's; show it.

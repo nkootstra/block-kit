@@ -119,6 +119,16 @@ const REAL_BUILDER = `<!doctype html><html><body>
             });
             document.querySelector("#stage > div").append(toggle);
           }
+          // Like Slack's Shiki, which stops a slow line after 20ms, the first code block the page
+          // highlights is cut short; every later render of it is complete.
+          if (v.includes('"rich_text_preformatted"')) {
+            const pre = document.createElement("pre");
+            pre.className = "shiki";
+            pre.textContent = window.shikiWarm ? "warm" : "cold";
+            window.log.push("code " + pre.textContent);
+            window.shikiWarm = true;
+            document.querySelector("#stage > div").append(pre);
+          }
           if (v.includes('"contact_card"')) {
             const card = document.createElement("div");
             card.setAttribute("data-qa", "bk_contact_card_block");
@@ -183,6 +193,8 @@ const REAL_BUILDER = `<!doctype html><html><body>
     });
     window.snap = async () => {
       const p = document.querySelector(".p-bkb_preview__message, .p-bkb_preview_modal");
+      const code = p.querySelector("pre.shiki");
+      if (code) window.log.push("snap shows " + code.textContent);
       window.log.push("snap " + p.className + " " + p.style.width);
       return "<html></html>";
     };
@@ -294,6 +306,29 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
     expect(error).toBeUndefined();
     expect(log).toEqual(["snap p-bkb_preview__message 512px"]);
+  });
+
+  it("captures a code block as every render after the first highlights it", async () => {
+    const { error, log } = await runReal([
+      {
+        name: "catalog/rich-text/preformatted",
+        payload: {
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [{ type: "rich_text_preformatted", language: "javascript", elements: [] }],
+            },
+          ],
+        },
+      },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log.filter((l) => l.startsWith("snap") || l.startsWith("code"))).toEqual([
+      "code cold",
+      "code warm",
+      "snap shows warm",
+      "snap p-bkb_preview__message 512px",
+    ]);
   });
 
   it("waits for a contact card to finish looking up its member", async () => {
