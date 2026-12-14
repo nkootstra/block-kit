@@ -49,17 +49,6 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
-    id: "2026-12-14-code-block-highlighting",
-    date: "2026-12-14",
-    area: "code blocks",
-    kind: "visual",
-    title: "Code blocks are syntax-highlighted and numbered",
-    description:
-      "A code block that names its language, a Markdown fence or a `rich_text_preformatted` with `language`, colours its comments, strings, constants, names and punctuation, and numbers its lines in a gutter that stays put while the code scrolls sideways.",
-    note: "The first render after Block Kit Builder loads a language can leave slow lines uncoloured and mark a later brace invalid; every render after that is complete.",
-    prs: [pr(534)],
-  },
-  {
     id: "2026-12-13-multi-select-click-no-row",
     date: "2026-12-13",
     area: "multi-selects",
