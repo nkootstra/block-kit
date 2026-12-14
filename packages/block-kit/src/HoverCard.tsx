@@ -47,16 +47,27 @@ export interface HoverCardProps {
    * for a card that is only text; false for one with controls of its own, like the link card.
    */
   describes?: boolean;
+  /**
+   * Where the card sits along its anchor: centred on it (the default), or from its left edge, as
+   * Slack's message mention card is (extra/fidelity/rich-text-message-mention/default@hover-entity-1).
+   */
+  align?: "center" | "start";
 }
 
 /**
  * Slack's hover card (`elevation_3 sk_primary_background rounded-lg`): a card in the menu
- * background with the popover shadow, centred 12px above the element the pointer rests on, or
- * below it when there's no room above. Unlike a tooltip it follows only the pointer, stays open
+ * background with the popover shadow, 12px above the element the pointer rests on (centred on it,
+ * or from its left edge with `align="start"`), or below it when there's no room above. Unlike a tooltip it follows only the pointer, stays open
  * while the pointer moves into it, and never takes focus. Portalled to `<body>` in the layer menus
  * open in (`sbk-popover`) so scroll containers and `overflow: hidden` can't clip it.
  */
-export function HoverCard({ content, children, className, describes = true }: HoverCardProps) {
+export function HoverCard({
+  content,
+  children,
+  className,
+  describes = true,
+  align = "center",
+}: HoverCardProps) {
   const { theme } = useBlockKitConfig();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -85,10 +96,11 @@ export function HoverCard({ content, children, className, describes = true }: Ho
     // pixel, so a link at x=119.375 and 82.27px wide gets a card at 20, not 20.5
     // (catalog/card-and-carousel/card-image-and-text@hover-link-1+dark, message/mrkdwn@hover-link-1).
     const centre = Math.round(a.left) + Math.round(a.width / 2);
-    const left = Math.max(EDGE, Math.min(room, centre - c.width / 2));
+    const from = align === "start" ? Math.round(a.left) : centre - c.width / 2;
+    const left = Math.max(EDGE, Math.min(room, from));
     // Slack places its cards on whole pixels.
     setPosition({ top: Math.round(top), left: Math.round(left) });
-  }, [open]);
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;

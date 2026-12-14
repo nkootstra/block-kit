@@ -17,6 +17,13 @@
   padding: 16px;
 }
 
+/* An unresolved message mention's card: 340px wide with 12px padding
+   (extra/fidelity/rich-text-message-mention/default@hover-entity-1). */
+.sbk-hover-card--message {
+  width: 340px;
+  padding: 12px;
+}
+
 /* A link's card (`urlHoverCardContainer`, message/mrkdwn@hover-link-1): as wide as its content
    between 280px and 400px, a 28px heading row over the URL, 8px apart. */
 .sbk-link-card {
