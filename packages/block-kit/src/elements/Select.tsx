@@ -16,6 +16,7 @@ import { SectionAccessoryContext } from "./accessoryContext";
 import { DIALOG_TRIGGER_MAX, truncate } from "./truncate";
 import { matchesQuery } from "./matchesQuery";
 import { SelectDialog } from "./SelectDialog";
+import { SelectCheck } from "./SelectCheck";
 
 /**
  * One component renders every `*_select` element. The 5 data sources (static, external, users,
@@ -1015,24 +1016,7 @@ function SelectOption({
       onClick={onSelect}
       {...navProps}
     >
-      {check && (
-        <svg
-          className="sbk-select__check"
-          viewBox="0 0 16 22"
-          width="16"
-          height="22"
-          aria-hidden="true"
-        >
-          <path
-            d="M4.5 11.2 7 13.7l4.5-5.1"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {check && <SelectCheck />}
       <span className="sbk-select__option-label">
         {content !== undefined ? (
           content

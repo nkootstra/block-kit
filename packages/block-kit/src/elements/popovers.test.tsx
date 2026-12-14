@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import type { Json } from "../types";
@@ -7,6 +7,7 @@ import { Element } from "./Element";
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const option = (text: string) => ({ text: { type: "plain_text", text }, value: text });
@@ -92,6 +93,48 @@ describe("popovers", () => {
     const top = parseFloat(document.querySelector<HTMLElement>(POPUP)!.style.top);
     expect(top).toBeGreaterThanOrEqual(0);
     expect(top + 417).toBeLessThanOrEqual(500);
+  });
+
+  it("follows its control when the control grows", () => {
+    // Block Kit Builder (`contexts/multi_static_select/accessory@open-pick-option-1`): a pick adds
+    // a chip that makes the field 3.5px taller, and Slack's list moves down with the field's bottom.
+    const observers: { callback: () => void; targets: Element[] }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        targets: Element[] = [];
+        constructor(callback: () => void) {
+          observers.push({ callback, targets: this.targets });
+        }
+        observe(target: Element) {
+          this.targets.push(target);
+        }
+        disconnect() {}
+      },
+    );
+    let fieldHeight = 36;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.closest(POPUP)) return DOMRect.fromRect({ x: 0, y: 0, width: 200, height: 108 });
+      return DOMRect.fromRect({ x: 100, y: 200, width: 200, height: fieldHeight });
+    });
+    render(
+      <BlockKitProvider>
+        <Element element={cases[3]!.element} blockId="b" />
+      </BlockKitProvider>,
+    );
+    fireEvent.click(screen.getByRole("combobox"));
+    const layer = document.querySelector<HTMLElement>(POPUP)!;
+    // Slack's select list overlaps the field's bottom 4px.
+    expect(layer.style.top).toBe("232px");
+    fieldHeight = 39.5;
+    act(() => {
+      for (const o of observers) {
+        if (o.targets.some((t) => !t.closest(POPUP))) o.callback();
+      }
+    });
+    expect(layer.style.top).toBe("236px");
   });
 
   it("puts a calendar right-aligned to a fractional-width field on a whole pixel", () => {
