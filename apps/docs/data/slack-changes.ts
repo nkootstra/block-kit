@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-13-multi-select-click-no-row",
+    date: "2026-12-13",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "A clicked multi-select opens with no row highlighted again",
+    description:
+      "A multi-select's list opened by a click or by tabbing into it highlights no row and shows no Enter key, so Enter picks nothing until an arrow key highlights a row.",
+    before: "First row greyed, with an Enter key",
+    after: "No row highlighted until the first arrow key",
+    note: "This undoes the 2 December 2026 change: Block Kit Builder greyed the first row then and highlighted none on 13 and 14 December 2026. A section accessory's selection dialog is unchanged.",
+    prs: [pr(527)],
+  },
+  {
     id: "2026-12-13-confirm-line-height",
     date: "2026-12-13",
     area: "confirm",
