@@ -36,6 +36,15 @@ bun run compare
 
 Open `test-results/visual/index.html` for side-by-side reference / ours / diff images.
 
+Chromium snaps borders and glyphs to whole pixels from where each box lands, so the same layout
+can draw differently if the two roots start at different fractions of a pixel. A dialog Slack drew
+166.5px tall, for example, sits on a whole pixel in the reference, while ours is centred in our
+window and starts at .75. Before taking ours, the comparison moves our root by less than a pixel
+(`src/subpixel.ts`) so it starts at the same fraction as the reference's root. It only offsets the
+root: nothing is scaled, and nothing inside moves relative to it. A difference that remains is a
+real layout difference. Fixtures with an open menu or popover keep their own crop and aren't
+moved.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
