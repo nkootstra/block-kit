@@ -18,7 +18,7 @@
     "@fontsource/roboto-mono": "^5.3.1",
     "@nkootstra/block-kit": "workspace:*",
     "@pierre/diffs": "1.7.3",
-    "@slack/types": "^3.3.1",
+    "@slack/types": "^3.4.0",
     "@stylexjs/stylex": "0.19.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
