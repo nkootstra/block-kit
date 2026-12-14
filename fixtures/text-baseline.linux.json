@@ -55,70 +55,22 @@
   "catalog/actions/checkboxes@hover-checkbox-1+mobile": [],
   "catalog/actions/checkboxes@mobile": [],
   "catalog/actions/checkboxes@mobile+dark": [],
-  "catalog/actions/datepickers": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@focus-field-1+dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@focus-field-1+mobile": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@focus-field-1+mobile+dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@hover-field-1+dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@hover-field-1+mobile": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@hover-field-1+mobile+dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@mobile": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@mobile+dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@open": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@open+dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@open+mobile": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@open+mobile+dark": [
-    "y|04/28/1990|0",
-    "y|04/28/1990|1"
-  ],
-  "catalog/actions/datepickers@pick+mobile": [
-    "y|04/15/1990|0",
-    "y|04/28/1990|0"
-  ],
-  "catalog/actions/datepickers@pick+mobile+dark": [
-    "y|04/15/1990|0",
-    "y|04/28/1990|0"
-  ],
+  "catalog/actions/datepickers": [],
+  "catalog/actions/datepickers@dark": [],
+  "catalog/actions/datepickers@focus-field-1+dark": [],
+  "catalog/actions/datepickers@focus-field-1+mobile": [],
+  "catalog/actions/datepickers@focus-field-1+mobile+dark": [],
+  "catalog/actions/datepickers@hover-field-1+dark": [],
+  "catalog/actions/datepickers@hover-field-1+mobile": [],
+  "catalog/actions/datepickers@hover-field-1+mobile+dark": [],
+  "catalog/actions/datepickers@mobile": [],
+  "catalog/actions/datepickers@mobile+dark": [],
+  "catalog/actions/datepickers@open": [],
+  "catalog/actions/datepickers@open+dark": [],
+  "catalog/actions/datepickers@open+mobile": [],
+  "catalog/actions/datepickers@open+mobile+dark": [],
+  "catalog/actions/datepickers@pick+mobile": [],
+  "catalog/actions/datepickers@pick+mobile+dark": [],
   "catalog/actions/filtered-conversations-select": [],
   "catalog/actions/filtered-conversations-select@dark": [],
   "catalog/actions/filtered-conversations-select@mobile": [],
@@ -329,17 +281,7 @@
   "catalog/card-and-carousel/carousel@scrolled-end+mobile": [],
   "catalog/card-and-carousel/carousel@scrolled-end+mobile+dark": [],
   "catalog/card-and-carousel/carousel@scrolled+dark": [],
-  "catalog/card-and-carousel/carousel@scrolled+mobile": [
-    "y|Your App|0",
-    "y|APP|0",
-    "y|12:00 PM|0",
-    "y|Sample Card Title|0",
-    "y|This is a subtitle|0",
-    "y|Check out the latest updates to our project. We|0",
-    "y|shipped new features this week and fixed|0",
-    "y|several bugs reported by the team.|0",
-    "y|Action Button|0"
-  ],
+  "catalog/card-and-carousel/carousel@scrolled+mobile": [],
   "catalog/card-and-carousel/carousel@scrolled+mobile+dark": [],
   "catalog/condition/client-platforms": [],
   "catalog/condition/client-platforms@dark": [],
@@ -509,24 +451,12 @@
   "catalog/input/checkboxes@dark": [],
   "catalog/input/checkboxes@mobile": [],
   "catalog/input/checkboxes@mobile+dark": [],
-  "catalog/input/datepicker": [
-    "y|April 28th, 1990|0"
-  ],
-  "catalog/input/datepicker@dark": [
-    "y|April 28th, 1990|0"
-  ],
-  "catalog/input/datepicker@mobile": [
-    "y|April 28th, 1990|0"
-  ],
-  "catalog/input/datepicker@mobile+dark": [
-    "y|April 28th, 1990|0"
-  ],
-  "catalog/input/datepicker@open": [
-    "y|April 28th, 1990|0"
-  ],
-  "catalog/input/datepicker@open+dark": [
-    "y|April 28th, 1990|0"
-  ],
+  "catalog/input/datepicker": [],
+  "catalog/input/datepicker@dark": [],
+  "catalog/input/datepicker@mobile": [],
+  "catalog/input/datepicker@mobile+dark": [],
+  "catalog/input/datepicker@open": [],
+  "catalog/input/datepicker@open+dark": [],
   "catalog/input/dispatches-actions": [],
   "catalog/input/dispatches-actions@dark": [],
   "catalog/input/dispatches-actions@mobile": [],
@@ -634,21 +564,13 @@
   "catalog/rich-text/italic@mobile+dark": [],
   "catalog/rich-text/kitchen-sink": [],
   "catalog/rich-text/kitchen-sink@dark": [],
-  "catalog/rich-text/kitchen-sink@focus-copy-1": [
-    "x|Copy|0"
-  ],
-  "catalog/rich-text/kitchen-sink@focus-copy-1+dark": [
-    "x|Copy|0"
-  ],
+  "catalog/rich-text/kitchen-sink@focus-copy-1": [],
+  "catalog/rich-text/kitchen-sink@focus-copy-1+dark": [],
   "catalog/rich-text/kitchen-sink@focus-copy-1+mobile": [],
   "catalog/rich-text/kitchen-sink@focus-copy-1+mobile+dark": [],
   "catalog/rich-text/kitchen-sink@full": [],
-  "catalog/rich-text/kitchen-sink@hover-copy-1": [
-    "x|Copy|0"
-  ],
-  "catalog/rich-text/kitchen-sink@hover-copy-1+dark": [
-    "x|Copy|0"
-  ],
+  "catalog/rich-text/kitchen-sink@hover-copy-1": [],
+  "catalog/rich-text/kitchen-sink@hover-copy-1+dark": [],
   "catalog/rich-text/kitchen-sink@hover-copy-1+mobile": [],
   "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": [],
   "catalog/rich-text/kitchen-sink@mobile": [],
@@ -677,24 +599,12 @@
   "catalog/section/checkboxes@dark": [],
   "catalog/section/checkboxes@mobile": [],
   "catalog/section/checkboxes@mobile+dark": [],
-  "catalog/section/datepicker": [
-    "y|04/28/1990|0"
-  ],
-  "catalog/section/datepicker@dark": [
-    "y|04/28/1990|0"
-  ],
-  "catalog/section/datepicker@mobile": [
-    "y|04/28/1990|0"
-  ],
-  "catalog/section/datepicker@mobile+dark": [
-    "y|04/28/1990|0"
-  ],
-  "catalog/section/datepicker@open": [
-    "y|04/28/1990|0"
-  ],
-  "catalog/section/datepicker@open+dark": [
-    "y|04/28/1990|0"
-  ],
+  "catalog/section/datepicker": [],
+  "catalog/section/datepicker@dark": [],
+  "catalog/section/datepicker@mobile": [],
+  "catalog/section/datepicker@mobile+dark": [],
+  "catalog/section/datepicker@open": [],
+  "catalog/section/datepicker@open+dark": [],
   "catalog/section/image": [],
   "catalog/section/image@dark": [],
   "catalog/section/image@mobile": [],
@@ -952,42 +862,18 @@
   "contexts/conversations_select/modal-input@dark": [],
   "contexts/conversations_select/modal-input@open": [],
   "contexts/conversations_select/modal-input@open+dark": [],
-  "contexts/datepicker/accessory": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/accessory@dark": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/accessory@mobile": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/accessory@mobile+dark": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/accessory@open": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/accessory@open+dark": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/actions": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/actions@dark": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/actions@mobile": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/actions@mobile+dark": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/actions@open": [
-    "y|04/28/1990|0"
-  ],
-  "contexts/datepicker/actions@open+dark": [
-    "y|04/28/1990|0"
-  ],
+  "contexts/datepicker/accessory": [],
+  "contexts/datepicker/accessory@dark": [],
+  "contexts/datepicker/accessory@mobile": [],
+  "contexts/datepicker/accessory@mobile+dark": [],
+  "contexts/datepicker/accessory@open": [],
+  "contexts/datepicker/accessory@open+dark": [],
+  "contexts/datepicker/actions": [],
+  "contexts/datepicker/actions@dark": [],
+  "contexts/datepicker/actions@mobile": [],
+  "contexts/datepicker/actions@mobile+dark": [],
+  "contexts/datepicker/actions@open": [],
+  "contexts/datepicker/actions@open+dark": [],
   "contexts/datepicker/home": [],
   "contexts/datepicker/home@dark": [],
   "contexts/datepicker/home@open": [],
@@ -1434,24 +1320,12 @@
   "extra/fidelity/data-visualization/mixed@mobile+dark": [],
   "extra/fidelity/data-visualization/mixed@mobile+full": [],
   "extra/fidelity/data-visualization/mixed@scrolled-end+mobile": [],
-  "extra/fidelity/datepicker/empty": [
-    "y|Select a date|0"
-  ],
-  "extra/fidelity/datepicker/empty@dark": [
-    "y|Select a date|0"
-  ],
-  "extra/fidelity/datepicker/empty@mobile": [
-    "y|Select a date|0"
-  ],
-  "extra/fidelity/datepicker/empty@mobile+dark": [
-    "y|Select a date|0"
-  ],
-  "extra/fidelity/datepicker/empty@open": [
-    "y|Select a date|0"
-  ],
-  "extra/fidelity/datepicker/empty@open+dark": [
-    "y|Select a date|0"
-  ],
+  "extra/fidelity/datepicker/empty": [],
+  "extra/fidelity/datepicker/empty@dark": [],
+  "extra/fidelity/datepicker/empty@mobile": [],
+  "extra/fidelity/datepicker/empty@mobile+dark": [],
+  "extra/fidelity/datepicker/empty@open": [],
+  "extra/fidelity/datepicker/empty@open+dark": [],
   "extra/fidelity/datetimepicker/empty": [],
   "extra/fidelity/datetimepicker/empty@confirm": [],
   "extra/fidelity/datetimepicker/empty@confirm+dark": [],
@@ -1644,12 +1518,8 @@
   "extra/fidelity/multi-static-select/many-items@dark": [],
   "extra/fidelity/multi-static-select/many-items@mobile": [],
   "extra/fidelity/multi-static-select/many-items@mobile+dark": [],
-  "extra/fidelity/multi-static-select/many-items@open": [
-    "x|Enter|0"
-  ],
-  "extra/fidelity/multi-static-select/many-items@open+dark": [
-    "x|Enter|0"
-  ],
+  "extra/fidelity/multi-static-select/many-items@open": [],
+  "extra/fidelity/multi-static-select/many-items@open+dark": [],
   "extra/fidelity/multi-static-select/mixed": [],
   "extra/fidelity/multi-static-select/mixed@dark": [],
   "extra/fidelity/multi-static-select/mixed@mobile": [],
@@ -1795,19 +1665,13 @@
   "extra/fidelity/rich-text-citation/default@dark": [],
   "extra/fidelity/rich-text-citation/default@mobile": [],
   "extra/fidelity/rich-text-citation/default@mobile+dark": [],
-  "extra/fidelity/rich-text-date/mixed": [
-    "missing|10|0",
-    "extra|11|0"
-  ],
+  "extra/fidelity/rich-text-date/mixed": [],
   "extra/fidelity/rich-text-date/mixed@dark": [],
   "extra/fidelity/rich-text-date/mixed@focus-link-1": [],
   "extra/fidelity/rich-text-date/mixed@focus-link-1+dark": [],
   "extra/fidelity/rich-text-date/mixed@focus-link-1+mobile": [],
   "extra/fidelity/rich-text-date/mixed@focus-link-1+mobile+dark": [],
-  "extra/fidelity/rich-text-date/mixed@mobile": [
-    "missing|10 months ago|0",
-    "extra|11 months ago|0"
-  ],
+  "extra/fidelity/rich-text-date/mixed@mobile": [],
   "extra/fidelity/rich-text-date/mixed@mobile+dark": [],
   "extra/fidelity/rich-text-emoji/mixed": [],
   "extra/fidelity/rich-text-emoji/mixed@dark": [],
@@ -2013,6 +1877,10 @@
   "extra/fidelity/video/long-content@dark": [],
   "extra/fidelity/video/long-content@mobile": [],
   "extra/fidelity/video/long-content@mobile+dark": [],
+  "extra/fidelity/workflow-button/mixed": [
+    "extra|Run (primary)|0",
+    "extra|Run (danger)|0"
+  ],
   "extra/home/dashboard": [],
   "extra/home/dashboard@dark": [],
   "extra/home/dashboard@open": [],
@@ -2043,22 +1911,10 @@
   "extra/modal/alert@dark": [],
   "extra/modal/dispatch-rich-text": [],
   "extra/modal/dispatch-rich-text@dark": [],
-  "extra/modal/form": [
-    "y|Cancel|0",
-    "y|Create|0"
-  ],
-  "extra/modal/form@dark": [
-    "y|Cancel|0",
-    "y|Create|0"
-  ],
-  "extra/modal/form@open": [
-    "y|Cancel|0",
-    "y|Create|0"
-  ],
-  "extra/modal/form@open+dark": [
-    "y|Cancel|0",
-    "y|Create|0"
-  ],
+  "extra/modal/form": [],
+  "extra/modal/form@dark": [],
+  "extra/modal/form@open": [],
+  "extra/modal/form@open+dark": [],
   "extra/modal/optional-inputs": [],
   "extra/modal/optional-inputs@dark": [],
   "extra/modal/optional-inputs@open": [],
@@ -2122,30 +1978,14 @@
   "extra/payloads/overflow-url@mobile+dark": [],
   "extra/payloads/overflow-url@open": [],
   "extra/payloads/overflow-url@open+dark": [],
-  "extra/payloads/pickers": [
-    "y|04/28/1990|0"
-  ],
-  "extra/payloads/pickers@dark": [
-    "y|04/28/1990|0"
-  ],
-  "extra/payloads/pickers@mobile": [
-    "y|04/28/1990|0"
-  ],
-  "extra/payloads/pickers@mobile+dark": [
-    "y|04/28/1990|0"
-  ],
-  "extra/payloads/pickers@open": [
-    "y|04/28/1990|0"
-  ],
-  "extra/payloads/pickers@open+dark": [
-    "y|04/28/1990|0"
-  ],
-  "extra/payloads/pickers@pick+mobile": [
-    "y|04/28/1990|0"
-  ],
-  "extra/payloads/pickers@pick+mobile+dark": [
-    "y|04/28/1990|0"
-  ],
+  "extra/payloads/pickers": [],
+  "extra/payloads/pickers@dark": [],
+  "extra/payloads/pickers@mobile": [],
+  "extra/payloads/pickers@mobile+dark": [],
+  "extra/payloads/pickers@open": [],
+  "extra/payloads/pickers@open+dark": [],
+  "extra/payloads/pickers@pick+mobile": [],
+  "extra/payloads/pickers@pick+mobile+dark": [],
   "extra/payloads/selects": [],
   "extra/payloads/selects@change-single": [],
   "extra/payloads/selects@dark": [],
