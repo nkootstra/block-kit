@@ -1,8 +1,8 @@
-diff --git a/dist/cli/chunk-m7qwfq2x.js b/dist/cli/chunk-m7qwfq2x.js
-index c632c8757b20e0b43f1ba62f518963bec5db43e9..3710a710b4d831775217023186d630551dc640c8 100644
---- a/dist/cli/chunk-m7qwfq2x.js
-+++ b/dist/cli/chunk-m7qwfq2x.js
-@@ -2124,18 +2124,28 @@ var EDGE_DASHES = /^-+|-+$/gu;
+diff --git a/dist/cli/chunk-9f9vxbve.js b/dist/cli/chunk-9f9vxbve.js
+index a6037483a4544734bc88132dbd8e5b564873ff07..99edd8b2c96dcfba10752112b1647caba8f0bbaa 100644
+--- a/dist/cli/chunk-9f9vxbve.js
++++ b/dist/cli/chunk-9f9vxbve.js
+@@ -2110,20 +2110,30 @@ var EDGE_DASHES = /^-+|-+$/gu;
  var DESCRIPTION_MAX = 160;
  var DESCRIPTION_MIN = 110;
  var CHANGESET_HASH = /^(?<mark>\s*(?:[-*+]|\d+[.)])\s+)[0-9a-f]{7,40}:\s+/gmu;
@@ -13,21 +13,24 @@ index c632c8757b20e0b43f1ba62f518963bec5db43e9..3710a710b4d831775217023186d63055
  var WHITESPACE = /\s+/gu;
  var TRAILING_FRAGMENT = /[\s,;:.—–-]+$/u;
  var NON_PROSE = new Set(["code", "heading", "html", "thematicBreak"]);
- var releaseDescription = (body) => {
+ var releaseProse = (body) => {
 -  const tree = fromMarkdown(body.replaceAll(CHANGESET_HASH, "$<mark>"), {
 +  const notes = body.replaceAll(CHANGESET_HASH, "$<mark>").replaceAll(GENERATED_LINE, "").replaceAll(GENERATED_ATTRIBUTION, "").replaceAll(CONVENTIONAL_PREFIX, "$<mark>");
 +  const tree = fromMarkdown(notes, {
      extensions: [gfm()],
      mdastExtensions: [gfmFromMarkdown()]
    });
--  const text = tree.children.filter((node) => !NON_PROSE.has(node.type)).map((node) => mdastToString2(node, { includeHtml: false, includeImageAlt: false })).join(" ").replaceAll(WHITESPACE, " ").trim();
--  if (!text) {
+-  return tree.children.filter((node) => !NON_PROSE.has(node.type)).map((node) => mdastToString2(node, { includeHtml: false, includeImageAlt: false })).join(" ").replaceAll(WHITESPACE, " ").trim();
 +  const prose = (node) => mdastToString2(node, { includeHtml: false, includeImageAlt: false }).trim();
 +  const joined = tree.children.filter((node) => !NON_PROSE.has(node.type)).map((node) => node.type === "list" ? node.children.map(prose).filter(Boolean).join("; ") : prose(node)).filter(Boolean).reduce((text2, block) => text2 ? `${text2}${SENTENCE_END.test(text2) ? " " : "; "}${block}` : block, "").replaceAll(WHITESPACE, " ").trim();
-+  if (!joined) {
++  return joined && joined.charAt(0).toUpperCase() + joined.slice(1);
+ };
+-var releaseDescription = (text) => {
+-  if (!text) {
++var releaseDescription = (lede) => {
++  if (!lede) {
      return;
    }
-+  const lede = joined.charAt(0).toUpperCase() + joined.slice(1);
 +  // block-kit: a release with one or two changes says too little for a search
 +  // snippet (`blume audit` wants 110 columns), so name what was released.
 +  const text = stringWidth(lede) < DESCRIPTION_MIN ? `${lede.replace(TRAILING_FRAGMENT, "")}. A release of @nkootstra/block-kit, the React renderer that draws Slack Block Kit JSON the way Slack does.` : lede;
@@ -35,10 +38,10 @@ index c632c8757b20e0b43f1ba62f518963bec5db43e9..3710a710b4d831775217023186d63055
      return text;
    }
 diff --git a/src/components/layout/RootLayout.astro b/src/components/layout/RootLayout.astro
-index ff4d6e53a2c22f631c09534ce78ef7774f524164..991d52c9b79332960c41d572dd082f2127e2eed8 100644
+index 0f0d4a22d0626895c03f839e6be4d95e4b876619..9883d38168b12be51632e2ed683e8afb6ee0a9d2 100644
 --- a/src/components/layout/RootLayout.astro
 +++ b/src/components/layout/RootLayout.astro
-@@ -1290,6 +1290,11 @@ const localeRedirect = localeTargets
+@@ -1310,6 +1310,11 @@ const localeRedirect = localeTargets
            if (pre.querySelector("[data-blume-copy]")) {
              continue;
            }
