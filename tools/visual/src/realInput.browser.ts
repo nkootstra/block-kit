@@ -1607,7 +1607,7 @@ describe("capture.js real-input fixes from the Builder run", () => {
         observe: w.observe,
         adapter: w.adapter,
         settle: 0,
-        timeout: 1000,
+        timeout: 2000,
       }).then(
         () => (w.done = "ok"),
         (e: Error) => (w.done = String(e)),
@@ -1618,13 +1618,18 @@ describe("capture.js real-input fixes from the Builder run", () => {
         Object.defineProperty(document, "visibilityState", { value: s, configurable: true });
         document.dispatchEvent(new Event("visibilitychange"));
       }, state);
-    await page.waitForTimeout(300);
+    // Hidden only once the wait has started, and moved onto the button as soon as it's visible
+    // again: the visible time is a few round trips, far inside the 2000ms timeout even on a loaded
+    // machine, while the 3000ms hidden would exceed it if it counted. With fixed waits around it
+    // and a 1000ms timeout, a loaded run timed out (1 in 20).
+    const first = await page.evaluate(() =>
+      (window as unknown as Record<string, any>).sbkAwaitInstruction(undefined, 5000),
+    );
+    expect(first.instruction).toMatchObject({ do: "hover", target: "button-1" });
     await hide("hidden");
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
     await hide("visible");
-    await page.waitForTimeout(200);
-    const box = (await page.locator(".c-button").boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.move(first.instruction.x, first.instruction.y);
     await page.waitForFunction(() => (window as unknown as Record<string, any>).done);
     expect(await page.evaluate(() => (window as unknown as Record<string, any>).done)).toBe("ok");
     await page.close();
