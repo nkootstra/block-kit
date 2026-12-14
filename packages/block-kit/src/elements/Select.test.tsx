@@ -287,8 +287,9 @@ describe("<Select> multi-select keyboard focus", () => {
   it("opens its list when tabbed into in an input block, as a click does, as Slack's does", () => {
     renderIn(true);
     expect(screen.getByRole("listbox")).toBeTruthy();
-    // The first row is greyed with an Enter hint, as when a click opens it.
-    expect(document.querySelector("[data-typed]")).toBeTruthy();
+    // No row highlighted and no Enter key, as when a click opens it.
+    expect(document.querySelector("[data-active]")).toBeNull();
+    expect(screen.queryByText("Enter")).toBeNull();
   });
 
   it("stays closed when tabbed into outside an input block", () => {
@@ -1018,7 +1019,10 @@ describe("<Select> list states", () => {
     ).toBeNull();
   });
 
-  it("opens a clicked multi-select on its first row, greyed with an Enter key, as Slack does", () => {
+  // Block Kit Builder on 13 and 14 December 2026: a click opens the list with no row highlighted
+  // and no Enter key, so Enter picks nothing (`catalog/input/multi-static-select@open`,
+  // `extra/modal/required-multi-selects@fill-one-submit`). On 2 December it greyed the first row.
+  it("opens a clicked multi-select with no row highlighted, as Slack does", () => {
     render(
       <BlockKitProvider>
         <Select
@@ -1036,10 +1040,14 @@ describe("<Select> list states", () => {
     const control = screen.getByRole("combobox");
     // A pointer click (`detail` 1), not the button's Enter or Space.
     fireEvent.click(control, { detail: 1 });
-    const first = screen.getByText("Alpha").closest("[data-active]");
-    expect([Boolean(first), first?.hasAttribute("data-typed")]).toEqual([true, true]);
-    expect(screen.getByText("Enter")).toBeTruthy();
-    // The first arrow key turns it into the keyboard (blue) highlight, on the same row.
+    expect(document.querySelector("[data-active]")).toBeNull();
+    expect(screen.queryByText("Enter")).toBeNull();
+    fireEvent.keyDown(control, { key: "Enter" });
+    expect(screen.getAllByRole("option").map((o) => o.getAttribute("aria-selected"))).toEqual([
+      "false",
+      "false",
+    ]);
+    // The first arrow key highlights the first row in the keyboard (blue) highlight.
     fireEvent.keyDown(control, { key: "ArrowDown" });
     const alpha = screen.getByText("Alpha").closest("[data-active]");
     expect([Boolean(alpha), alpha?.hasAttribute("data-typed")]).toEqual([true, false]);
