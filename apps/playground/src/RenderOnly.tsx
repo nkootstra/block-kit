@@ -20,14 +20,15 @@ import { parsePayload } from "./payload";
  * captured with the Builder in dark mode (`<fixture>@dark`).
  */
 /**
- * The `slack_file` references show a file uploaded to the Builder's workspace (the block-kit logo,
- * 400,401 bytes). A reference's file URLs are redacted to this placeholder on import
- * (tools/visual/src/redact.ts, SLACK_FILE_PLACEHOLDER), the fixtures name it, and the comparison
- * serves fixtures/assets/slack-file.png for it to both sides, so they draw the same pixels. The
+ * The `slack_file` references show a file uploaded to the Builder's workspace: the beagle sample
+ * (fixtures/assets/samples/beagle.e3711bc4.jpg, 207,759 bytes). A reference's file URLs are
+ * redacted to this placeholder on import (tools/visual/src/redact.ts, SLACK_FILE_PLACEHOLDER), the
+ * fixtures name it, and the comparison serves the sample for it to both sides, so they draw the
+ * same pixels. The
  * render resolves it as an app would resolve a real file through `resolvers.slackFile`.
  */
 const SLACK_FILE_PLACEHOLDER = "https://files.slack.com/files-pri/T0000001-F0000001/file";
-const SLACK_FILE_SIZE = 400_401;
+const SLACK_FILE_SIZE = 207_759;
 /**
  * Block Kit Builder captions an image block's `image_url` with the size of the image it downloaded,
  * so the render gives the sizes of the sample images (fixtures/assets/samples/; a sample's name

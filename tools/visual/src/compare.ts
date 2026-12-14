@@ -317,13 +317,15 @@ await routeSamples(context);
 
 // A Slack file in a reference is redacted to SLACK_FILE_PLACEHOLDER (redact.ts), whichever of the
 // file's URLs Slack used (the original or a thumbnail). Serve both sides the committed copy of the
-// file the Builder showed, so they draw the same pixels; the playground's `slackFile` resolver
-// returns the same placeholder URL.
-const slackFile = await Bun.file(join(FIXTURES, "assets/slack-file.png")).arrayBuffer();
+// file the Builder showed (the beagle sample), so they draw the same pixels; the playground's
+// `slackFile` resolver returns the same placeholder URL.
+const slackFile = await Bun.file(
+  join(FIXTURES, "assets/samples/beagle.e3711bc4.jpg"),
+).arrayBuffer();
 await context.route(SLACK_FILE_PLACEHOLDER, (route) =>
   route.fulfill({
     body: Buffer.from(slackFile),
-    headers: { "content-type": "image/png", "access-control-allow-origin": "*" },
+    headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
   }),
 );
 
