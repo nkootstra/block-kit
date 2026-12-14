@@ -78,6 +78,7 @@ import { followResizedBars } from "./followBars";
 import { LAUNCH_OPTIONS } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
+import { sameCaptureRun } from "./sameCaptureRun";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor } from "./layout";
 import { pad, parseRgb, type Rgb } from "./pad";
@@ -539,15 +540,22 @@ for (const name of names) {
   if (parsed.interaction && held.has(`${parsed.fixture}@${parsed.interaction}`))
     url.searchParams.set("hold", "");
   // A pick shows its value, not the list: the list it picked from is the one the fixture's @open
-  // reference, captured in the same run, shows (filtered-conversations-select@pick picks by
-  // position).
+  // reference shows (filtered-conversations-select@pick picks by position), when the two were
+  // captured in the same run. One recaptured on its own later may list the workspace differently.
   let listed = directoryOrder(await refPage.evaluate(listedRows));
   const openSibling = join(FIXTURES, `${parsed.fixture}@open.reference.html`);
   if (listed.length === 0 && parsed.interaction === "pick" && existsSync(openSibling)) {
-    const listPage = await context.newPage();
-    await listPage.setContent(await Bun.file(openSibling).text());
-    listed = directoryOrder(await listPage.evaluate(listedRows));
-    await listPage.close();
+    const openHtml = await Bun.file(openSibling).text();
+    if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
+      const listPage = await context.newPage();
+      await listPage.setContent(openHtml);
+      listed = directoryOrder(await listPage.evaluate(listedRows));
+      await listPage.close();
+    } else {
+      console.warn(
+        `  ${name}: ${parsed.fixture}@open was captured in another run; its list is left out`,
+      );
+    }
   }
   if (listed.length > 0) url.searchParams.set("directory", listed.join(","));
   const room = roomFor(layers);
