@@ -33,6 +33,14 @@ describe("referenceClock", () => {
     ).toBe("2026-12-13T21:02:01.169Z");
   });
 
+  it("keeps the capture time when the time shown is two minutes before it", () => {
+    // A pick comes seconds before the snapshot: 10:00 PM at a 10:02 PM capture is a time Slack
+    // filled in some other way (rounded down to a step, say), which the comparison must see.
+    expect(
+      referenceClock(timeField("10:00 PM"), new Date("2026-12-13T21:02:01.169Z")).toISOString(),
+    ).toBe("2026-12-13T21:02:01.169Z");
+  });
+
   it("reads the minute Slack filled in for the recaptured @pick+mobile reference", async () => {
     const html = await Bun.file(
       join(

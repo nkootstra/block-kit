@@ -302,16 +302,16 @@ to the preview):
   message, that holds both sides' message and popovers (`layout.ts`), and moves our message away
   from the window's edge so our popover isn't pushed inward. A popover a few pixels off shows as a
   diff instead of shifting the whole image. The text check reads the popover's text too. Slack's
-  calendar marks the capture day as today, so `compare.ts` renders ours with the page's clock set
-  to that day (the `--is_today` date's `data-value`), not the day the comparison runs. A
-  datetimepicker fills in the time of day when a date is picked, so a reference with one gets the
-  capture time (the meta's `capturedAt`) instead. Slack reads its clock at the pick, a few seconds
-  before the snapshot, so when the time field shows one of the five minutes before the capture's,
-  ours reads the last moment of that minute (`clock.ts`). Ours shows it in Europe/Amsterdam, where
-  the references were captured. `normalize.ts` pins
-  every unresolved mention's placeholder bar to 120px and keeps the width Slack drew it at in
-  `data-sbk-live-width`; a tooltip Slack placed over the hovered mention against those widths is
-  moved as far as pinning moved the mention, onto another line if need be (`followBars.ts`).
+  calendar marks the capture day as today, so `compare.ts` renders ours with the page's clock set to
+  that day (the `--is_today` date's `data-value`), not the day the comparison runs. A datetimepicker
+  fills in the time of day when a date is picked, so a reference with one gets the capture time (the
+  meta's `capturedAt`) instead. Slack reads its clock at the pick, a few seconds before the
+  snapshot, so when the time field shows the minute before the capture's, ours reads the last moment
+  of that minute (`clock.ts`). Ours shows it in Europe/Amsterdam, where the references were
+  captured. `normalize.ts` pins every unresolved mention's placeholder bar to 120px and keeps the
+  width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
+  against those widths is moved as far as pinning moved the mention, onto another line if need be
+  (`followBars.ts`).
 - A **dialog** (a confirm dialog, the multi-select dialog) is centred in the window, so its position
   says nothing; it's compared on its own, against ours (`.sbk-confirm`, `.sbk-select-dialog`). A
   popover open over a dialog (the multi-select dialog's list) is moved into the dialog's layer at
