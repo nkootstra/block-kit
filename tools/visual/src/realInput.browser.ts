@@ -193,6 +193,17 @@ async function capture(
   return { page, output, seen };
 }
 
+/** Makes the stand-in's Deny button open a confirm dialog, as a button with a confirm does. */
+const confirmOnDeny = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    document.querySelector(".c-button--danger")!.addEventListener("click", () => {
+      const portal = document.createElement("div");
+      portal.className = "ReactModalPortal";
+      portal.innerHTML = '<div role="alertdialog">Are you sure?</div>';
+      document.body.append(portal);
+    });
+  });
+
 const meta = (html: string) => JSON.parse(metaJson(html) ?? "{}");
 /** The inlined style of the frozen element with the given data-ref. */
 const frozenStyle = (html: string, ref: string) =>
@@ -418,13 +429,70 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
   // `extra/fidelity/icon-button/mixed@confirm`: the confirm is on the second icon button, while
   // the scripted `@confirm` presses the first button it finds and then waits for a person.
   it("performs the steps of an interaction capture.js would otherwise script", async () => {
-    const { page, seen } = await capture(BUILDER, [
-      { name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-2" }] },
-    ]);
+    const { page, seen } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-2" }] }],
+      {},
+      confirmOnDeny,
+    );
     expect(seen.map((s) => [s.do, s.target])).toEqual([
       ["click", "button-2"],
       ["move-away", "preview"],
     ]);
+    await page.close();
+  });
+
+  it("fails an item whose steps don't open the dialog its name says", async () => {
+    // Approve opens nothing: an @confirm reference without its dialog would be wrong.
+    const items = [
+      { name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-1" }] },
+    ];
+    await expect(capture(BUILDER, items, { lookup: 300 }, confirmOnDeny)).rejects.toThrow(
+      "catalog/actions/colours@confirm: its steps don't open the dialog its @confirm name says",
+    );
+  });
+
+  it("presses a key once the open list stops redrawing", async () => {
+    // Slack's multi-select keeps its list open after a pick and redraws it for a moment; an Escape
+    // pressed then is lost and the list stays open (catalog/input/multi-users-select@pick).
+    const { page, output } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: "option-2" }, { key: "Escape" }],
+        },
+      ],
+      {},
+      (p) =>
+        p.evaluate(() => {
+          let redrawing = false;
+          document.addEventListener(
+            "mousedown",
+            (e) => {
+              const option = (e.target as Element).closest('[role="option"]');
+              if (!option) return;
+              e.stopImmediatePropagation();
+              option.setAttribute("aria-selected", "true");
+              redrawing = true;
+              let n = 0;
+              const redraw = setInterval(() => {
+                option.setAttribute("data-redraw", String(++n));
+                if (n < 12) return;
+                clearInterval(redraw);
+                redrawing = false;
+              }, 30);
+            },
+            true,
+          );
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !redrawing)
+              document.querySelector(".ReactModalPortal")?.remove();
+          });
+        }),
+    );
+    expect(output.references["catalog/actions/colours@pick"]).not.toContain('role="listbox"');
     await page.close();
   });
 

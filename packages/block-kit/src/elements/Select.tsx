@@ -448,8 +448,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       await selectItem(optionToItem(option));
       // After Enter picks an option, Slack's multi-select list stays open with no row highlighted;
       // the next arrow key starts again from the first (contexts/multi_static_select/modal-input).
-      // From the typed highlight, a multi-select field's list closes instead (Block Kit Builder,
-      // `extra/modal/required-multi-selects@fill-one-submit`).
+      // From the typed highlight, which a keyboard open still gives a typed field, its list closes
+      // instead, as Slack's did when a click gave it (Block Kit Builder, 2 December 2026).
       if (multi) {
         if (fieldTyped && combo.typed) combo.setOpen(false);
         else combo.clearHighlight();

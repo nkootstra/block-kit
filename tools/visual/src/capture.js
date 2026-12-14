@@ -1177,6 +1177,23 @@ async ({
     const key = parts.at(-1) === "Space" ? " " : parts.at(-1);
     return { key, shiftKey: parts.includes("Shift"), altKey: parts.includes("Alt") };
   };
+  // A key goes to the page once the preview and its open layers stop changing: Slack redraws a
+  // multi-select's list for a moment after a pick, and an Escape pressed then left the list open
+  // in 4 captures of 4; waiting first, 10 of 10 closed (catalog/input/multi-users-select@pick and
+  // two more @pick fixtures, Block Kit Builder, 14 December 2026).
+  const QUIET_MS = 300;
+  const quiet = async () => {
+    const now = () =>
+      [preview(), ...doc.querySelectorAll(LAYERS)].map((el) => el?.innerHTML ?? "").join("\n");
+    let html = now();
+    let since = performance.now();
+    for (const t0 = since; performance.now() - since < Math.min(QUIET_MS, settle || 1);) {
+      if (performance.now() - t0 >= lookup) return;
+      await sleep(50);
+      const next = now();
+      if (next !== html) [html, since] = [next, performance.now()];
+    }
+  };
   const runStep = async (name, step, i, count) => {
     const where = { name, step: i + 1, of: count };
     if (step.wait !== undefined) return sleep(step.wait);
@@ -1194,6 +1211,7 @@ async ({
     }
     if (step.key !== undefined) {
       const { key, ...modifiers } = keyOf(step.key);
+      await quiet();
       const since = trusted.length;
       if (!real) {
         const at = doc.activeElement ?? doc.body;
@@ -1709,6 +1727,13 @@ async ({
           hovered = await runStep(name, step, i, item.steps.length);
           await sleep(Math.min(400, settle || 1));
         }
+        // Steps standing in for a scripted @open, @confirm or @dialog must open what the name
+        // says, or the reference would show the message without it and only compare would notice.
+        if (OPENERS[want.interaction] && !(await found(() => opened(want.interaction))))
+          throw new Error(
+            `${name}: its steps don't open the ${want.interaction === "open" ? "list" : "dialog"} ` +
+              `its @${want.interaction} name says`,
+          );
         const last = item.steps.at(-1);
         if (hovered && last && "hover" in last) {
           const el = hovered;
