@@ -121,6 +121,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
   ],
   "input hints": [{ components: ["input"], states: ["default"], facts: ["styles"], themes: BOTH }],
+  "input field metrics": [
+    {
+      components: ["input", "plain_text_input", "datepicker", "modal-frame"],
+      states: ["default"],
+      facts: ["styles"],
+    },
+  ],
   "invalid inputs": [
     { components: TEXT_INPUTS, states: ["validation-error"], facts: ["styles"], themes: BOTH },
   ],
