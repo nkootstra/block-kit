@@ -1082,6 +1082,63 @@ describe("capture.js reading Actions Preview", () => {
     await page.close();
   });
 
+  it("ignores the earlier payload when Actions Preview blanks and shows it again", async () => {
+    const page = await browser.newPage();
+    await page.setContent(TABS);
+    await page.addScriptTag({
+      content: `window.capture = ${CAPTURE}; window.observe = ${OBSERVE};`,
+    });
+    const actions = await page.evaluate(async () => {
+      const w = window as unknown as Record<string, any>;
+      // The previous item's payload, in place before this item starts.
+      document.getElementById("pick")!.click();
+      await new Promise((r) => setTimeout(r, 400));
+      // Two controls that send nothing: one blanks the pane to "{}", the other shows what it held
+      // again, as a pane drawn afresh does. Neither is this item's action.
+      const pane = document.getElementById("pane") as unknown as {
+        CodeMirror: { getValue: () => string };
+      };
+      const read = pane.CodeMirror.getValue;
+      let blank = false;
+      pane.CodeMirror.getValue = () => (blank ? "{}" : read());
+      const preview = document.querySelector(".p-bkb_preview__message")!;
+      for (const [label, value] of [
+        ["Blank", true],
+        ["Again", false],
+      ] as const) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => (blank = value));
+        preview.append(button);
+      }
+      await w.capture({
+        items: [
+          {
+            name: "catalog/actions/button@blank",
+            payload: {},
+            probe: {
+              steps: [
+                { click: { role: "button", name: "Blank" } },
+                { click: { role: "button", name: "Again" } },
+              ],
+            },
+          },
+        ],
+        snap: async () => "",
+        observe: w.observe,
+        adapter: w.adapter,
+        settle: 0,
+        real: false,
+      });
+      return w.sbkCaptureOutput.behaviour["catalog/actions/button@blank"].observations.map(
+        (o: { action: unknown }) => o.action,
+      );
+    });
+    expect(actions).toEqual([undefined, null, null]);
+    await page.close();
+  });
+
   it("never lets a link or a url button open a tab, and restores window.open after", async () => {
     const popups: string[] = [];
     // Real clicks: a scripted one opens no tab anyway.
