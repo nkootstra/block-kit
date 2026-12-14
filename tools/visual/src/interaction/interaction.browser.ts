@@ -1003,6 +1003,33 @@ describe.each(engines)("%s", (engine) => {
   });
 
   describe("multi-select section accessory", () => {
+    // `catalog/section/multi-conversations-select@focus-field-1`, captured 14 December 2026: the
+    // keyboard-focused button keeps its 4px corners under the ring, its border transparent (8px
+    // until December 2026, as Slack's other buttons).
+    it("keeps the focused button's 4px corners, as Slack's outline buttons now do", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_conversations_select",
+              action_id: "m",
+              placeholder: plain("Select conversations"),
+            },
+          },
+        ],
+      });
+      const control = ".sbk-section__accessory .sbk-select__control";
+      await tabTo(page, control);
+      await settle(page);
+      const focused = await page.$eval(control, (el) => {
+        const s = getComputedStyle(el);
+        return [s.borderTopLeftRadius, s.borderTopColor];
+      });
+      expect(focused).toEqual(["4px", "rgba(0, 0, 0, 0)"]);
+    });
+
     // Captured in Block Kit Builder (`catalog/section/multi-static-select@dialog`): a 520 x 208
     // dialog with a 68px header, the field 14px below it (468 x 36, 8px corners), and a 76px
     // footer of 36px modal buttons.
