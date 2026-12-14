@@ -12,13 +12,13 @@
     "test:browser": "astro build && bun test ./src/compare.browser.ts"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.9",
+    "@astrojs/react": "7.1.10",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource/lato": "^5.3.1",
     "@nkootstra/block-kit": "workspace:*",
-    "@slack/types": "^3.3.1",
-    "astro": "7.4.14",
+    "@slack/types": "^3.4.0",
+    "astro": "7.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.6"

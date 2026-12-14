@@ -1042,8 +1042,22 @@ describe("capture.js reading Actions Preview", () => {
     });
     const actions = await page.evaluate(async () => {
       const w = window as unknown as Record<string, any>;
-      // The previous item's payload lands well after this item started (300ms after the click).
-      setTimeout(() => document.getElementById("pick")!.click(), 600);
+      // The previous item's click, on the item's first read of Actions Preview: its payload lands
+      // 300ms later, after this item started and while it settles (500ms between reads). A timer
+      // from the start raced the setup: clicked too late, the payload landed after the settle.
+      const pane = document.getElementById("pane") as unknown as {
+        CodeMirror: { getValue: () => string };
+      };
+      const read = pane.CodeMirror.getValue;
+      let clicked = false;
+      pane.CodeMirror.getValue = () => {
+        const text = read();
+        if (!clicked && text === "{}") {
+          clicked = true;
+          document.getElementById("pick")!.click();
+        }
+        return text;
+      };
       const output = await w.capture({
         items: [
           {
