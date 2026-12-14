@@ -26,7 +26,8 @@
 /* Slack sets hints inline inside a body-text line box, so they sit flush under the element and the
    13px text rides on a 22px line. */
 .sbk-input__hint {
-  font: 400 15px / 22px var(--sbk-font);
+  /* On `c-label`'s 22.5px lines since December 2026 (22px before). */
+  font: 400 15px / 22.5px var(--sbk-font);
 }
 
 .sbk-input__hint-text {

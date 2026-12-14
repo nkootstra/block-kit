@@ -66,9 +66,9 @@ export const slackChanges: SlackChange[] = [
     date: "2026-12-13",
     area: "input, checkboxes, radio_buttons",
     kind: "visual",
-    title: "Taller lines in input labels and checkbox and radio options",
+    title: "Taller lines in input labels, hints and checkbox and radio options",
     description:
-      "Slack sets an `input` block's label and each `checkboxes` and `radio_buttons` option on 22.5px lines, so forms grow by half a pixel per line.",
+      "Slack sets an `input` block's label and hint and each `checkboxes` and `radio_buttons` option on 22.5px lines, so forms grow by half a pixel per line.",
     before: "22px",
     after: "22.5px",
     note: "Block Kit Builder showed 22px on 6 December 2026 and 22.5px on 13 December 2026.",
