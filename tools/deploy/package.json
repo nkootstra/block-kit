@@ -4,7 +4,7 @@
   "private": true,
   "description": "Wrangler for the deploy and preview jobs, outside the workspaces so nothing else installs it",
   "devDependencies": {
-    "wrangler": "4.171.1"
+    "wrangler": "4.173.1"
   },
   "overrides": {
     "sharp": "0.35.6"
