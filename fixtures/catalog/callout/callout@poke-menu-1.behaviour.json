@@ -19,15 +19,9 @@
   "observations": [
     {
       "focus": null,
-      "layers": [
-        {
-          "kind": "popover",
-          "role": null,
-          "scrollTop": 0
-        }
-      ],
+      "layers": [],
       "activeOption": null,
-      "tooltip": "A sample landscape image",
+      "tooltip": null,
       "busy": false,
       "controls": {
         "expand-1": {

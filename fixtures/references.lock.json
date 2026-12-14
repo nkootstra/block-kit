@@ -906,77 +906,77 @@
   },
   "catalog/callout/callout": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "57fb82808c24d3ef8ec5d889612762e73c33ffe33e2661281538478ef45c7d25",
+    "reference": "9104d6e6d1ca457d060dc2306ce0990452f08e52b23b4c9242e9b1773ff5b04d",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "41a071584dae309e7455133279063389c732228dc04b1f06118d0d258c58250d",
+    "reference": "b5cff4f2b835183e5e6b8588c1beee3eedc64f6c0dd8ddb88f1ee62e0de90f8a",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@focus-menu-1": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "cc103060ce06dbb542238108d217964f1068e5749e7e9283c9c2cd58bb30924d",
+    "reference": "6015f0cdc104f689a65e8c119cd9e21610fcdd9f7c02df2b79e8b660777aab8d",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@focus-menu-1+dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "0042a196997157c70472848198a4650714b3b52d294ca880baa324abe0c696bd",
+    "reference": "e2d084223342a3e0bfc903d9410a71538a7cbacf37f3a0000009d33a9da15cd0",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@focus-menu-1+mobile": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "b88a5a27086d62abb6fe8b5205379863428a447851173ebab84ae7956cd251f9",
+    "reference": "91c9c205b0541f4d0b46c64833d59409d8c3b0ca4c48dd2e4e3988d146de9d36",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@focus-menu-1+mobile+dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "af1d0aafbd8d0b6fc45433d46a100010d44c1ade175115eb3837d31f95c9f1ba",
+    "reference": "f979328160aaf5ff2ae42b6c20802b2cac09d3a5fba410cc059484d6414ed8da",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@hidden+dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "fedf6f44d34c177e98b388239b79f393cac77d39e50d2a261b3d892f86237e5d",
+    "reference": "f6282cf0a9c5c5c1770b6189d27061398081f140656177b434053e8509c3430b",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@hidden+mobile": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "abaff8edd1b12130f3dff8520b078ac7c164c330f3e34ed622f75b83691d53c5",
-    "captured": "2026-12-06"
+    "reference": "f5c8e4678e814a043cd3ed61b5c7fbe9c05d2382b6fb6a171f70dc3528c41032",
+    "captured": "2026-12-14"
   },
   "catalog/callout/callout@hidden+mobile+dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "67a512a87aaee6d52508797b44ed0944ba95e4698d1b06a2365267f14657dc95",
+    "reference": "65fdc244d9ba3f74927c108b61033ee41911853eef6d4952a0f358324c89b118",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@hover-menu-1+dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "642de23fa27f0866233e541e10e614fc8ad19a23bda460b6e15a3d74b3a218b7",
-    "captured": "2026-12-13"
+    "reference": "53e8f416328bc4da558a8974792eab7e0fa0371efaeda1d22fe76cb2d0996c82",
+    "captured": "2026-12-14"
   },
   "catalog/callout/callout@hover-menu-1+mobile": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "db4370d4445f2e4e2db1ba0c43e5a7dd7637f483bee3581f8b73f3088289248f",
+    "reference": "b3a7a944ece86a6ae21bcb48a24987dd5cc7afd36b625c4429f1be93149cf9ae",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@menu+mobile": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "ed327c576883b9d060ed1e3f6527a860ce235fea566932bdd56c2223b81fb099",
+    "reference": "3af62c52e283f511efedce2b14f0c47989f00483bae89e1d0cf831b39c4aa373",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@menu+mobile+dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "b52a031a68ef5460e03ef6a52418b224f71c4cbd8066714b71b05197c3634352",
+    "reference": "3bd093464a3518019172c5c4f30c148eb7af0d3cf919c0ed70ec501c442fa27f",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@mobile": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "4a4fa4a23671a08ab1f09200f4c15edc0e9eceae1fbdbe6d8fccea9fa074f028",
+    "reference": "651b0c6df9669ea4f44b36cc43e193057e1a80e35fb12f12f3fb82b12e5e7a51",
     "captured": "2026-12-14"
   },
   "catalog/callout/callout@mobile+dark": {
     "payload": "e96a4d26bf9e12de2b3416fd5d6ae12669857d0af888b1d724f5d5754c60690b",
-    "reference": "74d86352f69a0a622f59f52989015759ef8ded5d300fdfed8cfcd706fbf42fcc",
+    "reference": "1ea4f024c5424440f0ff8a4f3da18ffae25a2584b3266d19dfebd5f64f1d762b",
     "captured": "2026-12-14"
   },
   "catalog/card-and-carousel/card": {
@@ -2181,8 +2181,8 @@
   },
   "catalog/image/no-title@hidden": {
     "payload": "9b5d9a9169860b29184f6beada1a984d98b1ab39637a1273d2c99b73fd7b644b",
-    "reference": "d3cca3b518297c35a710bac0f8e4639ee40912b0d8f5c6111f49b24c45b5c80f",
-    "captured": "2026-12-13"
+    "reference": "17642f9fbbc667c3991153460cc76e579435741efefa9e05fe6762c9595a7011",
+    "captured": "2026-12-14"
   },
   "catalog/image/no-title@mobile": {
     "payload": "9b5d9a9169860b29184f6beada1a984d98b1ab39637a1273d2c99b73fd7b644b",
@@ -2226,8 +2226,8 @@
   },
   "catalog/image/title@hidden": {
     "payload": "4fcd8b354d2cc4b8ccbbd8a1053722549923320f786e99cc05db3ae34135f16f",
-    "reference": "89e2a54660c372b5e1ac17b8d0e1ecacc663b3e3b3f29e4ff57d828ed64f8860",
-    "captured": "2026-12-13"
+    "reference": "bce48cc193e8193b3290c30ec9cf0f306996e299b76dc64e03c970ab8cd088d9",
+    "captured": "2026-12-14"
   },
   "catalog/image/title@mobile": {
     "payload": "4fcd8b354d2cc4b8ccbbd8a1053722549923320f786e99cc05db3ae34135f16f",
