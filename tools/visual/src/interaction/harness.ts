@@ -30,9 +30,10 @@ export type Engine = keyof typeof ENGINES;
 
 let assets: Promise<[string, string]> | undefined;
 /** The library, React and the fonts in one script and one stylesheet, built once per process. */
-function pageAssets() {
+export function pageAssets() {
   assets ??= Promise.all([
-    bundle(join(import.meta.dir, "page.tsx"), PACKAGE),
+    // Interaction needs no syntax highlighting: Shiki's grammars would make the script 9.8 MB.
+    bundle(join(import.meta.dir, "page.tsx"), PACKAGE, { grammars: false }),
     bundle(join(import.meta.dir, "../render/page.css"), PACKAGE).then(inlineFonts),
   ]);
   return assets;
