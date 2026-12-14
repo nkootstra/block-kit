@@ -80,6 +80,7 @@ import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor } from "./layout";
+import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
 import { type Image, loadImage, routeSamples } from "./samples";
@@ -548,8 +549,7 @@ for (const name of names) {
   try {
     await page.goto(url.href, { waitUntil: "load" });
     await page.addStyleTag({ content: fontFaces + SCROLLBAR_CSS });
-    if (pageBackground)
-      await page.addStyleTag({ content: `html,body{background:${pageBackground}}` });
+    await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)
       await page.addStyleTag({
