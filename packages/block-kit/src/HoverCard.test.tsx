@@ -166,6 +166,46 @@ describe("<HoverCard>", () => {
     expect(slug.getAttribute("aria-describedby")).toBe(card()?.id);
   });
 
+  it("places a message mention's card from the mention's left edge, as Slack does", () => {
+    // extra/fidelity/rich-text-message-mention/default@hover-entity-1: Slack's card at x 72 over
+    // a mention at x 71.78. Centred, it would sit at 37px here.
+    const rect = (x: number, y: number, width: number, height: number) =>
+      ({ x, y, left: x, top: y, width, height, right: x + width, bottom: y + height }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("sbk-hover-card")
+        ? rect(0, 0, 340, 91.5)
+        : rect(141.78125, 103.5, 129.265625, 20);
+    });
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(512);
+    render(
+      <Message
+        blocks={[
+          {
+            type: "rich_text",
+            elements: [
+              {
+                type: "rich_text_section",
+                elements: [
+                  {
+                    type: "message_mention",
+                    channel_id: "C0123456789",
+                    message_ts: "1767261600.000100",
+                  },
+                ],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    fireEvent.mouseEnter(screen.getByText("Private message").closest(".sbk-rich-text__slug")!);
+    act(() => vi.advanceTimersByTime(300));
+    expect((card()!.parentElement as HTMLElement).style.left).toBe("142px");
+    vi.restoreAllMocks();
+  });
+
   it("shows a mrkdwn link's URL with buttons to open and copy it", () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
