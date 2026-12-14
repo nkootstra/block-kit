@@ -340,8 +340,9 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   listed in `src/interactions.ts` (`<fixture>@<interaction>` with a probe's steps, controls named
   by address) is performed the same way, in every theme and width. A step names a member or channel
   by the placeholder import.ts redacts it to (`User One`, `channel-one`), which `capture.js` finds
-  by ranking the Slack IDs the run has shown as redaction does, and a calendar day relative to the
-  day it runs (`today+1`). One that isn't listed is asked
+  by ranking the Slack IDs the run's options and picked tokens have shown, as redaction does (a
+  mention elsewhere on the page doesn't count), and a calendar day relative to the day it runs
+  (`today+1`). One that isn't listed is asked
   for at the terminal (do it in the window, press Enter); without a terminal the run stops. Add
   its steps to `interactions.ts` instead, to the same state `src/states.ts` replays on ours.
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
