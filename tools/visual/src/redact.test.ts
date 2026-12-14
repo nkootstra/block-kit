@@ -236,6 +236,36 @@ describe("redact, on the widths frozen around a name", () => {
     ]);
     expect(redact(out)).toBe(out);
   });
+
+  // A select's picked channel: the field shows it as a token, an icon and the name inside boxes up
+  // to the field's value, which clips its overflow; the snapshot froze each to fit the real name.
+  // Left frozen, a longer placeholder shows only its first letters ("chan").
+  const picked = (name: string) =>
+    `<div class="c-select_input__content" style="display:flex;width:190px">` +
+    `<span class="c-select_input__content_text" style="display:block;flex-basis:60.28px;flex-shrink:0;overflow-x:hidden;width:60.28px">` +
+    `<div class="c-base_list_entity c-base_list_entity--small" style="display:flex;width:60.28px">` +
+    `<div class="c-base_list_entity__primary_content" style="flex-basis:48.28px;flex-shrink:0;min-width:0px;width:48.28px">` +
+    `<div class="c-small_channel_entity c-base_entity" style="display:flex;width:48.28px">` +
+    `<span class="c-channel_icon" style="display:block;flex-basis:18px;flex-shrink:0;width:18px"></span>` +
+    `<div class="c-base_entity__text-contents" style="display:flex;flex-basis:22.28px;flex-shrink:0;min-width:0px;width:22.28px">` +
+    `<span class="c-base_entity__text" style="display:block;flex-shrink:0;min-width:0px">` +
+    `<span class="c-channel_entity__name c-channel_entity__name--bold" style="display:block;overflow-x:hidden">${name}</span>` +
+    `</span></div></div></div></div></span></div>`;
+
+  it("releases the sizes a picked channel's name set through the field's value", () => {
+    const out = redact(meta(payload) + picked("ops"));
+    expect(out).toContain(">channel-one<");
+    expect([0, 1, 2, 3, 4, 5, 6].map((n) => styleOf(out, n))).toEqual([
+      "display:flex;width:190px",
+      "display:block;flex-shrink:0;overflow-x:hidden",
+      "display:flex",
+      "flex-shrink:0;min-width:0px",
+      "display:flex",
+      "display:block;flex-basis:18px;flex-shrink:0;width:18px",
+      "display:flex;flex-shrink:0;min-width:0px",
+    ]);
+    expect(redact(out)).toBe(out);
+  });
 });
 
 // The Builder lists members and channels by the workspace's recent activity, so two capture
