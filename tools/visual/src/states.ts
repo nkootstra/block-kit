@@ -87,9 +87,11 @@ export const STATES: Record<string, State> = {
   "catalog/actions/datepickers@pick": pick((p) => p.getByPlaceholder("Select a date").first(), {
     button: /April 15th, 1990/,
   }),
+  // By position, as interactions.ts picks it: the list shows only private channels, so a run-wide
+  // placeholder ("channel-one") can name a channel it doesn't show.
   "catalog/actions/filtered-conversations-select@pick": pick(
     (p) => p.getByRole("combobox", { name: "Select private conversation", exact: true }),
-    { option: /channel-one/ },
+    { nth: 1 },
   ),
   "catalog/actions/radio-buttons@pick": { ours: (p) => p.getByRole("radio").nth(1).click() },
   // The redaction numbers channels by Slack ID across a capture, and the capture picks the one it
@@ -217,7 +219,12 @@ export const STATES: Record<string, State> = {
 
 type Find = (p: Page) => Locator;
 /** What a pick clicks once its control is open: an option, a calendar day or menu text. */
-type Choice = { option: string | RegExp } | { button: string | RegExp } | { text: string | RegExp };
+/** What to pick in the open list: an option by name or by position (1 is the first), a button or text. */
+type Choice =
+  | { option: string | RegExp }
+  | { nth: number }
+  | { button: string | RegExp }
+  | { text: string | RegExp };
 
 /** A calendar day button's name, "October 15th, 2026". */
 export function calendarDayName(date: Date): string {
@@ -240,6 +247,11 @@ function pick(opener: Find, choice: Choice): State {
         await p
           .getByRole("option", { name: choice.option, exact: exact(choice.option) })
           .first()
+          .click();
+      else if ("nth" in choice)
+        await p
+          .getByRole("option")
+          .nth(choice.nth - 1)
           .click();
       else if ("button" in choice)
         await p

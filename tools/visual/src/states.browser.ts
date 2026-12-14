@@ -1,7 +1,7 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
-import { inputState, OPEN_STATES } from "./states";
+import { inputState, OPEN_STATES, stateFor } from "./states";
 
 let browser: Browser;
 beforeAll(async () => {
@@ -71,5 +71,30 @@ describe("keyboard focus on a control a scroller hides", () => {
     await page.close();
     // The button's right edge, 12px in from the card's 400px, lands on the scroller's 320px edge.
     expect(scrolled).toBe(68);
+  });
+});
+
+/** A stand-in for our conversations select: a combobox whose list opens on click. */
+const CONVERSATIONS = (names: string[]) => `<!doctype html><body>
+  <input role="combobox" aria-label="Select private conversation">
+  <div role="listbox" hidden>${names.map((n) => `<div role="option">${n}</div>`).join("")}</div>
+  <script>
+    document.querySelector("input").addEventListener("click", () => {
+      document.querySelector("[role=listbox]").hidden = false;
+    });
+    for (const o of document.querySelectorAll("[role=option]"))
+      o.addEventListener("click", () => (document.body.dataset.picked = o.textContent));
+  </script>
+</body>`;
+
+describe("the filtered conversations pick", () => {
+  // Its list shows only private channels, so a run-wide placeholder can name a channel it doesn't
+  // show: both sides pick by position instead (interactions.ts picks option-1).
+  it("picks the list's first option, whatever the capture named it", async () => {
+    const page = await browser.newPage();
+    await page.setContent(CONVERSATIONS(["channel-three", "channel-two", "channel-one"]));
+    await stateFor("catalog/actions/filtered-conversations-select@pick+mobile")!.ours(page);
+    expect(await page.evaluate(() => document.body.dataset.picked)).toBe("channel-three");
+    await page.close();
   });
 });
