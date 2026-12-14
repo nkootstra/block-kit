@@ -80,7 +80,7 @@ import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor } from "./layout";
-import { pad, parseRgb, type Rgb } from "./pad";
+import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
 import { type Image, loadImage, routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
@@ -444,12 +444,9 @@ for (const name of names) {
   const layers = meta.layers ?? [];
   const dialog = layers.some((l) => l.kind === "dialog");
   const popovers = layers.some((l) => l.kind === "popover");
-  // The dark theme leaves parts of the message transparent; give our page the reference's
-  // background so only the rendering differs.
-  const pageBackground =
-    parsed.theme === "dark"
-      ? (html.match(/html,body\{margin:0;padding:0;background:([^}]+)\}/)?.[1] ?? "")
-      : "";
+  // Our page gets the reference's background in both themes: the dark theme leaves parts of the
+  // message transparent, and in either the Builder's 36px gutter right of a message shows it.
+  const pageBackground = referenceBackground(html);
   // What each side compares: the message, the message with its popovers, or a dialog with any
   // popover layOverDialog moved into it.
   const refTarget = dialog ? '[data-sbk-layer="dialog"] > *' : "#sbk-reference > *";
@@ -613,7 +610,7 @@ for (const name of names) {
 
   const width = Math.max(reference.width, actual.width);
   const height = Math.max(reference.height, actual.height);
-  // Pad with the page's background: white for light references, the reference's own for dark.
+  // Pad with the reference's page background.
   const background = parseRgb(pageBackground);
   const a = pad(reference, width, height, background);
   const b = pad(actual, width, height, background);
