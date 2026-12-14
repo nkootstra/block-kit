@@ -93,15 +93,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # Counts the engines, not the runs, with a result from this workflow's jobs: a re-run of one
+        # engine can't stand in for another that never finished, nor can a check of the same name
+        # from another app.
         run: |
           finished=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?per_page=100" \
-            --jq '[.check_runs[] | select((.name | startswith("Browser tests (")) and (.conclusion == "success" or .conclusion == "failure" or .conclusion == "timed_out"))] | length' \
-            | awk '{ n += $1 } END { print n + 0 }')
+            --jq '.check_runs[] | select(.app.slug == "github-actions" and (.name | startswith("Browser tests (")) and (.conclusion == "success" or .conclusion == "failure" or .conclusion == "timed_out")) | .name' \
+            | sort -u | wc -l | tr -d ' ')
           if [ "$finished" -ge 3 ]; then
             echo "The browser tests already finished for $HEAD_SHA; skipping them."
             echo "browser=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Only $finished of the 3 browser test jobs finished for $HEAD_SHA; running them."
+            echo "Only $finished of the 3 browser test engines finished for $HEAD_SHA; running them."
             echo "browser=true" >> "$GITHUB_OUTPUT"
           fi
 
