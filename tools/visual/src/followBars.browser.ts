@@ -53,6 +53,24 @@ describe("followResizedBars", () => {
     expect(moved!.dx).toBeGreaterThan(100);
   });
 
+  // extra/fidelity/rich-text-rich-text-list/many-items@hover-mention-2+mobile: the anchor moved up
+  // 22.5px, half a pixel off a whole line. Math.round takes -22.5 to -22 but 22.5 to 23, so an
+  // anchor moving up landed its tooltip 1px lower than one moving down by as much.
+  it("moves a tooltip up as far as down when the anchor moved a half-pixel line", async () => {
+    const line = (body: string) => `<p style="margin:0;line-height:22.5px">${body}</p>`;
+    const up = await layerAfter(
+      `${line(`a ${bar("3", 160)} ${bar("4", 160)} see`)}${tooltip(30, 20)}`,
+      "4",
+    );
+    expect(up.moved?.dy).toBe(-23);
+    expect(up.box[1]).toBe("-3px");
+    const down = await layerAfter(
+      `${line(`a ${bar("3", 60)} ${bar("4", 60)} ${bar("5", 60)} see`)}${tooltip(30, 0)}`,
+      "5",
+    );
+    expect(down.moved?.dy).toBe(23);
+  });
+
   it("pads the page as snapshot.js would have for a layer moved above or left of the message", async () => {
     // Moved up a line, the tooltip sticks out 4px above the message, as snapshot.js pads for one
     // captured there; without it, the reference's crop starts 4px lower than ours.
