@@ -13,7 +13,9 @@ describe("highlight", () => {
     let now = 0;
     vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
     const tokens = await highlight('let s = "hi";\nf(1);', "typescript");
-    expect(tokens?.map((line) => line.map((token) => [token.text, token.kind ?? null]))).toEqual([
+    expect(
+      tokens.lines?.map((line) => line.map((token) => [token.text, token.kind ?? null])),
+    ).toEqual([
       [
         ["let s = ", null],
         ['"', "punctuation"],
@@ -29,6 +31,22 @@ describe("highlight", () => {
         [")", null],
         [";", "punctuation"],
       ],
+    ]);
+  });
+
+  // No capture shows a diff; these are the kinds Slack's theme gives its scopes, which the CSS
+  // colours over Slack's indigo, tomato and cilantro backgrounds.
+  it("marks a diff's range, deleted and inserted lines", async () => {
+    const { name, lines } = await highlight("@@ -1 +1 @@\n-old\n+new", "diff");
+    expect(name).toBe("Diff");
+    expect(lines?.map((line) => line.map((token) => [token.text, token.kind ?? null]))).toEqual([
+      [
+        ["@@", "punctuation"],
+        [" -1 +1 ", "diff-range"],
+        ["@@", "punctuation"],
+      ],
+      [["-old", "deleted"]],
+      [["+new", "inserted"]],
     ]);
   });
 });

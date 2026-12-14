@@ -111,8 +111,10 @@ A fenced code block with a language tag renders as Slack draws it: a language la
 line numbers that stay put while the code scrolls sideways, and Slack's syntax colours. It's the
 same block a `rich_text` preformatted section with a `language` gets. The colours come from
 [Shiki](https://shiki.style), which is loaded only when a block names a language, along with that
-language's grammar alone, so a page with no such block loads none of it. Until they arrive, the
-code shows uncoloured; a language Shiki doesn't know stays that way.
+language's grammar alone, so a page with no such block loads none of it. As in Slack, the language
+is the tag's first word, the label is Shiki's name for it (`tsx` shows "TSX"), and until the colours
+arrive the code shows plain, without line numbers. A language Shiki doesn't know stays that way,
+labelled as written; `text` gets line numbers but no colours.
 
 <Preview
   code

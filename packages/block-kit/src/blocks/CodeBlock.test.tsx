@@ -43,8 +43,9 @@ describe("<CodeBlock>", () => {
     ]);
   });
 
-  it("numbers each line in a gutter that screen readers skip", () => {
+  it("numbers each line in a gutter that screen readers skip", async () => {
     const { container } = render(<CodeBlock language="typescript" code={"a\n\nb"} />);
+    await highlighted(container);
     const numbers = [...container.querySelectorAll(".sbk-code-block__line-number")];
     expect(numbers.map((n) => n.textContent)).toEqual(["1", "2", "3"]);
     expect(numbers.map((n) => n.getAttribute("aria-hidden"))).toEqual(["true", "true", "true"]);
@@ -57,11 +58,45 @@ describe("<CodeBlock>", () => {
     expect(container.querySelector(".sbk-code-block__token--constant")?.textContent).toBe("1");
   });
 
-  it("leaves a language Shiki doesn't know as plain text", async () => {
-    const { container } = render(<CodeBlock language="nonesuch" code={'say "hi"'} />);
+  // Slack draws a block it hasn't highlighted as plain lines with no numbers.
+  it("leaves a language Shiki doesn't know plain and unnumbered, labelled as written", async () => {
+    const { container } = render(<CodeBlock language="nonesuch" code={'say "hi"\nok'} />);
     await highlighted(container);
-    expect(lines(container)).toEqual([[["1", "sbk-code-block__line-number"]]]);
-    expect(container.querySelector(".sbk-code-block__line")?.textContent).toBe('1say "hi"');
+    expect(lines(container)).toEqual([[], []]);
+    expect(container.querySelector("code")?.textContent).toBe('say "hi"\nok');
+    expect(container.querySelector(".sbk-code-block__language")?.textContent).toBe("nonesuch");
+  });
+
+  it("shows a block plain and unnumbered until its colours arrive", () => {
+    const { container } = render(<CodeBlock language="typescript" code={"let waiting = 1;"} />);
+    expect(lines(container)).toEqual([[]]);
+    expect(container.querySelector("code")?.textContent).toBe("let waiting = 1;");
+  });
+
+  it("numbers a plain text block without colouring it", async () => {
+    const { container } = render(<CodeBlock language="text" code={"one\ntwo"} />);
+    await highlighted(container);
+    expect(lines(container)).toEqual([
+      [
+        ["1", "sbk-code-block__line-number"],
+        ["one", ""],
+      ],
+      [
+        ["2", "sbk-code-block__line-number"],
+        ["two", ""],
+      ],
+    ]);
+  });
+
+  it.each([
+    ["tsx", "TSX"],
+    ["objc", "Objective-C"],
+    ["Python 3", "Python"],
+    ["golang", "golang"],
+  ])("labels a %s block %s, Shiki's name for its first word", async (language, label) => {
+    const { container } = render(<CodeBlock language={language} code="x" />);
+    await highlighted(container);
+    expect(container.querySelector(".sbk-code-block__language")?.textContent).toBe(label);
   });
 
   it("shows a block's colours at once when it renders again", async () => {

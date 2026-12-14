@@ -85,29 +85,44 @@ function loadHighlighter(): Promise<HighlighterCore> {
   return highlighter;
 }
 
+/** What Slack draws for a code block: its language's name, and its lines once Shiki has them. */
+export interface Highlighted {
+  /** The label: Shiki's name for the language, or the language as written when Shiki has none. */
+  name: string;
+  /** Each line's tokens; `null` when Shiki doesn't know the language, and the block stays plain. */
+  lines: CodeToken[][] | null;
+}
+
+// Shiki's languages without a grammar, which Slack numbers but leaves uncoloured ("ansi" too,
+// whose escape codes Slack would colour; it's rare enough to draw plain).
+const PLAIN = new Set(["plaintext", "txt", "text", "plain", "ansi"]);
+
 /**
- * The tokens of each line of `code` in `language`, or `null` when Shiki has no grammar for it
- * (the block then stays plain).
+ * Highlights `code` as Slack does: by the first word of `language`, lowercased, which Shiki knows
+ * by its ID or an alias.
  */
-export async function highlight(code: string, language: string): Promise<CodeToken[][] | null> {
-  const id = language.trim().toLowerCase();
-  const core = await loadHighlighter();
-  if (!core.getLoadedLanguages().includes(id)) {
-    const { bundledLanguages } = await import("shiki/langs");
-    const grammar = Object.hasOwn(bundledLanguages, id)
-      ? bundledLanguages[id as keyof typeof bundledLanguages]
-      : undefined;
-    if (!grammar) return null;
-    await core.loadLanguage(grammar);
-  }
+export async function highlight(code: string, language: string): Promise<Highlighted> {
+  const word = language.trim().split(/\s/, 1)[0]!.toLowerCase();
+  if (PLAIN.has(word))
+    return { name: language, lines: code.split("\n").map((text) => (text ? [{ text }] : [])) };
+  const [core, { bundledLanguages, bundledLanguagesInfo }] = await Promise.all([
+    loadHighlighter(),
+    import("shiki/langs"),
+  ]);
+  const info = bundledLanguagesInfo.find(
+    (lang) => lang.id === word || lang.aliases?.includes(word),
+  );
+  if (!info) return { name: language, lines: null };
+  if (!core.getLoadedLanguages().includes(info.id))
+    await core.loadLanguage(bundledLanguages[info.id as keyof typeof bundledLanguages]);
   // No time limit: Shiki's default gives up on a line after 500ms and leaves the rest of it plain,
   // as Slack's 20ms limit does on a cold grammar.
   const { tokens } = core.codeToTokens(code, {
-    lang: id,
+    lang: info.id,
     theme: THEME.name!,
     tokenizeTimeLimit: 0,
   });
-  return tokens.map((line) =>
+  const lines = tokens.map((line) =>
     line.map((token) => {
       const out: CodeToken = { text: token.content };
       const kind = KIND_BY_COLOR.get((token.color ?? "").toUpperCase());
@@ -117,4 +132,5 @@ export async function highlight(code: string, language: string): Promise<CodeTok
       return out;
     }),
   );
+  return { name: info.name, lines };
 }
