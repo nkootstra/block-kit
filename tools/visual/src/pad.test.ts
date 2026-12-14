@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { PNG } from "pngjs";
-import { pad, parseRgb } from "./pad";
+import { pad, pageBackground, parseRgb } from "./pad";
 
 /** A width x height PNG filled with one colour. */
 function solid(width: number, height: number, [r, g, b]: [number, number, number]): PNG {
@@ -37,5 +37,22 @@ describe("parseRgb", () => {
     expect(parseRgb("#fff")).toEqual([255, 255, 255]);
     expect(parseRgb("#1a1d21")).toEqual([26, 29, 33]);
     expect(parseRgb("")).toBeUndefined();
+  });
+});
+
+describe("pageBackground", () => {
+  const head = (background: string) =>
+    `<html><head><style>\nhtml,body{margin:0;padding:0;background:${background}}\n</style></head>`;
+
+  it("reads the page colour a light reference was captured on", () => {
+    expect(pageBackground(head("rgb(255, 255, 255)"))).toBe("rgb(255, 255, 255)");
+  });
+
+  it("reads the page colour a dark reference was captured on", () => {
+    expect(pageBackground(head("rgb(26, 29, 33)"))).toBe("rgb(26, 29, 33)");
+  });
+
+  it("is empty for a reference that names none", () => {
+    expect(pageBackground("<html><head></head>")).toBe("");
   });
 });

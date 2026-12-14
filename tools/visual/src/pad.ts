@@ -27,3 +27,13 @@ export function parseRgb(color: string): Rgb | undefined {
   const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
   return [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16)) as Rgb;
 }
+
+/**
+ * The page colour a reference was captured on (snapshot.js writes it on `html,body`): white in
+ * Slack's light theme, Slack's own dark grey in the dark one. Our render page is given the same, so
+ * the 36px the Builder keeps free right of a message shows the colour Slack's preview does, not the
+ * playground's grey (#f8f8f8, which the 0.1 threshold hid).
+ */
+export function pageBackground(html: string): string {
+  return html.match(/html,body\{margin:0;padding:0;background:([^}]+)\}/)?.[1] ?? "";
+}
