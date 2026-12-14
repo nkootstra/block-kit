@@ -45,8 +45,12 @@ export const STATES: Record<string, State> = {
     ours: (p) => p.getByRole("button", { name: "Next page" }).click(),
   },
   // One press of Slack's right arrow scrolls the gallery by a card and its gap: 356px.
+  // Scrolled by script to 356px, as the capture step scrolls Slack's (interactions.ts).
   "catalog/card-and-carousel/carousel@scrolled": {
-    ours: (p) => p.getByRole("button", { name: "Scroll right" }).click(),
+    ours: (p) =>
+      p
+        .locator(".sbk-carousel__scroller")
+        .evaluate((el) => el.scrollTo({ left: 356, behavior: "instant" })),
     reference: (p) =>
       p.evaluate(() => {
         const wrapper = document.querySelector(".p-gallery_scroller__wrapper");
