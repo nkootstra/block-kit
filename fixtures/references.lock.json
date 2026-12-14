@@ -8061,13 +8061,13 @@
   },
   "extra/fidelity/rich-text-rich-text-list/many-items@hover-mention-2+mobile": {
     "payload": "9e19e8f82a74e67112f7e8ee4a0c82b0ac62dd5e7f4d3a4cc0d3e73ecd44a76f",
-    "reference": "fe85c0e7f5bed74e4221f655cc88c311cdfb6558c4c37365a8e02d3c25e49fc4",
-    "captured": "2026-12-06"
+    "reference": "c478055b81da295d7653fbc1474745d6785d820b533497230a60028abc3aa5b6",
+    "captured": "2026-12-14"
   },
   "extra/fidelity/rich-text-rich-text-list/many-items@hover-mention-2+mobile+dark": {
     "payload": "9e19e8f82a74e67112f7e8ee4a0c82b0ac62dd5e7f4d3a4cc0d3e73ecd44a76f",
-    "reference": "50687a9702b360260d99187071a89723bb72c6e2d32ad8bf24eac10922bc02ab",
-    "captured": "2026-12-06"
+    "reference": "eea292836501f4eeafca3c8044619e62112d7e77516fec0b4ce4434ae6b36b65",
+    "captured": "2026-12-14"
   },
   "extra/fidelity/rich-text-rich-text-list/many-items@mobile": {
     "payload": "9e19e8f82a74e67112f7e8ee4a0c82b0ac62dd5e7f4d3a4cc0d3e73ecd44a76f",
