@@ -1,0 +1,35 @@
+/** The zone the references were captured in, as the playground renders them (RenderOnly.tsx). */
+const CAPTURE_ZONE = "Europe/Amsterdam";
+
+/** The time of day a datetimepicker's time field shows ("10:01 PM"). */
+const TIME_SHOWN =
+  /data-qa="bk_datetime_picker_time_picker-input-content"[^>]*>(?:<[^>]+>)*\s*(\d{1,2}:\d{2}\s[AP]M)\s*</;
+
+/** How many minutes before the snapshot a pick can have filled in the time. */
+const LOOK_BACK = 5;
+
+const MINUTE = 60_000;
+const wallTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: CAPTURE_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+});
+const sameText = (a: string, b: string) => a.replace(/\s/g, " ") === b.replace(/\s/g, " ");
+
+/**
+ * The moment ours reads for a reference captured at `capturedAt`. Slack fills in a datetimepicker's
+ * time from its clock when a date is picked, a few seconds before the snapshot records
+ * `capturedAt`: a pick at 10:01:58 PM snapped at 10:02:01 PM shows 10:01 PM. So when the time
+ * field shows one of the few minutes before the capture's, the clock is the last moment of that
+ * minute. Otherwise it is the capture time.
+ */
+export function referenceClock(html: string, capturedAt: Date): Date {
+  const shown = TIME_SHOWN.exec(html)?.[1];
+  if (!shown) return capturedAt;
+  const minuteStart = Math.floor(capturedAt.getTime() / MINUTE) * MINUTE;
+  for (let back = 1; back <= LOOK_BACK; back++) {
+    const end = new Date(minuteStart - (back - 1) * MINUTE - 1);
+    if (sameText(wallTime.format(end), shown)) return end;
+  }
+  return capturedAt;
+}
