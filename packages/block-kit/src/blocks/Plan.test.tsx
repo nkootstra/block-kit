@@ -179,9 +179,9 @@ describe("<Plan>", () => {
     expect(screen.getByRole("listitem", { name: "Organizing tasks" })).toBeTruthy();
   });
 
-  it("names its pill as Slack does and describes it by the plan's overall status", () => {
+  it("names its pill by the plan's title and describes it by the plan's overall status", () => {
     render(<Plan block={planOf("complete", "error")} blockId="b1" index={0} />);
-    const name = "Tasks performed: Plan";
+    const name = "Plan";
     expect(screen.getByRole("button", { name, description: "failed" })).toBeTruthy();
     cleanup();
     render(<Plan block={planOf("complete", "pending")} blockId="b1" index={0} />);
@@ -189,6 +189,13 @@ describe("<Plan>", () => {
     cleanup();
     render(<Plan block={planOf("complete")} blockId="b1" index={0} />);
     expect(screen.getByRole("button", { name, description: "complete" })).toBeTruthy();
+  });
+
+  it("sets the plan in a group named Plan, as Slack does", () => {
+    const block = asPlanBlock({ type: "plan", title: "Ship the release", tasks: [] });
+    render(<Plan block={block} blockId="b1" index={0} />);
+    const group = screen.getByRole("group", { name: "Plan" });
+    expect(group.contains(screen.getByRole("button", { name: "Ship the release" }))).toBe(true);
   });
 
   it("keeps the status text out of sight, so the plan looks the same", () => {

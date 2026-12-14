@@ -25,19 +25,7 @@
       "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "true",
-          "disabled": "false"
-        },
-        "task-1": {
-          "expanded": "true",
-          "disabled": "false"
-        },
-        "task-2": {
-          "expanded": "true",
-          "disabled": "false"
-        },
-        "task-3": {
-          "expanded": "true",
+          "expanded": "false",
           "disabled": "false"
         }
       }
@@ -50,19 +38,7 @@
       "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "true",
-          "disabled": "false"
-        },
-        "task-1": {
-          "expanded": "true",
-          "disabled": "false"
-        },
-        "task-2": {
-          "expanded": "true",
-          "disabled": "false"
-        },
-        "task-3": {
-          "expanded": "true",
+          "expanded": "false",
           "disabled": "false"
         }
       },
@@ -76,6 +52,25 @@
       "busy": false,
       "controls": {
         "pill-1": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "Demonstrating Plan Block Features...",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
           "expanded": "true",
           "disabled": "false"
         },
@@ -98,7 +93,7 @@
       "focus": {
         "target": "pill-1",
         "role": "button",
-        "name": "Tasks performed: Demonstrating Plan Block Features...",
+        "name": "Demonstrating Plan Block Features...",
         "where": "preview"
       },
       "layers": [],
@@ -107,7 +102,19 @@
       "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "false",
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-3": {
+          "expanded": "true",
           "disabled": "false"
         }
       },
@@ -117,7 +124,7 @@
       "focus": {
         "target": "pill-1",
         "role": "button",
-        "name": "Tasks performed: Demonstrating Plan Block Features...",
+        "name": "Demonstrating Plan Block Features...",
         "where": "preview"
       },
       "layers": [],
@@ -126,26 +133,19 @@
       "busy": false,
       "controls": {
         "pill-1": {
-          "expanded": "false",
+          "expanded": "true",
           "disabled": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "pill-1",
-        "role": "button",
-        "name": "Tasks performed: Demonstrating Plan Block Features...",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "pill-1": {
-          "expanded": "false",
+        },
+        "task-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-3": {
+          "expanded": "true",
           "disabled": "false"
         }
       },

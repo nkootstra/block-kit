@@ -65,15 +65,22 @@ describe("<TaskCard>", () => {
     expect(pill.hasAttribute("disabled")).toBe(false);
     expect(pill.getAttribute("aria-expanded")).toBe("false");
     expect(pill.getAttribute("aria-disabled")).toBe("true");
-    expect(pill.getAttribute("aria-label")).toBe("Tasks performed: Bare task");
+    expect(screen.getByRole("button", { name: "Bare task" })).toBe(pill);
     expect(container.querySelector(".sbk-task-card__pill-chevron")).toBeNull();
   });
 
-  it("names its pill as Slack does and describes it by the task's status, which it only shows as an icon", () => {
+  it("sets the card in a group named Task, as Slack does", () => {
+    render(<TaskCard block={asTaskCardBlock(block)} blockId="b1" index={0} />);
+    expect(screen.getByRole("group", { name: "Task" }).contains(screen.getByRole("button"))).toBe(
+      true,
+    );
+  });
+
+  it("names its pill by the task's title and describes it by the task's status, which it only shows as an icon", () => {
     render(<TaskCard block={asTaskCardBlock(block)} blockId="b1" index={0} />);
     expect(
       screen.getByRole("button", {
-        name: "Tasks performed: Demonstrating Task Card Block Features",
+        name: "Demonstrating Task Card Block Features",
         description: "in progress",
       }),
     ).toBeTruthy();

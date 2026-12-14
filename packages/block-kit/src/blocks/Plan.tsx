@@ -141,19 +141,21 @@ function TaskRow({ task }: { task: PlanTask }) {
 export function Plan({ block }: BlockProps<PlanBlock>) {
   const [expanded, setExpanded] = useState(false);
   const statusId = useId();
+  const titleId = useId();
   const tasks = objectsIn<PlanTask>(block.tasks);
   const status = aggregateStatus(tasks.map((t) => t.status));
 
   return (
-    <div className="sbk-plan">
+    // Slack groups the plan under the name "Plan".
+    <div className="sbk-plan" role="group" aria-label="Plan">
       <button
         type="button"
         className="sbk-plan__pill"
         aria-expanded={expanded}
         // Slack marks the plan's pill and its task headers aria-disabled="false".
         aria-disabled={false}
-        // Slack's name for the pill; the status, which the pill shows only as an icon, describes it.
-        aria-label={`Tasks performed: ${asString(block.title) ?? ""}`}
+        // Named by its title, as Slack's is; the status, shown only as an icon, describes it.
+        aria-labelledby={titleId}
         aria-describedby={statusId}
         onClick={() => setExpanded((value) => !value)}
       >
@@ -163,6 +165,7 @@ export function Plan({ block }: BlockProps<PlanBlock>) {
           </span>
           <span
             className={`sbk-plan__pill-title${isRunning(status) ? " sbk-plan__pill-title--running" : ""}`}
+            id={titleId}
           >
             {asString(block.title)}
           </span>
