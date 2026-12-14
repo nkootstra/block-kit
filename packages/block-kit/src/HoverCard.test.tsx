@@ -84,6 +84,32 @@ describe("<HoverCard>", () => {
     expect(card()).toBeNull();
   });
 
+  it.each([
+    ["centred on its anchor", undefined, "37px"],
+    ["lined up with its anchor's left edge", "start" as const, "142px"],
+  ])("places a card %s, 12px above it", (_, align, left) => {
+    const rect = (x: number, y: number, width: number, height: number) =>
+      ({ x, y, left: x, top: y, width, height, right: x + width, bottom: y + height }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("sbk-hover-card")
+        ? rect(0, 0, 340, 91.5)
+        : rect(141.78125, 103.5, 129.265625, 20);
+    });
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(512);
+    render(
+      <HoverCard content="About this" align={align}>
+        <span>anchor</span>
+      </HoverCard>,
+    );
+    fireEvent.mouseEnter(screen.getByText("anchor"));
+    act(() => vi.advanceTimersByTime(300));
+    const layer = card()?.parentElement as HTMLElement;
+    expect([layer.style.left, layer.style.top]).toEqual([left, "0px"]);
+    vi.restoreAllMocks();
+  });
+
   it("explains a channel mention it can't resolve, as Slack's hover card does", () => {
     render(
       <Message
@@ -106,6 +132,38 @@ describe("<HoverCard>", () => {
     expect(card()?.textContent).toMatch(/^You don’t have access to this channel/);
     expect(card()?.className).toContain("sbk-hover-card--channel");
     expect(pill.getAttribute("aria-describedby")).toBe(card()?.id);
+  });
+
+  it("explains a message mention it can't open, as Slack's hover card does", () => {
+    render(
+      <Message
+        blocks={[
+          {
+            type: "rich_text",
+            elements: [
+              {
+                type: "rich_text_section",
+                elements: [
+                  {
+                    type: "message_mention",
+                    channel_id: "C0123456789",
+                    message_ts: "1767261600.000100",
+                  },
+                ],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    const slug = screen.getByText("Private message").closest(".sbk-rich-text__slug") as HTMLElement;
+    fireEvent.mouseEnter(slug);
+    act(() => vi.advanceTimersByTime(300));
+    expect(card()?.textContent).toBe(
+      "You don’t have access to this message (it may be private, in a workspace you’re not a part of, or deleted)",
+    );
+    expect(card()?.className).toContain("sbk-hover-card--message");
+    expect(slug.getAttribute("aria-describedby")).toBe(card()?.id);
   });
 
   it("shows a mrkdwn link's URL with buttons to open and copy it", () => {
