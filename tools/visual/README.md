@@ -466,7 +466,8 @@ A fixture that needs a real workspace file (`slack_file`) carries the placeholde
 (`https://files.slack.com/files-pri/T0000001-F0000001/file`). Map it to the file's link in
 `tools/visual/capture.local.json` (`{ "<placeholder>": "<link>" }`, ignored by git) and pass
 that object as `substitute`: only the Builder sees the link, and `import.ts` redacts it again.
-The comparison serves `fixtures/assets/slack-file.png`, a copy of that file, for the placeholder
+The file is the beagle sample (`fixtures/assets/samples/beagle.e3711bc4.jpg`), uploaded to the
+owner's own direct message, and the comparison serves that sample for the placeholder
 to both sides.
 
 3. Copy the resulting `refs` JSON and write it to `fixtures/` with
