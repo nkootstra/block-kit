@@ -48,3 +48,16 @@ export function roomFor(layers: Layer[]): { left: number; top: number } {
     top: overhangTop + 2 * EDGE,
   };
 }
+
+/**
+ * The window to draw ours in, when it shapes the reference. A fullscreen modal is as large as the
+ * window. A centred dialog's top falls on the quarter pixel the window's height leaves, and Slack
+ * places a list it opens over the dialog on a whole pixel, so the list's offset from the dialog
+ * depends on it (`contexts/multi_static_select/accessory@open-pick-option-1`: 117 or 118px).
+ */
+export function windowFor(meta: {
+  layers?: Layer[];
+  window?: { width: number; height: number };
+}): { width: number; height: number } | undefined {
+  return meta.layers?.some((l) => l.kind === "dialog") ? meta.window : undefined;
+}

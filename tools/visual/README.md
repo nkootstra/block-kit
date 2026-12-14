@@ -316,7 +316,12 @@ to the preview):
 - A **dialog** (a confirm dialog, the multi-select dialog) is centred in the window, so its position
   says nothing; it's compared on its own, against ours (`.sbk-confirm`, `.sbk-select-dialog`). A
   popover open over a dialog (the multi-select dialog's list) is moved into the dialog's layer at
-  its offset from the dialog, and compared with the dialog alongside our list.
+  its offset from the dialog, and compared with the dialog alongside our list. Centred, a dialog's
+  top falls on the quarter pixel the window's height leaves, and Slack places a list over it on a
+  whole pixel, so the list's offset from the dialog follows the window (117 or 118px in
+  `contexts/multi_static_select/accessory@open-pick-option-1`). snapshot.js records the window with
+  any dialog (`meta.window`), and compare.ts draws ours in one that size (`layout.ts` `windowFor`);
+  a reference captured before has none, and ours is drawn in the shared window.
 
 ## Capture automatically
 
