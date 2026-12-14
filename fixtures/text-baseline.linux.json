@@ -962,26 +962,10 @@
   "contexts/multi_static_select/accessory@open-hover-option-1+dark": [],
   "contexts/multi_static_select/accessory@open-hover-option-1+mobile": [],
   "contexts/multi_static_select/accessory@open-hover-option-1+mobile+dark": [],
-  "contexts/multi_static_select/accessory@open-pick-option-1": [
-    "y|Option 1|1",
-    "y|Option 2|0",
-    "y|Option 3|0"
-  ],
-  "contexts/multi_static_select/accessory@open-pick-option-1+dark": [
-    "y|Option 1|1",
-    "y|Option 2|0",
-    "y|Option 3|0"
-  ],
-  "contexts/multi_static_select/accessory@open-pick-option-1+mobile": [
-    "y|Option 1|1",
-    "y|Option 2|0",
-    "y|Option 3|0"
-  ],
-  "contexts/multi_static_select/accessory@open-pick-option-1+mobile+dark": [
-    "y|Option 1|1",
-    "y|Option 2|0",
-    "y|Option 3|0"
-  ],
+  "contexts/multi_static_select/accessory@open-pick-option-1": [],
+  "contexts/multi_static_select/accessory@open-pick-option-1+dark": [],
+  "contexts/multi_static_select/accessory@open-pick-option-1+mobile": [],
+  "contexts/multi_static_select/accessory@open-pick-option-1+mobile+dark": [],
   "contexts/multi_static_select/accessory@open+dark": [],
   "contexts/multi_static_select/accessory@pick+mobile": [],
   "contexts/multi_static_select/accessory@pick+mobile+dark": [],
@@ -1711,26 +1695,10 @@
   "extra/fidelity/rich-text-list-record/default@mobile+dark": [],
   "extra/fidelity/rich-text-message-mention/default": [],
   "extra/fidelity/rich-text-message-mention/default@dark": [],
-  "extra/fidelity/rich-text-message-mention/default@hover-entity-1": [
-    "missing|You don’t have access to this message (it may|0",
-    "missing|be private, in a workspace you’re not a part of,|0",
-    "missing|or deleted)|0"
-  ],
-  "extra/fidelity/rich-text-message-mention/default@hover-entity-1+dark": [
-    "missing|You don’t have access to this message (it may|0",
-    "missing|be private, in a workspace you’re not a part of,|0",
-    "missing|or deleted)|0"
-  ],
-  "extra/fidelity/rich-text-message-mention/default@hover-entity-1+mobile": [
-    "missing|You don’t have access to this message (it may|0",
-    "missing|be private, in a workspace you’re not a part of,|0",
-    "missing|or deleted)|0"
-  ],
-  "extra/fidelity/rich-text-message-mention/default@hover-entity-1+mobile+dark": [
-    "missing|You don’t have access to this message (it may|0",
-    "missing|be private, in a workspace you’re not a part of,|0",
-    "missing|or deleted)|0"
-  ],
+  "extra/fidelity/rich-text-message-mention/default@hover-entity-1": [],
+  "extra/fidelity/rich-text-message-mention/default@hover-entity-1+dark": [],
+  "extra/fidelity/rich-text-message-mention/default@hover-entity-1+mobile": [],
+  "extra/fidelity/rich-text-message-mention/default@hover-entity-1+mobile+dark": [],
   "extra/fidelity/rich-text-message-mention/default@mobile": [],
   "extra/fidelity/rich-text-message-mention/default@mobile+dark": [],
   "extra/fidelity/rich-text-rich-text-list/many-items": [],
