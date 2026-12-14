@@ -22,7 +22,7 @@
         "@fontsource/roboto-mono": "^5.3.1",
         "@nkootstra/block-kit": "workspace:*",
         "@pierre/diffs": "1.7.3",
-        "@slack/types": "^3.3.1",
+        "@slack/types": "^3.4.0",
         "blume": "2.2.7",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -42,7 +42,7 @@
         "@fontsource/roboto-mono": "^5.3.1",
         "@nkootstra/block-kit": "workspace:*",
         "@pierre/diffs": "1.7.3",
-        "@slack/types": "^3.3.1",
+        "@slack/types": "^3.4.0",
         "@stylexjs/stylex": "0.19.2",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -67,7 +67,7 @@
         "@fontsource-variable/geist-mono": "^5.3.1",
         "@fontsource/lato": "^5.3.1",
         "@nkootstra/block-kit": "workspace:*",
-        "@slack/types": "^3.3.1",
+        "@slack/types": "^3.4.0",
         "astro": "7.4.14",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -88,8 +88,8 @@
       "version": "0.0.0",
       "dependencies": {
         "@nkootstra/block-kit": "workspace:*",
-        "@slack/types": "^3.3.1",
-        "@slack/web-api": "^8.6.0",
+        "@slack/types": "^3.4.0",
+        "@slack/web-api": "^8.8.0",
         "next": "16.5.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -106,8 +106,8 @@
       "dependencies": {
         "@hono/bun": "^1.0.1",
         "@nkootstra/block-kit": "workspace:*",
-        "@slack/types": "^3.3.1",
-        "@slack/web-api": "^8.6.0",
+        "@slack/types": "^3.4.0",
+        "@slack/web-api": "^8.8.0",
         "hono": "^5.0.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -127,14 +127,14 @@
         "block-kit": "./dist/cli.js",
       },
       "dependencies": {
-        "@slack/types": "3.3.1",
+        "@slack/types": "3.4.0",
         "mdast-util-from-markdown": "^2.1.0",
         "mdast-util-gfm": "^3.1.0",
         "micromark-extension-gfm": "^3.0.0",
       },
       "devDependencies": {
         "@slack/bolt": "^5.2.0",
-        "@slack/web-api": "^8.6.0",
+        "@slack/web-api": "^8.8.0",
         "@testing-library/react": "16.3.3",
         "@types/mdast": "^4.0.4",
         "@types/react": "19.3.3",
@@ -163,7 +163,7 @@
       "devDependencies": {
         "@nkootstra/block-kit": "workspace:*",
         "@slack/bolt": "^5.2.0",
-        "@slack/web-api": "^8.6.0",
+        "@slack/web-api": "^8.8.0",
         "@testing-library/react": "16.3.3",
         "@types/mdast": "^4.0.4",
         "@types/react": "18.3.28",
@@ -946,9 +946,9 @@
 
     "@slack/socket-mode": ["@slack/socket-mode@3.2.0", "", { "dependencies": { "@slack/logger": "^5.0.0", "@slack/web-api": "^8.3.0", "@types/node": ">=20", "eventemitter3": "^5" }, "peerDependencies": { "undici": "^7.0.0 || ^8.0.0" } }, "sha512-G5cp8+C1tNmQy7f3RC+ZgXbUcGmSch4bKcwcv7bYVZF9JDLbQZH9mvBhSKIi2lnhFRF6WwMFubsMM8QwUyVATA=="],
 
-    "@slack/types": ["@slack/types@3.3.1", "", {}, "sha512-F4JJd1SY5Nro1O6O4izMrBv0/IOpr+a8GGewr23tnP8zO1t9mWFLBjpNPv6nxuxhhw4JVRM9CPltBnLkZj7Ucw=="],
+    "@slack/types": ["@slack/types@3.4.0", "", {}, "sha512-DAsNSfq7lroDZtzouHvRdr+X+j92bDAXdaHPlF+aw/+JVZdWeoGUntSXnvIbc3xZwTj9yjMvmrV5bbeRdZWmHg=="],
 
-    "@slack/web-api": ["@slack/web-api@8.6.0", "", { "dependencies": { "@slack/logger": "^5.0.0", "@slack/types": "^3.3.1", "@types/node": ">=20", "@types/retry": "0.12.5", "eventemitter3": "^5.0.1", "p-queue": "^6.6.2", "p-retry": "^4.6.2", "retry": "^0.13.1" } }, "sha512-D4s7vNgU2bT28+GM64cYkDIAWYxsArxQlZZVhQr38fuzVPBCFIc0XhjkH3qcakOnpj+fjtDKGcMMDoIUOIiNJQ=="],
+    "@slack/web-api": ["@slack/web-api@8.8.0", "", { "dependencies": { "@slack/logger": "^5.0.0", "@slack/types": "^3.4.0", "@types/node": ">=20", "@types/retry": "0.12.5", "eventemitter3": "^5.0.1", "p-queue": "^6.6.2", "p-retry": "^4.6.2", "retry": "^0.13.1" } }, "sha512-xap0oR53KAJlv5ULoa7Vye+CGUphfsISB3f5TmEuaHnFyeB/ncA+ArDKZyKLxrmSfbWRPWfRKVRlm3dWsjvZmg=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
