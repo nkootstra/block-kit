@@ -534,6 +534,9 @@ shows it to someone who can't open it, whatever `text` the payload gives:
 | `attachment_mention`  | The element's `text` as a link to `url`, without an underline             |
 | `citation`            | A small blue chip, "1 · 🔗 example.com", linked to `url`                  |
 
+Resting the pointer on a `message_mention` shows Slack's hover card: "You don't have access to this
+message (it may be private, in a workspace you're not a part of, or deleted)".
+
 A citation shows its `index`, then `details.display_name` (or its `text`) after Slack's link icon.
 
 A work object shows its app's icon from `resolvers.app`, as Slack does (see
