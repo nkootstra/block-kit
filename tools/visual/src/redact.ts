@@ -171,10 +171,12 @@ function declarations(style: string): string[] {
 /** A frozen size measured in pixels, as opposed to Slack's own `max-width:100%` or `min-width:0`. */
 const MEASURED = /^\s*(?!0(?:px)?\s*$)[\d.]+px\s*$/;
 /**
- * The box in a select's row that was sized to the real name: a member's primary content (name,
- * badge, presence and secondary name) or a channel entity's text (name and its truncating boxes).
+ * The box in a select that was sized to the real name: a member's primary content (name, badge,
+ * presence and secondary name), a channel entity's text (name and its truncating boxes), or the
+ * field's value showing what was picked (the token's icon, name and the boxes around them).
  */
-const MEMBER_CONTENT = /\bclass="[^"]*\b(?:c-member__primary_content|c-base_entity__text)(?![\w-])/;
+const MEMBER_CONTENT =
+  /\bclass="[^"]*\b(?:c-member__primary_content|c-base_entity__text|c-select_input__content_text)(?![\w-])/;
 
 /**
  * The snapshot froze each element's width around the real name. A placeholder of another length
@@ -186,7 +188,8 @@ const MEMBER_CONTENT = /\bclass="[^"]*\b(?:c-member__primary_content|c-base_enti
  * and a presence dot and the secondary name follow it, all inside the member's primary content,
  * which was sized to fit them. There the measured sizes of every box around the name, up to and
  * including that primary content, are released too; the badge's and the dot's own sizes stay. A
- * channel's row does the same up to the entity's text, which wraps the name in a truncating box.
+ * channel's row does the same up to the entity's text, which wraps the name in a truncating box,
+ * and a picked member or channel up to the field's value, which clips what overflows it.
  */
 function releaseNameWidths(html: string): string {
   interface Open {

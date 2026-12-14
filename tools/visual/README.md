@@ -582,10 +582,13 @@ files (`files.slack.com`, `slack-files.com` and permalink URLs, also URL-encoded
 `U0000001`. IDs the fixture's own payload uses
 (`U0123456789`) are kept. Slack marks all of these up, so no list of real names is needed; a name
 that only appears as plain text goes in `tools/visual/redact.local.json`
-(`{ "Real name": "Placeholder" }`), which is ignored by git. The snapshot froze each name's
-element at the real name's width, so redaction also releases the width, `flex-basis`, `max-width`
-and `min-width` on a placeholder's own element and on a wrapper holding only it; the placeholder
-lays out at its own width, and whatever follows it (a presence dot) moves with it.
+(`{ "Real name": "Placeholder" }`), which is ignored by git. The snapshot froze each name's element
+at the real name's width, so redaction also releases the width, `flex-basis`, `max-width` and
+`min-width` on a placeholder's own element and on a wrapper holding only it; the placeholder lays
+out at its own width, and whatever follows it (a presence dot) moves with it. In a select the
+measured sizes of every box around the name are released up to the box sized to fit it: a member's
+primary content, a channel's entity text, or the field's value showing a picked member or channel,
+which clips what overflows it.
 
 The Builder lists members and channels by the workspace's recent activity, so the order of an
 open list, and which of its channels are private, differ between capture sessions. Redaction
@@ -594,9 +597,12 @@ numbers them by their Slack ID rather than by where they appear: the signed-in m
 reference of the capture first, so a picked token without an ID, or a list showing only some of
 them, gets the same placeholder as the open list. The IDs are only held in memory while
 importing. References captured before this numbered members as they appeared, and nothing in them
-says who is who any more, so they keep their numbering until they are captured again. The comparison reads both from the reference's open list
-(`directoryOrder.ts`) and passes them to the render page as `&directory=User One,channel-one:private,…`,
-which lists its placeholder directory the same way.
+says who is who any more, so they keep their numbering until they are captured again. The comparison
+reads both from the reference's open list (`directoryOrder.ts`) and passes them to the render page
+as `&directory=User One,channel-one:private,…`, which lists its placeholder directory the same
+way. A `@pick` reference shows the picked value, not the list, so it takes the list from the
+fixture's `@open` reference when the two were captured within a day of each other
+(`sameCaptureRun.ts`); one captured in another run may list the workspace differently.
 
 `references:check` fails on a reference that still contains a member, channel or workspace name,
 an avatar URL, a profile link, a file URL, the workspace's subdomain, or a Slack ID its fixture

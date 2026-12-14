@@ -78,6 +78,7 @@ import { followResizedBars } from "./followBars";
 import { LAUNCH_OPTIONS } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
+import { sameCaptureRun } from "./sameCaptureRun";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor } from "./layout";
 import { pad, parseRgb, type Rgb } from "./pad";
@@ -414,6 +415,38 @@ const sharedPage = await context.newPage();
 const probes = await readProbes();
 const held = heldSnapshots(probes);
 
+/** Each option row a reference shows, as directoryOrder reads it. Runs in the page. */
+const listedRows = () =>
+  [...document.querySelectorAll('[role="option"]')].map((o) => {
+    const text = o.textContent ?? "";
+    const nameEl = o.querySelector('[data-qa="member_name"]');
+    const presence = o
+      .querySelector('[data-qa="presence_indicator"]')
+      ?.getAttribute("data-qa-type");
+    const name = nameEl?.childNodes[0]?.textContent?.trim() ?? "";
+    const extra = [...(nameEl?.querySelectorAll("span") ?? [])]
+      .map((e) => e.textContent?.trim() ?? "")
+      .find((t) => t && t !== "(you)");
+    return {
+      text,
+      locked: !!o.querySelector('[data-qa="lock"]'),
+      member: nameEl
+        ? {
+            you: /\(you\)/.test(nameEl.textContent ?? ""),
+            badge: extra,
+            real: name !== "" && text.split(name).length > 2,
+            presence: presence?.includes("dnd")
+              ? ("dnd" as const)
+              : presence?.includes("slackbot")
+                ? ("slackbot" as const)
+                : presence?.includes("member")
+                  ? ("active" as const)
+                  : undefined,
+          }
+        : undefined,
+    };
+  });
+
 for (const name of names) {
   const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
@@ -506,39 +539,24 @@ for (const name of names) {
   // Taken while the Builder held the action's request: ours holds its actions the same way.
   if (parsed.interaction && held.has(`${parsed.fixture}@${parsed.interaction}`))
     url.searchParams.set("hold", "");
-  const listed = directoryOrder(
-    await refPage.evaluate(() =>
-      [...document.querySelectorAll('[role="option"]')].map((o) => {
-        const text = o.textContent ?? "";
-        const nameEl = o.querySelector('[data-qa="member_name"]');
-        const presence = o
-          .querySelector('[data-qa="presence_indicator"]')
-          ?.getAttribute("data-qa-type");
-        const name = nameEl?.childNodes[0]?.textContent?.trim() ?? "";
-        const extra = [...(nameEl?.querySelectorAll("span") ?? [])]
-          .map((e) => e.textContent?.trim() ?? "")
-          .find((t) => t && t !== "(you)");
-        return {
-          text,
-          locked: !!o.querySelector('[data-qa="lock"]'),
-          member: nameEl
-            ? {
-                you: /\(you\)/.test(nameEl.textContent ?? ""),
-                badge: extra,
-                real: name !== "" && text.split(name).length > 2,
-                presence: presence?.includes("dnd")
-                  ? ("dnd" as const)
-                  : presence?.includes("slackbot")
-                    ? ("slackbot" as const)
-                    : presence?.includes("member")
-                      ? ("active" as const)
-                      : undefined,
-              }
-            : undefined,
-        };
-      }),
-    ),
-  );
+  // A pick shows its value, not the list: the list it picked from is the one the fixture's @open
+  // reference shows (filtered-conversations-select@pick picks by position), when the two were
+  // captured in the same run. One recaptured on its own later may list the workspace differently.
+  let listed = directoryOrder(await refPage.evaluate(listedRows));
+  const openSibling = join(FIXTURES, `${parsed.fixture}@open.reference.html`);
+  if (listed.length === 0 && parsed.interaction === "pick" && existsSync(openSibling)) {
+    const openHtml = await Bun.file(openSibling).text();
+    if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
+      const listPage = await context.newPage();
+      await listPage.setContent(openHtml);
+      listed = directoryOrder(await listPage.evaluate(listedRows));
+      await listPage.close();
+    } else {
+      console.warn(
+        `  ${name}: ${parsed.fixture}@open was captured in another run; its list is left out`,
+      );
+    }
+  }
   if (listed.length > 0) url.searchParams.set("directory", listed.join(","));
   const room = roomFor(layers);
   const errors: string[] = [];
