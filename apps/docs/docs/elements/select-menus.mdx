@@ -258,13 +258,14 @@ channels select the `resolvers.directory` entries; typing filters it by name. A 
 as Tab does, with the first row greyed and an **Enter** key on it; the first arrow key turns that
 into the blue highlight, and hovering a row doesn't move it.
 
-The list stays open while you pick, and each pick shows on the button at once ("2 selected"), as it
-does in the Slack client, but nothing is sent until **Confirm**, which fires one action with every
-pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).
-Escape and the close button keep the picks without sending them, and the dialog opens with them
-next time; **Cancel** goes back to the picks the dialog opened with. Focus moves to the dialog
-itself rather than to its field, as it does in Slack, stays in the dialog until it closes, and
-returns to the button when it does.
+The list stays open while you pick: a picked option stays in it with Slack's tick, the list moves
+down as the field grows with its chip, and each pick shows on the button at once ("2 selected"), as
+it does in the Slack client, but nothing is sent until **Confirm**, which fires one action with
+every pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).
+Escape and the close button keep the picks without sending them, and the dialog opens with them next
+time; **Cancel** goes back to the picks the dialog opened with. Focus moves to the dialog itself
+rather than to its field, as it does in Slack, stays in the dialog until it closes, and returns to
+the button when it does.
 
 <Preview
   actions

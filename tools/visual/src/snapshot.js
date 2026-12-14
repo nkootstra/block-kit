@@ -655,7 +655,9 @@ async (win = window, options = {}) => {
         ? "dark"
         : "light",
     layers: layers.map(({ el, ...box }) => box),
-    ...(layers.some((l) => l.fullscreen) && {
+    // A fullscreen modal is sized by the window, and a centred dialog lands on the quarter pixel
+    // its height leaves; compare.ts draws ours in a window this size.
+    ...(layers.some((l) => l.kind === "dialog") && {
       window: { width: win.innerWidth, height: win.innerHeight },
     }),
     ...(Object.keys(targetRefs).length > 0 && { targets: targetRefs }),

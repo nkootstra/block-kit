@@ -80,7 +80,7 @@ import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { sameCaptureRun } from "./sameCaptureRun";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
-import { type Box, cropBox, type Layer, roomFor } from "./layout";
+import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
@@ -467,9 +467,8 @@ for (const name of names) {
     : meta.capturedAt && /"type":"(datetimepicker|date)"/.test(html)
       ? referenceClock(html, new Date(meta.capturedAt))
       : undefined;
-  // A fullscreen modal (a chart's "View as table") is as large as the window: draw ours in one
-  // the size of the Builder's, so both modals get the same box.
-  const modalWindow = meta.layers?.some((l) => l.fullscreen) ? meta.window : undefined;
+  // A dialog is drawn in a window the size of the Builder's (layout.ts windowFor).
+  const modalWindow = windowFor(meta);
   const page = clock || modalWindow ? await context.newPage() : sharedPage;
   if (clock) await page.clock.setFixedTime(clock);
   if (modalWindow) await page.setViewportSize(modalWindow);

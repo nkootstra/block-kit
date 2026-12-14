@@ -225,6 +225,22 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.getByRole("listbox").textContent).not.toContain("Enter");
   });
 
+  // Block Kit Builder (`contexts/multi_static_select/accessory@open-pick-option-1`): a picked row
+  // stays in the list, ticked, as in an input block's multi-select.
+  it("ticks the picked rows", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    await pick("Bravo");
+    const ticked = screen
+      .getAllByRole("option")
+      .map((o) => [o.textContent, Boolean(o.querySelector(".sbk-select__check"))]);
+    expect(ticked).toEqual([
+      ["Alpha", false],
+      ["Bravo", true],
+      ["Charlie", false],
+    ]);
+  });
+
   it("leaves a hovered row unhighlighted and the first row greyed, as Slack's dialog list does", async () => {
     renderAccessory();
     fireEvent.click(trigger());

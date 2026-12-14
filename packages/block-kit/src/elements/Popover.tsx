@@ -31,7 +31,8 @@ export interface PopoverProps {
 /**
  * The layer a menu or calendar opens in. Slack mounts its popovers at the top of the page, so a
  * message list, a modal body or a carousel never clips them; this portals to `<body>` the same way
- * and keeps the popover pinned to its anchor as the page scrolls or resizes, or its content does.
+ * and keeps the popover pinned to its anchor as the page scrolls or resizes, or the anchor or its
+ * content does.
  * Where keeping its alignment would run it past the window's left or right edge (a narrow phone
  * screen), it shifts just enough to stay inside.
  * The layer is as wide as the anchor, so a child sized `width: 100%` matches the control it opened
@@ -100,10 +101,12 @@ export function Popover({
     window.addEventListener("scroll", place, true);
     window.addEventListener("resize", place);
     // Its content can change size while open (a select filtering its options), which moves a popover
-    // placed above its anchor.
+    // placed above its anchor; so can the anchor (a multi-select's field growing with a chip), which
+    // moves one placed below it.
     const content = layerRef.current?.firstElementChild;
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
     if (content) resize?.observe(content);
+    if (anchorRef.current) resize?.observe(anchorRef.current);
     return () => {
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);

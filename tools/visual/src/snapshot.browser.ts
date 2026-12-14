@@ -497,6 +497,22 @@ describe("snapshot.js", () => {
       expect(meta.window).toEqual({ width: 900, height: 600 });
     });
 
+    // Block Kit Builder (`contexts/multi_static_select/accessory@open-pick-option-1`): a section
+    // accessory's selection dialog is centred in the window, so its top falls on a quarter pixel
+    // set by the window's height, and a list Slack opens over it is placed on a whole pixel.
+    it("records the window a centred dialog was placed in", async () => {
+      await page.setViewportSize({ width: 901, height: 701 });
+      await page.setContent(`<!doctype html><body style="margin:0;font:15px sans-serif">
+        <div class="p-bkb_preview__message" style="width:400px;height:60px"></div>
+        <div class="ReactModalPortal"><div class="ReactModal__Overlay" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center">
+          <div role="dialog" class="ReactModal__Content c-dialog__content" style="width:520px;height:211.5px;background:#fff">Select items</div>
+        </div></div>
+      </body>`);
+      const meta = metaOf(await snapshot(page));
+      await page.setViewportSize({ width: 1280, height: 720 });
+      expect(meta.window).toEqual({ width: 901, height: 701 });
+    });
+
     it("records the Builder's theme in the meta", async () => {
       for (const theme of ["light", "dark"] as const) {
         await page.setContent(
