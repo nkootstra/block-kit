@@ -87,6 +87,7 @@ import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller }
 import { shard } from "./shard";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
 import { stateFor } from "./states";
+import { moveRoot, rootOrigin, subpixelShift } from "./subpixel";
 import {
   checkTextBaseline,
   compareTextRuns,
@@ -485,6 +486,7 @@ for (const name of names) {
   const refSelection = await recordedSelection(refPage);
   let reference = popovers ? undefined : await shot(page, refTarget);
   const referenceRuns: TextRun[] = await refPage.evaluate(collectTextRuns, refTarget);
+  const referenceOrigin = popovers ? undefined : await refPage.evaluate(rootOrigin, refTarget);
 
   const url = new URL(base);
   url.searchParams.set("render", parsed.fixture);
@@ -567,6 +569,14 @@ for (const name of names) {
       const ref = reference
         ? [{ x: 0, y: 0, width: reference.width, height: reference.height }]
         : [];
+      // Start our root at the same fraction of a pixel as the reference's (subpixel.ts).
+      if (referenceOrigin) {
+        const origin = await page.evaluate(rootOrigin, ourTarget);
+        const dx = subpixelShift(referenceOrigin.x, origin.x);
+        const dy = subpixelShift(referenceOrigin.y, origin.y);
+        if (dx || dy)
+          await page.evaluate(moveRoot, [ourTarget, dx, dy] as [string, number, number]);
+      }
       actual = await shotBox(page, ourTarget, cropBox(ref, await boxesOf(page, ourTarget)));
     }
     ourRuns = await page.evaluate(collectTextRuns, ourTarget);

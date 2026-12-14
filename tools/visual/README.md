@@ -36,6 +36,15 @@ bun run compare
 
 Open `test-results/visual/index.html` for side-by-side reference / ours / diff images.
 
+Chromium snaps borders and glyphs to whole pixels from where each box lands, so the same layout
+can draw differently if the two roots start at different fractions of a pixel. A dialog Slack drew
+166.5px tall, for example, sits on a whole pixel in the reference, while ours is centred in our
+window and starts at .75. Before taking ours, the comparison moves our root by less than a pixel
+(`src/subpixel.ts`) so it starts at the same fraction as the reference's root. It only offsets the
+root: nothing is scaled, and nothing inside moves relative to it. A difference that remains is a
+real layout difference. Fixtures with an open menu or popover keep their own crop and aren't
+moved.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
@@ -499,7 +508,9 @@ top there: an open menu's overlay that takes the click is Slack's behaviour, and
 it. A `type` step counts once the field reads the text or the keys were typed, so typing that
 closes a list half way (a space picks the highlighted option in Slack's static select) doesn't
 stall the run. A control that renders a moment after the preview settles (a contact card) gets
-`lookup` ms (5000) to appear before a step that addresses it fails. Every wait is bounded: an
+`lookup` ms (5000) to appear before a step that addresses it fails. The preview only counts as
+settled once no contact card still shows its member placeholder (`member_name__missing`), which
+Slack shows while it looks the member up and which can outlast the settle time. Every wait is bounded: an
 instruction not done within `timeout` (120 s) fails the item, and a preview that doesn't settle
 within 60 s fails it with what it last saw. Every wait leaves out the time the
 tab was hidden, counted from `visibilitychange`, since a hidden tab's timers barely run. A tall

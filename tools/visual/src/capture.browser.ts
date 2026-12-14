@@ -102,6 +102,18 @@ const REAL_BUILDER = `<!doctype html><html><body>
           const mobile = window.mobile && cls === "p-bkb_preview__message";
           document.getElementById("stage").innerHTML =
             '<div class="' + cls + '" style="width:' + (mobile ? 400 : 512) + 'px">' + v + "</div>";
+          // Like Slack, a contact card shows a placeholder for its member while it looks them up,
+          // here for longer than the runner's settle time, then shows what it found.
+          if (v.includes('"contact_card"')) {
+            const card = document.createElement("div");
+            card.setAttribute("data-qa", "bk_contact_card_block");
+            card.innerHTML = '<span data-qa="member_name__missing" class="c-missing_text"></span>';
+            document.querySelector("#stage > div").append(card);
+            setTimeout(() => {
+              card.textContent = "This content could not be displayed.";
+              window.log.push("contact card resolved");
+            }, 400);
+          }
           // The Builder keeps the payload it shows in its URL.
           location.hash = encodeURIComponent(JSON.stringify(payload));
         }, 50);
@@ -239,6 +251,19 @@ describe("capture.js with Slack's confirm dialog", () => {
 });
 
 describe("capture.js against the real Builder's controls", () => {
+  // `catalog/callout/callout` was captured twice with its contact card still looking up its
+  // member: the preview had stopped changing for longer than the settle time by then.
+  it("waits for a contact card to finish looking up its member", async () => {
+    const { error, log } = await runReal([
+      {
+        name: "catalog/contact-card/default",
+        payload: { blocks: [{ type: "contact_card", user_id: "U0123456789" }] },
+      },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log).toEqual(["contact card resolved", "snap p-bkb_preview__message 512px"]);
+  });
+
   it("switches theme, preview size and surface through the Builder's own menus", async () => {
     const { log } = await runReal([
       {
