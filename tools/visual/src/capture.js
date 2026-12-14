@@ -452,8 +452,9 @@ async ({
     },
   };
 
-  // Waits until the preview's HTML stops changing and its images have loaded. When it gives up it
-  // says what it last saw, so a stuck load can be told from a preview that keeps changing.
+  // Waits until the preview's HTML stops changing, its images have loaded and its contact cards
+  // have found their members. When it gives up it says what it last saw, so a stuck load can be
+  // told from a preview that keeps changing.
   const settled = async (before) => {
     let html = "";
     let since = 0;
@@ -485,6 +486,14 @@ async ({
         continue;
       }
       if (performance.now() - since >= settle) {
+        // A contact card shows a placeholder for its member while Slack looks them up, which can
+        // outlast the settle time; it then shows the card or "This content could not be displayed."
+        if (
+          root.querySelector('[data-qa="bk_contact_card_block"] [data-qa="member_name__missing"]')
+        ) {
+          why = "a contact card never finished looking up its member";
+          continue;
+        }
         if ([...root.querySelectorAll("img")].every((i) => i.complete)) return;
         why = "an image never finished loading";
       }

@@ -499,7 +499,9 @@ top there: an open menu's overlay that takes the click is Slack's behaviour, and
 it. A `type` step counts once the field reads the text or the keys were typed, so typing that
 closes a list half way (a space picks the highlighted option in Slack's static select) doesn't
 stall the run. A control that renders a moment after the preview settles (a contact card) gets
-`lookup` ms (5000) to appear before a step that addresses it fails. Every wait is bounded: an
+`lookup` ms (5000) to appear before a step that addresses it fails. The preview only counts as
+settled once no contact card still shows its member placeholder (`member_name__missing`), which
+Slack shows while it looks the member up and which can outlast the settle time. Every wait is bounded: an
 instruction not done within `timeout` (120 s) fails the item, and a preview that doesn't settle
 within 60 s fails it with what it last saw. Every wait leaves out the time the
 tab was hidden, counted from `visibilitychange`, since a hidden tab's timers barely run. A tall
