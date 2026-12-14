@@ -285,6 +285,17 @@ describe("capture.js against the real Builder's controls", () => {
     expect(log).toEqual(["image shown", "snap p-bkb_preview__message 512px"]);
   });
 
+  it("leaves an image that loads shown alone", async () => {
+    const { error, log } = await runReal([
+      {
+        name: "catalog/image/title",
+        payload: { blocks: [{ type: "image", image_url: "x.png", alt_text: "x" }] },
+      },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log).toEqual(["snap p-bkb_preview__message 512px"]);
+  });
+
   it("waits for a contact card to finish looking up its member", async () => {
     const { error, log } = await runReal([
       {
