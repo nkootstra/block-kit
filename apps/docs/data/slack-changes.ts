@@ -56,7 +56,7 @@ export const slackChanges: SlackChange[] = [
     title: "Code blocks are syntax-highlighted and numbered",
     description:
       "A code block that names its language, a Markdown fence or a `rich_text_preformatted` with `language`, colours its comments, strings, constants, names and punctuation, and numbers its lines in a gutter that stays put while the code scrolls sideways.",
-    note: "Block Kit Builder drew these blocks uncoloured on 14 November 2026. The first render after it loads a language can leave slow lines uncoloured and mark a later brace invalid; every render after that is complete.",
+    note: "The first render after Block Kit Builder loads a language can leave slow lines uncoloured and mark a later brace invalid; every render after that is complete.",
     prs: [pr(534)],
   },
   {
