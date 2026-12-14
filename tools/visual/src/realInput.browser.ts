@@ -124,6 +124,8 @@ const MODAL = `<!doctype html><html><body>
 interface Waiting {
   name: string;
   do: string;
+  /** The control the instruction is about, by its address ("button-2"), or "preview". */
+  target?: string;
   x?: number;
   y?: number;
   key?: string;
@@ -403,6 +405,19 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
       actions: [{ selected_option: { value: "Green" } }],
     });
     expect(output.behaviour).toEqual({});
+    await page.close();
+  });
+
+  // `extra/fidelity/icon-button/mixed@confirm`: the confirm is on the second icon button, while
+  // the scripted `@confirm` presses the first button it finds and then waits for a person.
+  it("performs the steps of an interaction capture.js would otherwise script", async () => {
+    const { page, seen } = await capture(BUILDER, [
+      { name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-2" }] },
+    ]);
+    expect(seen.map((s) => [s.do, s.target])).toEqual([
+      ["click", "button-2"],
+      ["move-away", "preview"],
+    ]);
     await page.close();
   });
 

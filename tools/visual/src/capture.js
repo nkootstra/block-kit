@@ -452,8 +452,9 @@ async ({
     },
   };
 
-  // Waits until the preview's HTML stops changing and its images have loaded. When it gives up it
-  // says what it last saw, so a stuck load can be told from a preview that keeps changing.
+  // Waits until the preview's HTML stops changing, its images have loaded and its contact cards
+  // have found their members. When it gives up it says what it last saw, so a stuck load can be
+  // told from a preview that keeps changing.
   const settled = async (before) => {
     let html = "";
     let since = 0;
@@ -485,6 +486,14 @@ async ({
         continue;
       }
       if (performance.now() - since >= settle) {
+        // A contact card shows a placeholder for its member while Slack looks them up, which can
+        // outlast the settle time; it then shows the card or "This content could not be displayed."
+        if (
+          root.querySelector('[data-qa="bk_contact_card_block"] [data-qa="member_name__missing"]')
+        ) {
+          why = "a contact card never finished looking up its member";
+          continue;
+        }
         if ([...root.querySelectorAll("img")].every((i) => i.complete)) return;
         why = "an image never finished loading";
       }
@@ -1579,7 +1588,7 @@ async ({
         if (!scroller) throw new Error(`${name}: nothing in the preview scrolls sideways`);
         scroller.scrollTo({ left: scroller.scrollWidth, behavior: "instant" });
         await sleep(Math.min(600, settle || 1));
-      } else if (want.interaction && OPENERS[want.interaction]) {
+      } else if (want.interaction && OPENERS[want.interaction] && !item.steps) {
         const opener = preview()?.querySelector(OPENERS[want.interaction]);
         // A typed-into select opens on a real click. A scripted press neither focuses it (no focus
         // ring) nor empties a chosen option to the placeholder, as a click does (Block Kit Builder,
@@ -1629,9 +1638,10 @@ async ({
           await waitFor(name, () => opened(want.interaction) || win.sbkCaptureReady);
         }
       } else if (want.interaction && item.steps) {
-        // A fixture-specific interaction written down as steps (autocapture/interactions.ts):
-        // performed with real input, as a probe's are, instead of by a person. A hover last is
-        // held through the snapshot.
+        // A fixture-specific interaction written down as steps (interactions.ts): performed with
+        // real input, as a probe's are, instead of by a person, also where the interaction is one
+        // scripted above (an @confirm on the second button). A hover last is held through the
+        // snapshot.
         let hovered;
         for (const [i, step] of item.steps.entries()) {
           hovered = await runStep(name, step, i, item.steps.length);

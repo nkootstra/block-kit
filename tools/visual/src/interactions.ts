@@ -130,6 +130,8 @@ export const INTERACTIONS: Record<string, Step[]> = {
     { click: "field-3" },
     { click: { role: "button", name: "today+1" } },
   ],
+  // The confirm is on the second icon button; the scripted @confirm presses the first button.
+  "extra/fidelity/icon-button/mixed@confirm": [{ click: "icon-2" }],
   "extra/fidelity/multi-channels-select/empty@pick": multiPick("field-1", "channel-one"),
   "extra/fidelity/option/long-content@pick": [{ click: "overflow-1" }, { click: "menuitem-1" }],
   "extra/fidelity/users-select/long-content@pick": pick("field-2", "User One"),
