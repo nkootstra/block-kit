@@ -475,9 +475,11 @@ export function renderLeaf(
   return applyStyle(content, el.style);
 }
 
-/** Slack's `p-rich_text_slug`: an entity as an inline pill, its icon before its label. A greyed
- * out (`--disabled`) one is something the viewer can't open. */
-/** An entity Slack can't look up; other props (a HoverCard's handlers) go to its span. */
+/**
+ * Slack's `p-rich_text_slug`: an entity as an inline pill, its icon before its label. A greyed out
+ * (`--disabled`) one is something the viewer can't open. Other props (a HoverCard's handlers) go to
+ * its span.
+ */
 function Slug({
   icon,
   label,

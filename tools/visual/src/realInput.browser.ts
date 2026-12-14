@@ -447,8 +447,13 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
     const items = [
       { name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-1" }] },
     ];
-    await expect(capture(BUILDER, items, { lookup: 300 }, confirmOnDeny)).rejects.toThrow(
-      "catalog/actions/colours@confirm: its steps don't open the dialog its @confirm name says",
+    // Not `expect(...).rejects`, which Bun's timeout can't end (browserTests.test.ts).
+    const error = await capture(BUILDER, items, { lookup: 300 }, confirmOnDeny).then(
+      () => undefined,
+      (e: Error) => e.message,
+    );
+    expect(error).toBe(
+      "Error: catalog/actions/colours@confirm: its steps don't open the dialog its @confirm name says",
     );
   });
 

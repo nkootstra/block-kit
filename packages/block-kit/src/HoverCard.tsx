@@ -49,7 +49,8 @@ export interface HoverCardProps {
   describes?: boolean;
   /**
    * Where the card sits along its anchor: centred on it (the default), or from its left edge, as
-   * Slack's message mention card is (extra/fidelity/rich-text-message-mention/default@hover-entity-1).
+   * Slack's message mention card is
+   * (extra/fidelity/rich-text-message-mention/default@hover-entity-1).
    */
   align?: "center" | "start";
 }
@@ -57,9 +58,10 @@ export interface HoverCardProps {
 /**
  * Slack's hover card (`elevation_3 sk_primary_background rounded-lg`): a card in the menu
  * background with the popover shadow, 12px above the element the pointer rests on (centred on it,
- * or from its left edge with `align="start"`), or below it when there's no room above. Unlike a tooltip it follows only the pointer, stays open
- * while the pointer moves into it, and never takes focus. Portalled to `<body>` in the layer menus
- * open in (`sbk-popover`) so scroll containers and `overflow: hidden` can't clip it.
+ * or from its left edge with `align="start"`), or below it when there's no room above. Unlike a
+ * tooltip it follows only the pointer, stays open while the pointer moves into it, and never takes
+ * focus. Portalled to `<body>` in the layer menus open in (`sbk-popover`) so scroll containers and
+ * `overflow: hidden` can't clip it.
  */
 export function HoverCard({
   content,
