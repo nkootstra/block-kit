@@ -1588,7 +1588,7 @@ async ({
         if (!scroller) throw new Error(`${name}: nothing in the preview scrolls sideways`);
         scroller.scrollTo({ left: scroller.scrollWidth, behavior: "instant" });
         await sleep(Math.min(600, settle || 1));
-      } else if (want.interaction && OPENERS[want.interaction]) {
+      } else if (want.interaction && OPENERS[want.interaction] && !item.steps) {
         const opener = preview()?.querySelector(OPENERS[want.interaction]);
         // A typed-into select opens on a real click. A scripted press neither focuses it (no focus
         // ring) nor empties a chosen option to the placeholder, as a click does (Block Kit Builder,
@@ -1638,9 +1638,10 @@ async ({
           await waitFor(name, () => opened(want.interaction) || win.sbkCaptureReady);
         }
       } else if (want.interaction && item.steps) {
-        // A fixture-specific interaction written down as steps (autocapture/interactions.ts):
-        // performed with real input, as a probe's are, instead of by a person. A hover last is
-        // held through the snapshot.
+        // A fixture-specific interaction written down as steps (interactions.ts): performed with
+        // real input, as a probe's are, instead of by a person, also where the interaction is one
+        // scripted above (an @confirm on the second button). A hover last is held through the
+        // snapshot.
         let hovered;
         for (const [i, step] of item.steps.entries()) {
           hovered = await runStep(name, step, i, item.steps.length);
