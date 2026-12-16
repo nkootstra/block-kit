@@ -2,15 +2,17 @@ import { describe, expect, it } from "bun:test";
 import { PROFILE, parseCaptureArgs } from "./args";
 
 describe("parseCaptureArgs", () => {
-  it("takes prefixes and defaults to resuming, importing and the git-ignored profile", () => {
+  it("takes prefixes and defaults to resuming, not importing and the git-ignored profile", () => {
     expect(parseCaptureArgs(["message/approval", "catalog/"])).toEqual({
       prefixes: ["message/approval", "catalog/"],
       fresh: false,
-      import: true,
+      import: false,
+      export: false,
       unattended: false,
       profile: PROFILE,
       signInTimeout: 15 * 60_000,
       retries: 3,
+      stallTimeout: 5 * 60_000,
     });
     expect(PROFILE).toEndWith("tools/visual/.auth/chromium");
   });
@@ -19,20 +21,39 @@ describe("parseCaptureArgs", () => {
     const args = parseCaptureArgs([
       "message/approval",
       "--fresh",
-      "--no-import",
+      "--import",
       "--unattended",
       "--profile=/tmp/p",
       "--sign-in-timeout=2",
       "--retries=0",
+      "--stall-timeout=1",
     ]);
     expect(args).toMatchObject({
       fresh: true,
-      import: false,
+      import: true,
       unattended: true,
+      stallTimeout: 60_000,
       profile: "/tmp/p",
       signInTimeout: 120_000,
       retries: 0,
     });
+  });
+
+  it("never imports unless asked, so a capture can't overwrite what drift.ts hasn't checked", () => {
+    expect(parseCaptureArgs(["--all"]).import).toBe(false);
+    expect(parseCaptureArgs(["--all", "--no-import"]).import).toBe(false);
+    expect(parseCaptureArgs(["--all", "--import"]).import).toBe(true);
+    expect(() => parseCaptureArgs(["--all", "--import", "--no-import"])).toThrow("not both");
+  });
+
+  it("--export takes no prefixes and nothing that captures", () => {
+    expect(parseCaptureArgs(["--export"])).toMatchObject({
+      export: true,
+      prefixes: [],
+    });
+    expect(parseCaptureArgs(["--export", "--profile=/tmp/p"]).profile).toBe("/tmp/p");
+    for (const other of ["--all", "message/", "--fresh", "--import", "--unattended"])
+      expect(() => parseCaptureArgs(["--export", other])).toThrow("--export only writes");
   });
 
   it("captures everything only when asked to with --all", () => {

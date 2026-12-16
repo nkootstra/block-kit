@@ -38,15 +38,34 @@ export async function captureLoop(options: LoopOptions): Promise<LoopResult> {
   const attempts = new Map<string, number>();
   const failed = new Map<string, string>();
   let todo = options.todo;
+  // A fresh Builder is the place to go on from, also after a fault: the page may be anywhere. It is
+  // reloaded just before the next capture, not at the stop: after the last give-up there is no next
+  // capture, and the live full run hung reloading a Builder it had nothing left to do in.
+  let reloadFirst = false;
+  const reloadNow = async (): Promise<string | undefined> => {
+    log("reloading the Builder and resuming");
+    try {
+      await options.reload();
+    } catch (error) {
+      return `reloading the Builder failed: ${error instanceof Error ? error.message : error}`;
+    }
+    reloadFirst = false;
+    return undefined;
+  };
   while (todo.length > 0) {
+    if (reloadFirst) {
+      const failure = await reloadNow();
+      if (failure) return { failure, failed };
+    }
     const error = await options.capture(todo);
     if (!error) break;
     log(`stopped: ${error}`);
     const recovery = recoveryFor(error);
-    // A fresh Builder is the place to go on from, also after a fault: the page may be anywhere.
-    if (recovery === "reload" || unattended) {
-      log("reloading the Builder and resuming");
-      await options.reload();
+    reloadFirst = recovery === "reload" || unattended;
+    // What the page recorded is read from it, so a stop that needs a reload gets one first.
+    if (recovery === "reload") {
+      const failure = await reloadNow();
+      if (failure) return { failure, failed };
     }
     todo = await options.remaining(new Set(failed.keys()));
     const stuck = stoppedOn(error, todo);

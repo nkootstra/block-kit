@@ -9,6 +9,8 @@ import { describeManual, type Input, kindOf, perform, type Waiting } from "./ins
 import type { Item } from "./items";
 import type { Recorded } from "./resume";
 import type { CaptureFile } from "../recordings";
+import { readInChunks } from "./export";
+import { stallWatch } from "./stall";
 
 export const BUILDER_URL = "https://app.slack.com/block-kit-builder";
 
@@ -198,8 +200,26 @@ export async function forget(page: Page, names: string[]): Promise<void> {
 export const resetRecorded = (page: Page) =>
   page.evaluate(() => (window as unknown as Win).sbkCaptureReset());
 
+/**
+ * Everything the page kept (`window.sbkCaptureOutput`, restored from IndexedDB first), not only
+ * what this process captured. Read in slices: a full run is over 100 MB of JSON.
+ */
 export async function capturedOutput(page: Page): Promise<CaptureFile> {
-  return JSON.parse(await page.evaluate(() => (window as unknown as Win).sbkCaptureJson()));
+  const length = await page.evaluate(async () => {
+    const w = window as unknown as Win;
+    // A run still in progress (Ctrl-C) keeps its window copy; a fresh page restores IndexedDB.
+    if (!w.sbkCaptureOutput) await w.sbkCapture({ items: [] });
+    w.sbkExportJson = w.sbkCaptureJson() as string;
+    return (w.sbkExportJson as string).length;
+  });
+  try {
+    const json = await readInChunks(length, 8_000_000, (from, to) =>
+      page.evaluate(([a, b]) => (window as unknown as Win).sbkExportJson.slice(a, b), [from, to]),
+    );
+    return JSON.parse(json);
+  } finally {
+    await page.evaluate(() => delete (window as unknown as Win).sbkExportJson).catch(() => {});
+  }
 }
 
 export function pageInput(page: Page): Input {
@@ -230,6 +250,8 @@ export async function runCapture(
   items: Item[],
   manual: Manual,
   options: Record<string, unknown> = {},
+  /** Give up on a run that has recorded and asked for nothing for this long, in ms (0: never). */
+  stallTimeout = 0,
 ): Promise<string | undefined> {
   // Start the run without awaiting it: it waits on the input this driver gives.
   await page.evaluate(
@@ -237,7 +259,12 @@ export async function runCapture(
       const w = window as unknown as Win;
       w.sbkCaptureDone = undefined;
       w.sbkCaptureRun = w
-        .sbkCapture({ items: list, snap: w.sbkSnap, observe: w.sbkObserve, ...opts })
+        .sbkCapture({
+          items: list,
+          snap: w.sbkSnap,
+          observe: w.sbkObserve,
+          ...opts,
+        })
         .then(
           () => (w.sbkCaptureDone = { ok: true }),
           (e: unknown) => (w.sbkCaptureDone = { error: String(e) }),
@@ -246,6 +273,7 @@ export async function runCapture(
     [items, options] as const,
   );
   const input = pageInput(page);
+  const watch = stallWatch(stallTimeout);
   let seq: number | undefined;
   try {
     for (;;) {
@@ -255,6 +283,14 @@ export async function runCapture(
       );
       if (next.done) break;
       if (next.timeout) {
+        // Nothing recorded, asked for or changed for too long: a wait with no deadline.
+        const progress = await page.evaluate(() => {
+          const w = window as unknown as Win;
+          const count = (k: string) => Object.keys(w.sbkCaptureOutput?.[k] ?? {}).length;
+          return `recorded=${count("references")}+${count("behaviour")} seq=${w.sbkCaptureSeq ?? 0} waiting=${JSON.stringify(w.sbkCaptureWaiting ?? null)}`;
+        });
+        const stalled = watch.check(progress, Date.now());
+        if (stalled) return stalled;
         // The waits on the window itself set a string without a new number.
         const waiting = await page.evaluate(() => (window as unknown as Win).sbkCaptureWaiting);
         if (typeof waiting === "string" && kindOf(waiting) === "focus")
@@ -262,7 +298,10 @@ export async function runCapture(
         continue;
       }
       seq = next.seq;
-      const instruction = next.instruction as Waiting & { do: string; name: string };
+      const instruction = next.instruction as Waiting & {
+        do: string;
+        name: string;
+      };
       const waiting: Waiting = instruction.do === "manual" ? instruction.name : instruction;
       if (await perform(waiting, input)) continue;
       await manual(describeManual(waiting));

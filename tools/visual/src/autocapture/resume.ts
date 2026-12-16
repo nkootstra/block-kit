@@ -5,8 +5,8 @@
  * with a hash of each item's payload, in a session file next to the profile. A later run of the
  * same items resumes it, recapturing any item whose payload changed in between. Any other start
  * clears the records first: other items, `--fresh`, or a session that ended by importing. A run
- * with `--no-import` ends without importing and keeps its session, so the next run of the same
- * items exports it again.
+ * that doesn't import (the default; `--import` imports) keeps its session, so the next run of the
+ * same items exports it again.
  */
 import { hashPayload } from "../lock";
 import type { Item } from "./items";
@@ -90,7 +90,9 @@ export function recoveryFor(error: string): "reload" | "retry" | "fatal" {
   )
     return "fatal";
   if (
-    /reload|kept showing the previous payload|Execution context was destroyed|navigat/i.test(error)
+    /reload|stalled: no progress|kept showing the previous payload|Execution context was destroyed|navigat/i.test(
+      error,
+    )
   )
     return "reload";
   if (

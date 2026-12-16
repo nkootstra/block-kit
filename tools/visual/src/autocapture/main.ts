@@ -2,15 +2,18 @@
  * Captures references in Block Kit Builder without a person at the keyboard, then checks them
  * against fixtures/ and imports what changed (tools/visual/README.md, "Capture automatically"):
  *
- *   bun run capture message/approval [more prefixes] [--fresh] [--no-import]
+ *   bun run capture message/approval [more prefixes] [--fresh] [--import]
+ *   bun run capture --export
  *
  * It opens Chromium on a git-ignored profile (the first run waits for the owner to sign in to
  * Slack), injects snapshot.js, capture.js and observe.js, runs capture.js over every reference,
  * fixture and probe under the prefixes, and performs each `window.sbkCaptureWaiting` instruction
  * with trusted input. A reload-worthy stop (stylesheet drift, kept state) reloads the Builder and
  * resumes from what the page kept in IndexedDB; so does running the command again after a crash
- * or Ctrl-C. The result goes through drift.ts, and the references that drifted, are new or were
- * captured from a changed payload through import.ts.
+ * or Ctrl-C. The result (everything the page kept, however the run ended) is written to
+ * test-results/capture and checked with drift.ts; only with `--import` do the references that
+ * drifted, are new or were captured from a changed payload go through import.ts. `--export`
+ * writes the stored session without capturing.
  */
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -18,6 +21,7 @@ import { compareCapture, formatMarkdown, formatText } from "../drift";
 import { readLock, readPayloads, readReferences } from "../lock";
 import { INTERACTIONS } from "../interactions";
 import { ROOT } from "../paths";
+import type { CaptureFile } from "../recordings";
 import { readProbes } from "../probes";
 import { readRedactions } from "../redact";
 import { parseCaptureArgs } from "./args";
@@ -32,41 +36,65 @@ import {
   runCapture,
   waitForBuilder,
 } from "./browser";
+import { exportFileName, type ExportKind } from "./export";
+import { formatGiveUps, summarizeGiveUps } from "./giveups";
 import { captureItems, needsPerson } from "./items";
 import { isEmpty, selectCaptured, toImport } from "./output";
 import { captureLoop } from "./loop";
 import { askPerson } from "./person";
-import { planRun, type Session } from "./resume";
+import { isCaptured, planRun, type Session } from "./resume";
 
 const args = parseCaptureArgs(process.argv.slice(2));
 const OUT = join(ROOT, "test-results/capture");
 const SESSION = join(dirname(args.profile), "capture-session.json");
+/** What `--unattended` gave up on in the session, by name, so `--export` can report it. */
+const GAVE_UP = join(dirname(args.profile), "capture-gave-up.json");
 const LOCAL = join(ROOT, "tools/visual/capture.local.json");
-
-const lock = await readLock();
-const payloads = await readPayloads();
-const listed = captureItems({
-  references: Object.keys(lock),
-  payloads,
-  probes: await readProbes(),
-  prefixes: args.prefixes,
-  interactions: INTERACTIONS,
-});
-const forPerson = args.unattended ? listed.filter(needsPerson).map((i) => i.name) : [];
-const items = listed.filter((i) => !forPerson.includes(i.name));
-if (forPerson.length > 0)
-  console.log(`leaving out ${forPerson.length} items that need a person (--unattended)`);
-if (items.length === 0) throw new Error(`nothing to capture under ${args.prefixes.join(", ")}`);
-const substitute = (await Bun.file(LOCAL).exists()) ? await Bun.file(LOCAL).json() : {};
+/** How long a reload waits for the Builder: the owner isn't signing in, so it is short. */
+const RELOAD_TIMEOUT = 2 * 60_000;
+const readJson = async <T>(file: string): Promise<T | undefined> =>
+  (await Bun.file(file).exists()) ? ((await Bun.file(file).json()) as T) : undefined;
 
 await mkdir(dirname(args.profile), { recursive: true });
 const { context, page } = await launch(args.profile);
-const close = async () => {
-  await context.close().catch(() => {});
-};
+/** Closes Chromium; a browser that won't close doesn't keep the run from ending. */
+const close = () => Promise.race([context.close().catch(() => {}), Bun.sleep(15_000)]);
+
+/** The session's stamp, once known: file names of this run's output. */
+let stamp: string | undefined;
+let written: string | undefined;
+/**
+ * Writes everything the page kept in IndexedDB (not only this process's items) to
+ * test-results/capture. The file is unredacted (it shows the Builder's workspace): it stays there.
+ */
+async function writeResult(kind: ExportKind): Promise<CaptureFile> {
+  const capture = await capturedOutput(page);
+  const file = join(OUT, exportFileName(stamp!, kind));
+  await Bun.write(file, JSON.stringify(capture));
+  written = file;
+  const n = (k: keyof CaptureFile) => Object.keys(capture[k]).length;
+  console.log(
+    `wrote ${file}: ${n("references")} references, ${n("actions")} actions, ${n("behaviour")} behaviour recordings`,
+  );
+  return capture;
+}
+/** The give-ups to report, with a hint where an export can't be written. */
+const exportFailed = (error: unknown) =>
+  console.error(
+    `couldn't export what the Builder kept: ${error instanceof Error ? error.message : error}\n` +
+      "it stays in the profile's IndexedDB; run `bun run capture --export` to write it",
+  );
+
+let interrupted = false;
 const interrupt = () => {
-  console.log("\nstopped; run the same command again to resume");
-  void close().then(() => process.exit(130));
+  if (interrupted) process.exit(130);
+  interrupted = true;
+  console.log("\nstopped; writing what was captured, then run the same command again to resume");
+  const save =
+    stamp && !written
+      ? Promise.race([writeResult("partial").catch(exportFailed), Bun.sleep(20_000)])
+      : Promise.resolve();
+  void save.then(close).then(() => process.exit(130));
 };
 /** A wait only a person can do: asked at the terminal, refused without one. */
 const manual: Manual = (instruction) =>
@@ -82,9 +110,33 @@ let failure: string | undefined;
 let gaveUp = false;
 try {
   await openBuilder(page, args.signInTimeout);
-  const session = (await Bun.file(SESSION).exists())
-    ? ((await Bun.file(SESSION).json()) as Session)
-    : undefined;
+  if (args.export) {
+    const session = await readJson<Session>(SESSION);
+    stamp = (session?.started ?? new Date().toISOString()).replace(/[:.]/g, "-");
+    await writeResult("export");
+    const prior = new Map(Object.entries((await readJson<Record<string, string>>(GAVE_UP)) ?? {}));
+    process.stdout.write(formatGiveUps(summarizeGiveUps(prior), prior));
+    await close();
+    process.exit(0);
+  }
+
+  const lock = await readLock();
+  const payloads = await readPayloads();
+  const listed = captureItems({
+    references: Object.keys(lock),
+    payloads,
+    probes: await readProbes(),
+    prefixes: args.prefixes,
+    interactions: INTERACTIONS,
+  });
+  const forPerson = args.unattended ? listed.filter(needsPerson).map((i) => i.name) : [];
+  const items = listed.filter((i) => !forPerson.includes(i.name));
+  if (forPerson.length > 0)
+    console.log(`leaving out ${forPerson.length} items that need a person (--unattended)`);
+  if (items.length === 0) throw new Error(`nothing to capture under ${args.prefixes.join(", ")}`);
+  const substitute = (await Bun.file(LOCAL).exists()) ? await Bun.file(LOCAL).json() : {};
+
+  const session = await readJson<Session>(SESSION);
   const plan = planRun({
     items,
     session,
@@ -92,7 +144,11 @@ try {
     fresh: args.fresh,
     now: new Date(),
   });
-  if (plan.reset) await resetRecorded(page);
+  stamp = plan.session.started.replace(/[:.]/g, "-");
+  if (plan.reset) {
+    await resetRecorded(page);
+    await rm(GAVE_UP, { force: true });
+  }
   if (plan.forget.length > 0) {
     console.log(`recapturing ${plan.forget.length} items whose payload changed since the last run`);
     await forget(page, plan.forget);
@@ -108,10 +164,10 @@ try {
     todo: plan.todo,
     retries: args.retries,
     unattended: args.unattended,
-    capture: (todo) => runCapture(page, todo, manual, { substitute }),
+    capture: (todo) => runCapture(page, todo, manual, { substitute }, args.stallTimeout),
     reload: async () => {
       await page.reload().catch(() => {});
-      await waitForBuilder(page, args.signInTimeout);
+      await waitForBuilder(page, Math.min(args.signInTimeout, RELOAD_TIMEOUT));
     },
     remaining: async (failed) =>
       planRun({
@@ -125,11 +181,29 @@ try {
     log: console.warn,
   });
   failure = result.failure;
-  const failed = result.failed;
+
+  // The give-ups of this run and of the ones it resumed, less what has been captured since.
+  const prior = plan.reset ? {} : ((await readJson<Record<string, string>>(GAVE_UP)) ?? {});
+  const now = await recorded(page).catch(() => undefined);
+  const failed = new Map(
+    Object.entries({ ...prior, ...Object.fromEntries(result.failed) }).filter(
+      ([name]) =>
+        !(
+          now &&
+          isCaptured(
+            items.find((i) => i.name === name)!,
+            now,
+          )
+        ),
+    ),
+  );
+  await Bun.write(GAVE_UP, JSON.stringify(Object.fromEntries(failed)));
   if (failed.size > 0) {
     gaveUp = true;
-    console.warn(`gave up on ${failed.size} items:`);
-    for (const [name, error] of failed) console.warn(`  ${name}: ${error}`);
+    const summary = formatGiveUps(summarizeGiveUps(failed), failed);
+    process.stderr.write(summary);
+    await Bun.write(join(OUT, `gave-up-${stamp}.txt`), summary);
+    console.warn(`give-ups: ${join(OUT, `gave-up-${stamp}.txt`)}`);
   }
   if (forPerson.length > 0) {
     const list = join(OUT, "needs-a-person.txt");
@@ -137,14 +211,10 @@ try {
     console.log(`left out for a person: ${list}`);
   }
 
-  const capture = selectCaptured(await capturedOutput(page), items);
-  const stamp = plan.session.started.replace(/[:.]/g, "-");
-  const file = join(OUT, `block-kit-refs-${stamp}${failure ? "-partial" : ""}.json`);
-  await Bun.write(file, JSON.stringify(capture));
-  // The capture file is unredacted (it shows the Builder's workspace): it stays in test-results/.
-  console.log(`wrote ${file}`);
+  const everything = await writeResult(failure ? "partial" : "finished");
   if (failure) throw new Error(`${failure}\nfix it, then run the same command again to resume`);
 
+  const capture = selectCaptured(everything, items);
   const report = compareCapture({
     capture,
     lock,
@@ -158,7 +228,12 @@ try {
   await Bun.write(reportFile, formatMarkdown(report));
   console.log(`drift report: ${reportFile}`);
 
-  if (args.import) {
+  if (!args.import) {
+    console.log(
+      "nothing imported, so fixtures/ and references.lock.json are as they were. After reading the " +
+        "drift report, run the same command with --import: it imports what is kept, without capturing.",
+    );
+  } else {
     const changed = toImport(capture, report);
     if (isEmpty(changed)) console.log("nothing to import: every reference is unchanged");
     else {
@@ -177,10 +252,13 @@ try {
     // Done: the next run starts over.
     await resetRecorded(page);
     await rm(SESSION, { force: true });
+    await rm(GAVE_UP, { force: true });
   }
 } catch (error) {
   failure ??= String(error);
   console.error(error instanceof Error ? error.message : error);
+  // Whatever stopped the run, what the page kept is written, unless it already was.
+  if (stamp && !written) await writeResult("partial").catch(exportFailed);
 } finally {
   await close();
 }
