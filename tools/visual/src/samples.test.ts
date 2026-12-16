@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { join } from "node:path";
+import { FIXTURES } from "./paths";
+import { listReferenceNames } from "./referenceFile";
 import {
   checkSampleImages,
   imageUrls,
@@ -209,6 +211,8 @@ describe("the repository", () => {
     ]) {
       expect(files).toContain(path);
     }
+    // The scan skips references; that only means something while some sit under fixtures/.
+    expect((await listReferenceNames(FIXTURES)).length).toBeGreaterThan(0);
     expect(files.some((f) => f.endsWith(".reference.html.br"))).toBe(false);
     expect(files.some((f) => f.includes("node_modules/"))).toBe(false);
   });

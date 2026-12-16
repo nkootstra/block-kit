@@ -7,6 +7,7 @@ import {
   decompressReference,
   listReferenceNames,
   readReference,
+  referenceExists,
   referencePath,
   writeReference,
 } from "./referenceFile";
@@ -57,5 +58,40 @@ describe("writeReference / readReference / listReferenceNames", () => {
     await writeFile(join(dir, "a", "old.reference.html"), "<p>uncompressed</p>");
     await writeFile(join(dir, "a", "first.json"), "{}");
     expect(await listReferenceNames(dir)).toEqual(["a/first@open", "z/last"]);
+  });
+});
+
+describe("referenceExists", () => {
+  it("is true for a written reference and false for another name", async () => {
+    const dir = await tempDir();
+    await writeReference(dir, "a/here", html);
+    expect(await referenceExists(dir, "a/here")).toBe(true);
+    expect(await referenceExists(dir, "a/elsewhere")).toBe(false);
+  });
+
+  it("does not count an uncompressed .reference.html", async () => {
+    const dir = await tempDir();
+    await mkdir(join(dir, "a"), { recursive: true });
+    await writeFile(join(dir, "a", "old.reference.html"), "<p>x</p>");
+    expect(await referenceExists(dir, "a/old")).toBe(false);
+  });
+});
+
+describe("readReference failures", () => {
+  it("rejects for a reference that is not stored", async () => {
+    const dir = await tempDir();
+    await expect(readReference(dir, "missing/one")).rejects.toThrow();
+  });
+
+  it("rejects for a file that is not a brotli stream", async () => {
+    const dir = await tempDir();
+    await mkdir(join(dir, "a"), { recursive: true });
+    await writeFile(join(dir, "a", "bad.reference.html.br"), "<p>plain text, not brotli</p>");
+    await expect(readReference(dir, "a/bad")).rejects.toThrow();
+  });
+
+  it("rejects for a truncated brotli stream", () => {
+    const stored = compressReference(html);
+    expect(() => decompressReference(stored.slice(0, stored.length - 5))).toThrow();
   });
 });

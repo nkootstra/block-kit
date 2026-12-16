@@ -836,7 +836,7 @@ describe.each(engines)("%s", (engine) => {
   });
 
   // Slack's `c-truncate--break_words` in a data table cell (fixtures/extra/fidelity/data-table/
-  // long-content.reference.html): the text breaks anywhere and only its first 22.5px line shows.
+  // long-content.reference.html.br): the text breaks anywhere and only its first 22.5px line shows.
   describe("data table cell text", () => {
     it("wraps a long cell mid-word and clamps it to one 22.5px line", async () => {
       const page = await harness.open(await fixture("extra/fidelity/data-table/long-content"));

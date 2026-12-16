@@ -4,7 +4,7 @@
  * type has a capture in and which it lacks, what the committed baselines record about the last
  * comparison, and when the captures were taken. Every number comes from committed files:
  *
- * - the references (`fixtures/**\/*.reference.html`) and their payloads, through coverage.ts's
+ * - the references (`fixtures/**\/*.reference.html.br`) and their payloads, through coverage.ts's
  *   expected states, so the page and `bun run coverage:visual` agree;
  * - `fixtures/references.lock.json`, for the day each reference was captured;
  * - `fixtures/visual-baseline.linux.json` and `text-baseline.linux.json`, which the Visual
