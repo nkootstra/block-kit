@@ -96,11 +96,11 @@ describe("writeContexts", () => {
     const { writeContexts } = await import("./contexts");
     const dir = await mkdtemp(join(tmpdir(), "contexts-"));
     await mkdir(join(dir, "button"), { recursive: true });
-    await writeFile(join(dir, "button", "actions.reference.html"), "<p>captured</p>");
+    await writeFile(join(dir, "button", "actions.reference.html.br"), "<p>captured</p>");
     await mkdir(join(dir, "gone"), { recursive: true });
     await writeFile(join(dir, "gone", "actions.json"), "{}");
     await writeContexts(dir);
-    expect(await exists(join(dir, "button", "actions.reference.html"))).toBe(true);
+    expect(await exists(join(dir, "button", "actions.reference.html.br"))).toBe(true);
     expect(await exists(join(dir, "button", "actions.json"))).toBe(true);
     expect(await exists(join(dir, "gone", "actions.json"))).toBe(false);
   });

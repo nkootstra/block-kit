@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 100,
   "ignorePatterns": [
-    "fixtures/**/*.reference.html",
+    "fixtures/**/*.reference.html.br",
     "fixtures/*-baseline.*.json",
     "**/*.generated.ts",
     "bun.lock"

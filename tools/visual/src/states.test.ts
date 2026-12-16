@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { Glob } from "bun";
+import { listReferenceNames } from "./referenceFile";
 import { parseReferenceName } from "./names";
 import { readProbes, type Step } from "./probes";
 import { calendarDayName, OPEN_STATES, STATES, stateFor } from "./states";
@@ -61,8 +61,7 @@ describe("states", () => {
     // references (a picked option, a hidden image, an open menu) measured nothing but the state.
     const probes = await readProbes();
     const missing: string[] = [];
-    for await (const path of new Glob("**/*.reference.html").scan(FIXTURES)) {
-      const name = path.replace(/\.reference\.html$/, "");
+    for (const name of await listReferenceNames(FIXTURES)) {
       if (parseReferenceName(name).interaction && !stateFor(name, probes)) missing.push(name);
     }
     expect(missing).toEqual([]);

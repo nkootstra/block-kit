@@ -209,7 +209,7 @@ describe("the repository", () => {
     ]) {
       expect(files).toContain(path);
     }
-    expect(files.some((f) => f.endsWith(".reference.html"))).toBe(false);
+    expect(files.some((f) => f.endsWith(".reference.html.br"))).toBe(false);
     expect(files.some((f) => f.includes("node_modules/"))).toBe(false);
   });
 });

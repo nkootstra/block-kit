@@ -16,6 +16,7 @@ import { ourTarget, stateFor } from "./states";
 import { findTarget, parseTarget, SLACK } from "./targets";
 import { recoveryFor } from "./autocapture/resume";
 import { FIXTURES } from "./paths";
+import { readReference } from "./referenceFile";
 
 setDefaultTimeout(30_000);
 
@@ -1960,7 +1961,7 @@ describe("Slack's controls by address, in the captured references", () => {
   /** The `address` control in a reference, as capture.js finds it: its tag, input type and text. */
   async function control(reference: string, address: string) {
     const page = await browser.newPage();
-    await page.setContent(await readFile(join(FIXTURES, `${reference}.reference.html`), "utf8"));
+    await page.setContent(await readReference(FIXTURES, reference));
     const { kind, index } = parseTarget(address)!;
     const el = (
       await page.evaluateHandle(findTarget, [SLACK[kind], index, ".p-bkb_preview__message"] as [

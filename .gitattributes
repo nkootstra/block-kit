@@ -1,3 +1,7 @@
 # Captured Slack renders and fixture data, not code: keep them out of the language stats
 # while their diffs stay visible for review.
 fixtures/** linguist-vendored
+
+# Reference snapshots are brotli-compressed (tools/visual/src/referenceFile.ts): git can't diff them.
+# Print one with `bun tools/visual/src/referenceFile.ts <name>`.
+fixtures/**/*.reference.html.br binary

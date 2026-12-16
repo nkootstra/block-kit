@@ -1,9 +1,15 @@
 # Visual comparison against Slack
 
-Every fixture in `fixtures/` can have a `*.reference.html` next to it: a DOM snapshot of Slack's own
-rendering, frozen from [Block Kit Builder](https://app.slack.com/block-kit-builder) with every
+Every fixture in `fixtures/` can have a `*.reference.html.br` next to it: a DOM snapshot of Slack's
+own rendering, frozen from [Block Kit Builder](https://app.slack.com/block-kit-builder) with every
 computed style inlined. `compare.ts` screenshots that snapshot and our rendering of the same payload
 and pixel-diffs them.
+
+A snapshot is stored brotli-compressed (about 13 times smaller than the HTML), and `referenceFile.ts`
+is the only code that reads or writes the file: everything else, `references.lock.json` included,
+sees the HTML text. The lock hashes the text, so a snapshot's entry doesn't depend on how it was
+compressed. Git can't diff the file; print a snapshot with
+`bun tools/visual/src/referenceFile.ts <name>` (for example `message/approval@open+dark`).
 
 ## Compare
 

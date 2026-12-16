@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { join } from "node:path";
 import { referenceClock } from "./clock";
+import { readReference } from "./referenceFile";
 
 const timeField = (shown: string) =>
   '<div class="c-select_input__content c-time_picker__select_input_content" ' +
@@ -42,12 +43,10 @@ describe("referenceClock", () => {
   });
 
   it("reads the minute Slack filled in for the recaptured @pick+mobile reference", async () => {
-    const html = await Bun.file(
-      join(
-        import.meta.dir,
-        "../../../fixtures/extra/fidelity/datetimepicker/empty@pick+mobile.reference.html",
-      ),
-    ).text();
+    const html = await readReference(
+      join(import.meta.dir, "../../../fixtures"),
+      "extra/fidelity/datetimepicker/empty@pick+mobile",
+    );
     expect(referenceClock(html, new Date("2026-12-13T21:02:01.169Z")).toISOString()).toBe(
       "2026-12-13T21:01:59.999Z",
     );

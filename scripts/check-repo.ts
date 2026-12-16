@@ -364,7 +364,7 @@ const REQUIRED = [
 ];
 
 const TEXT = /\.(md|mdx|json|jsonc|ts|tsx|js|mjs|css|astro|yml|yaml|html|txt|sh)$/;
-const SKIP = /\.reference\.html$|(^|\/)(node_modules|dist|\.turbo|\.blume|\.astro|\.next)\//;
+const SKIP = /\.reference\.html(\.br)?$|(^|\/)(node_modules|dist|\.turbo|\.blume|\.astro|\.next)\//;
 
 async function readSources(): Promise<Sources> {
   const listed = await Bun.$`git ls-files --cached --others --exclude-standard`.cwd(ROOT).text();

@@ -4,10 +4,10 @@
  *
  *   bun tools/visual/src/inspect.ts message/approval [--ours] [--depth=12]
  */
-import { join } from "node:path";
 import { chromium } from "playwright";
 import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES } from "./paths";
+import { readReference } from "./referenceFile";
 
 const args = process.argv.slice(2);
 const name = positional(args)[0];
@@ -20,7 +20,7 @@ const base = option(args, "base") ?? PLAYGROUND;
 // references; see compare.ts.
 const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
-const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
+const html = await readReference(FIXTURES, name);
 const width = html.match(/"width":(\d+)/)?.[1] ?? "512";
 if (ours) {
   await page.goto(`${base}/?render=${encodeURIComponent(name)}&width=${width}`);
