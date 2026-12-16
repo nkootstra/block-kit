@@ -23,9 +23,9 @@ import { AGENT_DOCS, AGENT_GUIDE, AGENT_SETUP, BLOCKS, blockDocs,
   copyright, DOCS, FIDELITY, GITHUB, INSTALL,
   LICENSE, NPM, PLAYGROUND, SITE_NAME, description, headline, title } from "../lib/site";
 
-// The social card, rendered by tools/video (`bun run --cwd tools/video render`): an animated GIF
-// for platforms that animate og:image, an MP4 for those that play og:video, and the GIF's first
-// frame, the finished card, for X. Every frame shows the page's headline.
+// The social card, rendered by tools/video (`bun run --cwd tools/video render`): a PNG of the
+// finished card for og:image and X, and an MP4 for platforms that play og:video. Every frame shows
+// the page's headline.
 const card = (file: string) => new URL(`/social/${file}`, Astro.site).toString();
 
 /** The proof images at 512 CSS px, 1x and 2x, as PNG: this section is about matching pixels. */
@@ -113,10 +113,10 @@ const structuredData = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={Astro.site} />
     <!-- The only place the social card is set; tools/video renders it. -->
-    <meta property="og:image" content={card("card.gif")} />
-    <meta property="og:image:type" content="image/gif" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image" content={card("card.png")} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
     <meta property="og:image:alt" content={headline} />
     <meta property="og:video" content={card("card.mp4")} />
     <meta property="og:video:secure_url" content={card("card.mp4")} />
