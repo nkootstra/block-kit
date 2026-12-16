@@ -3,8 +3,8 @@
  * fixtures/text-baseline.<platform>.json), shared by compare.ts, which updates them from the
  * fixtures it ran, and merge-baseline.ts, which updates them from the reports of a sharded run.
  */
-import { Glob } from "bun";
 import { parseReferenceName } from "./names";
+import { listReferenceNames } from "./referenceFile";
 import { type TextBaseline, type TextRunReport, updateTextBaseline } from "./textRuns";
 
 export interface Result {
@@ -33,11 +33,7 @@ export interface Baselines {
 
 /** Every reference's name (`<fixture>[@state][+variant]`), sorted. */
 export async function referenceNames(fixtures: string): Promise<string[]> {
-  const names: string[] = [];
-  for await (const path of new Glob("**/*.reference.html").scan(fixtures)) {
-    names.push(path.replace(/\.reference\.html$/, ""));
-  }
-  return names.toSorted();
+  return listReferenceNames(fixtures);
 }
 
 export const percent = (r: Result) => Math.round(r.ratio * 10_000) / 100;

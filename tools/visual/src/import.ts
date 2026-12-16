@@ -13,8 +13,8 @@
  *   bun tools/visual/src/import.ts ~/Downloads/block-kit-refs-<session>.json
  *   pbpaste | bun tools/visual/src/import.ts
  */
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { prepareReferences, readCaptureFile } from "./captured";
 import { hashPayload, payloadName, readLock, readPayloads, sha256, writeLock } from "./lock";
 import {
@@ -26,6 +26,7 @@ import {
 } from "./recordings";
 import { readRedactions } from "./redact";
 import { FIXTURES } from "./paths";
+import { writeReference } from "./referenceFile";
 
 const source = process.argv[2];
 const redactions = await readRedactions();
@@ -36,9 +37,7 @@ const { prepared, skipped } = prepareReferences(capture.references, payloads, re
 for (const { message } of skipped) console.warn(message);
 let written = 0;
 for (const { name, normalized, payload } of prepared) {
-  const file = join(FIXTURES, `${name}.reference.html`);
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, normalized);
+  await writeReference(FIXTURES, name, normalized);
   lock[name] = { payload: hashPayload(payload), reference: sha256(normalized), captured };
   written++;
 }

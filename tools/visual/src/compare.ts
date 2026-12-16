@@ -58,7 +58,6 @@ import { referenceClock } from "./clock";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { Glob } from "bun";
 import pixelmatch from "pixelmatch";
 import { chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
@@ -100,6 +99,7 @@ import {
 } from "./textRuns";
 import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES, ROOT } from "./paths";
+import { listReferenceNames, readReference, referenceExists } from "./referenceFile";
 
 const OUT = join(ROOT, "test-results/visual");
 
@@ -399,8 +399,8 @@ async function shotBox(page: Page, selector: string, box: Box): Promise<PNG> {
 // snapshot.js told Lato's bold italic (lato-italic-bold-) from its italic recorded it as weight 400,
 // where it shadowed or replaced the italic; it's weight 700.
 const faces = new Map<string, string>();
-for await (const path of new Glob("**/*.reference.html").scan(FIXTURES)) {
-  const html = await Bun.file(join(FIXTURES, path)).text();
+for (const referenceName of await listReferenceNames(FIXTURES)) {
+  const html = await readReference(FIXTURES, referenceName);
   for (const recorded of html.match(/@font-face \{[^}]*\}/g) ?? []) {
     const face = recorded.includes("/lato-italic-bold-")
       ? recorded.replace(/font-weight: 400;/, "font-weight: 700;")
@@ -449,7 +449,7 @@ const listedRows = () =>
   });
 
 for (const name of names) {
-  const html = await Bun.file(join(FIXTURES, `${name}.reference.html`)).text();
+  const html = await readReference(FIXTURES, name);
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
   const icon = html.match(
     /<img[^>]*class="(?:p-bkb_preview__app_icon|p-bkb_preview_modal__title_icon)"[^>]*src="([^"]+)"/,
@@ -540,9 +540,13 @@ for (const name of names) {
   // reference shows (filtered-conversations-select@pick picks by position), when the two were
   // captured in the same run. One recaptured on its own later may list the workspace differently.
   let listed = directoryOrder(await refPage.evaluate(listedRows));
-  const openSibling = join(FIXTURES, `${parsed.fixture}@open.reference.html`);
-  if (listed.length === 0 && parsed.interaction === "pick" && existsSync(openSibling)) {
-    const openHtml = await Bun.file(openSibling).text();
+  const openSibling = `${parsed.fixture}@open`;
+  if (
+    listed.length === 0 &&
+    parsed.interaction === "pick" &&
+    (await referenceExists(FIXTURES, openSibling))
+  ) {
+    const openHtml = await readReference(FIXTURES, openSibling);
     if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
       const listPage = await context.newPage();
       await listPage.setContent(openHtml);

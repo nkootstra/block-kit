@@ -9,6 +9,7 @@ import { Glob } from "bun";
 import { metaJson } from "./meta";
 import { isReferenceName, parseReferenceName } from "./names";
 import { leaks } from "./redact";
+import { listReferenceNames, readReference } from "./referenceFile";
 import { fixtureSentences, foreignState, foreignText, missingText } from "./stale";
 import { FIXTURES } from "./paths";
 
@@ -17,7 +18,7 @@ export const LOCK = join(FIXTURES, "references.lock.json");
 export interface LockEntry {
   /** sha256 of the payload's content, see hashPayload(). */
   payload: string;
-  /** sha256 of the committed reference HTML. */
+  /** sha256 of the reference HTML as text; the stored file is compressed (referenceFile.ts). */
   reference: string;
   /** Day the snapshot was captured in Block Kit Builder, YYYY-MM-DD. */
   captured: string;
@@ -76,11 +77,8 @@ export async function readPayloads(): Promise<Map<string, unknown>> {
 
 export async function readReferences(): Promise<Map<string, string>> {
   const references = new Map<string, string>();
-  for await (const path of new Glob("**/*.reference.html").scan(FIXTURES)) {
-    references.set(
-      path.replace(/\.reference\.html$/, ""),
-      await Bun.file(join(FIXTURES, path)).text(),
-    );
+  for (const name of await listReferenceNames(FIXTURES)) {
+    references.set(name, await readReference(FIXTURES, name));
   }
   return references;
 }
