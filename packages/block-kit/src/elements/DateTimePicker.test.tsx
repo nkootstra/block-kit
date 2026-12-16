@@ -152,7 +152,7 @@ describe("<DateTimePicker>", () => {
 
   describe("the date field", () => {
     // Slack's date half is the datepicker's text field (`c-date_picker__select_input`,
-    // contexts/datetimepicker/actions.reference.html).
+    // contexts/datetimepicker/actions.reference.html.br).
     it("is a text field named Date holding the day, with Slack's placeholder", () => {
       renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
       expect(dateInput().value).toBe("January 1st, 2026");

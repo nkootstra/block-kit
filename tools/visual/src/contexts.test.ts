@@ -4,6 +4,7 @@ import { Glob } from "bun";
 import { allowed, CONTEXTS, ELEMENTS, fixtureFor } from "./contexts";
 import { isFixturePayload } from "./lock";
 import { FIXTURES } from "./paths";
+import { readReference, writeReference } from "./referenceFile";
 
 describe("context fixtures", () => {
   it("follows where Slack allows each element", () => {
@@ -96,11 +97,11 @@ describe("writeContexts", () => {
     const { writeContexts } = await import("./contexts");
     const dir = await mkdtemp(join(tmpdir(), "contexts-"));
     await mkdir(join(dir, "button"), { recursive: true });
-    await writeFile(join(dir, "button", "actions.reference.html.br"), "<p>captured</p>");
+    await writeReference(dir, "button/actions", "<p>captured</p>");
     await mkdir(join(dir, "gone"), { recursive: true });
     await writeFile(join(dir, "gone", "actions.json"), "{}");
     await writeContexts(dir);
-    expect(await exists(join(dir, "button", "actions.reference.html.br"))).toBe(true);
+    expect(await readReference(dir, "button/actions")).toBe("<p>captured</p>");
     expect(await exists(join(dir, "button", "actions.json"))).toBe(true);
     expect(await exists(join(dir, "gone", "actions.json"))).toBe(false);
   });

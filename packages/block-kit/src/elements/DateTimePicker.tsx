@@ -81,7 +81,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   const actionId = element.action_id ?? "";
   const now = () => wallClockNow(zone);
   // The date half is the datepicker's field (`c-date_picker__select_input`,
-  // contexts/datetimepicker/actions.reference.html): typed into, and selected when tabbed into
+  // contexts/datetimepicker/actions.reference.html.br): typed into, and selected when tabbed into
   // (`contexts/datetimepicker/actions@focus-field-1+dark`).
   const dateField = useDateField({
     inputRef: dateRef,
