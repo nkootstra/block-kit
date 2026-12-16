@@ -375,19 +375,45 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   command again resumes where it stopped, and captures again any item whose fixture payload changed
   in between. A run of other prefixes, or `--fresh`, starts over. The item list of the unfinished
   run, with a hash of each payload, is kept in `tools/visual/.auth/capture-session.json`.
-- Ctrl-C stops the run and closes Chromium, also while it asks for a person at the terminal.
-- The result is written to `test-results/capture/block-kit-refs-<session>.json`
-  (`-partial` when the run stopped). It isn't redacted yet, so it stays out of git, pull requests
-  and issues. The runner then checks it with `drift.ts` (printed, and written as
-  `test-results/capture/drift-<session>.md`), and imports with `import.ts` only the references
-  that drifted, are new or were captured from a changed payload, plus every Actions Preview and
-  behaviour recording. Unchanged references keep their capture day. `--no-import` stops after
-  `drift.ts` and keeps the session, so the next run of the same prefixes exports it again without
-  capturing anything; pass `--fresh` to capture again.
+- Ctrl-C writes what was captured (up to 20 seconds), stops the run and closes Chromium, also while
+  it asks for a person at the terminal; a second Ctrl-C exits at once.
+- Every way a run ends (finished, stopped, a crash, Ctrl-C, giving up on the last item) writes
+  `test-results/capture/block-kit-refs-<session>.json` (`-partial` unless the run finished) from
+  everything the Builder profile's IndexedDB kept, not only this process's items, and prints how
+  many references, Actions Previews and recordings it holds. It isn't redacted yet, so it stays out
+  of git, pull requests and issues. A run that ends with the page gone says so and prints the
+  command that writes it later.
+- `bun run capture --export` writes the same file (`-export`) from the stored session without
+  capturing: it opens the Builder on the profile, reads the records and lists the give-ups the
+  session kept. It touches neither the session, nor the records, nor `fixtures/`, so it is also
+  the way to get the captures out of a run that hung or was killed. It takes `--profile=` and
+  `--sign-in-timeout=` and nothing else.
+- **A capture doesn't change the committed references.** The runner checks the result with
+  `drift.ts` (printed, and written as `test-results/capture/drift-<session>.md`) and stops there:
+  `fixtures/**/*.reference.html.br`, `references.lock.json`, `*.actions.json` and
+  `*.behaviour.json` are as they were. Read the drift report, then run the same command again with
+  `--import`: it takes the kept session without capturing, and imports with `import.ts` only the
+  references that drifted, are new or were captured from a changed payload, plus every Actions
+  Preview and behaviour recording. Unchanged references keep their capture day. Only an import
+  ends the session, so the next run starts over; until then the same command exports it again
+  (`--fresh` captures again). `--no-import`, the earlier opt-out, is still accepted and is the
+  default.
+- A run that goes `--stall-timeout=<minutes>` (5) without recording a reference, asking for an
+  instruction or changing what it waits on stops with `stalled: no progress …` naming the wait. A
+  wait with no deadline of its own used to leave the runner polling a page that would never answer,
+  at 0% CPU. A stall is handled like a drifted stylesheet: the Builder is reloaded and the item
+  resumes. A reload that doesn't bring the Builder back within 2 minutes ends the run, with the
+  result written, instead of waiting for it.
 - `--unattended` runs with nobody at the Builder: it leaves out the references that need a person
-  (a fixture-specific interaction without steps in `interactions.ts`), lists them in `test-results/capture/needs-a-person.txt`, and gives up on an
-  item that keeps failing instead of stopping the run, listing it at the end. Everything else is
-  checked and imported as usual, and the run exits 1 when it gave up on anything.
+  (a fixture-specific interaction without steps in `interactions.ts`), lists them in
+  `test-results/capture/needs-a-person.txt`, and gives up on an item that keeps failing instead of
+  stopping the run. It doesn't reload the Builder after the last give-up, when nothing is left to
+  capture. At the end it prints, and writes to `test-results/capture/gave-up-<session>.txt`, the
+  give-ups grouped by cause with a count each: needs a person at the Builder, missing arrow or
+  scroller, timeout, previous payload (the Builder kept an earlier payload), preview never settled,
+  stalled, and other, so the counts add up. The session keeps them (`capture-gave-up.json` next to
+  the profile) until an import, and a later run drops one once its item is captured. Everything
+  else is checked as usual, and the run exits 1 when it gave up on anything.
 - `tools/visual/capture.local.json`, if present, is passed as `substitute` (below).
 
 Review the diff and the comparison as after a manual capture. The manual flow below is what the

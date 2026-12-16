@@ -38,14 +38,20 @@ function fake(names: string[], stops: Record<string, string[]>) {
 describe("captureLoop", () => {
   it("reloads after stylesheet drift and resumes from the item that stopped", async () => {
     const run = fake(["a", "b", "c"], { b: [DRIFT] });
-    const result = await captureLoop({ ...run.options, retries: 3, unattended: false });
+    const result = await captureLoop({
+      ...run.options,
+      retries: 3,
+      unattended: false,
+    });
     expect(result).toEqual({ failed: new Map() });
     expect(run.calls).toEqual(["capture a,b,c", "reload", "capture b,c"]);
     expect([...run.recorded]).toEqual(["a", "b", "c"]);
   });
 
   it("retries a slipped focus in place, without a reload", async () => {
-    const run = fake(["a"], { a: ["the Builder page lost focus during the snapshot; resume"] });
+    const run = fake(["a"], {
+      a: ["the Builder page lost focus during the snapshot; resume"],
+    });
     await captureLoop({ ...run.options, retries: 3, unattended: false });
     expect(run.calls).toEqual(["capture a", "capture a"]);
   });
@@ -53,34 +59,103 @@ describe("captureLoop", () => {
   it("charges each stop to the item that stopped, not the first of the batch", async () => {
     // a is captured each time; b stops twice, within its 2 retries, so the run finishes.
     const run = fake(["a", "b", "c"], { b: [DRIFT, DRIFT] });
-    const result = await captureLoop({ ...run.options, retries: 2, unattended: false });
+    const result = await captureLoop({
+      ...run.options,
+      retries: 2,
+      unattended: false,
+    });
     expect(result.failure).toBeUndefined();
     expect([...run.recorded]).toEqual(["a", "b", "c"]);
   });
 
   it("stops the run once an item has used up its retries", async () => {
     const run = fake(["a", "b"], { b: [DRIFT, DRIFT, DRIFT] });
-    const result = await captureLoop({ ...run.options, retries: 2, unattended: false });
+    const result = await captureLoop({
+      ...run.options,
+      retries: 2,
+      unattended: false,
+    });
     expect(result.failure).toBe(`Error: b: ${DRIFT}`);
     expect(run.calls.filter((c) => c.startsWith("capture"))).toHaveLength(3);
   });
 
   it("stops at once on a fault a rerun won't fix", async () => {
-    const run = fake(["a", "b"], { a: ["timed out waiting for the interaction"] });
-    const result = await captureLoop({ ...run.options, retries: 3, unattended: false });
+    const run = fake(["a", "b"], {
+      a: ["timed out waiting for the interaction"],
+    });
+    const result = await captureLoop({
+      ...run.options,
+      retries: 3,
+      unattended: false,
+    });
     expect(result.failure).toBe("Error: a: timed out waiting for the interaction");
     expect(run.calls).toEqual(["capture a,b"]);
   });
 
   it("unattended, gives up on the item and captures the rest", async () => {
-    const run = fake(["a", "b", "c"], { b: ["timed out waiting for the interaction"] });
-    const result = await captureLoop({ ...run.options, retries: 3, unattended: true });
+    const run = fake(["a", "b", "c"], {
+      b: ["timed out waiting for the interaction"],
+    });
+    const result = await captureLoop({
+      ...run.options,
+      retries: 3,
+      unattended: true,
+    });
     expect(result.failure).toBeUndefined();
     expect(result.failed).toEqual(
       new Map([["b", "Error: b: timed out waiting for the interaction"]]),
     );
     expect(run.calls).toEqual(["capture a,b,c", "reload", "capture c"]);
     expect([...run.recorded]).toEqual(["a", "c"]);
+  });
+});
+
+describe("captureLoop at the end of a run", () => {
+  it("doesn't reload the Builder when the last item was given up on and nothing is left", async () => {
+    // The live full run hung here: it reloaded a Builder after the last give-up, with nothing to
+    // resume, and never got to write its result.
+    const run = fake(["a", "b"], { b: ["step 1 finds no arrow-2"] });
+    const result = await captureLoop({
+      ...run.options,
+      retries: 3,
+      unattended: true,
+    });
+    expect([...result.failed.keys()]).toEqual(["b"]);
+    expect(run.calls).toEqual(["capture a,b"]);
+  });
+
+  it("still reloads before the next capture when something is left after a give-up", async () => {
+    const run = fake(["a", "b", "c"], { a: ["step 1 finds no arrow-2"] });
+    await captureLoop({ ...run.options, retries: 3, unattended: true });
+    expect(run.calls).toEqual(["capture a,b,c", "reload", "capture b,c"]);
+  });
+
+  it("ends with a failure, not a hang, when the Builder can't be reloaded", async () => {
+    const run = fake(["a", "b"], { a: [DRIFT] });
+    const result = await captureLoop({
+      ...run.options,
+      reload: async () => {
+        throw new Error("Block Kit Builder didn't open within 2 min");
+      },
+      retries: 3,
+      unattended: true,
+    });
+    expect(result.failure).toBe(
+      "reloading the Builder failed: Block Kit Builder didn't open within 2 min",
+    );
+  });
+
+  it("reports a stall like any other stop: reload and resume", async () => {
+    const run = fake(["a", "b"], {
+      a: ["stalled: no progress for 5 min (recorded=0 seq=3)"],
+    });
+    const result = await captureLoop({
+      ...run.options,
+      retries: 3,
+      unattended: false,
+    });
+    expect(result.failure).toBeUndefined();
+    expect(run.calls).toEqual(["capture a,b", "reload", "capture a,b"]);
   });
 });
 
