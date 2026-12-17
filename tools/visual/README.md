@@ -164,10 +164,11 @@ A reference is a fixture captured in one state (`names.ts`):
   that by script because the Builder's Mobile preview's arrow took focus but didn't scroll (25
   October and 14 December 2026). A reference of the sideways gallery is replayed the old way until
   it's recaptured. `references:check` refuses a `@scrolled…` reference whose scroll containers are
-  all at their start; a carousel of one card at a time has none. It also refuses a reference at
-  rest (no `@` state) with a scroll container off its start: the Builder kept where an earlier
-  item scrolled it (`area-multi-series@mobile` was captured 60px scrolled after
-  `@hover-menu-1+mobile`, 17 December 2026).
+  all at their start; a carousel of one card at a time has none.
+- **At rest** (no `@` state), every scroll container starts at its start: `references:check`
+  refuses a rest reference with one scrolled, which the Builder kept from an earlier item
+  (`area-multi-series@mobile` was captured 60px scrolled after `@hover-menu-1+mobile`, 17
+  December 2026). Every `@` state is exempt, since its input, steps or probe may scroll.
 - A [behavior probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
   (`@submit-short`).
 - **`+mobile`:** the Builder's Mobile preview; ours is rendered at that width.

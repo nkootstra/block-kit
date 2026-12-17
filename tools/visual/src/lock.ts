@@ -130,7 +130,8 @@ function unscrolled(name: string, html: string): boolean {
 /**
  * A rest-state reference with a scroll container off its start: the Builder kept the position an
  * earlier item scrolled it to, as area-multi-series@mobile kept @hover-menu-1+mobile's 60px
- * (17 December 2026). Held input and other states may scroll their control into view.
+ * (17 December 2026). Every `@` state is exempt: held input, a fixture's steps or a probe may
+ * scroll a control into view.
  */
 function leftScrolled(name: string, html: string): boolean {
   if (parseReferenceName(name).interaction) return false;
