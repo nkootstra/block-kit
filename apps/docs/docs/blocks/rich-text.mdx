@@ -87,9 +87,10 @@ links, mentions, emoji, and dates.
 />
 
 Inline (`RichTextElement`) types: `text` (with `style.bold` / `italic` / `strike` / `code` /
-`underline`), `link`, `user`, `usergroup`, `channel`, `broadcast`, `emoji`, `date`, `color`,
-`canvas_user_mention`, `tag`, `salesforce_data_field`, `workflow_mention`, `message_mention`,
-`file`, `canvas`, `list_record`, `work_object_mention`, `attachment_mention` and `citation`.
+`underline`), `link`, `user`, `usergroup`, `channel`, `team`, `broadcast`, `emoji`, `date`,
+`color`, `canvas_user_mention`, `tag`, `salesforce_data_field`, `workflow_mention`,
+`message_mention`, `file`, `canvas`, `list_record`, `work_object_mention`, `attachment_mention`
+and `citation`.
 
 ## Examples
 
@@ -518,7 +519,7 @@ record's ID is on the pill as `data-id`.
   }}
 />
 
-### Workflows, messages, files, canvases, lists, work objects and citations
+### Workflows, messages, files, canvases, lists, work objects, citations and teams
 
 These elements point at something only Slack can look up. The renderer shows each the way Slack
 shows it to someone who can't open it, whatever `text` the payload gives:
@@ -533,6 +534,7 @@ shows it to someone who can't open it, whatever `text` the payload gives:
 | `work_object_mention` | A blue pill with the app's icon and the element's `text`, linked to `url` |
 | `attachment_mention`  | The element's `text` as a link to `url`, without an underline             |
 | `citation`            | A small blue chip, "1 · 🔗 example.com", linked to `url`                  |
+| `team`                | Nothing: Slack draws no mention for a workspace it can't look up          |
 
 Resting the pointer on a `message_mention` shows Slack's hover card: "You don't have access to this
 message (it may be private, in a workspace you're not a part of, or deleted)".

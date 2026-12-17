@@ -134,7 +134,8 @@ something the viewer can't open ("Deleted workflow", "Private message", "Hidden 
 canvas", "Private list"), whatever
 its `text`; a `work_object_mention` (behind its app's icon from `app: (id) => ({ iconUrl })`, a
 placeholder square without it) and an `attachment_mention` show their `text` linked to `url`,
-and a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url`.
+a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url`, and a
+`team` mention draws nothing, as in Slack.
 
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
