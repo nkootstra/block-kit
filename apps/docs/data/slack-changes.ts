@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-17-selection-dialog-no-row",
+    date: "2026-12-17",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "A section accessory's selection dialog follows the multi-select field",
+    description:
+      "The list in a section accessory's selection dialog opens on a click with no row highlighted and no Enter key, a hovered row turns blue, and Tab on the greyed row closes the list without picking it.",
+    before: "First row greyed, with an Enter key; hovering left it; Tab picked it",
+    after: "No row highlighted until the first arrow key or the pointer",
+    note: "Block Kit Builder still greyed the first row in the dialog on 13 December 2026 and drew the new list on 16 December 2026. Its option rows also use 22.5px lines, as the rest of Slack's text has since 13 December 2026.",
+    prs: [pr(568)],
+  },
+  {
     id: "2026-12-13-multi-select-click-no-row",
     date: "2026-12-13",
     area: "multi-selects",
