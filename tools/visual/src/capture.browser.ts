@@ -797,6 +797,19 @@ describe("capture.js against the Builder keeping element state across payloads",
     expect(log).toEqual(["load neutral", "load neutral", "load neutral"]);
   });
 
+  it("starts a chart from a neutral payload, so it isn't left scrolled by the item before", async () => {
+    // The Builder keeps a chart's scroll position by block id: area-multi-series@mobile was
+    // captured 60px scrolled, where @hover-menu-1+mobile had left it (17 December 2026).
+    const chart = {
+      type: "data_visualization",
+      block_id: "viz",
+      title: "T",
+      chart: { type: "area", series: [] },
+    };
+    const { log } = await runState(true, [{ name: "a/chart", payload: { blocks: [chart] } }]);
+    expect(log).toEqual(["load neutral", "load neutral"]);
+  });
+
   it("stops when the preview still shows state its payload doesn't set", async () => {
     const { errors } = await runState(false, items);
     expect(errors).toHaveLength(1);
