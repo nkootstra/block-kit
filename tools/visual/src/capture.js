@@ -1426,9 +1426,12 @@ async ({
     return out;
   };
   // Blocks the Builder keeps state for without an element: a plan or task card expanded, a
-  // container collapsed, a table sorted or paged, a carousel scrolled, an image or video hidden.
-  // plan@mobile was captured expanded after plan@expanded, from the same payload.
-  const STATEFUL_BLOCKS = /^(plan|task_card|container|data_table|carousel|image|video)$/;
+  // container collapsed, a table sorted or paged, a carousel or chart scrolled, an image or video
+  // hidden. plan@mobile was captured expanded after plan@expanded, from the same payload, and
+  // area-multi-series@mobile 60px scrolled after @hover-menu-1+mobile had scrolled its menu button
+  // into view.
+  const STATEFUL_BLOCKS =
+    /^(plan|task_card|container|data_table|data_visualization|carousel|image|video)$/;
   // Only blocks count, the payload's and a container's child blocks: an image element (a
   // section's accessory, a context's) has no state, where an image block's title toggle does.
   const blocksOf = (payload) => (Array.isArray(payload) ? payload : (payload?.blocks ?? []));

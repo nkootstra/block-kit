@@ -164,7 +164,10 @@ A reference is a fixture captured in one state (`names.ts`):
   that by script because the Builder's Mobile preview's arrow took focus but didn't scroll (25
   October and 14 December 2026). A reference of the sideways gallery is replayed the old way until
   it's recaptured. `references:check` refuses a `@scrolled…` reference whose scroll containers are
-  all at their start; a carousel of one card at a time has none.
+  all at their start; a carousel of one card at a time has none. It also refuses a reference at
+  rest (no `@` state) with a scroll container off its start: the Builder kept where an earlier
+  item scrolled it (`area-multi-series@mobile` was captured 60px scrolled after
+  `@hover-menu-1+mobile`, 17 December 2026).
 - A [behavior probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
   (`@submit-short`).
 - **`+mobile`:** the Builder's Mobile preview; ours is rendered at that width.
@@ -469,8 +472,8 @@ runner automates, and it still works where the runner can't go.
    Block Kit Builder keeps an element's state across payloads, by block and action id: a
    multi-select's chosen "Red" stayed in every later payload with the same ids, even one whose
    options don't have it. It keeps some blocks' own state by block id too: a plan or task card
-   expanded, a container collapsed, a data table sorted or paged, a carousel scrolled, an image or
-   video block hidden (`plan@mobile` was once captured expanded after `plan@expanded`). So
+   expanded, a container collapsed, a data table sorted or paged, a carousel or chart scrolled, an
+   image or video block hidden (`plan@mobile` was once captured expanded after `plan@expanded`). So
    `capture.js` first loads a neutral payload of the item's surface (one divider), which unmounts
    every element and block, before any payload with interactive elements or one of those blocks
    (an image element, a section's accessory or a context's, has no state and doesn't count), and

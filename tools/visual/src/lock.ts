@@ -127,6 +127,20 @@ function unscrolled(name: string, html: string): boolean {
   return !!scrollers?.length && scrollers.every((s) => s.scrollLeft === 0);
 }
 
+/**
+ * A rest-state reference with a scroll container off its start: the Builder kept the position an
+ * earlier item scrolled it to, as area-multi-series@mobile kept @hover-menu-1+mobile's 60px
+ * (17 December 2026). Held input and other states may scroll their control into view.
+ */
+function leftScrolled(name: string, html: string): boolean {
+  if (parseReferenceName(name).interaction) return false;
+  const meta = metaJson(html);
+  const scrollers = (meta ? JSON.parse(meta).scrollers : undefined) as
+    | { scrollLeft: number }[]
+    | undefined;
+  return !!scrollers?.some((s) => s.scrollLeft !== 0);
+}
+
 export function verify(
   lock: Lock,
   references: Map<string, string>,
@@ -185,6 +199,12 @@ export function verify(
         name,
         message:
           "captured before it scrolled: every scroll container is at its start; recapture it in Block Kit Builder",
+      });
+    } else if (leftScrolled(name, html)) {
+      problems.push({
+        name,
+        message:
+          "captured scrolled, as an earlier item left it: a scroll container isn't at its start; recapture it in Block Kit Builder",
       });
     } else if (entry.payload !== hashPayload(payload)) {
       problems.push({

@@ -142,6 +142,30 @@ describe("verify", () => {
     ]);
   });
 
+  it("flags a reference at rest whose scroll container an earlier capture left scrolled", () => {
+    // area-multi-series@mobile was captured 60px scrolled, where @hover-menu-1+mobile had left the
+    // chart (17 December 2026); a held hover may scroll its control into view.
+    const scrolled = `<script type="application/json" id="sbk-reference-meta">{"scrollers":[{"ref":"3","scrollWidth":400,"clientWidth":320,"scrollLeft":60}]}</script>${html}`;
+    const result = run(
+      {
+        "divider@mobile": { ...entry, reference: sha256(scrolled) },
+        "divider@hover-button-1+mobile": { ...entry, reference: sha256(scrolled) },
+      },
+      [
+        ["divider@mobile", scrolled],
+        ["divider@hover-button-1+mobile", scrolled],
+      ],
+      [["divider", payload]],
+    );
+    expect(result.problems).toEqual([
+      {
+        name: "divider@mobile",
+        message:
+          "captured scrolled, as an earlier item left it: a scroll container isn't at its start; recapture it in Block Kit Builder",
+      },
+    ]);
+  });
+
   it("flags references missing from the lock, and lock entries without a reference", () => {
     const result = run({ gone: entry }, [["divider", html]], [["divider", payload]]);
     expect(result.problems.map((p) => p.name)).toEqual(["divider", "gone"]);
