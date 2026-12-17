@@ -98,16 +98,18 @@ Click the pill to expand the card and see its details, output, and sources.
     },
     details: {
       type: "RichTextBlock",
-      description: "What the task is doing, shown when the card is expanded.",
+      description:
+        "What the task is doing, shown when the card is expanded. Text renders as text, never as HTML, and only `text`, `link` and `user` elements show; links follow the same rules as `sources`. See [Untrusted input](/guides/untrusted-input).",
     },
     output: {
       type: "RichTextBlock",
-      description: "The task's result, shown below `details`.",
+      description:
+        "The task's result, shown below `details`. Rendered like `details`: text, never HTML.",
     },
     sources: {
       type: '{ type: "url"; url: string; text?: string }[]',
       description:
-        "Links shown under the task, opened in a new tab. `text` defaults to the raw URL.",
+        'Links shown under the task, opened in a new tab with `rel="noreferrer noopener"`. A `url` with a scheme other than http, https, mailto or slack (such as `javascript:`) renders without a link; relative URLs are kept. `text` defaults to the raw URL.',
     },
   }}
 />
