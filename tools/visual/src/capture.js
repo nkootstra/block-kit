@@ -279,7 +279,8 @@ async ({
     link: "a.c-link.c-link--underline, .p-rich_text_section a.c-link",
     mention: '.c-member_slug, .c-mrkdwn__broadcast, .c-missing_text, [class*="c-missing_channel"]',
     card: '[class^="card__"], [class*=" card__"], [data-qa="bk_card_block"]',
-    arrow: 'button[aria-label="Scroll left"], button[aria-label="Scroll right"]',
+    arrow:
+      'button[aria-label="Scroll left"], button[aria-label="Scroll right"], button[aria-label="Previous slide"], button[aria-label="Next slide"]',
     menu: '[data-qa="more_attachment_actions"], .c-message_actions__group .c-message_actions__button[aria-label="More actions"]',
     column: '[role="columnheader"] button',
     cell: '[data-qa="data-table-expandable-cell"]',

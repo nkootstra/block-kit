@@ -30,6 +30,10 @@ const TODAY = `<div class="p-bkb_preview__message">
     </div>
   </div></div>
   <div class="Sefd2f" data-qa="bk_card_block" id="card"></div>
+  <div role="group" aria-roledescription="carousel">
+    <button class="c-button-unstyled c-icon_button" aria-label="Previous slide" aria-disabled="true" id="arrow-1" type="button"></button>
+    <button class="c-button-unstyled c-icon_button" aria-label="Next slide" id="arrow-2" type="button"></button>
+  </div>
   <div class="qPZHHj" data-qa="data-table-block-x" role="group"><div class="JT5Zfy"><div id="data-table-x" role="table">
     <div data-qa="data-table-expandable-cell" class="Vxy9WO" id="cell">
       <button class="c-button-unstyled c-icon_button" aria-label="Expand cell" id="cellexpand" type="button"></button>
@@ -51,6 +55,10 @@ const BEFORE = `<div class="p-bkb_preview__message">
     </div>
   </div></div>
   <div class="card__Sefd2" data-qa="bk_card_block" id="card"></div>
+  <div class="p-gallery_scroller">
+    <span class="p-gallery_scroller__arrow p-gallery_scroller__arrow--left"><button class="c-button-unstyled c-icon_button" aria-label="Scroll left" id="arrow-1" type="button"></button></span>
+    <span class="p-gallery_scroller__arrow p-gallery_scroller__arrow--right"><button class="c-button-unstyled c-icon_button" aria-label="Scroll right" id="arrow-2" type="button"></button></span>
+  </div>
   <div data-qa="data-table-expandable-cell" class="dataTableBlockCellWrapper__Vxy9W" id="cell">
     <div class="dataTableBlockCellExpandButton__CzpTL"><button class="c-button-unstyled" aria-label="Expand cell" id="cellexpand" type="button"></button></div>
   </div>
@@ -59,7 +67,17 @@ const BEFORE = `<div class="p-bkb_preview__message">
 </div>`;
 
 // A collapsible container's header is a group's expanding button too: only `collapse` may find it.
-const KINDS: Kind[] = ["pill", "task", "collapse", "card", "cell", "cellexpand", "menu", "action"];
+const KINDS: Kind[] = [
+  "pill",
+  "task",
+  "collapse",
+  "card",
+  "cell",
+  "cellexpand",
+  "menu",
+  "action",
+  "arrow",
+];
 
 describe("Slack selectors", () => {
   for (const [when, html] of [
@@ -75,6 +93,10 @@ describe("Slack selectors", () => {
           ),
         [KINDS, SLACK] as const,
       );
-      expect(found).toEqual(Object.fromEntries(KINDS.map((k) => [k, [k]])));
+      // A carousel's two buttons are found previous before next, as arrow-1 and arrow-2.
+      expect(found).toEqual({
+        ...Object.fromEntries(KINDS.map((k) => [k, [k]])),
+        arrow: ["arrow-1", "arrow-2"],
+      });
     });
 });

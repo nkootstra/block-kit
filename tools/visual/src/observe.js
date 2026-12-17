@@ -42,7 +42,8 @@
         mention:
           '.c-member_slug, .c-mrkdwn__broadcast, .c-missing_text, [class*="c-missing_channel"]',
         card: '[class^="card__"], [class*=" card__"], [data-qa="bk_card_block"]',
-        arrow: 'button[aria-label="Scroll left"], button[aria-label="Scroll right"]',
+        arrow:
+          'button[aria-label="Scroll left"], button[aria-label="Scroll right"], button[aria-label="Previous slide"], button[aria-label="Next slide"]',
         menu: '[data-qa="more_attachment_actions"], .c-message_actions__group .c-message_actions__button[aria-label="More actions"]',
         column: '[role="columnheader"] button',
         cell: '[data-qa="data-table-expandable-cell"]',
@@ -99,7 +100,7 @@
           ".sbk-mention, .sbk-mention--broadcast, .sbk-mention--private, .sbk-mention--unresolved, .sbk-mention--missing",
         card: ".sbk-card",
         arrow:
-          '.sbk-carousel button[aria-label="Scroll left"], .sbk-carousel button[aria-label="Scroll right"]',
+          '.sbk-carousel button[aria-label="Scroll left"], .sbk-carousel button[aria-label="Scroll right"], .sbk-carousel button[aria-label="Previous slide"], .sbk-carousel button[aria-label="Next slide"]',
         menu: ".sbk-hover-actions--image .sbk-hover-actions__menu-root > .sbk-hover-actions__button, .sbk-hover-actions--chart .sbk-hover-actions__menu-root > .sbk-hover-actions__button",
         column: ".sbk-data-table__col-header button",
         cell: ".sbk-data-table__cell",
