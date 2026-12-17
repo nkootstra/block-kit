@@ -21,7 +21,7 @@ hinting (`fpgm`, `prep`, `cvt ` and each glyph's instructions) and the glyph nam
 On Linux, Chromium rounds a glyph's advance from its hinted outline, so without the hinting text
 measures differently: 669px where Slack's file sets the same 15px line at 668px. (The visual
 comparison turns hinting off, `--font-render-hinting=none`, so it can't see this.) On macOS the
-advances match either way, but without the glyph names the glyphs land on other subpixels. With
+advances match either way, but without the glyph names the same text draws other pixels. With
 both, each file draws pixel for pixel like Slack's on both platforms.
 
 Sizes: each Latin file is about 47 KB (235 KB for the five), each Latin Extended file 86 to 95 KB
