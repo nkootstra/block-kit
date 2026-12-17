@@ -45,9 +45,7 @@ export function normalize(
     pinMissingText(
       dropBlockChrome(
         uprightPseudos(
-          wrapCarouselCards(
-            addDataTableScrollbar(addModalScrollbar(restoreGlyphs(restoreLayoutUnits(html)))),
-          ),
+          addDataTableScrollbar(addModalScrollbar(restoreGlyphs(restoreLayoutUnits(html)))),
         ),
       ),
     )
@@ -297,12 +295,4 @@ function uprightPseudos(html: string): string {
       return `${head}${body};font-style:normal}`;
     },
   );
-}
-
-const GALLERY_CONTENT = "p-gallery_scroller__content";
-
-function wrapCarouselCards(html: string): string {
-  const rule = `.${GALLERY_CONTENT}>*{`;
-  if (!html.includes(`class="${GALLERY_CONTENT}"`) || html.includes(rule)) return html;
-  return html.replace("</style>", `${rule}text-wrap-mode:wrap}\n</style>`);
 }

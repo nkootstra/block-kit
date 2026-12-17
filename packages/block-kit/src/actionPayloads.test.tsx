@@ -328,7 +328,7 @@ const OURS: Record<string, string> = {
     ".sbk-mention, .sbk-mention--broadcast, .sbk-mention--private, .sbk-mention--unresolved, .sbk-mention--missing",
   card: ".sbk-card",
   arrow:
-    '.sbk-carousel button[aria-label="Scroll left"], .sbk-carousel button[aria-label="Scroll right"], .sbk-carousel button[aria-label="Previous slide"], .sbk-carousel button[aria-label="Next slide"]',
+    '.sbk-carousel button[aria-label="Previous slide"], .sbk-carousel button[aria-label="Next slide"]',
   menu: ".sbk-hover-actions--image .sbk-hover-actions__menu-root > .sbk-hover-actions__button, .sbk-hover-actions--chart .sbk-hover-actions__menu-root > .sbk-hover-actions__button",
   column: ".sbk-data-table__col-header button",
   cell: ".sbk-data-table__cell",

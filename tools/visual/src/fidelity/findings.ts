@@ -188,10 +188,11 @@ export const FINDINGS: Finding[] = [
       "Light mobile session: a real click on catalog/card-and-carousel/carousel's Scroll right arrow left the carousel where it was; a horizontal wheel scroll moved it, and then the Scroll left arrow appeared. On desktop the same click scrolls (carousel@poke-arrow-2). The mobile reference draws both arrows as desktop does (the left one with p-gallery_scroller__arrow--hidden).",
     ],
     suspect: [
-      "Unknown: the Builder's Mobile preview may treat the arrows differently (touch-first), or the click missed a hit area. Ours scrolls on an arrow click at any width (blocks/Carousel.tsx).",
+      "Moot since 17 December 2026: Slack's carousel shows one card at a time, and a click on Next slide changes the card at the mobile width too (catalog/card-and-carousel/carousel@scrolled+mobile). Ours does the same (blocks/Carousel.tsx).",
     ],
-    next: "Retry the click at the arrow's centre in the Mobile preview; if it still doesn't scroll, decide whether ours should hide or ignore the arrows at the mobile width.",
+    next: "None: the sideways scroll this was about no longer exists.",
     components: ["carousel"],
+    status: "verified",
   },
   {
     id: "mobile-multi-select-escape",

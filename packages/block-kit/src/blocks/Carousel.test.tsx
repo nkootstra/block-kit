@@ -97,4 +97,32 @@ describe("<Carousel>", () => {
       .map((b) => b.textContent || b.getAttribute("aria-label"));
     expect(order).toEqual(["Previous slide", "Open First", "Next slide"]);
   });
+
+  it("offsets cards before the shown one negatively and cards after it positively", () => {
+    renderCarousel(["First", "Second", "Third", "Fourth"]);
+    fireEvent.click(next());
+    fireEvent.click(next());
+    const offsets = ["First", "Second", "Third", "Fourth"].map((t) =>
+      slideOf(t).style.getPropertyValue("--sbk-slide-offset"),
+    );
+    expect(offsets).toEqual(["-2", "-1", "0", "1"]);
+  });
+
+  it("falls back to the last card when the cards shrink below the one shown", () => {
+    const element = (titles: string[]) => (
+      <Carousel
+        block={{ type: "carousel", elements: titles.map(card) } as never}
+        blockId="b1"
+        index={0}
+      />
+    );
+    const { rerender } = render(element(["First", "Second", "Third"]));
+    fireEvent.click(next());
+    fireEvent.click(next());
+    rerender(element(["First", "Second"]));
+    expect(isInert("Second")).toBe(false);
+    expect(isInert("First")).toBe(true);
+    expect(next().getAttribute("aria-disabled")).toBe("true");
+    expect(previous().getAttribute("aria-disabled")).toBeNull();
+  });
 });

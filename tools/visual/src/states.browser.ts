@@ -99,12 +99,7 @@ describe("the filtered conversations pick", () => {
   });
 });
 
-/** Our carousel as it was before December 2026: a row that scrolls, its arrows on the side. */
-const SCROLLING_CAROUSEL = `<!doctype html><body><div class="sbk-carousel">
-  <div class="sbk-carousel__scroller" style="width:100px;overflow-x:auto"><div style="width:500px;height:10px"></div></div>
-</div></body>`;
-
-/** Our carousel since: one card at a time, the next one shown by the Next slide button. */
+/** Our carousel: one card at a time, the next one shown by the Next slide button. */
 const ONE_CARD_CAROUSEL = `<!doctype html><body><div class="sbk-carousel">
   <button aria-label="Previous slide" aria-disabled="true" type="button">Previous</button>
   <button aria-label="Next slide" type="button" onclick="document.body.dataset.shown = '2'">Next</button>
@@ -112,18 +107,6 @@ const ONE_CARD_CAROUSEL = `<!doctype html><body><div class="sbk-carousel">
 
 describe("the carousel's @scrolled state", () => {
   const scrolled = STATES["catalog/card-and-carousel/carousel@scrolled"]!;
-
-  // Slack's carousel scrolled 356px on a press of its right arrow until it began showing one card
-  // at a time. References captured then replay as they were; the new ones press Next slide.
-  it("scrolls our row 356px while the carousel is a scrolling row", async () => {
-    const page = await browser.newPage();
-    await page.setContent(SCROLLING_CAROUSEL);
-    await scrolled.ours(page);
-    expect(
-      await page.evaluate(() => document.querySelector(".sbk-carousel__scroller")!.scrollLeft),
-    ).toBe(356);
-    await page.close();
-  });
 
   it("presses Next slide once the carousel shows one card at a time", async () => {
     const page = await browser.newPage();

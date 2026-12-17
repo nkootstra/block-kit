@@ -44,22 +44,9 @@ export const STATES: Record<string, State> = {
   "catalog/table/paginated-data-table@page-2": {
     ours: (p) => p.getByRole("button", { name: "Next page" }).click(),
   },
-  // One press of Slack's right arrow. Since December 2026 the carousel shows one card at a time and
-  // the press shows the second; before it, the gallery scrolled by a card and its gap, 356px, which
-  // is how references captured then (and the carousel that matched them) are replayed: by script,
-  // as the capture step did (interactions.ts).
+  // One press of Slack's Next slide button: the carousel shows its second card.
   "catalog/card-and-carousel/carousel@scrolled": {
-    ours: async (p) => {
-      const scroller = p.locator(".sbk-carousel__scroller");
-      if ((await scroller.count()) > 0)
-        await scroller.evaluate((el) => el.scrollTo({ left: 356, behavior: "instant" }));
-      else await p.locator('.sbk-carousel button[aria-label="Next slide"]').click();
-    },
-    reference: (p) =>
-      p.evaluate(() => {
-        const wrapper = document.querySelector(".p-gallery_scroller__wrapper");
-        if (wrapper) wrapper.scrollLeft = 356;
-      }),
+    ours: (p) => p.locator('.sbk-carousel button[aria-label="Next slide"]').click(),
   },
   "catalog/agents/task-card-statuses@expanded": {
     // The pills have no details to show (aria-disabled), so the click changes nothing, in Slack too.
