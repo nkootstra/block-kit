@@ -28,7 +28,7 @@ describe("fonts.css", () => {
   it("points at font files that exist", () => {
     const files = [...css.matchAll(/url\("\.\/([^"]+)"\)/g)].map(([, file = ""]) => file);
     expect(files).toHaveLength(5);
-    for (const file of files) expect(existsSync(join(root, "fonts", file)), file).toBe(true);
+    expect(files.filter((file) => !existsSync(join(root, "fonts", file)))).toEqual([]);
   });
 
   it("is published and importable as @nkootstra/block-kit/fonts.css", () => {
