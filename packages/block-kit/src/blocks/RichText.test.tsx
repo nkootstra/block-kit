@@ -319,6 +319,27 @@ describe("<RichText>", () => {
     expect(container.querySelector(".sbk-mention--missing")).toBeNull();
   });
 
+  it("draws nothing for a team mention, as Slack does for a workspace it can't look up", () => {
+    // extra/fidelity/rich-text-team/default: Slack's section holds only "See ", with no element
+    // after it, in both themes.
+    const block = {
+      type: "rich_text",
+      elements: [
+        {
+          type: "rich_text_section",
+          elements: [
+            { type: "text", text: "See " },
+            { type: "team", team_id: "T0123456789" },
+          ],
+        },
+      ],
+    };
+    const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
+    const section = container.querySelector(".sbk-rich-text__section");
+    expect(section?.textContent).toBe("See ");
+    expect(section?.children).toHaveLength(0);
+  });
+
   it("draws a user the resolver doesn't know as Slack's missing-user outline, and a known one as text", () => {
     // Once Slack's lookup settles on a user that doesn't exist, it swaps the grey skeleton for an
     // empty outline (c-missing_text--non-existent in extra/fidelity/rich-text-rich-text-list).

@@ -360,9 +360,10 @@ export function renderLeaf(
         </Fragment>
       );
       break;
+    // extra/fidelity/rich-text-team/default: Slack draws nothing for a team it can't look up, and
+    // a renderer outside Slack can look none up.
     case "team":
-      content = <span className="sbk-mention--unresolved" aria-label={`@${el.team_id}`} />;
-      break;
+      return null;
     case "tag":
       // extra/fidelity/rich-text-tag/default: Slack's `tag-span`, a 24px pill in the tag's colour.
       // Blue is the only colour captured so far; any other draws as blue until it is.
