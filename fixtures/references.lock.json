@@ -4761,18 +4761,18 @@
   },
   "contexts/multi_static_select/accessory@open-focus-option-1": {
     "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
-    "reference": "6818de361d00a29fbfe2fb03e269d7d34ce7d2e91972dfa7793ba066b276c1e5",
-    "captured": "2026-12-13"
+    "reference": "7eeb9ef4cf8407b5319147e1b161bccf543bb232e508a69b73369914fe8e11cb",
+    "captured": "2026-12-17"
   },
   "contexts/multi_static_select/accessory@open-focus-option-1+dark": {
     "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
-    "reference": "fe879c47eca9f2474caf0ec3a1524adbd303ea1178b6e29d8c764a1055e65e55",
-    "captured": "2026-12-06"
+    "reference": "1cca03f9bd3c2ca28b27ca823e90d686f2d222c6bb36de828d9044a25e062cdd",
+    "captured": "2026-12-17"
   },
   "contexts/multi_static_select/accessory@open-focus-option-1+mobile": {
     "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
-    "reference": "a4a35585e1256fc779402f892e8b19a317494059fabb18ab5dedbd57fa848702",
-    "captured": "2026-11-18"
+    "reference": "2cfa254c5eed8fd159dacf2a5d389415a3001d5ebbca01821b36def87cb2d19f",
+    "captured": "2026-12-17"
   },
   "contexts/multi_static_select/accessory@open-hover-option-1": {
     "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
