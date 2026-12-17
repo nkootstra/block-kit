@@ -37,8 +37,8 @@ import {
   waitForBuilder,
 } from "./browser";
 import { exportFileName, type ExportKind } from "./export";
-import { formatGiveUps, summarizeGiveUps } from "./giveups";
-import { captureItems, needsFile, needsFileError, needsPerson } from "./items";
+import { collectGiveUps, formatGiveUps, summarizeGiveUps, writeGiveUps } from "./giveups";
+import { captureItems, holdForFile, needsPerson } from "./items";
 import { isEmpty, selectCaptured, toImport } from "./output";
 import { captureLoop } from "./loop";
 import { askPerson } from "./person";
@@ -133,9 +133,7 @@ try {
   const substitute = (await Bun.file(LOCAL).exists()) ? await Bun.file(LOCAL).json() : {};
   // The Builder can't load the placeholder Slack file, so a capture of it would record an empty
   // or stale preview as Slack's rendering: give up on those items unless a real file is mapped.
-  const forFile = new Map(
-    listed.filter((i) => needsFile(i, substitute)).map((i) => [i.name, needsFileError(i.name)]),
-  );
+  const forFile = holdForFile(listed, substitute);
   const items = listed.filter((i) => !forPerson.includes(i.name) && !forFile.has(i.name));
   if (forPerson.length > 0)
     console.log(`leaving out ${forPerson.length} items that need a person (--unattended)`);
@@ -143,12 +141,17 @@ try {
     console.warn(
       `leaving out ${forFile.size} items that need a workspace file: map it in ${LOCAL} (tools/visual/README.md)`,
     );
-  if (items.length === 0)
-    throw new Error(
-      forFile.size > 0
-        ? [...forFile.values()].join("\n")
-        : `nothing to capture under ${args.prefixes.join(", ")}`,
-    );
+  if (items.length === 0 && forFile.size === 0)
+    throw new Error(`nothing to capture under ${args.prefixes.join(", ")}`);
+  if (items.length === 0) {
+    // Every item is held for its file: nothing starts a session, so the session's record is left
+    // as it is and only the list is written.
+    stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    process.stderr.write(formatGiveUps(summarizeGiveUps(forFile), forFile));
+    console.warn(`give-ups: ${await writeGiveUps(forFile, { dir: OUT, stamp })}`);
+    await close();
+    process.exit(1);
+  }
 
   const session = await readJson<Session>(SESSION);
   const plan = planRun({
@@ -199,30 +202,23 @@ try {
   // The give-ups of this run and of the ones it resumed, less what has been captured since.
   const prior = plan.reset ? {} : ((await readJson<Record<string, string>>(GAVE_UP)) ?? {});
   const now = await recorded(page).catch(() => undefined);
-  const failed = new Map(
-    Object.entries({
-      ...prior,
-      ...Object.fromEntries(result.failed),
-      ...Object.fromEntries(forFile),
-    }).filter(
-      ([name]) =>
-        !(
-          now &&
-          // `listed`, not `items`: an item left out for its file is still one of the run's.
-          isCaptured(
-            listed.find((i) => i.name === name)!,
-            now,
-          )
-        ),
-    ),
-  );
-  await Bun.write(GAVE_UP, JSON.stringify(Object.fromEntries(failed)));
+  const failed = collectGiveUps({
+    prior,
+    failed: result.failed,
+    held: forFile,
+    // `listed`, not `items`: a held item is still one of the run's.
+    captured: (name) =>
+      !!now &&
+      isCaptured(
+        listed.find((i) => i.name === name)!,
+        now,
+      ),
+  });
+  const giveUpList = await writeGiveUps(failed, { dir: OUT, stamp: stamp!, record: GAVE_UP });
   if (failed.size > 0) {
     gaveUp = true;
-    const summary = formatGiveUps(summarizeGiveUps(failed), failed);
-    process.stderr.write(summary);
-    await Bun.write(join(OUT, `gave-up-${stamp}.txt`), summary);
-    console.warn(`give-ups: ${join(OUT, `gave-up-${stamp}.txt`)}`);
+    process.stderr.write(formatGiveUps(summarizeGiveUps(failed), failed));
+    console.warn(`give-ups: ${giveUpList}`);
   }
   if (forPerson.length > 0) {
     const list = join(OUT, "needs-a-person.txt");

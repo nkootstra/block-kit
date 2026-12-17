@@ -202,7 +202,7 @@ export const NOT_CAPTURABLE: Record<string, string> = {
 };
 
 /** The placeholder a fixture names a real workspace file by (samples.ts, capture.local.json). */
-const FILE_PLACEHOLDER = "files.slack.com/files-pri/T0000001-F0000001";
+export const FILE_PLACEHOLDER = "files.slack.com/files-pri/T0000001-F0000001";
 
 /** Whether a fixture shows a real workspace file, which needs the maintainer's substitute. */
 export function needsFileSubstitute(payload: unknown): boolean {

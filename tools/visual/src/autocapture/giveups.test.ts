@@ -1,5 +1,15 @@
 import { describe, expect, it } from "bun:test";
-import { type Cause, causeOf, formatGiveUps, summarizeGiveUps } from "./giveups";
+import { mkdtemp, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  type Cause,
+  causeOf,
+  collectGiveUps,
+  formatGiveUps,
+  summarizeGiveUps,
+  writeGiveUps,
+} from "./giveups";
 
 // The errors are the ones the live full run (2004 items, --unattended) gave up on.
 const ERRORS: [string, Cause][] = [
@@ -80,5 +90,71 @@ describe("formatGiveUps", () => {
         "",
       ].join("\n"),
     );
+  });
+});
+
+describe("collectGiveUps", () => {
+  const held = new Map([["catalog/image/slack-image", "Error: x: needs a workspace file: …"]]);
+
+  it("drops an earlier give-up once its item has been captured", () => {
+    const failed = collectGiveUps({
+      prior: { "a@open": "Error: a@open: timed out waiting for the interaction" },
+      failed: new Map([["b", "Error: b: the preview never settled: it kept changing"]]),
+      held: new Map(),
+      captured: (name) => name === "a@open",
+    });
+    expect([...failed.keys()]).toEqual(["b"]);
+  });
+
+  it("keeps an item held for its file even when the profile kept an earlier capture of it", () => {
+    const failed = collectGiveUps({ prior: {}, failed: new Map(), held, captured: () => true });
+    expect(failed).toEqual(held);
+  });
+});
+
+describe("writeGiveUps", () => {
+  it("writes the list of give-ups, named after the session, and the session's record", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "giveups-"));
+    const failed = new Map([
+      [
+        "catalog/image/slack-image",
+        "Error: catalog/image/slack-image: needs a workspace file: map it",
+      ],
+    ]);
+    const report = await writeGiveUps(failed, {
+      dir,
+      stamp: "2026-12-17T22-00-00-000Z",
+      record: join(dir, "capture-gave-up.json"),
+    });
+    expect(report).toBe(join(dir, "gave-up-2026-12-17T22-00-00-000Z.txt"));
+    expect((await readdir(dir)).toSorted()).toEqual([
+      "capture-gave-up.json",
+      "gave-up-2026-12-17T22-00-00-000Z.txt",
+    ]);
+    expect(await Bun.file(report!).text()).toBe(
+      [
+        "gave up on 1 items:",
+        "  1 needs a workspace file: the payload uses the placeholder Slack file, and capture.local.json maps no file to it",
+        "    catalog/image/slack-image: needs a workspace file: map it",
+        "",
+      ].join("\n"),
+    );
+    expect(await Bun.file(join(dir, "capture-gave-up.json")).json()).toEqual(
+      Object.fromEntries(failed),
+    );
+  });
+
+  it("writes only the session's record when nothing was given up on", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "giveups-"));
+    const record = join(dir, "capture-gave-up.json");
+    expect(await writeGiveUps(new Map(), { dir, stamp: "s", record })).toBeUndefined();
+    expect(await readdir(dir)).toEqual(["capture-gave-up.json"]);
+  });
+
+  it("leaves the session's record alone when given none", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "giveups-"));
+    const failed = new Map([["x", "Error: x: needs a workspace file: map it"]]);
+    await writeGiveUps(failed, { dir, stamp: "s" });
+    expect(await readdir(dir)).toEqual(["gave-up-s.txt"]);
   });
 });

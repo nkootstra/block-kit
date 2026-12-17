@@ -1,6 +1,7 @@
 /** What `bun run capture` asks capture.js to capture. */
 import { payloadName } from "../lock";
 import { parseReferenceName } from "../names";
+import { FILE_PLACEHOLDER, needsFileSubstitute } from "../fidelity/plan";
 import type { Probe, Step } from "../probes";
 import { SLACK_FILE_PLACEHOLDER } from "../redact";
 
@@ -91,18 +92,25 @@ export function needsPerson(item: Item): boolean {
 }
 
 /**
- * Whether the item's payload uses the placeholder Slack file (`slack_file`) while `substitute`
- * (tools/visual/capture.local.json) maps no real file to it. The Builder can't load the
- * placeholder: it draws nothing for it or keeps the previous payload, which a capture would record
- * as Slack's rendering, so the runner gives up on the item instead (`needsFileError`).
+ * The items `bun run capture` holds back, each with its give-up: those whose payload shows a real
+ * workspace file (`needsFileSubstitute`) while `substitute` (tools/visual/capture.local.json) maps
+ * no file to the placeholder. The Builder can't load the placeholder: it draws nothing for it or
+ * keeps the previous payload, which a capture would record as Slack's rendering.
  */
-export function needsFile(item: Item, substitute: Record<string, string>): boolean {
-  return (
-    !substitute[SLACK_FILE_PLACEHOLDER] &&
-    JSON.stringify(item.payload).includes(SLACK_FILE_PLACEHOLDER)
+export function holdForFile(
+  items: Item[],
+  substitute: Record<string, string>,
+): Map<string, string> {
+  const mapped = Object.entries(substitute).some(
+    ([from, to]) => from.includes(FILE_PLACEHOLDER) && to,
+  );
+  if (mapped) return new Map();
+  return new Map(
+    items
+      .filter((item) => needsFileSubstitute(item.payload))
+      .map((item) => [
+        item.name,
+        `Error: ${item.name}: needs a workspace file: tools/visual/capture.local.json maps no file to ${SLACK_FILE_PLACEHOLDER}`,
+      ]),
   );
 }
-
-/** The give-up of an item that `needsFile`, as giveups.ts files it. */
-export const needsFileError = (name: string) =>
-  `Error: ${name}: needs a workspace file: tools/visual/capture.local.json maps no file to ${SLACK_FILE_PLACEHOLDER}`;
