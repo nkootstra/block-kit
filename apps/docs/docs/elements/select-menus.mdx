@@ -196,7 +196,7 @@ to see options." until the query reaches its `min_query_length`, and a `multi_ex
 list shows only the app's options or that hint.
 
 The highlight works as in Slack. A list opened with the keyboard, and the first match while you
-type, starts on a lighter highlight (grey) with an **Enter** key on the row; the first arrow key
+type, starts on a lighter highlight (gray) with an **Enter** key on the row; the first arrow key
 turns it into the keyboard highlight (blue). A long list scrolls to keep the highlighted row and
 the list's 12px padding below it in view, as Slack's does. In a typed-into select, either highlight
 makes the row the field's `aria-activedescendant`, so a screen reader announces it as it moves.
@@ -255,8 +255,8 @@ its chips. The empty field shows the placeholder again, cut off after its first 
 chosen conversation or channel by its resolved name, or as a "Private channel" pill when nobody
 resolves its ID, as Slack does. Its list holds the options, or for a users, conversations or
 channels select the `resolvers.directory` entries; typing filters it by name. A click opens the list
-as Tab does, with the first row greyed and an **Enter** key on it; the first arrow key turns that
-into the blue highlight, and hovering a row doesn't move it. Tab on the greyed row closes the list
+as Tab does, with the first row grayed and an **Enter** key on it; the first arrow key turns that
+into the blue highlight, and hovering a row doesn't move it. Tab on the grayed row closes the list
 without picking it; Tab on a row the arrow keys highlighted still picks it.
 
 The list stays open while you pick: a picked option stays in it with Slack's tick, the list moves
@@ -675,7 +675,7 @@ Every select works with the keyboard as Slack's does, except where the table say
 | Key                | Where                                                | What it does                                                                                                                        |
 | ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Typing             | A typed-into field                                   | Narrows the list to the matches                                                                                                     |
-| ArrowDown, ArrowUp | The list                                             | The first press turns the grey highlight blue, or highlights the first option when nothing is highlighted; later presses move it    |
+| ArrowDown, ArrowUp | The list                                             | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it    |
 | Enter              | The list                                             | Picks the highlighted option. A multi-select's list stays open for the next pick, with nothing highlighted until the next arrow key |
 | Enter              | An `external_select` without an `onOptions` handler  | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                          |
 | Enter              | A directory select's dialog, with no row highlighted | Adds what you typed as an ID, standing in for Slack's search of the workspace                                                       |

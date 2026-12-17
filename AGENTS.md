@@ -19,5 +19,6 @@ check:
 - **Docs change with the code.** A change a user of the package can see updates `apps/docs`, the
   READMEs that cover it and the agent skill (`apps/docs/skills/block-kit/SKILL.md`) in the same
   pull request.
+- **American English** in docs, comments and messages: color, gray, behavior.
 - **A PR title is its changelog line**, read by people using the package.
 - **Releases and deploys run from GitHub Actions**, by a maintainer. Don't publish, tag or deploy.

@@ -32,7 +32,7 @@ files when the docs are built.
 3. **Compare pixels.** Both are screenshotted and compared pixel by pixel. Each capture's mismatch,
    the share of pixels that differ, is recorded in a baseline file.
 4. **Compare text.** Every run of text is matched with Slack's and compared by position, width,
-   font and painted colour, which a pixel diff is too coarse to see.
+   font and painted color, which a pixel diff is too coarse to see.
 5. **Hold the line.** Every pull request that touches the package runs the comparison on Linux and
    fails if any capture's mismatch grows past what the baseline on `main` records by more than the
    tolerance [below](#where-it-stands), so a fix for one block can't quietly break another. A

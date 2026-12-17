@@ -39,7 +39,7 @@ locally.
   and text baselines, `*.actions.json`, `*.behaviour.json`) are captured in Block Kit Builder by a
   maintainer: never edit them, least of all to make a check pass. To have a maintainer record how
   Slack behaves when a control is driven, add a
-  [behaviour probe](tools/visual/README.md#behaviour-probes) next to the fixture.
+  [behavior probe](tools/visual/README.md#behaviour-probes) next to the fixture.
 - **Nothing private.** No real names, avatars, workspace or channel names, or message contents, in
   files, commits or pull requests. Use placeholders ("Ada Lovelace", `U0123456789`,
   `name@example.com`), and check what a Block Kit Builder capture shows before you push: it fills
@@ -50,6 +50,7 @@ locally.
   pull request.
 - **A pull request's title is its changelog line.** Release notes are built from titles, so write
   it for the people using the package.
+- **American English** in docs, comments and messages: color, gray, behavior.
 - **Images are ours.** To add a sample image, follow
   [`fixtures/assets/samples/CREDITS.md`](fixtures/assets/samples/CREDITS.md); a maintainer uploads it.
 

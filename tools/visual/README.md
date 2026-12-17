@@ -44,7 +44,7 @@ Open `test-results/visual/index.html` for side-by-side reference / ours / diff i
 
 Chromium snaps borders and glyphs to whole pixels from where each box lands, so the same layout
 can draw differently if the two roots start at different fractions of a pixel. A dialog Slack drew
-166.5px tall, for example, sits on a whole pixel in the reference, while ours is centred in our
+166.5px tall, for example, sits on a whole pixel in the reference, while ours is centered in our
 window and starts at .75. Before taking ours, the comparison moves our root by less than a pixel
 (`src/subpixel.ts`) so it starts at the same fraction as the reference's root. It only offsets the
 root: nothing is scaled, and nothing inside moves relative to it. A difference that remains is a
@@ -52,7 +52,7 @@ real layout difference. Fixtures with an open menu or popover keep their own cro
 moved.
 
 Both sides are screenshotted once fonts and images have loaded, and ours once every code block has
-its colours: a block that names a language is marked `data-sbk-highlighting` until Shiki and the
+its colors: a block that names a language is marked `data-sbk-highlighting` until Shiki and the
 grammar arrive. Both sides draw the same 15px scrollbar, except where Slack's takes no room in the
 references, which were captured with overlay scrollbars: a chart's, a table's and a code block's
 scroller get none on either side.
@@ -69,7 +69,7 @@ they never download them.
 
 ## Text runs
 
-The pixel diff scores a whole fixture with a per-pixel threshold, so it can't see a colour a few RGB
+The pixel diff scores a whole fixture with a per-pixel threshold, so it can't see a color a few RGB
 steps off, a 0.5px border or a run that moved by a pixel or two. Every fixture therefore also gets a
 text-run check (`src/textRuns.ts`):
 
@@ -81,14 +81,14 @@ text-run check (`src/textRuns.ts`):
    table cell hides) isn't on screen and isn't read; a line an edge only cuts through still is.
    Neither is visually hidden text (`clip-path: inset(50%)`, a collapsed `clip`, a box of 1px or
    less that hides its overflow) or text whose opacity multiplies to 0. A field reads its value,
-   or its placeholder in the `::placeholder` colour while it's empty; a reference captured before
-   snapshots kept placeholder colours paints them in the browser's grey, so their colour isn't
+   or its placeholder in the `::placeholder` color while it's empty; a reference captured before
+   snapshots kept placeholder colors paints them in the browser's gray, so their color isn't
    compared.
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one
    side has doesn't shift the rest.
-3. Each pair is compared by position and width (±0.5px), font size, weight and style, and colour as
-   painted: the colour, faded by the opacity of the element and its ancestors, blended over the
-   background behind it. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same colour.
+3. Each pair is compared by position and width (±0.5px), font size, weight and style, and color as
+   painted: the color, faded by the opacity of the element and its ancestors, blended over the
+   background behind it. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same color.
 
 Each line of the output ends with `text <matched>/<reference runs> matched, <n> flagged`, where every
 differing property and every run only one side has counts once. A filtered run lists the flagged runs:
@@ -128,7 +128,7 @@ captured before snapshots recorded motion have no `motion` in their meta, and th
 compared.
 
 `bun tools/visual/src/inspect.ts <fixture> [--ours]` prints a box-model tree, which is the quickest
-way to read the exact paddings, line heights and colours Slack uses.
+way to read the exact paddings, line heights and colors Slack uses.
 
 ## Reference names: states, themes and widths
 
@@ -153,7 +153,7 @@ A reference is a fixture captured in one state (`names.ts`):
   address (below), such as `@hover-button-2`.
 - **`@submit-errors`:** a modal submitted with its fields as the payload leaves them. Block Kit
   Builder doesn't validate a modal: it sends the `view_submission` with required fields empty and
-  shows no errors, so this records the submit's behaviour and payload, not Slack's error styles.
+  shows no errors, so this records the submit's behavior and payload, not Slack's error styles.
   Its pixels aren't scored: compare.ts leaves it out of the visual baseline, `--check` and the
   mean, and checks only its text runs.
 - **`@scrolled-end`:** the first horizontal scroll container that overflows (a chart's card, a
@@ -165,7 +165,7 @@ A reference is a fixture captured in one state (`names.ts`):
   October and 14 December 2026). A reference of the sideways gallery is replayed the old way until
   it's recaptured. `references:check` refuses a `@scrolled…` reference whose scroll containers are
   all at their start; a carousel of one card at a time has none.
-- A [behaviour probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
+- A [behavior probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
   (`@submit-short`).
 - **`+mobile`:** the Builder's Mobile preview; ours is rendered at that width.
 - **`+full`:** the content its horizontal scroll containers hide, shown in full ([Wide
@@ -319,10 +319,10 @@ to the preview):
   width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
   against those widths is moved as far as pinning moved the mention, onto another line if need be
   (`followBars.ts`).
-- A **dialog** (a confirm dialog, the multi-select dialog) is centred in the window, so its position
+- A **dialog** (a confirm dialog, the multi-select dialog) is centered in the window, so its position
   says nothing; it's compared on its own, against ours (`.sbk-confirm`, `.sbk-select-dialog`). A
   popover open over a dialog (the multi-select dialog's list) is moved into the dialog's layer at
-  its offset from the dialog, and compared with the dialog alongside our list. Centred, a dialog's
+  its offset from the dialog, and compared with the dialog alongside our list. Centered, a dialog's
   top falls on the quarter pixel the window's height leaves, and Slack places a list over it on a
   whole pixel, so the list's offset from the dialog follows the window (117 or 118px in
   `contexts/multi_static_select/accessory@open-pick-option-1`). snapshot.js records the window with
@@ -394,7 +394,7 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `*.behaviour.json` are as they were. Read the drift report, then run the same command again with
   `--import`: it takes the kept session without capturing, and imports with `import.ts` only the
   references that drifted, are new or were captured from a changed payload, plus every Actions
-  Preview and behaviour recording. Unchanged references keep their capture day. Only an import
+  Preview and behavior recording. Unchanged references keep their capture day. Only an import
   ends the session, so the next run starts over; until then the same command exports it again
   (`--fresh` captures again). `--no-import`, the earlier opt-out, is still accepted and is the
   default.
@@ -469,7 +469,7 @@ runner automates, and it still works where the runner can't go.
    And it starts with no list open: a select list or menu an earlier item left open is closed with
    Escape, and when it stays open the run stops with "a list an earlier item opened is still open;
    reload the Builder and resume", which `bun run capture` does by itself. What was captured is kept: besides
-   `window.sbkCaptureOutput`, each reference, payload and behaviour recording is written to the
+   `window.sbkCaptureOutput`, each reference, payload and behavior recording is written to the
    page's IndexedDB (database `sbk-capture`, store `records`, one record each) as it's recorded, and
    the item's writes are awaited before the next item starts. The first call after a reload picks it
    all up again; in a fresh tab, `await sbkCapture({ items: [] })` (or `sbkCaptureRestore()` once
@@ -554,7 +554,7 @@ same box (a time picker's value is an overlay beside its input). A click counts 
 through the control (as it was when pressed: a feedback button swaps its icon on the press), a
 wrapper drawing its box or the select or picker field around it (a time picker's overlay and
 chevron, a date picker's calendar button), or landed inside the instruction's `box` whatever was on
-top there: an open menu's overlay that takes the click is Slack's behaviour, and the probe records
+top there: an open menu's overlay that takes the click is Slack's behavior, and the probe records
 it. A `key` step waits until the preview and its open layers have stopped changing for 300ms (or
 the settle time, if shorter): Slack redraws a multi-select's list for a moment after a pick, and an
 Escape pressed meanwhile leaves it open. A `type` step counts once the field reads the text or the
@@ -613,7 +613,7 @@ A capture shows whatever the Builder's workspace holds: an opened users, convers
 select lists its real members (names, avatars, user IDs) and channels, and every snapshot records
 the workspace's team ID and name. `import.ts` and `renormalize.ts` replace them through
 `normalize.ts` with stable placeholders (`redact.ts`): members become "User One", "User Two"…,
-channels "channel-one"…, the workspace "Workspace", avatars a grey pixel, profile links `#`, Slack
+channels "channel-one"…, the workspace "Workspace", avatars a gray pixel, profile links `#`, Slack
 files (`files.slack.com`, `slack-files.com` and permalink URLs, also URL-encoded inside a proxy's
 `url=`) `https://files.slack.com/files-pri/T0000001-F0000001/file`, the workspace's own subdomain
 `workspace.slack.com`, and Slack IDs (`T0…`, `U0…`, `C0…`, `F0…`) short placeholders such as
@@ -666,7 +666,7 @@ it should be compared in have a reference (light, `+mobile`, `+dark`, `+mobile+d
 `@confirm` or `@dialog` in both themes where its controls have them; `@mobile+full` and `@scrolled-end+mobile` for a message with a chart
 or a table, `@full` for such a modal or App Home), and which interactive fixtures have a
 payload recording. Real-input states are counted on their own (`@hover-<kind>-1` and
-`@focus-<kind>-1` for the first control of each kind), as are behaviour probes without a
+`@focus-<kind>-1` for the first control of each kind), as are behavior probes without a
 recording. CI adds it to the `check` job's summary; it reports and doesn't fail yet.
 
 `snapshot.js` inlines each element's computed styles, with a few corrections so the frozen copy
@@ -698,8 +698,8 @@ lays out like the live page:
   out, but many defaults are em-based: an `<hr>`'s 8px margin matched the default at the probe's
   16px and replayed as 7.5px at Slack's 15px.
 - **The root writes down what it inherits** (Slack's font), since it replays in a bare page.
-- **A field's placeholder keeps its colour** in a `::placeholder` rule, which an inline style can't
-  set. A reference captured without it draws every placeholder in Chrome's grey,
+- **A field's placeholder keeps its color** in a `::placeholder` rule, which an inline style can't
+  set. A reference captured without it draws every placeholder in Chrome's gray,
   `rgb(117, 117, 117)`, in either theme: a little lighter than Slack's light one, `rgb(94, 93, 96)`,
   and darker than its dark one.
 
@@ -733,7 +733,7 @@ cell:
 - **Horizontal overflow:** blocks whose content can be wider than the preview (charts, tables,
   data tables, markdown, preformatted rich text) also have `full-content` (captured
   unclipped, `+full`) and `scrolled-end` (scrolled sideways to the end, `@scrolled-end`), whose
-  behaviour cells (does it scroll, from what minimum width) have a width too.
+  behavior cells (does it scroll, from what minimum width) have a width too.
 - **Fact kinds:** `styles`, `motion`, `behaviour` and `payload`, whose cells name the payload type
   (`block_actions`, `view_submission`…) instead of a state.
 
@@ -747,7 +747,7 @@ doesn't list.
 
 Every uncovered cell says how Block Kit Builder could capture it: **a**, the existing flow (a
 reference, a fixture-specific state, Actions Preview); **b**, a capture capability that doesn't
-exist yet (real hover, focus and press, behaviour probes, style facts from Slack's stylesheets,
+exist yet (real hover, focus and press, behavior probes, style facts from Slack's stylesheets,
 validation probes; `src/fidelity/extensions.ts` sketches each); or **c**, not observable in the
 Builder, with the reason. It also says when a fixture payload has to be written first.
 
@@ -774,11 +774,11 @@ fixture path, chosen so each covers as many uncovered cells as possible. There i
 surface, theme and width, holding every kind of capture: plain references (which also record
 their controls' state styles and scroll containers), `@open`, `@confirm`, `@dialog`, `+full`,
 `@scrolled-end`, then, marked as needing real input, `@hover-<target>`, `@focus-<target>`,
-`@submit-errors`, fixture-specific states and behaviour probes (`<fixture>@<probe>.probe.json`,
+`@submit-errors`, fixture-specific states and behavior probes (`<fixture>@<probe>.probe.json`,
 which also record the Actions Preview payload). New captures come before recaptures of existing
 references. The references `coverage:visual` expects and doesn't find are in the plan too. Cells
 no fixture can show get a proposed fixture path under `fixtures/extra/fidelity/`, and cells no
-capture kind reaches yet are listed with the reason. Behaviour cells no probe reaches get a
+capture kind reaches yet are listed with the reason. Behavior cells no probe reaches get a
 proposed probe spec (`probeProposals`: hover, click and Escape on the component's first control
 address, or open a layer first, or scroll a long list), to write next to the fixture and re-plan.
 Nothing is written to `fixtures/`.
@@ -874,7 +874,7 @@ jsdom doesn't load the stylesheet, so the package's unit tests can't see how a c
 it's hovered, pressed, focused or animating. `src/interaction/interaction.browser.ts` checks that in
 Chromium, Firefox and WebKit: `src/interaction/harness.ts` bundles the library's source like the
 render diff does, draws a payload in a blank page, and drives it with a real pointer and keyboard.
-Each case asserts a computed style or a painted pixel against Slack's value, such as the grey of a
+Each case asserts a computed style or a painted pixel against Slack's value, such as the gray of a
 pressed select, the red focus ring of an invalid input or the 80ms curve of a button. It also
 covers rendering no reference can show, such as a non-square card icon, which Slack's sample payloads
 don't have.
@@ -920,7 +920,7 @@ interaction grammar in names.ts, compare.ts, import.ts and the inventory, and st
 names the result.
 
 A probe item named in another theme or width (`<fixture>@<probe>+dark`, `+mobile`), or with
-`snapshotOnly: true`, only takes its snapshots, in that theme and width: behaviour and payloads
+`snapshotOnly: true`, only takes its snapshots, in that theme and width: behavior and payloads
 don't depend on them, so they're recorded once, from the light desktop run. Every snapshot's meta
 records the control that had focus and whether it was drawn as keyboard focus (`focus: { target,
 visible }`), so a probe that reaches an option or a dialog button with the keyboard
@@ -945,14 +945,14 @@ it's in the preview, a layer or elsewhere), the open layers (popover or dialog, 
 offset), the highlighted option, a tooltip that's showing, whether anything is loading
 (`aria-busy`, a spinner), and the states controls report (expanded, checked, value, pressed,
 current page, selected, disabled, a column's sort, a Show more toggle's label). A recording counts
-for the fidelity inventory's behaviour cells (`src/fidelity/captures.ts`): hover when a step hovers
+for the fidelity inventory's behavior cells (`src/fidelity/captures.ts`): hover when a step hovers
 (a tooltip with `{ "wait": … }` steps around it shows its delay), pressed when one clicks, open,
 selected, loading, many items (a list that scrolled) and toggled (a control whose state changed)
 when the observations show them. Names that
 show a workspace member or channel are recorded as `<member>` or `<channel>`. `import.ts` writes
 `fixtures/<fixture>@<probe>.behaviour.json`, maintainer-owned like the payload recordings, and the
 last Actions Preview payload the probe produced to `<fixture>@<probe>.actions.json`.
-`@submit-errors` records its behaviour the same way: the focus after the press, and whether a
+`@submit-errors` records its behavior the same way: the focus after the press, and whether a
 `view_submission` went through.
 
 With the playground running, `bun tools/visual/src/probes.ts [prefix...] [--check]` replays every
