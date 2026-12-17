@@ -84,10 +84,37 @@ describe("<HoverCard>", () => {
     expect(card()).toBeNull();
   });
 
+  // Anchors and cards as the Builder drew them: `catalog/card-and-carousel/card-image-and-text@hover-link-1`
+  // (recaptured December 2026) puts a 280px card at 21px over a link at 119.421875 and 82.296875 wide,
+  // where rounding the link's left edge and half width apart would give 20; `message/mrkdwn@hover-link-1`
+  // puts one at 153 over a link at 281.3125 and 23.140625 wide.
   it.each([
-    ["centred on its anchor", undefined, "37px"],
-    ["lined up with its anchor's left edge", "start" as const, "142px"],
-  ])("places a card %s, 12px above it", (_, align, left) => {
+    ["a link in a card", 119.421875, 82.296875, 21],
+    ["a link in a message", 281.3125, 23.140625, 153],
+  ])("centres a 280px card on %s by rounding its centre once", (_, x, width, left) => {
+    const rect = (x: number, y: number, width: number, height: number) =>
+      ({ x, y, left: x, top: y, width, height, right: x + width, bottom: y + height }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("sbk-hover-card")
+        ? rect(0, 0, 280, 90.5)
+        : rect(x, 272, width, 18);
+    });
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(512);
+    render(
+      <HoverCard content="About this">
+        <span>anchor</span>
+      </HoverCard>,
+    );
+    fireEvent.mouseEnter(screen.getByText("anchor"));
+    act(() => vi.advanceTimersByTime(300));
+    const layer = card()?.parentElement as HTMLElement;
+    expect(layer.style.left).toBe(`${left}px`);
+    vi.restoreAllMocks();
+  });
+
+  it("places a card lined up with its anchor's left edge, 12px above it", () => {
     const rect = (x: number, y: number, width: number, height: number) =>
       ({ x, y, left: x, top: y, width, height, right: x + width, bottom: y + height }) as DOMRect;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
@@ -99,14 +126,14 @@ describe("<HoverCard>", () => {
     });
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(512);
     render(
-      <HoverCard content="About this" align={align}>
+      <HoverCard content="About this" align="start">
         <span>anchor</span>
       </HoverCard>,
     );
     fireEvent.mouseEnter(screen.getByText("anchor"));
     act(() => vi.advanceTimersByTime(300));
     const layer = card()?.parentElement as HTMLElement;
-    expect([layer.style.left, layer.style.top]).toEqual([left, "0px"]);
+    expect([layer.style.left, layer.style.top]).toEqual(["142px", "0px"]);
     vi.restoreAllMocks();
   });
 

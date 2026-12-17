@@ -94,11 +94,10 @@ export function HoverCard({
     const top =
       above >= 0 || a.bottom + GAP + c.height > window.innerHeight ? above : a.bottom + GAP;
     const room = document.documentElement.clientWidth - EDGE - c.width;
-    // Slack centres the card on the anchor's left edge and half width, each rounded to a whole
-    // pixel, so a link at x=119.375 and 82.27px wide gets a card at 20, not 20.5
-    // (catalog/card-and-carousel/card-image-and-text@hover-link-1+dark, message/mrkdwn@hover-link-1).
-    const centre = Math.round(a.left) + Math.round(a.width / 2);
-    const from = align === "start" ? Math.round(a.left) : centre - c.width / 2;
+    // Slack centres the card on the anchor and places it on a whole pixel: a link at x=119.421875 and
+    // 82.296875px wide gets a 280px card at 21 (catalog/card-and-carousel/card-image-and-text@hover-link-1,
+    // recaptured December 2026), where rounding its left edge and half width apart would give 20.
+    const from = align === "start" ? Math.round(a.left) : a.left + a.width / 2 - c.width / 2;
     const left = Math.max(EDGE, Math.min(room, from));
     // Slack places its cards on whole pixels.
     setPosition({ top: Math.round(top), left: Math.round(left) });
