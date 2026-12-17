@@ -589,7 +589,7 @@
   align-items: center;
   min-height: 28px;
   padding: 0 24px;
-  font: 15px / 1.46668 var(--sbk-font);
+  font: 15px / 1.5 var(--sbk-font);
   color: var(--sbk-text);
   cursor: pointer;
 }

@@ -61,6 +61,19 @@ export const slackChanges: SlackChange[] = [
     prs: [pr(572)],
   },
   {
+    id: "2026-12-17-select-option-line-height",
+    date: "2026-12-17",
+    area: "multi-selects",
+    kind: "visual",
+    title: "Taller lines in a selection dialog's option rows",
+    description:
+      "Slack sets the option rows of a section accessory's selection dialog on 22.5px lines, so their text sits 0.75px higher in its 28px row.",
+    before: "22.0002px",
+    after: "22.5px",
+    note: "Block Kit Builder drew the recaptured list on 16 December 2026.",
+    prs: [pr(574)],
+  },
+  {
     id: "2026-12-13-multi-select-click-no-row",
     date: "2026-12-13",
     area: "multi-selects",
