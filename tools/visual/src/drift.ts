@@ -22,8 +22,9 @@
  * `--pixels` then renders ours against the committed and the captured reference of each drifted
  * one with compare.ts (the playground must be running) and keeps as drifted only those whose
  * mismatch moves more than 0.1 point or that gain a text-run finding; the rest are listed as
- * drifted in markup only. It writes the references and comparisons under `--work`
- * (test-results/drift), never in fixtures/.
+ * drifted in markup only, counted on stdout and named in `--report`. It writes the references and
+ * comparisons under `--work` (test-results/drift), in `committed/` and `captured/`, never in
+ * fixtures/.
  */
 import { percent, type Result, scoresPixels, TOLERANCE } from "./baseline";
 import { type Skipped, prepareReferences, readCaptureFile } from "./captured";
@@ -32,11 +33,12 @@ import { readMeta } from "./meta";
 import type { CaptureFile } from "./recordings";
 import { readRedactions } from "./redact";
 import { option, PLAYGROUND, positional } from "./args";
-import { join, resolve } from "node:path";
-import { rm } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { mkdir, rm } from "node:fs/promises";
+import { brotliCompressSync, constants } from "node:zlib";
 import { parseReferenceName } from "./names";
 import { ROOT } from "./paths";
-import { writeReference } from "./referenceFile";
+import { referencePath } from "./referenceFile";
 import { rendering, sameRendering } from "./rendering";
 
 export interface Drifted {
@@ -349,8 +351,6 @@ export function formatText(report: DriftReport): string {
     lines.push(`drifted   ${headline(drifted)}`);
     for (const change of drifted.changes) lines.push(`          ${change}`);
   }
-  for (const name of report.markupOnly ?? [])
-    lines.push(`markup    ${name}: drifted in markup only, within ${TOLERANCE} point`);
   for (const { name, captured } of report.payloadChanged) {
     lines.push(
       `payload   ${name}: captured from another payload than the ${captured} reference (a fixture change or an old bundle, not Builder drift)`,
@@ -417,10 +417,45 @@ export function formatMarkdown(report: DriftReport): string {
 }
 
 /**
+ * The references each side of `--pixels` compares: the drifted ones, and the `@open` reference
+ * each `@pick` one reads its list from (compare.ts). A reference the capture left out is the
+ * committed one on both sides.
+ */
+export function pixelSides(
+  drifted: readonly string[],
+  committed: ReadonlyMap<string, string>,
+  captured: ReadonlyMap<string, string>,
+): { committed: Map<string, string>; captured: Map<string, string> } {
+  const wanted = new Set(drifted);
+  for (const name of drifted) {
+    const parsed = parseReferenceName(name);
+    if (parsed.interaction === "pick") wanted.add(`${parsed.fixture}@open`);
+  }
+  const side = (own: ReadonlyMap<string, string>) =>
+    new Map(
+      [...wanted].flatMap((name) => {
+        const html = own.get(name) ?? committed.get(name);
+        return html === undefined ? [] : [[name, html] as const];
+      }),
+    );
+  return { committed: side(committed), captured: side(captured) };
+}
+
+/** Writes a reference where compare.ts --references reads it; any brotli stream loads, so fast. */
+async function writeQuickly(dir: string, name: string, html: string): Promise<void> {
+  const file = referencePath(dir, name);
+  await mkdir(dirname(file), { recursive: true });
+  await Bun.write(
+    file,
+    brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 1 } }),
+  );
+}
+
+/**
  * Renders ours against the committed and the captured references of what drifted, with
- * compare.ts --references, and returns what moves (pixelChanges). Both sets go to `work`, each
- * with the `@open` reference a `@pick` one reads its list from; fixtures/ is only read. A drifted
- * reference that either run left out counts as moved. Needs the playground at `base`.
+ * compare.ts --references, and returns what moves (pixelChanges). Both sides go under `work`
+ * (pixelSides); fixtures/ is only read. A drifted reference that either run left out counts as
+ * moved. Needs the playground at `base`.
  */
 export async function checkPixels(options: {
   drifted: readonly string[];
@@ -436,20 +471,12 @@ export async function checkPixels(options: {
   } catch {
     throw new Error(`--pixels renders ours with the playground; start it at ${base} first`);
   }
-  await rm(work, { recursive: true, force: true });
-  const wanted = new Set(drifted);
-  for (const name of drifted) {
-    const parsed = parseReferenceName(name);
-    if (parsed.interaction === "pick") wanted.add(`${parsed.fixture}@open`);
-  }
-  const sides = { committed, captured };
+  const sides = pixelSides(drifted, committed, captured);
   const results: Record<keyof typeof sides, Result[]> = { committed: [], captured: [] };
   for (const side of ["committed", "captured"] as const) {
     const dir = join(work, side);
-    for (const name of wanted) {
-      const html = sides[side].get(name) ?? committed.get(name);
-      if (html !== undefined) await writeReference(join(dir, "references"), name, html);
-    }
+    await rm(dir, { recursive: true, force: true });
+    for (const [name, html] of sides[side]) await writeQuickly(join(dir, "references"), name, html);
     const out = join(dir, "visual");
     const run = Bun.spawn(
       [

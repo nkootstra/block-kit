@@ -843,20 +843,23 @@ every reference against what it renders today:
    (React's `_r_<n>_`, UUIDs, counters such as `sk-tooltip-20`, `time-picker-1` and echarts'
    `zr0-c0` in ids and in what points at them, echarts' instance id), the Builder's hashed marker
    attributes (`data-y1a="true"`), attribute and class order, font file names (only the set of
-   families and weights counts; compare.ts pools every reference's faces of a Lato generation
-   anyway) and `data-ref` numbers (a ref counts as its target's name, or its element and
+   families and weights counts, with Lato's generation: compare.ts gives each reference the
+   pooled faces of its own generation, so Lato 2 swapped for Lato 3 still counts) and `data-ref`
+   numbers (a ref counts as its target's name, or its element and
    occurrence, so one element more or less doesn't renumber the rest). A reference that differs
-   only in those counts as unchanged, so `--import` leaves it with its committed markup and
-   capture day.
+   only in those counts as unchanged, so the capture runner's `--import` leaves it with its
+   committed markup and capture day.
 
    `--pixels` goes on to the pixels, with the playground running: it renders ours against the
    committed and the captured reference of everything that drifted, with compare.ts
    `--references`, and keeps as `drifted` only the references whose mismatch moves more than 0.1
    point either way, that gain a text-run finding, or that render on one side only. The rest are
-   listed as drifted in markup only, and the exit code counts only what moves. It writes the
-   references and both comparisons under `--work=<dir>` (`test-results/drift/`), never in
-   `fixtures/`; `--base` points it at another playground. It renders every drifted reference
-   twice, about a second each.
+   drifted in markup only: counted on stdout and listed in `--report`, and the exit code leaves
+   them out. It writes the references and both comparisons under `--work=<dir>`
+   (`test-results/drift/`), in `committed/` and `captured/`, never in `fixtures/`; `--base`
+   points it at another playground. It renders every drifted reference twice, about a second
+   each. The capture runner's own drift check doesn't render, so run `drift.ts --pixels` on the
+   file it writes to see what moves before `--import`.
 
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the

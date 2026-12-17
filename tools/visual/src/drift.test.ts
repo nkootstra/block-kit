@@ -10,6 +10,7 @@ import {
   formatMarkdown,
   formatText,
   pixelChanges,
+  pixelSides,
   withPixels,
 } from "./drift";
 import {
@@ -161,14 +162,24 @@ describe("compareCapture with committed references", async () => {
     expect(check(name, html).unchanged).toEqual([name]);
   });
 
-  it("counts a capture whose font files were renamed as unchanged", () => {
+  it("counts a capture whose font files were rebuilt under another hash as unchanged", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name)
+      .replace("lato-regular-ef8e44a.woff2", "lato-regular-0d1e2f3.woff2")
+      .replace("slack-icons-v2-05e8fec.woff2", "slack-icons-v2-9a8b7c6.woff2");
+    expect(html).not.toBe(reference(name));
+    expect(check(name, html).unchanged).toEqual([name]);
+  });
+
+  it("reports a capture on another Lato generation, which compare.ts renders with other files", () => {
     const name = "catalog/actions/all-selects";
     const html = reference(name).replace(
       "lato-regular-ef8e44a.woff2",
       "lato-3-lato-regular-e68cf62.woff2",
     );
-    expect(html).not.toBe(reference(name));
-    expect(check(name, html).unchanged).toEqual([name]);
+    expect(check(name, html).drifted.map((d) => d.changes)).toEqual([
+      ["font faces: + Slack-Lato 400 (Lato 3), - Slack-Lato 400 (Lato 2)"],
+    ]);
   });
 
   it("reports a font weight the capture gained, by family and weight", () => {
@@ -178,7 +189,9 @@ describe("compareCapture with committed references", async () => {
       '@font-face { font-family: Slack-Lato; font-weight: 300; font-style: normal; src: url("https://a.slack-edge.com/lato-light-0000000.woff2") format("woff2"); }\n@font-face {',
     );
     const report = check(name, html);
-    expect(report.drifted.map((d) => d.changes)).toEqual([["font faces: + Slack-Lato 300"]]);
+    expect(report.drifted.map((d) => d.changes)).toEqual([
+      ["font faces: + Slack-Lato 300 (Lato 2)"],
+    ]);
   });
 
   it("counts a capture that numbers its data-refs differently as unchanged", () => {
@@ -304,12 +317,11 @@ describe("withPixels", () => {
     { name: "demo/moved", before: 0.5, after: 0.75, gained: ["width|Hello|0"] },
   ]);
 
-  it("lists only what moves pixels as drifted, and the rest as changed in markup only", () => {
+  it("lists only what moves pixels as drifted, and counts the rest", () => {
     expect(formatText(checked)).toBe(
       [
         "drifted   demo/moved (captured 2026-10-01): 0.50% -> 0.75%, new text finding width|Hello|0",
         "          meta: rects",
-        "markup    demo/still: drifted in markup only, within 0.1 point",
         "0 unchanged, 1 drifted, 1 drifted in markup only, 0 captured from another payload, 0 new, 0 skipped, 0 not captured",
         "",
       ].join("\n"),
@@ -323,6 +335,29 @@ describe("withPixels", () => {
     );
     expect(markdown).not.toContain("- [ ] `demo/still`");
     expect(markdown).toContain("Drifted in markup only (1)");
+  });
+});
+
+describe("pixelSides", () => {
+  it("gives each side the drifted references and the @open list a @pick reads", () => {
+    const stored = new Map([
+      ["demo/select@pick", "committed pick"],
+      ["demo/select@open", "committed open"],
+      ["demo/select@open+dark", "committed open dark"],
+      ["demo/section", "committed section"],
+    ]);
+    const fresh = new Map([["demo/select@pick", "captured pick"]]);
+    expect(pixelSides(["demo/select@pick"], stored, fresh)).toEqual({
+      committed: new Map([
+        ["demo/select@pick", "committed pick"],
+        ["demo/select@open", "committed open"],
+      ]),
+      // The capture left the list out: the committed one stands in for it on both sides.
+      captured: new Map([
+        ["demo/select@pick", "captured pick"],
+        ["demo/select@open", "committed open"],
+      ]),
+    });
   });
 });
 

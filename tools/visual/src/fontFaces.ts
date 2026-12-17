@@ -12,7 +12,7 @@
 const FACE = /@font-face \{[^}]*\}/g;
 
 /** Lato 3 files are named `lato-3-lato-<weight>-<hash>.woff2`; the generation before them has no number. */
-function generationOf(face: string): number | undefined {
+export function generationOf(face: string): number | undefined {
   if (!face.includes("Slack-Lato")) return undefined;
   return /\/lato-3-/.test(face) ? 3 : 2;
 }
