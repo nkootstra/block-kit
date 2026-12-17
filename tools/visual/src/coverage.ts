@@ -12,8 +12,7 @@
  * fixture with an interactive element is expected to have a payload recording
  * (`<fixture>@<interaction>.actions.json`). `@submit-errors` isn't expected: Block Kit Builder
  * doesn't validate a modal (it sends the view_submission with required fields empty and shows no
- * errors), so the reference would only show the modal as it was. A fixture with content that can be wider than the preview (a chart, a table,
- * a carousel) is expected in full at the mobile width and with its scroller scrolled to the end
+ * errors), so the reference would only show the modal as it was. A fixture with content that can be wider than the preview (a chart, a table) is expected in full at the mobile width and with its scroller scrolled to the end
  * (`@mobile+full`, `@scrolled-end+mobile`), or `@full` for a modal or App Home.
  *
  * Real-input states are counted on their own, so they don't drown the rest: every fixture is
@@ -35,8 +34,11 @@ import { FIXTURES, ROOT } from "./paths";
 export const MULTI_SELECT = /^multi_.*select$/;
 export const OPENS =
   /^(multi_)?(static|external|users|conversations|channels)_select$|^(datepicker|timepicker|datetimepicker|overflow)$/;
-/** Blocks whose content can be wider than the preview and scroll sideways. */
-export const WIDE = /^(data_visualization|table|carousel)$/;
+/**
+ * Blocks whose content can be wider than the preview and scroll sideways. Not the carousel: since
+ * December 2026 it shows one card at a time and nothing in it scrolls.
+ */
+export const WIDE = /^(data_visualization|table)$/;
 export const INTERACTIVE =
   /select$|^(button|overflow|datepicker|timepicker|datetimepicker|checkboxes|radio_buttons|workflow_button|feedback_buttons|icon_button|plain_text_input|number_input|email_text_input|url_text_input|rich_text_input|file_input)$/;
 

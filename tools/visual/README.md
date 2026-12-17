@@ -157,7 +157,7 @@ A reference is a fixture captured in one state (`names.ts`):
   Its pixels aren't scored: compare.ts leaves it out of the visual baseline, `--check` and the
   mean, and checks only its text runs.
 - **`@scrolled-end`:** the first horizontal scroll container that overflows (a chart's card, a
-  table, a carousel), scrolled fully to the right.
+  table), scrolled fully to the right. A carousel has none since December 2026.
 - **`@scrolled`:** a carousel after one press of its right arrow. Since December 2026 Slack shows
   one card at a time and the press shows the second (`{ click: "arrow-2" }`, which states.ts
   replays on ours); before then the gallery scrolled sideways by 356px, and the capture step did
@@ -218,7 +218,7 @@ The other kinds cover what isn't a form control:
 
 `scroller` isn't a class: it's any element whose content overflows the way it scrolls
 (`overflow-x` or `-y` `auto` or `scroll`), found by its computed style on both sides, which is what
-a carousel, a data table and a wide table or chart have in common. A file block has no actions in
+a data table and a wide table or chart have in common (and a carousel, until December 2026). A file block has no actions in
 either rendering, and legacy attachments' links are `link`s on ours; no reference shows Slack's
 attachments yet.
 
@@ -268,7 +268,7 @@ its motion.
 ### Wide content
 
 A data visualization's card is at least 400px wide; in the 320px of the Builder's Mobile preview
-its scroll container (`overflow-x: auto`) shows only the first 320px, and a table or carousel can
+its scroll container (`overflow-x: auto`) shows only the first 320px, and a table can
 do the same. Three things cover what a frozen snapshot can't scroll to:
 
 - **Scroll facts.** Every snapshot records each horizontal scroll container in the preview, in
@@ -284,8 +284,7 @@ do the same. Three things cover what a frozen snapshot can't scroll to:
   (`src/scrollers.ts`). The rest of the message lays out at the wider width on both sides, so the
   two stay comparable. It's a modifier rather than an interaction because it's a layout of the same
   state, like `+mobile`: `@mobile+full`, `@scrolled-end+mobile+full+dark` are all valid.
-- **`@scrolled-end`** shows where the content ends and what Slack draws at the end (a carousel's
-  arrows).
+- **`@scrolled-end`** shows where the content ends and what Slack draws at the end.
 
 **State styles.** A rest capture also records, for every control, what its `:hover`, `:active`,
 `:focus` and `:focus-visible` rules change, as resolved values in the meta's `stateStyles` (keyed by
@@ -664,8 +663,8 @@ are left out.
 
 `bun run coverage:visual` prints how far the references go: for every fixture, which of the states
 it should be compared in have a reference (light, `+mobile`, `+dark`, `+mobile+dark`, `@open`,
-`@confirm` or `@dialog` in both themes where its controls have them; `@mobile+full` and `@scrolled-end+mobile` for a message with a chart,
-a table or a carousel, `@full` for such a modal or App Home), and which interactive fixtures have a
+`@confirm` or `@dialog` in both themes where its controls have them; `@mobile+full` and `@scrolled-end+mobile` for a message with a chart
+or a table, `@full` for such a modal or App Home), and which interactive fixtures have a
 payload recording. Real-input states are counted on their own (`@hover-<kind>-1` and
 `@focus-<kind>-1` for the first control of each kind), as are behaviour probes without a
 recording. CI adds it to the `check` job's summary; it reports and doesn't fail yet.
@@ -732,7 +731,7 @@ cell:
 - **Themes and widths:** light and dark, desktop and mobile. Only styles vary by them, and only
   components that go in a message have a mobile width.
 - **Horizontal overflow:** blocks whose content can be wider than the preview (charts, tables,
-  data tables, carousels, markdown, preformatted rich text) also have `full-content` (captured
+  data tables, markdown, preformatted rich text) also have `full-content` (captured
   unclipped, `+full`) and `scrolled-end` (scrolled sideways to the end, `@scrolled-end`), whose
   behaviour cells (does it scroll, from what minimum width) have a width too.
 - **Fact kinds:** `styles`, `motion`, `behaviour` and `payload`, whose cells name the payload type

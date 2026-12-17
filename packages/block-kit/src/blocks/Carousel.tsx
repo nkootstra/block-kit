@@ -1,63 +1,77 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, version } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
 import { CaretIcon } from "../data/icons";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Card } from "./Card";
 
-/** A horizontally-scrolling row of cards, with arrow buttons that page by one card width. */
+/**
+ * `inert` as the installed React takes it: a boolean from 19, which treats an empty string as off,
+ * and the empty string before it, which warns about a boolean on an attribute it doesn't know.
+ */
+const INERT = (Number.parseInt(version, 10) >= 19 ? true : "") as unknown as undefined;
+
+/**
+ * Slack's carousel: one card at a time, with a Previous and a Next slide button either side of it.
+ * Every card sits in the same grid cell; the one on show is at rest and the rest are moved aside by
+ * `transform`, hidden and `inert`, so only the visible card takes focus.
+ */
 export function Carousel({ block }: BlockProps) {
   const elements = objectsIn<Json>((block as Json).elements);
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  // Slack fades an arrow out once there is nothing left to scroll towards.
-  const [edges, setEdges] = useState({ start: true, end: false });
+  const [shown, setShown] = useState(0);
+  const last = elements.length - 1;
+  // Never past the cards a changed payload left behind.
+  const current = Math.min(shown, Math.max(last, 0));
 
-  const updateEdges = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const start = el.scrollLeft <= 1;
-    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
-    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+  const go = (to: number) => setShown(Math.min(Math.max(to, 0), Math.max(last, 0)));
+
+  // An arrow at either end stays enabled and in the tab order, as Slack's does (`aria-disabled`).
+  const arrow = (side: "previous" | "next") => {
+    const atEnd = side === "previous" ? current <= 0 : current >= last;
+    return (
+      <button
+        type="button"
+        className="sbk-icon-button sbk-carousel__arrow"
+        aria-label={side === "previous" ? "Previous slide" : "Next slide"}
+        aria-disabled={atEnd ? true : undefined}
+        onClick={() => go(current + (side === "previous" ? -1 : 1))}
+      >
+        <CaretIcon direction={side === "previous" ? "left" : "right"} size={20} />
+      </button>
+    );
   };
-
-  useEffect(updateEdges, [elements.length]);
-
-  const scrollBy = (dx: number) => {
-    scrollerRef.current?.scrollBy({ left: dx, behavior: "smooth" });
-  };
-
-  // A faded arrow stays enabled and in the tab order, as Slack's does; it scrolls nowhere.
-  const arrowClass = (side: "left" | "right", hidden: boolean) =>
-    `sbk-carousel__arrow sbk-carousel__arrow--${side}${hidden ? " sbk-carousel__arrow--hidden" : ""}`;
 
   return (
-    <div className="sbk-carousel">
-      <div className="sbk-carousel__scroller" ref={scrollerRef} onScroll={updateEdges}>
-        {elements.map((card, i) => (
-          <div className="sbk-carousel__item" key={asString(card.block_id) ?? i}>
-            <Card
-              block={card}
-              blockId={(card.block_id as string) ?? `carousel-card-${i}`}
-              index={i}
-            />
+    <div className="sbk-carousel" role="group" aria-roledescription="carousel">
+      <div className="sbk-carousel__row">
+        {arrow("previous")}
+        <div className="sbk-carousel__viewport">
+          <div className="sbk-carousel__track">
+            {elements.map((card, i) => {
+              const offset = i - current;
+              return (
+                <div
+                  className="sbk-carousel__item"
+                  key={asString(card.block_id) ?? i}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${i + 1} of ${elements.length}`}
+                  data-offset={offset === 0 ? undefined : offset}
+                  {...(offset !== 0 ? ({ inert: INERT } as HTMLAttributes<HTMLDivElement>) : {})}
+                  style={{ "--sbk-slide-offset": offset } as CSSProperties}
+                >
+                  <Card
+                    block={card}
+                    blockId={(card.block_id as string) ?? `carousel-card-${i}`}
+                    index={i}
+                  />
+                </div>
+              );
+            })}
           </div>
-        ))}
+        </div>
+        {arrow("next")}
       </div>
-      <button
-        type="button"
-        className={arrowClass("left", edges.start)}
-        aria-label="Scroll left"
-        onClick={() => scrollBy(-356)}
-      >
-        <CaretIcon direction="left" size={20} />
-      </button>
-      <button
-        type="button"
-        className={arrowClass("right", edges.end)}
-        aria-label="Scroll right"
-        onClick={() => scrollBy(356)}
-      >
-        <CaretIcon direction="right" size={20} />
-      </button>
     </div>
   );
 }
