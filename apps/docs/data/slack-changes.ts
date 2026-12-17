@@ -74,6 +74,19 @@ export const slackChanges: SlackChange[] = [
     prs: [pr(574)],
   },
   {
+    id: "2026-12-17-selection-dialog-tab-grey-row",
+    date: "2026-12-17",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "Tab no longer picks the greyed row in a selection dialog's list",
+    description:
+      "In a section accessory's selection dialog, Tab on the greyed first row closes the list without picking it.",
+    before: "Tab picked the greyed first row",
+    after: "Tab closes the list and picks nothing",
+    note: "Block Kit Builder's recaptured `@dialog-focus-tab-3` shows the placeholder after that Tab, on 16 December 2026. Whether Tab still picks a row the arrow keys highlighted isn't shown by any reference; the package keeps picking it.",
+    prs: [pr(575)],
+  },
+  {
     id: "2026-12-13-multi-select-click-no-row",
     date: "2026-12-13",
     area: "multi-selects",
