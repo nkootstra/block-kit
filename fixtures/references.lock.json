@@ -3171,18 +3171,18 @@
   },
   "catalog/section/multi-conversations-select@pick+dark": {
     "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
-    "reference": "13513adbb267ff381faa1822f96e4dcdfb16c2bda95dd9fe5719b08da82875a2",
-    "captured": "2026-12-13"
+    "reference": "8d805c950e8aaf51321e3bffbba85fa90d0b09fceaf4a94c76b28a8bea441374",
+    "captured": "2026-12-17"
   },
   "catalog/section/multi-conversations-select@pick+mobile": {
     "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
-    "reference": "47664a91f2c9d737eb8377c38546780f9408547a2bf77bafbb44fe77cba8c511",
-    "captured": "2026-12-13"
+    "reference": "7d2bd4f35cc054c3c6fbe9c846a2b708d9e96040264e1bac0d8dffef8f545889",
+    "captured": "2026-12-17"
   },
   "catalog/section/multi-conversations-select@pick+mobile+dark": {
     "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
-    "reference": "8989e611c7840c4e0cf57d37ec6c4dc7459dc119df479ff627fff9f87646c634",
-    "captured": "2026-12-13"
+    "reference": "db8cc31cfadcd5fd5ebdae008192cd0ab4c898a914ac1810853003067951592e",
+    "captured": "2026-12-17"
   },
   "catalog/section/multi-static-select": {
     "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
