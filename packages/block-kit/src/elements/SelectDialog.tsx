@@ -75,9 +75,8 @@ export function SelectDialog({
     count: rows.length,
     initialIndex: 0,
     // As in Slack, a click opens the list on a greyed first row with an Enter key, as Tab does, and
-    // hovering another row leaves it there (`contexts/multi_static_select/accessory@open-hover-option-1`).
+    // a hovered row turns blue and takes its place (`contexts/multi_static_select/accessory@open-hover-option-1`).
     clickedTyped: true,
-    hoverHighlight: false,
     typedHighlight: true,
     tabPicks: true,
     onChoose: (i) => {

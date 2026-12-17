@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-17-selection-dialog-hover-row",
+    date: "2026-12-17",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "A hovered row in a selection dialog's list turns blue",
+    description:
+      "In a section accessory's selection dialog, the row under the pointer becomes the active, blue one, and a grayed first row loses its gray and its Enter key.",
+    before: "Hovering left the grayed first row as it was",
+    after: "The hovered row is highlighted",
+    note: "Block Kit Builder's recaptured `@open-hover-option-1` shows the hovered first row blue, with no Enter key, on 17 December 2026.",
+    prs: [pr(584)],
+  },
+  {
     id: "2026-12-17-carousel-one-card",
     date: "2026-12-17",
     area: "carousel",
