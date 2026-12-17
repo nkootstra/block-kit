@@ -153,7 +153,7 @@ A reference is a fixture captured in one state (`names.ts`):
   address (below), such as `@hover-button-2`.
 - **`@submit-errors`:** a modal submitted with its fields as the payload leaves them. Block Kit
   Builder doesn't validate a modal: it sends the `view_submission` with required fields empty and
-  shows no errors, so this records the submit's behaviour and payload, not Slack's error styles.
+  shows no errors, so this records the submit's behavior and payload, not Slack's error styles.
   Its pixels aren't scored: compare.ts leaves it out of the visual baseline, `--check` and the
   mean, and checks only its text runs.
 - **`@scrolled-end`:** the first horizontal scroll container that overflows (a chart's card, a
@@ -165,7 +165,7 @@ A reference is a fixture captured in one state (`names.ts`):
   October and 14 December 2026). A reference of the sideways gallery is replayed the old way until
   it's recaptured. `references:check` refuses a `@scrolled…` reference whose scroll containers are
   all at their start; a carousel of one card at a time has none.
-- A [behaviour probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
+- A [behavior probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
   (`@submit-short`).
 - **`+mobile`:** the Builder's Mobile preview; ours is rendered at that width.
 - **`+full`:** the content its horizontal scroll containers hide, shown in full ([Wide
@@ -394,7 +394,7 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `*.behaviour.json` are as they were. Read the drift report, then run the same command again with
   `--import`: it takes the kept session without capturing, and imports with `import.ts` only the
   references that drifted, are new or were captured from a changed payload, plus every Actions
-  Preview and behaviour recording. Unchanged references keep their capture day. Only an import
+  Preview and behavior recording. Unchanged references keep their capture day. Only an import
   ends the session, so the next run starts over; until then the same command exports it again
   (`--fresh` captures again). `--no-import`, the earlier opt-out, is still accepted and is the
   default.
@@ -469,7 +469,7 @@ runner automates, and it still works where the runner can't go.
    And it starts with no list open: a select list or menu an earlier item left open is closed with
    Escape, and when it stays open the run stops with "a list an earlier item opened is still open;
    reload the Builder and resume", which `bun run capture` does by itself. What was captured is kept: besides
-   `window.sbkCaptureOutput`, each reference, payload and behaviour recording is written to the
+   `window.sbkCaptureOutput`, each reference, payload and behavior recording is written to the
    page's IndexedDB (database `sbk-capture`, store `records`, one record each) as it's recorded, and
    the item's writes are awaited before the next item starts. The first call after a reload picks it
    all up again; in a fresh tab, `await sbkCapture({ items: [] })` (or `sbkCaptureRestore()` once
@@ -554,7 +554,7 @@ same box (a time picker's value is an overlay beside its input). A click counts 
 through the control (as it was when pressed: a feedback button swaps its icon on the press), a
 wrapper drawing its box or the select or picker field around it (a time picker's overlay and
 chevron, a date picker's calendar button), or landed inside the instruction's `box` whatever was on
-top there: an open menu's overlay that takes the click is Slack's behaviour, and the probe records
+top there: an open menu's overlay that takes the click is Slack's behavior, and the probe records
 it. A `key` step waits until the preview and its open layers have stopped changing for 300ms (or
 the settle time, if shorter): Slack redraws a multi-select's list for a moment after a pick, and an
 Escape pressed meanwhile leaves it open. A `type` step counts once the field reads the text or the
@@ -666,7 +666,7 @@ it should be compared in have a reference (light, `+mobile`, `+dark`, `+mobile+d
 `@confirm` or `@dialog` in both themes where its controls have them; `@mobile+full` and `@scrolled-end+mobile` for a message with a chart
 or a table, `@full` for such a modal or App Home), and which interactive fixtures have a
 payload recording. Real-input states are counted on their own (`@hover-<kind>-1` and
-`@focus-<kind>-1` for the first control of each kind), as are behaviour probes without a
+`@focus-<kind>-1` for the first control of each kind), as are behavior probes without a
 recording. CI adds it to the `check` job's summary; it reports and doesn't fail yet.
 
 `snapshot.js` inlines each element's computed styles, with a few corrections so the frozen copy
@@ -733,7 +733,7 @@ cell:
 - **Horizontal overflow:** blocks whose content can be wider than the preview (charts, tables,
   data tables, markdown, preformatted rich text) also have `full-content` (captured
   unclipped, `+full`) and `scrolled-end` (scrolled sideways to the end, `@scrolled-end`), whose
-  behaviour cells (does it scroll, from what minimum width) have a width too.
+  behavior cells (does it scroll, from what minimum width) have a width too.
 - **Fact kinds:** `styles`, `motion`, `behaviour` and `payload`, whose cells name the payload type
   (`block_actions`, `view_submission`…) instead of a state.
 
@@ -747,7 +747,7 @@ doesn't list.
 
 Every uncovered cell says how Block Kit Builder could capture it: **a**, the existing flow (a
 reference, a fixture-specific state, Actions Preview); **b**, a capture capability that doesn't
-exist yet (real hover, focus and press, behaviour probes, style facts from Slack's stylesheets,
+exist yet (real hover, focus and press, behavior probes, style facts from Slack's stylesheets,
 validation probes; `src/fidelity/extensions.ts` sketches each); or **c**, not observable in the
 Builder, with the reason. It also says when a fixture payload has to be written first.
 
@@ -774,11 +774,11 @@ fixture path, chosen so each covers as many uncovered cells as possible. There i
 surface, theme and width, holding every kind of capture: plain references (which also record
 their controls' state styles and scroll containers), `@open`, `@confirm`, `@dialog`, `+full`,
 `@scrolled-end`, then, marked as needing real input, `@hover-<target>`, `@focus-<target>`,
-`@submit-errors`, fixture-specific states and behaviour probes (`<fixture>@<probe>.probe.json`,
+`@submit-errors`, fixture-specific states and behavior probes (`<fixture>@<probe>.probe.json`,
 which also record the Actions Preview payload). New captures come before recaptures of existing
 references. The references `coverage:visual` expects and doesn't find are in the plan too. Cells
 no fixture can show get a proposed fixture path under `fixtures/extra/fidelity/`, and cells no
-capture kind reaches yet are listed with the reason. Behaviour cells no probe reaches get a
+capture kind reaches yet are listed with the reason. Behavior cells no probe reaches get a
 proposed probe spec (`probeProposals`: hover, click and Escape on the component's first control
 address, or open a layer first, or scroll a long list), to write next to the fixture and re-plan.
 Nothing is written to `fixtures/`.
@@ -920,7 +920,7 @@ interaction grammar in names.ts, compare.ts, import.ts and the inventory, and st
 names the result.
 
 A probe item named in another theme or width (`<fixture>@<probe>+dark`, `+mobile`), or with
-`snapshotOnly: true`, only takes its snapshots, in that theme and width: behaviour and payloads
+`snapshotOnly: true`, only takes its snapshots, in that theme and width: behavior and payloads
 don't depend on them, so they're recorded once, from the light desktop run. Every snapshot's meta
 records the control that had focus and whether it was drawn as keyboard focus (`focus: { target,
 visible }`), so a probe that reaches an option or a dialog button with the keyboard
@@ -945,14 +945,14 @@ it's in the preview, a layer or elsewhere), the open layers (popover or dialog, 
 offset), the highlighted option, a tooltip that's showing, whether anything is loading
 (`aria-busy`, a spinner), and the states controls report (expanded, checked, value, pressed,
 current page, selected, disabled, a column's sort, a Show more toggle's label). A recording counts
-for the fidelity inventory's behaviour cells (`src/fidelity/captures.ts`): hover when a step hovers
+for the fidelity inventory's behavior cells (`src/fidelity/captures.ts`): hover when a step hovers
 (a tooltip with `{ "wait": … }` steps around it shows its delay), pressed when one clicks, open,
 selected, loading, many items (a list that scrolled) and toggled (a control whose state changed)
 when the observations show them. Names that
 show a workspace member or channel are recorded as `<member>` or `<channel>`. `import.ts` writes
 `fixtures/<fixture>@<probe>.behaviour.json`, maintainer-owned like the payload recordings, and the
 last Actions Preview payload the probe produced to `<fixture>@<probe>.actions.json`.
-`@submit-errors` records its behaviour the same way: the focus after the press, and whether a
+`@submit-errors` records its behavior the same way: the focus after the press, and whether a
 `view_submission` went through.
 
 With the playground running, `bun tools/visual/src/probes.ts [prefix...] [--check]` replays every
