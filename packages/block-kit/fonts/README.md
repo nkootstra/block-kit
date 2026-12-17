@@ -16,14 +16,21 @@ with none using these files.
 The license reserves the name "Lato", and a subset is a modified version, so the family is renamed
 "Block Kit Text" in the files' name tables; the glyphs, metrics and features are Lato 3.100's.
 
-Sizes: each Latin file is about 32 KB (164 KB for the five), each Latin Extended file 56 to 64 KB
-(305 KB for the five). A page downloads a file only when a character in its range is drawn, so
+The subsets keep everything of Slack's files that changes how Chromium draws them: the TrueType
+hinting (`fpgm`, `prep`, `cvt ` and each glyph's instructions) and the glyph names (`post` format 2).
+On Linux, Chromium rounds a glyph's advance from its hinted outline, so without the hinting text
+measures differently: 669px where Slack's file sets the same 15px line at 668px. On macOS the
+advances match either way, but without the glyph names the glyphs land on other subpixels. With
+both, each file draws pixel for pixel like Slack's on both platforms.
+
+Sizes: each Latin file is about 47 KB (235 KB for the five), each Latin Extended file 86 to 95 KB
+(460 KB for the five). A page downloads a file only when a character in its range is drawn, so
 English text loads the Latin file of each style it uses and nothing else.
 
 ```sh
 pyftsubset lato-3-lato-regular-e68cf62.woff2 \
   --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" \
-  --layout-features='*' --no-hinting --flavor=woff2 --output-file=block-kit-text-latin-regular.woff2
+  --layout-features='*' --glyph-names --flavor=woff2 --output-file=block-kit-text-latin-regular.woff2
 ```
 
 and the same with `--unicodes="U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"` for `block-kit-text-latin-ext-*`.
