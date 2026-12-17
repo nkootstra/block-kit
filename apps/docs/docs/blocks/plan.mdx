@@ -147,7 +147,7 @@ A plan's tasks share the same shape as a standalone [task card](/blocks/task-car
     details: {
       type: "RichTextBlock",
       description:
-        "What the task is doing, shown when the plan is expanded. Text renders as text, never as HTML, and only `text`, `link` and `user` elements show; links follow the same rules as `sources`. See [Untrusted input](/guides/untrusted-input).",
+        "What the task is doing, shown when the plan is expanded. Text renders as text, never as HTML. `text`, `link` and `user` elements show, and so does the text inside quote and preformatted sections, as plain text; emoji, channel, date, usergroup and broadcast elements and lists are dropped. Links follow the same rules as `sources`. See [Untrusted input](/guides/untrusted-input).",
     },
     output: {
       type: "RichTextBlock",
