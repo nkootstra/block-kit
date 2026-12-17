@@ -812,6 +812,16 @@ Disabled states are not applicable (Block Kit can't disable an element) except a
 Desktop/Mobile select are independent. They keep a `verify` flag until the first such capture
 confirms the Mobile preview follows the dark theme.
 
+When Block Kit Builder refuses a payload it draws something else, and the snapshot still records
+the refused payload, so the lock can't tell. `references:check` catches that from three sides
+(`stale.ts`): text another fixture writes and this one's doesn't (`foreignText`), none of the
+payload's own sentences (`missingText`), and a block the payload never names (`foreignBlocks`). The
+Builder labels every block it draws (`Rich Text block, position 1 of 2`, `Input with static_select
+block, …`); a block whose type appears nowhere in the payload, a condition's branches included,
+can only be the Builder's own. A refused `workflow_button` left a lone divider, and its two-word
+labels gave `missingText` no sentence to miss. Leave such a fixture out of captures
+(`NOT_CAPTURABLE` in `src/fidelity/plan.ts`) rather than keep its reference.
+
 ## Checking references against today's Builder
 
 `references:check` proves a reference still shows its fixture's payload, not that Slack still
