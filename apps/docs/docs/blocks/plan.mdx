@@ -146,15 +146,18 @@ A plan's tasks share the same shape as a standalone [task card](/blocks/task-car
     },
     details: {
       type: "RichTextBlock",
-      description: "What the task is doing, shown when the plan is expanded.",
+      description:
+        "What the task is doing, shown when the plan is expanded. Text renders as text, never as HTML. `text`, `link` and `user` elements show, and so does the text inside quote and preformatted sections, as plain text; emoji, channel, date, usergroup and broadcast elements and lists are dropped. Links follow the same rules as `sources`. See [Untrusted input](/guides/untrusted-input).",
     },
     output: {
       type: "RichTextBlock",
-      description: "The task's result, shown below `details`.",
+      description:
+        "The task's result, shown below `details`. Rendered like `details`: text, never HTML.",
     },
     sources: {
       type: '{ type: "url"; url: string; text?: string }[]',
-      description: "Links shown under the task. `text` defaults to the raw URL.",
+      description:
+        'Links shown under the task, opened in a new tab with `rel="noreferrer noopener"`. A `url` with a scheme other than http, https, mailto or slack (such as `javascript:`) renders without a link; relative URLs are kept. `text` defaults to the raw URL.',
     },
   }}
 />
