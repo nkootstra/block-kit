@@ -12,7 +12,6 @@
     "test": "bun test worker components islands data"
   },
   "dependencies": {
-    "@fontsource/lato": "^5.3.1",
     "@fontsource/roboto-mono": "^5.3.1",
     "@nkootstra/block-kit": "workspace:*",
     "@pierre/diffs": "1.7.3",

@@ -24,7 +24,7 @@ export function copyright(now = new Date()): string {
 /** The playground: paste Block Kit JSON and see it rendered, in the browser. */
 export const PLAYGROUND = "https://play.block-kit.dev";
 
-const PACKAGES = "@nkootstra/block-kit @fontsource/lato @fontsource/roboto-mono";
+const PACKAGES = "@nkootstra/block-kit @fontsource/roboto-mono";
 /** The install command per package manager; npm first, as the one everyone has. */
 export const INSTALL = [
   { manager: "npm", command: `npm install ${PACKAGES}` },

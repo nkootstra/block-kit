@@ -16,23 +16,20 @@ https://docs.block-kit.dev/mcp searches them and returns any page as Markdown.
 Requires React 18 or later.
 
 ```sh
-npm install @nkootstra/block-kit @fontsource/lato @fontsource/roboto-mono
+npm install @nkootstra/block-kit @fontsource/roboto-mono
 ```
 
 Import the stylesheet and fonts once, near the root of the app:
 
 ```tsx
 import "@nkootstra/block-kit/styles.css";
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/400-italic.css";
-import "@fontsource/lato/700.css";
-import "@fontsource/lato/900.css";
+import "@nkootstra/block-kit/fonts.css";
 import "@fontsource/roboto-mono/400.css";
 ```
 
 The stylesheet resets and styles only elements inside the package's components, so global CSS
-such as Tailwind's preflight doesn't change how blocks render. Skip the Fontsource packages if the
-app already serves a font named `Lato`.
+such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (a Latin subset, under the SIL Open Font
+License). Skip it if the app already serves a font named `Slack-Lato` or `Lato`.
 
 ## Render a surface
 

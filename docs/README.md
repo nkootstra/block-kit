@@ -34,15 +34,14 @@ To try it without installing anything, paste your JSON into the [Block Kit playg
 The package needs React 18 or later.
 
 ```sh
-bun add @nkootstra/block-kit @fontsource/lato @fontsource/roboto-mono
+bun add @nkootstra/block-kit @fontsource/roboto-mono
 ```
 
 Import the stylesheet and fonts once, near the root of your app, then render a message:
 
 ```tsx
 import "@nkootstra/block-kit/styles.css";
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/700.css";
+import "@nkootstra/block-kit/fonts.css";
 import { BlockKitProvider, Message } from "@nkootstra/block-kit";
 
 export function App() {
@@ -66,6 +65,7 @@ The [installation guide](https://docs.block-kit.dev/installation) lists the rema
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `@nkootstra/block-kit`            | Components, the provider, hooks and payload builders                                                             |
 | `@nkootstra/block-kit/styles.css` | The stylesheet                                                                                                   |
+| `@nkootstra/block-kit/fonts.css`  | Lato 3, the text font Slack draws, as `Slack-Lato`                                                               |
 | `@nkootstra/block-kit/mrkdwn`     | The mrkdwn parser, without React                                                                                 |
 | `@nkootstra/block-kit/transport`  | Browser-safe: sends interactions to your app, and resolver lookups to your server                                |
 | `@nkootstra/block-kit/server`     | Server only, development tooling: signs and relays interactions, and answers resolver lookups with the bot token |

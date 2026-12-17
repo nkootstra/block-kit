@@ -31,22 +31,19 @@ The stylesheet only styles elements inside the components it ships, and rolls th
 </Step>
 <Step title="Load the fonts">
 
-Slack sets text in Lato and code in Roboto Mono. Slack's own font files aren't redistributable, so install the open-source builds from Fontsource:
+Slack sets text in Lato 3 and code in Roboto Mono. The package ships Lato 3, the build Slack serves, as a Latin subset under the SIL Open Font License. Roboto Mono comes from Fontsource:
 
 ```package-install
-@fontsource/lato @fontsource/roboto-mono
+@fontsource/roboto-mono
 ```
 
 ```tsx main.tsx
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/400-italic.css";
-import "@fontsource/lato/700.css";
-import "@fontsource/lato/900.css";
+import "@nkootstra/block-kit/fonts.css";
 import "@fontsource/roboto-mono/400.css";
 ```
 
 :::tip
-Already serving Lato from a CDN or your own assets? Skip this step. The stylesheet asks for `Slack-Lato` first, then `Lato`, so any `@font-face` named `Lato` is picked up.
+Already serving Lato from a CDN or your own assets? Skip `fonts.css`. The stylesheet asks for `Slack-Lato` first, then `Lato`, so any `@font-face` named `Lato` is picked up. Other builds of Lato (Fontsource ships 1.104, Google Fonts too) set some letters a little wider than Slack's 3.100, so lines can wrap differently from Slack's.
 :::
 
 </Step>

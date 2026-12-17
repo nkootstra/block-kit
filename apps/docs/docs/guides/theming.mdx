@@ -258,24 +258,24 @@ value (a hex colour, say) before you write it into a `--sbk-*` property: a CSS v
 
 ## Fonts
 
-Slack sets body text in Lato and code in Roboto Mono, but Slack's own font files aren't
-redistributable. Install the open-source builds from Fontsource instead:
+Slack sets body text in Lato 3 and code in Roboto Mono. The package ships Lato 3 (the build Slack
+serves, 3.100) as a Latin subset under the SIL Open Font License, and Roboto Mono comes from
+Fontsource:
 
 ```package-install
-@fontsource/lato @fontsource/roboto-mono
+@fontsource/roboto-mono
 ```
 
 ```tsx main.tsx
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/400-italic.css";
-import "@fontsource/lato/700.css";
-import "@fontsource/lato/900.css";
+import "@nkootstra/block-kit/fonts.css";
 import "@fontsource/roboto-mono/400.css";
 ```
 
-The stylesheet asks for `Slack-Lato` first, then falls back to plain `Lato`, so if you're already
-serving Lato yourself (a CDN, self-hosted `@font-face`), you can skip installing Fontsource: any
-`font-family: Lato` declaration is picked up.
+`fonts.css` declares the family `Slack-Lato`, which the stylesheet asks for first, then falls back
+to plain `Lato`. If you're already serving Lato yourself (a CDN, self-hosted `@font-face`), you can
+skip it: any `font-family: Lato` declaration is picked up. Other builds of Lato (Fontsource ships
+1.104) set some letters a little wider than Slack's 3.100, so a line can wrap differently from
+Slack's.
 
 ### Field text on phones
 

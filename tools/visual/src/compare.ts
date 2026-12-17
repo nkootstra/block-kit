@@ -558,7 +558,7 @@ for (const name of names) {
   let scrollers: string[] | undefined;
   try {
     await page.goto(url.href, { waitUntil: "load" });
-    await page.addStyleTag({ content: fontPools.facesFor(html) + SCROLLBAR_CSS });
+    await page.addStyleTag({ content: fontPools.ourFacesFor(html) + SCROLLBAR_CSS });
     await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)

@@ -32,7 +32,8 @@
     "block-kit": "./dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "fonts"
   ],
   "type": "module",
   "sideEffects": [
@@ -46,6 +47,7 @@
     "./web-api": "./dist/web-api.js",
     "./testing": "./dist/testing.js",
     "./styles.css": "./dist/styles.css",
+    "./fonts.css": "./fonts/fonts.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {

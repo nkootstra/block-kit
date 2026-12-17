@@ -1,9 +1,10 @@
+import { join } from "node:path";
 import { describe, expect, it } from "bun:test";
 import { inlineFonts } from "./fonts";
 
-const woff2 = Bun.resolveSync(
-  "@fontsource/lato/files/lato-latin-400-normal.woff2",
+const woff2 = join(
   import.meta.dir,
+  "../../../../packages/block-kit/fonts/block-kit-text-latin-regular.woff2",
 );
 
 describe("inlineFonts", () => {

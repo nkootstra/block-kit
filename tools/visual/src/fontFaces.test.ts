@@ -57,3 +57,19 @@ describe("FontPools", () => {
     expect(pools.facesFor(bold)).toContain("font-weight: 700; font-style: italic");
   });
 });
+
+describe("FontPools.ourFacesFor", () => {
+  const pools = new FontPools();
+  pools.add(old);
+  pools.add(snapshot(lato("lato-3-lato-regular-e68cf62.woff2"), mono));
+
+  it("leaves Slack's Lato 3 out, so the package's own font is what gets measured", () => {
+    const faces = pools.ourFacesFor(current);
+    expect(faces).not.toContain("Slack-Lato");
+    expect(faces).toContain("RobotoMono-Regular");
+  });
+
+  it("still gives a reference of an earlier generation the files it was drawn with", () => {
+    expect(pools.ourFacesFor(old)).toContain("lato-regular-ef8e44a");
+  });
+});
