@@ -1,97 +1,87 @@
+/* Slack's carousel (December 2026): one card at a time between a Previous and a Next slide button.
+   The 12px above the row is the empty heading Slack leaves room for. */
 .sbk-carousel {
-  position: relative;
-  margin: 8px 0;
+  padding-top: 12px;
 }
 
-.sbk-carousel__scroller {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  /* Slack hides the track; the arrow buttons scroll instead. Without this a classic-scrollbar
-     system (a mouse on macOS, Windows, Linux) grows the carousel by 15px. */
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  padding: 8px 0 4px;
-  margin: -8px 0 -4px;
-}
-
-.sbk-carousel__item {
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-}
-
-.sbk-carousel__item .sbk-card {
-  margin: 0;
-}
-
-.sbk-carousel__arrow {
+.sbk-carousel__row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: absolute;
-  /* Slack centres the arrows on its scroller, which reaches 8px above the cards and 4px below
-     them, so they sit 2px above the cards' middle (catalog/card-and-carousel/carousel@mobile). */
-  top: calc(50% - 2px);
-  transform: translateY(-16px);
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
+  gap: 8px;
+}
+
+/* Slack's `c-icon_button--outline c-icon_button--circle`, 36px, the caret at 20px. */
+.sbk-carousel__arrow.sbk-icon-button {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(94, 93, 96, 0.45);
   border-radius: 9999px;
-  background: var(--sbk-bg);
   color: rgb(69, 68, 71);
-  box-shadow:
-    rgba(0, 0, 0, 0.098) 0px 1px 3px 0px,
-    rgba(0, 0, 0, 0.098) 0px 1px 2px -1px;
-  cursor: pointer;
-  /* Slack's `p-gallery_scroller__arrow`: `transition: 80ms ease-out` on every property; the arrow
-     only changes its transform and opacity. The fade stays when motion is reduced. */
-  transition: opacity 80ms ease-out;
+}
+
+.sbk-carousel__arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* At either end Slack greys the button (`c-button--disabled`, `aria-disabled`): half opacity, no
+   border, no pointer. It still takes keyboard focus. */
+.sbk-carousel__arrow.sbk-icon-button[aria-disabled="true"] {
+  opacity: 0.5;
+  border-color: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* The window onto the cards. Its padding keeps the cards' shadows from being clipped; the negative
+   margin gives that room back. */
+.sbk-carousel__viewport {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: -16px 0;
+  padding: 16px;
+  overflow: hidden;
+}
+
+/* Every card shares one grid cell, as many as there are; the tallest sets the height. */
+.sbk-carousel__track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A card `--sbk-slide-offset` places from the one on show is moved by that many card widths and
+   gaps, and 17px further, which puts it clear of the window's padding (Slack's own offsets, 345px
+   for the next card of a 312px one). */
+.sbk-carousel__item {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  transform: translateX(
+    calc(
+      var(--sbk-slide-offset, 0) * (100% + 16px) +
+        clamp(-17px, var(--sbk-slide-offset, 0) * 100px, 17px)
+    )
+  );
+}
+
+.sbk-carousel__item[inert] {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sbk-carousel__arrow {
-    transition:
-      transform 80ms ease-out,
-      opacity 80ms ease-out;
+  .sbk-carousel__item {
+    transition: transform 80ms cubic-bezier(0, 0, 0.2, 1);
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .sbk-carousel__arrow:hover {
-    transform: translateY(-16px) scale(1.1);
-  }
+.sbk-carousel__item .sbk-card {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
 }
 
-/* At either end of the scroll Slack shrinks the arrow away rather than disabling it. */
-.sbk-carousel__arrow--hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-16px) scale(0.8);
-}
-
-.sbk-carousel__arrow--left {
-  left: 12px;
-}
-
-.sbk-carousel__arrow--right {
-  right: 12px;
-}
-
-/* A keyboard-focused arrow keeps its round shadow, and Slack's ring goes round the button inside
-   it, 32x36 with 8px corners, 2px above and below the circle
-   (catalog/card-and-carousel/carousel@focus-arrow-2+mobile). */
-.sbk-carousel .sbk-carousel__arrow:focus-visible {
-  box-shadow:
-    rgba(0, 0, 0, 0.098) 0px 1px 3px 0px,
-    rgba(0, 0, 0, 0.098) 0px 1px 2px -1px;
-}
-
-.sbk-carousel .sbk-carousel__arrow:focus-visible::after {
-  content: "";
-  position: absolute;
-  inset: -2px 0;
-  border-radius: 8px;
-  box-shadow: var(--sbk-focus-shadow);
-  pointer-events: none;
+.sbk-carousel__item .sbk-card__box {
+  height: 100%;
 }

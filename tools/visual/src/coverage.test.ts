@@ -45,6 +45,20 @@ describe("coverage", () => {
     expect(expectedStates(accessoryMulti)).toContain("@dialog");
   });
 
+  it("expects wide content in full and scrolled to its end, but not a carousel, which doesn't scroll", () => {
+    const table = { blocks: [{ type: "table", rows: [] }] };
+    const carousel = { blocks: [{ type: "carousel", elements: [] }] };
+    expect(expectedStates(table)).toEqual([
+      "",
+      "@mobile",
+      "@dark",
+      "@mobile+dark",
+      "@mobile+full",
+      "@scrolled-end+mobile",
+    ]);
+    expect(expectedStates(carousel)).toEqual(["", "@mobile", "@dark", "@mobile+dark"]);
+  });
+
   it("expects no mobile width for App Home or a modal, whose Builder preview is desktop only", () => {
     expect(expectedStates({ type: "home", ...text })).toEqual(["", "@dark"]);
     expect(expectedStates({ type: "modal", ...select })).toEqual([

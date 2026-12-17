@@ -1850,24 +1850,30 @@ describe.each(engines)("%s", (engine) => {
       await expectSlackButtonTransition(page, ".sbk-modal__button");
     });
 
-    // Slack's `p-gallery_scroller__arrow` transitions every property; the arrow only ever changes
-    // its transform and opacity, so those are the ones named.
-    it("moves and fades the carousel arrows over 80ms, easing out", async () => {
+    // Since December 2026 the carousel's buttons are Slack's outline icon buttons, which ease colour,
+    // background and border over 80ms; the cards slide by `transform`, easing out
+    // (catalog/card-and-carousel/carousel's meta records both).
+    it("eases the carousel's buttons like any icon button", async () => {
       const page = await harness.open(await fixture("catalog/card-and-carousel/carousel"));
-      const s = await style(page, ".sbk-carousel__arrow");
+      await expectSlackButtonTransition(page, ".sbk-carousel__arrow");
+    });
+
+    it("slides the carousel's cards over 80ms, easing out", async () => {
+      const page = await harness.open(await fixture("catalog/card-and-carousel/carousel"));
+      const s = await style(page, ".sbk-carousel__item");
       expect([s.transitionProperty, s.transitionDuration, s.transitionTimingFunction]).toEqual([
-        "transform, opacity",
-        "0.08s, 0.08s",
-        "ease-out, ease-out",
+        "transform",
+        "0.08s",
+        "cubic-bezier(0, 0, 0.2, 1)",
       ]);
     });
 
-    it("only fades the carousel arrows when motion is reduced", async () => {
+    it("changes the carousel's card at once when motion is reduced", async () => {
       const page = await harness.open(await fixture("catalog/card-and-carousel/carousel"), {
         reducedMotion: true,
       });
-      const s = await style(page, ".sbk-carousel__arrow");
-      expect([s.transitionProperty, s.transitionDuration]).toEqual(["opacity", "0.08s"]);
+      const s = await style(page, ".sbk-carousel__item");
+      expect(s.transitionDuration).toBe("0s");
     });
 
     describe("code block copy control", () => {

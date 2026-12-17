@@ -49,6 +49,18 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-17-carousel-one-card",
+    date: "2026-12-17",
+    area: "carousel",
+    kind: "visual",
+    title: "A carousel shows one card at a time",
+    description:
+      "A carousel shows one card at a time, with a Previous slide and a Next slide button either side of it; it no longer scrolls or swipes sideways, and the buttons grey out at the first and last card.",
+    before: "A row of cards scrolling sideways, arrows over its edges",
+    after: "One card, with the buttons outside it",
+    prs: [pr(572)],
+  },
+  {
     id: "2026-12-13-multi-select-click-no-row",
     date: "2026-12-13",
     area: "multi-selects",

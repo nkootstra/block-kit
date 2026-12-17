@@ -2,14 +2,14 @@
 title: Carousel block
 sidebar:
   label: Carousel
-description: A horizontally scrollable row of cards.
+description: A set of cards shown one at a time, with Previous and Next slide buttons.
 seo:
   title: "Slack carousel block"
-  description: "Render Slack's carousel block in React: a horizontally scrollable row of cards with arrow buttons, shown and scrolled the way Slack shows it."
+  description: "Render Slack's carousel block in React: cards shown one at a time with Previous and Next slide buttons beside them, the way Slack shows it."
 ---
 
-`carousel` lays out a row of [cards](/blocks/card) with arrow buttons to scroll between them. It's a
-library-invented block, not part of the public `@slack/types` package.
+`carousel` shows one [card](/blocks/card) at a time, with a Previous slide and a Next slide button
+either side of it. It's a library-invented block, not part of the public `@slack/types` package.
 
 <Preview
   actions
@@ -114,7 +114,7 @@ library-invented block, not part of the public `@slack/types` package.
     elements: {
       type: "Card[]",
       description:
-        "The cards, in scroll order. Each has the same fields as a standalone card block.",
+        "The cards, in the order the buttons step through them. Each has the same fields as a standalone card block.",
     },
   }}
 />
@@ -123,27 +123,31 @@ A card inside `elements` can set its own `block_id`; when it doesn't, this libra
 `carousel-card-{i}` so its actions still have a stable id to key off in `onAction`.
 
 :::note
-The scroll arrows move by a fixed distance per click and disable themselves at each end. There's no
-field to configure how far a click scrolls, or to autoplay the carousel.
+Like Slack's, the carousel doesn't scroll sideways and can't be swiped. The buttons move one card
+at a time and grey out at each end. The cards that aren't showing are hidden and `inert`, so only the
+card on show takes focus and is read by a screen reader. There's no field to start on another card or
+to autoplay the carousel.
 :::
 
 ## Examples
 
 ### Several cards
 
-The preview above scrolls through three cards. Use the arrow buttons, or drag, to move between them.
+The preview above has three cards. Press Next slide and Previous slide to move between them.
 
 ### Empty carousel
 
 <Preview payload={{ blocks: [{ type: "carousel", elements: [] }] }} />
 
-An empty `elements` array still renders both scroll arrows, faded out since there's nothing to scroll
-to. As in Slack, a faded arrow isn't disabled: it stays in the tab order and a press scrolls nowhere.
+An empty `elements` array still renders both buttons, greyed out since there's nowhere to go. As in
+Slack, a greyed-out button is `aria-disabled` rather than `disabled`: it stays in the tab order and a
+press does nothing. The first card's Previous slide button is greyed out the same way, and the last
+card's Next slide.
 
 ## Interactivity
 
 Each card's own `actions` dispatch the standard `block_actions` payload described in [Card →
-Interactivity](/blocks/card#interactivity). The scroll arrows are a client-side affordance only. They
+Interactivity](/blocks/card#interactivity). The slide buttons are a client-side affordance only. They
 don't emit an action or appear in `onAction`.
 
 ## Related

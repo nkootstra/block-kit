@@ -55,9 +55,9 @@ const BEFORE = `<div class="p-bkb_preview__message">
     </div>
   </div></div>
   <div class="card__Sefd2" data-qa="bk_card_block" id="card"></div>
-  <div class="p-gallery_scroller">
-    <span class="p-gallery_scroller__arrow p-gallery_scroller__arrow--left"><button class="c-button-unstyled c-icon_button" aria-label="Scroll left" id="arrow-1" type="button"></button></span>
-    <span class="p-gallery_scroller__arrow p-gallery_scroller__arrow--right"><button class="c-button-unstyled c-icon_button" aria-label="Scroll right" id="arrow-2" type="button"></button></span>
+  <div>
+    <button class="c-button-unstyled c-icon_button" aria-label="Previous slide" id="arrow-1" type="button"></button>
+    <button class="c-button-unstyled c-icon_button" aria-label="Next slide" id="arrow-2" type="button"></button>
   </div>
   <div data-qa="data-table-expandable-cell" class="dataTableBlockCellWrapper__Vxy9W" id="cell">
     <div class="dataTableBlockCellExpandButton__CzpTL"><button class="c-button-unstyled" aria-label="Expand cell" id="cellexpand" type="button"></button></div>

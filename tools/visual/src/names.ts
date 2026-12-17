@@ -16,8 +16,8 @@
  *   horizontal scroll container that overflows fully to the right.
  * - `mobile`: captured in the Builder's Mobile preview, compared at its width.
  * - `full`: captured with the preview widened by what its horizontal scroll containers hide and
- *   those containers expanded to their scroll width, so wide content (a chart's card, a table, a
- *   carousel) is compared in full; ours is rendered at the reference's width and expanded the same
+ *   those containers expanded to their scroll width, so wide content (a chart's card, a table) is
+ *   compared in full; ours is rendered at the reference's width and expanded the same
  *   way. It's a layout variant of the same state, like `mobile`, so it's a modifier rather than an
  *   interaction: it combines with any interaction, width and theme.
  * - `dark`: captured with the Builder in its dark theme, compared against our dark theme.
