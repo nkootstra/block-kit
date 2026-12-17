@@ -1845,10 +1845,6 @@
   "extra/fidelity/video/long-content@dark": [],
   "extra/fidelity/video/long-content@mobile": [],
   "extra/fidelity/video/long-content@mobile+dark": [],
-  "extra/fidelity/workflow-button/mixed": [
-    "extra|Run (primary)|0",
-    "extra|Run (danger)|0"
-  ],
   "extra/home/dashboard": [],
   "extra/home/dashboard@dark": [],
   "extra/home/dashboard@open": [],
