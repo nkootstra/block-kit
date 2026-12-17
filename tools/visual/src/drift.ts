@@ -5,7 +5,7 @@
  * in fixtures/, writing nothing there:
  *
  *   bun tools/visual/src/drift.ts ~/Downloads/block-kit-refs-<session>.json [--prefix=catalog/]
- *     [--report=drift.md] [--exit-zero]
+ *     [--report=drift.md] [--exit-zero] [--pixels [--base=http://localhost:5180] [--work=<dir>]]
  *
  * Each captured reference is `unchanged`, `drifted` (the Builder renders it differently now: recapture
  * it with import.ts), `new` (nothing committed yet), or captured from another payload than the one
@@ -14,13 +14,30 @@
  * anything drifted or was captured from another payload, unless `--exit-zero`. `--report` writes the
  * list as Markdown for an issue. The summaries come from the normalized, redacted HTML, so they
  * show nothing import.ts wouldn't commit.
+ *
+ * References are compared as rendering.ts reads them: generated ids, hashed marker attributes,
+ * attribute and class order, font file names and data-ref numbering, which change from capture to
+ * capture without moving a pixel, are left out.
+ *
+ * `--pixels` then renders ours against the committed and the captured reference of each drifted
+ * one with compare.ts (the playground must be running) and keeps as drifted only those whose
+ * mismatch moves more than 0.1 point or that gain a text-run finding; the rest are listed as
+ * drifted in markup only. It writes the references and comparisons under `--work`
+ * (test-results/drift), never in fixtures/.
  */
+import { percent, type Result, scoresPixels, TOLERANCE } from "./baseline";
 import { type Skipped, prepareReferences, readCaptureFile } from "./captured";
 import { hashPayload, type Lock, readLock, readPayloads, readReferences } from "./lock";
-import { META_SCRIPT, readMeta } from "./meta";
+import { readMeta } from "./meta";
 import type { CaptureFile } from "./recordings";
 import { readRedactions } from "./redact";
-import { positional } from "./args";
+import { option, PLAYGROUND, positional } from "./args";
+import { join, resolve } from "node:path";
+import { rm } from "node:fs/promises";
+import { parseReferenceName } from "./names";
+import { ROOT } from "./paths";
+import { writeReference } from "./referenceFile";
+import { rendering, sameRendering } from "./rendering";
 
 export interface Drifted {
   name: string;
@@ -28,6 +45,8 @@ export interface Drifted {
   captured: string;
   /** What differs, most telling first. */
   changes: string[];
+  /** How our comparison with it moves, when `--pixels` checked. */
+  pixels?: PixelChange;
 }
 
 export interface PayloadChanged {
@@ -42,6 +61,11 @@ export interface DriftReport {
   new: string[];
   skipped: Skipped[];
   notCaptured: string[];
+  /**
+   * With `--pixels`: what drifted in markup but moves no comparison with our rendering past the
+   * tolerance; `drifted` then holds only what does.
+   */
+  markupOnly?: string[];
 }
 
 function meta(html: string): Record<string, unknown> | undefined {
@@ -50,11 +74,6 @@ function meta(html: string): Record<string, unknown> | undefined {
   } catch {
     return undefined;
   }
-}
-
-/** The snapshot without the moment it was taken, which differs on every capture. */
-function comparable(html: string): string {
-  return html.replace(META_SCRIPT, (script) => script.replace(/"capturedAt":"[^"]*",?/, ""));
 }
 
 /** Whether the snapshot shows the payload `hash` records; capture.js wraps a bare block array. */
@@ -100,7 +119,7 @@ export function compareCapture(options: {
     const captured = entry?.captured ?? "unknown";
     if (capturedFrom(normalized, entry?.payload ?? hashPayload(payload)) === false) {
       report.payloadChanged.push({ name, captured });
-    } else if (comparable(normalized) === comparable(committed)) {
+    } else if (sameRendering(committed, normalized)) {
       report.unchanged.push(name);
     } else {
       report.drifted.push({ name, captured, changes: describeChanges(committed, normalized) });
@@ -119,11 +138,8 @@ export function compareCapture(options: {
   };
 }
 
-/** Elements (by their opening tag) and non-blank text, the meta script left out. */
-function nodes(html: string): string[] {
-  const tokens = html.replace(META_SCRIPT, "").match(/<[^>]*>|[^<]+/g) ?? [];
-  return tokens.filter((t) => (t.startsWith("<") ? !/^<[/!]/.test(t) : t.trim() !== ""));
-}
+/** Elements (by their opening tag) and text, as rendering.ts compares them. */
+const opening = (nodes: string[]) => nodes.filter((node) => !node.startsWith("</"));
 
 const clip = (text: string, max = 60) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
@@ -202,12 +218,15 @@ function describeNode(before: string | undefined, after: string | undefined): st
 }
 
 /**
- * A short account of how two normalized references differ: how many nodes between the first and
- * the last difference, the first one, and which measurements in the meta script changed.
+ * A short account of how two normalized references differ, leaving out what rendering.ts ignores:
+ * how many nodes between the first and the last difference, the first one, the font families and
+ * weights gained or lost, and which measurements in the meta script changed.
  */
 export function describeChanges(before: string, after: string): string[] {
-  const a = nodes(before);
-  const b = nodes(after);
+  const ra = rendering(before);
+  const rb = rendering(after);
+  const a = opening(ra.nodes);
+  const b = opening(rb.nodes);
   let start = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start++;
   let end = 0;
@@ -223,20 +242,100 @@ export function describeChanges(before: string, after: string): string[] {
     changes.push(`${changed} of ${b.length} nodes differ`);
     changes.push(describeNode(a[start], b[start]));
   }
-  const ma = meta(before) ?? {};
-  const mb = meta(after) ?? {};
+  const faces = [
+    ...rb.fontFaces.filter((f) => !ra.fontFaces.includes(f)).map((f) => `+ ${f}`),
+    ...ra.fontFaces.filter((f) => !rb.fontFaces.includes(f)).map((f) => `- ${f}`),
+  ];
+  if (faces.length > 0) changes.push(`font faces: ${faces.join(", ")}`);
+  const ma = ra.meta;
+  const mb = rb.meta;
   const keys = [...new Set([...Object.keys(ma), ...Object.keys(mb)])]
-    .filter((k) => k !== "capturedAt" && JSON.stringify(ma[k]) !== JSON.stringify(mb[k]))
+    .filter((k) => JSON.stringify(ma[k]) !== JSON.stringify(mb[k]))
     .toSorted();
   if (keys.length > 0) changes.push(`meta: ${keys.join(", ")}`);
   if (changes.length === 0) changes.push("markup differs");
   return changes;
 }
 
+export interface PixelChange {
+  name: string;
+  /** Our mismatch against the committed reference, in percent. */
+  before: number;
+  /** Our mismatch against the captured one, in percent. */
+  after: number;
+  /** Text-run findings against the captured reference that the committed one doesn't have. */
+  gained: string[];
+  /** Why one side failed to render. */
+  error?: string;
+}
+
+/**
+ * The fixtures whose comparison with our rendering moves when the captured reference replaces the
+ * committed one: by more than TOLERANCE points (a submitted modal's pixels aren't scored), with a
+ * text-run finding the committed reference doesn't give, or rendering on one side only. `committed`
+ * and `captured` are compare.ts results; a fixture missing from either side is left out.
+ */
+export function pixelChanges(
+  committed: readonly Result[],
+  captured: readonly Result[],
+  tolerance = TOLERANCE,
+): PixelChange[] {
+  const before = new Map(committed.map((r) => [r.name, r]));
+  const changes: PixelChange[] = [];
+  for (const after of captured) {
+    const was = before.get(after.name);
+    if (!was) continue;
+    const known = new Set(was.text?.findings ?? []);
+    const gained = (after.text?.findings ?? []).filter((f) => !known.has(f));
+    const moved =
+      scoresPixels(after.name) &&
+      Math.round(Math.abs(percent(after) - percent(was)) * 100) / 100 > tolerance;
+    const error = after.error ?? was.error;
+    if (!moved && gained.length === 0 && Boolean(after.error) === Boolean(was.error)) continue;
+    changes.push({
+      name: after.name,
+      before: percent(was),
+      after: percent(after),
+      gained,
+      ...(error !== undefined && { error }),
+    });
+  }
+  return changes.toSorted(byName);
+}
+
+/** The report with `drifted` split by `changes`: what moves pixels, and what only changed markup. */
+export function withPixels(report: DriftReport, changes: readonly PixelChange[]): DriftReport {
+  const moved = new Map(changes.map((c) => [c.name, c]));
+  return {
+    ...report,
+    drifted: report.drifted.flatMap((d) => {
+      const pixels = moved.get(d.name);
+      return pixels ? [{ ...d, pixels }] : [];
+    }),
+    markupOnly: report.drifted.filter((d) => !moved.has(d.name)).map((d) => d.name),
+  };
+}
+
+/** `0.50% -> 0.75%, new text finding width|Hello|0`. */
+function describePixels({ before, after, gained, error }: PixelChange): string {
+  const parts = [`${before.toFixed(2)}% -> ${after.toFixed(2)}%`];
+  if (error) parts.push(`one side failed to render: ${clip(error)}`);
+  if (gained.length > 0) {
+    const shown = gained.slice(0, 3).join(", ");
+    const more = gained.length > 3 ? ` and ${gained.length - 3} more` : "";
+    parts.push(`new text finding${gained.length > 1 ? "s" : ""} ${shown}${more}`);
+  }
+  return parts.join(", ");
+}
+
+const headline = ({ name, captured, pixels }: Drifted) =>
+  `${name} (captured ${captured})${pixels ? `: ${describePixels(pixels)}` : ""}`;
+
 function summary(report: DriftReport): string {
   return [
     `${report.unchanged.length} unchanged`,
     `${report.drifted.length} drifted`,
+    ...(report.markupOnly ? [`${report.markupOnly.length} drifted in markup only`] : []),
     `${report.payloadChanged.length} captured from another payload`,
     `${report.new.length} new`,
     `${report.skipped.length} skipped`,
@@ -246,10 +345,12 @@ function summary(report: DriftReport): string {
 
 export function formatText(report: DriftReport): string {
   const lines: string[] = [];
-  for (const { name, captured, changes } of report.drifted) {
-    lines.push(`drifted   ${name} (captured ${captured})`);
-    for (const change of changes) lines.push(`          ${change}`);
+  for (const drifted of report.drifted) {
+    lines.push(`drifted   ${headline(drifted)}`);
+    for (const change of drifted.changes) lines.push(`          ${change}`);
   }
+  for (const name of report.markupOnly ?? [])
+    lines.push(`markup    ${name}: drifted in markup only, within ${TOLERANCE} point`);
   for (const { name, captured } of report.payloadChanged) {
     lines.push(
       `payload   ${name}: captured from another payload than the ${captured} reference (a fixture change or an old bundle, not Builder drift)`,
@@ -276,8 +377,8 @@ export function formatMarkdown(report: DriftReport): string {
   section(
     "Drifted: recapture with import.ts",
     report.drifted.map(
-      ({ name, captured, changes }) =>
-        `- [ ] \`${name}\` (captured ${captured}): ${changes.join("; ")}`,
+      ({ name, captured, changes, pixels }) =>
+        `- [ ] \`${name}\` (captured ${captured}): ${[...(pixels ? [describePixels(pixels)] : []), ...changes].join("; ")}`,
     ),
   );
   section(
@@ -292,6 +393,16 @@ export function formatMarkdown(report: DriftReport): string {
     "Skipped",
     report.skipped.map(({ message }) => `- ${message}`),
   );
+  if (report.markupOnly && report.markupOnly.length > 0) {
+    out.push(
+      `<details><summary>Drifted in markup only (${report.markupOnly.length}): no comparison moves past ${TOLERANCE} point</summary>`,
+      "",
+      ...report.markupOnly.map((name) => `- \`${name}\``),
+      "",
+      "</details>",
+      "",
+    );
+  }
   if (report.notCaptured.length > 0) {
     out.push(
       `<details><summary>Not in this capture (${report.notCaptured.length})</summary>`,
@@ -303,6 +414,64 @@ export function formatMarkdown(report: DriftReport): string {
     );
   }
   return out.join("\n");
+}
+
+/**
+ * Renders ours against the committed and the captured references of what drifted, with
+ * compare.ts --references, and returns what moves (pixelChanges). Both sets go to `work`, each
+ * with the `@open` reference a `@pick` one reads its list from; fixtures/ is only read. A drifted
+ * reference that either run left out counts as moved. Needs the playground at `base`.
+ */
+export async function checkPixels(options: {
+  drifted: readonly string[];
+  committed: Map<string, string>;
+  captured: Map<string, string>;
+  work: string;
+  base: string;
+}): Promise<PixelChange[]> {
+  const { drifted, committed, captured, work, base } = options;
+  if (drifted.length === 0) return [];
+  try {
+    await fetch(base);
+  } catch {
+    throw new Error(`--pixels renders ours with the playground; start it at ${base} first`);
+  }
+  await rm(work, { recursive: true, force: true });
+  const wanted = new Set(drifted);
+  for (const name of drifted) {
+    const parsed = parseReferenceName(name);
+    if (parsed.interaction === "pick") wanted.add(`${parsed.fixture}@open`);
+  }
+  const sides = { committed, captured };
+  const results: Record<keyof typeof sides, Result[]> = { committed: [], captured: [] };
+  for (const side of ["committed", "captured"] as const) {
+    const dir = join(work, side);
+    for (const name of wanted) {
+      const html = sides[side].get(name) ?? committed.get(name);
+      if (html !== undefined) await writeReference(join(dir, "references"), name, html);
+    }
+    const out = join(dir, "visual");
+    const run = Bun.spawn(
+      [
+        "bun",
+        resolve(import.meta.dir, "compare.ts"),
+        `--references=${join(dir, "references")}`,
+        `--out=${out}`,
+        `--base=${base}`,
+      ],
+      { stdout: 2, stderr: "inherit" },
+    );
+    if ((await run.exited) !== 0) throw new Error(`compare.ts failed on the ${side} references`);
+    results[side] = await Bun.file(join(out, "report.json")).json();
+  }
+  const changes = pixelChanges(results.committed, results.captured);
+  const before = new Set(results.committed.map((r) => r.name));
+  const after = new Set(results.captured.map((r) => r.name));
+  for (const name of drifted) {
+    if (before.has(name) && after.has(name)) continue;
+    changes.push({ name, before: 100, after: 100, gained: [], error: "not compared" });
+  }
+  return changes.filter((c) => drifted.includes(c.name)).toSorted(byName);
 }
 
 if (import.meta.main) {
@@ -317,7 +486,7 @@ if (import.meta.main) {
     readReferences(),
     readPayloads(),
   ]);
-  const report = compareCapture({
+  let report = compareCapture({
     capture,
     lock,
     references,
@@ -325,6 +494,17 @@ if (import.meta.main) {
     redactions,
     prefixes: flag("prefix"),
   });
+  if (args.includes("--pixels")) {
+    const { prepared } = prepareReferences(capture.references, payloads, redactions);
+    const changes = await checkPixels({
+      drifted: report.drifted.map((d) => d.name),
+      committed: references,
+      captured: new Map(prepared.map((p) => [p.name, p.normalized])),
+      work: resolve(option(args, "work") ?? join(ROOT, "test-results/drift")),
+      base: option(args, "base") ?? PLAYGROUND,
+    });
+    report = withPixels(report, changes);
+  }
   process.stdout.write(formatText(report));
   const file = flag("report")[0];
   if (file) await Bun.write(file, formatMarkdown(report));
