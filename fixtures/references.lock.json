@@ -3166,8 +3166,8 @@
   },
   "catalog/section/multi-conversations-select@pick": {
     "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
-    "reference": "f93a57861d1624986aa0453eb8f051117514dc5a67bd3e749d729a218b8715e9",
-    "captured": "2026-12-13"
+    "reference": "4d80db139715e0a7ba080d8f9d6652ebd0074502ffac9531334a887169e15343",
+    "captured": "2026-12-17"
   },
   "catalog/section/multi-conversations-select@pick+dark": {
     "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
@@ -6906,13 +6906,13 @@
   },
   "extra/fidelity/multi-conversations-select/initial-value@pick+mobile": {
     "payload": "e7ff642d3739bcc7b65603d9d9006bc7189c44fe73c39c60322426bb4a6d645f",
-    "reference": "b855ef52bac226017c23044735aa28f9fb9c988c960c3c9dfe93f50face6910f",
-    "captured": "2026-12-13"
+    "reference": "0c42bce81ef93558d2cc06ff813df99b5a2f8ed9aafea317d8a2ccc3c06960f7",
+    "captured": "2026-12-17"
   },
   "extra/fidelity/multi-conversations-select/initial-value@pick+mobile+dark": {
     "payload": "e7ff642d3739bcc7b65603d9d9006bc7189c44fe73c39c60322426bb4a6d645f",
-    "reference": "4b92497dcc8b03287f425ed6770b13e403a918b0663abc239fbf954972f84b18",
-    "captured": "2026-12-13"
+    "reference": "9930e4804fce18350714287a8102b586832e3cbc7fe6d882f8e85dd88fc33009",
+    "captured": "2026-12-17"
   },
   "extra/fidelity/multi-conversations-select/long-content": {
     "payload": "d273c78c961fde73908ac650c43ef53703cafb8dfd379e942b5a8d0c09b9ae44",

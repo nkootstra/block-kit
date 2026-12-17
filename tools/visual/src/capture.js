@@ -878,6 +878,30 @@ async ({
       },
     };
   };
+  // Where to click `el`, once a click there reaches it. A list scrolled to bring it into view can
+  // ignore the pointer for a moment: Slack's (ReactVirtualized) turns off pointer events on its
+  // rows for 150ms after a scroll, and a click then went to the list, not the option. The first
+  // conversations pick after the Builder loads scrolls, since its list has the signed-in member
+  // 10th, not first (catalog/section/multi-conversations-select@pick, 17 December 2026). An
+  // overlay that keeps covering it still gets the click after `lookup` ms, as `pressed` allows.
+  const clickable = async (el) => {
+    const scrolls = [];
+    for (let a = el.parentElement; a; a = a.parentElement)
+      scrolls.push([a, a.scrollTop, a.scrollLeft]);
+    let at = center(el);
+    if (scrolls.every(([a, top, left]) => a.scrollTop === top && a.scrollLeft === left)) return at;
+    const reaches = () => {
+      const top = doc.elementFromPoint(at.x, at.y);
+      return !!top && clickArea(el).some((c) => c.contains(top));
+    };
+    // The list hears of the scroll on the next frame.
+    await sleep(50);
+    for (const t0 = performance.now(); !reaches() && performance.now() - t0 < lookup;) {
+      await sleep(25);
+      at = center(el);
+    }
+    return at;
+  };
   // Trusted input since the runner started listening: the browser marks real input `isTrusted`.
   // Pointer moves are many, so only the last one is kept. Each press keeps the path it took as it
   // was dispatched: a control can re-render its insides on a press (a feedback button swaps its
@@ -1261,7 +1285,7 @@ async ({
     }
     if (!real) return press(el);
     const since = trusted.length;
-    const at = center(el);
+    const at = await clickable(el);
     // A mousedown counts as well as a click: a list option can unmount on mousedown, before the
     // click reaches it.
     await ask(name, { ...where, do: "click", target: describe(spec), ...at }, () =>

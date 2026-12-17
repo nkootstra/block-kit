@@ -568,9 +568,13 @@ through the control (as it was when pressed: a feedback button swaps its icon on
 wrapper drawing its box or the select or picker field around it (a time picker's overlay and
 chevron, a date picker's calendar button), or landed inside the instruction's `box` whatever was on
 top there: an open menu's overlay that takes the click is Slack's behavior, and the probe records
-it. A `key` step waits until the preview and its open layers have stopped changing for 300ms (or
-the settle time, if shorter): Slack redraws a multi-select's list for a moment after a pick, and an
-Escape pressed meanwhile leaves it open. A `type` step counts once the field reads the text or the
+it. A click on a control the run had to scroll into view waits until a click at its center would
+reach it: Slack's lists stop taking the pointer for a moment after they scroll, and a click on an
+option just scrolled to went to the list instead (the signed-in member is the tenth option in the
+first conversations list after the Builder loads, and the first afterwards). A `key` step waits
+until the preview and its open layers have stopped changing for 300ms (or the settle time, if
+shorter): Slack redraws a multi-select's list for a moment after a pick, and an Escape pressed
+meanwhile leaves it open. A `type` step counts once the field reads the text or the
 keys were typed, so typing that closes a list half way (a space picks the highlighted option in
 Slack's static select) doesn't stall the run. A control that renders a moment after the preview
 settles (a contact card) gets `lookup` ms (5000) to appear before a step that addresses it fails.

@@ -502,6 +502,45 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
     await page.close();
   });
 
+  it("clicks an option it scrolled into view once the list takes the pointer again", async () => {
+    // Slack's lists (ReactVirtualized) turn off pointer events on their rows for a moment after a
+    // scroll. A click on an option the run had just scrolled to went to the list instead, and the
+    // option stayed unpicked (catalog/section/multi-conversations-select@pick, 17 December 2026).
+    const { page, output } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          steps: [{ click: "field-1" }, { click: { role: "option", name: "Blue" } }],
+        },
+      ],
+      {},
+      (p) =>
+        p.evaluate(() => {
+          new MutationObserver(() => {
+            const scroller = document.querySelector<HTMLElement>(".ReactModal__Content");
+            if (!scroller || scroller.dataset.virtualized) return;
+            scroller.dataset.virtualized = "true";
+            const rows = scroller.querySelector<HTMLElement>('[role="listbox"]')!;
+            // Rows 60px tall in the 120px list: Blue, the third, starts below its bottom.
+            for (const option of rows.querySelectorAll<HTMLElement>('[role="option"]'))
+              option.style.height = "60px";
+            let scrolling: ReturnType<typeof setTimeout> | undefined;
+            scroller.addEventListener("scroll", () => {
+              rows.style.pointerEvents = "none";
+              clearTimeout(scrolling);
+              scrolling = setTimeout(() => (rows.style.pointerEvents = ""), 400);
+            });
+          }).observe(document.body, { childList: true });
+        }),
+    );
+    const html = output.references["catalog/actions/colours@pick"];
+    expect(html).toMatch(/role="combobox"[^>]*>Blue</);
+    expect(html).not.toContain('role="listbox"');
+    await page.close();
+  });
+
   it("moves the pointer off the preview after the steps, unless they end on a hover", async () => {
     const { page, seen } = await capture(BUILDER, [
       { name: "catalog/actions/colours@pick", payload: {}, steps: [{ click: "button-1" }] },
