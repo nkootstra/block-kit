@@ -50,6 +50,46 @@ describe("FontPools", () => {
     expect(pools.facesFor("<div>no fonts</div>")).toContain("lato-3-lato-regular-e68cf62");
   });
 
+  describe("a reference that recorded no Lato but says when it was captured", () => {
+    const at = (capturedAt: string, body: string) =>
+      `<script type="application/json" id="sbk-reference-meta">{"capturedAt":"${capturedAt}"}</script>${body}`;
+    const oldDay = at("2026-12-13T11:45:23.472Z", old);
+    const newDay = at("2026-12-16T17:16:34.411Z", current);
+
+    it("keeps the generation it was captured in while a recapture is half done", () => {
+      const pools = new FontPools();
+      pools.add(oldDay);
+      pools.add(newDay);
+      const faces = pools.facesFor(at("2026-12-13T13:00:00.000Z", "<div>no fonts</div>"));
+      expect(faces).toContain("lato-regular-ef8e44a");
+      expect(faces).not.toContain("lato-3-");
+    });
+
+    it("gets the new generation once it was captured after the move to Lato 3", () => {
+      const pools = new FontPools();
+      pools.add(oldDay);
+      pools.add(newDay);
+      const faces = pools.facesFor(at("2026-12-17T01:00:00.000Z", "<div>no fonts</div>"));
+      expect(faces).toContain("lato-3-lato-regular-e68cf62");
+    });
+
+    it("gets the newest generation when nothing captured before it recorded Lato", () => {
+      const pools = new FontPools();
+      pools.add(oldDay);
+      pools.add(newDay);
+      const faces = pools.facesFor(at("2026-12-01T00:00:00.000Z", "<div>no fonts</div>"));
+      expect(faces).toContain("lato-3-lato-regular-e68cf62");
+    });
+
+    it("gives ours the generation's files too, so both sides measure the same font", () => {
+      const pools = new FontPools();
+      pools.add(oldDay);
+      pools.add(newDay);
+      const none = at("2026-12-13T13:00:00.000Z", "<div>no fonts</div>");
+      expect(pools.ourFacesFor(none)).toContain("lato-regular-ef8e44a");
+    });
+  });
+
   it("makes a bold italic recorded as weight 400 weight 700", () => {
     const pools = new FontPools();
     const bold = snapshot(lato("lato-3-lato-italic-bold-91b4e8b.woff2", 400, "italic"));
