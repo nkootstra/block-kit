@@ -51,9 +51,27 @@ export class FontPools {
     }
   }
 
+  /**
+   * The faces our rendering gets: the reference's, except for Slack-Lato when the reference was
+   * captured with Lato 3, which the package ships itself (fonts/fonts.css), so the comparison
+   * measures the font a user of the package gets. A reference of the generation before it can't
+   * be matched by Lato 3 and keeps being given the files it was drawn with, until it's recaptured.
+   */
+  ourFacesFor(html: string): string {
+    if (this.generationOf(html) !== 3) return this.facesFor(html);
+    return this.facesFor(html)
+      .split("\n")
+      .filter((face) => !face.includes("Slack-Lato"))
+      .join("\n");
+  }
+
+  private generationOf(html: string): number | undefined {
+    return (html.match(FACE) ?? []).map(generationOf).find((g) => g !== undefined);
+  }
+
   /** The pooled faces for a reference: its own Lato generation's, with the other families'. */
   facesFor(html: string): string {
-    const own = (html.match(FACE) ?? []).map(generationOf).find((g) => g !== undefined);
+    const own = this.generationOf(html);
     // A reference that recorded no Lato at all gets the newest, which is what Slack serves today.
     const pool = this.lato.get(own ?? this.newest);
     return [...this.shared.values(), ...(pool?.values() ?? [])].join("\n");

@@ -37,8 +37,7 @@ ${INSTALL.map(({ manager, command }) => `- ${manager}: \`${command}\``).join("\n
 
 \`\`\`tsx
 import "@nkootstra/block-kit/styles.css";
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/700.css";
+import "@nkootstra/block-kit/fonts.css";
 import { BlockKitProvider, Message } from "@nkootstra/block-kit";
 
 export function App() {

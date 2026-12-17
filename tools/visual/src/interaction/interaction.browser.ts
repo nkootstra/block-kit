@@ -2328,7 +2328,9 @@ describe.each(engines)("%s", (engine) => {
             range.setStart(node, i);
             range.setEnd(node, i + 1);
             const r = range.getBoundingClientRect();
-            const inside = r.width > 0 && r.top < box.top + 1 && r.right <= box.right + 0.5;
+            // A rect with no height is a character the clamp hides; one with no width isn't (WebKit
+            // gives the "m" of "room" a zero-width rect next to Lato 3's kerning).
+            const inside = r.height > 0 && r.top < box.top + 1 && r.right <= box.right + 0.5;
             if (inside && shown === text.length) shown++;
             text += node.textContent![i];
           }
