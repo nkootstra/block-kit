@@ -99,6 +99,7 @@ import {
 } from "./textRuns";
 import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES, ROOT } from "./paths";
+import { FontPools } from "./fontFaces";
 import { listReferenceNames, readReference, referenceExists } from "./referenceFile";
 
 const OUT = join(ROOT, "test-results/visual");
@@ -393,23 +394,11 @@ async function shotBox(page: Page, selector: string, box: Box): Promise<PNG> {
   );
 }
 
-// A snapshot only records the fonts Slack had loaded by then, and a few were taken before Lato
-// Black arrived, so their bold sender names fall back to a faux bold. Pool every snapshot's faces
-// (one per family/weight/style) and give each page the full set. Snapshots taken before
-// snapshot.js told Lato's bold italic (lato-italic-bold-) from its italic recorded it as weight 400,
-// where it shadowed or replaced the italic; it's weight 700.
-const faces = new Map<string, string>();
+// Each reference gets the pooled fonts of its own Lato generation (fontFaces.ts).
+const fontPools = new FontPools();
 for (const referenceName of await listReferenceNames(FIXTURES)) {
-  const html = await readReference(FIXTURES, referenceName);
-  for (const recorded of html.match(/@font-face \{[^}]*\}/g) ?? []) {
-    const face = recorded.includes("/lato-italic-bold-")
-      ? recorded.replace(/font-weight: 400;/, "font-weight: 700;")
-      : recorded;
-    const key = face.replace(/src:[^;]*;?/, "");
-    if (!faces.has(key)) faces.set(key, face);
-  }
+  fontPools.add(await readReference(FIXTURES, referenceName));
 }
-const fontFaces = [...faces.values()].join("\n");
 
 const results: Result[] = [];
 const sharedPage = await context.newPage();
@@ -492,7 +481,7 @@ for (const name of names) {
       : "#sbk-render > *";
 
   await loadReference(page, html);
-  await page.addStyleTag({ content: fontFaces + SCROLLBAR_CSS });
+  await page.addStyleTag({ content: fontPools.facesFor(html) + SCROLLBAR_CSS });
   await markChartScrollers(page);
   await settle(page);
   await restoreSelection(page);
@@ -509,7 +498,7 @@ for (const name of names) {
     // Slack draws popovers in a layer above the preview; frozen beside it with no z-index, one
     // would paint under a hovered block (`p-bkb_preview__rendered-block`, z-index 1).
     await refPage.addStyleTag({
-      content: `${fontFaces}${SCROLLBAR_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
+      content: `${fontPools.facesFor(html)}${SCROLLBAR_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
     });
     await markChartScrollers(refPage);
     await settle(refPage);
@@ -569,7 +558,7 @@ for (const name of names) {
   let scrollers: string[] | undefined;
   try {
     await page.goto(url.href, { waitUntil: "load" });
-    await page.addStyleTag({ content: fontFaces + SCROLLBAR_CSS });
+    await page.addStyleTag({ content: fontPools.facesFor(html) + SCROLLBAR_CSS });
     await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)

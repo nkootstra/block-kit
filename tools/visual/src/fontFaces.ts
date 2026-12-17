@@ -1,0 +1,61 @@
+/**
+ * The @font-face rules compare.ts gives a page. A snapshot only records the fonts Slack had loaded
+ * by then, and a few were taken before Lato Black arrived, so their bold sender names would fall
+ * back to a faux bold. Every snapshot's faces are therefore pooled (one per family, weight and
+ * style) and each page gets the full set.
+ *
+ * Slack serves Lato in generations (`lato-regular-<hash>.woff2`, then `lato-3-lato-regular-<hash>`
+ * after it moved to Lato 3), so a pool per generation keeps a reference on the files its own
+ * snapshot used. A single pool kept whichever file it met first and gave it to every reference,
+ * which put references of one generation on another's glyphs while a recapture was half done.
+ */
+const FACE = /@font-face \{[^}]*\}/g;
+
+/** Lato 3 files are named `lato-3-lato-<weight>-<hash>.woff2`; the generation before them has no number. */
+function generationOf(face: string): number | undefined {
+  if (!face.includes("Slack-Lato")) return undefined;
+  return /\/lato-3-/.test(face) ? 3 : 2;
+}
+
+/**
+ * Snapshots taken before snapshot.js told Lato's bold italic (lato-italic-bold-) from its italic
+ * recorded it as weight 400, where it shadowed or replaced the italic; it's weight 700.
+ */
+function fixed(face: string): string {
+  return face.includes("/lato-italic-bold-") || face.includes("/lato-3-lato-italic-bold-")
+    ? face.replace(/font-weight: 400;/, "font-weight: 700;")
+    : face;
+}
+
+/** A face's identity without its file: family, weight, style and range. */
+const keyOf = (face: string) => face.replace(/src:[^;]*;?/, "");
+
+/** Collects every snapshot's faces, one at a time so the snapshots needn't all be held at once. */
+export class FontPools {
+  private shared = new Map<string, string>();
+  private lato = new Map<number, Map<string, string>>();
+  private newest = 0;
+
+  add(html: string): void {
+    for (const recorded of html.match(FACE) ?? []) {
+      const face = fixed(recorded);
+      const generation = generationOf(face);
+      if (generation === undefined) {
+        if (!this.shared.has(keyOf(face))) this.shared.set(keyOf(face), face);
+        continue;
+      }
+      this.newest = Math.max(this.newest, generation);
+      const pool = this.lato.get(generation) ?? new Map<string, string>();
+      this.lato.set(generation, pool);
+      if (!pool.has(keyOf(face))) pool.set(keyOf(face), face);
+    }
+  }
+
+  /** The pooled faces for a reference: its own Lato generation's, with the other families'. */
+  facesFor(html: string): string {
+    const own = (html.match(FACE) ?? []).map(generationOf).find((g) => g !== undefined);
+    // A reference that recorded no Lato at all gets the newest, which is what Slack serves today.
+    const pool = this.lato.get(own ?? this.newest);
+    return [...this.shared.values(), ...(pool?.values() ?? [])].join("\n");
+  }
+}
