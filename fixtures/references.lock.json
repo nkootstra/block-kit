@@ -1781,33 +1781,33 @@
   },
   "catalog/data-visualization/area-multi-series": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "708f41ac87c2b4ac11e3ece38897d319597e8f29ad684181592cbfca5e398f96",
-    "captured": "2026-12-13"
+    "reference": "501e07105f115b1777e18fa218c2401083093fcbbcbf3546dfaf652b4b4c54f2",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@dark": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "bf210c6ecd4d39eb17f2218bdf79ad173d38b93a0e9a1eb68292162e5c90b835",
-    "captured": "2026-12-13"
+    "reference": "881969cb83a0ac57e1dc50f5d5deeef88d9fbcc824d4d369e3362bdac51d3527",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@focus-menu-1+dark": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "041dbe3abee031c9bf1600482dcda3d9d251f85accb68382cfd66ec8ac9a2858",
-    "captured": "2026-12-13"
+    "reference": "7715522f1d5f03dbc667fe00e77c81b5f3c0177160fb9ab83ba2c4952cdf9b48",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@focus-menu-1+mobile": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "756252cb366c6773461568c5e41998f8973ae7c95a0a3a6b11aad5a82ef360fe",
-    "captured": "2026-12-13"
+    "reference": "0535b5756b1a33e12e52336ecdb25588c9faaea7942dbde7f2fccead0e6d7c55",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@full": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "3efb677d45326dc9b98e527ec2538ded9efe623ac530ae0cdb107292a8d1c54f",
-    "captured": "2026-12-13"
+    "reference": "db148303317d0e9a1dc2b7a557f97c8357454e1605e4b838c65f6fe173df69cd",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@hover-menu-1+mobile": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "5ef99d1793e1b9c8505c27e6a2cdceeebbead66d2a481a4f89ea55de3f17e929",
-    "captured": "2026-12-13"
+    "reference": "f08aa176c283928f76b9c82a47e4ec1d033157849ec14265edf5af0d89fdb85e",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@mobile": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
@@ -1821,23 +1821,23 @@
   },
   "catalog/data-visualization/area-multi-series@mobile+full": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "4250b3d91e2fbb5d5c62223d824346e0e70f913790bda420536b0b2cc0e3a3e2",
-    "captured": "2026-12-13"
+    "reference": "9c32f2484e63a1eb159127d2bff3c2b07675d46b65465f5706bfe8c36b3dc52d",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@mobile+full+dark": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "282bffd7a4876a17b42bc004a994999c9aeecd12ea0e93e93fdfeb9dbd7fc57d",
-    "captured": "2026-12-13"
+    "reference": "f5abe80355d34d746ef21f5515ab07de1d87d060f35bca3c6999d702e9abeeac",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@scrolled-end+mobile": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "766905b45f32e0350711779676b7b492736c1fef7eb69f2bdfb2ea79fb3012ae",
-    "captured": "2026-12-13"
+    "reference": "5e651f854e441577587a4c3071185fac8bdb0bd88e2f7dceaa54a9dc76f80c15",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-multi-series@scrolled-end+mobile+dark": {
     "payload": "e22785b33a4c6d1f6577ca083c7e42a768f2bd6e354750c96b321803d2c7f5c0",
-    "reference": "b31b88077afd88308cf957d5735c60b29dbfb22f168f4c1028afca1dc6c044be",
-    "captured": "2026-12-13"
+    "reference": "5137ce235a8be29708633fdc39acd1bfda4c50a23070c920809f95e249e2cabe",
+    "captured": "2026-12-17"
   },
   "catalog/data-visualization/area-negative-values": {
     "payload": "01249788ab5d01f644a1c7a156834d10cd63dd58766fc708ff03e104479e960e",
