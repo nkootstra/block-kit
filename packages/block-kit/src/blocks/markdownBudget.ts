@@ -1,4 +1,5 @@
 import { createContext } from "react";
+import { shownBlocks } from "./conditionBlocks";
 import { MAX_MARKDOWN_LENGTH } from "./markdownParse";
 
 /**
@@ -16,8 +17,8 @@ const MAX_SEARCH_DEPTH = 64;
 /**
  * The `markdown` blocks of `blocks`, in the order they appear, that take their payload's total
  * text past `MAX_MARKDOWN_LENGTH`, nested ones included. Once the total is past it, every block
- * after is too, whatever its size. A block that doesn't render, such as a condition's other
- * branch, still counts. Cost is the size of the payload, not of the text.
+ * after is too, whatever its size. A condition's shown blocks count first, as they render; its other
+ * branches, which don't render, still count after them. Cost is the size of the payload, not of the text.
  */
 export function overBudget(blocks: unknown): ReadonlySet<object> {
   const over = new Set<object>();
@@ -34,6 +35,8 @@ export function overBudget(blocks: unknown): ReadonlySet<object> {
       if (total > MAX_MARKDOWN_LENGTH) over.add(value);
       return;
     }
+    // A condition's shown blocks come first, in the order they render; its other branches follow.
+    if (record.type === "condition") visit(shownBlocks(record as never), depth + 1);
     for (const entry of entries) visit(entry, depth + 1);
   };
   visit(blocks, 0);

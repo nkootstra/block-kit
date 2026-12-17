@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { BlockKitProvider } from "../context";
 import { Message } from "../Message";
+import { HomeTab } from "../surfaces/HomeTab";
+import { Modal } from "../surfaces/Modal";
 import { cpuTime } from "../test-utils";
+import { overBudget } from "./markdownBudget";
 import { MAX_MARKDOWN_LENGTH } from "./markdownParse";
 
 /** A markdown block of exactly `length` characters whose first word is bold when it is parsed. */
@@ -104,6 +108,96 @@ describe("the markdown budget of a payload", () => {
     const html = render([md(10), md(MAX_MARKDOWN_LENGTH - 9)]);
     expect(bold(html)).toBe(1);
     expect(asWritten(html)).toBe(1);
+  });
+
+  it("gives a message's attachments' blocks a budget of their own", () => {
+    const html = renderToStaticMarkup(
+      <Message
+        message={{
+          ts: "1.000",
+          blocks: [md(MAX_MARKDOWN_LENGTH), md(10)] as never,
+          attachments: [{ blocks: [md(MAX_MARKDOWN_LENGTH), md(10)] as never }],
+        }}
+      />,
+    );
+    expect(bold(html)).toBe(2);
+    expect(asWritten(html)).toBe(2);
+  });
+
+  it("gives a modal's blocks a budget of their own, apart from a message on the page", () => {
+    const html = renderToStaticMarkup(
+      <BlockKitProvider surface="modal">
+        <Message blocks={[md(MAX_MARKDOWN_LENGTH)] as never} />
+        <Modal
+          view={{ type: "modal", blocks: [md(MAX_MARKDOWN_LENGTH), md(10)] as never } as never}
+        />
+      </BlockKitProvider>,
+    );
+    expect(bold(html)).toBe(2);
+    expect(asWritten(html)).toBe(1);
+  });
+
+  it("gives a home tab's blocks a budget of their own, apart from a message on the page", () => {
+    const html = renderToStaticMarkup(
+      <BlockKitProvider surface="home">
+        <Message blocks={[md(MAX_MARKDOWN_LENGTH)] as never} />
+        <HomeTab
+          view={{ type: "home", blocks: [md(MAX_MARKDOWN_LENGTH), md(10)] as never } as never}
+        />
+      </BlockKitProvider>,
+    );
+    expect(bold(html)).toBe(2);
+    expect(asWritten(html)).toBe(1);
+  });
+
+  describe("a condition block", () => {
+    const shown = { conditions: [{ type: "client", op: "=", value: "desktop" }] };
+    const hidden = { conditions: [{ type: "client", op: "=", value: "mobile" }] };
+
+    it("counts the blocks it shows before the default it doesn't, however the keys are ordered", () => {
+      const condition = {
+        type: "condition",
+        default: [md(MAX_MARKDOWN_LENGTH)],
+        cases: [{ ...shown, blocks: [md(MAX_MARKDOWN_LENGTH)] }],
+      };
+      const html = render([condition, md(10)]);
+      // The shown case spends the budget; the hidden default and the block after it are over.
+      expect(bold(html)).toBe(1);
+      expect(asWritten(html)).toBe(1);
+    });
+
+    it("counts a branch it doesn't show toward the budget, after the shown one", () => {
+      const condition = {
+        type: "condition",
+        cases: [{ ...hidden, blocks: [md(MAX_MARKDOWN_LENGTH)] }],
+        default: [md(10)],
+      };
+      const html = render([condition, md(10)]);
+      // The default is shown and parsed; the hidden case spent the budget, so the last block isn't.
+      expect(bold(html)).toBe(1);
+      expect(asWritten(html)).toBe(1);
+    });
+  });
+
+  describe("overBudget", () => {
+    it("counts a block shared by two places once", () => {
+      const shared = md(MAX_MARKDOWN_LENGTH / 2 + 1);
+      expect(overBudget([shared, shared]).size).toBe(0);
+    });
+
+    it("ends on a payload that contains itself", () => {
+      const block: Record<string, unknown> = md(MAX_MARKDOWN_LENGTH + 1);
+      const container: Record<string, unknown> = { type: "container", child_blocks: [block] };
+      (container.child_blocks as unknown[]).push(container);
+      expect(overBudget([container]).has(block)).toBe(true);
+    });
+
+    it("gives up on a payload nested thousands deep, and counts what is above that", () => {
+      let deep: unknown = md(MAX_MARKDOWN_LENGTH);
+      for (let i = 0; i < 20_000; i++) deep = { child_blocks: [deep] };
+      const above = md(MAX_MARKDOWN_LENGTH + 1);
+      expect(overBudget([above, deep]).has(above)).toBe(true);
+    });
   });
 
   it("costs 50 blocks of the worst input about what one costs", () => {

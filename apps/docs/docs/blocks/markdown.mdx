@@ -64,6 +64,10 @@ slow a markdown parser down parses in well under a second per block (the worst 1
 input we tried took about 130 ms on an Apple M1 Pro), and a payload's `markdown` blocks share the
 12,000-character budget.
 
+The budget is per payload: a message, a modal, a Home tab and each attachment has its own. Blocks
+count in the order they render, nested ones included. A `condition` block counts the blocks it shows
+first, then those of its other branches, which don't render but still count.
+
 ## Examples
 
 ### Inline styles
