@@ -4,6 +4,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type DirectoryEntry, type StateValues } from "../context";
 import { Message } from "../Message";
+import { cssRule } from "../cssRule";
 import { InputBlockContext } from "./inputBlockContext";
 import { Select, type SelectElement } from "./Select";
 import { clickAsync, keyDownAsync } from "./test-utils";
@@ -1480,5 +1481,13 @@ describe("<Select> in an input block", () => {
       </BlockKitProvider>,
     );
     expect(screen.getByRole("combobox", { name: "Pick one" })).toBeTruthy();
+  });
+});
+
+describe("<Select> option rows", () => {
+  // `contexts/multi_static_select/accessory@open-focus-option-1` (recaptured December 2026): Slack's
+  // rows sit on 22.5px lines, which puts their text 0.75px higher than 22.0002px ones.
+  it("sets each option on Slack's 22.5px lines (15px / 1.5)", () => {
+    expect(cssRule("elements/Select.css", ".sbk-select__option")).toContain("font: 15px / 1.5 ");
   });
 });
