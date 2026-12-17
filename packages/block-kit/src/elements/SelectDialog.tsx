@@ -188,7 +188,7 @@ export function SelectDialog({
             <input
               {...combo.inputProps(undefined, placeholder)}
               // Slack's field opens its list when it takes the focus, on a greyed first row that
-              // Tab picks.
+              // Tab leaves unpicked (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
               onPointerDown={() => {
                 pressed.current = true;
               }}

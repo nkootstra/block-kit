@@ -201,9 +201,10 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.getByRole("listbox")).toBeTruthy();
   });
 
-  // `contexts/multi_static_select/accessory@dialog-tab`: Tab onto the field opens its list on a
-  // greyed first row, and the next Tab picks that row and closes the list.
-  it("picks the greyed first row on Tab", async () => {
+  // `contexts/multi_static_select/accessory@dialog-focus-tab-3` (recaptured December 2026): Tab onto
+  // the field opens its list on a greyed first row, and the next Tab closes the list without
+  // picking that row.
+  it("leaves the greyed first row unpicked on Tab", async () => {
     renderAccessory();
     await act(async () => fireEvent.click(trigger()));
     const field = within(dialog()).getByRole("combobox");
@@ -211,7 +212,20 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.getByRole("option", { name: /Alpha/ }).hasAttribute("data-typed")).toBe(true);
     await keyDownAsync(field, "Tab");
     expect(screen.queryByRole("listbox")).toBeNull();
-    expect(within(dialog()).getByText("Alpha")).toBeTruthy();
+    expect(within(dialog()).queryByText("Alpha")).toBeNull();
+  });
+
+  // The row the arrow keys highlighted is the picked one: Tab on it still picks and closes.
+  it("picks the keyboard-highlighted row on Tab", async () => {
+    renderAccessory();
+    await act(async () => fireEvent.click(trigger()));
+    const field = within(dialog()).getByRole("combobox");
+    await act(async () => fireEvent.focus(field));
+    await keyDownAsync(field, "ArrowDown");
+    await keyDownAsync(field, "ArrowDown");
+    await keyDownAsync(field, "Tab");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(within(dialog()).getByText("Bravo")).toBeTruthy();
   });
 
   it("drops the greyed first row once a click picks", async () => {
