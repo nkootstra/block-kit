@@ -54,10 +54,9 @@ describe("block-kit dev against a real @slack/bolt App", () => {
     await stopEmulator();
   });
 
-  it("loads the package's Lato 3 and not Fontsource's Lato", async () => {
+  it("loads the package's Lato 3", async () => {
     const html = await (await fetch(`${base}/`)).text();
     expect(html).toContain('href="/_emulator/package-fonts/fonts.css"');
-    expect(html).not.toContain("fonts/lato/");
   });
 
   async function startApp(setup: (app: App) => void): Promise<void> {

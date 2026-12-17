@@ -38,8 +38,8 @@ export interface EmulatorOptions {
    * Reads a file the page loads, by its path under `ROUTES.assets`: an ES module of an installed
    * package the import map points at (`react.js`, `mdast-util-gfm.js`, `esm-3.js`, ...), one of the
    * package's dist/ files (`dev-page.js`, `index.js` and its chunks, `transport.js`, `styles.css`),
-   * `package-fonts/<file>` from the package's own fonts directory, or `fonts/<package>/<file>` from an installed `@fontsource` package. Only paths that pass
-   * `assetPath` reach it. `undefined` is a 404.
+   * `package-fonts/<file>` from the package's own fonts directory, or `fonts/<package>/<file>`
+   * from an installed `@fontsource` package. Only paths that pass `assetPath` reach it. `undefined` is a 404.
    */
   readAsset?: (path: string) => Promise<Uint8Array<ArrayBuffer> | undefined>;
   /** The font packages that are installed (`lato`, `roboto-mono`), whose stylesheets the page links. */
@@ -697,7 +697,8 @@ export function hostAllowed(hostname: string, host: string): boolean {
 
 /**
  * Whether the page may load this path under `ROUTES.assets`: a dist/ script or stylesheet (not the
- * CLI), a file of the package's own fonts, or a file of an allowed Fontsource package. No path can climb out of either directory.
+ * CLI), a file of the package's own fonts, or a file of an allowed Fontsource package. No path
+ * can climb out of either directory.
  */
 export function assetPath(path: string): boolean {
   if (/^[\w-]+\.(js|css)$/.test(path)) return path !== "cli.js";
