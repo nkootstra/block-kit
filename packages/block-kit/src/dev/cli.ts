@@ -1,12 +1,21 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createEmulator } from "./emulator";
 import { serve } from "./node";
 import { HELP, OptionsError, parseOptions, publicUrl as urlFor } from "./options";
-import { FONTS } from "./protocol";
+import { FONTS, PACKAGE_FONTS } from "./protocol";
 import { vendoredModules } from "./vendored";
+
+/** The package's own fonts directory: next to dist/ once built, two levels up from the source. */
+function packageFontsDir(): string {
+  const candidates = ["../fonts/", "../../fonts/"].map((p) => new URL(p, import.meta.url));
+  return fileURLToPath(
+    candidates.find((u) => existsSync(new URL("fonts.css", u))) ?? candidates[0]!,
+  );
+}
 
 /**
  * Where each `@fontsource` package the page can use is installed: the project's own first, then
@@ -39,6 +48,7 @@ async function main(argv: string[]): Promise<void> {
     parsed.options;
 
   const fonts = findFonts();
+  const packageFonts = packageFontsDir();
   // React from the project's own install first, then the one next to this package.
   const vendored = vendoredModules(
     [pathToFileURL(join(process.cwd(), "package.json")).href, import.meta.url],
@@ -52,14 +62,20 @@ async function main(argv: string[]): Promise<void> {
     return;
   }
   // `assetPath` has vetted `path`. React and the markdown packages come from their installs, the
-  // fonts from the @fontsource packages, and the rest (dev-page.js, index.js and its chunks,
+  // fonts from the package's fonts directory and the @fontsource packages, and the rest (dev-page.js, index.js and its chunks,
   // transport.js, styles.css) from dist/, next to this file.
   const readAsset = async (path: string) => {
     const module = vendored.get(path);
     if (module !== undefined) return new TextEncoder().encode(module);
+    const own = path.startsWith(PACKAGE_FONTS) ? path.slice(PACKAGE_FONTS.length) : undefined;
     const font = /^fonts\/([\w-]+)\/(.+)$/.exec(path);
     const dir = font ? fonts.get(font[1]!) : undefined;
-    const file = font ? dir && join(dir, font[2]!) : new URL(`./${path}`, import.meta.url);
+    const file =
+      own !== undefined
+        ? join(packageFonts, own)
+        : font
+          ? dir && join(dir, font[2]!)
+          : new URL(`./${path}`, import.meta.url);
     if (!file) return undefined;
     try {
       return new Uint8Array(await readFile(file));
@@ -99,7 +115,7 @@ async function main(argv: string[]): Promise<void> {
     signing secret ${secret}
     bot token      ${botToken ? "(the one you passed)" : "any xoxb- token"}
     Web API URL    ${publicUrl}/api/   (Bolt: clientOptions.slackApiUrl)
-  Fonts            ${fonts.size > 0 ? [...fonts.keys()].map((f) => `@fontsource/${f}`).join(", ") : "system fonts (install @fontsource/lato for Slack's)"}
+  Fonts            ${["Lato 3 (@nkootstra/block-kit/fonts.css)", ...[...fonts.keys()].map((f) => `@fontsource/${f}`)].join(", ")}
 
 `);
 

@@ -40,11 +40,16 @@ export const IMPORT_MAP: Record<string, string> = {
   "@nkootstra/block-kit/transport": `${ROUTES.assets}transport.js`,
 };
 
-/** The font packages the page uses when they're installed, and the stylesheets it loads. */
+/**
+ * The Fontsource packages the page uses for code when they're installed, and the stylesheets it
+ * loads. Lato isn't here: the page always loads the package's own Lato 3 (`PACKAGE_FONTS`).
+ */
 export const FONTS: Record<string, string[]> = {
-  lato: ["400.css", "400-italic.css", "700.css", "900.css"],
   "roboto-mono": ["400.css"],
 };
+
+/** Where the page loads the package's `fonts.css` and the files it names from, under `ROUTES.assets`. */
+export const PACKAGE_FONTS = "package-fonts/";
 
 /** A view as the emulator stores it: what `views.open` and `views.publish` answer with. */
 export type StoredView = ReturnType<typeof viewOutput>;
