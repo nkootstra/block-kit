@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { captureItems, needsPerson } from "./items";
+import { causeOf } from "./giveups";
+import { captureItems, holdForFile, needsPerson } from "./items";
 
 const payloads = new Map<string, unknown>([
   ["message/approval", [{ type: "divider" }]],
@@ -133,5 +134,39 @@ describe("needsPerson", () => {
   it("is true for a fixture-specific interaction", () => {
     expect(needsPerson(item("a@expanded"))).toBe(true);
     expect(needsPerson(item("a@sort-asc+dark"))).toBe(true);
+  });
+});
+
+describe("holdForFile", () => {
+  const placeholder = "https://files.slack.com/files-pri/T0000001-F0000001/file";
+  const image = {
+    name: "catalog/image/slack-image",
+    payload: { blocks: [{ type: "image", slack_file: { url: placeholder }, alt_text: "x" }] },
+  };
+  const divider = { name: "message/approval", payload: { blocks: [{ type: "divider" }] } };
+
+  it("holds an item whose payload uses the placeholder file when nothing maps it", () => {
+    expect([...holdForFile([divider, image], {}).keys()]).toEqual(["catalog/image/slack-image"]);
+  });
+
+  it("holds an item whose placeholder file maps to nothing", () => {
+    expect([...holdForFile([image], { [placeholder]: "" }).keys()]).toEqual([
+      "catalog/image/slack-image",
+    ]);
+  });
+
+  it("holds nothing once the placeholder file maps to a real file", () => {
+    const real = "https://files.slack.com/files-pri/T1-F1/beagle.jpg";
+    expect(holdForFile([divider, image], { [placeholder]: real }).size).toBe(0);
+  });
+
+  it("holds nothing when no payload uses a Slack file", () => {
+    expect(holdForFile([divider], {}).size).toBe(0);
+  });
+
+  it("gives up on a held item under its own cause, naming capture.local.json", () => {
+    const error = holdForFile([image], {}).get("catalog/image/slack-image")!;
+    expect(causeOf(error)).toBe("needs-file");
+    expect(error).toContain("tools/visual/capture.local.json");
   });
 });

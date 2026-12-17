@@ -3,9 +3,11 @@
  * the list at the end (printed, and kept in `test-results/capture/gave-up-<session>.txt`), so a
  * run of 2000 items doesn't leave its failures in a log nobody scrolls.
  */
+import { join } from "node:path";
 
 export type Cause =
   | "needs-person"
+  | "needs-file"
   | "missing-control"
   | "timeout"
   | "previous-payload"
@@ -18,6 +20,11 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
   "needs-person": {
     label: "needs a person at the Builder",
     meaning: "an interaction capture.js can't script",
+  },
+  "needs-file": {
+    label: "needs a workspace file",
+    meaning:
+      "the payload uses the placeholder Slack file, and capture.local.json maps no file to it",
   },
   "missing-control": {
     label: "missing arrow or scroller",
@@ -44,6 +51,7 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
 
 export function causeOf(error: string): Cause {
   if (/needs a person at the Builder/.test(error)) return "needs-person";
+  if (/needs a workspace file/.test(error)) return "needs-file";
   if (/stalled: no progress/.test(error)) return "stalled";
   if (/previous payload/.test(error)) return "previous-payload";
   if (/never settled/.test(error)) return "never-settled";
@@ -85,4 +93,36 @@ export function formatGiveUps(summary: GiveUps, failed: Map<string, string>): st
     for (const name of names) lines.push(`    ${name}: ${reason(name, failed.get(name)!)}`);
   }
   return `${lines.join("\n")}\n`;
+}
+
+/**
+ * The run's give-ups: the session's earlier ones and this run's, less the items captured since,
+ * plus the items held for their file (items.ts, `holdForFile`). A held item stays even when the
+ * profile kept an earlier capture of it: that capture may be the stale preview holding it prevents.
+ */
+export function collectGiveUps(options: {
+  prior: Record<string, string>;
+  failed: Map<string, string>;
+  held: Map<string, string>;
+  captured: (name: string) => boolean;
+}): Map<string, string> {
+  const { prior, failed, held, captured } = options;
+  const given = Object.entries({ ...prior, ...Object.fromEntries(failed) });
+  return new Map([...given.filter(([name]) => !captured(name)), ...held]);
+}
+
+/**
+ * Writes the give-ups: the session's record (`record`, kept for `--export`) when given, and the
+ * list grouped by cause as `gave-up-<stamp>.txt` in `dir` when there are any. Returns that list's
+ * path.
+ */
+export async function writeGiveUps(
+  failed: Map<string, string>,
+  options: { dir: string; stamp: string; record?: string },
+): Promise<string | undefined> {
+  if (options.record) await Bun.write(options.record, JSON.stringify(Object.fromEntries(failed)));
+  if (failed.size === 0) return undefined;
+  const file = join(options.dir, `gave-up-${options.stamp}.txt`);
+  await Bun.write(file, formatGiveUps(summarizeGiveUps(failed), failed));
+  return file;
 }
