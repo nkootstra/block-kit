@@ -134,9 +134,14 @@ page for anyone who can open it.
 
 - **`directory`, `user` and `userProfile`:** return only the people and channels the viewer may see,
   and only the fields you mean to show. Names, avatars, presence, titles and time zones of everyone
-  in a workspace are personal data. `createResolverRelay` already limits its answers to an allowlist
-  of fields, and its `token` keeps strangers from querying it; a directory you build yourself needs
-  the same care.
+  in a workspace are personal data. `createResolverRelay` copies only these fields: for a user, `id`, `name`,
+  `real_name`, `tz` and the profile's `display_name`, `real_name`, `title`, `pronouns`, `image_72`,
+  `status_emoji` and `status_text`; for a channel, `id`, `name` and `is_private`; for a user group,
+  `id`, `handle` and `name`. Its optional `token` is a bearer token compared in constant time (see
+  [Protecting the relay](/guides/connecting-your-app#protecting-the-relay)). It ships in your page, so
+  it keeps out callers that can't load the page and nothing more. It doesn't decide who may see what:
+  anyone who has it can look up every user and channel the bot can see, so a relay behind your own
+  login is the stricter choice. A directory you build yourself needs the same care.
 - **`slackFile`:** return a route on your own server that checks access, never `url_private` or a
   URL with a token in it. [Slack files](/blocks/image#slack-files) lists what the route checks.
 - **`imageSize`:** don't have your server download a payload's `image_url` to measure it. A payload
