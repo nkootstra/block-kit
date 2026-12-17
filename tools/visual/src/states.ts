@@ -44,13 +44,17 @@ export const STATES: Record<string, State> = {
   "catalog/table/paginated-data-table@page-2": {
     ours: (p) => p.getByRole("button", { name: "Next page" }).click(),
   },
-  // One press of Slack's right arrow scrolls the gallery by a card and its gap: 356px.
-  // Scrolled by script to 356px, as the capture step scrolls Slack's (interactions.ts).
+  // One press of Slack's right arrow. Since December 2026 the carousel shows one card at a time and
+  // the press shows the second; before it, the gallery scrolled by a card and its gap, 356px, which
+  // is how references captured then (and the carousel that matched them) are replayed: by script,
+  // as the capture step did (interactions.ts).
   "catalog/card-and-carousel/carousel@scrolled": {
-    ours: (p) =>
-      p
-        .locator(".sbk-carousel__scroller")
-        .evaluate((el) => el.scrollTo({ left: 356, behavior: "instant" })),
+    ours: async (p) => {
+      const scroller = p.locator(".sbk-carousel__scroller");
+      if ((await scroller.count()) > 0)
+        await scroller.evaluate((el) => el.scrollTo({ left: 356, behavior: "instant" }));
+      else await p.locator('.sbk-carousel button[aria-label="Next slide"]').click();
+    },
     reference: (p) =>
       p.evaluate(() => {
         const wrapper = document.querySelector(".p-gallery_scroller__wrapper");

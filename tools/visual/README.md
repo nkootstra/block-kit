@@ -158,12 +158,13 @@ A reference is a fixture captured in one state (`names.ts`):
   mean, and checks only its text runs.
 - **`@scrolled-end`:** the first horizontal scroll container that overflows (a chart's card, a
   table, a carousel), scrolled fully to the right.
-- **`@scrolled`:** a carousel scrolled as far as one press of its right arrow, 356px. In the
-  Builder's Mobile preview the arrow takes focus but doesn't scroll (25 October 2026, again on 14
-  December 2026), so the capture step scrolls the gallery by script
-  (`{ scroll: "scroller-1", left: 356 }`) with the pointer off the preview, and states.ts scrolls
-  ours the same way. `references:check` refuses a `@scrolled…` reference whose scroll containers
-  are all at their start.
+- **`@scrolled`:** a carousel after one press of its right arrow. Since December 2026 Slack shows
+  one card at a time and the press shows the second (`{ click: "arrow-2" }`, which states.ts
+  replays on ours); before then the gallery scrolled sideways by 356px, and the capture step did
+  that by script because the Builder's Mobile preview's arrow took focus but didn't scroll (25
+  October and 14 December 2026). A reference of the sideways gallery is replayed the old way until
+  it's recaptured. `references:check` refuses a `@scrolled…` reference whose scroll containers are
+  all at their start; a carousel of one card at a time has none.
 - A [behaviour probe](#behaviour-probes) with `"snapshot": true` names its reference after itself
   (`@submit-short`).
 - **`+mobile`:** the Builder's Mobile preview; ours is rendered at that width.
@@ -195,7 +196,7 @@ The other kinds cover what isn't a form control:
 | `link`               | a mrkdwn, rich text or markdown link                                  |
 | `mention`            | a user, channel, user group or broadcast mention, resolved or not     |
 | `card`               | a card (its buttons are `button`s)                                    |
-| `arrow`              | a carousel's scroll buttons, left before right                        |
+| `arrow`              | a carousel's buttons, previous before next (`arrow-1`, `arrow-2`)     |
 | `menu`               | the More actions trigger of an image block or a chart                 |
 | `column`, `page`     | a data table's sortable column header, and its pagination buttons     |
 | `more`               | a section's Show more toggle                                          |

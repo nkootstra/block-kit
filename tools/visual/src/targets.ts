@@ -111,8 +111,10 @@ export const SLACK: Record<Kind, string> = {
   // A user, channel, user group or broadcast mention, resolved or not.
   mention: '.c-member_slug, .c-mrkdwn__broadcast, .c-missing_text, [class*="c-missing_channel"]',
   card: '[class^="card__"], [class*=" card__"], [data-qa="bk_card_block"]',
-  // A carousel's scroll buttons, left before right.
-  arrow: 'button[aria-label="Scroll left"], button[aria-label="Scroll right"]',
+  // A carousel's two buttons, previous before next: Scroll left and Scroll right until December
+  // 2026, Previous slide and Next slide since Slack's carousel shows one card at a time.
+  arrow:
+    'button[aria-label="Scroll left"], button[aria-label="Scroll right"], button[aria-label="Previous slide"], button[aria-label="Next slide"]',
   // The More actions menu of an image block and of a chart.
   menu: '[data-qa="more_attachment_actions"], .c-message_actions__group .c-message_actions__button[aria-label="More actions"]',
   // A data table's sortable column header.
@@ -189,7 +191,7 @@ export const OURS: Record<Kind, string> = {
     ".sbk-mention, .sbk-mention--broadcast, .sbk-mention--private, .sbk-mention--unresolved, .sbk-mention--missing",
   card: ".sbk-card",
   arrow:
-    '.sbk-carousel button[aria-label="Scroll left"], .sbk-carousel button[aria-label="Scroll right"]',
+    '.sbk-carousel button[aria-label="Scroll left"], .sbk-carousel button[aria-label="Scroll right"], .sbk-carousel button[aria-label="Previous slide"], .sbk-carousel button[aria-label="Next slide"]',
   menu: ".sbk-hover-actions--image .sbk-hover-actions__menu-root > .sbk-hover-actions__button, .sbk-hover-actions--chart .sbk-hover-actions__menu-root > .sbk-hover-actions__button",
   column: ".sbk-data-table__col-header button",
   cell: ".sbk-data-table__cell",

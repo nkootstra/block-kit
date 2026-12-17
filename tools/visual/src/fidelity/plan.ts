@@ -514,8 +514,9 @@ export const NOT_DRAWN = new Set<string>(["contact"]);
 
 /**
  * The control a person sees at rest in place of `address`: a carousel's left arrow (arrow-1) is
- * drawn hidden (opacity 0 in Slack, disabled in ours) until the carousel has scrolled, so its
- * right arrow (arrow-2) is the one to hover, focus or click.
+ * drawn hidden (opacity 0 in Slack, disabled in ours) until the carousel has scrolled, and since
+ * December 2026 half faded and unclickable (`aria-disabled`) on the first card, so its right arrow
+ * (arrow-2) is the one to hover, focus or click.
  */
 export const shownAtRest = (address: string) => (address === "arrow-1" ? "arrow-2" : address);
 
