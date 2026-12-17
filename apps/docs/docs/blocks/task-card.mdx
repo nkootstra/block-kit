@@ -9,9 +9,8 @@ seo:
 ---
 
 `task_card` shows one task's progress: what it's doing, what it produced, and where that came from.
-It's a [Slack block documented for agent surfaces](https://docs.slack.dev/reference/block-kit/blocks/task-card-block/),
-newer than the version of `@slack/types` this library depends on, so its TypeScript type is the field
-reference here. It's read-only: expanding a task card doesn't emit an action. Use `plan` instead when
+It's a [Slack block documented for agent surfaces](https://docs.slack.dev/reference/block-kit/blocks/task-card-block/)
+and its TypeScript type is `TaskCardBlock` in `@slack/types`. It's read-only: expanding a task card doesn't emit an action. Use `plan` instead when
 you have several tasks under one shared goal.
 
 <Preview
@@ -106,10 +105,15 @@ Click the pill to expand the card and see its details, output, and sources.
       description:
         "The task's result, shown below `details`. Rendered like `details`: text, never HTML.",
     },
+    icon: {
+      type: "SlackIcon",
+      description:
+        "Part of `TaskCardBlock` in `@slack/types`. The renderer ignores it: the pill always shows the status icon.",
+    },
     sources: {
       type: '{ type: "url"; url: string; text?: string }[]',
       description:
-        'Links shown under the task, opened in a new tab with `rel="noreferrer noopener"`. A `url` with a scheme other than http, https, mailto or slack (such as `javascript:`) renders without a link; relative URLs are kept. `text` defaults to the raw URL.',
+        'Links shown under the task, opened in a new tab with `rel="noreferrer noopener"`. A `url` with a scheme other than http, https, mailto or slack (such as `javascript:`) renders without a link; relative URLs are kept. `text` is required in the `URLSourceElement` type but optional here: it defaults to the raw URL.',
     },
   }}
 />

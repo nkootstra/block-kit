@@ -93,7 +93,8 @@ state. Build the blocks from your agent's tasks and render them again when a tas
 the in-progress sparkle, the finished task's output and the plan's own status follow.
 
 ```tsx agent-run.tsx
-import { BlockKitProvider, Message, type MessageProps } from "@nkootstra/block-kit";
+import { BlockKitProvider, Message } from "@nkootstra/block-kit";
+import type { PlanBlock, RichTextBlock } from "@slack/types";
 
 type Status = "pending" | "in_progress" | "complete" | "error";
 
@@ -104,7 +105,7 @@ export interface Task {
   output?: string;
 }
 
-function richText(text: string) {
+function richText(text: string): RichTextBlock {
   return {
     type: "rich_text",
     elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
@@ -112,7 +113,7 @@ function richText(text: string) {
 }
 
 /** The agent's message for its tasks as they stand. */
-function agentBlocks(goal: string, tasks: Task[]) {
+function agentBlocks(goal: string, tasks: Task[]): PlanBlock[] {
   return [
     {
       type: "plan",
@@ -124,8 +125,7 @@ function agentBlocks(goal: string, tasks: Task[]) {
         ...(task.output ? { output: richText(task.output) } : {}),
       })),
     },
-    // `plan` is newer than @slack/types, so cast it to the blocks `<Message>` takes.
-  ] as unknown as MessageProps["blocks"];
+  ];
 }
 
 export function AgentRun({ goal, tasks }: { goal: string; tasks: Task[] }) {
