@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { foreignState, foreignText, missingText } from "./stale";
+import { foreignBlocks, foreignState, foreignText, missingText } from "./stale";
 
 const reference = (payload: unknown, body: string) =>
   `<script type="application/json" id="sbk-reference-meta">${JSON.stringify({ payload })}</script>` +
@@ -238,5 +238,50 @@ describe("foreignState", () => {
     const chip =
       '<span class="c-token c-token--medium"><div class="c-token--member c-token__avatar c-member"></div></span>';
     expect(foreignState(`<div>${chip}</div>`, users)).toEqual([]);
+  });
+});
+
+describe("foreignBlocks", () => {
+  const block = (label: string, n = 1, of = 1) =>
+    `<div role="group" aria-label="${label} block, position ${n} of ${of}"></div>`;
+  const workflowButtons = {
+    blocks: [
+      {
+        type: "actions",
+        elements: [{ type: "workflow_button", text: { type: "plain_text", text: "Run" } }],
+      },
+    ],
+  };
+
+  // extra/fidelity/workflow-button/mixed: the Builder refused the payload and drew its lone
+  // divider, and the buttons' two-word labels gave missingText no sentence to miss.
+  it("finds a block the Builder drew that the payload never names", () => {
+    expect(foreignBlocks(reference(workflowButtons, block("Divider")))).toEqual(["Divider"]);
+  });
+
+  it("accepts the Builder's labels for its own blocks, however it words them", () => {
+    const payload = {
+      blocks: [
+        { type: "rich_text", elements: [] },
+        { type: "input", element: { type: "static_select" } },
+        { type: "data_table" },
+      ],
+    };
+    const body =
+      block("Rich Text", 1, 3) +
+      block("Input with static_select", 2, 3) +
+      block("Data_table", 3, 3);
+    expect(foreignBlocks(reference(payload, body))).toEqual([]);
+  });
+
+  it("accepts a block that a condition's branch holds", () => {
+    const payload = {
+      blocks: [{ type: "condition", cases: [{ conditions: [], blocks: [{ type: "section" }] }] }],
+    };
+    expect(foreignBlocks(reference(payload, block("Section")))).toEqual([]);
+  });
+
+  it("ignores a reference without block labels, such as a markdown block's", () => {
+    expect(foreignBlocks(reference(workflowButtons, "<p>Run</p>"))).toEqual([]);
   });
 });

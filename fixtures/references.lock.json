@@ -8664,11 +8664,6 @@
     "reference": "1c86f58f3fd510d9f37935a328dd58d44123d704e58e015a74f0331843393a81",
     "captured": "2026-12-13"
   },
-  "extra/fidelity/workflow-button/mixed": {
-    "payload": "bbfc633a6d3380f880a716fc0a20a7d3149f221d1620631c52fc39e25ec1c2cf",
-    "reference": "a5aaa8a94414c1326b600f313146e54557baa527180363d7374e2fceb669c48a",
-    "captured": "2026-12-13"
-  },
   "extra/home/dashboard": {
     "payload": "78200e62c138bd03ac51c4a0f9845d3709e1b2485e289403d901cfb80fb8146c",
     "reference": "1c0ae175c95ef0fdbe82a04ecd8aecd6e2e6da884a859ba26c7ac260b0ec046f",

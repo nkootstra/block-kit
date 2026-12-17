@@ -163,6 +163,34 @@ export function missingText(html: string): string[] {
   return sentences.some((s) => words(s).some((w) => shown.has(w))) ? [] : sentences;
 }
 
+/** Every `type` a payload names, at any depth: its blocks, a condition's branches, elements. */
+function typesOf(value: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) for (const v of value) typesOf(v, out);
+  else if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    if (typeof o.type === "string") out.add(o.type);
+    for (const v of Object.values(o)) typesOf(v, out);
+  }
+  return out;
+}
+
+/**
+ * The blocks a reference shows that its payload never names. Block Kit Builder labels each block
+ * it draws ("Rich Text block, position 1 of 2", "Input with static_select block, …"); a refused
+ * payload leaves a block of another kind, such as the lone divider a workflow_button's leaves,
+ * even when the payload's text is too short for `missingText` to miss.
+ */
+export function foreignBlocks(html: string): string[] {
+  const payload = JSON.parse(metaJson(html) ?? "{}").payload ?? null;
+  const types = typesOf(payload);
+  const labels = [
+    ...withoutScripts(html).matchAll(/aria-label="([^"]+?) block, position \d+ of \d+"/g),
+  ];
+  return labels
+    .map((m) => m[1]!.split(" with ")[0]!)
+    .filter((label) => !types.has(label.toLowerCase().replace(/ /g, "_")));
+}
+
 const TEXT_INPUTS = /^(plain_text_input|number_input|email_text_input|url_text_input)$/;
 const INITIAL = ["initial_options", "initial_users", "initial_conversations", "initial_channels"];
 
