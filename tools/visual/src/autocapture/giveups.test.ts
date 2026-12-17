@@ -24,6 +24,10 @@ const ERRORS: [string, Cause][] = [
   ["Error: x: the Builder kept showing the previous payload", "previous-payload"],
   ["Error: x: the preview never settled: it kept changing", "never-settled"],
   ["Error: x: stalled: no progress for 5 min (waiting on: hover)", "stalled"],
+  [
+    "Error: catalog/image/slack-image: needs a workspace file: tools/visual/capture.local.json maps no file to https://files.slack.com/files-pri/T0000001-F0000001/file",
+    "needs-file",
+  ],
   ["Error: evaluate: Target page, context or browser has been closed", "other"],
 ];
 
@@ -39,7 +43,7 @@ describe("summarizeGiveUps", () => {
 
   it("counts the give-ups by cause so the counts add up to all of them", () => {
     const summary = summarizeGiveUps(failed);
-    expect(summary.total).toBe(13);
+    expect(summary.total).toBe(14);
     expect(summary.byCause).toEqual({
       "needs-person": ["item-0"],
       "missing-control": ["item-1", "item-2", "item-3", "item-4", "item-5"],
@@ -47,7 +51,8 @@ describe("summarizeGiveUps", () => {
       "previous-payload": ["item-8", "item-9"],
       "never-settled": ["item-10"],
       stalled: ["item-11"],
-      other: ["item-12"],
+      "needs-file": ["item-12"],
+      other: ["item-13"],
     });
   });
 

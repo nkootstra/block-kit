@@ -6,6 +6,7 @@
 
 export type Cause =
   | "needs-person"
+  | "needs-file"
   | "missing-control"
   | "timeout"
   | "previous-payload"
@@ -18,6 +19,11 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
   "needs-person": {
     label: "needs a person at the Builder",
     meaning: "an interaction capture.js can't script",
+  },
+  "needs-file": {
+    label: "needs a workspace file",
+    meaning:
+      "the payload uses the placeholder Slack file, and capture.local.json maps no file to it",
   },
   "missing-control": {
     label: "missing arrow or scroller",
@@ -44,6 +50,7 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
 
 export function causeOf(error: string): Cause {
   if (/needs a person at the Builder/.test(error)) return "needs-person";
+  if (/needs a workspace file/.test(error)) return "needs-file";
   if (/stalled: no progress/.test(error)) return "stalled";
   if (/previous payload/.test(error)) return "previous-payload";
   if (/never settled/.test(error)) return "never-settled";

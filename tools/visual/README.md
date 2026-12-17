@@ -409,12 +409,25 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `test-results/capture/needs-a-person.txt`, and gives up on an item that keeps failing instead of
   stopping the run. It doesn't reload the Builder after the last give-up, when nothing is left to
   capture. At the end it prints, and writes to `test-results/capture/gave-up-<session>.txt`, the
-  give-ups grouped by cause with a count each: needs a person at the Builder, missing arrow or
-  scroller, timeout, previous payload (the Builder kept an earlier payload), preview never settled,
-  stalled, and other, so the counts add up. The session keeps them (`capture-gave-up.json` next to
+  give-ups grouped by cause with a count each: needs a person at the Builder, needs a workspace
+  file (below), missing arrow or scroller, timeout, previous payload (the Builder kept an earlier
+  payload), preview never settled, stalled, and other, so the counts add up. The session keeps them (`capture-gave-up.json` next to
   the profile) until an import, and a later run drops one once its item is captured. Everything
   else is checked as usual, and the run exits 1 when it gave up on anything.
-- `tools/visual/capture.local.json`, if present, is passed as `substitute` (below).
+- `tools/visual/capture.local.json` (ignored by git) maps placeholders in the payloads to what the
+  Builder should see, and is passed as `substitute` (below). A fixture with a `slack_file` carries
+  the placeholder file URL (`https://files.slack.com/files-pri/T0000001-F0000001/file`), which the
+  Builder can't load: it draws an empty preview or keeps the previous payload, and a capture would
+  record that as Slack's rendering. So the file maps the placeholder to the link of the beagle
+  sample in the owner's own direct message, the `url_private` Slack gives the file:
+
+  ```json
+  { "https://files.slack.com/files-pri/T0000001-F0000001/file": "<the file's url_private>" }
+  ```
+
+  Without that mapping the runner leaves those items out, in every mode, and gives up on each one
+  as "needs a workspace file", so the run exits 1 and nothing stale is recorded. The file isn't
+  shared between worktrees: each checkout that captures needs its own.
 
 Review the diff and the comparison as after a manual capture. The manual flow below is what the
 runner automates, and it still works where the runner can't go.

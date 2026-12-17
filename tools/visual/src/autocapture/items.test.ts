@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { captureItems, needsPerson } from "./items";
+import { causeOf } from "./giveups";
+import { captureItems, needsFile, needsFileError, needsPerson } from "./items";
 
 const payloads = new Map<string, unknown>([
   ["message/approval", [{ type: "divider" }]],
@@ -133,5 +134,39 @@ describe("needsPerson", () => {
   it("is true for a fixture-specific interaction", () => {
     expect(needsPerson(item("a@expanded"))).toBe(true);
     expect(needsPerson(item("a@sort-asc+dark"))).toBe(true);
+  });
+});
+
+describe("needsFile", () => {
+  const placeholder = "https://files.slack.com/files-pri/T0000001-F0000001/file";
+  const image = {
+    name: "catalog/image/slack-image",
+    payload: { blocks: [{ type: "image", slack_file: { url: placeholder }, alt_text: "x" }] },
+  };
+
+  it("holds an item whose payload uses the placeholder file when nothing maps it", () => {
+    expect(needsFile(image, {})).toBe(true);
+  });
+
+  it("holds an item whose placeholder file maps to nothing", () => {
+    expect(needsFile(image, { [placeholder]: "" })).toBe(true);
+  });
+
+  it("lets an item through once the placeholder file maps to a real file", () => {
+    expect(
+      needsFile(image, { [placeholder]: "https://files.slack.com/files-pri/T1-F1/beagle.jpg" }),
+    ).toBe(false);
+  });
+
+  it("lets an item through whose payload uses no Slack file", () => {
+    expect(
+      needsFile({ name: "message/approval", payload: { blocks: [{ type: "divider" }] } }, {}),
+    ).toBe(false);
+  });
+
+  it("gives up on such an item under its own cause, naming capture.local.json", () => {
+    const error = needsFileError("catalog/image/slack-image");
+    expect(causeOf(error)).toBe("needs-file");
+    expect(error).toContain("tools/visual/capture.local.json");
   });
 });

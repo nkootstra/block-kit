@@ -2,6 +2,7 @@
 import { payloadName } from "../lock";
 import { parseReferenceName } from "../names";
 import type { Probe, Step } from "../probes";
+import { SLACK_FILE_PLACEHOLDER } from "../redact";
 
 export interface Item {
   name: string;
@@ -88,3 +89,20 @@ export function needsPerson(item: Item): boolean {
   const { interaction } = parseReferenceName(item.name);
   return !!interaction && !SCRIPTED.has(interaction) && !/^(hover|focus)-/.test(interaction);
 }
+
+/**
+ * Whether the item's payload uses the placeholder Slack file (`slack_file`) while `substitute`
+ * (tools/visual/capture.local.json) maps no real file to it. The Builder can't load the
+ * placeholder: it draws nothing for it or keeps the previous payload, which a capture would record
+ * as Slack's rendering, so the runner gives up on the item instead (`needsFileError`).
+ */
+export function needsFile(item: Item, substitute: Record<string, string>): boolean {
+  return (
+    !substitute[SLACK_FILE_PLACEHOLDER] &&
+    JSON.stringify(item.payload).includes(SLACK_FILE_PLACEHOLDER)
+  );
+}
+
+/** The give-up of an item that `needsFile`, as giveups.ts files it. */
+export const needsFileError = (name: string) =>
+  `Error: ${name}: needs a workspace file: tools/visual/capture.local.json maps no file to ${SLACK_FILE_PLACEHOLDER}`;
