@@ -5,6 +5,7 @@ import type { ViewLike } from "../payloads";
 import {
   type ComposeRequest,
   FONTS,
+  PACKAGE_FONTS,
   IMPORT_MAP,
   ROUTES,
   type Snapshot,
@@ -37,8 +38,8 @@ export interface EmulatorOptions {
    * Reads a file the page loads, by its path under `ROUTES.assets`: an ES module of an installed
    * package the import map points at (`react.js`, `mdast-util-gfm.js`, `esm-3.js`, ...), one of the
    * package's dist/ files (`dev-page.js`, `index.js` and its chunks, `transport.js`, `styles.css`),
-   * or `fonts/<package>/<file>` from an installed `@fontsource` package. Only paths that pass
-   * `assetPath` reach it. `undefined` is a 404.
+   * `package-fonts/<file>` from the package's own fonts directory, or `fonts/<package>/<file>`
+   * from an installed `@fontsource` package. Only paths that pass `assetPath` reach it. `undefined` is a 404.
    */
   readAsset?: (path: string) => Promise<Uint8Array<ArrayBuffer> | undefined>;
   /** The font packages that are installed (`lato`, `roboto-mono`), whose stylesheets the page links. */
@@ -696,21 +697,26 @@ export function hostAllowed(hostname: string, host: string): boolean {
 
 /**
  * Whether the page may load this path under `ROUTES.assets`: a dist/ script or stylesheet (not the
- * CLI), or a file of an allowed font package. No path can climb out of either directory.
+ * CLI), a file of the package's own fonts, or a file of an allowed Fontsource package. No path
+ * can climb out of either directory.
  */
 export function assetPath(path: string): boolean {
   if (/^[\w-]+\.(js|css)$/.test(path)) return path !== "cli.js";
   const font = /^fonts\/([\w-]+)\/(?:[\w-]+\.css|files\/[\w-]+\.woff2?)$/.exec(path);
-  return font !== null && font[1]! in FONTS;
+  if (font !== null) return font[1]! in FONTS;
+  return new RegExp(`^${PACKAGE_FONTS}(?:fonts\\.css|[\\w-]+\\.woff2)$`).test(path);
 }
 
 function page(appName: string, fonts: string[]): Response {
   const title = `${appName} · block-kit dev`.replace(/[<>&"]/g, "");
-  // Lato and Roboto Mono when the project has them installed; otherwise the system fonts that
-  // the stylesheet falls back to.
-  const fontLinks = fonts
-    .filter((name) => name in FONTS)
-    .flatMap((name) => FONTS[name]!.map((file) => `${ROUTES.assets}fonts/${name}/${file}`))
+  // The package's Lato 3, and Roboto Mono when the project has it installed; otherwise the system
+  // fonts that the stylesheet falls back to.
+  const fontLinks = [`${ROUTES.assets}${PACKAGE_FONTS}fonts.css`]
+    .concat(
+      fonts
+        .filter((name) => name in FONTS)
+        .flatMap((name) => FONTS[name]!.map((file) => `${ROUTES.assets}fonts/${name}/${file}`)),
+    )
     .map((href) => `<link rel="stylesheet" href="${href}">`)
     .join("\n");
   const html = `<!doctype html>

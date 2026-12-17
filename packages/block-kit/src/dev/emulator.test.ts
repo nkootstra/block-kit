@@ -54,6 +54,11 @@ describe("block-kit dev against a real @slack/bolt App", () => {
     await stopEmulator();
   });
 
+  it("loads the package's Lato 3", async () => {
+    const html = await (await fetch(`${base}/`)).text();
+    expect(html).toContain('href="/_emulator/package-fonts/fonts.css"');
+  });
+
   async function startApp(setup: (app: App) => void): Promise<void> {
     app = new App({
       token: botToken,

@@ -166,8 +166,9 @@ When a bot token is set, the Web API answers any other token with `invalid_auth`
 `SLACK_BOT_TOKEN` counts, so if it's set to a real token in your shell, start your app with that
 same variable.
 
-The page uses Lato and Roboto Mono, as Slack does, when your project has `@fontsource/lato` and
-`@fontsource/roboto-mono` installed. Without them it uses your system's fonts.
+The page sets text in Lato 3, the build Slack serves, from the package's own `@nkootstra/block-kit/fonts.css`,
+so there's nothing to install for it. Code uses Roboto Mono, as Slack does, when your project has
+`@fontsource/roboto-mono` installed; without it, code uses your system's monospace font.
 
 ## Troubleshooting
 

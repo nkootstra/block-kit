@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { createReadAsset, packageFontsDir } from "./assets";
 import { createEmulator } from "./emulator";
 import { serve } from "./node";
 import { HELP, OptionsError, parseOptions, publicUrl as urlFor } from "./options";
@@ -51,22 +52,12 @@ async function main(argv: string[]): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  // `assetPath` has vetted `path`. React and the markdown packages come from their installs, the
-  // fonts from the @fontsource packages, and the rest (dev-page.js, index.js and its chunks,
-  // transport.js, styles.css) from dist/, next to this file.
-  const readAsset = async (path: string) => {
-    const module = vendored.get(path);
-    if (module !== undefined) return new TextEncoder().encode(module);
-    const font = /^fonts\/([\w-]+)\/(.+)$/.exec(path);
-    const dir = font ? fonts.get(font[1]!) : undefined;
-    const file = font ? dir && join(dir, font[2]!) : new URL(`./${path}`, import.meta.url);
-    if (!file) return undefined;
-    try {
-      return new Uint8Array(await readFile(file));
-    } catch {
-      return undefined;
-    }
-  };
+  const readAsset = createReadAsset({
+    vendored,
+    fonts,
+    packageFonts: packageFontsDir(import.meta.url),
+    distBase: import.meta.url,
+  });
 
   // Port 0 picks a free port, known only once listening; the emulator reads it lazily.
   let publicUrl = urlFor(host, port);
@@ -99,7 +90,7 @@ async function main(argv: string[]): Promise<void> {
     signing secret ${secret}
     bot token      ${botToken ? "(the one you passed)" : "any xoxb- token"}
     Web API URL    ${publicUrl}/api/   (Bolt: clientOptions.slackApiUrl)
-  Fonts            ${fonts.size > 0 ? [...fonts.keys()].map((f) => `@fontsource/${f}`).join(", ") : "system fonts (install @fontsource/lato for Slack's)"}
+  Fonts            ${["Lato 3 (@nkootstra/block-kit/fonts.css)", ...[...fonts.keys()].map((f) => `@fontsource/${f}`)].join(", ")}
 
 `);
 

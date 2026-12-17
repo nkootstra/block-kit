@@ -179,13 +179,27 @@ describe("the page's import map", () => {
     expect(assetPath("index.js")).toBe(true);
     expect(assetPath("parser-C5UVWyVt.js")).toBe(true);
     expect(assetPath("styles.css")).toBe(true);
-    expect(assetPath("fonts/lato/400.css")).toBe(true);
-    expect(assetPath("fonts/lato/files/lato-latin-400-normal.woff2")).toBe(true);
+    expect(assetPath("fonts/roboto-mono/400.css")).toBe(true);
+    expect(assetPath("fonts/roboto-mono/files/roboto-mono-latin-400-normal.woff2")).toBe(true);
     expect(assetPath("cli.js")).toBe(false);
     expect(assetPath("../package.json")).toBe(false);
     expect(assetPath("fonts/lato/../../../secret.css")).toBe(false);
     expect(assetPath("fonts/other/400.css")).toBe(false);
+    // Lato is the package's own, not Fontsource's 1.104.
+    expect(assetPath("fonts/lato/400.css")).toBe(false);
     expect(assetPath("index.js.map")).toBe(false);
+  });
+});
+
+describe("the Lato block-kit dev serves", () => {
+  it("is the package's fonts.css, with every file it names reachable by the page", () => {
+    const css = readFileSync(join(SRC, "..", "fonts", "fonts.css"), "utf8");
+    const files = [...css.matchAll(/url\("\.\/([\w-]+\.woff2)"\)/g)].map((m) => m[1]!);
+    expect(files.length).toBeGreaterThan(0);
+    expect(assetPath("package-fonts/fonts.css")).toBe(true);
+    expect(files.filter((file) => !assetPath(`package-fonts/${file}`))).toEqual([]);
+    expect(assetPath("package-fonts/../package.json")).toBe(false);
+    expect(assetPath("package-fonts/OFL.txt")).toBe(false);
   });
 });
 
