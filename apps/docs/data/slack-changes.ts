@@ -58,7 +58,7 @@ export const slackChanges: SlackChange[] = [
       "In a section accessory's selection dialog, the row under the pointer becomes the active, blue one, and a grayed first row loses its gray and its Enter key.",
     before: "Hovering left the grayed first row as it was",
     after: "The hovered row is highlighted",
-    note: "Block Kit Builder's recaptured `@open-hover-option-1` shows the hovered first row blue, with no Enter key, on 16 December 2026.",
+    note: "Block Kit Builder's recaptured `@open-hover-option-1` shows the hovered first row blue, with no Enter key, on 17 December 2026.",
     prs: [pr(584)],
   },
   {

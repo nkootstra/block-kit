@@ -148,10 +148,10 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.queryAllByRole("option")).toEqual([]);
   });
 
-  // `contexts/multi_static_select/accessory@open-hover-option-1`: a click opens the list on a greyed
-  // first row with an Enter key, and ArrowDown highlights that row
-  // (`contexts/multi_static_select/accessory@open-focus-option-1`).
-  it("opens its list on a click with the first row greyed", async () => {
+  // A click opens the list on a grayed first row with an Enter key, as Tab does (no recaptured
+  // reference shows a click-opened list, so this is kept as it was), and ArrowDown highlights that
+  // row (`contexts/multi_static_select/accessory@open-focus-option-1`).
+  it("opens its list on a click with the first row grayed", async () => {
     renderAccessory();
     fireEvent.click(trigger());
     const field = within(dialog()).getByRole("combobox");
