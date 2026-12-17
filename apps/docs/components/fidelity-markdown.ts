@@ -65,7 +65,7 @@ export function fidelityToMarkdown(data: FidelityData, part: Part, kind: Kind = 
       `- **${n(coverage.states.have)} of ${n(coverage.states.expected)}** expected states captured${pct(coverage.states.have, coverage.states.expected)}: light, dark, mobile, opened and scrolled`,
       `- **${n(coverage.input.have)} of ${n(coverage.input.expected)}** hover and focus states captured${pct(coverage.input.have, coverage.input.expected)}`,
       `- **${n(coverage.recordings.have)} of ${n(coverage.recordings.expected)}** interactive payloads with the action payload Slack sent recorded${pct(coverage.recordings.have, coverage.recordings.expected)}`,
-      `- **${n(coverage.behaviour.have)} of ${n(coverage.behaviour.expected)}** behaviour probes (keyboard, clicks, focus) with what Slack did recorded${pct(coverage.behaviour.have, coverage.behaviour.expected)}`,
+      `- **${n(coverage.behaviour.have)} of ${n(coverage.behaviour.expected)}** behavior probes (keyboard, clicks, focus) with what Slack did recorded${pct(coverage.behaviour.have, coverage.behaviour.expected)}`,
     ].join("\n");
   }
   if (part === "baseline") {
@@ -75,7 +75,7 @@ export function fidelityToMarkdown(data: FidelityData, part: Part, kind: Kind = 
       pixels.worst
         ? `- **${pixels.worst.mismatch.toFixed(2)}%** is the largest mismatch recorded, in \`${pixels.worst.reference}\``
         : "- No mismatch recorded",
-      `- **${n(text.clean)} of ${n(text.checked)}** captures whose text runs match Slack's in position, width, font and colour${pct(text.clean, text.checked)}`,
+      `- **${n(text.clean)} of ${n(text.checked)}** captures whose text runs match Slack's in position, width, font and color${pct(text.clean, text.checked)}`,
       "",
       `A pull request fails when any capture's mismatch grows by more than ${tolerance} percentage points, or a capture gains a text-run finding.`,
     ].join("\n");

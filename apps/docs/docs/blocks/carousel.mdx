@@ -124,7 +124,7 @@ A card inside `elements` can set its own `block_id`; when it doesn't, this libra
 
 :::note
 Like Slack's, the carousel doesn't scroll sideways and can't be swiped. The buttons move one card
-at a time and grey out at each end. The cards that aren't showing are hidden and `inert`, so only the
+at a time and gray out at each end. The cards that aren't showing are hidden and `inert`, so only the
 card on show takes focus and is read by a screen reader. There's no field to start on another card or
 to autoplay the carousel.
 :::
@@ -139,9 +139,9 @@ The preview above has three cards. Press Next slide and Previous slide to move b
 
 <Preview payload={{ blocks: [{ type: "carousel", elements: [] }] }} />
 
-An empty `elements` array still renders both buttons, greyed out since there's nowhere to go. As in
-Slack, a greyed-out button is `aria-disabled` rather than `disabled`: it stays in the tab order and a
-press does nothing. The first card's Previous slide button is greyed out the same way, and the last
+An empty `elements` array still renders both buttons, grayed out since there's nowhere to go. As in
+Slack, a grayed-out button is `aria-disabled` rather than `disabled`: it stays in the tab order and a
+press does nothing. The first card's Previous slide button is grayed out the same way, and the last
 card's Next slide.
 
 ## Interactivity

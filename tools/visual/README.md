@@ -44,7 +44,7 @@ Open `test-results/visual/index.html` for side-by-side reference / ours / diff i
 
 Chromium snaps borders and glyphs to whole pixels from where each box lands, so the same layout
 can draw differently if the two roots start at different fractions of a pixel. A dialog Slack drew
-166.5px tall, for example, sits on a whole pixel in the reference, while ours is centred in our
+166.5px tall, for example, sits on a whole pixel in the reference, while ours is centered in our
 window and starts at .75. Before taking ours, the comparison moves our root by less than a pixel
 (`src/subpixel.ts`) so it starts at the same fraction as the reference's root. It only offsets the
 root: nothing is scaled, and nothing inside moves relative to it. A difference that remains is a
@@ -52,7 +52,7 @@ real layout difference. Fixtures with an open menu or popover keep their own cro
 moved.
 
 Both sides are screenshotted once fonts and images have loaded, and ours once every code block has
-its colours: a block that names a language is marked `data-sbk-highlighting` until Shiki and the
+its colors: a block that names a language is marked `data-sbk-highlighting` until Shiki and the
 grammar arrive. Both sides draw the same 15px scrollbar, except where Slack's takes no room in the
 references, which were captured with overlay scrollbars: a chart's, a table's and a code block's
 scroller get none on either side.
@@ -69,7 +69,7 @@ they never download them.
 
 ## Text runs
 
-The pixel diff scores a whole fixture with a per-pixel threshold, so it can't see a colour a few RGB
+The pixel diff scores a whole fixture with a per-pixel threshold, so it can't see a color a few RGB
 steps off, a 0.5px border or a run that moved by a pixel or two. Every fixture therefore also gets a
 text-run check (`src/textRuns.ts`):
 
@@ -81,14 +81,14 @@ text-run check (`src/textRuns.ts`):
    table cell hides) isn't on screen and isn't read; a line an edge only cuts through still is.
    Neither is visually hidden text (`clip-path: inset(50%)`, a collapsed `clip`, a box of 1px or
    less that hides its overflow) or text whose opacity multiplies to 0. A field reads its value,
-   or its placeholder in the `::placeholder` colour while it's empty; a reference captured before
-   snapshots kept placeholder colours paints them in the browser's grey, so their colour isn't
+   or its placeholder in the `::placeholder` color while it's empty; a reference captured before
+   snapshots kept placeholder colors paints them in the browser's gray, so their color isn't
    compared.
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one
    side has doesn't shift the rest.
-3. Each pair is compared by position and width (±0.5px), font size, weight and style, and colour as
-   painted: the colour, faded by the opacity of the element and its ancestors, blended over the
-   background behind it. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same colour.
+3. Each pair is compared by position and width (±0.5px), font size, weight and style, and color as
+   painted: the color, faded by the opacity of the element and its ancestors, blended over the
+   background behind it. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same color.
 
 Each line of the output ends with `text <matched>/<reference runs> matched, <n> flagged`, where every
 differing property and every run only one side has counts once. A filtered run lists the flagged runs:
@@ -128,7 +128,7 @@ captured before snapshots recorded motion have no `motion` in their meta, and th
 compared.
 
 `bun tools/visual/src/inspect.ts <fixture> [--ours]` prints a box-model tree, which is the quickest
-way to read the exact paddings, line heights and colours Slack uses.
+way to read the exact paddings, line heights and colors Slack uses.
 
 ## Reference names: states, themes and widths
 
@@ -319,10 +319,10 @@ to the preview):
   width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
   against those widths is moved as far as pinning moved the mention, onto another line if need be
   (`followBars.ts`).
-- A **dialog** (a confirm dialog, the multi-select dialog) is centred in the window, so its position
+- A **dialog** (a confirm dialog, the multi-select dialog) is centered in the window, so its position
   says nothing; it's compared on its own, against ours (`.sbk-confirm`, `.sbk-select-dialog`). A
   popover open over a dialog (the multi-select dialog's list) is moved into the dialog's layer at
-  its offset from the dialog, and compared with the dialog alongside our list. Centred, a dialog's
+  its offset from the dialog, and compared with the dialog alongside our list. Centered, a dialog's
   top falls on the quarter pixel the window's height leaves, and Slack places a list over it on a
   whole pixel, so the list's offset from the dialog follows the window (117 or 118px in
   `contexts/multi_static_select/accessory@open-pick-option-1`). snapshot.js records the window with
@@ -613,7 +613,7 @@ A capture shows whatever the Builder's workspace holds: an opened users, convers
 select lists its real members (names, avatars, user IDs) and channels, and every snapshot records
 the workspace's team ID and name. `import.ts` and `renormalize.ts` replace them through
 `normalize.ts` with stable placeholders (`redact.ts`): members become "User One", "User Two"…,
-channels "channel-one"…, the workspace "Workspace", avatars a grey pixel, profile links `#`, Slack
+channels "channel-one"…, the workspace "Workspace", avatars a gray pixel, profile links `#`, Slack
 files (`files.slack.com`, `slack-files.com` and permalink URLs, also URL-encoded inside a proxy's
 `url=`) `https://files.slack.com/files-pri/T0000001-F0000001/file`, the workspace's own subdomain
 `workspace.slack.com`, and Slack IDs (`T0…`, `U0…`, `C0…`, `F0…`) short placeholders such as
@@ -698,8 +698,8 @@ lays out like the live page:
   out, but many defaults are em-based: an `<hr>`'s 8px margin matched the default at the probe's
   16px and replayed as 7.5px at Slack's 15px.
 - **The root writes down what it inherits** (Slack's font), since it replays in a bare page.
-- **A field's placeholder keeps its colour** in a `::placeholder` rule, which an inline style can't
-  set. A reference captured without it draws every placeholder in Chrome's grey,
+- **A field's placeholder keeps its color** in a `::placeholder` rule, which an inline style can't
+  set. A reference captured without it draws every placeholder in Chrome's gray,
   `rgb(117, 117, 117)`, in either theme: a little lighter than Slack's light one, `rgb(94, 93, 96)`,
   and darker than its dark one.
 
@@ -874,7 +874,7 @@ jsdom doesn't load the stylesheet, so the package's unit tests can't see how a c
 it's hovered, pressed, focused or animating. `src/interaction/interaction.browser.ts` checks that in
 Chromium, Firefox and WebKit: `src/interaction/harness.ts` bundles the library's source like the
 render diff does, draws a payload in a blank page, and drives it with a real pointer and keyboard.
-Each case asserts a computed style or a painted pixel against Slack's value, such as the grey of a
+Each case asserts a computed style or a painted pixel against Slack's value, such as the gray of a
 pressed select, the red focus ring of an invalid input or the 80ms curve of a button. It also
 covers rendering no reference can show, such as a non-square card icon, which Slack's sample payloads
 don't have.

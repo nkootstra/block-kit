@@ -81,7 +81,7 @@ links, mentions, emoji, and dates.
     rich_text_preformatted: {
       type: '{ type: "rich_text_preformatted"; border?: number; elements: (RichTextText | RichTextLink)[] }',
       description:
-        "A monospace code block. A `language` renders it as a fenced code block with a copy button, line numbers and Slack's syntax colours, which load on demand (see the Markdown block's fenced code blocks); without one it's a plain `<pre>`, whose links keep its text colour, with a copy button that shows on hover or keyboard focus. The copy buttons are drawn as Slack draws them and copy nothing. `border: 1` draws it inside a quote, as Slack does.",
+        "A monospace code block. A `language` renders it as a fenced code block with a copy button, line numbers and Slack's syntax colors, which load on demand (see the Markdown block's fenced code blocks); without one it's a plain `<pre>`, whose links keep its text color, with a copy button that shows on hover or keyboard focus. The copy buttons are drawn as Slack draws them and copy nothing. `border: 1` draws it inside a quote, as Slack does.",
     },
   }}
 />
@@ -355,7 +355,7 @@ A `user` (or `canvas_user_mention`), `usergroup`, or `channel` mention needs to 
 resolves `U0ADA`/`U0GRACE`/`U0ALAN`, `S0ENG`, and `C0GENERAL`/`C0RELEASES`/`C0DESIGN` for you (see
 [Mentions and resolvers](/guides/mentions-and-resolvers) for how resolvers work in your own app). An unresolved
 `channel` renders as a locked "Private channel" placeholder, with Slack's hover card saying why its
-name isn't shown (an id shorter than nine characters shows as plain `#id` text, as in Slack). An unresolved `user` renders a grey loading bar with a "Private user info"
+name isn't shown (an id shorter than nine characters shows as plain `#id` text, as in Slack). An unresolved `user` renders a gray loading bar with a "Private user info"
 tooltip; when `resolvers.user` is given and doesn't know the user, the user doesn't exist, and the
 mention shows Slack's empty outline instead. An unresolved `usergroup` shows the same empty
 outline, with an "Unavailable user group info" tooltip.
@@ -441,7 +441,7 @@ shows the focus ring around it.
 
 ### Color swatch
 
-A `color` element (a Builder/undocumented extension) prints a hex value next to a small swatch. A `value` that isn't a hex colour prints without a fill:
+A `color` element (a Builder/undocumented extension) prints a hex value next to a small swatch. A `value` that isn't a hex color prints without a fill:
 
 <Preview
   payload={{
@@ -464,8 +464,8 @@ A `color` element (a Builder/undocumented extension) prints a hex value next to 
 
 ### Tag
 
-A `tag` element (a Builder/undocumented extension) draws its `text` as a coloured label, 24px tall,
-so its line is 2px taller than plain text. Slack's blue is the only colour captured so far; every
+A `tag` element (a Builder/undocumented extension) draws its `text` as a colored label, 24px tall,
+so its line is 2px taller than plain text. Slack's blue is the only color captured so far; every
 `color` draws as blue, from `--sbk-tag-bg` and `--sbk-tag-text`.
 
 <Preview
@@ -491,7 +491,7 @@ so its line is 2px taller than plain text. Slack's blue is the only colour captu
 
 A `salesforce_data_field` element (a Builder/undocumented extension) points at a field of a
 Salesforce record. The renderer can't read the record, so it draws the field as Slack draws one it
-can't reach: a greyed pill, 24.5px tall, with Salesforce's cloud and "Record was deleted". The
+can't reach: a grayed pill, 24.5px tall, with Salesforce's cloud and "Record was deleted". The
 record's ID is on the pill as `data-id`.
 
 <Preview
@@ -525,9 +525,9 @@ shows it to someone who can't open it, whatever `text` the payload gives:
 
 | Element               | Shows                                                                     |
 | --------------------- | ------------------------------------------------------------------------- |
-| `workflow_mention`    | A greyed pill with a trash can and "Deleted workflow"                     |
-| `message_mention`     | A greyed pill with a speech bubble and "Private message"                  |
-| `file`                | A greyed pill with a closed eye and "Hidden file"                         |
+| `workflow_mention`    | A grayed pill with a trash can and "Deleted workflow"                     |
+| `message_mention`     | A grayed pill with a speech bubble and "Private message"                  |
+| `file`                | A grayed pill with a closed eye and "Hidden file"                         |
 | `canvas`              | A blue pill with a lock and "Private canvas"                              |
 | `list_record`         | A blue pill with a lock and "Private list"                                |
 | `work_object_mention` | A blue pill with the app's icon and the element's `text`, linked to `url` |
@@ -541,7 +541,7 @@ A citation shows its `index`, then `details.display_name` (or its `text`) after 
 
 A work object shows its app's icon from `resolvers.app`, as Slack does (see
 [Mentions and resolvers](/guides/mentions-and-resolvers)). Without it the icon is a square in the
-colour of a message's placeholder avatar.
+color of a message's placeholder avatar.
 
 <Preview
   payload={{

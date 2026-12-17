@@ -122,7 +122,7 @@ pass `resolvers` to the provider. Each resolver is synchronous and returns a nam
 >
 ```
 
-A `rich_text` user mention with no `user` resolver shows Slack's grey loading bar (the lookup is
+A `rich_text` user mention with no `user` resolver shows Slack's gray loading bar (the lookup is
 pending); with a `user` resolver that returns `undefined`, the user doesn't exist and it shows
 Slack's empty outline instead, as a `contact_card` shows its "could not be displayed" notice.
 
@@ -144,7 +144,7 @@ placeholder.
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
 `language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with
 just that language's grammar. Nothing needs setting up, and a page with no such block loads no part
-of Shiki. Its colours are the `--sbk-code-*` CSS variables.
+of Shiki. Its colors are the `--sbk-code-*` CSS variables.
 
 `imageSize: (url) => bytes` gives an `image_url` image block's size for the same caption; Slack
 shows the size of the image it downloaded, and block-kit doesn't download it, so without this the
@@ -193,7 +193,7 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
   a bare name such as `a.png` renders as `./a.png`. The built-in blocks render a payload of any
   shape without throwing, on the server and in the browser; custom blocks check their own fields.
   A `ts`, `timeZone`, `app` or `view` prop of the wrong shape (or an unknown zone) counts as missing.
-- Payload values reach styles and class names only after a check (hex colours, known alignments,
+- Payload values reach styles and class names only after a check (hex colors, known alignments,
   single-word class modifiers, and a header level of 1, 2, 3 or 4), because a server render writes
   them into the HTML as they are. A custom block that puts a payload value into `style` or
   `className` needs the same check.
@@ -256,9 +256,9 @@ expect(payload.view.state.values).toMatchObject({
 - **Server rendering:** the main entry ships `"use client"`, so import components straight into a
   Next.js Server Component. Always pass `ts` (the message's Slack timestamp) to a server-rendered
   `<Message>`; without it the component stamps the current time and hydration mismatches.
-- **Theme:** `theme="light" | "dark"` on the provider forces a colour scheme; otherwise the page's
-  `data-theme` or the system preference applies. Colours are `--sbk-*` CSS custom properties,
-  including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colours
+- **Theme:** `theme="light" | "dark"` on the provider forces a color scheme; otherwise the page's
+  `data-theme` or the system preference applies. Colors are `--sbk-*` CSS custom properties,
+  including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colors
   (`--sbk-chart-1` to `-12`, and `-lift` for hover) and area chart fills (`--sbk-chart-area-1` to
   `-12`).
 - **Focus after a button press:** a `button` lets go of the focus once it's clicked or pressed
@@ -282,7 +282,7 @@ expect(payload.view.state.values).toMatchObject({
   and out.
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
-  colours (high contrast), focused controls get an outline the system paints. A desktop message
+  colors (high contrast), focused controls get an outline the system paints. A desktop message
   looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
 - **Unknown block types** render the block's `fallback` array in their place when it has one.
 
