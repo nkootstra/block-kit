@@ -34,6 +34,15 @@ function pageWindow(current: number, total: number): number[] {
 const ROW_HEIGHT = 48;
 /** The least a column narrows to; past that the frame scrolls sideways. */
 const MIN_COLUMN_WIDTH = 120;
+/**
+ * Slack divides a table's width between its columns by weight: the longest text in the column,
+ * counting every row, clamped to this range (a column of short cells weighs 8, one
+ * of paragraphs 40). Measured in Block Kit Builder: columns of 30, 13 and 19 characters get
+ * `minmax(120px, 30fr) minmax(120px, 13fr) minmax(120px, 19fr)`. Whether Slack counts the header row
+ * isn't known: no reference has a header longer than its column's body, so we count it.
+ */
+const MIN_COLUMN_WEIGHT = 8;
+const MAX_COLUMN_WEIGHT = 40;
 /** Height of the column header row, which an empty filter result takes the place of. */
 const HEADER_HEIGHT = 36;
 
@@ -137,9 +146,14 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
     },
   ];
 
-  // Slack's columns share the width but never shrink below 120px; past that the frame scrolls.
+  // Slack's columns share the width by weight but never shrink below 120px; past that the frame
+  // scrolls. The weights come from every row, so filtering or paging doesn't resize the columns.
   const gridStyle = {
-    gridTemplateColumns: `repeat(${columnCount}, minmax(${MIN_COLUMN_WIDTH}px, 1fr))`,
+    gridTemplateColumns: Array.from({ length: columnCount }, (_, column) => {
+      const longest = Math.max(0, ...rows.map((row) => [...dataTableCellText(row[column])].length));
+      const weight = Math.min(MAX_COLUMN_WEIGHT, Math.max(MIN_COLUMN_WEIGHT, longest));
+      return `minmax(${MIN_COLUMN_WIDTH}px, ${weight}fr)`;
+    }).join(" "),
   };
 
   return (

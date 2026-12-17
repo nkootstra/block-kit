@@ -10,15 +10,9 @@
   "observations": [
     {
       "focus": null,
-      "layers": [
-        {
-          "kind": "popover",
-          "role": null,
-          "scrollTop": 0
-        }
-      ],
+      "layers": [],
       "activeOption": null,
-      "tooltip": "Private user info",
+      "tooltip": null,
       "busy": true,
       "controls": {
         "column-1": {
@@ -29,12 +23,6 @@
         },
         "column-3": {
           "sort": "none"
-        },
-        "cell-3": {
-          "expanded": "false"
-        },
-        "cellexpand-1": {
-          "expanded": "false"
         }
       }
     },
@@ -59,12 +47,6 @@
         },
         "column-3": {
           "sort": "none"
-        },
-        "cell-3": {
-          "expanded": "false"
-        },
-        "cellexpand-1": {
-          "expanded": "false"
         }
       },
       "action": null
@@ -90,12 +72,6 @@
         },
         "column-3": {
           "sort": "none"
-        },
-        "cell-3": {
-          "expanded": "false"
-        },
-        "cellexpand-1": {
-          "expanded": "false"
         }
       },
       "action": null
