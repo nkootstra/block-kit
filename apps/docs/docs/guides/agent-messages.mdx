@@ -138,8 +138,11 @@ export function AgentRun({ goal, tasks }: { goal: string; tasks: Task[] }) {
 ```
 
 Where `tasks` comes from is up to your app: a polling hook, a server-sent event per task, or a
-recorded run you step through in a test. Each render takes the message as it stands, so send Slack
-the same blocks whenever the message changes there.
+recorded run you step through in a test. Each render takes the message as it stands. To update the
+message in Slack, call `chat.update` with the same blocks and the message's `channel` and `ts` (the
+first post is `chat.postMessage`). It replaces the blocks you send, so send the whole array. Inside
+the preview, `message.update` does the same ([Updating or deleting the
+message](/guides/interactivity#updating-or-deleting-the-message)).
 
 ## Collect feedback
 
@@ -164,7 +167,9 @@ button's block shows while your app answers.
 
 If an agent writes this code for you, give it the docs: there's an agent skill for the package, and the
 docs run an MCP server that searches every page. [Give your coding agent the
-docs](/installation#give-your-coding-agent-the-docs) has the commands.
+docs](/installation#give-your-coding-agent-the-docs) has the commands. Both are optional and run code
+or instructions from outside your repo: check the source (github.com/nkootstra/block-kit and
+docs.block-kit.dev/mcp) before you install the skill or add the MCP server.
 
 ## Related
 
