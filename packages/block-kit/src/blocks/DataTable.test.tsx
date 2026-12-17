@@ -585,3 +585,72 @@ describe("<DataTable> row hover", () => {
     ).toContain("background-color: var(--sbk-bg)");
   });
 });
+
+describe("<DataTable> column widths", () => {
+  /** The columns template Slack gives the header row and every body row alike. */
+  function columnTemplates(rows: Json[][]): string[] {
+    const { container } = render(
+      <DataTable block={asDataTableBlock({ type: "data_table", rows })} blockId="b1" index={0} />,
+    );
+    return Array.from(container.querySelectorAll<HTMLElement>('[role="row"]')).map(
+      (row) => row.style.gridTemplateColumns,
+    );
+  }
+
+  it("weights each column by its longest cell, as Slack's Builder does", () => {
+    const templates = columnTemplates([
+      [rawText("Name"), rawText("Account")],
+      [rawText("Sustainable Materials Sourcing"), rawText("Acme Inc.")],
+      [rawText("Retail Portal"), rawText("LogiFlow Inc.")],
+    ]);
+    expect(new Set(templates)).toEqual(new Set(["minmax(120px, 30fr) minmax(120px, 13fr)"]));
+    expect(templates).toHaveLength(3);
+  });
+
+  it("gives a column of short cells a weight of 8", () => {
+    expect(
+      columnTemplates([
+        [rawText("Id"), rawText("Qty")],
+        [rawText("1"), rawNumber(2)],
+      ])[0],
+    ).toBe("minmax(120px, 8fr) minmax(120px, 8fr)");
+  });
+
+  it("caps a column's weight at 40, however long its text runs", () => {
+    expect(columnTemplates([[rawText("Note")], [rawText("x".repeat(319))]])[0]).toBe(
+      "minmax(120px, 40fr)",
+    );
+  });
+
+  it("counts a rich text cell by the text it shows, not its markup", () => {
+    const rich: Json = {
+      type: "rich_text",
+      elements: [
+        {
+          type: "rich_text_section",
+          elements: [
+            { type: "text", text: "bold", style: { bold: true } },
+            { type: "text", text: " and " },
+            { type: "link", url: "https://example.com", text: "a link" },
+          ],
+        },
+      ],
+    };
+    expect(columnTemplates([[rawText("Notes")], [rich]])[0]).toBe("minmax(120px, 15fr)");
+  });
+
+  it("keeps the weights while a filter hides the rows that set them", () => {
+    const rows = [
+      [rawText("Name")],
+      [rawText("A very long project name here")],
+      [rawText("Short")],
+    ];
+    const { container } = render(
+      <DataTable block={asDataTableBlock({ type: "data_table", rows })} blockId="b1" index={0} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "short" } });
+    const row = container.querySelector<HTMLElement>(".sbk-data-table__row");
+    expect(row?.style.gridTemplateColumns).toBe("minmax(120px, 29fr)");
+  });
+});
