@@ -255,17 +255,21 @@ describe("a multi_static_select section accessory", () => {
     ]);
   });
 
-  it("leaves a hovered row unhighlighted and the first row greyed, as Slack's dialog list does", async () => {
+  // `contexts/multi_static_select/accessory@open-hover-option-1` (recaptured December 2026): the
+  // pointer on a row makes it the active, blue one.
+  it("highlights a hovered row", async () => {
     renderAccessory();
     fireEvent.click(trigger());
     const field = within(dialog()).getByRole("combobox");
     await act(async () => fireEvent.click(field));
     const bravo = screen.getByRole("option", { name: "Bravo" });
-    fireEvent.mouseEnter(bravo);
-    fireEvent.mouseMove(bravo);
-    expect(bravo.hasAttribute("data-active")).toBe(false);
-    expect(screen.getByRole("option", { name: /Alpha/ }).hasAttribute("data-typed")).toBe(true);
-    expect(field.getAttribute("aria-activedescendant")).toBeNull();
+    await act(async () => {
+      fireEvent.mouseEnter(bravo);
+      fireEvent.mouseMove(bravo);
+    });
+    expect(bravo.hasAttribute("data-active")).toBe(true);
+    expect(field.getAttribute("aria-activedescendant")).toBe(bravo.id);
+    expect(document.querySelector("[data-typed]")).toBeNull();
   });
 });
 
