@@ -31,7 +31,7 @@ The stylesheet only styles elements inside the components it ships, and rolls th
 </Step>
 <Step title="Load the fonts">
 
-Slack sets text in Lato 3 and code in Roboto Mono. The package ships Lato 3, the build Slack serves, as a Latin subset under the SIL Open Font License. Roboto Mono comes from Fontsource:
+Slack sets text in Lato 3 and code in Roboto Mono. The package ships Lato 3, the build Slack serves, as Latin and Latin Extended subsets (Polish, Czech, Turkish and the like) under the SIL Open Font License; a browser fetches only the files whose characters a page uses. Roboto Mono comes from Fontsource:
 
 ```package-install
 @fontsource/roboto-mono

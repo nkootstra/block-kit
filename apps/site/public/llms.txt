@@ -2,7 +2,7 @@
 
 > @nkootstra/block-kit renders Slack Block Kit JSON (messages, modals and Home tabs) as React components that look and behave the way they do in Slack, with working buttons, menus, pickers and inputs. MIT licensed. Not affiliated with Slack.
 
-Install: `npm install @nkootstra/block-kit @fontsource/lato @fontsource/roboto-mono` (React 18 or later).
+Install: `npm install @nkootstra/block-kit @fontsource/roboto-mono` (React 18 or later).
 
 ## Docs
 
