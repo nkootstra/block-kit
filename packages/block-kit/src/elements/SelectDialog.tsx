@@ -74,10 +74,11 @@ export function SelectDialog({
     onQueryChange: setQuery,
     count: rows.length,
     initialIndex: 0,
-    // As in Slack, a click opens the list on a greyed first row with an Enter key, as Tab does, and
-    // hovering another row leaves it there (`contexts/multi_static_select/accessory@open-hover-option-1`).
-    clickedTyped: true,
-    hoverHighlight: false,
+    // Opened with a click, Slack's dialog list highlights no row and shows no Enter key
+    // (`contexts/multi_static_select/accessory@open`, as its multi-select field since 13 December
+    // 2026); the first arrow key or a hovered row highlights one
+    // (`contexts/multi_static_select/accessory@open-focus-option-1`, `@open-hover-option-1`).
+    clickedIndex: -1,
     typedHighlight: true,
     tabPicks: true,
     onChoose: (i) => {
