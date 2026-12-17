@@ -416,6 +416,9 @@ export function formatMarkdown(report: DriftReport): string {
   return out.join("\n");
 }
 
+/** How many references compare.ts renders in one go for `--pixels`, a few minutes' worth. */
+const SLICE = 200;
+
 /**
  * The references each side of `--pixels` compares: the drifted ones, and the `@open` reference
  * each `@pick` one reads its list from (compare.ts). A reference the capture left out is the
@@ -454,8 +457,9 @@ async function writeQuickly(dir: string, name: string, html: string): Promise<vo
 /**
  * Renders ours against the committed and the captured references of what drifted, with
  * compare.ts --references, and returns what moves (pixelChanges). Both sides go under `work`
- * (pixelSides); fixtures/ is only read. A drifted reference that either run left out counts as
- * moved. Needs the playground at `base`.
+ * (pixelSides); fixtures/ is only read. compare.ts runs in slices of SLICE references, each tried
+ * twice, so one browser crash costs a slice rather than the run. A drifted reference that either
+ * side left out counts as moved. Needs the playground at `base`.
  */
 export async function checkPixels(options: {
   drifted: readonly string[];
@@ -477,19 +481,25 @@ export async function checkPixels(options: {
     const dir = join(work, side);
     await rm(dir, { recursive: true, force: true });
     for (const [name, html] of sides[side]) await writeQuickly(join(dir, "references"), name, html);
-    const out = join(dir, "visual");
-    const run = Bun.spawn(
-      [
+    const slices = Math.ceil(sides[side].size / SLICE);
+    for (let slice = 1; slice <= slices; slice++) {
+      const out = join(dir, `visual-${slice}`);
+      const compare = [
         "bun",
         resolve(import.meta.dir, "compare.ts"),
         `--references=${join(dir, "references")}`,
         `--out=${out}`,
         `--base=${base}`,
-      ],
-      { stdout: 2, stderr: "inherit" },
-    );
-    if ((await run.exited) !== 0) throw new Error(`compare.ts failed on the ${side} references`);
-    results[side] = await Bun.file(join(out, "report.json")).json();
+        `--shard=${slice}/${slices}`,
+      ];
+      // An hour of rendering shouldn't end with the browser crashing once: a slice gets a second
+      // try.
+      let exited = await Bun.spawn(compare, { stdout: 2, stderr: "inherit" }).exited;
+      if (exited !== 0) exited = await Bun.spawn(compare, { stdout: 2, stderr: "inherit" }).exited;
+      if (exited !== 0)
+        throw new Error(`compare.ts failed twice on slice ${slice} of the ${side} references`);
+      results[side].push(...((await Bun.file(join(out, "report.json")).json()) as Result[]));
+    }
   }
   const changes = pixelChanges(results.committed, results.captured);
   const before = new Set(results.committed.map((r) => r.name));

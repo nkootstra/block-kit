@@ -858,7 +858,7 @@ every reference against what it renders today:
    them out. It writes the references and both comparisons under `--work=<dir>`
    (`test-results/drift/`), in `committed/` and `captured/`, never in `fixtures/`; `--base`
    points it at another playground. It renders every drifted reference twice, about a second
-   each. The capture runner's own drift check doesn't render, so run `drift.ts --pixels` on the
+   each, in slices of 200 that get a second try if the browser crashes. The capture runner's own drift check doesn't render, so run `drift.ts --pixels` on the
    file it writes to see what moves before `--import`.
 
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
