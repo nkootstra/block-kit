@@ -36,7 +36,7 @@ produced, where you don't control the exact markdown shape ahead of time.
     text: {
       type: "string",
       description:
-        "Standard markdown-formatted text. Slack allows 12,000 characters across all `markdown` blocks in a payload, not per block. A block whose text is longer than 12,000 characters shows it as plain text, unparsed.",
+        "Standard markdown-formatted text. Slack allows 12,000 characters across all `markdown` blocks in a payload, not per block. A payload's `markdown` blocks share the 12,000 characters: a block that takes the total past them, and every `markdown` block after it, shows its text as plain text, unparsed.",
       required: true,
     },
     block_id: {
@@ -58,9 +58,15 @@ Raw HTML is never rendered as HTML: its tags are dropped, and text between inlin
 relative URLs and open in a new tab with `rel="noopener noreferrer"`; any other scheme loses its
 `href`. See [Untrusted input](/guides/untrusted-input).
 
-A paragraph keeps its first 500 emphasis markers (`*`, `_`, `~`) and brackets as markdown, far more
-than a paragraph uses; from the next one on, the rest of the paragraph shows as written. Text
-built to slow a markdown parser down still parses in a fraction of a second this way.
+A paragraph keeps its first 500 runs of `*`, `_` or `~` and brackets (a `**` is one run: 250 bold
+words) as markdown; from the next one on, the rest of the paragraph shows as written. Text built to
+slow a markdown parser down parses in well under a second per block (the worst 12,000-character
+input we tried took about 130 ms on an Apple M1 Pro), and a payload's `markdown` blocks share the
+12,000-character budget.
+
+The budget is per payload: a message, a modal, a Home tab and each attachment has its own. Blocks
+count in the order they render, nested ones included. A `condition` block counts the blocks it shows
+first, then those of its other branches, which don't render but still count.
 
 ## Examples
 

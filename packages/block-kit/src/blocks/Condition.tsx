@@ -1,28 +1,11 @@
-import { asString, objectsIn } from "../payloadValues";
+import { asString } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Block } from "./Block";
-
-/** This library only ever renders as Slack's desktop client, matching the Builder's preview. */
-const CLIENT = "desktop";
-
-interface ConditionClause {
-  type: string;
-  op?: "=" | "!=";
-  value?: string;
-}
-
-function matches(condition: ConditionClause): boolean {
-  if (condition.type !== "client") return false;
-  const isEqual = condition.value === CLIENT;
-  return condition.op === "!=" ? !isEqual : isEqual;
-}
+import { shownBlocks } from "./conditionBlocks";
 
 /** Renders the first case whose conditions all match the desktop client, else `default`. */
 export function Condition({ block }: BlockProps) {
-  const json = block as Json;
-  const cases = objectsIn(json.cases);
-  const matched = cases.find((c) => objectsIn<ConditionClause>(c.conditions).every(matches));
-  const blocks = objectsIn<Json>(matched?.blocks ?? json.default);
+  const blocks = shownBlocks(block as Json);
 
   return (
     <>

@@ -17,7 +17,7 @@ import type {
   TableRow,
   Text,
 } from "mdast";
-import { Fragment, type ReactNode, useRef } from "react";
+import { Fragment, type ReactNode, useContext, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
 import { Emoji } from "../emoji";
 // mdast has its own `Link` type.
@@ -25,6 +25,7 @@ import { Link as TextLink } from "../Link";
 import type { BlockProps } from "../types";
 import { asString } from "../payloadValues";
 import { CodeBlock } from "./CodeBlock";
+import { MarkdownBudget } from "./markdownBudget";
 import { parseMarkdown } from "./markdownParse";
 
 /**
@@ -34,7 +35,8 @@ import { parseMarkdown } from "./markdownParse";
  * blocks' own CSS classes so the two stay visually identical.
  */
 export function Markdown({ block }: BlockProps<MarkdownBlock>) {
-  const tree = parseMarkdown(asString(block.text) ?? "");
+  const over = useContext(MarkdownBudget)?.has(block) ?? false;
+  const tree = parseMarkdown(asString(block.text) ?? "", over);
   return <div className="sbk-markdown">{renderBlocks(tree.children)}</div>;
 }
 

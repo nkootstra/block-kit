@@ -32,7 +32,8 @@ const THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*\r?$/;
 /**
  * Slack's limit for the text of a markdown block ("The cumulative limit for all `markdown` blocks
  * in a single payload is 12,000 characters"). Slack refuses a longer one; here it shows as plain
- * text, unparsed, so its length costs only its length.
+ * text, unparsed, so its length costs only its length. The limit is shared by a payload's blocks
+ * (see `MarkdownBudget`); this is also what one block has on its own.
  */
 export const MAX_MARKDOWN_LENGTH = 12_000;
 
@@ -76,9 +77,12 @@ const FENCE = /^[ \t>]*(`{3,}|~{3,})(.*)$/;
 /** The string fields of mdast nodes that carry text from the source. */
 const TEXT_FIELDS = ["value", "url", "title", "alt", "lang", "meta", "label"] as const;
 
-/** Parses a `markdown` block's text as GitHub-flavored markdown. */
-export function parseMarkdown(text: string): Root {
-  if (text.length > MAX_MARKDOWN_LENGTH) {
+/**
+ * Parses a `markdown` block's text as GitHub-flavored markdown. With `plain`, which a payload's
+ * blocks past its shared limit have, the text comes back as written, as for a block over the limit.
+ */
+export function parseMarkdown(text: string, plain = false): Root {
+  if (plain || text.length > MAX_MARKDOWN_LENGTH) {
     return {
       type: "root",
       children: [{ type: "paragraph", children: [{ type: "text", value: text }] }],

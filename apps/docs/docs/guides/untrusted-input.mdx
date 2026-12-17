@@ -52,10 +52,12 @@ Your server's part, each explained below:
   site, though never to a script, because only URLs with no scheme or one of http, https, mailto
   and slack are kept.
 - **Parsing time:** mrkdwn and markdown text built to slow a parser down (long runs of `*` or `_`,
-  unclosed markers and brackets, many date tokens, lists or emphasis nested thousands deep) still
-  parses in a fraction of a second at Slack's 12,000-character limit, so it can't stall the tab or
-  a server render. A markdown block longer than that shows its text unparsed, and a markdown
-  paragraph past 500 emphasis markers and brackets shows the rest as written. A chart draws at
+  unclosed markers and brackets, many date tokens, lists or emphasis nested thousands deep) parses
+  in well under a second per block at Slack's 12,000-character limit (the worst input we tried took
+  about 130 ms on an Apple M1 Pro), so it can't stall the tab or a server render. A payload's
+  markdown blocks share the 12,000-character budget: a block that takes the total past it, and
+  every markdown block after it, shows its text unparsed. A markdown paragraph keeps its first 500
+  runs of `*`, `_` or `~` and brackets as markdown and shows the rest as written. A chart draws at
   most Slack's 12 series of 20 points, and builds its table only when it's opened or downloaded.
 - **Downloaded and copied tables:** Download table, Copy table and Download chart data write a
   cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return, and isn't a number, with a
