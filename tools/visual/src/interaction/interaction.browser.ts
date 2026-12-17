@@ -1087,10 +1087,10 @@ describe.each(engines)("%s", (engine) => {
       });
     });
 
-    // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
-    // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
-    // the row's right, and a click pick drops it (`accessory@open-pick-option-1`).
-    it("opens the dialog's list on a grey first row with the Enter key at its end", async () => {
+    // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open` and
+    // `@open-hover-option-1`, December 2026): a click on the dialog's field opens its list with no
+    // row highlighted and no Enter key, and the pointer on a row turns it blue.
+    it("opens the dialog's list with no row highlighted, and highlights a hovered row", async () => {
       const page = await harness.open({
         blocks: [
           {
@@ -1108,13 +1108,12 @@ describe.each(engines)("%s", (engine) => {
       await page.click(".sbk-section__accessory .sbk-select__control");
       await page.click(".sbk-select-dialog__input");
       await settle(page);
-      const typed = ".sbk-select__menu [data-typed]";
-      expect(await page.locator(typed).textContent()).toBe("AlphaEnter");
-      const row = (await page.locator(typed).boundingBox())!;
-      const key = (await page.locator(`${typed} .sbk-select__keycap`).boundingBox())!;
-      expect(Math.round(row.x + row.width - (key.x + key.width))).toBe(24);
-      await page.click('.sbk-select__menu [role="option"]:nth-child(2)');
-      expect(await page.locator(".sbk-select__menu [data-typed]").count()).toBe(0);
+      expect(await page.locator(".sbk-select__menu [data-active], [data-typed]").count()).toBe(0);
+      expect(await page.locator(".sbk-select__menu .sbk-select__keycap").count()).toBe(0);
+      await page.hover('.sbk-select__menu [role="option"]:nth-child(2)');
+      expect(
+        await page.locator('.sbk-select__menu [role="option"][data-active]').textContent(),
+      ).toBe("Bravo");
     });
 
     // Captured in Block Kit Builder (`@dialog` references): users and conversations multi-selects

@@ -61,6 +61,20 @@ export const slackChanges: SlackChange[] = [
     prs: [pr(572)],
   },
   {
+    id: "2026-12-17-selection-dialog-hover-row",
+    date: "2026-12-17",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "A hovered row in a selection dialog's list turns blue",
+    description:
+      "In a section accessory's selection dialog, the row under the pointer becomes the active, blue one, and a click opens the list with no row highlighted and no Enter key.",
+    before:
+      "Hovering left the first row greyed, with an Enter key; a click opened the list on that row",
+    after: "The hovered row is highlighted; a click highlights no row",
+    note: "Block Kit Builder's recaptured `@open-hover-option-1` shows the hovered first row blue, with no Enter key, on 16 December 2026. No recaptured reference shows a click-opened list on its own: that it opens with no row follows the multi-select field, which has done so since 13 December 2026.",
+    prs: [pr(576)],
+  },
+  {
     id: "2026-12-17-select-option-line-height",
     date: "2026-12-17",
     area: "multi-selects",

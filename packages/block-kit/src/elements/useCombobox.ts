@@ -30,13 +30,11 @@ export function useCombobox({
   onOpenChange,
   keepQuery = false,
   typedHighlight = false,
-  clickedTyped = false,
   highlightOnType = true,
   holdFirstArrow = true,
   keyOpenTyped = true,
   tabPicks = false,
   chosenAsPlaceholder = true,
-  hoverHighlight = true,
 }: {
   /** What's typed; the owner filters its rows by it, so it owns the state. */
   query: string;
@@ -50,13 +48,6 @@ export function useCombobox({
    * opens on a click with no row highlighted; the first arrow key highlights the first.
    */
   clickedIndex?: number;
-  /**
-   * Whether a click that opens the list starts on the typed highlight (grey, with an Enter key)
-   * instead of the blue one. Slack's section accessory multi-select dialog does
-   * (`contexts/multi_static_select/accessory@open-hover-option-1`); its multi-select field no
-   * longer does (December 2026).
-   */
-  clickedTyped?: boolean;
   onChoose: (index: number) => void;
   /** Enter with no highlighted row, e.g. a typed value the list doesn't offer. */
   onSubmitQuery?: (query: string) => void;
@@ -106,12 +97,6 @@ export function useCombobox({
    * single static select empties the field to its own placeholder instead.
    */
   chosenAsPlaceholder?: boolean;
-  /**
-   * Whether the pointer moves the highlight. Slack's select dialog list doesn't: a hovered row
-   * stays as it is, and only the arrow keys highlight (`contexts/multi_static_select/
-   * accessory@open-hover-option-1`).
-   */
-  hoverHighlight?: boolean;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -125,9 +110,9 @@ export function useCombobox({
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
   useEffect(() => {
-    if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
+    if (open) setTyped(pointerOpen.current ? false : keyOpenTyped);
     else pointerOpen.current = false;
-  }, [open, clickedTyped, keyOpenTyped]);
+  }, [open, keyOpenTyped]);
 
   function setOpen(next: boolean) {
     setOpenState(next);
@@ -242,7 +227,6 @@ export function useCombobox({
     onMouseMove?: () => void;
   } {
     const item = nav.itemProps(index);
-    if (!hoverHighlight) return { id: optionId(index), "data-active": item["data-active"] };
     return {
       id: optionId(index),
       ...item,

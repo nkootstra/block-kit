@@ -148,21 +148,21 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.queryAllByRole("option")).toEqual([]);
   });
 
-  // `contexts/multi_static_select/accessory@open-hover-option-1`: a click opens the list on a greyed
-  // first row with an Enter key, and ArrowDown highlights that row
+  // `contexts/multi_static_select/accessory@open` (recaptured December 2026): a click opens the list
+  // with no row highlighted and no Enter key, and ArrowDown highlights the first row
   // (`contexts/multi_static_select/accessory@open-focus-option-1`).
-  it("opens its list on a click with the first row greyed", async () => {
+  it("opens its list on a click with no row highlighted", async () => {
     renderAccessory();
     fireEvent.click(trigger());
     const field = within(dialog()).getByRole("combobox");
     await act(async () => fireEvent.click(field));
-    const alpha = screen.getByRole("option", { name: /Alpha/ });
-    expect(alpha.hasAttribute("data-typed")).toBe(true);
-    expect(alpha.textContent).toContain("Enter");
+    const alpha = screen.getByRole("option", { name: "Alpha" });
+    expect(document.querySelector("[data-active], [data-typed]")).toBeNull();
+    expect(screen.getByRole("listbox").textContent).not.toContain("Enter");
     expect(field.getAttribute("aria-activedescendant")).toBeNull();
     await keyDownAsync(field, "ArrowDown");
-    const active = field.getAttribute("aria-activedescendant");
-    expect(active && document.getElementById(active)?.textContent).toBe("Alpha");
+    expect(field.getAttribute("aria-activedescendant")).toBe(alpha.id);
+    expect(alpha.hasAttribute("data-active")).toBe(true);
   });
 
   // `contexts/multi_static_select/accessory@dialog-tab`: Tab goes Close, the field, Cancel,
@@ -216,9 +216,10 @@ describe("a multi_static_select section accessory", () => {
 
   it("drops the greyed first row once a click picks", async () => {
     renderAccessory();
-    fireEvent.click(trigger());
+    await act(async () => fireEvent.click(trigger()));
     const field = within(dialog()).getByRole("combobox");
-    await act(async () => fireEvent.click(field));
+    await act(async () => fireEvent.focus(field));
+    expect(document.querySelector("[data-typed]")).not.toBeNull();
     await act(async () => fireEvent.click(screen.getByRole("option", { name: /Bravo/ })));
     expect(screen.getByRole("listbox")).toBeTruthy();
     expect(document.querySelector("[data-typed]")).toBeNull();
@@ -241,17 +242,21 @@ describe("a multi_static_select section accessory", () => {
     ]);
   });
 
-  it("leaves a hovered row unhighlighted and the first row greyed, as Slack's dialog list does", async () => {
+  // `contexts/multi_static_select/accessory@open-hover-option-1` (recaptured December 2026): the
+  // pointer on a row makes it the active, blue one.
+  it("highlights a hovered row", async () => {
     renderAccessory();
     fireEvent.click(trigger());
     const field = within(dialog()).getByRole("combobox");
     await act(async () => fireEvent.click(field));
     const bravo = screen.getByRole("option", { name: "Bravo" });
-    fireEvent.mouseEnter(bravo);
-    fireEvent.mouseMove(bravo);
-    expect(bravo.hasAttribute("data-active")).toBe(false);
-    expect(screen.getByRole("option", { name: /Alpha/ }).hasAttribute("data-typed")).toBe(true);
-    expect(field.getAttribute("aria-activedescendant")).toBeNull();
+    await act(async () => {
+      fireEvent.mouseEnter(bravo);
+      fireEvent.mouseMove(bravo);
+    });
+    expect(bravo.hasAttribute("data-active")).toBe(true);
+    expect(field.getAttribute("aria-activedescendant")).toBe(bravo.id);
+    expect(document.querySelector("[data-typed]")).toBeNull();
   });
 });
 
