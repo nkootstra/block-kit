@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
+import { cssRule } from "../cssRule";
 import type { Json } from "../types";
 import { DataTable } from "./DataTable";
 
@@ -568,5 +569,19 @@ describe("<DataTable> filter highlight", () => {
       </BlockKitProvider>,
     );
     expect(bodyRowsText(container)).toEqual([["a"], [], ["b"]]);
+  });
+});
+
+describe("<DataTable> row hover", () => {
+  // Slack's dark theme keeps a hovered row on the message's own background: its computed style is
+  // the same as at rest (fixtures catalog/table/basic-data-table@hover-cell-1+dark and
+  // extra/fidelity/data-table/mixed@hover-mention-1+dark).
+  it("leaves a hovered row's background alone in the dark theme", () => {
+    expect(
+      cssRule(
+        "blocks/DataTable.css",
+        '[data-theme="dark"] .sbk-data-table__row:hover .sbk-data-table__cell',
+      ),
+    ).toContain("background-color: var(--sbk-bg)");
   });
 });

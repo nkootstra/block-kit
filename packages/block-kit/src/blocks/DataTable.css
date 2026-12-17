@@ -405,6 +405,11 @@
   }
 }
 
+/* Slack's dark theme doesn't tint a hovered row: it stays the message's own background. */
+[data-theme="dark"] .sbk-data-table__row:hover .sbk-data-table__cell {
+  background-color: var(--sbk-bg);
+}
+
 .sbk-data-table__row:not(:first-child) .sbk-data-table__cell {
   box-shadow: inset 0 1px 0 var(--sbk-data-table-sep);
 }
