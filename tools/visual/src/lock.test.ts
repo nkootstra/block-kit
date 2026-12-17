@@ -115,6 +115,33 @@ describe("verify", () => {
     ]);
   });
 
+  it("flags a reference that shows a block its payload never names", () => {
+    const buttons = {
+      blocks: [{ type: "actions", elements: [{ type: "workflow_button", action_id: "run" }] }],
+    };
+    const refused =
+      `<script type="application/json" id="sbk-reference-meta">${JSON.stringify({ payload: buttons })}</script>` +
+      '<div role="group" aria-label="Divider block, position 1 of 1"></div>';
+    const result = run(
+      {
+        buttons: {
+          payload: hashPayload(buttons),
+          reference: sha256(refused),
+          captured: "2026-12-13",
+        },
+      },
+      [["buttons", refused]],
+      [["buttons", buttons]],
+    );
+    expect(result.problems).toEqual([
+      {
+        name: "buttons",
+        message:
+          "shows a Divider block its payload doesn't have: the Builder refused this payload; recapture it or leave the fixture out",
+      },
+    ]);
+  });
+
   it("flags references missing from the lock, and lock entries without a reference", () => {
     const result = run({ gone: entry }, [["divider", html]], [["divider", payload]]);
     expect(result.problems.map((p) => p.name)).toEqual(["divider", "gone"]);

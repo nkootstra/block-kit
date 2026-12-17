@@ -10,7 +10,7 @@ import { metaJson } from "./meta";
 import { isReferenceName, parseReferenceName } from "./names";
 import { leaks } from "./redact";
 import { listReferenceNames, readReference } from "./referenceFile";
-import { fixtureSentences, foreignState, foreignText, missingText } from "./stale";
+import { fixtureSentences, foreignBlocks, foreignState, foreignText, missingText } from "./stale";
 import { FIXTURES } from "./paths";
 
 export const LOCK = join(FIXTURES, "references.lock.json");
@@ -168,6 +168,11 @@ export function verify(
       problems.push({
         name,
         message: `shows none of its own text ("${missingText(html)[0]}"): the Builder refused this payload and kept the previous one; recapture it or leave the fixture out`,
+      });
+    } else if (foreignBlocks(html).length > 0) {
+      problems.push({
+        name,
+        message: `shows a ${foreignBlocks(html)[0]} block its payload doesn't have: the Builder refused this payload; recapture it or leave the fixture out`,
       });
     } else if (keepsState(name) && foreignState(html, payload).length > 0) {
       problems.push({
