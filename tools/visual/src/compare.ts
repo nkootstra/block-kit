@@ -4,7 +4,7 @@
  *
  *   bun tools/visual/src/compare.ts [fixture-prefix...] [--base=http://localhost:5180]
  *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>] [--allow-increase]]
- *     [--update-baseline[=lower]] [--scale=2] [--shard=<index>/<count>]
+ *     [--update-baseline[=lower]] [--scale=2] [--shard=<index>/<count>] [--hinting]
  *     [--references=<dir>] [--out=<dir>]
  *
  * A reference named `<fixture>@<state>` was captured after interacting with Slack's preview (a plan
@@ -31,6 +31,9 @@
  * --scale renders both sides at that device pixel ratio (default 1), for sharp images such as the
  * landing page's comparison. Baselines are recorded at 1, so don't combine it with --check or
  * --update-baseline.
+ *
+ * --hinting leaves Chromium's font hinting on (launch.ts), as Linux users see text, and reads and
+ * writes the `<platform>-hinted` baselines instead. CI runs it on a sample and only reports changes.
  *
  * --check fails when a fixture fails to render or its mismatch exceeds its baseline by more than
  * the tolerance (in percentage points). --baseline compares against another file (CI passes the
@@ -69,6 +72,7 @@ import { chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import {
   type Baseline,
+  baselineFiles,
   percent,
   referenceNames,
   type Result,
@@ -80,7 +84,7 @@ import {
 import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
-import { LAUNCH_OPTIONS } from "./launch";
+import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { sameCaptureRun } from "./sameCaptureRun";
@@ -136,10 +140,12 @@ if (shardSpec && updateBaseline) {
   throw new Error("--shard runs part of the fixtures; drop it to update the baseline");
 }
 const tolerance = numberOption(args, "tolerance", TOLERANCE);
-const BASELINE = join(FIXTURES, `visual-baseline.${process.platform}.json`);
+const hinting = args.includes("--hinting");
+const files = baselineFiles(FIXTURES, process.platform, { hinting });
+const BASELINE = files.visual;
 const checkBaselineArg = option(args, "baseline");
 const CHECK_BASELINE = checkBaselineArg ? resolve(checkBaselineArg) : BASELINE;
-const TEXT_BASELINE = join(FIXTURES, `text-baseline.${process.platform}.json`);
+const TEXT_BASELINE = files.text;
 const checkTextBaselineArg = option(args, "text-baseline");
 const CHECK_TEXT_BASELINE = checkTextBaselineArg ? resolve(checkTextBaselineArg) : TEXT_BASELINE;
 
@@ -179,7 +185,7 @@ const names = shard(
   shardSpec,
 );
 
-const browser = await chromium.launch(LAUNCH_OPTIONS);
+const browser = await chromium.launch(launchOptions({ hinting }));
 const context = await browser.newContext({
   viewport: { width: 1200, height: 900 },
   deviceScaleFactor: scale,

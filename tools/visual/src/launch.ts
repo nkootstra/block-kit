@@ -13,8 +13,15 @@ import type { LaunchOptions } from "playwright";
  * every glyph edge in our dialogs and popovers differed: `confirm/long-content@confirm` measured
  * 3.37% on Linux and 0.03% on macOS, whose headless Chromium never draws LCD text. Turning it off
  * draws all text in greyscale, as on macOS.
+ *
+ * `hinting: true` leaves Chromium's font hinting on, as Linux users see text: CI's hinting-on
+ * comparison (compare.ts --hinting) measures with it, so a font file that loses its hinting shows.
  */
-export const LAUNCH_OPTIONS: LaunchOptions = {
-  args: ["--font-render-hinting=none", "--disable-lcd-text"],
-  ignoreDefaultArgs: ["--hide-scrollbars"],
-};
+export function launchOptions({ hinting = false }: { hinting?: boolean } = {}): LaunchOptions {
+  return {
+    args: [...(hinting ? [] : ["--font-render-hinting=none"]), "--disable-lcd-text"],
+    ignoreDefaultArgs: ["--hide-scrollbars"],
+  };
+}
+
+export const LAUNCH_OPTIONS: LaunchOptions = launchOptions();
