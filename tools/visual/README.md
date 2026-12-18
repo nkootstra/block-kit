@@ -398,15 +398,31 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   the way to get the captures out of a run that hung or was killed. It takes `--profile=` and
   `--sign-in-timeout=` and nothing else.
 - **A capture doesn't change the committed references.** The runner checks the result with
-  `drift.ts` (printed, and written as `test-results/capture/drift-<session>.md`) and stops there:
-  `fixtures/**/*.reference.html.br`, `references.lock.json`, `*.actions.json` and
-  `*.behaviour.json` are as they were. Read the drift report, then run the same command again with
-  `--import`: it takes the kept session without capturing, and imports with `import.ts` only the
-  references that drifted, are new or were captured from a changed payload, plus every Actions
-  Preview and behavior recording. Unchanged references keep their capture day. Only an import
-  ends the session, so the next run starts over; until then the same command exports it again
-  (`--fresh` captures again). `--no-import`, the earlier opt-out, is still accepted and is the
-  default.
+  `drift.ts --pixels` (printed, and written as `test-results/capture/drift-<session>.md`) and
+  stops there: `fixtures/**/*.reference.html.br`, `references.lock.json`, `*.actions.json` and
+  `*.behaviour.json` are as they were. The check renders ours against the committed and the
+  captured side of every reference that drifted in markup ([Checking references against today's
+  Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
+  moves a comparison more than 0.1 point or gains a text-run finding; what differs only in
+  generated ids or markup is counted as drifted in markup only. It needs the playground
+  (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for it before it captures
+  anything and stops if it isn't there. It adds about a second a drifted reference on each side.
+  `--markup-only` skips it and reports every markup difference, as before.
+- Read the drift report, then run the same command again with `--import`: it takes the kept
+  session without capturing, and imports with `import.ts` only the references that move pixels,
+  are new or were captured from a changed payload, plus every Actions Preview and behavior
+  recording. A `@pick` and its fixture's `@open` go in together, since compare.ts reads a pick's
+  list from an `@open` of the same capture run. Unchanged references, and those that drifted in
+  markup only, keep their committed markup and capture day. The pixel check of the report is
+  reused when nothing it read has changed (the session keeps it as `capture-pixels.json` next to
+  the profile), so the import doesn't render again. With `--markup-only` the import takes every
+  reference that drifted in markup.
+- A drifted reference the pixel check couldn't compare (`drift.ts` exit 2: it failed to render on
+  a side, even on a second try) is never imported. The run lists it, exits 1 and keeps the
+  session, so the same command with `--import` checks it again once the playground renders it.
+  Only an import that leaves nothing out ends the session, so the next run starts over; until then
+  the same command exports it again (`--fresh` captures again). `--no-import`, the earlier opt-out,
+  is still accepted and is the default.
 - A run that goes `--stall-timeout=<minutes>` (5) without recording a reference, asking for an
   instruction or changing what it waits on stops with `stalled: no progress …` naming the wait. A
   wait with no deadline of its own used to leave the runner polling a page that would never answer,
@@ -851,8 +867,10 @@ labels gave `missingText` no sentence to miss. Leave such a fixture out of captu
 ## Checking references against today's Builder
 
 `references:check` proves a reference still shows its fixture's payload, not that Slack still
-renders it that way. Slack changes the Builder without notice, so once a month a maintainer checks
-every reference against what it renders today:
+renders it that way. Slack changes the Builder without notice, so regularly, for example weekly, a
+maintainer checks every reference against what it renders today. `bun run capture --all
+--unattended`, with the playground running, does steps 1 to 3 by itself, pixel check included,
+and its `--import` does step 4 for what moves pixels ([Capture automatically](#capture-automatically)); by hand:
 
 1. `bun tools/visual/src/bundle.ts | pbcopy` bundles every fixture (or pass prefixes for a part).
 2. Capture them in the Builder as in [Capture new references](#capture-new-references), with the
@@ -892,8 +910,8 @@ every reference against what it renders today:
    away; a reference that still can't be compared stays drifted, and drift.ts says so and exits 2,
    also with `--exit-zero`. It writes the references and both comparisons under `--work=<dir>`
    (`test-results/drift/`), in `committed/` and `captured/`, never in `fixtures/`; `--base`
-   points it at another playground. The capture runner's own drift check doesn't render, so run
-   `drift.ts --pixels` on the file it writes to see what moves before `--import`.
+   points it at another playground. The capture runner's own drift check is this one: `bun run
+   capture` runs it after every capture, and its `--import` takes only what it keeps as drifted.
 
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the
