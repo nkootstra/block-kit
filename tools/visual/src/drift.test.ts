@@ -10,6 +10,7 @@ import {
   formatMarkdown,
   formatText,
   pixelChanges,
+  pixelResults,
   pixelSides,
   withPixels,
 } from "./drift";
@@ -224,6 +225,43 @@ describe("compareCapture with committed references", async () => {
     expect(check(open, reordered).unchanged).toEqual([open]);
   });
 
+  it("reports a space gained or lost between inline elements", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name).replace("</span> <span", "</span><span");
+    expect(html).not.toBe(reference(name));
+    expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
+  });
+
+  it("reports a measurement the meta records", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name).replace('"rects":[{', '"rects":[{"moved":1,');
+    expect(check(name, html).drifted.map((d) => d.changes)).toEqual([["meta: rects"]]);
+  });
+
+  it("reports an element that closes later, around the space after it", () => {
+    const name = "catalog/actions/all-selects";
+    // The timestamp's span ends after the space that follows it: the same elements and text,
+    // nested differently.
+    const before = reference(name);
+    const at = before.indexOf("</span></span> </div>");
+    const html = `${before.slice(0, at)}</span> </span></div>${before.slice(at + 21)}`;
+    expect(at).toBeGreaterThan(0);
+    expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
+  });
+
+  it("reports a target and its placeholder rule moving to another element", () => {
+    const name = "catalog/actions/all-selects";
+    // field-1 is the first select's input, data-ref 4; its wrapper is the element around it.
+    const html = reference(name)
+      .replace(/(<input [^>]*?) data-ref="4"/, "$1")
+      .replace(
+        /(<div [^>]*data-qa="block_kit_builder-actionId-0-bKo12-wrapper")/,
+        '$1 data-ref="4"',
+      );
+    expect(html).not.toBe(reference(name));
+    expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
+  });
+
   it("still reports what moves pixels: Lato 3's wider app name", () => {
     const name = "catalog/actions/all-selects";
     const html = dropRef(
@@ -293,6 +331,18 @@ describe("pixelChanges", () => {
     expect(pixelChanges([result(name, 1)], [result(name, 9)])).toEqual([]);
   });
 
+  // compare.ts records a fixture it couldn't render, with the playground gone, as an error and
+  // goes on: such a reference has no pixels to compare, so it can't count as markup only.
+  it("lists a fixture that fails to render on both sides", () => {
+    const failed = {
+      ...result("a", 100),
+      error: "Target page, context or browser has been closed",
+    };
+    expect(pixelChanges([failed], [failed])).toEqual([
+      { name: "a", before: 100, after: 100, gained: [], error: failed.error },
+    ]);
+  });
+
   it("lists a fixture that renders on one side only", () => {
     const failed = { ...result("a", 100), error: "timeout" };
     expect(pixelChanges([result("a", 0.5)], [failed])).toEqual([
@@ -328,6 +378,15 @@ describe("withPixels", () => {
     );
   });
 
+  it("says how many references weren't compared because one side failed to render", () => {
+    const failed = withPixels(report, [
+      { name: "demo/moved", before: 100, after: 100, gained: [], error: "not compared" },
+    ]);
+    expect(formatText(failed)).toContain(
+      "failed    1 drifted reference failed to render or wasn't compared: its pixels are unknown, so it counts as drifted",
+    );
+  });
+
   it("puts what moves pixels on the issue's checklist", () => {
     const markdown = formatMarkdown(checked);
     expect(markdown).toContain(
@@ -335,6 +394,17 @@ describe("withPixels", () => {
     );
     expect(markdown).not.toContain("- [ ] `demo/still`");
     expect(markdown).toContain("Drifted in markup only (1)");
+  });
+});
+
+describe("pixelResults", () => {
+  it("keeps a drifted reference that either comparison left out, and only drifted ones", () => {
+    const stored = [result("demo/a", 0.5), result("demo/b", 0.5), result("demo/open", 0.5)];
+    const fresh = [result("demo/a", 0.5), result("demo/open", 9)];
+    expect(pixelResults(["demo/a", "demo/b", "demo/c"], stored, fresh)).toEqual([
+      { name: "demo/b", before: 100, after: 100, gained: [], error: "not compared" },
+      { name: "demo/c", before: 100, after: 100, gained: [], error: "not compared" },
+    ]);
   });
 });
 

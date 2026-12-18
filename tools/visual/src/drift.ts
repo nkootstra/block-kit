@@ -21,10 +21,11 @@
  *
  * `--pixels` then renders ours against the committed and the captured reference of each drifted
  * one with compare.ts (the playground must be running) and keeps as drifted only those whose
- * mismatch moves more than 0.1 point or that gain a text-run finding; the rest are listed as
- * drifted in markup only, counted on stdout and named in `--report`. It writes the references and
- * comparisons under `--work` (test-results/drift), in `committed/` and `captured/`, never in
- * fixtures/.
+ * mismatch moves more than 0.1 point, that gain a text-run finding or that fail to render on
+ * either side; the rest are listed as drifted in markup only, counted on stdout and named in
+ * `--report`. A reference it couldn't compare, even on a second try, makes it exit 2, also with
+ * `--exit-zero`. It writes the references and comparisons under `--work` (test-results/drift), in
+ * `committed/` and `captured/`, never in fixtures/.
  */
 import { percent, type Result, scoresPixels, TOLERANCE } from "./baseline";
 import { type Skipped, prepareReferences, readCaptureFile } from "./captured";
@@ -140,8 +141,9 @@ export function compareCapture(options: {
   };
 }
 
-/** Elements (by their opening tag) and text, as rendering.ts compares them. */
-const opening = (nodes: string[]) => nodes.filter((node) => !node.startsWith("</"));
+/** Elements (by their opening tag) and non-blank text, as rendering.ts compares them. */
+const opening = (nodes: string[]) =>
+  nodes.filter((node) => !node.startsWith("</") && node.trim() !== "");
 
 const clip = (text: string, max = 60) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
@@ -274,7 +276,7 @@ export interface PixelChange {
 /**
  * The fixtures whose comparison with our rendering moves when the captured reference replaces the
  * committed one: by more than TOLERANCE points (a submitted modal's pixels aren't scored), with a
- * text-run finding the committed reference doesn't give, or rendering on one side only. `committed`
+ * text-run finding the committed reference doesn't give, or failing to render on either side. `committed`
  * and `captured` are compare.ts results; a fixture missing from either side is left out.
  */
 export function pixelChanges(
@@ -292,8 +294,9 @@ export function pixelChanges(
     const moved =
       scoresPixels(after.name) &&
       Math.round(Math.abs(percent(after) - percent(was)) * 100) / 100 > tolerance;
+    // A side that failed to render has no pixels to compare: its reference can't be markup only.
     const error = after.error ?? was.error;
-    if (!moved && gained.length === 0 && Boolean(after.error) === Boolean(was.error)) continue;
+    if (!moved && gained.length === 0 && error === undefined) continue;
     changes.push({
       name: after.name,
       before: percent(was),
@@ -301,6 +304,27 @@ export function pixelChanges(
       gained,
       ...(error !== undefined && { error }),
     });
+  }
+  return changes.toSorted(byName);
+}
+
+/**
+ * What moves among the drifted references, from both sides' compare.ts results (pixelChanges). A
+ * drifted reference either side left out counts as moved, `not compared`; the `@open` references
+ * compared only for a `@pick` are left out.
+ */
+export function pixelResults(
+  drifted: readonly string[],
+  committed: readonly Result[],
+  captured: readonly Result[],
+): PixelChange[] {
+  const wanted = new Set(drifted);
+  const changes = pixelChanges(committed, captured).filter((c) => wanted.has(c.name));
+  const before = new Set(committed.map((r) => r.name));
+  const after = new Set(captured.map((r) => r.name));
+  for (const name of drifted) {
+    if (before.has(name) && after.has(name)) continue;
+    changes.push({ name, before: 100, after: 100, gained: [], error: "not compared" });
   }
   return changes.toSorted(byName);
 }
@@ -351,6 +375,13 @@ export function formatText(report: DriftReport): string {
     lines.push(`drifted   ${headline(drifted)}`);
     for (const change of drifted.changes) lines.push(`          ${change}`);
   }
+  const failed = report.drifted.filter((d) => d.pixels?.error !== undefined).length;
+  if (failed > 0)
+    lines.push(
+      failed === 1
+        ? "failed    1 drifted reference failed to render or wasn't compared: its pixels are unknown, so it counts as drifted"
+        : `failed    ${failed} drifted references failed to render or weren't compared: their pixels are unknown, so they count as drifted`,
+    );
   for (const { name, captured } of report.payloadChanged) {
     lines.push(
       `payload   ${name}: captured from another payload than the ${captured} reference (a fixture change or an old bundle, not Builder drift)`,
@@ -492,23 +523,26 @@ export async function checkPixels(options: {
         `--base=${base}`,
         `--shard=${slice}/${slices}`,
       ];
-      // An hour of rendering shouldn't end with the browser crashing once: a slice gets a second
-      // try.
-      let exited = await Bun.spawn(compare, { stdout: 2, stderr: "inherit" }).exited;
-      if (exited !== 0) exited = await Bun.spawn(compare, { stdout: 2, stderr: "inherit" }).exited;
-      if (exited !== 0)
-        throw new Error(`compare.ts failed twice on slice ${slice} of the ${side} references`);
-      results[side].push(...((await Bun.file(join(out, "report.json")).json()) as Result[]));
+      // An hour of rendering shouldn't end with one crash: a slice whose compare.ts failed, or
+      // that recorded a reference it couldn't render (as it does when the browser or the
+      // playground goes away and compare.ts carries on), gets a second try. What still fails
+      // then stays in the results with its error, and counts as drifted (pixelChanges).
+      let sliceResults: Result[] = [];
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        await rm(out, { recursive: true, force: true });
+        const exited = await Bun.spawn(compare, { stdout: 2, stderr: "inherit" }).exited;
+        if (exited !== 0) {
+          if (attempt === 2)
+            throw new Error(`compare.ts failed twice on slice ${slice} of the ${side} references`);
+          continue;
+        }
+        sliceResults = await Bun.file(join(out, "report.json")).json();
+        if (!sliceResults.some((r) => r.error)) break;
+      }
+      results[side].push(...sliceResults);
     }
   }
-  const changes = pixelChanges(results.committed, results.captured);
-  const before = new Set(results.committed.map((r) => r.name));
-  const after = new Set(results.captured.map((r) => r.name));
-  for (const name of drifted) {
-    if (before.has(name) && after.has(name)) continue;
-    changes.push({ name, before: 100, after: 100, gained: [], error: "not compared" });
-  }
-  return changes.filter((c) => drifted.includes(c.name)).toSorted(byName);
+  return pixelResults(drifted, results.committed, results.captured);
 }
 
 if (import.meta.main) {
@@ -545,6 +579,14 @@ if (import.meta.main) {
   process.stdout.write(formatText(report));
   const file = flag("report")[0];
   if (file) await Bun.write(file, formatMarkdown(report));
+  // process.exit would cut off stdout piped into another program.
   const failed = report.drifted.length + report.payloadChanged.length > 0;
-  if (failed && !args.includes("--exit-zero")) process.exit(1);
+  if (failed && !args.includes("--exit-zero")) process.exitCode = 1;
+  const unknown = report.drifted.filter((d) => d.pixels?.error !== undefined).length;
+  if (unknown > 0) {
+    process.stderr.write(
+      `--pixels couldn't compare ${unknown} drifted reference(s), even on a second try: the check is incomplete\n`,
+    );
+    process.exitCode = 2;
+  }
 }

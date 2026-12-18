@@ -851,15 +851,18 @@ every reference against what it renders today:
    committed markup and capture day.
 
    `--pixels` goes on to the pixels, with the playground running: it renders ours against the
-   committed and the captured reference of everything that drifted, with compare.ts
-   `--references`, and keeps as `drifted` only the references whose mismatch moves more than 0.1
-   point either way, that gain a text-run finding, or that render on one side only. The rest are
-   drifted in markup only: counted on stdout and listed in `--report`, and the exit code leaves
-   them out. It writes the references and both comparisons under `--work=<dir>`
+   committed and the captured reference of everything that drifted (and of the `@open` reference
+   each drifted `@pick` reads its list from), with compare.ts `--references`. It keeps as
+   `drifted` only the references whose mismatch moves more than 0.1 point either way, that gain a
+   text-run finding, or that fail to render on either side. The rest are drifted in markup only:
+   counted on stdout and listed in `--report`, and the exit code leaves them out. It renders about
+   a second a reference, in slices of 200. A slice gets a second try when compare.ts fails or
+   records a reference it couldn't render, as it does when the browser or the playground goes
+   away; a reference that still can't be compared stays drifted, and drift.ts says so and exits 2,
+   also with `--exit-zero`. It writes the references and both comparisons under `--work=<dir>`
    (`test-results/drift/`), in `committed/` and `captured/`, never in `fixtures/`; `--base`
-   points it at another playground. It renders every drifted reference twice, about a second
-   each, in slices of 200 that get a second try if the browser crashes. The capture runner's own drift check doesn't render, so run `drift.ts --pixels` on the
-   file it writes to see what moves before `--import`.
+   points it at another playground. The capture runner's own drift check doesn't render, so run
+   `drift.ts --pixels` on the file it writes to see what moves before `--import`.
 
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the

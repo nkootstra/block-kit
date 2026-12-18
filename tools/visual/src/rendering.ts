@@ -28,7 +28,7 @@ export interface Rendering {
   meta: Record<string, unknown>;
   /** Each `@font-face` as `<family> <weight>`, `(Lato <n>)` after Lato's, sorted, once each. */
   fontFaces: string[];
-  /** Elements (opening and closing tags) and non-blank text, in document order. */
+  /** Elements (opening and closing tags) and text, blank text included, in document order. */
   nodes: string[];
 }
 
@@ -162,7 +162,8 @@ export function rendering(html: string): Rendering {
           return "";
         })
         .replace(/\[data-ref="(\d+)"\]/g, (_, ref: string) => `[data-ref="${label(ref)}"]`);
-      if (text.trim() !== "") nodes.push(text);
+      // A space between inline elements renders: blank text stays, as it is.
+      if (text !== "") nodes.push(text);
     }
   }
   return { meta, fontFaces: [...faces].toSorted(), nodes };
