@@ -488,7 +488,7 @@ async function writeQuickly(dir: string, name: string, html: string): Promise<vo
 /**
  * Renders ours against the committed and the captured references of what drifted, with
  * compare.ts --references, and returns what moves (pixelChanges). Both sides go under `work`
- * (pixelSides); fixtures/ is only read. compare.ts runs in slices of SLICE references, each tried
+ * (pixelSides), rendered at the same time; fixtures/ is only read. compare.ts runs in slices of SLICE references, each tried
  * twice, so one browser crash costs a slice rather than the run. A drifted reference that either
  * side left out counts as moved. Needs the playground at `base`.
  */
@@ -508,7 +508,8 @@ export async function checkPixels(options: {
   }
   const sides = pixelSides(drifted, committed, captured);
   const results: Record<keyof typeof sides, Result[]> = { committed: [], captured: [] };
-  for (const side of ["committed", "captured"] as const) {
+  // The two sides render at once, in a browser each: the check takes about half as long.
+  const renderSide = async (side: keyof typeof sides) => {
     const dir = join(work, side);
     await rm(dir, { recursive: true, force: true });
     for (const [name, html] of sides[side]) await writeQuickly(join(dir, "references"), name, html);
@@ -541,7 +542,8 @@ export async function checkPixels(options: {
       }
       results[side].push(...sliceResults);
     }
-  }
+  };
+  await Promise.all([renderSide("committed"), renderSide("captured")]);
   return pixelResults(drifted, results.committed, results.captured);
 }
 
