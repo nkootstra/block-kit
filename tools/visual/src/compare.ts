@@ -5,6 +5,7 @@
  *   bun tools/visual/src/compare.ts [fixture-prefix...] [--base=http://localhost:5180]
  *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>] [--allow-increase]]
  *     [--update-baseline[=lower]] [--scale=2] [--shard=<index>/<count>]
+ *     [--references=<dir>] [--out=<dir>]
  *
  * A reference named `<fixture>@<state>` was captured after interacting with Slack's preview (a plan
  * expanded, a table sorted, a select opened); states.ts replays the same interaction on our
@@ -13,8 +14,13 @@
  * and the popover together, cropped to one box relative to the message on both sides (layout.ts);
  * one with a dialog (`@confirm`, `@dialog`) compares the dialog on its own.
  *
- * Writes reference/actual/diff/compare PNGs to test-results/visual/, plus report.json and
- * index.html on a full (unfiltered) run.
+ * Writes reference/actual/diff/compare PNGs to test-results/visual/ (or `--out`), plus report.json
+ * and index.html on a full (unfiltered) run or with `--out`.
+ *
+ * --references reads the references from another directory laid out like fixtures/, such as the
+ * captures drift.ts --pixels writes there, and compares only those; payloads, probes and
+ * baselines still come from fixtures/. It can't be combined with --check or --update-baseline,
+ * whose baselines record the committed references.
  *
  * --update-baseline records each fixture's mismatch in fixtures/visual-baseline.<platform>.json;
  * --update-baseline=lower only adds new fixtures and lowers the ones that improved beyond the
@@ -102,9 +108,12 @@ import { FIXTURES, ROOT } from "./paths";
 import { FontPools } from "./fontFaces";
 import { listReferenceNames, readReference, referenceExists } from "./referenceFile";
 
-const OUT = join(ROOT, "test-results/visual");
-
 const args = process.argv.slice(2);
+const outArg = option(args, "out");
+const OUT = outArg ? resolve(outArg) : join(ROOT, "test-results/visual");
+const referencesArg = option(args, "references");
+/** Where the references come from: fixtures/, or the directory `--references` names. */
+const REFERENCES = referencesArg ? resolve(referencesArg) : FIXTURES;
 const base = option(args, "base") ?? PLAYGROUND;
 const prefixes = positional(args);
 const check = args.includes("--check");
@@ -115,6 +124,11 @@ const scale = numberOption(args, "scale", 1);
 if (scale !== 1 && (check || updateBaseline)) {
   throw new Error(
     "--scale renders at a different size than the baselines; drop --check/--update-baseline",
+  );
+}
+if (referencesArg && (check || updateBaseline)) {
+  throw new Error(
+    "--references compares other references than the baselines record; drop --check/--update-baseline",
   );
 }
 const shardSpec = option(args, "shard");
@@ -159,7 +173,7 @@ const UNDIMMED_DIALOGS =
   ".sbk-select-dialog__overlay{background:none!important}.sbk-confirm__overlay::before,.sbk-chart-table-layer::before{content:none!important}";
 
 const names = shard(
-  (await referenceNames(FIXTURES)).filter(
+  (await referenceNames(REFERENCES)).filter(
     (name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)),
   ),
   shardSpec,
@@ -399,6 +413,11 @@ const fontPools = new FontPools();
 for (const referenceName of await listReferenceNames(FIXTURES)) {
   fontPools.add(await readReference(FIXTURES, referenceName));
 }
+if (REFERENCES !== FIXTURES) {
+  for (const referenceName of await listReferenceNames(REFERENCES)) {
+    fontPools.add(await readReference(REFERENCES, referenceName));
+  }
+}
 
 const results: Result[] = [];
 const sharedPage = await context.newPage();
@@ -438,7 +457,7 @@ const listedRows = () =>
   });
 
 for (const name of names) {
-  const html = await readReference(FIXTURES, name);
+  const html = await readReference(REFERENCES, name);
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
   const icon = html.match(
     /<img[^>]*class="(?:p-bkb_preview__app_icon|p-bkb_preview_modal__title_icon)"[^>]*src="([^"]+)"/,
@@ -533,9 +552,9 @@ for (const name of names) {
   if (
     listed.length === 0 &&
     parsed.interaction === "pick" &&
-    (await referenceExists(FIXTURES, openSibling))
+    (await referenceExists(REFERENCES, openSibling))
   ) {
-    const openHtml = await readReference(FIXTURES, openSibling);
+    const openHtml = await readReference(REFERENCES, openSibling);
     if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
       const listPage = await context.newPage();
       await listPage.setContent(openHtml);
@@ -664,8 +683,10 @@ for (const name of names) {
 
 await browser.close();
 
-// Filtered runs are for iterating on a few fixtures; only a full run rewrites the report.
-if (prefixes.length === 0) {
+// Filtered runs are for iterating on a few fixtures; only a full run rewrites the report, unless
+// it goes to a directory of its own.
+if (prefixes.length === 0 || outArg) {
+  await mkdir(OUT, { recursive: true });
   await writeFile(join(OUT, "report.json"), JSON.stringify(results, null, 2));
   await writeFile(join(OUT, "index.html"), report(results));
 }
@@ -675,7 +696,7 @@ const unscored = results.length - scored.length;
 console.log(
   `\n${results.length} fixtures, mean mismatch ${(mean * 100).toFixed(2)}%${unscored > 0 ? ` (${unscored} not scored)` : ""}`,
 );
-if (prefixes.length === 0) console.log(`report: ${join(OUT, "index.html")}`);
+if (prefixes.length === 0 || outArg) console.log(`report: ${join(OUT, "index.html")}`);
 
 const readBaseline = async (file: string): Promise<Baseline> =>
   existsSync(file) ? await Bun.file(file).json() : {};

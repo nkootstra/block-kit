@@ -39,6 +39,11 @@ bun run compare
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
   result for every reference, so a missing slice can't drop fixtures from the baselines.
   `--platform=linux` picks the baselines to write when the slices ran on another platform.
+- `--references=<dir>` compares the references in another directory laid out like `fixtures/`
+  (only those; payloads and probes still come from `fixtures/`), and `--out=<dir>` writes the
+  images, `report.json` and `index.html` there instead of `test-results/visual/`, filtered or not.
+  `drift.ts --pixels` uses both. `--references` can't be combined with `--check` or
+  `--update-baseline`, whose baselines record the committed references.
 
 Open `test-results/visual/index.html` for side-by-side reference / ours / diff images.
 
@@ -856,13 +861,40 @@ every reference against what it renders today:
    (or `bun run drift` from `tools/visual`, or the file piped to stdin). It normalizes and redacts
    each reference exactly as `import.ts` does, writes nothing to `fixtures/`, and reports each one
    as unchanged, `drifted` (with how many nodes differ, the first difference, such as
-   `<div.p-bkb_preview__content> style padding-top: 8px -> 10px`, and the meta measurements that
-   moved), `new` (nothing committed under that name), or captured from another payload than the
-   lock records: a fixture change or an old bundle, not Builder drift. Committed references the
-   capture left out are listed too; `--prefix=<prefix>` limits that list to what was bundled.
-   The capture time is ignored. It exits 1 when anything drifted or was captured from another
-   payload; `--exit-zero` always exits 0. `--report` writes the list as Markdown, ready to be an
-   issue's body; it holds only redacted HTML, but read it before posting.
+   `<div.p-bkb_preview__content> style padding-top: 8px -> 10px`, the font families and weights
+   gained or lost, and the meta measurements that moved), `new` (nothing committed under that
+   name), or captured from another payload than the lock records: a fixture change or an old
+   bundle, not Builder drift. Committed references the capture left out are listed too;
+   `--prefix=<prefix>` limits that list to what was bundled. It exits 1 when anything drifted or
+   was captured from another payload; `--exit-zero` always exits 0. `--report` writes the list as
+   Markdown, ready to be an issue's body; it holds only redacted HTML, but read it before posting.
+
+   It compares what can change pixels ([`src/rendering.ts`](src/rendering.ts)) and leaves out what
+   changes from one capture to the next without moving one: the capture time, generated ids
+   (React's `_r_<n>_`, UUIDs, counters such as `sk-tooltip-20`, `time-picker-1` and echarts'
+   `zr0-c0` in ids and in what points at them, echarts' instance id), the Builder's hashed marker
+   attributes (`data-y1a="true"`), attribute and class order, font file names (only the set of
+   families and weights counts, with Lato's generation: compare.ts gives each reference the
+   pooled faces of its own generation, so Lato 2 swapped for Lato 3 still counts) and `data-ref`
+   numbers (a ref counts as its target's name, or its element and
+   occurrence, so one element more or less doesn't renumber the rest). A reference that differs
+   only in those counts as unchanged, so the capture runner's `--import` leaves it with its
+   committed markup and capture day.
+
+   `--pixels` goes on to the pixels, with the playground running: it renders ours against the
+   committed and the captured reference of everything that drifted (and of the `@open` reference
+   each drifted `@pick` reads its list from), with compare.ts `--references`. It keeps as
+   `drifted` only the references whose mismatch moves more than 0.1 point either way, that gain a
+   text-run finding, or that fail to render on either side. The rest are drifted in markup only:
+   counted on stdout and listed in `--report`, and the exit code leaves them out. It renders about
+   a second a reference, in slices of 200. A slice gets a second try when compare.ts fails or
+   records a reference it couldn't render, as it does when the browser or the playground goes
+   away; a reference that still can't be compared stays drifted, and drift.ts says so and exits 2,
+   also with `--exit-zero`. It writes the references and both comparisons under `--work=<dir>`
+   (`test-results/drift/`), in `committed/` and `captured/`, never in `fixtures/`; `--base`
+   points it at another playground. The capture runner's own drift check doesn't render, so run
+   `drift.ts --pixels` on the file it writes to see what moves before `--import`.
+
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the
    comparison, and open a pull request.

@@ -2,8 +2,27 @@ import { describe, expect, it } from "bun:test";
 import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { compareCapture, describeChanges, formatMarkdown } from "./drift";
-import { hashPayload, type Lock, LOCK, readReferences, sha256 } from "./lock";
+import type { Result } from "./baseline";
+import {
+  compareCapture,
+  type DriftReport,
+  describeChanges,
+  formatMarkdown,
+  formatText,
+  pixelChanges,
+  pixelResults,
+  pixelSides,
+  withPixels,
+} from "./drift";
+import {
+  hashPayload,
+  type Lock,
+  LOCK,
+  readLock,
+  readPayloads,
+  readReferences,
+  sha256,
+} from "./lock";
 import { normalize } from "./normalize";
 import { parseCaptureFile } from "./recordings";
 import { FIXTURES } from "./paths";
@@ -95,6 +114,175 @@ describe("compareCapture", () => {
   });
 });
 
+/**
+ * The reference as snapshot.js numbers it when the element with `data-ref="<ref>"` no longer gets
+ * one: every later ref, in the markup, the meta and the pseudo-element rules, is one lower.
+ */
+function dropRef(html: string, ref: number): string {
+  const lower = (n: string) => String(Number(n) > ref ? Number(n) - 1 : n);
+  const [, json] = /<script[^>]*id="sbk-reference-meta"[^>]*>([\s\S]*?)<\/script>/.exec(html)!;
+  const meta = JSON.parse(json!);
+  const rekey = (o: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(o).map(([k, v]) => [lower(k), v]));
+  meta.motion = rekey(meta.motion);
+  if (meta.stateStyles) meta.stateStyles = rekey(meta.stateStyles);
+  meta.targets = Object.fromEntries(
+    Object.entries(meta.targets as Record<string, string>).map(([k, v]) => [k, lower(v)]),
+  );
+  return html
+    .replace(json!, JSON.stringify(meta))
+    .replace(new RegExp(` data-ref="${ref}"`), "")
+    .replace(/data-ref="(\d+)"/g, (_, n: string) => `data-ref="${lower(n)}"`);
+}
+
+// Committed references with what the Builder changed between two captures of the same rendering
+// (the 2026-12-13 and 2026-12-17 captures): none of it moves a pixel.
+describe("compareCapture with committed references", async () => {
+  const [realLock, realReferences, realPayloads] = await Promise.all([
+    readLock(),
+    readReferences(),
+    readPayloads(),
+  ]);
+  const reference = (name: string) => realReferences.get(name)!;
+  const check = (name: string, html: string) =>
+    compareCapture({
+      capture: parseCaptureFile({ references: { [name]: html }, actions: {}, behaviour: {} }),
+      lock: realLock,
+      references: realReferences,
+      payloads: realPayloads,
+      redactions: {},
+    });
+
+  it("counts a capture whose only changes are React ids, hashed attribute names and attribute order as unchanged", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name)
+      .replaceAll('"block_kit_builder-actionId', '"_r_0_-block_kit_builder-actionId')
+      .replaceAll(" data-y1a=", " data-c13=")
+      .replace(/(<input [^>]*?)( aria-required="true")([^>]*?)( data-qa="[^"]*")/, "$1$4$3$2");
+    expect(html).not.toBe(reference(name));
+    expect(check(name, html).unchanged).toEqual([name]);
+  });
+
+  it("counts a capture whose font files were rebuilt under another hash as unchanged", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name)
+      .replace("lato-regular-ef8e44a.woff2", "lato-regular-0d1e2f3.woff2")
+      .replace("slack-icons-v2-05e8fec.woff2", "slack-icons-v2-9a8b7c6.woff2");
+    expect(html).not.toBe(reference(name));
+    expect(check(name, html).unchanged).toEqual([name]);
+  });
+
+  it("reports a capture on another Lato generation, which compare.ts renders with other files", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name).replace(
+      "lato-regular-ef8e44a.woff2",
+      "lato-3-lato-regular-e68cf62.woff2",
+    );
+    expect(check(name, html).drifted.map((d) => d.changes)).toEqual([
+      ["font faces: + Slack-Lato 400 (Lato 3), - Slack-Lato 400 (Lato 2)"],
+    ]);
+  });
+
+  it("reports a font weight the capture gained, by family and weight", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name).replace(
+      "@font-face {",
+      '@font-face { font-family: Slack-Lato; font-weight: 300; font-style: normal; src: url("https://a.slack-edge.com/lato-light-0000000.woff2") format("woff2"); }\n@font-face {',
+    );
+    const report = check(name, html);
+    expect(report.drifted.map((d) => d.changes)).toEqual([
+      ["font faces: + Slack-Lato 300 (Lato 2)"],
+    ]);
+  });
+
+  it("counts a capture that numbers its data-refs differently as unchanged", () => {
+    const name = "catalog/actions/all-selects";
+    // The actions block's wrapper had a ref that no meta entry or rule names (the Builder's own
+    // motion, which snapshot.js leaves out now); without it, every later ref is one lower.
+    const html = dropRef(reference(name), 3);
+    expect(html).toContain('"field-1":"3"');
+    expect(check(name, html).unchanged).toEqual([name]);
+  });
+
+  it("counts a capture with other generated ids and reordered classes as unchanged", () => {
+    const charts = "catalog/data-visualization/area-multi-series";
+    const chart = reference(charts)
+      .replace(/_echarts_instance_="ec_\d+"/, '_echarts_instance_="ec_1797519224624"')
+      .replaceAll("zr0-c", "zr12-c");
+    expect(check(charts, chart).unchanged).toEqual([charts]);
+
+    const tooltip = "catalog/agents/message-feedback@focus-feedback-1";
+    const described = reference(tooltip).replace(/sk-tooltip-\d+/, "sk-tooltip-269");
+    expect(check(tooltip, described).unchanged).toEqual([tooltip]);
+
+    const open = "catalog/actions/all-selects@open";
+    const reordered = reference(open)
+      .replace(/aria-owns="[0-9a-f-]{36}"/, 'aria-owns="3a1bcc5e-3bdb-4681-8119-a60ea98a8bbf"')
+      .replace(
+        'class="ReactVirtualized__Grid ReactVirtualized__List c-select_options_list__virtual_list"',
+        'class="c-select_options_list__virtual_list ReactVirtualized__List ReactVirtualized__Grid"',
+      );
+    expect(check(open, reordered).unchanged).toEqual([open]);
+  });
+
+  it("reports a space gained or lost between inline elements", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name).replace("</span> <span", "</span><span");
+    expect(html).not.toBe(reference(name));
+    expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
+  });
+
+  it("reports a measurement the meta records", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name).replace('"rects":[{', '"rects":[{"moved":1,');
+    expect(check(name, html).drifted.map((d) => d.changes)).toEqual([["meta: rects"]]);
+  });
+
+  it("reports an element that closes later, around the space after it", () => {
+    const name = "catalog/actions/all-selects";
+    // The timestamp's span ends after the space that follows it: the same elements and text,
+    // nested differently.
+    const before = reference(name);
+    const at = before.indexOf("</span></span> </div>");
+    const html = `${before.slice(0, at)}</span> </span></div>${before.slice(at + 21)}`;
+    expect(at).toBeGreaterThan(0);
+    expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
+  });
+
+  it("reports a target and its placeholder rule moving to another element", () => {
+    const name = "catalog/actions/all-selects";
+    // field-1 is the first select's input, data-ref 4; its wrapper is the element around it.
+    const html = reference(name)
+      .replace(/(<input [^>]*?) data-ref="4"/, "$1")
+      .replace(
+        /(<div [^>]*data-qa="block_kit_builder-actionId-0-bKo12-wrapper")/,
+        '$1 data-ref="4"',
+      );
+    expect(html).not.toBe(reference(name));
+    expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
+  });
+
+  it("still reports what moves pixels: Lato 3's wider app name", () => {
+    const name = "catalog/actions/all-selects";
+    const html = dropRef(
+      reference(name)
+        .replaceAll('"block_kit_builder-actionId', '"_r_0_-block_kit_builder-actionId')
+        .replace("flex-basis:61.859375px", "flex-basis:62.0625px"),
+      3,
+    );
+    expect(check(name, html).drifted).toEqual([
+      {
+        name,
+        captured: realLock[name]!.captured,
+        changes: [
+          "1 of 67 nodes differ",
+          "<span.p-bkb_preview__app_name> style flex-basis: 61.859375px -> 62.0625px",
+        ],
+      },
+    ]);
+  });
+});
+
 describe("describeChanges", () => {
   it("names changed text and meta fields", () => {
     const a =
@@ -106,6 +294,140 @@ describe("describeChanges", () => {
       'text "Hi" -> "Hey"',
       "meta: height",
     ]);
+  });
+});
+
+const result = (name: string, percent: number, findings: string[] = []): Result => ({
+  name,
+  reference: { width: 500, height: 100 },
+  actual: { width: 500, height: 100 },
+  mismatch: percent * 500,
+  ratio: percent / 100,
+  text: { matched: 0, findings, differences: [], missing: [], extra: [], motion: [] },
+});
+
+describe("pixelChanges", () => {
+  it("lists a fixture whose mismatch moves more than 0.1 point either way", () => {
+    const moved = pixelChanges(
+      [result("a", 0.5), result("b", 0.5), result("c", 0.5), result("d", 0.5)],
+      [result("a", 0.6), result("b", 0.61), result("c", 0.39), result("d", 0.55)],
+    );
+    expect(moved).toEqual([
+      { name: "b", before: 0.5, after: 0.61, gained: [] },
+      { name: "c", before: 0.5, after: 0.39, gained: [] },
+    ]);
+  });
+
+  it("lists a fixture that gains text findings, not one that loses them", () => {
+    const moved = pixelChanges(
+      [result("a", 0.5, ["x|Hi|0"]), result("b", 0.5, ["x|Hi|0", "y|Hi|0"])],
+      [result("a", 0.5, ["x|Hi|0", "width|Hello|0"]), result("b", 0.5, ["x|Hi|0"])],
+    );
+    expect(moved).toEqual([{ name: "a", before: 0.5, after: 0.5, gained: ["width|Hello|0"] }]);
+  });
+
+  it("scores a submitted modal by its text alone", () => {
+    const name = "extra/modal/required@submit-errors";
+    expect(pixelChanges([result(name, 1)], [result(name, 9)])).toEqual([]);
+  });
+
+  // compare.ts records a fixture it couldn't render, with the playground gone, as an error and
+  // goes on: such a reference has no pixels to compare, so it can't count as markup only.
+  it("lists a fixture that fails to render on both sides", () => {
+    const failed = {
+      ...result("a", 100),
+      error: "Target page, context or browser has been closed",
+    };
+    expect(pixelChanges([failed], [failed])).toEqual([
+      { name: "a", before: 100, after: 100, gained: [], error: failed.error },
+    ]);
+  });
+
+  it("lists a fixture that renders on one side only", () => {
+    const failed = { ...result("a", 100), error: "timeout" };
+    expect(pixelChanges([result("a", 0.5)], [failed])).toEqual([
+      { name: "a", before: 0.5, after: 100, gained: [], error: "timeout" },
+    ]);
+  });
+});
+
+describe("withPixels", () => {
+  const report: DriftReport = {
+    unchanged: [],
+    drifted: [
+      { name: "demo/moved", captured: "2026-10-01", changes: ["meta: rects"] },
+      { name: "demo/still", captured: "2026-10-01", changes: ["meta: motion"] },
+    ],
+    payloadChanged: [],
+    new: [],
+    skipped: [],
+    notCaptured: [],
+  };
+  const checked = withPixels(report, [
+    { name: "demo/moved", before: 0.5, after: 0.75, gained: ["width|Hello|0"] },
+  ]);
+
+  it("lists only what moves pixels as drifted, and counts the rest", () => {
+    expect(formatText(checked)).toBe(
+      [
+        "drifted   demo/moved (captured 2026-10-01): 0.50% -> 0.75%, new text finding width|Hello|0",
+        "          meta: rects",
+        "0 unchanged, 1 drifted, 1 drifted in markup only, 0 captured from another payload, 0 new, 0 skipped, 0 not captured",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("says how many references weren't compared because one side failed to render", () => {
+    const failed = withPixels(report, [
+      { name: "demo/moved", before: 100, after: 100, gained: [], error: "not compared" },
+    ]);
+    expect(formatText(failed)).toContain(
+      "failed    1 drifted reference failed to render or wasn't compared: its pixels are unknown, so it counts as drifted",
+    );
+  });
+
+  it("puts what moves pixels on the issue's checklist", () => {
+    const markdown = formatMarkdown(checked);
+    expect(markdown).toContain(
+      "- [ ] `demo/moved` (captured 2026-10-01): 0.50% -> 0.75%, new text finding width|Hello|0; meta: rects",
+    );
+    expect(markdown).not.toContain("- [ ] `demo/still`");
+    expect(markdown).toContain("Drifted in markup only (1)");
+  });
+});
+
+describe("pixelResults", () => {
+  it("keeps a drifted reference that either comparison left out, and only drifted ones", () => {
+    const stored = [result("demo/a", 0.5), result("demo/b", 0.5), result("demo/open", 0.5)];
+    const fresh = [result("demo/a", 0.5), result("demo/open", 9)];
+    expect(pixelResults(["demo/a", "demo/b", "demo/c"], stored, fresh)).toEqual([
+      { name: "demo/b", before: 100, after: 100, gained: [], error: "not compared" },
+      { name: "demo/c", before: 100, after: 100, gained: [], error: "not compared" },
+    ]);
+  });
+});
+
+describe("pixelSides", () => {
+  it("gives each side the drifted references and the @open list a @pick reads", () => {
+    const stored = new Map([
+      ["demo/select@pick", "committed pick"],
+      ["demo/select@open", "committed open"],
+      ["demo/select@open+dark", "committed open dark"],
+      ["demo/section", "committed section"],
+    ]);
+    const fresh = new Map([["demo/select@pick", "captured pick"]]);
+    expect(pixelSides(["demo/select@pick"], stored, fresh)).toEqual({
+      committed: new Map([
+        ["demo/select@pick", "committed pick"],
+        ["demo/select@open", "committed open"],
+      ]),
+      // The capture left the list out: the committed one stands in for it on both sides.
+      captured: new Map([
+        ["demo/select@pick", "captured pick"],
+        ["demo/select@open", "committed open"],
+      ]),
+    });
   });
 });
 
