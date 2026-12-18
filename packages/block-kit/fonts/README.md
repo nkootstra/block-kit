@@ -24,8 +24,8 @@ comparison turns hinting off, `--font-render-hinting=none`, so it can't see this
 advances match either way, but without the glyph names the same text draws other pixels. With
 both, each file draws pixel for pixel like Slack's on both platforms.
 
-Sizes: each Latin file is about 47 KB (235 KB for the five), each Latin Extended file 86 to 95 KB
-(460 KB for the five). A page downloads a file only when a character in its range is drawn, so
+Sizes: each Latin file is 45.2 to 48.7 KB (236.1 KB for the five), each Latin Extended file 86.0 to
+95.1 KB (460.2 KB for the five). A page downloads a file only when a character in its range is drawn, so
 English text loads the Latin file of each style it uses and nothing else.
 
 ```sh
@@ -34,8 +34,17 @@ pyftsubset lato-3-lato-regular-e68cf62.woff2 \
   --layout-features='*' --glyph-names --flavor=woff2 --output-file=block-kit-text-latin-regular.woff2
 ```
 
-and the same with `--unicodes="U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"` for `block-kit-text-latin-ext-*`.
+The same command, with the output name to match, makes the other Latin files from the other four
+sources, and the same with `--unicodes="U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"` for `block-kit-text-latin-ext-*`.
 
 then the name records 1, 2, 3, 4 and 6 are set to "Block Kit Text" (fontTools). The ranges are
-Fontsource's `latin` and `latin-ext` ones (the Latin range also keeps U+2074, and `fonts.css` leaves U+0131, U+0152-0153 and U+2020 out of the Latin Extended faces, which Fontsource lists in both). The sources are `https://a.slack-edge.com/bv1-13-br/` plus the
-file names above.
+Fontsource's `latin` and `latin-ext` ones (the Latin range also keeps U+2074, and `fonts.css` leaves U+0131, U+0152-0153 and U+2020 out of the Latin Extended faces, which Fontsource lists in both). The sources are `https://a.slack-edge.com/bv1-13-br/` plus these file
+names:
+
+| Style       | Source file                             |
+| ----------- | --------------------------------------- |
+| regular     | `lato-3-lato-regular-e68cf62.woff2`     |
+| bold        | `lato-3-lato-bold-2277bd2.woff2`        |
+| black       | `lato-3-lato-black-9aeae44.woff2`       |
+| italic      | `lato-3-lato-italic-401849b.woff2`      |
+| italic-bold | `lato-3-lato-italic-bold-91b4e8b.woff2` |
