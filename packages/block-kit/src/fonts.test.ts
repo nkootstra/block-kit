@@ -104,7 +104,10 @@ const KNOWN_TAGS = [
   "Sill",
 ];
 
-/** A WOFF2 file's tables, decompressed, by tag (glyf and loca in their WOFF2 transform). */
+/**
+ * A WOFF2 file's tables, decompressed, by tag. A glyf or loca table in its WOFF2 transform is keyed
+ * "glyf transformed" or "loca transformed".
+ */
 function tables(file: string): Map<string, Buffer> {
   const woff = readFileSync(file);
   const count = woff.readUInt16BE(12);
@@ -131,7 +134,8 @@ function tables(file: string): Map<string, Buffer> {
     const original = base128();
     // glyf (10) and loca (11) are transformed unless their version bits say not; the others never.
     const transformed = index === 10 || index === 11 ? flags >> 6 !== 3 : flags >> 6 !== 0;
-    entries.push({ tag, length: transformed ? base128() : original });
+    const key = transformed && (index === 10 || index === 11) ? `${tag} transformed` : tag;
+    entries.push({ tag: key, length: transformed ? base128() : original });
   }
   const data = brotliDecompressSync(woff.subarray(at, at + compressed));
   const found = new Map<string, Buffer>();
@@ -233,6 +237,17 @@ describe("the font files", () => {
     expect(kept.filter(({ hinting, post }) => hinting.length !== 3 || post !== "20000")).toEqual(
       [],
     );
+  });
+
+  // Hinting tables with every glyph's program emptied would pass the test above and draw unhinted.
+  it("keep each glyph's hinting instructions, not only the hinting tables", () => {
+    const empty = files.filter((file) => {
+      const glyf = tables(join(fonts, file)).get("glyf transformed");
+      // The transformed glyf header: four uint16s, then seven uint32 stream sizes, the last of
+      // them the instruction stream's.
+      return !glyf || glyf.readUInt32BE(8 + 6 * 4) === 0;
+    });
+    expect(empty).toEqual([]);
   });
 });
 
