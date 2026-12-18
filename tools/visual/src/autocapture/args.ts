@@ -1,6 +1,6 @@
 /** The command line of `bun run capture` (main.ts). */
 import { join } from "node:path";
-import { numberOption, option, positional } from "../args";
+import { numberOption, option, PLAYGROUND, positional } from "../args";
 import { ROOT } from "../paths";
 
 export interface CaptureArgs {
@@ -28,11 +28,27 @@ export interface CaptureArgs {
   stallTimeout: number;
   /** How many times one item may stop and be resumed (after a reload) before the run gives up. */
   retries: number;
+  /**
+   * Check the drift in markup only (`--markup-only`), the report before the pixel check. By
+   * default drift.ts --pixels renders ours against both sides of every drifted reference, and
+   * only what moves pixels is listed as drifted and imported.
+   */
+  markupOnly: boolean;
+  /** The playground the pixel check renders ours with. */
+  base: string;
 }
 
 export const PROFILE = join(ROOT, "tools/visual/.auth/chromium");
-const FLAGS = ["--all", "--fresh", "--import", "--no-import", "--export", "--unattended"];
-const OPTIONS = ["profile", "sign-in-timeout", "retries", "stall-timeout"];
+const FLAGS = [
+  "--all",
+  "--fresh",
+  "--import",
+  "--no-import",
+  "--export",
+  "--unattended",
+  "--markup-only",
+];
+const OPTIONS = ["profile", "sign-in-timeout", "retries", "stall-timeout", "base"];
 
 export function parseCaptureArgs(args: string[]): CaptureArgs {
   for (const arg of args.filter((a) => a.startsWith("--"))) {
@@ -45,7 +61,12 @@ export function parseCaptureArgs(args: string[]): CaptureArgs {
   if (args.includes("--import") && args.includes("--no-import"))
     throw new Error("--import and --no-import: not both (no import is the default)");
   if (args.includes("--export")) {
-    const others = ["--all", "--fresh", "--import", "--unattended"].filter((f) => args.includes(f));
+    const others = [
+      ...["--all", "--fresh", "--import", "--unattended", "--markup-only"].filter((f) =>
+        args.includes(f),
+      ),
+      ...args.filter((a) => a.startsWith("--base=")),
+    ];
     if (prefixes.length > 0 || others.length > 0)
       throw new Error(
         `--export only writes the stored session: drop ${[...prefixes, ...others].join(", ")}`,
@@ -60,6 +81,8 @@ export function parseCaptureArgs(args: string[]): CaptureArgs {
       signInTimeout: numberOption(args, "sign-in-timeout", 15) * 60_000,
       stallTimeout: 0,
       retries: 0,
+      markupOnly: false,
+      base: PLAYGROUND,
     };
   }
   const all = args.includes("--all");
@@ -70,6 +93,10 @@ export function parseCaptureArgs(args: string[]): CaptureArgs {
   const retries = numberOption(args, "retries", 3);
   if (!Number.isInteger(retries) || retries < 0)
     throw new Error(`--retries=${retries}: expected 0 or more`);
+  const markupOnly = args.includes("--markup-only");
+  const base = option(args, "base");
+  if (markupOnly && base !== undefined)
+    throw new Error("--base renders ours for the pixel check: drop --markup-only or --base");
   return {
     prefixes,
     fresh: args.includes("--fresh"),
@@ -80,5 +107,7 @@ export function parseCaptureArgs(args: string[]): CaptureArgs {
     signInTimeout: numberOption(args, "sign-in-timeout", 15) * 60_000,
     stallTimeout: numberOption(args, "stall-timeout", 5) * 60_000,
     retries,
+    markupOnly,
+    base: base ?? PLAYGROUND,
   };
 }

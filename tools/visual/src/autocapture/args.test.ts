@@ -13,6 +13,8 @@ describe("parseCaptureArgs", () => {
       signInTimeout: 15 * 60_000,
       retries: 3,
       stallTimeout: 5 * 60_000,
+      markupOnly: false,
+      base: "http://localhost:5180",
     });
     expect(PROFILE).toEndWith("tools/visual/.auth/chromium");
   });
@@ -46,13 +48,32 @@ describe("parseCaptureArgs", () => {
     expect(() => parseCaptureArgs(["--all", "--import", "--no-import"])).toThrow("not both");
   });
 
+  it("checks pixels unless --markup-only asks for the markup report alone", () => {
+    expect(parseCaptureArgs(["--all"]).markupOnly).toBe(false);
+    expect(parseCaptureArgs(["--all", "--markup-only"]).markupOnly).toBe(true);
+    expect(parseCaptureArgs(["--all", "--base=http://localhost:5181"]).base).toBe(
+      "http://localhost:5181",
+    );
+    expect(() => parseCaptureArgs(["--all", "--markup-only", "--base=http://x"])).toThrow(
+      "--base renders ours for the pixel check: drop --markup-only or --base",
+    );
+  });
+
   it("--export takes no prefixes and nothing that captures", () => {
     expect(parseCaptureArgs(["--export"])).toMatchObject({
       export: true,
       prefixes: [],
     });
     expect(parseCaptureArgs(["--export", "--profile=/tmp/p"]).profile).toBe("/tmp/p");
-    for (const other of ["--all", "message/", "--fresh", "--import", "--unattended"])
+    for (const other of [
+      "--all",
+      "message/",
+      "--fresh",
+      "--import",
+      "--unattended",
+      "--markup-only",
+      "--base=http://localhost:5181",
+    ])
       expect(() => parseCaptureArgs(["--export", other])).toThrow("--export only writes");
   });
 

@@ -1,5 +1,6 @@
 /** What a capture run hands to drift.ts and import.ts. */
 import type { DriftReport } from "../drift";
+import { parseReferenceName } from "../names";
 import type { CaptureFile } from "../recordings";
 import type { Item } from "./items";
 
@@ -21,16 +22,44 @@ export function selectCaptured(output: CaptureFile, items: Item[]): CaptureFile 
 }
 
 /**
+ * The drifted references the pixel check couldn't compare (drift.ts --pixels gave up on rendering
+ * one side): their pixels are unknown, so they are listed and never imported.
+ */
+export const notCompared = (report: DriftReport): string[] =>
+  report.drifted.filter((d) => d.pixels?.error !== undefined).map((d) => d.name);
+
+/**
  * What import.ts should write: the references that drifted, are new or were captured from a
- * changed payload, and every recording. An unchanged reference is left out so it keeps the day it
- * was captured in the lock.
+ * changed payload, and every recording. After the pixel check `drifted` holds only what moves
+ * pixels; what drifted in markup only, and what couldn't be compared, is left out. An unchanged
+ * reference is left out so it keeps the day it was captured in the lock.
+ *
+ * A `@pick` goes with its fixture's captured `@open`, and an `@open` with its fixture's captured
+ * `@pick`s: compare.ts reads a pick's list from the `@open` only when both come from one capture
+ * run (sameCaptureRun.ts), and the pixel check judged the pick against the captured `@open`.
  */
 export function toImport(capture: CaptureFile, report: DriftReport): CaptureFile {
+  const unknown = new Set(notCompared(report));
   const keep = new Set([
-    ...report.drifted.map((d) => d.name),
+    ...report.drifted.map((d) => d.name).filter((name) => !unknown.has(name)),
     ...report.payloadChanged.map((p) => p.name),
     ...report.new,
   ]);
+  const captured = Object.keys(capture.references);
+  for (const name of keep) {
+    const { fixture, interaction } = parseReferenceName(name);
+    const partners =
+      interaction === "pick"
+        ? [`${fixture}@open`]
+        : name === `${fixture}@open`
+          ? captured.filter((n) => {
+              const other = parseReferenceName(n);
+              return other.fixture === fixture && other.interaction === "pick";
+            })
+          : [];
+    for (const partner of partners)
+      if (partner in capture.references && !unknown.has(partner)) keep.add(partner);
+  }
   return {
     ...capture,
     references: pick(capture.references, keep),

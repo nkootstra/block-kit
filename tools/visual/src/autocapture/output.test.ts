@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { DriftReport } from "../drift";
 import type { Behaviour } from "../probes";
-import { isEmpty, selectCaptured, toImport } from "./output";
+import { isEmpty, notCompared, selectCaptured, toImport } from "./output";
 
 const payload = { blocks: [] };
 const behaviour = {} as Behaviour;
@@ -73,5 +73,106 @@ describe("toImport", () => {
         ),
       ),
     ).toBe(true);
+  });
+});
+
+describe("toImport after the pixel check", () => {
+  const capture = {
+    references: { moved: "1", markup: "2", broken: "3", fresh: "4", same: "5" },
+    actions: {},
+    behaviour: {},
+  };
+  const report: DriftReport = {
+    unchanged: ["same"],
+    drifted: [
+      {
+        name: "moved",
+        captured: "2026-01-01",
+        changes: [],
+        pixels: { name: "moved", before: 0.5, after: 0.75, gained: [] },
+      },
+      {
+        name: "broken",
+        captured: "2026-01-01",
+        changes: [],
+        pixels: { name: "broken", before: 100, after: 100, gained: [], error: "not compared" },
+      },
+    ],
+    markupOnly: ["markup"],
+    payloadChanged: [],
+    new: ["fresh"],
+    skipped: [],
+    notCaptured: [],
+  };
+
+  it("imports what moves pixels and what is new, never what drifted in markup only", () => {
+    expect(Object.keys(toImport(capture, report).references).toSorted()).toEqual([
+      "fresh",
+      "moved",
+    ]);
+  });
+
+  it("leaves out and lists a reference the pixel check couldn't compare", () => {
+    expect(toImport(capture, report).references).not.toHaveProperty("broken");
+    expect(notCompared(report)).toEqual(["broken"]);
+  });
+
+  it("lists nothing as not compared when every drifted reference was", () => {
+    expect(notCompared({ ...report, drifted: report.drifted.slice(0, 1) })).toEqual([]);
+    expect(
+      notCompared({ ...report, drifted: [{ name: "m", captured: "x", changes: [] }] }),
+    ).toEqual([]);
+  });
+});
+
+const moved = (name: string) => ({
+  name,
+  captured: "2026-01-01",
+  changes: [],
+  pixels: { name, before: 0.5, after: 2, gained: [] },
+});
+
+describe("toImport keeps a @pick with the @open it reads its list from", () => {
+  const base: DriftReport = {
+    unchanged: [],
+    drifted: [],
+    payloadChanged: [],
+    new: [],
+    skipped: [],
+    notCaptured: [],
+  };
+  const capture = {
+    references: { "f@open": "o", "f@pick": "p", "f@pick+dark": "pd", "g@open": "go" },
+    actions: {},
+    behaviour: {},
+  };
+
+  it("imports the captured @open of a @pick that moved, and so the @open's other picks", () => {
+    const report = { ...base, drifted: [moved("f@pick+dark")], markupOnly: ["f@open", "f@pick"] };
+    expect(Object.keys(toImport(capture, report).references).toSorted()).toEqual([
+      "f@open",
+      "f@pick",
+      "f@pick+dark",
+    ]);
+  });
+
+  it("imports every captured @pick of an @open that moved", () => {
+    const report = { ...base, drifted: [moved("f@open")], markupOnly: ["f@pick"] };
+    expect(Object.keys(toImport(capture, report).references).toSorted()).toEqual([
+      "f@open",
+      "f@pick",
+      "f@pick+dark",
+    ]);
+  });
+
+  it("never imports a partner the pixel check couldn't compare", () => {
+    const report = {
+      ...base,
+      drifted: [
+        moved("f@pick"),
+        { ...moved("f@open"), pixels: { ...moved("f@open").pixels, error: "not compared" } },
+      ],
+    };
+    expect(Object.keys(toImport(capture, report).references)).toEqual(["f@pick"]);
   });
 });
