@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-18-lato-3",
+    date: "2026-12-18",
+    area: "text",
+    kind: "visual",
+    title: "Slack draws text in Lato 3",
+    description:
+      "Block Kit Builder sets text in Lato 3 instead of Lato 2, which draws some lines a fraction of a pixel wider, such as the app name's box growing from 61.86px to 62.06px.",
+    before: "Lato 2",
+    after: "Lato 3",
+    note: "References captured on 14 December 2026 still record Lato 2, and those captured from 16 December record Lato 3.",
+    prs: [pr(591), pr(597)],
+  },
+  {
     id: "2026-12-17-selection-dialog-hover-row",
     date: "2026-12-17",
     area: "multi-selects",
