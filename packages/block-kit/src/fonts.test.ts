@@ -37,10 +37,77 @@ const faces: Face[] = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map(([, body 
   range: expand(/unicode-range:\s*([^;]+);/.exec(body)?.[1] ?? ""),
 }));
 
-/** The strings of a WOFF2 file's name table, by name ID (the first record of each). */
-function nameRecords(file: string): Map<number, string> {
+/** WOFF2's known table tags, by the index its table directory stores instead of the tag. */
+const KNOWN_TAGS = [
+  "cmap",
+  "head",
+  "hhea",
+  "hmtx",
+  "maxp",
+  "name",
+  "OS/2",
+  "post",
+  "cvt ",
+  "fpgm",
+  "glyf",
+  "loca",
+  "prep",
+  "CFF ",
+  "VORG",
+  "EBDT",
+  "EBLC",
+  "gasp",
+  "hdmx",
+  "kern",
+  "LTSH",
+  "PCLT",
+  "VDMX",
+  "vhea",
+  "vmtx",
+  "BASE",
+  "GDEF",
+  "GPOS",
+  "GSUB",
+  "EBSC",
+  "JSTF",
+  "MATH",
+  "CBDT",
+  "CBLC",
+  "COLR",
+  "CPAL",
+  "SVG ",
+  "sbix",
+  "acnt",
+  "avar",
+  "bdat",
+  "bloc",
+  "bsln",
+  "cvar",
+  "fdsc",
+  "feat",
+  "fmtx",
+  "fvar",
+  "gvar",
+  "hsty",
+  "just",
+  "lcar",
+  "mort",
+  "morx",
+  "opbd",
+  "prop",
+  "trak",
+  "Zapf",
+  "Silf",
+  "Glat",
+  "Gloc",
+  "Feat",
+  "Sill",
+];
+
+/** A WOFF2 file's tables, decompressed, by tag (glyf and loca in their WOFF2 transform). */
+function tables(file: string): Map<string, Buffer> {
   const woff = readFileSync(file);
-  const tables = woff.readUInt16BE(12);
+  const count = woff.readUInt16BE(12);
   const compressed = woff.readUInt32BE(20);
   let at = 48;
   const base128 = () => {
@@ -51,42 +118,48 @@ function nameRecords(file: string): Map<number, string> {
       if (!(byte & 0x80)) return value;
     }
   };
-  // The table directory lists each table's length in the decompressed stream; `name` is tag 5.
-  const lengths: { tag: number; length: number }[] = [];
-  for (let i = 0; i < tables; i++) {
+  // The table directory lists each table's length in the decompressed stream, in stream order.
+  const entries: { tag: string; length: number }[] = [];
+  for (let i = 0; i < count; i++) {
     const flags = woff[at++]!;
-    const tag = flags & 0x3f;
-    if (tag === 0x3f) at += 4;
+    const index = flags & 0x3f;
+    let tag = KNOWN_TAGS[index] ?? "";
+    if (index === 0x3f) {
+      tag = woff.toString("latin1", at, at + 4);
+      at += 4;
+    }
     const original = base128();
     // glyf (10) and loca (11) are transformed unless their version bits say not; the others never.
-    const transformed = tag === 10 || tag === 11 ? flags >> 6 !== 3 : flags >> 6 !== 0;
-    lengths.push({ tag, length: transformed ? base128() : original });
+    const transformed = index === 10 || index === 11 ? flags >> 6 !== 3 : flags >> 6 !== 0;
+    entries.push({ tag, length: transformed ? base128() : original });
   }
   const data = brotliDecompressSync(woff.subarray(at, at + compressed));
+  const found = new Map<string, Buffer>();
   let start = 0;
-  for (const { tag, length } of lengths) {
-    if (tag === 5) {
-      const table = data.subarray(start, start + length);
-      const count = table.readUInt16BE(2);
-      const strings = table.readUInt16BE(4);
-      const found = new Map<number, string>();
-      for (let i = 0; i < count; i++) {
-        const [platform, , , id, size, offset] = [0, 2, 4, 6, 8, 10].map((o) =>
-          table.readUInt16BE(6 + i * 12 + o),
-        );
-        const raw = table.subarray(strings + offset!, strings + offset! + size!);
-        if (!found.has(id!)) {
-          found.set(
-            id!,
-            platform === 3 ? raw.swap16().toString("utf16le") : raw.toString("latin1"),
-          );
-        }
-      }
-      return found;
-    }
+  for (const { tag, length } of entries) {
+    found.set(tag, data.subarray(start, start + length));
     start += length;
   }
-  throw new Error(`${file} has no name table`);
+  return found;
+}
+
+/** The strings of a WOFF2 file's name table, by name ID (the first record of each). */
+function nameRecords(file: string): Map<number, string> {
+  const table = tables(file).get("name");
+  if (!table) throw new Error(`${file} has no name table`);
+  const count = table.readUInt16BE(2);
+  const strings = table.readUInt16BE(4);
+  const found = new Map<number, string>();
+  for (let i = 0; i < count; i++) {
+    const [platform, , , id, size, offset] = [0, 2, 4, 6, 8, 10].map((o) =>
+      table.readUInt16BE(6 + i * 12 + o),
+    );
+    const raw = table.subarray(strings + offset!, strings + offset! + size!);
+    if (!found.has(id!)) {
+      found.set(id!, platform === 3 ? raw.swap16().toString("utf16le") : raw.toString("latin1"));
+    }
+  }
+  return found;
 }
 
 const each = (part: string) =>
@@ -144,6 +217,22 @@ describe("the font files", () => {
     });
     expect(named.filter(({ reserved }) => reserved.length > 0)).toEqual([]);
     expect(named.filter(({ family }) => family !== "Block Kit Text")).toEqual([]);
+  });
+
+  // Chromium draws a file without them differently from Slack's: on Linux its text measures wider
+  // (the hinted advances round differently), on macOS its glyphs land on other subpixels.
+  it("keep the TrueType hinting and the glyph names of Slack's files", () => {
+    const kept = files.map((file) => {
+      const found = tables(join(fonts, file));
+      return {
+        file,
+        hinting: ["fpgm", "prep", "cvt "].filter((tag) => found.has(tag)),
+        post: found.get("post")?.readUInt32BE(0).toString(16),
+      };
+    });
+    expect(kept.filter(({ hinting, post }) => hinting.length !== 3 || post !== "20000")).toEqual(
+      [],
+    );
   });
 });
 
