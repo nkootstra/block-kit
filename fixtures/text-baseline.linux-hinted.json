@@ -1,0 +1,4229 @@
+{
+  "catalog/actions/all-selects": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@focus-field-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@focus-field-3+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@hover-field-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@hover-field-2": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@hover-field-2+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@hover-field-3+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@open+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/all-selects@pick+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/button@hover-button-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/checkboxes": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|this is mrkdwn|0",
+    "missing|text|0",
+    "missing|this is mrkdwn|1",
+    "missing|text|1",
+    "missing|this is mrkdwn|2",
+    "missing|text|2",
+    "missing|this is mrkdwn|3",
+    "missing|text|3",
+    "missing|this is mrkdwn|4",
+    "missing|text|4",
+    "missing|this is mrkdwn|5",
+    "missing|text|5",
+    "extra|Your App|0",
+    "extra|this is mrkdwn text|0",
+    "extra|this is mrkdwn text|1",
+    "extra|this is mrkdwn text|2",
+    "extra|this is mrkdwn text|3",
+    "extra|this is mrkdwn text|4",
+    "extra|this is mrkdwn text|5"
+  ],
+  "catalog/actions/checkboxes@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|this is mrkdwn|0",
+    "missing|text|0",
+    "missing|this is mrkdwn|1",
+    "missing|text|1",
+    "missing|this is mrkdwn|2",
+    "missing|text|2",
+    "missing|this is mrkdwn|3",
+    "missing|text|3",
+    "missing|this is mrkdwn|4",
+    "missing|text|4",
+    "missing|this is mrkdwn|5",
+    "missing|text|5",
+    "extra|Your App|0",
+    "extra|this is mrkdwn text|0",
+    "extra|this is mrkdwn text|1",
+    "extra|this is mrkdwn text|2",
+    "extra|this is mrkdwn text|3",
+    "extra|this is mrkdwn text|4",
+    "extra|this is mrkdwn text|5"
+  ],
+  "catalog/actions/datepickers": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/datepickers@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/datepickers@focus-field-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/datepickers@hover-field-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/datepickers@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/datepickers@open+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/datepickers@pick+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/filtered-conversations-select@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/radio-buttons": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/radio-buttons@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/radio-buttons@pick+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/selects-with-initial-options@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/selects-with-initial-options@pick": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/selects-with-initial-options@pick+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/timepicker@focus-field-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/timepicker@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/actions/timepicker@pick+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/agents/message-feedback@focus-feedback-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/agents/message-feedback@focus-icon-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Remov|0",
+    "missing|e|0",
+    "extra|Your App|0",
+    "extra|Remove|0"
+  ],
+  "catalog/agents/message-feedback@hover-feedback-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/agents/message-feedback@hover-icon-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Remov|0",
+    "missing|e|0",
+    "extra|Your App|0",
+    "extra|Remove|0"
+  ],
+  "catalog/agents/plan-error": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/agents/plan-error@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/agents/plan-error@expanded+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Summarize|0",
+    "missing|results|0",
+    "missing|Post|0",
+    "missing|summary|0",
+    "extra|Your App|0",
+    "extra|Summarize results|0",
+    "extra|Post summary|0"
+  ],
+  "catalog/agents/plan-error@hover-pill-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/agents/plan@expanded": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Display structured workflow|0",
+    "missing|progress|0",
+    "extra|Your App|0",
+    "extra|Display structured workflow progress|0"
+  ],
+  "catalog/agents/plan@expanded-focus-tab-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Display structured workflow|0",
+    "missing|progress|0",
+    "extra|Your App|0",
+    "extra|Display structured workflow progress|0"
+  ],
+  "catalog/agents/plan@expanded-focus-tab-3+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Display structured workflow|0",
+    "missing|progress|0",
+    "extra|Your App|0",
+    "extra|Display structured workflow progress|0"
+  ],
+  "catalog/agents/plan@expanded-hover-source-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Display structured workflow|0",
+    "missing|progress|0",
+    "extra|Your App|0",
+    "extra|Display structured workflow progress|0"
+  ],
+  "catalog/agents/plan@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/agents/task-card-statuses@expanded+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Task that is in|0",
+    "missing|Task that is|0",
+    "missing|Task that is|1",
+    "extra|Your App|0",
+    "extra|Task that is in progress|0",
+    "extra|Task that is complete|0",
+    "extra|Task that is error|0"
+  ],
+  "catalog/agents/task-card-statuses@focus-pill-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Task that is in|0",
+    "missing|Task that is|0",
+    "missing|Task that is|1",
+    "extra|Your App|0",
+    "extra|Task that is in progress|0",
+    "extra|Task that is complete|0",
+    "extra|Task that is error|0"
+  ],
+  "catalog/agents/task-card-statuses@hover-pill-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Task that is in|0",
+    "missing|Task that is|0",
+    "missing|Task that is|1",
+    "extra|Your App|0",
+    "extra|Task that is in progress|0",
+    "extra|Task that is complete|0",
+    "extra|Task that is error|0"
+  ],
+  "catalog/agents/task-card-statuses@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Task that is in|0",
+    "missing|Task that is|0",
+    "missing|Task that is|1",
+    "extra|Your App|0",
+    "extra|Task that is in progress|0",
+    "extra|Task that is complete|0",
+    "extra|Task that is error|0"
+  ],
+  "catalog/agents/task-card@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/callout/callout": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/callout/callout@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/callout/callout@hidden+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-content-only": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-content-only@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-header-only": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-header-only@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-image-and-text@hover-link-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Link|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|http://google.co|0",
+    "extra|Your App|0",
+    "extra|http://google.com|0"
+  ],
+  "catalog/card-and-carousel/card-image-only": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-image-only@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-with-slack-icon@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-with-subtext@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-without-icon": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-without-icon@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card-without-image@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/card@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/carousel@focus-arrow-2+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/carousel@full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/carousel@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/card-and-carousel/carousel@scrolled+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/container/collapsible@focus-collapse-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/container/collapsible@hover-collapse-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/container/collapsible@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/container/data-entry-form@hover-input-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Cancel|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Titl|0",
+    "missing|e|0",
+    "missing|Priorit|0",
+    "missing|y|0",
+    "missing|Categor|0",
+    "missing|y|1",
+    "missing|Descriptio|0",
+    "missing|n|0",
+    "extra|Your App|0",
+    "extra|Title|0",
+    "extra|Priority|0",
+    "extra|Category|0",
+    "extra|Description|0"
+  ],
+  "catalog/container/data-entry-form@hover-input-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Cancel|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Titl|0",
+    "missing|e|0",
+    "missing|Priorit|0",
+    "missing|y|0",
+    "missing|Categor|0",
+    "missing|y|1",
+    "missing|Descriptio|0",
+    "missing|n|0",
+    "extra|Your App|0",
+    "extra|Title|0",
+    "extra|Priority|0",
+    "extra|Category|0",
+    "extra|Description|0"
+  ],
+  "catalog/container/data-entry-form@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Cancel|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Titl|0",
+    "missing|e|0",
+    "missing|Priorit|0",
+    "missing|y|0",
+    "missing|Categor|0",
+    "missing|y|1",
+    "missing|Descriptio|0",
+    "missing|n|0",
+    "extra|Your App|0",
+    "extra|Title|0",
+    "extra|Priority|0",
+    "extra|Category|0",
+    "extra|Description|0"
+  ],
+  "catalog/container/header-divider": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Last updated: May 14, 2026 at 3:42|0",
+    "missing|PM|0",
+    "extra|Your App|0",
+    "extra|Last updated: May 14, 2026 at 3:42 PM|0"
+  ],
+  "catalog/container/header-divider@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Last updated: May 14, 2026 at 3:42|0",
+    "missing|PM|0",
+    "extra|Your App|0",
+    "extra|Last updated: May 14, 2026 at 3:42 PM|0"
+  ],
+  "catalog/container/icon-plus-subtitle@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Last updated: May 14, 2026 at 3:42|0",
+    "missing|PM|0",
+    "extra|Your App|0",
+    "extra|Last updated: May 14, 2026 at 3:42 PM|0"
+  ],
+  "catalog/container/media-preview@hover-video-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Vide|0",
+    "missing|o|0",
+    "extra|Your App|0",
+    "extra|Video|0"
+  ],
+  "catalog/container/media-preview@hover-video-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Vide|0",
+    "missing|o|0",
+    "extra|Your App|0",
+    "extra|Video|0"
+  ],
+  "catalog/container/media-preview@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Vide|0",
+    "missing|o|0",
+    "extra|Your App|0",
+    "extra|Video|0"
+  ],
+  "catalog/container/with-callout": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/container/with-callout@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/area-multi-series@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "y|U|0",
+    "y|s|0",
+    "y|e|0",
+    "y|r|0",
+    "y|s|1",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/area-multi-series@mobile+full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "y|U|0",
+    "y|s|0",
+    "y|e|0",
+    "y|r|0",
+    "y|s|1",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/area-single-series@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Concurrent users|0",
+    "y|U|0",
+    "y|s|0",
+    "y|e|0",
+    "y|r|0",
+    "y|s|1",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/area-single-series@scrolled-end+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Concurrent users|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/bar-multi-series": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "y|M|0",
+    "y|e|0",
+    "y|s|0",
+    "y|s|1",
+    "y|a|0",
+    "y|g|0",
+    "y|e|1",
+    "y|s|2",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/bar-multi-series@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "y|M|0",
+    "y|e|0",
+    "y|s|0",
+    "y|s|1",
+    "y|a|0",
+    "y|g|0",
+    "y|e|1",
+    "y|s|2",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/bar-negative-values@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/bar-negative-values@scrolled-end+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/line-multi-series@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "y|U|0",
+    "y|s|0",
+    "y|e|0",
+    "y|r|0",
+    "y|s|1",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/line-multi-series@scrolled-end+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/line-negative-values@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|D|0",
+    "y|e|0",
+    "y|l|0",
+    "y|t|0",
+    "y|a|0",
+    "y|(|0",
+    "y|$|0",
+    "y|)|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/line-negative-values@mobile+full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|D|0",
+    "y|e|0",
+    "y|l|0",
+    "y|t|0",
+    "y|a|0",
+    "y|(|0",
+    "y|$|0",
+    "y|)|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/line-single-series": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Active users|0",
+    "y|U|0",
+    "y|s|0",
+    "y|e|0",
+    "y|r|0",
+    "y|s|1",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/line-single-series@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Active users|0",
+    "y|U|0",
+    "y|s|0",
+    "y|e|0",
+    "y|r|0",
+    "y|s|1",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/pie-dominant-segment": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/pie-dominant-segment@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Mobile|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/pie-single-segment": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/data-visualization/pie-single-segment@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/image/no-title@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/image/title@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/input/datepicker@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/dispatches-actions": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/dispatches-actions@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/dispatches-custom-actions": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/dispatches-custom-actions@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/multi-static-select@hover-field-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Select|0",
+    "extra|Your App|0",
+    "extra|Label|0",
+    "extra|Select options|0"
+  ],
+  "catalog/input/multi-static-select@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Select|0",
+    "missing|options|0",
+    "extra|Your App|0",
+    "extra|Label|0",
+    "extra|Select options|0"
+  ],
+  "catalog/input/multi-users-select@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Select|0",
+    "missing|users|0",
+    "extra|Your App|0",
+    "extra|Label|0",
+    "extra|Select users|0"
+  ],
+  "catalog/input/multi-users-select@open+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|User Three|0",
+    "y|User Two|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Select|0",
+    "missing|users|0",
+    "missing|AGEN|0",
+    "missing|T|0",
+    "missing|AGEN|1",
+    "missing|T|1",
+    "extra|Your App|0",
+    "extra|Label|0",
+    "extra|Select users|0",
+    "extra|AGENT|0",
+    "extra|AGENT|1"
+  ],
+  "catalog/input/multi-users-select@pick": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/multiline-plain-text-input@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/radio-buttons@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/radio-buttons@pick": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/static-select@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/input/timepicker@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Your App|0",
+    "extra|Label|0"
+  ],
+  "catalog/markdown/code": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/markdown/code@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/markdown/headings-and-dividers@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/markdown/table@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/reference/fallback-canary": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Rendered via|0",
+    "x|the fallback|0",
+    "x|convention|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/reference/fallback-canary@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Rendered via|0",
+    "x|the fallback|0",
+    "x|convention|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/basic": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/basic@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/emoji": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/emoji@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/emoji@hover-emoji-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|:basketball:|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/italic@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/kitchen-sink@hover-copy-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/kitchen-sink@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/kitchen-sink@mobile+full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/rich-text/list@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/checkboxes": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|this is mrkdwn|0",
+    "missing|text|0",
+    "missing|this is mrkdwn|1",
+    "missing|text|1",
+    "missing|this is mrkdwn|2",
+    "missing|text|2",
+    "missing|this is mrkdwn|3",
+    "missing|text|3",
+    "missing|this is mrkdwn|4",
+    "missing|text|4",
+    "missing|this is mrkdwn|5",
+    "missing|text|5",
+    "extra|Your App|0",
+    "extra|this is mrkdwn text|0",
+    "extra|this is mrkdwn text|1",
+    "extra|this is mrkdwn text|2",
+    "extra|this is mrkdwn text|3",
+    "extra|this is mrkdwn text|4",
+    "extra|this is mrkdwn text|5"
+  ],
+  "catalog/section/checkboxes@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|this is mrkdwn|0",
+    "missing|text|0",
+    "missing|this is mrkdwn|1",
+    "missing|text|1",
+    "missing|this is mrkdwn|2",
+    "missing|text|2",
+    "missing|this is mrkdwn|3",
+    "missing|text|3",
+    "missing|this is mrkdwn|4",
+    "missing|text|4",
+    "missing|this is mrkdwn|5",
+    "missing|text|5",
+    "extra|Your App|0",
+    "extra|this is mrkdwn text|0",
+    "extra|this is mrkdwn text|1",
+    "extra|this is mrkdwn text|2",
+    "extra|this is mrkdwn text|3",
+    "extra|this is mrkdwn text|4",
+    "extra|this is mrkdwn text|5"
+  ],
+  "catalog/section/datepicker@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/image@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/link-button": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/link-button@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/markdown": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/markdown@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/multi-conversations-select@focus-field-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/multi-conversations-select@hover-field-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/multi-conversations-select@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/multi-conversations-select@pick+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/multi-static-select@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Select options|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/overflow@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/overflow@open+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/overflow@pick+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/radio-buttons": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/radio-buttons@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/slack-image@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/static-select@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/text-fields": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/text-fields@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/timepicker@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/users-select@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/section/users-select@pick+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/default": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/default@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/divider": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/divider@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/level-2": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/level-2@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/level-3@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/level-4@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/structure/markdown@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|has approved this|0",
+    "missing|message.|0",
+    "extra|Your App|0",
+    "extra|has approved this message.|0"
+  ],
+  "catalog/structure/plain-text@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Author: K A|0",
+    "missing|Applegate|0",
+    "extra|Your App|0",
+    "extra|Author: K A Applegate|0"
+  ],
+  "catalog/table/basic-data-table": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "missing|LogiFlow In|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0",
+    "extra|LogiFlow Inc.|0"
+  ],
+  "catalog/table/basic-data-table@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "missing|LogiFlow In|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0",
+    "extra|LogiFlow Inc.|0"
+  ],
+  "catalog/table/basic-data-table@expand-cell-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "missing|LogiFlow In|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0",
+    "extra|LogiFlow Inc.|0"
+  ],
+  "catalog/table/basic-data-table@focus-column-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "missing|LogiFlow In|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0",
+    "extra|LogiFlow Inc.|0"
+  ],
+  "catalog/table/basic-data-table@hover-cell-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "missing|LogiFlow In|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0",
+    "extra|LogiFlow Inc.|0"
+  ],
+  "catalog/table/basic-data-table@hover-column-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "missing|LogiFlow In|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0",
+    "extra|LogiFlow Inc.|0"
+  ],
+  "catalog/table/basic-data-table@scrolled-end+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "missing|LogiFlow In|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0",
+    "extra|LogiFlow Inc.|0"
+  ],
+  "catalog/table/basic-data-table@sort-asc+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|LogiFlow In|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|Qualificatio|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|LogiFlow Inc.|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|Qualification|0"
+  ],
+  "catalog/table/numeric-sort-data-table": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|10|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|1|0",
+    "missing|Brav|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Bravo|0",
+    "extra|100|0"
+  ],
+  "catalog/table/numeric-sort-data-table@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|10|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|1|0",
+    "missing|Brav|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Bravo|0",
+    "extra|100|0"
+  ],
+  "catalog/table/numeric-sort-data-table@sort-asc": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|10|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Brav|0",
+    "missing|1|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Bravo|0",
+    "extra|100|0"
+  ],
+  "catalog/table/paginated-data-table@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Stag|0",
+    "missing|Negotiatio|0",
+    "missing|Discover|0",
+    "missing|ShopCo Lt|0",
+    "missing|Closed Wo|0",
+    "missing|LogiFlow In|0",
+    "missing|Proposa|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Stage|0",
+    "extra|Negotiation|0",
+    "extra|Discovery|0",
+    "extra|ShopCo Ltd.|0",
+    "extra|Closed Won|0",
+    "extra|LogiFlow Inc.|0",
+    "extra|Proposal|0"
+  ],
+  "catalog/table/simple-table@full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "catalog/table/simple-table@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/button/accessory@click-button-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/button/accessory@click-button-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/button/accessory@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/button/actions@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/button/home": [],
+  "contexts/button/home@dark": [],
+  "contexts/channels_select/accessory@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/channels_select/actions@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/channels_select/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/channels_select/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/channels_select/modal-input@hover-submit-1+dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/channels_select/modal-input@open": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/checkboxes/accessory@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Your App|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/checkboxes/actions@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Your App|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/checkboxes/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Label|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/checkboxes/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Label|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/conversations_select/accessory@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/conversations_select/actions@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/conversations_select/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/conversations_select/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/conversations_select/modal-input@open": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/datepicker/accessory@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/datepicker/actions": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/datepicker/actions@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/datepicker/actions@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/datetimepicker/actions@hover-field-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/datetimepicker/actions@hover-field-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/datetimepicker/actions@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/datetimepicker/modal-input@focus-field-2": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/email_text_input/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/email_text_input/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/external_select/accessory@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/external_select/actions@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/external_select/home": [],
+  "contexts/external_select/home@dark": [],
+  "contexts/external_select/home@open": [],
+  "contexts/external_select/modal-input@open+dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/file_input/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/file_input/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/file_input/modal-input@focus-file-1+dark": [
+    "x|The people who can edit this|0",
+    "x|automation will also have|0",
+    "x|access to any files shared here|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": [
+    "x|Cancel|0",
+    "missing|Select|0",
+    "missing|items|0",
+    "extra|Select items|1"
+  ],
+  "contexts/multi_static_select/accessory@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/multi_static_select/accessory@open-focus-option-1+mobile": [
+    "x|Cancel|0",
+    "missing|Select|0",
+    "missing|items|0",
+    "extra|Select items|1"
+  ],
+  "contexts/multi_static_select/accessory@open-hover-option-1+dark": [
+    "x|Cancel|0",
+    "missing|Select|0",
+    "missing|items|0",
+    "extra|Select items|1"
+  ],
+  "contexts/multi_static_select/accessory@open-pick-option-1": [
+    "x|Cancel|0",
+    "missing|Option|0",
+    "extra|Option 1|0"
+  ],
+  "contexts/multi_static_select/accessory@open-pick-option-1+mobile+dark": [
+    "x|Cancel|0",
+    "missing|Option|0",
+    "extra|Option 1|0"
+  ],
+  "contexts/multi_static_select/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Select|0",
+    "missing|items|0",
+    "extra|Label|0",
+    "extra|Select items|0"
+  ],
+  "contexts/multi_static_select/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Select|0",
+    "missing|items|0",
+    "extra|Label|0",
+    "extra|Select items|0"
+  ],
+  "contexts/multi_static_select/modal-input@open": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Select|0",
+    "missing|items|0",
+    "extra|Label|0",
+    "extra|Select items|0"
+  ],
+  "contexts/multi_users_select/accessory": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/multi_users_select/accessory@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/multi_users_select/accessory@dialog": [
+    "x|Cancel|0",
+    "missing|Select|0",
+    "missing|users|0",
+    "extra|Select users|1"
+  ],
+  "contexts/multi_users_select/accessory@open": [
+    "x|Cancel|0",
+    "missing|Select|0",
+    "missing|users|0",
+    "extra|Select users|1"
+  ],
+  "contexts/multi_users_select/accessory@pick+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/multiline_plain_text_input/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/multiline_plain_text_input/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/number_input/modal-input@focus-input-1": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/overflow/accessory@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/overflow/actions": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/overflow/actions@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/overflow/actions@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/plain_text_input/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/plain_text_input/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/radio_buttons/accessory@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Your App|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/radio_buttons/actions@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Your App|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/radio_buttons/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Label|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/radio_buttons/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "extra|Label|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0"
+  ],
+  "contexts/rich_text_input/modal-input@hover-richtext-1": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/static_select/accessory": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/static_select/accessory@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/static_select/accessory@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/static_select/actions@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/static_select/home@open+dark": [],
+  "contexts/timepicker/accessory": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/timepicker/accessory@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/timepicker/accessory@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/timepicker/actions@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/timepicker/home@open+dark": [],
+  "contexts/url_text_input/modal-input@focus-input-1": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/users_select/accessory@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/users_select/actions@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "contexts/users_select/modal-input": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/users_select/modal-input@dark": [
+    "missing|Labe|0",
+    "missing|l|0",
+    "extra|Label|0"
+  ],
+  "contexts/users_select/modal-input@open": [
+    "y|User Three|0",
+    "y|User Two|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|AGEN|0",
+    "missing|T|0",
+    "missing|AGEN|1",
+    "missing|T|1",
+    "extra|Label|0",
+    "extra|AGENT|0",
+    "extra|AGENT|1"
+  ],
+  "extra/actions/more-elements@confirm-focus-tab-2+dark": [],
+  "extra/actions/more-elements@confirm-hover-confirm-1+dark": [],
+  "extra/actions/more-elements@confirm+dark": [],
+  "extra/actions/more-elements@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/actions/more-elements@pick": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/context-actions/feedback-row@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/actions/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|+ 20 more|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/alert/long-content": [],
+  "extra/fidelity/alert/long-content@dark": [],
+  "extra/fidelity/button/long-content": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/button/long-content@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/card/mixed@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Detail|0",
+    "extra|Your App|0",
+    "extra|Details|0"
+  ],
+  "extra/fidelity/carousel/many-items@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/carousel/many-items@mobile+full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Action Button|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/channels-select/long-content@confirm+dark": [],
+  "extra/fidelity/channels-select/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/channels-select/long-content@pick": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/chart-table-modal/many-items@table-focus-tab-2+mobile": [
+    "x|Tue|0",
+    "x|Wed|0",
+    "x|Thu|0",
+    "x|Fri|0",
+    "x|13|0",
+    "x|16|0",
+    "x|19|0",
+    "x|22|0",
+    "x|23|0",
+    "x|26|0",
+    "x|29|0",
+    "x|32|0",
+    "x|33|0",
+    "x|36|0",
+    "x|39|0",
+    "x|42|0",
+    "x|43|0",
+    "x|46|0",
+    "x|49|0",
+    "x|52|0",
+    "x|53|0",
+    "x|56|0",
+    "x|59|0",
+    "x|62|0",
+    "x|63|0",
+    "x|66|0",
+    "x|69|0",
+    "x|72|0",
+    "x|73|0",
+    "x|76|0",
+    "x|79|0",
+    "x|82|0",
+    "x|83|0",
+    "x|86|0",
+    "x|89|0",
+    "x|92|0",
+    "x|93|0",
+    "x|96|0",
+    "x|99|0",
+    "x|102|0",
+    "x|103|0",
+    "x|106|0",
+    "x|109|0",
+    "x|112|0",
+    "x|113|0",
+    "x|116|0",
+    "x|119|0",
+    "x|122|0",
+    "x|123|0",
+    "x|126|0",
+    "x|129|0",
+    "x|132|0",
+    "missing|Twelve|0",
+    "missing|series|0",
+    "extra|Twelve series|0"
+  ],
+  "extra/fidelity/chart-table-modal/many-items@table-hover-close-1+mobile": [
+    "x|Tue|0",
+    "x|Wed|0",
+    "x|Thu|0",
+    "x|Fri|0",
+    "x|13|0",
+    "x|16|0",
+    "x|19|0",
+    "x|22|0",
+    "x|23|0",
+    "x|26|0",
+    "x|29|0",
+    "x|32|0",
+    "x|33|0",
+    "x|36|0",
+    "x|39|0",
+    "x|42|0",
+    "x|43|0",
+    "x|46|0",
+    "x|49|0",
+    "x|52|0",
+    "x|53|0",
+    "x|56|0",
+    "x|59|0",
+    "x|62|0",
+    "x|63|0",
+    "x|66|0",
+    "x|69|0",
+    "x|72|0",
+    "x|73|0",
+    "x|76|0",
+    "x|79|0",
+    "x|82|0",
+    "x|83|0",
+    "x|86|0",
+    "x|89|0",
+    "x|92|0",
+    "x|93|0",
+    "x|96|0",
+    "x|99|0",
+    "x|102|0",
+    "x|103|0",
+    "x|106|0",
+    "x|109|0",
+    "x|112|0",
+    "x|113|0",
+    "x|116|0",
+    "x|119|0",
+    "x|122|0",
+    "x|123|0",
+    "x|126|0",
+    "x|129|0",
+    "x|132|0",
+    "missing|Twelve|0",
+    "missing|series|0",
+    "extra|Twelve series|0"
+  ],
+  "extra/fidelity/checkboxes/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Text|0",
+    "missing|messages|0",
+    "missing|Lo|0",
+    "missing|w|0",
+    "missing|Hig|0",
+    "missing|h|0",
+    "extra|Your App|0",
+    "extra|Text messages|0",
+    "extra|Low|0",
+    "extra|High|0"
+  ],
+  "extra/fidelity/checkboxes/long-content@pick+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Text|0",
+    "missing|messages|0",
+    "missing|Lo|0",
+    "missing|w|0",
+    "missing|Hig|0",
+    "missing|h|0",
+    "extra|Your App|0",
+    "extra|Text messages|0",
+    "extra|Low|0",
+    "extra|High|0"
+  ],
+  "extra/fidelity/checkboxes/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "missing|Option|3",
+    "missing|4|0",
+    "missing|Option|4",
+    "missing|5|0",
+    "missing|Option|5",
+    "missing|6|0",
+    "missing|Option|6",
+    "missing|7|0",
+    "missing|Option|7",
+    "missing|8|0",
+    "missing|Option|8",
+    "missing|9|0",
+    "missing|Option|9",
+    "missing|10|0",
+    "missing|Lo|0",
+    "missing|w|0",
+    "missing|Hig|0",
+    "missing|h|0",
+    "extra|Your App|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0",
+    "extra|Option 4|0",
+    "extra|Option 5|0",
+    "extra|Option 6|0",
+    "extra|Option 7|0",
+    "extra|Option 8|0",
+    "extra|Option 9|0",
+    "extra|Option 10|0",
+    "extra|Low|0",
+    "extra|High|0"
+  ],
+  "extra/fidelity/condition/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/confirm/long-content@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/contact-card/mixed": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|This content could not be|0",
+    "missing|displayed.|0",
+    "missing|This content could not be|1",
+    "missing|displayed.|1",
+    "extra|Your App|0",
+    "extra|This content could not be displayed.|0",
+    "extra|This content could not be displayed.|1"
+  ],
+  "extra/fidelity/contact-card/mixed@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|This content could not be|0",
+    "missing|displayed.|0",
+    "missing|This content could not be|1",
+    "missing|displayed.|1",
+    "extra|Your App|0",
+    "extra|This content could not be displayed.|0",
+    "extra|This content could not be displayed.|1"
+  ],
+  "extra/fidelity/container/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/container/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/context/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/context/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/conversations-select/long-content@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Conversatio|0",
+    "missing|n|0",
+    "extra|Your App|0",
+    "extra|Conversation|0"
+  ],
+  "extra/fidelity/data-table/empty@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "extra|Your App|0",
+    "extra|Name|0"
+  ],
+  "extra/fidelity/data-table/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|Note|0",
+    "missing|Brav|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|Notes|0",
+    "extra|Bravo|0"
+  ],
+  "extra/fidelity/data-table/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Stag|0",
+    "missing|Project|1",
+    "missing|Discover|0",
+    "missing|Project|2",
+    "missing|Project|3",
+    "missing|Proposa|0",
+    "missing|Project|4",
+    "missing|Negotiatio|0",
+    "missing|Project|5",
+    "missing|Closed Wo|0",
+    "extra|Your App|0",
+    "extra|Stage|0",
+    "extra|Project 1|0",
+    "extra|Discovery|0",
+    "extra|Project 2|0",
+    "extra|Project 3|0",
+    "extra|Proposal|0",
+    "extra|Project 4|0",
+    "extra|Negotiation|0",
+    "extra|Project 5|0",
+    "extra|Closed Won|0"
+  ],
+  "extra/fidelity/data-table/mixed": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|-12.|0",
+    "missing|Brav|0",
+    "missing|1,20|0",
+    "missing|a lin|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|-12.5|0",
+    "extra|Bravo|0",
+    "extra|1,200|0",
+    "extra|a link|0"
+  ],
+  "extra/fidelity/data-table/mixed@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|-12.|0",
+    "missing|Brav|0",
+    "missing|1,20|0",
+    "missing|a lin|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|-12.5|0",
+    "extra|Bravo|0",
+    "extra|1,200|0",
+    "extra|a link|0"
+  ],
+  "extra/fidelity/data-table/mixed@hover-mention-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Nam|0",
+    "missing|-12.|0",
+    "missing|Brav|0",
+    "missing|1,20|0",
+    "missing|a lin|0",
+    "missing|Private user|0",
+    "missing|info|0",
+    "extra|Your App|0",
+    "extra|Name|0",
+    "extra|-12.5|0",
+    "extra|Bravo|0",
+    "extra|1,200|0",
+    "extra|a link|0",
+    "extra|Private user info|0"
+  ],
+  "extra/fidelity/data-visualization/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Requests|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/data-visualization/many-items@scrolled-end+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Requests|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/data-visualization/mixed": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|iOS|0",
+    "x|Net|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/data-visualization/mixed@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|iOS|0",
+    "x|Net|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/datepicker/empty@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/datetimepicker/empty": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/datetimepicker/empty@confirm": [],
+  "extra/fidelity/datetimepicker/empty@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/datetimepicker/empty@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/datetimepicker/empty@pick+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/email-text-input/initial-value@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Email|0",
+    "missing|address|0",
+    "extra|Your App|0",
+    "extra|Email address|0"
+  ],
+  "extra/fidelity/email-text-input/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Email|0",
+    "missing|address|0",
+    "extra|Your App|0",
+    "extra|Email address|0"
+  ],
+  "extra/fidelity/external-select/initial-value@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/external-select/long-content": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/external-select/long-content@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/external-select/long-content@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/header/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/icon-button/mixed@confirm+dark": [
+    "x|Keep|0"
+  ],
+  "extra/fidelity/icon-button/mixed@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/input/long-content@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Pick|0",
+    "missing|some|0",
+    "extra|Your App|0",
+    "extra|Pick some|0"
+  ],
+  "extra/fidelity/markdown/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/markdown/long-content@scrolled-end+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Q3|0",
+    "x|Q4|0",
+    "x|Total|0",
+    "x|Change|0",
+    "x|Owner|0",
+    "x|103|0",
+    "x|104|0",
+    "x|400|0",
+    "x|+2%|0",
+    "x|Team A|0",
+    "x|113|0",
+    "x|114|0",
+    "x|440|0",
+    "x|+3%|0",
+    "x|Team B|0",
+    "x|123|0",
+    "x|124|0",
+    "x|480|0",
+    "x|+4%|0",
+    "x|Team C|0",
+    "x|133|0",
+    "x|134|0",
+    "x|520|0",
+    "x|+5%|0",
+    "x|Team D|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/markdown/mixed": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/markdown/mixed@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/message-attachments/long-content@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@hover-field-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/multi-channels-select/empty@pick+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/multi-channels-select/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Private channe|0",
+    "extra|Your App|0",
+    "extra|Private channel|0"
+  ],
+  "extra/fidelity/multi-channels-select/open@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Private channe|0",
+    "extra|Your App|0",
+    "extra|Private channel|0"
+  ],
+  "extra/fidelity/multi-conversations-select/initial-value@dialog+dark": [
+    "x|Cancel|0",
+    "missing|Private channe|0",
+    "extra|Private channel|0"
+  ],
+  "extra/fidelity/multi-conversations-select/initial-value@open+dark": [
+    "x|Cancel|0",
+    "missing|Private channe|0",
+    "extra|Private channel|0"
+  ],
+  "extra/fidelity/multi-conversations-select/long-content@dialog+dark": [
+    "x|Cancel|0"
+  ],
+  "extra/fidelity/multi-conversations-select/long-content@open+dark": [
+    "x|Cancel|0"
+  ],
+  "extra/fidelity/multi-external-select/empty@focus-field-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "extra|Your App|0",
+    "extra|Tags (up to 3)|0"
+  ],
+  "extra/fidelity/multi-external-select/empty@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "extra|Your App|0",
+    "extra|Tags (up to 3)|0"
+  ],
+  "extra/fidelity/multi-external-select/long-content": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "missing|Urgen|0",
+    "extra|Your App|0",
+    "extra|Tags (up to 3)|0",
+    "extra|Urgent|0"
+  ],
+  "extra/fidelity/multi-external-select/long-content@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "missing|Urgen|0",
+    "extra|Your App|0",
+    "extra|Tags (up to 3)|0",
+    "extra|Urgent|0"
+  ],
+  "extra/fidelity/multi-external-select/long-content@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "missing|Urgen|0",
+    "extra|Your App|0",
+    "extra|Tags (up to 3)|0",
+    "extra|Urgent|0"
+  ],
+  "extra/fidelity/multi-external-select/open@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "missing|Urgen|0",
+    "extra|Your App|0",
+    "extra|Tags (up to 3)|0",
+    "extra|Urgent|0"
+  ],
+  "extra/fidelity/multi-static-select/initial-value@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Red|0",
+    "y|Red|0",
+    "width|Red|0",
+    "font-weight|Red|0",
+    "color|Red|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Colour|0",
+    "missing|s|0",
+    "missing|Re|0",
+    "extra|Your App|0",
+    "extra|Colours|0",
+    "extra|Red|1"
+  ],
+  "extra/fidelity/multi-static-select/long-content@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Colour|0",
+    "missing|s|0",
+    "missing|onto several lines at the desktop width, and further still on a|0",
+    "extra|Your App|0",
+    "extra|Colours|0"
+  ],
+  "extra/fidelity/multi-static-select/many-items@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Colour|0",
+    "missing|s|0",
+    "missing|Pick|0",
+    "missing|some|0",
+    "extra|Your App|0",
+    "extra|Colours|0",
+    "extra|Pick some|0"
+  ],
+  "extra/fidelity/multi-static-select/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Colour|0",
+    "missing|s|0",
+    "missing|Pick|0",
+    "missing|some|0",
+    "extra|Your App|0",
+    "extra|Colours|0",
+    "extra|Pick some|0"
+  ],
+  "extra/fidelity/multi-users-select/initial-value@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|User Three|0",
+    "y|User Two|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|AGEN|0",
+    "missing|T|0",
+    "missing|AGEN|1",
+    "missing|T|1",
+    "extra|Your App|0",
+    "extra|Label|0",
+    "extra|AGENT|0",
+    "extra|AGENT|1"
+  ],
+  "extra/fidelity/multi-users-select/long-content@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|User Three|0",
+    "y|User Two|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Labe|0",
+    "missing|l|0",
+    "missing|onto several lines at the desktop width, and further still on a|0",
+    "missing|AGEN|0",
+    "missing|T|0",
+    "missing|AGEN|1",
+    "missing|T|1",
+    "extra|Your App|0",
+    "extra|Label|0",
+    "extra|AGENT|0",
+    "extra|AGENT|1"
+  ],
+  "extra/fidelity/number-input/long-content": [],
+  "extra/fidelity/number-input/long-content@dark": [],
+  "extra/fidelity/option-group/many-items@open-field-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/option-group/many-items@open-field-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/option-group/many-items@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/option/long-content@confirm+dark": [],
+  "extra/fidelity/option/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/option/long-content@pick": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/option/mixed": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/option/mixed@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/option/mixed@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/overflow/many-items@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/plain-text-input/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Note|0",
+    "missing|s|0",
+    "extra|Your App|0",
+    "extra|Notes|0"
+  ],
+  "extra/fidelity/plan/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/radio-buttons/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Emai|0",
+    "missing|l|0",
+    "missing|Text|0",
+    "missing|messages|0",
+    "missing|Hig|0",
+    "missing|h|0",
+    "extra|Your App|0",
+    "extra|Email|0",
+    "extra|Text messages|0",
+    "extra|High|0"
+  ],
+  "extra/fidelity/radio-buttons/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Emai|0",
+    "missing|l|0",
+    "missing|Text|0",
+    "missing|messages|0",
+    "missing|Option|0",
+    "missing|1|0",
+    "missing|Option|1",
+    "missing|2|0",
+    "missing|Option|2",
+    "missing|3|0",
+    "missing|Option|3",
+    "missing|4|0",
+    "missing|Option|4",
+    "missing|5|0",
+    "missing|Option|5",
+    "missing|6|0",
+    "missing|Option|6",
+    "missing|7|0",
+    "missing|Option|7",
+    "missing|8|0",
+    "missing|Option|8",
+    "missing|9|0",
+    "missing|Option|9",
+    "missing|10|0",
+    "extra|Your App|0",
+    "extra|Email|0",
+    "extra|Text messages|0",
+    "extra|Option 1|0",
+    "extra|Option 2|0",
+    "extra|Option 3|0",
+    "extra|Option 4|0",
+    "extra|Option 5|0",
+    "extra|Option 6|0",
+    "extra|Option 7|0",
+    "extra|Option 8|0",
+    "extra|Option 9|0",
+    "extra|Option 10|0"
+  ],
+  "extra/fidelity/radio-buttons/mixed": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Emai|0",
+    "missing|l|0",
+    "missing|Text|0",
+    "missing|messages|0",
+    "missing|Description|0",
+    "missing|1|0",
+    "missing|Description|1",
+    "missing|2|0",
+    "missing|Description|2",
+    "missing|3|0",
+    "extra|Your App|0",
+    "extra|Email|0",
+    "extra|Text messages|0",
+    "extra|Description 1|0",
+    "extra|Description 2|0",
+    "extra|Description 3|0"
+  ],
+  "extra/fidelity/radio-buttons/mixed@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Emai|0",
+    "missing|l|0",
+    "missing|Text|0",
+    "missing|messages|0",
+    "missing|Description|0",
+    "missing|1|0",
+    "missing|Description|1",
+    "missing|2|0",
+    "missing|Description|2",
+    "missing|3|0",
+    "extra|Your App|0",
+    "extra|Email|0",
+    "extra|Text messages|0",
+    "extra|Description 1|0",
+    "extra|Description 2|0",
+    "extra|Description 3|0"
+  ],
+  "extra/fidelity/rich-text-attachment-mention/default": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-attachment-mention/default@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-attachment-mention/default@hover-link-1+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-broadcast/mixed@hover-mention-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-broadcast/mixed@hover-mention-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-broadcast/mixed@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-canvas-message-unfurl/default@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-canvas/default@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-channel/mixed@hover-mention-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-channel/mixed@hover-mention-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-channel/mixed@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-citation/default@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-date/mixed": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-date/mixed@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-date/mixed@focus-link-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-emoji/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-file/default": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-file/default@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-file/default@hover-entity-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-file/default@hover-entity-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-input/many-lines": [
+    "missing|Summar|0",
+    "missing|y|0",
+    "extra|Summary|0"
+  ],
+  "extra/fidelity/rich-text-input/many-lines@dark": [
+    "missing|Summar|0",
+    "missing|y|0",
+    "extra|Summary|0"
+  ],
+  "extra/fidelity/rich-text-input/mixed": [
+    "missing|Summar|0",
+    "missing|y|0",
+    "extra|Summary|0"
+  ],
+  "extra/fidelity/rich-text-input/mixed@dark": [
+    "missing|Summar|0",
+    "missing|y|0",
+    "extra|Summary|0"
+  ],
+  "extra/fidelity/rich-text-list-record/default": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-list-record/default@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "color|Private list|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "color|Private list|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-message-mention/default@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-rich-text-list/many-items": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-rich-text-list/many-items@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-rich-text-preformatted/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-rich-text-quote/long-content@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-tag/default@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|See|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|In|0",
+    "missing|progress|0",
+    "extra|Your App|0",
+    "extra|In progress|0"
+  ],
+  "extra/fidelity/rich-text-team/default@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-user/mixed@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-usergroup/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "color|A work object|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-work-object-mention/default@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-workflow-mention/default": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-workflow-mention/default@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-workflow-mention/default@hover-entity-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/rich-text-workflow-mention/default@hover-entity-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/section/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/section/many-items@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/show-more/default": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/show-more/default@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/slack-icon/mixed@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/static-select/long-content@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/static-select/many-items@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/static-select/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/table/long-content@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Not wrapped|0",
+    "x|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the line height and any truncation Slack applies all show. It goes on a little longer, past three hundred characters, which is where long text starts to behave differently.|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/table/long-content@mobile+full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "y|desktop|0",
+    "y|width, and|0",
+    "y|phone, so|0",
+    "y|the|1",
+    "y|wrapping,|0",
+    "y|the line|0",
+    "y|height and|0",
+    "y|any|0",
+    "y|truncation|0",
+    "y|Slack|0",
+    "y|applies all|0",
+    "y|show. It|0",
+    "y|goes on a|0",
+    "y|little|0",
+    "y|longer,|0",
+    "y|past three|0",
+    "y|hundred|0",
+    "y|characters,|0",
+    "y|which is|0",
+    "y|where|0",
+    "y|long text|0",
+    "y|starts to|0",
+    "y|behave|0",
+    "y|differently.|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|lines at|0",
+    "missing|the|0",
+    "missing|further|0",
+    "missing|still on a|0",
+    "extra|Your App|0",
+    "extra|lines at the|0",
+    "extra|further still|0",
+    "extra|on a|0"
+  ],
+  "extra/fidelity/table/many-items@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/table/many-items@mobile+full": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/table/mixed@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/text-object/mixed@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/timepicker/empty": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/timepicker/empty@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/timepicker/empty@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/users-select/long-content@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/fidelity/video/long-content@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Vide|0",
+    "missing|o|0",
+    "extra|Your App|0",
+    "extra|Video|0"
+  ],
+  "extra/input/datetimepicker": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Starts|0",
+    "missing|at|0",
+    "extra|Your App|0",
+    "extra|Starts at|0"
+  ],
+  "extra/input/datetimepicker@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Starts|0",
+    "missing|at|0",
+    "extra|Your App|0",
+    "extra|Starts at|0"
+  ],
+  "extra/input/datetimepicker@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Starts|0",
+    "missing|at|0",
+    "extra|Your App|0",
+    "extra|Starts at|0"
+  ],
+  "extra/input/more-selects@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Conversatio|0",
+    "missing|n|0",
+    "missing|Private channe|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "missing|Urgen|0",
+    "extra|Your App|0",
+    "extra|Conversation|0",
+    "extra|Private channel|0",
+    "extra|Tags (up to 3)|0",
+    "extra|Urgent|0"
+  ],
+  "extra/input/more-selects@pick+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Conversatio|0",
+    "missing|n|0",
+    "missing|Private channe|0",
+    "missing|Tags (up to|0",
+    "missing|3)|0",
+    "missing|Urgen|0",
+    "extra|Your App|0",
+    "extra|Conversation|0",
+    "extra|Private channel|0",
+    "extra|Tags (up to 3)|0",
+    "extra|Urgent|0"
+  ],
+  "extra/input/text-inputs@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Email|0",
+    "missing|address|0",
+    "missing|Websit|0",
+    "missing|e|0",
+    "missing|Quantit|0",
+    "missing|y|0",
+    "missing|Note|0",
+    "missing|s|0",
+    "extra|Your App|0",
+    "extra|Email address|0",
+    "extra|Website|0",
+    "extra|Quantity|0",
+    "extra|Notes|0"
+  ],
+  "extra/media/video@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Vide|0",
+    "missing|o|0",
+    "extra|Your App|0",
+    "extra|Video|0"
+  ],
+  "extra/modal/required-multi-selects@open+dark": [
+    "missing|Stati|0",
+    "missing|c|0",
+    "missing|Select|0",
+    "missing|options|0",
+    "missing|User|0",
+    "missing|s|0",
+    "missing|Select|1",
+    "missing|users|0",
+    "missing|Conversation|0",
+    "missing|s|1",
+    "missing|Select|2",
+    "missing|conversations|0",
+    "missing|Externa|0",
+    "missing|l|0",
+    "extra|Static|0",
+    "extra|Select options|0",
+    "extra|Users|0",
+    "extra|Select users|0",
+    "extra|Conversations|0",
+    "extra|Select conversations|0",
+    "extra|External|0"
+  ],
+  "extra/payloads/accessory-multi-selects": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Select channels|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/accessory-multi-selects@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Select channels|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/accessory-multi-selects@dialog": [
+    "x|Cancel|0"
+  ],
+  "extra/payloads/accessory-multi-selects@open": [
+    "x|Cancel|0"
+  ],
+  "extra/payloads/accessory-multi-selects@pick+mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/buttons@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Open link|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/choices@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|me|0",
+    "y|me|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Emai|0",
+    "missing|l|0",
+    "missing|Text|0",
+    "missing|messages|0",
+    "missing|Lo|0",
+    "missing|w|0",
+    "missing|Hig|0",
+    "missing|h|0",
+    "extra|Your App|0",
+    "extra|Email|0",
+    "extra|Text messages|0",
+    "extra|Low|0",
+    "extra|High|0"
+  ],
+  "extra/payloads/dispatch-inputs@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Coun|0",
+    "missing|t|0",
+    "missing|Sit|0",
+    "missing|e|0",
+    "missing|Liv|0",
+    "missing|e|1",
+    "extra|Your App|0",
+    "extra|Count|0",
+    "extra|Site|0",
+    "extra|Live|0"
+  ],
+  "extra/payloads/overflow-url": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/overflow-url@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/overflow-url@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/pickers@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "extra/payloads/selects@change-single": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Colour|0",
+    "missing|s|0",
+    "missing|Pick|0",
+    "missing|some|0",
+    "extra|Your App|0",
+    "extra|Colours|0",
+    "extra|Pick some|0"
+  ],
+  "extra/payloads/selects@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Colour|0",
+    "missing|s|0",
+    "missing|Pick|0",
+    "missing|some|0",
+    "extra|Your App|0",
+    "extra|Colours|0",
+    "extra|Pick some|0"
+  ],
+  "extra/rich-text/mentions-and-styles@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "interactive/open-modal": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "interactive/open-modal@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "interactive/open-modal@open": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "interactive/update-message@click-button-1": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "interactive/update-message@click-button-1+mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "interactive/update-message@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "message/approval@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "message/deploy-approval@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|View changes|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "missing|Requested by Ada|0",
+    "missing|Lovelace|0",
+    "extra|Your App|0",
+    "extra|Requested by Ada Lovelace|0"
+  ],
+  "message/mrkdwn": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "message/mrkdwn@dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
+  "message/section-accessory@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "x|Learn more|0",
+    "x|(41 kB)|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ]
+}
