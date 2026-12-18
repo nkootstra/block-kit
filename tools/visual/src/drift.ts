@@ -550,7 +550,9 @@ export async function checkPixels(options: {
       results[side].push(...sliceResults);
     }
   };
-  await Promise.all([renderSide("committed"), renderSide("captured")]);
+  // Both sides finish before a failure is thrown, so neither leaves compare.ts running.
+  const settled = await Promise.allSettled([renderSide("committed"), renderSide("captured")]);
+  for (const side of settled) if (side.status === "rejected") throw side.reason;
   return pixelResults(drifted, results.committed, results.captured);
 }
 
