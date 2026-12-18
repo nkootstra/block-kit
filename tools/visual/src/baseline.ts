@@ -3,6 +3,7 @@
  * fixtures/text-baseline.<platform>.json), shared by compare.ts, which updates them from the
  * fixtures it ran, and merge-baseline.ts, which updates them from the reports of a sharded run.
  */
+import { join } from "node:path";
 import { parseReferenceName } from "./names";
 import { listReferenceNames } from "./referenceFile";
 import { type TextBaseline, type TextRunReport, updateTextBaseline } from "./textRuns";
@@ -118,3 +119,96 @@ const list = (names: readonly string[]) =>
   names.length > 10
     ? `${names.slice(0, 10).join(", ")} and ${names.length - 10} more`
     : names.join(", ");
+
+/**
+ * Where a platform's baselines live. The hinting-on comparison (compare.ts --hinting) keeps its own,
+ * `<platform>-hinted`, since text drawn with hinting measures differently.
+ */
+export function baselineFiles(
+  fixtures: string,
+  platform: string,
+  { hinting = false }: { hinting?: boolean } = {},
+): { visual: string; text: string } {
+  const name = hinting ? `${platform}-hinted` : platform;
+  return {
+    visual: join(fixtures, `visual-baseline.${name}.json`),
+    text: join(fixtures, `text-baseline.${name}.json`),
+  };
+}
+
+export interface Change {
+  name: string;
+  before: number;
+  after: number;
+}
+
+export interface Changes {
+  /** Beyond the tolerance above the baseline. */
+  worse: Change[];
+  /** Beyond the tolerance below it. */
+  better: Change[];
+  /** Failed to render. */
+  failed: string[];
+  /** Scored, but without a baseline entry. */
+  unrecorded: string[];
+  /** Fixtures compared against a baseline entry. */
+  compared: number;
+}
+
+/** How a run's fixtures moved against a baseline (none: every fixture is unrecorded). */
+export function changesAgainst(
+  results: readonly Result[],
+  baseline: Baseline | undefined,
+  tolerance: number,
+): Changes {
+  const changes: Changes = { worse: [], better: [], failed: [], unrecorded: [], compared: 0 };
+  for (const r of results) {
+    if (r.error) {
+      changes.failed.push(r.name);
+      continue;
+    }
+    if (!scoresPixels(r.name)) continue;
+    const before = baseline?.[r.name];
+    if (before === undefined) {
+      changes.unrecorded.push(r.name);
+      continue;
+    }
+    changes.compared++;
+    const after = percent(r);
+    if (after > before + tolerance) changes.worse.push({ name: r.name, before, after });
+    else if (after < before - tolerance) changes.better.push({ name: r.name, before, after });
+  }
+  return changes;
+}
+
+/** A Markdown summary of `changesAgainst`, for a CI job's step summary. */
+export function changesMarkdown(title: string, changes: Changes): string {
+  const move = (c: Change) => c.after - c.before;
+  const signed = (n: number) => `${n >= 0 ? "+" : "-"}${Math.abs(n).toFixed(2)}`;
+  const table = (rows: Change[]) => [
+    "| Fixture | Baseline | Now | Change |",
+    "| --- | --- | --- | --- |",
+    ...rows
+      .toSorted((a, b) => Math.abs(move(b)) - Math.abs(move(a)))
+      .map(
+        (c) =>
+          `| \`${c.name}\` | ${c.before.toFixed(2)}% | ${c.after.toFixed(2)}% | ${signed(move(c))} |`,
+      ),
+  ];
+  const lines = [`### ${title}`];
+  if (changes.compared > 0) {
+    lines.push(
+      "",
+      `${changes.worse.length} worse, ${changes.better.length} better of ${changes.compared} fixtures.`,
+    );
+  }
+  if (changes.worse.length > 0) lines.push("", "**Worse**", "", ...table(changes.worse));
+  if (changes.better.length > 0) lines.push("", "**Better**", "", ...table(changes.better));
+  if (changes.failed.length > 0) {
+    lines.push("", `Failed to render: ${changes.failed.map((n) => `\`${n}\``).join(", ")}`);
+  }
+  if (changes.unrecorded.length > 0) {
+    lines.push("", `No baseline entry for ${changes.unrecorded.length} fixtures.`);
+  }
+  return `${lines.join("\n")}\n`;
+}

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import {
+  baselineFiles,
   type Baselines,
+  changesAgainst,
+  changesMarkdown,
   mergeReports,
   type Result,
   scoresPixels,
@@ -134,5 +137,105 @@ describe("mergeReports", () => {
   it("shortens a long list", () => {
     const many = Array.from({ length: 12 }, (_, i) => `f${String(i).padStart(2, "0")}`);
     expect(() => mergeReports([], many)).toThrow("f09 and 2 more");
+  });
+});
+
+describe("baselineFiles", () => {
+  it("names a platform's baselines", () => {
+    expect(baselineFiles("/f", "linux")).toEqual({
+      visual: "/f/visual-baseline.linux.json",
+      text: "/f/text-baseline.linux.json",
+    });
+  });
+
+  it("keeps the hinting-on comparison's baselines apart", () => {
+    expect(baselineFiles("/f", "linux", { hinting: true })).toEqual({
+      visual: "/f/visual-baseline.linux-hinted.json",
+      text: "/f/text-baseline.linux-hinted.json",
+    });
+  });
+});
+
+describe("changesAgainst", () => {
+  const baseline = { same: 1, worse: 1, better: 3, failed: 1, "m/x@submit-errors": 1 };
+  const results = [
+    result("same", 1.05),
+    result("worse", 2.5),
+    result("better", 0.5),
+    result("failed", 100, [], "render failed"),
+    result("new", 4),
+    result("m/x@submit-errors", 9),
+  ];
+
+  it("sorts each fixture by how far it moved beyond the tolerance", () => {
+    expect(changesAgainst(results, baseline, 0.1)).toEqual({
+      worse: [{ name: "worse", before: 1, after: 2.5 }],
+      better: [{ name: "better", before: 3, after: 0.5 }],
+      failed: ["failed"],
+      unrecorded: ["new"],
+      compared: 3,
+    });
+  });
+
+  it("counts a move of exactly the tolerance as no change, on either side", () => {
+    const changes = changesAgainst(
+      [result("up", 1.1), result("down", 0.9)],
+      { up: 1, down: 1 },
+      0.1,
+    );
+    expect(changes.worse).toEqual([]);
+    expect(changes.better).toEqual([]);
+    expect(changesAgainst([result("down", 0.89)], { down: 1 }, 0.1).better).toEqual([
+      { name: "down", before: 1, after: 0.89 },
+    ]);
+  });
+
+  it("reports nothing as changed without a baseline, only as unrecorded", () => {
+    const changes = changesAgainst([result("a", 1)], undefined, 0.1);
+    expect(changes.unrecorded).toEqual(["a"]);
+    expect(changes.worse).toEqual([]);
+  });
+});
+
+describe("changesMarkdown", () => {
+  it("lists the regressions first, largest move first", () => {
+    const md = changesMarkdown("Hinting on", {
+      worse: [
+        { name: "small", before: 1, after: 1.5 },
+        { name: "large", before: 1, after: 4 },
+      ],
+      better: [{ name: "b", before: 3, after: 0.5 }],
+      failed: [],
+      unrecorded: [],
+      compared: 3,
+    });
+    expect(md).toContain("### Hinting on");
+    expect(md).toContain("2 worse, 1 better of 3 fixtures");
+    expect(md.indexOf("`large`")).toBeLessThan(md.indexOf("`small`"));
+    expect(md).toContain("| `large` | 1.00% | 4.00% | +3.00 |");
+    expect(md).toContain("| `b` | 3.00% | 0.50% | -2.50 |");
+  });
+
+  it("names the fixtures that failed to render", () => {
+    const md = changesMarkdown("Hinting on", {
+      worse: [],
+      better: [],
+      failed: ["a/b", "c"],
+      unrecorded: [],
+      compared: 2,
+    });
+    expect(md).toContain("Failed to render: `a/b`, `c`");
+  });
+
+  it("says when there is no baseline to compare against yet", () => {
+    const md = changesMarkdown("Hinting on", {
+      worse: [],
+      better: [],
+      failed: [],
+      unrecorded: ["a", "b"],
+      compared: 0,
+    });
+    expect(md).toContain("No baseline entry for 2 fixtures");
+    expect(md).not.toContain("of 0 fixtures");
   });
 });

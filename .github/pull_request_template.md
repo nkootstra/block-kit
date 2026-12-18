@@ -12,7 +12,7 @@
 
 ## Slack reference
 
-<!-- Optional. For changes to how something renders: which fixtures show it, and how the visual comparison against Block Kit Builder moved. -->
+<!-- Optional. For changes to how something renders: which fixtures show it, and how the visual comparison against Block Kit Builder moved. For fonts or text rendering, add the `compare, hinting on` jobs' summary too: the required comparison turns font hinting off. -->
 
 ## Checklist
 

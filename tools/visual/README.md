@@ -66,6 +66,36 @@ CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
 
+### Hinting on
+
+`launch.ts` turns Chromium's font hinting off (`--font-render-hinting=none`), so Linux lays text out
+with the fractional advances the references were captured with on macOS. Linux users' Chromium hints
+fonts, though, and a font file that loses its hinting draws differently for them while the
+comparison can't tell: the unhinted Lato files #591 replaced measured the same as Slack's there, but
+2.61% mean mismatch with hinting on, against 0.73% for Slack's files, on a quarter of the fixtures.
+
+`--hinting` compares with hinting on and reads and writes its own baselines,
+`fixtures/visual-baseline.<platform>-hinted.json` and `text-baseline.<platform>-hinted.json`. Even
+with matching fonts it scores about 0.7%, from the references' macOS widths, so it measures changes,
+not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
+quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
+(`src/sample.ts`), so adding or removing references never moves the others in or out of the sample,
+and `--shard=1/2` and `2/2` split it into two jobs of about 7 minutes, next to the required slices.
+The job `compare, hinting on` isn't required and never fails the workflow, on a regression or
+otherwise: its step summary lists the fixtures that moved beyond the tolerance against the base
+branch's hinted baseline (`changes.ts`). On main, `record` rewrites that baseline from the two
+slices (`merge-baseline.ts --hinting --sample=1/4`), increases included; when a slice is missing it
+leaves it as it was and still commits the main baseline.
+
+```bash
+bun run compare -- --hinting --sample=1/4
+bun tools/visual/src/changes.ts --title="Hinting on" \
+  --baseline=fixtures/visual-baseline.linux-hinted.json test-results/visual/report.json
+```
+
+On macOS hinting changes nothing, so a local `--hinting` run draws what a plain one does; run it in
+the Playwright image (`mcr.microsoft.com/playwright:v1.65.2-noble`) to see Linux's.
+
 Fixtures only show sample images from `cdn.block-kit.dev/samples/` (see
 [`fixtures/assets/samples/CREDITS.md`](../../fixtures/assets/samples/CREDITS.md)). The comparison,
 the renderer and the interaction tests serve them from `fixtures/assets/samples/`
