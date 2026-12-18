@@ -195,11 +195,13 @@ export function changesMarkdown(title: string, changes: Changes): string {
           `| \`${c.name}\` | ${c.before.toFixed(2)}% | ${c.after.toFixed(2)}% | ${signed(move(c))} |`,
       ),
   ];
-  const lines = [
-    `### ${title}`,
-    "",
-    `${changes.worse.length} worse, ${changes.better.length} better of ${changes.compared} fixtures.`,
-  ];
+  const lines = [`### ${title}`];
+  if (changes.compared > 0) {
+    lines.push(
+      "",
+      `${changes.worse.length} worse, ${changes.better.length} better of ${changes.compared} fixtures.`,
+    );
+  }
   if (changes.worse.length > 0) lines.push("", "**Worse**", "", ...table(changes.worse));
   if (changes.better.length > 0) lines.push("", "**Better**", "", ...table(changes.better));
   if (changes.failed.length > 0) {

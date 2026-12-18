@@ -199,22 +199,30 @@ jobs:
             fixtures/text-baseline.linux.json
           if-no-files-found: ignore
 
-  # Compares a quarter of the fixtures (--shard=1/4, run as slices 1/8 and 5/8) with Chromium's font
+  # Compares a quarter of the fixtures (--sample=1/4, a stable sample keyed on each name's hash, run in
+  # two slices) with Chromium's font
   # hinting on, as Linux users see text (compare.ts --hinting). The required comparison turns hinting
   # off so Linux draws macOS's metrics, which hides a font file that loses its hinting: the unhinted
   # Lato files #591 replaced measured 2.61% here against 0.73% for Slack's. It only reports: how each
   # fixture moved against the base branch's fixtures/visual-baseline.linux-hinted.json goes to the
   # step summary, and nothing fails on a regression. Not a required check. About 7 minutes a slice.
+  # It never fails the workflow either (continue-on-error): a timeout or a crash here mustn't turn a
+  # run red that recorded the main baseline. Label changes don't change what renders, so a label's
+  # run skips it.
   compare-hinted:
     name: compare, hinting on (${{ matrix.shard }})
     needs: changes
-    if: needs.changes.outputs.visual == 'true' && github.event_name != 'workflow_dispatch'
+    if: >-
+      needs.changes.outputs.visual == 'true' &&
+      github.event_name != 'workflow_dispatch' &&
+      !contains(fromJSON('["labeled","unlabeled"]'), github.event.action)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1/8", "5/8"]
+        shard: ["1/2", "2/2"]
     container: mcr.microsoft.com/playwright:v1.65.2-noble
     permissions:
       contents: read
@@ -238,14 +246,17 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.base_ref }}
           path: base
           sparse-checkout: fixtures/visual-baseline.linux-hinted.json
           sparse-checkout-cone-mode: false
       - name: Compare
-        run: bun tools/visual/src/compare.ts --hinting --shard=${{ matrix.shard }}
+        run: bun tools/visual/src/compare.ts --hinting --sample=1/4 --shard=${{ matrix.shard }}
+      # `bash` runs with pipefail, so a crash in changes.ts fails the step instead of hiding behind tee.
       - name: Summarize the changes
         if: github.event_name == 'pull_request'
+        shell: bash
         env:
           SHARD: ${{ matrix.shard }}
         run: >-
@@ -262,11 +273,14 @@ jobs:
   # merge-baseline.ts fails unless the reports cover every reference, so a lost slice can't drop
   # fixtures from the baseline; nothing is committed then, and the next push records them.
   # The hinting-on sample's baseline is rewritten from its two slices, increases included (it only
-  # reports), when they both succeeded; a failed hinting-on slice doesn't hold up the main baseline.
+  # reports). Its steps can't fail the job: without both slices' reports it's left as it was, and the
+  # main baseline is committed regardless. Only a push to main records.
   record:
     name: Record the baseline
     needs: [compare-shard, compare-hinted]
-    if: github.event_name == 'push' && !cancelled() && needs.compare-shard.result == 'success'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && !cancelled() &&
+      needs.compare-shard.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -295,8 +309,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/visual.yml/runs?branch=main&event=push&status=success&per_page=1" \
-            --jq '.workflow_runs[0].head_sha // empty')
+          # The commit main's baseline was last recorded for: the newer of the one the last baseline
+          # commit names and the head of the last push run whose record job succeeded (a run with
+          # nothing to record commits nothing). Not the last green run: a run can record and still
+          # fail elsewhere, and its commits, labels included, would be scanned again next time.
+          git fetch --quiet origin main
+          named=$(git log --first-parent --format=%s FETCH_HEAD \
+            | sed -n 's/^test(visual): record the Linux baseline for \([0-9a-f]\{7,40\}\)$/\1/p;T;q')
+          named=$(git rev-parse --verify --quiet "${named:-none}^{commit}" || true)
+          recorded=""
+          for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/visual.yml/runs?branch=main&event=push&per_page=30" \
+            --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | \"\\(.id):\\(.head_sha)\""); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/${run%%:*}/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "Record the baseline" and .conclusion == "success") | .name' | grep -q .; then
+              recorded=${run#*:}
+              break
+            fi
+          done
+          last=$named
+          if [ -n "$recorded" ] && { [ -z "$last" ] || git merge-base --is-ancestor "$last" "$recorded"; }; then
+            last=$recorded
+          fi
           if [ -n "$last" ] && git merge-base --is-ancestor "$last" "$GITHUB_SHA"; then
             commits=$(git rev-list --first-parent --max-count=100 "$last..$GITHUB_SHA")
           else
@@ -312,21 +345,30 @@ jobs:
           git checkout --quiet FETCH_HEAD
           echo "Recording with $mode for $(wc -w <<< "$commits") commits since ${last:-this one}"
           bun tools/visual/src/merge-baseline.ts "$mode" --platform=linux "$RUNNER_TEMP"/reports/*/report.json
+      # The hinting-on baseline: both steps may fail (a slice that timed out uploads no report, and
+      # merge-baseline.ts then refuses a partial sample) without skipping the commit below.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.compare-hinted.result == 'success'
+        id: hinted-reports
+        continue-on-error: true
         with:
           pattern: hinted-report-*
           path: ${{ runner.temp }}/hinted-reports
       - name: Merge the hinting-on slices
-        if: needs.compare-hinted.result == 'success'
+        id: hinted
+        if: steps.hinted-reports.outcome == 'success'
+        continue-on-error: true
         run: >-
           bun tools/visual/src/merge-baseline.ts --update-baseline --platform=linux --hinting
-          --shard=1/4 "$RUNNER_TEMP"/hinted-reports/*/report.json
+          --sample=1/4 "$RUNNER_TEMP"/hinted-reports/*/report.json
       - name: Commit the baseline
+        env:
+          HINTED: ${{ steps.hinted.outcome }}
         run: |
           baselines="fixtures/visual-baseline.linux.json fixtures/text-baseline.linux.json"
           hinted="fixtures/visual-baseline.linux-hinted.json fixtures/text-baseline.linux-hinted.json"
           for file in $hinted; do
+            # A merge that failed half way leaves the committed file as it was.
+            if [ "$HINTED" != success ]; then git checkout --quiet -- "$file" 2> /dev/null || rm -f "$file"; fi
             if [ -f "$file" ]; then baselines="$baselines $file"; fi
           done
           git add $baselines

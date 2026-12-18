@@ -177,6 +177,19 @@ describe("changesAgainst", () => {
     });
   });
 
+  it("counts a move of exactly the tolerance as no change, on either side", () => {
+    const changes = changesAgainst(
+      [result("up", 1.1), result("down", 0.9)],
+      { up: 1, down: 1 },
+      0.1,
+    );
+    expect(changes.worse).toEqual([]);
+    expect(changes.better).toEqual([]);
+    expect(changesAgainst([result("down", 0.89)], { down: 1 }, 0.1).better).toEqual([
+      { name: "down", before: 1, after: 0.89 },
+    ]);
+  });
+
   it("reports nothing as changed without a baseline, only as unrecorded", () => {
     const changes = changesAgainst([result("a", 1)], undefined, 0.1);
     expect(changes.unrecorded).toEqual(["a"]);
@@ -203,6 +216,17 @@ describe("changesMarkdown", () => {
     expect(md).toContain("| `b` | 3.00% | 0.50% | -2.50 |");
   });
 
+  it("names the fixtures that failed to render", () => {
+    const md = changesMarkdown("Hinting on", {
+      worse: [],
+      better: [],
+      failed: ["a/b", "c"],
+      unrecorded: [],
+      compared: 2,
+    });
+    expect(md).toContain("Failed to render: `a/b`, `c`");
+  });
+
   it("says when there is no baseline to compare against yet", () => {
     const md = changesMarkdown("Hinting on", {
       worse: [],
@@ -212,5 +236,6 @@ describe("changesMarkdown", () => {
       compared: 0,
     });
     expect(md).toContain("No baseline entry for 2 fixtures");
+    expect(md).not.toContain("of 0 fixtures");
   });
 });

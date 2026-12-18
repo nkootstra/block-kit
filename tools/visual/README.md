@@ -77,15 +77,18 @@ comparison can't tell: the unhinted Lato files #591 replaced measured the same a
 `--hinting` compares with hinting on and reads and writes its own baselines,
 `fixtures/visual-baseline.<platform>-hinted.json` and `text-baseline.<platform>-hinted.json`. Even
 with matching fonts it scores about 0.7%, from the references' macOS widths, so it measures changes,
-not fidelity. CI runs it on every pull request that runs the comparison, on a quarter of the fixtures
-(`--shard=1/4`, as the slices `1/8` and `5/8`, about 7 minutes each next to the required slices).
-The job `compare, hinting on` isn't required and never fails on a regression: its step summary lists
-the fixtures that moved beyond the tolerance against the base branch's hinted baseline (`changes.ts`).
-On main, `record` rewrites that baseline from the two slices (`merge-baseline.ts --hinting
---shard=1/4`), increases included.
+not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
+quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
+(`src/sample.ts`), so adding or removing references never moves the others in or out of the sample,
+and `--shard=1/2` and `2/2` split it into two jobs of about 7 minutes, next to the required slices.
+The job `compare, hinting on` isn't required and never fails the workflow, on a regression or
+otherwise: its step summary lists the fixtures that moved beyond the tolerance against the base
+branch's hinted baseline (`changes.ts`). On main, `record` rewrites that baseline from the two
+slices (`merge-baseline.ts --hinting --sample=1/4`), increases included; when a slice is missing it
+leaves it as it was and still commits the main baseline.
 
 ```bash
-bun run compare -- --hinting --shard=1/4
+bun run compare -- --hinting --sample=1/4
 bun tools/visual/src/changes.ts --title="Hinting on" \
   --baseline=fixtures/visual-baseline.linux-hinted.json test-results/visual/report.json
 ```

@@ -4,7 +4,8 @@
  *
  *   bun tools/visual/src/compare.ts [fixture-prefix...] [--base=http://localhost:5180]
  *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>] [--allow-increase]]
- *     [--update-baseline[=lower]] [--scale=2] [--shard=<index>/<count>] [--hinting]
+ *     [--update-baseline[=lower]] [--scale=2] [--sample=1/<count>] [--shard=<index>/<count>]
+ *     [--hinting]
  *     [--references=<dir>] [--out=<dir>]
  *
  * A reference named `<fixture>@<state>` was captured after interacting with Slack's preview (a plan
@@ -34,6 +35,9 @@
  *
  * --hinting leaves Chromium's font hinting on (launch.ts), as Linux users see text, and reads and
  * writes the `<platform>-hinted` baselines instead. CI runs it on a sample and only reports changes.
+ *
+ * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
+ * decides), and --shard then slices that sample.
  *
  * --check fails when a fixture fails to render or its mismatch exceeds its baseline by more than
  * the tolerance (in percentage points). --baseline compares against another file (CI passes the
@@ -72,7 +76,6 @@ import { chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import {
   type Baseline,
-  baselineFiles,
   percent,
   referenceNames,
   type Result,
@@ -84,7 +87,7 @@ import {
 import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
-import { launchOptions } from "./launch";
+import { compareOptions } from "./compareOptions";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { sameCaptureRun } from "./sameCaptureRun";
@@ -96,7 +99,6 @@ import { parseReferenceName } from "./names";
 import { type Image, loadImage, routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
 import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
-import { shard } from "./shard";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
 import { stateFor } from "./states";
 import { moveRoot, rootOrigin, subpixelShift } from "./subpixel";
@@ -140,8 +142,8 @@ if (shardSpec && updateBaseline) {
   throw new Error("--shard runs part of the fixtures; drop it to update the baseline");
 }
 const tolerance = numberOption(args, "tolerance", TOLERANCE);
-const hinting = args.includes("--hinting");
-const files = baselineFiles(FIXTURES, process.platform, { hinting });
+const options = compareOptions(args, process.platform, FIXTURES);
+const files = options.baselines;
 const BASELINE = files.visual;
 const checkBaselineArg = option(args, "baseline");
 const CHECK_BASELINE = checkBaselineArg ? resolve(checkBaselineArg) : BASELINE;
@@ -178,14 +180,13 @@ const OUR_DIALOGS = ".sbk-confirm, .sbk-select-dialog, .sbk-chart-table";
 const UNDIMMED_DIALOGS =
   ".sbk-select-dialog__overlay{background:none!important}.sbk-confirm__overlay::before,.sbk-chart-table-layer::before{content:none!important}";
 
-const names = shard(
+const names = options.select(
   (await referenceNames(REFERENCES)).filter(
     (name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)),
   ),
-  shardSpec,
 );
 
-const browser = await chromium.launch(launchOptions({ hinting }));
+const browser = await chromium.launch(options.launch);
 const context = await browser.newContext({
   viewport: { width: 1200, height: 900 },
   deviceScaleFactor: scale,

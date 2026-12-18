@@ -19,8 +19,9 @@ The license reserves the name "Lato", and a subset is a modified version, so the
 The subsets keep everything of Slack's files that changes how Chromium draws them: the TrueType
 hinting (`fpgm`, `prep`, `cvt ` and each glyph's instructions) and the glyph names (`post` format 2).
 On Linux, Chromium rounds a glyph's advance from its hinted outline, so without the hinting text
-measures differently: 669px where Slack's file sets the same 15px line at 668px. (The visual
-comparison turns hinting off, `--font-render-hinting=none`, so it can't see this.) On macOS the
+measures differently: 669px where Slack's file sets the same 15px line at 668px. (The required visual
+comparison turns hinting off, `--font-render-hinting=none`, so it can't see this; CI's
+`compare, hinting on` job does, see `tools/visual/README.md`.) On macOS the
 advances match either way, but without the glyph names the same text draws other pixels. With
 both, each file draws pixel for pixel like Slack's on both platforms.
 
