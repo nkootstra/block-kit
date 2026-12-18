@@ -460,9 +460,9 @@
   "interactive/update-message@click-button-1": 0.49,
   "interactive/update-message@click-button-1+mobile+dark": 0.54,
   "interactive/update-message@mobile+dark": 0.52,
-  "message/approval@mobile": 0.28,
-  "message/deploy-approval@mobile": 0.67,
-  "message/mrkdwn": 0.2,
-  "message/mrkdwn@dark": 0.2,
+  "message/approval@mobile": 0.27,
+  "message/deploy-approval@mobile": 0.66,
+  "message/mrkdwn": 0.19,
+  "message/mrkdwn@dark": 0.19,
   "message/section-accessory@mobile+dark": 0.4
 }
