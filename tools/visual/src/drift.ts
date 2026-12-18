@@ -21,8 +21,9 @@
  *
  * `--pixels` then renders ours against the committed and the captured reference of each drifted
  * one with compare.ts (the playground must be running) and keeps as drifted only those whose
- * mismatch moves more than 0.1 point, that gain a text-run finding or that fail to render on
- * either side; the rest are listed as drifted in markup only, counted on stdout and named in
+ * mismatch moves more than 0.1 point, that gain a text-run finding, that fail to render on
+ * either side or whose Lato generation changes (ours is drawn with the package's Lato only against
+ * a Lato 3 reference); the rest are listed as drifted in markup only, counted on stdout and named in
  * `--report`. A reference it couldn't compare, even on a second try, makes it exit 2, also with
  * `--exit-zero`. It writes the references and comparisons under `--work` (test-results/drift), in
  * `committed/` and `captured/`, never in fixtures/.
@@ -30,7 +31,10 @@
 import { percent, type Result, scoresPixels, TOLERANCE } from "./baseline";
 import { type Skipped, prepareReferences, readCaptureFile } from "./captured";
 import { hashPayload, type Lock, readLock, readPayloads, readReferences } from "./lock";
+import { FontPools } from "./fontFaces";
 import { readMeta } from "./meta";
+import { checkPlayground } from "./playground";
+import type { Subprocess } from "bun";
 import type { CaptureFile } from "./recordings";
 import { readRedactions } from "./redact";
 import { option, PLAYGROUND, positional } from "./args";
@@ -50,6 +54,12 @@ export interface Drifted {
   changes: string[];
   /** How our comparison with it moves, when `--pixels` checked. */
   pixels?: PixelChange;
+  /**
+   * The Lato generations it moved between (`Lato 2 -> Lato 3`). compare.ts draws ours with the
+   * package's own Lato only against a Lato 3 reference (fontFaces.ts), so such a change moves
+   * what our rendering is checked with even when no comparison moves: `--pixels` keeps it drifted.
+   */
+  font?: string;
 }
 
 export interface PayloadChanged {
@@ -104,6 +114,10 @@ export function compareCapture(options: {
 }): DriftReport {
   const { capture, lock, references, payloads, redactions, prefixes = [] } = options;
   const { prepared, skipped } = prepareReferences(capture.references, payloads, redactions);
+  // Which Lato compare.ts draws a reference with that recorded none depends on every snapshot.
+  const pools = new FontPools();
+  for (const html of references.values()) pools.add(html);
+  for (const { normalized } of prepared) pools.add(normalized);
   const report: DriftReport = {
     unchanged: [],
     drifted: [],
@@ -125,7 +139,13 @@ export function compareCapture(options: {
     } else if (sameRendering(committed, normalized)) {
       report.unchanged.push(name);
     } else {
-      report.drifted.push({ name, captured, changes: describeChanges(committed, normalized) });
+      const font = latoChange(committed, normalized, pools);
+      report.drifted.push({
+        name,
+        captured,
+        changes: describeChanges(committed, normalized),
+        ...(font !== undefined && { font }),
+      });
     }
   }
   const seen = new Set(Object.keys(capture.references));
@@ -139,6 +159,26 @@ export function compareCapture(options: {
     new: report.new.toSorted(),
     notCaptured: [...references.keys()].filter((n) => wanted(n) && !seen.has(n)).toSorted(),
   };
+}
+
+/**
+ * The Lato generations a reference's faces come from, as `2`, `3` or `2+3`. One that recorded no
+ * Lato is drawn with the generation of its capture day (FontPools.generationFor).
+ */
+function latoGenerations(html: string, pools: FontPools): string | undefined {
+  const found = new Set(
+    rendering(html).fontFaces.flatMap((f) => /\(Lato (\d+)\)$/.exec(f)?.[1] ?? []),
+  );
+  if (found.size > 0) return [...found].toSorted().join("+");
+  return pools.generationFor(html)?.toString();
+}
+
+/** `Lato 2 -> Lato 3` when the two references draw Lato from different generations. */
+export function latoChange(before: string, after: string, pools: FontPools): string | undefined {
+  const a = latoGenerations(before, pools);
+  const b = latoGenerations(after, pools);
+  if (a === undefined || b === undefined || a === b) return undefined;
+  return `Lato ${a} -> Lato ${b}`;
 }
 
 /** Elements (by their opening tag) and non-blank text, as rendering.ts compares them. */
@@ -329,16 +369,21 @@ export function pixelResults(
   return changes.toSorted(byName);
 }
 
-/** The report with `drifted` split by `changes`: what moves pixels, and what only changed markup. */
+/**
+ * The report with `drifted` split by `changes`: what moves pixels, and what only changed markup.
+ * A reference whose Lato generation changed stays drifted either way: ours is drawn with other
+ * files against it (Drifted.font).
+ */
 export function withPixels(report: DriftReport, changes: readonly PixelChange[]): DriftReport {
   const moved = new Map(changes.map((c) => [c.name, c]));
+  const kept = (d: Drifted) => moved.has(d.name) || d.font !== undefined;
   return {
     ...report,
-    drifted: report.drifted.flatMap((d) => {
+    drifted: report.drifted.filter(kept).map((d) => {
       const pixels = moved.get(d.name);
-      return pixels ? [{ ...d, pixels }] : [];
+      return pixels ? { ...d, pixels } : d;
     }),
-    markupOnly: report.drifted.filter((d) => !moved.has(d.name)).map((d) => d.name),
+    markupOnly: report.drifted.filter((d) => !kept(d)).map((d) => d.name),
   };
 }
 
@@ -354,8 +399,17 @@ function describePixels({ before, after, gained, error }: PixelChange): string {
   return parts.join(", ");
 }
 
-const headline = ({ name, captured, pixels }: Drifted) =>
-  `${name} (captured ${captured})${pixels ? `: ${describePixels(pixels)}` : ""}`;
+/** What a font change means for our rendering, for the report. */
+const describeFont = (font: string) =>
+  `${font}, which ours is drawn with only against a Lato 3 reference`;
+
+const headline = ({ name, captured, pixels, font }: Drifted) => {
+  const parts = [
+    ...(pixels ? [describePixels(pixels)] : []),
+    ...(font ? [describeFont(font)] : []),
+  ];
+  return `${name} (captured ${captured})${parts.length > 0 ? `: ${parts.join(", ")}` : ""}`;
+};
 
 function summary(report: DriftReport): string {
   return [
@@ -398,6 +452,12 @@ export function formatText(report: DriftReport): string {
   return `${lines.join("\n")}\n`;
 }
 
+/** A drifted reference's line in the Markdown report. */
+const line = ({ name, captured, changes, pixels, font }: Drifted) =>
+  `\`${name}\` (captured ${captured}): ${[...(pixels ? [describePixels(pixels)] : []), ...(font ? [describeFont(font)] : []), ...changes].join("; ")}`;
+/** Whether the pixel check compared a drifted reference (always, without one). */
+const compared = (d: Drifted) => d.pixels?.error === undefined;
+
 /** The report as an issue body: what drifted as a checklist to recapture. */
 export function formatMarkdown(report: DriftReport): string {
   const out = [`Block Kit Builder drift check: ${summary(report)}.`, ""];
@@ -407,10 +467,11 @@ export function formatMarkdown(report: DriftReport): string {
   };
   section(
     "Drifted: recapture with import.ts",
-    report.drifted.map(
-      ({ name, captured, changes, pixels }) =>
-        `- [ ] \`${name}\` (captured ${captured}): ${[...(pixels ? [describePixels(pixels)] : []), ...changes].join("; ")}`,
-    ),
+    report.drifted.filter(compared).map((d) => `- [ ] ${line(d)}`),
+  );
+  section(
+    "Not compared: pixels unknown, never imported",
+    report.drifted.filter((d) => !compared(d)).map((d) => `- ${line(d)}`),
   );
   section(
     "Captured from another payload than the lock records",
@@ -475,6 +536,31 @@ export function pixelSides(
   return { committed: side(committed), captured: side(captured) };
 }
 
+/** The compare.ts processes running now, stopped with this one (runCompare). */
+const children = new Set<Subprocess>();
+let stopsChildren = false;
+
+/**
+ * Runs compare.ts and resolves to its exit code. A TERM sent to this process alone (not to its
+ * process group, as Ctrl-C is) stops the compare.ts it started too, rather than leaving them to
+ * finish their slice.
+ */
+function runCompare(args: string[]): Promise<number> {
+  if (!stopsChildren) {
+    stopsChildren = true;
+    process.once("SIGTERM", () => {
+      for (const child of children) child.kill();
+      process.exit(143);
+    });
+  }
+  const child = Bun.spawn(["bun", resolve(import.meta.dir, "compare.ts"), ...args], {
+    stdout: 2,
+    stderr: "inherit",
+  });
+  children.add(child);
+  return child.exited.finally(() => children.delete(child));
+}
+
 /** Writes a reference where compare.ts --references reads it; any brotli stream loads, so fast. */
 async function writeQuickly(dir: string, name: string, html: string): Promise<void> {
   const file = referencePath(dir, name);
@@ -488,7 +574,7 @@ async function writeQuickly(dir: string, name: string, html: string): Promise<vo
 /**
  * Renders ours against the committed and the captured references of what drifted, with
  * compare.ts --references, and returns what moves (pixelChanges). Both sides go under `work`
- * (pixelSides); fixtures/ is only read. compare.ts runs in slices of SLICE references, each tried
+ * (pixelSides), rendered at the same time; fixtures/ is only read. compare.ts runs in slices of SLICE references, each tried
  * twice, so one browser crash costs a slice rather than the run. A drifted reference that either
  * side left out counts as moved. Needs the playground at `base`.
  */
@@ -498,17 +584,17 @@ export async function checkPixels(options: {
   captured: Map<string, string>;
   work: string;
   base: string;
+  /** Runs compare.ts with these arguments and resolves to its exit code (tests stand in for it). */
+  compare?: (args: string[]) => Promise<number>;
 }): Promise<PixelChange[]> {
-  const { drifted, committed, captured, work, base } = options;
+  const { drifted, committed, captured, work, base, compare: run = runCompare } = options;
   if (drifted.length === 0) return [];
-  try {
-    await fetch(base);
-  } catch {
-    throw new Error(`--pixels renders ours with the playground; start it at ${base} first`);
-  }
+  const refused = await checkPlayground(base);
+  if (refused) throw new Error(`--pixels renders ours with the playground: ${refused}`);
   const sides = pixelSides(drifted, committed, captured);
   const results: Record<keyof typeof sides, Result[]> = { committed: [], captured: [] };
-  for (const side of ["committed", "captured"] as const) {
+  // The two sides render at once, in a browser each: the check takes about half as long.
+  const renderSide = async (side: keyof typeof sides) => {
     const dir = join(work, side);
     await rm(dir, { recursive: true, force: true });
     for (const [name, html] of sides[side]) await writeQuickly(join(dir, "references"), name, html);
@@ -516,8 +602,6 @@ export async function checkPixels(options: {
     for (let slice = 1; slice <= slices; slice++) {
       const out = join(dir, `visual-${slice}`);
       const compare = [
-        "bun",
-        resolve(import.meta.dir, "compare.ts"),
         `--references=${join(dir, "references")}`,
         `--out=${out}`,
         `--base=${base}`,
@@ -530,7 +614,7 @@ export async function checkPixels(options: {
       let sliceResults: Result[] = [];
       for (let attempt = 1; attempt <= 2; attempt++) {
         await rm(out, { recursive: true, force: true });
-        const exited = await Bun.spawn(compare, { stdout: 2, stderr: "inherit" }).exited;
+        const exited = await run(compare);
         if (exited !== 0) {
           if (attempt === 2)
             throw new Error(`compare.ts failed twice on slice ${slice} of the ${side} references`);
@@ -541,7 +625,10 @@ export async function checkPixels(options: {
       }
       results[side].push(...sliceResults);
     }
-  }
+  };
+  // Both sides finish before a failure is thrown, so neither leaves compare.ts running.
+  const settled = await Promise.allSettled([renderSide("committed"), renderSide("captured")]);
+  for (const side of settled) if (side.status === "rejected") throw side.reason;
   return pixelResults(drifted, results.committed, results.captured);
 }
 

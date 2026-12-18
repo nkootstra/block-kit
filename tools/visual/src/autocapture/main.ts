@@ -2,7 +2,7 @@
  * Captures references in Block Kit Builder without a person at the keyboard, then checks them
  * against fixtures/ and imports what changed (tools/visual/README.md, "Capture automatically"):
  *
- *   bun run capture message/approval [more prefixes] [--fresh] [--import]
+ *   bun run capture message/approval [more prefixes] [--fresh] [--import] [--markup-only]
  *   bun run capture --export
  *
  * It opens Chromium on a git-ignored profile (the first run waits for the owner to sign in to
@@ -11,16 +11,26 @@
  * with trusted input. A reload-worthy stop (stylesheet drift, kept state) reloads the Builder and
  * resumes from what the page kept in IndexedDB; so does running the command again after a crash
  * or Ctrl-C. The result (everything the page kept, however the run ended) is written to
- * test-results/capture and checked with drift.ts; only with `--import` do the references that
- * drifted, are new or were captured from a changed payload go through import.ts. `--export`
- * writes the stored session without capturing.
+ * test-results/capture and checked with drift.ts --pixels, which renders ours against the
+ * committed and the captured side of every reference that drifted in markup (the playground must
+ * be running; `--markup-only` skips it). Only with `--import` do the references that move pixels,
+ * are new or were captured from a changed payload go through import.ts; one the pixel check
+ * couldn't compare is listed and kept out. `--export` writes the stored session without capturing.
  */
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { compareCapture, formatMarkdown, formatText } from "../drift";
+import { prepareReferences } from "../captured";
+import {
+  checkPixels,
+  compareCapture,
+  type DriftReport,
+  formatMarkdown,
+  formatText,
+} from "../drift";
 import { readLock, readPayloads, readReferences } from "../lock";
 import { INTERACTIONS } from "../interactions";
 import { ROOT } from "../paths";
+import { checkPlayground } from "../playground";
 import type { CaptureFile } from "../recordings";
 import { readProbes } from "../probes";
 import { readRedactions } from "../redact";
@@ -39,7 +49,8 @@ import {
 import { exportFileName, type ExportKind } from "./export";
 import { collectGiveUps, formatGiveUps, summarizeGiveUps, writeGiveUps } from "./giveups";
 import { captureItems, holdForFile, needsPerson } from "./items";
-import { isEmpty, selectCaptured, toImport } from "./output";
+import { importPartners, isEmpty, notCompared, selectCaptured, toImport } from "./output";
+import { pixelKey, pixelReport, type SavedPixels } from "./pixels";
 import { captureLoop } from "./loop";
 import { askPerson } from "./person";
 import { isCaptured, planRun, type Session } from "./resume";
@@ -50,10 +61,66 @@ const SESSION = join(dirname(args.profile), "capture-session.json");
 /** What `--unattended` gave up on in the session, by name, so `--export` can report it. */
 const GAVE_UP = join(dirname(args.profile), "capture-gave-up.json");
 const LOCAL = join(ROOT, "tools/visual/capture.local.json");
+/** The session's last pixel check, so `--import` imports what the report listed without rendering it again. */
+const PIXELS = join(dirname(args.profile), "capture-pixels.json");
 /** How long a reload waits for the Builder: the owner isn't signing in, so it is short. */
 const RELOAD_TIMEOUT = 2 * 60_000;
 const readJson = async <T>(file: string): Promise<T | undefined> =>
   (await Bun.file(file).exists()) ? ((await Bun.file(file).json()) as T) : undefined;
+
+// The pixel check runs after the capture, which can take hours: a playground that isn't running
+// stops the run now rather than then.
+if (!args.export && !args.markupOnly) {
+  const refused = await checkPlayground(args.base);
+  if (refused) {
+    console.error(
+      `the drift check renders ours with the playground: ${refused}; or pass --markup-only for the markup report alone`,
+    );
+    process.exit(1);
+  }
+}
+
+const git = (...cmd: string[]) => Bun.spawnSync(["git", ...cmd], { cwd: ROOT }).stdout.toString();
+
+/**
+ * Splits the drifted references into what moves pixels and what drifted in markup only
+ * (drift.ts --pixels, pixels.ts). A check of the same references, committed and captured, at the
+ * same commit and working tree is taken from the session; only what it couldn't compare is
+ * rendered again.
+ */
+async function pixelCheck(
+  report: DriftReport,
+  committed: Map<string, string>,
+  captured: Map<string, string>,
+): Promise<DriftReport> {
+  const drifted = report.drifted.map((d) => d.name);
+  const result = await pixelReport({
+    report,
+    committed,
+    captured,
+    key: pixelKey(git("rev-parse", "HEAD") + git("diff", "HEAD"), drifted, committed, captured),
+    saved: await readJson<SavedPixels>(PIXELS),
+    check: (names, before, after) => {
+      console.log(
+        `pixel check: rendering ${names.length} drifted references (--markup-only skips it)`,
+      );
+      return checkPixels({
+        drifted: names,
+        committed: before,
+        captured: after,
+        work: join(ROOT, "test-results/drift"),
+        base: args.base,
+      });
+    },
+  });
+  if (result.reused)
+    console.log(
+      `pixel check: taken from the last run, ${drifted.length} drifted references` +
+        (result.save ? " (rendered again what it couldn't compare)" : ""),
+    );
+  if (result.save) await Bun.write(PIXELS, JSON.stringify(result.save));
+  return result.report;
+}
 
 await mkdir(dirname(args.profile), { recursive: true });
 const { context, page } = await launch(args.profile);
@@ -108,6 +175,8 @@ process.on("SIGINT", interrupt);
 
 let failure: string | undefined;
 let gaveUp = false;
+/** The pixel check couldn't compare some drifted reference. */
+let incomplete = false;
 try {
   await openBuilder(page, args.signInTimeout);
   if (args.export) {
@@ -165,6 +234,7 @@ try {
   if (plan.reset) {
     await resetRecorded(page);
     await rm(GAVE_UP, { force: true });
+    await rm(PIXELS, { force: true });
   }
   if (plan.forget.length > 0) {
     console.log(`recapturing ${plan.forget.length} items whose payload changed since the last run`);
@@ -230,18 +300,39 @@ try {
   if (failure) throw new Error(`${failure}\nfix it, then run the same command again to resume`);
 
   const capture = selectCaptured(everything, items);
-  const report = compareCapture({
+  const references = await readReferences();
+  const redactions = await readRedactions();
+  let report = compareCapture({
     capture,
     lock,
-    references: await readReferences(),
+    references,
     payloads,
-    redactions: await readRedactions(),
+    redactions,
     prefixes: args.prefixes,
   });
+  if (!args.markupOnly) {
+    const { prepared } = prepareReferences(capture.references, payloads, redactions);
+    report = await pixelCheck(
+      report,
+      references,
+      new Map(prepared.map((p) => [p.name, p.normalized])),
+    );
+  }
   process.stdout.write(formatText(report));
   const reportFile = join(OUT, `drift-${stamp}.md`);
   await Bun.write(reportFile, formatMarkdown(report));
   console.log(`drift report: ${reportFile}`);
+  const unknown = notCompared(report);
+  if (unknown.length > 0) {
+    incomplete = true;
+    console.warn(
+      `${unknown.length} drifted reference(s) the pixel check couldn't compare, never imported:\n` +
+        unknown.map((name) => `  ${name}\n`).join("") +
+        (args.import
+          ? "the export keeps them: check them with drift.ts --pixels, or capture them again"
+          : "--import renders them again before it imports"),
+    );
+  }
 
   if (!args.import) {
     console.log(
@@ -250,7 +341,15 @@ try {
     );
   } else {
     const changed = toImport(capture, report);
-    if (isEmpty(changed)) console.log("nothing to import: every reference is unchanged");
+    const partners = importPartners(capture, report);
+    if (partners.length > 0)
+      console.log(
+        `importing ${partners.length} reference(s) that don't move pixels themselves, with the ` +
+          "@pick or @open they go with: compare.ts reads a pick's list from an @open of the same " +
+          "capture run\n" +
+          partners.map((p) => `  ${p.name} (with ${p.with})\n`).join(""),
+      );
+    if (isEmpty(changed)) console.log("nothing to import: no reference moves pixels or is new");
     else {
       const importFile = join(OUT, `import-${stamp}.json`);
       await Bun.write(importFile, JSON.stringify(changed));
@@ -264,10 +363,12 @@ try {
       if (imported.exitCode !== 0)
         throw new Error("import.ts failed; the capture is kept, rerun it");
     }
-    // Done: the next run starts over.
+    // Done: the next run starts over, as after a run with give-ups. A reference the pixel check
+    // couldn't compare was left out and listed, and the run exits 1.
     await resetRecorded(page);
     await rm(SESSION, { force: true });
     await rm(GAVE_UP, { force: true });
+    await rm(PIXELS, { force: true });
   }
 } catch (error) {
   failure ??= String(error);
@@ -277,4 +378,4 @@ try {
 } finally {
   await close();
 }
-process.exit(failure || gaveUp ? 1 : 0);
+process.exit(failure || gaveUp || incomplete ? 1 : 0);

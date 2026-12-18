@@ -9,6 +9,7 @@ import {
   describeChanges,
   formatMarkdown,
   formatText,
+  checkPixels,
   pixelChanges,
   pixelResults,
   pixelSides,
@@ -56,6 +57,35 @@ const run = (captured: Record<string, string>, prefixes: string[] = []) =>
     redactions: {},
     prefixes,
   });
+
+const face = (file: string) =>
+  `<style>@font-face { font-family: Slack-Lato; font-weight: 400; src: url("https://a.slack-edge.com/${file}") format("woff2"); }</style>`;
+
+describe("compareCapture and Lato generations", () => {
+  it("takes the generation of a reference that recorded no Lato from when it was captured", () => {
+    // compare.ts gives such a reference the Lato of the latest snapshot before it (fontFaces.ts).
+    const old = snapshot(payload, "padding:4px", "2026-09-30T12:00:00.000Z").replace(
+      "</head>",
+      `${face("lato-regular-ef8e44a.woff2")}</head>`,
+    );
+    const lato3 = snapshot(payload, "padding:6px", "2026-12-17T12:00:00.000Z").replace(
+      "</head>",
+      `${face("lato-3-lato-regular-e68cf62.woff2")}</head>`,
+    );
+    const report = compareCapture({
+      capture: parseCaptureFile({
+        references: { "demo/section": lato3 },
+        actions: {},
+        behaviour: {},
+      }),
+      lock,
+      references: new Map([...references, ["demo/old", normalize(old)]]),
+      payloads,
+      redactions: {},
+    });
+    expect(report.drifted.map((d) => d.font)).toEqual(["Lato 2 -> Lato 3"]);
+  });
+});
 
 describe("compareCapture", () => {
   it("counts a capture that renders the same as unchanged, whenever it was taken", () => {
@@ -181,6 +211,26 @@ describe("compareCapture with committed references", async () => {
     expect(check(name, html).drifted.map((d) => d.changes)).toEqual([
       ["font faces: + Slack-Lato 400 (Lato 3), - Slack-Lato 400 (Lato 2)"],
     ]);
+  });
+
+  it("names a change of Lato generation, which compare.ts draws ours with other files for", () => {
+    const name = "catalog/actions/all-selects";
+    const lato3 = reference(name).replaceAll(/\/lato-(?!3-)/g, "/lato-3-lato-");
+    expect(check(name, lato3).drifted.map((d) => d.font)).toEqual(["Lato 2 -> Lato 3"]);
+    const oneFace = reference(name).replace(
+      "lato-regular-ef8e44a.woff2",
+      "lato-3-lato-regular-e68cf62.woff2",
+    );
+    expect(check(name, oneFace).drifted.map((d) => d.font)).toEqual(["Lato 2 -> Lato 2+3"]);
+  });
+
+  it("names no font change when only the rest of the markup drifted", () => {
+    const name = "catalog/actions/all-selects";
+    const html = reference(name).replace(
+      "@font-face {",
+      '@font-face { font-family: Other; src: url("x.woff2"); }\n@font-face {',
+    );
+    expect(check(name, html).drifted.map((d) => d.font)).toEqual([undefined]);
   });
 
   it("reports a font weight the capture gained, by family and weight", () => {
@@ -395,6 +445,32 @@ describe("withPixels", () => {
     expect(markdown).not.toContain("- [ ] `demo/still`");
     expect(markdown).toContain("Drifted in markup only (1)");
   });
+
+  it("keeps a reference whose Lato generation changed as drifted, though no comparison moves", () => {
+    const font = withPixels(
+      {
+        ...report,
+        drifted: [report.drifted[0]!, { ...report.drifted[1]!, font: "Lato 2 -> Lato 3" }],
+      },
+      [{ name: "demo/moved", before: 0.5, after: 0.75, gained: [] }],
+    );
+    expect(font.drifted.map((d) => d.name)).toEqual(["demo/moved", "demo/still"]);
+    expect(font.markupOnly).toEqual([]);
+    expect(formatText(font)).toContain(
+      "drifted   demo/still (captured 2026-10-01): Lato 2 -> Lato 3, which ours is drawn with only against a Lato 3 reference",
+    );
+  });
+
+  it("lists a reference it couldn't compare in its own section, off the checklist", () => {
+    const failed = withPixels(report, [
+      { name: "demo/moved", before: 100, after: 100, gained: [], error: "not compared" },
+    ]);
+    const markdown = formatMarkdown(failed);
+    expect(markdown).not.toContain("- [ ] `demo/moved`");
+    expect(markdown).toContain(
+      "## Not compared: pixels unknown, never imported (1)\n\n- `demo/moved` (captured 2026-10-01): 100.00% -> 100.00%, one side failed to render: not compared; meta: rects",
+    );
+  });
 });
 
 describe("pixelResults", () => {
@@ -471,3 +547,80 @@ describe("drift.ts", () => {
 async function listing() {
   return (await readdir(FIXTURES, { recursive: true })).toSorted();
 }
+
+describe("checkPixels", () => {
+  /** A playground that is this checkout's, as checkPlayground asks. */
+  const playground = () =>
+    Bun.serve({ port: 0, fetch: () => new Response("<title>Block Kit Playground</title>") });
+  const sides = {
+    drifted: ["demo/a"],
+    committed: new Map([["demo/a", "<committed>"]]),
+    captured: new Map([["demo/a", "<captured>"]]),
+  };
+  /** The value of compare.ts's `--<name>=` argument. */
+  const arg = (args: string[], name: string) =>
+    args.find((a) => a.startsWith(`--${name}=`))!.slice(name.length + 3);
+
+  it("renders both sides and returns what moves between them", async () => {
+    const server = playground();
+    const work = await mkdtemp(join(tmpdir(), "pixels-"));
+    try {
+      const changes = await checkPixels({
+        ...sides,
+        work,
+        base: `http://localhost:${server.port}`,
+        compare: async (args) => {
+          const side = arg(args, "references").includes("/captured/") ? 2 : 0.5;
+          await Bun.write(
+            join(arg(args, "out"), "report.json"),
+            JSON.stringify([result("demo/a", side)]),
+          );
+          return 0;
+        },
+      });
+      expect(changes).toEqual([{ name: "demo/a", before: 0.5, after: 2, gained: [] }]);
+    } finally {
+      server.stop(true);
+      await rm(work, { recursive: true, force: true });
+    }
+  });
+
+  it("lets the other side finish before it throws one side's failure", async () => {
+    const server = playground();
+    const work = await mkdtemp(join(tmpdir(), "pixels-"));
+    let capturedDone = false;
+    try {
+      const run = checkPixels({
+        ...sides,
+        work,
+        base: `http://localhost:${server.port}`,
+        compare: async (args) => {
+          if (!arg(args, "references").includes("/captured/")) return 1;
+          await Bun.sleep(50);
+          await Bun.write(join(arg(args, "out"), "report.json"), JSON.stringify([]));
+          capturedDone = true;
+          return 0;
+        },
+      });
+      await expect(run).rejects.toThrow(
+        "compare.ts failed twice on slice 1 of the committed references",
+      );
+      await run.catch(() => {});
+      expect(capturedDone).toBe(true);
+    } finally {
+      server.stop(true);
+      await rm(work, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a playground that isn't this checkout's", async () => {
+    const server = Bun.serve({ port: 0, fetch: () => new Response("no", { status: 403 }) });
+    try {
+      await expect(
+        checkPixels({ ...sides, work: tmpdir(), base: `http://localhost:${server.port}` }),
+      ).rejects.toThrow("doesn't serve this checkout");
+    } finally {
+      server.stop(true);
+    }
+  });
+});
