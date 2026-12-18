@@ -32,11 +32,13 @@ export function pixelKey(
     .digest("hex");
 }
 
+const byName = (a: PixelChange, b: PixelChange) => a.name.localeCompare(b.name);
+
 /**
  * The report with `drifted` split into what moves pixels and what drifted in markup only. A saved
- * check of the same `key` is taken instead of rendering again, unless it couldn't compare some
- * reference: that one is tried again. Returns what to save, if anything: never a check with a
- * reference it couldn't compare.
+ * check of the same `key` is taken instead of rendering again; only the references it couldn't
+ * compare are rendered again. Returns what to save (every check, a reference it couldn't compare
+ * included, so the next run tries only that one again), or nothing when the saved one stands.
  */
 export async function pixelReport(options: {
   report: DriftReport;
@@ -47,17 +49,19 @@ export async function pixelReport(options: {
   check: CheckPixels;
 }): Promise<{ report: DriftReport; reused: boolean; save?: SavedPixels }> {
   const { report, committed, captured, key, saved, check } = options;
-  if (saved?.key === key && saved.changes.every((c) => c.error === undefined))
-    return { report: withPixels(report, saved.changes), reused: true };
+  if (saved?.key === key) {
+    const again = saved.changes.filter((c) => c.error !== undefined).map((c) => c.name);
+    if (again.length === 0) return { report: withPixels(report, saved.changes), reused: true };
+    const changes = [
+      ...saved.changes.filter((c) => c.error === undefined),
+      ...(await check(again, committed, captured)),
+    ].toSorted(byName);
+    return { report: withPixels(report, changes), reused: true, save: { key, changes } };
+  }
   const changes = await check(
     report.drifted.map((d) => d.name),
     committed,
     captured,
   );
-  const complete = changes.every((c) => c.error === undefined);
-  return {
-    report: withPixels(report, changes),
-    reused: false,
-    ...(complete && { save: { key, changes } }),
-  };
+  return { report: withPixels(report, changes), reused: false, save: { key, changes } };
 }

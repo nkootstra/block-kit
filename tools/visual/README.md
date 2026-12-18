@@ -420,14 +420,15 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   the pick's list out of our comparison. The import prints each reference it takes as a partner
   and the one it goes in with. The pixel check of the report is reused when nothing it read has
   changed (the session keeps it as `capture-pixels.json` next to the profile), so the import
-  doesn't render again; a check that couldn't compare a reference is never reused. With
-  `--markup-only` the import takes every reference that drifted in markup.
+  renders again only what the check couldn't compare. With `--markup-only` the import takes every
+  reference that drifted in markup.
 - A drifted reference the pixel check couldn't compare (`drift.ts` exit 2: it failed to render on
   a side, even on a second try) is never imported. The run lists it (the drift report too, under
-  "Not compared"), exits 1 and keeps the session, so the same command with `--import` checks it
-  again once the playground renders it. Only an import that leaves nothing out ends the session, so the next run starts over; until then
-  the same command exports it again (`--fresh` captures again). `--no-import`, the earlier opt-out,
-  is still accepted and is the default.
+  "Not compared") and exits 1, as after a give-up; `--import` renders it again first. An import
+  ends the session even then, so the next run starts over; the export in `test-results/capture`
+  still holds the reference, for `drift.ts --pixels` or a capture of its own. Until an import the
+  same command exports the session again (`--fresh` captures again). `--no-import`, the earlier
+  opt-out, is still accepted and is the default.
 - A run that goes `--stall-timeout=<minutes>` (5) without recording a reference, asking for an
   instruction or changing what it waits on stops with `stalled: no progress …` naming the wait. A
   wait with no deadline of its own used to leave the runner polling a page that would never answer,

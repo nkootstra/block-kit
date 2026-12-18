@@ -76,7 +76,7 @@ describe("pixelReport", () => {
     expect(out.report.drifted).toEqual([]);
   });
 
-  it("never saves a check that couldn't compare a reference, so the next run tries it again", async () => {
+  it("saves a check that couldn't compare a reference, with that reference's error", async () => {
     const { check } = stub([movedA, brokenB]);
     const out = await pixelReport({
       report,
@@ -86,16 +86,27 @@ describe("pixelReport", () => {
       saved: undefined,
       check,
     });
-    expect(out.save).toBeUndefined();
+    expect(out.save).toEqual({ key: "k", changes: [movedA, brokenB] });
     expect(out.report.drifted.map((d) => d.name)).toEqual(["a", "b"]);
   });
 
-  it("renders again rather than reuse a saved check that couldn't compare a reference", async () => {
-    const { check, calls } = stub([movedA]);
+  it("renders again only what a saved check couldn't compare, and keeps the rest", async () => {
+    const fixedB: PixelChange = { name: "b", before: 0.5, after: 3, gained: [] };
+    const { check, calls } = stub([fixedB]);
     const saved = { key: "k", changes: [movedA, brokenB] };
     const out = await pixelReport({ report, committed, captured, key: "k", saved, check });
-    expect(calls).toHaveLength(1);
+    expect(calls).toEqual([["b"]]);
+    expect(out.reused).toBe(true);
+    expect(out.report.drifted.map((d) => d.pixels)).toEqual([movedA, fixedB]);
+    expect(out.save).toEqual({ key: "k", changes: [movedA, fixedB] });
+  });
+
+  it("drops a not-compared reference that renders the second time without moving", async () => {
+    const { check } = stub([]);
+    const saved = { key: "k", changes: [movedA, brokenB] };
+    const out = await pixelReport({ report, committed, captured, key: "k", saved, check });
     expect(out.report.drifted.map((d) => d.name)).toEqual(["a"]);
+    expect(out.report.markupOnly).toEqual(["b"]);
   });
 });
 

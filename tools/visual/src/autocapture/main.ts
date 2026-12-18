@@ -85,9 +85,9 @@ const git = (...cmd: string[]) => Bun.spawnSync(["git", ...cmd], { cwd: ROOT }).
 
 /**
  * Splits the drifted references into what moves pixels and what drifted in markup only
- * (drift.ts --pixels, pixels.ts). A complete check of the same references, committed and
- * captured, at the same commit and working tree is taken from the session instead of rendered
- * again.
+ * (drift.ts --pixels, pixels.ts). A check of the same references, committed and captured, at the
+ * same commit and working tree is taken from the session; only what it couldn't compare is
+ * rendered again.
  */
 async function pixelCheck(
   report: DriftReport,
@@ -103,7 +103,7 @@ async function pixelCheck(
     saved: await readJson<SavedPixels>(PIXELS),
     check: (names, before, after) => {
       console.log(
-        `pixel check: rendering ${drifted.length} drifted references (--markup-only skips it)`,
+        `pixel check: rendering ${names.length} drifted references (--markup-only skips it)`,
       );
       return checkPixels({
         drifted: names,
@@ -115,9 +115,11 @@ async function pixelCheck(
     },
   });
   if (result.reused)
-    console.log(`pixel check: taken from the last run, ${drifted.length} drifted references`);
+    console.log(
+      `pixel check: taken from the last run, ${drifted.length} drifted references` +
+        (result.save ? " (rendered again what it couldn't compare)" : ""),
+    );
   if (result.save) await Bun.write(PIXELS, JSON.stringify(result.save));
-  else if (!result.reused) await rm(PIXELS, { force: true });
   return result.report;
 }
 
@@ -327,7 +329,9 @@ try {
     console.warn(
       `${unknown.length} drifted reference(s) the pixel check couldn't compare, never imported:\n` +
         unknown.map((name) => `  ${name}\n`).join("") +
-        "once the playground renders them, run the same command with --import again",
+        (args.import
+          ? "the export keeps them: check them with drift.ts --pixels, or capture them again"
+          : "--import renders them again before it imports"),
     );
   }
 
@@ -360,14 +364,12 @@ try {
       if (imported.exitCode !== 0)
         throw new Error("import.ts failed; the capture is kept, rerun it");
     }
-    // Done: the next run starts over. A reference that couldn't be compared keeps the session,
-    // so --import again checks it once more.
-    if (!incomplete) {
-      await resetRecorded(page);
-      await rm(SESSION, { force: true });
-      await rm(GAVE_UP, { force: true });
-      await rm(PIXELS, { force: true });
-    }
+    // Done: the next run starts over, as after a run with give-ups. A reference the pixel check
+    // couldn't compare was left out and listed, and the run exits 1.
+    await resetRecorded(page);
+    await rm(SESSION, { force: true });
+    await rm(GAVE_UP, { force: true });
+    await rm(PIXELS, { force: true });
   }
 } catch (error) {
   failure ??= String(error);
