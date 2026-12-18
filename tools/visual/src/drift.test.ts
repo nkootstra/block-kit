@@ -395,6 +395,17 @@ describe("withPixels", () => {
     expect(markdown).not.toContain("- [ ] `demo/still`");
     expect(markdown).toContain("Drifted in markup only (1)");
   });
+
+  it("lists a reference it couldn't compare in its own section, off the checklist", () => {
+    const failed = withPixels(report, [
+      { name: "demo/moved", before: 100, after: 100, gained: [], error: "not compared" },
+    ]);
+    const markdown = formatMarkdown(failed);
+    expect(markdown).not.toContain("- [ ] `demo/moved`");
+    expect(markdown).toContain(
+      "## Not compared: pixels unknown, never imported (1)\n\n- `demo/moved` (captured 2026-10-01): 100.00% -> 100.00%, one side failed to render: not compared; meta: rects",
+    );
+  });
 });
 
 describe("pixelResults", () => {

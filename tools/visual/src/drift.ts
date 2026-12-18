@@ -398,6 +398,12 @@ export function formatText(report: DriftReport): string {
   return `${lines.join("\n")}\n`;
 }
 
+/** A drifted reference's line in the Markdown report. */
+const line = ({ name, captured, changes, pixels }: Drifted) =>
+  `\`${name}\` (captured ${captured}): ${[...(pixels ? [describePixels(pixels)] : []), ...changes].join("; ")}`;
+/** Whether the pixel check compared a drifted reference (always, without one). */
+const compared = (d: Drifted) => d.pixels?.error === undefined;
+
 /** The report as an issue body: what drifted as a checklist to recapture. */
 export function formatMarkdown(report: DriftReport): string {
   const out = [`Block Kit Builder drift check: ${summary(report)}.`, ""];
@@ -407,10 +413,11 @@ export function formatMarkdown(report: DriftReport): string {
   };
   section(
     "Drifted: recapture with import.ts",
-    report.drifted.map(
-      ({ name, captured, changes, pixels }) =>
-        `- [ ] \`${name}\` (captured ${captured}): ${[...(pixels ? [describePixels(pixels)] : []), ...changes].join("; ")}`,
-    ),
+    report.drifted.filter(compared).map((d) => `- [ ] ${line(d)}`),
+  );
+  section(
+    "Not compared: pixels unknown, never imported",
+    report.drifted.filter((d) => !compared(d)).map((d) => `- ${line(d)}`),
   );
   section(
     "Captured from another payload than the lock records",

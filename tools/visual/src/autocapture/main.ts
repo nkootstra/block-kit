@@ -17,7 +17,6 @@
  * are new or were captured from a changed payload go through import.ts; one the pixel check
  * couldn't compare is listed and kept out. `--export` writes the stored session without capturing.
  */
-import { createHash } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { prepareReferences } from "../captured";
@@ -27,9 +26,6 @@ import {
   type DriftReport,
   formatMarkdown,
   formatText,
-  type PixelChange,
-  pixelSides,
-  withPixels,
 } from "../drift";
 import { readLock, readPayloads, readReferences } from "../lock";
 import { INTERACTIONS } from "../interactions";
@@ -52,7 +48,8 @@ import {
 import { exportFileName, type ExportKind } from "./export";
 import { collectGiveUps, formatGiveUps, summarizeGiveUps, writeGiveUps } from "./giveups";
 import { captureItems, holdForFile, needsPerson } from "./items";
-import { isEmpty, notCompared, selectCaptured, toImport } from "./output";
+import { importPartners, isEmpty, notCompared, selectCaptured, toImport } from "./output";
+import { pixelKey, pixelReport, type SavedPixels } from "./pixels";
 import { captureLoop } from "./loop";
 import { askPerson } from "./person";
 import { isCaptured, planRun, type Session } from "./resume";
@@ -84,12 +81,13 @@ if (!args.export && !args.markupOnly) {
   }
 }
 
-const git = (...cmd: string[]) => Bun.spawnSync(["git", ...cmd], { cwd: ROOT }).stdout;
+const git = (...cmd: string[]) => Bun.spawnSync(["git", ...cmd], { cwd: ROOT }).stdout.toString();
 
 /**
  * Splits the drifted references into what moves pixels and what drifted in markup only
- * (drift.ts --pixels). A check of the same references, committed and captured, at the same
- * commit and working tree is taken from the session instead of rendered again.
+ * (drift.ts --pixels, pixels.ts). A complete check of the same references, committed and
+ * captured, at the same commit and working tree is taken from the session instead of rendered
+ * again.
  */
 async function pixelCheck(
   report: DriftReport,
@@ -97,29 +95,30 @@ async function pixelCheck(
   captured: Map<string, string>,
 ): Promise<DriftReport> {
   const drifted = report.drifted.map((d) => d.name);
-  const sides = pixelSides(drifted, committed, captured);
-  const key = createHash("sha256")
-    .update(git("rev-parse", "HEAD"))
-    .update(git("diff", "HEAD"))
-    .update(JSON.stringify([drifted, [...sides.committed], [...sides.captured]]))
-    .digest("hex");
-  const saved = await readJson<{ key: string; changes: PixelChange[] }>(PIXELS);
-  if (saved?.key === key) {
-    console.log(`pixel check: taken from the last run, ${drifted.length} drifted references`);
-    return withPixels(report, saved.changes);
-  }
-  console.log(
-    `pixel check: rendering ${drifted.length} drifted references (--markup-only skips it)`,
-  );
-  const changes = await checkPixels({
-    drifted,
+  const result = await pixelReport({
+    report,
     committed,
     captured,
-    work: join(ROOT, "test-results/drift"),
-    base: args.base,
+    key: pixelKey(git("rev-parse", "HEAD") + git("diff", "HEAD"), drifted, committed, captured),
+    saved: await readJson<SavedPixels>(PIXELS),
+    check: (names, before, after) => {
+      console.log(
+        `pixel check: rendering ${drifted.length} drifted references (--markup-only skips it)`,
+      );
+      return checkPixels({
+        drifted: names,
+        committed: before,
+        captured: after,
+        work: join(ROOT, "test-results/drift"),
+        base: args.base,
+      });
+    },
   });
-  await Bun.write(PIXELS, JSON.stringify({ key, changes }));
-  return withPixels(report, changes);
+  if (result.reused)
+    console.log(`pixel check: taken from the last run, ${drifted.length} drifted references`);
+  if (result.save) await Bun.write(PIXELS, JSON.stringify(result.save));
+  else if (!result.reused) await rm(PIXELS, { force: true });
+  return result.report;
 }
 
 await mkdir(dirname(args.profile), { recursive: true });
@@ -339,6 +338,14 @@ try {
     );
   } else {
     const changed = toImport(capture, report);
+    const partners = importPartners(capture, report);
+    if (partners.length > 0)
+      console.log(
+        `importing ${partners.length} reference(s) that don't move pixels themselves, with the ` +
+          "@pick or @open they go with: compare.ts reads a pick's list from an @open of the same " +
+          "capture run\n" +
+          partners.map((p) => `  ${p.name} (with ${p.with})\n`).join(""),
+      );
     if (isEmpty(changed)) console.log("nothing to import: no reference moves pixels or is new");
     else {
       const importFile = join(OUT, `import-${stamp}.json`);

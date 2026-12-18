@@ -406,21 +406,26 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   moves a comparison more than 0.1 point or gains a text-run finding; what differs only in
   generated ids or markup is counted as drifted in markup only. It needs the playground
   (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for it before it captures
-  anything and stops if it isn't there. It adds a few seconds a drifted reference.
+  anything and stops if it isn't there. It renders each drifted reference twice, both sides at
+  once: on a 200-reference sample (188 drifted) it added about 15 minutes on a busy machine.
   `--markup-only` skips it and reports every markup difference, as before.
 - Read the drift report, then run the same command again with `--import`: it takes the kept
   session without capturing, and imports with `import.ts` only the references that move pixels,
   are new or were captured from a changed payload, plus every Actions Preview and behavior
-  recording. A `@pick` and its fixture's `@open` go in together, since compare.ts reads a pick's
-  list from an `@open` of the same capture run. Unchanged references, and those that drifted in
-  markup only, keep their committed markup and capture day. The pixel check of the report is
-  reused when nothing it read has changed (the session keeps it as `capture-pixels.json` next to
-  the profile), so the import doesn't render again. With `--markup-only` the import takes every
-  reference that drifted in markup.
+  recording. Unchanged references, and those that drifted in markup only, keep their committed
+  markup and capture day. One exception: a `@pick` and its fixture's `@open` (without theme or
+  width) go in together, even when one of them doesn't move pixels. compare.ts reads a pick's list
+  from the `@open` only when both come from the same capture run (`sameCaptureRun.ts`), and the
+  pixel check judged the pick against the captured `@open`, so importing one alone would leave
+  the pick's list out of our comparison. The import prints each reference it takes as a partner
+  and the one it goes in with. The pixel check of the report is reused when nothing it read has
+  changed (the session keeps it as `capture-pixels.json` next to the profile), so the import
+  doesn't render again; a check that couldn't compare a reference is never reused. With
+  `--markup-only` the import takes every reference that drifted in markup.
 - A drifted reference the pixel check couldn't compare (`drift.ts` exit 2: it failed to render on
-  a side, even on a second try) is never imported. The run lists it, exits 1 and keeps the
-  session, so the same command with `--import` checks it again once the playground renders it.
-  Only an import that leaves nothing out ends the session, so the next run starts over; until then
+  a side, even on a second try) is never imported. The run lists it (the drift report too, under
+  "Not compared"), exits 1 and keeps the session, so the same command with `--import` checks it
+  again once the playground renders it. Only an import that leaves nothing out ends the session, so the next run starts over; until then
   the same command exports it again (`--fresh` captures again). `--no-import`, the earlier opt-out,
   is still accepted and is the default.
 - A run that goes `--stall-timeout=<minutes>` (5) without recording a reference, asking for an

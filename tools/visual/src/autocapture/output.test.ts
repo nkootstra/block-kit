@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { DriftReport } from "../drift";
 import type { Behaviour } from "../probes";
-import { isEmpty, notCompared, selectCaptured, toImport } from "./output";
+import { importPartners, isEmpty, notCompared, selectCaptured, toImport } from "./output";
 
 const payload = { blocks: [] };
 const behaviour = {} as Behaviour;
@@ -174,5 +174,32 @@ describe("toImport keeps a @pick with the @open it reads its list from", () => {
       ],
     };
     expect(Object.keys(toImport(capture, report).references)).toEqual(["f@pick"]);
+  });
+});
+
+describe("importPartners", () => {
+  const capture = {
+    references: { "f@open": "o", "f@pick": "p", "f@pick+dark": "pd", "g@pick": "gp" },
+    actions: {},
+    behaviour: {},
+  };
+  const base: DriftReport = {
+    unchanged: [],
+    drifted: [],
+    payloadChanged: [],
+    new: [],
+    skipped: [],
+    notCaptured: [],
+  };
+
+  it("names each reference imported only as a partner, and the one it goes in with", () => {
+    const report = { ...base, drifted: [moved("f@pick+dark"), moved("f@pick")] };
+    expect(importPartners(capture, report)).toEqual([{ name: "f@open", with: "f@pick+dark" }]);
+  });
+
+  it("names none when every reference moves on its own or has no captured partner", () => {
+    const report = { ...base, drifted: [moved("f@open"), moved("f@pick"), moved("f@pick+dark")] };
+    expect(importPartners(capture, report)).toEqual([]);
+    expect(importPartners(capture, { ...base, drifted: [moved("g@pick")] })).toEqual([]);
   });
 });
