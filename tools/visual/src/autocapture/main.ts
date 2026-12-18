@@ -30,6 +30,7 @@ import {
 import { readLock, readPayloads, readReferences } from "../lock";
 import { INTERACTIONS } from "../interactions";
 import { ROOT } from "../paths";
+import { checkPlayground } from "../playground";
 import type { CaptureFile } from "../recordings";
 import { readProbes } from "../probes";
 import { readRedactions } from "../redact";
@@ -70,12 +71,10 @@ const readJson = async <T>(file: string): Promise<T | undefined> =>
 // The pixel check runs after the capture, which can take hours: a playground that isn't running
 // stops the run now rather than then.
 if (!args.export && !args.markupOnly) {
-  try {
-    await fetch(args.base);
-  } catch {
+  const refused = await checkPlayground(args.base);
+  if (refused) {
     console.error(
-      `the drift check renders ours with the playground: start it at ${args.base} ` +
-        "(bun run --cwd apps/playground dev), or pass --markup-only for the markup report alone",
+      `the drift check renders ours with the playground: ${refused}; or pass --markup-only for the markup report alone`,
     );
     process.exit(1);
   }

@@ -403,10 +403,11 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `*.behaviour.json` are as they were. The check renders ours against the committed and the
   captured side of every reference that drifted in markup ([Checking references against today's
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
-  moves a comparison more than 0.1 point or gains a text-run finding; what differs only in
-  generated ids or markup is counted as drifted in markup only. It needs the playground
-  (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for it before it captures
-  anything and stops if it isn't there. It renders each drifted reference twice, both sides at
+  moves a comparison more than 0.1 point, gains a text-run finding or changes Lato generation;
+  what differs only in generated ids or markup is counted as drifted in markup only. It needs this
+  checkout's playground (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for
+  it before it captures anything and stops if nothing answers there or the server is another
+  checkout's (it asks Vite for this checkout's `apps/playground/index.html` under `/@fs/`). It renders each drifted reference twice, both sides at
   once: on a 200-reference sample (188 drifted) it added about 15 minutes on a busy machine.
   `--markup-only` skips it and reports every markup difference, as before.
 - Read the drift report, then run the same command again with `--import`: it takes the kept
@@ -909,12 +910,18 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
    committed and the captured reference of everything that drifted (and of the `@open` reference
    each drifted `@pick` reads its list from), with compare.ts `--references`. It keeps as
    `drifted` only the references whose mismatch moves more than 0.1 point either way, that gain a
-   text-run finding, or that fail to render on either side. The rest are drifted in markup only:
+   text-run finding, that fail to render on either side, or whose Lato generation changes (Lato 2
+   to Lato 3, also for a reference that recorded no Lato and takes the generation of its capture
+   day). compare.ts draws ours with the package's own Lato only against a Lato 3 reference
+   (`src/fontFaces.ts`), so against a Lato 2 one it checks ours with files the package doesn't
+   ship: the swap moves no comparison, but it changes what our rendering is checked with, and it
+   is recaptured. The rest are drifted in markup only:
    counted on stdout and listed in `--report`, and the exit code leaves them out. It renders both
    sides at once, in a browser each, in slices of 200. A slice gets a second try when compare.ts
    fails or records a reference it couldn't render, as it does when the browser or the playground
-   goes away; a reference that still can't be compared stays drifted, and drift.ts says so and
-   exits 2, also with `--exit-zero`. It writes the references and both comparisons under `--work=<dir>`
+   goes away. A reference that still can't be compared stays drifted, and drift.ts says so and
+   exits 2, also with `--exit-zero`. A TERM sent to drift.ts alone stops the compare.ts runs it
+   started too. It writes the references and both comparisons under `--work=<dir>`
    (`test-results/drift/`), in `committed/` and `captured/`, never in `fixtures/`; `--base`
    points it at another playground. The capture runner's own drift check is this one: `bun run
    capture` runs it after every capture, and its `--import` takes only what it keeps as drifted.

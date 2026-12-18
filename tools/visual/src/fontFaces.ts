@@ -88,6 +88,14 @@ export class FontPools {
     return found?.generation;
   }
 
+  /**
+   * The Lato generation compare.ts draws a reference with: that of its own faces, or, when it
+   * recorded none, that of the latest snapshot taken before it that did.
+   */
+  generationFor(html: string): number | undefined {
+    return this.generationOf(html) ?? this.generationAt(capturedAt(html));
+  }
+
   private generationOf(html: string): number | undefined {
     return (html.match(FACE) ?? []).map(generationOf).find((g) => g !== undefined);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { DriftReport } from "../drift";
+import { type DriftReport, withPixels } from "../drift";
 import type { Behaviour } from "../probes";
 import { importPartners, isEmpty, notCompared, selectCaptured, toImport } from "./output";
 
@@ -112,6 +112,23 @@ describe("toImport after the pixel check", () => {
     ]);
   });
 
+  it("imports a reference whose Lato generation changed, though no comparison moves", () => {
+    const fontOnly = withPixels(
+      {
+        ...report,
+        drifted: [
+          { name: "markup", captured: "2026-01-01", changes: [], font: "Lato 2 -> Lato 3" },
+        ],
+        markupOnly: undefined,
+      },
+      [],
+    );
+    expect(Object.keys(toImport(capture, fontOnly).references).toSorted()).toEqual([
+      "fresh",
+      "markup",
+    ]);
+  });
+
   it("leaves out and lists a reference the pixel check couldn't compare", () => {
     expect(toImport(capture, report).references).not.toHaveProperty("broken");
     expect(notCompared(report)).toEqual(["broken"]);
@@ -146,6 +163,25 @@ describe("toImport keeps a @pick with the @open it reads its list from", () => {
     actions: {},
     behaviour: {},
   };
+
+  it("pulls in only the same fixture's picks, and only for its plain @open", () => {
+    const wider = {
+      ...capture,
+      references: {
+        ...capture.references,
+        "f@open+dark": "od",
+        "f@hover": "h",
+        "g@pick": "gp",
+      },
+    };
+    // compare.ts reads a pick's list from `<fixture>@open`, never from its dark or mobile form.
+    expect(
+      Object.keys(toImport(wider, { ...base, drifted: [moved("f@open+dark")] }).references),
+    ).toEqual(["f@open+dark"]);
+    expect(
+      Object.keys(toImport(wider, { ...base, drifted: [moved("f@open")] }).references).toSorted(),
+    ).toEqual(["f@open", "f@pick", "f@pick+dark"]);
+  });
 
   it("imports the captured @open of a @pick that moved, and so the @open's other picks", () => {
     const report = { ...base, drifted: [moved("f@pick+dark")], markupOnly: ["f@open", "f@pick"] };
