@@ -3671,6 +3671,20 @@ describe.each(engines)("%s", (engine) => {
       expect(geometry.firstDayTop).toBeCloseTo(101.5, 1);
     });
 
+    // contexts/datetimepicker/actions@open: Slack's day buttons set their digits on an 18.75px
+    // line in a 20px content box, and its Clear selection on a 22.5px line. A 20px line puts every
+    // digit 0.375px lower, and a `normal` one (a `font` shorthand resets it) moves Clear selection.
+    it("sets the day numbers and Clear selection on Slack's line heights", async () => {
+      const page = await harness.open(optionalInput);
+      await page.click(".sbk-datepicker__input");
+      const [day, clear] = await page.evaluate(
+        (selectors) =>
+          selectors.map((s) => getComputedStyle(document.querySelector(s)!).lineHeight),
+        [DAY(28), ".sbk-calendar__clear"],
+      );
+      expect([day, clear]).toEqual(["18.75px", "22.5px"]);
+    });
+
     // contexts/datepicker/actions@open: Slack's calendar is a popover holding a month grid, not a
     // dialog. Our rows and gridcells are `display: contents`, which every engine must still expose.
     it("exposes the month as a grid of gridcells, and the arrows still cross weeks", async () => {
