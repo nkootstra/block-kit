@@ -19,7 +19,6 @@
   height: 13px;
   /* Slack's radio: 4px from the top of the 22px row, flush left, 12px before the text. */
   margin: 4px 12px 0 0;
-  accent-color: #000;
   cursor: pointer;
 }
 

@@ -56,6 +56,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["styles"],
     },
   ],
+  "radio buttons": [
+    { components: ["radio_buttons"], states: ["selected"], facts: ["styles"], themes: BOTH },
+  ],
   "option descriptions": [
     {
       components: ["checkboxes", "radio_buttons"],
