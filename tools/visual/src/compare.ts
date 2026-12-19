@@ -415,14 +415,14 @@ async function shotBox(page: Page, selector: string, box: Box): Promise<PNG> {
   );
 }
 
-// Each reference gets the pooled fonts of its own Lato generation (fontFaces.ts).
+// Each reference gets every snapshot's pooled fonts, and each must record Lato 3 (fontFaces.ts).
 const fontPools = new FontPools();
 for (const referenceName of await listReferenceNames(FIXTURES)) {
-  fontPools.add(await readReference(FIXTURES, referenceName));
+  fontPools.add(referenceName, await readReference(FIXTURES, referenceName));
 }
 if (REFERENCES !== FIXTURES) {
   for (const referenceName of await listReferenceNames(REFERENCES)) {
-    fontPools.add(await readReference(REFERENCES, referenceName));
+    fontPools.add(referenceName, await readReference(REFERENCES, referenceName));
   }
 }
 
@@ -507,7 +507,7 @@ for (const name of names) {
       : "#sbk-render > *";
 
   await loadReference(page, html);
-  await page.addStyleTag({ content: fontPools.facesFor(html) + SCROLLBAR_CSS });
+  await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
   await markChartScrollers(page);
   await settle(page);
   await restoreSelection(page);
@@ -524,7 +524,7 @@ for (const name of names) {
     // Slack draws popovers in a layer above the preview; frozen beside it with no z-index, one
     // would paint under a hovered block (`p-bkb_preview__rendered-block`, z-index 1).
     await refPage.addStyleTag({
-      content: `${fontPools.facesFor(html)}${SCROLLBAR_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
+      content: `${fontPools.faces()}${SCROLLBAR_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
     });
     await markChartScrollers(refPage);
     await settle(refPage);
@@ -584,7 +584,7 @@ for (const name of names) {
   let scrollers: string[] | undefined;
   try {
     await page.goto(url.href, { waitUntil: "load" });
-    await page.addStyleTag({ content: fontPools.ourFacesFor(html) + SCROLLBAR_CSS });
+    await page.addStyleTag({ content: fontPools.ourFaces() + SCROLLBAR_CSS });
     await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)

@@ -10,23 +10,22 @@
  * - the Builder's hashed marker attributes (`data-y1a="true"`, `data-c13="true"`), renamed by every
  *   Builder build;
  * - the order of attributes and of class names;
- * - `@font-face` files: only the set of families and weights is kept, with Lato's generation, so
- *   a font file rebuilt under another hash reads as the same and one gained or lost, or Lato 2
- *   swapped for Lato 3, doesn't. compare.ts gives each reference the pooled faces of its own Lato
- *   generation (fontFaces.ts), so the generation is all of the files that reaches the pixels;
+ * - `@font-face` files: only the set of families and weights is kept, so a font file rebuilt
+ *   under another hash reads as the same and one gained or lost doesn't. compare.ts gives every
+ *   reference the same pooled faces (fontFaces.ts), so no file of its own reaches the pixels. A
+ *   capture on a Lato other than Lato 3 is refused before this compares it (drift.ts);
  * - `data-ref` numbers: snapshot.js numbers the elements the meta or a pseudo-element rule names,
  *   in document order, so one element more or less renumbers every later one. A ref becomes its
  *   target's name (`target:field-1`) or, without one, its element and occurrence
  *   (`input.c-input_text#2`), and a ref nothing names is dropped;
  * - the meta's capture time.
  */
-import { generationOf } from "./fontFaces";
 import { META_SCRIPT } from "./meta";
 
 export interface Rendering {
   /** The meta without its capture time, refs as labels. */
   meta: Record<string, unknown>;
-  /** Each `@font-face` as `<family> <weight>`, `(Lato <n>)` after Lato's, sorted, once each. */
+  /** Each `@font-face` as `<family> <weight>`, sorted, once each. */
   fontFaces: string[];
   /** Elements (opening and closing tags) and text, blank text included, in document order. */
   nodes: string[];
@@ -155,10 +154,7 @@ export function rendering(html: string): Rendering {
       const text = token
         .replace(FONT_FACE, (_, rule: string) => {
           const d = declarations(rule);
-          const generation = generationOf(rule);
-          faces.add(
-            `${unquote(d.get("font-family") ?? "")} ${d.get("font-weight") ?? "400"}${generation ? ` (Lato ${generation})` : ""}`,
-          );
+          faces.add(`${unquote(d.get("font-family") ?? "")} ${d.get("font-weight") ?? "400"}`);
           return "";
         })
         .replace(/\[data-ref="(\d+)"\]/g, (_, ref: string) => `[data-ref="${label(ref)}"]`);

@@ -47,6 +47,15 @@ bun run compare
 
 Open `test-results/visual/index.html` for side-by-side reference / ours / diff images.
 
+Every reference records Lato 3, the Lato the package ships (`packages/block-kit/fonts`). The
+reference side gets every snapshot's `@font-face` rules pooled, one per family, weight and style,
+because a few snapshots were taken before all of Slack's fonts had loaded. Ours gets the same pool
+without Slack's Lato, so it's drawn with the package's own (`src/fontFaces.ts`). A reference on any
+other Lato would measure ours against glyphs the package doesn't ship, so it's refused, not given
+files of its own. `references:check` and compare.ts fail on one that's committed, and the drift
+check stops on a capture that records one. If Slack serves a new Lato, ship it in the package and
+update `src/fontFaces.ts` before recapturing.
+
 Chromium snaps borders and glyphs to whole pixels from where each box lands, so the same layout
 can draw differently if the two roots start at different fractions of a pixel. A dialog Slack drew
 166.5px tall, for example, sits on a whole pixel in the reference, while ours is centered in our
@@ -434,7 +443,7 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   `*.behaviour.json` are as they were. The check renders ours against the committed and the
   captured side of every reference that drifted in markup ([Checking references against today's
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
-  moves a comparison more than 0.1 point, gains a text-run finding or changes Lato generation;
+  moves a comparison more than 0.1 point or gains a text-run finding;
   what differs only in generated ids or markup is counted as drifted in markup only. It needs this
   checkout's playground (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for
   it before it captures anything and stops if nothing answers there or the server is another
@@ -933,10 +942,9 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
    (React's `_r_<n>_`, UUIDs, counters such as `sk-tooltip-20`, `time-picker-1` and echarts'
    `zr0-c0` in ids and in what points at them, echarts' instance id), the Builder's hashed marker
    attributes (`data-y1a="true"`), attribute and class order, font file names (only the set of
-   families and weights counts, with Lato's generation: compare.ts gives each reference the
-   pooled faces of its own generation, so Lato 2 swapped for Lato 3 still counts) and `data-ref`
-   numbers (a ref counts as its target's name, or its element and
-   occurrence, so one element more or less doesn't renumber the rest). A reference that differs
+   families and weights counts: compare.ts gives every reference the same pooled faces) and
+   `data-ref` numbers (a ref counts as its target's name, or its element and occurrence, so one
+   element more or less doesn't renumber the rest). A reference that differs
    only in those counts as unchanged, so the capture runner's `--import` leaves it with its
    committed markup and capture day.
 
@@ -944,12 +952,7 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
    committed and the captured reference of everything that drifted (and of the `@open` reference
    each drifted `@pick` reads its list from), with compare.ts `--references`. It keeps as
    `drifted` only the references whose mismatch moves more than 0.1 point either way, that gain a
-   text-run finding, that fail to render on either side, or whose Lato generation changes (Lato 2
-   to Lato 3, also for a reference that recorded no Lato and takes the generation of its capture
-   day). compare.ts draws ours with the package's own Lato only against a Lato 3 reference
-   (`src/fontFaces.ts`), so against a Lato 2 one it checks ours with files the package doesn't
-   ship: the swap moves no comparison, but it changes what our rendering is checked with, and it
-   is recaptured. The rest are drifted in markup only:
+   text-run finding, or that fail to render on either side. The rest are drifted in markup only:
    counted on stdout and listed in `--report`, and the exit code leaves them out. It renders both
    sides at once, in a browser each, in slices of 200. A slice gets a second try when compare.ts
    fails or records a reference it couldn't render, as it does when the browser or the playground
