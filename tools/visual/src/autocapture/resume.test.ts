@@ -146,6 +146,12 @@ describe("recoveryFor", () => {
         "page.evaluate: Execution context was destroyed, most likely because of a navigation",
       ),
     ).toBe("reload");
+    // Slack keeps an earlier item's keyboard focus marked across payloads; only a reload clears it.
+    expect(
+      recoveryFor(
+        "Error: a: the preview still marks an earlier item's keyboard focus (c-link--focus-visible); reload the Builder and resume",
+      ),
+    ).toBe("reload");
   });
 
   it("reloads after a stall, where the page may be anywhere", () => {
