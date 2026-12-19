@@ -72,7 +72,7 @@ export const slackChanges: SlackChange[] = [
     before: "Lato 2",
     after: "Lato 3",
     note: "References captured on 14 December 2026 still record Lato 2, and those captured from 16 December record Lato 3.",
-    prs: [pr(591), pr(597), pr(598), pr(599), pr(600), pr(601), pr(602)],
+    prs: [pr(591), pr(597), pr(598), pr(599), pr(600), pr(601), pr(602), pr(605)],
   },
   {
     id: "2026-12-17-selection-dialog-hover-row",
