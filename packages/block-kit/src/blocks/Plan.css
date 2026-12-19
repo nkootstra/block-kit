@@ -79,9 +79,12 @@
   color: var(--sbk-plan-text);
 }
 
-/* Slack's toggle-bar status colours: a grey check once done, a red warning on failure, a pulsing
-   sparkle while running (below). The timeline's dots are grey, lighter while the step is waiting. */
+/* Slack's toggle-bar status colors: a gray check once done and a gray warning on failure, both in
+   its secondary content color (catalog/agents/task-card-statuses: rgb(69, 68, 71), rgb(185, 186,
+   189) in dark), and a pulsing sparkle while running (below). The timeline's dots are gray,
+   lighter while the step is waiting. */
 .sbk-status-icon--complete,
+.sbk-status-icon--error,
 .sbk-status-icon--dot-complete {
   color: var(--sbk-content-sec);
 }
@@ -151,10 +154,6 @@
     background-position: -100% 0;
     -webkit-text-fill-color: transparent;
   }
-}
-
-.sbk-status-icon--error {
-  color: var(--sbk-code-text);
 }
 
 .sbk-status-icon--dot {
