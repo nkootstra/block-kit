@@ -226,36 +226,30 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * Slack's `envelope-o`, traced from its icon font's glyph like the calendar (2000 units to the em,
+ * 1700 above the baseline). An email field draws it 13px tall on a message, 15px on a modal.
+ */
 export function EmailIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true" {...props}>
-      <rect x="2.5" y="5" width="15" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+    <svg viewBox="0 0 2000 2000" width="13" height="13" aria-hidden="true" {...props}>
       <path
-        d="M3.2 5.8L10 11L16.8 5.8"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        transform="matrix(1 0 0 -1 0 1700)"
+        fill="currentColor"
+        d="M1625 0C1777 0 1900 123 1900 275V1125C1900 1277 1777 1400 1625 1400H375C223 1400 100 1277 100 1125V275C100 123 223 0 375 0ZM375 150C306 150 250 206 250 275V1125C250 1194 306 1250 375 1250H1625C1694 1250 1750 1194 1750 1125V275C1750 206 1694 150 1625 150ZM1000 500C1021 500 1042 507 1063 525L1521 916C1540 932 1550 953 1550 975C1550 992 1545 1008 1534 1022C1520 1040 1497 1050 1475 1050C1458 1050 1442 1046 1428 1034L1018 680C1012 675 1006 673 1000 673C994 673 988 675 982 680L572 1034C558 1046 542 1050 525 1050C503 1050 480 1040 466 1022C455 1008 450 992 450 975C450 953 460 932 479 916L937 525C958 507 979 500 1000 500Z"
       />
     </svg>
   );
 }
 
+/** Slack's `link`, traced from its icon font's glyph like the envelope, for a URL field. */
 export function LinkGlyphIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true" {...props}>
-      <path d="M8.5 11.5L11.5 8.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <svg viewBox="0 0 2000 2000" width="13" height="13" aria-hidden="true" {...props}>
       <path
-        d="M9.5 6.5L11 5C12.4 3.6 14.6 3.6 16 5V5C17.4 6.4 17.4 8.6 16 10L14.5 11.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M10.5 13.5L9 15C7.6 16.4 5.4 16.4 4 15V15C2.6 13.6 2.6 11.4 4 10L5.5 8.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
+        transform="matrix(1 0 0 -1 0 1700)"
+        fill="currentColor"
+        d="M1071 370C1173 371 1276 410 1354 488L1683 817C1761 895 1800 997 1800 1100C1800 1202 1761 1305 1683 1383C1605 1461 1502 1500 1400 1500C1297 1500 1195 1461 1117 1383L1007 1273C976 1240 976 1196 1007 1167C1042 1136 1083 1137 1113 1167L1223 1277C1272 1325 1336 1350 1400 1350C1464 1351 1528 1325 1577 1277C1625 1228 1651 1164 1650 1100C1650 1036 1625 972 1577 923L1247 594C1199 545 1135 521 1071 521C964 519 917 578 859 636C830 665 782 665 753 636C727 609 724 569 745 539C827 433 931 371 1071 370ZM600 -100C703 -100 805 -61 883 17L993 127C1024 160 1024 204 993 233C958 264 917 263 887 233L777 123C728 75 664 50 600 50C536 50 472 75 423 123C375 172 350 236 350 300C350 364 375 428 423 477L753 806C801 855 865 879 929 879C1056 879 1094 811 1141 764C1170 735 1218 735 1247 764C1288 805 1262 862 1212 912C1134 990 1032 1029 929 1030C827 1029 724 990 646 912L317 583C239 505 200 403 200 300C200 198 239 95 317 17C395 -61 498 -100 600 -100Z"
       />
     </svg>
   );

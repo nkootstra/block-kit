@@ -5895,6 +5895,35 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
+    // Slack draws the envelope and link as its icon font's glyphs, centered in a 24px box 4px into
+    // the field: 13px in a message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px
+    // one (`contexts/email_text_input/modal-input`). The outline is the glyph's, in font units.
+    const GLYPHS = {
+      email_text_input: { x: 100, y: 0, width: 1800, height: 1400 },
+      url_text_input: { x: 200, y: -100, width: 1600, height: 1600 },
+    };
+    for (const [where, mount, box] of [
+      ["a message", inMessage, [9.5, 7.5, 13, 13]],
+      ["a modal", inModal, [8.5, 10.5, 15, 15]],
+    ] as const) {
+      for (const type of ["email_text_input", "url_text_input"] as const) {
+        it(`draws a ${type}'s icon as Slack's glyph, ${box[2]}px in ${where}`, async () => {
+          const page = await harness.open(mount({ type, action_id: "f" }));
+          const icon = await page.evaluate(() => {
+            const field = document.querySelector(".sbk-text-input")!.getBoundingClientRect();
+            const svg = document.querySelector(".sbk-text-input__icon")!;
+            const r = svg.getBoundingClientRect();
+            const b = svg.querySelector("path")!.getBBox();
+            return {
+              box: [r.x - field.x, r.y - field.y, r.width, r.height],
+              outline: { x: b.x, y: b.y, width: b.width, height: b.height },
+            };
+          });
+          expect(icon).toEqual({ box: [...box], outline: GLYPHS[type] });
+        });
+      }
+    }
+
     /** How far in from the control's outer right edge the select's text has to stop. */
     const textInset = (page: Page) =>
       page.evaluate(() => {

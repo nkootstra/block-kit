@@ -200,11 +200,12 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
 
   // Slack's Builder prefixes email/url inputs with a small leading glyph (envelope / link) inside
   // the closed control, before the placeholder or value.
+  const iconClass = `sbk-text-input__icon${surface === "message" ? "" : " sbk-text-input__icon--medium"}`;
   const leadingIcon =
     element.type === "email_text_input" ? (
-      <EmailIcon className="sbk-text-input__icon" />
+      <EmailIcon className={iconClass} />
     ) : element.type === "url_text_input" ? (
-      <LinkGlyphIcon className="sbk-text-input__icon" />
+      <LinkGlyphIcon className={iconClass} />
     ) : null;
 
   if (element.multiline) {
