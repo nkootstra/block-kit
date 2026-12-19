@@ -2639,26 +2639,14 @@
     "x|12:00 PM|0",
     "missing|Your|0",
     "missing|App|0",
-    "missing|This content could not be|0",
-    "missing|displayed.|0",
-    "missing|This content could not be|1",
-    "missing|displayed.|1",
-    "extra|Your App|0",
-    "extra|This content could not be displayed.|0",
-    "extra|This content could not be displayed.|1"
+    "extra|Your App|0"
   ],
   "extra/fidelity/contact-card/mixed@dark": [
     "x|APP|0",
     "x|12:00 PM|0",
     "missing|Your|0",
     "missing|App|0",
-    "missing|This content could not be|0",
-    "missing|displayed.|0",
-    "missing|This content could not be|1",
-    "missing|displayed.|1",
-    "extra|Your App|0",
-    "extra|This content could not be displayed.|0",
-    "extra|This content could not be displayed.|1"
+    "extra|Your App|0"
   ],
   "extra/fidelity/container/long-content@mobile+dark": [
     "x|APP|0",
