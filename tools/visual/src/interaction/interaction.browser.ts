@@ -734,7 +734,40 @@ describe.each(engines)("%s", (engine) => {
         const s = await style(page, ".sbk-rich-text__citation");
         expect([s.color, s.backgroundColor]).toEqual([text, "rgba(29, 155, 209, 0.2)"]);
       });
+
+      // extra/fidelity/rich-text-canvas/default@hover-entity-1, rich-text-list-record the same,
+      // rich-text-work-object-mention@hover-link-1: an entity pill takes the citation's colors.
+      for (const name of ["canvas", "list-record", "work-object-mention"]) {
+        it(`tints a ${name} pill under the pointer in the ${theme} theme`, async () => {
+          const page = await harness.open({
+            ...(await fixture(`extra/fidelity/rich-text-${name}/default`)),
+            theme,
+          });
+          await page.hover(".sbk-rich-text__slug");
+          await settle(page);
+          const s = await style(page, ".sbk-rich-text__slug");
+          expect([s.color, s.backgroundColor]).toEqual([text, "rgba(29, 155, 209, 0.2)"]);
+        });
+      }
     }
+
+    // extra/fidelity/rich-text-message-mention/default@hover-entity-1: a pill the viewer can't
+    // open keeps its gray under the pointer.
+    it("leaves a grayed pill as it is under the pointer", async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/rich-text-message-mention/default"),
+      );
+      const pill = ".sbk-rich-text__slug--disabled";
+      const rest = await style(page, pill);
+      expect([rest.color, rest.backgroundColor]).toEqual([
+        "rgb(29, 28, 29)",
+        "rgba(29, 28, 29, 0.06)",
+      ]);
+      await page.hover(pill);
+      await settle(page);
+      const hovered = await style(page, pill);
+      expect([hovered.color, hovered.backgroundColor]).toEqual([rest.color, rest.backgroundColor]);
+    });
   });
 
   describe("videos", () => {
