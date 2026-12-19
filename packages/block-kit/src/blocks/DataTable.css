@@ -620,6 +620,12 @@
   }
 }
 
+/* Slack underlines a link in a data table's rich text cell (`c-link--underline`,
+   `extra/fidelity/data-table/mixed`). */
+.sbk-data-table .sbk-rtmini__link {
+  text-decoration: underline;
+}
+
 .sbk-rtmini__code {
   font-family: var(--sbk-font-mono);
   font-size: 12px;

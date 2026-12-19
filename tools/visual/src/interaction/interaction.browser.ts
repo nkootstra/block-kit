@@ -922,6 +922,16 @@ describe.each(engines)("%s", (engine) => {
   // Slack's `c-truncate--break_words` in a data table cell (fixtures/extra/fidelity/data-table/
   // long-content.reference.html.br): the text breaks anywhere and only its first 22.5px line shows.
   describe("data table cell text", () => {
+    // extra/fidelity/data-table/mixed: Slack underlines a link in a rich text cell
+    // (`c-link c-link--underline`), in the link color.
+    it("underlines a link in a rich text cell, as Slack does", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/data-table/mixed"));
+      const link = await page
+        .getByRole("link", { name: "a link" })
+        .evaluate((el) => [getComputedStyle(el).textDecorationLine, getComputedStyle(el).color]);
+      expect(link).toEqual(["underline", "rgb(18, 100, 163)"]);
+    });
+
     it("wraps a long cell mid-word and clamps it to one 22.5px line", async () => {
       const page = await harness.open(await fixture("extra/fidelity/data-table/long-content"));
       const cells = await page.evaluate(() =>
