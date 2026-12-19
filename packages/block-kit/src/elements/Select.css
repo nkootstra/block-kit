@@ -225,9 +225,19 @@
 
 /* Slack's input is the whole box, so its placeholder or query runs under the chevron to the
    field's 8px padding (`catalog/actions/filtered-conversations-select`): past the 8px gap and the
-   chevron, less the chevron's 1px pull outwards. */
+   chevron, less the chevron's 1px pull outwards. Its 8px padding is the input's own, as Slack's
+   is. */
 .sbk-select:not(.sbk-select--multi) .sbk-select__input {
-  margin-right: -27px;
+  margin-right: -35px;
+  padding-right: 8px;
+}
+
+/* Focused, Slack's small input pads 28px on the right, so its placeholder or query ends before the
+   chevron (`extra/fidelity/static-select/long-content@open`). Slack's medium field pads 32px in
+   every state (`contexts/static_select/modal-input@open`), so focus changes nothing there; ours
+   doesn't pad it yet (#630). */
+.sbk-select:not(.sbk-select--multi, .sbk-select--medium) .sbk-select__input:focus {
+  padding-right: 28px;
 }
 
 .sbk-select__input::placeholder {

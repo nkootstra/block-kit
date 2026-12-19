@@ -5811,25 +5811,63 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
+    /** How far in from the control's outer right edge the select's text has to stop. */
+    const textInset = (page: Page) =>
+      page.evaluate(() => {
+        const control = document.querySelector(".sbk-select__control")!.getBoundingClientRect();
+        const input = document.querySelector<HTMLInputElement>(".sbk-select__input")!;
+        const contentRight =
+          input.getBoundingClientRect().right - parseFloat(getComputedStyle(input).paddingRight);
+        return Math.round(control.right - contentRight);
+      });
+    const conversations = inMessage({
+      type: "conversations_select",
+      action_id: "c",
+      placeholder: plain("Select private conversation"),
+    });
+
     // Slack's select field is the whole box, with the chevron laid over its right edge, so a long
     // placeholder runs under the chevron to the field's 8px padding (`catalog/actions/
     // filtered-conversations-select`: "Select private conversation" fits on one 154px line).
     it("lets a select's placeholder run under the chevron, as Slack's field does", async () => {
-      const page = await harness.open(
-        inMessage({
-          type: "conversations_select",
-          action_id: "c",
-          placeholder: plain("Select private conversation"),
-        }),
-      );
-      const got = await page.evaluate(() => {
-        const control = document.querySelector(".sbk-select__control")!.getBoundingClientRect();
-        const input = document.querySelector(".sbk-select__input")!.getBoundingClientRect();
-        return { right: Math.round(control.right - input.right) };
-      });
-      // The field ends at the control's 8px padding (1px border + 8px - our 1px overlap).
-      expect(got).toEqual({ right: 9 });
+      const page = await harness.open(conversations);
+      // The text ends at the field's 8px padding, past its 1px border.
+      expect(await textInset(page)).toBe(9);
     });
+
+    // extra/fidelity/static-select/long-content@open: focused, Slack's small field pads its input
+    // 28px on the right instead of 8px, so the placeholder or query ends before the chevron.
+    it("stops a focused select's text before the chevron, as Slack's field does", async () => {
+      const page = await harness.open(conversations);
+      await page.focus(".sbk-select__input");
+      expect(await textInset(page)).toBe(29);
+    });
+
+    // contexts/static_select/modal-input@open: focus changes nothing on Slack's medium field, so
+    // its text stops where it does at rest.
+    it("keeps a focused medium select's text where it stops at rest", async () => {
+      const page = await harness.open(
+        inModal({ type: "static_select", action_id: "s", options: [option("Alpha")] }),
+      );
+      const rest = await textInset(page);
+      await page.focus(".sbk-select__input");
+      expect(await textInset(page)).toBe(rest);
+    });
+
+    // contexts/static_select/modal-input@open: Slack's medium field pads its input 32px in every
+    // state, so its text stops 33px in (past the 1px border), focused or not. Ours stops 13px in
+    // today, under the chevron: marked failing until #630 pads it.
+    it.failing(
+      "stops a medium select's text 33px in, focused or not, as Slack's does",
+      async () => {
+        const page = await harness.open(
+          inModal({ type: "static_select", action_id: "s", options: [option("Alpha")] }),
+        );
+        const rest = await textInset(page);
+        await page.focus(".sbk-select__input");
+        expect([rest, await textInset(page)]).toEqual([33, 33]);
+      },
+    );
   });
 
   describe("theme colours", () => {
