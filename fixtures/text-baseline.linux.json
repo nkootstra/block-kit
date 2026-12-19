@@ -1426,24 +1426,12 @@
   "extra/fidelity/multi-static-select/initial-value@mobile+dark": [],
   "extra/fidelity/multi-static-select/initial-value@open": [],
   "extra/fidelity/multi-static-select/initial-value@open+dark": [],
-  "extra/fidelity/multi-static-select/long-content": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
-  "extra/fidelity/multi-static-select/long-content@dark": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
-  "extra/fidelity/multi-static-select/long-content@mobile": [
-    "missing|enough to wrap onto several lines at the|0"
-  ],
-  "extra/fidelity/multi-static-select/long-content@mobile+dark": [
-    "missing|enough to wrap onto several lines at the|0"
-  ],
-  "extra/fidelity/multi-static-select/long-content@open": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
-  "extra/fidelity/multi-static-select/long-content@open+dark": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
+  "extra/fidelity/multi-static-select/long-content": [],
+  "extra/fidelity/multi-static-select/long-content@dark": [],
+  "extra/fidelity/multi-static-select/long-content@mobile": [],
+  "extra/fidelity/multi-static-select/long-content@mobile+dark": [],
+  "extra/fidelity/multi-static-select/long-content@open": [],
+  "extra/fidelity/multi-static-select/long-content@open+dark": [],
   "extra/fidelity/multi-static-select/many-items": [],
   "extra/fidelity/multi-static-select/many-items@dark": [],
   "extra/fidelity/multi-static-select/many-items@mobile": [],
@@ -1462,24 +1450,12 @@
   "extra/fidelity/multi-users-select/initial-value@mobile+dark": [],
   "extra/fidelity/multi-users-select/initial-value@open": [],
   "extra/fidelity/multi-users-select/initial-value@open+dark": [],
-  "extra/fidelity/multi-users-select/long-content": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
-  "extra/fidelity/multi-users-select/long-content@dark": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
-  "extra/fidelity/multi-users-select/long-content@mobile": [
-    "missing|enough to wrap onto several lines at the|0"
-  ],
-  "extra/fidelity/multi-users-select/long-content@mobile+dark": [
-    "missing|enough to wrap onto several lines at the|0"
-  ],
-  "extra/fidelity/multi-users-select/long-content@open": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
-  "extra/fidelity/multi-users-select/long-content@open+dark": [
-    "missing|onto several lines at the desktop width, and further still on a|0"
-  ],
+  "extra/fidelity/multi-users-select/long-content": [],
+  "extra/fidelity/multi-users-select/long-content@dark": [],
+  "extra/fidelity/multi-users-select/long-content@mobile": [],
+  "extra/fidelity/multi-users-select/long-content@mobile+dark": [],
+  "extra/fidelity/multi-users-select/long-content@open": [],
+  "extra/fidelity/multi-users-select/long-content@open+dark": [],
   "extra/fidelity/number-input/long-content": [],
   "extra/fidelity/number-input/long-content@dark": [],
   "extra/fidelity/option-group/many-items": [],
