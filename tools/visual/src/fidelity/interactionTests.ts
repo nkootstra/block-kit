@@ -79,7 +79,21 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "preformatted blocks": [
     { components: ["rich_text.rich_text_preformatted"], states: ["mixed"], facts: ["styles"] },
   ],
-  links: [{ components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] }],
+  links: [
+    { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
+    {
+      components: [
+        "rich_text.citation",
+        "rich_text.canvas",
+        "rich_text.list_record",
+        "rich_text.work_object_mention",
+      ],
+      states: ["hover"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+    { components: ["rich_text.message_mention"], states: ["hover"], facts: ["styles"] },
+  ],
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
   "image and video carets": [
     { components: ["image", "video"], states: ["default"], facts: ["styles"], themes: BOTH },

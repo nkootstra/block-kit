@@ -251,7 +251,10 @@
   height: 12px;
 }
 
+/* A hovered entity (canvas, list record, work object) takes a hovered citation's colors
+   (extra/fidelity/rich-text-canvas/default@hover-entity-1). One the viewer can't open doesn't. */
 @media (hover: hover) and (pointer: fine) {
+  .sbk-rich-text__slug:not(.sbk-rich-text__slug--disabled):hover,
   .sbk-rich-text__citation:hover {
     color: var(--sbk-citation-hover-text);
     background: var(--sbk-citation-hover-bg);
