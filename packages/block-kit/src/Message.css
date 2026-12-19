@@ -311,7 +311,7 @@
     --sbk-tooltip-filter: drop-shadow(#797c81 0 0 1px);
     --sbk-surface-sec: #1a1d21;
     --sbk-surface-ter: #212428;
-    --sbk-container-bg: #212428;
+    --sbk-container-bg: #1a1d21;
     --sbk-content-sec: #b9babd;
     --sbk-content-ter: #9a9b9e;
     --sbk-outline-pry: #797c81;
@@ -504,7 +504,7 @@
   --sbk-tooltip-filter: drop-shadow(#797c81 0 0 1px);
   --sbk-surface-sec: #1a1d21;
   --sbk-surface-ter: #212428;
-  --sbk-container-bg: #212428;
+  --sbk-container-bg: #1a1d21;
   --sbk-content-sec: #b9babd;
   --sbk-content-ter: #9a9b9e;
   --sbk-outline-pry: #797c81;
