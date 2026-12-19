@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { Input } from "../blocks/Input";
+import { cssRule } from "../cssRule";
 import { DatePicker } from "./DatePicker";
 import { blurAsync, clickAsync, keyDownAsync } from "./test-utils";
 
@@ -33,6 +34,24 @@ function open(onAction = vi.fn()) {
 }
 
 const focusedDay = () => (document.activeElement as HTMLElement).textContent;
+
+// Slack's selected day and the rule over Clear selection follow the theme: #1264a3 and
+// rgba(94, 93, 96, 0.13) in light, #0a77a7 and rgba(121, 124, 129, 0.3) in dark
+// (contexts/datetimepicker/actions@open and @open+dark).
+describe("calendar colors", () => {
+  it("fills the selected day with the theme's highlight", () => {
+    expect(cssRule("elements/calendar/Calendar.css", ".sbk-calendar__cell--selected")).toContain(
+      "background: var(--sbk-highlight);",
+    );
+  });
+
+  it("draws the rule over Clear selection in the theme's faint outline", () => {
+    expect(cssRule("elements/calendar/Calendar.css", ".sbk-calendar__footer")).toContain(
+      "border-top: 1px solid var(--sbk-outline-ter);",
+    );
+  });
+});
+
 /** Whether the calendar popup is showing. */
 const calendarOpen = () => document.querySelector(".sbk-datepicker__popup") !== null;
 const monthLabel = () => document.querySelector(".sbk-calendar__label")?.textContent;

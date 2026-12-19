@@ -189,9 +189,10 @@
 
 /* Slack keeps the grid line around the selected day. */
 /* Slack fills the selected day #1264a3 with white text in both themes. */
+/* #1264a3 in light, #0a77a7 in dark (contexts/datetimepicker/actions@open+dark). */
 .sbk-calendar__cell--selected {
   color: #fff;
-  background: #1264a3;
+  background: var(--sbk-highlight);
   border-radius: 4px;
 }
 
@@ -202,7 +203,7 @@
 /* Slack's `c-date_picker__clear_selection`: a full-width bold footer that turns blue on hover. */
 .sbk-calendar__footer {
   margin: 16px -16px -16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 1px solid var(--sbk-outline-ter);
 }
 
 .sbk-calendar__clear {
