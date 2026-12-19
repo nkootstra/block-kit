@@ -71,7 +71,7 @@ export const slackChanges: SlackChange[] = [
       "Block Kit Builder sets text in Lato 3 instead of Lato 2, which draws some lines a fraction of a pixel wider, such as the app name's box growing from 61.86px to 62.06px.",
     before: "Lato 2",
     after: "Lato 3",
-    note: "References captured on 14 December 2026 still record Lato 2, and those captured from 16 December record Lato 3.",
+    note: "References captured on 14 December 2026 recorded Lato 2, and those captured from 16 December record Lato 3. Every committed reference was recaptured in Lato 3 by 19 December 2026.",
     prs: [
       pr(591),
       pr(597),
@@ -84,6 +84,7 @@ export const slackChanges: SlackChange[] = [
       pr(608),
       pr(609),
       pr(610),
+      pr(613),
     ],
   },
   {
