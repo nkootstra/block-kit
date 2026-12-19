@@ -1163,32 +1163,14 @@
   "extra/fidelity/carousel/many-items@mobile+dark": [],
   "extra/fidelity/carousel/many-items@mobile+full": [],
   "extra/fidelity/carousel/many-items@scrolled-end+mobile": [],
-  "extra/fidelity/channels-select/long-content": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
+  "extra/fidelity/channels-select/long-content": [],
   "extra/fidelity/channels-select/long-content@confirm": [],
   "extra/fidelity/channels-select/long-content@confirm+dark": [],
-  "extra/fidelity/channels-select/long-content@dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/channels-select/long-content@mobile": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/channels-select/long-content@mobile+dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/channels-select/long-content@open": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/channels-select/long-content@open+dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
+  "extra/fidelity/channels-select/long-content@dark": [],
+  "extra/fidelity/channels-select/long-content@mobile": [],
+  "extra/fidelity/channels-select/long-content@mobile+dark": [],
+  "extra/fidelity/channels-select/long-content@open": [],
+  "extra/fidelity/channels-select/long-content@open+dark": [],
   "extra/fidelity/channels-select/long-content@pick": [],
   "extra/fidelity/chart-table-modal/many-items": [],
   "extra/fidelity/chart-table-modal/many-items@dark": [],
@@ -1248,30 +1230,12 @@
   "extra/fidelity/context/many-items@dark": [],
   "extra/fidelity/context/many-items@mobile": [],
   "extra/fidelity/context/many-items@mobile+dark": [],
-  "extra/fidelity/conversations-select/long-content": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/conversations-select/long-content@dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/conversations-select/long-content@mobile": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/conversations-select/long-content@mobile+dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/conversations-select/long-content@open": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/conversations-select/long-content@open+dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
+  "extra/fidelity/conversations-select/long-content": [],
+  "extra/fidelity/conversations-select/long-content@dark": [],
+  "extra/fidelity/conversations-select/long-content@mobile": [],
+  "extra/fidelity/conversations-select/long-content@mobile+dark": [],
+  "extra/fidelity/conversations-select/long-content@open": [],
+  "extra/fidelity/conversations-select/long-content@open+dark": [],
   "extra/fidelity/data-table/empty": [],
   "extra/fidelity/data-table/empty@dark": [],
   "extra/fidelity/data-table/empty@mobile": [],
@@ -1336,30 +1300,12 @@
   "extra/fidelity/external-select/initial-value@mobile+dark": [],
   "extra/fidelity/external-select/initial-value@open": [],
   "extra/fidelity/external-select/initial-value@open+dark": [],
-  "extra/fidelity/external-select/long-content": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/external-select/long-content@dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/external-select/long-content@mobile": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/external-select/long-content@mobile+dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/external-select/long-content@open": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/external-select/long-content@open+dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
+  "extra/fidelity/external-select/long-content": [],
+  "extra/fidelity/external-select/long-content@dark": [],
+  "extra/fidelity/external-select/long-content@mobile": [],
+  "extra/fidelity/external-select/long-content@mobile+dark": [],
+  "extra/fidelity/external-select/long-content@open": [],
+  "extra/fidelity/external-select/long-content@open+dark": [],
   "extra/fidelity/header/long-content": [],
   "extra/fidelity/header/long-content@dark": [],
   "extra/fidelity/header/long-content@mobile": [],
@@ -1785,14 +1731,8 @@
   "extra/fidelity/static-select/long-content@dark": [],
   "extra/fidelity/static-select/long-content@mobile": [],
   "extra/fidelity/static-select/long-content@mobile+dark": [],
-  "extra/fidelity/static-select/long-content@open": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
-  "extra/fidelity/static-select/long-content@open+dark": [
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0"
-  ],
+  "extra/fidelity/static-select/long-content@open": [],
+  "extra/fidelity/static-select/long-content@open+dark": [],
   "extra/fidelity/static-select/many-items": [],
   "extra/fidelity/static-select/many-items@dark": [],
   "extra/fidelity/static-select/many-items@mobile": [],

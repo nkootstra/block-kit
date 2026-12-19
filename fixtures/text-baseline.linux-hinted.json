@@ -2418,8 +2418,6 @@
   "extra/fidelity/channels-select/long-content@mobile+dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
@@ -2679,8 +2677,6 @@
   "extra/fidelity/conversations-select/long-content@open+dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
     "missing|Your|0",
     "missing|App|0",
     "missing|Conversatio|0",
@@ -2891,8 +2887,6 @@
   "extra/fidelity/external-select/long-content": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
@@ -2900,8 +2894,6 @@
   "extra/fidelity/external-select/long-content@dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
@@ -2909,8 +2901,6 @@
   "extra/fidelity/external-select/long-content@open": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
@@ -3747,8 +3737,6 @@
   "extra/fidelity/static-select/long-content@open+dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "y|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
-    "width|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
