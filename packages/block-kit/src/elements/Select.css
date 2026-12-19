@@ -234,9 +234,10 @@
 
 /* Focused, Slack's small input pads 28px on the right, so its placeholder or query ends before the
    chevron (`extra/fidelity/static-select/long-content@open`). Slack's medium field pads 32px in
-   every state (`contexts/static_select/modal-input@open`), so focus changes nothing there; ours
-   doesn't pad it yet (#630). */
-.sbk-select:not(.sbk-select--multi, .sbk-select--medium) .sbk-select__input:focus {
+   every state (`contexts/static_select/modal-input@open`), so its text stops 33px from the edge,
+   focused or not; our medium control already pads 12px rather than 8px, so its input needs 28px. */
+.sbk-select:not(.sbk-select--multi) .sbk-select__input:focus,
+.sbk-select--medium:not(.sbk-select--multi) .sbk-select__input {
   padding-right: 28px;
 }
 

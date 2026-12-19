@@ -5880,31 +5880,16 @@ describe.each(engines)("%s", (engine) => {
       expect(await textInset(page)).toBe(29);
     });
 
-    // contexts/static_select/modal-input@open: focus changes nothing on Slack's medium field, so
-    // its text stops where it does at rest.
-    it("keeps a focused medium select's text where it stops at rest", async () => {
+    // contexts/static_select/modal-input@open: Slack's medium field pads its input 32px in every
+    // state, so its text stops 33px in (past the 1px border), focused or not, before the chevron.
+    it("stops a medium select's text 33px in, focused or not, as Slack's does", async () => {
       const page = await harness.open(
         inModal({ type: "static_select", action_id: "s", options: [option("Alpha")] }),
       );
       const rest = await textInset(page);
       await page.focus(".sbk-select__input");
-      expect(await textInset(page)).toBe(rest);
+      expect([rest, await textInset(page)]).toEqual([33, 33]);
     });
-
-    // contexts/static_select/modal-input@open: Slack's medium field pads its input 32px in every
-    // state, so its text stops 33px in (past the 1px border), focused or not. Ours stops 13px in
-    // today, under the chevron: marked failing until #630 pads it.
-    it.failing(
-      "stops a medium select's text 33px in, focused or not, as Slack's does",
-      async () => {
-        const page = await harness.open(
-          inModal({ type: "static_select", action_id: "s", options: [option("Alpha")] }),
-        );
-        const rest = await textInset(page);
-        await page.focus(".sbk-select__input");
-        expect([rest, await textInset(page)]).toEqual([33, 33]);
-      },
-    );
   });
 
   describe("theme colours", () => {
