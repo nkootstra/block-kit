@@ -10,13 +10,15 @@
   position: relative;
 }
 
-/* Slack's glyph sits on an 18px text line centred in the 28px field; the line's baseline rounds
-   to a whole pixel, which drops the icon 0.45px below its 13px em box's true centre. Chrome snaps
-   `top` to whole pixels, so the last fraction goes in a transform, as Slack's text glyph isn't. */
+/* Slack's glyph sits in a 13px box centered in the 28px field, 7.5px down, and its glyph snaps to
+   the pixel grid from wherever that lands: a field at y 24.5 in an actions block puts it a pixel
+   higher than one at y 47 in an input block (catalog/actions/datepickers, catalog/input/datepicker,
+   recaptured December 2026). Chrome snaps our `top` from the same point the same way; the last
+   tenth goes in a transform, which isn't snapped. */
 .sbk-datepicker__icon {
   position: absolute;
   left: 8px;
-  top: 8px;
+  top: 7.5px;
   transform: translateY(-0.1px);
   width: 13px;
   height: 13px;

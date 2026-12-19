@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { Input } from "../blocks/Input";
+import { cssRule } from "../cssRule";
 import { DatePicker } from "./DatePicker";
 import { blurAsync, clickAsync, keyDownAsync } from "./test-utils";
 
@@ -38,6 +39,15 @@ const calendarOpen = () => document.querySelector(".sbk-datepicker__popup") !== 
 const monthLabel = () => document.querySelector(".sbk-calendar__label")?.textContent;
 
 describe("<DatePicker>", () => {
+  // Slack centers the calendar glyph's 13px box in the 28px field, 7.5px down, and the glyph snaps
+  // to the pixel grid from there; Chrome snaps our icon's `top` the same way, so a field at y 24.5
+  // (an actions block) and one at y 47 (an input block) both match (catalog/actions/datepickers).
+  it("starts the calendar icon 7.5px into the field, where Slack's glyph box starts", () => {
+    const rule = cssRule("elements/DatePicker.css", ".sbk-datepicker__icon");
+    expect(rule).toContain("top: 7.5px;");
+    expect(rule).toContain("transform: translateY(-0.1px);");
+  });
+
   it("shows the placeholder when no date is selected", () => {
     render(
       <BlockKitProvider>
