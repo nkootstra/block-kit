@@ -1792,6 +1792,18 @@ async ({
         doc.activeElement.blur();
         await sleep(Math.min(600, settle || 1));
       }
+      // Nor the keyboard focus an earlier item marked: Slack keeps its `--focus-visible` class (a
+      // link's or a button's focus ring) on the control after the focus leaves, also across
+      // payloads, until the page reloads (rich-text-date/mixed@mobile and timepicker@mobile were
+      // captured so after their @focus items). A hover capture holds no focus either.
+      const focusMarked = () => preview()?.querySelector('[class*="--focus-visible"]');
+      if (!probe && (!want.interaction || input?.[1] === "hover") && focusMarked()) {
+        const marker = [...focusMarked().classList].find((c) => c.endsWith("--focus-visible"));
+        throw new Error(
+          `${name}: the preview still marks an earlier item's keyboard focus (${marker}); ` +
+            "reload the Builder and resume",
+        );
+      }
       // Nor a list or menu an earlier item left open (fidelity multi-selects were captured so).
       const leftOpen = () =>
         doc.querySelector('.ReactModalPortal [role="listbox"], .ReactModalPortal [role="menu"]');

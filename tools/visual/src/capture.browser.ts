@@ -946,3 +946,53 @@ describe("capture.js opening a section accessory's multi-select", () => {
     expect(outcome).toBe("snap dialog");
   });
 });
+
+/**
+ * A Builder that still marks an earlier item's keyboard focus: Slack keeps its `--focus-visible`
+ * class on a link or button after the focus leaves, across payloads, until the page reloads
+ * (rich-text-date/mixed@mobile and timepicker@mobile were captured so after their @focus items).
+ */
+const FOCUS_MARKED_BUILDER = `<!doctype html><html class="sk-client-theme--light"><body>
+  <div class="p-bkb_preview__message" style="width:512px"></div>
+  <script>
+    window.adapter = {
+      load: async () => {
+        document.querySelector(".p-bkb_preview__message").innerHTML =
+          '<a class="c-link c-link--focus-visible" href="https://example.com">Jan 1</a>';
+      },
+      theme: () => "light",
+      setTheme: async () => {},
+      previewSize: () => "desktop",
+      setPreviewSize: async () => {},
+    };
+    window.snap = async () => document.querySelector(".p-bkb_preview__message").innerHTML;
+  </script>
+</body></html>`;
+
+async function captureMarked(name: string): Promise<string> {
+  page = await browser.newPage();
+  await page.setContent(FOCUS_MARKED_BUILDER);
+  await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+  return page.evaluate(async (item) => {
+    const w = window as unknown as Record<string, any>;
+    return w
+      .capture({
+        items: [{ name: item, payload: {} }],
+        snap: w.snap,
+        adapter: w.adapter,
+        settle: 0,
+      })
+      .then(
+        () => "captured",
+        (e: Error) => String(e),
+      );
+  }, name);
+}
+
+describe("capture.js against a preview that still marks an earlier item's keyboard focus", () => {
+  it("refuses a rest capture, asking for the reload that clears it", async () => {
+    expect(await captureMarked("extra/fidelity/rich-text-date/mixed@dark")).toMatch(
+      /mixed@dark: the preview still marks an earlier item's keyboard focus \(c-link--focus-visible\); reload the Builder and resume/,
+    );
+  });
+});
