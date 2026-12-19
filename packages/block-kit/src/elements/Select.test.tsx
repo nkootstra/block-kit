@@ -1,5 +1,5 @@
 import type { AnyBlock, PlainTextOption } from "@slack/types";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type DirectoryEntry, type StateValues } from "../context";
@@ -614,6 +614,24 @@ describe("<Select> users, conversations and channels from resolvers.directory", 
     );
     expect(helper!.querySelector(".sbk-select__member-badge")?.textContent).toBe("AGENT");
     expect(grace!.querySelector(".sbk-select__member-secondary")?.textContent).toBe("Grace Hopper");
+  });
+
+  // contexts/users_select/actions@open: Slack names an away member's ring "Away", and its snoozed
+  // variant "Away, notifications snoozed".
+  it("names an away member's presence as Slack does, snoozed or not", () => {
+    const directory = (): DirectoryEntry[] => [
+      { type: "user", id: "U01", name: "Ada", presence: "away" },
+      { type: "user", id: "U02", name: "Grace", presence: "away_snoozed" },
+    ];
+    render(
+      <BlockKitProvider resolvers={{ directory }}>
+        <Select element={{ type: "users_select", action_id: "a1" } as SelectElement} blockId="b1" />
+      </BlockKitProvider>,
+    );
+    fireEvent.click(screen.getByRole("combobox"));
+    const [ada, grace] = screen.getAllByRole("option");
+    expect(within(ada!).getByRole("img", { name: "Away" })).toBeTruthy();
+    expect(within(grace!).getByRole("img", { name: "Away, notifications snoozed" })).toBeTruthy();
   });
 
   it("marks a private channel with the lock and a public one with #", () => {

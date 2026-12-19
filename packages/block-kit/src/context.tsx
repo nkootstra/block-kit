@@ -124,8 +124,12 @@ export interface DirectoryUser {
   badge?: string;
   /** A bot user, left out of a conversations select whose `filter` sets `exclude_bot_users`. */
   bot?: boolean;
-  /** Slack's presence icon after the name. */
-  presence?: "active" | "snoozed" | "slackbot";
+  /**
+   * Slack's presence icon after the name: `"active"` a filled dot, `"away"` a gray ring, and
+   * `"snoozed"` or `"away_snoozed"` the same with notifications snoozed. `"slackbot"` is Slackbot's
+   * heart.
+   */
+  presence?: "active" | "away" | "snoozed" | "away_snoozed" | "slackbot";
 }
 
 /** A channel in a channels or conversations select. */

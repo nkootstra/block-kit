@@ -576,6 +576,43 @@ describe.each(engines)("%s", (engine) => {
           return Object.fromEntries(ps.map((p) => [p, c.getPropertyValue(p)]));
         }, props);
 
+    // contexts/users_select/actions@open: Slack draws an away member's ring (and its snoozed
+    // variant) in its secondary text color, #616061 (#ababad in dark), where an active member's dot
+    // takes the row's text color. contexts/users_select/accessory@open keeps the ring gray on the
+    // highlighted row, here the first, which the list opens on.
+    for (const [theme, text, gray] of [
+      ["light", "rgb(29, 28, 29)", "rgb(97, 96, 97)"],
+      ["dark", "rgb(248, 248, 248)", "rgb(171, 171, 173)"],
+    ] as const) {
+      it(`grays an away member's presence ring in the ${theme} theme`, async () => {
+        const page = await harness.open({
+          ...mount(theme),
+          directory: [
+            { type: "user", id: "U01", name: "Grace", presence: "away" },
+            { type: "user", id: "U02", name: "Alan", presence: "away_snoozed" },
+            { type: "user", id: "U03", name: "Ada", presence: "active" },
+          ],
+        });
+        await page.click(".sbk-select__control");
+        await settle(page);
+        const rows = await page.evaluate(() =>
+          [...document.querySelectorAll(".sbk-select__option")].map((row) => {
+            const icon = row.querySelector(".sbk-select__presence")!;
+            return [
+              row.hasAttribute("data-active"),
+              icon.getAttribute("aria-label"),
+              getComputedStyle(icon).color,
+            ];
+          }),
+        );
+        expect(rows).toEqual([
+          [true, "Away", gray],
+          [false, "Away, notifications snoozed", gray],
+          [false, "Active", text],
+        ]);
+      });
+    }
+
     it("puts a 20px avatar 24px in and the bold name 8px after it", async () => {
       const page = await harness.open(mount("light"));
       await page.click(".sbk-select__control");
