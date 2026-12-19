@@ -71,9 +71,6 @@ const BUILDER_SAMPLE_FILES: Resolvers = {
  */
 const GREY_AVATAR =
   "data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
-// Slack's bot avatar is Slack's own artwork, so the render shows a drawn stand-in
-// (fixtures/assets/samples/CREDITS.md).
-const SLACKBOT_AVATAR = "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png";
 // Redaction numbers members by Slack ID, the signed-in one first, so the numbers don't follow the
 // Builder's list order (you, a member, Slackbot, the agent).
 const BUILDER_USERS: DirectoryEntry[] = [
@@ -99,7 +96,7 @@ const BUILDER_USERS: DirectoryEntry[] = [
     name: "User Three",
     realName: "User Three",
     presence: "slackbot",
-    avatarUrl: SLACKBOT_AVATAR,
+    avatarUrl: GREY_AVATAR,
   },
   {
     type: "user",
@@ -122,8 +119,8 @@ const channel = (n: number, isPrivate: boolean): DirectoryEntry => ({
 /**
  * The members a reference's open list shows, as `directoryOrder` (tools/visual) wrote them:
  * `User Two:badge=AGENT:presence=active`, flags after the name for the signed-in member (`you`),
- * a badge, a full name after the presence icon (`real`) and the presence icon. Slackbot's slot has
- * Slack's bot avatar.
+ * a badge, a full name after the presence icon (`real`) and the presence icon. Every avatar is the
+ * gray placeholder, Slackbot's too: redaction swaps each one the reference shows for it.
  */
 function listedUser(entry: string): DirectoryEntry {
   const [name = "", ...flags] = entry.split(":");
@@ -140,7 +137,7 @@ function listedUser(entry: string): DirectoryEntry {
     ...(presence === "active" || presence === "snoozed" || presence === "slackbot"
       ? { presence }
       : {}),
-    avatarUrl: presence === "slackbot" ? SLACKBOT_AVATAR : GREY_AVATAR,
+    avatarUrl: GREY_AVATAR,
   };
 }
 
