@@ -480,8 +480,10 @@
   align-items: center;
 }
 
+/* Firefox and WebKit size the chip from an empty flex item's width, not its basis. */
 .sbk-select__chip-skeleton-avatar {
   flex: 0 0 20px;
+  width: 20px;
   height: 20px;
   margin-right: 6px;
   background: var(--sbk-skeleton-bg);
@@ -492,6 +494,9 @@
   display: inline-block;
   width: 120px;
   height: 8px;
+  /* Slack's `c-member__member-name` keeps 4px after the bar, before the member's own 4px, so the
+     chip is 178px wide and its remove button starts 154px in. */
+  margin-right: 4px;
   background: var(--sbk-skeleton-bg);
   border-radius: 1000px;
 }
