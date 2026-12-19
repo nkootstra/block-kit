@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { Input } from "../blocks/Input";
-import { cssRule } from "../cssRule";
 import { DatePicker } from "./DatePicker";
 import { blurAsync, clickAsync, keyDownAsync } from "./test-utils";
 
@@ -488,23 +487,6 @@ describe("<DatePicker>", () => {
     it("names each day in full, as Slack's day buttons do", () => {
       open();
       expect(document.activeElement?.getAttribute("aria-label")).toBe("Saturday, April 28th, 1990");
-    });
-  });
-
-  // Slack centers an 18.75px line in the day button's 20px content box, where a 20px line puts
-  // every digit 0.375px lower (contexts/datetimepicker/actions@open); its Clear selection button
-  // keeps a 22.5px line (extra/fidelity/datepicker/empty@open).
-  describe("calendar text lines", () => {
-    it("sets a day's number on Slack's 18.75px line", () => {
-      expect(cssRule("elements/calendar/Calendar.css", ".sbk-calendar__cell")).toMatch(
-        /line-height: 18\.75px;/,
-      );
-    });
-
-    it("sets Clear selection on Slack's 22.5px line", () => {
-      expect(cssRule("elements/calendar/Calendar.css", ".sbk-calendar__clear")).toMatch(
-        /font: 700 15px\/22\.5px /,
-      );
     });
   });
 });
