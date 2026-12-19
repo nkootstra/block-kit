@@ -737,6 +737,60 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
   });
 });
 
+describe("capture.js with a keyboard focus an earlier item marked", () => {
+  /** Slack's class on the Deny button, kept from an earlier @focus item until the page reloads. */
+  const markDeny = (page: Page): Promise<void> =>
+    page.evaluate(() => {
+      document.querySelector(".c-button--danger")!.classList.add("c-button--focus-visible");
+    });
+
+  it("refuses a hover capture, asking for the reload that clears it", async () => {
+    const outcome = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button@hover-button-1", payload: {} }],
+      {},
+      markDeny,
+    ).then(
+      () => "captured",
+      (e: Error) => e.message,
+    );
+    expect(outcome).toContain(
+      "catalog/actions/button@hover-button-1: the preview still marks an earlier item's keyboard focus (c-button--focus-visible); reload the Builder and resume",
+    );
+  });
+
+  it("still captures a @focus item", async () => {
+    const { page, output } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/button@focus-button-1", payload: {} }],
+      {},
+      markDeny,
+    );
+    expect(meta(output.references["catalog/actions/button@focus-button-1"]).input).toEqual({
+      input: "focus",
+      target: "button-1",
+    });
+    await page.close();
+  });
+
+  it("still runs a behaviour probe", async () => {
+    const { page, output } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          probe: { steps: [{ click: "field-1" }] },
+        },
+      ],
+      {},
+      markDeny,
+    );
+    expect(output.behaviour["catalog/actions/colours@pick"].observations).toHaveLength(2);
+    await page.close();
+  });
+});
+
 describe("capture.js running a behaviour probe", () => {
   const probe = {
     name: "catalog/actions/colours@arrows",

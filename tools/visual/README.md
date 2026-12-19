@@ -408,9 +408,9 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
   running the probe again in it, only taking its snapshots.
 - When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
-  state kept from an earlier payload), the runner reloads the Builder and resumes; after a slipped
-  focus or held state it retries in place. One item may stop `--retries=<n>` times (3).
-  Anything else stops the run.
+  state kept from an earlier payload, a keyboard focus an earlier item marked), the runner reloads
+  the Builder and resumes; after a slipped focus or held state it retries in place. One item may
+  stop `--retries=<n>` times (3). Anything else stops the run.
 - What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
   command again resumes where it stopped, and captures again any item whose fixture payload changed
   in between. A run of other prefixes, or `--fresh`, starts over. The item list of the unfinished
@@ -548,11 +548,10 @@ runner automates, and it still works where the runner can't go.
    capture start with an earlier item's keyboard focus marked: Slack keeps its `--focus-visible`
    class on a link or button after the focus leaves, across payloads, so the run stops with "the
    preview still marks an earlier item's keyboard focus", and the reload clears it. What was
-   captured is kept: besides
-   `window.sbkCaptureOutput`, each reference, payload and behavior recording is written to the
-   page's IndexedDB (database `sbk-capture`, store `records`, one record each) as it's recorded, and
-   the item's writes are awaited before the next item starts. The first call after a reload picks it
-   all up again; in a fresh tab, `await sbkCapture({ items: [] })` (or `sbkCaptureRestore()` once
+   captured is kept: besides `window.sbkCaptureOutput`, each reference, payload and behavior
+   recording is written to the page's IndexedDB (database `sbk-capture`, store `records`, one
+   record each) as it's recorded, and the item's writes are awaited before the next item starts.
+   The first call after a reload picks it all up again; in a fresh tab, `await sbkCapture({ items: [] })` (or `sbkCaptureRestore()` once
    capture.js has been called) restores it, and `sbkCaptureJson()` returns it. A failed write sets
    `window.sbkCapturePersistError` and is logged in the console: check it during a long run.
    `sbkCaptureReset()` clears both copies.
