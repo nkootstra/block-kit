@@ -802,13 +802,15 @@
   cursor: default;
 }
 
-/* Slack's `no-results-message` inside an option label: one line, cut off with an ellipsis. */
+/* Slack's `no-results-message` inside an option label: one line, cut off at the label's edge with
+   no ellipsis. Slack's label asks for one, but the message is a paragraph inside it, and an
+   ellipsis only ends the label's own line, so "Type a minimum of 2 characters to see options." in
+   a 322px list stops mid-word (contexts/external_select/actions@open). */
 .sbk-select__no-results {
   min-width: 0;
   overflow: hidden;
   /* Slack's disabled option row: #454447, #b9babd in dark. */
   color: var(--sbk-content-sec);
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

@@ -195,7 +195,8 @@ the app instead. When nothing
 matches, the list says "😕 Nothing could be found.", Slack's wording, emoji included, so a screen
 reader reads the emoji's name too. An `external_select` asks for "Type a minimum of N characters
 to see options." until the query reaches its `min_query_length`, and a `multi_external_select`'s
-list shows only the app's options or that hint.
+list shows only the app's options or that hint. A hint too long for the list is cut off at the
+list's padding mid-word, with no ellipsis, as Slack cuts it.
 
 The highlight works as in Slack. A list opened with the keyboard, and the first match while you
 type, starts on a lighter highlight (gray) with an **Enter** key on the row; the first arrow key
