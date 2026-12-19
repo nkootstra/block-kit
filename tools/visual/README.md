@@ -180,7 +180,8 @@ A reference is a fixture captured in one state (`names.ts`):
   interaction has no replay fails `states.test.ts`: compare.ts would compare our rendering at rest
   with it. Three apply to any fixture and act on its _first_ control of the kind:
   - `@open`: the first select, multi-select, time list, datepicker, datetime picker or overflow
-    menu, opened;
+    menu, opened. A section accessory's multi-select opens Slack's selection dialog, as `@dialog`
+    does;
   - `@confirm`: the first button, with its confirm dialog open (put the `confirm` on it);
   - `@dialog`: a section accessory's multi-select, with Slack's selection dialog open.
 - **`@hover-<target>`, `@focus-<target>`:** captured while real input holds one control: the
