@@ -58,35 +58,6 @@ const run = (captured: Record<string, string>, prefixes: string[] = []) =>
     prefixes,
   });
 
-const face = (file: string) =>
-  `<style>@font-face { font-family: Slack-Lato; font-weight: 400; src: url("https://a.slack-edge.com/${file}") format("woff2"); }</style>`;
-
-describe("compareCapture and Lato generations", () => {
-  it("takes the generation of a reference that recorded no Lato from when it was captured", () => {
-    // compare.ts gives such a reference the Lato of the latest snapshot before it (fontFaces.ts).
-    const old = snapshot(payload, "padding:4px", "2026-09-30T12:00:00.000Z").replace(
-      "</head>",
-      `${face("lato-regular-ef8e44a.woff2")}</head>`,
-    );
-    const lato3 = snapshot(payload, "padding:6px", "2026-12-17T12:00:00.000Z").replace(
-      "</head>",
-      `${face("lato-3-lato-regular-e68cf62.woff2")}</head>`,
-    );
-    const report = compareCapture({
-      capture: parseCaptureFile({
-        references: { "demo/section": lato3 },
-        actions: {},
-        behaviour: {},
-      }),
-      lock,
-      references: new Map([...references, ["demo/old", normalize(old)]]),
-      payloads,
-      redactions: {},
-    });
-    expect(report.drifted.map((d) => d.font)).toEqual(["Lato 2 -> Lato 3"]);
-  });
-});
-
 describe("compareCapture", () => {
   it("counts a capture that renders the same as unchanged, whenever it was taken", () => {
     const report = run({
@@ -207,47 +178,31 @@ describe("compareCapture with committed references", async () => {
     expect(check(name, html).unchanged).toEqual([name]);
   });
 
-  it("reports a capture on another Lato generation, which compare.ts renders with other files", () => {
+  it("refuses a capture on the Lato before Lato 3, which the package doesn't ship", () => {
     const name = "catalog/actions/all-selects";
-    // Both of its Slack-Lato 400 faces, the regular and the italic, on Lato 2's files.
-    const html = reference(name)
-      .replace("lato-3-lato-regular-e68cf62.woff2", "lato-regular-ef8e44a.woff2")
-      .replace("lato-3-lato-italic-401849b.woff2", "lato-italic-4eb103b.woff2");
-    expect(check(name, html).drifted.map((d) => d.changes)).toEqual([
-      ["font faces: + Slack-Lato 400 (Lato 2), - Slack-Lato 400 (Lato 3)"],
-    ]);
-  });
-
-  it("names a change of Lato generation, which compare.ts draws ours with other files for", () => {
-    const name = "catalog/actions/all-selects";
-    const lato2 = reference(name).replaceAll("/lato-3-lato-", "/lato-");
-    expect(check(name, lato2).drifted.map((d) => d.font)).toEqual(["Lato 3 -> Lato 2"]);
-    const oneFace = reference(name).replace(
+    const html = reference(name).replace(
       "lato-3-lato-regular-e68cf62.woff2",
       "lato-regular-ef8e44a.woff2",
     );
-    expect(check(name, oneFace).drifted.map((d) => d.font)).toEqual(["Lato 3 -> Lato 2+3"]);
+    expect(() => check(name, html)).toThrow(
+      `${name} records Slack-Lato from lato-regular-ef8e44a.woff2, not Lato 3`,
+    );
   });
 
-  it("names no font change when only the rest of the markup drifted", () => {
+  it("refuses a capture on a Lato after Lato 3, rather than counting it unchanged", () => {
     const name = "catalog/actions/all-selects";
-    const html = reference(name).replace(
-      "@font-face {",
-      '@font-face { font-family: Other; src: url("x.woff2"); }\n@font-face {',
-    );
-    expect(check(name, html).drifted.map((d) => d.font)).toEqual([undefined]);
+    const html = reference(name).replaceAll("/lato-3-lato-", "/lato-4-lato-");
+    expect(() => check(name, html)).toThrow(`${name} records Slack-Lato from lato-4-lato-`);
   });
 
   it("reports a font weight the capture gained, by family and weight", () => {
     const name = "catalog/actions/all-selects";
     const html = reference(name).replace(
       "@font-face {",
-      '@font-face { font-family: Slack-Lato; font-weight: 300; font-style: normal; src: url("https://a.slack-edge.com/lato-light-0000000.woff2") format("woff2"); }\n@font-face {',
+      '@font-face { font-family: Slack-Lato; font-weight: 300; font-style: normal; src: url("https://a.slack-edge.com/lato-3-lato-light-0000000.woff2") format("woff2"); }\n@font-face {',
     );
     const report = check(name, html);
-    expect(report.drifted.map((d) => d.changes)).toEqual([
-      ["font faces: + Slack-Lato 300 (Lato 2)"],
-    ]);
+    expect(report.drifted.map((d) => d.changes)).toEqual([["font faces: + Slack-Lato 300"]]);
   });
 
   it("counts a capture that numbers its data-refs differently as unchanged", () => {
@@ -314,7 +269,7 @@ describe("compareCapture with committed references", async () => {
     expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
   });
 
-  it("still reports what moves pixels: Lato 2's narrower app name", () => {
+  it("still reports what moves pixels: a narrower app name", () => {
     const name = "catalog/actions/all-selects";
     const html = addRef(
       reference(name)
@@ -447,21 +402,6 @@ describe("withPixels", () => {
     );
     expect(markdown).not.toContain("- [ ] `demo/still`");
     expect(markdown).toContain("Drifted in markup only (1)");
-  });
-
-  it("keeps a reference whose Lato generation changed as drifted, though no comparison moves", () => {
-    const font = withPixels(
-      {
-        ...report,
-        drifted: [report.drifted[0]!, { ...report.drifted[1]!, font: "Lato 2 -> Lato 3" }],
-      },
-      [{ name: "demo/moved", before: 0.5, after: 0.75, gained: [] }],
-    );
-    expect(font.drifted.map((d) => d.name)).toEqual(["demo/moved", "demo/still"]);
-    expect(font.markupOnly).toEqual([]);
-    expect(formatText(font)).toContain(
-      "drifted   demo/still (captured 2026-10-01): Lato 2 -> Lato 3, which ours is drawn with only against a Lato 3 reference",
-    );
   });
 
   it("lists a reference it couldn't compare in its own section, off the checklist", () => {

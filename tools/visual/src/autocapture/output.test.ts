@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { type DriftReport, withPixels } from "../drift";
+import type { DriftReport } from "../drift";
 import type { Behaviour } from "../probes";
 import { importPartners, isEmpty, notCompared, selectCaptured, toImport } from "./output";
 
@@ -109,23 +109,6 @@ describe("toImport after the pixel check", () => {
     expect(Object.keys(toImport(capture, report).references).toSorted()).toEqual([
       "fresh",
       "moved",
-    ]);
-  });
-
-  it("imports a reference whose Lato generation changed, though no comparison moves", () => {
-    const fontOnly = withPixels(
-      {
-        ...report,
-        drifted: [
-          { name: "markup", captured: "2026-01-01", changes: [], font: "Lato 2 -> Lato 3" },
-        ],
-        markupOnly: undefined,
-      },
-      [],
-    );
-    expect(Object.keys(toImport(capture, fontOnly).references).toSorted()).toEqual([
-      "fresh",
-      "markup",
     ]);
   });
 
