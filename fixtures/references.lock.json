@@ -7826,12 +7826,12 @@
   },
   "extra/fidelity/rich-text-date/mixed@mobile": {
     "payload": "11c17e5f57f04dd39c0c650d7ff415275c4073b15ebf908e3cb12a66e828f956",
-    "reference": "dbb26b74ea52d4f10c6831d46c7168145348a495bcbbcdbc64b323bbc176135e",
+    "reference": "2138fe43540b66c69ddc90158470c7eb76145be8efa69d89e724a6dc477dce28",
     "captured": "2026-12-19"
   },
   "extra/fidelity/rich-text-date/mixed@mobile+dark": {
     "payload": "11c17e5f57f04dd39c0c650d7ff415275c4073b15ebf908e3cb12a66e828f956",
-    "reference": "e4cd6d6bbf0e67a0bfad3d5606e6813ca444814f2db8b4cc0e16623bf49de9c9",
+    "reference": "cbc05f1ea57d107496d5f3763b122ef6d6d621b2ac8a97a289a893f596c214e8",
     "captured": "2026-12-19"
   },
   "extra/fidelity/rich-text-emoji/mixed": {
