@@ -1,10 +1,13 @@
 name: CI
 
-# Pull requests build, type-check and test only the workspaces their changes affect, per Turbo's
+# Pull requests build, type-check and test only the tasks their changes affect, per Turbo's
 # graph: a docs change runs the docs, a package change everything that depends on the package.
-# turbo.json's globalDependencies make root manifests, bun.lock, tsconfig.base.json and the fixture
-# files it lists affect every workspace; other files outside the workspaces (the rest of fixtures/,
-# .github/, docs/) affect none. Format, lint and the reference check always run. Pushes to main run
+# turbo.json's globalDependencies make root manifests, bun.lock, tsconfig.base.json and the
+# fixture files it lists affect every workspace. Its affectedUsingTaskInputs future flag also
+# counts a task's declared inputs outside its workspace, so the rest of fixtures/ runs the
+# tools/visual tests and the docs, playground and CSP builds that read it
+# (scripts/turbo-affected.test.ts). Other files outside the workspaces (.github/, docs/) affect
+# none. Format, lint and the reference check always run. Pushes to main run
 # everything, because the Release workflow requires this workflow to have passed on the commit it
 # publishes.
 #
