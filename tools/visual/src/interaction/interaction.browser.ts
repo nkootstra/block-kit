@@ -178,8 +178,11 @@ describe.each(engines)("%s", (engine) => {
     // Where Slack's status icons sit on the pill, from the references (catalog/agents/
     // task-card-statuses, plan, plan-error): the 12px sparkle 6.703px down at the pill's left edge,
     // the 13px check and warning half a pixel higher and further left, overhanging the 12px slot.
-    // Firefox puts `vertical-align: middle` 0.236px higher, from its own reading of Lato's x-height.
-    const top = engine === "firefox" ? 6.467 : 6.703;
+    // The references are Chromium's, so Chromium must match them exactly. Firefox and WebKit place
+    // `vertical-align: middle` by their own reading of Lato's x-height, which varies by platform
+    // (Firefox 0.236px higher; WebKit on Linux 0.25px lower), so they get 0.3px either way.
+    const top = 6.703;
+    const tolerance = engine === "chromium" ? 0.01 : 0.3;
     const SPARKLE = [0, top, 12, 12];
     const OVERHANG = [-0.5, top - 0.5, 13, 13];
     for (const [name, pill, expected] of [
@@ -198,7 +201,9 @@ describe.each(engines)("%s", (engine) => {
         );
         expect(icons.length).toBe(expected.length);
         icons.forEach((box, i) =>
-          box.forEach((value, j) => expect(value).toBeCloseTo(expected[i]![j]!, 1)),
+          box.forEach((value, j) =>
+            expect(Math.abs(value - expected[i]![j]!)).toBeLessThanOrEqual(tolerance),
+          ),
         );
       });
     }
