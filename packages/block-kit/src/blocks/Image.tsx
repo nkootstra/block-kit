@@ -9,8 +9,8 @@ import type { BlockProps, Json } from "../types";
 
 /**
  * The caret Slack shows after an image's file-size caption: its inline `caret-down-filled` icon
- * while the image is shown and `caret-right-filled` while it is hidden, in a 20 unit box drawn at
- * 15px. (Slack used to draw it from its icon font; these are the paths its markup carries now.)
+ * while the image is shown and `caret-right-filled` while it is hidden, a 20 unit box drawn at
+ * 14px in a 24px icon button (since 18 December 2026; before, a 15px link-blue caret).
  */
 const CARET_PATHS = {
   down: "M13.75 7.25h-7.5a.75.75 0 0 0-.576 1.23l3.75 4.5a.75.75 0 0 0 1.152 0l3.75-4.5a.75.75 0 0 0-.576-1.23",
@@ -88,8 +88,8 @@ export function Image({ block }: BlockProps<ImageBlock>) {
             <button
               ref={toggleRef}
               type="button"
-              className="sbk-image__toggle"
-              aria-label="image"
+              className="sbk-icon-button sbk-image__toggle"
+              aria-label="Image preview"
               aria-expanded={expanded}
               title={expanded ? "Collapse" : "Expand"}
               onClick={() => setExpanded((value) => !value)}

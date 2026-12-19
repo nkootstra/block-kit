@@ -81,6 +81,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   links: [{ components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] }],
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
+  "image and video carets": [
+    { components: ["image", "video"], states: ["default"], facts: ["styles"], themes: BOTH },
+  ],
   "select and time picker triggers": [
     {
       components: ["static_select", "timepicker"],

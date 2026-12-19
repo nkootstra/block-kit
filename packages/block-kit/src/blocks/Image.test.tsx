@@ -62,7 +62,7 @@ describe("<Image>", () => {
       alt_text: "tacos",
     };
     const { container } = render(<Image block={block as never} blockId="b1" index={0} />);
-    const toggle = screen.getByRole("button", { name: "image" });
+    const toggle = screen.getByRole("button", { name: "Image preview" });
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(toggle.getAttribute("title")).toBe("Collapse");
 
@@ -79,7 +79,7 @@ describe("<Image>", () => {
   it("points the caret right while the image is hidden", () => {
     const block = { type: "image", image_url: "https://example.com/a.png", alt_text: "tacos" };
     const { container } = render(<Image block={block as never} blockId="b1" index={0} />);
-    fireEvent.click(screen.getByRole("button", { name: "image" }));
+    fireEvent.click(screen.getByRole("button", { name: "Image preview" }));
     expect(container.querySelector(".sbk-image__caret--collapsed")).toBeTruthy();
   });
 
