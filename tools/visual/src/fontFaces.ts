@@ -24,15 +24,23 @@ export function otherLato(html: string): string[] {
   return [...new Set(files)];
 }
 
-/** Throws when a reference records a Lato other than Lato 3, naming it and the file. */
-export function assertLato3(name: string, html: string): void {
-  const [file] = otherLato(html);
-  if (file === undefined) return;
+/**
+ * Throws when any of the references records a Lato other than Lato 3, listing each one with its
+ * files. Only for Slack's snapshots: the package's own fonts.css registers Slack-Lato too, from
+ * files of its own.
+ */
+export function assertLato3(references: Iterable<readonly [string, string]>): void {
+  const found = [...references].flatMap(([name, html]) => {
+    const files = otherLato(html);
+    return files.length > 0 ? [`  ${name}: ${files.join(", ")}\n`] : [];
+  });
+  if (found.length === 0) return;
   throw new Error(
-    `${name} records Slack-Lato from ${file}, not Lato 3, the Lato the package ships ` +
-      "(packages/block-kit/fonts). Ours is drawn with the package's Lato, so the comparison would " +
-      "measure it against glyphs we don't ship. Recapture the reference; if Slack serves another " +
-      "Lato now, ship that in the package and update fontFaces.ts first.",
+    "References record a Lato other than Lato 3, the one the package ships " +
+      `(packages/block-kit/fonts):\n${found.join("")}` +
+      "Ours is drawn with the package's Lato, so the comparison would measure it against glyphs " +
+      "we don't ship. Recapture them; if Slack serves another Lato now, ship that in the package " +
+      "and update fontFaces.ts first.",
   );
 }
 
@@ -55,7 +63,7 @@ export class FontPools {
 
   /** Adds a reference's faces; throws when it records a Lato other than Lato 3. */
   add(name: string, html: string): void {
-    assertLato3(name, html);
+    assertLato3([[name, html]]);
     for (const recorded of html.match(FACE) ?? []) {
       const face = fixed(recorded);
       if (!this.pool.has(keyOf(face))) this.pool.set(keyOf(face), face);

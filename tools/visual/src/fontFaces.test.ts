@@ -43,7 +43,7 @@ describe("FontPools", () => {
   it("refuses a reference drawn with the Lato before Lato 3, naming it and the file", () => {
     const pools = new FontPools();
     expect(() => pools.add("demo/old", snapshot(lato("lato-regular-ef8e44a.woff2")))).toThrow(
-      "demo/old records Slack-Lato from lato-regular-ef8e44a.woff2, not Lato 3",
+      "  demo/old: lato-regular-ef8e44a.woff2\n",
     );
   });
 
@@ -51,7 +51,7 @@ describe("FontPools", () => {
     const pools = new FontPools();
     expect(() =>
       pools.add("demo/next", snapshot(lato("lato-4-lato-regular-1a2b3c4.woff2"))),
-    ).toThrow("demo/next records Slack-Lato from lato-4-lato-regular-1a2b3c4.woff2, not Lato 3");
+    ).toThrow("  demo/next: lato-4-lato-regular-1a2b3c4.woff2\n");
   });
 });
 
@@ -63,6 +63,18 @@ describe("otherLato", () => {
       mono,
     );
     expect(otherLato(mixed)).toEqual(["lato-black-5d1b2a0.woff2"]);
+  });
+
+  it("names a file by its own name, not by a lato-3- folder it's served from", () => {
+    const html = snapshot(
+      `@font-face { font-family: Slack-Lato; font-weight: 400; font-style: normal; src: url("${CDN}lato-3-assets/lato-regular-ef8e44a.woff2") format("woff2"); }`,
+    );
+    expect(otherLato(html)).toEqual(["lato-regular-ef8e44a.woff2"]);
+  });
+
+  it("names a file recorded in two faces once", () => {
+    const twice = snapshot(lato("lato-regular-ef8e44a.woff2"), lato("lato-regular-ef8e44a.woff2"));
+    expect(otherLato(twice)).toEqual(["lato-regular-ef8e44a.woff2"]);
   });
 
   it("names none for a snapshot on Lato 3 or with no Lato", () => {

@@ -5,11 +5,10 @@
  *
  * --check exits non-zero when a reference is stale, edited by hand, or untracked, when a payload or
  * behaviour recording or a probe is misnamed, has no fixture or shows the Builder's workspace
- * (recordings.ts), when a reference records a Lato other than Lato 3, the one the package ships
- * (fontFaces.ts), or when a fixture, doc, site or playground source or package test shows an image
- * that isn't one of our samples on cdn.block-kit.dev with a committed copy (samples.ts).
+ * (recordings.ts), or when a fixture, doc, site or playground source or package test shows an image
+ * that isn't one of our samples on cdn.block-kit.dev with a committed copy (samples.ts). A reference
+ * on a Lato other than Lato 3, the one the package ships, counts as stale (lock.ts).
  */
-import { otherLato } from "./fontFaces";
 import { readLock, readPayloads, readReferences, verify } from "./lock";
 import { checkRecordings } from "./recordings";
 import { checkSampleImages, readSampleSources } from "./samples";
@@ -48,20 +47,6 @@ if (recordings.length > 0) {
   console.log("Every payload recording, behaviour recording and probe names a fixture.");
 }
 
-const fonts = [...references].flatMap(([name, html]) =>
-  otherLato(html).map((file) => `${name}: ${file}`),
-);
-if (fonts.length > 0) {
-  console.error(
-    `\nReferences on a Lato other than Lato 3, the one the package ships:\n  ${fonts.join("\n  ")}`,
-  );
-  console.error(
-    "\nOurs is drawn with the package's Lato 3: recapture them (tools/visual/README.md).",
-  );
-} else {
-  console.log("Every reference records Lato 3.");
-}
-
 const images = checkSampleImages(sources);
 if (images.length > 0) {
   console.error(
@@ -74,8 +59,4 @@ if (images.length > 0) {
   console.log(`Every image in ${sources.size} sources is a committed sample or a placeholder.`);
 }
 
-if (
-  check &&
-  (problems.length > 0 || recordings.length > 0 || fonts.length > 0 || images.length > 0)
-)
-  process.exit(1);
+if (check && (problems.length > 0 || recordings.length > 0 || images.length > 0)) process.exit(1);

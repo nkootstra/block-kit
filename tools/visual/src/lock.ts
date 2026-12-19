@@ -6,6 +6,7 @@
  */
 import { join } from "node:path";
 import { Glob } from "bun";
+import { otherLato } from "./fontFaces";
 import { metaJson } from "./meta";
 import { isReferenceName, parseReferenceName } from "./names";
 import { leaks } from "./redact";
@@ -169,6 +170,11 @@ export function verify(
         name,
         message:
           "reference HTML differs from the captured snapshot; edit it through a normalize rule",
+      });
+    } else if (otherLato(html).length > 0) {
+      problems.push({
+        name,
+        message: `records a Lato other than Lato 3, the one the package ships: ${otherLato(html).join(", ")}; recapture it in Block Kit Builder`,
       });
     } else if (leaks(html).length > 0) {
       problems.push({

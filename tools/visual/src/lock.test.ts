@@ -41,6 +41,24 @@ describe("verify", () => {
     ]);
   });
 
+  it("refuses a reference drawn with a Lato other than Lato 3, naming each file once", () => {
+    const face = (file: string) =>
+      `@font-face { font-family: Slack-Lato; font-weight: 400; font-style: normal; src: url("https://a.slack-edge.com/${file}") format("woff2"); }`;
+    const lato2 = `<style>${face("lato-regular-ef8e44a.woff2")}\n${face("lato-regular-ef8e44a.woff2")}\n${face("lato-3-lato-bold-1b2c3d4.woff2")}</style>${html}`;
+    const result = run(
+      { divider: { ...entry, reference: sha256(lato2) } },
+      [["divider", lato2]],
+      [["divider", payload]],
+    );
+    expect(result.problems).toEqual([
+      {
+        name: "divider",
+        message:
+          "records a Lato other than Lato 3, the one the package ships: lato-regular-ef8e44a.woff2; recapture it in Block Kit Builder",
+      },
+    ]);
+  });
+
   it("matches a state reference to its fixture's payload", () => {
     const result = run({ "divider@open": entry }, [["divider@open", html]], [["divider", payload]]);
     expect(result.problems).toEqual([]);

@@ -52,8 +52,9 @@ reference side gets every snapshot's `@font-face` rules pooled, one per family, 
 because a few snapshots were taken before all of Slack's fonts had loaded. Ours gets the same pool
 without Slack's Lato, so it's drawn with the package's own (`src/fontFaces.ts`). A reference on any
 other Lato would measure ours against glyphs the package doesn't ship, so it's refused, not given
-files of its own. `references:check` and compare.ts fail on one that's committed, and the drift
-check stops on a capture that records one. If Slack serves a new Lato, ship it in the package and
+files of its own. `references:check` lists each committed one with its files and fails, compare.ts
+stops on one, and the drift check stops on a capture that records one, listing every such capture,
+also with `--exit-zero`. If Slack serves a new Lato, ship it in the package and
 update `src/fontFaces.ts` before recapturing.
 
 Chromium snaps borders and glyphs to whole pixels from where each box lands, so the same layout
