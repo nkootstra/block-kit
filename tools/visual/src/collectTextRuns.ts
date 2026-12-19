@@ -216,6 +216,8 @@ export function collectTextRuns(selector: string): TextRun[] {
     standIn.style.overflow = "hidden";
     standIn.style.display = "flex";
     standIn.style.alignItems = field.localName === "textarea" ? "flex-start" : "center";
+    // An <input> paints one line whatever its white-space says; only a textarea wraps.
+    if (field.localName === "input") standIn.style.whiteSpace = "nowrap";
     standIn.style.justifyContent =
       style.textAlign === "center"
         ? "center"
