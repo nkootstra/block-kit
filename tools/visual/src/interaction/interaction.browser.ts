@@ -6186,6 +6186,26 @@ describe.each(engines)("%s", (engine) => {
         ]);
       });
 
+      // Slack's chart card is the page's color, #fff or #1a1d21 in dark
+      // (catalog/data-visualization/line-single-series@dark).
+      it(`fills the chart card with the ${theme} page color`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/data-visualization/line-single-series")),
+          theme,
+        });
+        const background = await page
+          .locator(".sbk-dataviz")
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+        expect(background).toBe(theme === "dark" ? "rgb(26, 29, 33)" : "rgb(255, 255, 255)");
+        // It is the page's color, so a themed --sbk-bg reaches it too.
+        const themed = await page.locator(".sbk-dataviz").evaluate((el) => {
+          const root = el.closest<HTMLElement>("[data-theme]") ?? document.documentElement;
+          root.style.setProperty("--sbk-bg", "rgb(1, 2, 3)");
+          return getComputedStyle(el).backgroundColor;
+        });
+        expect(themed).toBe("rgb(1, 2, 3)");
+      });
+
       // Slack separates pie slices with a 2px line in the page colour: #fff, or #1a1d21 in dark.
       it(`separates pie slices with the ${theme} page colour`, async () => {
         const page = await harness.open({
