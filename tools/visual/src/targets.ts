@@ -209,8 +209,9 @@ export const OURS: Record<Kind, string> = {
   close: ".sbk-chart-table__close",
   richtext: ".sbk-rich-text-input__editor",
   file: ".sbk-file-input__button",
-  // Our feedback buttons are icon buttons too, with the radio role.
-  icon: '.sbk-icon-button:not([role="radio"])',
+  // Our feedback buttons are icon buttons too, with the radio role, and so is an image's caret,
+  // which is `expand`.
+  icon: '.sbk-icon-button:not([role="radio"]):not(.sbk-image__toggle)',
   feedback: ".sbk-feedback-buttons .sbk-icon-button",
   collapse: ".sbk-container__header--button",
   pill: ".sbk-plan__pill, button.sbk-task-card__pill",

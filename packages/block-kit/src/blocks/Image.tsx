@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { ImageActions } from "../data/HoverActions";
 import { Text } from "../Text";
+import { Tooltip } from "../Tooltip";
 import type { BlockProps, Json } from "../types";
 
 /**
@@ -85,17 +86,18 @@ export function Image({ block }: BlockProps<ImageBlock>) {
             {/* Slack's caret follows the caption with no space; without a caption, a space keeps
                 it off the title. */}
             {size !== undefined ? ` (${formatFileSize(size)})` : " "}
-            <button
-              ref={toggleRef}
-              type="button"
-              className="sbk-icon-button sbk-image__toggle"
-              aria-label="Image preview"
-              aria-expanded={expanded}
-              title={expanded ? "Collapse" : "Expand"}
-              onClick={() => setExpanded((value) => !value)}
-            >
-              <ExpandCaret expanded={expanded} />
-            </button>
+            <Tooltip label="Image preview">
+              <button
+                ref={toggleRef}
+                type="button"
+                className="sbk-icon-button sbk-image__toggle"
+                aria-label="Image preview"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((value) => !value)}
+              >
+                <ExpandCaret expanded={expanded} />
+              </button>
+            </Tooltip>
           </span>
         </div>
       )}

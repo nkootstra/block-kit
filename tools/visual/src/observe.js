@@ -116,7 +116,7 @@
         close: ".sbk-chart-table__close",
         richtext: ".sbk-rich-text-input__editor",
         file: ".sbk-file-input__button",
-        icon: '.sbk-icon-button:not([role="radio"])',
+        icon: '.sbk-icon-button:not([role="radio"]):not(.sbk-image__toggle)',
         feedback: ".sbk-feedback-buttons .sbk-icon-button",
         collapse: ".sbk-container__header--button",
         pill: ".sbk-plan__pill, button.sbk-task-card__pill",

@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type Resolvers } from "../context";
 import { ImageElement } from "../elements/ImageElement";
 import { Image } from "./Image";
@@ -64,16 +64,31 @@ describe("<Image>", () => {
     const { container } = render(<Image block={block as never} blockId="b1" index={0} />);
     const toggle = screen.getByRole("button", { name: "Image preview" });
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(toggle.getAttribute("title")).toBe("Collapse");
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(toggle.getAttribute("title")).toBe("Expand");
     expect(container.querySelector(".sbk-image__frame")).toBeNull();
     expect(screen.getByText("I love tacos")).toBeTruthy();
 
     fireEvent.click(toggle);
     expect(container.querySelector("img.sbk-image__img")).toBeTruthy();
+  });
+
+  // Since 18 December 2026 Slack names the caret "Image preview" in a tooltip, after the pointer
+  // rests on it, instead of the browser's own Collapse / Expand title (catalog/image/title@toggle-expand-1).
+  it("names the caret Image preview in Slack's tooltip once the pointer rests on it", () => {
+    vi.useFakeTimers();
+    try {
+      const block = { type: "image", image_url: "https://example.com/a.png", alt_text: "tacos" };
+      render(<Image block={block as never} blockId="b1" index={0} />);
+      const toggle = screen.getByRole("button", { name: "Image preview" });
+      fireEvent.mouseEnter(toggle);
+      act(() => vi.advanceTimersByTime(300));
+      expect(screen.getByRole("tooltip").textContent).toBe("Image preview");
+      expect(toggle.hasAttribute("title")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("points the caret right while the image is hidden", () => {
