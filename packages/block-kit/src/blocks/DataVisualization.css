@@ -71,9 +71,9 @@
   display: flex;
   flex-direction: column;
   padding: 12px;
-  /* Slack's chart card is the page's colour in both themes: #fff, or #1a1d21 in dark
+  /* Slack's chart card is the page's color in both themes: #fff, or #1a1d21 in dark
      (catalog/data-visualization/line-single-series@dark). */
-  background-color: var(--sbk-container-bg);
+  background-color: var(--sbk-bg);
   border: 1px solid var(--sbk-dataviz-border);
   border-radius: 12px;
   overflow: hidden;
