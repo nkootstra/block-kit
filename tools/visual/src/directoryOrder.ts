@@ -17,7 +17,7 @@ export interface DirectoryRow {
     you: boolean;
     badge?: string;
     real: boolean;
-    presence?: "active" | "dnd" | "slackbot";
+    presence?: "active" | "away" | "dnd" | "away_dnd" | "slackbot";
   };
 }
 

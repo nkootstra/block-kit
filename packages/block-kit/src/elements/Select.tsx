@@ -859,13 +859,25 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 /** Slack's presence and channel icons, 20×20 paths copied from Block Kit Builder. */
 const PRESENCE: Record<
   NonNullable<Extract<DirectoryEntry, { type: "user" }>["presence"]>,
-  { label: string; d: string; evenOdd?: boolean }
+  { label: string; d: string; evenOdd?: boolean; away?: boolean }
 > = {
   active: { label: "Active", d: "M14.5 10a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0" },
+  away: {
+    label: "Away",
+    evenOdd: true,
+    away: true,
+    d: "M10 7a3 3 0 1 1 0 6 3 3 0 0 1 0-6m0 7.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9",
+  },
   snoozed: {
     label: "Active, notifications snoozed",
     evenOdd: true,
     d: "M11.25 3.5a.75.75 0 0 0 0 1.5h1.847l-2.411 2.756A.75.75 0 0 0 11.25 9h3.5a.75.75 0 0 0 0-1.5h-1.847l2.411-2.756A.75.75 0 0 0 14.75 3.5zM9.557 6.768C10.18 6.055 10 5.5 9.406 5.54a4.5 4.5 0 1 0 5.067 4.96H11.25a2.25 2.25 0 0 1-1.693-3.73",
+  },
+  away_snoozed: {
+    label: "Away, notifications snoozed",
+    evenOdd: true,
+    away: true,
+    d: "M15.433 3.94a.75.75 0 0 0-.683-.44h-3.5a.75.75 0 0 0 0 1.5h1.847l-2.411 2.756A.75.75 0 0 0 11.25 9h3.5a.75.75 0 0 0 0-1.5h-1.847l2.412-2.756a.75.75 0 0 0 .118-.804M7 10a3 3 0 0 1 3-3V5.5a4.5 4.5 0 1 0 4.5 4.5H13a3 3 0 1 1-6 0",
   },
   slackbot: {
     label: "Active",
@@ -922,7 +934,7 @@ function DirectoryRow({ entry }: { entry: DirectoryEntry }) {
         </span>
         {presence && (
           <svg
-            className="sbk-select__presence"
+            className={`sbk-select__presence${presence.away ? " sbk-select__presence--away" : ""}`}
             viewBox="0 0 20 20"
             role="img"
             aria-label={presence.label}
