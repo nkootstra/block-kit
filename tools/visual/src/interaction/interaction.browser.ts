@@ -1989,10 +1989,12 @@ describe.each(engines)("%s", (engine) => {
       expect(await page.locator(".sbk-timepicker__content-text").textContent()).toBe("3:15 PM");
     });
 
-    // From catalog/actions/timepicker@open+dark: open, Slack types into a `c-input_text` whose 18px
-    // line sits 5px below the field's top, in the primary text colour (#f8f8f8 in the dark theme),
-    // not the #d1d2d3 the closed field draws its time in.
-    it("draws the open field's time on Slack's 18px line, in the primary text colour", async () => {
+    // From catalog/actions/timepicker@open+dark: open, Slack types into a `c-input_text` that fills
+    // the field, with an 18px line, in the primary text colour (#f8f8f8 in the dark theme), not the
+    // #d1d2d3 the closed field draws its time in. An input taller than its line-height is laid out
+    // on a normal line in Chromium, so Slack's selected time is highlighted 16px tall, not 18px
+    // (contexts/timepicker/accessory@open); ours fills the field (inside its border) to do the same.
+    it("types the open field's time into an input that fills the field, as Slack's does", async () => {
       const page = await harness.open({ ...picker, theme: "dark" });
       await page.click(".sbk-timepicker__control");
       await settle(page);
@@ -2000,9 +2002,20 @@ describe.each(engines)("%s", (engine) => {
         const control = document.querySelector(".sbk-timepicker__control")!.getBoundingClientRect();
         const input = document.querySelector(".sbk-timepicker__input")!;
         const box = input.getBoundingClientRect();
-        return { top: box.y - control.y, height: box.height, color: getComputedStyle(input).color };
+        const c = getComputedStyle(input);
+        return {
+          top: box.y - control.y,
+          height: box.height,
+          lineHeight: c.lineHeight,
+          color: c.color,
+        };
       });
-      expect(field).toEqual({ top: 5, height: 18, color: "rgb(248, 248, 248)" });
+      expect(field).toEqual({
+        top: 4,
+        height: 20,
+        lineHeight: "18px",
+        color: "rgb(248, 248, 248)",
+      });
     });
 
     it("names the time zone as Slack does", async () => {
@@ -5562,6 +5575,22 @@ describe.each(engines)("%s", (engine) => {
       const page = await harness.open(inModal(time));
       const f = await timeField(page);
       expect([f.height, f.font]).toEqual([36, "15px"]);
+    });
+
+    // contexts/timepicker/modal-input@open: Slack's medium input fills the 36px field, so Chromium
+    // lays its 22.5px line out on a normal one and highlights the selected time 18px tall. Ours
+    // fills the field inside its border.
+    it("fills the medium time field with its input, as Slack's does", async () => {
+      const page = await harness.open(inModal(time));
+      await page.click(".sbk-timepicker__control");
+      await settle(page);
+      const input = await page.evaluate(() => {
+        const control = document.querySelector(".sbk-timepicker__control")!.getBoundingClientRect();
+        const el = document.querySelector(".sbk-timepicker__input")!;
+        const box = el.getBoundingClientRect();
+        return [box.y - control.y, box.height, getComputedStyle(el).lineHeight];
+      });
+      expect(input).toEqual([1, 34, "22.5px"]);
     });
   });
 
