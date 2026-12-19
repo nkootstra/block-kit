@@ -337,7 +337,7 @@
   "extra/fidelity/multi-channels-select/open@open+dark": 0.39,
   "extra/fidelity/multi-conversations-select/initial-value@dialog+dark": 0.53,
   "extra/fidelity/multi-conversations-select/initial-value@open+dark": 0.53,
-  "extra/fidelity/multi-conversations-select/long-content@dialog+dark": 0.49,
+  "extra/fidelity/multi-conversations-select/long-content@dialog+dark": 0.47,
   "extra/fidelity/multi-conversations-select/long-content@open+dark": 0.47,
   "extra/fidelity/multi-external-select/empty@focus-field-1+mobile+dark": 0.71,
   "extra/fidelity/multi-external-select/empty@mobile+dark": 0.76,
