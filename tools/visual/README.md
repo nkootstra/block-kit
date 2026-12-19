@@ -116,9 +116,10 @@ text-run check (`src/textRuns.ts`):
    table cell hides) isn't on screen and isn't read; a line an edge only cuts through still is.
    Neither is visually hidden text (`clip-path: inset(50%)`, a collapsed `clip`, a box of 1px or
    less that hides its overflow) or text whose opacity multiplies to 0. A field reads its value,
-   or its placeholder in the `::placeholder` color while it's empty; a reference captured before
-   snapshots kept placeholder colors paints them in the browser's gray, so their color isn't
-   compared.
+   or its placeholder in the `::placeholder` color while it's empty, laid out in the field's box:
+   on one line for an `<input>`, which never wraps whatever its `white-space` says. A reference
+   captured before snapshots kept placeholder colors paints them in the browser's gray, so their
+   color isn't compared.
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one
    side has doesn't shift the rest.
 3. Each pair is compared by position and width (±0.5px), font size, weight and style, and color as

@@ -51,6 +51,23 @@ describe("collectTextRuns", () => {
     ]).toEqual([true, true, true]);
   });
 
+  // An <input> never wraps its value or placeholder, whatever its white-space: Slack's select
+  // input sets nowrap and ours doesn't, and both paint one line clipped at the field's edge
+  // (extra/fidelity/channels-select/long-content).
+  it("reads a long value in a narrow input as one line, whatever the input's white-space", async () => {
+    const text = "A sentence long enough to run well past the edge of a narrow field";
+    const box =
+      "box-sizing:border-box;width:120px;height:28px;padding:4px 8px;font:13px sans-serif";
+    const [nowrap] = await runs(`<input placeholder="${text}" style="${box};white-space:nowrap">`);
+    const [normal] = await runs(`<input placeholder="${text}" style="${box};white-space:normal">`);
+    const [line] = await runs(
+      `<span style="font:13px sans-serif;white-space:nowrap">${text}</span>`,
+    );
+    expect(normal?.y).toBe(nowrap?.y);
+    expect(normal?.width).toBe(nowrap?.width);
+    expect(Math.abs((normal?.width ?? 0) - (line?.width ?? 0))).toBeLessThan(0.5);
+  });
+
   it("keeps a field's value in document order among the text runs", async () => {
     const found = await runs('<p>Before</p><input value="Middle"><p>After</p>');
     expect(found.map((r) => r.text)).toEqual(["Before", "Middle", "After"]);
