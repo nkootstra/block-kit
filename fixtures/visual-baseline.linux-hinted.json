@@ -23,7 +23,7 @@
   "catalog/actions/filtered-conversations-select@mobile": 1.18,
   "catalog/actions/radio-buttons": 0.52,
   "catalog/actions/radio-buttons@dark": 0.52,
-  "catalog/actions/radio-buttons@pick+mobile": 0.84,
+  "catalog/actions/radio-buttons@pick+mobile": 0.81,
   "catalog/actions/selects-with-initial-options@mobile+dark": 0.63,
   "catalog/actions/selects-with-initial-options@pick": 0.62,
   "catalog/actions/selects-with-initial-options@pick+mobile+dark": 0.6,
