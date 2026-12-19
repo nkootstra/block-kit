@@ -113,7 +113,38 @@ function ago(time: number, now: number, locale: string): string {
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
   if (abs < 86_400) return rtf.format(Math.round(seconds / 3600), "hour");
   if (abs < 2_592_000) return rtf.format(Math.round(seconds / 86_400), "day");
-  // Whole months, as Slack counts them: 11 months and 12 days ago is "11 months ago".
-  if (abs < 31_536_000) return rtf.format(Math.trunc(seconds / 2_592_000), "month");
+  // The nearest calendar month, as Slack rounds it: 11 months and 12 days ago is "11 months ago",
+  // 11 months and 17 days ago "12 months ago".
+  if (abs < 31_536_000) return rtf.format(Math.round(calendarMonths(now, time)), "month");
   return rtf.format(Math.round(seconds / 31_536_000), "year");
+}
+
+/** `date` moved by `months` calendar months in UTC, its day held to the target month's last. */
+function addMonths(date: Date, months: number): number {
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth() + months;
+  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Date.UTC(
+    year,
+    month,
+    Math.min(date.getUTCDate(), last),
+    date.getUTCHours(),
+    date.getUTCMinutes(),
+    date.getUTCSeconds(),
+    date.getUTCMilliseconds(),
+  );
+}
+
+/**
+ * The calendar months from `from` to `to` in UTC, with the part month as a fraction of the month
+ * it falls in: negative when `to` comes first.
+ */
+function calendarMonths(from: number, to: number): number {
+  const a = new Date(from);
+  const b = new Date(to);
+  const whole =
+    (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth());
+  const anchor = addMonths(a, whole);
+  const next = addMonths(a, to < anchor ? whole - 1 : whole + 1);
+  return whole + (to - anchor) / Math.abs(next - anchor);
 }
