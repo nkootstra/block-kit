@@ -27,12 +27,18 @@
       "focus": {
         "target": "expand-1",
         "role": "button",
-        "name": "image",
+        "name": "Image preview",
         "where": "preview"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Image preview",
       "busy": false,
       "controls": {
         "expand-1": {
@@ -45,12 +51,18 @@
       "focus": {
         "target": "expand-1",
         "role": "button",
-        "name": "image",
+        "name": "Image preview",
         "where": "preview"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Image preview",
       "busy": false,
       "controls": {
         "expand-1": {
@@ -63,12 +75,18 @@
       "focus": {
         "target": "expand-1",
         "role": "button",
-        "name": "image",
+        "name": "Image preview",
         "where": "preview"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
-      "tooltip": null,
+      "tooltip": "Image preview",
       "busy": false,
       "controls": {
         "expand-1": {
