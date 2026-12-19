@@ -5503,6 +5503,22 @@ describe.each(engines)("%s", (engine) => {
       expect(await width(page)).toBe(80);
     });
 
+    // extra/fidelity/actions/many-items: Slack's "+ N more" button pads 12px at the sides and keeps
+    // every small button's 1px at the bottom, which lifts its label half a pixel.
+    it('pads the "+ N more" button like Slack\'s, 1px at the bottom', async () => {
+      const page = await harness.open(await fixture("extra/fidelity/actions/many-items"));
+      const padding = await page.evaluate(() =>
+        [".sbk-actions__more", ".sbk-button:not(.sbk-actions__more)"].map((s) => {
+          const c = getComputedStyle(document.querySelector(s)!);
+          return [c.paddingTop, c.paddingRight, c.paddingBottom];
+        }),
+      );
+      expect(padding).toEqual([
+        ["0px", "12px", "1px"],
+        ["0px", "8px", "1px"],
+      ]);
+    });
+
     it("keeps the 56px minimum in a message", async () => {
       const page = await harness.open({
         blocks: [{ type: "actions", elements: [{ ...button, text: plain("Go") }] }],

@@ -15,9 +15,11 @@
   width: 100%;
 }
 
-/* Slack's `bk_actions_block_truncation_button` is a plain small button with wider padding. */
+/* Slack's `bk_actions_block_truncation_button` is a plain small button with wider padding. It keeps
+   the small button's 1px bottom padding, which lifts the label half a pixel
+   (`extra/fidelity/actions/many-items`). */
 .sbk-button.sbk-actions__more {
-  padding: 0 12px;
+  padding: 0 12px 1px;
 }
 
 /* The spinner shown while the app handles an action (`onAction`/`onPayload` returned a promise).
