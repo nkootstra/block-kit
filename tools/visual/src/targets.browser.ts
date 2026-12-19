@@ -41,6 +41,8 @@ const TODAY = `<div class="p-bkb_preview__message">
   </div></div></div>
   <div class="c-message_actions__group PYrywg" role="group"><button class="c-message_actions__button" aria-label="More actions" id="menu"></button></div>
   <div class="c-message_actions__group f1RWjL" role="group"><button class="c-message_actions__button" aria-label="Download table" id="action"></button></div>
+  <div class="p-image_block_title"><span class="c-message_attachment__media_trigger c-message_attachment__media_trigger--caption"> (72 kB)<button class="c-button-unstyled c-icon_button c-icon_button--size_xsmall c-icon_button--default" data-qa="unstyled-button" data-qa-expandable-trigger-is-expanded="true" data-qa-expandable-trigger-key="block_image_block_kit_builder_a" aria-expanded="true" aria-label="Image preview" id="expand" type="button"></button></span></div>
+  <span class="c-message_attachment__media_trigger"> <button class="c-button-unstyled c-icon_button c-icon_button--size_xsmall c-icon_button--default" data-qa="unstyled-button" data-qa-expandable-trigger-is-expanded="true" data-qa-expandable-trigger-key="block_video_block_kit_builder_video-1" aria-expanded="true" aria-label="Video preview" type="button"></button></span>
 </div>`;
 
 /** The same controls as the references captured before December 2026 recorded them. */
@@ -64,6 +66,7 @@ const BEFORE = `<div class="p-bkb_preview__message">
   </div>
   <div class="c-message_actions__group chartActionsGroup__PYryw" role="group"><button class="c-message_actions__button" aria-label="More actions" id="menu"></button></div>
   <div class="c-message_actions__group" role="group"><button class="c-message_actions__button" aria-label="Download table" id="action"></button></div>
+  <div class="p-image_block_container__title"><span class="c-message_attachment__media_trigger"> (72 kB)<button class="c-button-unstyled c-expandable_trigger" data-qa="unstyled-button" title="Collapse" aria-expanded="true" aria-label="image" id="expand" type="button"></button></span></div>
 </div>`;
 
 // A collapsible container's header is a group's expanding button too: only `collapse` may find it.
@@ -77,6 +80,7 @@ const KINDS: Kind[] = [
   "menu",
   "action",
   "arrow",
+  "expand",
 ];
 
 describe("Slack selectors", () => {

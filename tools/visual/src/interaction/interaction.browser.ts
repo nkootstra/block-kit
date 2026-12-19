@@ -778,6 +778,57 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  // Since 18 December 2026 Slack draws the caret after an image's or a video's title as a
+  // `c-icon_button--size_xsmall`: a 24px square, its 14px glyph centered, in the icon buttons'
+  // secondary gray. It's taller than the line it sits on, so an image's title row grows from
+  // 22.5px to 24.5px (catalog/image/title, catalog/container/media-preview).
+  describe("image and video carets", () => {
+    const caret = (page: Page, button: string) =>
+      page
+        .locator(button)
+        .first()
+        .evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const glyph = el.querySelector("svg")!.getBoundingClientRect();
+          return {
+            button: [box.width, box.height],
+            glyph: [glyph.width, glyph.height],
+            centered: [glyph.left - box.left, glyph.top - box.top],
+            radius: getComputedStyle(el).borderTopLeftRadius,
+            color: getComputedStyle(el).color,
+          };
+        });
+    const SLACK = { button: [24, 24], glyph: [14, 14], centered: [5, 5], radius: "8px" };
+
+    for (const [theme, color] of [
+      ["light", "rgb(69, 68, 71)"],
+      ["dark", "rgb(185, 186, 189)"],
+    ] as const) {
+      it(`draws an image's caret as a 24px icon button in the ${theme} theme`, async () => {
+        const page = await harness.open({ ...(await fixture("catalog/image/title")), theme });
+        expect(await caret(page, ".sbk-image__toggle")).toEqual({ ...SLACK, color });
+      });
+
+      it(`draws a video's caret as a 24px icon button in the ${theme} theme`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/container/media-preview")),
+          theme,
+        });
+        expect(await caret(page, ".sbk-video__expand")).toEqual({ ...SLACK, color });
+      });
+    }
+
+    // Where the 24px button lands on the caption's baseline depends on the engine's font metrics:
+    // Chromium, which the references are measured in, lays the row out at Slack's 24.5px, while
+    // Firefox and WebKit land a quarter pixel either side on Linux (24.75px and 24.25px).
+    it("makes an image's title row about 2px taller, as Slack's caret button does", async () => {
+      const page = await harness.open(await fixture("catalog/image/title"));
+      const row = await page.locator(".sbk-image__title").first().boundingBox();
+      if (engine === "chromium") expect(row!.height).toBe(24.5);
+      else expect(Math.abs(row!.height - 24.5)).toBeLessThanOrEqual(0.25);
+    });
+  });
+
   // Rings drawn with box-shadow vanish in forced-colours mode (Windows High Contrast), which drops
   // shadows, so there the focused control draws an outline in the system colour instead. Everywhere
   // else it keeps Slack's `outline: none`.
@@ -3139,7 +3190,7 @@ describe.each(engines)("%s", (engine) => {
         frame: await page.locator(".sbk-image__frame").count(),
         expanded: await page.locator(".sbk-image__toggle").getAttribute("aria-expanded"),
         focus: await page.evaluate(() => document.activeElement?.className),
-      }).toEqual({ frame: 0, expanded: "false", focus: "sbk-image__toggle" });
+      }).toEqual({ frame: 0, expanded: "false", focus: "sbk-icon-button sbk-image__toggle" });
     });
   });
 

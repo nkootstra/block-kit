@@ -2,7 +2,7 @@
   margin: 8px 0;
 }
 
-/* Slack sets the row as inline text on a 22px line: the title, then a nowrap caption holding the
+/* Slack sets the row as inline text on a 22.5px line: the title, then a nowrap caption holding the
    file size (which we can't know without fetching the image) and the caret button. */
 .sbk-image__title {
   font-size: 15px;
@@ -23,25 +23,22 @@
   white-space: nowrap;
 }
 
-.sbk-image__toggle {
-  display: inline-block;
-  width: 15px;
-  margin-top: -4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 15px;
-  line-height: 15px;
-  color: var(--sbk-link);
-  cursor: pointer;
+/* Slack's `c-icon_button--size_xsmall c-icon_button--default` (since 18 December 2026): a 24px
+   square with 8px corners and a 14px glyph, in the icon buttons' gray, filled on hover
+   (IconButton.css). Taller than the 19.5px caption line, it makes the row 24.5px tall. */
+.sbk-icon-button.sbk-image__toggle {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  line-height: 21px;
 }
 
-.sbk-image__caret {
-  display: inline-block;
+.sbk-image__toggle .sbk-image__caret {
+  display: block;
   flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-  vertical-align: -0.125em;
+  width: 14px;
+  height: 14px;
 }
 
 .sbk-image__frame {

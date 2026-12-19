@@ -146,9 +146,11 @@ export const SLACK: Record<Kind, string> = {
   // A plan's task header, which expands the task.
   task: '[class*="taskHeaderCollapsible"], [data-qa="task-item"] button.c-button-unstyled[aria-expanded]',
   contact: '[data-qa="bk_contact_card_block"]',
-  // An image block's title toggle, which hides and shows the image (a video's title has one too,
-  // which ours doesn't draw).
-  expand: '.c-expandable_trigger[aria-label="image"]',
+  // An image block's title toggle, which hides and shows the image: a c-expandable_trigger named
+  // "image" until 18 December 2026, then a 24px icon button named "Image preview". A video's
+  // title has one too ("Video preview"), which ours draws but can't toggle.
+  expand:
+    '.c-expandable_trigger[aria-label="image"], button[aria-label="Image preview"][data-qa-expandable-trigger-key]',
   // A plan's or task card's source link. Both draw each source as `[data-qa="source"]`, and only
   // while expanded: the plan and the task card start collapsed (a click on the pill opens them).
   source: '[data-qa="source"] a.c-link',
@@ -207,8 +209,9 @@ export const OURS: Record<Kind, string> = {
   close: ".sbk-chart-table__close",
   richtext: ".sbk-rich-text-input__editor",
   file: ".sbk-file-input__button",
-  // Our feedback buttons are icon buttons too, with the radio role.
-  icon: '.sbk-icon-button:not([role="radio"])',
+  // Our feedback buttons are icon buttons too, with the radio role, and so is an image's caret,
+  // which is `expand`.
+  icon: '.sbk-icon-button:not([role="radio"]):not(.sbk-image__toggle)',
   feedback: ".sbk-feedback-buttons .sbk-icon-button",
   collapse: ".sbk-container__header--button",
   pill: ".sbk-plan__pill, button.sbk-task-card__pill",

@@ -64,7 +64,8 @@
         pill: '[class*="toggleBarButton"], [data-qa="bkb_block_name"] [role="group"]:not([data-qa]) > button.c-button-unstyled[aria-expanded]',
         task: '[class*="taskHeaderCollapsible"], [data-qa="task-item"] button.c-button-unstyled[aria-expanded]',
         contact: '[data-qa="bk_contact_card_block"]',
-        expand: '.c-expandable_trigger[aria-label="image"]',
+        expand:
+          '.c-expandable_trigger[aria-label="image"], button[aria-label="Image preview"][data-qa-expandable-trigger-key]',
         source: '[data-qa="source"] a.c-link',
         sender: ".p-bkb_preview__app_name",
         time: ".c-timestamp",
@@ -115,7 +116,7 @@
         close: ".sbk-chart-table__close",
         richtext: ".sbk-rich-text-input__editor",
         file: ".sbk-file-input__button",
-        icon: '.sbk-icon-button:not([role="radio"])',
+        icon: '.sbk-icon-button:not([role="radio"]):not(.sbk-image__toggle)',
         feedback: ".sbk-feedback-buttons .sbk-icon-button",
         collapse: ".sbk-container__header--button",
         pill: ".sbk-plan__pill, button.sbk-task-card__pill",

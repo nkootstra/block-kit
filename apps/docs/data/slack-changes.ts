@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-19-media-caret-icon-button",
+    date: "2026-12-19",
+    area: "image",
+    kind: "visual",
+    title: "The caret after an image's or a video's title is an icon button",
+    description:
+      "The caret after an image's file size and after a video's title is a 24px gray icon button with 8px corners and a 14px glyph, named `Image preview` or `Video preview`, which makes an image's title row 2px taller.",
+    before: "A 15px blue caret on a 22.5px row",
+    after: "A 24px gray icon button on a 24.5px row",
+    note: "Block Kit Builder showed it on 18 December 2026.",
+    prs: [pr(602)],
+  },
+  {
     id: "2026-12-18-lato-3",
     date: "2026-12-18",
     area: "text",
@@ -59,7 +72,7 @@ export const slackChanges: SlackChange[] = [
     before: "Lato 2",
     after: "Lato 3",
     note: "References captured on 14 December 2026 still record Lato 2, and those captured from 16 December record Lato 3.",
-    prs: [pr(591), pr(597), pr(598), pr(599), pr(600), pr(601)],
+    prs: [pr(591), pr(597), pr(598), pr(599), pr(600), pr(601), pr(602)],
   },
   {
     id: "2026-12-17-selection-dialog-hover-row",

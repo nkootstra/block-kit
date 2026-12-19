@@ -55,17 +55,26 @@
   white-space: nowrap;
 }
 
+/* Drawn as Slack's 24px `c-icon_button--size_xsmall` (since 18 December 2026), its 14px glyph
+   centered, in the icon buttons' gray. Slack's toggles the inline player; ours, with no player
+   to show, only takes its place. */
 .sbk-video__expand {
-  display: inline-block;
-  margin: -4px 0 0;
-  vertical-align: middle;
-  line-height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20.5334px;
+  color: var(--sbk-content-sec);
 }
 
 .sbk-video__expand svg {
-  display: inline-block;
+  display: block;
   flex-shrink: 0;
-  vertical-align: -0.125em;
+  width: 14px;
+  height: 14px;
 }
 
 .sbk-video__frame {
