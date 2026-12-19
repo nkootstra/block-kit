@@ -142,6 +142,8 @@ export function CartesianChart({
         onPointerLeave={() => setHover(null)}
       >
         <g>
+          {/* Slack strokes the gridlines and the axis in the theme's chart border: #5e5d6021 in
+              light, #797c814d in dark (extra/charts/area-twelve-series@dark). */}
           {scale.ticks.map((t) => (
             <line
               key={t}
@@ -149,7 +151,7 @@ export function CartesianChart({
               x2={plotRight}
               y1={crispLine(y(t))}
               y2={crispLine(y(t))}
-              stroke="rgba(94,93,96,0.13)"
+              style={{ stroke: "var(--sbk-dataviz-border)" }}
             />
           ))}
           {/* Slack draws the x axis over the zero gridline, darkening it. */}
@@ -159,7 +161,7 @@ export function CartesianChart({
             x2={plotRight}
             y1={crispLine(zeroY)}
             y2={crispLine(zeroY)}
-            stroke="rgba(94,93,96,0.13)"
+            style={{ stroke: "var(--sbk-dataviz-border)" }}
             strokeLinecap="round"
           />
           {scale.ticks.map((t) => (
