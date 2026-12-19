@@ -818,11 +818,14 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
-    // WebKit lays the row out a 16th of a pixel short (24.4375px), so it's read to a quarter pixel.
-    it("makes an image's title row 24.5px tall, as Slack's caret button does", async () => {
+    // Where the 24px button lands on the caption's baseline depends on the engine's font metrics:
+    // Chromium, which the references are measured in, lays the row out at Slack's 24.5px, while
+    // Firefox and WebKit land a quarter pixel either side on Linux (24.75px and 24.25px).
+    it("makes an image's title row about 2px taller, as Slack's caret button does", async () => {
       const page = await harness.open(await fixture("catalog/image/title"));
       const row = await page.locator(".sbk-image__title").first().boundingBox();
-      expect(Math.round(row!.height * 4) / 4).toBe(24.5);
+      if (engine === "chromium") expect(row!.height).toBe(24.5);
+      else expect(Math.abs(row!.height - 24.5)).toBeLessThanOrEqual(0.25);
     });
   });
 
