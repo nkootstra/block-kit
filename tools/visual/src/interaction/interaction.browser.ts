@@ -174,6 +174,38 @@ describe.each(engines)("%s", (engine) => {
         ]);
       });
     }
+
+    // catalog/agents/task-card-statuses: Slack's status slot is a 12px square, centered on the
+    // title's middle and lifted half a pixel, with the icon centered in it, so the 13px check and
+    // warning overhang it by half a pixel on every side instead of shrinking to 12px.
+    for (const [name, slot] of [
+      ["agents/task-card-statuses", ".sbk-task-card__pill-icon"],
+      ["agents/plan-error", ".sbk-plan__pill-icon"],
+      ["agents/plan", ".sbk-plan__pill-icon"],
+    ] as const) {
+      it(`${name}: centers each status icon in a 12px slot on the title's middle`, async () => {
+        const page = await harness.open(await fixture(`catalog/${name}`));
+        const slots = await page.locator(slot).evaluateAll((els) =>
+          els.map((el) => {
+            const s = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            const icon = el.querySelector("svg")!.getBoundingClientRect();
+            return {
+              slot: [r.width, r.height, s.verticalAlign, s.top],
+              icon: [icon.x - r.x, icon.y - r.y, icon.width, icon.height],
+            };
+          }),
+        );
+        expect(slots.length).toBeGreaterThan(0);
+        for (const { slot, icon } of slots) {
+          expect(slot).toEqual([12, 12, "middle", "-0.5px"]);
+          const [, , size = 0] = icon;
+          const overhang = (12 - size) / 2;
+          expect(icon).toEqual([overhang, overhang, size, size]);
+          expect([12, 13]).toContain(size);
+        }
+      });
+    }
   });
 
   describe("plan tasks", () => {
