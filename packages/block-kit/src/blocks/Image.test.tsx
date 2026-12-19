@@ -91,6 +91,16 @@ describe("<Image>", () => {
     }
   });
 
+  it("names the caret Image preview in Slack's tooltip as soon as the keyboard focuses it", () => {
+    const block = { type: "image", image_url: "https://example.com/a.png", alt_text: "tacos" };
+    render(<Image block={block as never} blockId="b1" index={0} />);
+    const toggle = screen.getByRole("button", { name: "Image preview" });
+    act(() => toggle.focus());
+    expect(screen.getByRole("tooltip").textContent).toBe("Image preview");
+    act(() => toggle.blur());
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("points the caret right while the image is hidden", () => {
     const block = { type: "image", image_url: "https://example.com/a.png", alt_text: "tacos" };
     const { container } = render(<Image block={block as never} blockId="b1" index={0} />);
