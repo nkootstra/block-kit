@@ -4657,8 +4657,10 @@ describe.each(engines)("%s", (engine) => {
           "box-shadow":
             "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 4px 12px 0px",
         },
+        // Every dark `@open` reference with a selected day since November 2026 fills it #0a77a7
+        // (contexts/datetimepicker/actions@open+dark, catalog/input/datepicker@open+dark).
         selectedDay: {
-          "background-color": "rgb(18, 100, 163)",
+          "background-color": "rgb(10, 119, 167)",
           color: "rgb(255, 255, 255)",
           "border-top-color": "rgb(53, 55, 59)",
         },
