@@ -157,6 +157,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
     { components: ["plain_text_input"], states: ["long-content"], facts: ["behaviour"] },
   ],
+  "data table column header": [
+    { components: ["data_table"], states: ["default"], facts: ["styles"] },
+  ],
   "data table cell text": [
     { components: ["data_table"], states: ["long-content"], facts: ["styles"] },
   ],

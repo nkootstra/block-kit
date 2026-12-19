@@ -227,13 +227,14 @@
   display: grid;
 }
 
+/* Slack sets a header's 13px label on a 16.25px line (`extra/fidelity/data-table/empty`). */
 .sbk-data-table__col-header {
   display: flex;
   align-items: center;
   height: 36px;
   font-size: 13px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 16.25px;
   color: var(--sbk-badge-text);
 }
 
@@ -275,11 +276,18 @@
   }
 }
 
-/* Slack's caret stays hidden, even on a sorted column, until the header is hovered or focused. */
+/* Slack's caret stays hidden, even on a sorted column, until the header is hovered or focused. Its
+   16px icon sits inline on the label's line, 2px below the baseline, as Slack's does
+   (`extra/fidelity/data-table/empty`). */
 .sbk-data-table__sort-caret {
-  display: flex;
+  display: block;
   margin-left: auto;
   opacity: 0;
+}
+
+.sbk-data-table__sort-caret svg {
+  display: inline-block;
+  vertical-align: -2px;
 }
 
 .sbk-data-table__col-header button:focus-visible .sbk-data-table__sort-caret {
