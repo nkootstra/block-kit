@@ -175,35 +175,31 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
-    // catalog/agents/task-card-statuses: Slack's status slot is a 12px square, centered on the
-    // title's middle and lifted half a pixel, with the icon centered in it, so the 13px check and
-    // warning overhang it by half a pixel on every side instead of shrinking to 12px.
-    for (const [name, slot] of [
-      ["agents/task-card-statuses", ".sbk-task-card__pill-icon"],
-      ["agents/plan-error", ".sbk-plan__pill-icon"],
-      ["agents/plan", ".sbk-plan__pill-icon"],
+    // Where Slack's status icons sit on the pill, from the references (catalog/agents/
+    // task-card-statuses, plan, plan-error): the 12px sparkle 6.703px down at the pill's left edge,
+    // the 13px check and warning half a pixel higher and further left, overhanging the 12px slot.
+    // Firefox puts `vertical-align: middle` 0.236px higher, from its own reading of Lato's x-height.
+    const top = engine === "firefox" ? 6.467 : 6.703;
+    const SPARKLE = [0, top, 12, 12];
+    const OVERHANG = [-0.5, top - 0.5, 13, 13];
+    for (const [name, pill, expected] of [
+      ["agents/task-card-statuses", ".sbk-task-card__pill", [SPARKLE, OVERHANG, OVERHANG]],
+      ["agents/plan", ".sbk-plan__pill", [SPARKLE]],
+      ["agents/plan-error", ".sbk-plan__pill", [SPARKLE]],
     ] as const) {
-      it(`${name}: centers each status icon in a 12px slot on the title's middle`, async () => {
+      it(`${name}: places each status icon where Slack's sits on the pill`, async () => {
         const page = await harness.open(await fixture(`catalog/${name}`));
-        const slots = await page.locator(slot).evaluateAll((els) =>
+        const icons = await page.locator(pill).evaluateAll((els) =>
           els.map((el) => {
-            const s = getComputedStyle(el);
-            const r = el.getBoundingClientRect();
-            const icon = el.querySelector("svg")!.getBoundingClientRect();
-            return {
-              slot: [r.width, r.height, s.verticalAlign, s.top],
-              icon: [icon.x - r.x, icon.y - r.y, icon.width, icon.height],
-            };
+            const p = el.getBoundingClientRect();
+            const icon = el.querySelector("[class$='pill-icon'] svg")!.getBoundingClientRect();
+            return [icon.x - p.x, icon.y - p.y, icon.width, icon.height];
           }),
         );
-        expect(slots.length).toBeGreaterThan(0);
-        for (const { slot, icon } of slots) {
-          expect(slot).toEqual([12, 12, "middle", "-0.5px"]);
-          const [, , size = 0] = icon;
-          const overhang = (12 - size) / 2;
-          expect(icon).toEqual([overhang, overhang, size, size]);
-          expect([12, 13]).toContain(size);
-        }
+        expect(icons.length).toBe(expected.length);
+        icons.forEach((box, i) =>
+          box.forEach((value, j) => expect(value).toBeCloseTo(expected[i]![j]!, 1)),
+        );
       });
     }
   });
