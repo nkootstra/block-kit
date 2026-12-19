@@ -919,6 +919,55 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  describe("data table column header", () => {
+    // extra/fidelity/data-table/empty: Slack sets a header's 13px label on a 16.25px line, and its
+    // 16px sort caret inline on that line, 2px below the baseline (`span.NgnZV4`, 17.25px tall,
+    // holding an inline-block `svg.is-inline`). Measured from the top of the 28px header button,
+    // Slack's reference puts the label's text and the caret here in each engine.
+    const SLACK: Record<string, { label: number; caret: number }> = {
+      chromium: { label: 5.875, caret: 5.375 },
+      firefox: { label: 5.9833, caret: 5.3667 },
+      webkit: { label: 6.2, caret: 5.375 },
+    };
+    it("sets a column header's label and sort caret where Slack does", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/data-table/empty"));
+      const got = await page.evaluate(() => {
+        const button = document.querySelector(".sbk-data-table__col-header button")!;
+        const top = button.getBoundingClientRect().y;
+        const range = document.createRange();
+        range.selectNodeContents(button.querySelector(".sbk-data-table__col-label")!);
+        const caret = button.querySelector(".sbk-data-table__sort-caret")!;
+        const icon = caret.querySelector("svg")!;
+        const label = getComputedStyle(button.querySelector(".sbk-data-table__col-label")!);
+        return {
+          labelTop: range.getBoundingClientRect().y - top,
+          caretTop: icon.getBoundingClientRect().y - top,
+          caretHeight: caret.getBoundingClientRect().height,
+          styles: {
+            label: [label.fontSize, label.lineHeight],
+            caret: getComputedStyle(caret).display,
+            icon: [getComputedStyle(icon).display, getComputedStyle(icon).verticalAlign],
+          },
+        };
+      });
+      const engine = page.context().browser()!.browserType().name();
+      const slack = SLACK[engine]!;
+      // Chromium, which the comparison renders with, matches Slack's page to a tenth of a pixel.
+      // The other engines lay out to their own sub-pixel grid and font metrics, which differ by
+      // platform (WebKit on Linux sets the label 0.2px higher than on macOS), so they get 0.3px.
+      // A pixel's shift misses either.
+      const tolerance = engine === "chromium" ? 0.1 : 0.3;
+      expect(Math.abs(got.labelTop - slack.label)).toBeLessThan(tolerance);
+      expect(Math.abs(got.caretTop - slack.caret)).toBeLessThan(tolerance);
+      expect(got.caretHeight).toBeCloseTo(17.25, 0);
+      expect(got.styles).toEqual({
+        label: ["13px", "16.25px"],
+        caret: "block",
+        icon: ["inline-block", "-2px"],
+      });
+    });
+  });
+
   describe("data table cell text", () => {
     // extra/fidelity/data-table/mixed: Slack underlines a link in a rich text cell
     // (`c-link c-link--underline`), in the link color.
