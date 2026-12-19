@@ -184,15 +184,32 @@ describe("compareCapture with committed references", async () => {
       "lato-3-lato-regular-e68cf62.woff2",
       "lato-regular-ef8e44a.woff2",
     );
-    expect(() => check(name, html)).toThrow(
-      `${name} records Slack-Lato from lato-regular-ef8e44a.woff2, not Lato 3`,
-    );
+    expect(() => check(name, html)).toThrow(`  ${name}: lato-regular-ef8e44a.woff2\n`);
+  });
+
+  it("names every capture on another Lato, not only the first", () => {
+    const names = ["catalog/actions/all-selects", "catalog/actions/all-selects@dark"];
+    const lato2 = (name: string) => reference(name).replaceAll("/lato-3-lato-", "/lato-");
+    const run = () =>
+      compareCapture({
+        capture: parseCaptureFile({
+          references: Object.fromEntries(names.map((n) => [n, lato2(n)])),
+          actions: {},
+          behaviour: {},
+        }),
+        lock: realLock,
+        references: realReferences,
+        payloads: realPayloads,
+        redactions: {},
+      });
+    expect(run).toThrow(`  ${names[0]}: lato-`);
+    expect(run).toThrow(`  ${names[1]}: lato-`);
   });
 
   it("refuses a capture on a Lato after Lato 3, rather than counting it unchanged", () => {
     const name = "catalog/actions/all-selects";
     const html = reference(name).replaceAll("/lato-3-lato-", "/lato-4-lato-");
-    expect(() => check(name, html)).toThrow(`${name} records Slack-Lato from lato-4-lato-`);
+    expect(() => check(name, html)).toThrow(`  ${name}: lato-4-lato-`);
   });
 
   it("reports a font weight the capture gained, by family and weight", () => {

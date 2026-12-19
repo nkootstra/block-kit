@@ -109,7 +109,7 @@ export function compareCapture(options: {
   const { capture, lock, references, payloads, redactions, prefixes = [] } = options;
   const { prepared, skipped } = prepareReferences(capture.references, payloads, redactions);
   // Ours is drawn with the package's Lato 3, so a capture on another Lato can't be compared.
-  for (const { name, normalized } of prepared) assertLato3(name, normalized);
+  assertLato3(prepared.map(({ name, normalized }) => [name, normalized] as const));
   const report: DriftReport = {
     unchanged: [],
     drifted: [],
