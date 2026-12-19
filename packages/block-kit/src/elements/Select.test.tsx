@@ -1491,3 +1491,25 @@ describe("<Select> option rows", () => {
     expect(cssRule("elements/Select.css", ".sbk-select__option")).toContain("font: 15px / 1.5 ");
   });
 });
+
+describe("<Select> long placeholder in an input block", () => {
+  // `extra/fidelity/multi-static-select/long-content`: Slack's placeholder wraps across the empty
+  // field and the field's own edge clips it, so the top of its second line reaches into the bottom
+  // padding. Cutting the placeholder to one line box hides that line entirely.
+  const EMPTY = ".sbk-input__element .sbk-select--multi:not(.sbk-select--chips)";
+
+  it("lets the placeholder wrap past its first line, for the field to clip", () => {
+    const rule = cssRule("elements/Select.css", `${EMPTY} .sbk-select__placeholder`);
+    expect(rule).toContain("height: auto");
+    expect(rule).toContain("overflow: visible");
+  });
+
+  it("clips the empty field at its padding edge, keeping the input on one line", () => {
+    expect(cssRule("elements/Select.css", `${EMPTY} .sbk-select__control`)).toContain(
+      "overflow: hidden",
+    );
+    expect(cssRule("elements/Select.css", `${EMPTY} .sbk-select__typed`)).toContain(
+      "grid-template-rows: 1lh",
+    );
+  });
+});

@@ -1007,9 +1007,10 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
-    // Slack wraps a multi-select's placeholder across the field and clips it after the first line,
-    // so it ends on a whole word. Its `placeholder__` sits 6px inside the border and 12px in from
-    // each side (extra/fidelity/multi-static-select/long-content, multi-users-select/long-content).
+    // Slack wraps a multi-select's placeholder across the field, and the field's padding edge clips
+    // it, so the first line shows whole and ends on a word and the top of the second reaches into
+    // the bottom padding. Its `placeholder__` sits 6px inside the border and 12px in from each side
+    // (extra/fidelity/multi-static-select/long-content, multi-users-select/long-content).
     for (const type of ["multi_static_select", "multi_users_select"]) {
       it(`${type}: shows a long placeholder's first line whole, where Slack puts it`, async () => {
         const page = await harness.open({
@@ -1030,12 +1031,18 @@ describe.each(engines)("%s", (engine) => {
         });
         const got = await page.locator(".sbk-select__placeholder").evaluate((el) => {
           const s = getComputedStyle(el);
+          const line = parseFloat(s.lineHeight);
           const box = el.getBoundingClientRect();
-          const field = el.closest(".sbk-select__control")!.getBoundingClientRect();
+          const control = el.closest(".sbk-select__control")!;
+          const field = control.getBoundingClientRect();
+          // The field clips at its padding edge, inside its 1px border.
+          const clipBottom = field.bottom - 1;
           return {
             textOverflow: s.textOverflow,
-            visibleLines: Math.round(el.clientHeight / parseFloat(s.lineHeight)),
-            wraps: el.scrollHeight > el.clientHeight,
+            fieldClips: getComputedStyle(control).overflow,
+            wholeLines: Math.floor((clipBottom - box.top) / line),
+            secondLineCut: box.top + line < clipBottom && box.top + 2 * line > clipBottom,
+            wraps: box.height > line,
             top: box.top - field.top,
             left: box.left - field.left,
             right: field.right - box.right,
@@ -1043,7 +1050,9 @@ describe.each(engines)("%s", (engine) => {
         });
         expect(got).toEqual({
           textOverflow: "clip",
-          visibleLines: 1,
+          fieldClips: "hidden",
+          wholeLines: 1,
+          secondLineCut: true,
           wraps: true,
           top: 7,
           left: 13,
