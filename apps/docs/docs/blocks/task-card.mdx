@@ -160,14 +160,16 @@ section.
 />
 
 `details`, `output`, and `sources` are all optional. A bare task card shows just its status and title.
-The status icon is centered on the title's middle in a 12px slot, as in Slack, so the 13px check and
-warning overhang it by half a pixel instead of shrinking.
 With nothing to expand, its pill is a disabled button (`aria-disabled`), as in Slack: it still takes
 keyboard focus, and pressing it does nothing. With keyboard focus, the pill shows Slack's button
 focus ring (`--sbk-focus-ring`), and so does a source link, with 4px corners and no underline, as
 Slack's links do. Either way, as in Slack, the card is a group named "Task" and its pill
 is named by the title, and since the status shows only as an icon, screen readers hear it as the pill's
 description: "complete", "in progress", "pending" or "failed" (for `error`).
+
+The pill's status icon sits in a 12px slot, vertically aligned to the middle of the title's line and
+lifted half a pixel, as in Slack. The 12px sparkle fills the slot; the 13px check and warning keep
+their size and overhang it by half a pixel on each side.
 
 ## Related
 
