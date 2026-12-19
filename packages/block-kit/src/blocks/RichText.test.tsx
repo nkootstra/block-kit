@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
@@ -741,5 +743,27 @@ describe("text nodes, as Slack writes them", () => {
     for (let at: Element | null = items[items.length - 1] ?? null; at; at = at.parentElement)
       if (at.tagName === "UL") depth++;
     expect(depth).toBe(32);
+  });
+});
+
+describe("rich text entity hover", () => {
+  /** The declarations of the pointer-hover rule whose selector list includes `selector`. */
+  function hoverRule(selector: string): string | undefined {
+    const css = readFileSync(join(__dirname, "RichText.css"), "utf8");
+    for (const media of css.split("@media (hover: hover) and (pointer: fine) {").slice(1)) {
+      for (const [, selectors = "", body] of media.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (selectors.split(",").some((s) => s.trim() === selector)) return body;
+      }
+    }
+    return undefined;
+  }
+
+  // extra/fidelity/rich-text-canvas/default@hover-entity-1 (also list records and work objects):
+  // Slack's `p-rich_text_slug` darkens to rgb(11, 76, 140) on rgba(29, 155, 209, 0.2), lightens to
+  // rgb(64, 179, 228) in dark, the colors a hovered citation takes.
+  it("tints a hovered entity the way Slack does", () => {
+    const rule = hoverRule(".sbk-rich-text__slug:not(.sbk-rich-text__slug--disabled):hover");
+    expect(rule).toContain("color: var(--sbk-citation-hover-text)");
+    expect(rule).toContain("background: var(--sbk-citation-hover-bg)");
   });
 });
