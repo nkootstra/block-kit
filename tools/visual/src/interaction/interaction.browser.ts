@@ -6120,6 +6120,25 @@ describe.each(engines)("%s", (engine) => {
         expect(fills).toEqual(AREA_FILLS[theme].map((fill) => [fill, "0.7"]));
       });
 
+      // Slack strokes a chart's gridlines and axis in its chart border, #5e5d6021 in light and
+      // #797c814d in dark (extra/charts/area-twelve-series@dark).
+      it(`strokes the gridlines and axis with Slack's ${theme} chart border`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/data-visualization/line-single-series")),
+          theme,
+        });
+        const strokes = await page.evaluate(() => [
+          ...new Set(
+            [...document.querySelectorAll(".sbk-chart__svg line:not(.sbk-chart__pointer)")].map(
+              (l) => getComputedStyle(l).stroke,
+            ),
+          ),
+        ]);
+        expect(strokes).toEqual([
+          theme === "dark" ? "rgba(121, 124, 129, 0.3)" : "rgba(94, 93, 96, 0.13)",
+        ]);
+      });
+
       // Slack separates pie slices with a 2px line in the page colour: #fff, or #1a1d21 in dark.
       it(`separates pie slices with the ${theme} page colour`, async () => {
         const page = await harness.open({

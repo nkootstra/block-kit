@@ -107,7 +107,8 @@ assigned by series (or segment) index. There's no field to set a series' color, 
 themable (`--sbk-chart-1` to `-12`, see [Theming](/guides/theming)), one color for each of the
 12 series or segments a chart can have. Bar, line, and area
 charts always include zero in the y-axis range, so negative values extend below the zero line;
-pie charts clamp negative values to 0.
+pie charts clamp negative values to 0. Their gridlines and zero line are drawn in the card's border
+color, a lighter gray in dark mode, as Slack draws them.
 :::
 
 ## Narrow messages
