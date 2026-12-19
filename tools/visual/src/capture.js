@@ -503,7 +503,9 @@ async ({
   };
 
   const OPENERS = {
-    open: '.c-select_input, [role="combobox"], .c-date_picker_input, button[aria-label="More options"]',
+    // A section accessory's multi-select has no select input: its c-button opens Slack's selection
+    // dialog, which is what its @open shows (ours opens its dialog there too).
+    open: '.c-select_input, [role="combobox"], .c-date_picker_input, button[aria-label="More options"], button.c-button:has([data-qa="bk-multi_select_input"])',
     confirm: "button.c-button, .c-button",
     // As measured: Slack draws a section accessory's multi-select as a c-button holding the
     // placeholder, which opens the dialog.
