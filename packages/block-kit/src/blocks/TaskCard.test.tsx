@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { cssRule, cssRulesWith } from "../cssRule";
 import type { Json } from "../types";
 import { TaskCard } from "./TaskCard";
 
@@ -54,6 +55,17 @@ describe("<TaskCard>", () => {
     );
     expect(screen.getByRole("link", { name: "Task card block" }).getAttribute("href")).toBe(
       "https://api.slack.com/b",
+    );
+  });
+
+  // The same `c-link` as a plan's sources (catalog/agents/plan@expanded-focus-tab-3).
+  it("gives a focused source link the shared link focus ring, with 4px corners", () => {
+    const focused = cssRulesWith("base.css", ".sbk-task-card__source-link:focus-visible").join("");
+    expect(focused).toContain("box-shadow: var(--sbk-focus-shadow)");
+    expect(focused).toContain("outline: 2px solid");
+    expect(focused).toContain("text-decoration: none");
+    expect(cssRule("blocks/TaskCard.css", ".sbk-task-card__source-link:focus-visible")).toContain(
+      "border-radius: 4px",
     );
   });
 

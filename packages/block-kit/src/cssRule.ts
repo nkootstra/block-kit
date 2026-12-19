@@ -13,3 +13,17 @@ export function cssRule(file: string, selector: string): string {
   const open = css.indexOf("{", start);
   return css.slice(open + 1, css.indexOf("}", open));
 }
+
+/**
+ * The declarations of every rule in one of the package's stylesheets whose selector list includes
+ * `selector`, at the top level or inside an at-rule, for tests of a selector that shares a rule
+ * with others.
+ */
+export function cssRulesWith(file: string, selector: string): string[] {
+  const css = readFileSync(join(__dirname, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const found: string[] = [];
+  for (const [, selectors = "", body = ""] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (selectors.split(",").some((s) => s.trim() === selector)) found.push(body);
+  }
+  return found;
+}

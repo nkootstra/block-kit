@@ -557,7 +557,9 @@ a.sbk-mention {
 .sbk-calendar__clear:focus-visible,
 .sbk-confirm__close:focus-visible,
 .sbk-confirm__button:focus-visible,
-.sbk-link:focus-visible {
+.sbk-link:focus-visible,
+.sbk-plan__task-source-link:focus-visible,
+.sbk-task-card__source-link:focus-visible {
   outline: none;
   box-shadow: var(--sbk-focus-shadow);
 }
@@ -597,13 +599,17 @@ a.sbk-mention {
   .sbk-calendar__clear:focus-visible,
   .sbk-confirm__close:focus-visible,
   .sbk-confirm__button:focus-visible,
-  .sbk-link:focus-visible {
+  .sbk-link:focus-visible,
+  .sbk-plan__task-source-link:focus-visible,
+  .sbk-task-card__source-link:focus-visible {
     outline: 2px solid;
   }
 }
 
 /* Slack's `c-link--focus-visible:focus` drops the underline while the ring is up. */
-.sbk-link:focus-visible {
+.sbk-link:focus-visible,
+.sbk-plan__task-source-link:focus-visible,
+.sbk-task-card__source-link:focus-visible {
   text-decoration: none;
 }
 
