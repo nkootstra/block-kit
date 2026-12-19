@@ -154,8 +154,8 @@ caption is left out.
 `directory: (source) => entries` lists the people and channels a users, conversations or channels
 select offers (`source` is `"users"`, `"conversations"` or `"channels"`), drawn as Slack's rows:
 `{ type: "user", id, name, realName?, avatarUrl?, self?, badge?, bot?, presence? }` or
-`{ type: "channel", id, name, private? }`. A conversations select
-applies its `filter` to them.
+`{ type: "channel", id, name, private? }`. `presence` is `"active"`, `"away"`, `"snoozed"`,
+`"away_snoozed"` or `"slackbot"`. A conversations select applies its `filter` to them.
 
 `@nkootstra/block-kit/web-api` builds resolvers (names and `userProfile`) from the Slack Web API.
 The bot token never goes to the browser: on the server, `createResolverRelay({ client, token? })`

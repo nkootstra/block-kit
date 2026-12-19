@@ -703,6 +703,11 @@
   margin-left: 4px;
 }
 
+/* Slack grays an away member's ring, on a highlighted row too (`contexts/users_select/accessory@open`). */
+.sbk-select__presence--away {
+  color: var(--sbk-text-sec);
+}
+
 .sbk-select__member-secondary {
   min-width: 0;
   margin-left: 4px;

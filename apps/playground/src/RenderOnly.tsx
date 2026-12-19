@@ -125,7 +125,8 @@ const channel = (n: number, isPrivate: boolean): DirectoryEntry => ({
 function listedUser(entry: string): DirectoryEntry {
   const [name = "", ...flags] = entry.split(":");
   const flag = (key: string) => flags.find((f) => f.startsWith(`${key}=`))?.slice(key.length + 1);
-  const presence = flag("presence") === "dnd" ? "snoozed" : flag("presence");
+  const presence =
+    { dnd: "snoozed", away_dnd: "away_snoozed" }[flag("presence") ?? ""] ?? flag("presence");
   const badge = flag("badge");
   return {
     type: "user",
@@ -134,7 +135,11 @@ function listedUser(entry: string): DirectoryEntry {
     ...(flags.includes("real") ? { realName: name } : {}),
     ...(flags.includes("you") ? { self: true } : {}),
     ...(badge ? { badge, bot: true } : {}),
-    ...(presence === "active" || presence === "snoozed" || presence === "slackbot"
+    ...(presence === "active" ||
+    presence === "away" ||
+    presence === "snoozed" ||
+    presence === "away_snoozed" ||
+    presence === "slackbot"
       ? { presence }
       : {}),
     avatarUrl: GREY_AVATAR,

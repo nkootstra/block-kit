@@ -451,13 +451,18 @@ const listedRows = () =>
             you: /\(you\)/.test(nameEl.textContent ?? ""),
             badge: extra,
             real: name !== "" && text.split(name).length > 2,
-            presence: presence?.includes("dnd")
-              ? ("dnd" as const)
-              : presence?.includes("slackbot")
-                ? ("slackbot" as const)
-                : presence?.includes("member")
-                  ? ("active" as const)
-                  : undefined,
+            // Slack's `status-member` is an away member's ring; `-filled` is an active one's dot.
+            presence: presence?.includes("slackbot")
+              ? ("slackbot" as const)
+              : presence?.includes("member")
+                ? presence.includes("dnd")
+                  ? presence.includes("filled")
+                    ? ("dnd" as const)
+                    : ("away_dnd" as const)
+                  : presence.includes("filled")
+                    ? ("active" as const)
+                    : ("away" as const)
+                : undefined,
           }
         : undefined,
     };
