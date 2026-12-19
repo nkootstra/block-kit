@@ -48,6 +48,20 @@
 .sbk-input__element .sbk-select--multi:not(.sbk-select--chips) .sbk-select__control {
   align-items: flex-start;
   padding-top: 6px;
+  overflow: hidden;
+}
+
+/* A long placeholder wraps across the empty field, and the field's padding edge clips it rather
+   than its first line box, so the top of a second line reaches into the bottom padding as Slack's
+   does (extra/fidelity/multi-static-select/long-content). The input keeps one line. */
+.sbk-input__element .sbk-select--multi:not(.sbk-select--chips) .sbk-select__typed {
+  grid-template-rows: 1lh;
+}
+
+.sbk-input__element .sbk-select--multi:not(.sbk-select--chips) .sbk-select__placeholder {
+  align-self: start;
+  height: auto;
+  overflow: visible;
 }
 
 /* With chips it grows to fit their rows: each chip sits 4px in from the box and the one above. */
