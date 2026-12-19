@@ -15,7 +15,7 @@ export function DataTableCell({ cell, mark }: { cell: Json; mark?: TextMark }) {
     case "url":
       return (
         <Link
-          className="sbk-rtmini__link"
+          className="sbk-rtmini__link sbk-data-table__url-link"
           href={typeof cell.url === "string" ? cell.url : undefined}
           target="_blank"
           rel="noreferrer noopener"
