@@ -922,6 +922,32 @@ describe.each(engines)("%s", (engine) => {
   // Slack's `c-truncate--break_words` in a data table cell (fixtures/extra/fidelity/data-table/
   // long-content.reference.html.br): the text breaks anywhere and only its first 22.5px line shows.
   describe("data table cell text", () => {
+    // extra/fidelity/data-table/empty: Slack sets a header's 13px label on a 16.25px line, and its
+    // 16px sort caret inline on that line, 2px below the baseline (`span.NgnZV4` holding an
+    // inline-block `svg.is-inline`). Where the glyphs land then depends on how the line snaps to
+    // the pixel grid, so this reads the values Slack's reference records.
+    it("sets a column header's label and sort caret on Slack's line", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/data-table/empty"));
+      const got = await page.evaluate(() => {
+        const button = document.querySelector(".sbk-data-table__col-header button")!;
+        const label = getComputedStyle(button.querySelector(".sbk-data-table__col-label")!);
+        const caret = button.querySelector(".sbk-data-table__sort-caret")!;
+        const box = caret.getBoundingClientRect();
+        const icon = getComputedStyle(caret.querySelector("svg")!);
+        return {
+          label: [label.fontSize, label.lineHeight],
+          // 17.25px in Chromium, a little less where an engine rounds the line differently.
+          caret: [getComputedStyle(caret).display, Math.abs(box.height - 17.25) < 0.2],
+          icon: [icon.display, icon.verticalAlign],
+        };
+      });
+      expect(got).toEqual({
+        label: ["13px", "16.25px"],
+        caret: ["block", true],
+        icon: ["inline-block", "-2px"],
+      });
+    });
+
     it("wraps a long cell mid-word and clamps it to one 22.5px line", async () => {
       const page = await harness.open(await fixture("extra/fidelity/data-table/long-content"));
       const cells = await page.evaluate(() =>
@@ -3697,7 +3723,7 @@ describe.each(engines)("%s", (engine) => {
           firstDayTop: day.y - popup.y,
         };
       });
-      // Engines round sub-pixel layout differently (Firefox works in 1/60px), so compare to a few
+      // Engines round sub-pixel layout differently (Firefox works in 1/60px). so compare to a few
       // hundredths of a pixel.
       expect(geometry.weekdayLeft).toBe(24.5);
       expect(geometry.weekdayLineHeight).toBeCloseTo(19.5, 2);
