@@ -1545,18 +1545,10 @@
   "extra/fidelity/rich-text-canvas-user-mention/default@mobile+dark": [],
   "extra/fidelity/rich-text-canvas/default": [],
   "extra/fidelity/rich-text-canvas/default@dark": [],
-  "extra/fidelity/rich-text-canvas/default@hover-entity-1": [
-    "color|Private canvas|0"
-  ],
-  "extra/fidelity/rich-text-canvas/default@hover-entity-1+dark": [
-    "color|Private canvas|0"
-  ],
-  "extra/fidelity/rich-text-canvas/default@hover-entity-1+mobile": [
-    "color|Private canvas|0"
-  ],
-  "extra/fidelity/rich-text-canvas/default@hover-entity-1+mobile+dark": [
-    "color|Private canvas|0"
-  ],
+  "extra/fidelity/rich-text-canvas/default@hover-entity-1": [],
+  "extra/fidelity/rich-text-canvas/default@hover-entity-1+dark": [],
+  "extra/fidelity/rich-text-canvas/default@hover-entity-1+mobile": [],
+  "extra/fidelity/rich-text-canvas/default@hover-entity-1+mobile+dark": [],
   "extra/fidelity/rich-text-canvas/default@mobile": [],
   "extra/fidelity/rich-text-canvas/default@mobile+dark": [],
   "extra/fidelity/rich-text-channel/mixed": [],
@@ -1601,18 +1593,10 @@
   "extra/fidelity/rich-text-input/mixed@dark": [],
   "extra/fidelity/rich-text-list-record/default": [],
   "extra/fidelity/rich-text-list-record/default@dark": [],
-  "extra/fidelity/rich-text-list-record/default@hover-entity-1": [
-    "color|Private list|0"
-  ],
-  "extra/fidelity/rich-text-list-record/default@hover-entity-1+dark": [
-    "color|Private list|0"
-  ],
-  "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile": [
-    "color|Private list|0"
-  ],
-  "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": [
-    "color|Private list|0"
-  ],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1": [],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1+dark": [],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile": [],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": [],
   "extra/fidelity/rich-text-list-record/default@mobile": [],
   "extra/fidelity/rich-text-list-record/default@mobile+dark": [],
   "extra/fidelity/rich-text-message-mention/default": [],
@@ -1661,18 +1645,10 @@
   "extra/fidelity/rich-text-usergroup/mixed@mobile+dark": [],
   "extra/fidelity/rich-text-work-object-mention/default": [],
   "extra/fidelity/rich-text-work-object-mention/default@dark": [],
-  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1": [
-    "color|A work object|0"
-  ],
-  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+dark": [
-    "color|A work object|0"
-  ],
-  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile": [
-    "color|A work object|0"
-  ],
-  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile+dark": [
-    "color|A work object|0"
-  ],
+  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1": [],
+  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+dark": [],
+  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile": [],
+  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile+dark": [],
   "extra/fidelity/rich-text-work-object-mention/default@mobile": [],
   "extra/fidelity/rich-text-work-object-mention/default@mobile+dark": [],
   "extra/fidelity/rich-text-workflow-mention/default": [],

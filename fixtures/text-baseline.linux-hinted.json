@@ -3574,7 +3574,6 @@
   "extra/fidelity/rich-text-list-record/default@hover-entity-1": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "color|Private list|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
@@ -3582,7 +3581,6 @@
   "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "color|Private list|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
@@ -3657,7 +3655,6 @@
   "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "color|A work object|0",
     "missing|Your|0",
     "missing|App|0",
     "extra|Your App|0"
