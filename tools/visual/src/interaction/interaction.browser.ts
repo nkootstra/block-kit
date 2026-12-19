@@ -362,6 +362,24 @@ describe.each(engines)("%s", (engine) => {
     }
   });
 
+  // extra/fidelity/radio-buttons/long-content, catalog/actions/radio-buttons@pick(+dark): Slack
+  // leaves its radio to the browser's own accent, so Chromium draws a chosen one blue (a lighter
+  // blue in the dark theme), not black.
+  describe("radio buttons", () => {
+    for (const theme of ["light", "dark"] as const) {
+      it(`draws a chosen radio in the browser's accent colour, as Slack does (${theme})`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/fidelity/radio-buttons/long-content")),
+          theme,
+        });
+        const accents = await page.$$eval(".sbk-radio-buttons__input", (els) => [
+          ...new Set(els.map((el) => getComputedStyle(el).accentColor)),
+        ]);
+        expect(accents).toEqual(["auto"]);
+      });
+    }
+  });
+
   // From extra/fidelity/radio-buttons/mixed(@dark): Slack paints a radio option's description in
   // `content-ter`, while a checkbox option's stays `content-sec`.
   describe("option descriptions", () => {
