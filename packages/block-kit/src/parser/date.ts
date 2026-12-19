@@ -113,7 +113,10 @@ function ago(time: number, now: number, locale: string): string {
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
   if (abs < 86_400) return rtf.format(Math.round(seconds / 3600), "hour");
   if (abs < 2_592_000) return rtf.format(Math.round(seconds / 86_400), "day");
-  // Whole months, as Slack counts them: 11 months and 12 days ago is "11 months ago".
-  if (abs < 31_536_000) return rtf.format(Math.trunc(seconds / 2_592_000), "month");
+  // The nearest month, as Slack rounds it: 11 months and 12 days ago is "11 months ago", 11 months
+  // and 17 days ago "12 months ago". A month is the Gregorian average, 30.436875 days, as moment.js
+  // counts it; the past and the future round alike.
+  if (abs < 31_536_000)
+    return rtf.format(Math.sign(seconds) * Math.round(abs / 2_629_746), "month");
   return rtf.format(Math.round(seconds / 31_536_000), "year");
 }

@@ -28,15 +28,22 @@ describe("formatSlackDate", () => {
     expect(formatSlackDate(TS, "{ago}", { ...opts, now: (TS + 180) * 1000 })).toBe("3 minutes ago");
   });
 
-  // Slack counts whole months: a date 11 months and 12 days back reads "11 months ago", and one 10
-  // months and 13 days back "10 months ago" (extra/fidelity/rich-text-date/mixed, 13 December and
-  // 14 November 2026).
-  it("counts whole months in {ago}, as Slack does", () => {
+  // Slack rounds to the nearest month: 11 months and 17 days back reads "12 months ago", 11 months
+  // and 12 days back "11 months ago" (extra/fidelity/rich-text-date/mixed, captured 18 and 13
+  // December, 14 November and 12 October 2026).
+  it("rounds {ago} to the nearest month, as Slack does", () => {
     const jan1 = 1767261600; // 2026-01-01T10:00:00Z
     const ago = (now: string) => formatSlackDate(jan1, "{ago}", { ...opts, now: Date.parse(now) });
+    expect(ago("2026-12-18T19:21:45Z")).toBe("12 months ago");
     expect(ago("2026-12-13T21:46:41Z")).toBe("11 months ago");
     expect(ago("2026-11-14T20:09:55Z")).toBe("10 months ago");
     expect(ago("2026-10-12T10:25:45Z")).toBe("9 months ago");
+  });
+
+  it("rounds a future {ago} the same way", () => {
+    const jan1 = 1767261600; // 2026-01-01T10:00:00Z, 79 days and 10 hours after the clock below
+    const now = Date.parse("2025-10-14T00:00:00Z");
+    expect(formatSlackDate(jan1, "{ago}", { ...opts, now })).toBe("in 3 months");
   });
 
   it("keeps surrounding text and unknown tokens", () => {
