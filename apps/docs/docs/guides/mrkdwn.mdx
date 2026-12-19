@@ -138,7 +138,7 @@ format can't be rendered:
 `{date_long_full}`, `{date_num}`, `{date_slash}`, `{date_pretty}`, `{date_short_pretty}`,
 `{date_long_pretty}` (the `_pretty` variants show "Today"/"Yesterday"/"Tomorrow" when applicable),
 `{time}`, `{time_secs}`, and `{ago}` (a relative time like "in 3 hours"; past a month, it rounds to
-the nearest calendar month as Slack does, so 11 months and 17 days ago reads "12 months ago").
+the nearest month as Slack does, so 11 months and 17 days ago reads "12 months ago").
 Unknown tokens are left as-is.
 
 `formatSlackDate` does the same formatting outside of parsed mrkdwn, useful when you have a raw
