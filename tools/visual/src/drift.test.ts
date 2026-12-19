@@ -145,25 +145,29 @@ describe("compareCapture", () => {
 });
 
 /**
- * The reference as snapshot.js numbers it when the element with `data-ref="<ref>"` no longer gets
- * one: every later ref, in the markup, the meta and the pseudo-element rules, is one lower.
+ * The reference as snapshot.js numbers it when the first tag `element` matches gets a data-ref:
+ * `ref`, with every later ref, in the markup, the meta and the pseudo-element rules, one higher.
  */
-function dropRef(html: string, ref: number): string {
-  const lower = (n: string) => String(Number(n) > ref ? Number(n) - 1 : n);
+function addRef(html: string, ref: number, element: RegExp): string {
+  const raise = (n: string) => String(Number(n) >= ref ? Number(n) + 1 : n);
   const [, json] = /<script[^>]*id="sbk-reference-meta"[^>]*>([\s\S]*?)<\/script>/.exec(html)!;
   const meta = JSON.parse(json!);
   const rekey = (o: Record<string, unknown>) =>
-    Object.fromEntries(Object.entries(o).map(([k, v]) => [lower(k), v]));
+    Object.fromEntries(Object.entries(o).map(([k, v]) => [raise(k), v]));
   meta.motion = rekey(meta.motion);
   if (meta.stateStyles) meta.stateStyles = rekey(meta.stateStyles);
   meta.targets = Object.fromEntries(
-    Object.entries(meta.targets as Record<string, string>).map(([k, v]) => [k, lower(v)]),
+    Object.entries(meta.targets as Record<string, string>).map(([k, v]) => [k, raise(v)]),
   );
   return html
     .replace(json!, JSON.stringify(meta))
-    .replace(new RegExp(` data-ref="${ref}"`), "")
-    .replace(/data-ref="(\d+)"/g, (_, n: string) => `data-ref="${lower(n)}"`);
+    .replace(/data-ref="(\d+)"/g, (_, n: string) => `data-ref="${raise(n)}"`)
+    .replace(element, `$& data-ref="${ref}"`);
 }
+
+/** The element around catalog/actions/all-selects' first select, which no meta entry names. */
+const FIRST_SELECT_WRAPPER =
+  /<div [^>]*?data-qa="_r_0_-block_kit_builder-actionId-0-bKo12-wrapper"/;
 
 // Committed references with what the Builder changed between two captures of the same rendering
 // (the 2026-12-13 and 2026-12-17 captures): none of it moves a pixel.
@@ -186,9 +190,9 @@ describe("compareCapture with committed references", async () => {
   it("counts a capture whose only changes are React ids, hashed attribute names and attribute order as unchanged", () => {
     const name = "catalog/actions/all-selects";
     const html = reference(name)
-      .replaceAll('"block_kit_builder-actionId', '"_r_0_-block_kit_builder-actionId')
-      .replaceAll(" data-y1a=", " data-c13=")
-      .replace(/(<input [^>]*?)( aria-required="true")([^>]*?)( data-qa="[^"]*")/, "$1$4$3$2");
+      .replaceAll('"_r_0_-block_kit_builder-actionId', '"_r_1k_-block_kit_builder-actionId')
+      .replace("<input ", '<input data-c13="true" ')
+      .replace(/(<input [^>]*?)( data-qa="[^"]*")([^>]*?)( aria-required="true")/, "$1$4$3$2");
     expect(html).not.toBe(reference(name));
     expect(check(name, html).unchanged).toEqual([name]);
   });
@@ -196,32 +200,33 @@ describe("compareCapture with committed references", async () => {
   it("counts a capture whose font files were rebuilt under another hash as unchanged", () => {
     const name = "catalog/actions/all-selects";
     const html = reference(name)
-      .replace("lato-regular-ef8e44a.woff2", "lato-regular-0d1e2f3.woff2")
+      .replace("lato-3-lato-regular-e68cf62.woff2", "lato-3-lato-regular-0d1e2f3.woff2")
       .replace("slack-icons-v2-05e8fec.woff2", "slack-icons-v2-9a8b7c6.woff2");
-    expect(html).not.toBe(reference(name));
+    expect(html).toContain("lato-3-lato-regular-0d1e2f3.woff2");
+    expect(html).toContain("slack-icons-v2-9a8b7c6.woff2");
     expect(check(name, html).unchanged).toEqual([name]);
   });
 
   it("reports a capture on another Lato generation, which compare.ts renders with other files", () => {
     const name = "catalog/actions/all-selects";
-    const html = reference(name).replace(
-      "lato-regular-ef8e44a.woff2",
-      "lato-3-lato-regular-e68cf62.woff2",
-    );
+    // Both of its Slack-Lato 400 faces, the regular and the italic, on Lato 2's files.
+    const html = reference(name)
+      .replace("lato-3-lato-regular-e68cf62.woff2", "lato-regular-ef8e44a.woff2")
+      .replace("lato-3-lato-italic-401849b.woff2", "lato-italic-4eb103b.woff2");
     expect(check(name, html).drifted.map((d) => d.changes)).toEqual([
-      ["font faces: + Slack-Lato 400 (Lato 3), - Slack-Lato 400 (Lato 2)"],
+      ["font faces: + Slack-Lato 400 (Lato 2), - Slack-Lato 400 (Lato 3)"],
     ]);
   });
 
   it("names a change of Lato generation, which compare.ts draws ours with other files for", () => {
     const name = "catalog/actions/all-selects";
-    const lato3 = reference(name).replaceAll(/\/lato-(?!3-)/g, "/lato-3-lato-");
-    expect(check(name, lato3).drifted.map((d) => d.font)).toEqual(["Lato 2 -> Lato 3"]);
+    const lato2 = reference(name).replaceAll("/lato-3-lato-", "/lato-");
+    expect(check(name, lato2).drifted.map((d) => d.font)).toEqual(["Lato 3 -> Lato 2"]);
     const oneFace = reference(name).replace(
-      "lato-regular-ef8e44a.woff2",
       "lato-3-lato-regular-e68cf62.woff2",
+      "lato-regular-ef8e44a.woff2",
     );
-    expect(check(name, oneFace).drifted.map((d) => d.font)).toEqual(["Lato 2 -> Lato 2+3"]);
+    expect(check(name, oneFace).drifted.map((d) => d.font)).toEqual(["Lato 3 -> Lato 2+3"]);
   });
 
   it("names no font change when only the rest of the markup drifted", () => {
@@ -247,10 +252,10 @@ describe("compareCapture with committed references", async () => {
 
   it("counts a capture that numbers its data-refs differently as unchanged", () => {
     const name = "catalog/actions/all-selects";
-    // The actions block's wrapper had a ref that no meta entry or rule names (the Builder's own
-    // motion, which snapshot.js leaves out now); without it, every later ref is one lower.
-    const html = dropRef(reference(name), 3);
-    expect(html).toContain('"field-1":"3"');
+    // An element that no meta entry or rule names takes a ref (as the Builder's own motion did
+    // before snapshot.js left it out), so every later ref is one higher.
+    const html = addRef(reference(name), 3, FIRST_SELECT_WRAPPER);
+    expect(html).toContain('"field-1":"4"');
     expect(check(name, html).unchanged).toEqual([name]);
   });
 
@@ -301,24 +306,22 @@ describe("compareCapture with committed references", async () => {
 
   it("reports a target and its placeholder rule moving to another element", () => {
     const name = "catalog/actions/all-selects";
-    // field-1 is the first select's input, data-ref 4; its wrapper is the element around it.
+    // field-1 is the first select's input, data-ref 3; its wrapper is the element around it.
     const html = reference(name)
-      .replace(/(<input [^>]*?) data-ref="4"/, "$1")
-      .replace(
-        /(<div [^>]*data-qa="block_kit_builder-actionId-0-bKo12-wrapper")/,
-        '$1 data-ref="4"',
-      );
+      .replace(/(<input [^>]*?) data-ref="3"/, "$1")
+      .replace(FIRST_SELECT_WRAPPER, '$& data-ref="3"');
     expect(html).not.toBe(reference(name));
     expect(check(name, html).drifted.map((d) => d.name)).toEqual([name]);
   });
 
-  it("still reports what moves pixels: Lato 3's wider app name", () => {
+  it("still reports what moves pixels: Lato 2's narrower app name", () => {
     const name = "catalog/actions/all-selects";
-    const html = dropRef(
+    const html = addRef(
       reference(name)
-        .replaceAll('"block_kit_builder-actionId', '"_r_0_-block_kit_builder-actionId')
-        .replace("flex-basis:61.859375px", "flex-basis:62.0625px"),
+        .replaceAll('"_r_0_-block_kit_builder-actionId', '"block_kit_builder-actionId')
+        .replace("flex-basis:62.0625px", "flex-basis:61.859375px"),
       3,
+      /<div [^>]*?data-qa="block_kit_builder-actionId-0-bKo12-wrapper"/,
     );
     expect(check(name, html).drifted).toEqual([
       {
@@ -326,7 +329,7 @@ describe("compareCapture with committed references", async () => {
         captured: realLock[name]!.captured,
         changes: [
           "1 of 67 nodes differ",
-          "<span.p-bkb_preview__app_name> style flex-basis: 61.859375px -> 62.0625px",
+          "<span.p-bkb_preview__app_name> style flex-basis: 62.0625px -> 61.859375px",
         ],
       },
     ]);
