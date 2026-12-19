@@ -1766,6 +1766,46 @@ describe.each(engines)("%s", (engine) => {
       expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(69, 68, 71)");
     });
 
+    // Slack's hint is a paragraph inside its ellipsis label, so the ellipsis never reaches it: in
+    // the 274px between the row's 24px paddings, "…to see op" is cut off mid-word
+    // (`contexts/external_select/actions@open`).
+    it("cuts a long minimum-length hint off at the row's padding, with no ellipsis", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "external_select",
+                action_id: "e",
+                placeholder: plain("Search tickets"),
+                min_query_length: 2,
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const hint = await page.locator(".sbk-select__no-results").evaluate((el) => {
+        const row = el.parentElement!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          clipped: el.scrollWidth > el.clientWidth,
+          inset: [box.left - row.left, row.right - box.right],
+          overflow: style.overflowX,
+          textOverflow: style.textOverflow,
+        };
+      });
+      expect(hint).toEqual({
+        clipped: true,
+        inset: [24, 24],
+        overflow: "hidden",
+        textOverflow: "clip",
+      });
+    });
+
     /** Opens the list from the keyboard: focus the field, then ArrowDown. */
     async function openWithKeyboard(page: Page) {
       await page.focus(".sbk-select__control input");
