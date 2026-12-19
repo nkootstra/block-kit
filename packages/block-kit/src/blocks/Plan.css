@@ -290,9 +290,15 @@ div.sbk-plan__task-header {
   padding: 0;
 }
 
+/* Slack's `c-link`: no underline until hovered, and keyboard focus draws the shared ring (base.css)
+   with 4px corners (catalog/agents/plan@expanded-focus-tab-3). */
 .sbk-plan__task-source-link {
   color: var(--sbk-link);
   text-decoration: none;
+}
+
+.sbk-plan__task-source-link:focus-visible {
+  border-radius: 4px;
 }
 
 @media (hover: hover) and (pointer: fine) {

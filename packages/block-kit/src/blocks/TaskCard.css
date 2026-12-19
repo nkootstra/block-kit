@@ -148,9 +148,14 @@
   padding: 0;
 }
 
+/* The same link as a plan's sources, with their 4px focus corners (see Plan.css). */
 .sbk-task-card__source-link {
   color: var(--sbk-link);
   text-decoration: none;
+}
+
+.sbk-task-card__source-link:focus-visible {
+  border-radius: 4px;
 }
 
 @media (hover: hover) and (pointer: fine) {

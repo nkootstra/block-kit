@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Json } from "../types";
 import { Plan } from "./Plan";
-import { cssRule } from "../cssRule";
+import { cssRule, cssRulesWith } from "../cssRule";
 
 /** Plan's block prop is narrowed beyond `Json`; tests build plain JSON fixtures and cast in. */
 function asPlanBlock(value: object): ComponentProps<typeof Plan>["block"] {
@@ -299,6 +299,19 @@ describe("plan and task card styles", () => {
     expect(cssRule("blocks/TaskCard.css", ".sbk-task-card__pill")).toContain("border-radius: 12px");
     expect(cssRule("blocks/TaskCard.css", ".sbk-task-card__pill:focus-visible")).not.toContain(
       "border-radius",
+    );
+  });
+
+  // Slack's source link is a `c-link`: keyboard focus draws the shared ring (1px plus a 5px halo)
+  // with 4px corners and no underline, not the browser's outline
+  // (catalog/agents/plan@expanded-focus-tab-3).
+  it("gives a focused source link the shared link focus ring, with 4px corners", () => {
+    const focused = cssRulesWith("base.css", ".sbk-plan__task-source-link:focus-visible").join("");
+    expect(focused).toContain("box-shadow: var(--sbk-focus-shadow)");
+    expect(focused).toContain("outline: 2px solid");
+    expect(focused).toContain("text-decoration: none");
+    expect(cssRule("blocks/Plan.css", ".sbk-plan__task-source-link:focus-visible")).toContain(
+      "border-radius: 4px",
     );
   });
 
