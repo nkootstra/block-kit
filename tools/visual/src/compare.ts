@@ -90,6 +90,7 @@ import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
+import { unringPointerFocus } from "./pointerFocus";
 import { sameCaptureRun } from "./sameCaptureRun";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
@@ -168,6 +169,8 @@ interface Meta {
   targets?: Record<string, string>;
   /** The real input the capture held on a control (capture.js). */
   input?: { input: string; target: string };
+  /** The control that had focus, and whether it matched `:focus-visible` (snapshot.js). */
+  focus?: { target?: string; visible: boolean; active?: string };
 }
 
 /** Where our open menus and dialogs render: portalled to <body>, outside #sbk-render. */
@@ -511,11 +514,18 @@ for (const name of names) {
       ? `#sbk-render > *, ${OUR_POPOVERS}`
       : "#sbk-render > *";
 
+  // A control a click focused: Slack's screen drew no auto outline on it (pointerFocus.ts).
+  const pointerFocused =
+    meta.focus?.visible === false && meta.focus.target
+      ? meta.targets?.[meta.focus.target]
+      : undefined;
+
   await loadReference(page, html);
   await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
   await markChartScrollers(page);
   await settle(page);
   await restoreSelection(page);
+  await page.evaluate(unringPointerFocus, pointerFocused);
   await restoreScroll(page, meta.scrollers ?? []);
   if (dialog) await snapDialog(page);
   const state = stateFor(name, probes);
@@ -534,6 +544,7 @@ for (const name of names) {
     await markChartScrollers(refPage);
     await settle(refPage);
     await restoreSelection(refPage);
+    await refPage.evaluate(unringPointerFocus, pointerFocused);
     await restoreScroll(refPage, meta.scrollers ?? []);
     if (dialog) {
       await snapDialog(refPage);

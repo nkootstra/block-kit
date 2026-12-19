@@ -314,7 +314,10 @@ follows a key press it saw, and its own clicks between items undo that. A Tab in
 selects its value, and the snapshot records that selection (`data-sbk-selection`); a scripted focus
 selects nothing, so `compare.ts` selects the same text in our focused field when it has none. A held reference records
 the input in its meta (`input`), its controls' `data-ref`s (`targets`) and, as every snapshot does,
-its motion.
+its motion. The meta also records which control had focus and whether it matched `:focus-visible`
+(`focus`). Chromium draws no `auto` outline on a control a click focused, but the frozen copy, which
+carries the control's `:focus` style inline without the focus, would draw one, so `compare.ts` takes
+it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`).
 
 ### Wide content
 
