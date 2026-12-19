@@ -919,9 +919,58 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
-  // Slack's `c-truncate--break_words` in a data table cell (fixtures/extra/fidelity/data-table/
-  // long-content.reference.html.br): the text breaks anywhere and only its first 22.5px line shows.
   describe("data table cell text", () => {
+    // extra/fidelity/data-table/mixed: Slack underlines a link in a rich text cell
+    // (`c-link c-link--underline`), in the link color.
+    it("underlines a link in a rich text cell, as Slack does", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/data-table/mixed"));
+      const link = await page
+        .getByRole("link", { name: "a link" })
+        .evaluate((el) => [getComputedStyle(el).textDecorationLine, getComputedStyle(el).color]);
+      expect(link).toEqual(["underline", "rgb(18, 100, 163)"]);
+    });
+
+    // The expanded cell shows the same rich text, in a popover outside the table, so its link is
+    // underlined too. No reference shows a `url` cell or a link in a header: they keep the
+    // underline for hover only, as before.
+    it("underlines a rich text link in the expanded cell, and no url cell or header link", async () => {
+      const link = (text: string) => ({
+        type: "rich_text",
+        elements: [
+          {
+            type: "rich_text_section",
+            elements: [{ type: "link", url: "https://example.com", text }],
+          },
+        ],
+      });
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "data_table",
+            caption: "Links",
+            rows: [
+              [link("Header link"), { type: "raw_text", text: "Kind" }],
+              [
+                link(`A long link ${"that keeps going ".repeat(12)}`),
+                { type: "url", url: "https://example.com", text: "A url cell" },
+              ],
+            ],
+          },
+        ],
+      });
+      await page.hover(".sbk-data-table__body .sbk-data-table__cell");
+      await page.getByRole("button", { name: "Expand cell" }).click();
+      const decoration = (locator: ReturnType<Page["locator"]>) =>
+        locator.evaluate((el) => getComputedStyle(el).textDecorationLine);
+      expect([
+        await decoration(page.getByRole("dialog", { name: "Cell content" }).getByRole("link")),
+        await decoration(page.getByRole("link", { name: "A url cell" })),
+        await decoration(page.getByRole("link", { name: "Header link" })),
+      ]).toEqual(["underline", "none", "none"]);
+    });
+
+    // Slack's `c-truncate--break_words` in a data table cell (fixtures/extra/fidelity/data-table/
+    // long-content.reference.html.br): the text breaks anywhere and only its first 22.5px line shows.
     it("wraps a long cell mid-word and clamps it to one 22.5px line", async () => {
       const page = await harness.open(await fixture("extra/fidelity/data-table/long-content"));
       const cells = await page.evaluate(() =>
