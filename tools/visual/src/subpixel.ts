@@ -59,3 +59,27 @@ export function moveRoot([selector, dx, dy]: [string, number, number]): Origin {
   const { x, y } = root.getBoundingClientRect();
   return { x, y };
 }
+
+/** What alignRoot needs of a page: running a function in it, as Playwright's Page does. */
+interface Evaluates {
+  evaluate<R, A>(fn: (arg: A) => R, arg: A): Promise<R>;
+}
+
+/**
+ * Moves our root (the first element `selector` matches) so it starts at the same fraction of a
+ * pixel as the reference's root at `reference`. Anything else the selector matches stays where it
+ * is: our popovers sit on whole pixels, as Slack's do, so a dialog centred on a half pixel had its
+ * list half a pixel off it until the dialog moved onto the reference's whole pixel
+ * (contexts/multi_static_select/accessory@open-hover-option-1). Returns the move.
+ */
+export async function alignRoot(
+  page: Evaluates,
+  selector: string,
+  reference: Origin,
+): Promise<{ dx: number; dy: number }> {
+  const ours = await page.evaluate(rootOrigin, selector);
+  const dx = subpixelShift(reference.x, ours.x);
+  const dy = subpixelShift(reference.y, ours.y);
+  if (dx || dy) await page.evaluate(moveRoot, [selector, dx, dy] as [string, number, number]);
+  return { dx, dy };
+}

@@ -63,8 +63,9 @@ can draw differently if the two roots start at different fractions of a pixel. A
 window and starts at .75. Before taking ours, the comparison moves our root by less than a pixel
 (`src/subpixel.ts`) so it starts at the same fraction as the reference's root. It only offsets the
 root: nothing is scaled, and nothing inside moves relative to it. A difference that remains is a
-real layout difference. Fixtures with an open menu or popover keep their own crop and aren't
-moved.
+real layout difference. With an open menu or popover only the root moves, not the popovers: ours
+sit on whole pixels, as Slack's do, so a dialog centered on a half pixel would otherwise have its
+list half a pixel off it (`contexts/multi_static_select/accessory@open-hover-option-1`).
 
 Both sides are screenshotted once fonts and images have loaded, and ours once every code block has
 its colors: a block that names a language is marked `data-sbk-highlighting` until Shiki and the
