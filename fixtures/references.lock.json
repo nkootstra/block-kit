@@ -2346,8 +2346,8 @@
   },
   "catalog/input/multi-static-select@open": {
     "payload": "d4c4eb73aa4f29addca664f84adde59bf15226cd6f560c388a792898f75fc164",
-    "reference": "793b4088578344ee9b69096995131c41be11120d156299fc038ad45ea8d5e1ca",
-    "captured": "2026-12-13"
+    "reference": "f6966f6b50c5a0cdcfb10808fd16191aac3254d3f5b7b43c7cbf73deff3648fc",
+    "captured": "2026-12-19"
   },
   "catalog/input/multi-static-select@open+dark": {
     "payload": "d4c4eb73aa4f29addca664f84adde59bf15226cd6f560c388a792898f75fc164",
@@ -2366,13 +2366,13 @@
   },
   "catalog/input/multi-static-select@pick+mobile": {
     "payload": "d4c4eb73aa4f29addca664f84adde59bf15226cd6f560c388a792898f75fc164",
-    "reference": "a8f90dcacb5e1ca86ecd3deaffe1a9835bff82dee272b79b1c25231d96103a13",
-    "captured": "2026-12-13"
+    "reference": "8da45ae697c3f062dd57ef319e7a26f517d7a37cf6d51217b9a3562c9dd63948",
+    "captured": "2026-12-19"
   },
   "catalog/input/multi-static-select@pick+mobile+dark": {
     "payload": "d4c4eb73aa4f29addca664f84adde59bf15226cd6f560c388a792898f75fc164",
-    "reference": "c8f6bdbaafc8abbbf54c3ad4f47b493eadd3f8d644d21aa95571f9b83515fbee",
-    "captured": "2026-12-13"
+    "reference": "86f6e70eec08ab3cb412503b7c38fe083c7c33d17eb52c4d07a2a4c7aa004648",
+    "captured": "2026-12-19"
   },
   "catalog/input/multi-users-select": {
     "payload": "2880cf0a802d42f8101e0c93fd6a32a23e9b0d9185541506cb7a5e0ab0ba514d",
@@ -8866,8 +8866,8 @@
   },
   "extra/modal/required-multi-selects@open": {
     "payload": "69a0e6e0957771f7dd97512d9d6c4479616209b466f55469cc5cfeb0a7d1d808",
-    "reference": "d4303feaf57d4aae5e48ca016bb349f7f6c01371c35a4780ae224d36dccdb992",
-    "captured": "2026-12-13"
+    "reference": "4965bf037183fc69cff06372eaa96df90924dcb3ee89b7ca35e06f2defdbcd7e",
+    "captured": "2026-12-19"
   },
   "extra/modal/required-multi-selects@open+dark": {
     "payload": "69a0e6e0957771f7dd97512d9d6c4479616209b466f55469cc5cfeb0a7d1d808",
@@ -8876,8 +8876,8 @@
   },
   "extra/modal/required-multi-selects@pick": {
     "payload": "69a0e6e0957771f7dd97512d9d6c4479616209b466f55469cc5cfeb0a7d1d808",
-    "reference": "6619f1a4768a0a62553fa4b12758e32b82ebfd8054fa502dfce058f0d54cd5fb",
-    "captured": "2026-12-13"
+    "reference": "69acf5c8d3c1141206366aeba9d661bb81fb781717b511eb6436825041a710c4",
+    "captured": "2026-12-19"
   },
   "extra/modal/required-multi-selects@submit-errors": {
     "payload": "69a0e6e0957771f7dd97512d9d6c4479616209b466f55469cc5cfeb0a7d1d808",
