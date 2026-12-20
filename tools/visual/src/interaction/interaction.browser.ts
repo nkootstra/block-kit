@@ -5758,6 +5758,56 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
+    // Each part of the 15px calendar in a modal, in pixels inside the icon's box: the frame's and
+    // the header's left, top, right and bottom, the frame's corner radius and stroke width, and
+    // each day dot's center and radius, top row first, so a part that moves, resizes or goes fails.
+    it("draws each part of the calendar where it was tuned, in a modal", async () => {
+      const page = await harness.open(inModal(date));
+      const parts = await page.evaluate(() => {
+        const svg = document.querySelector<SVGSVGElement>(".sbk-datepicker__icon")!;
+        const box = svg.getBoundingClientRect();
+        const round = (v: number) => Math.round(v * 100) / 100;
+        const screen = (shape: SVGGraphicsElement) => {
+          const b = shape.getBBox();
+          const m = shape.getScreenCTM()!;
+          const p = new DOMPoint(b.x, b.y).matrixTransform(m);
+          const q = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
+          return [p.x - box.x, p.y - box.y, q.x - box.x, q.y - box.y].map(round);
+        };
+        const [frame, header] = [...svg.querySelectorAll<SVGRectElement>("rect")];
+        return {
+          frame: screen(frame!),
+          corner: round(frame!.rx.baseVal.value),
+          stroke: getComputedStyle(frame!).strokeWidth,
+          header: screen(header!),
+          dots: [...svg.querySelectorAll<SVGCircleElement>("circle")].map((dot) => {
+            const [left, top, right, bottom] = screen(dot);
+            return [
+              round((left! + right!) / 2),
+              round((top! + bottom!) / 2),
+              round((right! - left!) / 2),
+            ];
+          }),
+        };
+      });
+      expect(parts).toEqual({
+        frame: [1.32, 1.43, 13.68, 13.73],
+        corner: 1.12,
+        stroke: "1.11px",
+        header: [1.32, 3.81, 13.68, 4.92],
+        dots: [
+          [7.5, 6.89, 0.72],
+          [10.5, 6.89, 0.72],
+          [4.5, 9.2, 0.72],
+          [7.5, 9.2, 0.72],
+          [10.5, 9.2, 0.72],
+          [4.5, 11.35, 0.72],
+          [7.5, 11.35, 0.72],
+          [10.5, 11.35, 0.72],
+        ],
+      });
+    });
+
     it("paints the calendar's frame, header and day dots, with gaps between, in a modal", async () => {
       const page = await harness.open(inModal(date));
       const { PNG } = await import("pngjs");
