@@ -163,6 +163,8 @@ describe("data table and caret icons", () => {
       expect(shaft![0]![0]).toBe(tip[0]);
       expect(shaft![1]![0]).toBe(tip[0]);
       expect(way * (shaft![1]![1] - shaft![0]![1])).toBeGreaterThan(8);
+      // The shaft ends at the tip, where the head's strokes meet, so no gap opens between them.
+      expect(shaft![1]).toEqual(tip);
       cleanup();
     }
   });
