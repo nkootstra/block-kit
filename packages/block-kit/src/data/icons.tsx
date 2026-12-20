@@ -70,8 +70,12 @@ export function CaretIcon({
 }) {
   const rotation = CARET_ROTATION[direction];
   return (
-    <StrokeGlyph size={size} width={1.61} style={rotation ? { transform: rotation } : undefined}>
-      <path d="M8.28 6.43L12.3 10L8.28 13.57" />
+    <StrokeGlyph size={size} width={1.566} style={rotation ? { transform: rotation } : undefined}>
+      {/* Butt-capped arms with their own end dots: the dot radius is tuned apart from the
+          stroke, so the arm ends land on Slack's pixels whether the caret is turned or not. */}
+      <path d="M8.295 6.407L12.253 10L8.295 13.593" strokeLinecap="butt" />
+      <circle cx="8.295" cy="6.407" r="0.753" fill="currentColor" stroke="none" />
+      <circle cx="8.295" cy="13.593" r="0.753" fill="currentColor" stroke="none" />
     </StrokeGlyph>
   );
 }

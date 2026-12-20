@@ -45,7 +45,7 @@ describe("data table and caret icons", () => {
     ["expand", () => <ExpandIcon />, 16, "stroke 1.5", ["path", "path", "path", "path"]],
     ["kebab", () => <KebabIcon />, 16, "fill", ["circle", "circle", "circle"]],
     ["sort caret", () => <SortCaretIcon />, 16, "stroke 1.54", ["path"]],
-    ["caret", () => <CaretIcon />, 13, "stroke 1.61", ["path"]],
+    ["caret", () => <CaretIcon />, 13, "stroke 1.566", ["path", "circle", "circle"]],
     ["page caret", () => <PageCaretIcon direction="right" />, 18, "stroke 1.45", ["path"]],
     ["arrow up", () => <ArrowUpIcon />, 16, "stroke 1.5", ["path"]],
     ["arrow down", () => <ArrowDownIcon />, 16, "stroke 1.5", ["path"]],
@@ -90,6 +90,30 @@ describe("data table and caret icons", () => {
       }).toEqual({ fill: "none", cap: "round", join: "round" });
       cleanup();
     }
+  });
+
+  it("ends the caret's arms with filled dots instead of round caps", () => {
+    const svg = svgOf(<CaretIcon />);
+    const arms = svg.querySelector("path")!;
+    const ends = (arms.getAttribute("d")!.match(/[\d.]+ [\d.]+/g) ?? []).map((p) => p.split(" "));
+    expect({
+      cap: arms.getAttribute("stroke-linecap"),
+      dots: [...svg.querySelectorAll("circle")].map((c) => ({
+        at: [c.getAttribute("cx"), c.getAttribute("cy")],
+        r: c.getAttribute("r"),
+        fill: c.getAttribute("fill"),
+        stroke: c.getAttribute("stroke"),
+      })),
+    }).toEqual({
+      cap: "butt",
+      dots: [ends[0], ends[2]].map((at) => ({
+        at,
+        r: "0.753",
+        fill: "currentColor",
+        stroke: "none",
+      })),
+    });
+    expect(ends.length).toBe(3);
   });
 
   // Which way each arrow and caret points, from its own vertices: the tip is the vertex the

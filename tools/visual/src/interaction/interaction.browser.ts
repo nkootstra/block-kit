@@ -804,9 +804,9 @@ describe.each(engines)("%s", (engine) => {
       ["sort", [6.3, 8.05, 13.7, 11.67]],
       ["page left", [7.86, 6.56, 11.2, 13.44]],
       ["page right", [8.55, 6.56, 11.95, 13.44]],
-      ["plan caret", [8.28, 6.43, 12.3, 13.57]],
-      ["carousel left", [8.28, 6.43, 12.3, 13.57]],
-      ["carousel right", [8.28, 6.43, 12.3, 13.57]],
+      ["plan caret", [7.542, 5.654, 12.253, 14.346]],
+      ["carousel left", [7.542, 5.654, 12.253, 14.346]],
+      ["carousel right", [7.542, 5.654, 12.253, 14.346]],
       ["arrow up", [5.2, 4.4, 14.8, 16]],
       ["arrow down", [5.2, 4, 14.8, 15.6]],
       ["check", [3.6, 4.4, 16.4, 14.6]],
@@ -995,13 +995,33 @@ describe.each(engines)("%s", (engine) => {
           0,
           "stroke",
           [
-            [9.8, 8.76, 9.71, 8.87],
-            [10.78, 7.67, 10.87, 7.56],
-            [9.8, 11.24, 9.71, 11.13],
-            [10.78, 12.33, 10.87, 12.44],
-            [7.79, 6.0, 7.57, 5.8],
-            [7.79, 14.0, 7.57, 14.2],
-            [12.96, 10.0, 13.26, 10.0],
+            [9.79, 8.73, 9.7, 8.84],
+            [10.75, 7.68, 10.85, 7.57],
+            [9.79, 11.27, 9.7, 11.16],
+            [10.75, 12.32, 10.85, 12.43],
+            [12.89, 10.0, 13.19, 10.0],
+            [8.35, 6.45, 8.24, 6.36],
+            [8.35, 13.55, 8.24, 13.64],
+          ],
+        ],
+        [
+          1,
+          "fill",
+          [
+            [8.295, 5.72, 8.295, 5.58],
+            [8.295, 7.09, 8.295, 7.23],
+            [8.98, 6.407, 9.12, 6.407],
+            [7.61, 6.407, 7.47, 6.407],
+          ],
+        ],
+        [
+          2,
+          "fill",
+          [
+            [8.295, 12.91, 8.295, 12.77],
+            [8.295, 14.28, 8.295, 14.42],
+            [8.98, 13.593, 9.12, 13.593],
+            [7.61, 13.593, 7.47, 13.593],
           ],
         ],
       ],
@@ -1010,13 +1030,33 @@ describe.each(engines)("%s", (engine) => {
           0,
           "stroke",
           [
-            [9.8, 8.76, 9.71, 8.87],
-            [10.78, 7.67, 10.87, 7.56],
-            [9.8, 11.24, 9.71, 11.13],
-            [10.78, 12.33, 10.87, 12.44],
-            [7.79, 6.0, 7.57, 5.8],
-            [7.79, 14.0, 7.57, 14.2],
-            [12.96, 10.0, 13.26, 10.0],
+            [9.79, 8.73, 9.7, 8.84],
+            [10.75, 7.68, 10.85, 7.57],
+            [9.79, 11.27, 9.7, 11.16],
+            [10.75, 12.32, 10.85, 12.43],
+            [12.89, 10.0, 13.19, 10.0],
+            [8.35, 6.45, 8.24, 6.36],
+            [8.35, 13.55, 8.24, 13.64],
+          ],
+        ],
+        [
+          1,
+          "fill",
+          [
+            [8.295, 5.72, 8.295, 5.58],
+            [8.295, 7.09, 8.295, 7.23],
+            [8.98, 6.407, 9.12, 6.407],
+            [7.61, 6.407, 7.47, 6.407],
+          ],
+        ],
+        [
+          2,
+          "fill",
+          [
+            [8.295, 12.91, 8.295, 12.77],
+            [8.295, 14.28, 8.295, 14.42],
+            [8.98, 13.593, 9.12, 13.593],
+            [7.61, 13.593, 7.47, 13.593],
           ],
         ],
       ],
@@ -1025,13 +1065,33 @@ describe.each(engines)("%s", (engine) => {
           0,
           "stroke",
           [
-            [9.8, 8.76, 9.71, 8.87],
-            [10.78, 7.67, 10.87, 7.56],
-            [9.8, 11.24, 9.71, 11.13],
-            [10.78, 12.33, 10.87, 12.44],
-            [7.79, 6.0, 7.57, 5.8],
-            [7.79, 14.0, 7.57, 14.2],
-            [12.96, 10.0, 13.26, 10.0],
+            [9.79, 8.73, 9.7, 8.84],
+            [10.75, 7.68, 10.85, 7.57],
+            [9.79, 11.27, 9.7, 11.16],
+            [10.75, 12.32, 10.85, 12.43],
+            [12.89, 10.0, 13.19, 10.0],
+            [8.35, 6.45, 8.24, 6.36],
+            [8.35, 13.55, 8.24, 13.64],
+          ],
+        ],
+        [
+          1,
+          "fill",
+          [
+            [8.295, 5.72, 8.295, 5.58],
+            [8.295, 7.09, 8.295, 7.23],
+            [8.98, 6.407, 9.12, 6.407],
+            [7.61, 6.407, 7.47, 6.407],
+          ],
+        ],
+        [
+          2,
+          "fill",
+          [
+            [8.295, 12.91, 8.295, 12.77],
+            [8.295, 14.28, 8.295, 14.42],
+            [8.98, 13.593, 9.12, 13.593],
+            [7.61, 13.593, 7.47, 13.593],
           ],
         ],
       ],
@@ -1113,6 +1173,13 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
+    // Which shapes are filled rather than stroked, in order; an icon not listed is all strokes.
+    const FILLED: Record<string, boolean[]> = {
+      kebab: [true, true, true],
+      "plan caret": [false, true, true],
+      "carousel left": [false, true, true],
+      "carousel right": [false, true, true],
+    };
     // Geometry can't see paint. Every shape paints with the icon's text color at full opacity,
     // stroke or fill (whichever it uses, and not the other), and every element from the shape up
     // to the svg is opaque and visible.
@@ -1146,16 +1213,17 @@ describe.each(engines)("%s", (engine) => {
         );
         expect(paint.color).toMatch(/^rgb\(/);
         expect(paint.shapes.length).toBeGreaterThan(0);
-        // The kebab's dots are filled; every other icon is stroked.
-        const filled = name === "kebab";
-        for (const shape of paint.shapes) {
+        // The kebab's dots and the caret's end dots are filled; every other shape is stroked.
+        const filled = FILLED[name] ?? paint.shapes.map(() => false);
+        expect(paint.shapes.length).toBe(filled.length);
+        paint.shapes.forEach((shape, i) => {
           expect(shape).toEqual({
-            fill: filled ? [paint.color, 1] : null,
-            stroke: filled ? null : [paint.color, 1],
+            fill: filled[i] ? [paint.color, 1] : null,
+            stroke: filled[i] ? null : [paint.color, 1],
             visibility: "visible",
             opacity: 1,
           });
-        }
+        });
       });
     }
 
