@@ -446,6 +446,148 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  describe("alert icon drawings", () => {
+    const opened = async () => harness.open(await fixture("extra/modal/alert"));
+    /** Each level's icon shapes, without strokes: their left, top, right and bottom inside its box. */
+    const extents = (page: Page, level: string) =>
+      page
+        .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+        .first()
+        .evaluate((svg) => {
+          const box = svg.getBoundingClientRect();
+          const corners = [
+            ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, rect"),
+          ].flatMap((shape) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            return [
+              [b.x, b.y],
+              [b.x + b.width, b.y + b.height],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+          });
+          const xs = corners.map((p) => p.x - box.x);
+          const ys = corners.map((p) => p.y - box.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        });
+    /** Whether each point `[x, y]` is inside the fill or stroke of a level's `index`th shape. */
+    const inside = (
+      page: Page,
+      level: string,
+      index: number,
+      part: "fill" | "stroke",
+      points: number[][],
+    ) =>
+      page
+        .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+        .first()
+        .evaluate(
+          (svg, [index, part, points]) => {
+            const shape = svg.querySelectorAll<SVGGeometryElement>("path, circle, rect")[index]!;
+            return points.map(([x, y]) =>
+              part === "fill"
+                ? shape.isPointInFill(new DOMPoint(x, y))
+                : shape.isPointInStroke(new DOMPoint(x, y)),
+            );
+          },
+          [index, part, points] as const,
+        );
+
+    // The info, warning and success icons are our own drawings, tuned against Slack's pixels
+    // (extra/modal/alert). These are each one's shapes inside its box, without strokes, so a shape
+    // that moves, grows, shrinks or goes fails.
+    for (const [level, expected] of [
+      ["info", [1.8, 1.8, 18.2, 18.2]],
+      ["warning", [1.97, 2.685, 18.03, 16.95]],
+      ["error", [1.97, 2.685, 18.03, 16.95]],
+      ["success", [1.8, 1.8, 18.2, 18.2]],
+    ] as const) {
+      it(`draws the ${level} icon at its tuned size`, async () => {
+        const box = await extents(await opened(), level);
+        box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
+      });
+    }
+
+    // The edges inside each outline, which the extents can't see: a point just inside and one just
+    // outside each tuned edge, so a part that moves, thickens or thins fails.
+    it("strokes the info and success rings and draws the info mark where they were tuned", async () => {
+      const page = await opened();
+      const ring = [
+        [17.3, 10],
+        [17.6, 10],
+        [18.9, 10],
+        [19.1, 10],
+      ];
+      expect(await inside(page, "info", 0, "stroke", ring)).toEqual([false, true, true, false]);
+      expect(await inside(page, "success", 0, "stroke", ring)).toEqual([false, true, true, false]);
+      // The info dot's middle and top edge, then the bar's top, bottom and left edges.
+      expect(
+        await inside(page, "info", 1, "fill", [
+          [10, 6],
+          [10, 5.1],
+          [10, 4.9],
+        ]),
+      ).toEqual([true, true, false]);
+      expect(
+        await inside(page, "info", 2, "fill", [
+          [10, 8.6],
+          [10, 8.4],
+          [10, 14.9],
+          [10, 15.1],
+          [9.3, 12],
+          [9.2, 12],
+        ]),
+      ).toEqual([true, false, true, false, true, false]);
+    });
+
+    it("strokes the warning's triangle and draws its exclamation where they were tuned", async () => {
+      const page = await opened();
+      // The base's inner and outer edge, then under and over the rounded apex.
+      expect(
+        await inside(page, "warning", 0, "stroke", [
+          [10, 16.3],
+          [10, 16.05],
+          [10, 17.6],
+          [10, 17.85],
+          [10, 2.05],
+          [10, 1.8],
+        ]),
+      ).toEqual([true, false, true, false, true, false]);
+      // The bar's top and bottom edges, then the dot's middle, top and bottom edges.
+      expect(
+        await inside(page, "warning", 1, "fill", [
+          [10, 6.9],
+          [10, 6.7],
+          [10, 11.6],
+          [10, 11.8],
+        ]),
+      ).toEqual([true, false, true, false]);
+      expect(
+        await inside(page, "warning", 2, "fill", [
+          [10, 13.7],
+          [10, 12.8],
+          [10, 12.65],
+          [10, 14.6],
+          [10, 14.75],
+        ]),
+      ).toEqual([true, true, false, true, false]);
+    });
+
+    it("puts the success check's corner and round ends where they were tuned", async () => {
+      const page = await opened();
+      // Below the corner, then past each end along its arm: round caps reach 0.825 out.
+      expect(
+        await inside(page, "success", 1, "stroke", [
+          [8.9, 13],
+          [8.9, 13.3],
+          [6.3, 10.11],
+          [5.99, 9.85],
+          [13.475, 6.631],
+          [13.725, 6.319],
+        ]),
+      ).toEqual([true, false, true, false, true, false]);
+    });
+  });
+
   describe("plan tasks", () => {
     // catalog/agents/plan@expanded: Slack's toggle is its title's full 22.5px line, and the first
     // task starts right below it.
