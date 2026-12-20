@@ -5724,6 +5724,67 @@ describe.each(engines)("%s", (engine) => {
       expect([f.height, f.font]).toEqual([36, "15px"]);
     });
 
+    // The calendar icon is our own drawing, in a box the size of Slack's glyph em: 13px in a
+    // message's field and 15px in a modal's. `CALENDAR` is the left, top, right and bottom of its
+    // shapes relative to the field (as tuned against Slack's pixels, `contexts/datepicker/actions`
+    // and `contexts/datepicker/modal-input`), so a shape that moves, shrinks or goes fails.
+    const CALENDAR = {
+      "a message": { mount: inMessage, ink: [9.14, 8.64, 19.86, 19.3] },
+      "a modal": { mount: inModal, ink: [13.32, 11.93, 25.68, 24.23] },
+    } as const;
+    for (const where of ["a message", "a modal"] as const) {
+      it(`draws the date field's calendar icon where Slack's sits, in ${where}`, async () => {
+        const page = await harness.open(CALENDAR[where].mount(date));
+        const ink = await page.evaluate(() => {
+          const field = document.querySelector(".sbk-datepicker__input")!.getBoundingClientRect();
+          const svg = document.querySelector(".sbk-datepicker__icon")!;
+          // Each shape's outline (without its stroke, which engines measure differently) taken
+          // through its transforms to the screen.
+          const corners = [...svg.querySelectorAll<SVGGraphicsElement>("rect, circle")].flatMap(
+            (shape) => {
+              const b = shape.getBBox();
+              const m = shape.getScreenCTM()!;
+              return [
+                [b.x, b.y],
+                [b.x + b.width, b.y + b.height],
+              ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+            },
+          );
+          const xs = corners.map((p) => p.x - field.x);
+          const ys = corners.map((p) => p.y - field.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        });
+        ink.forEach((v, i) => expect(Math.abs(v - CALENDAR[where].ink[i]!)).toBeLessThan(0.01));
+      });
+    }
+
+    it("paints the calendar's frame, header and day dots, with gaps between, in a modal", async () => {
+      const page = await harness.open(inModal(date));
+      const { PNG } = await import("pngjs");
+      const png = PNG.sync.read(await page.locator(".sbk-datepicker__icon").screenshot());
+      const at = ([x, y]: [number, number]) => png.data[(y * png.width + x) * 4]!;
+      // The frame's left side, the header bar, a dot in each row and the top row's first dot.
+      const ink: [number, number][] = [
+        [1, 7],
+        [6, 4],
+        [10, 6],
+        [7, 9],
+        [4, 11],
+      ];
+      // Between the frame's top and the header, where the top row has no first dot, between two
+      // dots, and below the last row.
+      const gaps: [number, number][] = [
+        [6, 2],
+        [4, 7],
+        [5, 10],
+        [6, 12],
+      ];
+      const painted = ink.map(at);
+      const clear = gaps.map(at);
+      expect(painted.every((c) => c < 150)).toBe(true);
+      expect(clear.every((c) => c > 240)).toBe(true);
+    });
+
     // contexts/timepicker/modal-input@open: Slack's medium input fills the 36px field, so Chromium
     // lays its 22.5px line out on a normal one and highlights the selected time 18px tall. Ours
     // fills the field inside its border.
