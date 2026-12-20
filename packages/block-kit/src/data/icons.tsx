@@ -1,9 +1,19 @@
-/** Small inline icons shared by the table/chart blocks, drawn to match Slack's glyphs. */
+import type { CSSProperties, ReactNode } from "react";
 
-/** Slack's `search`, on a data table's Search button. */
+/**
+ * Small inline icons shared by the table, plan and carousel blocks. Each is our own drawing, built
+ * from strokes and dots and tuned by comparing its pixels with Slack's glyphs in the reference
+ * snapshots (`catalog/table`, `catalog/agents`, `catalog/card-and-carousel`). None copies Slack's
+ * paths.
+ */
+
+/** A magnifying glass, on a data table's Search button. */
 export function SearchIcon() {
   return (
-    <SlackGlyph d="M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3M1.5 9a7.5 7.5 0 1 1 13.307 4.746l3.473 3.474a.75.75 0 1 1-1.06 1.06l-3.473-3.473A7.5 7.5 0 0 1 1.5 9" />
+    <StrokeGlyph>
+      <circle cx="9.05" cy="9.05" r="6.7" />
+      <path d="M13.79 13.79L17.7 17.7" />
+    </StrokeGlyph>
   );
 }
 
@@ -22,21 +32,33 @@ export function ExpandDiagonalIcon() {
   );
 }
 
-/** Four arrows pointing out to the corners: Slack's `arrow-expand-full`, a data table's expand. */
+/** Four arrows pointing out to the corners, on a data table's expand button. */
 export function ExpandIcon() {
   return (
-    <SlackGlyph d="M18.5 2.25a.75.75 0 0 0-.75-.75h-5a.75.75 0 0 0 0 1.5h3.19l-4.2 4.2a.75.75 0 0 0 1.06 1.06l4.2-4.2v3.19a.75.75 0 0 0 1.5 0zm-.22 16.03a.75.75 0 0 1-.53.22h-5a.75.75 0 0 1 0-1.5h3.19l-4.2-4.2a.75.75 0 1 1 1.06-1.06l4.2 4.2v-3.19a.75.75 0 0 1 1.5 0v5a.75.75 0 0 1-.22.53m-16.317.163a.75.75 0 0 1-.463-.693v-5a.75.75 0 0 1 1.5 0v3.19l4.2-4.2a.75.75 0 0 1 1.06 1.06L4.06 17h3.19a.75.75 0 0 1 0 1.5h-5a.8.8 0 0 1-.287-.057M1.5 2.25a.75.75 0 0 1 .75-.75h5a.75.75 0 0 1 0 1.5H4.06l4.2 4.2A.75.75 0 0 1 7.2 8.26L3 4.06v3.19a.75.75 0 0 1-1.5 0z" />
+    <StrokeGlyph>
+      {[0, 90, 180, 270].map((turn) => (
+        <path
+          key={turn}
+          d="M12.82 2.3H17.7V7.18M16.75 3.25L11.97 8.03"
+          transform={`rotate(${turn} 10 10)`}
+        />
+      ))}
+    </StrokeGlyph>
   );
 }
 
-/** Slack's `ellipsis-vertical-filled`, on a data table's More actions button. */
+/** Three dots in a column, on a data table's More actions button. */
 export function KebabIcon() {
   return (
-    <SlackGlyph d="M10 5.5A1.75 1.75 0 1 1 10 2a1.75 1.75 0 0 1 0 3.5m0 6.25a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5m-1.75 4.5a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 0 0-3.5 0" />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <circle cx="10" cy="3.9" r="1.84" />
+      <circle cx="10" cy="10" r="1.84" />
+      <circle cx="10" cy="16.1" r="1.84" />
+    </svg>
   );
 }
 
-/** Slack's `caret-right` glyph, turned to point down when expanded (task card and plan toggles). */
+/** A caret pointing right, turned to point down when expanded (task card and plan toggles). */
 const CARET_ROTATION = { right: undefined, down: "rotate(90deg)", left: "rotate(180deg)" };
 
 export function CaretIcon({
@@ -48,74 +70,92 @@ export function CaretIcon({
 }) {
   const rotation = CARET_ROTATION[direction];
   return (
-    <svg
-      viewBox="0 0 20 20"
-      width={size}
-      height={size}
-      aria-hidden="true"
-      style={rotation ? { transform: rotation } : undefined}
-    >
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M7.72 5.72a.75.75 0 0 1 1.06 0l3.75 3.75a.75.75 0 0 1 0 1.06l-3.75 3.75a.75.75 0 0 1-1.06-1.06L10.94 10 7.72 6.78a.75.75 0 0 1 0-1.06"
-      />
-    </svg>
+    <StrokeGlyph size={size} width={1.566} style={rotation ? { transform: rotation } : undefined}>
+      {/* Butt-capped arms with their own end dots: the dot radius is tuned apart from the
+          stroke, so the arm ends land on Slack's pixels whether the caret is turned or not. */}
+      <path d="M8.295 6.407L12.253 10L8.295 13.593" strokeLinecap="butt" />
+      <circle cx="8.295" cy="6.407" r="0.753" fill="currentColor" stroke="none" />
+      <circle cx="8.295" cy="13.593" r="0.753" fill="currentColor" stroke="none" />
+    </StrokeGlyph>
   );
 }
 
 const PAGE_CARETS = {
-  left: "M12.03 5.72a.75.75 0 0 1 0 1.06L8.81 10l3.22 3.22a.75.75 0 1 1-1.06 1.06l-3.75-3.75a.75.75 0 0 1 0-1.06l3.75-3.75a.75.75 0 0 1 1.06 0",
-  right:
-    "M7.72 5.72a.75.75 0 0 1 1.06 0l3.75 3.75a.75.75 0 0 1 0 1.06l-3.75 3.75a.75.75 0 0 1-1.06-1.06L10.94 10 7.72 6.78a.75.75 0 0 1 0-1.06",
+  left: "M11.2 6.56L7.86 10L11.2 13.44",
+  right: "M8.55 6.56L11.95 10L8.55 13.44",
 };
 
-/** Slack's `caret-left` and `caret-right` at 18px, on a data table's previous and next page buttons. */
+/** Carets at 18px, on a data table's previous and next page buttons. */
 export function PageCaretIcon({ direction }: { direction: "left" | "right" }) {
-  return <SlackGlyph d={PAGE_CARETS[direction]} size={18} />;
+  return (
+    <StrokeGlyph size={18} width={1.45}>
+      <path d={PAGE_CARETS[direction]} />
+    </StrokeGlyph>
+  );
 }
 
-/** A glyph from Slack's 20x20 icon set (16px unless sized), filled with the text colour. */
-function SlackGlyph({ d, size = 16 }: { d: string; size?: number }) {
+/** A chevron pointing down, shown on a sortable column header while it's hovered or focused. */
+export function SortCaretIcon() {
+  return (
+    <StrokeGlyph width={1.54}>
+      <path d="M6.3 8.05L10 11.67L13.7 8.05" />
+    </StrokeGlyph>
+  );
+}
+
+/** An arrow pointing up, on the sort menu's Ascending item. */
+export function ArrowUpIcon() {
+  return (
+    <StrokeGlyph>
+      <path d="M10 16V4.4M5.2 9.2L10 4.4L14.8 9.2" />
+    </StrokeGlyph>
+  );
+}
+
+/** An arrow pointing down, on the sort menu's Descending item. */
+export function ArrowDownIcon() {
+  return (
+    <StrokeGlyph>
+      <path d="M10 4V15.6M5.2 10.8L10 15.6L14.8 10.8" />
+    </StrokeGlyph>
+  );
+}
+
+/** A check mark, beside the checked item of a menu. */
+export function MenuCheckIcon() {
+  return (
+    <StrokeGlyph>
+      <path d="M3.6 10.4L7.4 14.6L16.4 4.4" />
+    </StrokeGlyph>
+  );
+}
+
+/** A line drawing in a 20-unit box (16px unless sized), stroked 1.5 wide unless set, in the text color. */
+function StrokeGlyph({
+  children,
+  size = 16,
+  width = 1.5,
+  style,
+}: {
+  children: ReactNode;
+  size?: number;
+  width?: number;
+  style?: CSSProperties;
+}) {
   return (
     <svg
       viewBox="0 0 20 20"
       width={size}
       height={size}
-      fill="currentColor"
-      fillRule="evenodd"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
+      style={style}
     >
-      <path d={d} />
+      {children}
     </svg>
-  );
-}
-
-/** Slack's `chevron-down`, shown on a sortable column header while it's hovered or focused. */
-export function SortCaretIcon() {
-  return (
-    <SlackGlyph d="M5.72 7.47a.75.75 0 0 1 1.06 0L10 10.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0L5.72 8.53a.75.75 0 0 1 0-1.06" />
-  );
-}
-
-/** Slack's `arrow-up`, on the sort menu's Ascending item. */
-export function ArrowUpIcon() {
-  return (
-    <SlackGlyph d="M10.543 3.232a.75.75 0 0 0-1.086 0l-5.25 5.5a.75.75 0 0 0 1.086 1.036L9.25 5.622V16.25a.75.75 0 0 0 1.5 0V5.622l3.957 4.146a.75.75 0 0 0 1.085-1.036z" />
-  );
-}
-
-/** Slack's `arrow-down`, on the sort menu's Descending item. */
-export function ArrowDownIcon() {
-  return (
-    <SlackGlyph d="M10.75 3.75a.75.75 0 0 0-1.5 0v10.628l-3.957-4.146a.75.75 0 0 0-1.086 1.036l5.25 5.5a.75.75 0 0 0 1.085 0l5.25-5.5a.75.75 0 0 0-1.085-1.036l-3.957 4.146z" />
-  );
-}
-
-/** Slack's `check`, beside the checked item of a menu. */
-export function MenuCheckIcon() {
-  return (
-    <SlackGlyph d="M17.234 3.677a.75.75 0 0 1 .089 1.057l-9.72 11.5a.75.75 0 0 1-1.19-.058L2.633 10.7a.75.75 0 0 1 1.234-.852l3.223 4.669 9.087-10.751a.75.75 0 0 1 1.057-.089" />
   );
 }
