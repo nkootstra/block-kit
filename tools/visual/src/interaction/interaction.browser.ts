@@ -245,6 +245,133 @@ describe.each(engines)("%s", (engine) => {
     }
   });
 
+  describe("status icon drawings", () => {
+    /** Each matching icon's shapes: their left, top, right and bottom inside the icon's own box. */
+    const extents = (page: Page, selector: string) =>
+      page.locator(selector).evaluateAll((svgs) =>
+        svgs.map((svg) => {
+          const box = svg.getBoundingClientRect();
+          const corners = [...svg.querySelectorAll<SVGGraphicsElement>("path, circle")].flatMap(
+            (shape) => {
+              const b = shape.getBBox();
+              const m = shape.getScreenCTM()!;
+              return [
+                [b.x, b.y],
+                [b.x + b.width, b.y + b.height],
+              ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+            },
+          );
+          const xs = corners.map((p) => p.x - box.x);
+          const ys = corners.map((p) => p.y - box.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        }),
+      );
+    /** The red channel of each screenshot pixel `[x, y]` of the first icon matching `selector`. */
+    const pixels = async (page: Page, selector: string, points: [number, number][]) => {
+      const { PNG } = await import("pngjs");
+      const png = PNG.sync.read(
+        await page.locator(selector).first().screenshot({ animations: "disabled" }),
+      );
+      return points.map(([x, y]) => png.data[(y * png.width + x) * 4]!);
+    };
+    const expanded = async () => {
+      const page = await harness.open(await fixture("catalog/agents/plan-error"));
+      await page.click(".sbk-plan__pill");
+      await settle(page);
+      return page;
+    };
+
+    // The icons are our own drawings, tuned against Slack's pixels (catalog/agents/
+    // task-card-statuses, plan-error@expanded). These are each one's shapes inside its box, without
+    // strokes, so a shape that moves, grows, shrinks or goes fails.
+    const SHAPES = [
+      ["the sparkle", ".sbk-status-icon--sparkle svg", [0.24, 0.69, 11.34, 11.28]],
+      ["the check", ".sbk-status-icon--complete", [1.17, 1.17, 11.83, 11.83]],
+      ["the warning", ".sbk-status-icon--error", [0.7, 1.37, 12.3, 11.6]],
+    ] as const;
+    for (const [what, selector, expected] of SHAPES) {
+      it(`draws ${what} on a task card's pill to Slack's size`, async () => {
+        const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
+        const [box] = await extents(page, selector);
+        box!.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
+      });
+    }
+
+    // The timeline's warning sits in a 12px slot, which narrows it to 12px.
+    it("draws the plan timeline's dots and warning to Slack's size", async () => {
+      const page = await expanded();
+      const dots = await extents(page, ".sbk-status-icon--dot");
+      const [warning] = await extents(page, ".sbk-plan__task-icon .sbk-status-icon--error");
+      const near = (box: number[], expected: number[]) =>
+        box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
+      expect(dots.length).toBe(2);
+      for (const dot of dots) near(dot, [0.25, 0.25, 4.75, 4.75]);
+      near(warning!, [0.64, 1.76, 11.36, 11.21]);
+    });
+
+    // Where each icon paints and where it leaves the background showing, in Chromium, which the
+    // references are taken in: Firefox and WebKit put some edges a pixel row apart.
+    describe.skipIf(engine !== "chromium")("painted pixels", () => {
+      it("paints the sparkle's three stars with gaps between them", async () => {
+        const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
+        // The big star's middle and each small star's, then between them and below the big one.
+        const [big, upper, lower, ...gaps] = await pixels(page, ".sbk-status-icon--sparkle svg", [
+          [4, 6],
+          [9, 2],
+          [9, 9],
+          [7, 2],
+          [9, 6],
+          [4, 11],
+        ]);
+        expect([big, upper, lower].every((c) => c! < 150)).toBe(true);
+        expect(gaps.every((c) => c > 245)).toBe(true);
+      });
+
+      it("paints the check's ring and mark and leaves the rest of the ring clear", async () => {
+        const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
+        // The ring's left side, the mark's long stroke and its corner, then inside the ring above
+        // and below the mark.
+        const [ring, stroke, corner, ...clear] = await pixels(page, ".sbk-status-icon--complete", [
+          [2, 4],
+          [8, 5],
+          [6, 7],
+          [4, 4],
+          [6, 9],
+        ]);
+        expect([ring, stroke, corner].every((c) => c! < 110)).toBe(true);
+        expect(clear.every((c) => c === 255)).toBe(true);
+      });
+
+      it("fills the warning and cuts its exclamation mark out", async () => {
+        const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
+        // The triangle's body and its bottom under the mark, then the mark's bar and the corners
+        // outside the triangle.
+        const [body, bottom, ...clear] = await pixels(page, ".sbk-status-icon--error", [
+          [3, 9],
+          [7, 11],
+          [7, 6],
+          [2, 3],
+          [11, 3],
+        ]);
+        expect([body, bottom].every((c) => c! < 80)).toBe(true);
+        expect(clear.every((c) => c > 245)).toBe(true);
+        // The mark's dot is under a pixel across at 13px, so it shows as a lighter pixel.
+        const [dot] = await pixels(page, ".sbk-status-icon--error", [[7, 9]]);
+        expect(dot).toBeGreaterThan(150);
+      });
+
+      it("paints the timeline's dot round", async () => {
+        const page = await expanded();
+        const [middle, corner] = await pixels(page, ".sbk-status-icon--dot", [
+          [3, 3],
+          [1, 1],
+        ]);
+        expect(middle).toBeLessThan(80);
+        expect(corner).toBeGreaterThan(240);
+      });
+    });
+  });
+
   describe("plan tasks", () => {
     // catalog/agents/plan@expanded: Slack's toggle is its title's full 22.5px line, and the first
     // task starts right below it.

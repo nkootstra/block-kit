@@ -45,6 +45,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "status icon colors": [
     { components: ["plan", "task_card"], states: ["default"], facts: ["styles"], themes: BOTH },
   ],
+  "status icon drawings": [
+    { components: ["plan", "task_card"], states: ["default"], facts: ["styles"] },
+  ],
   checkboxes: [
     {
       components: ["checkboxes"],

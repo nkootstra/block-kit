@@ -226,12 +226,9 @@ describe("<Plan>", () => {
     expect(container.querySelector(".sbk-status-icon--sparkle")).toBeTruthy();
   });
 
-  it("shows Slack's outline check once every task is complete", () => {
+  it("shows the check once every task is complete", () => {
     const { container } = render(<Plan block={planOf("complete")} blockId="b1" index={0} />);
-    const check = container.querySelector(".sbk-plan__pill-icon .sbk-status-icon--complete path");
-    expect(check?.getAttribute("d")).toBe(
-      "M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15M10 19a9 9 0 1 0 0-18 9 9 0 0 0 0 18m3.636-12.372a.75.75 0 0 0-1.058.087l-4.125 4.862-1.14-1.61a.75.75 0 0 0-1.225.867l1.7 2.4a.75.75 0 0 0 1.184.051l4.75-5.6a.75.75 0 0 0-.086-1.057",
-    );
+    expect(container.querySelector(".sbk-plan__pill-icon .sbk-status-icon--complete")).toBeTruthy();
   });
 
   it("shimmers the pill's title while the plan runs, and stops once it has finished", () => {
