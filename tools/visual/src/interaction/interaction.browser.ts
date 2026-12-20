@@ -6138,20 +6138,20 @@ describe.each(engines)("%s", (engine) => {
     // Slack centers its envelope and link icons in a 24px box 4px into the field: 13px in a
     // message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px one
     // (`contexts/email_text_input/modal-input`). Ours sits 1px and 0.5px lower than Slack's glyph
-    // box, where a snapped SVG paints the pixel rows Slack's glyph does. `INK` is the left, top, right and bottom of the
-    // drawing's shapes relative to the field, as tuned against Slack's pixels, so a shape that
-    // moves, shrinks, turns or flips inside the box fails too.
+    // box, where a snapped SVG paints the pixel rows Slack's glyph does. `INK` is the left, top,
+    // right and bottom of the drawing's shapes relative to the field, as tuned against Slack's
+    // pixels, so a shape that moves, shrinks, turns or flips inside the box fails too.
     const ICONS = {
       "a message": { mount: inMessage, box: [9.5, 8.5, 13, 13] },
       "a modal": { mount: inModal, box: [8.5, 11, 15, 15] },
     } as const;
     const INK = {
       "a message": {
-        email_text_input: [9.68, 10.2, 20.93, 18.33],
+        email_text_input: [10.17, 9.98, 20.92, 18.32],
         url_text_input: [10.2, 8.81, 20.9, 19.5],
       },
       "a modal": {
-        email_text_input: [8.71, 12.96, 21.69, 22.34],
+        email_text_input: [9.28, 12.71, 21.68, 22.33],
         url_text_input: [9.31, 11.35, 21.65, 23.69],
       },
     } as const;
@@ -6190,6 +6190,41 @@ describe.each(engines)("%s", (engine) => {
         });
       }
     }
+
+    // The parts' strokes, corners and color, which the extents above don't see: the envelope's
+    // frame and flap, and the link's two loops, in Slack's secondary content color.
+    it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
+      const parts = async (type: string) => {
+        const page = await harness.open(inModal({ type, action_id: "f" }));
+        return page.evaluate(() => {
+          const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+          return {
+            color: getComputedStyle(svg).color,
+            shapes: [...svg.querySelectorAll<SVGGraphicsElement>("rect, path")].map((shape) => [
+              shape.tagName,
+              getComputedStyle(shape).strokeWidth,
+              shape instanceof SVGRectElement
+                ? Math.round(shape.rx.baseVal.value * 1000) / 1000
+                : null,
+            ]),
+          };
+        });
+      };
+      expect(await parts("email_text_input")).toEqual({
+        color: "rgb(69, 68, 71)",
+        shapes: [
+          ["rect", "1.1px", 1.95],
+          ["path", "1.065px", null],
+        ],
+      });
+      expect(await parts("url_text_input")).toEqual({
+        color: "rgb(69, 68, 71)",
+        shapes: [
+          ["rect", "1px", 2],
+          ["rect", "1px", 2],
+        ],
+      });
+    });
 
     /** The red channel of each screenshot pixel `[x, y]` of the field's icon. */
     const iconPixels = async (page: Page, points: [number, number][]) => {

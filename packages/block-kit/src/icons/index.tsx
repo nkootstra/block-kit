@@ -252,18 +252,18 @@ export function EmailIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 15 15" width="15" height="15" fill="none" aria-hidden="true" {...props}>
       <rect
-        x="0.21"
-        y="1.96"
-        width="12.98"
-        height="9.38"
-        rx="2.15"
+        x="0.775"
+        y="1.705"
+        width="12.4"
+        height="9.625"
+        rx="1.95"
         stroke="currentColor"
-        strokeWidth="1.125"
+        strokeWidth="1.1"
       />
       <path
-        d="M3.45 4.55L6.95 7.55L10.65 4.55"
+        d="M3.44 4.54L7 7.535L10.575 4.54"
         stroke="currentColor"
-        strokeWidth="1.05"
+        strokeWidth="1.065"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
