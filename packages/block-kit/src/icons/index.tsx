@@ -1,7 +1,7 @@
 /**
- * Inline SVG icons. Where Slack draws an icon with its "Slack v2" icon font (the date picker's
- * calendar), we don't ship that font or copy its outlines: the icon is our own drawing, built from
- * simple shapes and tuned by comparing its pixels with the reference snapshots.
+ * Inline SVG icons. Where Slack draws an icon with its "Slack v2" icon font, we don't ship that
+ * font or copy its outlines: the icon is our own drawing, built from simple shapes and tuned by
+ * comparing its pixels with the reference snapshots.
  */
 import type { SVGProps } from "react";
 
