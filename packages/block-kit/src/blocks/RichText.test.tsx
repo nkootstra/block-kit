@@ -88,6 +88,48 @@ describe("<RichText>", () => {
     expect(field.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   });
 
+  // Our own cloud, tuned against Slack's pixels (the browser tests in tools/visual, "salesforce
+  // cloud drawing", pin its edges and paint; the visual comparison checks it against Slack's
+  // screenshots).
+  it("draws Salesforce's cloud from six of our own circles, filled in the text color", () => {
+    const block = {
+      type: "rich_text",
+      elements: [
+        {
+          type: "rich_text_section",
+          elements: [{ type: "salesforce_data_field", salesforce_record_id: "001000000000001" }],
+        },
+      ],
+    };
+    render(<RichText block={block as never} blockId="b1" index={0} />);
+    const svg = screen.getByText("Record was deleted").querySelector("svg")!;
+    const group = svg.querySelector("g")!;
+    expect({
+      viewBox: svg.getAttribute("viewBox"),
+      hidden: svg.getAttribute("aria-hidden"),
+      shapes: [...svg.querySelectorAll("path, circle, rect, polygon, ellipse")].map((s) =>
+        s.tagName.toLowerCase(),
+      ),
+      fill: group.getAttribute("fill"),
+      circles: [...group.querySelectorAll("circle")].map((c) =>
+        ["cx", "cy", "r"].map((name) => Number(c.getAttribute(name))),
+      ),
+    }).toEqual({
+      viewBox: "0 0 20 20",
+      hidden: "true",
+      shapes: ["circle", "circle", "circle", "circle", "circle", "circle"],
+      fill: "currentColor",
+      circles: [
+        [4.66, 10.85, 3.72],
+        [7.39, 6.61, 3.77],
+        [14.29, 8.39, 4.55],
+        [14.54, 12.11, 3.33],
+        [8.37, 13, 3.66],
+        [10.02, 9.87, 3.5],
+      ],
+    });
+  });
+
   it("renders a link leaf", () => {
     const block = {
       type: "rich_text",
