@@ -6,37 +6,65 @@ type AlertLevel = "default" | "info" | "warning" | "error" | "success";
 
 const LEVELS = new Set<AlertLevel>(["default", "info", "warning", "error", "success"]);
 
-// Icons copied from the Builder's `c-alert__icon` (20×20, `currentColor`).
+// Every level's icon is our own drawing (20×20, `currentColor`), built from simple shapes (rounded
+// bars, dots, a ring, a triangle and a check) and tuned by comparing their pixels with Slack's
+// `c-alert__icon` in the reference snapshots (`extra/modal/alert`). None copies Slack's paths.
+const RING = <circle cx="10" cy="10" r="8.2" stroke="currentColor" strokeWidth="1.55" />;
+
 const WARNING_TRIANGLE = (
   <>
-    <path d="M10 12.75a1 1 0 1 1 0 2 1 1 0 0 1 0-2m0-6a.75.75 0 0 1 .75.75V11a.75.75 0 0 1-1.5 0V7.5a.75.75 0 0 1 .75-.75" />
     <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M7.712 3.542c1.02-1.723 3.556-1.723 4.576 0l6.1 10.303c1.043 1.761-.28 3.905-2.287 3.905H3.899c-2.007 0-3.33-2.144-2.288-3.905zm3.285.765c-.44-.742-1.554-.742-1.994 0l-6.1 10.302c-.418.704.084 1.641.996 1.641h12.202c.912 0 1.414-.937.997-1.642z"
+      d="M11.89 4.3L17.32 13.38Q19.45 16.95 15.25 16.95H4.75Q0.55 16.95 2.68 13.38L8.11 4.3Q10 1.5 11.89 4.3Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
     />
+    <rect x="9.25" y="6.8" width="1.5" height="4.9" rx="0.75" fill="currentColor" />
+    <circle cx="10" cy="13.7" r="0.97" fill="currentColor" />
+  </>
+);
+
+// One of the default logo's four arms: a rounded bar beside the middle and, across from its far end,
+// a dot whose corner nearest the middle is square. The logo is this arm turned four times about the
+// middle.
+const LOGO_ARM = (
+  <>
+    <rect x="10.6" y="1" width="3.7" height="8.6" rx="1.85" />
+    <rect x="5.7" y="1" width="3.7" height="3.7" rx="1.7" />
+    <rect x="7.55" y="2.85" width="1.85" height="1.85" />
   </>
 );
 
 const ICONS: Record<AlertLevel, ReactNode> = {
   default: (
-    <path d="M9.52 4.8V2.9q0-.51-.26-.95a1.8 1.8 0 0 0-.69-.69A1.8 1.8 0 0 0 7.62 1q-.51 0-.95.26a2 2 0 0 0-.69.7q-.25.43-.25.94 0 .52.25.96.26.43.69.69.44.25.95.25zm2.85 4.73a1.9 1.9 0 0 1-.96-.25 2 2 0 0 1-.69-.69 1.9 1.9 0 0 1-.25-.96V2.9q0-.51.25-.95.26-.44.69-.69.44-.26.96-.26.51 0 .94.26.43.25.68.69.26.44.26.95v4.73q0 .52-.26.96a1.84 1.84 0 0 1-1.62.94M9.53 7.62q0 .52-.26.96a1.9 1.9 0 0 1-.69.69q-.43.25-.95.25H2.9q-.51 0-.95-.25a2 2 0 0 1-.7-.69A1.9 1.9 0 0 1 1 7.62q0-.51.26-.94.26-.44.69-.69.44-.26.95-.26h4.73q.52 0 .95.26.44.25.69.69.26.43.26.94m5.67 1.9h1.9q.51 0 .95-.25.44-.26.69-.69.26-.44.26-.96 0-.51-.26-.94a1.9 1.9 0 0 0-.7-.69q-.43-.26-.94-.26-.52 0-.96.26a1.9 1.9 0 0 0-.69.69q-.25.43-.25.94zM2.9 14.25a1.9 1.9 0 0 1-.95-.25 2 2 0 0 1-.7-.69Q1 12.88 1 12.37a1.86 1.86 0 0 1 .95-1.64q.44-.26.95-.26h1.9v1.9q0 .51-.26.94a1.9 1.9 0 0 1-.69.69q-.43.25-.95.25m4.72-3.78q.52 0 .95.26.44.25.69.69.26.43.26.95v4.73q0 .51-.26.95a1.8 1.8 0 0 1-.69.69q-.43.26-.95.26-.51 0-.95-.26a2 2 0 0 1-.69-.7q-.25-.43-.25-.94v-4.73q0-.52.25-.95.26-.44.69-.69.44-.26.95-.26m2.85 1.9q0-.52.25-.95.26-.44.69-.69.44-.26.96-.26h4.73q.51 0 .95.26.44.25.69.69.26.43.26.95 0 .51-.26.94a1.9 1.9 0 0 1-.69.69 1.9 1.9 0 0 1-.95.25h-4.73a1.9 1.9 0 0 1-.96-.25 2 2 0 0 1-.69-.69q-.25-.43-.25-.94m0 2.83v1.9q0 .51.25.95.26.44.69.69.44.26.96.26.51 0 .94-.26.43-.25.68-.69.26-.44.26-.95 0-.52-.26-.95a1.83 1.83 0 0 0-.68-.69q-.43-.26-.94-.26z" />
+    <g fill="currentColor">
+      {[0, 90, 180, 270].map((turn) => (
+        <g key={turn} transform={`rotate(${turn} 10 10)`}>
+          {LOGO_ARM}
+        </g>
+      ))}
+    </g>
   ),
   info: (
-    <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15M1 10a9 9 0 1 1 18 0 9 9 0 0 1-18 0m10-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-.25 3.25a.75.75 0 0 0-1.5 0v5a.75.75 0 0 0 1.5 0z"
-    />
+    <>
+      {RING}
+      <circle cx="10" cy="6.05" r="0.97" fill="currentColor" />
+      <rect x="9.25" y="8.55" width="1.5" height="6.4" rx="0.75" fill="currentColor" />
+    </>
   ),
   warning: WARNING_TRIANGLE,
   error: WARNING_TRIANGLE,
   success: (
-    <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15M10 19a9 9 0 1 0 0-18 9 9 0 0 0 0 18m3.636-12.372a.75.75 0 0 0-1.058.087l-4.125 4.862-1.14-1.61a.75.75 0 0 0-1.225.867l1.7 2.4a.75.75 0 0 0 1.184.051l4.75-5.6a.75.75 0 0 0-.086-1.057"
-    />
+    <>
+      {RING}
+      <path
+        d="M6.75 10.5L8.9 12.41L13.1 7.1"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
   ),
 };
 
@@ -58,7 +86,7 @@ export function Alert({ block }: BlockProps) {
         viewBox="0 0 20 20"
         width="20"
         height="20"
-        fill="currentColor"
+        fill="none"
         aria-hidden="true"
       >
         {ICONS[level]}

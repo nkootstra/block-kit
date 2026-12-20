@@ -446,6 +446,279 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  describe("alert icon drawings", () => {
+    const opened = async () => harness.open(await fixture("extra/modal/alert"));
+    /** Each level's icon shapes, without strokes: their left, top, right and bottom inside its box. */
+    const extents = (page: Page, level: string) =>
+      page
+        .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+        .first()
+        .evaluate((svg) => {
+          const box = svg.getBoundingClientRect();
+          const corners = [
+            ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, rect"),
+          ].flatMap((shape) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            return [
+              [b.x, b.y],
+              [b.x + b.width, b.y + b.height],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+          });
+          const xs = corners.map((p) => p.x - box.x);
+          const ys = corners.map((p) => p.y - box.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        });
+    /** Whether each point `[x, y]` is inside the fill or stroke of a level's `index`th shape. */
+    const inside = (
+      page: Page,
+      level: string,
+      index: number,
+      part: "fill" | "stroke",
+      points: number[][],
+    ) =>
+      page
+        .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+        .first()
+        .evaluate(
+          (svg, [index, part, points]) => {
+            const shape = svg.querySelectorAll<SVGGeometryElement>("path, circle, rect")[index]!;
+            return points.map(([x, y]) =>
+              part === "fill"
+                ? shape.isPointInFill(new DOMPoint(x, y))
+                : shape.isPointInStroke(new DOMPoint(x, y)),
+            );
+          },
+          [index, part, points] as const,
+        );
+
+    // Every level's icon is our own drawing, tuned against Slack's pixels (extra/modal/alert). These
+    // are each one's shapes inside its box, without strokes, so a shape that moves, grows, shrinks or
+    // goes fails.
+    for (const [level, expected] of [
+      ["default", [1, 1, 19, 19]],
+      ["info", [1.8, 1.8, 18.2, 18.2]],
+      ["warning", [1.963, 2.9, 18.037, 16.95]],
+      ["error", [1.963, 2.9, 18.037, 16.95]],
+      ["success", [1.8, 1.8, 18.2, 18.2]],
+    ] as const) {
+      it(`draws the ${level} icon at its tuned size`, async () => {
+        const box = await extents(await opened(), level);
+        box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
+      });
+    }
+
+    // Geometry alone can't see an icon drawn with no paint. Each level's shapes paint their fill or
+    // stroke in the icon's color, and that color is the level's own. The paint, the shape and every
+    // group above it are fully opaque and visible, so none goes missing.
+    for (const level of ["default", "info", "warning", "error", "success"]) {
+      it(`paints the ${level} icon in its level's color`, async () => {
+        const page = await opened();
+        const paint = await page
+          .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+          .first()
+          .evaluate((svg, level) => {
+            const color = getComputedStyle(svg).color;
+            const probe = document.createElement("span");
+            probe.style.color = `var(--sbk-alert-${level}-icon)`;
+            svg.parentElement!.append(probe);
+            const token = getComputedStyle(probe).color;
+            probe.remove();
+            const shapes = [...svg.querySelectorAll("path, circle, rect")].map((shape) => {
+              const style = getComputedStyle(shape);
+              // A shape shows through the paint it uses (its stroke if it has one, else its fill),
+              // and that paint's own opacity has to be 1 as well.
+              const stroked = style.stroke !== "none";
+              // Opacity multiplies down the tree, so every element from the shape up to the svg
+              // has to be opaque for the shape to show.
+              let opacity = 1;
+              for (
+                let el: Element | null = shape;
+                el && el !== svg.parentElement;
+                el = el.parentElement
+              ) {
+                opacity *= Number(getComputedStyle(el).opacity);
+              }
+              return {
+                paint: stroked ? style.stroke : style.fill,
+                paintOpacity: Number(stroked ? style.strokeOpacity : style.fillOpacity),
+                visibility: style.visibility,
+                opacity,
+              };
+            });
+            return { color, token, shapes };
+          }, level);
+        expect(paint.color).toBe(paint.token);
+        expect(paint.color).toMatch(/^rgb\(/);
+        expect(paint.shapes.length).toBeGreaterThan(0);
+        for (const shape of paint.shapes) {
+          expect(shape).toEqual({
+            paint: paint.color,
+            paintOpacity: 1,
+            visibility: "visible",
+            opacity: 1,
+          });
+        }
+      });
+    }
+
+    // The edges inside each outline, which the extents can't see. Each pair of points sits just
+    // inside and just outside one tuned edge: 0.07 units from a straight edge or a circle (0.04 for
+    // the rings), and up to 0.15 from a curve, whose hit-testing engines approximate. An edge that
+    // moves by more fails.
+    it("strokes the info and success rings and draws the info mark where they were tuned", async () => {
+      const page = await opened();
+      const ring = [
+        [17.385, 10],
+        [17.465, 10],
+        [18.935, 10],
+        [19.015, 10],
+      ];
+      expect(await inside(page, "info", 0, "stroke", ring)).toEqual([false, true, true, false]);
+      expect(await inside(page, "success", 0, "stroke", ring)).toEqual([false, true, true, false]);
+      // The info dot's middle and top edge, then the bar's top, bottom, left and right edges.
+      expect(
+        await inside(page, "info", 1, "fill", [
+          [10, 6.05],
+          [10, 5.15],
+          [10, 5.01],
+        ]),
+      ).toEqual([true, true, false]);
+      expect(
+        await inside(page, "info", 2, "fill", [
+          [10, 8.62],
+          [10, 8.48],
+          [10, 14.88],
+          [10, 15.02],
+          [9.32, 12],
+          [9.18, 12],
+          [10.68, 12],
+          [10.82, 12],
+        ]),
+      ).toEqual([true, false, true, false, true, false, true, false]);
+    });
+
+    // The error level draws the warning's triangle, so both are probed.
+    for (const level of ["warning", "error"]) {
+      it(`strokes the ${level} triangle and draws its exclamation where they were tuned`, async () => {
+        const page = await opened();
+        // The base's inner and outer edge, then the rounded apex's outer and inner edge.
+        expect(
+          await inside(page, level, 0, "stroke", [
+            [10, 16.27],
+            [10, 16.13],
+            [10, 17.63],
+            [10, 17.77],
+            [10, 2.3],
+            [10, 2],
+            [10, 3.5],
+            [10, 3.8],
+          ]),
+        ).toEqual([true, false, true, false, true, false, true, false]);
+        // The bar's top and bottom edges, then the dot's middle, top and bottom edges.
+        expect(
+          await inside(page, level, 1, "fill", [
+            [10, 6.87],
+            [10, 6.73],
+            [10, 11.63],
+            [10, 11.77],
+          ]),
+        ).toEqual([true, false, true, false]);
+        expect(
+          await inside(page, level, 2, "fill", [
+            [10, 13.7],
+            [10, 12.8],
+            [10, 12.66],
+            [10, 14.6],
+            [10, 14.74],
+          ]),
+        ).toEqual([true, true, false, true, false]);
+      });
+    }
+
+    // The default logo is one arm (a bar, a dot and the dot's square corner) drawn four times, so
+    // every arm is probed with the same points, in the arm's own units.
+    it("draws each arm of the default logo where it was tuned", async () => {
+      const page = await opened();
+      for (let arm = 0; arm < 4; arm++) {
+        // The bar's left and right edges, its round top and bottom ends, then either side of its
+        // top-left corner's curve.
+        expect(
+          await inside(page, "default", arm * 3, "fill", [
+            [10.67, 5],
+            [10.53, 5],
+            [14.23, 5],
+            [14.37, 5],
+            [12.45, 1.15],
+            [12.45, 0.85],
+            [12.45, 9.45],
+            [12.45, 9.75],
+            [11.25, 1.65],
+            [11.04, 1.44],
+          ]),
+        ).toEqual([true, false, true, false, true, false, true, false, true, false]);
+        // The dot's left and top edges, then either side of its round top-left corner.
+        expect(
+          await inside(page, "default", arm * 3 + 1, "fill", [
+            [5.77, 2.85],
+            [5.63, 2.85],
+            [7.55, 1.07],
+            [7.55, 0.93],
+            [6.3, 1.6],
+            [6.09, 1.39],
+          ]),
+        ).toEqual([true, false, true, false, true, false]);
+        // The square corner's inner and outer corners.
+        expect(
+          await inside(page, "default", arm * 3 + 2, "fill", [
+            [7.62, 2.92],
+            [7.48, 2.78],
+            [9.33, 4.63],
+            [9.47, 4.77],
+          ]),
+        ).toEqual([true, false, true, false]);
+      }
+    });
+
+    it("turns the default logo's four arms a quarter apart about the middle", async () => {
+      const page = await opened();
+      // Each arm's bar middle, in the icon's units: a turn that slips or repeats moves one.
+      const middles = await page
+        .locator(".sbk-alert--default .sbk-alert__icon")
+        .first()
+        .evaluate((svg) =>
+          [...svg.querySelectorAll<SVGGraphicsElement>("rect")]
+            .filter((_, i) => i % 3 === 0)
+            .map((bar) => {
+              const p = new DOMPoint(12.45, 5.3).matrixTransform(bar.getCTM()!);
+              return [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100];
+            }),
+        );
+      expect(middles).toEqual([
+        [12.45, 5.3],
+        [14.7, 12.45],
+        [7.55, 14.7],
+        [5.3, 7.55],
+      ]);
+    });
+
+    it("puts the success check's corner and round ends where they were tuned", async () => {
+      const page = await opened();
+      // Either side of the stroke's edge below the corner (0.035 units, so the corner can't drift
+      // back to where it left a pixel wrong), then of each round end along its arm.
+      expect(
+        await inside(page, "success", 1, "stroke", [
+          [8.9, 13.2],
+          [8.9, 13.27],
+          [6.2, 10.03],
+          [6.05, 9.9],
+          [13.55, 6.53],
+          [13.68, 6.38],
+        ]),
+      ).toEqual([true, false, true, false, true, false]);
+    });
+  });
+
   describe("plan tasks", () => {
     // catalog/agents/plan@expanded: Slack's toggle is its title's full 22.5px line, and the first
     // task starts right below it.
