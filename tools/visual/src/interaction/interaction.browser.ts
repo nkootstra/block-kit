@@ -507,34 +507,36 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
-    // The edges inside each outline, which the extents can't see: a point just inside and one just
-    // outside each tuned edge, so a part that moves, thickens or thins fails.
+    // The edges inside each outline, which the extents can't see. Each pair of points sits just
+    // inside and just outside one tuned edge: 0.07 units from a straight edge or a circle (0.04 for
+    // the rings), and up to 0.15 from a curve, whose hit-testing engines approximate. An edge that
+    // moves by more fails.
     it("strokes the info and success rings and draws the info mark where they were tuned", async () => {
       const page = await opened();
       const ring = [
-        [17.3, 10],
-        [17.6, 10],
-        [18.9, 10],
-        [19.1, 10],
+        [17.385, 10],
+        [17.465, 10],
+        [18.935, 10],
+        [19.015, 10],
       ];
       expect(await inside(page, "info", 0, "stroke", ring)).toEqual([false, true, true, false]);
       expect(await inside(page, "success", 0, "stroke", ring)).toEqual([false, true, true, false]);
       // The info dot's middle and top edge, then the bar's top, bottom and left edges.
       expect(
         await inside(page, "info", 1, "fill", [
-          [10, 6],
-          [10, 5.1],
-          [10, 4.9],
+          [10, 6.05],
+          [10, 5.15],
+          [10, 5.01],
         ]),
       ).toEqual([true, true, false]);
       expect(
         await inside(page, "info", 2, "fill", [
-          [10, 8.6],
-          [10, 8.4],
-          [10, 14.9],
-          [10, 15.1],
-          [9.3, 12],
-          [9.2, 12],
+          [10, 8.62],
+          [10, 8.48],
+          [10, 14.88],
+          [10, 15.02],
+          [9.32, 12],
+          [9.18, 12],
         ]),
       ).toEqual([true, false, true, false, true, false]);
     });
@@ -544,10 +546,10 @@ describe.each(engines)("%s", (engine) => {
       // The base's inner and outer edge, then under and over the rounded apex.
       expect(
         await inside(page, "warning", 0, "stroke", [
-          [10, 16.3],
-          [10, 16.05],
-          [10, 17.6],
-          [10, 17.85],
+          [10, 16.27],
+          [10, 16.13],
+          [10, 17.63],
+          [10, 17.77],
           [10, 2.05],
           [10, 1.8],
         ]),
@@ -555,34 +557,34 @@ describe.each(engines)("%s", (engine) => {
       // The bar's top and bottom edges, then the dot's middle, top and bottom edges.
       expect(
         await inside(page, "warning", 1, "fill", [
-          [10, 6.9],
-          [10, 6.7],
-          [10, 11.6],
-          [10, 11.8],
+          [10, 6.87],
+          [10, 6.73],
+          [10, 11.63],
+          [10, 11.77],
         ]),
       ).toEqual([true, false, true, false]);
       expect(
         await inside(page, "warning", 2, "fill", [
           [10, 13.7],
           [10, 12.8],
-          [10, 12.65],
+          [10, 12.66],
           [10, 14.6],
-          [10, 14.75],
+          [10, 14.74],
         ]),
       ).toEqual([true, true, false, true, false]);
     });
 
     it("puts the success check's corner and round ends where they were tuned", async () => {
       const page = await opened();
-      // Below the corner, then past each end along its arm: round caps reach 0.825 out.
+      // Either side of the stroke's edge below the corner, then of each round end along its arm.
       expect(
         await inside(page, "success", 1, "stroke", [
-          [8.9, 13],
-          [8.9, 13.3],
-          [6.3, 10.11],
-          [5.99, 9.85],
-          [13.475, 6.631],
-          [13.725, 6.319],
+          [8.9, 13.1],
+          [8.9, 13.25],
+          [6.2, 10.03],
+          [6.05, 9.9],
+          [13.55, 6.53],
+          [13.68, 6.38],
         ]),
       ).toEqual([true, false, true, false, true, false]);
     });

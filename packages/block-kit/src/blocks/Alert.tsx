@@ -36,8 +36,8 @@ const ICONS: Record<AlertLevel, ReactNode> = {
   info: (
     <>
       {RING}
-      <circle cx="10" cy="6" r="1" fill="currentColor" />
-      <rect x="9.25" y="8.5" width="1.5" height="6.5" rx="0.75" fill="currentColor" />
+      <circle cx="10" cy="6.05" r="0.97" fill="currentColor" />
+      <rect x="9.25" y="8.55" width="1.5" height="6.4" rx="0.75" fill="currentColor" />
     </>
   ),
   warning: WARNING_TRIANGLE,
