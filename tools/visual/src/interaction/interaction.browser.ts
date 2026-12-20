@@ -2331,6 +2331,168 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  describe("video icon drawings", () => {
+    // The play pill's triangle and the title's expand caret, where they show in a reference
+    // fixture.
+    const SPOTS: Record<string, string> = {
+      play: ".sbk-video__play svg",
+      caret: ".sbk-video__expand svg",
+    };
+    const svgOf = async (name: string) => {
+      const page = await harness.open(await fixture("catalog/container/media-preview"));
+      return page.locator(SPOTS[name]!).first();
+    };
+
+    // Our own drawings, tuned against Slack's pixels: each a triangle, filled and stroked in the
+    // text color, whose stroke's round joins round its corners. These are each triangle's corners
+    // in its 20-unit box, without the stroke, its stroke width and its size on the page.
+    const DRAWN: [string, { box: number[]; stroke: string; size: number[] }][] = [
+      ["play", { box: [4.14, 3.03, 16.49, 16.97], stroke: "3.29px", size: [20, 20] }],
+      ["caret", { box: [6.4, 8.13, 13.6, 12.18], stroke: "1.78px", size: [14, 14] }],
+    ];
+    for (const [name, expected] of DRAWN) {
+      it(`draws the ${name} icon at its tuned size`, async () => {
+        const drawn = await (
+          await svgOf(name)
+        ).evaluate((el) => {
+          const path = el.querySelector("path")!;
+          const b = path.getBBox();
+          const box = el.getBoundingClientRect();
+          return {
+            box: [b.x, b.y, b.x + b.width, b.y + b.height],
+            stroke: getComputedStyle(path).strokeWidth,
+            size: [box.width, box.height],
+            shapes: el.querySelectorAll("path, circle, rect, polygon").length,
+          };
+        });
+        drawn.box.forEach((v, i) => expect(Math.abs(v - expected.box[i]!)).toBeLessThan(0.02));
+        expect({ stroke: drawn.stroke, size: drawn.size, shapes: drawn.shapes }).toEqual({
+          stroke: expected.stroke,
+          size: expected.size,
+          shapes: 1,
+        });
+      });
+    }
+
+    // The edges the corners can't see. Each pair of points sits just inside and just outside one
+    // tuned edge, in the icon's own units: the fill's edges 0.07 inside and outside each side, and
+    // the stroke's 0.07 from either side of each side and 0.15 from each round join, whose
+    // hit-testing engines approximate. Pairs are [x, y inside, x, y outside].
+    type Edges = [number, "fill" | "stroke", number[][]][];
+    const PROBES: Record<string, Edges> = {
+      play: [
+        [
+          0,
+          "fill",
+          [
+            [10.28, 6.58, 10.35, 6.45],
+            [10.28, 13.42, 10.35, 13.55],
+            [4.21, 10.0, 4.07, 10.0],
+          ],
+        ],
+        [
+          0,
+          "stroke",
+          [
+            [9.54, 7.89, 9.47, 8.01],
+            [11.09, 5.14, 11.16, 5.02],
+            [9.54, 12.11, 9.47, 11.99],
+            [11.09, 14.86, 11.16, 14.98],
+            [5.71, 10.0, 5.85, 10.0],
+            [2.56, 10.0, 2.42, 10.0],
+            [3.39, 1.74, 3.23, 1.48],
+            [17.98, 10.0, 18.28, 10.0],
+            [3.39, 18.26, 3.23, 18.52],
+          ],
+        ],
+      ],
+      caret: [
+        [
+          0,
+          "fill",
+          [
+            [10.0, 8.2, 10.0, 8.06],
+            [11.75, 10.11, 11.85, 10.2],
+            [8.25, 10.11, 8.15, 10.2],
+          ],
+        ],
+        [
+          0,
+          "stroke",
+          [
+            [10.0, 8.95, 10.0, 9.09],
+            [10.0, 7.31, 10.0, 7.17],
+            [11.19, 9.61, 11.08, 9.52],
+            [12.41, 10.7, 12.52, 10.79],
+            [8.81, 9.61, 8.92, 9.52],
+            [7.59, 10.7, 7.48, 10.79],
+            [5.72, 7.83, 5.45, 7.7],
+            [14.28, 7.83, 14.55, 7.7],
+            [10.0, 12.92, 10.0, 13.22],
+          ],
+        ],
+      ],
+    };
+    for (const [name, edges] of Object.entries(PROBES)) {
+      it(`puts the ${name} icon's edges where they were tuned`, async () => {
+        const svg = await svgOf(name);
+        for (const [index, part, pairs] of edges) {
+          const hits = await svg.evaluate(
+            (el, [index, part, pairs]) => {
+              const shape = el.querySelectorAll<SVGGeometryElement>("path")[index]!;
+              return pairs.map(([ix, iy, ox, oy]) => {
+                const hit = (x: number, y: number) =>
+                  part === "fill"
+                    ? shape.isPointInFill(new DOMPoint(x, y))
+                    : shape.isPointInStroke(new DOMPoint(x, y));
+                return [hit(ix!, iy!), hit(ox!, oy!)];
+              });
+            },
+            [index, part, pairs] as const,
+          );
+          expect({ part, hits }).toEqual({ part, hits: pairs.map(() => [true, false]) });
+        }
+      });
+    }
+
+    // Geometry can't see paint. Each triangle fills and strokes in its icon's text color at full
+    // opacity, with round joins, and every element from it up to the svg is opaque and visible:
+    // white on the play pill, the icon buttons' gray for the caret.
+    for (const [name, color] of [
+      ["play", "rgb(255, 255, 255)"],
+      ["caret", "rgb(69, 68, 71)"],
+    ] as const) {
+      it(`paints the ${name} icon opaque, in its text color`, async () => {
+        const paint = await (
+          await svgOf(name)
+        ).evaluate((el) => {
+          const path = el.querySelector("path")!;
+          const style = getComputedStyle(path);
+          let opacity = 1;
+          for (let e: Element | null = path; e && e !== el.parentElement; e = e.parentElement) {
+            opacity *= Number(getComputedStyle(e).opacity);
+          }
+          return {
+            color: getComputedStyle(el).color,
+            fill: [style.fill, Number(style.fillOpacity)],
+            stroke: [style.stroke, Number(style.strokeOpacity)],
+            join: style.strokeLinejoin,
+            visibility: style.visibility,
+            opacity,
+          };
+        });
+        expect(paint).toEqual({
+          color,
+          fill: [color, 1],
+          stroke: [color, 1],
+          join: "round",
+          visibility: "visible",
+          opacity: 1,
+        });
+      });
+    }
+  });
+
   // Rings drawn with box-shadow vanish in forced-colours mode (Windows High Contrast), which drops
   // shadows, so there the focused control draws an outline in the system colour instead. Everywhere
   // else it keeps Slack's `outline: none`.

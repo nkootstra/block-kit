@@ -4,27 +4,34 @@ import { imageUrl } from "../safeUrl";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
 
-/** Slack's inline `play-filled` icon. */
+// Our own drawings, tuned against Slack's pixels: each is a triangle filled and stroked in the
+// text color, so the stroke's round joins round its corners.
+
+/** The play pill's triangle, pointing right. */
 function PlayIcon() {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
       <path
-        d="M5.884 1.92c-1.5-.876-3.384.206-3.384 1.943V16.14c0 1.736 1.884 2.818 3.384 1.943l10.523-6.138c1.488-.869 1.488-3.02 0-3.887z"
+        d="M4.14 3.03L16.49 10L4.14 16.97Z"
         fill="currentColor"
+        stroke="currentColor"
+        strokeWidth={3.29}
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
 
-/** Slack's inline `caret-down-filled` icon, a 20 unit box drawn at 14px. */
+/** The title's expand caret, a triangle pointing down, drawn at 14px. */
 function CaretDownIcon() {
   return (
     <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
       <path
-        d="M13.75 7.25h-7.5a.75.75 0 0 0-.576 1.23l3.75 4.5a.75.75 0 0 0 1.152 0l3.75-4.5a.75.75 0 0 0-.576-1.23"
+        d="M6.4 8.13H13.6L10 12.18Z"
         fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
+        stroke="currentColor"
+        strokeWidth={1.78}
+        strokeLinejoin="round"
       />
     </svg>
   );

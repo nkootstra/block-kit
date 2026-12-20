@@ -113,6 +113,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["rich_text.message_mention"], states: ["hover"], facts: ["styles"] },
   ],
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
+  "video icon drawings": [{ components: ["video"], states: ["default"], facts: ["styles"] }],
   "image and video carets": [
     { components: ["image", "video"], states: ["default"], facts: ["styles"], themes: BOTH },
   ],
