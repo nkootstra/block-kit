@@ -275,6 +275,9 @@ expect(payload.view.state.values).toMatchObject({
 - **An image's caret** is a 24px icon button named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. A video's caret looks the same but is decoration: there is no player to expand.
+- **A card's `slack_icon`** draws `rocket`, `calendar`, `bug`, `lightbulb`, `star-filled` and
+  `warning` with the package's own drawings at Slack's size; any other name shows a neutral badge
+  with the name in a tooltip. An `icon` image takes precedence over `slack_icon`.
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so

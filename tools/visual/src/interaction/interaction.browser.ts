@@ -3456,7 +3456,7 @@ describe.each(engines)("%s", (engine) => {
 
   describe("card slack icon drawings", () => {
     // extra/fidelity/slack-icon/mixed shows each icon once, in this order.
-    const ORDER = ["rocket", "calendar", "bug", "lightbulb", "star", "warning"];
+    const ORDER = ["rocket", "calendar", "bug", "lightbulb", "star-filled", "warning"];
     const opened = async () => harness.open(await fixture("extra/fidelity/slack-icon/mixed"));
     const icon = (page: Page, name: string) =>
       page.locator(".sbk-card__icon--slack svg").nth(ORDER.indexOf(name));
@@ -3465,7 +3465,7 @@ describe.each(engines)("%s", (engine) => {
       icon(page, name).evaluate((svg) => {
         const box = svg.getBoundingClientRect();
         const corners = [
-          ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, rect, polygon"),
+          ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, ellipse, rect, polygon"),
         ].flatMap((shape) => {
           const b = shape.getBBox();
           const m = shape.getScreenCTM()!;
@@ -3490,9 +3490,9 @@ describe.each(engines)("%s", (engine) => {
     ) =>
       icon(page, name).evaluate(
         (svg, [index, part, points]) => {
-          const shape = svg.querySelectorAll<SVGGeometryElement>("path, circle, rect, polygon")[
-            index
-          ]!;
+          const shape = svg.querySelectorAll<SVGGeometryElement>(
+            "path, circle, ellipse, rect, polygon",
+          )[index]!;
           return points.map(([x, y]) =>
             part === "fill"
               ? shape.isPointInFill(new DOMPoint(x, y))
@@ -3506,17 +3506,70 @@ describe.each(engines)("%s", (engine) => {
     // 24px box, without strokes (for the tilted rocket, the corners of each shape's own box), so a
     // shape that moves, grows, shrinks or goes fails.
     const EXTENTS: [string, number[]][] = [
-      ["rocket", [0.837, -1.122, 25.062, 23.103]],
+      ["rocket", [0.802, -1.105, 25.009, 23.16]],
       ["calendar", [3.84, 3.78, 20.16, 20.04]],
-      ["bug", [2.28, 2.376, 21.72, 21.036]],
-      ["lightbulb", [5.64, 2.156, 18.36, 21.96]],
-      ["star", [3.6, 3.6, 20.4, 20.268]],
+      ["bug", [2.184, 2.376, 21.816, 21.096]],
+      ["lightbulb", [5.628, 2.136, 18.372, 21.96]],
+      ["star-filled", [3.6, 3.6, 20.4, 20.268]],
       ["warning", [2.312, 3.396, 21.689, 20.46]],
     ];
     for (const [name, expected] of EXTENTS) {
       it(`draws the ${name} icon at its tuned size`, async () => {
         const box = await extents(await opened(), name);
         box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.02));
+      });
+    }
+
+    // Geometry can't see paint: a star with no fill or a bulb filled in keeps its edges and box. At
+    // a pixel of each icon's own ink, the 24px icon paints the text color, and at a pixel inside
+    // its outline it leaves the card's background, in both themes.
+    const PAINT: [string, [number, number][], [number, number][]][] = [
+      // [name, ink pixels, empty pixels], as [x, y] in the icon's 24px box
+      ["rocket", [[15, 8]], [[10, 12]]],
+      ["calendar", [[3, 12]], [[10, 12]]],
+      ["bug", [[12, 5]], [[11, 13]]],
+      ["lightbulb", [[12, 21]], [[11, 8]]],
+      ["star-filled", [[12, 12]], []],
+      ["warning", [[12, 11]], [[8, 17]]],
+    ];
+    for (const theme of ["light", "dark"] as const) {
+      it(`paints each icon's ink and leaves its inside empty in ${theme}`, async () => {
+        const { PNG } = await import("pngjs");
+        const page = await harness.open({
+          ...(await fixture("extra/fidelity/slack-icon/mixed")),
+          theme,
+        });
+        for (const [name, inks, empties] of PAINT) {
+          const svg = icon(page, name);
+          const ink = (await svg.evaluate((el) => getComputedStyle(el).color))
+            .match(/\d+/g)!
+            .slice(0, 3)
+            .map(Number);
+          const png = PNG.sync.read(await svg.screenshot({ animations: "disabled" }));
+          const at = (x: number, y: number) => {
+            const i = (y * png.width + x) * 4;
+            return [png.data[i]!, png.data[i + 1]!, png.data[i + 2]!];
+          };
+          // The top-left corner is empty in every icon: the card's background.
+          const background = at(0, 0);
+          const near = (a: number[], b: number[], within: number) =>
+            a.every((v, i) => Math.abs(v - b[i]!) <= within);
+          // Ink is a stroke under 2px wide, whose fully covered pixel depends on the icon's subpixel
+          // offset, so any pixel within one of the point will do.
+          const inkNear = (x: number, y: number) =>
+            [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => near(at(x + dx, y + dy), ink, 60)));
+          for (const [x, y] of inks) {
+            expect({ name, x, y, ink: inkNear(x, y) }).toEqual({ name, x, y, ink: true });
+          }
+          for (const [x, y] of empties) {
+            expect({ name, x, y, empty: near(at(x, y), background, 25) }).toEqual({
+              name,
+              x,
+              y,
+              empty: true,
+            });
+          }
+        }
       });
     }
 
@@ -3533,22 +3586,23 @@ describe.each(engines)("%s", (engine) => {
           0,
           "stroke",
           [
-            [2.52, 0, 2.38, 0],
-            [3.88, 0, 4.02, 0],
-            [0, 7.03, 0, 7.17],
-            [0, 5.67, 0, 5.53],
-            [5.63, 4.8, 5.77, 4.8],
-            [0, -9.7, 0, -10],
+            [2.57, 0, 2.43, 0],
+            [3.93, 0, 4.07, 0],
+            [0, 6.8, 0, 6.94],
+            [0, 5.44, 0, 5.3],
+            [5.6, 4.8, 5.74, 4.8],
+            [0, -9.71, 0, -10.01],
           ],
         ],
-        [1, "fill", [[0, -4.08, 0, -4.22]]],
+        [1, "fill", [[0, -4.26, 0, -4.4]]],
         [
           2,
           "fill",
           [
-            [0, 12.28, 0, 12.42],
+            [0, 12.34, 0, 12.48],
             [1.2, 9.5, 0, 8.7],
-            [0, 10.3, 0, 10.1],
+            [0, 9.67, 0, 9.37],
+            [0.73, 9.5, 0.57, 9.5],
           ],
         ],
       ],
@@ -3661,10 +3715,10 @@ describe.each(engines)("%s", (engine) => {
           0,
           "stroke",
           [
-            [16.12, 11.17, 16.27, 11.17],
-            [14.82, 11.17, 14.68, 11.17],
-            [10, 17.3, 10, 17.44],
-            [10, 15.98, 10, 15.84],
+            [16.18, 11.07, 16.32, 11.07],
+            [14.82, 11.07, 14.68, 11.07],
+            [10, 17.31, 10, 17.45],
+            [10, 15.95, 10, 15.81],
           ],
         ],
         [
@@ -3682,22 +3736,22 @@ describe.each(engines)("%s", (engine) => {
           2,
           "stroke",
           [
-            [9.2, 2.1, 9.3, 2.01],
-            [7.47, 1.46, 7.26, 1.24],
-            [11.96, 3.22, 12.06, 3.31],
-            [12.53, 1.46, 12.74, 1.24],
-            [5.06, 6.95, 5.17, 6.87],
-            [3.07, 5.42, 2.9, 5.17],
-            [16.29, 7.84, 16.4, 7.92],
-            [16.93, 5.42, 17.1, 5.17],
-            [3.02, 10.8, 2.95, 10.68],
-            [1.28, 12.78, 1.02, 12.94],
-            [16.15, 12.17, 16.08, 12.29],
-            [18.72, 12.78, 18.98, 12.94],
-            [3.81, 15.86, 3.69, 15.78],
-            [3.33, 18.14, 3.17, 18.4],
-            [14.83, 16.71, 14.71, 16.79],
-            [16.67, 18.14, 16.83, 18.4],
+            [9.31, 2.26, 9.41, 2.16],
+            [7.43, 1.42, 7.34, 1.32],
+            [10.69, 2.26, 10.59, 2.16],
+            [12.57, 1.42, 12.66, 1.32],
+            [3.97, 8.03, 3.86, 8.12],
+            [2.85, 5.36, 2.76, 5.25],
+            [16.03, 8.03, 16.14, 8.12],
+            [17.15, 5.36, 17.24, 5.25],
+            [3.56, 12.13, 3.72, 12.38],
+            [1.26, 13.14, 1.16, 13.24],
+            [16.44, 12.13, 16.28, 12.38],
+            [18.74, 13.14, 18.84, 13.24],
+            [3.95, 15.67, 3.83, 15.6],
+            [3.32, 18.25, 3.25, 18.37],
+            [16.05, 15.67, 16.17, 15.6],
+            [16.68, 18.25, 16.75, 18.37],
           ],
         ],
       ],
@@ -3706,10 +3760,13 @@ describe.each(engines)("%s", (engine) => {
           0,
           "stroke",
           [
-            [7.42, 14, 7.28, 14],
-            [8.68, 14, 8.82, 14],
-            [12.58, 14, 12.72, 14],
+            [7.36, 14, 7.22, 14],
+            [8.72, 14, 8.86, 14],
+            [12.64, 14, 12.78, 14],
             [10, 15.93, 10, 16.07],
+            [5.92, 11.39, 5.81, 11.48],
+            [14.08, 11.39, 14.19, 11.48],
+            [7.82, 15.47, 7.6, 15.69],
           ],
         ],
         [
@@ -3721,7 +3778,7 @@ describe.each(engines)("%s", (engine) => {
           ],
         ],
       ],
-      star: [
+      "star-filled": [
         [
           0,
           "stroke",

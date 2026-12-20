@@ -27,21 +27,54 @@ describe("<Card>", () => {
     expect(img.src).toBe("https://example.com/icon.png");
   });
 
-  // The drawings themselves are tested in the browser (tools/visual, "card slack icon drawings").
-  it.each(["rocket", "calendar", "bug", "lightbulb", "star-filled", "warning"])(
-    "draws the %s slack_icon instead of the fallback badge",
-    (name) => {
-      const block = {
-        type: "card",
-        title: { type: "plain_text", text: "Card" },
-        slack_icon: { type: "icon", name },
-      };
-      const { container } = render(<Card block={block as never} blockId="b1" index={0} />);
-      const svg = container.querySelector(".sbk-card__icon--slack svg");
-      expect(svg?.querySelectorAll("path, circle, rect, polygon").length).toBeGreaterThan(0);
-      expect(container.querySelector(".sbk-card__icon--fallback")).toBeNull();
-    },
-  );
+  // Each name draws its own glyph, so an icon drawn under the wrong name fails. A glyph is told
+  // apart by its shapes, in order, and how each is painted: no coordinates, which the browser tests
+  // (tools/visual, "card slack icon drawings") check against Slack's pixels.
+  it.each([
+    ["rocket", ["g", "path:stroke", "circle:fill", "path:fill"]],
+    [
+      "calendar",
+      ["rect:stroke", "rect:fill", "rect:fill", "rect:fill", "rect:fill", "rect:fill"].concat([
+        "rect:fill",
+        "rect:fill",
+        "rect:fill",
+        "rect:fill",
+      ]),
+    ],
+    ["bug", ["ellipse:stroke", "path:fill", "path:stroke"]],
+    ["lightbulb", ["path:stroke", "path:stroke"]],
+    ["star-filled", ["polygon:fill+stroke"]],
+    ["warning", ["path:stroke", "rect:fill", "circle:fill"]],
+  ])("draws the %s slack_icon with its own glyph", (name, shapes) => {
+    const block = {
+      type: "card",
+      title: { type: "plain_text", text: "Card" },
+      slack_icon: { type: "icon", name },
+    };
+    const { container } = render(<Card block={block as never} blockId="b1" index={0} />);
+    const svg = container.querySelector(".sbk-card__icon--slack svg")!;
+    const drawn = [...svg.querySelectorAll("g, path, circle, ellipse, rect, polygon")].map(
+      (shape) => {
+        const tag = shape.tagName.toLowerCase();
+        if (tag === "g") return tag;
+        const paint = [
+          shape.getAttribute("fill") === "currentColor" ? "fill" : "",
+          shape.getAttribute("stroke") === "currentColor" ? "stroke" : "",
+        ];
+        return `${tag}:${paint.filter(Boolean).join("+")}`;
+      },
+    );
+    expect(drawn).toEqual(shapes);
+    // A 24px decoration in Slack's 20-unit icon box, hidden from assistive tech: the card's title
+    // names it.
+    expect({
+      width: svg.getAttribute("width"),
+      height: svg.getAttribute("height"),
+      viewBox: svg.getAttribute("viewBox"),
+      hidden: svg.getAttribute("aria-hidden"),
+    }).toEqual({ width: "24", height: "24", viewBox: "0 0 20 20", hidden: "true" });
+    expect(container.querySelector(".sbk-card__icon--fallback")).toBeNull();
+  });
 
   it("renders a fallback badge for a slack_icon it has no glyph for", () => {
     const block = {

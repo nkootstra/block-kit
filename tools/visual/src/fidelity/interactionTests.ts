@@ -175,7 +175,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["data_table"], states: ["long-content"], facts: ["styles"] },
   ],
   "card icon": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
-  "card slack icon drawings": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
+  "card slack icon drawings": [
+    { components: ["slack_icon"], states: ["mixed"], facts: ["styles"] },
+  ],
   "salesforce data field": [
     { components: ["rich_text.salesforce_data_field"], states: ["default"], facts: ["styles"] },
   ],

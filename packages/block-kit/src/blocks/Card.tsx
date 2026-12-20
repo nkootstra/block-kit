@@ -36,15 +36,15 @@ const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   bug: (
     <>
-      <circle cx="10" cy="11.17" r="5.47" stroke="currentColor" strokeWidth="1.45" />
+      <ellipse cx="10" cy="11.07" rx="5.5" ry="5.56" stroke="currentColor" strokeWidth="1.49" />
       <path
         d="M7.61 6.59V4.3Q7.61 3.34 8.57 3.34H11.43Q12.39 3.34 12.39 4.3V6.59Z"
         fill="currentColor"
       />
       <path
-        d="M9.27 3.34L7.97 1.98M10.73 3.34L12.03 1.98M5.3 8.77L3.47 6.02M14.7 8.77L16.53 6.02M4.97 10.56L1.9 12.41M15.03 10.56L18.1 12.41M5.27 15.04L3.71 17.53M14.73 15.04L16.29 17.53"
+        d="M9.27 3.34L7.97 1.98M10.73 3.34L12.03 1.98M5.41 8.61L3.33 5.97M14.59 8.61L16.67 5.97M5.01 10.56Q2.95 11.51 1.82 12.6M14.99 10.56Q17.05 11.51 18.18 12.6M5.22 15.06L3.72 17.58M14.78 15.06L16.28 17.58"
         stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="1.69"
         strokeLinecap="round"
       />
     </>
@@ -52,7 +52,7 @@ const SLACK_ICONS: Record<string, ReactNode> = {
   lightbulb: (
     <>
       <path
-        d="M8.05 15.3V12.6L5.35 9.64A5.3 5.3 0 1 1 14.65 9.64L11.95 12.6V15.3Z"
+        d="M8.04 14.44V12.83L5.37 9.69A5.31 5.31 0 1 1 14.63 9.69L11.96 12.83V14.44Q11.96 15.25 11.15 15.25H8.85Q8.04 15.25 8.04 14.44Z"
         stroke="currentColor"
         strokeWidth="1.4"
         strokeLinejoin="round"
@@ -82,15 +82,15 @@ const SLACK_ICONS: Record<string, ReactNode> = {
     </>
   ),
   rocket: (
-    <g transform="translate(10.95 9) rotate(45)">
+    <g transform="translate(10.92 9) rotate(45)">
       <path
-        d="M0 -9.1Q3.2 -6.45 3.2 -2.6V1.7L4.95 3.3V6.35H-4.95V3.3L-3.2 1.7V-2.6Q-3.2 -6.45 0 -9.1Z"
+        d="M0 -9.11Q3.25 -6.55 3.25 -2.7V1.53L4.92 3.16V6.07Q4.92 6.54 4.45 6.54Q0 5.69 -4.45 6.54Q-4.92 6.54 -4.92 6.07V3.16L-3.25 1.53V-2.7Q-3.25 -6.55 0 -9.11Z"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <circle cy="-2.95" r="1.2" fill="currentColor" />
-      <path d="M0.84 8.22A2.15 2.15 0 1 1 -0.84 8.22L0 10.2Z" fill="currentColor" />
+      <circle cy="-3.08" r="1.25" fill="currentColor" />
+      <path d="M0.86 8.34A2.12 2.12 0 1 1 -0.69 8.3L0.49 10.39Z" fill="currentColor" />
     </g>
   ),
 };
