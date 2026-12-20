@@ -174,6 +174,39 @@ describe.each(engines)("%s", (engine) => {
         ]);
       });
     }
+
+    // Where Slack's status icons sit on the pill, from the references (catalog/agents/
+    // task-card-statuses, plan, plan-error): the 12px sparkle 6.703px down at the pill's left edge,
+    // the 13px check and warning half a pixel higher and further left, overhanging the 12px slot.
+    // The references are Chromium's, so Chromium must match them exactly. Firefox and WebKit place
+    // `vertical-align: middle` by their own reading of Lato's x-height, which varies by platform
+    // (Firefox 0.236px higher; WebKit on Linux 0.25px lower), so they get 0.3px either way.
+    const top = 6.703;
+    const tolerance = engine === "chromium" ? 0.01 : 0.3;
+    const SPARKLE = [0, top, 12, 12];
+    const OVERHANG = [-0.5, top - 0.5, 13, 13];
+    for (const [name, pill, expected] of [
+      ["agents/task-card-statuses", ".sbk-task-card__pill", [SPARKLE, OVERHANG, OVERHANG]],
+      ["agents/plan", ".sbk-plan__pill", [SPARKLE]],
+      ["agents/plan-error", ".sbk-plan__pill", [SPARKLE]],
+    ] as const) {
+      it(`${name}: places each status icon where Slack's sits on the pill`, async () => {
+        const page = await harness.open(await fixture(`catalog/${name}`));
+        const icons = await page.locator(pill).evaluateAll((els) =>
+          els.map((el) => {
+            const p = el.getBoundingClientRect();
+            const icon = el.querySelector("[class$='pill-icon'] svg")!.getBoundingClientRect();
+            return [icon.x - p.x, icon.y - p.y, icon.width, icon.height];
+          }),
+        );
+        expect(icons.length).toBe(expected.length);
+        icons.forEach((box, i) =>
+          box.forEach((value, j) =>
+            expect(Math.abs(value - expected[i]![j]!)).toBeLessThanOrEqual(tolerance),
+          ),
+        );
+      });
+    }
   });
 
   describe("plan tasks", () => {

@@ -52,14 +52,22 @@
 
 /* A 12px slot, as in Slack: the 13px check and warning overhang it rather than push the title. */
 .sbk-plan__pill-icon {
+  position: relative;
+  top: -0.5px;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 12px;
-  /* Slack's `middle` lands here; ours sits 0.5px lower and grows the 22px line box. */
-  vertical-align: -2px;
+  height: 12px;
+  vertical-align: middle;
   margin: 0 8px 0 0;
   font-size: 13px;
   line-height: normal;
   text-indent: 0;
+}
+
+.sbk-plan__pill-icon > svg {
+  flex-shrink: 0;
 }
 
 .sbk-plan__pill-title {
