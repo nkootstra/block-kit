@@ -3454,6 +3454,335 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  describe("card slack icon drawings", () => {
+    // extra/fidelity/slack-icon/mixed shows each icon once, in this order.
+    const ORDER = ["rocket", "calendar", "bug", "lightbulb", "star", "warning"];
+    const opened = async () => harness.open(await fixture("extra/fidelity/slack-icon/mixed"));
+    const icon = (page: Page, name: string) =>
+      page.locator(".sbk-card__icon--slack svg").nth(ORDER.indexOf(name));
+    /** An icon's shapes, without strokes: their left, top, right and bottom inside its box. */
+    const extents = (page: Page, name: string) =>
+      icon(page, name).evaluate((svg) => {
+        const box = svg.getBoundingClientRect();
+        const corners = [
+          ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, rect, polygon"),
+        ].flatMap((shape) => {
+          const b = shape.getBBox();
+          const m = shape.getScreenCTM()!;
+          return [
+            [b.x, b.y],
+            [b.x + b.width, b.y],
+            [b.x, b.y + b.height],
+            [b.x + b.width, b.y + b.height],
+          ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+        });
+        const xs = corners.map((p) => p.x - box.x);
+        const ys = corners.map((p) => p.y - box.y);
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      });
+    /** Whether each point `[x, y]`, in the shape's own units, is inside the fill or stroke of an icon's `index`th shape. */
+    const inside = (
+      page: Page,
+      name: string,
+      index: number,
+      part: "fill" | "stroke",
+      points: number[][],
+    ) =>
+      icon(page, name).evaluate(
+        (svg, [index, part, points]) => {
+          const shape = svg.querySelectorAll<SVGGeometryElement>("path, circle, rect, polygon")[
+            index
+          ]!;
+          return points.map(([x, y]) =>
+            part === "fill"
+              ? shape.isPointInFill(new DOMPoint(x, y))
+              : shape.isPointInStroke(new DOMPoint(x, y)),
+          );
+        },
+        [index, part, points] as const,
+      );
+
+    // Our own drawings, tuned against Slack's pixels. These are each icon's shapes inside its
+    // 24px box, without strokes (for the tilted rocket, the corners of each shape's own box), so a
+    // shape that moves, grows, shrinks or goes fails.
+    const EXTENTS: [string, number[]][] = [
+      ["rocket", [0.837, -1.122, 25.062, 23.103]],
+      ["calendar", [3.84, 3.78, 20.16, 20.04]],
+      ["bug", [2.28, 2.376, 21.72, 21.036]],
+      ["lightbulb", [5.64, 2.156, 18.36, 21.96]],
+      ["star", [3.6, 3.6, 20.4, 20.268]],
+      ["warning", [2.312, 3.396, 21.689, 20.46]],
+    ];
+    for (const [name, expected] of EXTENTS) {
+      it(`draws the ${name} icon at its tuned size`, async () => {
+        const box = await extents(await opened(), name);
+        box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.02));
+      });
+    }
+
+    // The edges inside each outline, which the extents can't see. Each pair of points sits just
+    // inside and just outside one tuned edge: 0.07 units from a straight edge or a circle, and
+    // 0.15 from a curve or round join, whose hit-testing engines approximate. An edge that moves
+    // by more fails.
+    // Each entry is a shape's index, whether its fill or stroke is probed, and pairs of
+    // [x, y inside, x, y outside], in the shape's own units.
+    type Edges = [number, "fill" | "stroke", number[][]][];
+    const PROBES: Record<string, Edges> = {
+      rocket: [
+        [
+          0,
+          "stroke",
+          [
+            [2.52, 0, 2.38, 0],
+            [3.88, 0, 4.02, 0],
+            [0, 7.03, 0, 7.17],
+            [0, 5.67, 0, 5.53],
+            [5.63, 4.8, 5.77, 4.8],
+            [0, -9.7, 0, -10],
+          ],
+        ],
+        [1, "fill", [[0, -4.08, 0, -4.22]]],
+        [
+          2,
+          "fill",
+          [
+            [0, 12.28, 0, 12.42],
+            [1.2, 9.5, 0, 8.7],
+            [0, 10.3, 0, 10.1],
+          ],
+        ],
+      ],
+      calendar: [
+        [
+          0,
+          "stroke",
+          [
+            [2.52, 12, 2.38, 12],
+            [3.88, 12, 4.02, 12],
+            [17.48, 12, 17.62, 12],
+            [10, 2.47, 10, 2.33],
+            [10, 17.38, 10, 17.52],
+            [10, 16.02, 10, 15.88],
+            [3.2, 3.15, 2.99, 2.94],
+            [4.1, 4.05, 4.21, 4.16],
+          ],
+        ],
+        [
+          1,
+          "fill",
+          [
+            [10, 6.12, 10, 5.98],
+            [10, 7.38, 10, 7.52],
+          ],
+        ],
+        [
+          2,
+          "fill",
+          [
+            [9.44, 9.27, 9.3, 9.27],
+            [10, 8.71, 10, 8.57],
+            [10.56, 9.27, 10.7, 9.27],
+            [10, 9.83, 10, 9.97],
+          ],
+        ],
+        [
+          3,
+          "fill",
+          [
+            [12.67, 9.27, 12.53, 9.27],
+            [13.23, 8.71, 13.23, 8.57],
+            [13.79, 9.27, 13.93, 9.27],
+            [13.23, 9.83, 13.23, 9.97],
+          ],
+        ],
+        [
+          4,
+          "fill",
+          [
+            [6.21, 11.77, 6.07, 11.77],
+            [6.77, 11.21, 6.77, 11.07],
+            [7.33, 11.77, 7.47, 11.77],
+            [6.77, 12.33, 6.77, 12.47],
+          ],
+        ],
+        [
+          5,
+          "fill",
+          [
+            [9.44, 11.77, 9.3, 11.77],
+            [10, 11.21, 10, 11.07],
+            [10.56, 11.77, 10.7, 11.77],
+            [10, 12.33, 10, 12.47],
+          ],
+        ],
+        [
+          6,
+          "fill",
+          [
+            [12.67, 11.77, 12.53, 11.77],
+            [13.23, 11.21, 13.23, 11.07],
+            [13.79, 11.77, 13.93, 11.77],
+            [13.23, 12.33, 13.23, 12.47],
+          ],
+        ],
+        [
+          7,
+          "fill",
+          [
+            [6.21, 14.27, 6.07, 14.27],
+            [6.77, 13.71, 6.77, 13.57],
+            [7.33, 14.27, 7.47, 14.27],
+            [6.77, 14.83, 6.77, 14.97],
+          ],
+        ],
+        [
+          8,
+          "fill",
+          [
+            [9.44, 14.27, 9.3, 14.27],
+            [10, 13.71, 10, 13.57],
+            [10.56, 14.27, 10.7, 14.27],
+            [10, 14.83, 10, 14.97],
+          ],
+        ],
+        [
+          9,
+          "fill",
+          [
+            [12.67, 14.27, 12.53, 14.27],
+            [13.23, 13.71, 13.23, 13.57],
+            [13.79, 14.27, 13.93, 14.27],
+            [13.23, 14.83, 13.23, 14.97],
+          ],
+        ],
+      ],
+      bug: [
+        [
+          0,
+          "stroke",
+          [
+            [16.12, 11.17, 16.27, 11.17],
+            [14.82, 11.17, 14.68, 11.17],
+            [10, 17.3, 10, 17.44],
+            [10, 15.98, 10, 15.84],
+          ],
+        ],
+        [
+          1,
+          "fill",
+          [
+            [10, 3.41, 10, 3.27],
+            [10, 6.52, 10, 6.66],
+            [7.68, 5.5, 7.54, 5.5],
+            [12.32, 5.5, 12.46, 5.5],
+            [12.1, 3.63, 12.2, 3.53],
+          ],
+        ],
+        [
+          2,
+          "stroke",
+          [
+            [9.2, 2.1, 9.3, 2.01],
+            [7.47, 1.46, 7.26, 1.24],
+            [11.96, 3.22, 12.06, 3.31],
+            [12.53, 1.46, 12.74, 1.24],
+            [5.06, 6.95, 5.17, 6.87],
+            [3.07, 5.42, 2.9, 5.17],
+            [16.29, 7.84, 16.4, 7.92],
+            [16.93, 5.42, 17.1, 5.17],
+            [3.02, 10.8, 2.95, 10.68],
+            [1.28, 12.78, 1.02, 12.94],
+            [16.15, 12.17, 16.08, 12.29],
+            [18.72, 12.78, 18.98, 12.94],
+            [3.81, 15.86, 3.69, 15.78],
+            [3.33, 18.14, 3.17, 18.4],
+            [14.83, 16.71, 14.71, 16.79],
+            [16.67, 18.14, 16.83, 18.4],
+          ],
+        ],
+      ],
+      lightbulb: [
+        [
+          0,
+          "stroke",
+          [
+            [7.42, 14, 7.28, 14],
+            [8.68, 14, 8.82, 14],
+            [12.58, 14, 12.72, 14],
+            [10, 15.93, 10, 16.07],
+          ],
+        ],
+        [
+          1,
+          "stroke",
+          [
+            [10, 17.67, 10, 17.53],
+            [11.85, 18.3, 12.15, 18.3],
+          ],
+        ],
+      ],
+      star: [
+        [
+          0,
+          "stroke",
+          [
+            [10, 1.57, 10, 1.28],
+            [18.4, 7.77, 18.68, 7.68],
+            [15.48, 18.04, 15.65, 18.29],
+            [4.52, 18.04, 4.35, 18.29],
+            [1.6, 7.77, 1.32, 7.68],
+            [10, 15.76, 10, 15.96],
+            [13.05, 6.01, 13.17, 5.95],
+          ],
+        ],
+      ],
+      warning: [
+        [
+          0,
+          "stroke",
+          [
+            [10, 16.37, 10, 16.23],
+            [10, 17.73, 10, 17.87],
+            [10, 2.23, 10, 1.93],
+          ],
+        ],
+        [
+          1,
+          "fill",
+          [
+            [10, 6.77, 10, 6.63],
+            [10, 11.63, 10, 11.77],
+            [9.32, 9, 9.18, 9],
+          ],
+        ],
+        [
+          2,
+          "fill",
+          [
+            [10, 12.8, 10, 12.66],
+            [10, 14.6, 10, 14.74],
+          ],
+        ],
+      ],
+    };
+    for (const [name, parts] of Object.entries(PROBES)) {
+      it(`puts the ${name} icon's edges where they were tuned`, async () => {
+        const page = await opened();
+        for (const [index, part, pairs] of parts) {
+          const points = pairs.flatMap(([ix, iy, ox, oy]) => [
+            [ix!, iy!],
+            [ox!, oy!],
+          ]);
+          expect({ index, part, hits: await inside(page, name, index, part, points) }).toEqual({
+            index,
+            part,
+            hits: pairs.flatMap(() => [true, false]),
+          });
+        }
+      });
+    }
+  });
+
   describe("salesforce data field", () => {
     // extra/fidelity/rich-text-salesforce-data-field/default: Slack's pill is its 22.5px text line
     // plus 1px of padding above and below, so it stands 24.5px tall.
