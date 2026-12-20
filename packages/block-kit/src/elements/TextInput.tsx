@@ -58,7 +58,8 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   const { setValue, dispatch, surface } = useBlockKitConfig();
   // Slack's Builder uses a taller "medium" control (36px, more horizontal padding) for a modal
   // or Home tab form; the message-surface preview uses a smaller 28px control.
-  const sizeClass = surface === "message" ? "" : " sbk-text-input--medium";
+  const medium = surface !== "message";
+  const sizeClass = medium ? " sbk-text-input--medium" : "";
   const [value, setLocalValue] = useState(asString(element.initial_value) ?? "");
   // Slack counts only once the text has been edited: an untouched initial_value shows no count.
   const [edited, setEdited] = useState(false);
@@ -198,13 +199,14 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
       </>
     ) : null;
 
-  // Slack's Builder prefixes email/url inputs with a small leading glyph (envelope / link) inside
+  // Slack's Builder prefixes email/url inputs with a small leading icon (envelope / link) inside
   // the closed control, before the placeholder or value.
+  const iconClass = `sbk-text-input__icon${medium ? " sbk-text-input__icon--medium" : ""}`;
   const leadingIcon =
     element.type === "email_text_input" ? (
-      <EmailIcon className="sbk-text-input__icon" />
+      <EmailIcon className={iconClass} />
     ) : element.type === "url_text_input" ? (
-      <LinkGlyphIcon className="sbk-text-input__icon" />
+      <LinkGlyphIcon className={iconClass} />
     ) : null;
 
   if (element.multiline) {

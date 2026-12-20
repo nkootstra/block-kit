@@ -244,14 +244,26 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * An envelope: a rounded frame with a flap. Our own drawing, sized so that at 13px (a message's
+ * field) or 15px (a modal's) it covers the same pixels as Slack's envelope.
+ */
 export function EmailIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true" {...props}>
-      <rect x="2.5" y="5" width="15" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M3.2 5.8L10 11L16.8 5.8"
+    <svg viewBox="0 0 15 15" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <rect
+        x="0.21"
+        y="1.96"
+        width="12.98"
+        height="9.38"
+        rx="2.15"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.125"
+      />
+      <path
+        d="M3.45 4.55L6.95 7.55L10.65 4.55"
+        stroke="currentColor"
+        strokeWidth="1.05"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -259,22 +271,17 @@ export function EmailIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * A chain link: two overlapping rounded links on a diagonal. Our own drawing, sized like
+ * `EmailIcon` to cover the same pixels as Slack's link.
+ */
 export function LinkGlyphIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true" {...props}>
-      <path d="M8.5 11.5L11.5 8.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path
-        d="M9.5 6.5L11 5C12.4 3.6 14.6 3.6 16 5V5C17.4 6.4 17.4 8.6 16 10L14.5 11.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M10.5 13.5L9 15C7.6 16.4 5.4 16.4 4 15V15C2.6 13.6 2.6 11.4 4 10L5.5 8.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
+    <svg viewBox="0 0 15 15" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g transform="rotate(-45 7 7)" stroke="currentColor">
+        <rect x="0.95" y="4.3" width="7.2" height="4.7" rx="2" />
+        <rect x="6.5" y="4.3" width="7.2" height="4.7" rx="2" />
+      </g>
     </svg>
   );
 }
