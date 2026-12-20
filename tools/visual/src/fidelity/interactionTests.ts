@@ -42,6 +42,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["plan", "task_card"], states: ["hover", "focus-visible"], facts: ["styles"] },
   ],
   "plan tasks": [{ components: ["plan"], states: ["focus-visible"], facts: ["styles"] }],
+  "status icon colors": [
+    { components: ["plan", "task_card"], states: ["default"], facts: ["styles"], themes: BOTH },
+  ],
   checkboxes: [
     {
       components: ["checkboxes"],

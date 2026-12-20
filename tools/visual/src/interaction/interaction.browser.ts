@@ -209,6 +209,42 @@ describe.each(engines)("%s", (engine) => {
     }
   });
 
+  describe("status icon colors", () => {
+    // Slack paints a failed task's warning in its secondary content color, like the check, on a
+    // task card's pill (catalog/agents/task-card-statuses) and on the plan's timeline
+    // (catalog/agents/plan-error@expanded): no red.
+    for (const [theme, gray] of [
+      ["light", "rgb(69, 68, 71)"],
+      ["dark", "rgb(185, 186, 189)"],
+    ] as const) {
+      it(`paints the warning gray, like the check, on a task card in ${theme}`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/agents/task-card-statuses")),
+          theme,
+        });
+        const color = (selector: string) =>
+          page
+            .locator(selector)
+            .first()
+            .evaluate((el) => getComputedStyle(el).color);
+        expect([
+          await color(".sbk-status-icon--error"),
+          await color(".sbk-status-icon--complete"),
+        ]).toEqual([gray, gray]);
+      });
+
+      it(`paints the warning gray on the plan's timeline in ${theme}`, async () => {
+        const page = await harness.open({ ...(await fixture("catalog/agents/plan-error")), theme });
+        await page.click(".sbk-plan__pill");
+        await settle(page);
+        const color = await page
+          .locator(".sbk-plan__task-icon .sbk-status-icon--error")
+          .evaluate((el) => getComputedStyle(el).color);
+        expect(color).toBe(gray);
+      });
+    }
+  });
+
   describe("plan tasks", () => {
     // catalog/agents/plan@expanded: Slack's toggle is its title's full 22.5px line, and the first
     // task starts right below it.
