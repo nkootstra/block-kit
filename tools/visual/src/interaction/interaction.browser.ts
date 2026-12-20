@@ -509,7 +509,8 @@ describe.each(engines)("%s", (engine) => {
     }
 
     // Geometry alone can't see an icon drawn with no paint. Each level's shapes paint their fill or
-    // stroke in the icon's color, and that color is the level's own, opaque, so none goes missing.
+    // stroke in the icon's color, and that color is the level's own. The paint, the shape and every
+    // group above it are fully opaque and visible, so none goes missing.
     for (const level of ["default", "info", "warning", "error", "success"]) {
       it(`paints the ${level} icon in its level's color`, async () => {
         const page = await opened();
@@ -525,6 +526,9 @@ describe.each(engines)("%s", (engine) => {
             probe.remove();
             const shapes = [...svg.querySelectorAll("path, circle, rect")].map((shape) => {
               const style = getComputedStyle(shape);
+              // A shape shows through the paint it uses (its stroke if it has one, else its fill),
+              // and that paint's own opacity has to be 1 as well.
+              const stroked = style.stroke !== "none";
               // Opacity multiplies down the tree, so every element from the shape up to the svg
               // has to be opaque for the shape to show.
               let opacity = 1;
@@ -536,7 +540,8 @@ describe.each(engines)("%s", (engine) => {
                 opacity *= Number(getComputedStyle(el).opacity);
               }
               return {
-                paint: style.stroke !== "none" ? style.stroke : style.fill,
+                paint: stroked ? style.stroke : style.fill,
+                paintOpacity: Number(stroked ? style.strokeOpacity : style.fillOpacity),
                 visibility: style.visibility,
                 opacity,
               };
@@ -547,7 +552,12 @@ describe.each(engines)("%s", (engine) => {
         expect(paint.color).toMatch(/^rgb\(/);
         expect(paint.shapes.length).toBeGreaterThan(0);
         for (const shape of paint.shapes) {
-          expect(shape).toEqual({ paint: paint.color, visibility: "visible", opacity: 1 });
+          expect(shape).toEqual({
+            paint: paint.color,
+            paintOpacity: 1,
+            visibility: "visible",
+            opacity: 1,
+          });
         }
       });
     }
