@@ -8,15 +8,14 @@ const LEVELS = new Set<AlertLevel>(["default", "info", "warning", "error", "succ
 
 // The info, warning and success icons are our own drawings (20×20, `currentColor`), built from
 // simple shapes and tuned by comparing their pixels with Slack's `c-alert__icon` in the reference
-// snapshots (`extra/modal/alert`). They share the check and exclamation of the plan and task card
-// status icons. The default level's icon is still Slack's logo, copied from the Builder, until we
-// decide how to replace it.
+// snapshots (`extra/modal/alert`). The default level's icon is still Slack's logo, copied from the
+// Builder, until we decide how to replace it.
 const RING = <circle cx="10" cy="10" r="8.2" stroke="currentColor" strokeWidth="1.55" />;
 
 const WARNING_TRIANGLE = (
   <>
     <path
-      d="M11.89 4.27L17.32 13.38Q19.45 16.95 15.2 16.95H4.8Q0.55 16.95 2.68 13.38L8.11 4.27Q10 1.1 11.89 4.27Z"
+      d="M11.89 4.3L17.32 13.38Q19.45 16.95 15.25 16.95H4.75Q0.55 16.95 2.68 13.38L8.11 4.3Q10 1.5 11.89 4.3Z"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinejoin="round"
@@ -46,7 +45,7 @@ const ICONS: Record<AlertLevel, ReactNode> = {
     <>
       {RING}
       <path
-        d="M6.75 10.5L8.9 12.35L13.1 7.1"
+        d="M6.75 10.5L8.9 12.41L13.1 7.1"
         stroke="currentColor"
         strokeWidth="1.65"
         strokeLinecap="round"

@@ -497,13 +497,57 @@ describe.each(engines)("%s", (engine) => {
     // that moves, grows, shrinks or goes fails.
     for (const [level, expected] of [
       ["info", [1.8, 1.8, 18.2, 18.2]],
-      ["warning", [1.97, 2.685, 18.03, 16.95]],
-      ["error", [1.97, 2.685, 18.03, 16.95]],
+      ["warning", [1.963, 2.9, 18.037, 16.95]],
+      ["error", [1.963, 2.9, 18.037, 16.95]],
       ["success", [1.8, 1.8, 18.2, 18.2]],
     ] as const) {
       it(`draws the ${level} icon at its tuned size`, async () => {
         const box = await extents(await opened(), level);
         box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
+      });
+    }
+
+    // Geometry alone can't see an icon drawn with no paint. Each level's shapes paint their fill or
+    // stroke in the icon's color, and that color is the level's own, opaque, so none goes missing.
+    for (const level of ["info", "warning", "error", "success"]) {
+      it(`paints the ${level} icon in its level's color`, async () => {
+        const page = await opened();
+        const paint = await page
+          .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+          .first()
+          .evaluate((svg, level) => {
+            const color = getComputedStyle(svg).color;
+            const probe = document.createElement("span");
+            probe.style.color = `var(--sbk-alert-${level}-icon)`;
+            svg.parentElement!.append(probe);
+            const token = getComputedStyle(probe).color;
+            probe.remove();
+            const shapes = [...svg.querySelectorAll("path, circle, rect")].map((shape) => {
+              const style = getComputedStyle(shape);
+              // Opacity multiplies down the tree, so every element from the shape up to the svg
+              // has to be opaque for the shape to show.
+              let opacity = 1;
+              for (
+                let el: Element | null = shape;
+                el && el !== svg.parentElement;
+                el = el.parentElement
+              ) {
+                opacity *= Number(getComputedStyle(el).opacity);
+              }
+              return {
+                paint: style.stroke !== "none" ? style.stroke : style.fill,
+                visibility: style.visibility,
+                opacity,
+              };
+            });
+            return { color, token, shapes };
+          }, level);
+        expect(paint.color).toBe(paint.token);
+        expect(paint.color).toMatch(/^rgb\(/);
+        expect(paint.shapes.length).toBeGreaterThan(0);
+        for (const shape of paint.shapes) {
+          expect(shape).toEqual({ paint: paint.color, visibility: "visible", opacity: 1 });
+        }
       });
     }
 
@@ -521,7 +565,7 @@ describe.each(engines)("%s", (engine) => {
       ];
       expect(await inside(page, "info", 0, "stroke", ring)).toEqual([false, true, true, false]);
       expect(await inside(page, "success", 0, "stroke", ring)).toEqual([false, true, true, false]);
-      // The info dot's middle and top edge, then the bar's top, bottom and left edges.
+      // The info dot's middle and top edge, then the bar's top, bottom, left and right edges.
       expect(
         await inside(page, "info", 1, "fill", [
           [10, 6.05],
@@ -537,50 +581,58 @@ describe.each(engines)("%s", (engine) => {
           [10, 15.02],
           [9.32, 12],
           [9.18, 12],
+          [10.68, 12],
+          [10.82, 12],
         ]),
-      ).toEqual([true, false, true, false, true, false]);
+      ).toEqual([true, false, true, false, true, false, true, false]);
     });
 
-    it("strokes the warning's triangle and draws its exclamation where they were tuned", async () => {
-      const page = await opened();
-      // The base's inner and outer edge, then under and over the rounded apex.
-      expect(
-        await inside(page, "warning", 0, "stroke", [
-          [10, 16.27],
-          [10, 16.13],
-          [10, 17.63],
-          [10, 17.77],
-          [10, 2.05],
-          [10, 1.8],
-        ]),
-      ).toEqual([true, false, true, false, true, false]);
-      // The bar's top and bottom edges, then the dot's middle, top and bottom edges.
-      expect(
-        await inside(page, "warning", 1, "fill", [
-          [10, 6.87],
-          [10, 6.73],
-          [10, 11.63],
-          [10, 11.77],
-        ]),
-      ).toEqual([true, false, true, false]);
-      expect(
-        await inside(page, "warning", 2, "fill", [
-          [10, 13.7],
-          [10, 12.8],
-          [10, 12.66],
-          [10, 14.6],
-          [10, 14.74],
-        ]),
-      ).toEqual([true, true, false, true, false]);
-    });
+    // The error level draws the warning's triangle, so both are probed.
+    for (const level of ["warning", "error"]) {
+      it(`strokes the ${level} triangle and draws its exclamation where they were tuned`, async () => {
+        const page = await opened();
+        // The base's inner and outer edge, then the rounded apex's outer and inner edge.
+        expect(
+          await inside(page, level, 0, "stroke", [
+            [10, 16.27],
+            [10, 16.13],
+            [10, 17.63],
+            [10, 17.77],
+            [10, 2.3],
+            [10, 2],
+            [10, 3.5],
+            [10, 3.8],
+          ]),
+        ).toEqual([true, false, true, false, true, false, true, false]);
+        // The bar's top and bottom edges, then the dot's middle, top and bottom edges.
+        expect(
+          await inside(page, level, 1, "fill", [
+            [10, 6.87],
+            [10, 6.73],
+            [10, 11.63],
+            [10, 11.77],
+          ]),
+        ).toEqual([true, false, true, false]);
+        expect(
+          await inside(page, level, 2, "fill", [
+            [10, 13.7],
+            [10, 12.8],
+            [10, 12.66],
+            [10, 14.6],
+            [10, 14.74],
+          ]),
+        ).toEqual([true, true, false, true, false]);
+      });
+    }
 
     it("puts the success check's corner and round ends where they were tuned", async () => {
       const page = await opened();
-      // Either side of the stroke's edge below the corner, then of each round end along its arm.
+      // Either side of the stroke's edge below the corner (0.035 units, so the corner can't drift
+      // back to where it left a pixel wrong), then of each round end along its arm.
       expect(
         await inside(page, "success", 1, "stroke", [
-          [8.9, 13.1],
-          [8.9, 13.25],
+          [8.9, 13.2],
+          [8.9, 13.27],
           [6.2, 10.03],
           [6.05, 9.9],
           [13.55, 6.53],
