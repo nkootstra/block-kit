@@ -6135,6 +6135,134 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
+    // Slack centers its envelope and link icons in a 24px box 4px into the field: 13px in a
+    // message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px one
+    // (`contexts/email_text_input/modal-input`). Ours sits 1px and 0.5px lower than Slack's glyph
+    // box, where a snapped SVG paints the pixel rows Slack's glyph does. `INK` is the left, top,
+    // right and bottom of the drawing's shapes relative to the field, as tuned against Slack's
+    // pixels, so a shape that moves, shrinks, turns or flips inside the box fails too.
+    const ICONS = {
+      "a message": { mount: inMessage, box: [9.5, 8.5, 13, 13] },
+      "a modal": { mount: inModal, box: [8.5, 11, 15, 15] },
+    } as const;
+    const INK = {
+      "a message": {
+        email_text_input: [10.17, 9.98, 20.92, 18.32],
+        url_text_input: [10.2, 8.81, 20.9, 19.5],
+      },
+      "a modal": {
+        email_text_input: [9.28, 12.71, 21.68, 22.33],
+        url_text_input: [9.31, 11.35, 21.65, 23.69],
+      },
+    } as const;
+    for (const where of ["a message", "a modal"] as const) {
+      const { mount, box } = ICONS[where];
+      for (const type of ["email_text_input", "url_text_input"] as const) {
+        it(`places a ${type}'s icon where Slack puts it, in ${where}`, async () => {
+          const page = await harness.open(mount({ type, action_id: "f" }));
+          const icon = await page.evaluate(() => {
+            const field = document.querySelector(".sbk-text-input")!.getBoundingClientRect();
+            const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+            const r = svg.getBoundingClientRect();
+            // Each shape's outline (without its stroke, which engines measure differently) taken
+            // through its transforms to the screen.
+            const corners = [...svg.querySelectorAll<SVGGraphicsElement>("rect, path")].flatMap(
+              (shape) => {
+                const b = shape.getBBox();
+                const m = shape.getScreenCTM()!;
+                return [
+                  [b.x, b.y],
+                  [b.x + b.width, b.y],
+                  [b.x, b.y + b.height],
+                  [b.x + b.width, b.y + b.height],
+                ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+              },
+            );
+            const xs = corners.map((p) => p.x - field.x);
+            const ys = corners.map((p) => p.y - field.y);
+            return {
+              box: [r.x - field.x, r.y - field.y, r.width, r.height],
+              ink: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+            };
+          });
+          expect(icon.box).toEqual([...box]);
+          icon.ink.forEach((v, i) => expect(Math.abs(v - INK[where][type][i]!)).toBeLessThan(0.01));
+        });
+      }
+    }
+
+    // The parts' strokes, corners and color, which the extents above don't see: the envelope's
+    // frame and flap, and the link's two loops, in Slack's secondary content color.
+    it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
+      const parts = async (type: string) => {
+        const page = await harness.open(inModal({ type, action_id: "f" }));
+        return page.evaluate(() => {
+          const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+          return {
+            color: getComputedStyle(svg).color,
+            shapes: [...svg.querySelectorAll<SVGGraphicsElement>("rect, path")].map((shape) => [
+              shape.tagName,
+              getComputedStyle(shape).strokeWidth,
+              shape instanceof SVGRectElement
+                ? Math.round(shape.rx.baseVal.value * 1000) / 1000
+                : null,
+            ]),
+          };
+        });
+      };
+      expect(await parts("email_text_input")).toEqual({
+        color: "rgb(69, 68, 71)",
+        shapes: [
+          ["rect", "1.1px", 1.95],
+          ["path", "1.065px", null],
+        ],
+      });
+      expect(await parts("url_text_input")).toEqual({
+        color: "rgb(69, 68, 71)",
+        shapes: [
+          ["rect", "1px", 2],
+          ["rect", "1px", 2],
+        ],
+      });
+    });
+
+    /** The red channel of each screenshot pixel `[x, y]` of the field's icon. */
+    const iconPixels = async (page: Page, points: [number, number][]) => {
+      const { PNG } = await import("pngjs");
+      const png = PNG.sync.read(await page.locator(".sbk-text-input__icon").screenshot());
+      return points.map(([x, y]) => png.data[(y * png.width + x) * 4]!);
+    };
+
+    // The icons are outlines: their strokes paint and the space they enclose shows the field. At
+    // 15px on a modal the icon's screenshot is 16px square and starts a pixel above and left of
+    // its drawing.
+    it("paints the envelope's frame and flap and leaves the rest of it clear, in a modal", async () => {
+      const page = await harness.open(inModal({ type: "email_text_input", action_id: "f" }));
+      // The frame's left side and the flap's point, then inside the frame above and below the flap.
+      const [frame, flap, above, below] = await iconPixels(page, [
+        [1, 6],
+        [7, 8],
+        [3, 9],
+        [7, 10],
+      ]);
+      expect([frame, flap].every((c) => c! < 130)).toBe(true);
+      expect([above, below].every((c) => c! > 250)).toBe(true);
+    });
+
+    it("paints the link's two loops and leaves their middles clear, in a modal", async () => {
+      const page = await harness.open(inModal({ type: "url_text_input", action_id: "f" }));
+      // Each loop's outer edge and where they cross, then the middle of each loop.
+      const [upper, lower, crossing, upperHole, lowerHole] = await iconPixels(page, [
+        [13, 4],
+        [2, 10],
+        [7, 8],
+        [10, 4],
+        [4, 10],
+      ]);
+      expect([upper, lower, crossing].every((c) => c! < 130)).toBe(true);
+      expect([upperHole, lowerHole].every((c) => c! > 250)).toBe(true);
+    });
+
     /** How far in from the control's outer right edge the select's text has to stop. */
     const textInset = (page: Page) =>
       page.evaluate(() => {
