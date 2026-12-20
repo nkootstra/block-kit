@@ -108,7 +108,7 @@ describe("<TaskCard>", () => {
     expect(screen.getByRole("button", { description: "pending" })).toBeTruthy();
   });
 
-  it("shows Slack's sparkle and shimmers the title while the task is in progress", () => {
+  it("shows the sparkle and shimmers the title while the task is in progress", () => {
     const { container } = render(
       <TaskCard block={asTaskCardBlock(block)} blockId="b1" index={0} />,
     );

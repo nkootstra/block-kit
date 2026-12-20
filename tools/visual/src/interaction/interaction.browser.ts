@@ -285,12 +285,12 @@ describe.each(engines)("%s", (engine) => {
     // task-card-statuses, plan-error@expanded). These are each one's shapes inside its box, without
     // strokes, so a shape that moves, grows, shrinks or goes fails.
     const SHAPES = [
-      ["the sparkle", ".sbk-status-icon--sparkle svg", [0.24, 0.69, 11.34, 11.28]],
+      ["the sparkle", ".sbk-status-icon--sparkle svg", [0.24, 0.66, 11.4, 11.4]],
       ["the check", ".sbk-status-icon--complete", [1.17, 1.17, 11.83, 11.83]],
       ["the warning", ".sbk-status-icon--error", [0.7, 1.37, 12.3, 11.6]],
     ] as const;
     for (const [what, selector, expected] of SHAPES) {
-      it(`draws ${what} on a task card's pill to Slack's size`, async () => {
+      it(`draws ${what} on a task card's pill at its tuned size`, async () => {
         const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
         const [box] = await extents(page, selector);
         box!.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
@@ -298,7 +298,7 @@ describe.each(engines)("%s", (engine) => {
     }
 
     // The timeline's warning sits in a 12px slot, which narrows it to 12px.
-    it("draws the plan timeline's dots and warning to Slack's size", async () => {
+    it("draws the plan timeline's dots and warning at their tuned size", async () => {
       const page = await expanded();
       const dots = await extents(page, ".sbk-status-icon--dot");
       const [warning] = await extents(page, ".sbk-plan__task-icon .sbk-status-icon--error");
@@ -307,6 +307,80 @@ describe.each(engines)("%s", (engine) => {
       expect(dots.length).toBe(2);
       for (const dot of dots) near(dot, [0.25, 0.25, 4.75, 4.75]);
       near(warning!, [0.64, 1.76, 11.36, 11.21]);
+    });
+
+    /** Whether each point `[x, y]`, in the icon's 20-unit grid, is inside the shape's fill or stroke. */
+    const inside = (page: Page, selector: string, part: "fill" | "stroke", points: number[][]) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate(
+          (shape: SVGGeometryElement, [part, points]) =>
+            points.map(([x, y]) =>
+              part === "fill"
+                ? shape.isPointInFill(new DOMPoint(x, y))
+                : shape.isPointInStroke(new DOMPoint(x, y)),
+            ),
+          [part, points] as const,
+        );
+
+    // The edges inside each outline, which the extents above can't see: a point just inside and
+    // one just outside each tuned edge, so a part that moves, grows, fattens or changes its line
+    // caps fails.
+    it("puts the sparkle's flanks where they were tuned", async () => {
+      const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
+      // The big star's upper-right flank, then each small star's, on the diagonal from its middle.
+      expect(
+        await inside(page, ".sbk-status-icon--sparkle svg path", "fill", [
+          [9.5, 7.4],
+          [10.1, 6.8],
+          [16.7, 3.4],
+          [17.1, 3],
+          [16.7, 15.3],
+          [17.1, 14.9],
+        ]),
+      ).toEqual([true, false, true, false, true, false]);
+    });
+
+    it("puts the check's ring edges, mark corner and round ends where they were tuned", async () => {
+      const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
+      // The ring's inner and outer edge on the right.
+      expect(
+        await inside(page, ".sbk-status-icon--complete circle", "stroke", [
+          [17.3, 10],
+          [17.6, 10],
+          [18.9, 10],
+          [19.1, 10],
+        ]),
+      ).toEqual([false, true, true, false]);
+      // Below the mark's corner, then past each end along its arm: round caps reach 0.6 out.
+      expect(
+        await inside(page, ".sbk-status-icon--complete path", "stroke", [
+          [8.9, 13],
+          [8.9, 13.3],
+          [6.3, 10.11],
+          [5.99, 9.85],
+          [13.475, 6.631],
+          [13.725, 6.319],
+        ]),
+      ).toEqual([true, false, true, false, true, false]);
+    });
+
+    it("cuts the warning's exclamation bar and dot out where they were tuned", async () => {
+      const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
+      // The bar's middle, left, right, top and bottom edges, then the dot's middle, top and bottom.
+      expect(
+        await inside(page, ".sbk-status-icon--error path", "fill", [
+          [10, 9],
+          [9.1, 9],
+          [10.9, 9],
+          [10, 6.6],
+          [10, 11.9],
+          [10, 13.7],
+          [10, 12.6],
+          [10, 14.8],
+        ]),
+      ).toEqual([false, true, true, true, true, false, true, true]);
     });
 
     // Where each icon paints and where it leaves the background showing, in Chromium, which the

@@ -1,8 +1,9 @@
 import { own } from "../payloadValues";
 
 /**
- * Status icons shared by the plan/task_card blocks. Each is our own drawing, built from simple shapes
- * and tuned by comparing its pixels with Slack's in the reference snapshots; none copies Slack's.
+ * Status icons shared by the plan/task_card blocks. The sparkle, check, warning and dot are our own
+ * drawings, built from simple shapes and tuned by comparing their pixels with Slack's in the
+ * reference snapshots; none copies Slack's. The spinner below follows the markup of Slack's.
  */
 export type TaskStatus = "complete" | "in_progress" | "pending" | "error" | string;
 
@@ -47,7 +48,7 @@ export function CheckCircleIcon({ size = 13 }: { size?: number }) {
     >
       <circle cx="10" cy="10" r="8.2" stroke="currentColor" strokeWidth="1.55" />
       <path
-        d="M6.7 10.5L8.9 12.35L13.1 7.1"
+        d="M6.75 10.5L8.9 12.35L13.1 7.1"
         stroke="currentColor"
         strokeWidth="1.65"
         strokeLinecap="round"
@@ -70,9 +71,7 @@ export function SparkleIcon({ size = 12 }: { size?: number }) {
       aria-hidden="true"
     >
       <svg viewBox="0 0 20 20" width={size} height={size} fill="currentColor">
-        <path
-          d={`${star(7.5, 9.4, 7.1, 1.05)}${star(15.95, 4.1, 2.95, 0.3)}${star(15.95, 15.85, 2.95, 0.3)}`}
-        />
+        <path d={`${star(7.5, 9.4, 7.1, 1.05)}${star(16, 4.1, 3, 0.3)}${star(16, 16, 3, 0.3)}`} />
       </svg>
     </span>
   );

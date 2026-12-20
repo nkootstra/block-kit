@@ -242,7 +242,7 @@ describe("<Plan>", () => {
     expect(done.container.querySelector(".sbk-plan__pill-title--running")).toBeNull();
   });
 
-  it("marks only the running step on the timeline with Slack's sparkle", () => {
+  it("marks only the running step on the timeline with the sparkle", () => {
     const { container } = render(
       <Plan block={planOf("complete", "in_progress", "pending")} blockId="b1" index={0} />,
     );
