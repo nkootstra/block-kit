@@ -77,6 +77,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: DIRECTORY, states: ["open"], facts: ["styles"], themes: BOTH },
     { components: DIRECTORY, states: ["many-items"], facts: ["behaviour"] },
   ],
+  "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "quote bars": [
     {
       components: ["rich_text.rich_text_quote"],

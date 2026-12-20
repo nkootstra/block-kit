@@ -125,9 +125,9 @@ export interface DirectoryUser {
   /** A bot user, left out of a conversations select whose `filter` sets `exclude_bot_users`. */
   bot?: boolean;
   /**
-   * Slack's presence icon after the name: `"active"` a filled dot, `"away"` a gray ring, and
-   * `"snoozed"` or `"away_snoozed"` the same with notifications snoozed. `"slackbot"` is Slackbot's
-   * heart.
+   * The presence icon after the name, drawn as Slack's: `"active"` a filled dot, `"away"` a gray
+   * ring, and `"snoozed"` or `"away_snoozed"` the same with notifications snoozed. `"slackbot"` is
+   * Slackbot's heart. The icons are our own drawings, not copies of Slack's.
    */
   presence?: "active" | "away" | "snoozed" | "away_snoozed" | "slackbot";
 }
