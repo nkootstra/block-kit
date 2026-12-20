@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type Resolvers } from "../context";
 import { ImageElement } from "../elements/ImageElement";
 import { Image } from "./Image";
+import { Video } from "./Video";
 
 afterEach(cleanup);
 
@@ -222,5 +223,116 @@ describe("<Image>", () => {
         "https://files.example/taco.jpg",
       );
     });
+  });
+});
+
+// Our own caret drawing, tuned against Slack's pixels (the browser tests in tools/visual, "image
+// caret drawings", pin its edges and paint; the visual comparison checks it against Slack's
+// screenshots).
+describe("<Image> caret drawing", () => {
+  const block = { type: "image", image_url: "https://example.com/a.png", alt_text: "tacos" };
+  const caret = (hidden: boolean) => {
+    const { container } = render(<Image block={block as never} blockId="b1" index={0} />);
+    if (hidden) fireEvent.click(screen.getByRole("button", { name: "Image preview" }));
+    return container.querySelector(".sbk-image__caret") as SVGSVGElement;
+  };
+  /** A path's corners, from absolute M, L, H and V commands. */
+  const corners = (d: string) => {
+    const points: number[][] = [];
+    for (const [, cmd, args] of d.matchAll(/([MLHVZ])([^MLHVZ]*)/g)) {
+      const n = args!
+        .trim()
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map(Number);
+      const last = points.at(-1) ?? [0, 0];
+      if (cmd === "M" || cmd === "L") points.push([n[0]!, n[1]!]);
+      else if (cmd === "H") points.push([n[0]!, last[1]!]);
+      else if (cmd === "V") points.push([last[0]!, n[0]!]);
+    }
+    return points;
+  };
+  const cornersOf = (svg: SVGSVGElement) => corners(svg.querySelector("path")!.getAttribute("d")!);
+
+  it.each([
+    ["shown", false],
+    ["hidden", true],
+  ])(
+    "draws the caret for an image %s as one triangle, filled and stroked with round joins",
+    (_n, hidden) => {
+      const svg = caret(hidden);
+      const shapes = [...svg.querySelectorAll("path, circle, rect, polygon")];
+      const path = shapes[0]!;
+      expect({
+        viewBox: svg.getAttribute("viewBox"),
+        hidden: svg.getAttribute("aria-hidden"),
+        shapes: shapes.map((s) => s.tagName.toLowerCase()),
+        corners: cornersOf(svg).length,
+        closed: path.getAttribute("d")!.endsWith("Z"),
+        fill: path.getAttribute("fill"),
+        stroke: path.getAttribute("stroke"),
+        width: path.getAttribute("stroke-width"),
+        join: path.getAttribute("stroke-linejoin"),
+      }).toEqual({
+        viewBox: "0 0 20 20",
+        hidden: "true",
+        shapes: ["path"],
+        corners: 3,
+        closed: true,
+        fill: "currentColor",
+        stroke: "currentColor",
+        width: "1.78",
+        join: "round",
+      });
+    },
+  );
+
+  it("points the caret down while the image shows, its base level and centered on the box", () => {
+    const [left, right, tip] = cornersOf(caret(false));
+    expect(left![1]).toBe(right![1]);
+    expect(tip![1]! - left![1]!).toBeGreaterThan(3);
+    expect(tip![0]).toBe(10);
+    expect(left![0]! + right![0]!).toBeCloseTo(20, 5);
+  });
+
+  // Slack draws an image's and a video's title caret from the same icon at the same size, so both
+  // blocks draw it from the same triangle and paint.
+  it("draws the shown image's caret as the video title's caret", () => {
+    const paint = (svg: SVGSVGElement) => {
+      const path = svg.querySelector("path")!;
+      return ["d", "fill", "stroke", "stroke-width", "stroke-linejoin"].map((name) => [
+        name,
+        path.getAttribute(name),
+      ]);
+    };
+    const image = paint(caret(false));
+    cleanup();
+    const { container } = render(
+      <Video
+        block={
+          {
+            type: "video",
+            title: { type: "plain_text", text: "Clip" },
+            video_url: "https://example.com/v",
+            thumbnail_url: "https://example.com/t.png",
+            alt_text: "Clip",
+          } as never
+        }
+        blockId="b1"
+        index={0}
+      />,
+    );
+    const video = container.querySelector(".sbk-video__expand svg") as SVGSVGElement;
+    expect(image).toEqual(paint(video));
+    expect(image.every(([, value]) => value !== null)).toBe(true);
+  });
+
+  it("draws the hidden image's caret as the shown one turned a quarter, to point right", () => {
+    const down = cornersOf(caret(false));
+    cleanup();
+    // A quarter turn about the box's center, from pointing down to pointing right.
+    const turned = down.map(([x, y]) => [+y!.toFixed(3), +(20 - x!).toFixed(3)]);
+    const right = cornersOf(caret(true));
+    expect(right.map((p) => p.join(",")).sort()).toEqual(turned.map((p) => p.join(",")).sort());
   });
 });

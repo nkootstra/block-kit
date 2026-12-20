@@ -8,7 +8,7 @@
 // CI can run each in its own job.
 import { afterAll, afterEach, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { join } from "node:path";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { reveal } from "../probes";
 import {
   createHarness,
@@ -2331,6 +2331,118 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  // Video and image icons: triangles of our own, tuned against Slack's pixels, each filled and
+  // stroked in its text color so the stroke's round joins round its corners. These read one
+  // where it shows on the page.
+  type TriangleEdges = [number, "fill" | "stroke", number[][]][];
+  /** A triangle's corners in its 20-unit box (without the stroke), stroke width and page size. */
+  const drawnTriangle = (svg: Locator) =>
+    svg.evaluate((el) => {
+      const path = el.querySelector("path")!;
+      const b = path.getBBox();
+      const box = el.getBoundingClientRect();
+      return {
+        box: [b.x, b.y, b.x + b.width, b.y + b.height],
+        stroke: getComputedStyle(path).strokeWidth,
+        size: [box.width, box.height],
+        shapes: el.querySelectorAll("path, circle, rect, polygon").length,
+      };
+    });
+  const expectDrawn = async (
+    svg: Locator,
+    expected: { box: number[]; stroke: string; size: number[] },
+  ) => {
+    const drawn = await drawnTriangle(svg);
+    drawn.box.forEach((v, i) => expect(Math.abs(v - expected.box[i]!)).toBeLessThan(0.02));
+    expect({ stroke: drawn.stroke, size: drawn.size, shapes: drawn.shapes }).toEqual({
+      stroke: expected.stroke,
+      size: expected.size,
+      shapes: 1,
+    });
+  };
+  // The edges the corners can't see. Each pair of points sits just inside and just outside one
+  // tuned edge, in the icon's own units: the fill's edges 0.07 inside and outside each side, and
+  // the stroke's 0.07 from either side of each side and 0.15 from each round join, whose
+  // hit-testing engines approximate. Pairs are [x, y inside, x, y outside].
+  const expectEdges = async (svg: Locator, edges: TriangleEdges) => {
+    for (const [index, part, pairs] of edges) {
+      const hits = await svg.evaluate(
+        (el, [index, part, pairs]) => {
+          const shape = el.querySelectorAll<SVGGeometryElement>("path")[index]!;
+          return pairs.map(([ix, iy, ox, oy]) => {
+            const hit = (x: number, y: number) =>
+              part === "fill"
+                ? shape.isPointInFill(new DOMPoint(x, y))
+                : shape.isPointInStroke(new DOMPoint(x, y));
+            return [hit(ix!, iy!), hit(ox!, oy!)];
+          });
+        },
+        [index, part, pairs] as const,
+      );
+      expect({ part, hits }).toEqual({ part, hits: pairs.map(() => [true, false]) });
+    }
+  };
+  // Geometry can't see paint. The triangle fills and strokes in the icon's text color at full
+  // opacity, with round joins, and every element from it up to the svg is opaque and visible.
+  const expectPaint = async (svg: Locator, color: string) => {
+    const paint = await svg.evaluate((el) => {
+      const path = el.querySelector("path")!;
+      const style = getComputedStyle(path);
+      let opacity = 1;
+      for (let e: Element | null = path; e && e !== el.parentElement; e = e.parentElement) {
+        opacity *= Number(getComputedStyle(e).opacity);
+      }
+      return {
+        color: getComputedStyle(el).color,
+        fill: [style.fill, Number(style.fillOpacity)],
+        stroke: [style.stroke, Number(style.strokeOpacity)],
+        join: style.strokeLinejoin,
+        visibility: style.visibility,
+        opacity,
+      };
+    });
+    expect(paint).toEqual({
+      color,
+      fill: [color, 1],
+      stroke: [color, 1],
+      join: "round",
+      visibility: "visible",
+      opacity: 1,
+    });
+  };
+  // The expand caret after a video's or an image's title is one drawing (MediaCaret), pointing
+  // down, at 14px in the icon buttons' gray.
+  const MEDIA_CARET_DOWN = {
+    drawn: { box: [6.4, 8.13, 13.6, 12.18], stroke: "1.78px", size: [14, 14] },
+    edges: [
+      [
+        0,
+        "fill",
+        [
+          [10.0, 8.2, 10.0, 8.06],
+          [11.75, 10.11, 11.85, 10.2],
+          [8.25, 10.11, 8.15, 10.2],
+        ],
+      ],
+      [
+        0,
+        "stroke",
+        [
+          [10.0, 8.95, 10.0, 9.09],
+          [10.0, 7.31, 10.0, 7.17],
+          [11.19, 9.61, 11.08, 9.52],
+          [12.41, 10.7, 12.52, 10.79],
+          [8.81, 9.61, 8.92, 9.52],
+          [7.59, 10.7, 7.48, 10.79],
+          [5.72, 7.83, 5.45, 7.7],
+          [14.28, 7.83, 14.55, 7.7],
+          [10.0, 12.92, 10.0, 13.22],
+        ],
+      ],
+    ] as TriangleEdges,
+    color: "rgb(69, 68, 71)",
+  };
+
   describe("video icon drawings", () => {
     // The play pill's triangle and the title's expand caret, where they show in a reference
     // fixture.
@@ -2343,43 +2455,17 @@ describe.each(engines)("%s", (engine) => {
       return page.locator(SPOTS[name]!).first();
     };
 
-    // Our own drawings, tuned against Slack's pixels: each a triangle, filled and stroked in the
-    // text color, whose stroke's round joins round its corners. These are each triangle's corners
-    // in its 20-unit box, without the stroke, its stroke width and its size on the page.
     const DRAWN: [string, { box: number[]; stroke: string; size: number[] }][] = [
       ["play", { box: [4.14, 3.03, 16.49, 16.97], stroke: "3.29px", size: [20, 20] }],
-      ["caret", { box: [6.4, 8.13, 13.6, 12.18], stroke: "1.78px", size: [14, 14] }],
+      ["caret", MEDIA_CARET_DOWN.drawn],
     ];
     for (const [name, expected] of DRAWN) {
       it(`draws the ${name} icon at its tuned size`, async () => {
-        const drawn = await (
-          await svgOf(name)
-        ).evaluate((el) => {
-          const path = el.querySelector("path")!;
-          const b = path.getBBox();
-          const box = el.getBoundingClientRect();
-          return {
-            box: [b.x, b.y, b.x + b.width, b.y + b.height],
-            stroke: getComputedStyle(path).strokeWidth,
-            size: [box.width, box.height],
-            shapes: el.querySelectorAll("path, circle, rect, polygon").length,
-          };
-        });
-        drawn.box.forEach((v, i) => expect(Math.abs(v - expected.box[i]!)).toBeLessThan(0.02));
-        expect({ stroke: drawn.stroke, size: drawn.size, shapes: drawn.shapes }).toEqual({
-          stroke: expected.stroke,
-          size: expected.size,
-          shapes: 1,
-        });
+        await expectDrawn(await svgOf(name), expected);
       });
     }
 
-    // The edges the corners can't see. Each pair of points sits just inside and just outside one
-    // tuned edge, in the icon's own units: the fill's edges 0.07 inside and outside each side, and
-    // the stroke's 0.07 from either side of each side and 0.15 from each round join, whose
-    // hit-testing engines approximate. Pairs are [x, y inside, x, y outside].
-    type Edges = [number, "fill" | "stroke", number[][]][];
-    const PROBES: Record<string, Edges> = {
+    const PROBES: Record<string, TriangleEdges> = {
       play: [
         [
           0,
@@ -2406,89 +2492,88 @@ describe.each(engines)("%s", (engine) => {
           ],
         ],
       ],
-      caret: [
+      caret: MEDIA_CARET_DOWN.edges,
+    };
+    for (const [name, edges] of Object.entries(PROBES)) {
+      it(`puts the ${name} icon's edges where they were tuned`, async () => {
+        await expectEdges(await svgOf(name), edges);
+      });
+    }
+
+    // White on the play pill, the icon buttons' gray for the caret.
+    for (const [name, color] of [
+      ["play", "rgb(255, 255, 255)"],
+      ["caret", MEDIA_CARET_DOWN.color],
+    ] as const) {
+      it(`paints the ${name} icon opaque, in its text color`, async () => {
+        await expectPaint(await svgOf(name), color);
+      });
+    }
+  });
+
+  describe("image caret drawings", () => {
+    // The caret after catalog/image/title's caption: pointing down while the image shows, and
+    // right once the caret is pressed and the image hidden (catalog/image/title@hidden). The down
+    // caret is the video title's; the right one is it turned a quarter.
+    const svgOf = async (name: string) => {
+      const page = await harness.open(await fixture("catalog/image/title"));
+      if (name === "right") {
+        await page.locator(".sbk-image__toggle").first().click();
+        // Off the button, so it shows its resting gray rather than its hover color.
+        await page.mouse.move(0, 0);
+        await settle(page);
+      }
+      return page.locator(".sbk-image__caret").first();
+    };
+
+    const DRAWN: [string, { box: number[]; stroke: string; size: number[] }][] = [
+      ["down", MEDIA_CARET_DOWN.drawn],
+      ["right", { ...MEDIA_CARET_DOWN.drawn, box: [8.13, 6.4, 12.18, 13.6] }],
+    ];
+    for (const [name, expected] of DRAWN) {
+      it(`draws the ${name} caret at its tuned size`, async () => {
+        await expectDrawn(await svgOf(name), expected);
+      });
+    }
+
+    const PROBES: Record<string, TriangleEdges> = {
+      down: MEDIA_CARET_DOWN.edges,
+      right: [
         [
           0,
           "fill",
           [
-            [10.0, 8.2, 10.0, 8.06],
-            [11.75, 10.11, 11.85, 10.2],
-            [8.25, 10.11, 8.15, 10.2],
+            [10.11, 8.25, 10.2, 8.15],
+            [10.11, 11.75, 10.2, 11.85],
+            [8.2, 10.0, 8.06, 10.0],
           ],
         ],
         [
           0,
           "stroke",
           [
-            [10.0, 8.95, 10.0, 9.09],
-            [10.0, 7.31, 10.0, 7.17],
-            [11.19, 9.61, 11.08, 9.52],
-            [12.41, 10.7, 12.52, 10.79],
-            [8.81, 9.61, 8.92, 9.52],
-            [7.59, 10.7, 7.48, 10.79],
-            [5.72, 7.83, 5.45, 7.7],
-            [14.28, 7.83, 14.55, 7.7],
-            [10.0, 12.92, 10.0, 13.22],
+            [9.61, 8.81, 9.52, 8.92],
+            [10.7, 7.59, 10.79, 7.48],
+            [9.61, 11.19, 9.52, 11.08],
+            [10.7, 12.41, 10.79, 12.52],
+            [8.95, 10.0, 9.09, 10.0],
+            [7.31, 10.0, 7.17, 10.0],
+            [7.83, 5.72, 7.7, 5.45],
+            [12.92, 10.0, 13.22, 10.0],
+            [7.83, 14.28, 7.7, 14.55],
           ],
         ],
       ],
     };
     for (const [name, edges] of Object.entries(PROBES)) {
-      it(`puts the ${name} icon's edges where they were tuned`, async () => {
-        const svg = await svgOf(name);
-        for (const [index, part, pairs] of edges) {
-          const hits = await svg.evaluate(
-            (el, [index, part, pairs]) => {
-              const shape = el.querySelectorAll<SVGGeometryElement>("path")[index]!;
-              return pairs.map(([ix, iy, ox, oy]) => {
-                const hit = (x: number, y: number) =>
-                  part === "fill"
-                    ? shape.isPointInFill(new DOMPoint(x, y))
-                    : shape.isPointInStroke(new DOMPoint(x, y));
-                return [hit(ix!, iy!), hit(ox!, oy!)];
-              });
-            },
-            [index, part, pairs] as const,
-          );
-          expect({ part, hits }).toEqual({ part, hits: pairs.map(() => [true, false]) });
-        }
+      it(`puts the ${name} caret's edges where they were tuned`, async () => {
+        await expectEdges(await svgOf(name), edges);
       });
     }
 
-    // Geometry can't see paint. Each triangle fills and strokes in its icon's text color at full
-    // opacity, with round joins, and every element from it up to the svg is opaque and visible:
-    // white on the play pill, the icon buttons' gray for the caret.
-    for (const [name, color] of [
-      ["play", "rgb(255, 255, 255)"],
-      ["caret", "rgb(69, 68, 71)"],
-    ] as const) {
-      it(`paints the ${name} icon opaque, in its text color`, async () => {
-        const paint = await (
-          await svgOf(name)
-        ).evaluate((el) => {
-          const path = el.querySelector("path")!;
-          const style = getComputedStyle(path);
-          let opacity = 1;
-          for (let e: Element | null = path; e && e !== el.parentElement; e = e.parentElement) {
-            opacity *= Number(getComputedStyle(e).opacity);
-          }
-          return {
-            color: getComputedStyle(el).color,
-            fill: [style.fill, Number(style.fillOpacity)],
-            stroke: [style.stroke, Number(style.strokeOpacity)],
-            join: style.strokeLinejoin,
-            visibility: style.visibility,
-            opacity,
-          };
-        });
-        expect(paint).toEqual({
-          color,
-          fill: [color, 1],
-          stroke: [color, 1],
-          join: "round",
-          visibility: "visible",
-          opacity: 1,
-        });
+    for (const [name] of DRAWN) {
+      it(`paints the ${name} caret opaque, in the icon buttons' gray`, async () => {
+        await expectPaint(await svgOf(name), MEDIA_CARET_DOWN.color);
       });
     }
   });
