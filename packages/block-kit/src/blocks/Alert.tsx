@@ -6,10 +6,9 @@ type AlertLevel = "default" | "info" | "warning" | "error" | "success";
 
 const LEVELS = new Set<AlertLevel>(["default", "info", "warning", "error", "success"]);
 
-// The info, warning and success icons are our own drawings (20×20, `currentColor`), built from
-// simple shapes and tuned by comparing their pixels with Slack's `c-alert__icon` in the reference
-// snapshots (`extra/modal/alert`). The default level's icon is still Slack's logo, copied from the
-// Builder, until we decide how to replace it.
+// Every level's icon is our own drawing (20×20, `currentColor`), built from simple shapes (rounded
+// bars, dots, a ring, a triangle and a check) and tuned by comparing their pixels with Slack's
+// `c-alert__icon` in the reference snapshots (`extra/modal/alert`). None copies Slack's paths.
 const RING = <circle cx="10" cy="10" r="8.2" stroke="currentColor" strokeWidth="1.55" />;
 
 const WARNING_TRIANGLE = (
@@ -25,12 +24,26 @@ const WARNING_TRIANGLE = (
   </>
 );
 
+// One of the default logo's four arms: a rounded bar beside the middle and, across from its far end,
+// a dot whose corner nearest the middle is square. The logo is this arm turned four times about the
+// middle.
+const LOGO_ARM = (
+  <>
+    <rect x="10.6" y="1" width="3.7" height="8.6" rx="1.85" />
+    <rect x="5.7" y="1" width="3.7" height="3.7" rx="1.7" />
+    <rect x="7.55" y="2.85" width="1.85" height="1.85" />
+  </>
+);
+
 const ICONS: Record<AlertLevel, ReactNode> = {
   default: (
-    <path
-      fill="currentColor"
-      d="M9.52 4.8V2.9q0-.51-.26-.95a1.8 1.8 0 0 0-.69-.69A1.8 1.8 0 0 0 7.62 1q-.51 0-.95.26a2 2 0 0 0-.69.7q-.25.43-.25.94 0 .52.25.96.26.43.69.69.44.25.95.25zm2.85 4.73a1.9 1.9 0 0 1-.96-.25 2 2 0 0 1-.69-.69 1.9 1.9 0 0 1-.25-.96V2.9q0-.51.25-.95.26-.44.69-.69.44-.26.96-.26.51 0 .94.26.43.25.68.69.26.44.26.95v4.73q0 .52-.26.96a1.84 1.84 0 0 1-1.62.94M9.53 7.62q0 .52-.26.96a1.9 1.9 0 0 1-.69.69q-.43.25-.95.25H2.9q-.51 0-.95-.25a2 2 0 0 1-.7-.69A1.9 1.9 0 0 1 1 7.62q0-.51.26-.94.26-.44.69-.69.44-.26.95-.26h4.73q.52 0 .95.26.44.25.69.69.26.43.26.94m5.67 1.9h1.9q.51 0 .95-.25.44-.26.69-.69.26-.44.26-.96 0-.51-.26-.94a1.9 1.9 0 0 0-.7-.69q-.43-.26-.94-.26-.52 0-.96.26a1.9 1.9 0 0 0-.69.69q-.25.43-.25.94zM2.9 14.25a1.9 1.9 0 0 1-.95-.25 2 2 0 0 1-.7-.69Q1 12.88 1 12.37a1.86 1.86 0 0 1 .95-1.64q.44-.26.95-.26h1.9v1.9q0 .51-.26.94a1.9 1.9 0 0 1-.69.69q-.43.25-.95.25m4.72-3.78q.52 0 .95.26.44.25.69.69.26.43.26.95v4.73q0 .51-.26.95a1.8 1.8 0 0 1-.69.69q-.43.26-.95.26-.51 0-.95-.26a2 2 0 0 1-.69-.7q-.25-.43-.25-.94v-4.73q0-.52.25-.95.26-.44.69-.69.44-.26.95-.26m2.85 1.9q0-.52.25-.95.26-.44.69-.69.44-.26.96-.26h4.73q.51 0 .95.26.44.25.69.69.26.43.26.95 0 .51-.26.94a1.9 1.9 0 0 1-.69.69 1.9 1.9 0 0 1-.95.25h-4.73a1.9 1.9 0 0 1-.96-.25 2 2 0 0 1-.69-.69q-.25-.43-.25-.94m0 2.83v1.9q0 .51.25.95.26.44.69.69.44.26.96.26.51 0 .94-.26.43-.25.68-.69.26-.44.26-.95 0-.52-.26-.95a1.83 1.83 0 0 0-.68-.69q-.43-.26-.94-.26z"
-    />
+    <g fill="currentColor">
+      {[0, 90, 180, 270].map((turn) => (
+        <g key={turn} transform={`rotate(${turn} 10 10)`}>
+          {LOGO_ARM}
+        </g>
+      ))}
+    </g>
   ),
   info: (
     <>

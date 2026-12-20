@@ -492,10 +492,11 @@ describe.each(engines)("%s", (engine) => {
           [index, part, points] as const,
         );
 
-    // The info, warning and success icons are our own drawings, tuned against Slack's pixels
-    // (extra/modal/alert). These are each one's shapes inside its box, without strokes, so a shape
-    // that moves, grows, shrinks or goes fails.
+    // Every level's icon is our own drawing, tuned against Slack's pixels (extra/modal/alert). These
+    // are each one's shapes inside its box, without strokes, so a shape that moves, grows, shrinks or
+    // goes fails.
     for (const [level, expected] of [
+      ["default", [1, 1, 19, 19]],
       ["info", [1.8, 1.8, 18.2, 18.2]],
       ["warning", [1.963, 2.9, 18.037, 16.95]],
       ["error", [1.963, 2.9, 18.037, 16.95]],
@@ -509,7 +510,7 @@ describe.each(engines)("%s", (engine) => {
 
     // Geometry alone can't see an icon drawn with no paint. Each level's shapes paint their fill or
     // stroke in the icon's color, and that color is the level's own, opaque, so none goes missing.
-    for (const level of ["info", "warning", "error", "success"]) {
+    for (const level of ["default", "info", "warning", "error", "success"]) {
       it(`paints the ${level} icon in its level's color`, async () => {
         const page = await opened();
         const paint = await page
@@ -624,6 +625,72 @@ describe.each(engines)("%s", (engine) => {
         ).toEqual([true, true, false, true, false]);
       });
     }
+
+    // The default logo is one arm (a bar, a dot and the dot's square corner) drawn four times, so
+    // every arm is probed with the same points, in the arm's own units.
+    it("draws each arm of the default logo where it was tuned", async () => {
+      const page = await opened();
+      for (let arm = 0; arm < 4; arm++) {
+        // The bar's left and right edges, its round top and bottom ends, then either side of its
+        // top-left corner's curve.
+        expect(
+          await inside(page, "default", arm * 3, "fill", [
+            [10.67, 5],
+            [10.53, 5],
+            [14.23, 5],
+            [14.37, 5],
+            [12.45, 1.15],
+            [12.45, 0.85],
+            [12.45, 9.45],
+            [12.45, 9.75],
+            [11.25, 1.65],
+            [11.04, 1.44],
+          ]),
+        ).toEqual([true, false, true, false, true, false, true, false, true, false]);
+        // The dot's left and top edges, then either side of its round top-left corner.
+        expect(
+          await inside(page, "default", arm * 3 + 1, "fill", [
+            [5.77, 2.85],
+            [5.63, 2.85],
+            [7.55, 1.07],
+            [7.55, 0.93],
+            [6.3, 1.6],
+            [6.09, 1.39],
+          ]),
+        ).toEqual([true, false, true, false, true, false]);
+        // The square corner's inner and outer corners.
+        expect(
+          await inside(page, "default", arm * 3 + 2, "fill", [
+            [7.62, 2.92],
+            [7.48, 2.78],
+            [9.33, 4.63],
+            [9.47, 4.77],
+          ]),
+        ).toEqual([true, false, true, false]);
+      }
+    });
+
+    it("turns the default logo's four arms a quarter apart about the middle", async () => {
+      const page = await opened();
+      // Each arm's bar middle, in the icon's units: a turn that slips or repeats moves one.
+      const middles = await page
+        .locator(".sbk-alert--default .sbk-alert__icon")
+        .first()
+        .evaluate((svg) =>
+          [...svg.querySelectorAll<SVGGraphicsElement>("rect")]
+            .filter((_, i) => i % 3 === 0)
+            .map((bar) => {
+              const p = new DOMPoint(12.45, 5.3).matrixTransform(bar.getCTM()!);
+              return [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100];
+            }),
+        );
+      expect(middles).toEqual([
+        [12.45, 5.3],
+        [14.7, 12.45],
+        [7.55, 14.7],
+        [5.3, 7.55],
+      ]);
+    });
 
     it("puts the success check's corner and round ends where they were tuned", async () => {
       const page = await opened();
