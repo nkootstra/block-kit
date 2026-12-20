@@ -1,6 +1,10 @@
 import { own } from "../payloadValues";
 
-/** Status glyphs shared by the plan/task_card blocks, matching Slack's status iconography. */
+/**
+ * Status icons shared by the plan/task_card blocks. The sparkle, check, warning and dot are our own
+ * drawings, built from simple shapes and tuned by comparing their pixels with Slack's in the
+ * reference snapshots; none copies Slack's. The spinner below follows the markup of Slack's.
+ */
 export type TaskStatus = "complete" | "in_progress" | "pending" | "error" | string;
 
 /**
@@ -31,7 +35,7 @@ export function SpinnerIcon({
   );
 }
 
-/** Slack's outline check-circle, 13px on the toggle bar. */
+/** A check in a ring, 13px on the toggle bar: our own drawing, sized to cover Slack's pixels. */
 export function CheckCircleIcon({ size = 13 }: { size?: number }) {
   return (
     <svg
@@ -39,21 +43,25 @@ export function CheckCircleIcon({ size = 13 }: { size?: number }) {
       viewBox="0 0 20 20"
       width={size}
       height={size}
-      fill="currentColor"
+      fill="none"
       aria-hidden="true"
     >
+      <circle cx="10" cy="10" r="8.2" stroke="currentColor" strokeWidth="1.55" />
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15M10 19a9 9 0 1 0 0-18 9 9 0 0 0 0 18m3.636-12.372a.75.75 0 0 0-1.058.087l-4.125 4.862-1.14-1.61a.75.75 0 0 0-1.225.867l1.7 2.4a.75.75 0 0 0 1.184.051l4.75-5.6a.75.75 0 0 0-.086-1.057"
+        d="M6.75 10.5L8.9 12.35L13.1 7.1"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
 
 /**
- * Slack's `ai-sparkle-filled`, 12px: what a running plan, step or task card shows. Its colour pulses
- * (see Plan.css), so it sits in a span that carries the animation, as Slack's does.
+ * A large four-pointed star with two small ones to its right, 12px: what a running plan, step or
+ * task card shows, drawn by us to cover the pixels of Slack's sparkle. Its color pulses (see
+ * Plan.css), so it sits in a span that carries the animation, as Slack's does.
  */
 export function SparkleIcon({ size = 12 }: { size?: number }) {
   return (
@@ -63,13 +71,24 @@ export function SparkleIcon({ size = 12 }: { size?: number }) {
       aria-hidden="true"
     >
       <svg viewBox="0 0 20 20" width={size} height={size} fill="currentColor">
-        <path d="m13.141 10.421-2.405 1.2a3.73 3.73 0 0 0-1.67 1.668l-1.2 2.405a.465.465 0 0 1-.833 0l-1.2-2.405a3.73 3.73 0 0 0-1.67-1.667l-2.405-1.2a.465.465 0 0 1 0-.833l2.405-1.2a3.73 3.73 0 0 0 1.67-1.668l1.2-2.404a.465.465 0 0 1 .833 0l1.2 2.404a3.73 3.73 0 0 0 1.67 1.668l2.405 1.2a.465.465 0 0 1 0 .832m5.247 5.347-1.03-.517a1.6 1.6 0 0 1-.716-.715l-.518-1.03a.2.2 0 0 0-.357 0l-.518 1.03a1.6 1.6 0 0 1-.715.715l-1.031.517a.199.199 0 0 0 0 .358l1.03.517c.312.152.56.407.716.715l.518 1.03a.2.2 0 0 0 .357 0l.518-1.03a1.6 1.6 0 0 1 .715-.715l1.031-.517a.199.199 0 0 0 0-.358m0-11.894-1.03-.517a1.6 1.6 0 0 1-.716-.715l-.518-1.03a.2.2 0 0 0-.357 0l-.518 1.03a1.6 1.6 0 0 1-.715.715l-1.031.517a.2.2 0 0 0 0 .358l1.03.517c.312.152.56.407.716.715l.518 1.03a.2.2 0 0 0 .357 0l.518-1.03a1.6 1.6 0 0 1 .715-.715l1.031-.517a.2.2 0 0 0 0-.358" />
+        <path d={`${star(7.5, 9.4, 7.1, 1.05)}${star(16, 4.1, 3, 0.3)}${star(16, 16, 3, 0.3)}`} />
       </svg>
     </span>
   );
 }
 
-/** Slack's warning triangle for a failed task. */
+/** A four-pointed star centered on (x, y), its points `r` out, its sides curving in to `k`. */
+function star(x: number, y: number, r: number, k: number) {
+  return (
+    `M${x} ${y - r}Q${x + k} ${y - k} ${x + r} ${y}Q${x + k} ${y + k} ${x} ${y + r}` +
+    `Q${x - k} ${y + k} ${x - r} ${y}Q${x - k} ${y - k} ${x} ${y - r}Z`
+  );
+}
+
+/**
+ * A warning for a failed task: a filled triangle with rounded corners and an exclamation mark cut
+ * out of it, 13px. Our own drawing, sized to cover the pixels of Slack's warning.
+ */
 export function ErrorIcon({ size = 13 }: { size?: number }) {
   return (
     <svg
@@ -82,8 +101,7 @@ export function ErrorIcon({ size = 13 }: { size?: number }) {
     >
       <path
         fillRule="evenodd"
-        clipRule="evenodd"
-        d="M7.712 3.542c1.02-1.723 3.556-1.723 4.576 0l6.1 10.303c1.043 1.76-.28 3.905-2.287 3.905H3.9c-2.008 0-3.331-2.144-2.288-3.905zM10 12.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2m0-6a.75.75 0 0 0-.75.75V11a.75.75 0 0 0 1.5 0V7.5a.75.75 0 0 0-.75-.75"
+        d="M12.94 4.56L17.95 12.94Q20.89 17.85 15.01 17.85H4.99Q-0.89 17.85 2.05 12.94L7.06 4.56Q10 -0.35 12.94 4.56Z M9.25 6.8H10.75V11.7H9.25Z M9.03 13.7a0.97 0.97 0 1 0 1.94 0a0.97 0.97 0 1 0 -1.94 0Z"
       />
     </svg>
   );
@@ -100,7 +118,7 @@ export function DotIcon({ status }: { status: TaskStatus }) {
       fill="currentColor"
       aria-hidden="true"
     >
-      <path d="M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0" />
+      <circle cx="10" cy="10" r="9" />
     </svg>
   );
 }
