@@ -36,13 +36,17 @@ const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   bug: (
     <>
-      <ellipse cx="10" cy="11.07" rx="5.5" ry="5.56" stroke="currentColor" strokeWidth="1.49" />
+      <path
+        d="M4.61 11.2C4.61 8.14 7.02 5.66 10 5.66S15.39 8.14 15.39 11.2C14.89 14.63 12.98 16.74 10 16.74S5.11 14.63 4.61 11.2Z"
+        stroke="currentColor"
+        strokeWidth="1.52"
+      />
       <path
         d="M7.61 6.59V4.3Q7.61 3.34 8.57 3.34H11.43Q12.39 3.34 12.39 4.3V6.59Z"
         fill="currentColor"
       />
       <path
-        d="M9.27 3.34L7.97 1.98M10.73 3.34L12.03 1.98M5.41 8.61L3.33 5.97M14.59 8.61L16.67 5.97M5.01 10.56Q2.95 11.51 1.82 12.6M14.99 10.56Q17.05 11.51 18.18 12.6M5.22 15.06L3.72 17.58M14.78 15.06L16.28 17.58"
+        d="M9.27 3.34L7.97 1.98M10.73 3.34L12.03 1.98M5.41 8.61L3.33 5.97M14.59 8.61L16.67 5.97M5.03 10.76Q2.86 11.48 1.8 12.58M14.97 10.76Q17.14 11.48 18.2 12.58M5.22 15.06L3.72 17.58M14.78 15.06L16.28 17.58"
         stroke="currentColor"
         strokeWidth="1.69"
         strokeLinecap="round"
@@ -84,13 +88,16 @@ const SLACK_ICONS: Record<string, ReactNode> = {
   rocket: (
     <g transform="translate(10.92 9) rotate(45)">
       <path
-        d="M0 -9.11Q3.25 -6.55 3.25 -2.7V1.53L4.92 3.16V6.07Q4.92 6.54 4.45 6.54Q0 5.69 -4.45 6.54Q-4.92 6.54 -4.92 6.07V3.16L-3.25 1.53V-2.7Q-3.25 -6.55 0 -9.11Z"
+        d="M0 -9.09Q3.3 -6.53 3.25 -2.69V1.75Q4.25 2.2 4.93 3.41V5.93Q4.93 6.7 4.29 6.7Q0 5.55 -4.29 6.7Q-4.93 6.7 -4.93 5.93V3.41Q-4.25 2.2 -3.25 1.75V-2.69Q-3.3 -6.53 0 -9.09Z"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <circle cy="-3.08" r="1.25" fill="currentColor" />
-      <path d="M0.86 8.34A2.12 2.12 0 1 1 -0.69 8.3L0.49 10.39Z" fill="currentColor" />
+      <circle cy="-3.11" r="1.21" fill="currentColor" />
+      <path
+        d="M1.09 7.84C2.73 8.69 2.03 11.98 0.18 12.89C-1.8 11.62 -2.85 9.3 -0.93 7.83L-0.3 10.16Z"
+        fill="currentColor"
+      />
     </g>
   ),
 };

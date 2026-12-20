@@ -3506,9 +3506,9 @@ describe.each(engines)("%s", (engine) => {
     // 24px box, without strokes (for the tilted rocket, the corners of each shape's own box), so a
     // shape that moves, grows, shrinks or goes fails.
     const EXTENTS: [string, number[]][] = [
-      ["rocket", [0.802, -1.105, 25.009, 23.16]],
+      ["rocket", [0.516, -1.096, 25, 23.444]],
       ["calendar", [3.84, 3.78, 20.16, 20.04]],
-      ["bug", [2.184, 2.376, 21.816, 21.096]],
+      ["bug", [2.16, 2.376, 21.84, 21.096]],
       ["lightbulb", [5.628, 2.136, 18.372, 21.96]],
       ["star-filled", [3.6, 3.6, 20.4, 20.268]],
       ["warning", [2.312, 3.396, 21.689, 20.46]],
@@ -3573,6 +3573,46 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
+    // The pixel checks above allow some tolerance, so a half-transparent icon could pass them.
+    // Every shape paints with the icon's text color at full opacity: its fill and its stroke,
+    // whichever it uses, and every element from the shape up to the svg is opaque.
+    for (const name of ORDER) {
+      it(`paints every shape of the ${name} icon opaque, in the text color`, async () => {
+        const paint = await icon(await opened(), name).evaluate((svg) => ({
+          color: getComputedStyle(svg).color,
+          shapes: [...svg.querySelectorAll("path, circle, ellipse, rect, polygon")].map((shape) => {
+            const style = getComputedStyle(shape);
+            let opacity = 1;
+            for (
+              let el: Element | null = shape;
+              el && el !== svg.parentElement;
+              el = el.parentElement
+            ) {
+              opacity *= Number(getComputedStyle(el).opacity);
+            }
+            return {
+              fill: style.fill === "none" ? null : [style.fill, Number(style.fillOpacity)],
+              stroke: style.stroke === "none" ? null : [style.stroke, Number(style.strokeOpacity)],
+              visibility: style.visibility,
+              opacity,
+            };
+          }),
+        }));
+        expect(paint.color).toMatch(/^rgb\(/);
+        expect(paint.shapes.length).toBeGreaterThan(0);
+        for (const shape of paint.shapes) {
+          // A shape paints with at least one of the two, and each one it uses is the text color.
+          expect(shape.fill ?? shape.stroke).not.toBeNull();
+          expect(shape).toEqual({
+            fill: shape.fill && [paint.color, 1],
+            stroke: shape.stroke && [paint.color, 1],
+            visibility: "visible",
+            opacity: 1,
+          });
+        }
+      });
+    }
+
     // The edges inside each outline, which the extents can't see. Each pair of points sits just
     // inside and just outside one tuned edge: 0.07 units from a straight edge or a circle, and
     // 0.15 from a curve or round join, whose hit-testing engines approximate. An edge that moves
@@ -3588,21 +3628,24 @@ describe.each(engines)("%s", (engine) => {
           [
             [2.57, 0, 2.43, 0],
             [3.93, 0, 4.07, 0],
-            [0, 6.8, 0, 6.94],
+            [0, 6.81, 0, 6.95],
             [0, 5.44, 0, 5.3],
-            [5.6, 4.8, 5.74, 4.8],
-            [0, -9.71, 0, -10.01],
+            [5.61, 4.8, 5.75, 4.8],
+            [0, -9.69, 0, -9.99],
           ],
         ],
-        [1, "fill", [[0, -4.26, 0, -4.4]]],
+        [1, "fill", [[0, -4.25, 0, -4.39]]],
         [
           2,
           "fill",
           [
-            [0, 12.34, 0, 12.48],
+            [1.86, 9.65, 2.16, 9.65],
+            [-1.8, 9.71, -2.1, 9.71],
+            [0.18, 12.74, 0.18, 13.04],
             [1.2, 9.5, 0, 8.7],
-            [0, 9.67, 0, 9.37],
-            [0.73, 9.5, 0.57, 9.5],
+            [-0.69, 9, -0.53, 9],
+            [0.48, 9, 0.31, 9],
+            [-0.3, 10.3, -0.3, 9.9],
           ],
         ],
       ],
@@ -3715,10 +3758,14 @@ describe.each(engines)("%s", (engine) => {
           0,
           "stroke",
           [
-            [16.18, 11.07, 16.32, 11.07],
-            [14.82, 11.07, 14.68, 11.07],
-            [10, 17.31, 10, 17.45],
-            [10, 15.95, 10, 15.81],
+            [16.08, 11.2, 16.22, 11.2],
+            [14.7, 11.2, 14.56, 11.2],
+            [10, 17.43, 10, 17.57],
+            [10, 16.05, 10, 15.91],
+            [10, 4.97, 10, 4.83],
+            [10, 6.35, 10, 6.49],
+            [4.59, 13.53, 4.31, 13.64],
+            [5.72, 13.07, 6, 12.96],
           ],
         ],
         [
@@ -3744,10 +3791,10 @@ describe.each(engines)("%s", (engine) => {
             [2.85, 5.36, 2.76, 5.25],
             [16.03, 8.03, 16.14, 8.12],
             [17.15, 5.36, 17.24, 5.25],
-            [3.56, 12.13, 3.72, 12.38],
-            [1.26, 13.14, 1.16, 13.24],
-            [16.44, 12.13, 16.28, 12.38],
-            [18.74, 13.14, 18.84, 13.24],
+            [3.48, 12.18, 3.63, 12.44],
+            [1.26, 13.14, 1.17, 13.24],
+            [16.52, 12.18, 16.37, 12.44],
+            [18.74, 13.14, 18.83, 13.24],
             [3.95, 15.67, 3.83, 15.6],
             [3.32, 18.25, 3.25, 18.37],
             [16.05, 15.67, 16.17, 15.6],

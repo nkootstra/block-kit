@@ -28,8 +28,9 @@ describe("<Card>", () => {
   });
 
   // Each name draws its own glyph, so an icon drawn under the wrong name fails. A glyph is told
-  // apart by its shapes, in order, and how each is painted: no coordinates, which the browser tests
-  // (tools/visual, "card slack icon drawings") check against Slack's pixels.
+  // apart by its shapes, in order, and how each is painted, without coordinates. The browser tests
+  // (tools/visual, "card slack icon drawings") pin each drawing's extents, edges and paint; the
+  // visual comparison in CI is what checks the rendered icons against Slack's screenshots.
   it.each([
     ["rocket", ["g", "path:stroke", "circle:fill", "path:fill"]],
     [
@@ -41,7 +42,7 @@ describe("<Card>", () => {
         "rect:fill",
       ]),
     ],
-    ["bug", ["ellipse:stroke", "path:fill", "path:stroke"]],
+    ["bug", ["path:stroke", "path:fill", "path:stroke"]],
     ["lightbulb", ["path:stroke", "path:stroke"]],
     ["star-filled", ["polygon:fill+stroke"]],
     ["warning", ["path:stroke", "rect:fill", "circle:fill"]],
