@@ -859,8 +859,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 /** The small "z" a snoozed person's icon shows in its cut-away top-right quarter. */
 const SNOOZE_Z = (
   <g stroke="currentColor">
-    <path d="M10.7 4.55H15.35M10.7 8.3H15.35" strokeWidth="1.4" />
-    <path d="M14.35 5.25L11.7 7.6" strokeWidth="1.5" />
+    <path d="M10.7 4.55H15.35M10.7 8.25H15.35" strokeWidth="1.4" />
+    <path d="M14.35 5.25L11.7 7.55" strokeWidth="1.5" />
   </g>
 );
 
@@ -875,17 +875,17 @@ const PRESENCE: Record<
   NonNullable<Extract<DirectoryEntry, { type: "user" }>["presence"]>,
   { label: string; away?: boolean; shape: ReactNode }
 > = {
-  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.5" fill="currentColor" /> },
+  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.45" fill="currentColor" /> },
   away: {
     label: "Away",
     away: true,
-    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.5" />,
+    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.4" />,
   },
   snoozed: {
     label: "Active, notifications snoozed",
     shape: (
       <>
-        <path d="M9.85 5.5A4.5 4.5 0 1 0 14.35 10H9.85Z" fill="currentColor" />
+        <path d="M9.85 5.55A4.45 4.45 0 1 0 14.3 10H9.85Z" fill="currentColor" />
         {SNOOZE_Z}
       </>
     ),
@@ -895,7 +895,7 @@ const PRESENCE: Record<
     away: true,
     shape: (
       <>
-        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.4" />
         {SNOOZE_Z}
       </>
     ),
@@ -904,8 +904,8 @@ const PRESENCE: Record<
     label: "Active",
     shape: (
       <g fill="currentColor">
-        <circle cx="7.62" cy="7.7" r="2.62" />
-        <circle cx="12.38" cy="7.7" r="2.62" />
+        <circle cx="7.67" cy="7.7" r="2.62" />
+        <circle cx="12.33" cy="7.7" r="2.62" />
         <path d="M4.84 9.82L10 14.75L15.16 9.82L10 7.7Z" />
       </g>
     ),
@@ -929,7 +929,7 @@ function ChannelIcon({ className, locked }: { className: string; locked?: boolea
     >
       {locked ? (
         <>
-          <rect x="3.75" y="8.2" width="12.5" height="9.05" rx="1" strokeWidth="1.5" />
+          <rect x="3.8" y="8.2" width="12.4" height="9" rx="1.2" strokeWidth="1.5" />
           <path d="M6.3 8.2V5.9A3.7 3.7 0 0 1 13.7 5.9V8.2" strokeWidth="1.5" />
         </>
       ) : (
