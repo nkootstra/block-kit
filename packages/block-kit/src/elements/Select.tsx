@@ -856,39 +856,91 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   );
 }
 
-/** Slack's presence and channel icons, 20×20 paths copied from Block Kit Builder. */
+/** The small "z" a snoozed person's icon shows in its cut-away top-right quarter. */
+const SNOOZE_Z = (
+  <g stroke="currentColor">
+    <path d="M10.7 4.55H15.35M10.7 8.25H15.35" strokeWidth="1.4" />
+    <path d="M14.35 5.25L11.7 7.55" strokeWidth="1.5" />
+  </g>
+);
+
+/**
+ * The presence icon after a person's name, in a 20-unit box: an active person's dot, an away
+ * person's ring, either with a quarter cut away for a small "z" while notifications are snoozed, and
+ * Slackbot's heart. Our own drawings, sized to cover the pixels of Slack's
+ * (`contexts/users_select/accessory@open`, `contexts/conversations_select/accessory@open`,
+ * `catalog/section/users-select@pick`, `extra/fidelity/users-select/long-content@pick`).
+ */
 const PRESENCE: Record<
   NonNullable<Extract<DirectoryEntry, { type: "user" }>["presence"]>,
-  { label: string; d: string; evenOdd?: boolean; away?: boolean }
+  { label: string; away?: boolean; shape: ReactNode }
 > = {
-  active: { label: "Active", d: "M14.5 10a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0" },
+  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.45" fill="currentColor" /> },
   away: {
     label: "Away",
-    evenOdd: true,
     away: true,
-    d: "M10 7a3 3 0 1 1 0 6 3 3 0 0 1 0-6m0 7.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9",
+    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.4" />,
   },
   snoozed: {
     label: "Active, notifications snoozed",
-    evenOdd: true,
-    d: "M11.25 3.5a.75.75 0 0 0 0 1.5h1.847l-2.411 2.756A.75.75 0 0 0 11.25 9h3.5a.75.75 0 0 0 0-1.5h-1.847l2.411-2.756A.75.75 0 0 0 14.75 3.5zM9.557 6.768C10.18 6.055 10 5.5 9.406 5.54a4.5 4.5 0 1 0 5.067 4.96H11.25a2.25 2.25 0 0 1-1.693-3.73",
+    shape: (
+      <>
+        <path d="M9.85 5.55A4.45 4.45 0 1 0 14.3 10H9.85Z" fill="currentColor" />
+        {SNOOZE_Z}
+      </>
+    ),
   },
   away_snoozed: {
     label: "Away, notifications snoozed",
-    evenOdd: true,
     away: true,
-    d: "M15.433 3.94a.75.75 0 0 0-.683-.44h-3.5a.75.75 0 0 0 0 1.5h1.847l-2.411 2.756A.75.75 0 0 0 11.25 9h3.5a.75.75 0 0 0 0-1.5h-1.847l2.412-2.756a.75.75 0 0 0 .118-.804M7 10a3 3 0 0 1 3-3V5.5a4.5 4.5 0 1 0 4.5 4.5H13a3 3 0 1 1-6 0",
+    shape: (
+      <>
+        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.4" />
+        {SNOOZE_Z}
+      </>
+    ),
   },
   slackbot: {
     label: "Active",
-    evenOdd: true,
-    d: "M9.73 6.173q.15.203.27.422.12-.218.27-.422C10.72 5.557 11.425 5 12.352 5c1.045 0 1.73.492 2.136 1.122.389.605.511 1.32.511 1.82 0 .486-.044 1.377-.681 2.513-.633 1.127-1.833 2.463-4.083 3.888a.44.44 0 0 1-.472 0c-2.25-1.425-3.45-2.76-4.083-3.888C5.044 9.319 5 8.428 5 7.94c0-.499.122-1.214.511-1.82C5.916 5.492 6.601 5 7.647 5c.927 0 1.632.557 2.084 1.173",
+    shape: (
+      <g fill="currentColor">
+        <circle cx="7.67" cy="7.7" r="2.62" />
+        <circle cx="12.33" cy="7.7" r="2.62" />
+        <path d="M4.84 9.82L10 14.75L15.16 9.82L10 7.7Z" />
+      </g>
+    ),
   },
 };
-const CHANNEL_HASH =
-  "M9.74 2.878a.75.75 0 1 0-1.48-.255L7.68 6H3.75a.75.75 0 0 0 0 1.5h3.67L6.472 13H2.75a.75.75 0 0 0 0 1.5h3.463l-.452 2.623a.75.75 0 0 0 1.478.255l.496-2.878h3.228l-.452 2.623a.75.75 0 0 0 1.478.255l.496-2.878h3.765a.75.75 0 0 0 0-1.5h-3.506l.948-5.5h3.558a.75.75 0 0 0 0-1.5h-3.3l.54-3.122a.75.75 0 0 0-1.48-.255L12.43 6H9.2zM11.221 13l.948-5.5H8.942L7.994 13z";
-const CHANNEL_LOCK =
-  "M10 1.5A4.5 4.5 0 0 0 5.5 6v1.5h-.25A2.25 2.25 0 0 0 3 9.75v6.5c0 .966.784 1.75 1.75 1.75h10.5A1.75 1.75 0 0 0 17 16.25v-6.5a2.25 2.25 0 0 0-2.25-2.25h-.25V6A4.5 4.5 0 0 0 10 1.5m3 6V6a3 3 0 1 0-6 0v1.5zM4.5 9.75A.75.75 0 0 1 5.25 9h9.5a.75.75 0 0 1 .75.75v6.5a.25.25 0 0 1-.25.25H4.75a.25.25 0 0 1-.25-.25z";
+
+/**
+ * A channel's icon, 18px: a hash, or a padlock for a private channel. Our own drawings, sized to
+ * cover the pixels of Slack's (`catalog/actions/all-selects@open`,
+ * `contexts/conversations_select/accessory@open`).
+ */
+function ChannelIcon({ className, locked }: { className: string; locked?: boolean }) {
+  return (
+    <svg
+      className={className}
+      data-icon={locked ? "lock" : "hash"}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      {locked ? (
+        <>
+          <rect x="3.8" y="8.2" width="12.4" height="9" rx="1.2" strokeWidth="1.5" />
+          <path d="M6.3 8.2V5.9A3.7 3.7 0 0 1 13.7 5.9V8.2" strokeWidth="1.5" />
+        </>
+      ) : (
+        <>
+          <path d="M9.1 2L6.4 17.95M13.86 2L11.16 17.95" strokeWidth="1.5" />
+          <path d="M3.17 6.7H17.86M2.09 13.8H16.78" strokeWidth="1.45" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 /**
  * A person or channel in a directory-backed list, laid out as Slack's `c-member` and
@@ -899,19 +951,7 @@ function DirectoryRow({ entry }: { entry: DirectoryEntry }) {
   if (entry.type === "channel") {
     return (
       <span className="sbk-select__member sbk-select__member--channel">
-        <svg
-          className="sbk-select__channel-icon"
-          data-icon={entry.private ? "lock" : "hash"}
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-        >
-          <path
-            fill="currentColor"
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d={entry.private ? CHANNEL_LOCK : CHANNEL_HASH}
-          />
-        </svg>
+        <ChannelIcon className="sbk-select__channel-icon" locked={entry.private} />
         <span className="sbk-select__member-text">
           <span className="sbk-select__member-name">{entry.name}</span>
         </span>
@@ -936,15 +976,11 @@ function DirectoryRow({ entry }: { entry: DirectoryEntry }) {
           <svg
             className={`sbk-select__presence${presence.away ? " sbk-select__presence--away" : ""}`}
             viewBox="0 0 20 20"
+            fill="none"
             role="img"
             aria-label={presence.label}
           >
-            <path
-              fill="currentColor"
-              fillRule={presence.evenOdd ? "evenodd" : undefined}
-              clipRule={presence.evenOdd ? "evenodd" : undefined}
-              d={presence.d}
-            />
+            {presence.shape}
           </svg>
         )}
         {entry.realName && <span className="sbk-select__member-secondary">{entry.realName}</span>}
@@ -962,19 +998,7 @@ function ChipEntity({ entry }: { entry: DirectoryEntry }) {
   if (entry.type === "channel") {
     return (
       <span className="sbk-select__chip-label sbk-select__chip-label--channel">
-        <svg
-          className="sbk-select__chip-icon"
-          data-icon={entry.private ? "lock" : "hash"}
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-        >
-          <path
-            fill="currentColor"
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d={entry.private ? CHANNEL_LOCK : CHANNEL_HASH}
-          />
-        </svg>
+        <ChannelIcon className="sbk-select__chip-icon" locked={entry.private} />
         <span className="sbk-select__chip-text">
           <span>{entry.name}</span>
         </span>

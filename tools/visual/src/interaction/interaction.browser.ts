@@ -1026,6 +1026,349 @@ describe.each(engines)("%s", (engine) => {
     }
   });
 
+  describe("directory icon drawings", () => {
+    const PEOPLE = [
+      { type: "user", id: "U01", name: "Ada", presence: "active" },
+      { type: "user", id: "U02", name: "Alan", presence: "away" },
+      { type: "user", id: "U03", name: "Grace", presence: "snoozed" },
+      { type: "user", id: "U04", name: "Edsger", presence: "away_snoozed" },
+      { type: "user", id: "U05", name: "Slackbot", presence: "slackbot" },
+      { type: "channel", id: "C01", name: "general" },
+      { type: "channel", id: "C02", name: "design", private: true },
+    ] as const;
+    const opened = async () => {
+      const page = await harness.open({
+        directory: [...PEOPLE],
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              { type: "conversations_select", action_id: "c", placeholder: plain("Pick") },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      return page;
+    };
+    /** Each icon's shapes, without strokes: their left, top, right and bottom inside its box. */
+    const extents = (page: Page) =>
+      page.locator(".sbk-select__presence, .sbk-select__channel-icon").evaluateAll((svgs) =>
+        svgs.map((svg) => {
+          const box = svg.getBoundingClientRect();
+          const corners = [
+            ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, rect"),
+          ].flatMap((shape) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            return [
+              [b.x, b.y],
+              [b.x + b.width, b.y + b.height],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+          });
+          const xs = corners.map((p) => p.x - box.x);
+          const ys = corners.map((p) => p.y - box.y);
+          return [
+            svg.getAttribute("aria-label") ?? svg.getAttribute("data-icon"),
+            ...[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(
+              (n) => Math.round(n * 100) / 100,
+            ),
+          ];
+        }),
+      );
+    /**
+     * Whether each point `[x, y]`, in the icon's 20-unit grid, is inside the fill or stroke of the
+     * `index`th shape of the icon in row `row`.
+     */
+    const inside = (
+      page: Page,
+      row: number,
+      index: number,
+      part: "fill" | "stroke",
+      points: number[][],
+    ) =>
+      page.evaluate(
+        ([row, index, part, points]) => {
+          const svg = document
+            .querySelectorAll(".sbk-select__option")
+            [row]!.querySelector(".sbk-select__presence, .sbk-select__channel-icon")!;
+          const shape = svg.querySelectorAll<SVGGeometryElement>("path, circle, rect")[index]!;
+          return points.map(([x, y]) =>
+            part === "fill"
+              ? shape.isPointInFill(new DOMPoint(x, y))
+              : shape.isPointInStroke(new DOMPoint(x, y)),
+          );
+        },
+        [row, index, part, points] as const,
+      );
+
+    // The icons are our own drawings, tuned against Slack's pixels (contexts/users_select/
+    // accessory@open, catalog/section/users-select@pick, extra/fidelity/users-select/
+    // long-content@pick, catalog/actions/all-selects@open, contexts/conversations_select/
+    // accessory@open). These are each one's shapes inside its box, without strokes, so a shape
+    // that moves, grows, shrinks or goes fails.
+    it("draws each presence icon and channel icon at its tuned size", async () => {
+      const EXPECTED: [string, number[]][] = [
+        ["Active", [5.55, 5.55, 14.45, 14.45]],
+        ["Away", [6.25, 6.25, 13.75, 13.75]],
+        ["Active, notifications snoozed", [5.4, 4.55, 15.35, 14.45]],
+        ["Away, notifications snoozed", [6.25, 4.55, 15.35, 13.75]],
+        ["Active", [4.84, 5.08, 15.16, 14.75]],
+        ["hash", [1.88, 1.8, 16.07, 16.16]],
+        ["lock", [3.42, 1.98, 14.58, 15.48]],
+      ];
+      const icons = await extents(await opened());
+      expect(icons.map(([label]) => label)).toEqual(EXPECTED.map(([label]) => label));
+      icons.forEach(([, ...box], i) =>
+        box.forEach((v, j) =>
+          expect(Math.abs((v as number) - EXPECTED[i]![1][j]!)).toBeLessThan(0.02),
+        ),
+      );
+    });
+
+    // The edges inside each outline, which the extents can't see. Each pair of points sits just
+    // inside and just outside one tuned edge, in the icon's 20-unit grid: 0.07 units from a straight
+    // edge or a circle (0.04 for the away ring, whose stroke is thin), and 0.15 from a curved path, whose hit-testing engines approximate. An edge
+    // that moves by more than that fails.
+    it("draws the active dot's edge where it was tuned", async () => {
+      const page = await opened();
+      expect(
+        await inside(page, 0, 0, "fill", [
+          [14.38, 10],
+          [14.52, 10],
+        ]),
+      ).toEqual([true, false]);
+    });
+
+    it("strokes the away ring's inner and outer edges where they were tuned", async () => {
+      const page = await opened();
+      expect(
+        await inside(page, 1, 0, "stroke", [
+          [13.01, 10],
+          [13.09, 10],
+          [14.41, 10],
+          [14.49, 10],
+        ]),
+      ).toEqual([false, true, true, false]);
+    });
+
+    it("cuts the snoozed dot's top-right quarter away from its corner", async () => {
+      const page = await opened();
+      // The dot's left edge, then either side of the cut's corner and inside the cut.
+      expect(
+        await inside(page, 2, 0, "fill", [
+          [5.47, 10],
+          [5.33, 10],
+          [9.95, 9.9],
+          [9.75, 9.9],
+          [9.95, 10.1],
+          [12, 8],
+        ]),
+      ).toEqual([true, false, false, true, true, false]);
+    });
+
+    it("strokes the snoozed z's bars where they were tuned", async () => {
+      const page = await opened();
+      // The top bar's top edge and right end, then the bottom bar's bottom edge and left end.
+      expect(
+        await inside(page, 2, 1, "stroke", [
+          [13, 3.92],
+          [13, 3.78],
+          [15.28, 4.55],
+          [15.42, 4.55],
+          [13, 8.88],
+          [13, 9.02],
+          [10.77, 8.25],
+          [10.63, 8.25],
+        ]),
+      ).toEqual([true, false, true, false, true, false, true, false]);
+    });
+
+    it("strokes the snoozed z's diagonal where it was tuned", async () => {
+      const page = await opened();
+      // Either side of its edge at the middle, then either side of its lower end.
+      expect(
+        await inside(page, 2, 2, "stroke", [
+          [13.47, 6.91],
+          [13.56, 7.02],
+          [11.75, 7.5],
+          [11.65, 7.6],
+        ]),
+      ).toEqual([true, false, true, false]);
+    });
+
+    it("strokes the away-snoozed ring and stops it where the z's quarter starts", async () => {
+      const page = await opened();
+      // The ring's outer and inner edge on the left, its cut end at the top, then inside the cut.
+      expect(
+        await inside(page, 3, 0, "stroke", [
+          [5.65, 10],
+          [5.45, 10],
+          [6.85, 10],
+          [7.05, 10],
+          [9.93, 6.25],
+          [10.07, 6.25],
+          [12.6, 7.4],
+        ]),
+      ).toEqual([true, false, true, false, true, false, false]);
+    });
+
+    it("draws Slackbot's heart where it was tuned", async () => {
+      const page = await opened();
+      // Each lobe's outer edge and the left one's top.
+      expect(
+        await inside(page, 4, 0, "fill", [
+          [5.12, 7.7],
+          [4.98, 7.7],
+          [7.67, 5.15],
+          [7.67, 5.01],
+        ]),
+      ).toEqual([true, false, true, false]);
+      expect(
+        await inside(page, 4, 1, "fill", [
+          [14.88, 7.7],
+          [15.02, 7.7],
+        ]),
+      ).toEqual([true, false]);
+      // Below the notch between the lobes, then either side of the point at the bottom.
+      expect(
+        await inside(page, 4, 2, "fill", [
+          [10, 9.4],
+          [10, 14.65],
+          [10, 14.85],
+        ]),
+      ).toEqual([true, true, false]);
+    });
+
+    it("strokes the channel hash's slants where they were tuned", async () => {
+      const page = await opened();
+      // Either side of each slant near its top and near its bottom, so a slant that turns fails.
+      expect(
+        await inside(page, 5, 0, "stroke", [
+          [8.07, 4],
+          [7.93, 4],
+          [9.45, 4],
+          [9.59, 4],
+          [6.04, 16],
+          [5.9, 16],
+          [7.42, 16],
+          [7.56, 16],
+          [12.83, 4],
+          [12.69, 4],
+          [14.21, 4],
+          [14.35, 4],
+          [10.8, 16],
+          [10.66, 16],
+          [12.18, 16],
+          [12.32, 16],
+        ]),
+      ).toEqual([
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    it("strokes the channel hash's bars where they were tuned", async () => {
+      const page = await opened();
+      // The top bar's top edge and right end, then the bottom bar's bottom edge and left end.
+      expect(
+        await inside(page, 5, 1, "stroke", [
+          [10, 6.04],
+          [10, 5.9],
+          [17.79, 6.7],
+          [17.93, 6.7],
+          [8, 14.46],
+          [8, 14.6],
+          [2.16, 13.8],
+          [2.02, 13.8],
+        ]),
+      ).toEqual([true, false, true, false, true, false, true, false]);
+    });
+
+    it("strokes the padlock's body where it was tuned", async () => {
+      const page = await opened();
+      // Its left side's outer and inner edge, its right side's outer edge, its bottom's outer and
+      // inner edge, its top's outer and inner edge, then across its rounded top-left corner.
+      expect(
+        await inside(page, 6, 0, "stroke", [
+          [3.12, 12],
+          [2.98, 12],
+          [4.48, 12],
+          [4.62, 12],
+          [16.88, 12],
+          [17.02, 12],
+          [10, 17.88],
+          [10, 18.02],
+          [10, 16.52],
+          [10, 16.38],
+          [5, 7.52],
+          [5, 7.38],
+          [5, 8.88],
+          [5, 9.02],
+          [3.73, 8.13],
+          [3.52, 7.92],
+          [4.58, 8.98],
+          [4.79, 9.19],
+        ]),
+      ).toEqual([
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    it("strokes the padlock's shackle where it was tuned", async () => {
+      const page = await opened();
+      // Either side of each leg halfway down, then the arc's outer and inner edge at its top.
+      expect(
+        await inside(page, 6, 1, "stroke", [
+          [5.62, 7],
+          [5.48, 7],
+          [6.98, 7],
+          [7.12, 7],
+          [13.02, 7],
+          [12.88, 7],
+          [14.38, 7],
+          [14.52, 7],
+          [10, 1.52],
+          [10, 1.38],
+          [10, 2.88],
+          [10, 3.02],
+        ]),
+      ).toEqual([true, false, true, false, true, false, true, false, true, false, true, false]);
+    });
+  });
+
   describe("links", () => {
     it("shows the shared focus ring and no underline for keyboard focus", async () => {
       const page = await harness.open({
