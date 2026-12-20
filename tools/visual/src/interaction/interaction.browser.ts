@@ -2193,6 +2193,26 @@ describe.each(engines)("%s", (engine) => {
       await settle(page);
       expect(await page.locator(".sbk-select__chip").allTextContents()).toEqual(["Bravo"]);
     });
+
+    // extra/fidelity/multi-users-select/initial-value: a person Slack can't resolve keeps a 178px
+    // chip: its 120px name bar keeps 4px after it, as Slack's member name does, so the member's box
+    // is 150px and the remove button starts 155px in, past the chip's 1px border and 4px gap.
+    it("keeps an unresolved person's chip 178px wide, its remove button 155px in", async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/multi-users-select/initial-value"),
+      );
+      const geometry = await page.evaluate(() => {
+        const chip = document.querySelector(".sbk-select__chip")!.getBoundingClientRect();
+        const bar = document.querySelector(".sbk-select__chip-skeleton-name")!;
+        const remove = document.querySelector(".sbk-select__chip-remove")!.getBoundingClientRect();
+        return {
+          chip: chip.width,
+          remove: remove.x - chip.x,
+          gap: parseFloat(getComputedStyle(bar).marginRight),
+        };
+      });
+      expect(geometry).toEqual({ chip: 178, remove: 155, gap: 4 });
+    });
   });
 
   describe("transitions", () => {
