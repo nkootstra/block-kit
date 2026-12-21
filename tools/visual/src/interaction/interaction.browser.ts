@@ -5268,6 +5268,21 @@ describe.each(engines)("%s", (engine) => {
       ]);
     });
 
+    it("draws a down arrow above a line for Download chart data", async () => {
+      const page = await harness.open(await chart());
+      await openMenu(page, CHART_TRIGGER);
+      const item = page.getByRole("menuitem", { name: "Download chart data" });
+      const { PNG } = await import("pngjs");
+      const png = PNG.sync.read(await item.locator("svg").screenshot());
+      const red = (x: number, y: number) => png.data[(y * png.width + x) * 4]!;
+      // Shaft, both sides of the arrowhead, gap and line.
+      expect(red(7, 5)).toBeLessThan(150);
+      expect(red(5, 8)).toBeLessThan(150);
+      expect(red(9, 8)).toBeLessThan(150);
+      expect(red(5, 11)).toBeGreaterThan(220);
+      expect(red(5, 13)).toBeLessThan(180);
+    });
+
     // Each row: the 15px icon 24px in and 6.5px down (Slack's 20px icon box plus 8px), the label
     // 52px in and raised 1px, as in the overflow menu.
     it("places each item's icon and label as Slack does", async () => {

@@ -268,6 +268,7 @@ expect(payload.view.state.values).toMatchObject({
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.
+  Download chart data shows a down arrow above a line. Download table shows a cloud.
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
   a data table's Search filters its rows in the page. A data table's columns share its width by
