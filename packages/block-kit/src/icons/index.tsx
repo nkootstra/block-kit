@@ -234,7 +234,7 @@ export function ChannelHashIcon(props: SVGProps<SVGSVGElement>) {
 export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <path d="M3.97 3.97L16.02 16.02M16.02 3.97L3.97 16.02" stroke="currentColor" strokeWidth="1.43" />
+      <path d="M3.98 3.98L15.99 15.99M15.99 3.98L3.98 15.99" stroke="currentColor" strokeWidth="1.51" />
     </svg>
   );
 }
