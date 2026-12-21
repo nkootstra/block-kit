@@ -788,6 +788,8 @@
   "catalog/table/paginated-data-table@mobile+dark": [],
   "catalog/table/paginated-data-table@page-2": [],
   "catalog/table/simple-table": [],
+  "catalog/table/simple-table@actions": [],
+  "catalog/table/simple-table@actions+dark": [],
   "catalog/table/simple-table@dark": [],
   "catalog/table/simple-table@full": [],
   "catalog/table/simple-table@mobile": [],

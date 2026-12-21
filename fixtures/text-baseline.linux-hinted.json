@@ -1760,6 +1760,13 @@
     "extra|LogiFlow Inc.|0",
     "extra|Proposal|0"
   ],
+  "catalog/table/simple-table@actions": [
+    "x|APP|0",
+    "x|12:00 PM|0",
+    "missing|Your|0",
+    "missing|App|0",
+    "extra|Your App|0"
+  ],
   "catalog/table/simple-table@full": [
     "x|APP|0",
     "x|12:00 PM|0",

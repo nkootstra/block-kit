@@ -788,6 +788,8 @@
   "catalog/table/paginated-data-table@mobile+dark": 0.02,
   "catalog/table/paginated-data-table@page-2": 0.01,
   "catalog/table/simple-table": 0,
+  "catalog/table/simple-table@actions": 1.79,
+  "catalog/table/simple-table@actions+dark": 1.85,
   "catalog/table/simple-table@dark": 0,
   "catalog/table/simple-table@full": 0,
   "catalog/table/simple-table@mobile": 0,
