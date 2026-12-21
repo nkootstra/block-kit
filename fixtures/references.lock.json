@@ -3924,6 +3924,16 @@
     "reference": "0e91da845a53a8a91496c013e939c7914a37d10d406c6b2ad81c4c022d42afc2",
     "captured": "2026-12-18"
   },
+  "catalog/table/simple-table@actions": {
+    "payload": "edfc602d231b575fb16de857f69f5dee5e249c305f32a014f1b52bbd82aad0c5",
+    "reference": "4ae84223e348fa4f16dc41b392057a06e81c00a91f7e060ba585c96f8317ccf4",
+    "captured": "2026-12-21"
+  },
+  "catalog/table/simple-table@actions+dark": {
+    "payload": "edfc602d231b575fb16de857f69f5dee5e249c305f32a014f1b52bbd82aad0c5",
+    "reference": "c865ed4ccd2c9054174d737563702a5b40d7cf48c73ee5eca93cb6a504c1b7dc",
+    "captured": "2026-12-21"
+  },
   "catalog/table/simple-table@dark": {
     "payload": "edfc602d231b575fb16de857f69f5dee5e249c305f32a014f1b52bbd82aad0c5",
     "reference": "b01fabc392db8aefe8d88a03b0b673b6e5911bf100a20a97a0c898c59fd0c2f4",
