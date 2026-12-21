@@ -1016,6 +1016,7 @@ pressed select, the red focus ring of an invalid input or the 80ms curve of a bu
 covers rendering no reference can show, such as a non-square card icon, which Slack's sample payloads
 don't have.
 
+- The chart menu test checks the arrow and line in Download chart data. Download table uses a cloud.
 - Styles are read once transitions finish (`settle`); looping animations such as a status spinner
   are left running.
 - Keyboard focus comes from pressing Tab, so `:focus-visible` matches as it would for a user.
