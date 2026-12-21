@@ -3,11 +3,12 @@ import { asString } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
+import { MediaCaret } from "./MediaCaret";
 
-// Our own drawings, tuned against Slack's pixels: each is a triangle filled and stroked in the
-// text color, so the stroke's round joins round its corners.
-
-/** The play pill's triangle, pointing right. */
+/**
+ * The play pill's triangle, pointing right. Our own drawing, tuned against Slack's pixels: a
+ * triangle filled and stroked in the text color, so the stroke's round joins round its corners.
+ */
 function PlayIcon() {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
@@ -16,21 +17,6 @@ function PlayIcon() {
         fill="currentColor"
         stroke="currentColor"
         strokeWidth={3.29}
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** The title's expand caret, a triangle pointing down, drawn at 14px. */
-function CaretDownIcon() {
-  return (
-    <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
-      <path
-        d="M6.4 8.13H13.6L10 12.18Z"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth={1.78}
         strokeLinejoin="round"
       />
     </svg>
@@ -87,7 +73,7 @@ export function Video({ block }: BlockProps) {
           <span className="sbk-video__trigger" aria-hidden="true">
             {" "}
             <span className="sbk-video__expand">
-              <CaretDownIcon />
+              <MediaCaret size={14} />
             </span>
           </span>
         </div>

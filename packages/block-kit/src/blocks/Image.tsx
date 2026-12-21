@@ -7,34 +7,7 @@ import { ImageActions } from "../data/HoverActions";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import type { BlockProps, Json } from "../types";
-
-/**
- * The caret Slack shows after an image's file-size caption: its inline `caret-down-filled` icon
- * while the image is shown and `caret-right-filled` while it is hidden, a 20 unit box drawn at
- * 14px in a 24px icon button (since 18 December 2026; before, a 15px link-blue caret).
- */
-const CARET_PATHS = {
-  down: "M13.75 7.25h-7.5a.75.75 0 0 0-.576 1.23l3.75 4.5a.75.75 0 0 0 1.152 0l3.75-4.5a.75.75 0 0 0-.576-1.23",
-  right:
-    "M13.22 9.423a.75.75 0 0 1 .001 1.151l-4.49 3.755a.75.75 0 0 1-1.231-.575V6.25a.75.75 0 0 1 1.23-.575z",
-};
-
-function ExpandCaret({ expanded }: { expanded: boolean }) {
-  return (
-    <svg
-      className={expanded ? "sbk-image__caret" : "sbk-image__caret sbk-image__caret--collapsed"}
-      viewBox="0 0 20 20"
-      aria-hidden="true"
-    >
-      <path
-        fill="currentColor"
-        fillRule={expanded ? "evenodd" : undefined}
-        clipRule={expanded ? "evenodd" : undefined}
-        d={expanded ? CARET_PATHS.down : CARET_PATHS.right}
-      />
-    </svg>
-  );
-}
+import { MediaCaret } from "./MediaCaret";
 
 /**
  * `image_url` renders directly. `slack_file` references a file in a workspace's file store, which
@@ -95,7 +68,12 @@ export function Image({ block }: BlockProps<ImageBlock>) {
                 aria-expanded={expanded}
                 onClick={() => setExpanded((value) => !value)}
               >
-                <ExpandCaret expanded={expanded} />
+                <MediaCaret
+                  direction={expanded ? "down" : "right"}
+                  className={
+                    expanded ? "sbk-image__caret" : "sbk-image__caret sbk-image__caret--collapsed"
+                  }
+                />
               </button>
             </Tooltip>
           </span>
