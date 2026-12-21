@@ -38,6 +38,10 @@ export const STATES: Record<string, State> = {
   },
   "catalog/image/title@hidden": { ours: (p) => p.click(".sbk-image__toggle") },
   "catalog/image/no-title@hidden": { ours: (p) => p.click(".sbk-image__toggle") },
+  "catalog/table/simple-table@actions": {
+    ours: (p) => p.getByRole("cell", { name: "Datum 1", exact: true }).hover(),
+    keepPointer: true,
+  },
   "catalog/table/numeric-sort-data-table@sort-asc": {
     ours: async (p) => {
       await p.getByRole("button", { name: "Amount" }).click();

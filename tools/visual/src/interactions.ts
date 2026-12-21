@@ -67,6 +67,7 @@ export const INTERACTIONS: Record<string, Step[]> = {
   "catalog/agents/task-card-statuses@expanded": [{ click: "pill-1" }],
   "catalog/container/collapsible@collapsed": [{ click: "collapse-1" }],
   "catalog/data-visualization/area-multi-series@menu": [{ click: "menu-1" }],
+  "catalog/table/simple-table@actions": [{ hover: { role: "cell", name: "Datum 1" } }],
   "catalog/image/title@hidden": [{ click: "expand-1" }],
   "catalog/image/no-title@hidden": [{ click: "expand-1" }],
   "catalog/callout/callout@hidden": [{ click: "expand-1" }],

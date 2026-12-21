@@ -203,6 +203,8 @@ A reference is a fixture captured in one state (`names.ts`):
   address (below), such as `@hover-button-2`.
 - **`catalog/data-visualization/area-multi-series@menu`** shows the chart's More actions menu with
   the View as table and Copy as image icons in both desktop themes.
+- **`catalog/table/simple-table@actions`** holds the pointer over Datum 1 in both desktop themes.
+  Download table shows a down arrow above a line beside the Copy table button.
 - **`@submit-errors`:** a modal submitted with its fields as the payload leaves them. Block Kit
   Builder doesn't validate a modal: it sends the `view_submission` with required fields empty and
   shows no errors, so this records the submit's behavior and payload, not Slack's error styles.
@@ -1020,7 +1022,7 @@ pressed select, the red focus ring of an invalid input or the 80ms curve of a bu
 covers rendering no reference can show, such as a non-square card icon, which Slack's sample payloads
 don't have.
 
-- The chart menu test checks the arrow and line in Download chart data. Download table uses a cloud.
+- The chart menu test checks the arrow and line in Download chart data.
 - Styles are read once transitions finish (`settle`); looping animations such as a status spinner
   are left running.
 - Keyboard focus comes from pressing Tab, so `:focus-visible` matches as it would for a user.
