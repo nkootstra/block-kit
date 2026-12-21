@@ -190,6 +190,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "salesforce data field": [
     { components: ["rich_text.salesforce_data_field"], states: ["default"], facts: ["styles"] },
   ],
+  "salesforce cloud drawing": [
+    { components: ["rich_text.salesforce_data_field"], states: ["default"], facts: ["styles"] },
+  ],
   "context rows": [{ components: ["context"], states: ["long-content"], facts: ["styles"] }],
   "card subtitle": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
   "overflow menu": [{ components: ["overflow"], states: ["open"], facts: ["styles", "behaviour"] }],

@@ -73,9 +73,19 @@ type RichTextEntity =
     };
 type RichTextEntityLeaf = RichTextEntity & { style?: RichTextElement["style"] };
 
-/** Salesforce's cloud, as Slack draws it before a record's field (`sf-cloud-filled`). */
-const SALESFORCE_CLOUD =
-  "M5.959 3.36c1.061.03 2.01.397 2.725 1.03a3.7 3.7 0 0 1 2.083-.639 3.75 3.75 0 0 1 2.897 1.383 4.2 4.2 0 0 1 1.182-.176 4.4 4.4 0 0 1 4.404 4.404 4.4 4.4 0 0 1-4.757 4.39 3.44 3.44 0 0 1-2.715 1.32q-.43-.001-.82-.097a3.79 3.79 0 0 1-3.16 1.664 3.81 3.81 0 0 1-3.322-1.929q-.068.004-.137.004a3.591 3.591 0 0 1-2.32-6.33 4.2 4.2 0 0 1-.127-1.012C1.892 5.16 3.7 3.36 5.937 3.36z";
+/**
+ * Salesforce's cloud, which Slack draws before a record's field. Our own drawing, tuned against
+ * Slack's pixels: six overlapping circles, as [cx, cy, r] in a 20-unit box, filled in the text
+ * color.
+ */
+const SALESFORCE_CLOUD: [number, number, number][] = [
+  [4.66, 10.85, 3.72],
+  [7.39, 6.61, 3.77],
+  [14.29, 8.39, 4.55],
+  [14.54, 12.11, 3.33],
+  [8.37, 13, 3.66],
+  [10.02, 9.87, 3.5],
+];
 
 type Resolvers = ReturnType<typeof useBlockKitConfig>["resolvers"];
 
@@ -379,7 +389,11 @@ export function renderLeaf(
           data-id={el.salesforce_record_id}
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path fill="currentColor" d={SALESFORCE_CLOUD} />
+            <g fill="currentColor">
+              {SALESFORCE_CLOUD.map(([cx, cy, r]) => (
+                <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={r} />
+              ))}
+            </g>
           </svg>
           Record was deleted
         </span>

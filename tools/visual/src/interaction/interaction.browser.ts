@@ -4608,6 +4608,114 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  describe("salesforce cloud drawing", () => {
+    // The cloud before extra/fidelity/rich-text-salesforce-data-field/default's field: our own
+    // drawing, tuned against Slack's pixels, six overlapping circles filled in the link color
+    // (the pill greys it out). Each circle is [cx, cy, r] in the cloud's 20-unit box.
+    const CIRCLES = [
+      [4.66, 10.85, 3.72],
+      [7.39, 6.61, 3.77],
+      [14.29, 8.39, 4.55],
+      [14.54, 12.11, 3.33],
+      [8.37, 13, 3.66],
+      [10.02, 9.87, 3.5],
+    ];
+    const cloud = async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/rich-text-salesforce-data-field/default"),
+      );
+      return page.locator(".sbk-rich-text__salesforce svg").first();
+    };
+
+    it("draws the cloud from its six tuned circles, 15px on the page", async () => {
+      const drawn = await (
+        await cloud()
+      ).evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const union = (el.querySelector("g") as SVGGElement).getBBox();
+        return {
+          circles: [...el.querySelectorAll("circle")].map((c) => {
+            const b = c.getBBox();
+            return [b.x + b.width / 2, b.y + b.height / 2, b.width / 2];
+          }),
+          union: [union.x, union.y, union.x + union.width, union.y + union.height],
+          shapes: el.querySelectorAll("path, circle, rect, polygon, ellipse").length,
+          size: [box.width, box.height],
+        };
+      });
+      expect({ shapes: drawn.shapes, size: drawn.size }).toEqual({ shapes: 6, size: [15, 15] });
+      drawn.circles.forEach((circle, i) =>
+        circle.forEach((v, k) => expect(Math.abs(v - CIRCLES[i]![k]!)).toBeLessThan(0.02)),
+      );
+      // The cloud's outline, from its leftmost, topmost, rightmost and lowest circles.
+      [0.94, 2.84, 18.84, 16.66].forEach((v, k) =>
+        expect(Math.abs(drawn.union[k]! - v)).toBeLessThan(0.02),
+      );
+    });
+
+    // Each circle's edge, 0.07 inside and outside it on each axis, which getBBox can't tell from a
+    // circle drawn as a square or an ellipse.
+    it("puts each circle's edge where it was tuned", async () => {
+      const hits = await (
+        await cloud()
+      ).evaluate((el) =>
+        [...el.querySelectorAll<SVGCircleElement>("circle")].map((c) => {
+          const [x, y, r] = [c.cx.baseVal.value, c.cy.baseVal.value, c.r.baseVal.value];
+          const at = (dx: number, dy: number) => c.isPointInFill(new DOMPoint(x + dx, y + dy));
+          const d = r / Math.SQRT2;
+          return [
+            [at(r - 0.07, 0), at(r + 0.07, 0)],
+            [at(0, r - 0.07), at(0, r + 0.07)],
+            [at(-d + 0.05, -d + 0.05), at(-d - 0.05, -d - 0.05)],
+          ];
+        }),
+      );
+      expect(hits).toEqual(
+        CIRCLES.map(() => [
+          [true, false],
+          [true, false],
+          [true, false],
+        ]),
+      );
+    });
+
+    // Geometry can't see paint. Every circle fills with the svg's link color at full opacity,
+    // unstroked and visible, and the pill draws the whole cloud grey, as Slack draws a record it
+    // can't reach.
+    it("fills each circle opaque in the link color, greyed with the pill", async () => {
+      const paint = await (
+        await cloud()
+      ).evaluate((el) => ({
+        color: getComputedStyle(el).color,
+        filter: getComputedStyle(el.parentElement!).filter,
+        circles: [...el.querySelectorAll("circle")].map((c) => {
+          const style = getComputedStyle(c);
+          let opacity = 1;
+          for (let e: Element | null = c; e && e !== el.parentElement; e = e.parentElement) {
+            opacity *= Number(getComputedStyle(e).opacity);
+          }
+          return {
+            fill: [style.fill, Number(style.fillOpacity)],
+            stroke: style.stroke,
+            visibility: style.visibility,
+            opacity,
+          };
+        }),
+      }));
+      const color = "rgb(18, 100, 163)";
+      expect(paint).toEqual({
+        color,
+        filter: "grayscale(1)",
+        circles: CIRCLES.map(() => ({
+          fill: [color, 1],
+          stroke: "none",
+          visibility: "visible",
+          opacity: 1,
+        })),
+      });
+    });
+  });
+
   describe("context rows", () => {
     // `extra/fidelity/context/long-content@mobile`: Slack's 20px image sits on the baseline of a
     // 22.5px line, so a row holding one is 25.5px tall and wrapped text starts 25.5px down.
