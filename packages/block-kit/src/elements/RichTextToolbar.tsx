@@ -1,61 +1,111 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
-/** Slack's formatting toolbar glyphs (20×20), grouped as the separators split them. */
-const FORMATTING_GROUPS: { label: string; evenOdd: boolean; d: string }[][] = [
+/**
+ * The formatting toolbar's glyphs, grouped as the separators split them. Our own drawings, tuned
+ * against Slack's pixels: round-capped strokes in the text color in a 20-unit box, drawn at 18px,
+ * with filled dots for the list bullets.
+ */
+const FORMATTING_GROUPS: { label: string; glyph: ReactNode }[][] = [
   [
     {
       label: "Bold",
-      evenOdd: true,
-      d: "M4 2.75A.75.75 0 0 1 4.75 2h6.343a3.91 3.91 0 0 1 3.88 3.449A2 2 0 0 1 15 5.84l.001.067a3.9 3.9 0 0 1-1.551 3.118A4.627 4.627 0 0 1 11.875 18H4.75a.75.75 0 0 1-.75-.75V9.5a.8.8 0 0 1 .032-.218A.8.8 0 0 1 4 9.065zm2.5 5.565h3.593a2.157 2.157 0 1 0 0-4.315H6.5zm4.25 1.935H6.5v5.5h4.25a2.75 2.75 0 1 0 0-5.5",
+      glyph: (
+        <path
+          d="M5.22 2.83H10A3.59 3.59 0 0 1 10 10H5.22ZM5.22 10H11.57A3.48 3.48 0 0 1 11.57 16.96H5.22Z"
+          strokeWidth={2.4}
+        />
+      ),
     },
     {
       label: "Italic",
-      evenOdd: true,
-      d: "M7 2.75A.75.75 0 0 1 7.75 2h7.5a.75.75 0 0 1 0 1.5H12.3l-2.6 13h2.55a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1 0-1.5H7.7l2.6-13H7.75A.75.75 0 0 1 7 2.75",
+      glyph: <path d="M7.88 2.77H15.06M4.9 17.2H12.07M11.47 2.77L8.55 17.2" strokeWidth={1.9} />,
     },
     {
       label: "Underline",
-      evenOdd: false,
-      d: "M17.25 17.12a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5zM14.5 1.63a.75.75 0 0 1 .75.75v8a5.25 5.25 0 1 1-10.5 0v-8a.75.75 0 0 1 1.5 0v8a3.75 3.75 0 0 0 7.5 0v-8a.75.75 0 0 1 .75-.75",
+      glyph: (
+        <path
+          d="M5.56 2.39V10.46A4.44 4.44 0 0 0 14.44 10.46V2.39M2.85 17.92H17.15"
+          strokeWidth={1.5}
+        />
+      ),
     },
     {
       label: "Strikethrough",
-      evenOdd: true,
-      d: "M11.721 3.84c-.91-.334-2.028-.36-3.035-.114-1.51.407-2.379 1.861-2.164 3.15C6.718 8.051 7.939 9.5 11.5 9.5l.027.001h5.723a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5h3.66c-.76-.649-1.216-1.468-1.368-2.377-.347-2.084 1.033-4.253 3.265-4.848l.007-.002.007-.002c1.252-.307 2.68-.292 3.915.16 1.252.457 2.337 1.381 2.738 2.874a.75.75 0 0 1-1.448.39c-.25-.925-.91-1.528-1.805-1.856m2.968 9.114a.75.75 0 1 0-1.378.59c.273.64.186 1.205-.13 1.674-.333.492-.958.925-1.82 1.137-.989.243-1.991.165-3.029-.124-.93-.26-1.613-.935-1.858-1.845a.75.75 0 0 0-1.448.39c.388 1.441 1.483 2.503 2.903 2.9 1.213.338 2.486.456 3.79.135 1.14-.28 2.12-.889 2.704-1.753.6-.888.743-1.992.266-3.104",
+      glyph: (
+        <path
+          d="M13.3 4.23A3.92 3.94 0 0 0 6.7 9.42M13.94 12.97A4.4 2.93 0 1 1 5.71 14.96M2.76 10.3H17.24"
+          strokeWidth={1.5}
+        />
+      ),
     },
   ],
   [
     {
       label: "Link",
-      evenOdd: true,
-      d: "M12.306 3.756a2.75 2.75 0 0 1 3.889 0l.05.05a2.75 2.75 0 0 1 0 3.889l-3.18 3.18a2.75 2.75 0 0 1-3.98-.095l-.03-.034a.75.75 0 0 0-1.11 1.009l.03.034a4.25 4.25 0 0 0 6.15.146l3.18-3.18a4.25 4.25 0 0 0 0-6.01l-.05-.05a4.25 4.25 0 0 0-6.01 0L9.47 4.47a.75.75 0 1 0 1.06 1.06zm-4.611 12.49a2.75 2.75 0 0 1-3.89 0l-.05-.051a2.75 2.75 0 0 1 0-3.89l3.18-3.179a2.75 2.75 0 0 1 3.98.095l.03.034a.75.75 0 1 0 1.11-1.01l-.03-.033a4.25 4.25 0 0 0-6.15-.146l-3.18 3.18a4.25 4.25 0 0 0 0 6.01l.05.05a4.25 4.25 0 0 0 6.01 0l1.775-1.775a.75.75 0 0 0-1.06-1.06z",
+      glyph: (
+        <g strokeWidth={1.45}>
+          <g transform="rotate(-44.97 13.36 6.66)">
+            <path d="M12.09 3.05A3.18 3.18 0 0 1 13.33 3.18H14.73A3.48 3.48 0 0 1 14.73 10.14H8.52A7.34 7.34 0 0 1 6.46 6.54" />
+          </g>
+          <g transform="rotate(180 10 10) rotate(-44.97 13.36 6.66)">
+            <path d="M12.09 3.05A3.18 3.18 0 0 1 13.33 3.18H14.73A3.48 3.48 0 0 1 14.73 10.14H8.52A7.34 7.34 0 0 1 6.46 6.54" />
+          </g>
+        </g>
+      ),
     },
     {
       label: "Ordered list",
-      evenOdd: true,
-      d: "M3.792 2.094A.5.5 0 0 1 4 2.5V6h1a.5.5 0 1 1 0 1H2a.5.5 0 1 1 0-1h1V3.194l-.842.28a.5.5 0 0 1-.316-.948l1.5-.5a.5.5 0 0 1 .45.068M7.75 3.5a.75.75 0 0 0 0 1.5h10a.75.75 0 0 0 0-1.5zM7 10.75a.75.75 0 0 1 .75-.75h10a.75.75 0 0 1 0 1.5h-10a.75.75 0 0 1-.75-.75m0 6.5a.75.75 0 0 1 .75-.75h10a.75.75 0 0 1 0 1.5h-10a.75.75 0 0 1-.75-.75m-4.293-3.36a1 1 0 0 1 .793-.39c.49 0 .75.38.75.75 0 .064-.033.194-.173.409a5 5 0 0 1-.594.711c-.256.267-.552.548-.87.848l-.088.084a42 42 0 0 0-.879.845A.5.5 0 0 0 2 18h3a.5.5 0 0 0 0-1H3.242l.058-.055c.316-.298.629-.595.904-.882a6 6 0 0 0 .711-.859c.18-.277.335-.604.335-.954 0-.787-.582-1.75-1.75-1.75a2 2 0 0 0-1.81 1.147.5.5 0 1 0 .905.427 1 1 0 0 1 .112-.184",
+      glyph: (
+        <g strokeWidth={1.45}>
+          <path d="M7.83 4.3H17.73M7.83 10.8H17.73M7.83 17.21H17.73" />
+          <path
+            strokeWidth={1.14}
+            d="M2.08 2.81L3.58 2.78V6.48M2.26 6.48H4.65M2.07 13.92A1.34 1.34 0 1 1 4.26 15.28L2.07 17.65H4.88"
+          />
+        </g>
+      ),
     },
     {
       label: "Bulleted list",
-      evenOdd: true,
-      d: "M4 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m3 0a.75.75 0 0 1 .75-.75h10a.75.75 0 0 1 0 1.5h-10A.75.75 0 0 1 7 3m.75 6.25a.75.75 0 0 0 0 1.5h10a.75.75 0 0 0 0-1.5zm0 7a.75.75 0 0 0 0 1.5h10a.75.75 0 0 0 0-1.5zM3 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
+      glyph: (
+        <g strokeWidth={1.5}>
+          <path d="M7.75 3H17.75M7.75 10H17.75M7.75 17H17.75" />
+          <g fill="currentColor" stroke="none">
+            <circle cx="3" cy="3" r="1" />
+            <circle cx="3" cy="10" r="1" />
+            <circle cx="3" cy="17" r="1" />
+          </g>
+        </g>
+      ),
     },
   ],
   [
     {
       label: "Blockquote",
-      evenOdd: true,
-      d: "M3.5 2.75a.75.75 0 0 0-1.5 0v14.5a.75.75 0 0 0 1.5 0zM6.75 3a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5zM6 10.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H6.75a.75.75 0 0 1-.75-.75m.75 5.25a.75.75 0 0 0 0 1.5h7.5a.75.75 0 0 0 0-1.5z",
+      glyph: (
+        <path
+          d="M2.75 2.88V17.2M6.75 3.8H15.25M6.75 10.3H17.24M6.75 16.25H14.2"
+          strokeWidth={1.5}
+        />
+      ),
     },
     {
       label: "Code",
-      evenOdd: true,
-      d: "M12.058 3.212c.396.12.62.54.5.936L8.87 16.29a.75.75 0 1 1-1.435-.436l3.686-12.143a.75.75 0 0 1 .936-.5M5.472 6.24a.75.75 0 0 1 .005 1.06l-2.67 2.693 2.67 2.691a.75.75 0 1 1-1.065 1.057l-3.194-3.22a.75.75 0 0 1 0-1.056l3.194-3.22a.75.75 0 0 1 1.06-.005m9.044 1.06a.75.75 0 1 1 1.065-1.056l3.194 3.221a.75.75 0 0 1 0 1.057l-3.194 3.219a.75.75 0 0 1-1.065-1.057l2.67-2.69z",
+      glyph: (
+        <path
+          d="M4.89 6.84L1.7 10L4.89 13.16M15.11 6.84L18.3 10L15.11 13.16M11.78 3.83L8.21 16.17"
+          strokeWidth={1.43}
+        />
+      ),
     },
     {
       label: "Code block",
-      evenOdd: true,
-      d: "M9.212 2.737a.75.75 0 1 0-1.424-.474l-2.5 7.5a.75.75 0 0 0 1.424.474zm6.038.265a.75.75 0 0 0 0 1.5h2a.25.25 0 0 1 .25.25v11.5a.25.25 0 0 1-.25.25h-13a.25.25 0 0 1-.25-.25v-3.5a.75.75 0 0 0-1.5 0v3.5c0 .966.784 1.75 1.75 1.75h13a1.75 1.75 0 0 0 1.75-1.75v-11.5a1.75 1.75 0 0 0-1.75-1.75zm-3.69.5a.75.75 0 1 0-1.12.996l1.556 1.754-1.556 1.75a.75.75 0 1 0 1.12.997l2-2.249a.75.75 0 0 0 0-.996zM3.999 9.061a.75.75 0 0 1-1.058-.062l-2-2.249a.75.75 0 0 1 0-.996l2-2.252a.75.75 0 1 1 1.12.996L2.504 6.252l1.557 1.75a.75.75 0 0 1-.062 1.059",
+      glyph: (
+        <path
+          d="M3.45 4.05L1.54 6.23L3.45 8.5M11 4.05L13.02 6.23L11 8.5M8.57 2.29L6.1 10.07M15.3 3.7H18.21V17.2H3.29V12.75"
+          strokeWidth={1.44}
+        />
+      ),
     },
   ],
 ];
@@ -84,14 +134,7 @@ export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
               aria-pressed={pressed.has(icon.label)}
               tabIndex={-1}
             >
-              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  fillRule={icon.evenOdd ? "evenodd" : undefined}
-                  clipRule={icon.evenOdd ? "evenodd" : undefined}
-                  d={icon.d}
-                />
-              </svg>
+              <Glyph>{icon.glyph}</Glyph>
             </button>
           ))}
         </Fragment>
@@ -100,16 +143,42 @@ export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
   );
 }
 
-/** Slack's "Aa" (show formatting) and emoji glyphs, 20-unit paths as Slack ships them. */
-const FORMATTING_ICON =
-  "M6.941 3.952c-.459-1.378-2.414-1.363-2.853.022l-4.053 12.8a.75.75 0 0 0 1.43.452l1.101-3.476h6.06l1.163 3.487a.75.75 0 1 0 1.423-.474zm1.185 8.298L5.518 4.427 3.041 12.25zm6.198-5.537a4.74 4.74 0 0 1 3.037-.081A3.74 3.74 0 0 1 20 10.208V17a.75.75 0 0 1-1.5 0v-.745a8 8 0 0 1-2.847 1.355 3 3 0 0 1-3.15-1.143C10.848 14.192 12.473 11 15.287 11H18.5v-.792c0-.984-.641-1.853-1.581-2.143a3.24 3.24 0 0 0-2.077.056l-.242.089a2.22 2.22 0 0 0-1.34 1.382l-.048.145a.75.75 0 0 1-1.423-.474l.048-.145a3.72 3.72 0 0 1 2.244-2.315zM18.5 12.5h-3.213c-1.587 0-2.504 1.801-1.57 3.085.357.491.98.717 1.572.57a6.5 6.5 0 0 0 2.47-1.223l.741-.593z";
-const EMOJI_ICON =
-  "M2.5 10a7.5 7.5 0 1 1 15 0 7.5 7.5 0 0 1-15 0M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18M7.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M14 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-6.385 3.766a.75.75 0 1 0-1.425.468C6.796 14.08 8.428 15 10.027 15s3.23-.92 3.838-2.766a.75.75 0 1 0-1.425-.468c-.38 1.155-1.38 1.734-2.413 1.734s-2.032-.58-2.412-1.734";
+/** The composer row's "Aa" (show formatting) and emoji glyphs, drawn like the toolbar's. */
+const FORMATTING_GLYPH = (
+  <g strokeWidth={1.53}>
+    <path d="M0.71 17.06L5.5 2.04L10.54 17.06M2.54 13.05H8.84M12.65 9.64A2.47 2.17 0 0 1 19.33 10.66V17.06" />
+    <path
+      strokeWidth={1.49}
+      d="M19.33 11.96H15.38C11.78 11.96 11.78 16.98 15.03 16.98Q18.11 16.98 19.04 14.82"
+    />
+  </g>
+);
+const EMOJI_GLYPH = (
+  <g strokeWidth={1.5}>
+    <circle cx="10" cy="10" r="8.25" />
+    <path d="M6.68 12.15Q10 16.53 13.32 12.15" />
+    <g fill="currentColor" stroke="none">
+      <circle cx="7.57" cy="7.96" r="1.36" />
+      <circle cx="12.43" cy="7.96" r="1.36" />
+    </g>
+  </g>
+);
 
-function Glyph({ d }: { d: string }) {
+/** A 20-unit glyph at 18px: its strokes round-capped in the text color, unfilled unless a shape
+ * fills itself. */
+function Glyph({ children }: { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-      <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d={d} />
+    <svg
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
     </svg>
   );
 }
@@ -144,7 +213,7 @@ export function RichTextComposerActions({
         aria-pressed={formatting}
         onClick={onToggleFormatting}
       >
-        <Glyph d={FORMATTING_ICON} />
+        <Glyph>{FORMATTING_GLYPH}</Glyph>
       </button>
       <button
         type="button"
@@ -153,7 +222,7 @@ export function RichTextComposerActions({
         aria-disabled="true"
         tabIndex={-1}
       >
-        <Glyph d={EMOJI_ICON} />
+        <Glyph>{EMOJI_GLYPH}</Glyph>
       </button>
     </div>
   );
