@@ -29,7 +29,7 @@ preview. Every pull request that touches rendering runs the comparison.
 
 To try it without installing anything, paste your JSON into the [Block Kit playground](https://play.block-kit.dev): it renders the message, modal or Home tab with this package and shows the payload each click sends. No Slack sign-in.
 
-Hover over a [table block](https://docs.block-kit.dev/blocks/table) to download a CSV or copy the cells. The buttons stay at the right edge of the message, even when the table is narrow.
+Hover over a [table block](https://docs.block-kit.dev/blocks/table) to download a CSV (the button shows a down arrow above a line, as a chart's Download chart data does) or copy the cells. The buttons stay at the right edge of the message, even when the table is narrow.
 
 ## Install
 

@@ -95,9 +95,9 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
  * drawing, tuned against Slack's feedback buttons; the thumbs-down is the same drawing flipped.
  */
 const THUMB = (
-  <g stroke="currentColor" strokeWidth="1.46" strokeLinejoin="round">
-    <path d="M6.02 7.4H1.68V15.18A2.1 2.1 0 0 0 3.78 17.28H6.02Z" />
-    <path d="M6.02 7.4L9.61 3.35A1.7 1.7 0 0 1 13.01 3.35L11.49 8.06L15.95 7.41A1.05 1.05 0 0 1 17.01 8.46V12.31A4.68 4.68 0 0 1 12.33 16.99H6.02" />
+  <g stroke="currentColor" strokeWidth="1.47" strokeLinejoin="round">
+    <path d="M6.01 7.44H1.74V15.33A2.09 2.09 0 0 0 3.83 17.42H6.01Z" />
+    <path d="M6.01 7.44L9.57 3.35A1.71 1.71 0 0 1 12.99 3.35L11.59 8.11L15.84 7.29A1.2 1.2 0 0 1 17.04 8.49V12.36A4.67 4.67 0 0 1 12.37 17.04H6.01" />
   </g>
 );
 
@@ -230,16 +230,11 @@ export function ChannelHashIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-/** A close cross: two round-capped strokes. Our own drawing, tuned against Slack's. */
+/** A close cross: two square-ended strokes. Our own drawing, tuned against Slack's. */
 export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M4.5 4.5L15.5 15.5M15.5 4.5L4.5 15.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      <path d="M3.97 3.97L16.02 16.02M16.02 3.97L3.97 16.02" stroke="currentColor" strokeWidth="1.43" />
     </svg>
   );
 }
@@ -357,15 +352,15 @@ export function CopyIcon(props: SVGProps<SVGSVGElement>) {
  * link draw them. Our own drawing, tuned against Slack's; one link turned half a turn is the other.
  */
 const CHAIN_LINK = (
-  <path d="M12 3.15A4.91 4.91 0 0 1 13.33 3.14H14.61A3.51 3.51 0 0 1 14.61 10.17H8.25A4.86 4.86 0 0 1 6.6 6.58" />
+  <path d="M11.97 3.2A4.86 4.86 0 0 1 13.33 3.14H14.66A3.52 3.52 0 0 1 14.66 10.17H8.25A4.55 4.55 0 0 1 6.64 6.58" />
 );
 
 export function LinkIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.56" strokeLinecap="round" strokeLinejoin="round">
-        <g transform="rotate(-44.2 13.3 6.65)">{CHAIN_LINK}</g>
-        <g transform="rotate(180 10 10) rotate(-44.2 13.3 6.65)">{CHAIN_LINK}</g>
+      <g stroke="currentColor" strokeWidth="1.59" strokeLinecap="round" strokeLinejoin="round">
+        <g transform="rotate(-43.98 13.3 6.64)">{CHAIN_LINK}</g>
+        <g transform="rotate(180 10 10) rotate(-43.98 13.3 6.64)">{CHAIN_LINK}</g>
       </g>
     </svg>
   );
