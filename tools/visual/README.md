@@ -105,7 +105,7 @@ bun tools/visual/src/changes.ts --title="Hinting on" \
 ```
 
 On macOS hinting changes nothing, so a local `--hinting` run draws what a plain one does; run it in
-the Playwright image (`mcr.microsoft.com/playwright:v1.65.2-noble`) to see Linux's.
+the Playwright image (`mcr.microsoft.com/playwright:v1.66.1-noble`) to see Linux's.
 
 Fixtures only show sample images from `cdn.block-kit.dev/samples/` (see
 [`fixtures/assets/samples/CREDITS.md`](../../fixtures/assets/samples/CREDITS.md)). The comparison,
