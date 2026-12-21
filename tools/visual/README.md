@@ -1095,7 +1095,9 @@ current page, selected, disabled, a column's sort, a Show more toggle's label). 
 for the fidelity inventory's behavior cells (`src/fidelity/captures.ts`): hover when a step hovers
 (a tooltip with `{ "wait": … }` steps around it shows its delay), pressed when one clicks, open,
 selected, loading, many items (a list that scrolled) and toggled (a control whose state changed)
-when the observations show them. Names that
+when the observations show them. A `view_submission` counts as `selected` only for a control type
+with a nonempty selection in `view.state.values`. A submitted option also counts for `option`
+when the probe observed it. Names that
 show a workspace member or channel are recorded as `<member>` or `<channel>`. `import.ts` writes
 `fixtures/<fixture>@<probe>.behaviour.json`, maintainer-owned like the payload recordings, and the
 last Actions Preview payload the probe produced to `<fixture>@<probe>.actions.json`.

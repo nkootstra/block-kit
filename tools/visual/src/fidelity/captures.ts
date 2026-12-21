@@ -473,9 +473,27 @@ const addressesOf = (steps: Step[]) =>
     return typeof t === "string" ? [t] : [];
   });
 
+/** A submission includes empty fields, even when a different field has a selection. */
+function showsSelection(action: unknown, id: string): boolean {
+  const payload = action as { type?: string; view?: { state?: { values?: Obj } } };
+  if (payload?.type !== "view_submission") return Boolean(action);
+  for (const [field] of objects(payload.view?.state?.values)) {
+    for (const [key, value] of Object.entries(field)) {
+      if (!key.startsWith("selected_") || value == null || value === "") continue;
+      if (Array.isArray(value) && !value.length) continue;
+      if (
+        field.type === id ||
+        (id === "option" && (key === "selected_option" || key === "selected_options"))
+      )
+        return true;
+    }
+  }
+  return false;
+}
+
 /**
  * What a behaviour recording shows: behaviour of the components its steps act on, at rest and
- * under keyboard focus, plus open when a layer opened, selected when a payload arrived, and
+ * under keyboard focus, plus open when a layer opened, selected when a payload shows a selection, and
  * validation-error for `@submit-errors`.
  */
 export function behaviourEvidence(
@@ -492,7 +510,8 @@ export function behaviourEvidence(
   // A click: what a press does.
   if (steps.some((s) => "click" in s)) states.push("pressed");
   if (observations.some((o) => o.layers?.length > 0)) states.push("open");
-  if (observations.some((o) => o.action)) states.push("selected");
+  // Check selections per component below.
+  states.push("selected");
   if (observations.some((o) => o.busy)) states.push("loading");
   // A list or a menu that scrolled: many items.
   if (observations.some((o) => o.layers?.some((l) => l.scrollTop > 0))) states.push("many-items");
@@ -555,7 +574,10 @@ export function behaviourEvidence(
         });
   for (const id of ids)
     for (const state of states)
-      if (components.some((c) => c.id === id && c.states.includes(state)))
+      if (
+        components.some((c) => c.id === id && c.states.includes(state)) &&
+        (state !== "selected" || observations.some((o) => showsSelection(o.action, id)))
+      )
         out.push({
           component: id,
           state,
