@@ -6288,6 +6288,117 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  describe("calendar arrow drawings", () => {
+    // The calendar header's arrows: our own drawings, tuned against Slack's pixels, round-capped
+    // chevrons in a 20-unit box drawn at 20px (a year is two). Each lists points that must land on
+    // its stroke and points that must miss it, in its own coordinates: on the stroke, 0.06 inside
+    // and outside its edges, inside and past its round caps, beside a cap where a square one would
+    // reach, either side of each apex's round edge, and past it where a mitred one would reach.
+    const PROBES: Record<string, [hits: string, misses: string]> = {
+      "Previous year": [
+        "10.28,2.42 10.74,1.96 10.28,17.58 10.74,18.04 6.56,6.21 6.05,5.71 7.07,6.71 6.56,13.79 6.05,14.29 7.07,13.29 2.15,10 16.48,2.42 16.94,1.96 16.48,17.58 16.94,18.04 12.76,6.21 12.25,5.71 13.27,6.71 12.76,13.79 12.25,14.29 13.27,13.29 8.35,10",
+        "10.89,1.8 11.17,2.41 10.89,18.2 10.27,18.47 5.97,5.63 7.15,6.79 5.97,14.37 7.15,13.21 1.99,10 1.87,10 17.09,1.8 17.37,2.41 17.09,18.2 16.47,18.47 12.17,5.63 13.35,6.79 12.17,14.37 13.35,13.21 8.19,10 8.07,10",
+      ],
+      "Previous month": [
+        "13.74,2.38 14.19,1.93 13.74,17.62 14.19,18.07 9.93,6.19 9.44,5.7 10.42,6.68 9.93,13.81 9.44,14.3 10.42,13.32 5.45,10",
+        "14.34,1.78 14.61,2.38 14.34,18.22 13.74,18.49 9.35,5.61 10.51,6.77 9.35,14.39 10.51,13.23 5.29,10 5.17,10",
+      ],
+      "Next month": [
+        "6.26,2.38 5.81,1.93 6.26,17.62 5.81,18.07 10.07,6.19 9.58,6.68 10.56,5.7 10.07,13.81 9.58,13.32 10.56,14.3 14.56,10",
+        "5.66,1.78 6.26,1.51 5.66,18.22 5.39,17.62 9.49,6.77 10.65,5.61 9.49,13.23 10.65,14.39 14.71,10 14.84,10",
+      ],
+      "Next year": [
+        "9.72,2.42 9.26,1.96 9.72,17.58 9.26,18.04 13.44,6.21 12.93,6.71 13.95,5.71 13.44,13.79 12.93,13.29 13.95,14.29 17.85,10 3.52,2.42 3.06,1.96 3.52,17.58 3.06,18.04 7.24,6.21 6.73,6.71 7.75,5.71 7.24,13.79 6.73,13.29 7.75,14.29 11.65,10",
+        "9.11,1.8 9.73,1.53 9.11,18.2 8.83,17.59 12.85,6.79 14.03,5.63 12.85,13.21 14.03,14.37 18.01,10 18.13,10 2.91,1.8 3.53,1.53 2.91,18.2 2.63,17.59 6.65,6.79 7.83,5.63 6.65,13.21 7.83,14.37 11.81,10 11.93,10",
+      ],
+    };
+    const calendar = async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [{ type: "datepicker", action_id: "d", initial_date: "1990-04-28" }],
+          },
+        ],
+      });
+      await page.click(".sbk-datepicker__input");
+      await page.locator(".sbk-calendar__nav").first().waitFor();
+      return page;
+    };
+
+    it("puts each arrow's strokes, caps and apex where they were tuned", async () => {
+      const page = await calendar();
+      const misses = await page.evaluate((probes) => {
+        const wrong: string[] = [];
+        for (const [name, [hits, misses]] of Object.entries(probes)) {
+          const svg = document.querySelector(`.sbk-calendar__nav[aria-label="${name}"] svg`)!;
+          const drawn = [...svg.querySelectorAll<SVGGeometryElement>("path, circle, rect")];
+          if (drawn.length !== 1) wrong.push(`${name}: ${drawn.length} shapes`);
+          const path = drawn[0]!;
+          for (const [list, want] of [
+            [hits, true],
+            [misses, false],
+          ] as const) {
+            for (const point of list.split(" ")) {
+              const [x, y] = point.split(",").map(Number);
+              if (path.isPointInStroke(new DOMPoint(x!, y!)) !== want) {
+                wrong.push(`${name} ${point} ${want ? "missed" : "hit"}`);
+              }
+            }
+          }
+        }
+        return wrong;
+      }, PROBES);
+      expect(misses).toEqual([]);
+    });
+
+    // Geometry can't see paint. Each arrow is a 20px box at a pixel per unit, stroked in its
+    // button's text color, round-capped and round-joined, unfilled, opaque and visible.
+    it("paints each arrow in its button's text color, 20px square", async () => {
+      const page = await calendar();
+      const paint = await page.evaluate(
+        (names) =>
+          names.map((name) => {
+            const svg = document.querySelector<SVGSVGElement>(
+              `.sbk-calendar__nav[aria-label="${name}"] svg`,
+            )!;
+            const box = svg.getBoundingClientRect();
+            const units = svg.getScreenCTM()!;
+            const color = getComputedStyle(svg).color;
+            const path = svg.querySelector("path")!;
+            const s = getComputedStyle(path);
+            let opacity = 1;
+            for (let e: Element | null = path; e && e !== svg.parentElement; e = e.parentElement) {
+              opacity *= Number(getComputedStyle(e).opacity);
+            }
+            return {
+              name,
+              color,
+              size: [box.width, box.height],
+              scale: [units.a, units.d].map((v) => Math.round(v * 1000) / 1000),
+              hidden: svg.getAttribute("aria-hidden"),
+              stroke: [s.stroke === color, s.strokeOpacity, s.strokeLinecap, s.strokeLinejoin],
+              fill: s.fill,
+              shown: [s.visibility, opacity],
+            };
+          }),
+        Object.keys(PROBES),
+      );
+      expect(paint).toEqual(
+        Object.keys(PROBES).map((name) => ({
+          name,
+          color: "rgb(29, 28, 29)",
+          size: [20, 20],
+          scale: [1, 1],
+          hidden: "true",
+          stroke: [true, "1", "round", "round"],
+          fill: "none",
+          shown: ["visible", 1],
+        })),
+      );
+    });
+  });
+
   describe("rich text input", () => {
     const composer: Mount = {
       view: {

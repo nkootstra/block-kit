@@ -266,6 +266,35 @@ describe("<DatePicker>", () => {
     expect(screen.queryByText("Previous month")).toBeNull();
   });
 
+  // Our own arrows, tuned against Slack's pixels (the browser tests in tools/visual, "calendar
+  // arrow drawings", probe their strokes and paint; the visual comparison checks them against
+  // Slack's screenshots): each svg's box, then its one path with the stroke it draws with.
+  it("draws the header's arrows as our own round-capped chevrons", () => {
+    open();
+    const drawing = (name: string) => {
+      const svg = screen.getByRole("button", { name }).querySelector("svg")!;
+      const paths = [...svg.querySelectorAll("path, circle, ellipse, rect, line, polygon")];
+      return [
+        `${svg.getAttribute("viewBox")} ${svg.getAttribute("width")}x${svg.getAttribute("height")} hidden=${svg.getAttribute("aria-hidden")}`,
+        ...paths.map((p) =>
+          ["d", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]
+            .map((name) => `${name}=${p.getAttribute(name)}`)
+            .join(" "),
+        ),
+      ];
+    };
+    const names = ["Previous year", "Previous month", "Next month", "Next year"];
+    const stroke = (width: number) =>
+      `fill=none stroke=currentColor stroke-width=${width} stroke-linecap=round stroke-linejoin=round`;
+    const box = "0 0 20 20 20x20 hidden=true";
+    expect(names.map(drawing)).toEqual([
+      [box, `d=M10.28 2.42L2.84 10L10.28 17.58M16.48 2.42L9.04 10L16.48 17.58 ${stroke(1.54)}`],
+      [box, `d=M13.74 2.38L6.12 10L13.74 17.62 ${stroke(1.51)}`],
+      [box, `d=M6.26 2.38L13.88 10L6.26 17.62 ${stroke(1.51)}`],
+      [box, `d=M9.72 2.42L17.16 10L9.72 17.58M3.52 2.42L10.96 10L3.52 17.58 ${stroke(1.54)}`],
+    ]);
+  });
+
   describe("keyboard", () => {
     it("selects the date when tabbed into, leaves the calendar closed, and ArrowDown opens it", () => {
       render(
