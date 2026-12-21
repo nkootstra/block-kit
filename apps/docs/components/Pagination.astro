@@ -31,15 +31,13 @@ const labels = {
 };
 ---
 
-{
-  releases && (
-    <p class="mx-auto mt-12 max-w-content text-muted-foreground">
-      Upgrading from an earlier release?{" "}
-      <a class="text-foreground underline" href="/guides/upgrading">
-        Upgrading
-      </a>{" "}
-      lists what each release changes for your app and what to do about it.
-    </p>
-  )
-}
+{releases && (
+  <p class="mx-auto mt-12 max-w-content text-muted-foreground">
+    Upgrading from an earlier release?{" "}
+    <a class="text-foreground underline" href="/guides/upgrading">
+      Upgrading
+    </a>{" "}
+    lists what each release changes for your app and what to do about it.
+  </p>
+)}
 <BlumePagination next={next} prev={prev} strings={labels} />
