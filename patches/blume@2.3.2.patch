@@ -1,7 +1,7 @@
-diff --git a/dist/cli/chunk-9f9vxbve.js b/dist/cli/chunk-9f9vxbve.js
-index a6037483a4544734bc88132dbd8e5b564873ff07..99edd8b2c96dcfba10752112b1647caba8f0bbaa 100644
---- a/dist/cli/chunk-9f9vxbve.js
-+++ b/dist/cli/chunk-9f9vxbve.js
+diff --git a/dist/cli/chunk-sf6n3msr.js b/dist/cli/chunk-sf6n3msr.js
+index 0594775768b61caee766288596284c13a7d66869..f473f230b6f754040b9022eb48b9290095581e27 100644
+--- a/dist/cli/chunk-sf6n3msr.js
++++ b/dist/cli/chunk-sf6n3msr.js
 @@ -2110,20 +2110,30 @@ var EDGE_DASHES = /^-+|-+$/gu;
  var DESCRIPTION_MAX = 160;
  var DESCRIPTION_MIN = 110;
@@ -38,10 +38,10 @@ index a6037483a4544734bc88132dbd8e5b564873ff07..99edd8b2c96dcfba10752112b1647cab
      return text;
    }
 diff --git a/src/components/layout/RootLayout.astro b/src/components/layout/RootLayout.astro
-index 0f0d4a22d0626895c03f839e6be4d95e4b876619..9883d38168b12be51632e2ed683e8afb6ee0a9d2 100644
+index c601493943c0f652f5f68465439e14e30d79f08e..9b1d72d25ddc4eed049b00d0eefe6a81c9c57e29 100644
 --- a/src/components/layout/RootLayout.astro
 +++ b/src/components/layout/RootLayout.astro
-@@ -1310,6 +1310,11 @@ const localeRedirect = localeTargets
+@@ -1312,6 +1312,11 @@ const localeRedirect = localeTargets
            if (pre.querySelector("[data-blume-copy]")) {
              continue;
            }
