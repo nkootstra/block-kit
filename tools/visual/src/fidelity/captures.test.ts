@@ -313,6 +313,72 @@ describe("capture evidence", () => {
     ]);
   });
 
+  it("credits only populated selections in a submitted modal", () => {
+    const states = [
+      component("multi_static_select", ["selected", "validation-error"]),
+      component("multi_users_select", ["selected", "validation-error"]),
+      component("datepicker", ["selected", "validation-error"]),
+    ];
+    const form = {
+      ...modal,
+      blocks: states.map(({ id }) => ({ type: "input", element: { type: id } })),
+    };
+    const values = {
+      topics: { pick: { type: "multi_static_select", selected_options: [] } },
+      people: { pick: { type: "multi_users_select", selected_users: ["U0123456789"] } },
+      date: { pick: { type: "datepicker", selected_date: null } },
+    };
+    const action = { type: "view_submission", view: { state: { values } } };
+    const evidence = behaviourEvidence("x/m@submit-errors", form, states, {
+      steps: [{ click: "submit-1" }],
+      observations: [showing(null), { ...showing(null), action }],
+    });
+    expect(evidence.filter((e) => e.state === "selected").map((e) => e.component)).toEqual([
+      "multi_users_select",
+    ]);
+  });
+
+  it.each([
+    ["selected_option", "pick"],
+    ["topics", "selected_options"],
+  ])("ignores block ID %s and action ID %s in an empty submission", (block_id, action_id) => {
+    const states = [
+      component("multi_static_select", ["selected"]),
+      component("option", ["selected"]),
+    ];
+    const element = { type: "multi_static_select", action_id, options: [{ value: "news" }] };
+    const form = { ...modal, blocks: [{ type: "input", block_id, element }] };
+    const values = {
+      [block_id]: { [action_id]: { type: "multi_static_select", selected_options: [] } },
+    };
+    const action = { type: "view_submission", view: { state: { values } } };
+    const evidence = behaviourEvidence("x/m@submit", form, states, {
+      steps: [{ click: "field-1" }, { click: "option-1" }, { click: "submit-1" }],
+      observations: [{ ...showing(null), action }],
+    });
+    expect(evidence.filter((e) => e.state === "selected")).toEqual([]);
+  });
+
+  it("credits a submitted option and its select", () => {
+    const states = [...COMPONENTS, component("option", ["selected"])];
+    const values = {
+      topic: { pick: { type: "static_select", selected_option: { value: "news" } } },
+    };
+    const action = { type: "view_submission", view: { state: { values } } };
+    const form = {
+      ...modal,
+      blocks: [{ type: "input", element: { type: "static_select", options: [{ value: "news" }] } }],
+    };
+    const evidence = behaviourEvidence("x/m@submit", form, states, {
+      steps: [{ click: "field-1" }, { click: "option-1" }, { click: "submit-1" }],
+      observations: [{ ...showing(null), action }],
+    });
+    expect(evidence.filter((e) => e.state === "selected").map((e) => e.component)).toEqual([
+      "static_select",
+      "option",
+    ]);
+  });
+
   it("covers hover, loading, many items and toggled behaviour where a recording shows them", () => {
     const states = [
       ...COMPONENTS,
