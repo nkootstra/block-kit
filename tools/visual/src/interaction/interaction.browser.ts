@@ -234,10 +234,7 @@ describe.each(engines)("%s", (engine) => {
       });
 
       it(`paints the warning gray on the plan's timeline in ${theme}`, async () => {
-        const page = await harness.open({
-          ...(await fixture("catalog/agents/plan-error")),
-          theme,
-        });
+        const page = await harness.open({ ...(await fixture("catalog/agents/plan-error")), theme });
         await page.click(".sbk-plan__pill");
         await settle(page);
         const color = await page
@@ -727,22 +724,10 @@ describe.each(engines)("%s", (engine) => {
     // icons, the clicks that open the menu (and sort, so the check shows).
     type Spot = { fixture: string; svg: string; nth?: number; open?: string[] };
     const SPOTS: Record<string, Spot> = {
-      search: {
-        fixture: "catalog/table/basic-data-table",
-        svg: '[aria-label="Search table"] svg',
-      },
-      expand: {
-        fixture: "catalog/table/basic-data-table",
-        svg: '[aria-label^="View"] svg',
-      },
-      kebab: {
-        fixture: "catalog/table/basic-data-table",
-        svg: '[aria-label="More actions"] svg',
-      },
-      sort: {
-        fixture: "catalog/table/basic-data-table",
-        svg: ".sbk-data-table__sort-caret svg",
-      },
+      search: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="Search table"] svg' },
+      expand: { fixture: "catalog/table/basic-data-table", svg: '[aria-label^="View"] svg' },
+      kebab: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="More actions"] svg' },
+      sort: { fixture: "catalog/table/basic-data-table", svg: ".sbk-data-table__sort-caret svg" },
       "page left": {
         fixture: "catalog/table/paginated-data-table",
         svg: '[aria-label="Previous page"] svg',
@@ -751,10 +736,7 @@ describe.each(engines)("%s", (engine) => {
         fixture: "catalog/table/paginated-data-table",
         svg: '[aria-label="Next page"] svg',
       },
-      "plan caret": {
-        fixture: "catalog/agents/plan",
-        svg: ".sbk-plan__pill-chevron svg",
-      },
+      "plan caret": { fixture: "catalog/agents/plan", svg: ".sbk-plan__pill-chevron svg" },
       "carousel left": {
         fixture: "catalog/card-and-carousel/carousel",
         svg: ".sbk-carousel__arrow svg",
@@ -787,9 +769,7 @@ describe.each(engines)("%s", (engine) => {
       const page = await harness.open(await fixture(spot.fixture));
       for (const label of spot.open ?? []) {
         await page
-          .getByRole(label === "Amount" ? "button" : "menuitemradio", {
-            name: label,
-          })
+          .getByRole(label === "Amount" ? "button" : "menuitemradio", { name: label })
           .click();
         await settle(page);
       }
@@ -1188,10 +1168,7 @@ describe.each(engines)("%s", (engine) => {
             },
             [SHAPES, index, part, pairs] as const,
           );
-          expect({ index, hits }).toEqual({
-            index,
-            hits: pairs.map(() => [true, false]),
-          });
+          expect({ index, hits }).toEqual({ index, hits: pairs.map(() => [true, false]) });
         }
       });
     }
@@ -1420,13 +1397,7 @@ describe.each(engines)("%s", (engine) => {
       blocks: [
         {
           type: "actions",
-          elements: [
-            {
-              type,
-              action_id: "o",
-              options: LABELS.slice(0, count).map(option),
-            },
-          ],
+          elements: [{ type, action_id: "o", options: LABELS.slice(0, count).map(option) }],
         },
         { type: "section", text: plain("After") },
       ],
@@ -1515,16 +1486,10 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "rich_text",
               elements: [
-                {
-                  type: "rich_text_quote",
-                  elements: [{ type: "text", text: "Rich text quote" }],
-                },
+                { type: "rich_text_quote", elements: [{ type: "text", text: "Rich text quote" }] },
               ],
             },
-            {
-              type: "section",
-              text: { type: "mrkdwn", text: "&gt; Mrkdwn quote" },
-            },
+            { type: "section", text: { type: "mrkdwn", text: "&gt; Mrkdwn quote" } },
           ],
           theme,
         });
@@ -1546,11 +1511,7 @@ describe.each(engines)("%s", (engine) => {
       const [bordered, plain] = await page.$$eval(".sbk-rich-text__pre", (els) =>
         els.map((el) => {
           const s = getComputedStyle(el);
-          return {
-            margin: s.marginLeft,
-            padding: s.paddingLeft,
-            color: s.color,
-          };
+          return { margin: s.marginLeft, padding: s.paddingLeft, color: s.color };
         }),
       );
       expect(bordered).toMatchObject({ margin: "13px", padding: "13px" });
@@ -1662,20 +1623,8 @@ describe.each(engines)("%s", (engine) => {
   describe("directory select rows", () => {
     const DIRECTORY = [
       { type: "user", id: "U01", name: "Ada", self: true, presence: "snoozed" },
-      {
-        type: "user",
-        id: "U02",
-        name: "Helper",
-        badge: "AGENT",
-        presence: "active",
-      },
-      {
-        type: "user",
-        id: "U03",
-        name: "grace",
-        realName: "Grace Hopper",
-        presence: "active",
-      },
+      { type: "user", id: "U02", name: "Helper", badge: "AGENT", presence: "active" },
+      { type: "user", id: "U03", name: "grace", realName: "Grace Hopper", presence: "active" },
       { type: "channel", id: "C01", name: "design", private: true },
       { type: "channel", id: "C02", name: "general" },
     ] as const;
@@ -1685,13 +1634,7 @@ describe.each(engines)("%s", (engine) => {
       blocks: [
         {
           type: "actions",
-          elements: [
-            {
-              type: "conversations_select",
-              action_id: "c",
-              placeholder: plain("Pick"),
-            },
-          ],
+          elements: [{ type: "conversations_select", action_id: "c", placeholder: plain("Pick") }],
         },
       ],
     });
@@ -1877,11 +1820,7 @@ describe.each(engines)("%s", (engine) => {
             "margin-left": "4px",
           },
           name: { "font-size": "15px", "font-weight": "700" },
-          secondary: {
-            "font-size": "15px",
-            "font-weight": "400",
-            "margin-left": "4px",
-          },
+          secondary: { "font-size": "15px", "font-weight": "400", "margin-left": "4px" },
           presence: { width: "20px", height: "20px", "margin-left": "4px" },
         });
       });
@@ -1905,11 +1844,7 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "actions",
             elements: [
-              {
-                type: "conversations_select",
-                action_id: "c",
-                placeholder: plain("Pick"),
-              },
+              { type: "conversations_select", action_id: "c", placeholder: plain("Pick") },
             ],
           },
         ],
@@ -2245,18 +2180,12 @@ describe.each(engines)("%s", (engine) => {
     };
     const MODAL: Mount = {
       blocks: [
-        {
-          type: "actions",
-          elements: [{ type: "button", action_id: "open", text: plain("Open") }],
-        },
+        { type: "actions", elements: [{ type: "button", action_id: "open", text: plain("Open") }] },
       ],
       opens: { type: "modal", title: plain("New entry"), blocks: [] },
     };
     const SPOTS: Record<string, Spot> = {
-      trash: {
-        mount: "catalog/agents/message-feedback",
-        svg: '[aria-label="Remove"] svg',
-      },
+      trash: { mount: "catalog/agents/message-feedback", svg: '[aria-label="Remove"] svg' },
       "thumbs up": {
         mount: "catalog/agents/message-feedback",
         svg: '[aria-label="Good Response"] svg',
@@ -2295,23 +2224,33 @@ describe.each(engines)("%s", (engine) => {
         mount: "catalog/markdown/table",
         svg: '[aria-label="Download table"] svg',
       },
-      "table copy": {
-        mount: "catalog/markdown/table",
-        svg: '[aria-label="Copy table"] svg',
-      },
       "data table menu download": {
         mount: "catalog/table/basic-data-table",
         svg: '[role="menuitem"]:has-text("Download table") svg',
         reveal: [["click", '[aria-label="More actions"]']],
       },
+      "chart download": {
+        mount: "catalog/data-visualization/area-multi-series",
+        svg: '[role="menuitem"]:has-text("Download chart data") svg',
+        reveal: [
+          ["hover", ".sbk-dataviz"],
+          ["click", ".sbk-hover-actions--chart .sbk-hover-actions__button"],
+        ],
+      },
+      "table copy": { mount: "catalog/markdown/table", svg: '[aria-label="Copy table"] svg' },
       "data table menu copy": {
         mount: "catalog/table/basic-data-table",
         svg: '[role="menuitem"]:has-text("Copy table") svg',
         reveal: [["click", '[aria-label="More actions"]']],
       },
-      "code copy": {
-        mount: "catalog/markdown/code",
-        svg: ".sbk-code-block__copy svg",
+      "code copy": { mount: "catalog/markdown/code", svg: ".sbk-code-block__copy svg" },
+      "link card copy": {
+        mount: "catalog/card-and-carousel/card-image-and-text",
+        svg: '[aria-label="Copy link"] svg',
+        reveal: [
+          ["hover", ".sbk-link-hover"],
+          ["wait", ".sbk-link-card"],
+        ],
       },
       "citation link": {
         mount: "extra/fidelity/rich-text-citation/default",
@@ -2328,14 +2267,6 @@ describe.each(engines)("%s", (engine) => {
       "link card new tab": {
         mount: "catalog/card-and-carousel/card-image-and-text",
         svg: '[aria-label="Open in new tab"] svg',
-        reveal: [
-          ["hover", ".sbk-link-hover"],
-          ["wait", ".sbk-link-card"],
-        ],
-      },
-      "link card copy": {
-        mount: "catalog/card-and-carousel/card-image-and-text",
-        svg: '[aria-label="Copy link"] svg',
         reveal: [
           ["hover", ".sbk-link-hover"],
           ["wait", ".sbk-link-card"],
@@ -2361,14 +2292,6 @@ describe.each(engines)("%s", (engine) => {
           ["click", ".sbk-hover-actions--chart .sbk-hover-actions__button"],
         ],
       },
-      "chart download": {
-        mount: "catalog/data-visualization/area-multi-series",
-        svg: '[role="menuitem"]:has-text("Download chart data") svg',
-        reveal: [
-          ["hover", ".sbk-dataviz"],
-          ["click", ".sbk-hover-actions--chart .sbk-hover-actions__button"],
-        ],
-      },
       "chart image": {
         mount: "catalog/data-visualization/area-multi-series",
         svg: '[role="menuitem"]:has-text("Copy as image") svg',
@@ -2388,6 +2311,14 @@ describe.each(engines)("%s", (engine) => {
       "private canvas": {
         mount: "extra/fidelity/rich-text-canvas/default",
         svg: ".sbk-rich-text__slug svg",
+      },
+      "rich text private channel": {
+        mount: "extra/fidelity/rich-text-channel/mixed",
+        svg: ".sbk-mention__lock-icon",
+      },
+      "mrkdwn private channel": {
+        mount: "extra/fidelity/mrkdwn-channel/mixed",
+        svg: ".sbk-mention__lock-icon",
       },
       "hidden file": {
         mount: "extra/fidelity/rich-text-file/default",
@@ -2413,110 +2344,119 @@ describe.each(engines)("%s", (engine) => {
       return page.locator(spot.svg).first();
     };
 
-    // Each icon's size in CSS pixels; its shapes, without strokes, as left, top, right and bottom
-    // in its 20-unit box (through any turn or flip, so the thumbs down must stay a flipped thumbs
-    // up); and each shape's paint: "stroke" or "fill+stroke" in the icon's text color, with its
-    // stroke width and cap, or "fill". A shape that moves, grows, shrinks, thins, goes, or loses
-    // its color fails, and so does an icon that resizes or stops being hidden from screen readers.
-    const DRAWN: [string, number, number[], string[]][] = [
-      [
-        "trash",
-        18,
+    // Each drawing's shapes, without strokes, as left, top, right and bottom in its 20-unit box
+    // (through any turn or flip, so the thumbs down must stay a flipped thumbs up), and each
+    // shape's paint: "stroke" or "fill+stroke" in the icon's color, with its stroke width and cap,
+    // or "fill". A shape that moves, grows, shrinks, thins, goes or loses its color fails.
+    const DRAWINGS: Record<string, [number[], string[]]> = {
+      trash: [
         [2.77, 1.85, 17.24, 17.75],
         ["stroke 1.55 butt", "stroke 1.55 butt", "stroke 1.55 butt", "stroke 1.55 round"],
       ],
-      ["thumbs up", 18, [1.68, 1.65, 17.01, 17.28], ["stroke 1.46 butt", "stroke 1.46 butt"]],
-      ["thumbs down", 18, [2.18, 2.22, 17.51, 17.85], ["stroke 1.46 butt", "stroke 1.46 butt"]],
-      [
-        "picked thumbs up",
-        18,
+      "thumbs up": [
+        [1.68, 1.65, 17.01, 17.28],
+        ["stroke 1.46 butt", "stroke 1.46 butt"],
+      ],
+      "thumbs down": [
+        [2.18, 2.22, 17.51, 17.85],
+        ["stroke 1.46 butt", "stroke 1.46 butt"],
+      ],
+      "picked thumbs up": [
         [1.98, 1.675, 17.52, 17.92],
         ["fill+stroke 1.05 butt", "fill+stroke 1.05 butt"],
       ],
-      [
-        "picked thumbs down",
-        18,
+      "picked thumbs down": [
         [2.48, 1.58, 18.02, 17.825],
         ["fill+stroke 1.05 butt", "fill+stroke 1.05 butt"],
       ],
-      [
-        "file upload",
-        16,
+      "file upload arrow": [
         [2.79, 2.44, 16.73, 17.7],
         ["stroke 1.45 round", "stroke 1.45 round", "stroke 1.45 round"],
       ],
-      ["modal close", 20, [4.5, 4.5, 15.5, 15.5], ["stroke 1.5 round"]],
-      ["chip remove", 18, [4.5, 4.5, 15.5, 15.5], ["stroke 1.5 round"]],
-      ["table download", 18, [6, 4, 14, 16], ["stroke 1.5 round"]],
-      ["table copy", 18, [2.2, 2.21, 17.86, 17.78], ["stroke 1.54 butt", "stroke 1.54 butt"]],
-      ["data table menu download", 16, [6, 4, 14, 16], ["stroke 1.5 round"]],
-      [
-        "data table menu copy",
-        16,
+      "close cross": [[4.5, 4.5, 15.5, 15.5], ["stroke 1.5 round"]],
+      "download arrow": [[6, 4, 14, 16], ["stroke 1.5 round"]],
+      "copy squares": [
         [2.2, 2.21, 17.86, 17.78],
         ["stroke 1.54 butt", "stroke 1.54 butt"],
       ],
-      ["code copy", 16, [2.2, 2.21, 17.86, 17.78], ["stroke 1.54 butt", "stroke 1.54 butt"]],
-      [
-        "citation link",
-        12,
+      "chain link": [
         [0.787, 0.741, 19.213, 19.259],
         ["stroke 1.56 round", "stroke 1.56 round"],
       ],
-      [
-        "link card link",
-        16,
-        [0.787, 0.741, 19.213, 19.259],
-        ["stroke 1.56 round", "stroke 1.56 round"],
-      ],
-      [
-        "link card new tab",
-        16,
+      "new tab arrow": [
         [2.65, 2.85, 17.15, 17.32],
         ["stroke 1.45 round", "stroke 1.45 round"],
       ],
-      ["link card copy", 16, [2.2, 2.21, 17.86, 17.78], ["stroke 1.54 butt", "stroke 1.54 butt"]],
-      [
-        "image open",
-        20,
+      "open in new window": [
         [1.76, 1.7, 18.25, 18.13],
         ["stroke 1.5 butt", "stroke 1.5 butt", "stroke 1.47 round", "stroke 1.06 butt"],
       ],
-      ["image more", 20, [8.3, 2.3, 11.7, 17.7], ["fill", "fill", "fill"]],
-      ["chart more", 18, [8.3, 2.3, 11.7, 17.7], ["fill", "fill", "fill"]],
-      [
-        "chart table",
-        15,
+      "vertical ellipsis": [
+        [8.3, 2.3, 11.7, 17.7],
+        ["fill", "fill", "fill"],
+      ],
+      table: [
         [2.27, 3.47, 17.73, 16.85],
         ["stroke 1.46 butt", "stroke 1.35 butt", "stroke 1.49 butt"],
       ],
-      ["chart download", 15, [6, 4, 14, 16], ["stroke 1.5 round"]],
-      [
-        "chart image",
-        15,
+      image: [
         [2.1, 3.04, 17.9, 17.2],
         ["stroke 1.34 butt", "stroke 1.48 butt", "stroke 1.43 butt"],
       ],
-      [
-        "private channel hash",
-        18,
+      "channel hash": [
         [2.25, 2, 17.88, 18.01],
         ["stroke 1.46 butt", "stroke 1.45 butt"],
       ],
-      [
-        "private channel lock",
-        13,
+      padlock: [
         [3.76, 2.321, 16.24, 17.32],
         ["stroke 1.47 butt", "stroke 1.47 butt"],
       ],
-      ["private canvas", 15, [3.76, 2.321, 16.24, 17.32], ["stroke 1.47 butt", "stroke 1.47 butt"]],
-      ["hidden file", 15, [2.74, 8.73, 17.26, 15.36], ["stroke 1.7 round", "stroke 1.52 round"]],
-      ["private message", 15, [2.19, 2.21, 17.55, 17.57], ["stroke 1.48 butt"]],
+      "closed eye": [
+        [2.74, 8.73, 17.26, 15.36],
+        ["stroke 1.7 round", "stroke 1.52 round"],
+      ],
+      "message bubble": [[2.19, 2.21, 17.55, 17.57], ["stroke 1.48 butt"]],
+    };
+    // Where each drawing shows: the spot, the drawing, its size in CSS pixels and the color the
+    // consumer gives it in the light theme. An icon that resizes, rescales its 20-unit box, takes
+    // another color or stops being hidden from screen readers fails.
+    const SHOWN: [string, string, number, string][] = [
+      ["trash", "trash", 18, "rgb(69, 68, 71)"],
+      ["thumbs up", "thumbs up", 18, "rgb(69, 68, 71)"],
+      ["thumbs down", "thumbs down", 18, "rgb(69, 68, 71)"],
+      ["picked thumbs up", "picked thumbs up", 18, "rgb(29, 28, 29)"],
+      ["picked thumbs down", "picked thumbs down", 18, "rgb(29, 28, 29)"],
+      ["file upload", "file upload arrow", 16, "rgb(29, 28, 29)"],
+      ["modal close", "close cross", 20, "rgb(69, 68, 71)"],
+      ["chip remove", "close cross", 18, "rgb(29, 28, 29)"],
+      ["table download", "download arrow", 18, "rgb(97, 96, 97)"],
+      ["data table menu download", "download arrow", 16, "rgb(29, 28, 29)"],
+      ["chart download", "download arrow", 15, "rgb(29, 28, 29)"],
+      ["table copy", "copy squares", 18, "rgb(97, 96, 97)"],
+      ["data table menu copy", "copy squares", 16, "rgb(29, 28, 29)"],
+      ["code copy", "copy squares", 16, "rgb(69, 68, 71)"],
+      ["link card copy", "copy squares", 16, "rgb(69, 68, 71)"],
+      ["citation link", "chain link", 12, "rgb(18, 100, 163)"],
+      ["link card link", "chain link", 16, "rgb(29, 28, 29)"],
+      ["link card new tab", "new tab arrow", 16, "rgb(69, 68, 71)"],
+      ["image open", "open in new window", 20, "rgb(69, 68, 71)"],
+      ["image more", "vertical ellipsis", 20, "rgb(69, 68, 71)"],
+      ["chart more", "vertical ellipsis", 18, "rgb(97, 96, 97)"],
+      ["chart table", "table", 15, "rgb(255, 255, 255)"],
+      ["chart image", "image", 15, "rgb(94, 93, 96)"],
+      ["private channel hash", "channel hash", 18, "rgb(29, 28, 29)"],
+      ["private channel lock", "padlock", 13, "rgba(29, 28, 29, 0.7)"],
+      ["private canvas", "padlock", 15, "rgb(18, 100, 163)"],
+      ["rich text private channel", "padlock", 15, "rgba(29, 28, 29, 0.7)"],
+      ["mrkdwn private channel", "padlock", 15, "rgba(29, 28, 29, 0.7)"],
+      ["hidden file", "closed eye", 15, "rgb(29, 28, 29)"],
+      ["private message", "message bubble", 15, "rgb(29, 28, 29)"],
     ];
-    for (const [name, size, extents, paints] of DRAWN) {
-      it(`draws the ${name} icon at ${size}px, its tuned shapes in the text color`, async () => {
+    for (const [spot, drawing, size, color] of SHOWN) {
+      it(`draws the ${drawing} at ${size}px in the ${spot}'s color`, async () => {
+        const [extents, paints] = DRAWINGS[drawing]!;
         const drawn = await (
-          await svgOf(name)
+          await svgOf(spot)
         ).evaluate((el, shapes) => {
           const root = el as SVGSVGElement;
           const toBox = root.getScreenCTM()!.inverse();
@@ -2537,7 +2477,9 @@ describe.each(engines)("%s", (engine) => {
           const box = root.getBoundingClientRect();
           return {
             size: [box.width, box.height],
+            viewBox: root.getAttribute("viewBox"),
             hidden: root.getAttribute("aria-hidden"),
+            color,
             extents: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
             paints: all.map((shape) => {
               const s = getComputedStyle(shape);
@@ -2557,13 +2499,12 @@ describe.each(engines)("%s", (engine) => {
             }),
           };
         }, SHAPES);
-        expect({
-          size: drawn.size,
-          hidden: drawn.hidden,
-          paints: drawn.paints,
-        }).toEqual({
+        expect({ ...drawn, extents: undefined }).toEqual({
           size: [size, size],
+          viewBox: "0 0 20 20",
           hidden: "true",
+          color,
+          extents: undefined,
           paints,
         });
         drawn.extents.forEach((v, i) => expect(Math.abs(v - extents[i]!)).toBeLessThan(0.02));
@@ -2574,8 +2515,64 @@ describe.each(engines)("%s", (engine) => {
     // just inside and just outside one tuned edge, in the icon's 20-unit box, so a shape that turns
     // fails too: 0.07 from a straight edge or a dot, and 0.1 from a curve (0.15 where an engine's
     // approximation needs it). Each entry is a shape's index, whether its fill or stroke is probed,
-    // and pairs of [x, y inside, x, y outside].
+    // and pairs of [x, y inside, x, y outside]. The chain link's second link is its first turned
+    // half a turn about the center, and the cross's second stroke is its first mirrored, so their
+    // points are derived.
     type Edges = [number, "fill" | "stroke", number[][]][];
+    const halfTurn = (pairs: number[][]) => pairs.map((p) => p.map((v) => 20 - v));
+    const mirrored = (pairs: number[][]) => pairs.map(([a, b, c, e]) => [20 - a!, b!, 20 - c!, e!]);
+    const CHAIN: number[][] = [
+      [10.63, 5.26, 10.78, 5.39],
+      [9.61, 4.37, 9.46, 4.24],
+      [11.46, 4.49, 11.6, 4.64],
+      [10.54, 3.49, 10.4, 3.35],
+      [11.71, 4.29, 11.81, 4.39],
+      [10.72, 3.27, 10.62, 3.17],
+      [11.92, 4.08, 12.02, 4.18],
+      [10.93, 3.06, 10.84, 2.96],
+      [12.71, 3.36, 12.81, 3.53],
+      [11.97, 2.21, 11.86, 2.05],
+      [15.28, 3.05, 15.18, 3.33],
+      [15.74, 1.87, 15.85, 1.59],
+      [16.09, 3.59, 15.96, 3.74],
+      [16.98, 2.56, 17.11, 2.41],
+      [16.71, 4.34, 16.54, 4.44],
+      [17.89, 3.67, 18.06, 3.57],
+      [16.87, 6.93, 16.6, 6.81],
+      [18.02, 7.45, 18.29, 7.58],
+      [16.28, 7.71, 16.13, 7.58],
+      [17.26, 8.65, 17.41, 8.79],
+      [15.84, 8.09, 15.75, 7.99],
+      [16.83, 9.11, 16.93, 9.21],
+      [13.9, 9.98, 13.8, 9.88],
+      [14.89, 11, 14.99, 11.1],
+      [11.96, 11.87, 11.86, 11.77],
+      [12.95, 12.89, 13.05, 12.99],
+      [11.45, 12, 11.47, 11.8],
+      [11.31, 13.35, 11.29, 13.55],
+      [10.44, 11.76, 10.51, 11.57],
+      [9.97, 13.04, 9.9, 13.23],
+      [9.53, 11.29, 9.64, 11.12],
+      [8.76, 12.41, 8.64, 12.57],
+      [7.96, 10.79, 7.82, 10.65],
+      [9.51, 5.58, 9.38, 5.74],
+    ];
+    const STROKE: number[][] = [
+      [4.23, 5.19, 4.13, 5.29],
+      [5.19, 4.23, 5.29, 4.13],
+      [6.58, 7.54, 6.48, 7.64],
+      [7.54, 6.58, 7.64, 6.48],
+      [8.93, 9.89, 8.83, 9.99],
+      [9.89, 8.93, 9.99, 8.83],
+      [10.21, 11.18, 10.11, 11.27],
+      [11.18, 10.21, 11.27, 10.11],
+      [12.56, 13.52, 12.46, 13.62],
+      [13.52, 12.56, 13.62, 12.46],
+      [14.7, 15.66, 14.6, 15.76],
+      [15.66, 14.7, 15.76, 14.6],
+      [15.96, 15.96, 16.1, 16.1],
+      [4.04, 4.04, 3.9, 3.9],
+    ];
     const EDGES: [string, string, Edges][] = [
       [
         "trash",
@@ -3009,46 +3006,7 @@ describe.each(engines)("%s", (engine) => {
           ],
         ],
       ],
-      [
-        "close cross",
-        "modal close",
-        [
-          [
-            0,
-            "stroke",
-            [
-              [4.23, 5.19, 4.13, 5.29],
-              [5.19, 4.23, 5.29, 4.13],
-              [6.58, 7.54, 6.48, 7.64],
-              [7.54, 6.58, 7.64, 6.48],
-              [8.93, 9.89, 8.83, 9.99],
-              [9.89, 8.93, 9.99, 8.83],
-              [10.21, 11.18, 10.11, 11.27],
-              [11.18, 10.21, 11.27, 10.11],
-              [12.56, 13.52, 12.46, 13.62],
-              [13.52, 12.56, 13.62, 12.46],
-              [14.7, 15.66, 14.6, 15.76],
-              [15.66, 14.7, 15.76, 14.6],
-              [14.7, 4.34, 14.6, 4.24],
-              [15.66, 5.3, 15.76, 5.4],
-              [12.35, 6.69, 12.25, 6.59],
-              [13.31, 7.65, 13.41, 7.75],
-              [10.21, 8.82, 10.11, 8.73],
-              [11.18, 9.79, 11.27, 9.89],
-              [8.93, 10.11, 8.83, 10.01],
-              [9.89, 11.07, 9.99, 11.17],
-              [6.58, 12.46, 6.48, 12.36],
-              [7.54, 13.42, 7.64, 13.52],
-              [4.23, 14.81, 4.13, 14.71],
-              [5.19, 15.77, 5.29, 15.87],
-              [15.96, 15.96, 16.1, 16.1],
-              [4.04, 4.04, 3.9, 3.9],
-              [4.04, 15.96, 3.9, 16.1],
-              [15.93, 4.07, 16.07, 3.93],
-            ],
-          ],
-        ],
-      ],
+      ["close cross", "modal close", [[0, "stroke", [...STROKE, ...mirrored(STROKE)]]]],
       [
         "download arrow",
         "table download",
@@ -3166,86 +3124,8 @@ describe.each(engines)("%s", (engine) => {
         "chain link",
         "link card link",
         [
-          [
-            0,
-            "stroke",
-            [
-              [10.63, 5.26, 10.78, 5.39],
-              [9.61, 4.37, 9.46, 4.24],
-              [11.46, 4.49, 11.6, 4.64],
-              [10.54, 3.49, 10.4, 3.35],
-              [11.71, 4.29, 11.81, 4.39],
-              [10.72, 3.27, 10.62, 3.17],
-              [11.92, 4.08, 12.02, 4.18],
-              [10.93, 3.06, 10.84, 2.96],
-              [12.71, 3.36, 12.81, 3.53],
-              [11.97, 2.21, 11.86, 2.05],
-              [15.28, 3.05, 15.18, 3.33],
-              [15.74, 1.87, 15.85, 1.59],
-              [16.09, 3.59, 15.96, 3.74],
-              [16.98, 2.56, 17.11, 2.41],
-              [16.71, 4.34, 16.54, 4.44],
-              [17.89, 3.67, 18.06, 3.57],
-              [16.87, 6.93, 16.6, 6.81],
-              [18.02, 7.45, 18.29, 7.58],
-              [16.28, 7.71, 16.13, 7.58],
-              [17.26, 8.65, 17.41, 8.79],
-              [15.84, 8.09, 15.75, 7.99],
-              [16.83, 9.11, 16.93, 9.21],
-              [13.9, 9.98, 13.8, 9.88],
-              [14.89, 11, 14.99, 11.1],
-              [11.96, 11.87, 11.86, 11.77],
-              [12.95, 12.89, 13.05, 12.99],
-              [11.45, 12, 11.47, 11.8],
-              [11.31, 13.35, 11.29, 13.55],
-              [10.44, 11.76, 10.51, 11.57],
-              [9.97, 13.04, 9.9, 13.23],
-              [9.53, 11.29, 9.64, 11.12],
-              [8.76, 12.41, 8.64, 12.57],
-              [7.96, 10.79, 7.82, 10.65],
-              [9.51, 5.58, 9.38, 5.74],
-            ],
-          ],
-          [
-            1,
-            "stroke",
-            [
-              [9.37, 14.74, 9.22, 14.61],
-              [10.39, 15.63, 10.54, 15.76],
-              [8.54, 15.51, 8.4, 15.36],
-              [9.46, 16.51, 9.6, 16.65],
-              [8.29, 15.71, 8.19, 15.61],
-              [9.28, 16.73, 9.38, 16.83],
-              [8.08, 15.92, 7.98, 15.82],
-              [9.07, 16.94, 9.16, 17.04],
-              [7.29, 16.64, 7.19, 16.47],
-              [8.03, 17.79, 8.14, 17.95],
-              [4.72, 16.95, 4.82, 16.67],
-              [4.26, 18.13, 4.15, 18.41],
-              [3.91, 16.41, 4.04, 16.26],
-              [3.02, 17.44, 2.89, 17.59],
-              [3.29, 15.66, 3.46, 15.56],
-              [2.11, 16.33, 1.94, 16.43],
-              [3.13, 13.07, 3.4, 13.19],
-              [1.98, 12.55, 1.71, 12.42],
-              [3.72, 12.29, 3.87, 12.42],
-              [2.74, 11.35, 2.59, 11.21],
-              [4.16, 11.91, 4.25, 12.01],
-              [3.17, 10.89, 3.07, 10.79],
-              [6.1, 10.02, 6.2, 10.12],
-              [5.11, 9, 5.01, 8.9],
-              [8.04, 8.13, 8.14, 8.23],
-              [7.05, 7.11, 6.95, 7.01],
-              [8.55, 8, 8.53, 8.2],
-              [8.69, 6.65, 8.71, 6.45],
-              [9.56, 8.24, 9.49, 8.43],
-              [10.03, 6.96, 10.1, 6.77],
-              [10.47, 8.71, 10.36, 8.88],
-              [11.24, 7.59, 11.36, 7.43],
-              [12.04, 9.21, 12.18, 9.35],
-              [10.49, 14.42, 10.62, 14.26],
-            ],
-          ],
+          [0, "stroke", CHAIN],
+          [1, "stroke", halfTurn(CHAIN)],
         ],
       ],
       [
@@ -4047,10 +3927,7 @@ describe.each(engines)("%s", (engine) => {
         blocks: [
           {
             type: "section",
-            text: {
-              type: "mrkdwn",
-              text: "Read <https://example.com|the docs>",
-            },
+            text: { type: "mrkdwn", text: "Read <https://example.com|the docs>" },
           },
         ],
       });
@@ -4174,26 +4051,15 @@ describe.each(engines)("%s", (engine) => {
             color: getComputedStyle(el).color,
           };
         });
-    const SLACK = {
-      button: [24, 24],
-      glyph: [14, 14],
-      centered: [5, 5],
-      radius: "8px",
-    };
+    const SLACK = { button: [24, 24], glyph: [14, 14], centered: [5, 5], radius: "8px" };
 
     for (const [theme, color] of [
       ["light", "rgb(69, 68, 71)"],
       ["dark", "rgb(185, 186, 189)"],
     ] as const) {
       it(`draws an image's caret as a 24px icon button in the ${theme} theme`, async () => {
-        const page = await harness.open({
-          ...(await fixture("catalog/image/title")),
-          theme,
-        });
-        expect(await caret(page, ".sbk-image__toggle")).toEqual({
-          ...SLACK,
-          color,
-        });
+        const page = await harness.open({ ...(await fixture("catalog/image/title")), theme });
+        expect(await caret(page, ".sbk-image__toggle")).toEqual({ ...SLACK, color });
       });
 
       it(`draws a video's caret as a 24px icon button in the ${theme} theme`, async () => {
@@ -4201,10 +4067,7 @@ describe.each(engines)("%s", (engine) => {
           ...(await fixture("catalog/container/media-preview")),
           theme,
         });
-        expect(await caret(page, ".sbk-video__expand")).toEqual({
-          ...SLACK,
-          color,
-        });
+        expect(await caret(page, ".sbk-video__expand")).toEqual({ ...SLACK, color });
       });
     }
 
@@ -4242,11 +4105,7 @@ describe.each(engines)("%s", (engine) => {
   ) => {
     const drawn = await drawnTriangle(svg);
     drawn.box.forEach((v, i) => expect(Math.abs(v - expected.box[i]!)).toBeLessThan(0.02));
-    expect({
-      stroke: drawn.stroke,
-      size: drawn.size,
-      shapes: drawn.shapes,
-    }).toEqual({
+    expect({ stroke: drawn.stroke, size: drawn.size, shapes: drawn.shapes }).toEqual({
       stroke: expected.stroke,
       size: expected.size,
       shapes: 1,
@@ -4271,10 +4130,7 @@ describe.each(engines)("%s", (engine) => {
         },
         [index, part, pairs] as const,
       );
-      expect({ part, hits }).toEqual({
-        part,
-        hits: pairs.map(() => [true, false]),
-      });
+      expect({ part, hits }).toEqual({ part, hits: pairs.map(() => [true, false]) });
     }
   };
   // Geometry can't see paint. The triangle fills and strokes in the icon's text color at full
@@ -4485,10 +4341,7 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "section",
-              text: {
-                type: "mrkdwn",
-                text: "Read <https://example.com|the docs>",
-              },
+              text: { type: "mrkdwn", text: "Read <https://example.com|the docs>" },
             },
           ],
         },
@@ -4500,13 +4353,7 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "actions",
-              elements: [
-                {
-                  type: "static_select",
-                  action_id: "s",
-                  options: [option("Alpha")],
-                },
-              ],
+              elements: [{ type: "static_select", action_id: "s", options: [option("Alpha")] }],
             },
           ],
         },
@@ -4710,11 +4557,7 @@ describe.each(engines)("%s", (engine) => {
               placeholder: plain("Pick one"),
               options: [option("Alpha"), option("Bravo")],
             },
-            {
-              type: "timepicker",
-              action_id: "t",
-              placeholder: plain("Pick a time"),
-            },
+            { type: "timepicker", action_id: "t", placeholder: plain("Pick a time") },
           ],
         },
       ],
@@ -4994,13 +4837,7 @@ describe.each(engines)("%s", (engine) => {
             y: Math.round(l.top - f.top),
           };
         });
-        expect(measured).toEqual({
-          border,
-          text: "Select options",
-          color,
-          x: 13,
-          y: 7,
-        });
+        expect(measured).toEqual({ border, text: "Select options", color, x: 13, y: 7 });
       });
     }
 
@@ -5209,10 +5046,7 @@ describe.each(engines)("%s", (engine) => {
               action_id: "g",
               placeholder: plain("Grouped"),
               option_groups: [
-                {
-                  label: plain("Group one"),
-                  options: [option("Alpha"), option("Bravo")],
-                },
+                { label: plain("Group one"), options: [option("Alpha"), option("Bravo")] },
                 { label: plain("Group two"), options: [option("Charlie")] },
               ],
             },
@@ -5551,11 +5385,7 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "input",
             label: plain("When"),
-            element: {
-              type: "timepicker",
-              action_id: "t",
-              initial_time: "13:37",
-            },
+            element: { type: "timepicker", action_id: "t", initial_time: "13:37" },
           },
         ],
       });
@@ -5732,10 +5562,7 @@ describe.each(engines)("%s", (engine) => {
     it("eases every button colour change on Slack's curve", async () => {
       const page = await harness.open({
         blocks: [
-          {
-            type: "actions",
-            elements: [{ type: "button", text: plain("Go"), action_id: "b" }],
-          },
+          { type: "actions", elements: [{ type: "button", text: plain("Go"), action_id: "b" }] },
         ],
       });
       await expectSlackButtonTransition(page, ".sbk-button");
@@ -5914,12 +5741,7 @@ describe.each(engines)("%s", (engine) => {
 
   describe("invalid inputs", () => {
     const invalid: Mount = {
-      errors: {
-        text: "Required",
-        select: "Required",
-        date: "Required",
-        time: "Required",
-      },
+      errors: { text: "Required", select: "Required", date: "Required", time: "Required" },
       blocks: [
         {
           type: "input",
@@ -5990,12 +5812,7 @@ describe.each(engines)("%s", (engine) => {
         {
           type: "input",
           label: plain("Title"),
-          element: {
-            type: "plain_text_input",
-            action_id: "t",
-            max_length: 5,
-            multiline,
-          },
+          element: { type: "plain_text_input", action_id: "t", max_length: 5, multiline },
         },
       ],
     });
@@ -6154,19 +5971,12 @@ describe.each(engines)("%s", (engine) => {
         blocks: [
           {
             type: "card",
-            icon: {
-              type: "image",
-              image_url: WIDE_GREEN_ICON,
-              alt_text: "Icon",
-            },
+            icon: { type: "image", image_url: WIDE_GREEN_ICON, alt_text: "Icon" },
             title: { type: "mrkdwn", text: "Title" },
           },
         ],
       });
-      expect(await greenExtent(page, ".sbk-card__icon")).toEqual({
-        width: 36,
-        height: 18,
-      });
+      expect(await greenExtent(page, ".sbk-card__icon")).toEqual({ width: 36, height: 18 });
     });
   });
 
@@ -6275,20 +6085,10 @@ describe.each(engines)("%s", (engine) => {
           const inkNear = (x: number, y: number) =>
             [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => near(at(x + dx, y + dy), ink, 60)));
           for (const [x, y] of inks) {
-            expect({ name, x, y, ink: inkNear(x, y) }).toEqual({
-              name,
-              x,
-              y,
-              ink: true,
-            });
+            expect({ name, x, y, ink: inkNear(x, y) }).toEqual({ name, x, y, ink: true });
           }
           for (const [x, y] of empties) {
-            expect({
-              name,
-              x,
-              y,
-              empty: near(at(x, y), background, 25),
-            }).toEqual({
+            expect({ name, x, y, empty: near(at(x, y), background, 25) }).toEqual({
               name,
               x,
               y,
@@ -6603,11 +6403,7 @@ describe.each(engines)("%s", (engine) => {
             [ix!, iy!],
             [ox!, oy!],
           ]);
-          expect({
-            index,
-            part,
-            hits: await inside(page, name, index, part, points),
-          }).toEqual({
+          expect({ index, part, hits: await inside(page, name, index, part, points) }).toEqual({
             index,
             part,
             hits: pairs.flatMap(() => [true, false]),
@@ -6683,10 +6479,7 @@ describe.each(engines)("%s", (engine) => {
           size: [box.width, box.height],
         };
       });
-      expect({ shapes: drawn.shapes, size: drawn.size }).toEqual({
-        shapes: 6,
-        size: [15, 15],
-      });
+      expect({ shapes: drawn.shapes, size: drawn.size }).toEqual({ shapes: 6, size: [15, 15] });
       drawn.circles.forEach((circle, i) =>
         circle.forEach((v, k) => expect(Math.abs(v - CIRCLES[i]![k]!)).toBeLessThan(0.02)),
       );
@@ -6769,10 +6562,7 @@ describe.each(engines)("%s", (engine) => {
             type: "context",
             elements: [
               { type: "image", image_url: WIDE_GREEN_ICON, alt_text: "Icon" },
-              {
-                type: "mrkdwn",
-                text: "Long enough to need a row of its own. ".repeat(8),
-              },
+              { type: "mrkdwn", text: "Long enough to need a row of its own. ".repeat(8) },
             ],
           },
         ],
@@ -6859,10 +6649,7 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "section",
-              text: {
-                type: "mrkdwn",
-                text: "*Login page times out*\nOpened 2 days ago · High",
-              },
+              text: { type: "mrkdwn", text: "*Login page times out*\nOpened 2 days ago · High" },
               accessory: {
                 type: "overflow",
                 action_id: "o",
@@ -6890,11 +6677,7 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "section",
             text: plain("Menu"),
-            accessory: {
-              type: "overflow",
-              action_id: "o",
-              options: [option("Edit")],
-            },
+            accessory: { type: "overflow", action_id: "o", options: [option("Edit")] },
           },
         ],
       });
@@ -6960,13 +6743,7 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "actions",
-              elements: [
-                {
-                  type: "datepicker",
-                  action_id: "d",
-                  initial_date: "1990-04-28",
-                },
-              ],
+              elements: [{ type: "datepicker", action_id: "d", initial_date: "1990-04-28" }],
             },
           ],
         },
@@ -6980,11 +6757,7 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "section",
               text: plain("A section with an overflow menu."),
-              accessory: {
-                type: "overflow",
-                action_id: "o",
-                options: [option("Edit")],
-              },
+              accessory: { type: "overflow", action_id: "o", options: [option("Edit")] },
             },
           ],
         },
@@ -7017,23 +6790,14 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "section",
               text: plain("Pick a time"),
-              accessory: {
-                type: "timepicker",
-                action_id: "t",
-                initial_time: "13:37",
-              },
+              accessory: { type: "timepicker", action_id: "t", initial_time: "13:37" },
             },
           ],
         },
         trigger: ".sbk-timepicker__control",
         popover: ".sbk-timepicker__menu",
       },
-    ] satisfies {
-      name: string;
-      mount: Mount;
-      trigger: string;
-      popover: string;
-    }[];
+    ] satisfies { name: string; mount: Mount; trigger: string; popover: string }[];
 
     for (const { name, mount, trigger, popover } of cases) {
       it(`keeps the ${name} inside the window`, async () => {
@@ -7097,11 +6861,7 @@ describe.each(engines)("%s", (engine) => {
     const card = (page: Page) =>
       page.evaluate(() => {
         const el = document.querySelector<HTMLElement>(".sbk-dataviz")!;
-        return {
-          scrollLeft: el.scrollLeft,
-          scrollTop: el.scrollTop,
-          width: el.offsetWidth,
-        };
+        return { scrollLeft: el.scrollLeft, scrollTop: el.scrollTop, width: el.offsetWidth };
       });
     const focusedClass = (page: Page) =>
       page.evaluate(() => document.activeElement?.className ?? "");
@@ -7130,9 +6890,7 @@ describe.each(engines)("%s", (engine) => {
         '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#888"/></svg>',
       )}`;
       const page = await harness.open(
-        {
-          blocks: [{ type: "image", image_url: photo, alt_text: "A grey square" }],
-        },
+        { blocks: [{ type: "image", image_url: photo, alt_text: "A grey square" }] },
         { viewport: WIDE },
       );
       await page.hover(".sbk-hover-actions-host");
@@ -7249,14 +7007,8 @@ describe.each(engines)("%s", (engine) => {
 
     const HOVER = {
       chart: {
-        light: {
-          background: "rgba(29, 28, 29, 0.04)",
-          color: "rgb(29, 28, 29)",
-        },
-        dark: {
-          background: "rgba(232, 232, 232, 0.04)",
-          color: "rgb(209, 210, 211)",
-        },
+        light: { background: "rgba(29, 28, 29, 0.04)", color: "rgb(29, 28, 29)" },
+        dark: { background: "rgba(232, 232, 232, 0.04)", color: "rgb(209, 210, 211)" },
       },
       image: {
         light: { background: "rgb(234, 234, 234)", color: "rgb(29, 28, 29)" },
@@ -7329,10 +7081,7 @@ describe.each(engines)("%s", (engine) => {
           writeText: async (text: string) => void w.copied.push(text),
           write: async () => void w.copied.push("(image)"),
         };
-        Object.defineProperty(navigator, "clipboard", {
-          value: clipboard,
-          configurable: true,
-        });
+        Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
       });
     const copied = (page: Page) =>
       page.evaluate(() => (window as unknown as { copied: string[] }).copied);
@@ -7434,20 +7183,14 @@ describe.each(engines)("%s", (engine) => {
         const page = await harness.open(await chart("bar-multi-series", theme));
         await openMenu(page, CHART_TRIGGER);
         for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
-        const item = page.locator(`${MENU} [role="menuitem"]`, {
-          hasText: "Copy as image",
-        });
+        const item = page.locator(`${MENU} [role="menuitem"]`, { hasText: "Copy as image" });
         expect(
           await item.evaluate((el) => ({
             active: el.hasAttribute("data-active"),
             color: getComputedStyle(el).color,
             background: getComputedStyle(el).backgroundColor,
           })),
-        ).toEqual({
-          active: true,
-          color: colour,
-          background: "rgba(0, 0, 0, 0)",
-        });
+        ).toEqual({ active: true, color: colour, background: "rgba(0, 0, 0, 0)" });
       });
     }
 
@@ -7702,10 +7445,7 @@ describe.each(engines)("%s", (engine) => {
       await page.waitForFunction(
         () => (window as unknown as { copied: unknown[] }).copied.length > 0,
       );
-      expect({
-        copied: await copied(page),
-        focus: await focusedLabel(page),
-      }).toEqual({
+      expect({ copied: await copied(page), focus: await focusedLabel(page) }).toEqual({
         copied: [PHOTO],
         focus: "More actions",
       });
@@ -7719,11 +7459,7 @@ describe.each(engines)("%s", (engine) => {
         frame: await page.locator(".sbk-image__frame").count(),
         expanded: await page.locator(".sbk-image__toggle").getAttribute("aria-expanded"),
         focus: await page.evaluate(() => document.activeElement?.className),
-      }).toEqual({
-        frame: 0,
-        expanded: "false",
-        focus: "sbk-icon-button sbk-image__toggle",
-      });
+      }).toEqual({ frame: 0, expanded: "false", focus: "sbk-icon-button sbk-image__toggle" });
     });
   });
 
@@ -7775,10 +7511,7 @@ describe.each(engines)("%s", (engine) => {
     const center = async (page: Page, selector: string, nth = 0) => {
       const box = (await page.locator(selector).nth(nth).boundingBox())!;
       // Whole pixels: Firefox and WebKit round the pointer's position.
-      return {
-        x: Math.round(box.x + box.width / 2),
-        y: Math.round(box.y + box.height / 2),
-      };
+      return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
     };
 
     for (const theme of ["light", "dark"] as const) {
@@ -7811,11 +7544,7 @@ describe.each(engines)("%s", (engine) => {
               ...[0, 1, 2, 3, 4].map((i) => (i === 2 ? lift[0] : base[0])),
               ...[0, 1, 2, 3, 4].map((i) => (i === 2 ? lift[1] : base[1])),
             ],
-            pointer: {
-              stroke: "rgb(183, 185, 190)",
-              dash: "4 2",
-              vertical: true,
-            },
+            pointer: { stroke: "rgb(183, 185, 190)", dash: "4 2", vertical: true },
             tooltip: [
               {
                 title: "Wed",
@@ -7970,10 +7699,7 @@ describe.each(engines)("%s", (engine) => {
       );
       const at = async (nth: number) => {
         const box = (await page.locator(".sbk-chart__bar").nth(nth).boundingBox())!;
-        return {
-          x: Math.round(box.x + box.width / 2),
-          y: Math.round(box.y + box.height / 2),
-        };
+        return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
       };
       return { page, at };
     };
@@ -8076,12 +7802,8 @@ describe.each(engines)("%s", (engine) => {
     it("opens the datepicker's 348 x 372 calendar from the date field, with no Apply", async () => {
       // A datetimepicker can't be a section accessory, so give the field room on its left for a
       // calendar aligned to its right edge; otherwise it would shift inside the window.
-      const page = await harness.open(picker(), {
-        viewport: { width: 1000, height: 700 },
-      });
-      await page.addStyleTag({
-        content: "#sbk-render { margin-left: 300px; }",
-      });
+      const page = await harness.open(picker(), { viewport: { width: 1000, height: 700 } });
+      await page.addStyleTag({ content: "#sbk-render { margin-left: 300px; }" });
       await page.click(DATE);
       await settle(page);
       const field = await box(page, DATE);
@@ -8131,11 +7853,7 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "input",
             label: plain("Label"),
-            element: {
-              type: "datetimepicker",
-              action_id: "dt",
-              initial_date_time: 1767261600,
-            },
+            element: { type: "datetimepicker", action_id: "dt", initial_date_time: 1767261600 },
           },
         ],
       });
@@ -8177,11 +7895,7 @@ describe.each(engines)("%s", (engine) => {
           type: "input",
           optional: true,
           label: plain("Due"),
-          element: {
-            type: "datepicker",
-            action_id: "d",
-            initial_date: "1990-04-28",
-          },
+          element: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
         },
       ],
     };
@@ -8256,11 +7970,7 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "section",
             text: plain("Pick a date"),
-            accessory: {
-              type: "datepicker",
-              action_id: "d",
-              initial_date: "1990-04-28",
-            },
+            accessory: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
           },
         ],
       });
@@ -8284,11 +7994,7 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "input",
               label: plain("Label"),
-              element: {
-                type: "datepicker",
-                action_id: "d",
-                initial_date: "1990-04-28",
-              },
+              element: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
             },
           ],
         },
@@ -8358,11 +8064,7 @@ describe.each(engines)("%s", (engine) => {
         .first()
         .evaluate((el) => {
           const c = getComputedStyle(el);
-          return {
-            border: c.borderTopColor,
-            fill: c.backgroundColor,
-            text: c.color,
-          };
+          return { border: c.borderTopColor, fill: c.backgroundColor, text: c.color };
         });
     const GRID = "rgb(221, 221, 221)";
     const WASH = "rgba(29, 155, 209, 0.2)";
@@ -8380,12 +8082,7 @@ describe.each(engines)("%s", (engine) => {
     // `--is_active` tab stop) keeps the grey grid line and no wash until it's hovered or focused.
     it("draws the day it opens on like any other until it's hovered or focused", async () => {
       const page = await harness.open({
-        blocks: [
-          {
-            type: "actions",
-            elements: [{ type: "datepicker", action_id: "d" }],
-          },
-        ],
+        blocks: [{ type: "actions", elements: [{ type: "datepicker", action_id: "d" }] }],
       });
       await page.click(".sbk-datepicker__input");
       await page.mouse.move(790, 690);
@@ -8409,11 +8106,7 @@ describe.each(engines)("%s", (engine) => {
       await page.click(".sbk-datepicker__input");
       await page.hover(DAY(10));
       await settle(page);
-      expect(await cell(page, DAY(10))).toEqual({
-        border: WASH_BORDER,
-        fill: WASH,
-        text: TEXT,
-      });
+      expect(await cell(page, DAY(10))).toEqual({ border: WASH_BORDER, fill: WASH, text: TEXT });
     });
 
     it("keeps the grid line on the selected day and fills it Slack's blue", async () => {
@@ -8496,11 +8189,7 @@ describe.each(engines)("%s", (engine) => {
       await page.keyboard.press("ArrowDown");
       await page.keyboard.press("ArrowLeft");
       await settle(page);
-      expect(await cell(page, DAY(27))).toEqual({
-        border: WASH_BORDER,
-        fill: WASH,
-        text: TEXT,
-      });
+      expect(await cell(page, DAY(27))).toEqual({ border: WASH_BORDER, fill: WASH, text: TEXT });
     });
 
     it("rounds the grid's outer corners", async () => {
@@ -8620,13 +8309,7 @@ describe.each(engines)("%s", (engine) => {
         blocks: [
           {
             type: "actions",
-            elements: [
-              {
-                type: "datepicker",
-                action_id: "d",
-                initial_date: "1990-04-28",
-              },
-            ],
+            elements: [{ type: "datepicker", action_id: "d", initial_date: "1990-04-28" }],
           },
         ],
       });
@@ -9171,11 +8854,7 @@ describe.each(engines)("%s", (engine) => {
       const page = await open();
       await settle(page);
       const box = await css(page, ".sbk-confirm");
-      expect({
-        width: box.size.split(" x ")[0],
-        radius: box.radius,
-        shadow: box.shadow,
-      }).toEqual({
+      expect({ width: box.size.split(" x ")[0], radius: box.radius, shadow: box.shadow }).toEqual({
         width: "520",
         radius: "8px",
         shadow: "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 18px 48px 0px",
@@ -9213,10 +8892,7 @@ describe.each(engines)("%s", (engine) => {
         const range = document.createRange();
         range.selectNodeContents(text);
         const tops = [...new Set([...range.getClientRects()].map((r) => Math.round(r.top)))];
-        return {
-          lines: tops.length,
-          height: text.getBoundingClientRect().height,
-        };
+        return { lines: tops.length, height: text.getBoundingClientRect().height };
       });
       expect(lines).toBeGreaterThan(2);
       expect(height).toBe(lines * 22.5);
@@ -9298,18 +8974,10 @@ describe.each(engines)("%s", (engine) => {
           type: "actions",
           elements: [
             { type: "button", action_id: "b", text: plain("Go") },
-            {
-              type: "overflow",
-              action_id: "o",
-              options: [option("Edit"), option("Share")],
-            },
+            { type: "overflow", action_id: "o", options: [option("Edit"), option("Share")] },
             { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
             { type: "checkboxes", action_id: "c", options: [option("Alpha")] },
-            {
-              type: "radio_buttons",
-              action_id: "r",
-              options: [option("Bravo")],
-            },
+            { type: "radio_buttons", action_id: "r", options: [option("Bravo")] },
           ],
         },
         {
@@ -9378,12 +9046,7 @@ describe.each(engines)("%s", (engine) => {
             ],
           },
         ],
-        opens: {
-          type: "modal",
-          title: plain("New entry"),
-          submit: plain("Save"),
-          blocks: [],
-        },
+        opens: { type: "modal", title: plain("New entry"), submit: plain("Save"), blocks: [] },
       });
       await page.click(".sbk-button");
       await page.waitForSelector(".sbk-confirm");
@@ -9398,9 +9061,7 @@ describe.each(engines)("%s", (engine) => {
 
     it("leaves text fields alone, where a double tap selects a word", async () => {
       const page = await harness.open(controls);
-      expect(await touchAction(page, [".sbk-text-input"])).toEqual({
-        ".sbk-text-input": "auto",
-      });
+      expect(await touchAction(page, [".sbk-text-input"])).toEqual({ ".sbk-text-input": "auto" });
     });
   });
 
@@ -9408,35 +9069,19 @@ describe.each(engines)("%s", (engine) => {
   // fields are 13px (15px for multiline and rich text), so on a touch-only screen every text field
   // takes 16px text in the same box; a desktop keeps Slack's sizes.
   describe("field text on touch screens", () => {
-    const field = (element: object) => ({
-      type: "input",
-      label: plain("Field"),
-      element,
-    });
+    const field = (element: object) => ({ type: "input", label: plain("Field"), element });
     const fields: Mount = {
       blocks: [
         field({ type: "plain_text_input", action_id: "text" }),
         field({ type: "plain_text_input", action_id: "long", multiline: true }),
-        field({
-          type: "number_input",
-          action_id: "number",
-          is_decimal_allowed: false,
-        }),
+        field({ type: "number_input", action_id: "number", is_decimal_allowed: false }),
         field({ type: "email_text_input", action_id: "email" }),
         field({ type: "url_text_input", action_id: "url" }),
         field({ type: "rich_text_input", action_id: "rich" }),
         field({ type: "datepicker", action_id: "date" }),
         field({ type: "timepicker", action_id: "time" }),
-        field({
-          type: "static_select",
-          action_id: "one",
-          options: [option("Alpha")],
-        }),
-        field({
-          type: "multi_static_select",
-          action_id: "many",
-          options: [option("Alpha")],
-        }),
+        field({ type: "static_select", action_id: "one", options: [option("Alpha")] }),
+        field({ type: "multi_static_select", action_id: "many", options: [option("Alpha")] }),
         field({ type: "datetimepicker", action_id: "when" }),
         field({ type: "plain_text_input", action_id: "short", max_length: 20 }),
       ],
@@ -9519,10 +9164,7 @@ describe.each(engines)("%s", (engine) => {
               action_id: "g",
               placeholder: plain("Groups"),
               option_groups: [
-                {
-                  label: plain("One"),
-                  options: [option("Alpha"), option("Bravo")],
-                },
+                { label: plain("One"), options: [option("Alpha"), option("Bravo")] },
                 { label: plain("Two"), options: [option("Charlie")] },
               ],
             },
@@ -9593,10 +9235,7 @@ describe.each(engines)("%s", (engine) => {
                 { type: "text", text: "npm test", style: { code: true } },
               ],
             },
-            {
-              type: "rich_text_preformatted",
-              elements: [{ type: "text", text: "const a = 1;" }],
-            },
+            { type: "rich_text_preformatted", elements: [{ type: "text", text: "const a = 1;" }] },
           ],
         },
         { type: "markdown", text: "```js\nconst b = 2;\n```" },
@@ -9605,11 +9244,7 @@ describe.each(engines)("%s", (engine) => {
           elements: [
             { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
             { type: "timepicker", action_id: "t", initial_time: "13:37" },
-            {
-              type: "overflow",
-              action_id: "o",
-              options: [option("One"), option("Two")],
-            },
+            { type: "overflow", action_id: "o", options: [option("One"), option("Two")] },
           ],
         },
         {
@@ -9661,10 +9296,7 @@ describe.each(engines)("%s", (engine) => {
         icon: "rgb(69, 68, 71)",
       },
       dark: {
-        field: {
-          "background-color": "rgb(26, 29, 33)",
-          "border-top-color": "rgb(121, 124, 129)",
-        },
+        field: { "background-color": "rgb(26, 29, 33)", "border-top-color": "rgb(121, 124, 129)" },
         inlineCode: {
           color: "rgb(232, 145, 45)",
           "background-color": "rgba(232, 232, 232, 0.04)",
@@ -9882,10 +9514,7 @@ describe.each(engines)("%s", (engine) => {
             separator: c(".sbk-rich-text-input__separator").backgroundColor,
           };
         });
-        expect(got).toEqual({
-          ...SURFACES[theme],
-          box: [...SURFACES[theme].box],
-        });
+        expect(got).toEqual({ ...SURFACES[theme], box: [...SURFACES[theme].box] });
       });
     }
   });
@@ -10050,12 +9679,7 @@ describe.each(engines)("%s", (engine) => {
     it("draws a private channel mention in Slack's dark grey on its dark tint", async () => {
       const page = await harness.open({
         theme: "dark",
-        blocks: [
-          {
-            type: "section",
-            text: { type: "mrkdwn", text: "See <#C0PRIVATE>" },
-          },
-        ],
+        blocks: [{ type: "section", text: { type: "mrkdwn", text: "See <#C0PRIVATE>" } }],
       });
       await settle(page);
       expect([
@@ -10129,12 +9753,7 @@ describe.each(engines)("%s", (engine) => {
   // extra/modal/form@open+dark): dark-mode text the earlier passes left on the wrong token.
   describe("leftover text colours in both themes", () => {
     const WANT = {
-      light: {
-        clear: TEXT,
-        title: TEXT,
-        here: TEXT,
-        selected: "rgb(18, 100, 163)",
-      },
+      light: { clear: TEXT, title: TEXT, here: TEXT, selected: "rgb(18, 100, 163)" },
       dark: {
         clear: "rgb(209, 210, 211)",
         title: "rgb(209, 210, 211)",
@@ -10158,11 +9777,7 @@ describe.each(engines)("%s", (engine) => {
               {
                 type: "input",
                 label: plain("Due"),
-                element: {
-                  type: "datepicker",
-                  action_id: "d",
-                  initial_date: "1990-04-28",
-                },
+                element: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
               },
             ],
           });
@@ -10254,10 +9869,7 @@ describe.each(engines)("%s", (engine) => {
     const section = (element: unknown) => ({
       type: "rich_text",
       elements: [
-        {
-          type: "rich_text_section",
-          elements: [{ type: "text", text: "Hey " }, element],
-        },
+        { type: "rich_text_section", elements: [{ type: "text", text: "Hey " }, element] },
       ],
     });
 
@@ -10303,11 +9915,7 @@ describe.each(engines)("%s", (engine) => {
         blue: "rgb(227, 248, 255)",
         border: "rgba(94, 93, 96, 0.13)",
       },
-      dark: {
-        green: "rgb(21, 34, 3)",
-        blue: "rgb(0, 26, 45)",
-        border: "rgba(121, 124, 129, 0.5)",
-      },
+      dark: { green: "rgb(21, 34, 3)", blue: "rgb(0, 26, 45)", border: "rgba(121, 124, 129, 0.5)" },
     } as const;
 
     for (const theme of ["light", "dark"] as const) {
@@ -10325,10 +9933,7 @@ describe.each(engines)("%s", (engine) => {
               ],
             });
             const s = await style(page, ".sbk-callout");
-            expect({
-              fill: s.backgroundColor,
-              border: s.borderTopColor,
-            }).toEqual({
+            expect({ fill: s.backgroundColor, border: s.borderTopColor }).toEqual({
               fill: WANT[theme][colour],
               border: WANT[theme].border,
             });
@@ -10342,17 +9947,10 @@ describe.each(engines)("%s", (engine) => {
   // Slack draws date and time fields in its small size (28px, 13px text) in messages, and in its
   // medium size (36px, 15px text) in modals and on App Home.
   describe("date and time fields by surface", () => {
-    const date = {
-      type: "datepicker",
-      action_id: "d",
-      initial_date: "1990-04-28",
-    };
+    const date = { type: "datepicker", action_id: "d", initial_date: "1990-04-28" };
     const time = { type: "timepicker", action_id: "t", initial_time: "13:37" };
     const onHome = (element: object): Mount => ({
-      view: {
-        type: "home",
-        blocks: [{ type: "actions", elements: [element] }],
-      },
+      view: { type: "home", blocks: [{ type: "actions", elements: [element] }] },
     });
     const inModal = (element: object): Mount => ({
       view: {
@@ -10640,10 +10238,7 @@ describe.each(engines)("%s", (engine) => {
 
     it("widens a short button to Slack's 80px minimum on App Home", async () => {
       const page = await harness.open({
-        view: {
-          type: "home",
-          blocks: [{ type: "actions", elements: [button] }],
-        },
+        view: { type: "home", blocks: [{ type: "actions", elements: [button] }] },
       });
       expect(await width(page)).toBe(80);
     });
@@ -10802,11 +10397,7 @@ describe.each(engines)("%s", (engine) => {
     const FIELDS: { what: string; mount: Mount; selector: string }[] = [
       {
         what: "a users select",
-        mount: inMessage({
-          type: "users_select",
-          action_id: "u",
-          placeholder: plain("Pick"),
-        }),
+        mount: inMessage({ type: "users_select", action_id: "u", placeholder: plain("Pick") }),
         selector: ".sbk-select__input",
       },
       {
@@ -11026,11 +10617,7 @@ describe.each(engines)("%s", (engine) => {
     // state, so its text stops 33px in (past the 1px border), focused or not, before the chevron.
     it("stops a medium select's text 33px in, focused or not, as Slack's does", async () => {
       const page = await harness.open(
-        inModal({
-          type: "static_select",
-          action_id: "s",
-          options: [option("Alpha")],
-        }),
+        inModal({ type: "static_select", action_id: "s", options: [option("Alpha")] }),
       );
       const rest = await textInset(page);
       await page.focus(".sbk-select__input");
@@ -11077,10 +10664,7 @@ describe.each(engines)("%s", (engine) => {
         selectBorder: "rgb(124, 122, 127)",
         listBg: "rgb(248, 248, 248)",
         listShadow: "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
-        highlight: {
-          "background-color": "rgb(18, 100, 163)",
-          color: "rgb(255, 255, 255)",
-        },
+        highlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
         buttonHover: "rgb(248, 248, 248)",
         iconButtonHover: "rgb(234, 234, 234)",
         calendarBg: "rgb(255, 255, 255)",
@@ -11095,10 +10679,7 @@ describe.each(engines)("%s", (engine) => {
         listBg: "rgb(26, 29, 33)",
         listShadow:
           "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
-        highlight: {
-          "background-color": "rgb(18, 100, 163)",
-          color: "rgb(255, 255, 255)",
-        },
+        highlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
         buttonHover: "rgb(26, 29, 33)",
         iconButtonHover: "rgb(33, 36, 40)",
         calendarBg: "rgb(26, 29, 33)",
@@ -11126,10 +10707,7 @@ describe.each(engines)("%s", (engine) => {
           await page.click(".sbk-select__control");
           await settle(page);
           expect(await read(page, ".sbk-select__menu", ["background-color", "box-shadow"])).toEqual(
-            {
-              "background-color": want.listBg,
-              "box-shadow": want.listShadow,
-            },
+            { "background-color": want.listBg, "box-shadow": want.listShadow },
           );
           // The blue highlight is the keyboard's; the list opens on Slack's grey typed highlight.
           await page.keyboard.press("ArrowDown");
@@ -11145,10 +10723,7 @@ describe.each(engines)("%s", (engine) => {
           await settle(page);
           expect(
             await read(page, ".sbk-timepicker__menu", ["background-color", "box-shadow"]),
-          ).toEqual({
-            "background-color": want.listBg,
-            "box-shadow": want.listShadow,
-          });
+          ).toEqual({ "background-color": want.listBg, "box-shadow": want.listShadow });
         });
 
         it("fills a hovered default button", async () => {
@@ -11179,10 +10754,7 @@ describe.each(engines)("%s", (engine) => {
           await settle(page);
           expect(
             await read(page, ".sbk-datepicker__popup", ["background-color", "box-shadow"]),
-          ).toEqual({
-            "background-color": want.calendarBg,
-            "box-shadow": want.calendarShadow,
-          });
+          ).toEqual({ "background-color": want.calendarBg, "box-shadow": want.calendarShadow });
           // With no initial date the calendar opens on this month, so today is in view.
           const day =
             ".sbk-calendar__cell:not(.sbk-calendar__cell--empty, .sbk-calendar__cell--today)";
@@ -11208,11 +10780,7 @@ describe.each(engines)("%s", (engine) => {
           type: "actions",
           elements: [
             { type: "button", action_id: "b", text: plain("Go") },
-            {
-              type: "overflow",
-              action_id: "o",
-              options: [option("Edit"), option("Share")],
-            },
+            { type: "overflow", action_id: "o", options: [option("Edit"), option("Share")] },
             { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
           ],
         },
@@ -11358,10 +10926,7 @@ describe.each(engines)("%s", (engine) => {
           slackFiles: { [FILE]: { url: GREEN_SQUARE, size: 400_401 } },
           theme,
         });
-        expect(await greenExtent(page, ".sbk-image__frame")).toEqual({
-          width: 400,
-          height: 400,
-        });
+        expect(await greenExtent(page, ".sbk-image__frame")).toEqual({ width: 400, height: 400 });
       });
 
       it(`${theme}: keeps a slack_file square within a narrow message`, async () => {
@@ -11379,10 +10944,7 @@ describe.each(engines)("%s", (engine) => {
       });
 
       it(`${theme}: lets an image_url fill the message`, async () => {
-        const page = await harness.open({
-          blocks: image({ image_url: GREEN_SQUARE }),
-          theme,
-        });
+        const page = await harness.open({ blocks: image({ image_url: GREEN_SQUARE }), theme });
         expect((await greenExtent(page, ".sbk-image__frame")).width).toBeGreaterThan(400);
       });
     }
@@ -11401,9 +10963,7 @@ describe.each(engines)("%s", (engine) => {
       ["a phone", PHONE],
     ] as const) {
       it(`sizes a video's box like Slack on ${label}`, async () => {
-        const page = await harness.open(await fixture("extra/media/video"), {
-          viewport,
-        });
+        const page = await harness.open(await fixture("extra/media/video"), { viewport });
         const [block, frame] = await Promise.all(
           [".sbk-block", ".sbk-video__frame"].map((s) => page.locator(s).first().boundingBox()),
         );
@@ -11545,20 +11105,13 @@ describe.each(engines)("%s", (engine) => {
           top: Math.round(top),
         };
       });
-      expect(pie).toEqual({
-        size: [374, 360],
-        viewBox: "0 0 374 360",
-        centre: 187,
-        top: 36,
-      });
+      expect(pie).toEqual({ size: [374, 360], viewBox: "0 0 374 360", centre: 187, top: 36 });
     });
 
     // extra/context/mixed@mobile: a context block that wraps in a 320px block stacks its rows with
     // no gap, a 26px row holding images on a 22.5px text row (Slack's p-context_block is 48px).
     it("stacks a wrapped context block's rows without a gap on a phone", async () => {
-      const page = await harness.open(await fixture("extra/context/mixed"), {
-        viewport: PHONE,
-      });
+      const page = await harness.open(await fixture("extra/context/mixed"), { viewport: PHONE });
       const context = await page.locator(".sbk-context").first().boundingBox();
       expect(Math.round(context!.height)).toBe(48);
     });
