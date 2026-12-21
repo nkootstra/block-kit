@@ -76,15 +76,35 @@ describe("<FeedbackButtons>", () => {
     expect([positive.tabIndex, negative.tabIndex]).toEqual([-1, 0]);
   });
 
-  it("shows the picked button with Slack's filled thumb", () => {
+  it("shows the picked button with the filled thumb and the other with the outline", () => {
     const { positive, negative } = renderPair();
-    const path = (el: HTMLElement) => el.querySelector("path")?.getAttribute("d") ?? "";
+    // Each icon's drawing (by its first point), whether it's filled, and whether it's flipped into
+    // a thumbs-down.
+    const thumb = (el: HTMLElement) => {
+      const path = el.querySelector("path")!;
+      return {
+        start: path.getAttribute("d")!.split("H")[0],
+        fill: path.closest("g[stroke]")?.getAttribute("fill") ?? "none",
+        flip: path.closest("g[transform]")?.getAttribute("transform") ?? null,
+      };
+    };
+    const outline = { start: "M6.01 7.44", fill: "none" };
+    const filled = { start: "M4.88 7.24", fill: "currentColor" };
+    const down = "matrix(1 0 0 -1 0.5 19.5)";
+    expect([thumb(positive), thumb(negative)]).toEqual([
+      { ...outline, flip: null },
+      { ...outline, flip: down },
+    ]);
     fireEvent.click(negative);
-    expect(path(negative)).toMatch(/^M12\.997 18\.343/);
-    expect(path(positive)).toMatch(/^M10\.457 3\.036/);
+    expect([thumb(positive), thumb(negative)]).toEqual([
+      { ...outline, flip: null },
+      { ...filled, flip: down },
+    ]);
     fireEvent.click(positive);
-    expect(path(positive)).toMatch(/^M12\.997 1\.77/);
-    expect(path(negative)).toMatch(/^M10\.957 16\.57/);
+    expect([thumb(positive), thumb(negative)]).toEqual([
+      { ...filled, flip: null },
+      { ...outline, flip: down },
+    ]);
   });
 
   it("moves and picks with the arrow keys, sending an action, as Slack's radio group does", () => {

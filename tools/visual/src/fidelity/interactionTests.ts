@@ -86,6 +86,30 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: DIRECTORY, states: ["many-items"], facts: ["behaviour"] },
   ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
+  "redrawn icon drawings": [
+    {
+      components: [
+        "feedback_buttons",
+        "icon_button",
+        "file_input",
+        "multi_users_select",
+        "markdown",
+        "image",
+        "data_visualization",
+        "channels_select",
+        "rich_text.citation",
+        "rich_text.canvas",
+        "rich_text.file",
+        "rich_text.message_mention",
+      ],
+      states: ["default"],
+      facts: ["styles"],
+    },
+    { components: ["feedback_buttons"], states: ["selected"], facts: ["styles"] },
+    { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
+    { components: ["data_table", "data_visualization"], states: ["open"], facts: ["styles"] },
+    { components: ["card"], states: ["hover"], facts: ["styles"] },
+  ],
   "quote bars": [
     {
       components: ["rich_text.rich_text_quote"],

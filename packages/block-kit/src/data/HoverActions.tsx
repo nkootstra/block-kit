@@ -345,21 +345,6 @@ export function chartFileName(title: string | undefined): string {
   return `${slug || "chart"}.tsv`;
 }
 
-function ChartDownloadIcon() {
-  return (
-    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
-      <path
-        d="M10 4v7.25 M6 9l4 4 4-4 M6 16h8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /**
  * A chart's "More actions" menu, as Slack lists it: "View as table" opens the data in a modal,
  * "Download chart data" saves it as a TSV, and "Copy as image" shows disabled, as in Block Kit
@@ -387,7 +372,7 @@ export function ChartActions({
             { label: "View as table", icon: <TableIcon />, onSelect: onViewTable },
             {
               label: "Download chart data",
-              icon: <ChartDownloadIcon />,
+              icon: <DownloadIcon width="15" height="15" />,
               onSelect: () =>
                 downloadText(chartFileName(title), toTsv(rows()), "text/tab-separated-values"),
             },

@@ -1022,7 +1022,10 @@ pressed select, the red focus ring of an invalid input or the 80ms curve of a bu
 covers rendering no reference can show, such as a non-square card icon, which Slack's sample payloads
 don't have.
 
-- The chart menu test checks the arrow and line in Download chart data.
+- The chart menu test checks the arrow and line in Download chart data. The redrawn icon drawings
+  tests check each of our drawings in `icons/index.tsx` where a component shows it: its size, its
+  shapes in the 20-unit box, its edges and stroke widths, and that it paints in the text color.
+  Download table uses the chart's arrow.
 - Styles are read once transitions finish (`settle`); looping animations such as a status spinner
   are left running.
 - Keyboard focus comes from pressing Tab, so `:focus-visible` matches as it would for a user.

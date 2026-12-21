@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BlockKitProvider } from "./context";
+import { RichText } from "./blocks/RichText";
 import { Mrkdwn } from "./Mrkdwn";
 
 describe("<Mrkdwn>", () => {
@@ -21,6 +22,39 @@ describe("<Mrkdwn>", () => {
     expect(container.querySelectorAll(".sbk-mention--private")).toHaveLength(3);
     const raw = [...container.querySelectorAll(".sbk-mention--raw")].map((e) => e.textContent);
     expect(raw).toEqual(["#C1234567"]);
+  });
+
+  it("draws the shared padlock on an unresolved channel in mrkdwn and rich text", () => {
+    const block = {
+      type: "rich_text",
+      elements: [
+        { type: "rich_text_section", elements: [{ type: "channel", channel_id: "C0123456789" }] },
+      ],
+    };
+    const { container } = render(
+      <>
+        <Mrkdwn text="<#C0123456789>" />
+        <RichText block={block as never} blockId="b1" index={0} />
+      </>,
+    );
+    const locks = [...container.querySelectorAll(".sbk-mention--private svg")].map((svg) => ({
+      className: svg.getAttribute("class"),
+      focusable: svg.getAttribute("focusable"),
+      hidden: svg.getAttribute("aria-hidden"),
+      viewBox: svg.getAttribute("viewBox"),
+      // The padlock's body and shackle, our own drawing in icons/index.tsx.
+      shapes: [...svg.querySelectorAll("path, rect, circle")].map(
+        (shape) => shape.getAttribute("d") ?? `${shape.tagName} ${shape.getAttribute("x")}`,
+      ),
+    }));
+    const lock = {
+      className: "sbk-mention__lock-icon",
+      focusable: "false",
+      hidden: "true",
+      viewBox: "0 0 20 20",
+      shapes: ["rect 3.76", "M6.29 8.24V6.03A3.71 3.71 0 0 1 13.71 6.03V8.24"],
+    };
+    expect(locks).toEqual([lock, lock]);
   });
 
   it("renders mentions the way Slack shows unresolved ids", () => {

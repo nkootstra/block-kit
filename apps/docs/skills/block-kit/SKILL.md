@@ -269,7 +269,7 @@ expect(payload.view.state.values).toMatchObject({
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.
   A `table` block keeps both buttons at the right edge of the message, even for a narrow table.
-  Download chart data shows a down arrow above a line. Download table shows a cloud.
+  Download chart data and Download table show the same down arrow above a line.
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
   a data table's Search filters its rows in the page. A data table's columns share its width by

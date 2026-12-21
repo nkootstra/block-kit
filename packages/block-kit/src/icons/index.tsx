@@ -77,73 +77,68 @@ export function SearchIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-
-/** Slack's `trash` glyph. */
+/** A trash can: a handle, a lid and a body with two slats. Our own drawing, tuned against Slack's. */
 export function TrashIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M8.75 1A2.25 2.25 0 0 0 6.5 3.25v.25H4.25A2.25 2.25 0 0 0 2 5.75v1.5c0 .414.336.75.75.75h.75v8.25a2.25 2.25 0 0 0 2.25 2.25h8.5a2.25 2.25 0 0 0 2.25-2.25V8h.75a.75.75 0 0 0 .75-.75v-1.5a2.25 2.25 0 0 0-2.25-2.25H13.5v-.25A2.25 2.25 0 0 0 11.25 1zM12 3.5v-.25a.75.75 0 0 0-.75-.75h-2.5a.75.75 0 0 0-.75.75v.25zM7.25 5h-3a.75.75 0 0 0-.75.75v.75h13v-.75a.75.75 0 0 0-.75-.75zM5 8h10v8.25a.75.75 0 0 1-.75.75h-8.5a.75.75 0 0 1-.75-.75zm3.25 1.5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5a.75.75 0 0 1 .75-.75m4.25.75a.75.75 0 0 0-1.5 0v4.5a.75.75 0 0 0 1.5 0z"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round">
+        <path d="M7.5 4.35V1.85H12.5V4.35" />
+        <rect x="2.77" y="4.35" width="14.47" height="2.95" rx="1.05" />
+        <path d="M4.27 7.3V16.35A1.4 1.4 0 0 0 5.67 17.75H14.33A1.4 1.4 0 0 0 15.73 16.35V7.3" />
+        <path d="M8.25 10.35V14.79M11.75 10.35V14.79" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }
+/**
+ * A hand giving a thumbs-up: a cuff and a hand with the thumb raised, drawn as outlines. Our own
+ * drawing, tuned against Slack's feedback buttons; the thumbs-down is the same drawing flipped.
+ */
+const THUMB = (
+  <g stroke="currentColor" strokeWidth="1.47" strokeLinejoin="round">
+    <path d="M6.01 7.44H1.74V15.33A2.09 2.09 0 0 0 3.83 17.42H6.01Z" />
+    <path d="M6.01 7.44L9.57 3.35A1.71 1.71 0 0 1 12.99 3.35L11.59 8.11L15.84 7.29A1.2 1.2 0 0 1 17.04 8.49V12.36A4.67 4.67 0 0 1 12.37 17.04H6.01" />
+  </g>
+);
 
-/** Slack's `thumbs-up` glyph. */
+/** The picked thumbs-up: the cuff and hand filled, a gap apart. Flipped for the thumbs-down. */
+const THUMB_FILLED = (
+  <g fill="currentColor" stroke="currentColor" strokeWidth="1.05" strokeLinejoin="round">
+    <path d="M4.88 7.24H1.98V16.12A1.8 1.8 0 0 0 3.78 17.92H4.88Z" />
+    <path d="M7.08 6.86L9.8 3.52A1.84 1.84 0 0 1 13.49 3.52L12.38 7.97L16.51 7.38A1 1 0 0 1 17.52 8.38V13.11A4.3 4.3 0 0 1 13.21 17.41H7.08Z" />
+  </g>
+);
+
+/** Turns a thumbs-up upside down, half a unit right and up, where Slack's thumbs-down sits. */
+const THUMB_DOWN = "matrix(1 0 0 -1 0.5 19.5)";
+
 export function ThumbsUpIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M10.457 3.036a.903.903 0 0 1 1.69.626l-.362 1.205-.996 2.987a.75.75 0 0 0 .825.978l3.644-.559a1.25 1.25 0 0 1 1.413 1.493l-.861 4.092a3.25 3.25 0 0 1-2.543 2.518l-.057.011a11.3 11.3 0 0 1-4.42-.001l-2.04-.41V7.951l.14-.111a11.7 11.7 0 0 0 3.377-4.377zM6.043 6.595a10.2 10.2 0 0 0 2.854-3.742l.19-.427a2.403 2.403 0 0 1 4.496 1.667l-.365 1.216-.007.022-.61 1.832 2.43-.373a2.75 2.75 0 0 1 3.108 3.285l-.862 4.092a4.75 4.75 0 0 1-3.716 3.68l-.057.01a12.8 12.8 0 0 1-5.008 0l-1.763-.354a.75.75 0 0 1-.733.59H3.653A2.653 2.653 0 0 1 1 15.442V7.344a.75.75 0 0 1 .75-.75H6zM5.25 8.094v8.5H3.653A1.153 1.153 0 0 1 2.5 15.44V8.094z"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      {THUMB}
     </svg>
   );
 }
-
-/** Slack's `thumbs-down` glyph. */
 export function ThumbsDownIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M10.957 16.57a.903.903 0 0 0 1.69-.627l-.362-1.205-.996-2.986a.75.75 0 0 1 .825-.979l3.644.56a1.25 1.25 0 0 0 1.413-1.494l-.861-4.092a3.25 3.25 0 0 0-2.543-2.517l-.057-.012a11.3 11.3 0 0 0-4.42.002l-2.04.41v8.024l.14.112a11.7 11.7 0 0 1 3.377 4.377zm-4.414-3.56a10.2 10.2 0 0 1 2.854 3.742l.19.427a2.403 2.403 0 0 0 4.496-1.667l-.365-1.216-.007-.022-.61-1.832 2.43.373a2.75 2.75 0 0 0 3.108-3.285l-.862-4.092a4.75 4.75 0 0 0-3.716-3.679l-.057-.011a12.8 12.8 0 0 0-5.008.001l-1.763.354a.75.75 0 0 0-.733-.591H4.153A2.653 2.653 0 0 0 1.5 4.165v8.097a.75.75 0 0 0 .75.75H6.5q.022 0 .043-.002m-.793-1.498v-8.5H4.153C3.516 3.012 3 3.528 3 4.165v7.347z"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      <g transform={THUMB_DOWN}>{THUMB}</g>
     </svg>
   );
 }
-
-/** Slack's `thumbs-up-filled` glyph, shown on a picked feedback button. */
+/** The thumbs-up on a picked feedback button. */
 export function ThumbsUpFilledIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12.997 1.77a2.315 2.315 0 0 0-3.3 1.304 7.5 7.5 0 0 1-1.06 2.052L7.146 7.17A.75.75 0 0 0 7 7.613v9.919a.75.75 0 0 0 .65.743l1.765.237c1.396.188 2.814.142 4.195-.134l.45-.09a4.75 4.75 0 0 0 3.717-3.68l.862-4.092c.395-1.88-1.209-3.576-3.108-3.285l-2.43.373.61-1.832.005-.011.003-.01.386-1.288a2.31 2.31 0 0 0-1.108-2.693M5.75 7.785a.75.75 0 0 0-.75-.75H2.25a.75.75 0 0 0-.735.602l-.015.148v8.096a2.653 2.653 0 0 0 2.653 2.654H5a.75.75 0 0 0 .75-.75z"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      {THUMB_FILLED}
     </svg>
   );
 }
-
-/** Slack's `thumbs-down-filled` glyph, shown on a picked feedback button. */
+/** The thumbs-down on a picked feedback button. */
 export function ThumbsDownFilledIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12.997 18.343a2.315 2.315 0 0 1-3.3-1.303 7.5 7.5 0 0 0-1.06-2.052l-1.492-2.045A.75.75 0 0 1 7 12.5V2.58a.75.75 0 0 1 .65-.743L9.415 1.6a12.8 12.8 0 0 1 4.195.135l.45.09a4.75 4.75 0 0 1 3.717 3.68l.862 4.091c.395 1.88-1.209 3.576-3.108 3.285l-2.43-.373.61 1.832.005.012.003.01.386 1.287a2.31 2.31 0 0 1-1.108 2.693M5.75 12.33a.75.75 0 0 1-.75.75H2.25a.75.75 0 0 1-.735-.603L1.5 12.33V4.232a2.653 2.653 0 0 1 2.653-2.653H5a.75.75 0 0 1 .75.75z"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      <g transform={THUMB_DOWN}>{THUMB_FILLED}</g>
     </svg>
   );
 }
@@ -164,17 +159,18 @@ export function KebabIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-
-/** Slack's `file-upload` glyph (document with an up arrow), used by file_input. */
+/**
+ * A page with a folded corner and an up arrow at its foot, used by file_input. Our own drawing,
+ * tuned against Slack's.
+ */
 export function FileUploadIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M6.25 1.5A3.75 3.75 0 0 0 2.5 5.25v5a.75.75 0 0 0 1.5 0v-5A2.25 2.25 0 0 1 6.25 3h6.5c.393 0 .764.185 1 .5l2 2.667c.162.216.25.48.25.75v7.833A2.25 2.25 0 0 1 13.75 17h-4a.75.75 0 0 0 0 1.5h4a3.75 3.75 0 0 0 3.75-3.75V6.917a2.75 2.75 0 0 0-.55-1.65l-2-2.667a2.75 2.75 0 0 0-2.2-1.1zm6.25 3.25a.75.75 0 0 0-1.5 0v2.5c0 .414.336.75.75.75h2.5a.75.75 0 0 0 0-1.5H12.5zm-8 9.81v3.19a.75.75 0 0 0 1.5 0v-3.19l1.22 1.22a.75.75 0 0 0 1.06-1.06l-2.5-2.5a.75.75 0 0 0-1.06 0l-2.5 2.5a.75.75 0 1 0 1.06 1.06z"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M3.15 10.35V4.86A2.42 2.42 0 0 1 5.57 2.44H13.71L16.73 6.06V15.14A2.42 2.42 0 0 1 14.31 17.56H9.59" />
+        <path d="M11.74 4.8V6.15A1.15 1.15 0 0 0 12.89 7.3H14.28" />
+        <path d="M5.15 17.7V12.85M2.79 15.21L5.15 12.85L7.51 15.21" />
+      </g>
     </svg>
   );
 }
@@ -198,48 +194,47 @@ export function ExternalLinkIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * A padlock: a rounded body and a shackle. Our own drawing, tuned against Slack's private channel
+ * and canvas padlocks.
+ */
+/** The padlock LockIcon, LockFilledIcon and Select's private channels draw. Internal, not exported by the package. */
+export const PADLOCK = (
+  <g stroke="currentColor" strokeWidth="1.47">
+    <rect x="3.76" y="8.24" width="12.48" height="9.08" rx="0.99" />
+    <path d="M6.29 8.24V6.03A3.71 3.71 0 0 1 13.71 6.03V8.24" />
+  </g>
+);
+
 export function LockIcon(props: SVGProps<SVGSVGElement>) {
-  // Slack's lock on its 20-unit grid: a 1.5-stroke body with a 3.75-radius shackle.
   return (
     <svg viewBox="0 0 20 20" width="13" height="13" fill="none" aria-hidden="true" {...props}>
-      <rect
-        x="3.75"
-        y="8.25"
-        width="12.5"
-        height="9"
-        rx="1.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path d="M6.25 8.25V6a3.75 3.75 0 0 1 7.5 0v2.25" stroke="currentColor" strokeWidth="1.5" />
+      {PADLOCK}
     </svg>
   );
 }
 
+/** The "#" ChannelHashIcon and Select's channels draw. Internal, not exported by the package. */
+export const CHANNEL_HASH = (
+  <g stroke="currentColor">
+    <path d="M9.04 2L6.38 18.01M13.82 2L11.16 18.01" strokeWidth="1.46" />
+    <path d="M3.27 6.7H17.88M2.25 13.72H16.86" strokeWidth="1.45" />
+  </g>
+);
+
+/** A channel's "#": two slanted bars and two rules. Our own drawing, tuned against Slack's. */
 export function ChannelHashIcon(props: SVGProps<SVGSVGElement>) {
-  // Slack's channel "#": two bars and two slashes leaning 10 degrees, all 1.5 wide.
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M9 2.75L6.5 17.25M13.75 2.75L11.25 17.25M3.75 6.75H16.25M2.75 13.75H15.25"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      {CHANNEL_HASH}
     </svg>
   );
 }
-
-/** Slack's `close` icon, its filled path as Slack ships it. */
+/** A close cross: two flat-ended strokes. Our own drawing, tuned against Slack's. */
 export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M16.53 3.47a.75.75 0 0 1 0 1.06L11.06 10l5.47 5.47a.75.75 0 0 1-1.06 1.06L10 11.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L8.94 10 3.47 4.53a.75.75 0 0 1 1.06-1.06L10 8.94l5.47-5.47a.75.75 0 0 1 1.06 0"
-      />
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
+      <path d="M4 4L15.92 15.92M15.92 4L4 15.92" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -319,155 +314,174 @@ export function WorkflowIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-
-/** Slack's `download` glyph (cloud with a down arrow), from the table action group. */
+/**
+ * A down arrow above a line: a table's "Download table" action (18px), a data table's menu item
+ * (16px) and a chart's "Download chart data" menu item (15px). Our own drawing, matched against
+ * Slack's at all three sizes.
+ */
 export function DownloadIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
       <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M11.75 4a3.75 3.75 0 0 0-3.512 2.432.75.75 0 0 1-.941.447 2.5 2.5 0 0 0-2.937 3.664.75.75 0 0 1-.384 1.093A2.251 2.251 0 0 0 4.75 16h9.5a3.25 3.25 0 0 0 1.44-6.164.75.75 0 0 1-.379-.908A3.75 3.75 0 0 0 11.75 4M7.108 5.296a5.25 5.25 0 0 1 9.786 3.508A4.75 4.75 0 0 1 14.25 17.5h-9.5a3.75 3.75 0 0 1-2.02-6.91 4 4 0 0 1 4.378-5.294M10.25 7.5a.75.75 0 0 1 .75.75v3.69l1.22-1.22a.75.75 0 1 1 1.06 1.06l-2.5 2.5a.75.75 0 0 1-1.06 0l-2.5-2.5a.75.75 0 1 1 1.06-1.06l1.22 1.22V8.25a.75.75 0 0 1 .75-.75"
-        clipRule="evenodd"
+        d="M10 4v7.25 M6 9l4 4 4-4 M6 16h8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
-
-/** Slack's `copy` glyph (two stacked squares). */
+/**
+ * Two stacked rounded squares: the front one whole, the back one showing its left and bottom
+ * edges. Our own drawing, tuned against Slack's.
+ */
 export function CopyIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M7.75 1.5A2.25 2.25 0 0 0 5.5 3.75v8.5a2.25 2.25 0 0 0 2.25 2.25h8.5a2.25 2.25 0 0 0 2.25-2.25v-8.5a2.25 2.25 0 0 0-2.25-2.25zM7 3.75A.75.75 0 0 1 7.75 3h8.5a.75.75 0 0 1 .75.75v8.5a.75.75 0 0 1-.75.75h-8.5a.75.75 0 0 1-.75-.75zM3.75 5.5A2.25 2.25 0 0 0 1.5 7.75v8.5a2.25 2.25 0 0 0 2.25 2.25h8.5a2.25 2.25 0 0 0 2.25-2.25V16H13v.25a.75.75 0 0 1-.75.75h-8.5a.75.75 0 0 1-.75-.75v-8.5A.75.75 0 0 1 3.75 7H4V5.5z"
-        clipRule="evenodd"
-      />
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.54" strokeLinejoin="round">
+        <rect x="6.22" y="2.21" width="11.64" height="11.55" rx="1.82" />
+        <path d="M3.93 5.65A1.73 1.73 0 0 0 2.2 7.38V16.06A1.73 1.73 0 0 0 3.93 17.78H12.1A1.73 1.73 0 0 0 13.82 16.06" />
+      </g>
     </svg>
   );
 }
+/**
+ * Two interlocking chain links on a diagonal, as the link hover card's heading and a rich text
+ * link draw them. Our own drawing, tuned against Slack's; one link turned half a turn is the other.
+ */
+const CHAIN_LINK = (
+  <path d="M11.97 3.2A4.86 4.86 0 0 1 13.33 3.14H14.66A3.52 3.52 0 0 1 14.66 10.17H8.25A4.55 4.55 0 0 1 6.64 6.58" />
+);
 
-/** Slack's `link` glyph (two chain links), as the link hover card's heading draws it. */
 export function LinkIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M12.306 3.756a2.75 2.75 0 0 1 3.889 0l.05.05a2.75 2.75 0 0 1 0 3.889l-3.18 3.18a2.75 2.75 0 0 1-3.98-.095l-.03-.034a.75.75 0 0 0-1.11 1.009l.03.034a4.25 4.25 0 0 0 6.15.146l3.18-3.18a4.25 4.25 0 0 0 0-6.01l-.05-.05a4.25 4.25 0 0 0-6.01 0L9.47 4.47a.75.75 0 1 0 1.06 1.06zm-4.611 12.49a2.75 2.75 0 0 1-3.89 0l-.05-.051a2.75 2.75 0 0 1 0-3.89l3.18-3.179a2.75 2.75 0 0 1 3.98.095l.03.034a.75.75 0 1 0 1.11-1.01l-.03-.033a4.25 4.25 0 0 0-6.15-.146l-3.18 3.18a4.25 4.25 0 0 0 0 6.01l.05.05a4.25 4.25 0 0 0 6.01 0l1.775-1.775a.75.75 0 0 0-1.06-1.06z"
-        clipRule="evenodd"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.59" strokeLinecap="round" strokeLinejoin="round">
+        <g transform="rotate(-43.98 13.3 6.64)">{CHAIN_LINK}</g>
+        <g transform="rotate(180 10 10) rotate(-43.98 13.3 6.64)">{CHAIN_LINK}</g>
+      </g>
     </svg>
   );
 }
-
-/** Slack's `new-window` glyph ("Open in new tab"). */
+/** "Open in new tab": an open-cornered box with an arrow leaving it. Our own drawing, tuned against Slack's. */
 export function NewWindowIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        d="M8.25 4a.75.75 0 0 1 0 1.5h-2.5A2.25 2.25 0 0 0 3.5 7.75v6.5a2.25 2.25 0 0 0 2.25 2.25h6.5a2.25 2.25 0 0 0 2.25-2.25v-2.5a.75.75 0 0 1 1.5 0v2.5A3.75 3.75 0 0 1 12.25 18h-6.5A3.75 3.75 0 0 1 2 14.25v-6.5A3.75 3.75 0 0 1 5.75 4zm9-2a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0V4.56l-7.22 7.22a.75.75 0 1 1-1.06-1.06l7.22-7.22h-2.69a.75.75 0 0 1 0-1.5z"
-      />
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M8.15 4.82H5.55A2.9 2.9 0 0 0 2.65 7.72V14.42A2.9 2.9 0 0 0 5.55 17.32H12.25A2.9 2.9 0 0 0 15.15 14.42V11.85" />
+        <path d="M12.65 2.85H17.15V7.35M17.15 2.85L8.77 11.27" />
+      </g>
     </svg>
   );
 }
-
-/** Slack's `open-in-window` glyph, from the image action group. */
+/**
+ * The image action group's "open in window": a window with an arrow inside, in front of a
+ * hatched one. Our own drawing, tuned against Slack's.
+ */
 export function OpenInWindowIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M2.5 8.507C2.5 7.675 3.175 7 4.007 7H5.5v.793l-3 3zm3 2.949V9.207l-3 3v2.586l3.017-3.017a3 3 0 0 1-.017-.32m-2.982 4.733 3.326-3.326q.055.105.117.205a3.06 3.06 0 0 0 1.167 1.097l-3.317 3.318a1.550 1.550 0 0 1-1.293-1.294M5.207 17.5l3-3q.171.02.35.02h2.216l-2.980 2.980zm4 0h2.250c.852 0 1.543-.691 1.543-1.544v-1.435h-.813zm5.293-3v1.456A3.044 3.044 0 0 1 11.456 19H4.044A3.044 3.044 0 0 1 1 15.956v-7.45A3.007 3.007 0 0 1 4.007 5.5H5.5V4.044A3.044 3.044 0 0 1 8.544 1h7.412A3.044 3.044 0 0 1 19 4.044v7.412a3.044 3.044 0 0 1-3.044 3.044zm-7.263-2.222c.273.434.757.722 1.307.722h7.412c.852 0 1.544-.691 1.544-1.544V4.044c0-.853-.692-1.544-1.544-1.544H8.544C7.690 2.5 7 3.191 7 4.044v2.760q.013.096.013.196v4.477c0 .293.082.568.224.801m3.337-6.396a.75.75 0 0 1 0-1.500h4.266a.75.75 0 0 1 .75.75v4.266a.75.75 0 0 1-1.500 0V6.911l-3.443 3.443a.75.75 0 1 1-1.060-1.060l3.410-3.412z"
-        clipRule="evenodd"
-      />
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeLinejoin="round">
+        <rect x="6.22" y="1.7" width="12.03" height="12.05" rx="2.4" strokeWidth="1.5" />
+        <path
+          d="M6.22 6.28H3.76A2 2 0 0 0 1.76 8.28V16.13A2 2 0 0 0 3.76 18.13H11.75A2 2 0 0 0 13.75 16.13V13.75"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M10.57 5.17H14.85V9.5M14.85 5.17L9.67 10.29"
+          strokeWidth="1.47"
+          strokeLinecap="round"
+        />
+        <path
+          d="M1.76 12.24L6.22 7.78M4.25 13.75L6.22 11.78M1.76 16.24L4.25 13.75M3.88 18.13L8.25 13.75M7.88 18.13L12.25 13.75M11.88 18.13L13.75 16.25"
+          strokeWidth="1.06"
+        />
+      </g>
     </svg>
   );
 }
-
-/** Slack's `ellipsis-vertical-filled` glyph ("More actions"). */
+/** "More actions": three dots in a column. Our own drawing, tuned against Slack's. */
 export function EllipsisVerticalIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M10 5.5A1.75 1.75 0 1 1 10 2a1.75 1.75 0 0 1 0 3.5m0 6.25a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5m-1.75 4.5a1.75 1.75 0 1 0 3.5 0 1.75 1.75 0 0 0-3.5 0"
-        clipRule="evenodd"
-      />
+      <g fill="currentColor">
+        <circle cx="10" cy="4" r="1.7" />
+        <circle cx="10" cy="10" r="1.7" />
+        <circle cx="10" cy="16" r="1.7" />
+      </g>
     </svg>
   );
 }
-
-/** Slack's `table` glyph, from a chart's "View as table" menu item. */
+/**
+ * A chart's "View as table": a rounded frame with two rules. Our own drawing, tuned against
+ * Slack's; the top edge is a touch thinner than the rest, as Slack's is.
+ */
 export function TableIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M15.5 4h-11A1.5 1.5 0 0 0 3 5.5V7h14V5.5A1.5 1.5 0 0 0 15.5 4M17 8.5H3v3h14zm-14 6V13h14v1.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5m1.5-12a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-9a3 3 0 0 0-3-3z"
-        clipRule="evenodd"
-      />
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor">
+        <path
+          d="M2.27 5.32V15.01A1.84 1.84 0 0 0 4.11 16.85H15.89A1.84 1.84 0 0 0 17.73 15.01V5.32"
+          strokeWidth="1.46"
+        />
+        <path
+          d="M2.27 5.32A1.84 1.84 0 0 1 4.11 3.47H15.89A1.84 1.84 0 0 1 17.73 5.32"
+          strokeWidth="1.35"
+        />
+        <path d="M2.27 7.85H17.73M2.27 12.25H17.73" strokeWidth="1.49" />
+      </g>
     </svg>
   );
 }
-
-/** Slack's `image` glyph, from a chart's "Copy as image" menu item. */
+/** A chart's "Copy as image": a framed picture of a sun over hills. Our own drawing, tuned against Slack's. */
 export function ImageIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M16 3.5H4A1.5 1.5 0 0 0 2.5 5v7.287l1.664-1.536a1.25 1.25 0 0 1 1.662-.031l2.635 2.259 4.146-4.147a1.25 1.25 0 0 1 1.79.023l3.103 3.267V5A1.5 1.5 0 0 0 16 3.5M17.5 15c0-.45-.173-.882-.483-1.208l-3.53-3.718-4.13 4.129a1.25 1.25 0 0 1-1.697.065l-2.642-2.264-2.024 1.869c-.315.29-.494.699-.494 1.127A1.5 1.5 0 0 0 4 16.5h12a1.5 1.5 0 0 0 1.5-1.5M1 15a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3H4a3 3 0 0 0-3 3zm7-7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 1.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"
-        clipRule="evenodd"
-      />
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeLinejoin="round">
+        <rect x="2.1" y="3.04" width="15.79" height="14.16" rx="0.39" strokeWidth="1.34" />
+        <circle cx="8" cy="7.2" r="1.7" strokeWidth="1.48" />
+        <path d="M2.1 13.38L5.68 10.96L8.35 14.31L12.51 9.7L17.9 12.64" strokeWidth="1.43" />
+      </g>
     </svg>
   );
 }
-
-/** Slack's `message` glyph, on a message mention it can't show. */
+/** A speech bubble with a square bottom-right corner, on a message mention it can't show. Our own drawing, tuned against Slack's. */
 export function MessageIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" {...props}>
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
       <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M10 3a7 7 0 1 0 3.394 13.124.75.75 0 0 1 .542-.074l2.794.68-.68-2.794a.75.75 0 0 1 .073-.542A7 7 0 0 0 10 3m-8.5 7a8.5 8.5 0 1 1 16.075 3.859l.904 3.714a.75.75 0 0 1-.906.906l-3.714-.904A8.5 8.5 0 0 1 1.5 10"
-        clipRule="evenodd"
+        d="M17.55 9.89A7.68 7.68 0 1 0 9.87 17.57H17.17A0.38 0.38 0 0 0 17.55 17.19Z"
+        stroke="currentColor"
+        strokeWidth="1.48"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
-
-/** Slack's filled `lock` glyph, on a canvas it can't show. */
+/**
+ * The padlock on a canvas or list it can't show. Slack draws the same outlined padlock as for a
+ * private channel, so this is `LockIcon`'s drawing at 15px.
+ */
 export function LockFilledIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M10 1.5A4.5 4.5 0 0 0 5.5 6v1.5h-.25A2.25 2.25 0 0 0 3 9.75v6.5c0 .966.784 1.75 1.75 1.75h10.5A1.75 1.75 0 0 0 17 16.25v-6.5a2.25 2.25 0 0 0-2.25-2.25h-.25V6A4.5 4.5 0 0 0 10 1.5m3 6V6a3 3 0 1 0-6 0v1.5zM4.5 9.75A.75.75 0 0 1 5.25 9h9.5a.75.75 0 0 1 .75.75v6.5a.25.25 0 0 1-.25.25H4.75a.25.25 0 0 1-.25-.25z"
-        clipRule="evenodd"
-      />
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      {PADLOCK}
     </svg>
   );
 }
-
-/** Slack's `eye-closed` glyph, on a file it can't show. */
+/** A closed eye: a lid with five lashes, on a file it can't show. Our own drawing, tuned against Slack's. */
 export function EyeClosedIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" {...props}>
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M2.956 7.445a.75.75 0 1 0-1.37.61c.392.882 1.128 2.02 2.184 3.048L2.76 12.28a.75.75 0 1 0 1.14.977l1.018-1.188c.417.301.868.577 1.352.814l-.51 1.264a.75.75 0 0 0 1.391.561l.519-1.284c.5.144 1.026.245 1.58.294v1.532a.75.75 0 0 0 1.5 0v-1.533a8.3 8.3 0 0 0 1.723-.336l.536 1.327a.75.75 0 0 0 1.391-.562l-.537-1.33a9.4 9.4 0 0 0 1.318-.82l1.08 1.26a.75.75 0 0 0 1.138-.976l-1.082-1.262c1.01-1.005 1.715-2.105 2.097-2.963a.75.75 0 1 0-1.37-.61C16.23 9.273 13.739 12.25 10 12.25c-3.74 0-6.23-2.977-7.044-4.805"
-        clipRule="evenodd"
-      />
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2.74 8.73Q10 17.35 17.26 8.73" />
+        <path
+          d="M10 13.91V15.36M6.72 13.28L6.4 14.42M13.28 13.28L13.6 14.42M4.31 11.44L3.31 12.82M15.69 11.44L16.69 12.82"
+          strokeWidth="1.52"
+        />
+      </g>
     </svg>
   );
 }
