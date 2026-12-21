@@ -97,7 +97,7 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
 const THUMB = (
   <g stroke="currentColor" strokeWidth="1.47" strokeLinejoin="round">
     <path d="M6.01 7.44H1.74V15.33A2.09 2.09 0 0 0 3.83 17.42H6.01Z" />
-    <path d="M6.01 7.44L9.57 3.35A1.71 1.71 0 0 1 12.99 3.35L11.59 8.11L15.81 7.29A1.23 1.23 0 0 1 17.04 8.52V12.36A4.67 4.67 0 0 1 12.37 17.04H6.01" />
+    <path d="M6.01 7.44L9.57 3.35A1.71 1.71 0 0 1 12.99 3.35L11.59 8.11L15.84 7.29A1.2 1.2 0 0 1 17.04 8.49V12.36A4.67 4.67 0 0 1 12.37 17.04H6.01" />
   </g>
 );
 
@@ -234,11 +234,7 @@ export function ChannelHashIcon(props: SVGProps<SVGSVGElement>) {
 export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M3.98 3.98L15.99 15.99M15.99 3.98L3.98 15.99"
-        stroke="currentColor"
-        strokeWidth="1.51"
-      />
+      <path d="M4 4L15.92 15.92M15.92 4L4 15.92" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }
