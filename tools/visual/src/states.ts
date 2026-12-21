@@ -33,6 +33,9 @@ export const STATES: Record<string, State> = {
   "catalog/container/collapsible@collapsed": {
     ours: (p) => p.click(".sbk-container__header--button"),
   },
+  "catalog/data-visualization/area-multi-series@menu": {
+    ours: (p) => runSteps(p, [{ click: "menu-1" }]),
+  },
   "catalog/image/title@hidden": { ours: (p) => p.click(".sbk-image__toggle") },
   "catalog/image/no-title@hidden": { ours: (p) => p.click(".sbk-image__toggle") },
   "catalog/table/numeric-sort-data-table@sort-asc": {

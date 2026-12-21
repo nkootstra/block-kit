@@ -359,6 +359,8 @@
   "catalog/data-visualization/area-multi-series@focus-menu-1+mobile": 0,
   "catalog/data-visualization/area-multi-series@full": 0.01,
   "catalog/data-visualization/area-multi-series@hover-menu-1+mobile": 0,
+  "catalog/data-visualization/area-multi-series@menu": 0.03,
+  "catalog/data-visualization/area-multi-series@menu+dark": 0.03,
   "catalog/data-visualization/area-multi-series@mobile": 0.02,
   "catalog/data-visualization/area-multi-series@mobile+dark": 0.13,
   "catalog/data-visualization/area-multi-series@mobile+full": 0.01,

@@ -201,6 +201,8 @@ A reference is a fixture captured in one state (`names.ts`):
 - **`@hover-<target>`, `@focus-<target>`:** captured while real input holds one control: the
   pointer resting on it, or keyboard focus (so `:focus-visible` matches). `<target>` is a control
   address (below), such as `@hover-button-2`.
+- **`catalog/data-visualization/area-multi-series@menu`** shows the chart's More actions menu with
+  the View as table and Copy as image icons in both desktop themes.
 - **`@submit-errors`:** a modal submitted with its fields as the payload leaves them. Block Kit
   Builder doesn't validate a modal: it sends the `view_submission` with required fields empty and
   shows no errors, so this records the submit's behavior and payload, not Slack's error styles.
