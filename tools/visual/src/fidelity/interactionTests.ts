@@ -335,6 +335,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "rich text input footer divider": [
     { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
   ],
+  "rich text toolbar drawings": [
+    { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
+  ],
   "field placeholders": [
     {
       components: ["static_select", "users_select", "url_text_input", "timepicker", "datepicker"],
