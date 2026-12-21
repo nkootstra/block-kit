@@ -206,6 +206,15 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["behaviour"],
     },
   ],
+  "table actions": [
+    {
+      components: ["table"],
+      states: ["hover", "focus-visible"],
+      facts: ["styles"],
+      themes: BOTH,
+      widths: ["desktop", "mobile"],
+    },
+  ],
   "chart actions menu": [
     {
       components: ["data_visualization", "image"],
