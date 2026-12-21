@@ -196,6 +196,8 @@ A reference is a fixture captured in one state (`names.ts`):
     does;
   - `@confirm`: the first button, with its confirm dialog open (put the `confirm` on it);
   - `@dialog`: a section accessory's multi-select, with Slack's selection dialog open.
+- **`catalog/agents/message-feedback@pick-down`** shows the filled thumb after a click on Bad Response
+  in the light and dark desktop previews.
 - **`@hover-<target>`, `@focus-<target>`:** captured while real input holds one control: the
   pointer resting on it, or keyboard focus (so `:focus-visible` matches). `<target>` is a control
   address (below), such as `@hover-button-2`.
