@@ -28,16 +28,21 @@ function openingDay(value: string | undefined) {
   return value ? new Date(`${value}T00:00:00Z`) : new Date();
 }
 
-/** Slack's calendar header icons, 20×20. */
-const NAV_PATHS = {
-  "previous-year":
-    "M11.03 2.78a.75.75 0 1 0-1.06-1.06L2.22 9.47a.75.75 0 0 0 0 1.06l7.75 7.75a.75.75 0 1 0 1.06-1.06L3.81 10zm6.25 0a.75.75 0 0 0-1.06-1.06L8.47 9.47a.75.75 0 0 0 0 1.06l7.75 7.75a.75.75 0 1 0 1.06-1.06L10.06 10z",
-  "previous-month":
-    "M14.53 1.72a.75.75 0 0 1 0 1.06L7.31 10l7.22 7.22a.75.75 0 1 1-1.06 1.06l-7.75-7.75a.75.75 0 0 1 0-1.06l7.75-7.75a.75.75 0 0 1 1.06 0",
-  "next-month":
-    "M5.72 1.72a.75.75 0 0 1 1.06 0l7.75 7.75a.75.75 0 0 1 0 1.06l-7.75 7.75a.75.75 0 0 1-1.06-1.06L12.94 10 5.72 2.78a.75.75 0 0 1 0-1.06",
-  "next-year":
-    "M3.78 1.72a.75.75 0 0 0-1.06 1.06L9.94 10l-7.22 7.22a.75.75 0 1 0 1.06 1.06l7.75-7.75a.75.75 0 0 0 0-1.06zm6.25 0a.75.75 0 1 0-1.06 1.06L16.19 10l-7.22 7.22a.75.75 0 1 0 1.06 1.06l7.75-7.75a.75.75 0 0 0 0-1.06z",
+/**
+ * The header's arrows: our own drawings, tuned against Slack's pixels. Each is a round-capped,
+ * round-joined chevron stroked in the text color in a 20-unit box drawn at 20px; a year is two.
+ */
+const NAV_ICONS = {
+  "previous-year": {
+    d: "M10.28 2.42L2.84 10L10.28 17.58M16.48 2.42L9.04 10L16.48 17.58",
+    width: 1.54,
+  },
+  "previous-month": { d: "M13.74 2.38L6.12 10L13.74 17.62", width: 1.51 },
+  "next-month": { d: "M6.26 2.38L13.88 10L6.26 17.62", width: 1.51 },
+  "next-year": {
+    d: "M9.72 2.42L17.16 10L9.72 17.58M3.52 2.42L10.96 10L3.52 17.58",
+    width: 1.54,
+  },
 } as const;
 
 /** A header button that moves the calendar by `months`. */
@@ -46,14 +51,21 @@ function NavButton({
   label,
   onClick,
 }: {
-  icon: keyof typeof NAV_PATHS;
+  icon: keyof typeof NAV_ICONS;
   label: string;
   onClick: () => void;
 }) {
   return (
     <button type="button" className="sbk-calendar__nav" onClick={onClick} aria-label={label}>
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-        <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d={NAV_PATHS[icon]} />
+        <path
+          d={NAV_ICONS[icon].d}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={NAV_ICONS[icon].width}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   );

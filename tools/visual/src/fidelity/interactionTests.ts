@@ -114,6 +114,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
   "video icon drawings": [{ components: ["video"], states: ["default"], facts: ["styles"] }],
+  "calendar arrow drawings": [{ components: ["datepicker"], states: ["open"], facts: ["styles"] }],
   "image and video carets": [
     { components: ["image", "video"], states: ["default"], facts: ["styles"], themes: BOTH },
   ],
