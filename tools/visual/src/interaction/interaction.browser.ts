@@ -234,7 +234,10 @@ describe.each(engines)("%s", (engine) => {
       });
 
       it(`paints the warning gray on the plan's timeline in ${theme}`, async () => {
-        const page = await harness.open({ ...(await fixture("catalog/agents/plan-error")), theme });
+        const page = await harness.open({
+          ...(await fixture("catalog/agents/plan-error")),
+          theme,
+        });
         await page.click(".sbk-plan__pill");
         await settle(page);
         const color = await page
@@ -724,10 +727,22 @@ describe.each(engines)("%s", (engine) => {
     // icons, the clicks that open the menu (and sort, so the check shows).
     type Spot = { fixture: string; svg: string; nth?: number; open?: string[] };
     const SPOTS: Record<string, Spot> = {
-      search: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="Search table"] svg' },
-      expand: { fixture: "catalog/table/basic-data-table", svg: '[aria-label^="View"] svg' },
-      kebab: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="More actions"] svg' },
-      sort: { fixture: "catalog/table/basic-data-table", svg: ".sbk-data-table__sort-caret svg" },
+      search: {
+        fixture: "catalog/table/basic-data-table",
+        svg: '[aria-label="Search table"] svg',
+      },
+      expand: {
+        fixture: "catalog/table/basic-data-table",
+        svg: '[aria-label^="View"] svg',
+      },
+      kebab: {
+        fixture: "catalog/table/basic-data-table",
+        svg: '[aria-label="More actions"] svg',
+      },
+      sort: {
+        fixture: "catalog/table/basic-data-table",
+        svg: ".sbk-data-table__sort-caret svg",
+      },
       "page left": {
         fixture: "catalog/table/paginated-data-table",
         svg: '[aria-label="Previous page"] svg',
@@ -736,7 +751,10 @@ describe.each(engines)("%s", (engine) => {
         fixture: "catalog/table/paginated-data-table",
         svg: '[aria-label="Next page"] svg',
       },
-      "plan caret": { fixture: "catalog/agents/plan", svg: ".sbk-plan__pill-chevron svg" },
+      "plan caret": {
+        fixture: "catalog/agents/plan",
+        svg: ".sbk-plan__pill-chevron svg",
+      },
       "carousel left": {
         fixture: "catalog/card-and-carousel/carousel",
         svg: ".sbk-carousel__arrow svg",
@@ -769,7 +787,9 @@ describe.each(engines)("%s", (engine) => {
       const page = await harness.open(await fixture(spot.fixture));
       for (const label of spot.open ?? []) {
         await page
-          .getByRole(label === "Amount" ? "button" : "menuitemradio", { name: label })
+          .getByRole(label === "Amount" ? "button" : "menuitemradio", {
+            name: label,
+          })
           .click();
         await settle(page);
       }
@@ -1168,7 +1188,10 @@ describe.each(engines)("%s", (engine) => {
             },
             [SHAPES, index, part, pairs] as const,
           );
-          expect({ index, hits }).toEqual({ index, hits: pairs.map(() => [true, false]) });
+          expect({ index, hits }).toEqual({
+            index,
+            hits: pairs.map(() => [true, false]),
+          });
         }
       });
     }
@@ -1397,7 +1420,13 @@ describe.each(engines)("%s", (engine) => {
       blocks: [
         {
           type: "actions",
-          elements: [{ type, action_id: "o", options: LABELS.slice(0, count).map(option) }],
+          elements: [
+            {
+              type,
+              action_id: "o",
+              options: LABELS.slice(0, count).map(option),
+            },
+          ],
         },
         { type: "section", text: plain("After") },
       ],
@@ -1486,10 +1515,16 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "rich_text",
               elements: [
-                { type: "rich_text_quote", elements: [{ type: "text", text: "Rich text quote" }] },
+                {
+                  type: "rich_text_quote",
+                  elements: [{ type: "text", text: "Rich text quote" }],
+                },
               ],
             },
-            { type: "section", text: { type: "mrkdwn", text: "&gt; Mrkdwn quote" } },
+            {
+              type: "section",
+              text: { type: "mrkdwn", text: "&gt; Mrkdwn quote" },
+            },
           ],
           theme,
         });
@@ -1511,7 +1546,11 @@ describe.each(engines)("%s", (engine) => {
       const [bordered, plain] = await page.$$eval(".sbk-rich-text__pre", (els) =>
         els.map((el) => {
           const s = getComputedStyle(el);
-          return { margin: s.marginLeft, padding: s.paddingLeft, color: s.color };
+          return {
+            margin: s.marginLeft,
+            padding: s.paddingLeft,
+            color: s.color,
+          };
         }),
       );
       expect(bordered).toMatchObject({ margin: "13px", padding: "13px" });
@@ -1623,8 +1662,20 @@ describe.each(engines)("%s", (engine) => {
   describe("directory select rows", () => {
     const DIRECTORY = [
       { type: "user", id: "U01", name: "Ada", self: true, presence: "snoozed" },
-      { type: "user", id: "U02", name: "Helper", badge: "AGENT", presence: "active" },
-      { type: "user", id: "U03", name: "grace", realName: "Grace Hopper", presence: "active" },
+      {
+        type: "user",
+        id: "U02",
+        name: "Helper",
+        badge: "AGENT",
+        presence: "active",
+      },
+      {
+        type: "user",
+        id: "U03",
+        name: "grace",
+        realName: "Grace Hopper",
+        presence: "active",
+      },
       { type: "channel", id: "C01", name: "design", private: true },
       { type: "channel", id: "C02", name: "general" },
     ] as const;
@@ -1634,7 +1685,13 @@ describe.each(engines)("%s", (engine) => {
       blocks: [
         {
           type: "actions",
-          elements: [{ type: "conversations_select", action_id: "c", placeholder: plain("Pick") }],
+          elements: [
+            {
+              type: "conversations_select",
+              action_id: "c",
+              placeholder: plain("Pick"),
+            },
+          ],
         },
       ],
     });
@@ -1820,7 +1877,11 @@ describe.each(engines)("%s", (engine) => {
             "margin-left": "4px",
           },
           name: { "font-size": "15px", "font-weight": "700" },
-          secondary: { "font-size": "15px", "font-weight": "400", "margin-left": "4px" },
+          secondary: {
+            "font-size": "15px",
+            "font-weight": "400",
+            "margin-left": "4px",
+          },
           presence: { width: "20px", height: "20px", "margin-left": "4px" },
         });
       });
@@ -1844,7 +1905,11 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "actions",
             elements: [
-              { type: "conversations_select", action_id: "c", placeholder: plain("Pick") },
+              {
+                type: "conversations_select",
+                action_id: "c",
+                placeholder: plain("Pick"),
+              },
             ],
           },
         ],
@@ -1916,8 +1981,8 @@ describe.each(engines)("%s", (engine) => {
         ["Active, notifications snoozed", [5.4, 4.55, 15.35, 14.45]],
         ["Away, notifications snoozed", [6.25, 4.55, 15.35, 13.75]],
         ["Active", [4.84, 5.08, 15.16, 14.75]],
-        ["hash", [1.88, 1.8, 16.07, 16.16]],
-        ["lock", [3.42, 1.98, 14.58, 15.48]],
+        ["hash", [2.03, 1.8, 16.09, 16.21]],
+        ["lock", [3.38, 2.09, 14.62, 15.59]],
       ];
       const icons = await extents(await opened());
       expect(icons.map(([label]) => label)).toEqual(EXPECTED.map(([label]) => label));
@@ -2047,22 +2112,22 @@ describe.each(engines)("%s", (engine) => {
       // Either side of each slant near its top and near its bottom, so a slant that turns fails.
       expect(
         await inside(page, 5, 0, "stroke", [
-          [8.07, 4],
-          [7.93, 4],
-          [9.45, 4],
-          [9.59, 4],
+          [8.04, 4],
+          [7.9, 4],
+          [9.38, 4],
+          [9.52, 4],
           [6.04, 16],
           [5.9, 16],
-          [7.42, 16],
-          [7.56, 16],
-          [12.83, 4],
-          [12.69, 4],
-          [14.21, 4],
-          [14.35, 4],
-          [10.8, 16],
-          [10.66, 16],
-          [12.18, 16],
-          [12.32, 16],
+          [7.38, 16],
+          [7.52, 16],
+          [12.82, 4],
+          [12.68, 4],
+          [14.16, 4],
+          [14.3, 4],
+          [10.82, 16],
+          [10.68, 16],
+          [12.16, 16],
+          [12.3, 16],
         ]),
       ).toEqual([
         true,
@@ -2091,12 +2156,12 @@ describe.each(engines)("%s", (engine) => {
         await inside(page, 5, 1, "stroke", [
           [10, 6.04],
           [10, 5.9],
-          [17.79, 6.7],
-          [17.93, 6.7],
-          [8, 14.46],
-          [8, 14.6],
-          [2.16, 13.8],
-          [2.02, 13.8],
+          [17.81, 6.7],
+          [17.95, 6.7],
+          [8, 14.38],
+          [8, 14.52],
+          [2.32, 13.72],
+          [2.18, 13.72],
         ]),
       ).toEqual([true, false, true, false, true, false, true, false]);
     });
@@ -2107,24 +2172,24 @@ describe.each(engines)("%s", (engine) => {
       // inner edge, its top's outer and inner edge, then across its rounded top-left corner.
       expect(
         await inside(page, 6, 0, "stroke", [
-          [3.12, 12],
-          [2.98, 12],
-          [4.48, 12],
-          [4.62, 12],
-          [16.88, 12],
-          [17.02, 12],
-          [10, 17.88],
-          [10, 18.02],
+          [3.1, 12],
+          [2.96, 12],
+          [4.43, 12],
+          [4.57, 12],
+          [16.91, 12],
+          [17.05, 12],
+          [10, 17.99],
+          [10, 18.12],
+          [10, 16.65],
           [10, 16.52],
-          [10, 16.38],
-          [5, 7.52],
-          [5, 7.38],
-          [5, 8.88],
-          [5, 9.02],
-          [3.73, 8.13],
-          [3.52, 7.92],
-          [4.58, 8.98],
-          [4.79, 9.19],
+          [5, 7.57],
+          [5, 7.44],
+          [5, 8.91],
+          [5, 9.04],
+          [3.64, 8.12],
+          [3.42, 7.9],
+          [4.46, 8.94],
+          [4.68, 9.16],
         ]),
       ).toEqual([
         true,
@@ -2154,20 +2219,1826 @@ describe.each(engines)("%s", (engine) => {
       expect(
         await inside(page, 6, 1, "stroke", [
           [5.62, 7],
-          [5.48, 7],
-          [6.98, 7],
-          [7.12, 7],
-          [13.02, 7],
-          [12.88, 7],
+          [5.49, 7],
+          [6.96, 7],
+          [7.09, 7],
+          [13.04, 7],
+          [12.91, 7],
           [14.38, 7],
-          [14.52, 7],
+          [14.51, 7],
+          [10, 1.66],
           [10, 1.52],
-          [10, 1.38],
-          [10, 2.88],
-          [10, 3.02],
+          [10, 2.99],
+          [10, 3.12],
         ]),
       ).toEqual([true, false, true, false, true, false, true, false, true, false, true, false]);
     });
+  });
+
+  describe("redrawn icon drawings", () => {
+    // Where each consumer shows one of our drawings from icons/index.tsx: the fixture, what
+    // reveals the icon (a hover, a click, a card to wait for) and its svg.
+    type Spot = {
+      mount: string | Mount;
+      svg: string;
+      reveal?: ["hover" | "click" | "wait", string][];
+    };
+    const MODAL: Mount = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [{ type: "button", action_id: "open", text: plain("Open") }],
+        },
+      ],
+      opens: { type: "modal", title: plain("New entry"), blocks: [] },
+    };
+    const SPOTS: Record<string, Spot> = {
+      trash: {
+        mount: "catalog/agents/message-feedback",
+        svg: '[aria-label="Remove"] svg',
+      },
+      "thumbs up": {
+        mount: "catalog/agents/message-feedback",
+        svg: '[aria-label="Good Response"] svg',
+      },
+      "thumbs down": {
+        mount: "catalog/agents/message-feedback",
+        svg: '[aria-label="Bad Response"] svg',
+      },
+      "picked thumbs up": {
+        mount: "catalog/agents/message-feedback",
+        svg: '[aria-label="Good Response"] svg',
+        reveal: [["click", '[aria-label="Good Response"]']],
+      },
+      "picked thumbs down": {
+        mount: "catalog/agents/message-feedback",
+        svg: '[aria-label="Bad Response"] svg',
+        reveal: [["click", '[aria-label="Bad Response"]']],
+      },
+      "file upload": {
+        mount: "contexts/file_input/modal-input",
+        svg: ".sbk-file-input__button svg",
+      },
+      "modal close": {
+        mount: MODAL,
+        svg: ".sbk-modal__close svg",
+        reveal: [
+          ["click", ".sbk-button"],
+          ["wait", ".sbk-modal__close"],
+        ],
+      },
+      "chip remove": {
+        mount: "extra/fidelity/multi-users-select/initial-value",
+        svg: ".sbk-select__chip-remove svg",
+      },
+      "table download": {
+        mount: "catalog/markdown/table",
+        svg: '[aria-label="Download table"] svg',
+      },
+      "table copy": {
+        mount: "catalog/markdown/table",
+        svg: '[aria-label="Copy table"] svg',
+      },
+      "data table menu download": {
+        mount: "catalog/table/basic-data-table",
+        svg: '[role="menuitem"]:has-text("Download table") svg',
+        reveal: [["click", '[aria-label="More actions"]']],
+      },
+      "data table menu copy": {
+        mount: "catalog/table/basic-data-table",
+        svg: '[role="menuitem"]:has-text("Copy table") svg',
+        reveal: [["click", '[aria-label="More actions"]']],
+      },
+      "code copy": {
+        mount: "catalog/markdown/code",
+        svg: ".sbk-code-block__copy svg",
+      },
+      "citation link": {
+        mount: "extra/fidelity/rich-text-citation/default",
+        svg: ".sbk-rich-text__citation svg",
+      },
+      "link card link": {
+        mount: "catalog/card-and-carousel/card-image-and-text",
+        svg: ".sbk-link-card__label svg",
+        reveal: [
+          ["hover", ".sbk-link-hover"],
+          ["wait", ".sbk-link-card"],
+        ],
+      },
+      "link card new tab": {
+        mount: "catalog/card-and-carousel/card-image-and-text",
+        svg: '[aria-label="Open in new tab"] svg',
+        reveal: [
+          ["hover", ".sbk-link-hover"],
+          ["wait", ".sbk-link-card"],
+        ],
+      },
+      "link card copy": {
+        mount: "catalog/card-and-carousel/card-image-and-text",
+        svg: '[aria-label="Copy link"] svg',
+        reveal: [
+          ["hover", ".sbk-link-hover"],
+          ["wait", ".sbk-link-card"],
+        ],
+      },
+      "image open": {
+        mount: "catalog/callout/callout",
+        svg: '[aria-label="Open in new window"] svg',
+      },
+      "image more": {
+        mount: "catalog/callout/callout",
+        svg: '.sbk-hover-actions--image [aria-label="More actions"] svg',
+      },
+      "chart more": {
+        mount: "catalog/data-visualization/area-multi-series",
+        svg: '.sbk-hover-actions--chart [aria-label="More actions"] svg',
+      },
+      "chart table": {
+        mount: "catalog/data-visualization/area-multi-series",
+        svg: '[role="menuitem"]:has-text("View as table") svg',
+        reveal: [
+          ["hover", ".sbk-dataviz"],
+          ["click", ".sbk-hover-actions--chart .sbk-hover-actions__button"],
+        ],
+      },
+      "chart download": {
+        mount: "catalog/data-visualization/area-multi-series",
+        svg: '[role="menuitem"]:has-text("Download chart data") svg',
+        reveal: [
+          ["hover", ".sbk-dataviz"],
+          ["click", ".sbk-hover-actions--chart .sbk-hover-actions__button"],
+        ],
+      },
+      "chart image": {
+        mount: "catalog/data-visualization/area-multi-series",
+        svg: '[role="menuitem"]:has-text("Copy as image") svg',
+        reveal: [
+          ["hover", ".sbk-dataviz"],
+          ["click", ".sbk-hover-actions--chart .sbk-hover-actions__button"],
+        ],
+      },
+      "private channel hash": {
+        mount: "catalog/actions/selects-with-initial-options",
+        svg: ".sbk-select__channel-hash",
+      },
+      "private channel lock": {
+        mount: "catalog/actions/selects-with-initial-options",
+        svg: ".sbk-select__missing-channel svg",
+      },
+      "private canvas": {
+        mount: "extra/fidelity/rich-text-canvas/default",
+        svg: ".sbk-rich-text__slug svg",
+      },
+      "hidden file": {
+        mount: "extra/fidelity/rich-text-file/default",
+        svg: ".sbk-rich-text__slug svg",
+      },
+      "private message": {
+        mount: "extra/fidelity/rich-text-message-mention/default",
+        svg: ".sbk-rich-text__slug svg",
+      },
+    };
+    const SHAPES = "path, circle, rect";
+    const svgOf = async (name: string) => {
+      const spot = SPOTS[name]!;
+      const page = await harness.open(
+        typeof spot.mount === "string" ? await fixture(spot.mount) : spot.mount,
+      );
+      for (const [action, selector] of spot.reveal ?? []) {
+        if (action === "hover") await page.hover(selector);
+        else if (action === "click") await page.locator(selector).first().click();
+        else await page.waitForSelector(selector);
+        await settle(page);
+      }
+      return page.locator(spot.svg).first();
+    };
+
+    // Each icon's size in CSS pixels; its shapes, without strokes, as left, top, right and bottom
+    // in its 20-unit box (through any turn or flip, so the thumbs down must stay a flipped thumbs
+    // up); and each shape's paint: "stroke" or "fill+stroke" in the icon's text color, with its
+    // stroke width and cap, or "fill". A shape that moves, grows, shrinks, thins, goes, or loses
+    // its color fails, and so does an icon that resizes or stops being hidden from screen readers.
+    const DRAWN: [string, number, number[], string[]][] = [
+      [
+        "trash",
+        18,
+        [2.77, 1.85, 17.24, 17.75],
+        ["stroke 1.55 butt", "stroke 1.55 butt", "stroke 1.55 butt", "stroke 1.55 round"],
+      ],
+      ["thumbs up", 18, [1.68, 1.65, 17.01, 17.28], ["stroke 1.46 butt", "stroke 1.46 butt"]],
+      ["thumbs down", 18, [2.18, 2.22, 17.51, 17.85], ["stroke 1.46 butt", "stroke 1.46 butt"]],
+      [
+        "picked thumbs up",
+        18,
+        [1.98, 1.675, 17.52, 17.92],
+        ["fill+stroke 1.05 butt", "fill+stroke 1.05 butt"],
+      ],
+      [
+        "picked thumbs down",
+        18,
+        [2.48, 1.58, 18.02, 17.825],
+        ["fill+stroke 1.05 butt", "fill+stroke 1.05 butt"],
+      ],
+      [
+        "file upload",
+        16,
+        [2.79, 2.44, 16.73, 17.7],
+        ["stroke 1.45 round", "stroke 1.45 round", "stroke 1.45 round"],
+      ],
+      ["modal close", 20, [4.5, 4.5, 15.5, 15.5], ["stroke 1.5 round"]],
+      ["chip remove", 18, [4.5, 4.5, 15.5, 15.5], ["stroke 1.5 round"]],
+      ["table download", 18, [6, 4, 14, 16], ["stroke 1.5 round"]],
+      ["table copy", 18, [2.2, 2.21, 17.86, 17.78], ["stroke 1.54 butt", "stroke 1.54 butt"]],
+      ["data table menu download", 16, [6, 4, 14, 16], ["stroke 1.5 round"]],
+      [
+        "data table menu copy",
+        16,
+        [2.2, 2.21, 17.86, 17.78],
+        ["stroke 1.54 butt", "stroke 1.54 butt"],
+      ],
+      ["code copy", 16, [2.2, 2.21, 17.86, 17.78], ["stroke 1.54 butt", "stroke 1.54 butt"]],
+      [
+        "citation link",
+        12,
+        [0.787, 0.741, 19.213, 19.259],
+        ["stroke 1.56 round", "stroke 1.56 round"],
+      ],
+      [
+        "link card link",
+        16,
+        [0.787, 0.741, 19.213, 19.259],
+        ["stroke 1.56 round", "stroke 1.56 round"],
+      ],
+      [
+        "link card new tab",
+        16,
+        [2.65, 2.85, 17.15, 17.32],
+        ["stroke 1.45 round", "stroke 1.45 round"],
+      ],
+      ["link card copy", 16, [2.2, 2.21, 17.86, 17.78], ["stroke 1.54 butt", "stroke 1.54 butt"]],
+      [
+        "image open",
+        20,
+        [1.76, 1.7, 18.25, 18.13],
+        ["stroke 1.5 butt", "stroke 1.5 butt", "stroke 1.47 round", "stroke 1.06 butt"],
+      ],
+      ["image more", 20, [8.3, 2.3, 11.7, 17.7], ["fill", "fill", "fill"]],
+      ["chart more", 18, [8.3, 2.3, 11.7, 17.7], ["fill", "fill", "fill"]],
+      [
+        "chart table",
+        15,
+        [2.27, 3.47, 17.73, 16.85],
+        ["stroke 1.46 butt", "stroke 1.35 butt", "stroke 1.49 butt"],
+      ],
+      ["chart download", 15, [6, 4, 14, 16], ["stroke 1.5 round"]],
+      [
+        "chart image",
+        15,
+        [2.1, 3.04, 17.9, 17.2],
+        ["stroke 1.34 butt", "stroke 1.48 butt", "stroke 1.43 butt"],
+      ],
+      [
+        "private channel hash",
+        18,
+        [2.25, 2, 17.88, 18.01],
+        ["stroke 1.46 butt", "stroke 1.45 butt"],
+      ],
+      [
+        "private channel lock",
+        13,
+        [3.76, 2.321, 16.24, 17.32],
+        ["stroke 1.47 butt", "stroke 1.47 butt"],
+      ],
+      ["private canvas", 15, [3.76, 2.321, 16.24, 17.32], ["stroke 1.47 butt", "stroke 1.47 butt"]],
+      ["hidden file", 15, [2.74, 8.73, 17.26, 15.36], ["stroke 1.7 round", "stroke 1.52 round"]],
+      ["private message", 15, [2.19, 2.21, 17.55, 17.57], ["stroke 1.48 butt"]],
+    ];
+    for (const [name, size, extents, paints] of DRAWN) {
+      it(`draws the ${name} icon at ${size}px, its tuned shapes in the text color`, async () => {
+        const drawn = await (
+          await svgOf(name)
+        ).evaluate((el, shapes) => {
+          const root = el as SVGSVGElement;
+          const toBox = root.getScreenCTM()!.inverse();
+          const all = [...root.querySelectorAll<SVGGeometryElement>(shapes)];
+          const corners = all.flatMap((shape) => {
+            const b = shape.getBBox();
+            const m = toBox.multiply(shape.getScreenCTM()!);
+            return [
+              [b.x, b.y],
+              [b.x + b.width, b.y],
+              [b.x, b.y + b.height],
+              [b.x + b.width, b.y + b.height],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+          });
+          const xs = corners.map((p) => p.x);
+          const ys = corners.map((p) => p.y);
+          const color = getComputedStyle(root).color;
+          const box = root.getBoundingClientRect();
+          return {
+            size: [box.width, box.height],
+            hidden: root.getAttribute("aria-hidden"),
+            extents: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+            paints: all.map((shape) => {
+              const s = getComputedStyle(shape);
+              let opacity = 1;
+              for (
+                let e: Element | null = shape;
+                e && e !== root.parentElement;
+                e = e.parentElement
+              )
+                opacity *= Number(getComputedStyle(e).opacity);
+              const fill = s.fill === color && opacity === 1 && Number(s.fillOpacity) === 1;
+              const stroke = s.stroke === color && opacity === 1 && Number(s.strokeOpacity) === 1;
+              if (!stroke)
+                return s.stroke === "none" && fill ? "fill" : `unpainted ${s.fill} ${s.stroke}`;
+              if (s.fill !== "none" && !fill) return `unpainted ${s.fill} ${s.stroke}`;
+              return `${fill ? "fill+stroke" : "stroke"} ${parseFloat(s.strokeWidth)} ${s.strokeLinecap}`;
+            }),
+          };
+        }, SHAPES);
+        expect({
+          size: drawn.size,
+          hidden: drawn.hidden,
+          paints: drawn.paints,
+        }).toEqual({
+          size: [size, size],
+          hidden: "true",
+          paints,
+        });
+        drawn.extents.forEach((v, i) => expect(Math.abs(v - extents[i]!)).toBeLessThan(0.02));
+      });
+    }
+
+    // The edges the extents can't see, including each stroke's width. Each pair of points sits
+    // just inside and just outside one tuned edge, in the icon's 20-unit box, so a shape that turns
+    // fails too: 0.07 from a straight edge or a dot, and 0.1 from a curve (0.15 where an engine's
+    // approximation needs it). Each entry is a shape's index, whether its fill or stroke is probed,
+    // and pairs of [x, y inside, x, y outside].
+    type Edges = [number, "fill" | "stroke", number[][]][];
+    const EDGES: [string, string, Edges][] = [
+      [
+        "trash",
+        "trash",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [8.21, 4.05, 8.35, 4.05],
+              [6.8, 4.05, 6.66, 4.05],
+              [8.21, 3.44, 8.35, 3.44],
+              [6.8, 3.44, 6.66, 3.44],
+              [8.21, 2.83, 8.35, 2.83],
+              [6.8, 2.83, 6.66, 2.83],
+              [8.33, 2.56, 8.33, 2.7],
+              [8.33, 1.15, 8.33, 1.01],
+              [10.15, 2.56, 10.15, 2.7],
+              [10.15, 1.15, 10.15, 1.01],
+              [11.67, 2.56, 11.67, 2.7],
+              [11.67, 1.15, 11.67, 1.01],
+              [11.8, 2.83, 11.66, 2.83],
+              [13.21, 2.83, 13.35, 2.83],
+              [11.8, 3.44, 11.66, 3.44],
+              [13.21, 3.44, 13.35, 3.44],
+              [11.8, 4.05, 11.66, 4.05],
+              [13.21, 4.05, 13.35, 4.05],
+              [12.5, 4.28, 12.5, 4.42],
+              [7.5, 4.28, 7.5, 4.42],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [4.12, 5.05, 4.12, 5.19],
+              [4.12, 3.64, 4.12, 3.5],
+              [10.17, 5.05, 10.17, 5.19],
+              [10.17, 3.64, 10.17, 3.5],
+              [15.92, 5.05, 15.92, 5.19],
+              [15.93, 3.65, 15.93, 3.51],
+              [16.53, 5.77, 16.39, 5.77],
+              [17.94, 5.77, 18.08, 5.77],
+              [16.03, 6.63, 16.02, 6.43],
+              [16.05, 7.97, 16.05, 8.17],
+              [15.74, 6.6, 15.74, 6.46],
+              [15.74, 8.01, 15.74, 8.15],
+              [9.99, 6.6, 9.99, 6.46],
+              [9.99, 8.01, 9.99, 8.15],
+              [4.24, 6.6, 4.24, 6.46],
+              [4.24, 8.01, 4.24, 8.15],
+              [3.44, 6.03, 3.64, 6.03],
+              [2.1, 6.04, 1.9, 6.04],
+              [3.47, 5.73, 3.61, 5.73],
+              [2.06, 5.73, 1.92, 5.73],
+              [3.55, 5.13, 3.7, 5.28],
+              [2.64, 4.22, 2.42, 4],
+              [16.46, 5.13, 16.31, 5.28],
+              [17.37, 4.22, 17.59, 4],
+              [16.46, 6.52, 16.31, 6.37],
+              [17.37, 7.43, 17.59, 7.65],
+              [3.55, 6.52, 3.7, 6.37],
+              [2.64, 7.43, 2.42, 7.65],
+            ],
+          ],
+          [
+            2,
+            "stroke",
+            [
+              [3.57, 7.6, 3.43, 7.6],
+              [4.98, 7.6, 5.12, 7.6],
+              [3.56, 11.84, 3.42, 11.84],
+              [4.97, 11.84, 5.11, 11.84],
+              [3.57, 16.07, 3.43, 16.07],
+              [4.97, 16.07, 5.11, 16.07],
+              [4.08, 17.6, 3.84, 17.79],
+              [5.06, 16.83, 5.3, 16.64],
+              [5.56, 18.42, 5.55, 18.62],
+              [5.66, 17.08, 5.68, 16.88],
+              [5.91, 18.45, 5.91, 18.59],
+              [5.92, 17.05, 5.92, 16.91],
+              [10.15, 18.45, 10.15, 18.6],
+              [10.15, 17.05, 10.15, 16.91],
+              [14.09, 18.45, 14.09, 18.59],
+              [14.08, 17.05, 14.08, 16.91],
+              [15.62, 17.91, 15.81, 18.15],
+              [14.82, 16.95, 14.63, 16.72],
+              [16.4, 16.42, 16.6, 16.43],
+              [15.06, 16.33, 14.86, 16.32],
+              [16.43, 16.07, 16.57, 16.07],
+              [15.02, 16.07, 14.88, 16.07],
+              [16.43, 11.84, 16.57, 11.84],
+              [15.02, 11.84, 14.88, 11.84],
+              [16.43, 7.6, 16.57, 7.6],
+              [15.02, 7.6, 14.88, 7.6],
+              [15.73, 7.37, 15.73, 7.23],
+              [4.27, 7.37, 4.27, 7.23],
+            ],
+          ],
+          [
+            3,
+            "stroke",
+            [
+              [7.55, 10.66, 7.41, 10.66],
+              [8.96, 10.66, 9.1, 10.66],
+              [7.55, 12.49, 7.41, 12.49],
+              [8.96, 12.49, 9.1, 12.49],
+              [7.55, 14.33, 7.41, 14.33],
+              [8.96, 14.33, 9.1, 14.33],
+              [11.05, 10.81, 10.91, 10.81],
+              [12.46, 10.81, 12.6, 10.81],
+              [11.05, 12.65, 10.91, 12.65],
+              [12.46, 12.65, 12.6, 12.65],
+              [11.05, 14.48, 10.91, 14.48],
+              [12.46, 14.48, 12.6, 14.48],
+              [8.25, 15.43, 8.25, 15.63],
+              [8.25, 9.68, 8.25, 9.48],
+              [11.75, 15.46, 11.75, 15.66],
+              [11.75, 9.69, 11.75, 9.49],
+            ],
+          ],
+        ],
+      ],
+      [
+        "thumbs",
+        "thumbs up",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [5.11, 6.74, 5.11, 6.6],
+              [5.11, 8.06, 5.11, 8.2],
+              [3.9, 6.74, 3.9, 6.6],
+              [3.9, 8.06, 3.9, 8.2],
+              [2.69, 6.74, 2.69, 6.6],
+              [2.69, 8.06, 2.69, 8.2],
+              [1.02, 8.2, 0.88, 8.2],
+              [2.34, 8.2, 2.48, 8.2],
+              [1.02, 11.53, 0.88, 11.53],
+              [2.34, 11.53, 2.48, 11.53],
+              [1.02, 14.86, 0.88, 14.86],
+              [2.34, 14.86, 2.48, 14.86],
+              [1.29, 16.31, 1.11, 16.39],
+              [2.44, 15.79, 2.62, 15.7],
+              [2.33, 17.44, 2.17, 17.69],
+              [2.96, 16.46, 3.12, 16.21],
+              [3.77, 17.91, 3.77, 18.11],
+              [3.81, 16.65, 3.82, 16.45],
+              [4.1, 17.94, 4.1, 18.08],
+              [4.1, 16.62, 4.1, 16.48],
+              [4.7, 17.94, 4.7, 18.08],
+              [4.7, 16.62, 4.7, 16.48],
+              [5.01, 17.94, 5.01, 18.08],
+              [5.01, 16.62, 5.01, 16.48],
+              [6.68, 16.48, 6.82, 16.48],
+              [5.36, 16.48, 5.22, 16.48],
+              [6.68, 12.24, 6.82, 12.24],
+              [5.36, 12.24, 5.22, 12.24],
+              [6.68, 8.31, 6.82, 8.31],
+              [5.36, 8.31, 5.22, 8.31],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [6.71, 7.61, 6.82, 7.71],
+              [5.73, 6.74, 5.62, 6.64],
+              [8.31, 5.81, 8.41, 5.91],
+              [7.32, 4.94, 7.22, 4.84],
+              [9.9, 4.01, 10.01, 4.11],
+              [8.92, 3.14, 8.81, 3.04],
+              [10.34, 2.78, 10.6, 2.94],
+              [9.34, 2.2, 9.08, 2.05],
+              [10.96, 2.34, 11.02, 2.53],
+              [10.55, 1.15, 10.48, 0.96],
+              [11.7, 2.35, 11.63, 2.54],
+              [12.16, 1.18, 12.23, 0.99],
+              [12.3, 2.82, 12.03, 2.96],
+              [13.32, 2.28, 13.59, 2.14],
+              [12.27, 3.5, 12.14, 3.46],
+              [13.52, 3.9, 13.66, 3.95],
+              [11.71, 5.22, 11.58, 5.17],
+              [12.97, 5.62, 13.1, 5.66],
+              [11.25, 6.65, 11.12, 6.6],
+              [12.51, 7.05, 12.64, 7.09],
+              [13, 8.51, 13.02, 8.65],
+              [12.81, 7.2, 12.79, 7.06],
+              [14.49, 8.29, 14.51, 8.43],
+              [14.3, 6.98, 14.28, 6.84],
+              [15.68, 8.12, 15.7, 8.25],
+              [15.49, 6.81, 15.47, 6.67],
+              [16.26, 8.16, 16.12, 8.3],
+              [17.15, 7.27, 17.29, 7.13],
+              [16.35, 8.84, 16.21, 8.84],
+              [17.67, 8.84, 17.81, 8.84],
+              [16.35, 10.34, 16.21, 10.34],
+              [17.67, 10.34, 17.81, 10.34],
+              [16.35, 11.84, 16.21, 11.84],
+              [17.67, 11.84, 17.81, 11.84],
+              [16.33, 12.94, 16.13, 12.91],
+              [17.58, 13.14, 17.77, 13.17],
+              [16.08, 13.96, 15.81, 13.84],
+              [17.15, 14.43, 17.42, 14.55],
+              [14.11, 16, 13.98, 15.73],
+              [14.62, 17.05, 14.75, 17.32],
+              [13.11, 16.29, 13.07, 16.09],
+              [13.35, 17.52, 13.39, 17.72],
+              [12.03, 16.33, 12.03, 16.19],
+              [12.03, 17.65, 12.03, 17.79],
+              [9.03, 16.33, 9.03, 16.19],
+              [9.03, 17.65, 9.03, 17.79],
+              [6.32, 16.33, 6.32, 16.19],
+              [6.32, 17.65, 6.32, 17.79],
+              [6.09, 16.99, 5.95, 16.99],
+              [6.07, 7.35, 5.97, 7.45],
+            ],
+          ],
+        ],
+      ],
+      [
+        "picked thumbs",
+        "picked thumbs up",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [4.27, 6.78, 4.27, 6.64],
+              [4.27, 7.69, 4.27, 7.83],
+              [3.36, 6.78, 3.36, 6.64],
+              [3.36, 7.69, 3.36, 7.83],
+              [2.76, 6.78, 2.76, 6.64],
+              [2.76, 7.69, 2.76, 7.83],
+              [1.53, 7.98, 1.39, 7.98],
+              [2.44, 7.98, 2.58, 7.98],
+              [1.53, 11.92, 1.39, 11.92],
+              [2.44, 11.92, 2.58, 11.92],
+              [1.53, 15.87, 1.39, 15.87],
+              [2.43, 15.87, 2.57, 15.87],
+              [1.91, 17.22, 1.65, 17.38],
+              [2.55, 16.84, 2.81, 16.69],
+              [2.99, 18.2, 2.92, 18.39],
+              [3.29, 17.41, 3.36, 17.22],
+              [4.03, 18.38, 4.03, 18.52],
+              [4.03, 17.47, 4.03, 17.33],
+              [4.34, 18.38, 4.34, 18.52],
+              [4.34, 17.47, 4.34, 17.33],
+              [5.34, 17.25, 5.48, 17.25],
+              [4.43, 17.25, 4.29, 17.25],
+              [5.34, 12.4, 5.48, 12.4],
+              [4.43, 12.4, 4.29, 12.4],
+              [5.34, 7.85, 5.48, 7.85],
+              [4.43, 7.85, 4.29, 7.85],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [7.62, 6.91, 7.73, 7],
+              [6.92, 6.34, 6.81, 6.25],
+              [8.76, 5.52, 8.87, 5.61],
+              [8.05, 4.94, 7.95, 4.86],
+              [9.9, 4.12, 10, 4.21],
+              [9.19, 3.55, 9.08, 3.46],
+              [10.35, 2.93, 10.54, 3.01],
+              [9.58, 2.57, 9.4, 2.49],
+              [10.98, 2.27, 11.07, 2.44],
+              [10.58, 1.52, 10.48, 1.34],
+              [11.87, 2.12, 11.84, 2.32],
+              [12.01, 1.28, 12.04, 1.08],
+              [12.71, 2.51, 12.49, 2.71],
+              [13.26, 1.99, 13.47, 1.78],
+              [13.06, 3.35, 12.86, 3.37],
+              [13.9, 3.29, 14.1, 3.27],
+              [12.95, 3.8, 12.82, 3.76],
+              [13.83, 4.02, 13.97, 4.05],
+              [12.52, 5.54, 12.38, 5.51],
+              [13.4, 5.76, 13.53, 5.8],
+              [12.15, 7, 12.02, 6.97],
+              [13.04, 7.22, 13.17, 7.25],
+              [13.35, 8.29, 13.37, 8.43],
+              [13.22, 7.39, 13.2, 7.25],
+              [14.84, 8.08, 14.86, 8.22],
+              [14.71, 7.18, 14.69, 7.04],
+              [16.02, 7.91, 16.04, 8.05],
+              [15.9, 7.01, 15.88, 6.87],
+              [16.86, 7.92, 16.74, 8.08],
+              [17.36, 7.23, 17.48, 7.07],
+              [17.07, 8.64, 16.93, 8.64],
+              [17.98, 8.64, 18.12, 8.64],
+              [17.07, 10.74, 16.93, 10.74],
+              [17.98, 10.74, 18.12, 10.74],
+              [17.07, 12.85, 16.93, 12.85],
+              [17.98, 12.85, 18.12, 12.85],
+              [17, 13.95, 16.81, 13.9],
+              [17.83, 14.13, 18.03, 14.17],
+              [16.63, 14.96, 16.45, 14.86],
+              [17.37, 15.36, 17.55, 15.46],
+              [15.99, 15.82, 15.84, 15.68],
+              [16.59, 16.42, 16.73, 16.56],
+              [15.13, 16.48, 15.03, 16.31],
+              [15.55, 17.22, 15.65, 17.39],
+              [14.13, 16.88, 14.08, 16.68],
+              [14.33, 17.7, 14.37, 17.9],
+              [13.04, 16.99, 13.03, 16.79],
+              [13.04, 17.83, 13.04, 18.03],
+              [12.74, 16.95, 12.74, 16.81],
+              [12.74, 17.86, 12.74, 18],
+              [10.04, 16.95, 10.04, 16.81],
+              [10.04, 17.86, 10.04, 18],
+              [7.63, 16.95, 7.63, 16.81],
+              [7.63, 17.86, 7.63, 18],
+              [7.54, 16.76, 7.68, 16.76],
+              [6.63, 16.76, 6.49, 16.76],
+              [7.53, 11.96, 7.67, 11.96],
+              [6.62, 11.96, 6.48, 11.96],
+              [7.53, 7.16, 7.67, 7.16],
+              [6.62, 7.16, 6.48, 7.16],
+            ],
+          ],
+        ],
+      ],
+      [
+        "file upload arrow",
+        "file upload",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [3.81, 10.05, 3.95, 10.05],
+              [2.5, 10.05, 2.36, 10.05],
+              [3.81, 7.64, 3.95, 7.64],
+              [2.5, 7.64, 2.36, 7.64],
+              [3.81, 5.23, 3.95, 5.23],
+              [2.5, 5.23, 2.36, 5.23],
+              [3.88, 4.25, 4.07, 4.32],
+              [2.7, 3.83, 2.51, 3.76],
+              [4.72, 3.22, 4.86, 3.49],
+              [4.19, 2.2, 4.05, 1.94],
+              [5.63, 3.06, 5.63, 3.26],
+              [5.6, 1.82, 5.59, 1.62],
+              [5.91, 3.09, 5.91, 3.23],
+              [5.91, 1.78, 5.91, 1.64],
+              [9.53, 3.09, 9.53, 3.23],
+              [9.53, 1.78, 9.53, 1.64],
+              [13.14, 3.1, 13.14, 3.24],
+              [13.14, 1.79, 13.14, 1.65],
+              [13.42, 3.12, 13.31, 3.21],
+              [14.43, 2.28, 14.53, 2.19],
+              [14.77, 4.73, 14.66, 4.82],
+              [15.78, 3.9, 15.88, 3.81],
+              [15.93, 6.12, 15.82, 6.21],
+              [16.93, 5.28, 17.04, 5.19],
+              [16.07, 6.5, 15.93, 6.5],
+              [17.38, 6.5, 17.52, 6.5],
+              [16.07, 10.71, 15.93, 10.71],
+              [17.38, 10.71, 17.52, 10.71],
+              [16.07, 14.63, 15.93, 14.63],
+              [17.38, 14.63, 17.52, 14.63],
+              [16.03, 15.65, 15.84, 15.59],
+              [17.23, 16, 17.42, 16.06],
+              [15.26, 16.72, 15.1, 16.47],
+              [15.85, 17.71, 16, 17.97],
+              [14.37, 16.93, 14.36, 16.73],
+              [14.44, 18.18, 14.45, 18.38],
+              [13.81, 16.9, 13.81, 16.76],
+              [13.81, 18.21, 13.81, 18.35],
+              [11.7, 16.9, 11.7, 16.76],
+              [11.7, 18.21, 11.7, 18.35],
+              [9.89, 16.9, 9.89, 16.76],
+              [9.89, 18.21, 9.89, 18.35],
+              [8.97, 17.56, 8.77, 17.56],
+              [3.15, 10.98, 3.15, 11.18],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [11.08, 5.1, 10.94, 5.1],
+              [12.39, 5.1, 12.53, 5.1],
+              [11.08, 5.41, 10.94, 5.41],
+              [12.39, 5.41, 12.53, 5.41],
+              [11.08, 5.71, 10.94, 5.71],
+              [12.39, 5.71, 12.53, 5.71],
+              [11.54, 7.22, 11.3, 7.41],
+              [12.44, 6.51, 12.67, 6.32],
+              [13.06, 7.92, 13.06, 8.12],
+              [13.07, 6.68, 13.08, 6.48],
+              [13.37, 7.96, 13.37, 8.1],
+              [13.37, 6.65, 13.37, 6.51],
+              [13.67, 7.96, 13.67, 8.1],
+              [13.67, 6.65, 13.67, 6.51],
+              [13.98, 7.96, 13.98, 8.1],
+              [13.98, 6.65, 13.98, 6.51],
+              [14.9, 7.3, 15.1, 7.3],
+              [11.74, 4.18, 11.74, 3.98],
+            ],
+          ],
+          [
+            2,
+            "stroke",
+            [
+              [5.81, 17.4, 5.95, 17.4],
+              [4.5, 17.4, 4.36, 17.4],
+              [5.81, 16.18, 5.95, 16.18],
+              [4.5, 16.18, 4.36, 16.18],
+              [5.81, 14.97, 5.95, 14.97],
+              [4.5, 14.97, 4.36, 14.97],
+              [3.47, 15.46, 3.57, 15.56],
+              [2.54, 14.53, 2.44, 14.43],
+              [3.9, 15.03, 4, 15.13],
+              [2.97, 14.1, 2.87, 14],
+              [4.11, 14.81, 4.21, 14.91],
+              [3.19, 13.89, 3.09, 13.79],
+              [5.97, 14.6, 5.88, 14.7],
+              [6.9, 13.67, 7, 13.58],
+              [6.4, 15.03, 6.3, 15.13],
+              [7.33, 14.1, 7.43, 14],
+              [6.83, 15.46, 6.73, 15.56],
+              [7.76, 14.53, 7.86, 14.43],
+              [5.15, 12.23, 5.15, 12.03],
+              [5.15, 18.33, 5.15, 18.53],
+              [7.95, 15.65, 8.09, 15.79],
+              [2.38, 15.62, 2.24, 15.76],
+            ],
+          ],
+        ],
+      ],
+      [
+        "close cross",
+        "modal close",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [4.23, 5.19, 4.13, 5.29],
+              [5.19, 4.23, 5.29, 4.13],
+              [6.58, 7.54, 6.48, 7.64],
+              [7.54, 6.58, 7.64, 6.48],
+              [8.93, 9.89, 8.83, 9.99],
+              [9.89, 8.93, 9.99, 8.83],
+              [10.21, 11.18, 10.11, 11.27],
+              [11.18, 10.21, 11.27, 10.11],
+              [12.56, 13.52, 12.46, 13.62],
+              [13.52, 12.56, 13.62, 12.46],
+              [14.7, 15.66, 14.6, 15.76],
+              [15.66, 14.7, 15.76, 14.6],
+              [14.7, 4.34, 14.6, 4.24],
+              [15.66, 5.3, 15.76, 5.4],
+              [12.35, 6.69, 12.25, 6.59],
+              [13.31, 7.65, 13.41, 7.75],
+              [10.21, 8.82, 10.11, 8.73],
+              [11.18, 9.79, 11.27, 9.89],
+              [8.93, 10.11, 8.83, 10.01],
+              [9.89, 11.07, 9.99, 11.17],
+              [6.58, 12.46, 6.48, 12.36],
+              [7.54, 13.42, 7.64, 13.52],
+              [4.23, 14.81, 4.13, 14.71],
+              [5.19, 15.77, 5.29, 15.87],
+              [15.96, 15.96, 16.1, 16.1],
+              [4.04, 4.04, 3.9, 3.9],
+              [4.04, 15.96, 3.9, 16.1],
+              [15.93, 4.07, 16.07, 3.93],
+            ],
+          ],
+        ],
+      ],
+      [
+        "download arrow",
+        "table download",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [9.32, 4.3, 9.18, 4.3],
+              [10.68, 4.3, 10.82, 4.3],
+              [9.32, 7.62, 9.18, 7.62],
+              [10.68, 7.62, 10.82, 7.62],
+              [9.32, 10.94, 9.18, 10.94],
+              [10.68, 10.94, 10.82, 10.94],
+              [5.94, 9.9, 5.84, 10],
+              [6.9, 8.94, 7, 8.84],
+              [7.01, 10.97, 6.91, 11.07],
+              [7.97, 10.01, 8.07, 9.91],
+              [8.08, 12.04, 7.98, 12.14],
+              [9.04, 11.08, 9.14, 10.98],
+              [12.03, 11.93, 12.13, 12.03],
+              [11.07, 10.97, 10.97, 10.87],
+              [13.09, 10.87, 13.19, 10.97],
+              [12.13, 9.91, 12.03, 9.81],
+              [14.16, 9.8, 14.26, 9.9],
+              [13.2, 8.84, 13.1, 8.74],
+              [6.45, 16.68, 6.45, 16.82],
+              [6.45, 15.32, 6.45, 15.18],
+              [10.08, 16.68, 10.08, 16.82],
+              [10.08, 15.32, 10.08, 15.18],
+              [13.7, 16.68, 13.7, 16.82],
+              [13.7, 15.32, 13.7, 15.18],
+              [10, 3.35, 10, 3.15],
+              [14.45, 8.55, 14.59, 8.41],
+              [5.58, 8.58, 5.43, 8.43],
+              [14.65, 16, 14.85, 16],
+              [5.39, 16, 5.19, 16],
+            ],
+          ],
+        ],
+      ],
+      [
+        "copy squares",
+        "table copy",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [8.34, 2.91, 8.34, 3.05],
+              [8.34, 1.51, 8.34, 1.37],
+              [11.95, 2.91, 11.95, 3.05],
+              [11.95, 1.51, 11.95, 1.37],
+              [15.56, 2.91, 15.56, 3.05],
+              [15.56, 1.51, 15.56, 1.37],
+              [17.16, 4.29, 17.02, 4.29],
+              [18.56, 4.29, 18.7, 4.29],
+              [17.16, 7.9, 17.02, 7.9],
+              [18.56, 7.9, 18.7, 7.9],
+              [17.16, 11.51, 17.02, 11.51],
+              [18.56, 11.51, 18.7, 11.51],
+              [15.74, 13.06, 15.74, 12.92],
+              [15.74, 14.46, 15.74, 14.6],
+              [12.13, 13.06, 12.13, 12.92],
+              [12.13, 14.46, 12.13, 14.6],
+              [8.52, 13.06, 8.52, 12.92],
+              [8.52, 14.46, 8.52, 14.6],
+              [6.92, 11.68, 7.06, 11.68],
+              [5.52, 11.68, 5.38, 11.68],
+              [6.92, 8.07, 7.06, 8.07],
+              [5.52, 8.07, 5.38, 8.07],
+              [6.92, 4.46, 7.06, 4.46],
+              [5.52, 4.46, 5.38, 4.46],
+              [7.23, 3.22, 7.37, 3.36],
+              [16.85, 3.22, 16.71, 3.36],
+              [16.85, 12.75, 16.71, 12.61],
+              [7.23, 12.75, 7.37, 12.61],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [3.52, 5.02, 3.48, 4.82],
+              [3.75, 6.34, 3.78, 6.53],
+              [1.9, 6.2, 1.64, 6.05],
+              [2.97, 6.82, 3.23, 6.97],
+              [1.5, 7.67, 1.36, 7.67],
+              [2.9, 7.67, 3.04, 7.67],
+              [1.5, 11.88, 1.36, 11.88],
+              [2.9, 11.88, 3.04, 11.88],
+              [1.5, 15.8, 1.36, 15.8],
+              [2.9, 15.79, 3.04, 15.79],
+              [1.92, 17.28, 1.67, 17.43],
+              [2.98, 16.63, 3.24, 16.47],
+              [3.16, 18.32, 3.09, 18.51],
+              [3.59, 17.05, 3.65, 16.86],
+              [4.27, 18.48, 4.27, 18.62],
+              [4.27, 17.08, 4.27, 16.94],
+              [8.18, 18.48, 8.18, 18.62],
+              [8.18, 17.08, 8.18, 16.94],
+              [11.79, 18.48, 11.79, 18.62],
+              [11.79, 17.08, 11.79, 16.94],
+              [13.26, 18.09, 13.41, 18.35],
+              [12.64, 17.01, 12.49, 16.75],
+              [14.34, 16.88, 14.53, 16.95],
+              [13.08, 16.42, 12.9, 16.35],
+              [13.82, 16.13, 13.82, 15.99],
+              [3.86, 5.65, 4, 5.65],
+            ],
+          ],
+        ],
+      ],
+      [
+        "chain link",
+        "link card link",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [10.63, 5.26, 10.78, 5.39],
+              [9.61, 4.37, 9.46, 4.24],
+              [11.46, 4.49, 11.6, 4.64],
+              [10.54, 3.49, 10.4, 3.35],
+              [11.71, 4.29, 11.81, 4.39],
+              [10.72, 3.27, 10.62, 3.17],
+              [11.92, 4.08, 12.02, 4.18],
+              [10.93, 3.06, 10.84, 2.96],
+              [12.71, 3.36, 12.81, 3.53],
+              [11.97, 2.21, 11.86, 2.05],
+              [15.28, 3.05, 15.18, 3.33],
+              [15.74, 1.87, 15.85, 1.59],
+              [16.09, 3.59, 15.96, 3.74],
+              [16.98, 2.56, 17.11, 2.41],
+              [16.71, 4.34, 16.54, 4.44],
+              [17.89, 3.67, 18.06, 3.57],
+              [16.87, 6.93, 16.6, 6.81],
+              [18.02, 7.45, 18.29, 7.58],
+              [16.28, 7.71, 16.13, 7.58],
+              [17.26, 8.65, 17.41, 8.79],
+              [15.84, 8.09, 15.75, 7.99],
+              [16.83, 9.11, 16.93, 9.21],
+              [13.9, 9.98, 13.8, 9.88],
+              [14.89, 11, 14.99, 11.1],
+              [11.96, 11.87, 11.86, 11.77],
+              [12.95, 12.89, 13.05, 12.99],
+              [11.45, 12, 11.47, 11.8],
+              [11.31, 13.35, 11.29, 13.55],
+              [10.44, 11.76, 10.51, 11.57],
+              [9.97, 13.04, 9.9, 13.23],
+              [9.53, 11.29, 9.64, 11.12],
+              [8.76, 12.41, 8.64, 12.57],
+              [7.96, 10.79, 7.82, 10.65],
+              [9.51, 5.58, 9.38, 5.74],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [9.37, 14.74, 9.22, 14.61],
+              [10.39, 15.63, 10.54, 15.76],
+              [8.54, 15.51, 8.4, 15.36],
+              [9.46, 16.51, 9.6, 16.65],
+              [8.29, 15.71, 8.19, 15.61],
+              [9.28, 16.73, 9.38, 16.83],
+              [8.08, 15.92, 7.98, 15.82],
+              [9.07, 16.94, 9.16, 17.04],
+              [7.29, 16.64, 7.19, 16.47],
+              [8.03, 17.79, 8.14, 17.95],
+              [4.72, 16.95, 4.82, 16.67],
+              [4.26, 18.13, 4.15, 18.41],
+              [3.91, 16.41, 4.04, 16.26],
+              [3.02, 17.44, 2.89, 17.59],
+              [3.29, 15.66, 3.46, 15.56],
+              [2.11, 16.33, 1.94, 16.43],
+              [3.13, 13.07, 3.4, 13.19],
+              [1.98, 12.55, 1.71, 12.42],
+              [3.72, 12.29, 3.87, 12.42],
+              [2.74, 11.35, 2.59, 11.21],
+              [4.16, 11.91, 4.25, 12.01],
+              [3.17, 10.89, 3.07, 10.79],
+              [6.1, 10.02, 6.2, 10.12],
+              [5.11, 9, 5.01, 8.9],
+              [8.04, 8.13, 8.14, 8.23],
+              [7.05, 7.11, 6.95, 7.01],
+              [8.55, 8, 8.53, 8.2],
+              [8.69, 6.65, 8.71, 6.45],
+              [9.56, 8.24, 9.49, 8.43],
+              [10.03, 6.96, 10.1, 6.77],
+              [10.47, 8.71, 10.36, 8.88],
+              [11.24, 7.59, 11.36, 7.43],
+              [12.04, 9.21, 12.18, 9.35],
+              [10.49, 14.42, 10.62, 14.26],
+            ],
+          ],
+        ],
+      ],
+      [
+        "new tab arrow",
+        "link card new tab",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [7.85, 4.17, 7.85, 4.03],
+              [7.85, 5.48, 7.85, 5.62],
+              [6.94, 4.17, 6.94, 4.03],
+              [6.94, 5.48, 6.94, 5.62],
+              [6.04, 4.17, 6.04, 4.03],
+              [6.04, 5.48, 6.04, 5.62],
+              [4.69, 4.3, 4.64, 4.11],
+              [4.99, 5.51, 5.04, 5.71],
+              [2.29, 6.38, 2.1, 6.3],
+              [3.44, 6.86, 3.63, 6.93],
+              [2.03, 7.79, 1.83, 7.78],
+              [3.27, 7.8, 3.47, 7.81],
+              [2, 8.1, 1.86, 8.1],
+              [3.31, 8.1, 3.45, 8.1],
+              [2, 11.11, 1.86, 11.11],
+              [3.31, 11.11, 3.45, 11.11],
+              [2, 14.12, 1.86, 14.12],
+              [3.31, 14.12, 3.45, 14.12],
+              [2.2, 15.5, 2, 15.57],
+              [3.38, 15.12, 3.57, 15.06],
+              [4.11, 17.58, 3.99, 17.86],
+              [4.59, 16.54, 4.71, 16.26],
+              [5.5, 17.94, 5.49, 18.14],
+              [5.54, 16.7, 5.54, 16.5],
+              [5.82, 17.97, 5.82, 18.11],
+              [5.82, 16.66, 5.82, 16.52],
+              [8.83, 17.97, 8.83, 18.11],
+              [8.83, 16.66, 8.83, 16.52],
+              [11.84, 17.97, 11.84, 18.11],
+              [11.84, 16.66, 11.84, 16.52],
+              [13.21, 17.81, 13.26, 18.01],
+              [12.87, 16.61, 12.81, 16.42],
+              [15.36, 15.98, 15.63, 16.11],
+              [14.33, 15.46, 14.06, 15.33],
+              [15.77, 14.6, 15.97, 14.61],
+              [14.52, 14.53, 14.32, 14.52],
+              [15.8, 13.96, 15.94, 13.96],
+              [14.49, 13.96, 14.35, 13.96],
+              [15.8, 13.06, 15.94, 13.06],
+              [14.49, 13.06, 14.35, 13.06],
+              [15.8, 12.15, 15.94, 12.15],
+              [14.49, 12.15, 14.35, 12.15],
+              [15.15, 11.23, 15.15, 11.03],
+              [8.77, 4.82, 8.97, 4.82],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [12.95, 3.5, 12.95, 3.64],
+              [12.95, 2.19, 12.95, 2.05],
+              [14.16, 3.5, 14.16, 3.64],
+              [14.16, 2.19, 14.16, 2.05],
+              [15.07, 3.5, 15.07, 3.64],
+              [15.07, 2.19, 15.07, 2.05],
+              [16.49, 4.7, 16.35, 4.7],
+              [17.8, 4.7, 17.94, 4.7],
+              [16.49, 5.92, 16.35, 5.92],
+              [17.8, 5.92, 17.94, 5.92],
+              [16.49, 6.82, 16.35, 6.82],
+              [17.8, 6.82, 17.94, 6.82],
+              [15.35, 3.73, 15.25, 3.63],
+              [16.28, 4.65, 16.38, 4.75],
+              [11.93, 7.16, 11.84, 7.06],
+              [12.86, 8.09, 12.96, 8.18],
+              [8.52, 10.59, 8.42, 10.49],
+              [9.45, 11.52, 9.55, 11.62],
+              [17.15, 7.97, 17.15, 8.17],
+              [12.02, 2.85, 11.82, 2.85],
+              [8.33, 11.71, 8.19, 11.85],
+              [17.56, 2.44, 17.7, 2.3],
+            ],
+          ],
+        ],
+      ],
+      [
+        "open in new window",
+        "image open",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [8.92, 2.38, 8.92, 2.52],
+              [8.92, 1.02, 8.92, 0.88],
+              [12.24, 2.38, 12.24, 2.52],
+              [12.24, 1.02, 12.24, 0.88],
+              [15.56, 2.38, 15.56, 2.52],
+              [15.56, 1.02, 15.56, 0.88],
+              [17.57, 4.34, 17.43, 4.34],
+              [18.93, 4.34, 19.07, 4.34],
+              [17.57, 7.65, 17.43, 7.65],
+              [18.93, 7.65, 19.07, 7.65],
+              [17.57, 10.97, 17.43, 10.97],
+              [18.93, 10.97, 19.07, 10.97],
+              [15.69, 13.1, 15.69, 12.9],
+              [15.7, 14.4, 15.71, 14.6],
+              [15.4, 13.07, 15.4, 12.93],
+              [15.4, 14.43, 15.4, 14.57],
+              [12.08, 13.07, 12.08, 12.93],
+              [12.08, 14.43, 12.08, 14.57],
+              [9.06, 13.07, 9.06, 12.93],
+              [9.06, 14.43, 9.06, 14.57],
+              [6.87, 11.25, 7.07, 11.25],
+              [5.57, 11.28, 5.37, 11.28],
+              [6.9, 10.96, 7.04, 10.96],
+              [5.54, 10.96, 5.4, 10.96],
+              [6.9, 7.64, 7.04, 7.64],
+              [5.54, 7.64, 5.4, 7.64],
+              [6.9, 4.33, 7.04, 4.33],
+              [5.54, 4.32, 5.4, 4.32],
+              [7.38, 2.86, 7.52, 3],
+              [17.09, 2.86, 16.95, 3],
+              [17.09, 12.59, 16.95, 12.45],
+              [7.38, 12.59, 7.52, 12.45],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [5.92, 5.6, 5.92, 5.46],
+              [5.92, 6.96, 5.92, 7.1],
+              [5.02, 5.6, 5.02, 5.46],
+              [5.02, 6.96, 5.02, 7.1],
+              [4.11, 5.6, 4.11, 5.46],
+              [4.11, 6.96, 4.11, 7.1],
+              [2.67, 5.87, 2.58, 5.68],
+              [3.2, 7.05, 3.29, 7.23],
+              [1.53, 6.94, 1.28, 6.78],
+              [2.56, 7.56, 2.82, 7.71],
+              [1.11, 8.39, 0.91, 8.39],
+              [2.41, 8.41, 2.61, 8.41],
+              [1.08, 8.7, 0.94, 8.7],
+              [2.44, 8.7, 2.58, 8.7],
+              [1.08, 12.31, 0.94, 12.31],
+              [2.44, 12.31, 2.58, 12.31],
+              [1.08, 15.62, 0.94, 15.62],
+              [2.44, 15.62, 2.58, 15.62],
+              [1.27, 17.04, 1.08, 17.1],
+              [2.49, 16.59, 2.68, 16.52],
+              [2.25, 18.25, 2.07, 18.49],
+              [2.95, 17.27, 3.12, 17.03],
+              [3.69, 18.78, 3.68, 18.98],
+              [3.75, 17.48, 3.76, 17.28],
+              [4.03, 18.81, 4.02, 18.95],
+              [4.03, 17.45, 4.03, 17.31],
+              [7.64, 18.81, 7.64, 18.95],
+              [7.64, 17.45, 7.64, 17.31],
+              [11.25, 18.81, 11.25, 18.95],
+              [11.25, 17.45, 11.25, 17.31],
+              [12.67, 18.62, 12.73, 18.81],
+              [12.22, 17.4, 12.15, 17.21],
+              [13.87, 17.63, 14.12, 17.81],
+              [12.89, 16.94, 12.65, 16.77],
+              [14.4, 16.19, 14.6, 16.2],
+              [13.1, 16.13, 12.9, 16.12],
+              [14.43, 15.86, 14.57, 15.86],
+              [13.07, 15.86, 12.93, 15.86],
+              [14.43, 14.95, 14.57, 14.95],
+              [13.07, 14.95, 12.93, 14.95],
+              [14.43, 14.05, 14.57, 14.05],
+              [13.07, 14.05, 12.93, 14.05],
+              [13.75, 13.82, 13.75, 13.68],
+              [6.15, 6.28, 6.29, 6.28],
+            ],
+          ],
+          [
+            2,
+            "stroke",
+            [
+              [10.88, 5.84, 10.88, 5.98],
+              [10.88, 4.51, 10.88, 4.37],
+              [11.79, 5.84, 11.79, 5.98],
+              [11.79, 4.51, 11.79, 4.37],
+              [12.71, 5.84, 12.71, 5.98],
+              [12.71, 4.51, 12.71, 4.37],
+              [14.19, 7, 14.05, 7],
+              [15.52, 7, 15.66, 7],
+              [14.19, 8.23, 14.05, 8.23],
+              [15.52, 8.23, 15.66, 8.23],
+              [14.19, 9.14, 14.05, 9.14],
+              [15.52, 9.14, 15.66, 9.14],
+              [12.9, 6.16, 12.8, 6.06],
+              [13.83, 7.11, 13.93, 7.21],
+              [11.16, 7.88, 11.06, 7.78],
+              [12.09, 8.83, 12.19, 8.93],
+              [9.42, 9.6, 9.32, 9.5],
+              [10.35, 10.55, 10.45, 10.65],
+              [14.85, 10.12, 14.85, 10.32],
+              [9.93, 5.17, 9.73, 5.17],
+              [9.22, 10.74, 9.08, 10.88],
+              [15.27, 4.75, 15.42, 4.61],
+            ],
+          ],
+          [
+            3,
+            "stroke",
+            [
+              [2.3, 12.35, 2.4, 12.45],
+              [1.65, 11.7, 1.55, 11.6],
+              [4.21, 10.44, 4.31, 10.54],
+              [3.56, 9.79, 3.46, 9.69],
+              [6.12, 8.53, 6.22, 8.63],
+              [5.47, 7.88, 5.37, 7.78],
+              [4.79, 13.86, 4.89, 13.96],
+              [4.14, 13.21, 4.04, 13.11],
+              [5.64, 13.01, 5.74, 13.11],
+              [4.99, 12.36, 4.89, 12.26],
+              [6.28, 12.37, 6.38, 12.47],
+              [5.63, 11.72, 5.53, 11.62],
+              [2.45, 16.2, 2.55, 16.3],
+              [1.8, 15.55, 1.7, 15.45],
+              [3.3, 15.35, 3.4, 15.45],
+              [2.65, 14.7, 2.55, 14.6],
+              [4.15, 14.5, 4.25, 14.6],
+              [3.5, 13.85, 3.4, 13.75],
+              [4.42, 18.24, 4.52, 18.34],
+              [3.77, 17.59, 3.67, 17.49],
+              [6.33, 16.33, 6.43, 16.42],
+              [5.68, 15.68, 5.58, 15.58],
+              [8.24, 14.41, 8.34, 14.51],
+              [7.59, 13.76, 7.49, 13.66],
+              [8.51, 18.15, 8.61, 18.25],
+              [7.86, 17.5, 7.76, 17.4],
+              [10.42, 16.24, 10.52, 16.34],
+              [9.77, 15.59, 9.67, 15.49],
+              [12.33, 14.32, 12.43, 14.42],
+              [11.68, 13.67, 11.58, 13.58],
+              [12.59, 18.07, 12.69, 18.16],
+              [11.94, 17.42, 11.84, 17.32],
+              [13.23, 17.43, 13.33, 17.53],
+              [12.58, 16.78, 12.48, 16.68],
+              [13.86, 16.79, 13.96, 16.89],
+              [13.21, 16.14, 13.11, 16.04],
+              [6.17, 7.83, 6.26, 7.74],
+              [1.81, 12.19, 1.71, 12.29],
+              [6.14, 11.86, 6.24, 11.76],
+              [1.81, 16.19, 1.72, 16.28],
+              [8.2, 13.8, 8.3, 13.7],
+              [3.95, 18.06, 3.86, 18.15],
+              [12.17, 13.83, 12.27, 13.73],
+              [7.96, 18.05, 7.86, 18.15],
+              [13.7, 16.3, 13.8, 16.2],
+              [11.94, 18.07, 11.84, 18.17],
+            ],
+          ],
+        ],
+      ],
+      [
+        "vertical ellipsis",
+        "image more",
+        [
+          [
+            0,
+            "fill",
+            [
+              [11.63, 4, 11.77, 4],
+              [8.37, 4, 8.23, 4],
+            ],
+          ],
+          [
+            1,
+            "fill",
+            [
+              [10, 11.63, 10, 11.77],
+              [10, 8.37, 10, 8.23],
+            ],
+          ],
+          [
+            2,
+            "fill",
+            [
+              [11.63, 16, 11.77, 16],
+              [8.37, 16, 8.23, 16],
+            ],
+          ],
+        ],
+      ],
+      [
+        "table",
+        "chart table",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [1.61, 5.62, 1.47, 5.62],
+              [2.93, 5.62, 3.07, 5.62],
+              [1.61, 10.13, 1.47, 10.13],
+              [2.93, 10.13, 3.07, 10.13],
+              [1.61, 14.63, 1.47, 14.63],
+              [2.93, 14.63, 3.07, 14.63],
+              [1.88, 16.08, 1.7, 16.16],
+              [3.02, 15.53, 3.2, 15.45],
+              [2.99, 17.21, 2.9, 17.39],
+              [3.56, 16.09, 3.65, 15.91],
+              [4.44, 17.51, 4.44, 17.65],
+              [4.44, 16.19, 4.44, 16.05],
+              [10.15, 17.51, 10.15, 17.65],
+              [10.15, 16.19, 10.15, 16.05],
+              [15.56, 17.51, 15.56, 17.65],
+              [15.56, 16.19, 15.56, 16.05],
+              [17.01, 17.21, 17.1, 17.39],
+              [16.44, 16.09, 16.35, 15.91],
+              [18.12, 16.08, 18.3, 16.16],
+              [16.98, 15.53, 16.8, 15.45],
+              [18.39, 14.63, 18.53, 14.63],
+              [17.07, 14.63, 16.93, 14.63],
+              [18.39, 10.13, 18.53, 10.13],
+              [17.07, 10.13, 16.93, 10.13],
+              [18.39, 5.62, 18.53, 5.62],
+              [17.07, 5.62, 16.93, 5.62],
+              [17.73, 5.39, 17.73, 5.25],
+              [2.27, 5.39, 2.27, 5.25],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [2.86, 5.11, 3.06, 5.14],
+              [1.73, 4.93, 1.53, 4.9],
+              [3.25, 4.39, 3.38, 4.53],
+              [2.46, 3.55, 2.32, 3.4],
+              [4, 4.05, 4.02, 4.25],
+              [3.88, 2.91, 3.86, 2.71],
+              [4.54, 4.08, 4.54, 4.22],
+              [4.54, 2.87, 4.54, 2.73],
+              [10, 4.08, 10, 4.22],
+              [10, 2.87, 10, 2.73],
+              [15.46, 4.08, 15.46, 4.22],
+              [15.46, 2.87, 15.46, 2.73],
+              [16.41, 4.16, 16.33, 4.34],
+              [16.88, 3.11, 16.96, 2.93],
+              [17.01, 4.72, 16.83, 4.81],
+              [18.02, 4.18, 18.2, 4.08],
+              [17.73, 5.25, 17.73, 5.39],
+              [2.27, 5.25, 2.27, 5.39],
+            ],
+          ],
+          [
+            2,
+            "stroke",
+            [
+              [2.57, 8.52, 2.57, 8.66],
+              [2.57, 7.17, 2.57, 7.03],
+              [10.08, 8.52, 10.08, 8.66],
+              [10.08, 7.17, 10.08, 7.03],
+              [17.28, 8.52, 17.28, 8.66],
+              [17.28, 7.17, 17.28, 7.03],
+              [2.72, 12.92, 2.72, 13.06],
+              [2.72, 11.57, 2.72, 11.43],
+              [10.23, 12.92, 10.23, 13.06],
+              [10.23, 11.57, 10.23, 11.43],
+              [17.43, 12.92, 17.43, 13.06],
+              [17.43, 11.57, 17.43, 11.43],
+              [17.65, 7.85, 17.79, 7.85],
+              [2.34, 7.85, 2.2, 7.85],
+              [17.66, 12.25, 17.8, 12.25],
+              [2.38, 12.25, 2.24, 12.25],
+            ],
+          ],
+        ],
+      ],
+      [
+        "image",
+        "chart image",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [2.79, 3.64, 2.79, 3.78],
+              [2.79, 2.44, 2.79, 2.3],
+              [10.01, 3.64, 10.01, 3.78],
+              [10.01, 2.44, 10.01, 2.3],
+              [16.94, 3.64, 16.94, 3.78],
+              [16.94, 2.44, 16.94, 2.3],
+              [17.29, 3.82, 17.15, 3.82],
+              [18.49, 3.82, 18.63, 3.82],
+              [17.29, 10.14, 17.15, 10.14],
+              [18.49, 10.14, 18.63, 10.14],
+              [17.29, 16.46, 17.15, 16.46],
+              [18.49, 16.46, 18.63, 16.46],
+              [17.2, 16.6, 17.2, 16.46],
+              [17.2, 17.8, 17.2, 17.94],
+              [9.98, 16.6, 9.98, 16.46],
+              [9.98, 17.8, 9.98, 17.94],
+              [3.05, 16.6, 3.05, 16.46],
+              [3.05, 17.8, 3.05, 17.94],
+              [2.7, 16.42, 2.84, 16.42],
+              [1.5, 16.42, 1.36, 16.42],
+              [2.7, 10.1, 2.84, 10.1],
+              [1.5, 10.1, 1.36, 10.1],
+              [2.7, 3.78, 2.84, 3.78],
+              [1.5, 3.78, 1.36, 3.78],
+              [1.81, 2.75, 1.67, 2.61],
+              [2.58, 3.52, 2.79, 3.73],
+              [18.18, 2.75, 18.32, 2.61],
+              [17.41, 3.52, 17.2, 3.73],
+              [18.18, 17.49, 18.32, 17.63],
+              [17.41, 16.72, 17.2, 16.51],
+              [1.81, 17.49, 1.67, 17.63],
+              [2.58, 16.72, 2.79, 16.51],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [10.37, 7.2, 10.51, 7.2],
+              [9.03, 7.2, 8.89, 7.2],
+              [8, 4.83, 8, 4.69],
+              [8, 6.17, 8, 6.31],
+            ],
+          ],
+          [
+            2,
+            "stroke",
+            [
+              [2.71, 13.74, 2.79, 13.86],
+              [1.99, 12.68, 1.91, 12.56],
+              [4.22, 12.72, 4.3, 12.84],
+              [3.5, 11.66, 3.42, 11.54],
+              [5.48, 11.87, 5.56, 11.99],
+              [4.76, 10.8, 4.68, 10.69],
+              [5.7, 12.02, 5.59, 12.11],
+              [6.71, 11.22, 6.82, 11.13],
+              [6.46, 12.97, 6.35, 13.06],
+              [7.47, 12.17, 7.58, 12.08],
+              [7.21, 13.92, 7.1, 14.01],
+              [8.22, 13.12, 8.33, 13.03],
+              [9.57, 13.92, 9.68, 14.01],
+              [8.62, 13.05, 8.51, 12.96],
+              [11, 12.34, 11.1, 12.43],
+              [10.04, 11.47, 9.94, 11.38],
+              [12.42, 10.76, 12.53, 10.85],
+              [11.47, 9.9, 11.36, 9.8],
+              [12.79, 10.59, 12.73, 10.71],
+              [13.41, 9.46, 13.48, 9.33],
+              [15.19, 11.9, 15.12, 12.02],
+              [15.81, 10.76, 15.88, 10.64],
+              [17.32, 13.06, 17.26, 13.18],
+              [17.94, 11.93, 18.01, 11.81],
+              [17.84, 12.61, 17.96, 12.67],
+              [2.16, 13.34, 2.04, 13.42],
+            ],
+          ],
+        ],
+      ],
+      [
+        "message bubble",
+        "private message",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [18.18, 9.56, 18.38, 9.56],
+              [16.9, 9.61, 16.7, 9.62],
+              [18.03, 8.27, 18.23, 8.23],
+              [16.78, 8.52, 16.58, 8.56],
+              [17.68, 7.02, 17.87, 6.95],
+              [16.48, 7.46, 16.29, 7.53],
+              [17.09, 5.86, 17.36, 5.72],
+              [16.06, 6.44, 15.8, 6.58],
+              [16.38, 4.79, 16.61, 4.6],
+              [15.45, 5.51, 15.21, 5.7],
+              [15.54, 3.8, 15.67, 3.65],
+              [14.66, 4.73, 14.53, 4.88],
+              [14.52, 2.99, 14.63, 2.82],
+              [13.8, 4.05, 13.69, 4.22],
+              [13.39, 2.35, 13.47, 2.17],
+              [12.84, 3.51, 12.76, 3.69],
+              [12.17, 1.89, 12.22, 1.7],
+              [11.81, 3.12, 11.76, 3.31],
+              [10.89, 1.63, 10.92, 1.43],
+              [10.74, 2.9, 10.71, 3.1],
+              [9.59, 1.62, 9.58, 1.32],
+              [9.63, 2.8, 9.64, 3.1],
+              [8.31, 1.77, 8.25, 1.47],
+              [8.53, 2.93, 8.59, 3.22],
+              [7.06, 2.11, 6.96, 1.83],
+              [7.46, 3.22, 7.56, 3.5],
+              [5.86, 2.6, 5.76, 2.42],
+              [6.48, 3.72, 6.57, 3.9],
+              [4.77, 3.31, 4.65, 3.16],
+              [5.56, 4.33, 5.68, 4.48],
+              [3.81, 4.19, 3.66, 4.05],
+              [4.74, 5.07, 4.89, 5.2],
+              [2.99, 5.2, 2.83, 5.09],
+              [4.05, 5.93, 4.22, 6.04],
+              [2.35, 6.33, 2.17, 6.25],
+              [3.5, 6.88, 3.68, 6.97],
+              [1.93, 7.56, 1.64, 7.48],
+              [3.06, 7.89, 3.35, 7.98],
+              [1.67, 8.83, 1.37, 8.79],
+              [2.84, 8.98, 3.14, 9.02],
+              [1.55, 10.12, 1.35, 10.13],
+              [2.83, 10.09, 3.03, 10.08],
+              [1.69, 11.41, 1.49, 11.45],
+              [2.95, 11.18, 3.14, 11.14],
+              [2.03, 12.67, 1.84, 12.74],
+              [3.23, 12.24, 3.42, 12.18],
+              [2.56, 13.86, 2.38, 13.96],
+              [3.68, 13.25, 3.86, 13.15],
+              [3.27, 14.95, 3.11, 15.07],
+              [4.28, 14.17, 4.44, 14.05],
+              [4.17, 15.88, 3.96, 16.1],
+              [4.98, 15.03, 5.19, 14.81],
+              [5.17, 16.7, 5, 16.94],
+              [5.84, 15.73, 6.01, 15.48],
+              [6.29, 17.35, 6.16, 17.62],
+              [6.8, 16.28, 6.93, 16.01],
+              [7.48, 17.86, 7.43, 18.05],
+              [7.85, 16.64, 7.91, 16.44],
+              [8.76, 18.14, 8.73, 18.33],
+              [8.93, 16.87, 8.95, 16.67],
+              [10.04, 18.24, 10.04, 18.38],
+              [10.04, 16.9, 10.04, 16.76],
+              [13.35, 18.24, 13.35, 18.38],
+              [13.35, 16.9, 13.35, 16.76],
+              [16.65, 18.24, 16.65, 18.38],
+              [16.65, 16.9, 16.65, 16.76],
+              [18.22, 16.8, 18.36, 16.8],
+              [16.88, 16.8, 16.74, 16.8],
+              [18.22, 13.5, 18.36, 13.5],
+              [16.88, 13.5, 16.74, 13.5],
+              [18.22, 10.19, 18.36, 10.19],
+              [16.88, 10.19, 16.74, 10.19],
+            ],
+          ],
+        ],
+      ],
+      [
+        "closed eye",
+        "hidden file",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [2.37, 9.45, 2.22, 9.58],
+              [3.5, 8.47, 3.65, 8.34],
+              [3.21, 10.37, 3.07, 10.51],
+              [4.28, 9.32, 4.43, 9.18],
+              [4.12, 11.24, 3.99, 11.39],
+              [5.11, 10.11, 5.25, 9.96],
+              [5.12, 12.03, 5, 12.19],
+              [6, 10.82, 6.11, 10.66],
+              [6.2, 12.73, 6.1, 12.9],
+              [6.93, 11.42, 7.03, 11.25],
+              [7.38, 13.29, 7.31, 13.48],
+              [7.92, 11.89, 7.99, 11.7],
+              [8.66, 13.66, 8.62, 13.86],
+              [8.95, 12.19, 8.99, 11.99],
+              [10, 13.79, 10, 13.99],
+              [10, 12.29, 10, 12.09],
+              [11.34, 13.66, 11.38, 13.86],
+              [11.05, 12.19, 11.01, 11.99],
+              [12.62, 13.29, 12.69, 13.48],
+              [12.08, 11.89, 12.01, 11.7],
+              [13.8, 12.73, 13.9, 12.9],
+              [13.07, 11.42, 12.97, 11.25],
+              [14.88, 12.03, 15, 12.19],
+              [14, 10.82, 13.89, 10.66],
+              [15.88, 11.24, 16.01, 11.39],
+              [14.89, 10.11, 14.75, 9.96],
+              [16.79, 10.37, 16.93, 10.51],
+              [15.72, 9.32, 15.57, 9.18],
+              [17.63, 9.45, 17.78, 9.58],
+              [16.5, 8.47, 16.35, 8.34],
+              [17.74, 8.16, 17.87, 8],
+              [2.26, 8.16, 2.13, 8],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [9.31, 14.21, 9.17, 14.21],
+              [10.69, 14.21, 10.83, 14.21],
+              [9.31, 14.51, 9.17, 14.51],
+              [10.69, 14.51, 10.83, 14.51],
+              [9.31, 14.81, 9.17, 14.81],
+              [10.69, 14.81, 10.83, 14.81],
+              [5.96, 13.44, 5.82, 13.4],
+              [7.29, 13.81, 7.42, 13.85],
+              [5.88, 13.73, 5.74, 13.69],
+              [7.21, 14.1, 7.34, 14.14],
+              [12.72, 13.83, 12.58, 13.87],
+              [14.05, 13.46, 14.18, 13.42],
+              [12.8, 14.12, 12.66, 14.16],
+              [14.13, 13.75, 14.26, 13.71],
+              [3.52, 11.36, 3.4, 11.27],
+              [4.64, 12.17, 4.75, 12.25],
+              [3.16, 11.84, 3.05, 11.76],
+              [4.28, 12.65, 4.4, 12.74],
+              [2.99, 12.09, 2.87, 12.01],
+              [4.11, 12.9, 4.22, 12.98],
+              [15.42, 12.25, 15.31, 12.33],
+              [16.54, 11.44, 16.66, 11.36],
+              [15.78, 12.74, 15.66, 12.82],
+              [16.9, 11.93, 17.01, 11.85],
+              [15.95, 12.98, 15.84, 13.06],
+              [17.07, 12.17, 17.19, 12.09],
+              [10, 15.97, 10, 16.17],
+              [10, 13.25, 10, 13.05],
+              [6.23, 15.02, 6.18, 15.22],
+              [6.9, 12.64, 6.95, 12.45],
+              [13.77, 15.04, 13.83, 15.23],
+              [13.11, 12.66, 13.05, 12.47],
+              [2.94, 13.34, 2.82, 13.5],
+              [4.68, 10.93, 4.8, 10.77],
+              [17.08, 13.35, 17.19, 13.52],
+              [15.32, 10.93, 15.2, 10.77],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [10.69, 14.6, 10.83, 14.6],
+              [9.31, 14.6, 9.17, 14.6],
+            ],
+          ],
+        ],
+      ],
+      [
+        "padlock",
+        "private canvas",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [5.05, 8.9, 5.05, 9.04],
+              [5.05, 7.57, 5.05, 7.43],
+              [10.15, 8.9, 10.15, 9.04],
+              [10.15, 7.57, 10.15, 7.43],
+              [14.95, 8.9, 14.95, 9.04],
+              [14.95, 7.57, 14.95, 7.43],
+              [15.57, 9.63, 15.43, 9.63],
+              [16.9, 9.63, 17.04, 9.63],
+              [15.57, 12.93, 15.43, 12.93],
+              [16.9, 12.93, 17.04, 12.93],
+              [15.57, 15.93, 15.43, 15.93],
+              [16.9, 15.93, 17.04, 15.93],
+              [14.95, 16.65, 14.95, 16.51],
+              [14.95, 17.98, 14.95, 18.12],
+              [9.85, 16.65, 9.85, 16.51],
+              [9.85, 17.98, 9.85, 18.12],
+              [5.05, 16.65, 5.05, 16.51],
+              [5.05, 17.98, 5.05, 18.12],
+              [4.42, 15.93, 4.56, 15.93],
+              [3.09, 15.93, 2.95, 15.93],
+              [4.42, 12.63, 4.56, 12.63],
+              [3.09, 12.63, 2.95, 12.63],
+              [4.42, 9.63, 4.56, 9.63],
+              [3.09, 9.63, 2.95, 9.63],
+              [4.5, 8.98, 4.64, 9.12],
+              [3.64, 8.12, 3.42, 7.9],
+              [15.5, 8.98, 15.36, 9.12],
+              [16.36, 8.12, 16.58, 7.9],
+              [15.5, 16.58, 15.36, 16.44],
+              [16.36, 17.44, 16.58, 17.66],
+              [4.5, 16.58, 4.64, 16.44],
+              [3.64, 17.44, 3.42, 17.66],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [6.95, 7.94, 7.09, 7.94],
+              [5.62, 7.94, 5.48, 7.94],
+              [6.95, 7.03, 7.09, 7.03],
+              [5.62, 7.03, 5.48, 7.03],
+              [6.95, 6.42, 7.09, 6.42],
+              [5.62, 6.42, 5.48, 6.42],
+              [7, 5.35, 7.2, 5.4],
+              [5.76, 5.07, 5.57, 5.03],
+              [8.88, 3.11, 8.98, 3.39],
+              [8.46, 2.02, 8.35, 1.74],
+              [9.87, 2.96, 9.88, 3.16],
+              [9.82, 1.69, 9.81, 1.49],
+              [10.87, 3.08, 10.81, 3.27],
+              [11.23, 1.86, 11.28, 1.67],
+              [12.9, 4.86, 12.62, 4.97],
+              [13.98, 4.42, 14.26, 4.3],
+              [13.07, 5.85, 12.87, 5.86],
+              [14.34, 5.78, 14.54, 5.76],
+              [13.05, 6.42, 12.91, 6.42],
+              [14.38, 6.42, 14.52, 6.42],
+              [13.05, 7.33, 12.91, 7.33],
+              [14.38, 7.33, 14.52, 7.33],
+              [13.05, 7.94, 12.91, 7.94],
+              [14.38, 7.94, 14.52, 7.94],
+              [13.71, 8.17, 13.71, 8.31],
+              [6.29, 8.17, 6.29, 8.31],
+            ],
+          ],
+        ],
+      ],
+      [
+        "channel hash",
+        "private channel hash",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [8.34, 2.19, 8.2, 2.17],
+              [9.64, 2.4, 9.78, 2.43],
+              [7.06, 9.9, 6.92, 9.87],
+              [8.36, 10.11, 8.5, 10.14],
+              [5.78, 17.61, 5.64, 17.58],
+              [7.08, 17.82, 7.22, 17.84],
+              [13.12, 2.19, 12.98, 2.17],
+              [14.42, 2.4, 14.56, 2.43],
+              [11.84, 9.9, 11.7, 9.87],
+              [13.14, 10.11, 13.28, 10.14],
+              [10.56, 17.61, 10.42, 17.58],
+              [11.86, 17.82, 12, 17.84],
+              [6.4, 17.91, 6.37, 18.05],
+              [9.03, 2.07, 9.05, 1.93],
+              [11.17, 17.94, 11.15, 18.08],
+              [13.81, 2.09, 13.83, 1.95],
+            ],
+          ],
+          [
+            1,
+            "stroke",
+            [
+              [3.57, 7.35, 3.57, 7.49],
+              [3.57, 6.04, 3.57, 5.9],
+              [10.5, 7.35, 10.5, 7.49],
+              [10.5, 6.04, 10.5, 5.9],
+              [17.43, 7.35, 17.43, 7.49],
+              [17.43, 6.04, 17.43, 5.9],
+              [2.7, 14.38, 2.7, 14.52],
+              [2.7, 13.07, 2.7, 12.93],
+              [9.63, 14.38, 9.63, 14.52],
+              [9.63, 13.07, 9.63, 12.93],
+              [16.56, 14.38, 16.56, 14.52],
+              [16.56, 13.07, 16.56, 12.93],
+              [17.8, 6.7, 17.94, 6.7],
+              [3.34, 6.7, 3.2, 6.7],
+              [16.79, 13.72, 16.93, 13.72],
+              [2.36, 13.72, 2.22, 13.72],
+            ],
+          ],
+        ],
+      ],
+    ];
+    for (const [drawing, spot, edges] of EDGES) {
+      it(`puts the ${drawing}'s edges where they were tuned`, async () => {
+        const svg = await svgOf(spot);
+        for (const [index, part, pairs] of edges) {
+          const hits = await svg.evaluate(
+            (el, [shapes, index, part, pairs]) => {
+              const root = el as SVGSVGElement;
+              const shape = root.querySelectorAll<SVGGeometryElement>(shapes)[index]!;
+              // From the icon's box into the shape's own units, through any turn or flip.
+              const toShape = root
+                .getScreenCTM()!
+                .inverse()
+                .multiply(shape.getScreenCTM()!)
+                .inverse();
+              const hit = (x: number, y: number) => {
+                const p = new DOMPoint(x, y).matrixTransform(toShape);
+                return part === "fill" ? shape.isPointInFill(p) : shape.isPointInStroke(p);
+              };
+              return pairs.map(([ix, iy, ox, oy]) => [hit(ix!, iy!), hit(ox!, oy!)]);
+            },
+            [SHAPES, index, part, pairs] as const,
+          );
+          expect(hits).toEqual(pairs.map(() => [true, false]));
+        }
+      });
+    }
   });
 
   describe("links", () => {
@@ -2176,7 +4047,10 @@ describe.each(engines)("%s", (engine) => {
         blocks: [
           {
             type: "section",
-            text: { type: "mrkdwn", text: "Read <https://example.com|the docs>" },
+            text: {
+              type: "mrkdwn",
+              text: "Read <https://example.com|the docs>",
+            },
           },
         ],
       });
@@ -2300,15 +4174,26 @@ describe.each(engines)("%s", (engine) => {
             color: getComputedStyle(el).color,
           };
         });
-    const SLACK = { button: [24, 24], glyph: [14, 14], centered: [5, 5], radius: "8px" };
+    const SLACK = {
+      button: [24, 24],
+      glyph: [14, 14],
+      centered: [5, 5],
+      radius: "8px",
+    };
 
     for (const [theme, color] of [
       ["light", "rgb(69, 68, 71)"],
       ["dark", "rgb(185, 186, 189)"],
     ] as const) {
       it(`draws an image's caret as a 24px icon button in the ${theme} theme`, async () => {
-        const page = await harness.open({ ...(await fixture("catalog/image/title")), theme });
-        expect(await caret(page, ".sbk-image__toggle")).toEqual({ ...SLACK, color });
+        const page = await harness.open({
+          ...(await fixture("catalog/image/title")),
+          theme,
+        });
+        expect(await caret(page, ".sbk-image__toggle")).toEqual({
+          ...SLACK,
+          color,
+        });
       });
 
       it(`draws a video's caret as a 24px icon button in the ${theme} theme`, async () => {
@@ -2316,7 +4201,10 @@ describe.each(engines)("%s", (engine) => {
           ...(await fixture("catalog/container/media-preview")),
           theme,
         });
-        expect(await caret(page, ".sbk-video__expand")).toEqual({ ...SLACK, color });
+        expect(await caret(page, ".sbk-video__expand")).toEqual({
+          ...SLACK,
+          color,
+        });
       });
     }
 
@@ -2354,7 +4242,11 @@ describe.each(engines)("%s", (engine) => {
   ) => {
     const drawn = await drawnTriangle(svg);
     drawn.box.forEach((v, i) => expect(Math.abs(v - expected.box[i]!)).toBeLessThan(0.02));
-    expect({ stroke: drawn.stroke, size: drawn.size, shapes: drawn.shapes }).toEqual({
+    expect({
+      stroke: drawn.stroke,
+      size: drawn.size,
+      shapes: drawn.shapes,
+    }).toEqual({
       stroke: expected.stroke,
       size: expected.size,
       shapes: 1,
@@ -2379,7 +4271,10 @@ describe.each(engines)("%s", (engine) => {
         },
         [index, part, pairs] as const,
       );
-      expect({ part, hits }).toEqual({ part, hits: pairs.map(() => [true, false]) });
+      expect({ part, hits }).toEqual({
+        part,
+        hits: pairs.map(() => [true, false]),
+      });
     }
   };
   // Geometry can't see paint. The triangle fills and strokes in the icon's text color at full
@@ -2590,7 +4485,10 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "section",
-              text: { type: "mrkdwn", text: "Read <https://example.com|the docs>" },
+              text: {
+                type: "mrkdwn",
+                text: "Read <https://example.com|the docs>",
+              },
             },
           ],
         },
@@ -2602,7 +4500,13 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "actions",
-              elements: [{ type: "static_select", action_id: "s", options: [option("Alpha")] }],
+              elements: [
+                {
+                  type: "static_select",
+                  action_id: "s",
+                  options: [option("Alpha")],
+                },
+              ],
             },
           ],
         },
@@ -2806,7 +4710,11 @@ describe.each(engines)("%s", (engine) => {
               placeholder: plain("Pick one"),
               options: [option("Alpha"), option("Bravo")],
             },
-            { type: "timepicker", action_id: "t", placeholder: plain("Pick a time") },
+            {
+              type: "timepicker",
+              action_id: "t",
+              placeholder: plain("Pick a time"),
+            },
           ],
         },
       ],
@@ -3086,7 +4994,13 @@ describe.each(engines)("%s", (engine) => {
             y: Math.round(l.top - f.top),
           };
         });
-        expect(measured).toEqual({ border, text: "Select options", color, x: 13, y: 7 });
+        expect(measured).toEqual({
+          border,
+          text: "Select options",
+          color,
+          x: 13,
+          y: 7,
+        });
       });
     }
 
@@ -3295,7 +5209,10 @@ describe.each(engines)("%s", (engine) => {
               action_id: "g",
               placeholder: plain("Grouped"),
               option_groups: [
-                { label: plain("Group one"), options: [option("Alpha"), option("Bravo")] },
+                {
+                  label: plain("Group one"),
+                  options: [option("Alpha"), option("Bravo")],
+                },
                 { label: plain("Group two"), options: [option("Charlie")] },
               ],
             },
@@ -3634,7 +5551,11 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "input",
             label: plain("When"),
-            element: { type: "timepicker", action_id: "t", initial_time: "13:37" },
+            element: {
+              type: "timepicker",
+              action_id: "t",
+              initial_time: "13:37",
+            },
           },
         ],
       });
@@ -3811,7 +5732,10 @@ describe.each(engines)("%s", (engine) => {
     it("eases every button colour change on Slack's curve", async () => {
       const page = await harness.open({
         blocks: [
-          { type: "actions", elements: [{ type: "button", text: plain("Go"), action_id: "b" }] },
+          {
+            type: "actions",
+            elements: [{ type: "button", text: plain("Go"), action_id: "b" }],
+          },
         ],
       });
       await expectSlackButtonTransition(page, ".sbk-button");
@@ -3990,7 +5914,12 @@ describe.each(engines)("%s", (engine) => {
 
   describe("invalid inputs", () => {
     const invalid: Mount = {
-      errors: { text: "Required", select: "Required", date: "Required", time: "Required" },
+      errors: {
+        text: "Required",
+        select: "Required",
+        date: "Required",
+        time: "Required",
+      },
       blocks: [
         {
           type: "input",
@@ -4061,7 +5990,12 @@ describe.each(engines)("%s", (engine) => {
         {
           type: "input",
           label: plain("Title"),
-          element: { type: "plain_text_input", action_id: "t", max_length: 5, multiline },
+          element: {
+            type: "plain_text_input",
+            action_id: "t",
+            max_length: 5,
+            multiline,
+          },
         },
       ],
     });
@@ -4220,12 +6154,19 @@ describe.each(engines)("%s", (engine) => {
         blocks: [
           {
             type: "card",
-            icon: { type: "image", image_url: WIDE_GREEN_ICON, alt_text: "Icon" },
+            icon: {
+              type: "image",
+              image_url: WIDE_GREEN_ICON,
+              alt_text: "Icon",
+            },
             title: { type: "mrkdwn", text: "Title" },
           },
         ],
       });
-      expect(await greenExtent(page, ".sbk-card__icon")).toEqual({ width: 36, height: 18 });
+      expect(await greenExtent(page, ".sbk-card__icon")).toEqual({
+        width: 36,
+        height: 18,
+      });
     });
   });
 
@@ -4334,10 +6275,20 @@ describe.each(engines)("%s", (engine) => {
           const inkNear = (x: number, y: number) =>
             [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => near(at(x + dx, y + dy), ink, 60)));
           for (const [x, y] of inks) {
-            expect({ name, x, y, ink: inkNear(x, y) }).toEqual({ name, x, y, ink: true });
+            expect({ name, x, y, ink: inkNear(x, y) }).toEqual({
+              name,
+              x,
+              y,
+              ink: true,
+            });
           }
           for (const [x, y] of empties) {
-            expect({ name, x, y, empty: near(at(x, y), background, 25) }).toEqual({
+            expect({
+              name,
+              x,
+              y,
+              empty: near(at(x, y), background, 25),
+            }).toEqual({
               name,
               x,
               y,
@@ -4652,7 +6603,11 @@ describe.each(engines)("%s", (engine) => {
             [ix!, iy!],
             [ox!, oy!],
           ]);
-          expect({ index, part, hits: await inside(page, name, index, part, points) }).toEqual({
+          expect({
+            index,
+            part,
+            hits: await inside(page, name, index, part, points),
+          }).toEqual({
             index,
             part,
             hits: pairs.flatMap(() => [true, false]),
@@ -4728,7 +6683,10 @@ describe.each(engines)("%s", (engine) => {
           size: [box.width, box.height],
         };
       });
-      expect({ shapes: drawn.shapes, size: drawn.size }).toEqual({ shapes: 6, size: [15, 15] });
+      expect({ shapes: drawn.shapes, size: drawn.size }).toEqual({
+        shapes: 6,
+        size: [15, 15],
+      });
       drawn.circles.forEach((circle, i) =>
         circle.forEach((v, k) => expect(Math.abs(v - CIRCLES[i]![k]!)).toBeLessThan(0.02)),
       );
@@ -4811,7 +6769,10 @@ describe.each(engines)("%s", (engine) => {
             type: "context",
             elements: [
               { type: "image", image_url: WIDE_GREEN_ICON, alt_text: "Icon" },
-              { type: "mrkdwn", text: "Long enough to need a row of its own. ".repeat(8) },
+              {
+                type: "mrkdwn",
+                text: "Long enough to need a row of its own. ".repeat(8),
+              },
             ],
           },
         ],
@@ -4898,7 +6859,10 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "section",
-              text: { type: "mrkdwn", text: "*Login page times out*\nOpened 2 days ago · High" },
+              text: {
+                type: "mrkdwn",
+                text: "*Login page times out*\nOpened 2 days ago · High",
+              },
               accessory: {
                 type: "overflow",
                 action_id: "o",
@@ -4926,7 +6890,11 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "section",
             text: plain("Menu"),
-            accessory: { type: "overflow", action_id: "o", options: [option("Edit")] },
+            accessory: {
+              type: "overflow",
+              action_id: "o",
+              options: [option("Edit")],
+            },
           },
         ],
       });
@@ -4992,7 +6960,13 @@ describe.each(engines)("%s", (engine) => {
           blocks: [
             {
               type: "actions",
-              elements: [{ type: "datepicker", action_id: "d", initial_date: "1990-04-28" }],
+              elements: [
+                {
+                  type: "datepicker",
+                  action_id: "d",
+                  initial_date: "1990-04-28",
+                },
+              ],
             },
           ],
         },
@@ -5006,7 +6980,11 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "section",
               text: plain("A section with an overflow menu."),
-              accessory: { type: "overflow", action_id: "o", options: [option("Edit")] },
+              accessory: {
+                type: "overflow",
+                action_id: "o",
+                options: [option("Edit")],
+              },
             },
           ],
         },
@@ -5039,14 +7017,23 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "section",
               text: plain("Pick a time"),
-              accessory: { type: "timepicker", action_id: "t", initial_time: "13:37" },
+              accessory: {
+                type: "timepicker",
+                action_id: "t",
+                initial_time: "13:37",
+              },
             },
           ],
         },
         trigger: ".sbk-timepicker__control",
         popover: ".sbk-timepicker__menu",
       },
-    ] satisfies { name: string; mount: Mount; trigger: string; popover: string }[];
+    ] satisfies {
+      name: string;
+      mount: Mount;
+      trigger: string;
+      popover: string;
+    }[];
 
     for (const { name, mount, trigger, popover } of cases) {
       it(`keeps the ${name} inside the window`, async () => {
@@ -5110,7 +7097,11 @@ describe.each(engines)("%s", (engine) => {
     const card = (page: Page) =>
       page.evaluate(() => {
         const el = document.querySelector<HTMLElement>(".sbk-dataviz")!;
-        return { scrollLeft: el.scrollLeft, scrollTop: el.scrollTop, width: el.offsetWidth };
+        return {
+          scrollLeft: el.scrollLeft,
+          scrollTop: el.scrollTop,
+          width: el.offsetWidth,
+        };
       });
     const focusedClass = (page: Page) =>
       page.evaluate(() => document.activeElement?.className ?? "");
@@ -5139,7 +7130,9 @@ describe.each(engines)("%s", (engine) => {
         '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#888"/></svg>',
       )}`;
       const page = await harness.open(
-        { blocks: [{ type: "image", image_url: photo, alt_text: "A grey square" }] },
+        {
+          blocks: [{ type: "image", image_url: photo, alt_text: "A grey square" }],
+        },
         { viewport: WIDE },
       );
       await page.hover(".sbk-hover-actions-host");
@@ -5256,8 +7249,14 @@ describe.each(engines)("%s", (engine) => {
 
     const HOVER = {
       chart: {
-        light: { background: "rgba(29, 28, 29, 0.04)", color: "rgb(29, 28, 29)" },
-        dark: { background: "rgba(232, 232, 232, 0.04)", color: "rgb(209, 210, 211)" },
+        light: {
+          background: "rgba(29, 28, 29, 0.04)",
+          color: "rgb(29, 28, 29)",
+        },
+        dark: {
+          background: "rgba(232, 232, 232, 0.04)",
+          color: "rgb(209, 210, 211)",
+        },
       },
       image: {
         light: { background: "rgb(234, 234, 234)", color: "rgb(29, 28, 29)" },
@@ -5330,7 +7329,10 @@ describe.each(engines)("%s", (engine) => {
           writeText: async (text: string) => void w.copied.push(text),
           write: async () => void w.copied.push("(image)"),
         };
-        Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
+        Object.defineProperty(navigator, "clipboard", {
+          value: clipboard,
+          configurable: true,
+        });
       });
     const copied = (page: Page) =>
       page.evaluate(() => (window as unknown as { copied: string[] }).copied);
@@ -5432,14 +7434,20 @@ describe.each(engines)("%s", (engine) => {
         const page = await harness.open(await chart("bar-multi-series", theme));
         await openMenu(page, CHART_TRIGGER);
         for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
-        const item = page.locator(`${MENU} [role="menuitem"]`, { hasText: "Copy as image" });
+        const item = page.locator(`${MENU} [role="menuitem"]`, {
+          hasText: "Copy as image",
+        });
         expect(
           await item.evaluate((el) => ({
             active: el.hasAttribute("data-active"),
             color: getComputedStyle(el).color,
             background: getComputedStyle(el).backgroundColor,
           })),
-        ).toEqual({ active: true, color: colour, background: "rgba(0, 0, 0, 0)" });
+        ).toEqual({
+          active: true,
+          color: colour,
+          background: "rgba(0, 0, 0, 0)",
+        });
       });
     }
 
@@ -5694,7 +7702,10 @@ describe.each(engines)("%s", (engine) => {
       await page.waitForFunction(
         () => (window as unknown as { copied: unknown[] }).copied.length > 0,
       );
-      expect({ copied: await copied(page), focus: await focusedLabel(page) }).toEqual({
+      expect({
+        copied: await copied(page),
+        focus: await focusedLabel(page),
+      }).toEqual({
         copied: [PHOTO],
         focus: "More actions",
       });
@@ -5708,7 +7719,11 @@ describe.each(engines)("%s", (engine) => {
         frame: await page.locator(".sbk-image__frame").count(),
         expanded: await page.locator(".sbk-image__toggle").getAttribute("aria-expanded"),
         focus: await page.evaluate(() => document.activeElement?.className),
-      }).toEqual({ frame: 0, expanded: "false", focus: "sbk-icon-button sbk-image__toggle" });
+      }).toEqual({
+        frame: 0,
+        expanded: "false",
+        focus: "sbk-icon-button sbk-image__toggle",
+      });
     });
   });
 
@@ -5760,7 +7775,10 @@ describe.each(engines)("%s", (engine) => {
     const center = async (page: Page, selector: string, nth = 0) => {
       const box = (await page.locator(selector).nth(nth).boundingBox())!;
       // Whole pixels: Firefox and WebKit round the pointer's position.
-      return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+      return {
+        x: Math.round(box.x + box.width / 2),
+        y: Math.round(box.y + box.height / 2),
+      };
     };
 
     for (const theme of ["light", "dark"] as const) {
@@ -5793,7 +7811,11 @@ describe.each(engines)("%s", (engine) => {
               ...[0, 1, 2, 3, 4].map((i) => (i === 2 ? lift[0] : base[0])),
               ...[0, 1, 2, 3, 4].map((i) => (i === 2 ? lift[1] : base[1])),
             ],
-            pointer: { stroke: "rgb(183, 185, 190)", dash: "4 2", vertical: true },
+            pointer: {
+              stroke: "rgb(183, 185, 190)",
+              dash: "4 2",
+              vertical: true,
+            },
             tooltip: [
               {
                 title: "Wed",
@@ -5948,7 +7970,10 @@ describe.each(engines)("%s", (engine) => {
       );
       const at = async (nth: number) => {
         const box = (await page.locator(".sbk-chart__bar").nth(nth).boundingBox())!;
-        return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+        return {
+          x: Math.round(box.x + box.width / 2),
+          y: Math.round(box.y + box.height / 2),
+        };
       };
       return { page, at };
     };
@@ -6051,8 +8076,12 @@ describe.each(engines)("%s", (engine) => {
     it("opens the datepicker's 348 x 372 calendar from the date field, with no Apply", async () => {
       // A datetimepicker can't be a section accessory, so give the field room on its left for a
       // calendar aligned to its right edge; otherwise it would shift inside the window.
-      const page = await harness.open(picker(), { viewport: { width: 1000, height: 700 } });
-      await page.addStyleTag({ content: "#sbk-render { margin-left: 300px; }" });
+      const page = await harness.open(picker(), {
+        viewport: { width: 1000, height: 700 },
+      });
+      await page.addStyleTag({
+        content: "#sbk-render { margin-left: 300px; }",
+      });
       await page.click(DATE);
       await settle(page);
       const field = await box(page, DATE);
@@ -6102,7 +8131,11 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "input",
             label: plain("Label"),
-            element: { type: "datetimepicker", action_id: "dt", initial_date_time: 1767261600 },
+            element: {
+              type: "datetimepicker",
+              action_id: "dt",
+              initial_date_time: 1767261600,
+            },
           },
         ],
       });
@@ -6144,7 +8177,11 @@ describe.each(engines)("%s", (engine) => {
           type: "input",
           optional: true,
           label: plain("Due"),
-          element: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
+          element: {
+            type: "datepicker",
+            action_id: "d",
+            initial_date: "1990-04-28",
+          },
         },
       ],
     };
@@ -6219,7 +8256,11 @@ describe.each(engines)("%s", (engine) => {
           {
             type: "section",
             text: plain("Pick a date"),
-            accessory: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
+            accessory: {
+              type: "datepicker",
+              action_id: "d",
+              initial_date: "1990-04-28",
+            },
           },
         ],
       });
@@ -6243,7 +8284,11 @@ describe.each(engines)("%s", (engine) => {
             {
               type: "input",
               label: plain("Label"),
-              element: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
+              element: {
+                type: "datepicker",
+                action_id: "d",
+                initial_date: "1990-04-28",
+              },
             },
           ],
         },
@@ -6313,7 +8358,11 @@ describe.each(engines)("%s", (engine) => {
         .first()
         .evaluate((el) => {
           const c = getComputedStyle(el);
-          return { border: c.borderTopColor, fill: c.backgroundColor, text: c.color };
+          return {
+            border: c.borderTopColor,
+            fill: c.backgroundColor,
+            text: c.color,
+          };
         });
     const GRID = "rgb(221, 221, 221)";
     const WASH = "rgba(29, 155, 209, 0.2)";
@@ -6331,7 +8380,12 @@ describe.each(engines)("%s", (engine) => {
     // `--is_active` tab stop) keeps the grey grid line and no wash until it's hovered or focused.
     it("draws the day it opens on like any other until it's hovered or focused", async () => {
       const page = await harness.open({
-        blocks: [{ type: "actions", elements: [{ type: "datepicker", action_id: "d" }] }],
+        blocks: [
+          {
+            type: "actions",
+            elements: [{ type: "datepicker", action_id: "d" }],
+          },
+        ],
       });
       await page.click(".sbk-datepicker__input");
       await page.mouse.move(790, 690);
@@ -6355,7 +8409,11 @@ describe.each(engines)("%s", (engine) => {
       await page.click(".sbk-datepicker__input");
       await page.hover(DAY(10));
       await settle(page);
-      expect(await cell(page, DAY(10))).toEqual({ border: WASH_BORDER, fill: WASH, text: TEXT });
+      expect(await cell(page, DAY(10))).toEqual({
+        border: WASH_BORDER,
+        fill: WASH,
+        text: TEXT,
+      });
     });
 
     it("keeps the grid line on the selected day and fills it Slack's blue", async () => {
@@ -6438,7 +8496,11 @@ describe.each(engines)("%s", (engine) => {
       await page.keyboard.press("ArrowDown");
       await page.keyboard.press("ArrowLeft");
       await settle(page);
-      expect(await cell(page, DAY(27))).toEqual({ border: WASH_BORDER, fill: WASH, text: TEXT });
+      expect(await cell(page, DAY(27))).toEqual({
+        border: WASH_BORDER,
+        fill: WASH,
+        text: TEXT,
+      });
     });
 
     it("rounds the grid's outer corners", async () => {
@@ -6558,7 +8620,13 @@ describe.each(engines)("%s", (engine) => {
         blocks: [
           {
             type: "actions",
-            elements: [{ type: "datepicker", action_id: "d", initial_date: "1990-04-28" }],
+            elements: [
+              {
+                type: "datepicker",
+                action_id: "d",
+                initial_date: "1990-04-28",
+              },
+            ],
           },
         ],
       });
@@ -7103,7 +9171,11 @@ describe.each(engines)("%s", (engine) => {
       const page = await open();
       await settle(page);
       const box = await css(page, ".sbk-confirm");
-      expect({ width: box.size.split(" x ")[0], radius: box.radius, shadow: box.shadow }).toEqual({
+      expect({
+        width: box.size.split(" x ")[0],
+        radius: box.radius,
+        shadow: box.shadow,
+      }).toEqual({
         width: "520",
         radius: "8px",
         shadow: "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 18px 48px 0px",
@@ -7141,7 +9213,10 @@ describe.each(engines)("%s", (engine) => {
         const range = document.createRange();
         range.selectNodeContents(text);
         const tops = [...new Set([...range.getClientRects()].map((r) => Math.round(r.top)))];
-        return { lines: tops.length, height: text.getBoundingClientRect().height };
+        return {
+          lines: tops.length,
+          height: text.getBoundingClientRect().height,
+        };
       });
       expect(lines).toBeGreaterThan(2);
       expect(height).toBe(lines * 22.5);
@@ -7223,10 +9298,18 @@ describe.each(engines)("%s", (engine) => {
           type: "actions",
           elements: [
             { type: "button", action_id: "b", text: plain("Go") },
-            { type: "overflow", action_id: "o", options: [option("Edit"), option("Share")] },
+            {
+              type: "overflow",
+              action_id: "o",
+              options: [option("Edit"), option("Share")],
+            },
             { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
             { type: "checkboxes", action_id: "c", options: [option("Alpha")] },
-            { type: "radio_buttons", action_id: "r", options: [option("Bravo")] },
+            {
+              type: "radio_buttons",
+              action_id: "r",
+              options: [option("Bravo")],
+            },
           ],
         },
         {
@@ -7295,7 +9378,12 @@ describe.each(engines)("%s", (engine) => {
             ],
           },
         ],
-        opens: { type: "modal", title: plain("New entry"), submit: plain("Save"), blocks: [] },
+        opens: {
+          type: "modal",
+          title: plain("New entry"),
+          submit: plain("Save"),
+          blocks: [],
+        },
       });
       await page.click(".sbk-button");
       await page.waitForSelector(".sbk-confirm");
@@ -7310,7 +9398,9 @@ describe.each(engines)("%s", (engine) => {
 
     it("leaves text fields alone, where a double tap selects a word", async () => {
       const page = await harness.open(controls);
-      expect(await touchAction(page, [".sbk-text-input"])).toEqual({ ".sbk-text-input": "auto" });
+      expect(await touchAction(page, [".sbk-text-input"])).toEqual({
+        ".sbk-text-input": "auto",
+      });
     });
   });
 
@@ -7318,19 +9408,35 @@ describe.each(engines)("%s", (engine) => {
   // fields are 13px (15px for multiline and rich text), so on a touch-only screen every text field
   // takes 16px text in the same box; a desktop keeps Slack's sizes.
   describe("field text on touch screens", () => {
-    const field = (element: object) => ({ type: "input", label: plain("Field"), element });
+    const field = (element: object) => ({
+      type: "input",
+      label: plain("Field"),
+      element,
+    });
     const fields: Mount = {
       blocks: [
         field({ type: "plain_text_input", action_id: "text" }),
         field({ type: "plain_text_input", action_id: "long", multiline: true }),
-        field({ type: "number_input", action_id: "number", is_decimal_allowed: false }),
+        field({
+          type: "number_input",
+          action_id: "number",
+          is_decimal_allowed: false,
+        }),
         field({ type: "email_text_input", action_id: "email" }),
         field({ type: "url_text_input", action_id: "url" }),
         field({ type: "rich_text_input", action_id: "rich" }),
         field({ type: "datepicker", action_id: "date" }),
         field({ type: "timepicker", action_id: "time" }),
-        field({ type: "static_select", action_id: "one", options: [option("Alpha")] }),
-        field({ type: "multi_static_select", action_id: "many", options: [option("Alpha")] }),
+        field({
+          type: "static_select",
+          action_id: "one",
+          options: [option("Alpha")],
+        }),
+        field({
+          type: "multi_static_select",
+          action_id: "many",
+          options: [option("Alpha")],
+        }),
         field({ type: "datetimepicker", action_id: "when" }),
         field({ type: "plain_text_input", action_id: "short", max_length: 20 }),
       ],
@@ -7413,7 +9519,10 @@ describe.each(engines)("%s", (engine) => {
               action_id: "g",
               placeholder: plain("Groups"),
               option_groups: [
-                { label: plain("One"), options: [option("Alpha"), option("Bravo")] },
+                {
+                  label: plain("One"),
+                  options: [option("Alpha"), option("Bravo")],
+                },
                 { label: plain("Two"), options: [option("Charlie")] },
               ],
             },
@@ -7484,7 +9593,10 @@ describe.each(engines)("%s", (engine) => {
                 { type: "text", text: "npm test", style: { code: true } },
               ],
             },
-            { type: "rich_text_preformatted", elements: [{ type: "text", text: "const a = 1;" }] },
+            {
+              type: "rich_text_preformatted",
+              elements: [{ type: "text", text: "const a = 1;" }],
+            },
           ],
         },
         { type: "markdown", text: "```js\nconst b = 2;\n```" },
@@ -7493,7 +9605,11 @@ describe.each(engines)("%s", (engine) => {
           elements: [
             { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
             { type: "timepicker", action_id: "t", initial_time: "13:37" },
-            { type: "overflow", action_id: "o", options: [option("One"), option("Two")] },
+            {
+              type: "overflow",
+              action_id: "o",
+              options: [option("One"), option("Two")],
+            },
           ],
         },
         {
@@ -7545,7 +9661,10 @@ describe.each(engines)("%s", (engine) => {
         icon: "rgb(69, 68, 71)",
       },
       dark: {
-        field: { "background-color": "rgb(26, 29, 33)", "border-top-color": "rgb(121, 124, 129)" },
+        field: {
+          "background-color": "rgb(26, 29, 33)",
+          "border-top-color": "rgb(121, 124, 129)",
+        },
         inlineCode: {
           color: "rgb(232, 145, 45)",
           "background-color": "rgba(232, 232, 232, 0.04)",
@@ -7701,7 +9820,8 @@ describe.each(engines)("%s", (engine) => {
               checked: node.getAttribute("aria-checked"),
               background: c.backgroundColor,
               color: c.color,
-              path: node.querySelector("path")?.getAttribute("d")?.slice(0, 12),
+              // The filled thumb's drawing, by its first point.
+              path: node.querySelector("path")?.getAttribute("d")?.split("H")[0],
             };
           });
         const [picked, other] = [await read(good), await read(bad)];
@@ -7709,7 +9829,7 @@ describe.each(engines)("%s", (engine) => {
           checked: "true",
           background: "rgba(0, 0, 0, 0)",
           color: other.color,
-          path: "M12.997 1.77",
+          path: "M4.88 7.24",
         });
         expect(other.checked).toBe("false");
       });
@@ -7762,7 +9882,10 @@ describe.each(engines)("%s", (engine) => {
             separator: c(".sbk-rich-text-input__separator").backgroundColor,
           };
         });
-        expect(got).toEqual({ ...SURFACES[theme], box: [...SURFACES[theme].box] });
+        expect(got).toEqual({
+          ...SURFACES[theme],
+          box: [...SURFACES[theme].box],
+        });
       });
     }
   });
@@ -7927,7 +10050,12 @@ describe.each(engines)("%s", (engine) => {
     it("draws a private channel mention in Slack's dark grey on its dark tint", async () => {
       const page = await harness.open({
         theme: "dark",
-        blocks: [{ type: "section", text: { type: "mrkdwn", text: "See <#C0PRIVATE>" } }],
+        blocks: [
+          {
+            type: "section",
+            text: { type: "mrkdwn", text: "See <#C0PRIVATE>" },
+          },
+        ],
       });
       await settle(page);
       expect([
@@ -8001,7 +10129,12 @@ describe.each(engines)("%s", (engine) => {
   // extra/modal/form@open+dark): dark-mode text the earlier passes left on the wrong token.
   describe("leftover text colours in both themes", () => {
     const WANT = {
-      light: { clear: TEXT, title: TEXT, here: TEXT, selected: "rgb(18, 100, 163)" },
+      light: {
+        clear: TEXT,
+        title: TEXT,
+        here: TEXT,
+        selected: "rgb(18, 100, 163)",
+      },
       dark: {
         clear: "rgb(209, 210, 211)",
         title: "rgb(209, 210, 211)",
@@ -8025,7 +10158,11 @@ describe.each(engines)("%s", (engine) => {
               {
                 type: "input",
                 label: plain("Due"),
-                element: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
+                element: {
+                  type: "datepicker",
+                  action_id: "d",
+                  initial_date: "1990-04-28",
+                },
               },
             ],
           });
@@ -8117,7 +10254,10 @@ describe.each(engines)("%s", (engine) => {
     const section = (element: unknown) => ({
       type: "rich_text",
       elements: [
-        { type: "rich_text_section", elements: [{ type: "text", text: "Hey " }, element] },
+        {
+          type: "rich_text_section",
+          elements: [{ type: "text", text: "Hey " }, element],
+        },
       ],
     });
 
@@ -8163,7 +10303,11 @@ describe.each(engines)("%s", (engine) => {
         blue: "rgb(227, 248, 255)",
         border: "rgba(94, 93, 96, 0.13)",
       },
-      dark: { green: "rgb(21, 34, 3)", blue: "rgb(0, 26, 45)", border: "rgba(121, 124, 129, 0.5)" },
+      dark: {
+        green: "rgb(21, 34, 3)",
+        blue: "rgb(0, 26, 45)",
+        border: "rgba(121, 124, 129, 0.5)",
+      },
     } as const;
 
     for (const theme of ["light", "dark"] as const) {
@@ -8181,7 +10325,10 @@ describe.each(engines)("%s", (engine) => {
               ],
             });
             const s = await style(page, ".sbk-callout");
-            expect({ fill: s.backgroundColor, border: s.borderTopColor }).toEqual({
+            expect({
+              fill: s.backgroundColor,
+              border: s.borderTopColor,
+            }).toEqual({
               fill: WANT[theme][colour],
               border: WANT[theme].border,
             });
@@ -8195,10 +10342,17 @@ describe.each(engines)("%s", (engine) => {
   // Slack draws date and time fields in its small size (28px, 13px text) in messages, and in its
   // medium size (36px, 15px text) in modals and on App Home.
   describe("date and time fields by surface", () => {
-    const date = { type: "datepicker", action_id: "d", initial_date: "1990-04-28" };
+    const date = {
+      type: "datepicker",
+      action_id: "d",
+      initial_date: "1990-04-28",
+    };
     const time = { type: "timepicker", action_id: "t", initial_time: "13:37" };
     const onHome = (element: object): Mount => ({
-      view: { type: "home", blocks: [{ type: "actions", elements: [element] }] },
+      view: {
+        type: "home",
+        blocks: [{ type: "actions", elements: [element] }],
+      },
     });
     const inModal = (element: object): Mount => ({
       view: {
@@ -8486,7 +10640,10 @@ describe.each(engines)("%s", (engine) => {
 
     it("widens a short button to Slack's 80px minimum on App Home", async () => {
       const page = await harness.open({
-        view: { type: "home", blocks: [{ type: "actions", elements: [button] }] },
+        view: {
+          type: "home",
+          blocks: [{ type: "actions", elements: [button] }],
+        },
       });
       expect(await width(page)).toBe(80);
     });
@@ -8645,7 +10802,11 @@ describe.each(engines)("%s", (engine) => {
     const FIELDS: { what: string; mount: Mount; selector: string }[] = [
       {
         what: "a users select",
-        mount: inMessage({ type: "users_select", action_id: "u", placeholder: plain("Pick") }),
+        mount: inMessage({
+          type: "users_select",
+          action_id: "u",
+          placeholder: plain("Pick"),
+        }),
         selector: ".sbk-select__input",
       },
       {
@@ -8865,7 +11026,11 @@ describe.each(engines)("%s", (engine) => {
     // state, so its text stops 33px in (past the 1px border), focused or not, before the chevron.
     it("stops a medium select's text 33px in, focused or not, as Slack's does", async () => {
       const page = await harness.open(
-        inModal({ type: "static_select", action_id: "s", options: [option("Alpha")] }),
+        inModal({
+          type: "static_select",
+          action_id: "s",
+          options: [option("Alpha")],
+        }),
       );
       const rest = await textInset(page);
       await page.focus(".sbk-select__input");
@@ -8912,7 +11077,10 @@ describe.each(engines)("%s", (engine) => {
         selectBorder: "rgb(124, 122, 127)",
         listBg: "rgb(248, 248, 248)",
         listShadow: "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
-        highlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
+        highlight: {
+          "background-color": "rgb(18, 100, 163)",
+          color: "rgb(255, 255, 255)",
+        },
         buttonHover: "rgb(248, 248, 248)",
         iconButtonHover: "rgb(234, 234, 234)",
         calendarBg: "rgb(255, 255, 255)",
@@ -8927,7 +11095,10 @@ describe.each(engines)("%s", (engine) => {
         listBg: "rgb(26, 29, 33)",
         listShadow:
           "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
-        highlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
+        highlight: {
+          "background-color": "rgb(18, 100, 163)",
+          color: "rgb(255, 255, 255)",
+        },
         buttonHover: "rgb(26, 29, 33)",
         iconButtonHover: "rgb(33, 36, 40)",
         calendarBg: "rgb(26, 29, 33)",
@@ -8955,7 +11126,10 @@ describe.each(engines)("%s", (engine) => {
           await page.click(".sbk-select__control");
           await settle(page);
           expect(await read(page, ".sbk-select__menu", ["background-color", "box-shadow"])).toEqual(
-            { "background-color": want.listBg, "box-shadow": want.listShadow },
+            {
+              "background-color": want.listBg,
+              "box-shadow": want.listShadow,
+            },
           );
           // The blue highlight is the keyboard's; the list opens on Slack's grey typed highlight.
           await page.keyboard.press("ArrowDown");
@@ -8971,7 +11145,10 @@ describe.each(engines)("%s", (engine) => {
           await settle(page);
           expect(
             await read(page, ".sbk-timepicker__menu", ["background-color", "box-shadow"]),
-          ).toEqual({ "background-color": want.listBg, "box-shadow": want.listShadow });
+          ).toEqual({
+            "background-color": want.listBg,
+            "box-shadow": want.listShadow,
+          });
         });
 
         it("fills a hovered default button", async () => {
@@ -9002,7 +11179,10 @@ describe.each(engines)("%s", (engine) => {
           await settle(page);
           expect(
             await read(page, ".sbk-datepicker__popup", ["background-color", "box-shadow"]),
-          ).toEqual({ "background-color": want.calendarBg, "box-shadow": want.calendarShadow });
+          ).toEqual({
+            "background-color": want.calendarBg,
+            "box-shadow": want.calendarShadow,
+          });
           // With no initial date the calendar opens on this month, so today is in view.
           const day =
             ".sbk-calendar__cell:not(.sbk-calendar__cell--empty, .sbk-calendar__cell--today)";
@@ -9028,7 +11208,11 @@ describe.each(engines)("%s", (engine) => {
           type: "actions",
           elements: [
             { type: "button", action_id: "b", text: plain("Go") },
-            { type: "overflow", action_id: "o", options: [option("Edit"), option("Share")] },
+            {
+              type: "overflow",
+              action_id: "o",
+              options: [option("Edit"), option("Share")],
+            },
             { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
           ],
         },
@@ -9174,7 +11358,10 @@ describe.each(engines)("%s", (engine) => {
           slackFiles: { [FILE]: { url: GREEN_SQUARE, size: 400_401 } },
           theme,
         });
-        expect(await greenExtent(page, ".sbk-image__frame")).toEqual({ width: 400, height: 400 });
+        expect(await greenExtent(page, ".sbk-image__frame")).toEqual({
+          width: 400,
+          height: 400,
+        });
       });
 
       it(`${theme}: keeps a slack_file square within a narrow message`, async () => {
@@ -9192,7 +11379,10 @@ describe.each(engines)("%s", (engine) => {
       });
 
       it(`${theme}: lets an image_url fill the message`, async () => {
-        const page = await harness.open({ blocks: image({ image_url: GREEN_SQUARE }), theme });
+        const page = await harness.open({
+          blocks: image({ image_url: GREEN_SQUARE }),
+          theme,
+        });
         expect((await greenExtent(page, ".sbk-image__frame")).width).toBeGreaterThan(400);
       });
     }
@@ -9211,7 +11401,9 @@ describe.each(engines)("%s", (engine) => {
       ["a phone", PHONE],
     ] as const) {
       it(`sizes a video's box like Slack on ${label}`, async () => {
-        const page = await harness.open(await fixture("extra/media/video"), { viewport });
+        const page = await harness.open(await fixture("extra/media/video"), {
+          viewport,
+        });
         const [block, frame] = await Promise.all(
           [".sbk-block", ".sbk-video__frame"].map((s) => page.locator(s).first().boundingBox()),
         );
@@ -9353,13 +11545,20 @@ describe.each(engines)("%s", (engine) => {
           top: Math.round(top),
         };
       });
-      expect(pie).toEqual({ size: [374, 360], viewBox: "0 0 374 360", centre: 187, top: 36 });
+      expect(pie).toEqual({
+        size: [374, 360],
+        viewBox: "0 0 374 360",
+        centre: 187,
+        top: 36,
+      });
     });
 
     // extra/context/mixed@mobile: a context block that wraps in a 320px block stacks its rows with
     // no gap, a 26px row holding images on a 22.5px text row (Slack's p-context_block is 48px).
     it("stacks a wrapped context block's rows without a gap on a phone", async () => {
-      const page = await harness.open(await fixture("extra/context/mixed"), { viewport: PHONE });
+      const page = await harness.open(await fixture("extra/context/mixed"), {
+        viewport: PHONE,
+      });
       const context = await page.locator(".sbk-context").first().boundingBox();
       expect(Math.round(context!.height)).toBe(48);
     });

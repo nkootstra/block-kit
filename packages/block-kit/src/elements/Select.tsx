@@ -2,7 +2,15 @@ import type { OptionGroup, PlainTextOption } from "@slack/types";
 import { type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
-import { ChannelHashIcon, ChevronDownIcon, CloseIcon, LockIcon, SearchIcon } from "../icons";
+import {
+  CHANNEL_HASH,
+  ChannelHashIcon,
+  ChevronDownIcon,
+  CloseIcon,
+  LockIcon,
+  PADLOCK,
+  SearchIcon,
+} from "../icons";
 import type { OptionsResponse } from "../payloads";
 import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
@@ -913,8 +921,8 @@ const PRESENCE: Record<
 };
 
 /**
- * A channel's icon, 18px: a hash, or a padlock for a private channel. Our own drawings, sized to
- * cover the pixels of Slack's (`catalog/actions/all-selects@open`,
+ * A channel's icon, 18px: a hash, or a padlock for a private channel. The same drawings as
+ * ChannelHashIcon and LockIcon, tuned against Slack's pixels (`catalog/actions/all-selects@open`,
  * `contexts/conversations_select/accessory@open`).
  */
 function ChannelIcon({ className, locked }: { className: string; locked?: boolean }) {
@@ -927,17 +935,7 @@ function ChannelIcon({ className, locked }: { className: string; locked?: boolea
       stroke="currentColor"
       aria-hidden="true"
     >
-      {locked ? (
-        <>
-          <rect x="3.8" y="8.2" width="12.4" height="9" rx="1.2" strokeWidth="1.5" />
-          <path d="M6.3 8.2V5.9A3.7 3.7 0 0 1 13.7 5.9V8.2" strokeWidth="1.5" />
-        </>
-      ) : (
-        <>
-          <path d="M9.1 2L6.4 17.95M13.86 2L11.16 17.95" strokeWidth="1.5" />
-          <path d="M3.17 6.7H17.86M2.09 13.8H16.78" strokeWidth="1.45" />
-        </>
-      )}
+      {locked ? PADLOCK : CHANNEL_HASH}
     </svg>
   );
 }
