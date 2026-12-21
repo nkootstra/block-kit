@@ -338,6 +338,27 @@ describe("capture evidence", () => {
     ]);
   });
 
+  it.each([
+    ["selected_option", "pick"],
+    ["topics", "selected_options"],
+  ])("ignores block ID %s and action ID %s in an empty submission", (block_id, action_id) => {
+    const states = [
+      component("multi_static_select", ["selected"]),
+      component("option", ["selected"]),
+    ];
+    const element = { type: "multi_static_select", action_id, options: [{ value: "news" }] };
+    const form = { ...modal, blocks: [{ type: "input", block_id, element }] };
+    const values = {
+      [block_id]: { [action_id]: { type: "multi_static_select", selected_options: [] } },
+    };
+    const action = { type: "view_submission", view: { state: { values } } };
+    const evidence = behaviourEvidence("x/m@submit", form, states, {
+      steps: [{ click: "field-1" }, { click: "option-1" }, { click: "submit-1" }],
+      observations: [{ ...showing(null), action }],
+    });
+    expect(evidence.filter((e) => e.state === "selected")).toEqual([]);
+  });
+
   it("credits a submitted option and its select", () => {
     const states = [...COMPONENTS, component("option", ["selected"])];
     const values = {

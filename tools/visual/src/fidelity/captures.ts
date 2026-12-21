@@ -475,17 +475,20 @@ const addressesOf = (steps: Step[]) =>
 
 /** A submission includes empty fields, even when a different field has a selection. */
 function showsSelection(action: unknown, id: string): boolean {
-  const payload = action as { type?: string; view?: { state?: { values?: Obj } } };
+  type Values = Record<string, Record<string, Obj>>;
+  const payload = action as { type?: string; view?: { state?: { values?: Values } } };
   if (payload?.type !== "view_submission") return Boolean(action);
-  for (const [field] of objects(payload.view?.state?.values)) {
-    for (const [key, value] of Object.entries(field)) {
-      if (!key.startsWith("selected_") || value == null || value === "") continue;
-      if (Array.isArray(value) && !value.length) continue;
-      if (
-        field.type === id ||
-        (id === "option" && (key === "selected_option" || key === "selected_options"))
-      )
-        return true;
+  for (const block of Object.values(payload.view?.state?.values ?? {})) {
+    for (const field of Object.values(block)) {
+      for (const [key, value] of Object.entries(field)) {
+        if (!key.startsWith("selected_") || value == null || value === "") continue;
+        if (Array.isArray(value) && !value.length) continue;
+        if (
+          field.type === id ||
+          (id === "option" && (key === "selected_option" || key === "selected_options"))
+        )
+          return true;
+      }
     }
   }
   return false;
