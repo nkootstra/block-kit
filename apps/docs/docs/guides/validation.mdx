@@ -57,10 +57,10 @@ These checks cover what a user types. The limits Slack's API puts on the payload
 50 blocks per message or 75 characters on a button label, are listed in
 [Limits](/reference/limits); the renderer doesn't reject a payload that breaks them.
 
-Block Kit Builder skips these checks. Its preview sends the `view_submission` with required fields
-empty, shows no errors and leaves focus on Submit. `@nkootstra/block-kit` keeps them, because a
-modal in the Slack client runs them, so a modal submitted in the Builder and the same modal
-submitted here behave differently on purpose.
+In the `extra/modal/required-multi-selects` example, we clicked Submit in Block Kit Builder with
+all five required multi-selects empty. The preview sent a `view_submission`, showed no errors,
+and kept focus on Submit. For the same example, `@nkootstra/block-kit` shows the required-field
+errors and does not call `onSubmit`.
 
 ## What gets checked
 
