@@ -649,6 +649,16 @@
     "reference": "6fd9ada6509e85bb85cfb192d207c420381822191a74de60d4a55a13a0a634a3",
     "captured": "2026-12-18"
   },
+  "catalog/agents/message-feedback@pick-down": {
+    "payload": "244eeeb7db99806f921e82725cd66dc5d952ce698fdc3118a48fe83f4e7d0e3d",
+    "reference": "6079b93f08259feb2b4caa600bc0da1c65c9aefb4d4e933b8ab200e4c8676d56",
+    "captured": "2026-12-21"
+  },
+  "catalog/agents/message-feedback@pick-down+dark": {
+    "payload": "244eeeb7db99806f921e82725cd66dc5d952ce698fdc3118a48fe83f4e7d0e3d",
+    "reference": "0b35cf5f940f77a325ecb195541bf16ed867ebe5a7628e1efb95eb7bc25ff243",
+    "captured": "2026-12-21"
+  },
   "catalog/agents/message-feedback@pick+mobile": {
     "payload": "244eeeb7db99806f921e82725cd66dc5d952ce698fdc3118a48fe83f4e7d0e3d",
     "reference": "68cd98b7cade635abd5a53623b247857113274d3b226b21be73d5b2dda6a0283",

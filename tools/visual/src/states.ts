@@ -98,6 +98,9 @@ export const STATES: Record<string, State> = {
   // focused and ringed.
   "catalog/actions/timepicker@pick": pick((p) => byValue(p, "1:37 PM"), { option: "12:00 AM" }),
   "catalog/agents/message-feedback@pick": { ours: (p) => p.getByRole("radio").first().click() },
+  "catalog/agents/message-feedback@pick-down": {
+    ours: (p) => p.getByRole("radio", { name: "Bad Response" }).click(),
+  },
   "catalog/container/data-entry-form@pick": pick((p) => p.getByPlaceholder("Select priority"), {
     option: "High",
   }),

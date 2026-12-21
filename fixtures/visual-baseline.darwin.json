@@ -129,6 +129,8 @@
   "catalog/agents/message-feedback@hover-icon-1+mobile": 0.01,
   "catalog/agents/message-feedback@mobile": 0,
   "catalog/agents/message-feedback@mobile+dark": 0,
+  "catalog/agents/message-feedback@pick-down": 0,
+  "catalog/agents/message-feedback@pick-down+dark": 0,
   "catalog/agents/message-feedback@pick+mobile": 0,
   "catalog/agents/message-feedback@pick+mobile+dark": 0,
   "catalog/agents/message-feedback@tooltip-over-icon-1": 0.01,

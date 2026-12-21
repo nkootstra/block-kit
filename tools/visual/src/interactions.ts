@@ -109,6 +109,7 @@ export const INTERACTIONS: Record<string, Step[]> = {
     { click: { role: "option", name: "12:00 AM" } },
   ],
   "catalog/agents/message-feedback@pick": [{ click: "feedback-1" }],
+  "catalog/agents/message-feedback@pick-down": [{ click: "feedback-2" }],
   "catalog/container/data-entry-form@pick": pick("field-1", 2),
   "catalog/input/multi-static-select@pick": multiPick("field-1", 2),
   "catalog/input/multi-users-select@pick": multiPick("field-1", "User One"),
