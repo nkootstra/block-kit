@@ -181,7 +181,7 @@
   "catalog/table/numeric-sort-data-table@dark": 0.31,
   "catalog/table/numeric-sort-data-table@sort-asc": 0.33,
   "catalog/table/paginated-data-table@mobile+dark": 0.4,
-  "catalog/table/simple-table@actions": 2.32,
+  "catalog/table/simple-table@actions": 0.72,
   "catalog/table/simple-table@full": 0.59,
   "catalog/table/simple-table@mobile+dark": 0.74,
   "contexts/button/accessory@click-button-1": 1.04,
