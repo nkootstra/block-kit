@@ -69,6 +69,21 @@ describe("probes", () => {
     expect([...heldSnapshots(probes)].sort()).toEqual(["a/b@click-button-1", "a/b@mid-click"]);
   });
 
+  it("compares a submit-only observation after the click and keeps a recorded initial state", () => {
+    const steps = [{ click: "submit-1" }];
+    const submitted = {
+      ...rest,
+      focus: { target: "submit-1", role: "button", name: "Submit", where: "preview" },
+    };
+    expect(diffObservations(steps, [submitted], [rest, submitted])).toEqual([]);
+    expect(diffObservations(steps, [rest], [rest, submitted])).toContain(
+      'after step 1 (click submit-1): focus.target: Slack missing, ours "submit-1"',
+    );
+    expect(diffObservations(steps, [submitted, submitted], [rest, submitted])).toContain(
+      'before the first step: focus.target: Slack "submit-1", ours missing',
+    );
+  });
+
   it("lists where ours behaves differently, step by step", () => {
     const steps = [{ click: "field-1" }, { key: "ArrowDown" }];
     const slack: Observation[] = [
