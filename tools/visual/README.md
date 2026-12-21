@@ -189,8 +189,9 @@ A reference is a fixture captured in one state (`names.ts`):
 - **`@submit-errors`:** a modal submitted with its fields as the payload leaves them. Block Kit
   Builder doesn't validate a modal: it sends the `view_submission` with required fields empty and
   shows no errors, so this records the submit's behavior and payload, not Slack's error styles.
-  Ours keeps the Slack client's checks (`validation.ts`) on purpose: it shows the errors and sends
-  nothing, where the Builder sends the `view_submission`. Focus stays on Submit on both sides.
+  The renderer keeps the Slack client's checks (`validation.ts`). It shows the errors and sends
+  nothing. For `extra/modal/required-multi-selects`, the Builder recording shows focus on Submit
+  after the click. Clicking Submit in Chromium gives the same focus in block-kit.
   Its pixels aren't scored: compare.ts leaves it out of the visual baseline, `--check` and the
   mean, and checks only its text runs.
 - **`@scrolled-end`:** the first horizontal scroll container that overflows (a chart's card, a
