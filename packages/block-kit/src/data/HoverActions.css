@@ -5,7 +5,7 @@
   position: relative;
 }
 
-/* Tables: Slack's wrapper hugs the table, so the group sits over the table's own corner. */
+/* Markdown tables keep the actions over the grid. A table block uses the full message width. */
 .sbk-hover-actions-host--fit {
   width: fit-content;
   max-width: 100%;

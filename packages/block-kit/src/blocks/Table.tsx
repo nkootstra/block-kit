@@ -49,7 +49,7 @@ export function Table({ block }: BlockProps<TableBlock>) {
   };
 
   return (
-    <div className="sbk-table sbk-hover-actions-host sbk-hover-actions-host--fit">
+    <div className="sbk-table sbk-hover-actions-host">
       <div className="sbk-table__scroll">
         <table className="sbk-table__table" ref={tableRef}>
           {header ? (

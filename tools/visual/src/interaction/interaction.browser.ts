@@ -5061,6 +5061,39 @@ describe.each(engines)("%s", (engine) => {
     }
   });
 
+  describe("table actions", () => {
+    for (const theme of ["light", "dark"] as const) {
+      for (const width of [390, 800]) {
+        it(`keeps the buttons at the message edge for a narrow ${theme} table at ${width}px`, async () => {
+          const page = await harness.open(
+            { ...(await fixture("catalog/table/simple-table")), theme },
+            { viewport: { width, height: 700 } },
+          );
+          const table = page.getByRole("table");
+          const actions = page.locator(".sbk-hover-actions");
+          await page.getByRole("cell", { name: "Datum 1" }).hover();
+          const message = (await page.locator(".sbk-message").boundingBox())!;
+          const grid = (await table.boundingBox())!;
+          const bar = (await actions.boundingBox())!;
+          expect(message.x + message.width - (bar.x + bar.width)).toBe(12);
+          expect(bar.y - grid.y).toBe(12);
+          expect(grid.x + grid.width).toBeLessThan(bar.x);
+
+          const download = page.getByRole("button", { name: "Download table" });
+          const button = (await download.boundingBox())!;
+          await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2, {
+            steps: 10,
+          });
+          expect(await download.evaluate((el) => el.matches(":hover"))).toBe(true);
+          expect((await style(page, ".sbk-hover-actions")).opacity).toBe("1");
+          await page.mouse.move(0, 0);
+          await tabTo(page, '[aria-label="Copy table"]');
+          expect((await style(page, ".sbk-hover-actions")).opacity).toBe("1");
+        });
+      }
+    }
+  });
+
   // A chart's "More actions" menu opens in the page's popover layer, like the overflow menu: the
   // card clips its content, so a menu inside it was cut off and scrolled the card sideways.
   describe("chart actions menu", () => {
