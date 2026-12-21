@@ -15,8 +15,8 @@
     "@remotion/bundler": "4.0.549",
     "@remotion/cli": "4.0.549",
     "@remotion/renderer": "4.0.549",
-    "@types/bun": "^1.4.5",
-    "@types/react": "19.3.3",
+    "@types/bun": "^1.5.0",
+    "@types/react": "19.3.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.549"
