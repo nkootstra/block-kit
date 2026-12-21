@@ -478,7 +478,7 @@ export function renderLeaf(
         >
           <span className="sbk-rich-text__citation-contents">
             <b>{typeof el.index === "object" ? null : el.index}</b>·<LinkIcon />
-            {asString(el.details?.display_name) || asString(el.text) || asString(el.url)}
+            {citationName(el.details) || asString(el.text) || asString(el.url)}
           </span>
         </Link>
       );
@@ -488,6 +488,16 @@ export function renderLeaf(
   }
 
   return applyStyle(content, el.style);
+}
+
+/**
+ * A web citation's display name. Only `web` details carry one; the others (file, message, external,
+ * memory) fall back to the citation's text.
+ */
+function citationName(details: unknown): string | undefined {
+  return details && typeof details === "object" && "display_name" in details
+    ? asString(details.display_name)
+    : undefined;
 }
 
 /**
