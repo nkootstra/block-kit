@@ -11,13 +11,16 @@
 
 /* Slack's `c-label__optional_tag` uses the tertiary grey, like the hint text. */
 .sbk-input__optional {
-  margin-left: 4px;
+  margin-inline-start: 4px;
+  /* Keeps the margin between the two words when the label reads the other way than the page. */
+  unicode-bidi: isolate;
   font-weight: 400;
   color: var(--sbk-content-ter);
 }
 
-/* Slack sets the tag off with that margin alone, so its fields are named "Label(optional)". This
-   space keeps the two words apart for a screen reader without taking any room in the line. */
+/* Slack sets the tag off with that margin alone on most fields, which names them
+   "Label(optional)". This space keeps the two words apart for a screen reader without taking any
+   room in the line. */
 .sbk-input__optional-space {
   position: absolute;
   white-space: pre;

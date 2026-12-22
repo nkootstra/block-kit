@@ -5683,11 +5683,12 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
-  // Slack's `c-label__optional_tag` follows the label's last letter after a 4px margin, with no space
-  // (extra/modal/optional-inputs). Ours keeps a space for screen readers that takes no room.
+  // Slack's `c-label__optional_tag` follows the label after a 4px margin. On most fields that's all;
+  // a file input's label is a `legend`, with a space there too (extra/modal/optional-inputs). Where
+  // Slack has no space, ours keeps one for screen readers that takes no room.
   describe("optional label", () => {
-    const open = (label: string) =>
-      harness.open({
+    const open = async (label: string, type = "plain_text_input", dir = "ltr") => {
+      const page = await harness.open({
         view: {
           type: "modal",
           title: plain("Form"),
@@ -5696,34 +5697,55 @@ describe.each(engines)("%s", (engine) => {
               type: "input",
               optional: true,
               label: plain(label),
-              element: { type: "plain_text_input", action_id: "e" },
+              element: { type, action_id: "e" },
             },
           ],
         },
       });
-    /** Where the label's own text ends and the drawn "(optional)" starts. */
-    const drawn = (page: Page) =>
+      await page.evaluate((d) => document.documentElement.setAttribute("dir", d), dir);
+      return page;
+    };
+    /** The room between the label's own words and "(optional)", whichever comes first. */
+    const gap = (page: Page) =>
       page.locator(".sbk-input__label").evaluate((el) => {
+        const boxes: DOMRect[] = [];
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        const boxes: Record<string, DOMRect> = {};
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.textContent!;
+          if (!text.trim()) continue;
           const range = document.createRange();
-          range.selectNodeContents(node);
-          const rects = range.getClientRects();
-          const last = rects[rects.length - 1];
-          if (last && node.textContent!.trim()) boxes[node.textContent!] = last;
+          range.setStart(node, text.length - text.trimStart().length);
+          range.setEnd(node, text.trimEnd().length);
+          boxes.push(range.getBoundingClientRect());
         }
-        const tag = boxes["(optional)"]!;
-        const text = Object.entries(boxes).find(([key]) => key !== "(optional)")![1];
-        return { gap: tag.left - text.right, sameLine: Math.abs(tag.top - text.top) < 1 };
+        const [label, tag] = boxes as [DOMRect, DOMRect];
+        return Math.max(tag.left - label.right, label.left - tag.right);
       });
 
-    it("starts 4px after the label", async () => {
-      const page = await open("External");
-      const { gap, sameLine } = await drawn(page);
-      expect(sameLine).toBe(true);
-      expect(Math.abs(gap - 4)).toBeLessThan(0.1);
-    });
+    for (const [what, label, type, dir, expected] of [
+      ["4px after a text field's label", "External", "plain_text_input", "ltr", 4],
+      ["a space and 4px after a file input's label", "Attachment", "file_input", "ltr", 7.64],
+      [
+        "4px from a right-to-left label",
+        "\u05e9\u05dd \u05de\u05dc\u05d0",
+        "plain_text_input",
+        "rtl",
+        4,
+      ],
+      [
+        "4px from an English label on a right-to-left page",
+        "External",
+        "plain_text_input",
+        "rtl",
+        4,
+      ],
+    ] as const) {
+      it(`sets the tag ${what}`, async () => {
+        const measured = await gap(await open(label, type, dir));
+        // Within a tenth of a pixel, compare the expected gap with itself; otherwise show both.
+        expect(Math.abs(measured - expected) < 0.1 ? expected : measured).toBe(expected);
+      });
+    }
 
     it("names the field with the words apart", async () => {
       const page = await open("External");
