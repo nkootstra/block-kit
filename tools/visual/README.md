@@ -1104,8 +1104,8 @@ when the probe observed it. Names that
 show a workspace member or channel are recorded as `<member>` or `<channel>`. `import.ts` writes
 `fixtures/<fixture>@<probe>.behaviour.json`, maintainer-owned like the payload recordings, and the
 last Actions Preview payload the probe produced to `<fixture>@<probe>.actions.json`.
-`@submit-errors` records its behavior the same way: the focus after the press, and whether a
-`view_submission` went through.
+`@submit-errors` records only the state after the press, including focus and whether a
+`view_submission` went through. Replay compares that observation with our state after the click.
 
 With the playground running, `bun tools/visual/src/probes.ts [prefix...] [--check]` replays every
 recording on our rendering with Playwright's real pointer and keyboard, observes it with the same

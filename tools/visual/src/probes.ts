@@ -84,7 +84,7 @@ export interface Observation {
 /** What import.ts writes to `<fixture>@<probe>.behaviour.json`. */
 export interface Behaviour {
   steps: Step[];
-  /** Before the first step, then after each. */
+  /** Before the first step, then after each. @submit-errors records only the result of the click. */
   observations: Observation[];
   /** `@submit-errors` only: whether pressing submit changed the preview. */
   changed?: boolean;
@@ -339,7 +339,16 @@ export function diffObservations(
   ours: Observation[],
 ): string[] {
   const lines: string[] = [];
-  slack.forEach((s, i) => {
+  // capture.js records @submit-errors only after the submit click.
+  const [step] = steps;
+  const postSubmitOnly =
+    steps.length === 1 &&
+    slack.length === 1 &&
+    step &&
+    "click" in step &&
+    step.click === "submit-1";
+  slack.forEach((s, index) => {
+    const i = postSubmitOnly ? 1 : index;
     const o = ours[i];
     const when =
       i === 0 ? "before the first step" : `after step ${i} (${describeStep(steps[i - 1])})`;
