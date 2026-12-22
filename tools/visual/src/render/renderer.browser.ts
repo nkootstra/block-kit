@@ -29,6 +29,20 @@ describe("renderer", () => {
     expect(Buffer.compare(first, second)).toBe(0);
   });
 
+  it("renders several payloads at once as it does one by one", async () => {
+    const mrkdwn = await fixture("message/mrkdwn");
+    const renders = [
+      () => renderer.render(approval, "light"),
+      () => renderer.render(mrkdwn, "dark"),
+      () => renderer.render(approval, "dark"),
+      () => renderer.render(mrkdwn, "light"),
+    ];
+    const together = await Promise.all(renders.map((render) => render()));
+    for (const [i, render] of renders.entries()) {
+      expect(Buffer.compare(together[i]!, await render())).toBe(0);
+    }
+  }, 30_000);
+
   it("renders the dark theme on Slack's dark background", async () => {
     const png = PNG.sync.read(await renderer.render(approval, "dark"));
     // Bottom-right corner: below the last block and right of any text, so always background.
