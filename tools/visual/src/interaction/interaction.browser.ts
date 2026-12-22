@@ -11089,6 +11089,36 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  // Slack sets the y-axis title on a horizontal 18px line and turns it -90 degrees around the middle
+  // of the plot (catalog/data-visualization/bar-multi-series). Vertical text would put the same
+  // words in the same place, but rasterize the letters differently.
+  describe("chart y-axis title", () => {
+    for (const [what, title] of [
+      ["a short title", "Messages"],
+      ["a title longer than the plot", "Messages sent by everyone in the workspace each day"],
+    ] as const) {
+      it(`turns ${what} on one horizontal line, centered on the plot`, async () => {
+        const chart = await fixture("catalog/data-visualization/bar-multi-series");
+        const block = chart.blocks![0] as { chart: { axis_config: { y_label?: string } } };
+        block.chart.axis_config.y_label = title;
+        const page = await harness.open(chart);
+        const drawn = await page.getByText(title, { exact: true }).evaluate((el) => {
+          const text = el.getBoundingClientRect();
+          const plot = document.querySelector(".sbk-dataviz__body")!.getBoundingClientRect();
+          return {
+            writingMode: getComputedStyle(el).writingMode,
+            thickness: Math.round(text.width),
+            // 8px below the chart's top and 26px above its bottom, Slack's plot area.
+            offCenter: Math.round(
+              Math.abs(text.top + text.height / 2 - (plot.top + 8 + plot.bottom - 26) / 2),
+            ),
+          };
+        });
+        expect(drawn).toEqual({ writingMode: "horizontal-tb", thickness: 18, offCenter: 0 });
+      });
+    }
+  });
+
   // Measured in Block Kit Builder (catalog/data-visualization/area-multi-series and its @dark
   // reference): each area's fill, at 0.7 opacity, in both themes.
   describe("chart fills", () => {

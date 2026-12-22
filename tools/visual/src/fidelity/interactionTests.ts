@@ -403,6 +403,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
     { components: ["button", "icon_button"], states: ["hover"], facts: ["styles"], themes: BOTH },
   ],
+  "chart y-axis title": [
+    { components: ["data_visualization"], states: ["default"], facts: ["styles"] },
+  ],
   "chart fills": [
     { components: ["data_visualization"], states: ["mixed"], facts: ["styles"], themes: BOTH },
   ],
