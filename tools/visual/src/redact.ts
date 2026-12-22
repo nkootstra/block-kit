@@ -172,11 +172,12 @@ function declarations(style: string): string[] {
 const MEASURED = /^\s*(?!0(?:px)?\s*$)[\d.]+px\s*$/;
 /**
  * The box in a select that was sized to the real name: a member's primary content (name, badge,
- * presence and secondary name), a channel entity's text (name and its truncating boxes), or the
- * field's value showing what was picked (the token's icon, name and the boxes around them).
+ * presence and secondary name), a channel entity's text (name and its truncating boxes), the
+ * field's value showing what was picked (its icon, name and the boxes around them), or a
+ * multi-select's token (its icon, name and remove cross).
  */
 const MEMBER_CONTENT =
-  /\bclass="[^"]*\b(?:c-member__primary_content|c-base_entity__text|c-select_input__content_text)(?![\w-])/;
+  /\bclass="[^"]*\b(?:c-member__primary_content|c-base_entity__text|c-select_input__content_text|c-token)(?![\w-])/;
 
 /**
  * The snapshot froze each element's width around the real name. A placeholder of another length
@@ -189,9 +190,13 @@ const MEMBER_CONTENT =
  * which was sized to fit them. There the measured sizes of every box around the name, up to and
  * including that primary content, are released too; the badge's and the dot's own sizes stay. A
  * channel's row does the same up to the entity's text, which wraps the name in a truncating box,
- * and a picked member or channel up to the field's value, which clips what overflows it.
+ * and a picked member or channel up to the field's value, which clips what overflows it. In a
+ * multi-select it does so up to the token, whose remove cross and the field's input after it
+ * otherwise stay where the real name put them (catalog/input/multi-users-select@pick).
+ *
+ * compare.ts applies this to each reference it reads too, for those redacted before a rule here.
  */
-function releaseNameWidths(html: string): string {
+export function releaseNameWidths(html: string): string {
   interface Open {
     name: string;
     start: number;
