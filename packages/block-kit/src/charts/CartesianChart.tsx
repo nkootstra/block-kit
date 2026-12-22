@@ -129,6 +129,8 @@ export function CartesianChart({
   // The tooltip keeps the last category it showed while it fades out.
   const shown = useLastValue(hover);
 
+  const seriesPoints = series.map((s) => s.data.map((d, i) => ({ x: pointX(i), y: y(d.value) })));
+
   return (
     <div className={rotated ? "sbk-chart sbk-chart--rotated" : "sbk-chart"} ref={ref}>
       <svg
@@ -200,6 +202,18 @@ export function CartesianChart({
             ),
           )}
 
+          {/* Slack paints every area before the first line, so no area covers another series' line
+              (extra/fidelity/data-visualization/mixed). */}
+          {type === "area"
+            ? seriesPoints.map((points, si) => (
+                <path
+                  key={si}
+                  d={`${smoothLinePath(points)}L${points[points.length - 1]?.x ?? 0} ${zeroY}L${points[0]?.x ?? 0} ${zeroY}Z`}
+                  style={{ fill: areaFillForIndex(si) }}
+                  fillOpacity={0.7}
+                />
+              ))
+            : null}
           {type === "bar"
             ? series.map((s, si) =>
                 s.data.map((d, i) => {
@@ -218,31 +232,22 @@ export function CartesianChart({
                   );
                 }),
               )
-            : series.map((s, si) => {
-                const points = s.data.map((d, i) => ({ x: pointX(i), y: y(d.value) }));
+            : seriesPoints.map((points, si) => {
                 // A hovered line chart lifts all its lines; an area chart keeps its colours.
                 const color =
                   type === "line" && hovered !== undefined
                     ? liftedColorForIndex(si)
                     : colorForIndex(si);
                 return (
-                  <g key={si}>
-                    {type === "area" ? (
-                      <path
-                        d={`${smoothLinePath(points)}L${points[points.length - 1]?.x ?? 0} ${zeroY}L${points[0]?.x ?? 0} ${zeroY}Z`}
-                        style={{ fill: areaFillForIndex(si) }}
-                        fillOpacity={0.7}
-                      />
-                    ) : null}
-                    <path
-                      className="sbk-chart__line"
-                      d={smoothLinePath(points)}
-                      fill="none"
-                      style={{ stroke: color }}
-                      strokeWidth={2}
-                      strokeLinejoin="bevel"
-                    />
-                  </g>
+                  <path
+                    key={si}
+                    className="sbk-chart__line"
+                    d={smoothLinePath(points)}
+                    fill="none"
+                    style={{ stroke: color }}
+                    strokeWidth={2}
+                    strokeLinejoin="bevel"
+                  />
                 );
               })}
           {hovered !== undefined ? (

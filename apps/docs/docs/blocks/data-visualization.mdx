@@ -94,6 +94,9 @@ labels; when omitted they're taken from the first series' `data[].label`. A bloc
 renders nothing. A series value matches its category by `label`, then by position; one with no
 value either way leaves that cell empty in **View as table** and the download.
 
+An area chart draws every series' fill first and the lines on top, as Slack does, so one series'
+fill never covers another's line.
+
 When the category labels don't fit side by side, as with 20 categories, Slack turns them 45° and
 gives the plot more room below; this does the same.
 

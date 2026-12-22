@@ -1596,8 +1596,8 @@ describe.each(engines)("%s", (engine) => {
         const lines = await page.$$eval(".sbk-chart__line", (els) =>
           els.map((el) => getComputedStyle(el).stroke),
         );
-        const areas = await page.$$eval(".sbk-chart__line", (els) =>
-          els.map((el) => getComputedStyle(el.previousElementSibling!).fill),
+        const areas = await page.$$eval("path[fill-opacity]", (els) =>
+          els.map((el) => getComputedStyle(el).fill),
         );
         expect({ lines, areas }).toEqual({
           lines: rgb(SLACK[theme].line),
