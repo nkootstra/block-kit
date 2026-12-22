@@ -4595,12 +4595,17 @@ describe.each(engines)("%s", (engine) => {
         expect(fill).toBe(SURFACE_SEC);
       });
 
-      it(`${name}: darkens the chevron under the pointer`, async () => {
-        const page = await harness.open(triggers);
-        await page.hover(control);
-        await settle(page);
-        expect((await style(page, `${control} ${chevron}`)).color).toBe(TEXT);
-      });
+      // Every `c-select_input` in the references draws its chevron in the text color, with or without
+      // the pointer over it (catalog/actions/all-selects, @dark).
+      for (const [theme, color] of [
+        ["light", TEXT],
+        ["dark", "rgb(248, 248, 248)"],
+      ] as const) {
+        it(`${name}: draws the chevron in the text color in ${theme}`, async () => {
+          const page = await harness.open({ ...triggers, theme });
+          expect((await style(page, `${control} ${chevron}`)).color).toBe(color);
+        });
+      }
 
       it(`${name}: opens a grey menu`, async () => {
         const page = await harness.open(triggers);
@@ -7800,6 +7805,21 @@ describe.each(engines)("%s", (engine) => {
     const TIME = ".sbk-datetimepicker__control--time";
     const box = async (page: Page, selector: string) =>
       (await page.locator(selector).first().boundingBox())!;
+
+    // Only the time field is a `c-select_input`: the date field's chevron is a button of its own, in
+    // the secondary color (contexts/datetimepicker/actions, @dark).
+    for (const [theme, time, date] of [
+      ["light", TEXT, CONTENT_SEC],
+      ["dark", "rgb(248, 248, 248)", "rgb(185, 186, 189)"],
+    ] as const) {
+      it(`draws the time chevron in the text color and the date one in gray in ${theme}`, async () => {
+        const page = await harness.open({ ...picker(), theme });
+        expect([
+          (await style(page, ".sbk-datetimepicker__chevron")).color,
+          (await style(page, ".sbk-datetimepicker .sbk-datepicker__chevron")).color,
+        ]).toEqual([time, date]);
+      });
+    }
 
     it("shows Slack's placeholders, Select a date and Time", async () => {
       const page = await harness.open(picker());
