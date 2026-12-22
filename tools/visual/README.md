@@ -73,6 +73,12 @@ grammar arrive. Both sides draw the same 15px scrollbar, except where Slack's ta
 references, which were captured with overlay scrollbars: a chart's, a table's and a code block's
 scroller get none on either side.
 
+`snapshot.js` freezes a wrapping flex row 1/64px per item wider than Slack laid it out, so its last
+item can't drop to a second line on replay. That moves the items of a centered or right-aligned row,
+such as a chart's legend, by a fraction of a pixel. `compare.ts` takes the extra width back from
+those rows (`src/rowAllowance.ts`), and only where the row is wider than its parent by exactly that
+much and its items stay on their lines, so a legend that really is out of place still shows.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
