@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bu
 import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { collectTextRuns } from "./collectTextRuns";
-import { keepLines } from "./hintedLines";
+import { fitTitles, keepLines } from "./hintedLines";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { FIXTURES, ROOT } from "./paths";
@@ -50,6 +50,17 @@ const texts = async (page: Page) =>
   (await page.evaluate(collectTextRuns, "#sbk-reference > *")).map((run) => run.text);
 
 const TAG = "extra/fidelity/rich-text-tag/default@mobile";
+const CHART = "catalog/data-visualization/line-negative-values@mobile";
+
+/** The layout width and turning point of the page's rotated title. */
+const title = (page: Page) =>
+  page.evaluate(() => {
+    const el = [...document.querySelectorAll("span")].find(
+      (span) => getComputedStyle(span).rotate === "-90deg",
+    )!;
+    const { width, transformOrigin } = getComputedStyle(el);
+    return { width: Number.parseFloat(width), pivot: Number.parseFloat(transformOrigin) };
+  });
 
 describe("a reference with font hinting on", () => {
   // The premise. macOS lays text out the same either way, so only Linux can show it.
@@ -66,6 +77,23 @@ describe("a reference with font hinting on", () => {
 
       await keepLines(hinted, plain);
       expect(await texts(hinted)).toEqual(slack);
+    },
+  );
+
+  it.skipIf(process.platform !== "linux")(
+    "turns a chart's axis title around the middle macOS gave it, until fitTitles",
+    async () => {
+      const html = await readReference(FIXTURES, CHART);
+      await Promise.all([load(plain, html), load(hinted, html)]);
+      const frozen = { width: 78.4062, pivot: 39.2031 };
+      expect(await title(hinted)).toEqual(frozen);
+
+      expect(await fitTitles(hinted, plain)).toBe(1);
+      // Hinted letters are whole pixels wide.
+      const { width, pivot } = await title(hinted);
+      expect(width % 1).toBe(0);
+      expect(pivot).toBe(width / 2);
+      expect(await title(plain)).toEqual(frozen);
     },
   );
 });
@@ -131,5 +159,99 @@ describe("keepLines", () => {
     };
     expect(await against(200)).toEqual([]);
     expect(await against(50)).toEqual(["missing|Your App|0", "extra|Your|0", "extra|App|0"]);
+  });
+});
+
+/** A chart's axis title as Slack lays it out: turned around its middle, centered along the axis. */
+const axis = (style: string) =>
+  `<div style="position:relative;width:200px;height:200px"><div style="display:flex;align-items:center;justify-content:center;position:absolute;left:20px;top:0;width:18px;height:200px;font:700 13px/18px sans-serif"><span style="display:block;flex-shrink:0;rotate:-90deg;${style}">People (delta)</span></div></div>`;
+const OURS = "white-space:nowrap;";
+const sized = (width: number, pivot = width / 2) =>
+  `${OURS}height:18px;width:${width}px;flex-basis:${width}px;transform-origin:${pivot}px 9px;`;
+
+/** The width the title takes without hinting. */
+async function titleWidth(): Promise<number> {
+  await loadReference(plain, frozen(axis(OURS)));
+  return plain.evaluate(() => {
+    const span = document.querySelector("span")!;
+    span.style.rotate = "none";
+    return span.getBoundingClientRect().width;
+  });
+}
+
+describe("fitTitles", () => {
+  it("gives a title the size and turning point of its own text", async () => {
+    await loadReference(hinted, wider(frozen(axis(OURS))));
+    const ours = await title(hinted);
+    const width = await titleWidth();
+    expect(ours.width).toBeGreaterThan(width + 3);
+
+    await loadBoth(axis(sized(width)));
+    const before = await plain.content();
+    expect(await fitTitles(hinted, plain)).toBe(1);
+    expect(await title(hinted)).toEqual(ours);
+    expect(await plain.content()).toBe(before);
+  });
+
+  it("leaves a title that takes its frozen width with hinting too", async () => {
+    const body = axis(sized(await titleWidth()));
+    await loadReference(plain, frozen(body));
+    await loadReference(hinted, frozen(body));
+    const before = await hinted.content();
+    expect(await fitTitles(hinted, plain)).toBe(0);
+    expect(await hinted.content()).toBe(before);
+  });
+
+  // What Slack itself sized or placed differently is a difference to report.
+  for (const [what, style] of [
+    ["a title Slack gave another width than its text", (width: number) => sized(width + 1)],
+    ["a title Slack turned around another point", (width: number) => sized(width, width / 2 + 1)],
+    ["a title that isn't turned", (width: number) => `${sized(width)}rotate:none;`],
+  ] as const) {
+    it(`leaves ${what}`, async () => {
+      await loadBoth(axis(style(await titleWidth())));
+      const before = await hinted.content();
+      expect(await fitTitles(hinted, plain)).toBe(0);
+      expect(await hinted.content()).toBe(before);
+    });
+  }
+
+  it("still leaves a title of ours that is really off to be reported", async () => {
+    await loadBoth(axis(sized(await titleWidth())));
+    await fitTitles(hinted, plain);
+    const area = "#sbk-reference > *";
+    const slack = await hinted.evaluate(collectTextRuns, area);
+    const slackPixels = await hinted.locator(area).screenshot();
+
+    const against = async (style: string) => {
+      await loadReference(hinted, wider(frozen(axis(OURS + style))));
+      const ours = await hinted.evaluate(collectTextRuns, area);
+      return {
+        findings: compareTextRuns(slack, ours).findings,
+        samePixels: (await hinted.locator(area).screenshot()).equals(slackPixels),
+      };
+    };
+    expect(await against("")).toEqual({ findings: [], samePixels: true });
+    // A turned title is read letter by letter.
+    const letters = "P|0 e|0 o|0 p|0 l|0 e|1 (|0 d|0 e|2 l|1 t|0 a|0 )|0".split(" ");
+    expect(await against("position:relative;left:1px")).toEqual({
+      findings: letters.map((letter) => `x|${letter}`),
+      samePixels: false,
+    });
+    expect(await against("position:relative;top:1px")).toEqual({
+      findings: letters.map((letter) => `y|${letter}`),
+      samePixels: false,
+    });
+    expect(await against("font-size:14px")).toEqual({
+      findings: expect.arrayContaining(letters.map((letter) => `font-size|${letter}`)),
+      samePixels: false,
+    });
+    // Turned the other way, or onto two lines, every letter is somewhere else.
+    const misplaced = {
+      findings: letters.flatMap((letter) => [`x|${letter}`, `y|${letter}`]),
+      samePixels: false,
+    };
+    expect(await against("rotate:90deg")).toEqual(misplaced);
+    expect(await against("white-space:normal;width:50px")).toEqual(misplaced);
   });
 });

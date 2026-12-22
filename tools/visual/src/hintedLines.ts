@@ -57,3 +57,76 @@ export async function keepLines(hinted: Page, plain: Page): Promise<number> {
   }, onlyHinted);
   return onlyHinted.length;
 }
+
+/** A box turned on its side: its position among the body's elements and, in px, its sizes. */
+interface Title {
+  at: number;
+  /** The width it has. */
+  width: number;
+  /** The width its text takes on one line. */
+  text: number;
+  /** How far from its left edge it turns. */
+  pivot: number;
+}
+
+/**
+ * The boxes with text in the page that `rotate` turns a quarter. Runs in the page through
+ * `page.evaluate`, so it must stay self-contained.
+ */
+export function turnedTitles(): Title[] {
+  return [...document.body.querySelectorAll<HTMLElement>("*")].flatMap((box, at) => {
+    const style = getComputedStyle(box);
+    if (!/^-?90deg$/.test(style.rotate) || !/\S/.test(box.textContent ?? "")) return [];
+    const width = Number.parseFloat(style.width);
+    const pivot = Number.parseFloat(style.transformOrigin);
+    const own = box.getAttribute("style");
+    box.style.width = "max-content";
+    box.style.flexBasis = "auto";
+    const text = Number.parseFloat(style.width);
+    if (own === null) box.removeAttribute("style");
+    else box.setAttribute("style", own);
+    return [{ at, width, text, pivot }];
+  });
+}
+
+/**
+ * Gives a rotated title in `hinted` the width its text takes there and turns it around the middle
+ * of that, and returns how many titles needed it. `plain` is the same reference in a page without
+ * font hinting.
+ *
+ * A chart's axis title turns around its own middle, so its width decides where its first letter
+ * lands. The reference keeps the width and middle macOS gave it, while hinted text has another
+ * width, and ours turns around the middle of that: up to a pixel away
+ * (catalog/data-visualization/line-negative-values@mobile). Only a title that without hinting
+ * exactly fills its box and turns around its middle is refitted, so one that Slack sized or turned
+ * differently is left alone, as is our rendering.
+ */
+export async function fitTitles(hinted: Page, plain: Page): Promise<number> {
+  const [here, slack] = await Promise.all([
+    hinted.evaluate(turnedTitles),
+    plain.evaluate(turnedTitles),
+  ]);
+  // Layout works in 64ths of a pixel, and computed styles round those to six digits.
+  const same = (a: number, b: number) => Math.abs(a - b) < 1 / 64;
+  const misfits = here.filter((title) => {
+    const live = slack.find((other) => other.at === title.at);
+    return (
+      live !== undefined &&
+      same(live.width, live.text) &&
+      same(live.pivot, live.width / 2) &&
+      same(title.width, live.width) &&
+      !same(title.text, title.width)
+    );
+  });
+  await hinted.evaluate((titles) => {
+    const all = document.body.querySelectorAll<HTMLElement>("*");
+    for (const { at, text } of titles) {
+      const { style } = all[at]!;
+      const [, y] = getComputedStyle(all[at]!).transformOrigin.split(" ");
+      style.width = `${text}px`;
+      style.flexBasis = `${text}px`;
+      style.transformOrigin = `50% ${y}`;
+    }
+  }, misfits);
+  return misfits.length;
+}
