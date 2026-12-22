@@ -129,6 +129,37 @@ describe("renderer", () => {
     30_000,
   );
 
+  it("lets nothing a payload draws reach the network, other than to read an image's size", async () => {
+    const asked: string[] = [];
+    const outside = Bun.serve({
+      port: 0,
+      fetch(req) {
+        asked.push(`${req.headers.get("sec-fetch-dest")} ${new URL(req.url).pathname}`);
+        return new Response("<p>outside</p>", { headers: { "content-type": "text/html" } });
+      },
+    });
+    // `localhost` is another site than the renderer's own 127.0.0.1, so its frame gets a process of
+    // its own.
+    const url = `http://localhost:${outside.port}`;
+    const library = await stubLibrary(`
+      useEffect(() => {
+        fetch("${url}/fetch", { mode: "no-cors" }).catch(() => {});
+        document.head.append(Object.assign(document.createElement("script"), { src: "${url}/script" }));
+        document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "${url}/style" }));
+      }, []);
+      return h("div", null, h("iframe", { src: "${url}/frame" }), h("p", null, "drawn"));`);
+    const stub = await createRenderer(library);
+    try {
+      await stub.render(JSON.stringify([{ type: "outside" }]), "light");
+      // A second render, so anything the first one asked for had time to arrive.
+      await stub.render(JSON.stringify([{ type: "outside" }]), "light");
+      expect(asked).toEqual([]);
+    } finally {
+      await stub.close();
+      await outside.stop(true);
+    }
+  }, 30_000);
+
   describe("remote images", () => {
     // A solid red image of any size, so a render can show whether the real pixels got through.
     // `/changing` is 400x100 the first time it's asked for and 100x400 after that.

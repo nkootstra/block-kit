@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { BunPlugin } from "bun";
-import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
+import { type Browser, chromium, type Page } from "playwright";
 import { inlineFonts } from "./fonts";
 import { type Payload, readPayload } from "./payload";
 import { loadImage } from "../samples";
@@ -22,8 +22,8 @@ export interface Renderer {
  *
  * A browser page draws one payload after another, each in a new document: nothing the library left
  * in the last one (a style, a timer, focus, a cache of its own) can reach the next. Loading the
- * document again by its URL is what makes that cheap. Chromium keeps the 10 MB script compiled for
- * as long as the page is open; in a new page, compiling it took most of a render.
+ * document again by its URL is what makes that cheap. Chromium keeps the 10 MB script, downloaded
+ * and compiled, for as long as the page is open; in a new page, that took most of a render.
  */
 export async function createRenderer(
   libRoot: string,
@@ -78,7 +78,9 @@ export async function createRenderer(
 }
 
 const asset = (type: string, body: string) =>
-  new Response(body, { headers: { "content-type": `${type}; charset=utf-8` } });
+  new Response(body, {
+    headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "max-age=86400" },
+  });
 
 async function openPage(browser: Browser, origin: URL, colorScheme: Theme): Promise<Page> {
   const context = await browser.newContext({
@@ -89,8 +91,36 @@ async function openPage(browser: Browser, origin: URL, colorScheme: Theme): Prom
     locale: "en-US",
     timezoneId: "UTC",
   });
-  await context.route((url) => url.origin !== origin.origin, serveFromCache);
-  return context.newPage();
+  const page = await context.newPage();
+  await answerRequests(page, origin);
+  return page;
+}
+
+/**
+ * Answers every request the page makes outside `origin` (outsideAnswer, below). Through Chromium's
+ * own protocol, because Playwright's `route` turns the browser's cache off: the script would then
+ * be downloaded again for every render, which takes longer than drawing one.
+ */
+async function answerRequests(page: Page, { origin }: URL): Promise<void> {
+  const chrome = await page.context().newCDPSession(page);
+  chrome.on("Fetch.requestPaused", async ({ requestId, request, resourceType }) => {
+    try {
+      if (new URL(request.url).origin === origin) {
+        await chrome.send("Fetch.continueRequest", { requestId });
+        return;
+      }
+      const { status, body, contentType } = await outsideAnswer(request.url, resourceType);
+      await chrome.send("Fetch.fulfillRequest", {
+        requestId,
+        responseCode: status,
+        responseHeaders: [{ name: "content-type", value: contentType }],
+        body: Buffer.from(body).toString("base64"),
+      });
+    } catch {
+      // The page moved on or closed before its request was answered.
+    }
+  });
+  await chrome.send("Fetch.enable", { patterns: [{ urlPattern: "http*" }] });
 }
 
 async function render(
@@ -140,14 +170,13 @@ const EMOJI =
  * loaded once per process, so every renderer gets the same answer. Anything else, and
  * an image whose size is unknown, is a 404.
  */
-const responses = new Map<string, Promise<Answer>>();
+const answers = new Map<string, Promise<Answer>>();
 
-const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => {
-  if (route.request().resourceType() !== "image") return route.fulfill(NOT_FOUND);
-  const url = route.request().url();
-  let response = responses.get(url);
-  if (!response) {
-    response = loadImage(url)
+async function outsideAnswer(url: string, resourceType: string): Promise<Answer> {
+  if (resourceType !== "Image") return NOT_FOUND;
+  let answer = answers.get(url);
+  if (!answer) {
+    answer = loadImage(url)
       .then((image): Answer => {
         if (!image) return NOT_FOUND;
         const bytes = image.body;
@@ -159,10 +188,10 @@ const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => 
           : NOT_FOUND;
       })
       .catch(() => NOT_FOUND);
-    responses.set(url, response);
+    answers.set(url, answer);
   }
-  await route.fulfill(await response);
-};
+  return answer;
+}
 
 /**
  * Bundles a page entry for the browser with `@nkootstra/block-kit` pointing at `libRoot`'s source.
