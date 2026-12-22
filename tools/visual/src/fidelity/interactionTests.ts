@@ -193,6 +193,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
   ],
   "input hints": [{ components: ["input"], states: ["default"], facts: ["styles"], themes: BOTH }],
+  "optional label": [{ components: ["input"], states: ["default"], facts: ["styles"] }],
   "input field metrics": [
     {
       components: ["input", "plain_text_input", "datepicker", "modal-frame"],

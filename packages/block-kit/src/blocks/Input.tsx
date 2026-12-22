@@ -57,12 +57,20 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
   // (an `input` block there only ever appears inside a workflow step, where it's implied); it
   // only renders it for a modal/Home tab form.
   const showOptional = block.optional && surface !== "message";
+  // Slack labels most fields with a `label`, where only a margin sets "(optional)" off, and a file
+  // input with a `legend`, which has a space there as well (extra/modal/optional-inputs).
+  const spaceBeforeOptional = elementType === "file_input";
 
   return (
     <div className={`sbk-input${error ? " sbk-input--error" : ""}`}>
       <div className="sbk-input__label" id={labelId}>
         <Text text={block.label} />
-        {showOptional && <span className="sbk-input__optional"> (optional)</span>}
+        {showOptional && (
+          <>
+            {spaceBeforeOptional ? " " : <span className="sbk-input__optional-space"> </span>}
+            <span className="sbk-input__optional">(optional)</span>
+          </>
+        )}
       </div>
       <div className="sbk-input__element">
         <InputBlockContext.Provider value={true}>

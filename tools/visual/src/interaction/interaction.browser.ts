@@ -5813,6 +5813,90 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  // Slack's `c-label__optional_tag` follows the label after a 4px margin. On most fields that's all;
+  // a file input's label is a `legend`, with a space there too (extra/modal/optional-inputs). Where
+  // Slack has no space, ours keeps one for screen readers that takes no room.
+  describe("optional label", () => {
+    const open = async (label: string, type = "plain_text_input", dir = "ltr") => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          blocks: [
+            {
+              type: "input",
+              optional: true,
+              label: plain(label),
+              element: { type, action_id: "e" },
+            },
+          ],
+        },
+      });
+      await page.evaluate((d) => document.documentElement.setAttribute("dir", d), dir);
+      return page;
+    };
+    /**
+     * The room between the label's own words and "(optional)", whichever comes first, and the width
+     * of a space in the label's font, which depends on the platform's font hinting.
+     */
+    const measure = (page: Page) =>
+      page.locator(".sbk-input__label").evaluate((el) => {
+        const box = (node: Node, start: number, end: number) => {
+          const range = document.createRange();
+          range.setStart(node, start);
+          range.setEnd(node, end);
+          return range.getBoundingClientRect();
+        };
+        const words: Node[] = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.textContent!.trim()) words.push(node);
+        }
+        const [label, tag] = words.map((node) => {
+          const text = node.textContent!;
+          return box(node, text.length - text.trimStart().length, text.trimEnd().length);
+        }) as [DOMRect, DOMRect];
+        // Its own element, since WebKit rounds the box of a single character inside a text.
+        const space = document.createElement("span");
+        space.style.whiteSpace = "pre";
+        space.textContent = " ";
+        const gap = Math.max(tag.left - label.right, label.left - tag.right);
+        el.append(space);
+        return {
+          gap,
+          space: space.getBoundingClientRect().width,
+        };
+      });
+
+    const HEBREW = "\u05e9\u05dd \u05de\u05dc\u05d0";
+    for (const [what, label, type, dir, spaces] of [
+      ["4px after a text field's label", "Full name", "plain_text_input", "ltr", 0],
+      ["a space and 4px after a file input's label", "Attached files", "file_input", "ltr", 1],
+      ["4px from a right-to-left label", HEBREW, "plain_text_input", "rtl", 0],
+      [
+        "4px from an English label on a right-to-left page",
+        "Full name",
+        "plain_text_input",
+        "rtl",
+        0,
+      ],
+    ] as const) {
+      it(`sets the tag ${what}`, async () => {
+        const { gap, space } = await measure(await open(label, type, dir));
+        const margin = gap - spaces * space;
+        // Within a tenth of a pixel, compare Slack's margin with itself; otherwise show both.
+        expect(Math.abs(margin - 4) < 0.1 ? 4 : margin).toBe(4);
+      });
+    }
+
+    it("names the field with the words apart", async () => {
+      const page = await open("External");
+      expect(
+        await page.getByRole("textbox", { name: "External (optional)", exact: true }).count(),
+      ).toBe(1);
+    });
+  });
+
   // Measured in the references captured in Block Kit Builder on 13 December 2026.
   describe("input field metrics", () => {
     const metrics = (page: Page, selector: string) =>
