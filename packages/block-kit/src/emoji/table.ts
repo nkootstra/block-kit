@@ -15,8 +15,9 @@ export function unpackEmoji(packed: string): EmojiTable {
   const toned = new Set<string>();
   for (const line of packed.split("\n")) {
     const [code, ...own] = line.split(" ") as [string, ...string[]];
-    const unified = code.replace("*", "");
-    if (unified !== code) toned.add(unified);
+    const hasTones = code.endsWith("*");
+    const unified = hasTones ? code.slice(0, -1) : code;
+    if (hasTones) toned.add(unified);
     for (const name of own) names.set(name, unified);
   }
   return { names, toned };
