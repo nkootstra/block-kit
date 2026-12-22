@@ -35,7 +35,8 @@
  *
  * --hinting leaves Chromium's font hinting on (launch.ts), as Linux users see text, and reads and
  * writes the `<platform>-hinted` baselines instead. Text a reference draws on one line without
- * hinting stays on one line (hintedLines.ts). CI runs it on a sample and only reports changes.
+ * hinting stays on one line, and a rotated title turns around its own middle (hintedLines.ts). CI
+ * runs it on a sample and only reports changes.
  *
  * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
  * decides), and --shard then slices that sample.
@@ -89,7 +90,7 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
-import { keepLines } from "./hintedLines";
+import { fitTitles, keepLines } from "./hintedLines";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -377,7 +378,7 @@ async function openContext(browser: Browser): Promise<BrowserContext> {
 
 const context = await openContext(browser);
 // With hinting on, each reference is also laid out without it, to see which of its text Slack drew
-// on one line (hintedLines.ts).
+// on one line and which rotated titles fill their box (hintedLines.ts).
 const plainBrowser = options.hinting ? await chromium.launch(launchOptions()) : undefined;
 const plainPage = plainBrowser && (await (await openContext(plainBrowser)).newPage());
 
@@ -552,6 +553,7 @@ for (const name of names) {
     await markChartScrollers(plainPage);
     await settle(plainPage);
     await keepLines(page, plainPage);
+    await fitTitles(page, plainPage);
   }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
@@ -573,7 +575,10 @@ for (const name of names) {
     });
     await markChartScrollers(refPage);
     await settle(refPage);
-    if (plainPage) await keepLines(refPage, plainPage);
+    if (plainPage) {
+      await keepLines(refPage, plainPage);
+      await fitTitles(refPage, plainPage);
+    }
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
     await refPage.evaluate(undoRowAllowance);

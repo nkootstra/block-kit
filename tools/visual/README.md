@@ -95,7 +95,10 @@ comparison can't tell: the unhinted Lato files #591 replaced measured the same a
 `fixtures/visual-baseline.<platform>-hinted.json` and `text-baseline.<platform>-hinted.json`. The
 references' boxes have the widths macOS gave them, and hinted text is a little wider, so a label that
 filled its box would wrap. Each reference is therefore also laid out without hinting, and text that
-takes one line there is kept on one line (`src/hintedLines.ts`). Text that Slack wrapped can still
+takes one line there is kept on one line (`src/hintedLines.ts`). A chart's rotated axis title turns
+around the middle of its box, so one that exactly fills its box there gets the width of its hinted
+text and turns around the middle of that, as ours does; one Slack sized or turned differently keeps
+its box. Text that Slack wrapped can still
 break at another word, and hinted glyphs land elsewhere than in ours by a fraction of a pixel, so
 the score measures changes, not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
 quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
