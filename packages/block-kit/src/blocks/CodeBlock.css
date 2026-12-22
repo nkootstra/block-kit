@@ -36,11 +36,19 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  color: rgb(69, 68, 71);
+  color: var(--sbk-content-sec);
   background: none;
   border: none;
   border-radius: 8px;
   cursor: default;
+}
+
+/* Slack's `c-icon_button--default`, as in IconButton.css. */
+@media (hover: hover) and (pointer: fine) {
+  .sbk-code-block__copy:hover {
+    color: var(--sbk-text);
+    background: var(--sbk-icon-button-hover-bg);
+  }
 }
 
 .sbk-code-block__scroll {

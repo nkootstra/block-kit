@@ -184,6 +184,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["behaviour"],
     },
   ],
+  "copy buttons": [
+    {
+      components: ["rich_text.rich_text_preformatted"],
+      states: ["default", "hover"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "input hints": [{ components: ["input"], states: ["default"], facts: ["styles"], themes: BOTH }],
   "input field metrics": [
     {
