@@ -5705,45 +5705,57 @@ describe.each(engines)("%s", (engine) => {
       await page.evaluate((d) => document.documentElement.setAttribute("dir", d), dir);
       return page;
     };
-    /** The room between the label's own words and "(optional)", whichever comes first. */
-    const gap = (page: Page) =>
+    /**
+     * The room between the label's own words and "(optional)", whichever comes first, and the width
+     * of a space in the label's font, which depends on the platform's font hinting.
+     */
+    const measure = (page: Page) =>
       page.locator(".sbk-input__label").evaluate((el) => {
-        const boxes: DOMRect[] = [];
+        const box = (node: Node, start: number, end: number) => {
+          const range = document.createRange();
+          range.setStart(node, start);
+          range.setEnd(node, end);
+          return range.getBoundingClientRect();
+        };
+        const words: Node[] = [];
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          const text = node.textContent!;
-          if (!text.trim()) continue;
-          const range = document.createRange();
-          range.setStart(node, text.length - text.trimStart().length);
-          range.setEnd(node, text.trimEnd().length);
-          boxes.push(range.getBoundingClientRect());
+          if (node.textContent!.trim()) words.push(node);
         }
-        const [label, tag] = boxes as [DOMRect, DOMRect];
-        return Math.max(tag.left - label.right, label.left - tag.right);
+        const [label, tag] = words.map((node) => {
+          const text = node.textContent!;
+          return box(node, text.length - text.trimStart().length, text.trimEnd().length);
+        }) as [DOMRect, DOMRect];
+        // Its own element, since WebKit rounds the box of a single character inside a text.
+        const space = document.createElement("span");
+        space.style.whiteSpace = "pre";
+        space.textContent = " ";
+        const gap = Math.max(tag.left - label.right, label.left - tag.right);
+        el.append(space);
+        return {
+          gap,
+          space: space.getBoundingClientRect().width,
+        };
       });
 
-    for (const [what, label, type, dir, expected] of [
-      ["4px after a text field's label", "External", "plain_text_input", "ltr", 4],
-      ["a space and 4px after a file input's label", "Attachment", "file_input", "ltr", 7.64],
-      [
-        "4px from a right-to-left label",
-        "\u05e9\u05dd \u05de\u05dc\u05d0",
-        "plain_text_input",
-        "rtl",
-        4,
-      ],
+    const HEBREW = "\u05e9\u05dd \u05de\u05dc\u05d0";
+    for (const [what, label, type, dir, spaces] of [
+      ["4px after a text field's label", "Full name", "plain_text_input", "ltr", 0],
+      ["a space and 4px after a file input's label", "Attached files", "file_input", "ltr", 1],
+      ["4px from a right-to-left label", HEBREW, "plain_text_input", "rtl", 0],
       [
         "4px from an English label on a right-to-left page",
-        "External",
+        "Full name",
         "plain_text_input",
         "rtl",
-        4,
+        0,
       ],
     ] as const) {
       it(`sets the tag ${what}`, async () => {
-        const measured = await gap(await open(label, type, dir));
-        // Within a tenth of a pixel, compare the expected gap with itself; otherwise show both.
-        expect(Math.abs(measured - expected) < 0.1 ? expected : measured).toBe(expected);
+        const { gap, space } = await measure(await open(label, type, dir));
+        const margin = gap - spaces * space;
+        // Within a tenth of a pixel, compare Slack's margin with itself; otherwise show both.
+        expect(Math.abs(margin - 4) < 0.1 ? 4 : margin).toBe(4);
       });
     }
 
