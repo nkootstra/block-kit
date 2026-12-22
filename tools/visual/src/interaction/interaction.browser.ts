@@ -5618,8 +5618,9 @@ describe.each(engines)("%s", (engine) => {
       expect(geometry).toEqual({ chip: 178, remove: 155, gap: 4 });
     });
 
-    // Firefox and WebKit sized a person's chip without its empty avatar, which put the remove
-    // button on the name.
+    // catalog/input/multi-users-select@pick: Slack's member name keeps 4px after it, before the
+    // member's own 4px. extra/fidelity/multi-channels-select/empty@pick: a channel has only its
+    // token's 4px, as an option has (catalog/input/multi-static-select@pick+mobile).
     describe("the space between a chip's text and its remove button", () => {
       const people = [
         { type: "user", id: "U01", name: "Ada", self: true },
@@ -5646,18 +5647,18 @@ describe.each(engines)("%s", (engine) => {
           }),
         );
 
-      it("is 4px after a person, with or without (you), in a users select", async () => {
+      it("is 8px after a person, with or without (you), in a users select", async () => {
         const page = await harness.open(
           directorySelect("multi_users_select", { initial_users: ["U01", "U02"] }),
         );
-        expect(await spaces(page)).toEqual([4, 4]);
+        expect(await spaces(page)).toEqual([8, 8]);
       });
 
-      it("is 4px after a person and after a channel in a conversations select", async () => {
+      it("is 8px after a person and 4px after a channel in a conversations select", async () => {
         const page = await harness.open(
           directorySelect("multi_conversations_select", { initial_conversations: ["U02", "C01"] }),
         );
-        expect(await spaces(page)).toEqual([4, 4]);
+        expect(await spaces(page)).toEqual([8, 4]);
       });
 
       it("is 4px after a channel in a channels select, and after an option", async () => {
