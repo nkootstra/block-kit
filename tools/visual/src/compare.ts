@@ -91,6 +91,7 @@ import { compareOptions } from "./compareOptions";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { unringPointerFocus } from "./pointerFocus";
+import { undoRowAllowance } from "./rowAllowance";
 import { sameCaptureRun } from "./sameCaptureRun";
 import { SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
@@ -526,6 +527,7 @@ for (const name of names) {
   await settle(page);
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
+  await page.evaluate(undoRowAllowance);
   await restoreScroll(page, meta.scrollers ?? []);
   if (dialog) await snapDialog(page);
   const state = stateFor(name, probes);
@@ -545,6 +547,7 @@ for (const name of names) {
     await settle(refPage);
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
+    await refPage.evaluate(undoRowAllowance);
     await restoreScroll(refPage, meta.scrollers ?? []);
     if (dialog) {
       await snapDialog(refPage);
