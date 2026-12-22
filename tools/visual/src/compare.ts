@@ -34,7 +34,8 @@
  * --update-baseline.
  *
  * --hinting leaves Chromium's font hinting on (launch.ts), as Linux users see text, and reads and
- * writes the `<platform>-hinted` baselines instead. CI runs it on a sample and only reports changes.
+ * writes the `<platform>-hinted` baselines instead. Text a reference draws on one line without
+ * hinting stays on one line (hintedLines.ts). CI runs it on a sample and only reports changes.
  *
  * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
  * decides), and --shard then slices that sample.
@@ -72,7 +73,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import pixelmatch from "pixelmatch";
-import { chromium, type Page } from "playwright";
+import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import {
   type Baseline,
@@ -88,6 +89,8 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
+import { keepLines } from "./hintedLines";
+import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { unringPointerFocus } from "./pointerFocus";
@@ -191,12 +194,6 @@ const names = options.select(
 );
 
 const browser = await chromium.launch(options.launch);
-const context = await browser.newContext({
-  viewport: { width: 1200, height: 900 },
-  deviceScaleFactor: scale,
-  locale: "en-US",
-  timezoneId: "UTC",
-});
 
 // The references were captured with classic 15px scrollbars (an overflowing block reserves a
 // horizontal track below its last line), while headless Chromium hides them (--hide-scrollbars) and
@@ -313,19 +310,20 @@ const layOverDialog = (p: Page, layers: Layer[]) =>
 
 // Slack's font CDN doesn't send CORS headers for a null origin; serve fonts through the harness.
 const fontCache = new Map<string, Buffer>();
-await context.route(/\.(woff2?|ttf|otf)(\?.*)?$/, async (route) => {
-  const url = route.request().url();
-  let body = fontCache.get(url);
-  if (!body) {
-    const res = await fetch(url);
-    body = Buffer.from(await res.arrayBuffer());
-    fontCache.set(url, body);
-  }
-  await route.fulfill({
-    body,
-    headers: { "content-type": "font/woff2", "access-control-allow-origin": "*" },
+const routeFonts = (context: BrowserContext) =>
+  context.route(/\.(woff2?|ttf|otf)(\?.*)?$/, async (route) => {
+    const url = route.request().url();
+    let body = fontCache.get(url);
+    if (!body) {
+      const res = await fetch(url);
+      body = Buffer.from(await res.arrayBuffer());
+      fontCache.set(url, body);
+    }
+    await route.fulfill({
+      body,
+      headers: { "content-type": "font/woff2", "access-control-allow-origin": "*" },
+    });
   });
-});
 
 // The reference loads remote images through Slack's slack-imgs.com proxy, which recompresses them,
 // and picsum.photos returns a different random image per request. Serve the original bytes of each
@@ -333,19 +331,19 @@ await context.route(/\.(woff2?|ttf|otf)(\?.*)?$/, async (route) => {
 // (cdn.block-kit.dev/samples/, which every fixture's images are) come from their committed copies
 // in fixtures/assets/samples/, also behind the proxy, so the comparison needs no network for them.
 const imageCache = new Map<string, Promise<Image | undefined>>();
-await context.route(/slack-imgs\.com|picsum\.photos/, async (route) => {
-  const url = route.request().url();
-  const proxied = new URL(url).hostname === "slack-imgs.com";
-  const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
-  if (!imageCache.has(key)) imageCache.set(key, loadImage(key));
-  const image = await imageCache.get(key);
-  if (!image) return route.fulfill({ status: 404, body: "" });
-  await route.fulfill({
-    body: Buffer.from(image.body),
-    headers: { "content-type": image.type, "access-control-allow-origin": "*" },
+const routeImages = (context: BrowserContext) =>
+  context.route(/slack-imgs\.com|picsum\.photos/, async (route) => {
+    const url = route.request().url();
+    const proxied = new URL(url).hostname === "slack-imgs.com";
+    const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
+    if (!imageCache.has(key)) imageCache.set(key, loadImage(key));
+    const image = await imageCache.get(key);
+    if (!image) return route.fulfill({ status: 404, body: "" });
+    await route.fulfill({
+      body: Buffer.from(image.body),
+      headers: { "content-type": image.type, "access-control-allow-origin": "*" },
+    });
   });
-});
-await routeSamples(context);
 
 // A Slack file in a reference is redacted to SLACK_FILE_PLACEHOLDER (redact.ts), whichever of the
 // file's URLs Slack used (the original or a thumbnail). Serve both sides the committed copy of the
@@ -354,12 +352,34 @@ await routeSamples(context);
 const slackFile = await Bun.file(
   join(FIXTURES, "assets/samples/beagle.e3711bc4.jpg"),
 ).arrayBuffer();
-await context.route(SLACK_FILE_PLACEHOLDER, (route) =>
-  route.fulfill({
-    body: Buffer.from(slackFile),
-    headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
-  }),
-);
+const routeSlackFile = (context: BrowserContext) =>
+  context.route(SLACK_FILE_PLACEHOLDER, (route) =>
+    route.fulfill({
+      body: Buffer.from(slackFile),
+      headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
+    }),
+  );
+
+/** A context both sides can be drawn in, with every font and image served as above. */
+async function openContext(browser: Browser): Promise<BrowserContext> {
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 900 },
+    deviceScaleFactor: scale,
+    locale: "en-US",
+    timezoneId: "UTC",
+  });
+  await routeFonts(context);
+  await routeImages(context);
+  await routeSamples(context);
+  await routeSlackFile(context);
+  return context;
+}
+
+const context = await openContext(browser);
+// With hinting on, each reference is also laid out without it, to see which of its text Slack drew
+// on one line (hintedLines.ts).
+const plainBrowser = options.hinting ? await chromium.launch(launchOptions()) : undefined;
+const plainPage = plainBrowser && (await (await openContext(plainBrowser)).newPage());
 
 /**
  * Lets transitions and smooth scrolling started by a state's clicks finish before the screenshot,
@@ -525,6 +545,14 @@ for (const name of names) {
   await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
   await markChartScrollers(page);
   await settle(page);
+  if (plainPage) {
+    await plainPage.setViewportSize(page.viewportSize()!);
+    await loadReference(plainPage, html);
+    await plainPage.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
+    await markChartScrollers(plainPage);
+    await settle(plainPage);
+    await keepLines(page, plainPage);
+  }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
   await page.evaluate(undoRowAllowance);
@@ -545,6 +573,7 @@ for (const name of names) {
     });
     await markChartScrollers(refPage);
     await settle(refPage);
+    if (plainPage) await keepLines(refPage, plainPage);
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
     await refPage.evaluate(undoRowAllowance);
@@ -703,6 +732,7 @@ for (const name of names) {
 }
 
 await browser.close();
+await plainBrowser?.close();
 
 // Filtered runs are for iterating on a few fixtures; only a full run rewrites the report, unless
 // it goes to a directory of its own.
