@@ -432,8 +432,8 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
   running the probe again in it, only taking its snapshots.
 - When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
-  state kept from an earlier payload, a keyboard focus an earlier item marked), the runner reloads
-  the Builder and resumes; after a slipped focus or held state it retries in place. One item may
+  state kept from an earlier payload, a preview that never took the new one, a keyboard focus an
+  earlier item marked), the runner reloads the Builder and resumes; after a slipped focus or held state it retries in place. One item may
   stop `--retries=<n>` times (3). Anything else stops the run.
 - What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
   command again resumes where it stopped, and captures again any item whose fixture payload changed
@@ -561,8 +561,9 @@ runner automates, and it still works where the runner can't go.
    `capture.js` first loads a neutral payload of the item's surface (one divider), which unmounts
    every element and block, before any payload with interactive elements or one of those blocks
    (an image element, a section's accessory or a context's, has no state and doesn't count), and
-   after loading checks what the preview shows against what the payload sets: multi-select chips,
-   text input values, checked boxes and radios. A difference is retried once through the neutral
+   after loading waits for the item to replace the divider (the Builder updates its URL before its
+   preview, and has kept the divider for seconds) and checks what the preview shows against what
+   the payload sets: multi-select chips, text input values, checked boxes and radios. A difference is retried once through the neutral
    payload; then the run stops: reload the Builder and resume. A rest capture also starts from no
    hover: when the pointer rests on the preview (left there by the item before), it asks for the
    pointer to move away first, so the Builder's block chrome and a control's hover don't get in.

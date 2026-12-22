@@ -81,7 +81,7 @@ export function planRun(options: {
 
 /**
  * What to do when capture.js stops: `reload` the Builder and resume (it loaded a stylesheet that
- * reorders the cascade, kept state from an earlier payload, or navigated away), `retry` without a
+ * reorders the cascade, kept an earlier payload or its state, or navigated away), `retry` without a
  * reload (a held state or the focus slipped), or give up (`fatal`): a fault a rerun won't fix.
  */
 export function recoveryFor(error: string): "reload" | "retry" | "fatal" {
@@ -90,7 +90,7 @@ export function recoveryFor(error: string): "reload" | "retry" | "fatal" {
   )
     return "fatal";
   if (
-    /reload|stalled: no progress|kept showing the previous payload|Execution context was destroyed|navigat/i.test(
+    /reload|stalled: no progress|(kept showing|still showed) the previous payload|Execution context was destroyed|navigat/i.test(
       error,
     )
   )

@@ -135,6 +135,11 @@ describe("recoveryFor", () => {
       ),
     ).toBe("reload");
     expect(recoveryFor("a: the Builder kept showing the previous payload")).toBe("reload");
+    expect(
+      recoveryFor(
+        "Error: the preview never settled: it still showed the previous payload (the Builder didn't take the new one)",
+      ),
+    ).toBe("reload");
     // A multi-select's list ignores Escape, so only a fresh page closes one an earlier item opened.
     expect(
       recoveryFor(

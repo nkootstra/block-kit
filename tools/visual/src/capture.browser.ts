@@ -97,7 +97,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
         const payload = JSON.parse(v);
         const surface = { modal: "Modal Preview", home: "App Home Preview" }[payload.type] ?? "Message Preview";
         if (document.querySelector('[data-qa="bkb-surface-select-button"]').textContent !== surface) return;
-        setTimeout(() => {
+        const render = () => {
           const cls = { modal: "p-bkb_preview_modal", home: "p-bkb_app_home" }[payload.type] ?? "p-bkb_preview__message";
           const mobile = window.mobile && cls === "p-bkb_preview__message";
           document.getElementById("stage").innerHTML =
@@ -139,8 +139,13 @@ const REAL_BUILDER = `<!doctype html><html><body>
               window.log.push("contact card resolved");
             }, 400);
           }
-          // The Builder keeps the payload it shows in its URL.
+        };
+        setTimeout(() => {
+          // The Builder keeps the payload it was given in its URL, which it updates before the
+          // preview: a payload with an element can take it much longer (\`window.previewLag\`).
           location.hash = encodeURIComponent(JSON.stringify(payload));
+          if (window.previewLag && v.includes('"action_id"')) setTimeout(render, window.previewLag);
+          else render();
         }, 50);
       },
     };
@@ -196,12 +201,12 @@ const REAL_BUILDER = `<!doctype html><html><body>
       const code = p.querySelector("pre.shiki");
       if (code) window.log.push("snap shows " + code.textContent);
       window.log.push("snap " + p.className + " " + p.style.width);
-      return "<html></html>";
+      return "<html>" + p.innerHTML + "</html>";
     };
   </script>
 </body></html>`;
 
-async function runReal(items: { name: string; payload: unknown }[], setup?: () => void) {
+async function runReal(items: { name: string; payload: unknown }[], setup?: () => unknown) {
   page = await browser.newPage();
   await page.setContent(REAL_BUILDER);
   if (setup) await page.evaluate(setup);
@@ -390,6 +395,48 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
     expect(error).toMatch(/home@mobile: the Builder previews App Home only at desktop width/);
     expect(log.some((l) => l.startsWith("snap"))).toBe(false);
+  });
+
+  // `catalog/agents/message-feedback@hover-feedback-1+dark` stopped a weekly run with "the preview
+  // has no feedback-1": the item before it had the same payload, so the neutral payload's divider
+  // passed for a preview that had settled (21 December 2026).
+  it("waits for a slow preview to replace the neutral payload, also when the payload repeats", async () => {
+    const payload = {
+      blocks: [{ type: "actions", elements: [{ type: "button", action_id: "approve" }] }],
+    };
+    const { results, error } = await runReal(
+      [
+        { name: "catalog/actions/button", payload },
+        { name: "catalog/actions/button@dark", payload },
+      ],
+      () => ((window as unknown as { previewLag: number }).previewLag = 1000),
+    );
+    expect(error).toBeUndefined();
+    expect(results["catalog/actions/button"]).toContain('"action_id": "approve"');
+    expect(results["catalog/actions/button@dark"]).toContain('"action_id": "approve"');
+  });
+
+  it("starts on a Builder that already shows the neutral payload", async () => {
+    const { results, error } = await runReal(
+      [
+        {
+          name: "catalog/actions/button",
+          payload: {
+            blocks: [{ type: "actions", elements: [{ type: "button", action_id: "approve" }] }],
+          },
+        },
+      ],
+      async () => {
+        const editor = document.querySelector(".CodeMirror") as unknown as {
+          CodeMirror: { setValue(v: string): void };
+        };
+        editor.CodeMirror.setValue(JSON.stringify({ blocks: [{ type: "divider" }] }, null, 2));
+        while (!document.querySelector("#stage")!.textContent!.includes("divider"))
+          await new Promise((r) => setTimeout(r, 10));
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(results["catalog/actions/button"]).toContain('"action_id": "approve"');
   });
 
   it("captures the same payload twice in a row without waiting for the preview to change", async () => {

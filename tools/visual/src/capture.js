@@ -1543,9 +1543,18 @@ async ({
       // Load first: it switches the surface, and App Home and modals disable the size menu, so a
       // mobile message right after a modal couldn't set its width the other way round.
       const stateful = elementsOf(payload).length > 0 || keepsState(payload);
+      // The neutral preview, which the item's own has to replace: the Builder updates its URL before
+      // its preview and can take seconds longer, and an unchanged divider would pass for settled.
+      let cleared;
       const neutral = async () => {
-        await builder.load(NEUTRAL[surfaceOf(payload)]);
-        if (!adapter) await settled(preview()?.innerHTML ?? "");
+        const empty = NEUTRAL[surfaceOf(payload)];
+        // A Builder just opened or reloaded can show the neutral payload already: no change to wait
+        // for.
+        const before =
+          !adapter && sameJson(shown(), empty) ? undefined : (preview()?.innerHTML ?? "");
+        await builder.load(empty);
+        if (!adapter) await settled(before);
+        cleared = preview()?.innerHTML;
       };
       // A payload with interactive elements starts from a clean preview, also the first after a
       // load: the Builder's own sample payload uses the same action ids as its catalog's.
@@ -1557,13 +1566,13 @@ async ({
       // The same payload again (another theme or width of it) can render the same HTML, so don't wait
       // for it to differ from the last capture.
       const same = JSON.stringify(payload) === previousPayload;
-      if (!adapter) await settled(same ? undefined : previous);
+      if (!adapter) await settled(cleared ?? (same ? undefined : previous));
       // Switching from a modal back to a message, the Builder has kept showing the modal: the
       // capture then froze the previous item under this name. Check the Builder's own record of
       // what it shows (its URL) against the payload, reload once if it differs, then give up.
       if (!adapter && !sameJson(shown(), swap(payload))) {
         await builder.load(swap(payload));
-        await settled(previous);
+        await settled(cleared ?? previous);
         if (!sameJson(shown(), swap(payload)))
           throw new Error(`${name}: the Builder kept showing the previous payload`);
       }
@@ -1571,7 +1580,7 @@ async ({
       if (stateful && foreignState(payload).length > 0) {
         await neutral();
         await builder.load(swap(payload));
-        if (!adapter) await settled(undefined);
+        if (!adapter) await settled(cleared);
         const foreign = foreignState(payload);
         if (foreign.length > 0)
           throw new Error(
@@ -1587,7 +1596,7 @@ async ({
       if (preview()?.querySelector("pre.shiki")) {
         await neutral();
         await builder.load(swap(payload));
-        if (!adapter) await settled(undefined);
+        if (!adapter) await settled(cleared);
       }
 
       // The Builder keeps an image hidden across payloads, the neutral one included: after
