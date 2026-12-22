@@ -37,6 +37,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   padding: 16px 24px;
 }
 
@@ -62,7 +63,7 @@
   height: 36px;
   margin-right: -8px;
   padding: 0;
-  color: var(--sbk-muted);
+  color: var(--sbk-content-sec);
   background: none;
   border: 0;
   border-radius: 8px;
@@ -143,4 +144,10 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
+}
+
+/* The focus ring stands in for Cancel's border, as on Slack's `c-button--outline`. Only here: no
+   reference shows a modal's own Cancel focused. */
+.sbk-select-dialog__footer .sbk-modal__button:not(.sbk-modal__button--primary):focus-visible {
+  border-color: transparent;
 }

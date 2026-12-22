@@ -4854,6 +4854,49 @@ describe.each(engines)("%s", (engine) => {
       });
     }
 
+    // contexts/multi_static_select/accessory@dialog-focus-tab-3(+dark): Slack's header keeps 6px
+    // between a 438px title and the close button, whose icon is in the secondary color, and a
+    // keyboard-focused Cancel shows the focus ring without its border.
+    for (const [theme, icon] of [
+      ["light", CONTENT_SEC],
+      ["dark", "rgb(185, 186, 189)"],
+    ] as const) {
+      it(`draws the dialog's title, close icon and focused Cancel as Slack does in ${theme}`, async () => {
+        const page = await harness.open({
+          theme,
+          blocks: [
+            {
+              type: "section",
+              text: plain("Pick some"),
+              accessory: {
+                type: "multi_static_select",
+                action_id: "m",
+                placeholder: plain("Select options"),
+                options: [option("Alpha")],
+              },
+            },
+          ],
+        });
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await settle(page);
+        const title = (await page.locator(".sbk-select-dialog__title").boundingBox())!;
+        const close = (await page.locator(".sbk-select-dialog__close").boundingBox())!;
+        expect([Math.round(title.width), Math.round(close.x - title.x - title.width)]).toEqual([
+          438, 6,
+        ]);
+        expect((await style(page, ".sbk-select-dialog__close")).color).toBe(icon);
+
+        const cancel = ".sbk-select-dialog__footer button:first-child";
+        const rest = await style(page, cancel);
+        expect(rest.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
+        await tabTo(page, cancel);
+        await settle(page);
+        const focused = await style(page, cancel);
+        expect(focused.borderTopColor).toBe("rgba(0, 0, 0, 0)");
+        expect(focused.boxShadow).not.toBe("none");
+      });
+    }
+
     // extra/fidelity/multi-conversations-select/long-content@dialog: a placeholder too long for one
     // line wraps inside Slack's 36px field, which hides its overflow, so only the first line shows
     // and the footer stays where it is.
