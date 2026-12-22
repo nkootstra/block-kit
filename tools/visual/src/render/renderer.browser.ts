@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { join } from "node:path";
 import { PNG } from "pngjs";
 import { createRenderer, type Renderer } from "./renderer";
+import { stubLibrary } from "./stubLibrary";
 import { FIXTURES, PACKAGE } from "../paths";
 
 const fixture = (name: string) => Bun.file(join(FIXTURES, `${name}.json`)).text();
@@ -46,6 +47,80 @@ describe("renderer", () => {
       await dark.close();
     }
   });
+
+  // A renderer draws one payload after another. Each `leave` block leaves something in the page that
+  // the next render could pick up, and the `look` block draws whatever it finds.
+  describe("after a render that left something behind", () => {
+    const LEAVE: Record<string, string> = {
+      "a stylesheet": `document.head.append(Object.assign(document.createElement("style"), { textContent: "#sbk-render { background: red }" }))`,
+      "an inline style on the body": `document.body.style.zoom = "2"`,
+      "a theme on <html>": `document.documentElement.dataset.theme = "dark"`,
+      "focus in a field": `document.body.appendChild(document.createElement("input")).focus()`,
+      "an open popover": `document.body.append(Object.assign(document.createElement("div"), { role: "dialog", textContent: "Open" }))`,
+      "a scrolled page": `document.body.style.height = "5000px"; window.scrollTo(0, 3000)`,
+      "a running timer": `setInterval(() => { document.getElementById("sbk-render").style.background = "red" }, 1)`,
+      "a listener on the document": `document.addEventListener("look", () => { window.heard = true })`,
+      "a font that failed to load": `const font = new FontFace("Late", "url(data:,)"); font.load().catch(() => {}); document.fonts.add(font)`,
+    };
+    const LOOK = `
+      drawn++;
+      const [{ leave }] = blocks;
+      useEffect(() => {
+        const plant = { ${Object.entries(LEAVE)
+          .map(([what, code]) => `${JSON.stringify(what)}() { ${code} }`)
+          .join(",")} }[leave];
+        plant?.();
+      }, []);
+      if (leave) return h("p", null, "leaves " + leave);
+      document.dispatchEvent(new Event("look"));
+      return h("pre", null, JSON.stringify({
+        drawn,
+        theme: document.documentElement.dataset.theme,
+        focused: document.activeElement?.tagName,
+        dialogs: document.querySelectorAll("[role=dialog]").length,
+        scrolled: window.scrollY,
+        heard: window.heard,
+      }, null, 1));`;
+    const look = JSON.stringify([{ type: "look" }]);
+    let stub: Renderer;
+    let untouched: Buffer;
+    beforeAll(async () => {
+      stub = await createRenderer(await stubLibrary(LOOK));
+      untouched = await stub.render(look, "light");
+    });
+    afterAll(() => stub.close());
+
+    it.each(Object.keys(LEAVE))("draws the next payload without %s", async (what) => {
+      const leaving = JSON.stringify([{ type: "leave", leave: what }]);
+      // The failed font fails its own render, and only its own.
+      const error = await stub.render(leaving, "light").then(
+        () => undefined,
+        (err: Error) => err.message,
+      );
+      expect(error).toBe(
+        what === "a font that failed to load" ? "Fonts failed to load: Late" : undefined,
+      );
+      expect(Buffer.compare(await stub.render(look, "light"), untouched)).toBe(0);
+    });
+  });
+
+  it.each(["provider", "html"] as const)(
+    "draws a light render after a dark one as if it came first, with the theme set through the %s",
+    async (themeVia) => {
+      const [used, fresh] = await Promise.all([
+        createRenderer(PACKAGE, { themeVia }),
+        createRenderer(PACKAGE, { themeVia }),
+      ]);
+      try {
+        await used.render(approval, "dark");
+        const after = await used.render(approval, "light");
+        expect(Buffer.compare(after, await fresh.render(approval, "light"))).toBe(0);
+      } finally {
+        await Promise.all([used.close(), fresh.close()]);
+      }
+    },
+    30_000,
+  );
 
   describe("remote images", () => {
     // A solid red image of any size, so a render can show whether the real pixels got through.
