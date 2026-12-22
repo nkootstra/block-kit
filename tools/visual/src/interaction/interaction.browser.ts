@@ -5617,6 +5617,57 @@ describe.each(engines)("%s", (engine) => {
       });
       expect(geometry).toEqual({ chip: 178, remove: 155, gap: 4 });
     });
+
+    // Firefox and WebKit sized a person's chip without its empty avatar, which put the remove
+    // button on the name.
+    describe("the space between a chip's text and its remove button", () => {
+      const people = [
+        { type: "user", id: "U01", name: "Ada", self: true },
+        { type: "user", id: "U02", name: "Grace" },
+        { type: "channel", id: "C01", name: "general" },
+      ] as const;
+      const directorySelect = (type: string, initial: object): Mount => ({
+        directory: [...people],
+        blocks: [
+          {
+            type: "input",
+            block_id: "b",
+            label: plain("Pick some"),
+            element: { type, action_id: "m", ...initial },
+          },
+        ],
+      });
+      const spaces = (page: Page) =>
+        page.locator(".sbk-select__chip").evaluateAll((all) =>
+          all.map((chip) => {
+            const text = chip.querySelector(".sbk-select__chip-text > *")!.getBoundingClientRect();
+            const remove = chip.querySelector(".sbk-select__chip-remove")!.getBoundingClientRect();
+            return Math.round((remove.left - text.right) * 10) / 10;
+          }),
+        );
+
+      it("is 4px after a person, with or without (you), in a users select", async () => {
+        const page = await harness.open(
+          directorySelect("multi_users_select", { initial_users: ["U01", "U02"] }),
+        );
+        expect(await spaces(page)).toEqual([4, 4]);
+      });
+
+      it("is 4px after a person and after a channel in a conversations select", async () => {
+        const page = await harness.open(
+          directorySelect("multi_conversations_select", { initial_conversations: ["U02", "C01"] }),
+        );
+        expect(await spaces(page)).toEqual([4, 4]);
+      });
+
+      it("is 4px after a channel in a channels select, and after an option", async () => {
+        const page = await harness.open(
+          directorySelect("multi_channels_select", { initial_channels: ["C01"] }),
+        );
+        expect(await spaces(page)).toEqual([4]);
+        expect(await spaces(await harness.open(chips))).toEqual([4, 4]);
+      });
+    });
   });
 
   describe("transitions", () => {
