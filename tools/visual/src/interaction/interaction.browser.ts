@@ -5667,6 +5667,37 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  // The copy button is Slack's `c-icon_button--default` in both kinds of code block: catalog/
+  // rich-text/kitchen-sink@focus-copy-1 and @hover-copy-1 (+dark), and the state styles of
+  // catalog/markdown/code(@dark).
+  describe("copy buttons", () => {
+    const NONE = "rgba(0, 0, 0, 0)";
+    for (const [name, mount, selector] of [
+      ["preformatted text", "catalog/rich-text/kitchen-sink", ".sbk-rich-text__pre-copy"],
+      ["a fenced code block", "catalog/markdown/code", ".sbk-code-block__copy"],
+    ] as const) {
+      for (const [theme, gray, text, fill] of [
+        ["light", CONTENT_SEC, TEXT, "rgb(234, 234, 234)"],
+        ["dark", "rgb(185, 186, 189)", "rgb(248, 248, 248)", "rgb(33, 36, 40)"],
+      ] as const) {
+        it(`colors ${name}'s copy button as Slack does in ${theme}`, async () => {
+          const page = await harness.open({ ...(await fixture(mount)), theme });
+          const button = page.locator(selector).first();
+          const look = async () => {
+            await settle(page);
+            return button.evaluate((el) => {
+              const s = getComputedStyle(el);
+              return [s.color, s.backgroundColor, s.borderTopLeftRadius];
+            });
+          };
+          expect(await look()).toEqual([gray, NONE, "8px"]);
+          await button.hover();
+          expect(await look()).toEqual([text, fill, "8px"]);
+        });
+      }
+    }
+  });
+
   describe("input hints", () => {
     it("colours hints, the dispatch hint and its return icon with Slack's tertiary grey", async () => {
       const page = await harness.open(hints("light"));
