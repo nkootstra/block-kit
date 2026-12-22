@@ -6,9 +6,10 @@
  *     [--head=<packages/block-kit, default this checkout's>] [--out=test-results/render-diff]
  *     [fixture-prefix...]
  *
- * The fixtures always come from this checkout, so both builds render the same payloads. For each
- * changed fixture and theme it writes `<fixture>.<theme>.{before,after,diff}.png`; manifest.json
- * lists them, plus the renders that failed.
+ * The fixtures always come from this checkout, so both builds render the same payloads. Two builds
+ * that bundle to the same page are rendered once. For each changed fixture and theme it writes
+ * `<fixture>.<theme>.{before,after,diff}.png`; manifest.json lists them, plus the renders that
+ * failed.
  */
 import { isFixturePayload } from "../lock";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -52,6 +53,10 @@ export async function renderDiff(options: {
     createRenderer(options.base, { timeout }),
     createRenderer(options.head, { timeout }),
   ]);
+  // Two builds with the same page draw the same, so one of them is enough to find the fixtures
+  // that fail. A pull request that leaves the library alone takes this path.
+  const same = before.page === after.page;
+  if (same) console.log("Both builds are the same, so only one is rendered.");
   const jobs = fixtures.flatMap((fixture) => THEMES.map((theme) => ({ fixture, theme })));
   /** By job, so the manifest lists them in the fixtures' order, whichever finished first. */
   const outcomes: Outcome[] = [];
@@ -66,10 +71,8 @@ export async function renderDiff(options: {
         outcome.error = `Its page broke after it was drawn: ${firstLine(err)}`;
       };
       try {
-        pngs = await Promise.all([
-          before.render(json, theme, onBroken),
-          after.render(json, theme, onBroken),
-        ]);
+        const head = after.render(json, theme, onBroken);
+        pngs = await Promise.all([same ? head : before.render(json, theme, onBroken), head]);
       } catch (err) {
         // Not this fixture's fault, and nothing the page drew can be trusted: fail the run.
         if (err instanceof PageLoadError) throw err;
