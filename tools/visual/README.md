@@ -208,6 +208,9 @@ A reference is a fixture captured in one state (`names.ts`):
 - **`@submit-errors`:** a modal submitted with its fields as the payload leaves them. Block Kit
   Builder doesn't validate a modal: it sends the `view_submission` with required fields empty and
   shows no errors, so this records the submit's behavior and payload, not Slack's error styles.
+  The renderer keeps the Slack client's checks (`validation.ts`). It shows the errors and sends
+  nothing. For `extra/modal/required-multi-selects`, the Builder recording shows focus on Submit
+  after the click. Clicking Submit in Chromium gives the same focus in block-kit.
   Its pixels aren't scored: compare.ts leaves it out of the visual baseline, `--check` and the
   mean, and checks only its text runs.
 - **`@scrolled-end`:** the first horizontal scroll container that overflows (a chart's card, a
@@ -1101,8 +1104,8 @@ when the probe observed it. Names that
 show a workspace member or channel are recorded as `<member>` or `<channel>`. `import.ts` writes
 `fixtures/<fixture>@<probe>.behaviour.json`, maintainer-owned like the payload recordings, and the
 last Actions Preview payload the probe produced to `<fixture>@<probe>.actions.json`.
-`@submit-errors` records its behavior the same way: the focus after the press, and whether a
-`view_submission` went through.
+`@submit-errors` records only the state after the press, including focus and whether a
+`view_submission` went through. Replay compares that observation with our state after the click.
 
 With the playground running, `bun tools/visual/src/probes.ts [prefix...] [--check]` replays every
 recording on our rendering with Playwright's real pointer and keyboard, observes it with the same
