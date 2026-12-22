@@ -1,0 +1,34 @@
+import { LEGACY_ALIASES } from "./aliases";
+import { EMOJI } from "./data.generated";
+
+/** The standard emoji by name, and which of them come in skin tones. */
+export interface EmojiTable {
+  /** Name (aliases like "+1" too) to lowercase codepoints, e.g. "1f44d". */
+  names: Map<string, string>;
+  /** The codepoints of the emoji that have a variant for every skin tone. */
+  toned: Set<string>;
+}
+
+/** Reads the generated table: a line per emoji, `<codepoints>[*] <name> [<name>...]`, `*` for skin tones. */
+export function unpackEmoji(packed: string): EmojiTable {
+  const names = new Map<string, string>();
+  const toned = new Set<string>();
+  for (const line of packed.split("\n")) {
+    const [code, ...own] = line.split(" ") as [string, ...string[]];
+    const unified = code.replace("*", "");
+    if (unified !== code) toned.add(unified);
+    for (const name of own) names.set(name, unified);
+  }
+  return { names, toned };
+}
+
+let table: EmojiTable | undefined;
+
+/** The emoji table, unpacked the first time an emoji is looked up, so importing it costs nothing. */
+export function emojiTable(): EmojiTable {
+  if (!table) {
+    table = unpackEmoji(EMOJI);
+    for (const [name, unified] of Object.entries(LEGACY_ALIASES)) table.names.set(name, unified);
+  }
+  return table;
+}
