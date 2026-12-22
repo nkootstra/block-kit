@@ -62,7 +62,12 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
     <div className={`sbk-input${error ? " sbk-input--error" : ""}`}>
       <div className="sbk-input__label" id={labelId}>
         <Text text={block.label} />
-        {showOptional && <span className="sbk-input__optional"> (optional)</span>}
+        {showOptional && (
+          <span className="sbk-input__optional">
+            <span className="sbk-input__optional-space"> </span>
+            (optional)
+          </span>
+        )}
       </div>
       <div className="sbk-input__element">
         <InputBlockContext.Provider value={true}>

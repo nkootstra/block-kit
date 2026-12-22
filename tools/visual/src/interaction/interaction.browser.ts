@@ -5683,6 +5683,56 @@ describe.each(engines)("%s", (engine) => {
     });
   });
 
+  // Slack's `c-label__optional_tag` follows the label's last letter after a 4px margin, with no space
+  // (extra/modal/optional-inputs). Ours keeps a space for screen readers that takes no room.
+  describe("optional label", () => {
+    const open = (label: string) =>
+      harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          blocks: [
+            {
+              type: "input",
+              optional: true,
+              label: plain(label),
+              element: { type: "plain_text_input", action_id: "e" },
+            },
+          ],
+        },
+      });
+    /** Where the label's own text ends and the drawn "(optional)" starts. */
+    const drawn = (page: Page) =>
+      page.locator(".sbk-input__label").evaluate((el) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const boxes: Record<string, DOMRect> = {};
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const rects = range.getClientRects();
+          const last = rects[rects.length - 1];
+          if (last && node.textContent!.trim()) boxes[node.textContent!] = last;
+        }
+        const tag = boxes["(optional)"]!;
+        const text = Object.entries(boxes).find(([key]) => key !== "(optional)")![1];
+        return { gap: tag.left - text.right, sameLine: Math.abs(tag.top - text.top) < 1 };
+      });
+
+    it("starts 4px after the label", async () => {
+      const page = await open("External");
+      const { gap, sameLine } = await drawn(page);
+      expect(sameLine).toBe(true);
+      expect(Math.abs(gap - 4)).toBeLessThan(0.1);
+    });
+
+    it("names the field with the words apart", async () => {
+      const page = await open("External");
+      expect(
+        await page.getByRole("textbox", { name: "External (optional)", exact: true }).count(),
+      ).toBe(1);
+    });
+  });
+
   // Measured in the references captured in Block Kit Builder on 13 December 2026.
   describe("input field metrics", () => {
     const metrics = (page: Page, selector: string) =>
