@@ -47,9 +47,12 @@
   line-height: 22.5px;
 }
 
+/* As tall as the field, like Slack's: at its own 22.5px, the input would sit on a quarter pixel and
+   its placeholder a pixel high. */
 .sbk-datetimepicker__input {
   flex: 1;
   min-width: 0;
+  height: 100%;
   padding: 0;
   font: inherit;
   color: var(--sbk-text-body);

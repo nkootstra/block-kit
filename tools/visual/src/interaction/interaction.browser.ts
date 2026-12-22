@@ -7812,6 +7812,23 @@ describe.each(engines)("%s", (engine) => {
       expect(texts).toEqual(["Select a date", "Time"]);
     });
 
+    // extra/fidelity/datetimepicker/empty: Slack's time input is as tall as its field. Shorter and
+    // centered, it starts on a quarter pixel and draws "Time" a pixel too high.
+    it("fills the time field with its input, so the placeholder sits on whole pixels", async () => {
+      const page = await harness.open(picker());
+      const input = await page.locator(`${TIME} input`).evaluate((el) => {
+        const field = el.parentElement!;
+        const { paddingTop, paddingBottom } = getComputedStyle(field);
+        const f = field.getBoundingClientRect();
+        const i = el.getBoundingClientRect();
+        return {
+          above: i.top - f.top - field.clientTop - parseFloat(paddingTop),
+          below: f.bottom - i.bottom - field.clientTop - parseFloat(paddingBottom),
+        };
+      });
+      expect(input).toEqual({ above: 0, below: 0 });
+    });
+
     it("opens the datepicker's 348 x 372 calendar from the date field, with no Apply", async () => {
       // A datetimepicker can't be a section accessory, so give the field room on its left for a
       // calendar aligned to its right edge; otherwise it would shift inside the window.
