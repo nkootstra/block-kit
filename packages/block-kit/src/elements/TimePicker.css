@@ -21,15 +21,9 @@
   cursor: pointer;
 }
 
-/* The same `c-select_button` pressed fill and chevron hover as Select.css. */
+/* The same `c-select_button` pressed fill as Select.css. */
 .sbk-timepicker__control:active {
   background-color: var(--sbk-surface-sec);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sbk-timepicker__control:hover .sbk-timepicker__chevron {
-    color: var(--sbk-text);
-  }
 }
 
 .sbk-timepicker__icon {
@@ -98,10 +92,6 @@
   opacity: 1;
 }
 
-.sbk-timepicker__chevron {
-  color: var(--sbk-text);
-}
-
 .sbk-timepicker__icon {
   flex: 0 0 auto;
   width: 13px;
@@ -126,7 +116,7 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  color: var(--sbk-badge-text);
+  color: var(--sbk-text);
 }
 
 .sbk-timepicker__menu {

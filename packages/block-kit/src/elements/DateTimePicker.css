@@ -108,7 +108,7 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  color: var(--sbk-badge-text);
+  color: var(--sbk-text);
 }
 
 .sbk-datetimepicker__timezone {
