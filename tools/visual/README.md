@@ -1008,7 +1008,9 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
 
 `src/render/` renders fixtures with a build of the library and compares two builds, so a pull
 request shows how it changes what users see. Unlike `compare`, it needs no playground: it bundles
-the library's source into a blank Chromium page.
+the library's source into a page it serves to its own Chromium. That page loads anew for every
+render, so nothing a fixture leaves behind (focus, an open menu, a timer, the theme) reaches the
+next one, and in the same browser tab, where Chromium keeps the 10 MB script compiled.
 
 ```bash
 git worktree add --detach ../block-kit-main origin/main

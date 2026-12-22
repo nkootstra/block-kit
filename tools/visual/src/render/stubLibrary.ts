@@ -7,6 +7,7 @@ import { join } from "node:path";
  * whose `<Message>` runs `draw`, the body of a function component given `blocks` and React's
  * `createElement` as `h`. It draws exactly what a test needs, such as a box of a known size, and
  * can leave behind what a payload can't make the real library leave (an open popover, a timer).
+ * `kept` is a variable of its module, for a value that outlives a render.
  */
 export async function stubLibrary(draw: string): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "stub-library-"));
@@ -15,7 +16,7 @@ export async function stubLibrary(draw: string): Promise<string> {
   await writeFile(
     join(root, "src/index.ts"),
     `import { createElement as h, useEffect } from "react";
-let drawn = 0;
+let kept;
 export const BlockKitProvider = ({ children }) => children;
 export const View = () => null;
 export function Message({ blocks }) {${draw}}

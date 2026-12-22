@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import type { BunPlugin } from "bun";
-import { type Browser, type BrowserContext, chromium } from "playwright";
+import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
 import { inlineFonts } from "./fonts";
-import { readPayload } from "./payload";
+import { type Payload, readPayload } from "./payload";
 import { loadImage } from "../samples";
 import { imageSize, placeholderSvg } from "./placeholder";
 
@@ -18,7 +18,12 @@ export interface Renderer {
 /**
  * Renders payloads with the library in `libRoot` (a `packages/block-kit` directory, of this
  * checkout or another one), bundled from its source. The page is built once per renderer: the
- * library, React and the fonts in one script and one stylesheet, so a render needs no server.
+ * library, React and the fonts in one script and one stylesheet, served to its browser alone.
+ *
+ * A browser page draws one payload after another, each in a new document: nothing the library left
+ * in the last one (a style, a timer, focus, a cache of its own) can reach the next. Loading the
+ * document again by its URL is what makes that cheap. Chromium keeps the 10 MB script compiled for
+ * as long as the page is open; in a new page, compiling it took most of a render.
  */
 export async function createRenderer(
   libRoot: string,
@@ -36,64 +41,89 @@ export async function createRenderer(
     bundle(join(import.meta.dir, "page.tsx"), libRoot),
     bundle(join(import.meta.dir, "page.css"), libRoot).then(inlineFonts),
   ]);
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    routes: {
+      "/": asset(
+        "text/html",
+        '<!doctype html><link rel="stylesheet" href="/page.css"><div id="root"></div><script src="/page.js"></script>',
+      ),
+      "/page.css": asset("text/css", style),
+      "/page.js": asset("text/javascript", script),
+    },
+  });
   const browser = await chromium.launch();
+  const idle: Page[] = [];
   return {
-    render: (json, theme) =>
-      render(browser, script, style, json, theme, systemColorScheme, themeVia),
-    close: () => browser.close(),
+    async render(json, theme) {
+      const payload = readPayload(json);
+      if (!payload.ok) throw new Error(payload.error);
+      const page = idle.pop() ?? (await openPage(browser, server.url, systemColorScheme));
+      try {
+        const png = await render(page, server.url, payload, theme, themeVia);
+        idle.push(page);
+        return png;
+      } catch (err) {
+        // The page may be what failed, so the next render opens another.
+        await page.context().close();
+        throw err;
+      }
+    },
+    async close() {
+      await browser.close();
+      await server.stop(true);
+    },
   };
 }
 
-async function render(
-  browser: Browser,
-  script: string,
-  style: string,
-  json: string,
-  theme: Theme,
-  systemColorScheme: Theme,
-  themeVia: ThemeVia,
-): Promise<Buffer> {
-  const payload = readPayload(json);
-  if (!payload.ok) throw new Error(payload.error);
+const asset = (type: string, body: string) =>
+  new Response(body, { headers: { "content-type": `${type}; charset=utf-8` } });
+
+async function openPage(browser: Browser, origin: URL, colorScheme: Theme): Promise<Page> {
   const context = await browser.newContext({
     viewport: { width: 1200, height: 900 },
     deviceScaleFactor: 1,
     // The theme comes from the provider's `theme` prop, whatever the system prefers.
-    colorScheme: systemColorScheme,
+    colorScheme,
     locale: "en-US",
     timezoneId: "UTC",
   });
-  await context.route(/^https?:/, serveFromCache);
-  try {
-    const page = await context.newPage();
-    await page.setContent(`<!doctype html><style>${style}</style><div id="root"></div>`);
-    await page.addScriptTag({ content: script });
-    await page.evaluate(([p, t, via]) => window.renderBlockKit(p, t, via), [
-      payload,
-      theme,
-      themeVia,
-    ] as const);
-    const failedFonts = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return [...document.fonts].filter((f) => f.status === "error").map((f) => f.family);
-    });
-    if (failedFonts.length) throw new Error(`Fonts failed to load: ${failedFonts.join(", ")}`);
-    await page.evaluate(async () => {
-      await Promise.all(
-        [...document.images].map((img) =>
-          img.complete ? null : new Promise((r) => img.addEventListener("load", r, { once: true })),
-        ),
-      );
-    });
-    return await page.locator("#sbk-render > *").first().screenshot({ animations: "disabled" });
-  } finally {
-    await context.close();
-  }
+  await context.route((url) => url.origin !== origin.origin, serveFromCache);
+  return context.newPage();
 }
 
-type Response = { status: number; body: string | Buffer; contentType: string };
+async function render(
+  page: Page,
+  url: URL,
+  payload: Extract<Payload, { ok: true }>,
+  theme: Theme,
+  themeVia: ThemeVia,
+): Promise<Buffer> {
+  await page.goto(url.href);
+  await page.evaluate(([p, t, via]) => window.renderBlockKit(p, t, via), [
+    payload,
+    theme,
+    themeVia,
+  ] as const);
+  const failedFonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.status === "error").map((f) => f.family);
+  });
+  if (failedFonts.length) throw new Error(`Fonts failed to load: ${failedFonts.join(", ")}`);
+  await page.evaluate(async () => {
+    await Promise.all(
+      [...document.images].map((img) =>
+        img.complete ? null : new Promise((r) => img.addEventListener("load", r, { once: true })),
+      ),
+    );
+  });
+  return page.locator("#sbk-render > *").first().screenshot({ animations: "disabled" });
+}
 
-const NOT_FOUND: Response = { status: 404, body: "", contentType: "text/plain" };
+type Answer = { status: number; body: string | Buffer; contentType: string };
+
+const NOT_FOUND: Answer = { status: 404, body: "", contentType: "text/plain" };
 
 /**
  * Emoji images: the library builds these URLs itself from a fixed, version-pinned set
@@ -110,7 +140,7 @@ const EMOJI =
  * loaded once per process, so every renderer gets the same answer. Anything else, and
  * an image whose size is unknown, is a 404.
  */
-const responses = new Map<string, Promise<Response>>();
+const responses = new Map<string, Promise<Answer>>();
 
 const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => {
   if (route.request().resourceType() !== "image") return route.fulfill(NOT_FOUND);
@@ -118,7 +148,7 @@ const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => 
   let response = responses.get(url);
   if (!response) {
     response = loadImage(url)
-      .then((image): Response => {
+      .then((image): Answer => {
         if (!image) return NOT_FOUND;
         const bytes = image.body;
         if (EMOJI.test(url))
