@@ -449,8 +449,11 @@
   padding: 0 4px 0 0;
 }
 
+/* Firefox and WebKit size the chip from an empty flex item's width, not its basis: without a photo
+   the remove button landed on the name. */
 .sbk-select__chip-avatar {
   flex: 0 0 26px;
+  width: 26px;
   height: 26px;
   margin-right: 6px;
   overflow: hidden;
@@ -480,7 +483,7 @@
   align-items: center;
 }
 
-/* Firefox and WebKit size the chip from an empty flex item's width, not its basis. */
+/* The width is for Firefox and WebKit, as the avatar's above. */
 .sbk-select__chip-skeleton-avatar {
   flex: 0 0 20px;
   width: 20px;
