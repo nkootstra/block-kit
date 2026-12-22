@@ -76,6 +76,26 @@ describe("<DataVisualization>", () => {
     expect(screen.getByText("Messages")).toBeTruthy();
   });
 
+  // extra/fidelity/data-visualization/mixed: Slack's SVG holds every area, then every line. An area
+  // painted after a line washes the line out where they overlap.
+  it("paints every area of an area chart below all of its lines", () => {
+    const series = (name: string, values: number[]) => ({
+      name,
+      data: values.map((value, i) => ({ label: `Day ${i + 1}`, value })),
+    });
+    const block = {
+      type: "data_visualization",
+      chart: { type: "area", series: [series("Desktop", [10, 40]), series("Mobile", [30, 20])] },
+    };
+    const { container } = render(
+      <DataVisualization block={asDataVizBlock(block)} blockId="b1" index={0} />,
+    );
+    const painted = [...container.querySelectorAll(".sbk-dataviz__body svg path")].map((path) =>
+      path.getAttribute("fill") === "none" ? "line" : "area",
+    );
+    expect(painted).toEqual(["area", "area", "line", "line"]);
+  });
+
   it("ends a line chart's plot 3px plus half its last label short of the edge", () => {
     // Slack (ECharts) keeps the last category label 3px inside the chart: "Fri", 14.6444px wide in
     // 13px Lato, puts the last point at 406 - 3 - 7.3222 (extra/charts/area-twelve-series).
