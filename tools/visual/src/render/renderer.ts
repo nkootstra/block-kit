@@ -2,6 +2,7 @@ import { join } from "node:path";
 import type { BunPlugin } from "bun";
 import { type Browser, chromium, type Page } from "playwright";
 import { inlineFonts } from "./fonts";
+import { loadPage, servePage } from "./pageServer";
 import { type Payload, readPayload } from "./payload";
 import { loadImage } from "../samples";
 import { imageSize, placeholderSvg } from "./placeholder";
@@ -41,18 +42,7 @@ export async function createRenderer(
     bundle(join(import.meta.dir, "page.tsx"), libRoot),
     bundle(join(import.meta.dir, "page.css"), libRoot).then(inlineFonts),
   ]);
-  const server = Bun.serve({
-    hostname: "127.0.0.1",
-    port: 0,
-    routes: {
-      "/": asset(
-        "text/html",
-        '<!doctype html><link rel="stylesheet" href="/page.css"><div id="root"></div><script src="/page.js"></script>',
-      ),
-      "/page.css": asset("text/css", style),
-      "/page.js": asset("text/javascript", script),
-    },
-  });
+  const server = servePage(script, style);
   const browser = await chromium.launch();
   const idle: Page[] = [];
   return {
@@ -72,15 +62,10 @@ export async function createRenderer(
     },
     async close() {
       await browser.close();
-      await server.stop(true);
+      await server.stop();
     },
   };
 }
-
-const asset = (type: string, body: string) =>
-  new Response(body, {
-    headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "max-age=86400" },
-  });
 
 async function openPage(browser: Browser, origin: URL, colorScheme: Theme): Promise<Page> {
   const context = await browser.newContext({
@@ -130,7 +115,7 @@ async function render(
   theme: Theme,
   themeVia: ThemeVia,
 ): Promise<Buffer> {
-  await page.goto(url.href);
+  await loadPage(page, url);
   await page.evaluate(([p, t, via]) => window.renderBlockKit(p, t, via), [
     payload,
     theme,

@@ -15,6 +15,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { Glob } from "bun";
 import { diffPngs } from "./diff";
+import { PageLoadError } from "./pageServer";
 import { createRenderer, type Theme } from "./renderer";
 import { option, positional } from "../args";
 import { FIXTURES, PACKAGE, ROOT } from "../paths";
@@ -48,6 +49,8 @@ export async function renderDiff(options: {
         try {
           pngs = await Promise.all([before.render(json, theme), after.render(json, theme)]);
         } catch (err) {
+          // Not this fixture's fault, and nothing the page drew can be trusted: fail the run.
+          if (err instanceof PageLoadError) throw err;
           manifest.failed.push({
             fixture,
             theme,

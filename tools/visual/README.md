@@ -1010,7 +1010,9 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
 request shows how it changes what users see. Unlike `compare`, it needs no playground: it bundles
 the library's source into a page it serves to its own Chromium. That page loads anew for every
 render, so nothing a fixture leaves behind (focus, an open menu, a timer, the theme) reaches the
-next one, and in the same browser tab, where Chromium keeps the 10 MB script compiled.
+next one, and in the same browser tab, where Chromium keeps the 10 MB script compiled. If that page
+ever gets its script or stylesheet damaged, the run fails rather than report changes that aren't
+there.
 
 ```bash
 git worktree add --detach ../block-kit-main origin/main
