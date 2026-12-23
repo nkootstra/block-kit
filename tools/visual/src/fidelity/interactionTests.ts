@@ -439,6 +439,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       widths: ["mobile"],
     },
   ],
+  "carousel arrows": [
+    {
+      components: ["carousel"],
+      states: ["default", "focus-visible"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "container spacing": [
     { components: ["container"], states: ["default"], facts: ["styles"], widths: ["desktop"] },
   ],

@@ -15,9 +15,13 @@
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
-  border: 1px solid rgba(94, 93, 96, 0.45);
+  border: 1px solid var(--sbk-button-border);
   border-radius: 9999px;
-  color: rgb(69, 68, 71);
+}
+
+/* The focus ring stands in for the border. */
+.sbk-carousel__arrow.sbk-icon-button:focus-visible {
+  border-color: transparent;
 }
 
 .sbk-carousel__arrow svg {
