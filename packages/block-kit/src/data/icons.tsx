@@ -104,10 +104,13 @@ export function PageCaretIcon({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-/** A chevron pointing down, shown on a sortable column header while it's hovered or focused. */
-export function SortCaretIcon() {
+/**
+ * A chevron pointing down: on a sortable column header while it's hovered or focused, and at 15px on
+ * a collapsible container.
+ */
+export function SortCaretIcon({ size }: { size?: number }) {
   return (
-    <StrokeGlyph width={1.54}>
+    <StrokeGlyph size={size} width={1.54}>
       <path d="M6.3 8.05L10 11.67L13.7 8.05" />
     </StrokeGlyph>
   );

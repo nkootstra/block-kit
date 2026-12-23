@@ -1,26 +1,12 @@
 import { useState } from "react";
 import { Collapse } from "../data/Collapse";
+import { SortCaretIcon } from "../data/icons";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import { Text, type TextObject } from "../Text";
 import type { BlockProps, Json } from "../types";
 import { Block } from "./Block";
 import { InContainerContext } from "./containerContext";
-
-function ChevronDown() {
-  return (
-    <svg viewBox="0 0 15 15" width="15" height="15" aria-hidden="true">
-      <path
-        d="M3 5.5l4.5 4.5 4.5-4.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 const WIDTHS = ["narrow", "standard", "wide", "full"];
 
@@ -66,7 +52,7 @@ export function Container({ block }: BlockProps) {
         <span
           className={`sbk-container__chevron${collapsed ? " sbk-container__chevron--collapsed" : ""}`}
         >
-          <ChevronDown />
+          <SortCaretIcon size={15} />
         </span>
       )}
     </div>
