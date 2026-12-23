@@ -353,6 +353,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .sbk-chart-table__close:hover {
+    color: var(--sbk-text);
     background: var(--sbk-icon-button-hover-bg);
   }
 }
