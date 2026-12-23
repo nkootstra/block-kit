@@ -36,11 +36,15 @@ export function DataTableBodyCell({
   const [overflows, setOverflows] = useState(false);
   const [open, setOpen] = useState(false);
 
-  // The clamp hides the lines past the first, and a word too long for the cell breaks onto them.
+  // The clamp hides the lines past the first, and a word too long for the cell breaks onto them. A
+  // mention doesn't break: it runs past the cell's side instead.
   useClientLayoutEffect(() => {
     const text = textRef.current;
     if (!text) return;
-    const measure = () => setOverflows(text.scrollHeight > text.clientHeight + 1);
+    const measure = () =>
+      setOverflows(
+        text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1,
+      );
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
