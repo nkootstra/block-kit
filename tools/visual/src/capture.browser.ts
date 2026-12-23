@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
+import { readPayloads } from "./lock";
 
 const CAPTURE = await Bun.file(join(import.meta.dir, "capture.js")).text();
 
@@ -149,6 +150,64 @@ const REAL_BUILDER = `<!doctype html><html><body>
         }, 50);
       },
     };
+    // \`window.strict\`: the Builder has its server check each payload (blocks.format), as measured
+    // on 23 December 2026. The URL takes the payload first; then the alert of an earlier payload goes
+    // and the preview on show is marked as loading; the answer replaces the preview, or puts the old
+    // one back, drawn again with other markup, under an alert with what is wrong. When the server
+    // itself fails, the Builder asks twice more and puts the old preview back without a word; that it
+    // does the same when no answer can be read is assumed. The text it already has isn't checked again.
+    const lax = cm.CodeMirror.setValue;
+    cm.CodeMirror.setValue = function (v) {
+      if (!window.strict) return lax.call(this, v);
+      if (v === this.value) return;
+      this.value = v;
+      const payload = JSON.parse(v);
+      const preview = document.querySelector("#stage > div");
+      const list = () => preview.querySelector(".p-sui-bkb_previews-blocks");
+      clearTimeout(window.debounce);
+      const ask = (left) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", "https://slack.test/api/blocks.format?_x_id=1");
+        if (v.includes("times out")) request.timeout = 100;
+        if (v.includes("is aborted")) setTimeout(() => request.abort(), 50);
+        request.addEventListener("loadend", () => {
+          let answer = { ok: false };
+          try {
+            answer = JSON.parse(request.responseText);
+          } catch {}
+          const again = answer.error === "internal_error" && left > 0;
+          if (!again || window.unmarks)
+            for (const b of list().children) b.classList.remove("p-bkb_preview__block--is_loading");
+          if (again && window.unmarks) list().setAttribute("aria-label", "tried " + left);
+          if (again) return setTimeout(ask, 150, left - 1);
+          if (answer.ok)
+            list().innerHTML = payload.blocks
+              .filter((b) => b.type !== "ghost")
+              .map((b) => '<div class="p-bkb_preview__block"><div data-qa="bkb_block_name">' + JSON.stringify(b) + "</div>" + (b.type === "alert" ? '<div class="c-alert c-alert--level_error">Heads up</div>' : "") + "</div>")
+              .join("");
+          else for (const b of list().children) b.setAttribute("aria-label", "kept " + ++window.kept);
+          if (!answer.errors) return;
+          const alert = document.createElement("div");
+          alert.className = "c-alert c-alert--boxed c-alert--level_error";
+          alert.innerHTML = "There’s an issue with your JSON: " + answer.errors[0].message + ". (<a>line 7</a>)";
+          document.getElementById("stage").before(alert);
+        });
+        const body = new FormData();
+        body.append("token", "none");
+        body.append(window.field ?? (payload.type ? "view" : "message"), window.extra ? JSON.stringify({ ...payload, extra: 1 }) : v);
+        window.asked = (window.asked ?? 0) + 1;
+        request.send(body);
+      };
+      window.debounce = setTimeout(() => {
+        location.hash = encodeURIComponent(v);
+        setTimeout(() => {
+          document.querySelector(".c-alert--boxed.c-alert--level_error")?.remove();
+          for (const b of list().children) b.classList.add("p-bkb_preview__block--is_loading");
+          ask(2);
+        }, 40);
+      }, 50);
+    };
+    window.kept = 0;
     const theme = document.getElementById("theme");
     theme.addEventListener("click", () => {
       const toDark = theme.getAttribute("aria-label") === "Switch to dark mode";
@@ -206,28 +265,69 @@ const REAL_BUILDER = `<!doctype html><html><body>
   </script>
 </body></html>`;
 
-async function runReal(items: { name: string; payload: unknown }[], setup?: () => unknown) {
+/** The answers of Slack's blocks.format, as measured: what is wrong, or that the server failed. */
+const formatAnswer = (payload: string, asked: number) => {
+  if (payload.includes("fails once") && asked === 1) return { ok: false, error: "internal_error" };
+  if (payload.includes("workflow_button"))
+    return { ok: false, error: "invalid_blocks", errors: [{ message: "Invalid trigger url" }] };
+  if (payload.includes('"remote"')) return { ok: false, error: "internal_error" };
+  return { ok: true };
+};
+
+async function runReal(
+  items: { name: string; payload: unknown }[],
+  setup?: () => unknown,
+  settle = 100,
+  stage?: () => unknown,
+) {
   page = await browser.newPage();
+  const asked = new Map<string, number>();
+  await page.route("https://slack.test/**", async (route) => {
+    const payload = /name="(?:message|view|other)"\r\n\r\n([\s\S]*?)\r\n--/.exec(
+      route.request().postData() ?? "",
+    )![1]!;
+    asked.set(payload, (asked.get(payload) ?? 0) + 1);
+    const headers = { "access-control-allow-origin": "*" };
+    if (/slow|times out|is aborted/.test(payload)) await Bun.sleep(600);
+    if (payload.includes("is dropped")) return route.abort();
+    if (payload.includes("gets a 502"))
+      return route.fulfill({ status: 502, headers, body: "<html>Bad gateway</html>" });
+    if (payload.includes("gets a page")) return route.fulfill({ headers, body: "<html></html>" });
+    // The page may have given up on the request (its timeout, its abort).
+    await route
+      .fulfill({ headers, json: formatAnswer(payload, asked.get(payload)!) })
+      .catch(() => {});
+  });
   await page.setContent(REAL_BUILDER);
+  if (stage) await page.evaluate(stage);
   if (setup) await page.evaluate(setup);
   await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
-  return page.evaluate(async (list) => {
-    const w = window as unknown as {
-      capture: (o: unknown) => Promise<Record<string, string>>;
-      snap: unknown;
-      log: string[];
-    };
-    try {
-      const results = await w.capture({ items: list, snap: w.snap, settle: 100, viewport: false });
-      return { results, error: undefined, log: w.log.filter((l) => !l.startsWith("ignored")) };
-    } catch (e) {
-      return {
-        results: {} as Record<string, string>,
-        error: String(e),
-        log: w.log.filter((l) => !l.startsWith("ignored")),
+  return page.evaluate(
+    async ([list, settle]) => {
+      const w = window as unknown as {
+        capture: (o: unknown) => Promise<Record<string, string>>;
+        snap: unknown;
+        log: string[];
       };
-    }
-  }, items);
+      try {
+        const results = await w.capture({
+          items: list,
+          snap: w.snap,
+          settle,
+          patience: 1500,
+          viewport: false,
+        });
+        return { results, error: undefined, log: w.log.filter((l) => !l.startsWith("ignored")) };
+      } catch (e) {
+        return {
+          results: {} as Record<string, string>,
+          error: String(e),
+          log: w.log.filter((l) => !l.startsWith("ignored")),
+        };
+      }
+    },
+    [items, settle] as const,
+  );
 }
 
 /** A stand-in whose confirm dialog, like Slack's, ignores Escape and closes from its buttons. */
@@ -448,6 +548,305 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
     expect(Object.keys(results)).toHaveLength(2);
     expect(Date.now() - started).toBeLessThan(10_000);
+  });
+});
+
+describe("capture.js with a payload the Builder doesn't draw", () => {
+  // The weekly run of 22 December 2026 saved the preview the Builder keeps as the capture of
+  // `extra/fidelity/workflow-button/mixed` and three other fixtures.
+  const strict = () => {
+    (window as unknown as { strict: boolean }).strict = true;
+    document.querySelector("#stage > div")!.innerHTML =
+      '<div class="p-sui-bkb_previews-blocks"><div class="p-bkb_preview__block"><div data-qa="bkb_block_name">sample</div></div></div>';
+  };
+  const section = (text: string) => ({ blocks: [{ type: "section", text }] });
+  const rejected = {
+    blocks: [{ type: "actions", elements: [{ type: "workflow_button", action_id: "run" }] }],
+  };
+  const kept = () =>
+    page.evaluate(() =>
+      Object.keys(
+        (window as unknown as { sbkCaptureOutput: { references: object } }).sbkCaptureOutput
+          .references,
+      ),
+    );
+
+  it("stops with the Builder's message on a rejected payload and saves no preview", async () => {
+    const { error, log } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        { name: "extra/fidelity/workflow-button/mixed", payload: rejected },
+      ],
+      strict,
+    );
+    expect(error).toBe(
+      "Error: extra/fidelity/workflow-button/mixed: the Builder rejected the payload: Invalid trigger url. (line 7)",
+    );
+    expect(await kept()).toEqual(["extra/section/a"]);
+    expect(log.filter((l) => l.startsWith("snap"))).toHaveLength(1);
+  });
+
+  it("stops on a rejected payload that is the first one the page is given", async () => {
+    const { error } = await runReal(
+      [
+        {
+          name: "extra/fidelity/message-attachments/mixed",
+          payload: { blocks: [{ type: "section", text: "workflow_button" }] },
+        },
+      ],
+      strict,
+    );
+    expect(error).toMatch(/message-attachments\/mixed: the Builder rejected the payload: Invalid/);
+    expect(await kept()).toEqual([]);
+  });
+
+  it("captures a valid payload while the alert of a rejected one is still up", async () => {
+    const { error, results } = await runReal(
+      [{ name: "extra/section/a", payload: section("a") }],
+      async () => {
+        (window as unknown as { strict: boolean }).strict = true;
+        document.querySelector("#stage > div")!.innerHTML =
+          '<div class="p-sui-bkb_previews-blocks"><div class="p-bkb_preview__block"><div data-qa="bkb_block_name">sample</div></div></div>';
+        const editor = document.querySelector(".CodeMirror") as unknown as {
+          CodeMirror: { setValue(v: string): void };
+        };
+        editor.CodeMirror.setValue('{"blocks":[{"type":"workflow_button"}]}');
+        while (!document.querySelector(".c-alert--level_error"))
+          await new Promise((r) => setTimeout(r, 10));
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/a"]).toContain('"text":"a"');
+  });
+
+  it("doesn't capture the earlier preview while the Builder is still loading the payload", async () => {
+    const { error, results } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        { name: "extra/section/slow", payload: section("slow") },
+      ],
+      strict,
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/slow"]).toContain('"text":"slow"');
+  });
+
+  it("stops when Slack's server fails on the payload, which the Builder doesn't say", async () => {
+    const { error } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        {
+          name: "extra/file/remote-file.unverified",
+          payload: { blocks: [{ type: "file", external_id: "F0123456789", source: "remote" }] },
+        },
+      ],
+      strict,
+    );
+    expect(error).toBe(
+      "Error: extra/file/remote-file.unverified: Slack's server didn't check the payload: internal_error",
+    );
+    expect(await kept()).toEqual(["extra/section/a"]);
+  });
+
+  for (const [text, reason] of [
+    ["gets a 502", "HTTP 502"],
+    ["gets a page", "HTTP 200"],
+    ["is dropped", "no answer"],
+    ["times out", "no answer"],
+    ["is aborted", "no answer"],
+  ] as const)
+    it(`saves no preview when Slack's check ${text}`, async () => {
+      const { error } = await runReal(
+        [
+          { name: "extra/section/a", payload: section("a") },
+          { name: "extra/section/b", payload: section(text) },
+        ],
+        strict,
+      );
+      expect(error).toBe(
+        `Error: extra/section/b: Slack's server didn't check the payload: ${reason}`,
+      );
+      expect(await kept()).toEqual(["extra/section/a"]);
+    });
+
+  it("captures a payload whose check fails once and then passes", async () => {
+    const { error, results } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        { name: "extra/section/b", payload: section("fails once") },
+      ],
+      strict,
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/b"]).toContain('"text":"fails once"');
+  });
+
+  it("doesn't charge a failed check of an earlier payload to the next one", async () => {
+    // The Builder is still asking again about the earlier payload when the next one is drawn; a
+    // long settle keeps the capture open until its last failure is in.
+    const { error, results } = await runReal(
+      [{ name: "extra/section/a", payload: section("a") }],
+      async () => {
+        const w = window as unknown as { strict: boolean; asked?: number };
+        w.strict = true;
+        document.querySelector("#stage > div")!.innerHTML =
+          '<div class="p-sui-bkb_previews-blocks"><div class="p-bkb_preview__block"><div data-qa="bkb_block_name">sample</div></div></div>';
+        const editor = document.querySelector(".CodeMirror") as unknown as {
+          CodeMirror: { setValue(v: string): void };
+        };
+        editor.CodeMirror.setValue('{"blocks":[{"type":"file","source":"remote"}]}');
+        while (!w.asked) await new Promise((r) => setTimeout(r, 5));
+      },
+      1000,
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/a"]).toContain('"text":"a"');
+    expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(4);
+  });
+
+  it("has a payload checked that the page already holds, as after a reload", async () => {
+    const { error, results } = await runReal(
+      [{ name: "extra/section/a", payload: section("a") }],
+      () => {
+        (window as unknown as { strict: boolean }).strict = true;
+        document.querySelector("#stage > div")!.innerHTML =
+          '<div class="p-sui-bkb_previews-blocks"><div class="p-bkb_preview__block"><div data-qa="bkb_block_name">sample</div></div></div>';
+        const editor = document.querySelector(".CodeMirror") as unknown as {
+          CodeMirror: { value: string };
+        };
+        const held = JSON.stringify({ blocks: [{ type: "section", text: "a" }] }, null, 2);
+        editor.CodeMirror.value = held;
+        location.hash = encodeURIComponent(held);
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/a"]).toContain('"text":"a"');
+  });
+
+  it("captures the payload it uses as a neutral one elsewhere when the page already holds it", async () => {
+    const { error, results } = await runReal(
+      [{ name: "catalog/structure/divider", payload: { blocks: [{ type: "divider" }] } }],
+      () => {
+        (window as unknown as { strict: boolean }).strict = true;
+        document.querySelector("#stage > div")!.innerHTML =
+          '<div class="p-sui-bkb_previews-blocks"><div class="p-bkb_preview__block"><div data-qa="bkb_block_name">sample</div></div></div>';
+        const editor = document.querySelector(".CodeMirror") as unknown as {
+          CodeMirror: { value: string };
+        };
+        const held = JSON.stringify({ blocks: [{ type: "divider" }] }, null, 2);
+        editor.CodeMirror.value = held;
+        location.hash = encodeURIComponent(held);
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(results["catalog/structure/divider"]).toContain('"type":"divider"');
+  });
+
+  it("has no fixture with a neutral payload", async () => {
+    const source = /const NEUTRAL = (\{[\s\S]*?\n {2}\});/.exec(CAPTURE)![1]!;
+    const neutral = Object.values(new Function(`return ${source}`)() as Record<string, unknown>);
+    expect(neutral).toHaveLength(3);
+    const fixtures = [...(await readPayloads())];
+    expect(fixtures.length).toBeGreaterThan(300);
+    const equal = fixtures.filter(([, payload]) => neutral.some((n) => Bun.deepEquals(n, payload)));
+    expect(equal.map(([name]) => name)).toEqual([]);
+  });
+
+  for (const [what, setup] of [
+    ["in a form it can't read", () => Object.assign(window, { field: "other" })],
+    ["with something added", () => Object.assign(window, { extra: true })],
+  ] as const)
+    it(`saves no preview when the payload is posted ${what}`, async () => {
+      const { error } = await runReal(
+        [{ name: "extra/section/a", payload: section("a") }],
+        setup,
+        100,
+        strict,
+      );
+      expect(error).toBe(
+        "Error: extra/section/a: Slack's server didn't check the payload: it was asked about a payload capture.js didn't load",
+      );
+      expect(await kept()).toEqual([]);
+    });
+
+  for (const type of ["modal", "home"])
+    it(`reads the check of a ${type}, which is posted as a view`, async () => {
+      const view = (text: string) => ({ type, ...section(text) });
+      const { error } = await runReal(
+        [
+          { name: `extra/${type}/a`, payload: view("a") },
+          { name: `extra/${type}/b`, payload: view("gets a 502") },
+        ],
+        strict,
+      );
+      expect(error).toBe(
+        `Error: extra/${type}/b: Slack's server didn't check the payload: HTTP 502`,
+      );
+      expect(await kept()).toEqual([`extra/${type}/a`]);
+    });
+
+  it("saves no preview while a check is under way, also when nothing is marked as loading", async () => {
+    const { error, results } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        { name: "extra/section/b", payload: section("fails once, slow") },
+      ],
+      () => Object.assign(window, { unmarks: true }),
+      100,
+      strict,
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/b"]).toContain('"text":"fails once, slow"');
+  });
+
+  it("doesn't take an alert block in the preview for the Builder's alert", async () => {
+    const { error, results } = await runReal(
+      [
+        { name: "extra/modal/alert", payload: { blocks: [{ type: "alert", text: "Heads up" }] } },
+        { name: "extra/section/slow", payload: section("slow") },
+      ],
+      strict,
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/slow"]).toContain('"text":"slow"');
+  });
+
+  it("leaves the page's XMLHttpRequest as it was, also after a payload that stopped it", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/fidelity/workflow-button/mixed", payload: rejected }],
+      () => {
+        const w = window as unknown as { strict: boolean; native: unknown[] };
+        w.strict = true;
+        document.querySelector("#stage > div")!.innerHTML =
+          '<div class="p-sui-bkb_previews-blocks"></div>';
+        w.native = [XMLHttpRequest.prototype.open, XMLHttpRequest.prototype.send];
+      },
+    );
+    expect(error).toContain("the Builder rejected the payload");
+    expect(
+      await page.evaluate(() => {
+        const [open, send] = (window as unknown as { native: unknown[] }).native;
+        return [XMLHttpRequest.prototype.open === open, XMLHttpRequest.prototype.send === send];
+      }),
+    ).toEqual([true, true]);
+  });
+
+  it("stops on a payload the Builder accepts and draws none of the blocks of", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/ghost/default", payload: { blocks: [{ type: "ghost" }] } }],
+      strict,
+    );
+    expect(error).toBe("Error: extra/ghost/default: the Builder drew none of the payload's blocks");
+    expect(await kept()).toEqual([]);
+  });
+
+  it("captures a payload without blocks, which is meant to be empty", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/modal/empty", payload: { blocks: [] } }],
+      strict,
+    );
+    expect(error).toBeUndefined();
+    expect(await kept()).toEqual(["extra/modal/empty"]);
   });
 });
 
