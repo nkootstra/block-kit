@@ -25,20 +25,19 @@ async function pointerFocus(page: Page, selector: string) {
 }
 
 /**
- * Where the checkmark paints in a checked box at rest at 2x: [left, top, right, bottom] in device
- * pixels, inclusive. Measured with the 1px border (Slack's checkmark sits 5px from the box's left
- * edge and 2px from its top), the same in Chromium, Firefox and WebKit.
+ * Where the checkmark paints in a checked box at rest: [left, top, right, bottom] in pixels,
+ * inclusive. Slack's covers the same ones (extra/fidelity/checkboxes/many-items).
  */
-const CHECKMARK_2X: [number, number, number, number] = [6, 7, 21, 19];
+const CHECKMARK: [number, number, number, number] = [4, 5, 9, 10];
 
 async function checkmarkBounds(page: Page, selector: string): Promise<number[]> {
   const { PNG } = await import("pngjs");
   const png = PNG.sync.read(
     await page.locator(selector).first().screenshot({ animations: "disabled" }),
   );
-  // The page shows white through the box's rounded corners; they lie within 5 device pixels of
-  // the edge, which the check never reaches.
-  const inset = 5;
+  // The page shows white through the box's rounded corners; they lie within 3 pixels of the edge,
+  // which the check never reaches.
+  const inset = 3;
   let [left, top, right, bottom] = [png.width, png.height, -1, -1];
   for (let y = inset; y < png.height - inset; y++) {
     for (let x = inset; x < png.width - inset; x++) {
@@ -131,8 +130,8 @@ inEachEngine((engine, harness) => {
       await settle(page);
     }
 
-    // A point of solid fill below the checkmark, clear of the rounded corners' anti-aliasing.
-    const FILL: [number, number] = [6, 11];
+    // A point of solid fill beside the checkmark, clear of the rounded corners' anti-aliasing.
+    const FILL: [number, number] = [10, 11];
 
     it("paints a checked box Slack's blue at rest", async () => {
       const page = await harness.open(checkboxes);
@@ -156,15 +155,10 @@ inEachEngine((engine, harness) => {
       expectColor(await paintedAt(page, BOX, ...FILL), DARKENED);
     });
 
-    it("keeps the checkmark where it painted with a 1px border", async () => {
-      const page = await harness.open(checkboxes, { scale: 2 });
+    it("draws the checkmark over the pixels Slack's covers", async () => {
+      const page = await harness.open(checkboxes);
       await checked(page);
-      // Below Slack's 16.5px message header the box starts on a half pixel, and WebKit snaps the
-      // rotated check to a whole one: a device pixel lower than Chromium and Firefox paint it.
-      const [left, top, right, bottom] = CHECKMARK_2X;
-      expect(await checkmarkBounds(page, BOX)).toEqual(
-        engine === "webkit" ? [left, top + 1, right, bottom + 1] : CHECKMARK_2X,
-      );
+      expect(await checkmarkBounds(page, BOX)).toEqual(CHECKMARK);
     });
   });
 

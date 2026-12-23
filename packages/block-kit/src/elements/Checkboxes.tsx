@@ -56,6 +56,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
               checked={checked}
               onChange={() => toggle(option)}
             />
+            {checked && <CheckboxMark />}
             <span className="sbk-checkboxes__body">
               <span className="sbk-checkboxes__text">
                 <Text text={option.text} />
@@ -71,5 +72,27 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
       })}
       {dialog}
     </div>
+  );
+}
+
+/** The mark in a checked box. Our own drawing, tuned against Slack's pixels. */
+function CheckboxMark() {
+  return (
+    <svg
+      className="sbk-checkboxes__mark"
+      viewBox="0 0 14 14"
+      width="14"
+      height="14"
+      aria-hidden="true"
+    >
+      <path
+        d="M4 7.5L6 9.5L10 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

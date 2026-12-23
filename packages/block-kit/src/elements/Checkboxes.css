@@ -4,6 +4,7 @@
 }
 
 .sbk-checkboxes__option {
+  position: relative;
   display: flex;
   align-items: flex-start;
   /* Slack's option label (`c-label`): 8px below every option, the last one included, in every
@@ -19,7 +20,8 @@
   width: 14px;
   height: 14px;
   /* Slack's box: 3px from the top of the 22px row, flush left, 8px before the text. */
-  margin: 3px 8px 5px 0;
+  margin-block: 3px 5px;
+  margin-inline: 0 8px;
   border: 1.5px solid var(--sbk-button-border);
   border-radius: 4px;
   background: var(--sbk-bg);
@@ -92,18 +94,14 @@
   background-blend-mode: var(--sbk-blend-interaction);
 }
 
-.sbk-checkboxes__input:checked::after {
-  content: "";
+/* The mark lies over the checked box. It's an svg because engines put an svg on whole pixels, where
+   a shape of the box's own would blur whenever the box starts on half a pixel. */
+.sbk-checkboxes__mark {
   position: absolute;
-  /* Offsets start inside the 1.5px border, so the check paints 5px from the box's left edge and
-     2px from its top. */
-  left: 3.5px;
-  top: 0.5px;
-  width: 4px;
-  height: 8px;
-  border: solid var(--sbk-on-highlight);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  top: 3px;
+  inset-inline-start: 0;
+  color: var(--sbk-on-highlight);
+  pointer-events: none;
 }
 
 .sbk-checkboxes__body {
