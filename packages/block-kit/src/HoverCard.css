@@ -63,15 +63,15 @@
   gap: 8px;
 }
 
-/* `c-icon_button--size_small`: a 28px square with a 16px glyph. */
+/* `c-icon_button--size_small`: a 28px square with a 20px glyph (16px until 23 December 2026). */
 .sbk-link-card .sbk-link-card__action {
   width: 28px;
   height: 28px;
 }
 
 .sbk-link-card .sbk-link-card__action svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 /* `c-truncate--break_words`: a long URL breaks anywhere and stops after five lines. */
