@@ -158,7 +158,10 @@ export function useCombobox({
       if (open) setOpen(false);
       return;
     }
-    if (open && e.key === "Enter" && nav.active < 0 && query.trim()) {
+    // Typing highlights the first row, and with no rows left an effect takes that back: Enter right
+    // after a paste can come before it.
+    const noneHighlighted = nav.active < 0 || count === 0;
+    if (open && e.key === "Enter" && noneHighlighted && query.trim()) {
       e.preventDefault();
       onSubmitQuery?.(query.trim());
       return;

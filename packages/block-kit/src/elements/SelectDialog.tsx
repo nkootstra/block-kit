@@ -17,7 +17,7 @@ const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
  * until Confirm. Escape and the close button keep the picks (`onClose`); Cancel goes back to what
  * the dialog opened with (`onCancel`). Tab stays inside the dialog, and the field opens its list when it takes the focus. A users, conversations or channels select lists its `resolvers.directory` entries, and
  * `matches` says which of them the typed text finds. `addTyped` turns a typed id no entry matches
- * into a chip on Enter. `rowLabel` draws a person's or a channel's row, and `chipLabel` what a chip
+ * into a chip on Enter; while an entry matches, what's typed is a search and Enter adds nothing. `rowLabel` draws a person's or a channel's row, and `chipLabel` what a chip
  * holds before its remove button.
  */
 export function SelectDialog({
@@ -38,8 +38,8 @@ export function SelectDialog({
   placeholder: string;
   /** Whether the list shows an option for what's typed. */
   matches: (option: PlainTextOption, query: string) => boolean;
-  /** Turns a typed id into a chip on Enter when no listed option matches it. */
-  addTyped?: (typed: string) => PlainTextOption;
+  /** Turns a typed id into a chip on Enter when no listed option matches it; undefined if it's no id. */
+  addTyped?: (typed: string) => PlainTextOption | undefined;
   /** An option's row in the list, for a person or a channel; any other shows its text. */
   rowLabel?: (option: PlainTextOption) => ReactNode;
   /** What a chip holds before its remove button: a name, with a person's photo or a channel's icon. */
@@ -96,7 +96,10 @@ export function SelectDialog({
     },
     onSubmitQuery: addTyped
       ? (typed) => {
-          const option = addTyped(typed);
+          // A click on a match leaves the text typed and no row highlighted, as does an arrow key
+          // past the last one.
+          const option = rows.length === 0 ? addTyped(typed) : undefined;
+          if (!option) return;
           if (!chosen(option)) setDraft((current) => [...current, option]);
           setQuery("");
         }

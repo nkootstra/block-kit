@@ -435,6 +435,12 @@ a person gets a smaller avatar, and "(you)" when it's the signed-in user, and a 
 lock. Without a directory the list says
 "😕 Nothing could be found."
 
+Slack picks only the people and channels it lists. This library also takes a typed ID, for one your
+directory leaves out: when nothing in the list matches a Slack ID such as `U0123456789`, Enter picks
+it. The ID of someone your directory does list works too, whatever it looks like. A name that nothing
+matches stays in the field and picks nothing. Without a directory there are no names to find, so
+Enter picks whatever you typed as an ID.
+
 The directory usually comes from `users.list` and `conversations.list`, which need the bot token, so
 fetch it on your server and pass the entries to the browser as data: from a Server Component, or a
 route of your own. Never call them from the browser with a `WebClient`; see
@@ -684,18 +690,18 @@ content-sized outline button rather than the full-width dropdown a single-select
 
 Every select works with the keyboard as Slack's does, except where the table says otherwise.
 
-| Key                | Where                                                | What it does                                                                                                                        |
-| ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Typing             | A typed-into field                                   | Narrows the list to the matches                                                                                                     |
-| ArrowDown, ArrowUp | The list                                             | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it    |
-| Enter              | The list                                             | Picks the highlighted option. A multi-select's list stays open for the next pick, with nothing highlighted until the next arrow key |
-| Enter              | An `external_select` without an `onOptions` handler  | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                          |
-| Enter              | A directory select's dialog, with no row highlighted | Adds what you typed as an ID, standing in for Slack's search of the workspace                                                       |
-| Escape, Tab        | An open list                                         | Closes it and keeps what you typed, for the next time it opens                                                                      |
-| Tab                | Into a multi-select in an `input` block              | Opens its list                                                                                                                      |
-| Enter, Space       | A focused chip's "x"                                 | Removes the chip and fires the action                                                                                               |
-| Escape             | A section-accessory multi-select's dialog            | Closes it, keeping the picks without sending them                                                                                   |
-| Tab                | A section-accessory multi-select's dialog            | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button        |
+| Key                | Where                                               | What it does                                                                                                                        |
+| ------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Typing             | A typed-into field                                  | Narrows the list to the matches                                                                                                     |
+| ArrowDown, ArrowUp | The list                                            | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it    |
+| Enter              | The list                                            | Picks the highlighted option. A multi-select's list stays open for the next pick, with nothing highlighted until the next arrow key |
+| Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                          |
+| Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                     |
+| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens                                                                      |
+| Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                      |
+| Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                               |
+| Escape             | A section-accessory multi-select's dialog           | Closes it, keeping the picks without sending them                                                                                   |
+| Tab                | A section-accessory multi-select's dialog           | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button        |
 
 ## Interactivity
 

@@ -150,6 +150,13 @@ function matchesConversationFilter(
   return include.includes(kind);
 }
 
+/**
+ * A Slack user, channel or conversation ID, such as `U0123456789` or `USLACKBOT`: capitals and
+ * digits, with a digit or long enough not to be a name typed in capitals. `testing/drivers.ts`
+ * repeats it.
+ */
+const SLACK_ID = /^[UWCGD](?=.*\d|.{8})[A-Z0-9]+$/;
+
 /** Slack's default `min_query_length` for an `external_select`. */
 const DEFAULT_MIN_QUERY_LENGTH = 3;
 /** How long typing must pause before an `external_select` asks the app for options. */
@@ -209,12 +216,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   // The app's directory for a users/conversations/channels select (`resolvers.directory`), the rows
   // Slack lists from the workspace.
-  const entries: DirectoryEntry[] =
+  const listed =
     source === "users" || source === "conversations" || source === "channels"
-      ? (resolvers.directory?.(source) ?? []).filter(
-          (e) => source !== "conversations" || matchesConversationFilter(e, element.filter),
-        )
-      : [];
+      ? resolvers.directory?.(source)
+      : undefined;
+  const entries: DirectoryEntry[] = (listed ?? []).filter(
+    (e) => source !== "conversations" || matchesConversationFilter(e, element.filter),
+  );
   const entryById = new Map(entries.map((e) => [e.id, e]));
 
   const resolveLabel = (id: string): string => {
@@ -228,6 +236,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           : undefined;
     return resolver?.(id) ?? id;
   };
+
+  /**
+   * Whether typed text nothing in the list matches is taken as an ID. With a directory it may be a
+   * misspelled name, so it has to be a listed one or look like Slack's; without, there are no names
+   * to search for.
+   */
+  const isTypedId = (typed: string) => !listed || entryById.has(typed) || SLACK_ID.test(typed);
 
   /** Slack's own Builder preview can't resolve a fabricated id against the real directory, and
    * never shows the raw id: a channel becomes a "Private channel" pill, a user stays a loading
@@ -461,9 +476,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       }
     },
     // No live directory to search against: typing an id/value and pressing Enter selects it
-    // directly, our approximation for external/users/conversations/channels selects.
+    // directly, our approximation for external/users/conversations/channels selects. While the
+    // list has a match, what's typed is a search, though no row is highlighted (an arrow key went
+    // past the last one).
     onSubmitQuery: (typed) => {
-      if (showSearchOnly && !remote) selectItem({ id: typed, label: resolveLabel(typed) });
+      if (showSearchOnly && !remote && flatOptions.length === 0 && isTypedId(typed)) {
+        selectItem({ id: typed, label: resolveLabel(typed) });
+      }
     },
     listRef,
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
@@ -685,7 +704,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             }}
             addTyped={
               directory
-                ? (typed) => itemToOption({ id: typed, label: resolveLabel(typed) })
+                ? (typed) =>
+                    isTypedId(typed)
+                      ? itemToOption({ id: typed, label: resolveLabel(typed) })
+                      : undefined
                 : undefined
             }
             rowLabel={(option) => {

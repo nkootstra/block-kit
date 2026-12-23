@@ -371,6 +371,68 @@ inEachEngine((_engine, harness) => {
       expect(await after()).toEqual({ chips: 1, lists: 0, focus: "Cancel" });
     });
 
+    // No recording shows Slack taking what's typed as an ID: Enter and Tab pick a listed match. So
+    // text that has a match, or that isn't an ID, stays a search, however the highlight went away.
+    for (const [type, id, name] of [
+      ["users", "U01", "grace"],
+      ["conversations", "C01", "growth"],
+      ["channels", "C01", "growth"],
+    ] as const) {
+      const mount = (element: object, accessory: boolean): Mount => ({
+        directory: [{ type: type === "users" ? "user" : "channel", id, name }],
+        blocks: [
+          accessory
+            ? { type: "section", text: plain("Pick"), accessory: element }
+            : { type: "actions", elements: [element] },
+        ],
+      });
+      const element = { type: `multi_${type}_select`, action_id: "m", placeholder: plain("Pick") };
+      const names = async (page: Page, chip: string) =>
+        (await page.locator(chip).allInnerTexts()).map((text) => text.trim());
+
+      it(`adds only a typed ID, not a search, to a ${type} dialog`, async () => {
+        const page = await harness.open(mount(element, true));
+        const chips = () => names(page, ".sbk-select-dialog__field .sbk-select__chip");
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await page.click(".sbk-select-dialog__input");
+        await page.keyboard.type("gr");
+        for (const key of ["ArrowDown", "ArrowDown", "Enter"]) await page.keyboard.press(key);
+        expect(await chips()).toEqual([]);
+        await page.click(".sbk-select__option");
+        await page.keyboard.press("Enter");
+        expect(await chips()).toEqual([name]);
+        await page.keyboard.type("x");
+        await page.keyboard.press("Enter");
+        expect(await chips()).toEqual([name]);
+        await page.locator(".sbk-select-dialog__input").fill("U0123456789");
+        await page.keyboard.press("Enter");
+        expect(await chips()).toHaveLength(2);
+        await page.getByRole("button", { name: "Confirm" }).click();
+        expect(await page.locator(".sbk-section__accessory .sbk-select__control").innerText()).toBe(
+          "2 selected",
+        );
+      });
+
+      it(`adds only a typed ID, not a search, to a ${type} field`, async () => {
+        const page = await harness.open(mount(element, false));
+        const chips = () => names(page, ".sbk-select__chip");
+        const field = page.getByRole("combobox");
+        await field.click();
+        await page.keyboard.type("gr");
+        for (const key of ["ArrowDown", "ArrowDown", "Enter"]) await page.keyboard.press(key);
+        expect(await chips()).toEqual([]);
+        await page.click(".sbk-select__option");
+        await page.keyboard.press("Enter");
+        expect(await chips()).toEqual([name]);
+        await field.fill("grx");
+        await page.keyboard.press("Enter");
+        expect(await chips()).toEqual([name]);
+        await field.fill("U0123456789");
+        await page.keyboard.press("Enter");
+        expect(await chips()).toHaveLength(2);
+      });
+    }
+
     // Captured in Block Kit Builder (`@dialog` references): users and conversations multi-selects
     // open the same selection dialog, titled with their placeholder.
     for (const [type, title] of [

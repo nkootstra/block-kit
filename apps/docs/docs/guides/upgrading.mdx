@@ -10,6 +10,20 @@ The [changelog](/changelog) lists every change in a release. This page covers on
 can change how your app behaves, newest first, and what to do about each. While the package is on
 0.x, a minor release (0.5, 0.6) can contain breaking changes; a patch release doesn't.
 
+## 0.13
+
+### A users, conversations or channels select no longer sends what you search for
+
+With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
+an ID: a misspelled name, or "gr" after a click on its match. Enter now takes typed text only when
+nothing in the list matches it, and it is an ID the directory lists or looks like a Slack ID, such as
+`U0123456789`. Anything else stays in the field and sends nothing. Picking a row works as before,
+and without a directory Enter still takes whatever is typed.
+
+The [testing helpers](/guides/testing) follow: `select()` throws for a value the directory doesn't
+list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
+entry to the directory or use an ID such as `U0123456789`.
+
 ## 0.10
 
 ### Actions show a spinner while your app answers
