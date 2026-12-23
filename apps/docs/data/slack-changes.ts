@@ -49,18 +49,6 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
-    id: "2026-12-23-copy-icon-20px",
-    date: "2026-12-23",
-    area: "rich_text",
-    kind: "visual",
-    title: "The icons of a code block's copy button and the link card grow to 20px",
-    description:
-      "The copy button of a `rich_text_preformatted` and the copy and new tab buttons of the card over a hovered link hold 20px icons in the same 28px button.",
-    before: "16px icons",
-    after: "20px icons",
-    prs: [pr(748)],
-  },
-  {
     id: "2026-12-23-list-border-continuation",
     date: "2026-12-23",
     area: "rich_text",
@@ -93,6 +81,18 @@ export const slackChanges: SlackChange[] = [
     description:
       "The link of an `attachment_mention` is underlined like any other link, no longer only while it's hovered.",
     prs: [pr(713)],
+  },
+  {
+    id: "2026-12-23-copy-icon-20px",
+    date: "2026-12-23",
+    area: "rich_text",
+    kind: "visual",
+    title: "The icons of a code block's copy button and the link card grow to 20px",
+    description:
+      "The copy button of a `rich_text_preformatted` and the copy and new tab buttons of the card over a hovered link hold 20px icons in the same 28px button.",
+    before: "16px icons",
+    after: "20px icons",
+    prs: [pr(748)],
   },
   {
     id: "2026-12-19-media-caret-icon-button",
