@@ -8164,6 +8164,26 @@
     "reference": "9deb1d885d848f46d5a7478a975229780dbb3cda9d6f067fd504e2e29626d000",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/rich-text-rich-text-list/border-then-quote": {
+    "payload": "4392d2c8bc761acf75b91cc1106e353211d5c7af02602d64442c26a9b03bf7aa",
+    "reference": "f61df6b2d49a3efdecf15fe1b4bfa9b6a067c11110777d38746b17fce5391366",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/border-then-quote@dark": {
+    "payload": "4392d2c8bc761acf75b91cc1106e353211d5c7af02602d64442c26a9b03bf7aa",
+    "reference": "84648884b79ba9b399c401c8f0f4676071c6cad6a690fa3f81f34f3b8a3353a0",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/border-then-quote@mobile": {
+    "payload": "4392d2c8bc761acf75b91cc1106e353211d5c7af02602d64442c26a9b03bf7aa",
+    "reference": "3e14dae2dd2ae85fb6b3683c5823ebed97e4ede4f43fb2c7f963c91cb504e25e",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/border-then-quote@mobile+dark": {
+    "payload": "4392d2c8bc761acf75b91cc1106e353211d5c7af02602d64442c26a9b03bf7aa",
+    "reference": "624a88c8e9e5420ea64f81f578c1d803a28116a6517414edc5e1baab5e28236f",
+    "captured": "2026-12-23"
+  },
   "extra/fidelity/rich-text-rich-text-list/borders": {
     "payload": "02cc216282a81051a960d26dc2fbb5edff563e5e767d0c8b322c8226d975e8d7",
     "reference": "3327be3ad5a24adf4ee05d395ed0dc9d4e03d35c8d7750470628497b299e9b9e",
