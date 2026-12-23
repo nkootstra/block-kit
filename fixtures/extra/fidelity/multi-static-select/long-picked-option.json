@@ -1,0 +1,60 @@
+{
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "options",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Options"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "multi",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick some"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "AN OPTION WHOSE NAME GOES ON FOR MUCH LONGER THAN THE FIELD IT IS PICKED IN"
+            },
+            "value": "long"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Green"
+            },
+            "value": "green"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Blue"
+            },
+            "value": "blue"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "AN OPTION WHOSE NAME GOES ON FOR MUCH LONGER THAN THE FIELD IT IS PICKED IN"
+            },
+            "value": "long"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Green"
+            },
+            "value": "green"
+          }
+        ]
+      }
+    }
+  ]
+}

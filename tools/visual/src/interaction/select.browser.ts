@@ -1016,7 +1016,8 @@ inEachEngine((_engine, harness) => {
     });
 
     // Every picked token in the references records `max-width: calc(100% - 4px)` and one clamped line
-    // (`c-truncate--break_words`); none of them holds a name long enough to be cut off.
+    // (`c-truncate--break_words`). `extra/fidelity/multi-static-select/long-picked-option` and
+    // `long-picked-accessory@dialog` show a name cut off by them.
     describe("a name too long for the field", () => {
       const LONG = "Ada Lovelace of the Analytical Engine and the Department of Very Long Names";
       const people = [
@@ -1081,6 +1082,50 @@ inEachEngine((_engine, harness) => {
           });
         });
       }
+
+      // Slack's field keeps 28px free after its chips, in the dialog as in an input block, and draws
+      // the remove button in the name's color.
+      it("ends where Slack's does in the selection dialog, with its remove button in the name's color", async () => {
+        const page = await harness.open(
+          await fixture("extra/fidelity/multi-static-select/long-picked-accessory"),
+        );
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await settle(page);
+        const chip = await page.evaluate(() => {
+          const field = document.querySelector(".sbk-select-dialog__field")!;
+          const box = field.querySelector(".sbk-select__chip")!.getBoundingClientRect();
+          return {
+            left: box.left - field.getBoundingClientRect().left,
+            width: box.width,
+            remove: getComputedStyle(field.querySelector(".sbk-select__chip-remove")!).color,
+          };
+        });
+        expect(chip).toEqual({ left: 9, width: 430, remove: TEXT });
+      });
+
+      it("tints a chip's remove button under the pointer in the dialog as in the field", async () => {
+        const tint = async (example: string, chips: string) => {
+          const page = await harness.open(await fixture(example));
+          const remove = page.locator(`${chips} .sbk-select__chip-remove`).first();
+          if (chips.includes("dialog")) {
+            await page.click(".sbk-section__accessory .sbk-select__control");
+          }
+          await remove.hover();
+          await settle(page);
+          return remove.evaluate((el) => getComputedStyle(el).backgroundColor);
+        };
+        const inField = await tint(
+          "extra/fidelity/multi-static-select/long-picked-option",
+          ".sbk-select__chips",
+        );
+        expect(inField).not.toBe("rgba(0, 0, 0, 0)");
+        expect(
+          await tint(
+            "extra/fidelity/multi-static-select/long-picked-accessory",
+            ".sbk-select-dialog__field",
+          ),
+        ).toBe(inField);
+      });
 
       it("is cut off in the selection dialog", async () => {
         const page = await harness.open(
