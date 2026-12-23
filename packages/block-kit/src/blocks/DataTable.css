@@ -105,6 +105,8 @@
   height: 16px;
   padding: 0 4px;
   font: inherit;
+  /* Slack's own: the message's taller line would sit a pixel higher in these 16px. */
+  line-height: normal;
   color: inherit;
   background: transparent;
   border: none;

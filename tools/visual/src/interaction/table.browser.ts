@@ -510,6 +510,21 @@ inEachEngine((engine, harness) => {
       });
     });
 
+    // Slack's input doesn't take the message's line height (its captured style is `normal`): that
+    // line is taller than the 16px input, and centering it there puts the text a pixel higher.
+    it("sets the filter box's text on a line that fits its input", async () => {
+      const icon = await svgOf("search small");
+      const input = await icon.evaluate((svg) => {
+        const box = svg.closest(".sbk-data-table__filter")!;
+        const field = box.querySelector("input")!;
+        const { height, fontSize, lineHeight } = getComputedStyle(field);
+        return { height, fontSize, lineHeight, inherited: getComputedStyle(box).lineHeight };
+      });
+      expect(input).toMatchObject({ height: "16px", fontSize: "13px", lineHeight: "normal" });
+      // Otherwise there is nothing to keep out.
+      expect(input.inherited).not.toBe("normal");
+    });
+
     // Which shapes are filled rather than stroked, in order; an icon not listed is all strokes.
     const FILLED: Record<string, boolean[]> = {
       kebab: [true, true, true],
