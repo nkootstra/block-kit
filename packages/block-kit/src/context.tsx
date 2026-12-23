@@ -93,8 +93,8 @@ export interface Resolvers {
   /**
    * The people and channels a users, conversations or channels select lists when it opens, the way
    * Slack lists the workspace's members and channels, in the order to show them. The select filters
-   * them by what's typed. Without it the list stays empty, and typing an ID and pressing Enter picks
-   * it.
+   * them by what's typed; when none match, Enter picks a typed Slack ID (`U0123456789`). Without it
+   * the list stays empty, and Enter picks whatever is typed as an ID.
    */
   directory?: (source: "users" | "conversations" | "channels") => DirectoryEntry[] | undefined;
   /**

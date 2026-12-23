@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ViewLike } from "../index";
 import { readFileSync } from "node:fs";
 import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
-import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SUGGESTION_DELAY } from "./drivers";
+import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -279,6 +279,10 @@ describe("renderBlocks", () => {
     });
     await withDirectory.select("assignee", "U0000000002");
     expect(withDirectory.lastAction).toMatchObject({ selected_user: "U0000000002" });
+    // A name the directory doesn't list isn't an ID, so the select wouldn't take it.
+    await expect(withDirectory.select("assignee", "Alan Turing")).rejects.toThrow(
+      'No option "Alan Turing" in users_select "assignee". Its list shows "Ada Lovelace", "Grace Hopper".',
+    );
     withDirectory.unmount();
 
     const bare = renderBlocks(blocks);
@@ -1124,14 +1128,14 @@ describe("state, rerender and cleanup", () => {
   });
 });
 
+const source = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+
 /**
  * A numeric constant's value in a source file. Read from the source: exporting these would let the
  * build inline them, and change the main bundle's bytes.
  */
 function constant(file: string, name: string): number {
-  const match = new RegExp(`^const ${name} = (\\d+);$`, "m").exec(
-    readFileSync(new URL(file, import.meta.url), "utf8"),
-  );
+  const match = new RegExp(`^const ${name} = (\\d+);$`, "m").exec(source(file));
   expect(match, `${name} in ${file}`).not.toBeNull();
   return Number(match![1]);
 }
@@ -1140,6 +1144,7 @@ it("keeps the copied delays and limits equal to the renderer's", () => {
   const debounce = constant("../elements/Select.tsx", "SUGGESTION_DEBOUNCE_MS");
   expect(SUGGESTION_DELAY).toBeGreaterThan(debounce);
   expect(SUGGESTION_DELAY - debounce).toBeLessThanOrEqual(100);
+  expect(source("../elements/Select.tsx")).toContain(`const SLACK_ID = ${String(SLACK_ID)};`);
   expect(DEFAULT_MIN_QUERY_LENGTH).toBe(
     constant("../elements/Select.tsx", "DEFAULT_MIN_QUERY_LENGTH"),
   );

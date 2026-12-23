@@ -104,8 +104,9 @@ Every interaction resolves once the handlers it started have settled, with the p
 A few things behave the way they do in Slack:
 
 - `select` picks options by `value` or by their text. A users, conversations or channels select
-  takes an ID; with `resolvers.directory` it picks the row, without it the ID is typed and taken
-  with Enter. A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
+  takes an ID; with `resolvers.directory` it picks the row, and an ID the directory doesn't list, or
+  any without a directory, is typed and taken with Enter. A name the directory doesn't list throws.
+  A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
 - A multi-select that's a section accessory opens Slack's selection dialog: `select` picks every
   value in it and presses Confirm, so one action is sent.
 - An element with a `confirm` dialog gets it accepted. Pass `{ confirm: false }` to press its deny

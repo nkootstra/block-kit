@@ -456,6 +456,20 @@ describe("a multi_users_select section accessory's list", () => {
       enter: ["ada"],
     },
     {
+      state: "open, the match of what's typed just picked with a click",
+      reach: then(type("gr"), click(/grace/)),
+      before: ["grace"],
+      tab: { picked: ["grace"], stays: false },
+      enter: ["grace"],
+    },
+    {
+      state: "open, past the only match of what's typed",
+      reach: then(type("gr"), press("ArrowDown", "ArrowDown")),
+      before: [],
+      tab: { picked: [], stays: false },
+      enter: [],
+    },
+    {
       state: "just picked with Enter after typing",
       reach: then(type("ada"), press("Enter")),
       before: ["ada"],
