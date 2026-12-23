@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Bun's `expect(promise).rejects` and `.resolves` wait for the promise in a way its test timeout
@@ -36,4 +37,68 @@ describe("browser tests", () => {
     expect(all.length).toBeGreaterThan(0);
     expect(run.toSorted()).toEqual(all.toSorted());
   });
+
+  // A merge that resolves a conflict in the file these tests were split from can bring it back, and
+  // then they all run twice. Its tests belong in the file of their component.
+  it("don't include interaction.browser.ts, which was split by component", async () => {
+    const old = join(import.meta.dir, "interaction/interaction.browser.ts");
+    expect(await Bun.file(old).exists()).toBe(false);
+  });
+
+  it("have each interaction test once", async () => {
+    const names = await interactionTests();
+    expect(names.size).toBeGreaterThan(0);
+    const twice = [...names].filter(([, files]) => files.length > 1);
+    expect(twice.map(([name, files]) => `${name}: ${files.join(", ")}`)).toEqual([]);
+  });
 });
+
+/** The full name of every interaction test, with the files that hold it. Runs none of them. */
+async function interactionTests(): Promise<Map<string, string[]>> {
+  const dir = join(import.meta.dir, "interaction");
+  const files = [...new Bun.Glob("**/*.browser.ts").scanSync(dir)].toSorted();
+  const out = await mkdtemp(join(tmpdir(), "browser-tests-"));
+  try {
+    const report = join(out, "junit.xml");
+    // With a filter nothing matches, Bun loads the files and reports each test as skipped. The
+    // browsers only start for a test that runs.
+    const child = Bun.spawn(
+      [
+        process.execPath,
+        "test",
+        ...files.map((file) => `./${file}`),
+        "--test-name-pattern=^$",
+        "--reporter=junit",
+        `--reporter-outfile=${report}`,
+      ],
+      {
+        cwd: dir,
+        env: { ...process.env, SBK_ENGINES: "chromium" },
+        stdout: "pipe",
+        stderr: "pipe",
+      },
+    );
+    const [log] = await Promise.all([new Response(child.stderr).text(), child.exited]);
+    if (!(await Bun.file(report).exists())) throw new Error(`bun test wrote no report:\n${log}`);
+    const names = new Map<string, string[]>();
+    const cases = (await Bun.file(report).text()).matchAll(
+      /<testcase name="([^"]*)" classname="([^"]*)"[^>]* file="([^"]*)"/g,
+    );
+    for (const [, name, groups, file] of cases) {
+      // The report lists the groups from the inside out.
+      const full = [...groups!.split(" &gt; ").toReversed(), name!].map(unescapeXml).join(" > ");
+      names.set(full, [...(names.get(full) ?? []), file!]);
+    }
+    return names;
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+}
+
+const unescapeXml = (text: string) =>
+  text
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&apos;", "'")
+    .replaceAll("&amp;", "&");
