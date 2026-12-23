@@ -119,15 +119,17 @@
 
 .sbk-rich-list {
   margin: 0;
+  padding: 0;
   list-style-position: outside;
 }
 
-.sbk-rich-list--ordered {
-  padding: 0 0 0 11px;
+/* Only an outermost numbered list with a border pads 11px before its items
+   (extra/fidelity/rich-text-rich-text-list/nested, many-items). */
+.sbk-rich-text__quote--group > .sbk-rich-list--ordered {
+  padding-left: 11px;
 }
 
 .sbk-rich-list--bullet {
-  padding: 0;
   list-style: none;
 }
 
@@ -190,10 +192,6 @@
 /* A link in a preformatted block keeps the block's text colour, underlined (same fixture). */
 .sbk-rich-text__pre .sbk-link {
   color: inherit;
-}
-
-.sbk-rich-list--bordered {
-  margin-left: 0;
 }
 
 /* Slack's `tag-span` (extra/fidelity/rich-text-tag/default): an inline-flex pill 24px tall on a 22px

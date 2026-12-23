@@ -129,6 +129,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["styles"],
     },
   ],
+  "numbered lists": [
+    { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
+  ],
   links: [
     { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
     {
