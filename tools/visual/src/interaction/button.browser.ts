@@ -80,6 +80,30 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Slack's `c-icon_button--outline` (catalog/card-and-carousel/carousel, its @dark and its
+  // @focus-arrow-2 references). The first arrow is grayed at the first card, so the second is read.
+  describe("carousel arrows", () => {
+    for (const [theme, icon, border] of [
+      ["light", "rgb(69, 68, 71)", "rgba(94, 93, 96, 0.45)"],
+      ["dark", "rgb(185, 186, 189)", "rgba(121, 124, 129, 0.5)"],
+    ] as const) {
+      it(`draws the arrows in Slack's ${theme} colors, and the focus ring in place of the border`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/card-and-carousel/carousel")),
+          theme,
+        });
+        const next = '.sbk-carousel__arrow:not([aria-disabled="true"])';
+        const rest = await style(page, next);
+        expect([rest.color, rest.borderTopColor]).toEqual([icon, border]);
+        await tabTo(page, next);
+        await settle(page);
+        const focused = await style(page, next);
+        expect(focused.borderTopColor).toBe("rgba(0, 0, 0, 0)");
+        expect(focused.boxShadow).not.toBe("none");
+      });
+    }
+  });
+
   describe("transitions", () => {
     it("eases every button colour change on Slack's curve", async () => {
       const page = await harness.open({
