@@ -967,6 +967,106 @@ inEachEngine((_engine, harness) => {
         expect(await spaces(await harness.open(chips))).toEqual([4, 4]);
       });
     });
+
+    // Every picked token in the references records `max-width: calc(100% - 4px)` and one clamped line
+    // (`c-truncate--break_words`); none of them holds a name long enough to be cut off.
+    describe("a name too long for the field", () => {
+      const LONG = "Ada Lovelace of the Analytical Engine and the Department of Very Long Names";
+      const people = [
+        { type: "user", id: "U01", name: LONG },
+        { type: "channel", id: "C01", name: LONG.toLowerCase().replaceAll(" ", "-") },
+      ] as const;
+      const input = (element: object): Mount => ({
+        directory: [...people],
+        blocks: [{ type: "input", label: plain("Pick some"), element }],
+      });
+      const option = { text: plain(LONG), value: "a" };
+      const measure = (page: Page, field: string) =>
+        page.locator(".sbk-select__chip").evaluate((chip, selector) => {
+          const text = chip.querySelector(".sbk-select__chip-text")!;
+          const box = chip.getBoundingClientRect();
+          const remove = chip.querySelector(".sbk-select__chip-remove")!.getBoundingClientRect();
+          const around = chip.closest(selector)!.getBoundingClientRect();
+          return {
+            inside: box.right <= around.right && remove.right <= box.right,
+            fills:
+              Math.round((box.right - chip.parentElement!.getBoundingClientRect().left) * 10) / 10,
+            height: box.height,
+            remove: remove.width,
+            space: Math.round((remove.left - text.getBoundingClientRect().right) * 10) / 10,
+            ellipsis: getComputedStyle(text).webkitLineClamp,
+            whole: text.textContent,
+          };
+        }, field);
+
+      for (const [what, element, height, space, whole] of [
+        ["a person", { type: "multi_users_select", initial_users: ["U01"] }, 28, 8, LONG],
+        [
+          "a channel",
+          { type: "multi_channels_select", initial_channels: ["C01"] },
+          28,
+          4,
+          "ada-lovelace-of-the-analytical-engine-and-the-department-of-very-long-names",
+        ],
+        [
+          "an option",
+          { type: "multi_static_select", options: [option], initial_options: [option] },
+          29.5,
+          4,
+          LONG,
+        ],
+      ] as const) {
+        it(`is cut off inside the field, with its remove button in view, for ${what}`, async () => {
+          const page = await harness.open(input(element), {
+            viewport: { width: 420, height: 500 },
+          });
+          const parent = await page
+            .locator(".sbk-select__chips")
+            .evaluate((el) => el.getBoundingClientRect().width);
+          expect(await measure(page, ".sbk-select__control")).toEqual({
+            inside: true,
+            fills: Math.round(parent * 10) / 10,
+            height,
+            remove: 18,
+            space,
+            ellipsis: "1",
+            whole,
+          });
+        });
+      }
+
+      it("is cut off in the selection dialog", async () => {
+        const page = await harness.open(
+          {
+            blocks: [
+              {
+                type: "section",
+                text: plain("Pick"),
+                accessory: {
+                  type: "multi_static_select",
+                  options: [option],
+                  initial_options: [option],
+                },
+              },
+            ],
+          },
+          { viewport: { width: 420, height: 600 } },
+        );
+        await page
+          .locator(".sbk-select--multi button, .sbk-select--multi [role=button]")
+          .first()
+          .click();
+        await settle(page);
+        expect(await measure(page, ".sbk-select-dialog__field")).toMatchObject({
+          inside: true,
+          height: 29.5,
+          remove: 18,
+          space: 4,
+          ellipsis: "1",
+          whole: LONG,
+        });
+      });
+    });
   });
 
   // A touch screen has no pointer resting anywhere, but after a tap the engine keeps the tapped
