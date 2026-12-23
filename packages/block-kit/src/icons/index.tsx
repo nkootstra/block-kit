@@ -275,15 +275,17 @@ export function LinkGlyphIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * An arrow that comes down and points left, beside "Press 'enter' to submit". Our own drawing, tuned
+ * against Slack's.
+ */
 export function ReturnIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="12" height="12" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M4 8.5V10.5C4 11.6 4.9 12.5 6 12.5H15M15 12.5L11.5 9.5M15 12.5L11.5 15.5"
+        d="M18.1 5.9V14.55H0.55M4.8 9.95L0.55 14.55L4.8 19.15"
         stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeWidth="1.7"
       />
     </svg>
   );

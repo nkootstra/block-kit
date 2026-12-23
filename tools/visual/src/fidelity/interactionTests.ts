@@ -93,6 +93,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
         "feedback_buttons",
         "icon_button",
         "file_input",
+        "input",
         "multi_users_select",
         "markdown",
         "image",
