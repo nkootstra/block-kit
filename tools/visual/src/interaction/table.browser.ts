@@ -756,6 +756,19 @@ inEachEngine((engine, harness) => {
       ]);
     });
 
+    // extra/fidelity/data-table/mixed@mobile: a mention doesn't break, so one too wide for its cell
+    // runs past the side instead of onto a second line. Slack offers to expand that cell too.
+    it("offers Expand cell on a cell whose mention runs past its side", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/data-table/mixed"), {
+        viewport: { width: 400, height: 700 },
+      });
+      const expandable = await page
+        .locator(".sbk-data-table__body .sbk-data-table__cell")
+        .evaluateAll((cells) => cells.map((cell) => cell.querySelector("button") !== null));
+      // Alpha's name, amount and owner, a mention; then Bravo's, whose text wraps.
+      expect(expandable).toEqual([false, false, true, false, false, true]);
+    });
+
     // Slack's `.c-truncate` sets `display: -webkit-box`, so the clamp ends the cut line with an
     // ellipsis ("This sentence is h…"); Chrome reports the box as flow-root either way.
     it("ends a clamped cell with an ellipsis, as a -webkit-box clamp does", async () => {
