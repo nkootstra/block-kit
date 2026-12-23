@@ -1,13 +1,100 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { settle } from "./harness";
-import { fixture, inEachEngine, plain, style, WIDE_GREEN_ICON } from "./helpers";
+import { type Mount, settle } from "./harness";
+import { fixture, inEachEngine, option, plain, style, WIDE_GREEN_ICON } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
 
 inEachEngine((_engine, harness) => {
+  // `text-indent` is inherited, and a field or button is itself a piece of text on its parent's line,
+  // so an app that indents its paragraphs would move every one of them with the messages' text.
+  describe("in an app that indents its text", () => {
+    /** Where every element and every piece of text in the page is. */
+    const places = (page: Page) =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("body :not(style, script)")].flatMap((el) => {
+          const text = [...el.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE);
+          const boxes = [el, ...text].map((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const { x, y, width } = (node === el ? el : range).getBoundingClientRect();
+            return [x, y, width].map((v) => Math.round(v * 10) / 10).join(" ");
+          });
+          return boxes.map((box) => `${el.getAttribute("class") ?? el.tagName}: ${box}`);
+        }),
+      );
+    const button = {
+      type: "button",
+      text: plain("Delete"),
+      action_id: "b",
+      confirm: {
+        title: plain("Sure?"),
+        text: plain("It goes."),
+        confirm: plain("Yes"),
+        deny: plain("No"),
+      },
+    };
+    const message: Mount = {
+      blocks: [
+        {
+          type: "section",
+          text: plain("Some text"),
+          accessory: { type: "datepicker", action_id: "d" },
+        },
+        {
+          type: "actions",
+          elements: [
+            button,
+            { type: "static_select", action_id: "s", options: [option("Alpha")] },
+            { type: "timepicker", action_id: "t" },
+            { type: "overflow", action_id: "o", options: [option("Beta")] },
+          ],
+        },
+        {
+          type: "context_actions",
+          elements: [{ type: "icon_button", icon: "trash", text: plain("Remove"), action_id: "i" }],
+        },
+      ],
+    };
+    const modal: Mount = {
+      view: {
+        type: "modal",
+        title: plain("A form"),
+        submit: plain("Send"),
+        blocks: ["plain_text_input", "number_input", "file_input", "rich_text_input"].map(
+          (type) => ({
+            type: "input",
+            label: plain(type),
+            element: {
+              type,
+              action_id: type,
+              ...(type === "number_input" && { is_decimal_allowed: false }),
+            },
+          }),
+        ),
+      },
+    };
+    for (const [what, mount, open] of [
+      ["a message with its fields and buttons", message, async () => {}],
+      ["a modal with its fields", modal, async () => {}],
+      ["a confirm dialog", message, (page: Page) => page.click(".sbk-button")],
+      ["a tooltip", message, (page: Page) => page.hover(".sbk-icon-button")],
+      ["an open list", message, (page: Page) => page.click(".sbk-select__control")],
+    ] as const) {
+      it(`keeps ${what} in place`, async () => {
+        const page = await harness.open(mount);
+        await open(page);
+        if (what === "a tooltip") await page.waitForSelector(".sbk-tooltip");
+        await settle(page);
+        const before = await places(page);
+        await page.addStyleTag({ content: "body { text-indent: 16px; }" });
+        expect(await places(page)).toEqual(before);
+      });
+    }
+  });
+
   describe("alert icon drawings", () => {
     const opened = async () => harness.open(await fixture("extra/modal/alert"));
     /** Each level's icon shapes, without strokes: their left, top, right and bottom inside its box. */

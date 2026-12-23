@@ -297,7 +297,8 @@ the stylesheet rolls everything under it back to the browser's defaults before a
 ```
 
 This means global resets in your app (Tailwind's preflight, a docs theme's heading font, a blanket
-`* { min-width: 0 }`) don't leak into how a block renders, and the reverse: block styles don't leak
+`* { min-width: 0 }`) don't leak into how a block renders, nor does a `text-indent` your app sets on
+an element around it, and the reverse: block styles don't leak
 into your app either, since everything is scoped under `.sbk-root`. You don't need to configure
 anything for this; it's automatic once you import `@nkootstra/block-kit/styles.css`.
 
