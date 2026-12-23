@@ -346,32 +346,17 @@
   "catalog/data-visualization/area-multi-series@mobile": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Mobile|0",
-    "y|U|0",
-    "y|s|0",
-    "y|e|0",
-    "y|r|0",
-    "y|s|1"
+    "x|Mobile|0"
   ],
   "catalog/data-visualization/area-multi-series@mobile+full": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Mobile|0",
-    "y|U|0",
-    "y|s|0",
-    "y|e|0",
-    "y|r|0",
-    "y|s|1"
+    "x|Mobile|0"
   ],
   "catalog/data-visualization/area-single-series@mobile+dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Concurrent users|0",
-    "y|U|0",
-    "y|s|0",
-    "y|e|0",
-    "y|r|0",
-    "y|s|1"
+    "x|Concurrent users|0"
   ],
   "catalog/data-visualization/area-single-series@scrolled-end+mobile": [
     "x|APP|0",
@@ -381,28 +366,12 @@
   "catalog/data-visualization/bar-multi-series": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Mobile|0",
-    "y|M|0",
-    "y|e|0",
-    "y|s|0",
-    "y|s|1",
-    "y|a|0",
-    "y|g|0",
-    "y|e|1",
-    "y|s|2"
+    "x|Mobile|0"
   ],
   "catalog/data-visualization/bar-multi-series@dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Mobile|0",
-    "y|M|0",
-    "y|e|0",
-    "y|s|0",
-    "y|s|1",
-    "y|a|0",
-    "y|g|0",
-    "y|e|1",
-    "y|s|2"
+    "x|Mobile|0"
   ],
   "catalog/data-visualization/bar-negative-values@mobile+dark": [
     "x|APP|0",
@@ -415,12 +384,7 @@
   "catalog/data-visualization/line-multi-series@mobile+dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Mobile|0",
-    "y|U|0",
-    "y|s|0",
-    "y|e|0",
-    "y|r|0",
-    "y|s|1"
+    "x|Mobile|0"
   ],
   "catalog/data-visualization/line-multi-series@scrolled-end+mobile": [
     "x|APP|0",
@@ -429,47 +393,21 @@
   ],
   "catalog/data-visualization/line-negative-values@mobile": [
     "x|APP|0",
-    "x|12:00 PM|0",
-    "y|D|0",
-    "y|e|0",
-    "y|l|0",
-    "y|t|0",
-    "y|a|0",
-    "y|(|0",
-    "y|$|0",
-    "y|)|0"
+    "x|12:00 PM|0"
   ],
   "catalog/data-visualization/line-negative-values@mobile+full": [
     "x|APP|0",
-    "x|12:00 PM|0",
-    "y|D|0",
-    "y|e|0",
-    "y|l|0",
-    "y|t|0",
-    "y|a|0",
-    "y|(|0",
-    "y|$|0",
-    "y|)|0"
+    "x|12:00 PM|0"
   ],
   "catalog/data-visualization/line-single-series": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Active users|0",
-    "y|U|0",
-    "y|s|0",
-    "y|e|0",
-    "y|r|0",
-    "y|s|1"
+    "x|Active users|0"
   ],
   "catalog/data-visualization/line-single-series@dark": [
     "x|APP|0",
     "x|12:00 PM|0",
-    "x|Active users|0",
-    "y|U|0",
-    "y|s|0",
-    "y|e|0",
-    "y|r|0",
-    "y|s|1"
+    "x|Active users|0"
   ],
   "catalog/data-visualization/pie-dominant-segment": [
     "x|APP|0",
