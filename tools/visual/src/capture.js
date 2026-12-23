@@ -1400,6 +1400,28 @@ async ({
     );
   };
 
+  // What loops (a running task's sparkle, a button's spinner) would be frozen wherever the snapshot
+  // happens to find it. It's held a quarter through its cycle instead, so two captures get the same
+  // values; there a pulse is halfway between its two colors, where the package's own rests. What
+  // ends is left alone: `settle` has waited for it.
+  const holdLoops = () => {
+    const loops = doc
+      .getAnimations()
+      .filter((a) => a.effect?.getTiming().iterations === Infinity)
+      .map((a) => ({ a, time: a.currentTime, running: a.playState === "running" }));
+    for (const { a } of loops) {
+      const { delay, duration } = a.effect.getTiming();
+      a.pause();
+      a.currentTime = delay + duration / 4;
+    }
+    return () => {
+      for (const { a, time, running } of loops) {
+        a.currentTime = time;
+        if (running) a.play();
+      }
+    };
+  };
+
   // A tall payload gives the Builder's preview pane a vertical scrollbar, which takes 8px off the
   // message (504px, not 512). Its scrollbar is hidden while the preview is frozen, so it lays out
   // at its full width as a shorter payload does; nothing else moves.
@@ -1467,6 +1489,7 @@ async ({
     const placed = preview()?.getBoundingClientRect();
     const scrollbars = await hideScrollbars();
     const full = want.full ? await widen() : undefined;
+    const release = holdLoops();
     let html;
     try {
       html = await snap(win, {
@@ -1479,10 +1502,15 @@ async ({
         ...(placed && { layerOrigin: { x: placed.x, y: placed.y } }),
       });
     } finally {
+      release();
       full?.undo();
       scrollbars();
     }
     html = html.replace(/ data-sbk-full="[^"]*"/g, "");
+    if (!adapter && !html.includes("font-family: Slack-Lato"))
+      throw new Error(
+        `${refName}: the snapshot recorded none of Slack's text fonts; reload the Builder and resume`,
+      );
     // A sheet that arrived while the snapshot was taken (a chart's, as it rendered wider).
     reordered("while it snapshotted,");
     if (!holds())

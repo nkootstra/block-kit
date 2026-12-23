@@ -569,6 +569,33 @@ describe("snapshot.js", () => {
     expect(style("fixed")).toMatch(/(^|;)height:60px/);
   });
 
+  it("lists Slack's font files in one order, and the italic ones only where text is italic", async () => {
+    const faces = async (body: string, files: string[]) => {
+      await page.setContent(
+        `<!doctype html><body><div class="p-bkb_preview__message" style="width:400px">${body}</div></body>`,
+      );
+      await page.evaluate((names) => Object.assign(window, { sbkResources: names }), files);
+      const html = await snapshot(page);
+      return [...html.matchAll(/src: url\("https:\/\/fonts\.test\/([\w-]+)\.woff2/g)].map(
+        (m) => m[1],
+      );
+    };
+    const files = ["RobotoMono-Regular", "lato-italic-bold-1", "lato-bold-1", "lato-italic-1"];
+    const loaded = [...files, "lato-regular-1", "lato-bold-1"].map(
+      (f) => `https://fonts.test/${f}.woff2`,
+    );
+    const upright = ["lato-regular-1", "lato-bold-1", "RobotoMono-Regular"];
+    expect(await faces("<p>Text</p>", loaded)).toEqual(upright);
+    expect(await faces("<p>Text</p>", loaded.toReversed())).toEqual(upright);
+    expect(await faces("<p>Some <i>text</i></p>", loaded)).toEqual([
+      "lato-regular-1",
+      "lato-bold-1",
+      "lato-italic-1",
+      "lato-italic-bold-1",
+      "RobotoMono-Regular",
+    ]);
+  });
+
   it("keeps a size the page sets explicitly", async () => {
     const { live, replayed } = await snapshotAndReplay(
       `<div id="fixed" style="width:123.5px;height:45px"></div><div id="track" style="display:grid;grid-template-columns:100px 1fr"><div id="cell" style="height:20px"></div></div>`,

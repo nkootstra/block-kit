@@ -260,7 +260,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
       const code = p.querySelector("pre.shiki");
       if (code) window.log.push("snap shows " + code.textContent);
       window.log.push("snap " + p.className + " " + p.style.width);
-      return "<html>" + p.innerHTML + "</html>";
+      return "<html>" + (window.fontless ? "" : "<style>@font-face { font-family: Slack-Lato; }</style>") + p.innerHTML + "</html>";
     };
   </script>
 </body></html>`;
@@ -1440,5 +1440,96 @@ describe("capture.js against a preview that still marks an earlier item's keyboa
     expect(await captureMarked("extra/fidelity/rich-text-date/mixed@dark")).toMatch(
       /mixed@dark: the preview still marks an earlier item's keyboard focus \(c-link--focus-visible\); reload the Builder and resume/,
     );
+  });
+});
+
+describe("capture.js while the preview animates", () => {
+  // Slack's sparkle: its color pulses between two grays, each half eased on its own.
+  const ANIMATED = `<!doctype html><style>
+    @keyframes pulse { 0%, 100% { color: rgb(181, 181, 186) } 50% { color: rgb(94, 93, 96) } }
+    @keyframes turn { to { rotate: 360deg } }
+    @keyframes enter { from { opacity: 0 } }
+    #sparkle { animation: pulse 2.4s ease-in-out infinite }
+    #spinner::before { content: ""; animation: turn 1.2s linear 0.5s infinite }
+    #entered { animation: enter 60s linear -30s both }
+  </style><div class="p-bkb_preview__message"><i id="sparkle"></i><i id="spinner"></i><i id="entered"></i></div>`;
+
+  it("freezes what loops a quarter through its cycle, so every capture gets the same values", async () => {
+    page = await browser.newPage();
+    await page.setContent(ANIMATED);
+    await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+    const { taken, after } = await page.evaluate(async () => {
+      const w = window as unknown as { capture: (o: unknown) => Promise<unknown> };
+      const style = (id: string, pseudo?: string) =>
+        getComputedStyle(document.getElementById(id)!, pseudo);
+      const taken: string[] = [];
+      const adapter = {
+        load: async () => {},
+        theme: () => "light",
+        setTheme: async () => {},
+        previewSize: () => "desktop",
+        setPreviewSize: async () => {},
+      };
+      const snap = async () => {
+        // A snapshot takes a while; what loops has to stand still all through it.
+        await new Promise((r) => setTimeout(r, 200));
+        taken.push(`${style("sparkle").color} ${style("spinner", "::before").rotate}`);
+        return "<html></html>";
+      };
+      for (const wait of [0, 330]) {
+        await new Promise((r) => setTimeout(r, wait));
+        await w.capture({ items: [{ name: "x/y", payload: {} }], snap, adapter, settle: 0 });
+      }
+      const after = document.getAnimations().map((a) => a.playState);
+      return { taken, after };
+    });
+    expect(taken).toEqual(["rgb(138, 137, 141) 90deg", "rgb(138, 137, 141) 90deg"]);
+    expect(after).toEqual(["running", "running", "running"]);
+  });
+
+  it("leaves an animation that ends where it is", async () => {
+    page = await browser.newPage();
+    await page.setContent(ANIMATED);
+    await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+    const opacity = await page.evaluate(async () => {
+      const w = window as unknown as { capture: (o: unknown) => Promise<unknown> };
+      let seen = "";
+      await w.capture({
+        items: [{ name: "x/y", payload: {} }],
+        settle: 0,
+        adapter: {
+          load: async () => {},
+          theme: () => "light",
+          setTheme: async () => {},
+          previewSize: () => "desktop",
+          setPreviewSize: async () => {},
+        },
+        snap: async () => {
+          seen = getComputedStyle(document.getElementById("entered")!).opacity;
+          return "<html></html>";
+        },
+      });
+      return Number(seen);
+    });
+    expect(opacity).toBeGreaterThan(0.45);
+  });
+});
+
+describe("capture.js with a snapshot that misses Slack's fonts", () => {
+  it("stops, asking for a reload, and saves nothing", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/section/a", payload: { blocks: [{ type: "section", text: "a" }] } }],
+      () => Object.assign(window, { fontless: true }),
+    );
+    expect(error).toBe(
+      "Error: extra/section/a: the snapshot recorded none of Slack's text fonts; reload the Builder and resume",
+    );
+    const kept = await page.evaluate(() =>
+      Object.keys(
+        (window as unknown as { sbkCaptureOutput: { references: object } }).sbkCaptureOutput
+          .references,
+      ),
+    );
+    expect(kept).toEqual([]);
   });
 });

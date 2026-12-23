@@ -50,6 +50,7 @@ const read = (file: string) => Bun.file(join(import.meta.dir, "..", file)).text(
  * The init script: snapshot.js, capture.js and observe.js on the Builder's window (its CSP blocks
  * eval; the context bypasses CSP and the script runs before the page's own), and the Builder's
  * pane split at half, which a 512px message preview needs (`bkb_layout`, tools/visual/README.md).
+ * It also keeps the name of every file the page loads, in `sbkResources`.
  */
 export async function initScript(): Promise<string> {
   const [snap, capture, observe] = await Promise.all([
@@ -63,6 +64,11 @@ export async function initScript(): Promise<string> {
     if (layout.codePaneRatio !== 0.5)
       localStorage.setItem("bkb_layout", JSON.stringify({ ...layout, codePaneRatio: 0.5 }));
   } catch {}
+  // Slack's telemetry clears the resource timings on some loads; snapshot.js needs the font files.
+  window.sbkResources = [];
+  new PerformanceObserver((list) => {
+    for (const { name } of list.getEntries()) window.sbkResources.push(name);
+  }).observe({ type: "resource", buffered: true });
   window.sbkSnap =
 ${snap}
   window.sbkCapture =
