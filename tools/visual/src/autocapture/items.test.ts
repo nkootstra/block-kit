@@ -36,6 +36,31 @@ describe("captureItems", () => {
     expect(names).not.toContain("gone/fixture");
   });
 
+  it("captures a state, theme or width that has no reference yet when its name is given", () => {
+    const names = [
+      "message/new@open+dark",
+      "message/new@mobile",
+      "catalog/agents/feedback@clicked+dark",
+    ];
+    const items = captureItems({ references, payloads, probes, prefixes: names });
+    expect(items).toEqual([
+      {
+        name: "catalog/agents/feedback@poke-1+dark",
+        payload: { blocks: [{ type: "actions" }] },
+        probe,
+        references: ["catalog/agents/feedback@clicked+dark"],
+      },
+      { name: "message/new@mobile", payload: { blocks: [{ type: "divider" }] } },
+      { name: "message/new@open+dark", payload: { blocks: [{ type: "divider" }] } },
+    ]);
+  });
+
+  it("takes a name only in its one spelling, of a fixture that exists", () => {
+    const names = ["message/new@dark+mobile", "message/gone@dark", "catalog/agents/feedback@po"];
+    const items = captureItems({ references, payloads, probes, prefixes: names });
+    expect(items.map((i) => i.name)).toEqual(["catalog/agents/feedback@poke-1"]);
+  });
+
   it("captures what a probe snapshots by running the probe", () => {
     const items = captureItems({ references, payloads, probes, prefixes: ["catalog/"] });
     expect(items).toEqual([

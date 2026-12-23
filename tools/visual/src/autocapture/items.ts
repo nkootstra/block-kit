@@ -1,6 +1,6 @@
 /** What `bun run capture` asks capture.js to capture. */
 import { payloadName } from "../lock";
-import { parseReferenceName } from "../names";
+import { formatReferenceName, parseReferenceName } from "../names";
 import { FILE_PLACEHOLDER, needsFileSubstitute } from "../fidelity/plan";
 import type { Probe, Step } from "../probes";
 import { SLACK_FILE_PLACEHOLDER } from "../redact";
@@ -25,7 +25,8 @@ const asPayload = (json: unknown) => (Array.isArray(json) ? { blocks: json } : j
  * the probe in it (`<probe>+dark`), which only takes snapshots. A probe item lists the references it
  * keeps: all it takes, or in another theme or width the committed ones. A reference of a
  * fixture-specific interaction that `interactions` (keyed `<fixture>@<interaction>`) has steps for
- * carries them.
+ * carries them. A prefix that is a whole reference name of a fixture (`<fixture>@open+dark`) is
+ * captured even when nothing has that name yet: a new fixture's states, themes and widths.
  */
 export function captureItems(options: {
   references: Iterable<string>;
@@ -48,11 +49,18 @@ export function captureItems(options: {
   const items = new Map<string, Item>();
   const add = (name: string, extra: Partial<Item> = {}) => {
     const json = payloads.get(payloadName(name));
-    if (json === undefined || !wanted(name)) return;
+    if (json === undefined || ![name, ...(extra.references ?? [])].some(wanted)) return;
     items.set(name, { name, payload: asPayload(json), ...extra });
   };
   const variants = new Map<string, { probe: string; references: string[] }>();
-  for (const name of options.references) {
+  const known = [...options.references];
+  const asked = prefixes.filter(
+    (p) =>
+      p.includes("@") &&
+      formatReferenceName(parseReferenceName(p)) === p &&
+      ![...known, ...probes.keys()].some((name) => name.startsWith(p)),
+  );
+  for (const name of [...known, ...asked]) {
     const { fixture, interaction } = parseReferenceName(name);
     const base = interaction ? `${fixture}@${interaction}` : fixture;
     const probe = takenBy.get(base);
