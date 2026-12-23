@@ -233,7 +233,7 @@
   vertical-align: -1.875px;
 }
 
-/* A work object or attachment links without Slack's underline (its `c-link--underline-inherit`). */
+/* A work object links without Slack's underline (its `c-link--underline-inherit`). */
 .sbk-rich-text__entity-link {
   text-decoration: none;
 }

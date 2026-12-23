@@ -121,6 +121,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "preformatted blocks": [
     { components: ["rich_text.rich_text_preformatted"], states: ["mixed"], facts: ["styles"] },
   ],
+  "mentions that link to a URL": [
+    {
+      components: ["rich_text.attachment_mention", "rich_text.work_object_mention"],
+      states: ["default"],
+      facts: ["styles"],
+    },
+  ],
   links: [
     { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
     {

@@ -49,6 +49,16 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-23-attachment-mention-underline",
+    date: "2026-12-23",
+    area: "rich_text",
+    kind: "visual",
+    title: "The link of an attachment mention is underlined",
+    description:
+      "The link of an `attachment_mention` is underlined like any other link, no longer only while it's hovered.",
+    prs: [pr(713)],
+  },
+  {
     id: "2026-12-19-media-caret-icon-button",
     date: "2026-12-19",
     area: "image",
