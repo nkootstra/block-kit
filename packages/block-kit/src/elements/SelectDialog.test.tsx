@@ -228,6 +228,21 @@ describe("a multi_static_select section accessory", () => {
     expect(within(dialog()).getByText("Bravo")).toBeTruthy();
   });
 
+  // `extra/payloads/accessory-multi-selects@pick-confirm-users`: the match of what's typed is gray,
+  // and the first arrow key turns that row blue rather than moving on.
+  it("grays the match of what's typed until an arrow key", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    const field = within(dialog()).getByRole("combobox");
+    fireEvent.click(field);
+    fireEvent.change(field, { target: { value: "br" } });
+    const bravo = screen.getByRole("option", { name: /Bravo/ });
+    expect(bravo.hasAttribute("data-typed")).toBe(true);
+    expect(field.getAttribute("aria-activedescendant")).toBeNull();
+    await keyDownAsync(field, "ArrowDown");
+    expect(field.getAttribute("aria-activedescendant")).toBe(bravo.id);
+  });
+
   it("drops the greyed first row once a click picks", async () => {
     renderAccessory();
     fireEvent.click(trigger());
@@ -333,6 +348,52 @@ describe.each([
       expect.anything(),
     );
     expect(trigger("1 selected")).toBeTruthy();
+  });
+});
+
+describe("a multi_users_select section accessory's list", () => {
+  function openWithPeople() {
+    render(
+      <BlockKitProvider
+        resolvers={{
+          directory: () => [
+            { type: "user", id: "U01", name: "ada", realName: "Ada Lovelace", presence: "active" },
+            { type: "user", id: "U02", name: "grace", realName: "Grace Hopper" },
+          ],
+        }}
+      >
+        <Message
+          blocks={
+            [
+              {
+                type: "section",
+                text: { type: "mrkdwn", text: "Pick some" },
+                accessory: { type: "multi_users_select", placeholder: plain("Select users") },
+              },
+            ] as never
+          }
+        />
+      </BlockKitProvider>,
+    );
+    fireEvent.click(trigger("Select users"));
+    const input = within(screen.getByRole("dialog")).getByRole("combobox");
+    fireEvent.click(input);
+    return input;
+  }
+  const rows = () => screen.queryAllByRole("option").map((row) => row.textContent);
+
+  it("shows a person's presence and full name", () => {
+    openWithPeople();
+    const ada = screen.getByRole("option", { name: /Ada Lovelace/ });
+    expect(within(ada).getByRole("img", { name: "Active" })).toBeTruthy();
+  });
+
+  it("finds a person by their name or full name", () => {
+    const input = openWithPeople();
+    fireEvent.change(input, { target: { value: "hopper" } });
+    expect(rows()).toEqual(["graceGrace HopperEnter"]);
+    fireEvent.change(input, { target: { value: "ada" } });
+    expect(rows()).toEqual(["adaAda LovelaceEnter"]);
   });
 });
 

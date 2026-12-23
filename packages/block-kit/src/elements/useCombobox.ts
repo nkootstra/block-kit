@@ -97,8 +97,9 @@ export function useCombobox({
   keyOpenTyped?: boolean;
   /**
    * Whether Tab with a highlighted row picks it and closes the list, leaving the focus where it
-   * is. Slack's selection dialog does for the keyboard's blue highlight, but not for the grey typed
-   * one (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
+   * is. Slack's selection dialog does for the keyboard's blue highlight and for the match of what's
+   * typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not for the grey first
+   * row with nothing typed (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
   tabPicks?: boolean;
   /**
@@ -146,7 +147,9 @@ export function useCombobox({
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.key === "Tab") {
-      if (tabPicks && open && !e.shiftKey && nav.active >= 0 && !(typedHighlight && typed)) {
+      const highlighted = nav.active >= 0 && nav.active < count;
+      const untouched = typedHighlight && typed && query.trim() === "";
+      if (tabPicks && open && !e.shiftKey && highlighted && !untouched) {
         e.preventDefault();
         onChoose(nav.active);
         setOpen(false);

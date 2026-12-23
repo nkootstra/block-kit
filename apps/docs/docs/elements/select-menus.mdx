@@ -258,11 +258,13 @@ titled with the placeholder, on one line that ends in "…" when it doesn't fit,
 its chips. The empty field shows the placeholder again, cut off after its first line. A chip shows a
 chosen conversation or channel by its resolved name, or as a "Private channel" pill when nobody
 resolves its ID, as Slack does. Its list holds the options, or for a users, conversations or
-channels select the `resolvers.directory` entries; typing filters it by name. A click opens the list
-as Tab does, with the first row grayed and an **Enter** key on it; the first arrow key turns that
-into the blue highlight, and hovering a row turns it blue too. Focused from the keyboard, **Cancel**
-shows the focus ring in place of its border, as in Slack. Tab on the grayed row closes the list
-without picking it; Tab on a row the arrow keys highlighted still picks it.
+channels select the `resolvers.directory` entries, with the same photos, presence and icons as in an
+`input` block. A click opens the list as Tab does, with the first row grayed and an **Enter** key on
+it; the first arrow key turns that into the blue highlight, and hovering a row turns it blue too.
+Typing filters the list by name, or by a person's full name, and grays the first match. Focused from the keyboard, **Cancel**
+shows the focus ring in place of its border, as in Slack. Tab closes the list and picks the
+first match of what you typed, or the row the arrow keys highlighted; with nothing typed, it leaves
+the grayed row unpicked.
 
 The list stays open while you pick: a picked option stays in it with Slack's tick, the list moves
 down as the field grows with its chip, and each pick shows on the button at once ("2 selected"), as

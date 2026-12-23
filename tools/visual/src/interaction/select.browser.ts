@@ -245,6 +245,97 @@ inEachEngine((_engine, harness) => {
       expect(await page.locator(".sbk-select__menu [data-typed]").count()).toBe(0);
     });
 
+    // contexts/multi_users_select/accessory@dialog-found-user: the dialog lists a person as an input
+    // block's list does (a 20px photo, the name in bold, their presence and full name), and the
+    // match of what's typed is gray with an Enter key.
+    it("draws the person you search for in the dialog as Slack does", async () => {
+      const page = await harness.open({
+        directory: [
+          {
+            type: "user",
+            id: "U01",
+            name: "User One",
+            realName: "User One",
+            presence: "active",
+            avatarUrl:
+              "data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==",
+          },
+        ],
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: { type: "multi_users_select", placeholder: plain("Select users") },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.click(".sbk-select-dialog__input");
+      await page.keyboard.type("user");
+      await settle(page);
+      const row = await page.locator('.sbk-select__menu [role="option"]').evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const at = (selector: string) =>
+          el.querySelector(selector)!.getBoundingClientRect().left - box.left;
+        const name = el.querySelector("strong")!;
+        return {
+          text: (el as HTMLElement).innerText.replace(/\s+/g, " ").trim(),
+          height: box.height,
+          background: getComputedStyle(el).backgroundColor,
+          photo: [at("img"), el.querySelector("img")!.getBoundingClientRect().width],
+          name: at("strong"),
+          color: getComputedStyle(name).color,
+          weight: getComputedStyle(name).fontWeight,
+        };
+      });
+      expect(row).toEqual({
+        text: "User One User One Enter",
+        height: 28,
+        background: "rgba(29, 28, 29, 0.06)",
+        photo: [24, 20],
+        name: 52,
+        color: "rgb(29, 28, 29)",
+        weight: "700",
+      });
+    });
+
+    // contexts/multi_users_select/accessory@dialog-find-user-tab: Tab picks the match of what's
+    // typed, closes the list and stays in the field. Typing there opens the list again, and Tab
+    // picks again.
+    it("picks the match of what's typed on Tab, also after a pick closed the list", async () => {
+      const page = await harness.open({
+        directory: [
+          { type: "user", id: "U01", name: "ada", realName: "Ada Lovelace" },
+          { type: "user", id: "U02", name: "grace", realName: "Grace Hopper" },
+        ],
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: { type: "multi_users_select", placeholder: plain("Select users") },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.click(".sbk-select-dialog__input");
+      const chips = () =>
+        page.locator(".sbk-select-dialog__field .sbk-select__chip").allInnerTexts();
+      for (const [typed, picked] of [
+        ["ada", ["ada"]],
+        ["g", ["ada", "grace"]],
+      ] as const) {
+        await page.keyboard.type(typed);
+        await page.keyboard.press("Tab");
+        expect((await chips()).map((chip) => chip.trim())).toEqual([...picked]);
+        expect(await page.locator(".sbk-select__menu").count()).toBe(0);
+        expect(
+          await page
+            .locator(".sbk-select-dialog__input")
+            .evaluate((el) => el === document.activeElement),
+        ).toBe(true);
+      }
+    });
+
     // Captured in Block Kit Builder (`@dialog` references): users and conversations multi-selects
     // open the same selection dialog, titled with their placeholder.
     for (const [type, title] of [

@@ -1,0 +1,9 @@
+{
+  "steps": [
+    { "click": "field-1" },
+    { "click": { "role": "combobox", "name": "Select users" } },
+    { "type": "slackbot" },
+    { "key": "Tab" },
+    { "key": "Escape" }
+  ]
+}
