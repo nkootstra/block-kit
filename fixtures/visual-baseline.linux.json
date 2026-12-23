@@ -781,7 +781,7 @@
   "catalog/table/numeric-sort-data-table@dark": 0.09,
   "catalog/table/numeric-sort-data-table@mobile": 0,
   "catalog/table/numeric-sort-data-table@mobile+dark": 0,
-  "catalog/table/numeric-sort-data-table@sort-asc": 0.11,
+  "catalog/table/numeric-sort-data-table@sort-asc": 0,
   "catalog/table/paginated-data-table": 0.01,
   "catalog/table/paginated-data-table@dark": 0.01,
   "catalog/table/paginated-data-table@mobile": 0.02,
