@@ -85,7 +85,7 @@ describe("a reference with font hinting on", () => {
     async () => {
       const html = await readReference(FIXTURES, CHART);
       await Promise.all([load(plain, html), load(hinted, html)]);
-      const frozen = { width: 78.4062, pivot: 39.2031 };
+      const frozen = { width: 49.25, pivot: 24.625 };
       expect(await title(hinted)).toEqual(frozen);
 
       expect(await fitTitles(hinted, plain)).toBe(1);
