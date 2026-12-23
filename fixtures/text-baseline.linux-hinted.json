@@ -602,6 +602,10 @@
     "x|APP|0",
     "x|12:00 PM|0"
   ],
+  "catalog/section/multi-conversations-select@dialog-found-user+mobile": [
+    "x|Cancel|0",
+    "x|Enter|0"
+  ],
   "catalog/section/multi-conversations-select@focus-field-1+mobile": [
     "x|APP|0",
     "x|12:00 PM|0"
@@ -904,6 +908,10 @@
   ],
   "contexts/multi_users_select/accessory@dialog": [
     "x|Cancel|0"
+  ],
+  "contexts/multi_users_select/accessory@dialog-found-user+dark": [
+    "x|Cancel|0",
+    "x|Enter|0"
   ],
   "contexts/multi_users_select/accessory@dialog-picked-user+mobile": [
     "x|Cancel|0"
