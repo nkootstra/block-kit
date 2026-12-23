@@ -25,20 +25,19 @@ async function pointerFocus(page: Page, selector: string) {
 }
 
 /**
- * Where the checkmark paints in a checked box at rest at 2x: [left, top, right, bottom] in device
- * pixels, inclusive. Measured with the 1px border (Slack's checkmark sits 5px from the box's left
- * edge and 2px from its top), the same in Chromium, Firefox and WebKit.
+ * Where the checkmark paints in a checked box at rest: [left, top, right, bottom] in pixels,
+ * inclusive. Slack's covers the same ones (extra/fidelity/checkboxes/many-items).
  */
-const CHECKMARK_2X: [number, number, number, number] = [6, 7, 21, 19];
+const CHECKMARK: [number, number, number, number] = [4, 5, 9, 10];
 
 async function checkmarkBounds(page: Page, selector: string): Promise<number[]> {
   const { PNG } = await import("pngjs");
   const png = PNG.sync.read(
     await page.locator(selector).first().screenshot({ animations: "disabled" }),
   );
-  // The page shows white through the box's rounded corners; they lie within 5 device pixels of
-  // the edge, which the check never reaches.
-  const inset = 5;
+  // The page shows white through the box's rounded corners; they lie within 3 pixels of the edge,
+  // which the check never reaches.
+  const inset = 3;
   let [left, top, right, bottom] = [png.width, png.height, -1, -1];
   for (let y = inset; y < png.height - inset; y++) {
     for (let x = inset; x < png.width - inset; x++) {
@@ -131,8 +130,8 @@ inEachEngine((engine, harness) => {
       await settle(page);
     }
 
-    // A point of solid fill below the checkmark, clear of the rounded corners' anti-aliasing.
-    const FILL: [number, number] = [6, 11];
+    // A point of solid fill beside the checkmark, clear of the rounded corners' anti-aliasing.
+    const FILL: [number, number] = [10, 11];
 
     it("paints a checked box Slack's blue at rest", async () => {
       const page = await harness.open(checkboxes);
@@ -156,16 +155,47 @@ inEachEngine((engine, harness) => {
       expectColor(await paintedAt(page, BOX, ...FILL), DARKENED);
     });
 
-    it("keeps the checkmark where it painted with a 1px border", async () => {
-      const page = await harness.open(checkboxes, { scale: 2 });
+    it("draws the checkmark over the pixels Slack's covers", async () => {
+      const page = await harness.open(checkboxes);
       await checked(page);
-      // Below Slack's 16.5px message header the box starts on a half pixel, and WebKit snaps the
-      // rotated check to a whole one: a device pixel lower than Chromium and Firefox paint it.
-      const [left, top, right, bottom] = CHECKMARK_2X;
-      expect(await checkmarkBounds(page, BOX)).toEqual(
-        engine === "webkit" ? [left, top + 1, right, bottom + 1] : CHECKMARK_2X,
-      );
+      expect(await checkmarkBounds(page, BOX)).toEqual(CHECKMARK);
     });
+
+    // By `dir` alone: a page can be right-to-left without its language saying so.
+    it("keeps the checkmark in its box, 8px from the text, on a right-to-left page", async () => {
+      const page = await harness.open(checkboxes);
+      await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+      await checked(page);
+      const left = (selector: string) =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().left);
+      const text = (await page.locator(".sbk-checkboxes__body").first().boundingBox())!;
+      const box = await left(BOX);
+      expect(await left(".sbk-checkboxes__mark")).toBe(box);
+      expect(box - (text.x + text.width)).toBeCloseTo(8, 1);
+    });
+
+    for (const colorScheme of ["light", "dark"] as const) {
+      it(`shows the checkmark in forced colors with a ${colorScheme} palette`, async () => {
+        const page = await harness.open(checkboxes);
+        await page.emulateMedia({ forcedColors: "active", colorScheme });
+        // Not every engine can emulate forced colors; where it can't, the media query never applies.
+        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+        await checked(page);
+        const luminance = async (x: number, y: number) => {
+          const [r, g, b] = (await paintedAt(page, BOX, x, y)).map((v) =>
+            v <= 10 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+          );
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        // The mark's lowest point against the fill beside it, at WCAG's 3:1 for graphics.
+        const [mark, fill] = [await luminance(6, 9), await luminance(...FILL)];
+        const contrast = (Math.max(mark, fill) + 0.05) / (Math.min(mark, fill) + 0.05);
+        expect(contrast).toBeGreaterThan(3);
+      });
+    }
   });
 
   // Slack gives every checkbox and radio option 8px of space below it, so a group grows by one
