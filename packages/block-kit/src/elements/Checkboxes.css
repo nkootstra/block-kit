@@ -7,6 +7,8 @@
   position: relative;
   display: flex;
   align-items: flex-start;
+  /* Slack's 8px between the box and the text, on either side the text starts. */
+  gap: 8px;
   /* Slack's option label (`c-label`): 8px below every option, the last one included, in every
      context, on 22.5px lines since December 2026 (22px before). */
   margin-bottom: 8px;
@@ -19,9 +21,8 @@
   flex: 0 0 auto;
   width: 14px;
   height: 14px;
-  /* Slack's box: 3px from the top of the 22px row, flush left, 8px before the text. */
-  margin-block: 3px 5px;
-  margin-inline: 0 8px;
+  /* Slack's box: 3px from the top of the 22px row, flush with its start. */
+  margin: 3px 0 5px;
   border: 1.5px solid var(--sbk-button-border);
   border-radius: 4px;
   background: var(--sbk-bg);
@@ -95,13 +96,20 @@
 }
 
 /* The mark lies over the checked box. It's an svg because engines put an svg on whole pixels, where
-   a shape of the box's own would blur whenever the box starts on half a pixel. */
+   a shape of the box's own would blur whenever the box starts on half a pixel. Without a left or
+   right it stays at the row's start, over the box, in right-to-left text too. */
 .sbk-checkboxes__mark {
   position: absolute;
   top: 3px;
-  inset-inline-start: 0;
   color: var(--sbk-on-highlight);
   pointer-events: none;
+}
+
+/* Forced colors repaint the box but leave an svg its own color, which could be the box's. */
+@media (forced-colors: active) {
+  .sbk-checkboxes__mark {
+    color: CanvasText;
+  }
 }
 
 .sbk-checkboxes__body {
