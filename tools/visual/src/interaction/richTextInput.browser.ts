@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle } from "./harness";
-import { CONTENT_SEC, inEachEngine, plain, style } from "./helpers";
+import { CONTENT_SEC, fixture, inEachEngine, plain, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -38,6 +38,18 @@ inEachEngine((_engine, harness) => {
       await editor.click();
       await page.keyboard.type("Hello");
       expect(await editor.textContent()).toBe("Hello");
+    });
+
+    // extra/fidelity/rich-text-input/initial-value: Slack's editor sets the "ti" of "Initial" as two
+    // letters, a little wider than the ligature its messages use.
+    it("sets no ligatures in the editor", async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/rich-text-input/initial-value"),
+      );
+      const ligatures = await page
+        .locator(".sbk-rich-text-input__editor")
+        .evaluate((el) => getComputedStyle(el).fontVariantLigatures);
+      expect(ligatures).toBe("none");
     });
 
     it("dims the formatting buttons until the editor has focus", async () => {
