@@ -110,7 +110,7 @@ import { parseReferenceName } from "./names";
 import { MissingFiles } from "./fetchFile";
 import { RemoteFonts } from "./remoteFonts";
 import { fetchImage, waitForImages } from "./remoteImages";
-import { type Image, routeSamples } from "./samples";
+import { routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
 import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
@@ -332,7 +332,9 @@ const fonts = new RemoteFonts(FETCH_TIMEOUT);
 // the rest, so that one the network drops is asked for again (remoteImages.ts).
 /** How long a side may wait for its images. */
 const IMAGES_TIMEOUT = (options.timeout * 3) / 10;
-const imageCache = new Map<string, Promise<Image | undefined>>();
+const imageCache = new Map<string, ReturnType<typeof fetchImage>>();
+/** Why an image a page asked for couldn't be served, by its URL. */
+const imageProblems = new Map<string, string>();
 const routeImages = (context: BrowserContext) =>
   context.route(/^https?:/, async (route) => {
     const url = route.request().url();
@@ -340,9 +342,16 @@ const routeImages = (context: BrowserContext) =>
       return route.fallback();
     const proxied = new URL(url).hostname === "slack-imgs.com";
     const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
-    if (!imageCache.has(key)) imageCache.set(key, fetchImage(key, { timeout: FETCH_TIMEOUT }));
-    const image = await imageCache.get(key);
-    if (!image) return route.fulfill({ status: 404, body: "" });
+    let file = imageCache.get(key);
+    if (!file) {
+      file = fetchImage(key, { timeout: FETCH_TIMEOUT });
+      imageCache.set(key, file);
+    }
+    const image = await file;
+    if ("problem" in image) {
+      imageProblems.set(url, image.problem);
+      return route.fulfill({ status: 404, body: "" });
+    }
     await route.fulfill({
       body: Buffer.from(image.body),
       headers: { "content-type": image.type, "access-control-allow-origin": "*" },
@@ -420,7 +429,7 @@ async function settle(page: Page, side: "Slack's" | "our") {
 
 async function filesLoaded(page: Page, side: "Slack's" | "our") {
   await fonts.wait(page, side);
-  await waitForImages(page, side, IMAGES_TIMEOUT);
+  await waitForImages(page, side, IMAGES_TIMEOUT, imageProblems);
 }
 
 async function shot(page: Page, selector: string): Promise<PNG> {
