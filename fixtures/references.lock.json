@@ -8204,6 +8204,26 @@
     "reference": "3f08dc072f0ea3d8b4d7a45cd2aad43ee351a796347a74714adca5abe879815d",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/rich-text-rich-text-list/nested": {
+    "payload": "ef34ba2eed70684f8a16a39c1ef657a77ae3b1bf0c7b62d94ed4c2e668dda956",
+    "reference": "8674fdd775d9a91729f90943b208439f5b82fa1d169abd06a8f772196dead7b0",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/nested@dark": {
+    "payload": "ef34ba2eed70684f8a16a39c1ef657a77ae3b1bf0c7b62d94ed4c2e668dda956",
+    "reference": "53d4672db0494a4ae8166b92f191473653cc1f379d48b89101c36d5dadd04066",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/nested@mobile": {
+    "payload": "ef34ba2eed70684f8a16a39c1ef657a77ae3b1bf0c7b62d94ed4c2e668dda956",
+    "reference": "55a68e7c6ddfda971bbdb1aaa9671d747b9c856b6c40db312e15a3281277707e",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/nested@mobile+dark": {
+    "payload": "ef34ba2eed70684f8a16a39c1ef657a77ae3b1bf0c7b62d94ed4c2e668dda956",
+    "reference": "3f53fac7faca551ec11cb7cc07c7865d757b5b3038ae9a11391cb6fa019c678d",
+    "captured": "2026-12-23"
+  },
   "extra/fidelity/rich-text-rich-text-preformatted/mixed": {
     "payload": "9a68633edee859cfd30453185b433db157cd3461aebe22e1f6df7b670dd3d882",
     "reference": "3ff7883b4b2eab881eec296d50d7b4d5f7fa680e1343193007d4968ec684e695",
