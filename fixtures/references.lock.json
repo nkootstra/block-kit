@@ -8164,6 +8164,26 @@
     "reference": "9deb1d885d848f46d5a7478a975229780dbb3cda9d6f067fd504e2e29626d000",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/rich-text-rich-text-list/borders": {
+    "payload": "02cc216282a81051a960d26dc2fbb5edff563e5e767d0c8b322c8226d975e8d7",
+    "reference": "3327be3ad5a24adf4ee05d395ed0dc9d4e03d35c8d7750470628497b299e9b9e",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/borders@dark": {
+    "payload": "02cc216282a81051a960d26dc2fbb5edff563e5e767d0c8b322c8226d975e8d7",
+    "reference": "fd5ff7e2c8c22eb28d3e73aacd96189c89e259af0dbd03ed71e8139225637f66",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/borders@mobile": {
+    "payload": "02cc216282a81051a960d26dc2fbb5edff563e5e767d0c8b322c8226d975e8d7",
+    "reference": "ecd12ce5a557f04cd6e8128372a0d252b7e3adf9cff16eaa645cefd4d81d45ae",
+    "captured": "2026-12-23"
+  },
+  "extra/fidelity/rich-text-rich-text-list/borders@mobile+dark": {
+    "payload": "02cc216282a81051a960d26dc2fbb5edff563e5e767d0c8b322c8226d975e8d7",
+    "reference": "b4acc7cf82e7c41e66ceaab01ce8c3b46fcc968f0e7c7eacd178a0c8db6e9460",
+    "captured": "2026-12-23"
+  },
   "extra/fidelity/rich-text-rich-text-list/many-items": {
     "payload": "9e19e8f82a74e67112f7e8ee4a0c82b0ac62dd5e7f4d3a4cc0d3e73ecd44a76f",
     "reference": "ded902b7a61bbe5e0a99db2d14207bf8e8b0d357f1a9b99d144b5ec37bcaaa44",
