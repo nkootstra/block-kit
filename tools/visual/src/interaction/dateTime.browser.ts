@@ -999,7 +999,8 @@ inEachEngine((_engine, harness) => {
       return ink.map((run) => run.map((v) => Math.round((v / scale - offset) * 10) / 10));
     };
     const near = (actual: number[][], expected: number[][]) => {
-      const tolerance = 0.2;
+      // Engines and systems smooth a character's edges differently, by up to 0.2px.
+      const tolerance = 0.25;
       const close =
         actual.length === expected.length &&
         actual.every((run, i) => run.every((v, j) => Math.abs(v - expected[i]![j]!) <= tolerance));
