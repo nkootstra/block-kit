@@ -1,8 +1,10 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { join } from "node:path";
+import type { Page } from "playwright";
 import { PNG } from "pngjs";
 import { createRenderer, type Renderer } from "./renderer";
+import { BREAK_PAGE, crash, stubLibrary, watchPages } from "./stubLibrary";
 import { FIXTURES, PACKAGE } from "../paths";
 
 const fixture = (name: string) => Bun.file(join(FIXTURES, `${name}.json`)).text();
@@ -46,6 +48,207 @@ describe("renderer", () => {
       await dark.close();
     }
   });
+
+  // A renderer draws one payload after another. Each `leave` block leaves something in the page that
+  // the next render could pick up, and the `look` block draws whatever it finds.
+  describe("after a render that left something behind", () => {
+    const LEAVE: Record<string, string> = {
+      "a stylesheet": `document.head.append(Object.assign(document.createElement("style"), { textContent: "#sbk-render { background: red }" }))`,
+      "an inline style on the body": `document.body.style.zoom = "2"`,
+      "a theme on <html>": `document.documentElement.dataset.theme = "dark"`,
+      "focus in a field": `document.body.appendChild(document.createElement("input")).focus()`,
+      "an open popover": `document.body.append(Object.assign(document.createElement("div"), { role: "dialog", textContent: "Open" }))`,
+      // Taking the screenshot scrolls back to the top, so one scroll wouldn't outlive it.
+      "a page that keeps scrolling": `document.body.style.height = "5000px"; setInterval(() => window.scrollTo(0, 3000), 1)`,
+      "a running timer": `setInterval(() => { document.getElementById("sbk-render").style.background = "red" }, 1)`,
+      "a listener on the document": `document.addEventListener("look", () => { window.heard = true })`,
+      "a value kept by a module": `kept = "kept"`,
+      "a font that failed to load": `const font = new FontFace("Late", "url(data:,)"); font.load().catch(() => {}); document.fonts.add(font)`,
+      "a value in localStorage": `localStorage.setItem("kept", "kept")`,
+      "a value in sessionStorage": `sessionStorage.setItem("kept", "kept")`,
+      "a cookie": `document.cookie = "kept=kept"`,
+      "a name on the window": `window.name = "kept"`,
+      "a database": `indexedDB.open("kept")`,
+      "a cached response": `caches.open("kept")`,
+    };
+    const LOOK = `
+      const [{ leave }] = blocks;
+      useEffect(() => {
+        const plant = { ${Object.entries(LEAVE)
+          .map(([what, code]) => `${JSON.stringify(what)}() { ${code} }`)
+          .join(",")} }[leave];
+        plant?.();
+        if (leave) return;
+        Promise.all([indexedDB.databases(), caches.keys()]).then((found) => {
+          if (found.flat().length) document.getElementById("sbk-render").style.background = "red";
+        });
+      }, []);
+      if (leave) return h("p", null, "leaves " + leave);
+      document.dispatchEvent(new Event("look"));
+      return h("pre", null, JSON.stringify({
+        kept,
+        theme: document.documentElement.dataset.theme,
+        focused: document.activeElement?.tagName,
+        dialogs: document.querySelectorAll("[role=dialog]").length,
+        scrolled: window.scrollY,
+        heard: window.heard,
+        stored: [localStorage.getItem("kept"), sessionStorage.getItem("kept")],
+        cookie: document.cookie,
+        name: window.name,
+      }, null, 1));`;
+    const look = JSON.stringify([{ type: "look" }]);
+    let library: string;
+    let untouched: Buffer;
+    beforeAll(async () => {
+      library = await stubLibrary(LOOK);
+      const fresh = await createRenderer(library);
+      untouched = await fresh.render(look, "light");
+      await fresh.close();
+    });
+
+    it.each(Object.keys(LEAVE))("draws the next payload without %s", async (what) => {
+      const leaving = JSON.stringify([{ type: "leave", leave: what }]);
+      const stub = await createRenderer(library);
+      try {
+        // The failed font fails its own render, and only its own.
+        const error = await stub.render(leaving, "light").then(
+          () => undefined,
+          (err: Error) => err.message,
+        );
+        expect(error).toBe(
+          what === "a font that failed to load" ? "Fonts failed to load: Late" : undefined,
+        );
+        expect(Buffer.compare(await stub.render(look, "light"), untouched)).toBe(0);
+      } finally {
+        await stub.close();
+      }
+    });
+  });
+
+  // Its screenshot is taken by then, so the fixture itself is fine. The page isn't, and the payload
+  // that gets it next has nothing to do with that.
+  describe("after a render that broke its page", () => {
+    const next = JSON.stringify([{ type: "next" }]);
+    const breaking = (how: string) => JSON.stringify([{ type: "breaking", how }]);
+    let library: string;
+    let untouched: Buffer;
+    beforeAll(async () => {
+      library = await stubLibrary(`
+        const [{ how }] = blocks;
+        useEffect(() => {
+          if (how === "crash") { ${BREAK_PAGE.crash} }
+          if (how === "hang") { ${BREAK_PAGE.hang} }
+          if (how === "later") setTimeout(() => { for (;;); }, 500);
+        }, []);
+        return h("p", null, how ?? "next");`);
+      const fresh = await createRenderer(library);
+      untouched = await fresh.render(next, "light");
+      await fresh.close();
+    });
+
+    describe.each([1, 4])("%i at a time", (atOnce) => {
+      const each = <T>(render: () => Promise<T>) =>
+        Promise.all(Array.from({ length: atOnce }, render));
+
+      /** Renders payloads that break their page, then as many that don't, and lists who's to blame. */
+      async function renderAfter(how: string, between?: (pages: Page[]) => Promise<unknown>) {
+        const watch = watchPages();
+        const stub = await createRenderer(library, { timeout: 5_000 });
+        watch.stop();
+        const blamed: string[] = [];
+        try {
+          await each(() => stub.render(breaking(how), "light", () => blamed.push("breaking")));
+          await between?.(watch.pages);
+          const after = await each(() => stub.render(next, "light", () => blamed.push("next")));
+          for (const png of after) expect(Buffer.compare(png, untouched)).toBe(0);
+        } finally {
+          await stub.close();
+        }
+        return blamed;
+      }
+
+      it.each(["crash", "hang"])(
+        "draws the next payload when the page ends in a %s, and blames the one that did it",
+        async (how) => {
+          expect(await renderAfter(how)).toEqual(Array(atOnce).fill("breaking"));
+        },
+        60_000,
+      );
+
+      it("draws the next payload when the last one would have hung the page later", async () => {
+        expect(await renderAfter("later", () => Bun.sleep(1_000))).toEqual([]);
+      }, 60_000);
+
+      it("draws the next payload when the page crashed while nothing was drawn in it", async () => {
+        const crashAll = (pages: Page[]) => Promise.all(pages.map(crash));
+        expect(await renderAfter("nothing", crashAll)).toEqual([]);
+      }, 60_000);
+    });
+  });
+
+  it("gives up on a payload that never finishes drawing, and draws the next", async () => {
+    const library = await stubLibrary(`
+      useEffect(() => { if (blocks[0].hang) for (;;); }, []);
+      return h("p", null, "drawn");`);
+    const stub = await createRenderer(library, { timeout: 5_000 });
+    try {
+      const hung = stub.render(JSON.stringify([{ type: "x", hang: true }]), "light");
+      expect(await hung.catch((err: Error) => err.message)).toBe("Not finished after 5 seconds");
+      const png = PNG.sync.read(await stub.render(JSON.stringify([{ type: "x" }]), "light"));
+      expect(png.width).toBe(600);
+    } finally {
+      await stub.close();
+    }
+  }, 60_000);
+
+  it.each(["provider", "html"] as const)(
+    "draws a light render after a dark one as if it came first, with the theme set through the %s",
+    async (themeVia) => {
+      const [used, fresh] = await Promise.all([
+        createRenderer(PACKAGE, { themeVia }),
+        createRenderer(PACKAGE, { themeVia }),
+      ]);
+      try {
+        await used.render(approval, "dark");
+        const after = await used.render(approval, "light");
+        expect(Buffer.compare(after, await fresh.render(approval, "light"))).toBe(0);
+      } finally {
+        await Promise.all([used.close(), fresh.close()]);
+      }
+    },
+    30_000,
+  );
+
+  it("lets nothing a payload draws reach the network, other than to read an image's size", async () => {
+    const asked: string[] = [];
+    const outside = Bun.serve({
+      port: 0,
+      fetch(req) {
+        asked.push(`${req.headers.get("sec-fetch-dest")} ${new URL(req.url).pathname}`);
+        return new Response("<p>outside</p>", { headers: { "content-type": "text/html" } });
+      },
+    });
+    // `localhost` is another site than the renderer's own 127.0.0.1, so its frame gets a process of
+    // its own.
+    const url = `http://localhost:${outside.port}`;
+    const library = await stubLibrary(`
+      useEffect(() => {
+        fetch("${url}/fetch", { mode: "no-cors" }).catch(() => {});
+        document.head.append(Object.assign(document.createElement("script"), { src: "${url}/script" }));
+        document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "${url}/style" }));
+      }, []);
+      return h("div", null, h("iframe", { src: "${url}/frame" }), h("p", null, "drawn"));`);
+    const stub = await createRenderer(library);
+    try {
+      await stub.render(JSON.stringify([{ type: "outside" }]), "light");
+      // A second render, so anything the first one asked for had time to arrive.
+      await stub.render(JSON.stringify([{ type: "outside" }]), "light");
+      expect(asked).toEqual([]);
+    } finally {
+      await stub.close();
+      await outside.stop(true);
+    }
+  }, 30_000);
 
   describe("remote images", () => {
     // A solid red image of any size, so a render can show whether the real pixels got through.

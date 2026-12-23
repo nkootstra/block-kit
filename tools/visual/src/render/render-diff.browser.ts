@@ -4,7 +4,16 @@ import { mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { renderDiff } from "./render-diff";
+import { BREAK_PAGE, stubLibrary, watchPages } from "./stubLibrary";
 import { PACKAGE } from "../paths";
+
+// Boxes instead of text, so the pixel counts are the same on every machine. Of the four message
+// fixtures, approval and deploy-approval have an actions block.
+const box = (height: string, before = "") =>
+  stubLibrary(`
+    const has = (type) => blocks.some((block) => block.type === type);
+    ${before}
+    return h("div", { style: { height: ${height}, background: "#36c" } });`);
 
 describe("renderDiff", () => {
   it("reports no changes when both sides are the same build", async () => {
@@ -14,4 +23,86 @@ describe("renderDiff", () => {
     expect(manifest).toEqual({ rendered: 8, changed: [], failed: [] });
     expect(await readdir(out)).toEqual(["manifest.json"]);
   }, 60_000);
+
+  it("lists the renders that differ, with their images", async () => {
+    const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+    const [base, head] = await Promise.all([box("40"), box(`has("actions") ? 50 : 40`)]);
+    const manifest = await renderDiff({ base, head, out, only: ["message/"] });
+    // Ten more rows of a 600px wide box.
+    const changedPixels = 6_000;
+    expect(manifest).toEqual({
+      rendered: 8,
+      changed: [
+        { fixture: "message/approval", theme: "light", changedPixels },
+        { fixture: "message/approval", theme: "dark", changedPixels },
+        { fixture: "message/deploy-approval", theme: "light", changedPixels },
+        { fixture: "message/deploy-approval", theme: "dark", changedPixels },
+      ],
+      failed: [],
+    });
+    expect(await Bun.file(join(out, "manifest.json")).json()).toEqual(manifest);
+    expect((await readdir(join(out, "message"))).toSorted()).toEqual(
+      ["approval", "deploy-approval"].flatMap((name) =>
+        ["dark", "light"].flatMap((theme) =>
+          ["after", "before", "diff"].map((image) => `${name}.${theme}.${image}.png`),
+        ),
+      ),
+    );
+  }, 60_000);
+
+  it("lists a fixture that fails to render, and goes on with the rest", async () => {
+    const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+    const broken = `useEffect(() => {
+      if (!has("actions")) return;
+      const font = new FontFace("Broken", "url(data:,)");
+      document.fonts.add(font);
+      font.load().catch(() => {});
+    }, []);`;
+    const [base, head] = await Promise.all([box("40"), box("40", broken)]);
+    const manifest = await renderDiff({ base, head, out, only: ["message/"] });
+    const error = "Fonts failed to load: Broken";
+    expect(manifest).toEqual({
+      rendered: 4,
+      changed: [],
+      failed: [
+        { fixture: "message/approval", theme: "light", error },
+        { fixture: "message/approval", theme: "dark", error },
+        { fixture: "message/deploy-approval", theme: "light", error },
+        { fixture: "message/deploy-approval", theme: "dark", error },
+      ],
+    });
+  }, 60_000);
+
+  it.each([
+    ["crash", "goto: Page crashed"],
+    ["hang", "Not finished after 5 seconds"],
+  ] as const)(
+    "blames a page that ends in a %s on the fixture that did it, and still lists what changed",
+    async (how, error) => {
+      const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+      const breaking = `useEffect(() => { if (has("actions")) { ${BREAK_PAGE[how]} } }, []);`;
+      const [base, head] = await Promise.all([box("40"), box("50", breaking)]);
+      const watch = watchPages();
+      const only = ["message/approval", "message/mrkdwn"];
+      const manifest = await renderDiff({ base, head, out, only, timeout: 5_000 }).finally(
+        watch.stop,
+      );
+      const changedPixels = 6_000;
+      expect(manifest).toEqual({
+        rendered: 4,
+        changed: [
+          { fixture: "message/approval", theme: "light", changedPixels },
+          { fixture: "message/approval", theme: "dark", changedPixels },
+          { fixture: "message/mrkdwn", theme: "light", changedPixels },
+          { fixture: "message/mrkdwn", theme: "dark", changedPixels },
+        ],
+        failed: (["light", "dark"] as const).map((theme) => ({
+          fixture: "message/approval",
+          theme,
+          error: `Its page broke after it was drawn: ${error}`,
+        })),
+      });
+    },
+    90_000,
+  );
 });

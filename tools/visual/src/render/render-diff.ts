@@ -15,6 +15,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { Glob } from "bun";
 import { diffPngs } from "./diff";
+import { PageLoadError } from "./pageServer";
 import { createRenderer, type Theme } from "./renderer";
 import { option, positional } from "../args";
 import { FIXTURES, PACKAGE, ROOT } from "../paths";
@@ -25,6 +26,7 @@ export interface Manifest {
   /** Fixture × theme pairs rendered with both builds. */
   rendered: number;
   changed: { fixture: string; theme: Theme; changedPixels: number }[];
+  /** Pairs that didn't render, and pairs that did but then crashed or hung their page. */
   failed: { fixture: string; theme: Theme; error: string }[];
 }
 
@@ -33,11 +35,14 @@ export async function renderDiff(options: {
   head: string;
   out: string;
   only?: string[];
+  /** The renderer's `timeout`. */
+  timeout?: number;
 }): Promise<Manifest> {
   const fixtures = await listFixtures(options.only ?? []);
+  const { timeout } = options;
   const [before, after] = await Promise.all([
-    createRenderer(options.base),
-    createRenderer(options.head),
+    createRenderer(options.base, { timeout }),
+    createRenderer(options.head, { timeout }),
   ]);
   const manifest: Manifest = { rendered: 0, changed: [], failed: [] };
   try {
@@ -45,16 +50,22 @@ export async function renderDiff(options: {
       const json = await Bun.file(join(FIXTURES, `${fixture}.json`)).text();
       for (const theme of THEMES) {
         let pngs: [Buffer, Buffer];
+        let broken: string | undefined;
+        const onBroken = (err: Error) => {
+          broken = `Its page broke after it was drawn: ${firstLine(err)}`;
+        };
         try {
-          pngs = await Promise.all([before.render(json, theme), after.render(json, theme)]);
+          pngs = await Promise.all([
+            before.render(json, theme, onBroken),
+            after.render(json, theme, onBroken),
+          ]);
         } catch (err) {
-          manifest.failed.push({
-            fixture,
-            theme,
-            error: (err as Error).message.split("\n")[0] ?? "",
-          });
+          // Not this fixture's fault, and nothing the page drew can be trusted: fail the run.
+          if (err instanceof PageLoadError) throw err;
+          manifest.failed.push({ fixture, theme, error: firstLine(err as Error) });
           continue;
         }
+        if (broken) manifest.failed.push({ fixture, theme, error: broken });
         manifest.rendered++;
         const { image, changedPixels } = diffPngs(...pngs);
         if (changedPixels === 0) continue;
@@ -75,6 +86,8 @@ export async function renderDiff(options: {
   await writeFile(join(options.out, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
 }
+
+const firstLine = (err: Error) => err.message.split("\n")[0] ?? "";
 
 async function listFixtures(prefixes: string[]): Promise<string[]> {
   const names: string[] = [];
