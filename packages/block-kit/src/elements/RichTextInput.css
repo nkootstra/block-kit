@@ -69,6 +69,8 @@
   padding: 8px 12px;
   font: 15px / 22.5px var(--sbk-font);
   color: var(--sbk-text-body);
+  /* Slack's editor (`ql-editor`) draws no ligatures, such as the "ti" in "initial". */
+  font-variant-ligatures: none;
   overflow-wrap: break-word;
   overflow-y: auto;
   outline: none; /* the field around it draws the focus ring */
