@@ -18,7 +18,8 @@ import {
 setDefaultTimeout(30_000);
 
 /** The timing functions of a `transition-timing-function` list, split where commas separate them. */
-const timings = (value: string) => value.match(/cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+/g);
+const timings = (value: string): string[] =>
+  value.match(/cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+/g) ?? [];
 
 /** Slack's `c-button`: color, background and border change over 80ms on one curve. */
 async function expectSlackButtonTransition(page: Page, selector: string) {
@@ -151,12 +152,13 @@ inEachEngine((engine, harness) => {
       it("fades in over 80ms from fully transparent", async () => {
         const page = await harness.open(code);
         const s = await style(page, COPY);
-        expect([s.opacity, s.transitionProperty, s.transitionDuration]).toEqual([
-          "0",
-          "opacity",
-          "0.08s",
-        ]);
-        expect(s.transitionTimingFunction).toBe("ease-in-out");
+        // Slack fades a container around the button; ours is the button, whose colors ease as well.
+        expect([
+          s.opacity,
+          list(s.transitionProperty)[0],
+          list(s.transitionDuration)[0],
+          timings(s.transitionTimingFunction)[0],
+        ]).toEqual(["0", "opacity", "0.08s", "ease-in-out"]);
       });
 
       it("shows while the code block is hovered", async () => {
@@ -184,9 +186,23 @@ inEachEngine((engine, harness) => {
       ["preformatted text", "catalog/rich-text/kitchen-sink", ".sbk-rich-text__pre-copy"],
       ["a fenced code block", "catalog/markdown/code", ".sbk-code-block__copy"],
     ] as const) {
-      for (const [theme, gray, text, fill] of [
-        ["light", CONTENT_SEC, TEXT, "rgb(234, 234, 234)"],
-        ["dark", "rgb(185, 186, 189)", "rgb(248, 248, 248)", "rgb(33, 36, 40)"],
+      for (const [theme, gray, text, fill, blend, tint] of [
+        [
+          "light",
+          CONTENT_SEC,
+          TEXT,
+          "rgb(234, 234, 234)",
+          "multiply",
+          "linear-gradient(rgba(69, 68, 71, 0.13), rgba(69, 68, 71, 0.13))",
+        ],
+        [
+          "dark",
+          "rgb(185, 186, 189)",
+          "rgb(248, 248, 248)",
+          "rgb(33, 36, 40)",
+          "lighten",
+          "linear-gradient(rgba(248, 248, 248, 0.18), rgba(248, 248, 248, 0.18))",
+        ],
       ] as const) {
         it(`colors ${name}'s copy button as Slack does in ${theme}`, async () => {
           const page = await harness.open({ ...(await fixture(mount)), theme });
@@ -202,7 +218,44 @@ inEachEngine((engine, harness) => {
           await button.hover();
           expect(await look()).toEqual([text, fill, "8px"]);
         });
+
+        it(`tints ${name}'s copy button while pressed in ${theme}`, async () => {
+          const page = await harness.open({ ...(await fixture(mount)), theme });
+          const button = page.locator(selector).first();
+          const tinted = () =>
+            button.evaluate((el) => {
+              const s = getComputedStyle(el);
+              return [s.color, s.backgroundColor, s.backgroundBlendMode, s.backgroundImage];
+            });
+          await button.hover();
+          await settle(page);
+          expect(await tinted()).toEqual([text, fill, "normal", "none"]);
+          await page.mouse.down();
+          await settle(page);
+          const pressed = await tinted();
+          await page.mouse.up();
+          expect(pressed).toEqual([text, fill, blend, tint]);
+        });
       }
+
+      it(`fades the colors of ${name}'s copy button in 80ms`, async () => {
+        const page = await harness.open(await fixture(mount));
+        const s = await style(page, selector);
+        const durations = list(s.transitionDuration);
+        const curves = timings(s.transitionTimingFunction);
+        const fades = Object.fromEntries(
+          list(s.transitionProperty).map((property, i) => [
+            property,
+            `${durations[i % durations.length]} ${curves[i % curves.length]}`,
+          ]),
+        );
+        const eased = `0.08s ${SLACK_CURVE}`;
+        expect(fades).toMatchObject({
+          color: eased,
+          "background-color": eased,
+          "border-color": eased,
+        });
+      });
     }
   });
 

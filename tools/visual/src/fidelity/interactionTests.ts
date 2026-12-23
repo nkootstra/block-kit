@@ -187,7 +187,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "copy buttons": [
     {
       components: ["rich_text.rich_text_preformatted"],
-      states: ["default", "hover"],
+      states: ["default", "hover", "pressed"],
       facts: ["styles"],
       themes: BOTH,
     },

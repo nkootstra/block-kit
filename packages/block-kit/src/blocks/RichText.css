@@ -77,16 +77,27 @@
   font: inherit;
   cursor: default;
   /* Slack's copy control (`container__nrkPh`) is invisible until the code block is hovered or
-     holds focus, and fades in over 80ms. */
+     holds focus, and fades in over 80ms. The button inside it eases its colors on another curve. */
   opacity: 0;
-  transition: opacity 80ms ease-in-out;
+  transition:
+    opacity 80ms ease-in-out,
+    color 80ms cubic-bezier(0.36, 0.19, 0.29, 1),
+    background-color 80ms cubic-bezier(0.36, 0.19, 0.29, 1),
+    border-color 80ms cubic-bezier(0.36, 0.19, 0.29, 1);
 }
 
 /* Slack's `c-icon_button--default`, as in IconButton.css. */
+.sbk-rich-text__pre-copy:active {
+  color: var(--sbk-text);
+  background-color: var(--sbk-icon-button-hover-bg);
+  background-image: linear-gradient(var(--sbk-interaction-pressed), var(--sbk-interaction-pressed));
+  background-blend-mode: var(--sbk-blend-interaction);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .sbk-rich-text__pre-copy:hover {
     color: var(--sbk-text);
-    background: var(--sbk-icon-button-hover-bg);
+    background-color: var(--sbk-icon-button-hover-bg);
   }
 }
 
