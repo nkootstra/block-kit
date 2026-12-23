@@ -557,7 +557,7 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   dropped request, a timeout), the Builder can keep the previous preview without a message. The
   item stops with "Slack's server didn't check the payload" and the reason, and the runner reloads
   the Builder and tries it again, `--retries` times, before it gives up on the item and goes on. When
-  that happens to three fixtures in a row, with nothing captured in between, the run stops: wait,
+  that happens to three fixtures in a row, with no capture or other stop in between, the run stops: wait,
   then run the same command again. With `--unattended` it goes on, trying each item once until one
   is captured.
 - `tools/visual/capture.local.json` (ignored by git) maps placeholders in the payloads to what the
@@ -617,9 +617,11 @@ runner automates, and it still works where the runner can't go.
    options don't have it. It keeps some blocks' own state by block id too: a plan or task card
    expanded, a container collapsed, a data table sorted or paged, a carousel or chart scrolled, an
    image or video block hidden (`plan@mobile` was once captured expanded after `plan@expanded`). So
-   `capture.js` first loads a neutral payload of the item's surface (one divider), which unmounts
+   `capture.js` first loads a neutral payload of the item's surface (dividers only, and not a
+   payload any fixture has), which unmounts
    every element and block, before any payload with interactive elements or one of those blocks
    (an image element, a section's accessory or a context's, has no state and doesn't count), and
+   before a run's first payload when the page already holds it, and
    after loading waits for the item to replace the divider (the Builder updates its URL before its
    preview, and has kept the divider for seconds) and checks what the preview shows against what
    the payload sets: multi-select chips, text input values, checked boxes and radios. A difference is retried once through the neutral

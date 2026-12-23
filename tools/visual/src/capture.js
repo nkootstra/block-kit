@@ -455,11 +455,13 @@ async ({
   };
 
   // The payload the Builder was last given, and Slack's server's last check of each payload (the
-  // Builder asks it with blocks.format), by the payload it was asked about: `answer` once it's in.
+  // Builder asks it with blocks.format), by payload: `asked`, then its `answer`. A payload that was
+  // only loaded, or on the page before this run, has neither.
   let loaded = { name: "", payload: undefined };
   const checks = new Map();
   const load = async (name, payload) => {
     loaded = { name, payload };
+    if (!checks.has(payloadKey(payload))) checks.set(payloadKey(payload), {});
     await builder.load(payload);
   };
   /**
@@ -527,7 +529,9 @@ async ({
           throw new Error(`${loaded.name}: ${undrawn.text}`);
         continue;
       }
-      if (root.querySelector(".p-bkb_preview__block--is_loading")) {
+      const check = checks.get(payloadKey(loaded.payload));
+      const checking = !adapter && check?.asked && !check.answer;
+      if (checking || root.querySelector(".p-bkb_preview__block--is_loading")) {
         why = "the Builder was still loading the payload";
         since = 0;
         html = "";
@@ -872,6 +876,7 @@ async ({
   // snapshot. A probe that sets it holds those requests from its first step until it has finished
   // (its snapshot included), then sends them, so the spinner stays up as it does for a slow app.
   const xhrProto = win.XMLHttpRequest.prototype;
+  checks.set(payloadKey(shown()), {});
   // Keeps the server's answer to each payload (`checks`). Whatever isn't an answer (an error page, a
   // dropped request, a timeout, an abort) is a failed one: the Builder may say nothing about it.
   const { open: xhrOriginalOpen, send: xhrOriginalSend } = xhrProto;
@@ -881,15 +886,23 @@ async ({
   };
   xhrProto.send = function send(body) {
     if (this.sbkCheck) {
-      let asked = loaded.payload;
+      let key;
       try {
-        asked = JSON.parse(body.get("message"));
+        // A message is posted as `message`, a modal and App Home as `view`.
+        key = payloadKey(JSON.parse(body.get("message") ?? body.get("view")));
       } catch {
-        // Not the form the Builder sends today: count it for the payload loaded last.
+        // Not the form the Builder sends today.
       }
-      const check = {};
-      checks.set(payloadKey(asked), check);
+      // A request that can't be tied to a payload counts as a failed one for the payload loaded last.
+      const known = checks.has(key);
+      const check = { asked: true };
+      checks.set(known ? key : payloadKey(loaded.payload), check);
       const answered = () => {
+        if (!known) {
+          const error = "it was asked about a payload capture.js didn't load";
+          check.answer = { ok: false, error };
+          return;
+        }
         const error = this.status ? `HTTP ${this.status}` : "no answer";
         try {
           check.answer = JSON.parse(this.responseText) ?? { ok: false, error };
@@ -1522,8 +1535,9 @@ async ({
   // given a neutral payload of the same surface, which unmounts every element, and after loading,
   // what the preview shows is checked against what the payload sets: chips, input values, checked
   // boxes. A difference is retried once through the neutral payload, then the run stops.
+  // No fixture may have one of these: the preview couldn't change from it to the fixture's.
   const NEUTRAL = {
-    message: { blocks: [{ type: "divider" }] },
+    message: { blocks: [{ type: "divider" }, { type: "divider" }] },
     modal: {
       type: "modal",
       title: { type: "plain_text", text: "Reset" },
