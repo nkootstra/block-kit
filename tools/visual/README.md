@@ -205,6 +205,11 @@ and a run only one side has is keyed `missing` or `extra`.
 
 ### Motion
 
+`capture.js` holds what loops, such as a running task's sparkle or a button's spinner, a quarter
+through its cycle while it takes a snapshot, so two captures of the same thing are equal. There a
+pulse is halfway between its two colors, where the package's own rests when its animations are off,
+as they are in the comparison.
+
 A frozen render shouldn't move, so `snapshot.js` keeps transitions, animations, `cursor` and
 `pointer-events` out of the inlined styles. It records them in the reference's meta instead, under
 `motion`, keyed by each element's `data-ref`. The text-run check compares the motion of the nearest
@@ -485,6 +490,9 @@ refused before anything is captured:
   earlier item marked), the runner reloads the Builder and resumes; after a slipped focus or held state it retries in place. One item may
   stop `--retries=<n>` times (3). Anything else stops the run, except a payload the Builder doesn't
   draw or Slack's server doesn't check (below).
+- A snapshot that names none of Slack's text fonts isn't saved; the runner reloads the Builder and
+  takes it again. `snapshot.js` reads the font files from the list of files the page loaded, which
+  Slack's telemetry clears on some loads, so the runner keeps a list of its own (`sbkResources`).
 - What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
   command again resumes where it stopped, and captures again any item whose fixture payload changed
   in between. A run of other prefixes, or `--fresh`, starts over. The item list of the unfinished

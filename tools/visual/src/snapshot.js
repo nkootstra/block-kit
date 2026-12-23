@@ -615,14 +615,19 @@ async (win = window, options = {}) => {
     [/lato-italic-bold-/, "Slack-Lato", 700, "italic"],
     [/RobotoMono-Regular/, "Slack-Roboto-Mono", "100 700", "normal"],
   ];
-  for (const { name } of win.performance.getEntriesByType("resource")) {
-    const match = FONT_FILES.find(([re]) => re.test(name));
-    if (match) {
-      const [, family, weight, style] = match;
+  // The runner keeps the files the page loaded (`sbkResources`): Slack sometimes clears its own list.
+  const listed = win.performance.getEntriesByType("resource").map(({ name }) => name);
+  const files = [...new Set([...(win.sbkResources ?? []), ...listed])];
+  // The page loads them in any order, and on some loads the italics without any text using them.
+  const italic = [root, ...layers.map(({ el }) => el)]
+    .flatMap((el) => [el, ...el.querySelectorAll("*")])
+    .some((el) => win.getComputedStyle(el).fontStyle === "italic");
+  for (const [pattern, family, weight, style] of FONT_FILES) {
+    if (style === "italic" && !italic) continue;
+    for (const name of files.filter((file) => pattern.test(file)).toSorted())
       fontFaces.push(
         `@font-face { font-family: ${family}; font-weight: ${weight}; font-style: ${style}; src: url("${name}") format("woff2"); }`,
       );
-    }
   }
 
   const rect = root.getBoundingClientRect();
