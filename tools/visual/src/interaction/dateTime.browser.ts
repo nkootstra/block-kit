@@ -921,6 +921,59 @@ inEachEngine((_engine, harness) => {
       expect([f.height, f.font]).toEqual([36, "15px"]);
     });
 
+    // The clock is our own drawing, tuned against Slack's glyph at 13px in a message's field
+    // (`catalog/actions/timepicker`) and 15px in a modal's (`contexts/timepicker/modal-input`,
+    // `contexts/datetimepicker/modal-input`). The ring's and the hand's left, top, right and bottom,
+    // without their strokes, in pixels from the field's top left corner.
+    const small = { ring: [9.08, 8.52, 19.89, 19.34], hand: [14.31, 10.78, 17.23, 14.11] };
+    const medium = { ring: [13.25, 12.02, 25.73, 24.5], hand: [19.28, 14.63, 22.65, 18.47] };
+    const both = { type: "datetimepicker", action_id: "dt" };
+    for (const [where, mount, control, clock] of [
+      ["a message", inMessage(time), ".sbk-timepicker__control", small],
+      ["a modal", inModal(time), ".sbk-timepicker__control", medium],
+      ["a date and time field", inModal(both), ".sbk-datetimepicker__control--time", medium],
+    ] as const) {
+      it(`draws the time field's clock where Slack's sits, in ${where}`, async () => {
+        const page = await harness.open(mount);
+        const drawn = await page.evaluate((selector) => {
+          const field = document.querySelector(selector)!;
+          const origin = field.getBoundingClientRect();
+          const icon = field.querySelector("svg")!;
+          const part = (shape: SVGGraphicsElement) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            const from = new DOMPoint(b.x, b.y).matrixTransform(m);
+            const to = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
+            return [from.x - origin.x, from.y - origin.y, to.x - origin.x, to.y - origin.y];
+          };
+          const [ring, hand] = [...icon.querySelectorAll<SVGGraphicsElement>("circle, path")];
+          return {
+            ring: part(ring!),
+            hand: part(hand!),
+            strokes: [ring!, hand!].map((shape) => getComputedStyle(shape).strokeWidth),
+          };
+        }, control);
+        expect(drawn.strokes).toEqual(["1.64px", "1.5px"]);
+        for (const shape of ["ring", "hand"] as const) {
+          drawn[shape].forEach((v, i) => expect(Math.abs(v - clock[shape][i]!)).toBeLessThan(0.02));
+        }
+      });
+    }
+
+    // An actions block's field starts on half a pixel and an input block's on a whole one, and Slack's
+    // clock sits a pixel higher in the first (catalog/actions/timepicker, catalog/input/timepicker).
+    // The browser rounds our icon's box from the same place, half a pixel down.
+    it("starts the small clock's box 7.5px into the field", async () => {
+      const page = await harness.open(inMessage(time));
+      const top = await page.evaluate(() => {
+        const icon = document.querySelector<SVGElement>(".sbk-timepicker__icon")!;
+        icon.style.transform = "none";
+        const field = document.querySelector(".sbk-timepicker__control")!.getBoundingClientRect();
+        return icon.getBoundingClientRect().y - field.y;
+      });
+      expect(top).toBe(7.5);
+    });
+
     // The calendar icon is our own drawing, in a box the size of Slack's glyph em: 13px in a
     // message's field and 15px in a modal's. `CALENDAR` is the left, top, right and bottom of its
     // shapes relative to the field (as tuned against Slack's pixels, `contexts/datepicker/actions`
