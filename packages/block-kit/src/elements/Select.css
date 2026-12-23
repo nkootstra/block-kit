@@ -437,9 +437,15 @@
 }
 
 /* Slack's `c-token--member`: the avatar sits flush with the chip's left edge, its left corners
-   rounded (22.222% of 26px), 6px before the name, which is black (900), and 4px after it. */
+   rounded (22.222% of 26px), 6px before the name, which is black (900). The member keeps 4px after
+   it, and its name (`c-member__member-name`) 4px more, so the remove button starts 8px after the
+   name (catalog/input/multi-users-select@pick). */
 .sbk-select__chip-label--member {
   padding: 0 4px 0 0;
+}
+
+.sbk-select__chip-avatar + .sbk-select__chip-text {
+  margin-right: 4px;
 }
 
 /* Firefox and WebKit size the chip from an empty flex item's width, not its basis: without a photo
