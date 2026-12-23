@@ -405,7 +405,7 @@
   "extra/fidelity/rich-text-list-record/default@hover-entity-1": 0.63,
   "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": 0.79,
   "extra/fidelity/rich-text-message-mention/default@mobile": 0.81,
-  "extra/fidelity/rich-text-rich-text-list/many-items": 0.08,
+  "extra/fidelity/rich-text-rich-text-list/many-items": 0.07,
   "extra/fidelity/rich-text-rich-text-list/many-items@dark": 0.09,
   "extra/fidelity/rich-text-rich-text-preformatted/mixed@mobile": 0.35,
   "extra/fidelity/rich-text-rich-text-quote/long-content@mobile": 0.18,
