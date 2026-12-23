@@ -320,6 +320,31 @@ inEachEngine((engine, harness) => {
       expect(offset).toBe(22.5);
     });
 
+    // catalog/agents/plan@expanded: how far each task's title, caret and status icon start below the
+    // task's top in the reference. The first task has 4px more above it.
+    it("places each task's title, caret and status icon where Slack's sit", async () => {
+      const page = await harness.open(await fixture("catalog/agents/plan"));
+      await page.click(".sbk-plan__pill");
+      await settle(page);
+      const tasks = await page.locator(".sbk-plan__task").evaluateAll((els) =>
+        els.map((el) => {
+          const top = el.getBoundingClientRect().top;
+          const from = (selector: string) =>
+            el.querySelector(selector)!.getBoundingClientRect().top - top;
+          return [
+            from(".sbk-plan__task-title"),
+            from(".sbk-plan__task-caret svg"),
+            from(".sbk-plan__task-icon"),
+          ];
+        }),
+      );
+      expect(tasks).toEqual([
+        [10, 13.5, 16],
+        [6, 9.5, 12],
+        [6, 9.5, 12],
+      ]);
+    });
+
     // Slack's expanded tasks are focusable list items with the standard ring, rounded 8px.
     it("shows the focus ring on a task reached with the keyboard", async () => {
       const page = await harness.open(await fixture("catalog/agents/plan"));

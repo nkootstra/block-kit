@@ -214,9 +214,8 @@
   flex: 0 0 6px;
 }
 
-/* Slack's first step sits 11px below the toggle, not 12. */
 .sbk-plan__task:first-child .sbk-plan__line--top {
-  flex-basis: 11px;
+  flex-basis: 10px;
 }
 
 .sbk-plan__line--bottom {
@@ -244,8 +243,9 @@
   margin-left: 8px;
 }
 
+/* The first task starts 4px below the toggle (6px until December 2026; catalog/agents/plan@expanded). */
 .sbk-plan__task:first-child .sbk-plan__task-content {
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 /* Slack's `taskHeaderSlim`: an unstyled button, the title and a 13px caret 4px apart. A task with
@@ -277,11 +277,13 @@ div.sbk-plan__task-header {
   margin: 2px 0;
 }
 
-/* Slack's caret sits 1px below the header's centre line. */
+/* Slack centers the caret on the title's first line, in a 20px box level with the title's top. */
 .sbk-plan__task-caret {
   display: flex;
+  align-items: center;
+  align-self: flex-start;
   width: 13px;
-  height: 13px;
+  height: 20px;
   margin-top: 2px;
 }
 
