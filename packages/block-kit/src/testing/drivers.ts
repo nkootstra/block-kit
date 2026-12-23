@@ -232,8 +232,11 @@ async function pickFromList(
     await keyDown(field, "Enter");
     return;
   }
+  const idHint = directoryOf(ctx)
+    ? ` An ID the directory doesn't list has to look like Slack's, such as "U0123456789".`
+    : "";
   throw new Error(
-    `No option ${labels.map((l) => `"${l}"`).join(" or ")} in ${typeOf(ctx)} "${String(element(ctx).action_id)}". Its list shows ${rowNames(list, '[role="option"]')}.`,
+    `No option ${labels.map((l) => `"${l}"`).join(" or ")} in ${typeOf(ctx)} "${String(element(ctx).action_id)}". Its list shows ${rowNames(list, '[role="option"]')}.${idHint}`,
   );
 }
 

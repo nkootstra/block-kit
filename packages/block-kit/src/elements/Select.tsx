@@ -239,9 +239,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   /**
    * Whether typed text nothing in the list matches is taken as an ID. With a directory it may be a
-   * misspelled name, so it has to look like one; without, there are no names to search for.
+   * misspelled name, so it has to be a listed one or look like Slack's; without, there are no names
+   * to search for.
    */
-  const isTypedId = (typed: string) => !listed || SLACK_ID.test(typed);
+  const isTypedId = (typed: string) => !listed || entryById.has(typed) || SLACK_ID.test(typed);
 
   /** Slack's own Builder preview can't resolve a fabricated id against the real directory, and
    * never shows the raw id: a channel becomes a "Private channel" pill, a user stays a loading

@@ -437,8 +437,9 @@ lock. Without a directory the list says
 
 Slack picks only the people and channels it lists. This library also takes a typed ID, for one your
 directory leaves out: when nothing in the list matches a Slack ID such as `U0123456789`, Enter picks
-it. A name that nothing matches stays in the field and picks nothing. Without a directory there are
-no names to find, so Enter picks whatever you typed as an ID.
+it. The ID of someone your directory does list works too, whatever it looks like. A name that nothing
+matches stays in the field and picks nothing. Without a directory there are no names to find, so
+Enter picks whatever you typed as an ID.
 
 The directory usually comes from `users.list` and `conversations.list`, which need the bot token, so
 fetch it on your server and pass the entries to the browser as data: from a Server Component, or a

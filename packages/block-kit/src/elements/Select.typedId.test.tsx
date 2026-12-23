@@ -199,6 +199,36 @@ it("takes an ID when Enter comes right after it", async () => {
   expect(onAction.mock.calls.map(([action]) => action.selected_user)).toEqual(["U0123456789"]);
 });
 
+describe.each([
+  { where: "a dialog", name: "multi_channels_select", layout: "accessory" },
+  { where: "a multi select's field", name: "multi_channels_select", layout: "actions" },
+  { where: "a single select's field", name: "channels_select", layout: "actions" },
+] as const)("typing into $where", ({ name, layout }) => {
+  /** What the app is sent for each action, after Confirm in the dialog. */
+  async function sent(onAction: ReturnType<typeof vi.fn>) {
+    if (layout === "accessory") await clickAsync(screen.getByRole("button", { name: "Confirm" }));
+    return onAction.mock.calls.flatMap(
+      ([action]) => action.selected_channels ?? action.selected_channel,
+    );
+  }
+
+  it("takes nothing while the list has a match, though it looks like an ID", async () => {
+    const { input, onAction } = open(name, layout, [{ type: "channel", id: "C01", name: "g24" }]);
+    type(input, "G24");
+    await press(input, "ArrowDown", "ArrowDown", "Enter");
+    expect(await sent(onAction)).toEqual([]);
+  });
+
+  it("takes a listed ID that doesn't look like Slack's", async () => {
+    const { input, onAction } = open(name, layout, [
+      { type: "channel", id: "room-7", name: "growth" },
+    ]);
+    type(input, "room-7");
+    await press(input, "Enter");
+    expect(await sent(onAction)).toEqual(["room-7"]);
+  });
+});
+
 describe("a directory with nobody in it", () => {
   it("takes no name for an ID", async () => {
     const { input, onAction } = open("users_select", "actions", []);

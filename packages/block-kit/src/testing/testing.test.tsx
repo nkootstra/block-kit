@@ -281,7 +281,7 @@ describe("renderBlocks", () => {
     expect(withDirectory.lastAction).toMatchObject({ selected_user: "U0000000002" });
     // A name the directory doesn't list isn't an ID, so the select wouldn't take it.
     await expect(withDirectory.select("assignee", "Alan Turing")).rejects.toThrow(
-      'No option "Alan Turing" in users_select "assignee". Its list shows "Ada Lovelace", "Grace Hopper".',
+      'No option "Alan Turing" in users_select "assignee". Its list shows "Ada Lovelace", "Grace Hopper". An ID the directory doesn\'t list has to look like Slack\'s, such as "U0123456789".',
     );
     withDirectory.unmount();
 
