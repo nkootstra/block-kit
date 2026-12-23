@@ -1,6 +1,6 @@
 /**
  * Pixel-compares our rendering of every fixture against its Block Kit Builder reference snapshot.
- * Needs the playground dev server (`bun run --cwd apps/playground dev`).
+ * Needs the playground (`bun run --cwd apps/playground dev`, or a build: see the README).
  *
  *   bun tools/visual/src/compare.ts [fixture-prefix...] [--base=http://localhost:5180]
  *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>] [--allow-increase]]

@@ -33,6 +33,10 @@ bunx vite build --minify false
 bunx vite preview --port 5180 --strictPort
 ```
 
+Stop it before you check references for drift or capture them (`drift --pixels`, `bun run capture`).
+Those need this checkout's dev server and refuse a built playground, which can't show that it's this
+checkout's current code.
+
 Leave out `--minify false` and a few state styles read differently, because minifying rewrites CSS
 values.
 
@@ -491,9 +495,10 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
   moves a comparison more than 0.1 point or gains a text-run finding;
   what differs only in generated ids or markup is counted as drifted in markup only. It needs this
-  checkout's playground (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for
-  it before it captures anything and stops if nothing answers there or the server is another
-  checkout's (it asks Vite for this checkout's `apps/playground/index.html` under `/@fs/`). It renders each drifted reference twice, both sides at
+  checkout's dev server (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for it
+  before it captures anything and stops if nothing answers there, the server is another checkout's
+  (the dev server says which one it serves, at `/__checkout`) or it's a built playground, which may
+  be of older code. It renders each drifted reference twice, both sides at
   once: on a 200-reference sample (188 drifted) it added about 15 minutes on a busy machine.
   `--markup-only` skips it and reports every markup difference, as before.
 - Read the drift report, then run the same command again with `--import`: it takes the kept

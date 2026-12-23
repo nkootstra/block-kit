@@ -26,7 +26,7 @@ import {
 } from "./lock";
 import { normalize } from "./normalize";
 import { parseCaptureFile } from "./recordings";
-import { FIXTURES } from "./paths";
+import { FIXTURES, ROOT } from "./paths";
 
 const payload = { blocks: [{ type: "section", text: { type: "mrkdwn", text: "Hello" } }] };
 const other = { blocks: [{ type: "section", text: { type: "mrkdwn", text: "Goodbye" } }] };
@@ -511,7 +511,10 @@ async function listing() {
 describe("checkPixels", () => {
   /** A playground that is this checkout's, as checkPlayground asks. */
   const playground = () =>
-    Bun.serve({ port: 0, fetch: () => new Response("<title>Block Kit Playground</title>") });
+    Bun.serve({
+      port: 0,
+      fetch: () => Response.json({ playground: join(ROOT, "apps/playground") }),
+    });
   const sides = {
     drifted: ["demo/a"],
     committed: new Map([["demo/a", "<committed>"]]),
@@ -597,11 +600,14 @@ describe("checkPixels", () => {
   });
 
   it("refuses a playground that isn't this checkout's", async () => {
-    const server = Bun.serve({ port: 0, fetch: () => new Response("no", { status: 403 }) });
+    const server = Bun.serve({
+      port: 0,
+      fetch: () => Response.json({ playground: "/elsewhere/apps/playground" }),
+    });
     try {
       await expect(
         checkPixels({ ...sides, work: tmpdir(), base: `http://localhost:${server.port}` }),
-      ).rejects.toThrow("doesn't serve this checkout");
+      ).rejects.toThrow("serves another checkout");
     } finally {
       server.stop(true);
     }
