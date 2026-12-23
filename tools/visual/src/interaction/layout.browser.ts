@@ -1,0 +1,529 @@
+// Interaction tests, run in every engine: see helpers.ts.
+import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import type { Page } from "playwright";
+import { settle } from "./harness";
+import { fixture, inEachEngine, plain, style, WIDE_GREEN_ICON } from "./helpers";
+
+// Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
+setDefaultTimeout(30_000);
+
+inEachEngine((_engine, harness) => {
+  describe("alert icon drawings", () => {
+    const opened = async () => harness.open(await fixture("extra/modal/alert"));
+    /** Each level's icon shapes, without strokes: their left, top, right and bottom inside its box. */
+    const extents = (page: Page, level: string) =>
+      page
+        .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+        .first()
+        .evaluate((svg) => {
+          const box = svg.getBoundingClientRect();
+          const corners = [
+            ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, rect"),
+          ].flatMap((shape) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            return [
+              [b.x, b.y],
+              [b.x + b.width, b.y + b.height],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+          });
+          const xs = corners.map((p) => p.x - box.x);
+          const ys = corners.map((p) => p.y - box.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        });
+    /** Whether each point `[x, y]` is inside the fill or stroke of a level's `index`th shape. */
+    const inside = (
+      page: Page,
+      level: string,
+      index: number,
+      part: "fill" | "stroke",
+      points: number[][],
+    ) =>
+      page
+        .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+        .first()
+        .evaluate(
+          (svg, [index, part, points]) => {
+            const shape = svg.querySelectorAll<SVGGeometryElement>("path, circle, rect")[index]!;
+            return points.map(([x, y]) =>
+              part === "fill"
+                ? shape.isPointInFill(new DOMPoint(x, y))
+                : shape.isPointInStroke(new DOMPoint(x, y)),
+            );
+          },
+          [index, part, points] as const,
+        );
+
+    // Every level's icon is our own drawing, tuned against Slack's pixels (extra/modal/alert). These
+    // are each one's shapes inside its box, without strokes, so a shape that moves, grows, shrinks or
+    // goes fails.
+    for (const [level, expected] of [
+      ["default", [1, 1, 19, 19]],
+      ["info", [1.8, 1.8, 18.2, 18.2]],
+      ["warning", [1.963, 2.9, 18.037, 16.95]],
+      ["error", [1.963, 2.9, 18.037, 16.95]],
+      ["success", [1.8, 1.8, 18.2, 18.2]],
+    ] as const) {
+      it(`draws the ${level} icon at its tuned size`, async () => {
+        const box = await extents(await opened(), level);
+        box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
+      });
+    }
+
+    // Geometry alone can't see an icon drawn with no paint. Each level's shapes paint their fill or
+    // stroke in the icon's color, and that color is the level's own. The paint, the shape and every
+    // group above it are fully opaque and visible, so none goes missing.
+    for (const level of ["default", "info", "warning", "error", "success"]) {
+      it(`paints the ${level} icon in its level's color`, async () => {
+        const page = await opened();
+        const paint = await page
+          .locator(`.sbk-alert--${level} .sbk-alert__icon`)
+          .first()
+          .evaluate((svg, level) => {
+            const color = getComputedStyle(svg).color;
+            const probe = document.createElement("span");
+            probe.style.color = `var(--sbk-alert-${level}-icon)`;
+            svg.parentElement!.append(probe);
+            const token = getComputedStyle(probe).color;
+            probe.remove();
+            const shapes = [...svg.querySelectorAll("path, circle, rect")].map((shape) => {
+              const style = getComputedStyle(shape);
+              // A shape shows through the paint it uses (its stroke if it has one, else its fill),
+              // and that paint's own opacity has to be 1 as well.
+              const stroked = style.stroke !== "none";
+              // Opacity multiplies down the tree, so every element from the shape up to the svg
+              // has to be opaque for the shape to show.
+              let opacity = 1;
+              for (
+                let el: Element | null = shape;
+                el && el !== svg.parentElement;
+                el = el.parentElement
+              ) {
+                opacity *= Number(getComputedStyle(el).opacity);
+              }
+              return {
+                paint: stroked ? style.stroke : style.fill,
+                paintOpacity: Number(stroked ? style.strokeOpacity : style.fillOpacity),
+                visibility: style.visibility,
+                opacity,
+              };
+            });
+            return { color, token, shapes };
+          }, level);
+        expect(paint.color).toBe(paint.token);
+        expect(paint.color).toMatch(/^rgb\(/);
+        expect(paint.shapes.length).toBeGreaterThan(0);
+        for (const shape of paint.shapes) {
+          expect(shape).toEqual({
+            paint: paint.color,
+            paintOpacity: 1,
+            visibility: "visible",
+            opacity: 1,
+          });
+        }
+      });
+    }
+
+    // The edges inside each outline, which the extents can't see. Each pair of points sits just
+    // inside and just outside one tuned edge: 0.07 units from a straight edge or a circle (0.04 for
+    // the rings), and up to 0.15 from a curve, whose hit-testing engines approximate. An edge that
+    // moves by more fails.
+    it("strokes the info and success rings and draws the info mark where they were tuned", async () => {
+      const page = await opened();
+      const ring = [
+        [17.385, 10],
+        [17.465, 10],
+        [18.935, 10],
+        [19.015, 10],
+      ];
+      expect(await inside(page, "info", 0, "stroke", ring)).toEqual([false, true, true, false]);
+      expect(await inside(page, "success", 0, "stroke", ring)).toEqual([false, true, true, false]);
+      // The info dot's middle and top edge, then the bar's top, bottom, left and right edges.
+      expect(
+        await inside(page, "info", 1, "fill", [
+          [10, 6.05],
+          [10, 5.15],
+          [10, 5.01],
+        ]),
+      ).toEqual([true, true, false]);
+      expect(
+        await inside(page, "info", 2, "fill", [
+          [10, 8.62],
+          [10, 8.48],
+          [10, 14.88],
+          [10, 15.02],
+          [9.32, 12],
+          [9.18, 12],
+          [10.68, 12],
+          [10.82, 12],
+        ]),
+      ).toEqual([true, false, true, false, true, false, true, false]);
+    });
+
+    // The error level draws the warning's triangle, so both are probed.
+    for (const level of ["warning", "error"]) {
+      it(`strokes the ${level} triangle and draws its exclamation where they were tuned`, async () => {
+        const page = await opened();
+        // The base's inner and outer edge, then the rounded apex's outer and inner edge.
+        expect(
+          await inside(page, level, 0, "stroke", [
+            [10, 16.27],
+            [10, 16.13],
+            [10, 17.63],
+            [10, 17.77],
+            [10, 2.3],
+            [10, 2],
+            [10, 3.5],
+            [10, 3.8],
+          ]),
+        ).toEqual([true, false, true, false, true, false, true, false]);
+        // The bar's top and bottom edges, then the dot's middle, top and bottom edges.
+        expect(
+          await inside(page, level, 1, "fill", [
+            [10, 6.87],
+            [10, 6.73],
+            [10, 11.63],
+            [10, 11.77],
+          ]),
+        ).toEqual([true, false, true, false]);
+        expect(
+          await inside(page, level, 2, "fill", [
+            [10, 13.7],
+            [10, 12.8],
+            [10, 12.66],
+            [10, 14.6],
+            [10, 14.74],
+          ]),
+        ).toEqual([true, true, false, true, false]);
+      });
+    }
+
+    // The default logo is one arm (a bar, a dot and the dot's square corner) drawn four times, so
+    // every arm is probed with the same points, in the arm's own units.
+    it("draws each arm of the default logo where it was tuned", async () => {
+      const page = await opened();
+      for (let arm = 0; arm < 4; arm++) {
+        // The bar's left and right edges, its round top and bottom ends, then either side of its
+        // top-left corner's curve.
+        expect(
+          await inside(page, "default", arm * 3, "fill", [
+            [10.67, 5],
+            [10.53, 5],
+            [14.23, 5],
+            [14.37, 5],
+            [12.45, 1.15],
+            [12.45, 0.85],
+            [12.45, 9.45],
+            [12.45, 9.75],
+            [11.25, 1.65],
+            [11.04, 1.44],
+          ]),
+        ).toEqual([true, false, true, false, true, false, true, false, true, false]);
+        // The dot's left and top edges, then either side of its round top-left corner.
+        expect(
+          await inside(page, "default", arm * 3 + 1, "fill", [
+            [5.77, 2.85],
+            [5.63, 2.85],
+            [7.55, 1.07],
+            [7.55, 0.93],
+            [6.3, 1.6],
+            [6.09, 1.39],
+          ]),
+        ).toEqual([true, false, true, false, true, false]);
+        // The square corner's inner and outer corners.
+        expect(
+          await inside(page, "default", arm * 3 + 2, "fill", [
+            [7.62, 2.92],
+            [7.48, 2.78],
+            [9.33, 4.63],
+            [9.47, 4.77],
+          ]),
+        ).toEqual([true, false, true, false]);
+      }
+    });
+
+    it("turns the default logo's four arms a quarter apart about the middle", async () => {
+      const page = await opened();
+      // Each arm's bar middle, in the icon's units: a turn that slips or repeats moves one.
+      const middles = await page
+        .locator(".sbk-alert--default .sbk-alert__icon")
+        .first()
+        .evaluate((svg) =>
+          [...svg.querySelectorAll<SVGGraphicsElement>("rect")]
+            .filter((_, i) => i % 3 === 0)
+            .map((bar) => {
+              const p = new DOMPoint(12.45, 5.3).matrixTransform(bar.getCTM()!);
+              return [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100];
+            }),
+        );
+      expect(middles).toEqual([
+        [12.45, 5.3],
+        [14.7, 12.45],
+        [7.55, 14.7],
+        [5.3, 7.55],
+      ]);
+    });
+
+    it("puts the success check's corner and round ends where they were tuned", async () => {
+      const page = await opened();
+      // Either side of the stroke's edge below the corner (0.035 units, so the corner can't drift
+      // back to where it left a pixel wrong), then of each round end along its arm.
+      expect(
+        await inside(page, "success", 1, "stroke", [
+          [8.9, 13.2],
+          [8.9, 13.27],
+          [6.2, 10.03],
+          [6.05, 9.9],
+          [13.55, 6.53],
+          [13.68, 6.38],
+        ]),
+      ).toEqual([true, false, true, false, true, false]);
+    });
+  });
+
+  describe("context rows", () => {
+    // `extra/fidelity/context/long-content@mobile`: Slack's 20px image sits on the baseline of a
+    // 22.5px line, so a row holding one is 25.5px tall and wrapped text starts 25.5px down.
+    it("starts text that wraps below an image 25.5px down, like Slack", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "context",
+            elements: [
+              { type: "image", image_url: WIDE_GREEN_ICON, alt_text: "Icon" },
+              { type: "mrkdwn", text: "Long enough to need a row of its own. ".repeat(8) },
+            ],
+          },
+        ],
+      });
+      const offset = await page.evaluate(() => {
+        const block = document.querySelector(".sbk-context")!.getBoundingClientRect();
+        const text = document.querySelector(".sbk-context__text")!.getBoundingClientRect();
+        return text.top - block.top;
+      });
+      expect(offset).toBe(25.5);
+    });
+  });
+
+  // A callout's fill and border as catalog/callout/callout (green) and catalog/container/with-callout
+  // (blue) compute them, and their @dark references. The text-run check sees a wrong fill through the
+  // half-opacity "This content could not be displayed." notice painted over it.
+  describe("callout colours in both themes", () => {
+    const WANT = {
+      light: {
+        green: "rgb(244, 255, 219)",
+        blue: "rgb(227, 248, 255)",
+        border: "rgba(94, 93, 96, 0.13)",
+      },
+      dark: { green: "rgb(21, 34, 3)", blue: "rgb(0, 26, 45)", border: "rgba(121, 124, 129, 0.5)" },
+    } as const;
+
+    for (const theme of ["light", "dark"] as const) {
+      describe(theme, () => {
+        for (const colour of ["green", "blue"] as const) {
+          it(`fills a ${colour} callout and draws its border`, async () => {
+            const page = await harness.open({
+              theme,
+              blocks: [
+                {
+                  type: "callout",
+                  background_color: colour,
+                  child_blocks: [{ type: "section", text: plain("Heads up") }],
+                },
+              ],
+            });
+            const s = await style(page, ".sbk-callout");
+            expect({ fill: s.backgroundColor, border: s.borderTopColor }).toEqual({
+              fill: WANT[theme][colour],
+              border: WANT[theme].border,
+            });
+          });
+        }
+      });
+    }
+  });
+
+  // Measured in Block Kit Builder's Mobile preview (400px; blocks 320px wide) against its Desktop
+  // one (512px; blocks 432px): what changes when a message is narrow.
+  describe("narrow messages", () => {
+    const DESKTOP = { width: 800, height: 900 };
+    const PHONE = { width: 390, height: 844 };
+
+    // The video box is min(360px, block - 24px) wide at Slack's 360:283 shape: 360 x 283 on
+    // desktop, 296 x 233 in a 320px block.
+    for (const [label, viewport] of [
+      ["desktop", DESKTOP],
+      ["a phone", PHONE],
+    ] as const) {
+      it(`sizes a video's box like Slack on ${label}`, async () => {
+        const page = await harness.open(await fixture("extra/media/video"), { viewport });
+        const [block, frame] = await Promise.all(
+          [".sbk-block", ".sbk-video__frame"].map((s) => page.locator(s).first().boundingBox()),
+        );
+        const width = Math.min(360, block!.width - 24);
+        expect([Math.round(frame!.width * 10) / 10, Math.round(frame!.height * 10) / 10]).toEqual([
+          Math.round(width * 10) / 10,
+          Math.round(((width * 283) / 360) * 10) / 10,
+        ]);
+      });
+
+      // extra/fidelity/video/long-content: Slack's title link and description sit straight in
+      // p-video_block__body, so they wrap at the block's width (432px, or 320px on a phone), not
+      // at the video box's.
+      it(`wraps a video's title and description at the block's width on ${label}`, async () => {
+        const page = await harness.open(await fixture("extra/fidelity/video/long-content"), {
+          viewport,
+        });
+        const [block, title, description] = await Promise.all(
+          [".sbk-block", ".sbk-video__title", ".sbk-video__description"].map((s) =>
+            page.locator(s).first().boundingBox(),
+          ),
+        );
+        expect([title!.width, description!.width]).toEqual([block!.width, block!.width]);
+      });
+
+      // extra/fidelity/video/long-content: Slack's caret sits in a nowrap c-message_attachment__
+      // media_trigger after a space, so it takes the title's last word with it onto a new line
+      // ("all") rather than wrapping on its own. Narrowed a pixel at a time, the caret never
+      // starts a line.
+      it(`keeps a video's caret on the line of the title's last word on ${label}`, async () => {
+        const page = await harness.open(await fixture("extra/fidelity/video/long-content"), {
+          viewport,
+        });
+        const alone = await page.evaluate(() => {
+          const video = document.querySelector<HTMLElement>(".sbk-video")!;
+          const widths: number[] = [];
+          for (let width = video.clientWidth; width >= 200; width--) {
+            video.style.width = `${width}px`;
+            const rects = document.querySelector(".sbk-video__title a")!.getClientRects();
+            const caret = document.querySelector(".sbk-video__expand")!.getBoundingClientRect();
+            if (caret.top >= rects[rects.length - 1]!.bottom) widths.push(width);
+          }
+          return widths;
+        });
+        expect(alone).toEqual([]);
+      });
+    }
+
+    // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
+    // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
+    // The last category ("Fri") starts out of view and scrolls into it; the plot inside is laid
+    // out as at 400px (bar-single-series@mobile: "Mon" centred 104px into the 374px plot, 117px
+    // from the card's edge). The menu button rides on the card, so it starts out of view too
+    // (area-multi-series@hover-menu-1+mobile: Slack's chartActionsGroup sits inside the scroller).
+    it("keeps a chart card 400px wide in a narrow message and scrolls it sideways", async () => {
+      const page = await harness.open(
+        await fixture("catalog/data-visualization/bar-single-series"),
+        {
+          viewport: PHONE,
+        },
+      );
+      await settle(page);
+      const geometry = await page.evaluate(() => {
+        const card = document.querySelector(".sbk-dataviz")!.getBoundingClientRect();
+        const ticks = [...document.querySelectorAll(".sbk-chart__tick")].filter((t) =>
+          ["Mon", "Fri"].includes(t.textContent ?? ""),
+        );
+        const centre = (t: Element) => {
+          const r = t.getBoundingClientRect();
+          return r.x + r.width / 2 - card.x;
+        };
+        const message = document.querySelector(".sbk-message, .sbk-root")!.getBoundingClientRect();
+        const fri = ticks.find((t) => t.textContent === "Fri")!.getBoundingClientRect();
+        const menu = document
+          .querySelector(".sbk-hover-actions--chart .sbk-hover-actions__button")!
+          .getBoundingClientRect();
+        return {
+          width: Math.round(card.width),
+          mon: Math.round(centre(ticks.find((t) => t.textContent === "Mon")!)),
+          friVisible: fri.x + fri.width / 2 < message.right,
+          menuVisible: menu.right <= message.right,
+          pageScrolls: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+      expect(geometry).toEqual({
+        width: 400,
+        mon: 117,
+        friVisible: false,
+        menuVisible: false,
+        pageScrolls: false,
+      });
+      const scrolled = await page.evaluate(() => {
+        const block = document.querySelector(".sbk-block")!.getBoundingClientRect();
+        const scroller = document.querySelector<HTMLElement>(".sbk-dataviz-scroll")!;
+        scroller.scrollLeft = scroller.scrollWidth;
+        const fri = [...document.querySelectorAll(".sbk-chart__tick")]
+          .find((t) => t.textContent === "Fri")!
+          .getBoundingClientRect();
+        const menu = document
+          .querySelector(".sbk-hover-actions--chart .sbk-hover-actions__button")!
+          .getBoundingClientRect();
+        return {
+          scroller: [Math.round(scroller.clientWidth), scroller.scrollWidth],
+          blockWidth: Math.round(block.width),
+          friVisible: fri.x + fri.width / 2 < block.right,
+          menuVisible: menu.right <= block.right,
+        };
+      });
+      expect(scrolled).toEqual({
+        scroller: [scrolled.blockWidth, 400],
+        blockWidth: scrolled.blockWidth,
+        friVisible: true,
+        menuVisible: true,
+      });
+    });
+
+    // catalog/data-visualization/pie-*@mobile: the plot narrows to 374px but stays 360px tall,
+    // and the pie keeps its 144px radius, centred in the narrower plot (at 187, not 203).
+    it("keeps a pie at Slack's size in a narrow message", async () => {
+      const page = await harness.open(
+        await fixture("catalog/data-visualization/pie-multi-segment"),
+        { viewport: PHONE },
+      );
+      await settle(page);
+      const pie = await page.evaluate(() => {
+        const svg = document.querySelector(".sbk-chart__svg--pie")!;
+        const box = svg.getBoundingClientRect();
+        // The slices' geometry in the SVG's own units, without their 2px separating stroke.
+        const slices = [...document.querySelectorAll<SVGGraphicsElement>(".sbk-chart__slice")].map(
+          (s) => s.getBBox(),
+        );
+        const left = Math.min(...slices.map((b) => b.x));
+        const right = Math.max(...slices.map((b) => b.x + b.width));
+        const top = Math.min(...slices.map((b) => b.y));
+        return {
+          size: [Math.round(box.width), Math.round(box.height)],
+          viewBox: svg.getAttribute("viewBox"),
+          centre: Math.round((left + right) / 2),
+          top: Math.round(top),
+        };
+      });
+      expect(pie).toEqual({ size: [374, 360], viewBox: "0 0 374 360", centre: 187, top: 36 });
+    });
+
+    // extra/context/mixed@mobile: a context block that wraps in a 320px block stacks its rows with
+    // no gap, a 26px row holding images on a 22.5px text row (Slack's p-context_block is 48px).
+    it("stacks a wrapped context block's rows without a gap on a phone", async () => {
+      const page = await harness.open(await fixture("extra/context/mixed"), { viewport: PHONE });
+      const context = await page.locator(".sbk-context").first().boundingBox();
+      expect(Math.round(context!.height)).toBe(48);
+    });
+  });
+
+  // Every container captured since 2026-10-07 (catalog/container/media-preview, with-image,
+  // data-entry-form, extra/fidelity/container/*): Slack's containerBlock keeps 16px above and 8px
+  // below the card, inside its block (the block wrapper is 16 + card + 8 tall).
+  describe("container spacing", () => {
+    it("keeps 16px above a container's card and 8px below it", async () => {
+      const page = await harness.open(await fixture("catalog/container/media-preview"));
+      const [block, card] = await Promise.all(
+        [".sbk-block--container", ".sbk-container"].map((s) =>
+          page.locator(s).first().boundingBox(),
+        ),
+      );
+      expect([card!.y - block!.y, block!.y + block!.height - (card!.y + card!.height)]).toEqual([
+        16, 8,
+      ]);
+    });
+  });
+});

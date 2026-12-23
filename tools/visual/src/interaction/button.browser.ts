@@ -1,0 +1,510 @@
+// Interaction tests, run in every engine: see helpers.ts.
+import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import type { Page } from "playwright";
+import { type Mount, settle, tabTo } from "./harness";
+import {
+  CONTENT_SEC,
+  fixture,
+  inEachEngine,
+  list,
+  option,
+  plain,
+  SLACK_CURVE,
+  style,
+  TEXT,
+} from "./helpers";
+
+// Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
+setDefaultTimeout(30_000);
+
+/** The timing functions of a `transition-timing-function` list, split where commas separate them. */
+const timings = (value: string) => value.match(/cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+/g);
+
+/** Slack's `c-button`: color, background and border change over 80ms on one curve. */
+async function expectSlackButtonTransition(page: Page, selector: string) {
+  const s = await style(page, selector);
+  expect({
+    property: list(s.transitionProperty),
+    duration: [...new Set(list(s.transitionDuration))],
+    timing: [...new Set(timings(s.transitionTimingFunction))],
+  }).toEqual({
+    property: ["color", "background-color", "border-color"],
+    duration: ["0.08s"],
+    timing: [SLACK_CURVE],
+  });
+}
+
+inEachEngine((engine, harness) => {
+  // Rings drawn with box-shadow vanish in forced-colours mode (Windows High Contrast), which drops
+  // shadows, so there the focused control draws an outline in the system colour instead. Everywhere
+  // else it keeps Slack's `outline: none`.
+  describe("focus in forced-colours mode", () => {
+    for (const [what, selector, mount] of [
+      [
+        "a link",
+        ".sbk-link",
+        {
+          blocks: [
+            {
+              type: "section",
+              text: { type: "mrkdwn", text: "Read <https://example.com|the docs>" },
+            },
+          ],
+        },
+      ],
+      [
+        "a select",
+        ".sbk-select__control",
+        {
+          blocks: [
+            {
+              type: "actions",
+              elements: [{ type: "static_select", action_id: "s", options: [option("Alpha")] }],
+            },
+          ],
+        },
+      ],
+    ] satisfies [string, string, Mount][]) {
+      it(`draws no outline on ${what} normally, as Slack, and a solid one in forced colours`, async () => {
+        const page = await harness.open(mount);
+        // A select's control or the field inside it takes focus; the control draws the ring.
+        await tabTo(page, `${selector}, ${selector} *`);
+        expect((await style(page, selector)).outlineStyle).toBe("none");
+        await page.emulateMedia({ forcedColors: "active" });
+        // Not every engine can emulate forced colours; where it can't, the media query never applies.
+        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+        const s = await style(page, selector);
+        expect([s.outlineStyle, s.outlineWidth]).toEqual(["solid", "2px"]);
+      });
+    }
+  });
+
+  describe("transitions", () => {
+    it("eases every button colour change on Slack's curve", async () => {
+      const page = await harness.open({
+        blocks: [
+          { type: "actions", elements: [{ type: "button", text: plain("Go"), action_id: "b" }] },
+        ],
+      });
+      await expectSlackButtonTransition(page, ".sbk-button");
+    });
+
+    it("eases the modal footer buttons on the same curve", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Title"),
+          submit: plain("Submit"),
+          close: plain("Cancel"),
+          blocks: [{ type: "section", text: plain("Body") }],
+        },
+      });
+      await expectSlackButtonTransition(page, ".sbk-modal__button");
+    });
+
+    // Since December 2026 the carousel's buttons are Slack's outline icon buttons, which ease colour,
+    // background and border over 80ms; the cards slide by `transform`, easing out
+    // (catalog/card-and-carousel/carousel's meta records both).
+    it("eases the carousel's buttons like any icon button", async () => {
+      const page = await harness.open(await fixture("catalog/card-and-carousel/carousel"));
+      await expectSlackButtonTransition(page, ".sbk-carousel__arrow");
+    });
+
+    it("slides the carousel's cards over 80ms, easing out", async () => {
+      const page = await harness.open(await fixture("catalog/card-and-carousel/carousel"));
+      const s = await style(page, ".sbk-carousel__item");
+      expect([s.transitionProperty, s.transitionDuration, s.transitionTimingFunction]).toEqual([
+        "transform",
+        "0.08s",
+        "cubic-bezier(0, 0, 0.2, 1)",
+      ]);
+    });
+
+    it("changes the carousel's card at once when motion is reduced", async () => {
+      const page = await harness.open(await fixture("catalog/card-and-carousel/carousel"), {
+        reducedMotion: true,
+      });
+      const s = await style(page, ".sbk-carousel__item");
+      expect(s.transitionDuration).toBe("0s");
+    });
+
+    describe("code block copy control", () => {
+      const code: Mount = {
+        blocks: [
+          {
+            type: "rich_text",
+            elements: [
+              {
+                type: "rich_text_preformatted",
+                elements: [
+                  { type: "text", text: "curl " },
+                  { type: "link", url: "https://example.com" },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      const PRE = ".sbk-rich-text__pre";
+      const COPY = ".sbk-rich-text__pre-copy";
+
+      it("fades in over 80ms from fully transparent", async () => {
+        const page = await harness.open(code);
+        const s = await style(page, COPY);
+        expect([s.opacity, s.transitionProperty, s.transitionDuration]).toEqual([
+          "0",
+          "opacity",
+          "0.08s",
+        ]);
+        expect(s.transitionTimingFunction).toBe("ease-in-out");
+      });
+
+      it("shows while the code block is hovered", async () => {
+        const page = await harness.open(code);
+        await page.hover(PRE);
+        await settle(page);
+        expect((await style(page, COPY)).opacity).toBe("1");
+      });
+
+      it("shows while the code block holds keyboard focus", async () => {
+        const page = await harness.open(code);
+        await tabTo(page, `${PRE} a`);
+        await settle(page);
+        expect((await style(page, COPY)).opacity).toBe("1");
+      });
+    });
+  });
+
+  // The copy button is Slack's `c-icon_button--default` in both kinds of code block: catalog/
+  // rich-text/kitchen-sink@focus-copy-1 and @hover-copy-1 (+dark), and the state styles of
+  // catalog/markdown/code(@dark).
+  describe("copy buttons", () => {
+    const NONE = "rgba(0, 0, 0, 0)";
+    for (const [name, mount, selector] of [
+      ["preformatted text", "catalog/rich-text/kitchen-sink", ".sbk-rich-text__pre-copy"],
+      ["a fenced code block", "catalog/markdown/code", ".sbk-code-block__copy"],
+    ] as const) {
+      for (const [theme, gray, text, fill] of [
+        ["light", CONTENT_SEC, TEXT, "rgb(234, 234, 234)"],
+        ["dark", "rgb(185, 186, 189)", "rgb(248, 248, 248)", "rgb(33, 36, 40)"],
+      ] as const) {
+        it(`colors ${name}'s copy button as Slack does in ${theme}`, async () => {
+          const page = await harness.open({ ...(await fixture(mount)), theme });
+          const button = page.locator(selector).first();
+          const look = async () => {
+            await settle(page);
+            return button.evaluate((el) => {
+              const s = getComputedStyle(el);
+              return [s.color, s.backgroundColor, s.borderTopLeftRadius];
+            });
+          };
+          expect(await look()).toEqual([gray, NONE, "8px"]);
+          await button.hover();
+          expect(await look()).toEqual([text, fill, "8px"]);
+        });
+      }
+    }
+  });
+
+  describe("overflow menu", () => {
+    const overflow: Mount = {
+      blocks: [
+        {
+          type: "section",
+          text: { type: "mrkdwn", text: "A section with an overflow menu." },
+          accessory: {
+            type: "overflow",
+            action_id: "o",
+            options: [option("Edit"), option("Delete")],
+          },
+        },
+      ],
+    };
+
+    // Measured in Block Kit Builder: 250px wide, its left edge under the trigger's, 4px below it.
+    // An accessory sits too near the window's right edge for that (the menu would shift inside
+    // it), so this trigger sits on the left, in an actions block.
+    // Captured in Block Kit Builder (`extra/home/dashboard@open`): as the accessory of a section
+    // with two lines of text, the menu still opens 4px below the button.
+    it("opens 4px below the button beside a two-line section", async () => {
+      type Rect = { x: number; y: number; width: number; height: number };
+      const page = await harness.open({
+        view: {
+          type: "home",
+          blocks: [
+            {
+              type: "section",
+              text: { type: "mrkdwn", text: "*Login page times out*\nOpened 2 days ago · High" },
+              accessory: {
+                type: "overflow",
+                action_id: "o",
+                options: [option("Close"), option("Reassign")],
+              },
+            },
+          ],
+        },
+      });
+      await page.click(".sbk-overflow button");
+      await settle(page);
+      const [button, menu] = (await Promise.all(
+        [".sbk-overflow button", ".sbk-overflow__menu"].map((s) =>
+          page.locator(s).first().boundingBox(),
+        ),
+      )) as [Rect, Rect];
+      expect(Math.round(menu.y) - Math.round(button.y + button.height)).toBe(4);
+    });
+
+    // Captured in Block Kit Builder (`catalog/section/overflow@open`): each option's label
+    // (`c-menu_item__label`) sits 1px above its 28px row.
+    it("raises each option's label 1px in its row", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Menu"),
+            accessory: { type: "overflow", action_id: "o", options: [option("Edit")] },
+          },
+        ],
+      });
+      await page.click(".sbk-overflow button");
+      await settle(page);
+      const offset = await page.evaluate(() => {
+        const row = document.querySelector('.sbk-overflow__menu [role="menuitem"]')!;
+        const label = row.firstElementChild;
+        return label ? label.getBoundingClientRect().y - row.getBoundingClientRect().y : null;
+      });
+      expect(offset).toBe(-1);
+    });
+
+    it("opens a 250px menu left-aligned 4px below the trigger", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [{ type: "overflow", action_id: "o", options: [option("Edit")] }],
+          },
+        ],
+      });
+      await page.click(".sbk-overflow__button");
+      const trigger = (await page.locator(".sbk-overflow__button").boundingBox())!;
+      const menu = (await page.locator(".sbk-overflow__menu").boundingBox())!;
+      expect({
+        width: menu.width,
+        left: Math.round(menu.x - trigger.x),
+        gap: Math.round(menu.y) - Math.round(trigger.y + trigger.height),
+      }).toEqual({ width: 250, left: 0, gap: 4 });
+    });
+
+    it("moves focus into the menu, and the first ArrowDown highlights the first item", async () => {
+      const page = await harness.open(overflow);
+      await page.click(".sbk-overflow__button");
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("role"))).toBe("menu");
+      await page.keyboard.press("ArrowDown");
+      expect(await page.locator(".sbk-overflow__option[data-active]").textContent()).toBe("Edit");
+    });
+
+    it("returns focus to the trigger when Escape closes it", async () => {
+      const page = await harness.open(overflow);
+      await page.click(".sbk-overflow__button");
+      await page.keyboard.press("Escape");
+      expect(await page.locator(".sbk-overflow__menu").count()).toBe(0);
+      expect(
+        await page.evaluate(() =>
+          document.activeElement?.classList.contains("sbk-overflow__button"),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  // Measured in Block Kit Builder: a picked feedback button shows the filled thumb and keeps the
+  // icon button's transparent background and grey, in both themes. (The dark grey itself is the
+  // icon button's colour token.)
+  describe("feedback buttons picked state", () => {
+    for (const theme of ["light", "dark"] as const) {
+      it(`shows the filled thumb with no fill or colour change (${theme})`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/context-actions/feedback-row")),
+          theme,
+        });
+        const good = page.getByRole("radio", { name: "Good Response" });
+        const bad = page.getByRole("radio", { name: "Bad Response" });
+        await good.click();
+        await page.mouse.move(5, 5);
+        await settle(page);
+        const read = (el: typeof good) =>
+          el.evaluate((node) => {
+            const c = getComputedStyle(node);
+            return {
+              checked: node.getAttribute("aria-checked"),
+              background: c.backgroundColor,
+              color: c.color,
+              // The filled thumb's drawing, by its first point.
+              path: node.querySelector("path")?.getAttribute("d")?.split("H")[0],
+            };
+          });
+        const [picked, other] = [await read(good), await read(bad)];
+        expect(picked).toEqual({
+          checked: "true",
+          background: "rgba(0, 0, 0, 0)",
+          color: other.color,
+          path: "M4.88 7.24",
+        });
+        expect(other.checked).toBe("false");
+      });
+    }
+  });
+
+  // Measured in Block Kit Builder (contexts/button/{actions,home}): a message's small button is at
+  // least 56px wide, App Home's medium one at least 80px, so "Click me" is 80px wide there.
+  // Measured in Block Kit Builder (interactive/open-modal+dark, interactive/update-message+dark,
+  // and their light references): Slack tints a hovered or pressed primary or danger button with
+  // `--dt_blend-mode-interaction`, darkening it in light and lightening it in dark.
+  describe("primary and danger button tints", () => {
+    const tints = {
+      light: {
+        primary: ["multiply", "rgba(10, 64, 50, 0.13)", "rgba(10, 64, 50, 0.22)"],
+        danger: ["multiply", "rgba(89, 0, 15, 0.09)", "rgba(89, 0, 15, 0.22)"],
+      },
+      dark: {
+        primary: ["lighten", "rgba(216, 245, 233, 0.08)", "rgba(216, 245, 233, 0.18)"],
+        danger: ["lighten", "rgba(247, 220, 228, 0.08)", "rgba(247, 220, 228, 0.18)"],
+      },
+    } as const;
+    const tint = (page: Page, selector: string) =>
+      page.$eval(selector, (el) => {
+        const s = getComputedStyle(el);
+        return [s.backgroundBlendMode, s.backgroundImage];
+      });
+
+    for (const theme of ["light", "dark"] as const) {
+      for (const style of ["primary", "danger"] as const) {
+        const [blend, hover, pressed] = tints[theme][style];
+        const selector = `.sbk-button--${style}`;
+        const mount: Mount = {
+          theme,
+          blocks: [
+            {
+              type: "actions",
+              elements: [{ type: "button", action_id: "b", style, text: plain("Go") }],
+            },
+          ],
+        };
+
+        it(`tints a hovered ${style} button in ${theme}`, async () => {
+          const page = await harness.open(mount);
+          await page.hover(selector);
+          await settle(page);
+          expect(await tint(page, selector)).toEqual([
+            blend,
+            `linear-gradient(${hover}, ${hover})`,
+          ]);
+        });
+
+        it(`tints a pressed ${style} button in ${theme}`, async () => {
+          const page = await harness.open(mount);
+          await page.hover(selector);
+          await page.mouse.down();
+          await settle(page);
+          expect(await tint(page, selector)).toEqual([
+            blend,
+            `linear-gradient(${pressed}, ${pressed})`,
+          ]);
+          await page.mouse.up();
+        });
+      }
+    }
+  });
+
+  describe("button widths by surface", () => {
+    const button = { type: "button", action_id: "b", text: plain("Click me") };
+    const width = (page: Page) =>
+      page.evaluate(() => document.querySelector(".sbk-button")!.getBoundingClientRect().width);
+
+    it("widens a short button to Slack's 80px minimum on App Home", async () => {
+      const page = await harness.open({
+        view: { type: "home", blocks: [{ type: "actions", elements: [button] }] },
+      });
+      expect(await width(page)).toBe(80);
+    });
+
+    // extra/fidelity/actions/many-items: Slack's "+ N more" button pads 12px at the sides and keeps
+    // every small button's 1px at the bottom, which lifts its label half a pixel.
+    it('pads the "+ N more" button like Slack\'s, 1px at the bottom', async () => {
+      const page = await harness.open(await fixture("extra/fidelity/actions/many-items"));
+      const padding = await page.evaluate(() =>
+        [".sbk-actions__more", ".sbk-button:not(.sbk-actions__more)"].map((s) => {
+          const c = getComputedStyle(document.querySelector(s)!);
+          return [c.paddingTop, c.paddingRight, c.paddingBottom];
+        }),
+      );
+      expect(padding).toEqual([
+        ["0px", "12px", "1px"],
+        ["0px", "8px", "1px"],
+      ]);
+    });
+
+    it("keeps the 56px minimum in a message", async () => {
+      const page = await harness.open({
+        blocks: [{ type: "actions", elements: [{ ...button, text: plain("Go") }] }],
+      });
+      expect(await width(page)).toBe(56);
+    });
+  });
+
+  describe("hover on touch screens", () => {
+    const controls: Mount = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            { type: "button", action_id: "b", text: plain("Go") },
+            { type: "overflow", action_id: "o", options: [option("Edit"), option("Share")] },
+            { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
+          ],
+        },
+      ],
+    };
+    const fill = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+    const NEXT_MONTH = '.sbk-calendar__nav[aria-label="Next month"]';
+
+    it("leaves no hover wash on the calendar's month button after a tap", async () => {
+      const page = await harness.open(controls, { touch: true });
+      await page.tap(".sbk-datepicker__input");
+      await page.tap(NEXT_MONTH);
+      await settle(page);
+      expect(await fill(page, NEXT_MONTH)).toBe("rgba(0, 0, 0, 0)");
+    });
+
+    it("leaves the overflow button as it was before the tap", async () => {
+      const page = await harness.open(controls, { touch: true });
+      const before = await fill(page, ".sbk-overflow__button");
+      await page.tap(".sbk-overflow__button");
+      await page.keyboard.press("Escape");
+      await settle(page);
+      expect(await fill(page, ".sbk-overflow__button")).toBe(before);
+    });
+
+    // Chromium's emulated tap leaves the button in :active as well as :hover afterwards, which
+    // paints Slack's pressed grey (rightly, for a pressed button); a real touch ends :active when
+    // the finger lifts. Firefox and WebKit end it, so they show whether the hover fill stays.
+    it.if(engine !== "chromium")("leaves a button as it was before the tap", async () => {
+      const page = await harness.open(controls, { touch: true });
+      const before = await fill(page, ".sbk-button");
+      await page.tap(".sbk-button");
+      await settle(page);
+      expect(await fill(page, ".sbk-button")).toBe(before);
+    });
+
+    it("still washes the month button under a mouse pointer", async () => {
+      const page = await harness.open(controls);
+      await page.click(".sbk-datepicker__input");
+      await page.hover(NEXT_MONTH);
+      await settle(page);
+      expect(await fill(page, NEXT_MONTH)).toBe("rgba(29, 155, 209, 0.1)");
+    });
+  });
+});

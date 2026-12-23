@@ -1,0 +1,513 @@
+// Interaction tests, run in every engine: see helpers.ts.
+import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import type { Page } from "playwright";
+import { settle, tabTo } from "./harness";
+import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpers";
+
+// Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
+setDefaultTimeout(30_000);
+
+inEachEngine((_engine, harness) => {
+  // Every reference with a quote: rgb(221, 221, 221) in light, rgb(185, 186, 189) in dark
+  // (extra/fidelity/rich-text-rich-text-quote/long-content@dark).
+  describe("quote bars", () => {
+    for (const [theme, bar] of [
+      ["light", "rgb(221, 221, 221)"],
+      ["dark", "rgb(185, 186, 189)"],
+    ] as const) {
+      it(`draws a rich text and a mrkdwn quote's bar in Slack's grey (${theme})`, async () => {
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                { type: "rich_text_quote", elements: [{ type: "text", text: "Rich text quote" }] },
+              ],
+            },
+            { type: "section", text: { type: "mrkdwn", text: "&gt; Mrkdwn quote" } },
+          ],
+          theme,
+        });
+        const bars = await page.$$eval(".sbk-rich-text__quote, .sbk-mrkdwn__quote", (els) =>
+          els.map((el) => getComputedStyle(el, "::before").backgroundColor),
+        );
+        expect(bars).toEqual([bar, bar]);
+      });
+    }
+  });
+
+  // extra/fidelity/rich-text-rich-text-preformatted/mixed: a bordered block sits 13px into its
+  // quote with 13px of padding on the left, and a link takes the block's own text colour, underlined.
+  describe("preformatted blocks", () => {
+    it("indents a bordered block in its quote and colours its links like its text", async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/rich-text-rich-text-preformatted/mixed"),
+      );
+      const [bordered, plain] = await page.$$eval(".sbk-rich-text__pre", (els) =>
+        els.map((el) => {
+          const s = getComputedStyle(el);
+          return { margin: s.marginLeft, padding: s.paddingLeft, color: s.color };
+        }),
+      );
+      expect(bordered).toMatchObject({ margin: "13px", padding: "13px" });
+      expect(plain).toMatchObject({ margin: "0px", padding: "8px" });
+      const link = await style(page, ".sbk-rich-text__pre .sbk-link");
+      expect([link.color, link.textDecorationLine]).toEqual([plain!.color, "underline"]);
+    });
+  });
+
+  describe("links", () => {
+    it("shows the shared focus ring and no underline for keyboard focus", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: { type: "mrkdwn", text: "Read <https://example.com|the docs>" },
+          },
+        ],
+      });
+      await tabTo(page, ".sbk-link");
+      const s = await style(page, ".sbk-link");
+      expect(s.outlineStyle).toBe("none");
+      expect(s.boxShadow.startsWith(`${BLUE} 0px 0px 0px 1px`)).toBe(true);
+      expect(s.textDecorationLine).toBe("none");
+    });
+
+    // extra/fidelity/rich-text-citation/default: Slack's citation chip darkens on a blue tint,
+    // brighter text in the dark theme.
+    for (const [theme, text] of [
+      ["light", "rgb(11, 76, 140)"],
+      ["dark", "rgb(64, 179, 228)"],
+    ] as const) {
+      it(`tints a citation under the pointer in the ${theme} theme`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/fidelity/rich-text-citation/default")),
+          theme,
+        });
+        await page.hover(".sbk-rich-text__citation");
+        await settle(page);
+        const s = await style(page, ".sbk-rich-text__citation");
+        expect([s.color, s.backgroundColor]).toEqual([text, "rgba(29, 155, 209, 0.2)"]);
+      });
+
+      // extra/fidelity/rich-text-canvas/default@hover-entity-1, rich-text-list-record the same,
+      // rich-text-work-object-mention@hover-link-1: an entity pill takes the citation's colors.
+      for (const name of ["canvas", "list-record", "work-object-mention"]) {
+        it(`tints a ${name} pill under the pointer in the ${theme} theme`, async () => {
+          const page = await harness.open({
+            ...(await fixture(`extra/fidelity/rich-text-${name}/default`)),
+            theme,
+          });
+          await page.hover(".sbk-rich-text__slug");
+          await settle(page);
+          const s = await style(page, ".sbk-rich-text__slug");
+          expect([s.color, s.backgroundColor]).toEqual([text, "rgba(29, 155, 209, 0.2)"]);
+        });
+      }
+    }
+
+    // extra/fidelity/rich-text-message-mention/default@hover-entity-1: a pill the viewer can't
+    // open keeps its gray under the pointer.
+    it("leaves a grayed pill as it is under the pointer", async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/rich-text-message-mention/default"),
+      );
+      const pill = ".sbk-rich-text__slug--disabled";
+      const rest = await style(page, pill);
+      expect([rest.color, rest.backgroundColor]).toEqual([
+        "rgb(29, 28, 29)",
+        "rgba(29, 28, 29, 0.06)",
+      ]);
+      await page.hover(pill);
+      await settle(page);
+      const hovered = await style(page, pill);
+      expect([hovered.color, hovered.backgroundColor]).toEqual([rest.color, rest.backgroundColor]);
+    });
+  });
+
+  // Measured from Block Kit Builder's dark references (the @dark captures): Slack draws message
+  // text a little softer (#d1d2d3) than cards, charts, data tables, container titles and alerts
+  // (#f8f8f8), and secondary text (timestamp, context, image titles, video bylines) in #ababad.
+  // Light values are the ones the light references already match.
+  // Block Kit Builder, 6 December 2026: a modal's title is #f8f8f8 in the dark theme, lighter than
+  // its body text, like the sender name (contexts/external_select/modal-input@dark).
+  for (const [theme, color] of [
+    ["light", "rgb(29, 28, 29)"],
+    ["dark", "rgb(248, 248, 248)"],
+  ] as const) {
+    it(`colours a modal's title in ${theme}`, async () => {
+      const page = await harness.open({
+        view: { type: "modal", title: plain("Title"), blocks: [] },
+        theme,
+      });
+      expect(
+        await page.locator(".sbk-modal__title").evaluate((el) => getComputedStyle(el).color),
+      ).toBe(color);
+    });
+  }
+
+  describe("text colours in both themes", () => {
+    /** The computed `color` (or another property) of the first match, after transitions. */
+    const prop = (page: Page, selector: string, name = "color") =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el, n) => getComputedStyle(el).getPropertyValue(n), name);
+    const open = async (name: string, theme: "light" | "dark") =>
+      harness.open({ ...(await fixture(name)), theme });
+
+    const CASES: {
+      what: string;
+      fixture: string;
+      selector: string;
+      property?: string;
+      light: string;
+      dark: string;
+    }[] = [
+      {
+        what: "message body text",
+        fixture: "catalog/section/plain-text",
+        selector: ".sbk-section__text",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(209, 210, 211)",
+      },
+      {
+        what: "the sender name",
+        fixture: "catalog/section/plain-text",
+        selector: ".sbk-message__sender",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(248, 248, 248)",
+      },
+      {
+        what: "the timestamp",
+        fixture: "catalog/section/plain-text",
+        selector: ".sbk-message__time",
+        light: "rgb(97, 96, 97)",
+        dark: "rgb(171, 171, 173)",
+      },
+      {
+        what: "context text",
+        fixture: "catalog/structure/plain-text",
+        selector: ".sbk-context",
+        light: "rgb(97, 96, 97)",
+        dark: "rgb(171, 171, 173)",
+      },
+      {
+        what: "an input label",
+        fixture: "catalog/input/plain-text-input",
+        selector: ".sbk-input__label",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(209, 210, 211)",
+      },
+      {
+        what: "a card title",
+        fixture: "catalog/card-and-carousel/card",
+        selector: ".sbk-card__title",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(248, 248, 248)",
+      },
+      {
+        what: "a card body",
+        fixture: "catalog/card-and-carousel/card",
+        selector: ".sbk-card__body .sbk-mrkdwn",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(248, 248, 248)",
+      },
+      {
+        what: "a card subtitle",
+        fixture: "catalog/card-and-carousel/card",
+        selector: ".sbk-card__subtitle",
+        light: "rgb(94, 93, 96)",
+        dark: "rgb(154, 155, 158)",
+      },
+      {
+        what: "a container title",
+        fixture: "catalog/container/full-width",
+        selector: ".sbk-container__title",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(248, 248, 248)",
+      },
+      {
+        what: "a chart title",
+        fixture: "catalog/data-visualization/bar-single-series",
+        selector: ".sbk-dataviz__title",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(248, 248, 248)",
+      },
+      {
+        what: "a data table cell",
+        fixture: "catalog/table/paginated-data-table",
+        selector: ".sbk-data-table__cell",
+        light: "rgb(29, 28, 29)",
+        dark: "rgb(248, 248, 248)",
+      },
+      {
+        what: "the active page button",
+        fixture: "catalog/table/paginated-data-table",
+        selector: ".sbk-data-table__page-btn--active",
+        property: "background-color",
+        light: "rgb(0, 122, 90)",
+        dark: "rgb(23, 126, 86)",
+      },
+      {
+        what: "a video's provider separator",
+        fixture: "extra/media/video",
+        selector: ".sbk-video__separator",
+        light: "rgb(94, 93, 96)",
+        dark: "rgb(154, 155, 158)",
+      },
+      {
+        what: "a multi-select's placeholder in an input block",
+        fixture: "catalog/input/multi-static-select",
+        selector: ".sbk-input__element .sbk-select__placeholder",
+        light: "rgb(94, 93, 96)",
+        dark: "rgb(154, 155, 158)",
+      },
+      {
+        what: "the unrenderable-block message",
+        fixture: "catalog/container/with-callout",
+        selector: ".sbk-block-error__message",
+        light: "rgb(94, 93, 96)",
+        dark: "rgb(154, 155, 158)",
+      },
+    ];
+
+    for (const theme of ["light", "dark"] as const) {
+      for (const c of CASES) {
+        it(`colours ${c.what} in ${theme}`, async () => {
+          const page = await open(c.fixture, theme);
+          await settle(page);
+          expect(await prop(page, c.selector, c.property)).toBe(c[theme]);
+        });
+      }
+    }
+
+    it("draws a private channel mention in Slack's dark grey on its dark tint", async () => {
+      const page = await harness.open({
+        theme: "dark",
+        blocks: [{ type: "section", text: { type: "mrkdwn", text: "See <#C0PRIVATE>" } }],
+      });
+      await settle(page);
+      expect([
+        await prop(page, ".sbk-mention--private"),
+        await prop(page, ".sbk-mention--private", "background-color"),
+      ]).toEqual(["rgba(232, 232, 232, 0.7)", "rgba(232, 232, 232, 0.13)"]);
+    });
+
+    // extra/input/more-selects@dark: a channel the app can't resolve becomes a "Private channel"
+    // pill, which Slack tints with the same light grey as the private channel mention.
+    it("draws a select's private channel pill on Slack's dark tint", async () => {
+      const page = await harness.open({
+        theme: "dark",
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "multi_channels_select",
+                action_id: "c",
+                initial_channels: ["C0PRIVATE"],
+              },
+            ],
+          },
+        ],
+      });
+      await settle(page);
+      expect([
+        await prop(page, ".sbk-select__missing-channel"),
+        await prop(page, ".sbk-select__missing-channel", "background-color"),
+      ]).toEqual(["rgba(232, 232, 232, 0.7)", "rgba(232, 232, 232, 0.13)"]);
+    });
+
+    // extra/input/more-selects@dark: Slack's p-block_kit_max_selected_items__info is the
+    // secondary text colour of the theme.
+    it("writes a multi-select's item limit hint in dark's secondary grey", async () => {
+      const page = await harness.open({
+        theme: "dark",
+        blocks: [
+          {
+            type: "input",
+            label: { type: "plain_text", text: "Pick" },
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              max_selected_items: 3,
+              options: [{ text: { type: "plain_text", text: "One" }, value: "1" }],
+            },
+          },
+        ],
+      });
+      await settle(page);
+      expect(await prop(page, ".sbk-select__max-info")).toBe("rgb(185, 186, 189)");
+    });
+
+    // An input block's radio group ends with the last option's own 8px margin, as in Slack:
+    // catalog/input/radio-buttons is 158px tall in both themes, like the checkboxes beside it.
+    it("adds no extra space below a radio group in an input block", async () => {
+      const page = await open("catalog/input/radio-buttons", "light");
+      const gap = await page.evaluate(() => {
+        const group = document.querySelector(".sbk-radio-buttons")!.getBoundingClientRect();
+        const block = document.querySelector(".sbk-block")!.getBoundingClientRect();
+        return Math.round(block.bottom - group.bottom);
+      });
+      expect(gap).toBe(0);
+    });
+  });
+
+  // Measured in Block Kit Builder's references (catalog/input/datepicker@open+dark,
+  // catalog/section/multi-static-select@dialog+dark, message/mrkdwn@dark,
+  // extra/modal/form@open+dark): dark-mode text the earlier passes left on the wrong token.
+  describe("leftover text colours in both themes", () => {
+    const WANT = {
+      light: { clear: TEXT, title: TEXT, here: TEXT, selected: "rgb(18, 100, 163)" },
+      dark: {
+        clear: "rgb(209, 210, 211)",
+        title: "rgb(209, 210, 211)",
+        here: "rgb(222, 167, 0)",
+        selected: "rgb(43, 165, 206)",
+      },
+    } as const;
+    const colour = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).color);
+
+    for (const theme of ["light", "dark"] as const) {
+      const want = WANT[theme];
+      describe(theme, () => {
+        it("writes the calendar's Clear selection in Slack's body text colour", async () => {
+          const page = await harness.open({
+            theme,
+            blocks: [
+              {
+                type: "input",
+                label: plain("Due"),
+                element: { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
+              },
+            ],
+          });
+          await page.click(".sbk-datepicker__input");
+          await settle(page);
+          expect(await colour(page, ".sbk-calendar__clear")).toBe(want.clear);
+        });
+
+        it("titles the selection dialog in Slack's body text colour", async () => {
+          const page = await harness.open({
+            theme,
+            blocks: [
+              {
+                type: "section",
+                text: plain("Pick"),
+                accessory: {
+                  type: "multi_static_select",
+                  action_id: "m",
+                  placeholder: plain("Select options"),
+                  options: [option("Alpha"), option("Bravo")],
+                },
+              },
+            ],
+          });
+          await page.click(".sbk-section__accessory .sbk-select__control");
+          await settle(page);
+          expect(await colour(page, ".sbk-select-dialog__title")).toBe(want.title);
+        });
+
+        it("writes @here in Slack's broadcast colour", async () => {
+          const page = await harness.open({
+            theme,
+            blocks: [{ type: "section", text: { type: "mrkdwn", text: "Hi <!here>" } }],
+          });
+          expect(await colour(page, ".sbk-mention--broadcast")).toBe(want.here);
+        });
+
+        it("marks the chosen option of an open list in Slack's selected colour", async () => {
+          const page = await harness.open({
+            theme,
+            blocks: [
+              {
+                type: "actions",
+                elements: [
+                  {
+                    type: "static_select",
+                    action_id: "s",
+                    options: [option("High"), option("Medium"), option("Low")],
+                    initial_option: option("Medium"),
+                  },
+                ],
+              },
+            ],
+          });
+          await page.click(".sbk-select__control");
+          await settle(page);
+          expect(await colour(page, '.sbk-select__option[aria-selected="true"]')).toBe(
+            want.selected,
+          );
+        });
+      });
+    }
+  });
+
+  // Slack's c-missing_text--non-existent, as extra/fidelity/rich-text-rich-text-list/many-items
+  // (and its @dark) computes it once the Builder's lookup settles: an empty 120 x 8 outline sitting
+  // on the baseline, in the quote bar's grey (#ddd, #35373b in dark).
+  describe("unknown mentions in both themes", () => {
+    const WANT = {
+      light: { border: "rgb(221, 221, 221)" },
+      dark: { border: "rgb(53, 55, 59)" },
+    } as const;
+    const outline = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const c = getComputedStyle(el);
+          return {
+            display: c.display,
+            width: c.width,
+            height: c.height,
+            verticalAlign: c.verticalAlign,
+            border: `${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`,
+            borderRadius: c.borderTopLeftRadius,
+            background: c.backgroundColor,
+          };
+        });
+    const section = (element: unknown) => ({
+      type: "rich_text",
+      elements: [
+        { type: "rich_text_section", elements: [{ type: "text", text: "Hey " }, element] },
+      ],
+    });
+
+    const drawn = (theme: "light" | "dark") => ({
+      display: "inline-block",
+      width: "120px",
+      height: "8px",
+      verticalAlign: "baseline",
+      border: `1px solid ${WANT[theme].border}`,
+      borderRadius: "1000px",
+      background: "rgba(0, 0, 0, 0)",
+    });
+
+    for (const theme of ["light", "dark"] as const) {
+      describe(theme, () => {
+        it("outlines a user the resolver doesn't know", async () => {
+          const page = await harness.open({
+            theme,
+            users: {},
+            blocks: [section({ type: "user", user_id: "U0123456789" })],
+          });
+          expect(await outline(page, ".sbk-mention--missing")).toEqual(drawn(theme));
+        });
+
+        it("outlines a user group it can't resolve", async () => {
+          const page = await harness.open({
+            theme,
+            blocks: [section({ type: "usergroup", usergroup_id: "S0123456789" })],
+          });
+          expect(await outline(page, ".sbk-mention--missing")).toEqual(drawn(theme));
+        });
+      });
+    }
+  });
+});
