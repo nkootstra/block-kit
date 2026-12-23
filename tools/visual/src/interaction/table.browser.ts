@@ -661,6 +661,19 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // catalog/table/paginated-data-table: Slack sets the pager's numbers on 16.25px lines, as it does
+  // the table's other 13px text.
+  describe("data table pager", () => {
+    it("sets the page numbers on Slack's 16.25px line", async () => {
+      const page = await harness.open(await fixture("catalog/table/paginated-data-table"));
+      const line = await page
+        .locator(".sbk-data-table__page-btn")
+        .first()
+        .evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).lineHeight]);
+      expect(line).toEqual(["13px", "16.25px"]);
+    });
+  });
+
   describe("data table cell text", () => {
     // extra/fidelity/data-table/mixed: Slack underlines a link in a rich text cell
     // (`c-link c-link--underline`), in the link color.
