@@ -44,6 +44,7 @@
  * --workers compares that many references at a time, each in a browser of its own (workers.ts). A
  * browser that crashes, or takes longer than --timeout (120 seconds) over a reference, fails that
  * reference with an error in the report, and the run ends with exit code 1, also without --check.
+ * So does an image that doesn't load on either side (remoteImages.ts).
  *
  * --check fails when a fixture fails to render or its mismatch exceeds its baseline by more than
  * the tolerance (in percentage points). --baseline compares against another file (CI passes the
@@ -106,7 +107,8 @@ import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
-import { type Image, loadImage, routeSamples } from "./samples";
+import { fetchImage, MissingImages, waitForImages } from "./remoteImages";
+import { type Image, routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
 import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
@@ -334,13 +336,24 @@ const routeFonts = (context: BrowserContext) =>
 // image, loaded once, to both sides so only rendering differences remain. Our samples
 // (cdn.block-kit.dev/samples/, which every fixture's images are) come from their committed copies
 // in fixtures/assets/samples/, also behind the proxy, so the comparison needs no network for them.
+// Slack's own images (the app icon and emoji on a.slack-edge.com) are fetched, by the harness like
+// the rest, so that one the network drops is asked for again (remoteImages.ts).
+/**
+ * All of an image's tries take less than the 30 seconds Playwright gives a page to load, and less
+ * than IMAGES_TIMEOUT, so that what fails is the image, by name, and not the page.
+ */
+const FETCH_TIMEOUT = options.timeout / 15;
+/** How long a side may wait for its images. */
+const IMAGES_TIMEOUT = (options.timeout * 3) / 10;
 const imageCache = new Map<string, Promise<Image | undefined>>();
 const routeImages = (context: BrowserContext) =>
-  context.route(/slack-imgs\.com|picsum\.photos/, async (route) => {
+  context.route(/^https?:/, async (route) => {
     const url = route.request().url();
+    if (route.request().resourceType() !== "image" || new URL(url).origin === new URL(base).origin)
+      return route.fallback();
     const proxied = new URL(url).hostname === "slack-imgs.com";
     const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
-    if (!imageCache.has(key)) imageCache.set(key, loadImage(key));
+    if (!imageCache.has(key)) imageCache.set(key, fetchImage(key, { timeout: FETCH_TIMEOUT }));
     const image = await imageCache.get(key);
     if (!image) return route.fulfill({ status: 404, body: "" });
     await route.fulfill({
@@ -411,18 +424,12 @@ async function afterInteraction(page: Page, keepPointer = false) {
   await page.waitForTimeout(600);
 }
 
-async function settle(page: Page) {
+async function settle(page: Page, side: "Slack's" | "our") {
   // A code block that names its language gets its colours once Shiki and the grammar load; it's
   // marked `data-sbk-highlighting` until then.
   await page.waitForFunction(() => !document.querySelector("[data-sbk-highlighting]"));
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(
-      [...document.images].map((img) =>
-        img.complete ? null : new Promise((r) => img.addEventListener("load", r, { once: true })),
-      ),
-    );
-  });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await waitForImages(page, side, IMAGES_TIMEOUT);
 }
 
 async function shot(page: Page, selector: string): Promise<PNG> {
@@ -511,7 +518,10 @@ const listedRows = () =>
     };
   });
 
-/** Compares one reference. Rejects when the browser broke: our side failing to render is a result. */
+/**
+ * Compares one reference. Rejects when the browser broke or an image is missing: our side failing to
+ * render is a result.
+ */
 async function compareOne(
   name: string,
   { context, sharedPage, plainPage }: Worker,
@@ -568,13 +578,13 @@ async function compareOne(
   await loadReference(page, html);
   await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
   await markChartScrollers(page);
-  await settle(page);
+  await settle(page, "Slack's");
   if (plainPage) {
     await plainPage.setViewportSize(page.viewportSize()!);
     await loadReference(plainPage, html);
     await plainPage.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
     await markChartScrollers(plainPage);
-    await settle(plainPage);
+    await settle(plainPage, "Slack's");
     await keepLines(page, plainPage);
     await fitTitles(page, plainPage);
   }
@@ -597,7 +607,7 @@ async function compareOne(
       content: `${fontPools.faces()}${SCROLLBAR_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
     });
     await markChartScrollers(refPage);
-    await settle(refPage);
+    await settle(refPage, "Slack's");
     if (plainPage) {
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
@@ -668,7 +678,7 @@ async function compareOne(
         content: `#sbk-render{margin-left:${room.left}px;margin-top:${room.top}px}`,
       });
     await page.waitForSelector("#sbk-render > *", { timeout: 10_000 });
-    await settle(page);
+    await settle(page, "our");
     if (!parsed.full && !state && meta.scrollers)
       scrollers = diffScrollers(meta.scrollers, await ourScrollers(page));
     if (state) {
@@ -677,6 +687,8 @@ async function compareOne(
       await mirrorSelection(page, refSelection);
     }
     if (parsed.full) await expandOurs(page);
+    // What the state opened may show images of its own.
+    if (state || parsed.full) await waitForImages(page, "our", IMAGES_TIMEOUT);
     // Start our root at the same fraction of a pixel as the reference's, with or without
     // popovers (subpixel.ts alignRoot).
     await alignRoot(page, ourTarget, referenceOrigin);
@@ -696,6 +708,7 @@ async function compareOne(
     ourRuns = await page.evaluate(collectTextRuns, ourTarget);
     if (meta.stateStyles && !state) stateStyles = await compareStateStyles(page, meta.stateStyles);
   } catch (err) {
+    if (err instanceof MissingImages) throw err;
     // Rejects when it wasn't our rendering that failed, but the page that crashed or hangs.
     await page.goto("about:blank");
     const error = errors[0] ?? firstLine(err as Error);
@@ -763,7 +776,8 @@ const results = await compareAll({
   close: closeWorker,
   compare: compareOne,
   broken: (name, err) => {
-    const error = `the browser crashed or hung: ${firstLine(err)}`;
+    const error =
+      err instanceof MissingImages ? err.message : `the browser crashed or hung: ${firstLine(err)}`;
     console.error(`  FAIL   ${name}: ${error}`);
     brokenNames.push(name);
     return failedResult(name, error);
@@ -787,7 +801,9 @@ if (prefixes.length === 0 || outArg) console.log(`report: ${join(OUT, "index.htm
 
 if (brokenNames.length > 0) {
   // Not something our rendering did, so no baseline may be recorded from this run.
-  console.error(`\nThe browser broke on ${brokenNames.length}: ${brokenNames.join(", ")}`);
+  console.error(
+    `\nThe browser broke or an image was missing on ${brokenNames.length}: ${brokenNames.join(", ")}`,
+  );
   if (updateBaseline) process.exit(1);
   process.exitCode = 1;
 }
