@@ -233,6 +233,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "data table column header": [
     { components: ["data_table"], states: ["default"], facts: ["styles"] },
   ],
+  "data table pager": [{ components: ["data_table"], states: ["many-items"], facts: ["styles"] }],
   "data table cell text": [
     { components: ["data_table"], states: ["long-content"], facts: ["styles"] },
   ],
