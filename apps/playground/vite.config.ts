@@ -151,6 +151,23 @@ function checkCsp(): Plugin {
   };
 }
 
+/**
+ * Says which checkout the dev server runs from, for tools/visual/src/playground.ts: it reads the
+ * sources as they are now, so its pages are that checkout's. A build can't promise that, so
+ * `vite preview` doesn't answer here.
+ */
+function sayCheckout(): Plugin {
+  return {
+    name: "say-checkout",
+    configureServer(server) {
+      server.middlewares.use("/__checkout", (_req, res) => {
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ playground: server.config.root }));
+      });
+    },
+  };
+}
+
 async function toRequest(req: IncomingMessage): Promise<Request> {
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(chunk as Buffer);
@@ -180,6 +197,7 @@ export default defineConfig(({ command, mode }) => {
       stylex(),
       react(),
       interactionRelay(env),
+      sayCheckout(),
       pierreThemesOnly(),
       prerender(),
       checkCsp(),
