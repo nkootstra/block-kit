@@ -70,13 +70,13 @@ interface Title {
 }
 
 /**
- * The boxes with text in the page that `rotate` turns a quarter. Runs in the page through
- * `page.evaluate`, so it must stay self-contained.
+ * The boxes in the page that `rotate` turns a quarter. Runs in the page through `page.evaluate`, so
+ * it must stay self-contained.
  */
 export function turnedTitles(): Title[] {
   return [...document.body.querySelectorAll<HTMLElement>("*")].flatMap((box, at) => {
     const style = getComputedStyle(box);
-    if (!/^-?90deg$/.test(style.rotate) || !/\S/.test(box.textContent ?? "")) return [];
+    if (!/^-?90deg$/.test(style.rotate)) return [];
     const width = Number.parseFloat(style.width);
     const pivot = Number.parseFloat(style.transformOrigin);
     const own = box.getAttribute("style");
@@ -114,7 +114,6 @@ export async function fitTitles(hinted: Page, plain: Page): Promise<number> {
       live !== undefined &&
       same(live.width, live.text) &&
       same(live.pivot, live.width / 2) &&
-      same(title.width, live.width) &&
       !same(title.text, title.width)
     );
   });
