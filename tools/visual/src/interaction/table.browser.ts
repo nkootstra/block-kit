@@ -771,6 +771,18 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  describe("data table filter", () => {
+    // catalog/table/basic-data-table@filter-match
+    it("underlines Clear before the pointer is on it, as Slack does", async () => {
+      const page = await harness.open(await fixture("catalog/table/basic-data-table"));
+      await page.getByRole("button", { name: "Search table" }).click();
+      await page.locator(".sbk-data-table__filter-input").fill("a");
+      await page.mouse.move(0, 0);
+      const { textDecorationLine } = await style(page, ".sbk-data-table__filter-clear");
+      expect(textDecorationLine).toBe("underline");
+    });
+  });
+
   describe("table actions", () => {
     for (const theme of ["light", "dark"] as const) {
       for (const width of [390, 800]) {
