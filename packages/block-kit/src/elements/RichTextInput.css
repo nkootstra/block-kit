@@ -55,7 +55,7 @@
   width: 1px;
   height: 20px;
   margin: 0 4px;
-  background: var(--sbk-composer-separator);
+  background: var(--sbk-outline-ter);
 }
 
 .sbk-rich-text-input__body {

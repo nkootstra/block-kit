@@ -128,7 +128,6 @@
   --sbk-primary-pressed-tint: #0a403238;
   --sbk-danger-hover-tint: #59000f17;
   --sbk-danger-pressed-tint: #59000f38;
-  --sbk-calendar-grid: rgb(221, 221, 221);
   /* A select list's Enter key on its typed highlight, and the rule between option groups. */
   --sbk-keycap-bg: rgb(234, 234, 234);
   --sbk-keycap-border: rgba(94, 93, 96, 0.13);
@@ -144,7 +143,6 @@
   --sbk-composer-border-focus: rgba(94, 93, 96, 0.45);
   --sbk-composer-toolbar-bg: #f8f8f8;
   --sbk-composer-tool: rgba(29, 28, 29, 0.7);
-  --sbk-composer-separator: rgb(234, 234, 234);
   /* A pressed formatting button, and inline code in the editor (its own colour in dark mode). */
   --sbk-composer-tool-pressed-bg: rgba(29, 28, 29, 0.13);
   --sbk-composer-code-text: rgb(192, 19, 67);

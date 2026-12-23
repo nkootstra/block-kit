@@ -351,13 +351,13 @@ inEachEngine((_engine, harness) => {
         box: ["rgb(255, 255, 255)", "rgba(94, 93, 96, 0.13)"],
         toolbar: "rgb(248, 248, 248)",
         tool: CONTENT_SEC,
-        separator: "rgb(234, 234, 234)",
+        separator: "rgba(94, 93, 96, 0.13)",
       },
       dark: {
         box: ["rgb(33, 36, 40)", "rgb(86, 88, 86)"],
         toolbar: "rgb(33, 36, 40)",
         tool: "rgb(185, 186, 189)", // content-sec, dark
-        separator: "rgb(33, 36, 40)",
+        separator: "rgba(121, 124, 129, 0.3)",
       },
     } as const;
 
