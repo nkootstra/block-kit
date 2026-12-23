@@ -4,21 +4,56 @@
  * reference that shows it.
  */
 import type { Page } from "playwright";
-import { fetchFile, type FetchOptions, MissingFiles } from "./fetchFile";
-import { type Image, loadImage, sampleFile } from "./samples";
+import { PNG } from "pngjs";
+import {
+  fetchFile,
+  type FetchOptions,
+  MissingFiles,
+  type RemoteFile,
+  type Unavailable,
+} from "./fetchFile";
+import { loadImage, sampleFile } from "./samples";
 
-/** The image at `url`, or undefined when it can't be had. */
-export async function fetchImage(url: string, options: FetchOptions): Promise<Image | undefined> {
-  if (sampleFile(url)) return loadImage(url);
-  const image = await fetchFile("image", url, options);
-  return "problem" in image ? undefined : image;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/**
+ * What's wrong with an image's bytes, if anything. A browser shows half an image as if it had
+ * loaded, and with the same half on both sides no pixel differs. A PNG has a checksum per part and
+ * an end mark, so reading it tells whether it's whole, whatever it shows: an image Slack replaces
+ * needs nothing from us. Every remote image in the references is a PNG.
+ */
+export function imageProblem(body: Uint8Array): string | undefined {
+  const png = Buffer.from(body);
+  if (!png.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE))
+    return "not a PNG, the only kind that can be checked: add this kind to imageProblem in tools/visual/src/remoteImages.ts";
+  try {
+    PNG.sync.read(png);
+    return undefined;
+  } catch {
+    return "a PNG that is cut short or damaged";
+  }
+}
+
+/** The image at `url`, or why it can't be had. Our samples come from their committed copies. */
+export async function fetchImage(
+  url: string,
+  options: FetchOptions,
+): Promise<RemoteFile | Unavailable> {
+  if (sampleFile(url)) return (await loadImage(url)) ?? { problem: "no committed copy" };
+  return fetchFile("image", url, { ...options, problemWith: imageProblem });
 }
 
 /**
  * Waits for the page's images, `limit` milliseconds at most, and rejects with MissingFiles when
- * one failed or didn't answer. A background image counts too.
+ * one failed or didn't answer. A background image counts too. `problems` says why the harness
+ * couldn't serve one, by URL.
  */
-export async function waitForImages(page: Page, side: string, limit: number): Promise<void> {
+export async function waitForImages(
+  page: Page,
+  side: string,
+  limit: number,
+  problems: ReadonlyMap<string, string>,
+): Promise<void> {
   const missing = await page.evaluate(async (ms) => {
     const backgrounds = new Set<string>();
     for (const el of document.querySelectorAll("*")) {
@@ -47,10 +82,11 @@ export async function waitForImages(page: Page, side: string, limit: number): Pr
       .map((img) => ({ url: img.currentSrc || img.src, answered: img.complete }));
   }, limit);
   if (missing.length === 0) return;
-  const list = missing.map(
-    ({ url, answered }) =>
-      `${url} ${answered ? "didn't load" : `didn't answer in ${Math.round(limit / 1000)} seconds`}`,
-  );
+  const list = missing.map(({ url, answered }) => {
+    if (!answered) return `${url} didn't answer in ${Math.round(limit / 1000)} seconds`;
+    const problem = problems.get(url);
+    return `${url} didn't load${problem ? ` (${problem})` : ""}`;
+  });
   throw new MissingFiles(
     `waiting for the images on ${side} side: ${[...new Set(list)].join(", ")}`,
   );

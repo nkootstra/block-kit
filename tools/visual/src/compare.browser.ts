@@ -76,6 +76,13 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
     slack: (images) => img(images, "failed.png"),
     ours: (images) => img(images, "failed.png"),
   },
+  // Sent as if it were whole: without the check, both sides show the same half and no pixel differs.
+  "image/both-half": {
+    slack: (images) => img(images, "half.png"),
+    ours: (images) => img(images, "half.png"),
+  },
+  "image/ours-half": { slack: good, ours: (images) => img(images, "half.png") },
+  "image/not-a-png": { slack: (images) => img(images, "drawing.svg"), ours: good },
   "image/background-failed": {
     slack: (images) =>
       `<div style="width: 100px; height: 40px; background: url(${images}/failed.png)"></div>`,
@@ -93,10 +100,10 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
 const png = (red: number) => {
   const image = new PNG({ width: 40, height: 40 });
   for (let i = 0; i < image.data.length; i += 4) image.data.set([red, 0, 0, 255], i);
-  return new Response(new Uint8Array(PNG.sync.write(image)), {
-    headers: { "content-type": "image/png" },
-  });
+  return new Uint8Array(PNG.sync.write(image));
 };
+const send = (body: Uint8Array<ArrayBuffer> | string, type = "image/png") =>
+  new Response(body, { headers: { "content-type": type } });
 const LATO = new Uint8Array(
   await Bun.file(
     join(ROOT, "packages/block-kit/fonts/block-kit-text-latin-regular.woff2"),
@@ -121,9 +128,12 @@ beforeAll(async () => {
     fetch(req) {
       const path = new URL(req.url).pathname;
       asked[path] = (asked[path] ?? 0) + 1;
-      if (path === "/good.png") return png(200);
-      if (path === "/other.png") return png(20);
-      if (path === "/second-try.png" && asked[path] > 1) return png(200);
+      if (path === "/good.png") return send(png(200));
+      if (path === "/other.png") return send(png(20));
+      if (path === "/half.png") return send(png(200).slice(0, 60));
+      if (path === "/drawing.svg")
+        return send(`<svg xmlns="http://www.w3.org/2000/svg"/>`, "image/svg+xml");
+      if (path === "/second-try.png" && asked[path] > 1) return send(png(200));
       if (path === "/good.woff2") return font();
       if (path === "/half.woff2") return font(LATO.slice(0, LATO.length / 2));
       if (path === "/second-try.woff2" && asked[path] > 1) return font();
@@ -238,8 +248,11 @@ describe("compare.ts and images", () => {
     const names = [
       "image/background-failed",
       "image/both-failed",
+      "image/both-half",
       "image/good",
+      "image/not-a-png",
       "image/ours-failed",
+      "image/ours-half",
       "image/ours-never-answers",
       "image/ours-stalled",
       "image/slack-failed",
@@ -248,23 +261,36 @@ describe("compare.ts and images", () => {
     const { exitCode, stderr, rows } = await compare(names, 4);
     const slack = `waiting for the images on Slack's side: ${images()}`;
     const ours = `waiting for the images on our side: ${images()}`;
+    const cut = "a PNG that is cut short or damaged";
     expect(rows).toEqual([
-      ["image/background-failed", `${slack}/failed.png didn't load`],
-      ["image/both-failed", `${slack}/failed.png didn't load`],
+      ["image/background-failed", `${slack}/failed.png didn't load (HTTP 503)`],
+      ["image/both-failed", `${slack}/failed.png didn't load (HTTP 503)`],
+      ["image/both-half", `${slack}/half.png didn't load (${cut})`],
       ["image/good", 0],
-      ["image/ours-failed", `${ours}/failed.png didn't load`],
+      [
+        "image/not-a-png",
+        `${slack}/drawing.svg didn't load (not a PNG, the only kind that can be checked: add this kind to imageProblem in tools/visual/src/remoteImages.ts)`,
+      ],
+      ["image/ours-failed", `${ours}/failed.png didn't load (HTTP 503)`],
+      ["image/ours-half", `${ours}/half.png didn't load (${cut})`],
       [
         "image/ours-never-answers",
         `waiting for the images on our side: http://localhost:${playground.port}/never.png didn't answer in 3 seconds`,
       ],
-      ["image/ours-stalled", `${ours}/stalled.png didn't load`],
-      ["image/slack-failed", `${slack}/failed.png didn't load`],
-      ["image/slack-stalled", `${slack}/stalled.png didn't load`],
+      ["image/ours-stalled", `${ours}/stalled.png didn't load (no answer in ${10 / 15} seconds)`],
+      ["image/slack-failed", `${slack}/failed.png didn't load (HTTP 503)`],
+      ["image/slack-stalled", `${slack}/stalled.png didn't load (no answer in ${10 / 15} seconds)`],
     ]);
     expect(exitCode).toBe(1);
-    expect(stderr).toContain(`image/slack-failed: ${slack}/failed.png didn't load`);
+    expect(stderr).toContain(`image/slack-failed: ${slack}/failed.png didn't load (HTTP 503)`);
     // Fetched once for the whole run, however many references show them.
-    expect(asked).toEqual({ "/good.png": 1, "/failed.png": 3, "/stalled.png": 3 });
+    expect(asked).toEqual({
+      "/good.png": 1,
+      "/failed.png": 3,
+      "/stalled.png": 3,
+      "/half.png": 3,
+      "/drawing.svg": 3,
+    });
   }, 60_000);
 
   it("compares as usual when an image loads on the second try, and logs the try", async () => {
