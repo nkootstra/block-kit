@@ -6,8 +6,9 @@
 // Block Kit stylesheet; where an engine legitimately paints something differently, the case says
 // so. SBK_ENGINES=firefox,webkit runs only those engines, so CI can run each in its own job.
 //
-// Each file is one component's tests and runs in a process and a browser of its own, several at a
-// time. A new file needs no listing: package.json's scripts run every *.browser.ts here.
+// Each file is one component's tests. Four processes share the files; every file gets fresh globals,
+// modules and environment variables, and browsers of its own. A new file needs no listing:
+// package.json's scripts run every *.browser.ts here.
 import { afterAll, afterEach, beforeAll, describe } from "bun:test";
 import { join } from "node:path";
 import type { Page } from "playwright";

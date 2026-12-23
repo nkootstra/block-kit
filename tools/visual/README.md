@@ -1070,11 +1070,12 @@ the library draws them from a fixed, version-pinned set, so a payload can't choo
 
 `bun run --cwd tools/visual test:browser` runs the tests that need a browser, including the
 interaction tests below (`bunx playwright install chromium firefox webkit`); `bun run test` runs the
-rest. It runs four test files at once, each in its own process (`bun test --parallel=4`, a process
-per core of a CI runner), so a test file can't count on another's leftovers or on a fixed port. Any
-`*.browser.ts` file in `src` or a folder in it is picked up; `browserTests.test.ts` fails when one
-sits deeper than that. In CI they run in the `Browser tests` jobs, one per engine, next to the `render-diff` job rather than
-before it; none of them is a required check.
+rest. It runs the test files in four processes at once (`bun test --parallel=4`, a process per
+core of a CI runner), each taking the next file when it's done with one. Every file gets fresh
+globals, modules and environment variables, so it can't count on another's leftovers, nor on a fixed
+port. Any `*.browser.ts` file in `src` or a folder in it is picked up; `browserTests.test.ts` fails
+when one sits deeper than that. In CI they run in the `Browser tests` jobs, one per engine, next to
+the `render-diff` job rather than before it; none of them is a required check.
 
 ## Interaction styles
 
@@ -1090,6 +1091,9 @@ don't have.
 - A new file wraps its tests in `inEachEngine` (`src/interaction/helpers.ts`), which gives each engine
   a browser and closes its pages after every test. A new top-level group is also listed in
   `src/fidelity/interactionTests.ts`; a check fails until it is.
+- `browserTests.test.ts` fails when two files hold a test with the same full name, or when
+  `interaction.browser.ts` is back, the one file these tests were split from: a merge can restore it,
+  and then every test runs twice. Move what the merge added to the component's file and delete it.
 - The chart menu test checks the arrow and line in Download chart data. The redrawn icon drawings
   tests check each of our drawings in `icons/index.tsx` where a component shows it: its size, its
   shapes in the 20-unit box, its edges and stroke widths, and that it paints in the text color.
