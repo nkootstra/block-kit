@@ -10,7 +10,7 @@ import type { CSSProperties, ReactNode } from "react";
 /** A magnifying glass, on a data table's Search button. */
 export function SearchIcon() {
   return (
-    <StrokeGlyph>
+    <StrokeGlyph size={20}>
       <circle cx="9.05" cy="9.05" r="6.7" />
       <path d="M13.79 13.79L17.7 17.7" />
     </StrokeGlyph>
@@ -30,7 +30,7 @@ export function SearchSmallIcon() {
 /** Two arrows pointing out to opposite corners: Slack's `expand-diagonal`, a data table cell's expand. */
 export function ExpandDiagonalIcon() {
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
       <path
         d="M13.25 2.25h4.5v4.5M17.5 2.5l-5.75 5.75M6.75 17.75h-4.5v-4.5M2.5 17.5l5.75-5.75"
         stroke="currentColor"
@@ -45,7 +45,7 @@ export function ExpandDiagonalIcon() {
 /** Four arrows pointing out to the corners, on a data table's expand button. */
 export function ExpandIcon() {
   return (
-    <StrokeGlyph>
+    <StrokeGlyph size={20}>
       {[0, 90, 180, 270].map((turn) => (
         <path
           key={turn}
@@ -60,7 +60,7 @@ export function ExpandIcon() {
 /** Three dots in a column, on a data table's More actions button. */
 export function KebabIcon() {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true">
       <circle cx="10" cy="3.9" r="1.84" />
       <circle cx="10" cy="10" r="1.84" />
       <circle cx="10" cy="16.1" r="1.84" />
@@ -91,15 +91,16 @@ export function CaretIcon({
 }
 
 const PAGE_CARETS = {
-  left: "M11.2 6.56L7.86 10L11.2 13.44",
-  right: "M8.55 6.56L11.95 10L8.55 13.44",
+  left: { d: "M11.2 6.56L7.86 10L11.2 13.44", size: 20 },
+  right: { d: "M8.55 6.56L11.95 10L8.55 13.44", size: 18 },
 };
 
-/** Carets at 18px, on a data table's previous and next page buttons. */
+/** The carets on a data table's page buttons: Slack draws the previous page's larger than the next's. */
 export function PageCaretIcon({ direction }: { direction: "left" | "right" }) {
+  const { d, size } = PAGE_CARETS[direction];
   return (
-    <StrokeGlyph size={18} width={1.45}>
-      <path d={PAGE_CARETS[direction]} />
+    <StrokeGlyph size={size} width={1.45}>
+      <path d={d} />
     </StrokeGlyph>
   );
 }

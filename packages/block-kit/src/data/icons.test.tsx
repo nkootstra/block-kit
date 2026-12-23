@@ -42,13 +42,14 @@ describe("data table and caret icons", () => {
   // "data table and caret icon drawings") pin each drawing's extents, edges and paint; the visual
   // comparison in CI is what checks them against Slack's screenshots.
   it.each([
-    ["search", () => <SearchIcon />, 16, "stroke 1.5", ["circle", "path"]],
+    ["search", () => <SearchIcon />, 20, "stroke 1.5", ["circle", "path"]],
     ["search small", () => <SearchSmallIcon />, 20, "stroke 1.5", ["circle", "path"]],
-    ["expand", () => <ExpandIcon />, 16, "stroke 1.5", ["path", "path", "path", "path"]],
-    ["kebab", () => <KebabIcon />, 16, "fill", ["circle", "circle", "circle"]],
+    ["expand", () => <ExpandIcon />, 20, "stroke 1.5", ["path", "path", "path", "path"]],
+    ["kebab", () => <KebabIcon />, 20, "fill", ["circle", "circle", "circle"]],
     ["sort caret", () => <SortCaretIcon />, 16, "stroke 1.54", ["path"]],
     ["caret", () => <CaretIcon />, 13, "stroke 1.566", ["path", "circle", "circle"]],
-    ["page caret", () => <PageCaretIcon direction="right" />, 18, "stroke 1.45", ["path"]],
+    ["previous page", () => <PageCaretIcon direction="left" />, 20, "stroke 1.45", ["path"]],
+    ["next page", () => <PageCaretIcon direction="right" />, 18, "stroke 1.45", ["path"]],
     ["arrow up", () => <ArrowUpIcon />, 16, "stroke 1.5", ["path"]],
     ["arrow down", () => <ArrowDownIcon />, 16, "stroke 1.5", ["path"]],
     ["check", () => <MenuCheckIcon />, 16, "stroke 1.5", ["path"]],

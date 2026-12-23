@@ -20,6 +20,10 @@ inEachEngine((engine, harness) => {
         open: ["Search table"],
       },
       expand: { fixture: "catalog/table/basic-data-table", svg: '[aria-label^="View"] svg' },
+      "expand cell": {
+        fixture: "catalog/table/basic-data-table",
+        svg: ".sbk-data-table__expand svg",
+      },
       kebab: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="More actions"] svg' },
       sort: { fixture: "catalog/table/basic-data-table", svg: ".sbk-data-table__sort-caret svg" },
       container: { fixture: "catalog/container/collapsible", svg: ".sbk-container__chevron svg" },
@@ -111,6 +115,39 @@ inEachEngine((engine, harness) => {
       it(`draws the ${name} icon at its tuned size`, async () => {
         const box = await extents(await svgOf(name));
         box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.02));
+      });
+    }
+
+    // Since 23 December 2026 Slack draws these at 20px in the buttons they had (16px, and 18px for a
+    // cell's expand button and the previous page's caret); the next page's caret stayed at 18px. Each is centered in its button.
+    for (const [name, size, button] of [
+      ["search", 20, 30],
+      ["expand", 20, 30],
+      ["kebab", 20, 30],
+      ["expand cell", 20, 32],
+      ["page left", 20, 20],
+      ["page right", 18, 20],
+    ] as const) {
+      it(`draws the ${name} icon ${size}px in its ${button}px button`, async () => {
+        const drawn = await (
+          await svgOf(name)
+        ).evaluate((el) => {
+          const glyph = el.getBoundingClientRect();
+          const box = el.closest("button")!.getBoundingClientRect();
+          return {
+            glyph: [glyph.width, glyph.height],
+            button: [box.width, box.height],
+            offCenter: [
+              glyph.left + glyph.right - box.left - box.right,
+              glyph.top + glyph.bottom - box.top - box.bottom,
+            ].map((v) => Math.abs(v) > 0.05),
+          };
+        });
+        expect(drawn).toEqual({
+          glyph: [size, size],
+          button: [button, button],
+          offCenter: [false, false],
+        });
       });
     }
 
