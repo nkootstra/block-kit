@@ -123,9 +123,9 @@
   list-style-position: outside;
 }
 
-/* Only an outermost numbered list with a border pads 11px before its items
-   (extra/fidelity/rich-text-rich-text-list/nested, many-items). */
-.sbk-rich-text__quote--group > .sbk-rich-list--ordered {
+/* Only an outermost list with a border, of either style, pads 11px before its items
+   (extra/fidelity/rich-text-rich-text-list/borders, nested). */
+.sbk-rich-text__quote--group > .sbk-rich-list {
   padding-left: 11px;
 }
 

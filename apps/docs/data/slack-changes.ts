@@ -49,6 +49,18 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-23-list-border-continuation",
+    date: "2026-12-23",
+    area: "rich_text",
+    kind: "visual",
+    title: "A list with a border and one without no longer continue each other",
+    description:
+      "A `rich_text_list` without a border after one with `border: 1`, or the reverse, starts a list of its own that counts from its own `offset`, and only the one with a border stands beside the quote bar.",
+    before: "One list, numbered on, inside one quote bar",
+    after: "Two lists, each with its own numbers",
+    prs: [pr(714)],
+  },
+  {
     id: "2026-12-23-plan-first-task",
     date: "2026-12-23",
     area: "plan",

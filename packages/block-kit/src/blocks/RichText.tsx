@@ -120,14 +120,25 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         run.push(elements[i] as RichTextListExt);
         i++;
       }
-      const forest = buildListForest(run);
-      const lists = forest.map((group) => renderListGroup(group, ctx, key++, 0));
-      if (!forest.some((group) => group.border)) {
-        nodes.push(...lists);
-        continue;
+      // Slack draws a list with `border: 1` inside a quote, and the bordered lists and the quotes
+      // right after it join that same quote: one bar down the side, one 4px margin above and below
+      // the group. A list without a border stands outside it.
+      let bordered: ReactNode[] = [];
+      const closeQuote = (quoted: ReactNode[] = []) => {
+        if (bordered.length === 0) return;
+        nodes.push(
+          <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
+            {bordered}
+            {quoted}
+          </blockquote>,
+        );
+        bordered = [];
+      };
+      for (const group of buildListForest(run)) {
+        if (!group.border) closeQuote();
+        (group.border ? bordered : nodes).push(renderListGroup(group, ctx, key++, 0));
       }
-      // Slack draws a list with `border: 1` inside a quote, and the quotes right after it join that
-      // same quote: one bar down the side, one 4px margin above and below the group.
+      if (bordered.length === 0) continue;
       const quoted: ReactNode[] = [];
       while (i < elements.length && elements[i]?.type === "rich_text_quote") {
         quoted.push(
@@ -137,12 +148,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         );
         i++;
       }
-      nodes.push(
-        <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
-          {lists}
-          {quoted}
-        </blockquote>,
-      );
+      closeQuote(quoted);
       continue;
     }
     switch (el.type) {
@@ -590,7 +596,7 @@ function renderPreformattedLines(value: unknown): ReactNode {
 // `indent` is deeper than the running list nests inside the last item of that list, and a block
 // whose `indent`/`style` matches the current list at that depth continues it (this is how the
 // Builder renders e.g. an ordered list, an indented bullet aside, then more of the ordered list,
-// as a single properly nested <ol>/<ul> tree).
+// as a single properly nested <ol>/<ul> tree). A bordered list and one without a border stay apart.
 
 interface ListItem {
   section: RichTextSection;
@@ -622,16 +628,19 @@ function buildListForest(run: RichTextListExt[]): ListGroup[] {
     }
     let top = stack[stack.length - 1];
 
-    // A list that continues the one before it keeps counting; Slack ignores its offset there
-    // (extra/fidelity/rich-text-rich-text-list/many-items numbers it 11, after ten items).
-    if (top && top.indent === indent && top.style === block.style) {
+    // A list that continues the one before it keeps counting; Slack ignores its offset there. Since
+    // December 2026 an outermost list only continues one that has a border as it does, or has none
+    // as it does (extra/fidelity/rich-text-rich-text-list/many-items numbers its last list 3, from
+    // its offset, after ten bordered items). A nested list's border makes no difference.
+    const sameBorder = stack.length > 1 || !!top?.border === !!block.border;
+    if (top && top.indent === indent && top.style === block.style && sameBorder) {
       for (const section of objectsIn<RichTextSection>(block.elements))
         top.items.push({ section, children: [] });
       continue;
     }
 
     if (top && top.indent === indent) {
-      // Same depth, different style: end the current list and start a fresh one alongside it.
+      // Same depth, different style or border: end the current list and start a fresh one alongside it.
       stack.pop();
       top = stack[stack.length - 1];
     }
