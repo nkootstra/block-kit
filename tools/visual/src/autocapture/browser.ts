@@ -231,7 +231,10 @@ export async function capturedOutput(page: Page): Promise<CaptureFile> {
 export function pageInput(page: Page): Input {
   return {
     move: (x, y) => page.mouse.move(x, y, { steps: 4 }),
-    click: (x, y) => page.mouse.click(x, y),
+    // Held as long as a person's click. Pressed and released at once, Slack's select with option
+    // groups opens with its first row highlighted one time and with none the next (Block Kit
+    // Builder, 23 December 2026: 10 of 40 clicks; held 40ms or longer, 70 of 72).
+    click: (x, y) => page.mouse.click(x, y, { delay: 100 }),
     press: (key) => page.keyboard.press(key),
     type: (text) => page.keyboard.type(text, { delay: 30 }),
     front: () => page.bringToFront(),

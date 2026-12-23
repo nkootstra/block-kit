@@ -473,8 +473,10 @@ refused before anything is captured:
   focus, so a covered or background window keeps rendering frames and reports focus: the window
   doesn't need to stay in front.
 - It follows every `window.sbkCaptureWaiting` instruction (`hover`, `move-away`, `click`, `key`,
-  `type`, and raising the window) with Playwright's trusted pointer and keyboard. A hover first
-  moves the pointer off the preview, so the page sees it arrive. A fixture-specific interaction
+  `type`, and raising the window) with Playwright's trusted pointer and keyboard. A click
+  holds the button for 100ms, as a person does: released at once, a select with option groups opens
+  with its first row highlighted or not by chance. A hover first moves the pointer off the preview,
+  so the page sees it arrive. A fixture-specific interaction
   listed in `src/interactions.ts` (`<fixture>@<interaction>` with a probe's steps, controls named
   by address) is performed the same way, in every theme and width. A step names a member or channel
   by the placeholder import.ts redacts it to (`User One`, `channel-one`), which `capture.js` finds
