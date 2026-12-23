@@ -131,7 +131,9 @@ interface DateFieldProps {
 export function DateField({ field, placeholder, invalid }: DateFieldProps) {
   return (
     <div className="sbk-datepicker__input_wrap">
-      <CalendarIcon className="sbk-datepicker__icon" />
+      <span className="sbk-datepicker__icon" aria-hidden="true">
+        <CalendarIcon />
+      </span>
       <input
         className="sbk-datepicker__input"
         placeholder={placeholder}

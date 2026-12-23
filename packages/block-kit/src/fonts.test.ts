@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
@@ -108,8 +109,8 @@ const KNOWN_TAGS = [
  * A WOFF2 file's tables, decompressed, by tag. A glyf or loca table in its WOFF2 transform is keyed
  * "glyf transformed" or "loca transformed".
  */
-function tables(file: string): Map<string, Buffer> {
-  const woff = readFileSync(file);
+function tables(file: string | Buffer): Map<string, Buffer> {
+  const woff = typeof file === "string" ? readFileSync(file) : file;
   const count = woff.readUInt16BE(12);
   const compressed = woff.readUInt32BE(20);
   let at = 48;
@@ -248,6 +249,26 @@ describe("the font files", () => {
       return !glyf || glyf.readUInt32BE(8 + 6 * 4) === 0;
     });
     expect(empty).toEqual([]);
+  });
+});
+
+describe("the date field's calendar font", () => {
+  const source = readFileSync(join(root, "src/elements/CalendarFont.css"), "utf8");
+  const font = Buffer.from(/base64,([\w+/=]+)"/.exec(source)?.[1] ?? "", "base64");
+
+  // On Linux with hinting on, FreeType reshapes a TrueType font whose prep program is 7 bytes or
+  // shorter, which moves the calendar's lines off Slack's. Only CI's report-only comparison draws
+  // with hinting on, so nothing else fails if the program goes.
+  it("has a program long enough that FreeType leaves its outlines alone", () => {
+    expect(tables(font).get("prep")?.length).toBeGreaterThan(7);
+  });
+
+  // The script needs Python packages, so nothing runs it again. If this fails, run the command at
+  // its top.
+  it("was written by build/calendar-font.py as it is now", () => {
+    const script = readFileSync(join(root, "build/calendar-font.py"));
+    const version = createHash("sha256").update(script).digest("hex").slice(0, 12);
+    expect(source).toContain(`build/calendar-font.py (${version})`);
   });
 });
 
