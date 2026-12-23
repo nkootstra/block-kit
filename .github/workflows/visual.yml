@@ -139,9 +139,14 @@ jobs:
       # The Playwright image has no unzip for setup-bun; see the action.
       - uses: ./.github/actions/install-bun
       - run: bun install --frozen-lockfile
+      # Built, because a page of the dev server loads every module by itself: hundreds of requests per
+      # fixture against about ten. Unminified, because minifying rewrites CSS values, which the
+      # state-style check then reports as differences.
       - name: Start playground
         run: |
-          (cd apps/playground && bunx vite --host 0.0.0.0 --port 5180 --strictPort > /tmp/vite.log 2>&1 &)
+          cd apps/playground
+          bunx vite build --minify false
+          (bunx vite preview --host 0.0.0.0 --port 5180 --strictPort > /tmp/vite.log 2>&1 &)
           for i in $(seq 1 60); do
             bun -e 'await fetch("http://localhost:5180")' 2> /dev/null && exit 0
             sleep 1
@@ -233,9 +238,12 @@ jobs:
       # The Playwright image has no unzip for setup-bun; see the action.
       - uses: ./.github/actions/install-bun
       - run: bun install --frozen-lockfile
+      # Built and unminified, as in compare-shard.
       - name: Start playground
         run: |
-          (cd apps/playground && bunx vite --host 0.0.0.0 --port 5180 --strictPort > /tmp/vite.log 2>&1 &)
+          cd apps/playground
+          bunx vite build --minify false
+          (bunx vite preview --host 0.0.0.0 --port 5180 --strictPort > /tmp/vite.log 2>&1 &)
           for i in $(seq 1 60); do
             bun -e 'await fetch("http://localhost:5180")' 2> /dev/null && exit 0
             sleep 1

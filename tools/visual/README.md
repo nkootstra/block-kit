@@ -23,6 +23,19 @@ bun run --cwd apps/playground dev
 bun run compare
 ```
 
+CI compares against a built playground, which draws the same and loads much faster: a page of the
+dev server loads every module by itself, hundreds of requests per fixture. To do the same, build and
+serve it instead of starting the dev server, and build again after every change:
+
+```bash
+cd apps/playground
+bunx vite build --minify false
+bunx vite preview --port 5180 --strictPort
+```
+
+Leave out `--minify false` and a few state styles read differently, because minifying rewrites CSS
+values.
+
 - `bun run compare -- catalog/container` compares only fixtures under a prefix.
 - `--scale=2` renders both sides at twice the pixel density, for sharp images such as the landing
   page's comparison (`apps/site/src/assets/proof`, one set from `message/approval` and one from
