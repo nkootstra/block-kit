@@ -1,11 +1,14 @@
-import type { Page } from "playwright";
+import type { CDPSession, Page } from "playwright";
 
 export interface PageServer {
   url: URL;
   stop(): Promise<void>;
 }
 
-/** Serves the render page: a document with the page's script and stylesheet, and nothing else. */
+/**
+ * Serves the render page, a document with the page's script and stylesheet, and an empty one to go
+ * to in between (leavePage).
+ */
 export function servePage(script: string, style: string): PageServer {
   const server = Bun.serve({
     hostname: "127.0.0.1",
@@ -18,6 +21,7 @@ export function servePage(script: string, style: string): PageServer {
 <div id="root"></div>
 <script src="/page.js" integrity="${hash(script)}" onerror="damaged.push('script')"></script>`,
       ),
+      "/empty": asset("text/html", "<!doctype html>"),
       "/page.css": asset("text/css", style),
       "/page.js": asset("text/javascript", script),
     },
@@ -36,8 +40,8 @@ const hash = (body: string) =>
 
 /**
  * The page didn't get its script or stylesheet whole, so what it draws says nothing about the
- * payload: the renderer failed, not the fixture. It happened a few times on a busy Mac, for a cause
- * we haven't found, and a damaged stylesheet looks like a changed render.
+ * payload: the renderer failed, not the fixture. It happened a few times on a busy Mac, with Bun's
+ * server and with Node's alike, and a damaged stylesheet looks like a changed render.
  */
 export class PageLoadError extends Error {
   constructor(files: string[]) {
@@ -50,4 +54,17 @@ export async function loadPage(page: Page, url: URL): Promise<void> {
   await page.goto(url.href);
   const damaged = await page.evaluate(() => (window as unknown as { damaged: string[] }).damaged);
   if (damaged.length) throw new PageLoadError(damaged);
+}
+
+/**
+ * Ends what the last render left running, by going to an empty document, and then clears what it
+ * stored: nothing is left that could write again. Rejects when the page crashed.
+ */
+export async function leavePage(page: Page, chrome: CDPSession, url: URL): Promise<void> {
+  await page.goto(new URL("/empty", url).href);
+  await chrome.send("Storage.clearDataForOrigin", { origin: url.origin, storageTypes: "all" });
+  await page.evaluate(() => {
+    sessionStorage.clear();
+    window.name = "";
+  });
 }

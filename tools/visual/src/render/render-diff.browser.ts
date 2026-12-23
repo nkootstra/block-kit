@@ -74,7 +74,7 @@ describe("renderDiff", () => {
   }, 60_000);
 
   it.each([
-    ["crash", "crashed"],
+    ["crash", "goto: Page crashed"],
     ["hang", "Not finished after 5 seconds"],
   ] as const)(
     "blames a page that ends in a %s on the fixture that did it, and still lists what changed",
@@ -99,7 +99,7 @@ describe("renderDiff", () => {
         failed: (["light", "dark"] as const).map((theme) => ({
           fixture: "message/approval",
           theme,
-          error: expect.stringMatching(`^Its page broke after it was drawn: .*${error}`),
+          error: `Its page broke after it was drawn: ${error}`,
         })),
       });
     },

@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import type { BunPlugin } from "bun";
-import { type Browser, chromium, type Page } from "playwright";
+import { type Browser, type CDPSession, chromium, type Page } from "playwright";
 import { inlineFonts } from "./fonts";
-import { loadPage, servePage } from "./pageServer";
+import { leavePage, loadPage, PageLoadError, servePage } from "./pageServer";
 import { type Payload, readPayload } from "./payload";
 import { loadImage } from "../samples";
 import { imageSize, placeholderSvg } from "./placeholder";
@@ -11,8 +11,11 @@ export type Theme = "light" | "dark";
 export type ThemeVia = "provider" | "html";
 
 export interface Renderer {
-  /** Renders a fixture payload to a PNG. Rejects when the payload isn't valid Block Kit. */
-  render(json: string, theme: Theme): Promise<Buffer>;
+  /**
+   * Renders a fixture payload to a PNG. Rejects when the payload isn't valid Block Kit. When the
+   * page crashes or hangs after that, the PNG is still good, and `onBroken` hears what happened.
+   */
+  render(json: string, theme: Theme, onBroken?: (error: Error) => void): Promise<Buffer>;
   close(): Promise<void>;
 }
 
@@ -22,7 +25,9 @@ export interface Renderer {
  * library, React and the fonts in one script and one stylesheet, served to its browser alone.
  *
  * A browser page draws one payload after another, each in a new document: nothing the library left
- * in the last one (a style, a timer, focus, a cache of its own) can reach the next. Loading the
+ * in the last one (a style, a timer, focus, a cache of its own) can reach the next. What it left in
+ * the browser's storage is cleared. Each render leaves the page itself before another gets it, so a
+ * page that crashes or hangs is the doing of the payload it drew, and is replaced. Loading the
  * document again by its URL is what makes that cheap. Chromium keeps the 10 MB script, downloaded
  * and compiled, for as long as the page is open; in a new page, that took most of a render.
  */
@@ -31,11 +36,14 @@ export async function createRenderer(
   {
     systemColorScheme = "light",
     themeVia = "provider",
+    timeout = 60_000,
   }: {
     /** The operating system's color scheme the page sees; renders don't depend on it. */
     systemColorScheme?: Theme;
     /** How the page applies the theme: the provider's `theme` prop, or `data-theme` on <html>. */
     themeVia?: ThemeVia;
+    /** How many milliseconds loading, drawing or leaving a page may take. */
+    timeout?: number;
   } = {},
 ): Promise<Renderer> {
   const [script, style] = await Promise.all([
@@ -44,21 +52,45 @@ export async function createRenderer(
   ]);
   const server = servePage(script, style);
   const browser = await chromium.launch();
-  const idle: Page[] = [];
+  const idle: Tab[] = [];
+
+  /** A tab with the page loaded: a used one, or a new one when there's none that still works. */
+  async function loadedTab(): Promise<Tab> {
+    const used = idle.pop();
+    const tab = used ?? (await openTab(browser, server.url, systemColorScheme));
+    try {
+      await within(timeout, loadPage(tab.page, server.url));
+      return tab;
+    } catch (err) {
+      await tab.page.context().close();
+      // The last payload was gone from a used tab, and this one isn't in it yet: neither broke it.
+      if (!used || err instanceof PageLoadError) throw err;
+      console.warn(`A page broke between two renders, so another takes over: ${err}`);
+      return loadedTab();
+    }
+  }
+
   return {
-    async render(json, theme) {
+    async render(json, theme, onBroken) {
       const payload = readPayload(json);
       if (!payload.ok) throw new Error(payload.error);
-      const page = idle.pop() ?? (await openPage(browser, server.url, systemColorScheme));
+      const tab = await loadedTab();
+      let png: Buffer;
       try {
-        const png = await render(page, server.url, payload, theme, themeVia);
-        idle.push(page);
-        return png;
+        png = await within(timeout, draw(tab.page, payload, theme, themeVia));
       } catch (err) {
         // The page may be what failed, so the next render opens another.
-        await page.context().close();
+        await tab.page.context().close();
         throw err;
       }
+      try {
+        await within(timeout, leavePage(tab.page, tab.chrome, server.url));
+        idle.push(tab);
+      } catch (err) {
+        await tab.page.context().close();
+        onBroken?.(err as Error);
+      }
+      return png;
     },
     async close() {
       await browser.close();
@@ -67,7 +99,27 @@ export async function createRenderer(
   };
 }
 
-async function openPage(browser: Browser, origin: URL, colorScheme: Theme): Promise<Page> {
+/** Rejects when `work` takes longer than that: Playwright's `evaluate` waits forever by itself. */
+async function within<T>(milliseconds: number, work: Promise<T>): Promise<T> {
+  const { promise: late, reject } = Promise.withResolvers<never>();
+  const timer = setTimeout(
+    () => reject(new Error(`Not finished after ${milliseconds / 1000} seconds`)),
+    milliseconds,
+  );
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** A browser page and the session that speaks Chromium's own protocol to it. */
+interface Tab {
+  page: Page;
+  chrome: CDPSession;
+}
+
+async function openTab(browser: Browser, origin: URL, colorScheme: Theme): Promise<Tab> {
   const context = await browser.newContext({
     viewport: { width: 1200, height: 900 },
     deviceScaleFactor: 1,
@@ -77,8 +129,11 @@ async function openPage(browser: Browser, origin: URL, colorScheme: Theme): Prom
     timezoneId: "UTC",
   });
   const page = await context.newPage();
-  await answerRequests(page, origin);
-  return page;
+  const chrome = await context.newCDPSession(page);
+  // `within` sets the limit, so that every step has the same one.
+  page.setDefaultTimeout(0);
+  await answerRequests(chrome, origin);
+  return { page, chrome };
 }
 
 /**
@@ -86,8 +141,7 @@ async function openPage(browser: Browser, origin: URL, colorScheme: Theme): Prom
  * own protocol, because Playwright's `route` turns the browser's cache off: the script would then
  * be downloaded again for every render, which takes longer than drawing one.
  */
-async function answerRequests(page: Page, { origin }: URL): Promise<void> {
-  const chrome = await page.context().newCDPSession(page);
+async function answerRequests(chrome: CDPSession, { origin }: URL): Promise<void> {
   chrome.on("Fetch.requestPaused", async ({ requestId, request, resourceType }) => {
     try {
       if (new URL(request.url).origin === origin) {
@@ -108,14 +162,12 @@ async function answerRequests(page: Page, { origin }: URL): Promise<void> {
   await chrome.send("Fetch.enable", { patterns: [{ urlPattern: "http*" }] });
 }
 
-async function render(
+async function draw(
   page: Page,
-  url: URL,
   payload: Extract<Payload, { ok: true }>,
   theme: Theme,
   themeVia: ThemeVia,
 ): Promise<Buffer> {
-  await loadPage(page, url);
   await page.evaluate(([p, t, via]) => window.renderBlockKit(p, t, via), [
     payload,
     theme,
