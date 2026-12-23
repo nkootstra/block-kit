@@ -336,6 +336,41 @@ inEachEngine((_engine, harness) => {
       }
     });
 
+    // contexts/multi_users_select/accessory@dialog-pick-user: Enter picks the match and closes the
+    // list, and Tab then goes to Cancel with the pick still there. Tab on someone already picked
+    // leaves them picked too.
+    it("keeps a pick when Tab follows it", async () => {
+      const page = await harness.open({
+        directory: [{ type: "user", id: "U01", name: "ada", realName: "Ada Lovelace" }],
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: { type: "multi_users_select", placeholder: plain("Select users") },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      const field = page.locator(".sbk-select-dialog__input");
+      const after = async () => ({
+        chips: await page.locator(".sbk-select-dialog__field .sbk-select__chip").count(),
+        lists: await page.locator(".sbk-select__menu").count(),
+        focus: await page.evaluate(
+          () => document.activeElement?.textContent || document.activeElement?.tagName,
+        ),
+      });
+      await field.click();
+      await page.keyboard.type("ada");
+      await page.keyboard.press("Enter");
+      expect(await after()).toEqual({ chips: 1, lists: 0, focus: "INPUT" });
+      await page.keyboard.press("Tab");
+      expect(await after()).toEqual({ chips: 1, lists: 0, focus: "Cancel" });
+      await field.click();
+      await page.keyboard.type("ada");
+      await page.keyboard.press("Tab");
+      expect(await after()).toEqual({ chips: 1, lists: 0, focus: "Cancel" });
+    });
+
     // Captured in Block Kit Builder (`@dialog` references): users and conversations multi-selects
     // open the same selection dialog, titled with their placeholder.
     for (const [type, title] of [
