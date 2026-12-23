@@ -1,5 +1,5 @@
 // Interaction tests, run in every engine: see helpers.ts.
-import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle } from "./harness";
 import { BLUE, CONTENT_SEC, fixture, focused, inEachEngine, plain, style, TEXT } from "./helpers";
@@ -978,7 +978,12 @@ inEachEngine((_engine, harness) => {
     // and 15px in a modal's, tuned against Slack's pixels (`contexts/datepicker/actions` and
     // `modal-input`). `inked` reads what is painted along a line through the field, as [start, end]
     // in pixels from its left or top edge, so a part that moves, resizes or goes fails, and so does
-    // a system font's calendar in its place.
+    // a system font's calendar in its place. Without the font the field shows an svg of the same
+    // calendar, close to the same lines.
+    // Playwright waits for every font before a screenshot, and one of these tests has one that never
+    // comes.
+    beforeAll(() => void (process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY = "1"));
+    afterAll(() => void delete process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY);
     const inked = async (page: Page, axis: "x" | "y", at: number, scale: number) => {
       const field = (await page.locator(".sbk-datepicker__input_wrap").first().boundingBox())!;
       const clip = { x: Math.floor(field.x), y: Math.floor(field.y), width: 32, height: 36 };
@@ -998,14 +1003,83 @@ inEachEngine((_engine, harness) => {
       }
       return ink.map((run) => run.map((v) => Math.round((v / scale - offset) * 10) / 10));
     };
-    const near = (actual: number[][], expected: number[][]) => {
-      // Engines and systems smooth a character's edges differently, by up to 0.2px.
-      const tolerance = 0.25;
+    // Engines and systems smooth a character's edges differently, by up to 0.2px, and round a text
+    // line's place down the page by up to half a pixel. The svg starts on a whole pixel, up to
+    // half a pixel off both ways, and its dots are round, so a line off their middle is shorter.
+    const FONT = { x: 0.25, y: 0.5, lines: 0.25 };
+    const SVG = { x: 0.6, y: 0.6, lines: 0.5 };
+    /** Expects the same runs, starting within `start` of where they should. */
+    const near = (actual: number[][], expected: number[][], start: number, lines: number) => {
+      const [from, to] = [actual[0]?.[0] ?? 0, expected[0]![0]!];
       const close =
         actual.length === expected.length &&
-        actual.every((run, i) => run.every((v, j) => Math.abs(v - expected[i]![j]!) <= tolerance));
+        Math.abs(from - to) <= start &&
+        actual.every((run, i) =>
+          run.every((v, j) => Math.abs(v - from - (expected[i]![j]! - to)) <= lines),
+        );
       expect(close ? expected : actual).toEqual(expected);
     };
+
+    const LOOKS = [
+      async () => {},
+      (page: Page) => page.evaluate(() => void (document.documentElement.dir = "rtl")),
+      // Not every engine can emulate forced colors; one that can't draws the same page again.
+      (page: Page) => page.emulateMedia({ forcedColors: "active" }),
+    ];
+    const showSvg = (page: Page, shown: boolean) =>
+      page.evaluate(
+        (visibility) => {
+          document.querySelector<SVGElement>(".sbk-datepicker__icon svg")!.style.visibility =
+            visibility;
+        },
+        shown ? "" : "hidden",
+      );
+    // Takes the calendar font's rule out of the page, and puts it back with another source if given.
+    const replaceFont = (page: Page, source: "none" | "same" | "slow") =>
+      page.evaluate(async (source) => {
+        for (const sheet of document.styleSheets) {
+          const at = [...sheet.cssRules].findIndex(
+            (rule) => rule instanceof CSSFontFaceRule && rule.cssText.includes("sbk-calendar"),
+          );
+          if (at < 0) continue;
+          const rule = sheet.cssRules[at]!.cssText;
+          sheet.deleteRule(at);
+          if (source === "same") sheet.insertRule(rule, at);
+          if (source === "slow") {
+            const url = "https://fonts.invalid/calendar.woff2";
+            sheet.insertRule(`@font-face { font-family: "sbk-calendar"; src: url("${url}"); }`, at);
+          }
+          // Lay the text out, so the browser asks for the font.
+          document.body.getBoundingClientRect();
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return;
+        }
+        throw new Error("the page has no calendar font");
+      }, source);
+    const LOST = [
+      [
+        "is blocked by the page's policy",
+        async (page: Page) => {
+          await page.evaluate(() => {
+            const policy = document.createElement("meta");
+            policy.httpEquiv = "Content-Security-Policy";
+            policy.content = "font-src 'self'";
+            document.head.append(policy);
+          });
+          await replaceFont(page, "same");
+        },
+      ],
+      [
+        "hasn't arrived",
+        async (page: Page) => {
+          await page.route("https://fonts.invalid/**", () => {});
+          const asked = page.waitForRequest("https://fonts.invalid/**");
+          await replaceFont(page, "slow");
+          await asked;
+        },
+      ],
+      ["is missing from the stylesheet", (page: Page) => replaceFont(page, "none")],
+    ] as const;
 
     // Lines through the second row of dots and through the middle column of dots.
     for (const [where, mount, rowAt, across, columnAt, down] of [
@@ -1052,19 +1126,48 @@ inEachEngine((_engine, harness) => {
         ],
       ],
     ] as const) {
+      const calendarDrawn = async (page: Page, within: typeof FONT) => {
+        const [row, column] = [
+          await inked(page, "x", rowAt, 8),
+          await inked(page, "y", columnAt, 8),
+        ];
+        near(row, across as unknown as number[][], within.x, within.lines);
+        near(column, down as unknown as number[][], within.y, within.lines);
+      };
+
       it(`draws each part of the date field's calendar where Slack's sits, in ${where}`, async () => {
         const page = await harness.open(mount(date), { scale: 8 });
-        await page.evaluate(() => document.fonts.ready);
-        near(await inked(page, "x", rowAt, 8), across as unknown as number[][]);
-        const rows = await inked(page, "y", columnAt, 8);
-        // Engines round a text line's place down the page differently, by up to half a pixel.
-        const [top, first] = [rows[0]?.[0] ?? 0, down[0][0]];
-        expect(Math.abs(top - first)).toBeLessThanOrEqual(0.5);
-        near(
-          rows.map((run) => run.map((v) => v - top)),
-          down.map((run) => run.map((v) => v - first)),
-        );
+        await calendarDrawn(page, FONT);
       });
+
+      it(`draws the date field's calendar with the font alone, in ${where}`, async () => {
+        const page = await harness.open(mount(date), { scale: 8 });
+        for (const look of LOOKS) {
+          await look(page);
+          await calendarDrawn(page, FONT);
+          const clip = (await page.locator(".sbk-datepicker__input_wrap").first().boundingBox())!;
+          const both = await page.screenshot({ clip });
+          await showSvg(page, false);
+          expect((await page.screenshot({ clip })).equals(both)).toBe(true);
+          await showSvg(page, true);
+        }
+      });
+
+      for (const [what, lose] of LOST) {
+        it(`draws the date field's calendar as an svg when its font ${what}, in ${where}`, async () => {
+          const page = await harness.open(mount(date), { scale: 8 });
+          await lose(page);
+          for (const look of LOOKS) {
+            await look(page);
+            await calendarDrawn(page, SVG);
+            // Nothing else is drawn there: no system character, no empty box.
+            await showSvg(page, false);
+            expect(await inked(page, "x", rowAt, 8)).toEqual([]);
+            expect(await inked(page, "y", columnAt, 8)).toEqual([]);
+            await showSvg(page, true);
+          }
+        });
+      }
     }
 
     // contexts/timepicker/modal-input@open: Slack's medium input fills the 36px field, so Chromium

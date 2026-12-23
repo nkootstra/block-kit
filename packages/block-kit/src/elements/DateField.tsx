@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ChevronDownIcon } from "../icons";
+import { CalendarIcon, ChevronDownIcon } from "../icons";
 import { focusCalendarDay } from "./calendar/CalendarPopover";
 import { parseTypedDate } from "./dateFormat";
 import type { useInvalidProps } from "./inputBlockContext";
@@ -131,7 +131,9 @@ interface DateFieldProps {
 export function DateField({ field, placeholder, invalid }: DateFieldProps) {
   return (
     <div className="sbk-datepicker__input_wrap">
-      <span className="sbk-datepicker__icon" aria-hidden="true" />
+      <span className="sbk-datepicker__icon" aria-hidden="true">
+        <CalendarIcon />
+      </span>
       <input
         className="sbk-datepicker__input"
         placeholder={placeholder}

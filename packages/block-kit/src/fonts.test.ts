@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
@@ -260,6 +261,14 @@ describe("the date field's calendar font", () => {
   // with hinting on, so nothing else fails if the program goes.
   it("has a program long enough that FreeType leaves its outlines alone", () => {
     expect(tables(font).get("prep")?.length).toBeGreaterThan(7);
+  });
+
+  // The script needs Python packages, so nothing runs it again. If this fails, run the command at
+  // its top.
+  it("was written by build/calendar-font.py as it is now", () => {
+    const script = readFileSync(join(root, "build/calendar-font.py"));
+    const version = createHash("sha256").update(script).digest("hex").slice(0, 12);
+    expect(source).toContain(`build/calendar-font.py (${version})`);
   });
 });
 

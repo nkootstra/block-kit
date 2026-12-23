@@ -21,7 +21,7 @@ export function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
 
 /**
  * A calendar page: a rounded frame with a header bar and a grid of eight day dots. Our own drawing,
- * for an icon button; the date field's is a character of our own font (elements/CalendarFont.css).
+ * for an icon button, and for the date field when our font (elements/CalendarFont.css) isn't there.
  */
 export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
   const dots = [

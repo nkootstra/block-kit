@@ -20,14 +20,25 @@
   position: absolute;
   left: 8px;
   top: 7.5px;
-  width: 13px;
   height: 13px;
   font: 13px / 1 "sbk-calendar";
   color: var(--sbk-badge-text);
 }
 
+/* A hair space: as wide as the text is tall in our font, blank and a pixel or two wide in any
+   other. The icon's box is as wide as this character. */
 .sbk-datepicker__icon::before {
-  content: "\1F5D3";
+  content: "\200A";
+}
+
+/* The same calendar for a page without the font: one whose policy blocks it, or that's still loading
+   it. It has no width while the icon's box is wider than half the text size. */
+.sbk-datepicker__icon svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(0px, (0.5em - 100%) * 99, 1em);
+  height: 1em;
 }
 
 .sbk-datepicker__input {
@@ -110,7 +121,6 @@
 .sbk-datepicker--medium .sbk-datepicker__icon {
   left: 12px;
   top: 10.5px;
-  width: 15px;
   height: 15px;
   font-size: 15px;
 }
