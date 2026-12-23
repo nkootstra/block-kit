@@ -237,6 +237,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "data table cell text": [
     { components: ["data_table"], states: ["long-content"], facts: ["styles"] },
   ],
+  "data table filter": [{ components: ["data_table"], states: ["mixed"], facts: ["styles"] }],
   "card icon": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
   "card slack icon drawings": [
     { components: ["slack_icon"], states: ["mixed"], facts: ["styles"] },

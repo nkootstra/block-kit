@@ -126,16 +126,11 @@
   font-size: 13px;
   line-height: 18px;
   color: var(--sbk-content-ter);
+  text-decoration: underline;
   background: none;
   border: none;
   cursor: pointer;
   transform: translateY(-50%);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sbk-data-table__filter-clear:hover {
-    text-decoration: underline;
-  }
 }
 
 /* Slack marks the term in each matching cell, at its first occurrence (`c-mrkdwn__highlight`). */
