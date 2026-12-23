@@ -354,11 +354,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   // Visible static options, grouped as rendered, plus a flat list for keyboard navigation.
   const directoryOptions: PlainTextOption[] = entries
-    .filter(
-      (e) =>
-        matchesQuery(e.name, query) ||
-        (e.type === "user" && e.realName !== undefined && matchesQuery(e.realName, query)),
-    )
+    .filter((e) => entryMatches(e, query))
     .map((e) => ({ text: { type: "plain_text", text: e.name }, value: e.id }));
   // A chosen conversation, channel or person the directory doesn't list: Slack fetches it and lists
   // it first, selected, drawn as the field draws it (blank, a "Private channel" pill, a skeleton).
@@ -683,11 +679,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             }
             initial={items.map(itemToOption)}
             placeholder={placeholder}
+            matches={(option, typed) => {
+              const entry = option.value === undefined ? undefined : entryById.get(option.value);
+              return entry ? entryMatches(entry, typed) : matchesQuery(option.text.text, typed);
+            }}
             addTyped={
               directory
                 ? (typed) => itemToOption({ id: typed, label: resolveLabel(typed) })
                 : undefined
             }
+            rowLabel={(option) => {
+              const entry = option.value === undefined ? undefined : entryById.get(option.value);
+              return entry && <DirectoryRow entry={entry} />;
+            }}
             chipLabel={(option) => chipLabel(toItem(option))}
             // As in the Slack client: the button shows the picks at once, Escape and the close
             // button keep them unsent, Cancel goes back to what the dialog opened with.
@@ -939,6 +943,11 @@ function ChannelIcon({ className, locked }: { className: string; locked?: boolea
     </svg>
   );
 }
+
+/** Whether a person's name or full name, or a channel's name, matches what's typed. */
+const entryMatches = (entry: DirectoryEntry, query: string) =>
+  matchesQuery(entry.name, query) ||
+  (entry.type === "user" && entry.realName !== undefined && matchesQuery(entry.realName, query));
 
 /**
  * A person or channel in a directory-backed list, laid out as Slack's `c-member` and

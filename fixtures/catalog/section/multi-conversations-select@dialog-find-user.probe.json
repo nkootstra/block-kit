@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": {
+        "role": "combobox",
+        "name": "Select conversations"
+      }
+    },
+    {
+      "type": "slackbot"
+    },
+    {
+      "snapshot": "dialog-found-user"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

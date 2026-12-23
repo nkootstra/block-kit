@@ -3104,6 +3104,26 @@
     "reference": "424235397f1e1b3525717a1add0d55b0713ea3f046ddb9a9f22a2e52c3f682db",
     "captured": "2026-12-18"
   },
+  "catalog/section/multi-conversations-select@dialog-found-user": {
+    "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
+    "reference": "e4d0163e9b520cdd7cc11b42aca411d8ba59bfdf72043f89855cb555c3c5a785",
+    "captured": "2026-12-23"
+  },
+  "catalog/section/multi-conversations-select@dialog-found-user+dark": {
+    "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
+    "reference": "03846ea8620c0ccc7d524efa761b52efe510b68d6340cedad107cc5db150a571",
+    "captured": "2026-12-23"
+  },
+  "catalog/section/multi-conversations-select@dialog-found-user+mobile": {
+    "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
+    "reference": "7ba5ae8cc8b838e378dbd7a10de5832687e2338ec8274c8e041dcbaa823e968b",
+    "captured": "2026-12-23"
+  },
+  "catalog/section/multi-conversations-select@dialog-found-user+mobile+dark": {
+    "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
+    "reference": "53862f64b66d6a9afeddd60a3aa46d13d93e1a16b507333576340cd73c86d059",
+    "captured": "2026-12-23"
+  },
   "catalog/section/multi-conversations-select@dialog+dark": {
     "payload": "a9459faa14e5735dfa693438b8095e6dd5ab2edc0e67a38ad43330bfec358e09",
     "reference": "7d6595697a396e8813f04a019e797f5ffe4729b04e3a3d7011e4cd5d037ebdee",
@@ -4893,6 +4913,26 @@
     "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
     "reference": "b4b6e712db86f0e0b89889f6bdff7099b22eeb7c12e2d35071c12338dc3fa3a9",
     "captured": "2026-12-18"
+  },
+  "contexts/multi_users_select/accessory@dialog-found-user": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "fd0ff07a09b40550efc159d6567d5a9a8af233fd557fd2010621621a3c5cd606",
+    "captured": "2026-12-23"
+  },
+  "contexts/multi_users_select/accessory@dialog-found-user+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "ee0ee0ad743fe3d33c3586ad0c34f5ce3084d5bca591e9b45599e5802c997661",
+    "captured": "2026-12-23"
+  },
+  "contexts/multi_users_select/accessory@dialog-found-user+mobile": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "4e8c6ae44cc0133a8490af63cd14a07749a8afc1cf11bb0a802c89ea6776deb7",
+    "captured": "2026-12-23"
+  },
+  "contexts/multi_users_select/accessory@dialog-found-user+mobile+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "49c17ec43bd1c2c3d8e4626f9258b62a40d17c99d5a0baf3fa8e860cc77a50e4",
+    "captured": "2026-12-23"
   },
   "contexts/multi_users_select/accessory@dialog-picked-user": {
     "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",

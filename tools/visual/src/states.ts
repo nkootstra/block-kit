@@ -157,6 +157,9 @@ export const STATES: Record<string, State> = {
     },
     listsPicked: true,
   },
+  "contexts/multi_users_select/accessory@dialog-found-user": dialogSearch("Select users"),
+  "catalog/section/multi-conversations-select@dialog-found-user":
+    dialogSearch("Select conversations"),
   "extra/actions/more-elements@pick": pick(
     (p) => p.getByRole("combobox", { name: "Pick a channel", exact: true }),
     { option: /channel-one/ },
@@ -302,6 +305,26 @@ async function pickInDialog(p: Page, button: string | RegExp, option: RegExp): P
   await p.getByRole("button", { name: button, exact: typeof button === "string" }).click();
   await p.getByRole("dialog").getByRole("combobox").click();
   await p.getByRole("option", { name: option }).first().click();
+}
+
+/**
+ * Searches a section accessory multi-select's dialog for the member the probe finds with
+ * "slackbot". Redaction names that member User One and leaves the typed text, so ours searches for
+ * User One, and its field then shows the text the reference shows.
+ */
+function dialogSearch(button: string): State {
+  return {
+    ours: async (p) => {
+      await p.getByRole("button", { name: button, exact: true }).click();
+      const field = p.getByRole("dialog").getByRole("combobox");
+      await field.click();
+      await p.keyboard.type("User One");
+      await p.getByRole("option", { name: /User One/ }).waitFor();
+      await field.evaluate((input: HTMLInputElement) => {
+        input.value = "slackbot";
+      });
+    },
+  };
 }
 
 /** Picks one option in a section accessory multi-select's dialog and confirms it. */

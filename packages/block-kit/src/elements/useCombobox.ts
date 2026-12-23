@@ -34,7 +34,7 @@ export function useCombobox({
   highlightOnType = true,
   holdFirstArrow = true,
   keyOpenTyped = true,
-  tabPicks = false,
+  tabPicks,
   chosenAsPlaceholder = true,
 }: {
   /** What's typed; the owner filters its rows by it, so it owns the state. */
@@ -96,11 +96,12 @@ export function useCombobox({
    */
   keyOpenTyped?: boolean;
   /**
-   * Whether Tab with a highlighted row picks it and closes the list, leaving the focus where it
-   * is. Slack's selection dialog does for the keyboard's blue highlight, but not for the grey typed
-   * one (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
+   * Whether Tab on the highlighted row at an index picks it and closes the list, leaving the focus
+   * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's selection dialog does for the keyboard's blue highlight and for the match of what's
+   * typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not for the grey first
+   * row with nothing typed (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
-  tabPicks?: boolean;
+  tabPicks?: (index: number) => boolean;
   /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
@@ -146,7 +147,9 @@ export function useCombobox({
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.key === "Tab") {
-      if (tabPicks && open && !e.shiftKey && nav.active >= 0 && !(typedHighlight && typed)) {
+      const highlighted = nav.active >= 0 && nav.active < count;
+      const untouched = typedHighlight && typed && query.trim() === "";
+      if (open && !e.shiftKey && highlighted && !untouched && tabPicks?.(nav.active)) {
         e.preventDefault();
         onChoose(nav.active);
         setOpen(false);
