@@ -492,7 +492,7 @@ refused before anything is captured:
   earlier item marked), the runner reloads the Builder and resumes; after a slipped focus or held state it retries in place. One item may
   stop `--retries=<n>` times (3). Anything else stops the run, except a payload the Builder doesn't
   draw or Slack's server doesn't check (below).
-- A snapshot that names none of Slack's text fonts isn't saved; the runner reloads the Builder and
+- A snapshot that misses a weight of Slack's text font (400, 700 or 900) isn't saved; the runner reloads the Builder and
   takes it again. `snapshot.js` reads the font files from the list of files the page loaded, which
   Slack's telemetry clears on some loads, so the runner keeps a list of its own (`sbkResources`).
 - What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
