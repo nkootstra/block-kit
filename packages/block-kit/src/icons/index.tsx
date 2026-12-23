@@ -75,11 +75,11 @@ export function SearchIcon(props: SVGProps<SVGSVGElement>) {
 export function TrashIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round">
-        <path d="M7.5 4.35V1.85H12.5V4.35" />
-        <rect x="2.77" y="4.35" width="14.47" height="2.95" rx="1.05" />
-        <path d="M4.27 7.3V16.35A1.4 1.4 0 0 0 5.67 17.75H14.33A1.4 1.4 0 0 0 15.73 16.35V7.3" />
-        <path d="M8.25 10.35V14.79M11.75 10.35V14.79" strokeLinecap="round" />
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+        <path d="M7.57 4.04V1.86H12.43V4.04" />
+        <rect x="2.79" y="4.37" width="14.42" height="3" rx="0.87" />
+        <path d="M4.25 7.37V16.35A1.45 1.45 0 0 0 5.7 17.8H14.3A1.45 1.45 0 0 0 15.75 16.35V7.37" />
+        <path d="M8.25 10.33V14.8M11.75 10.33V14.8" strokeLinecap="round" />
       </g>
     </svg>
   );
@@ -89,22 +89,26 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
  * drawing, tuned against Slack's feedback buttons; the thumbs-down is the same drawing flipped.
  */
 const THUMB = (
-  <g stroke="currentColor" strokeWidth="1.47" strokeLinejoin="round">
-    <path d="M6.01 7.44H1.74V15.33A2.09 2.09 0 0 0 3.83 17.42H6.01Z" />
-    <path d="M6.01 7.44L9.57 3.35A1.71 1.71 0 0 1 12.99 3.35L11.59 8.11L15.84 7.29A1.2 1.2 0 0 1 17.04 8.49V12.36A4.67 4.67 0 0 1 12.37 17.04H6.01" />
+  <g stroke="currentColor" strokeWidth="1.51" strokeLinejoin="round">
+    <path d="M6.02 7.34H1.73V15.43A1.78 1.78 0 0 0 3.51 17.21H6.02Z" />
+    <path d="M6.02 7.34H6.63L10.24 2.28A1.51 1.51 0 0 1 12.91 3.6L11.55 8.07L15.02 7.61Q17.6 7.27 17.34 10.05Q16.69 17.21 13.06 17.21H6.02" />
   </g>
 );
 
-/** The picked thumbs-up: the cuff and hand filled, a gap apart. Flipped for the thumbs-down. */
+/** The picked thumbs-up: the cuff and hand filled, a gap apart. Mirrored for the thumbs-down. */
 const THUMB_FILLED = (
-  <g fill="currentColor" stroke="currentColor" strokeWidth="1.05" strokeLinejoin="round">
-    <path d="M4.88 7.24H1.98V16.12A1.8 1.8 0 0 0 3.78 17.92H4.88Z" />
-    <path d="M7.08 6.86L9.8 3.52A1.84 1.84 0 0 1 13.49 3.52L12.38 7.97L16.51 7.38A1 1 0 0 1 17.52 8.38V13.11A4.3 4.3 0 0 1 13.21 17.41H7.08Z" />
+  <g fill="currentColor" stroke="currentColor" strokeWidth="1.12" strokeLinejoin="round">
+    <path d="M5.15 7.66H2.05V16.19A1.64 1.64 0 0 0 3.69 17.83H5.15Z" />
+    <path d="M7.54 7.84L10.53 2.82A1.69 1.69 0 0 1 13.57 4.26L12.24 7.99L15.83 7.86Q18.21 7.77 18.06 10.09Q17.56 17.83 12.54 17.83H7.54Z" />
   </g>
 );
 
-/** Turns a thumbs-up upside down, half a unit right and up, where Slack's thumbs-down sits. */
-const THUMB_DOWN = "matrix(1 0 0 -1 0.5 19.5)";
+/**
+ * Turns a thumbs-up upside down where Slack's thumbs-down sits: the outlined one half a unit right
+ * and 0.4 up from its mirror image, the picked one right on it.
+ */
+const THUMB_DOWN = "matrix(1 0 0 -1 0.5 19.6)";
+const THUMB_DOWN_FILLED = "matrix(1 0 0 -1 0 20)";
 
 export function ThumbsUpIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -132,7 +136,7 @@ export function ThumbsUpFilledIcon(props: SVGProps<SVGSVGElement>) {
 export function ThumbsDownFilledIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
-      <g transform={THUMB_DOWN}>{THUMB_FILLED}</g>
+      <g transform={THUMB_DOWN_FILLED}>{THUMB_FILLED}</g>
     </svg>
   );
 }

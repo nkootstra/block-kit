@@ -61,6 +61,18 @@ export const slackChanges: SlackChange[] = [
     prs: [pr(714)],
   },
   {
+    id: "2026-12-23-feedback-icons-20px",
+    date: "2026-12-23",
+    area: "feedback_buttons",
+    kind: "visual",
+    title: "The icons of feedback buttons and icon buttons grow to 20px",
+    description:
+      "The thumbs of `feedback_buttons` and the trash can of an `icon_button` are 20px in the same 32px button.",
+    before: "18px icons",
+    after: "20px icons",
+    prs: [pr(745)],
+  },
+  {
     id: "2026-12-23-plan-first-task",
     date: "2026-12-23",
     area: "plan",
