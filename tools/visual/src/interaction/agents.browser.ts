@@ -345,6 +345,26 @@ inEachEngine((engine, harness) => {
       ]);
     });
 
+    // Every reference of an expanded plan has the caret in a 20px box aligned to the title's top.
+    it("keeps a task's caret on the first line of a title that wraps", async () => {
+      const page = await harness.open(await fixture("catalog/agents/plan"));
+      await page.click(".sbk-plan__pill");
+      await settle(page);
+      const [lines, caret] = await page.evaluate(() => {
+        const task = document.querySelectorAll(".sbk-plan__task")[1]!;
+        const title = task.querySelector<HTMLElement>(".sbk-plan__task-title")!;
+        const oneLine = title.getBoundingClientRect().height;
+        title.textContent = "A task with a long title ".repeat(12);
+        return [
+          Math.round(title.getBoundingClientRect().height / oneLine),
+          task.querySelector(".sbk-plan__task-caret svg")!.getBoundingClientRect().top -
+            task.getBoundingClientRect().top,
+        ];
+      });
+      expect(lines).toBeGreaterThan(2);
+      expect(caret).toBe(9.5);
+    });
+
     // Slack's expanded tasks are focusable list items with the standard ring, rounded 8px.
     it("shows the focus ring on a task reached with the keyboard", async () => {
       const page = await harness.open(await fixture("catalog/agents/plan"));
