@@ -73,6 +73,45 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/fidelity/rich-text-rich-text-list/nested: how far Slack's items stand from the block's left.
+  describe("numbered lists", () => {
+    it("indents only an outermost one with a border, by 11px", async () => {
+      const list = (text: string, indent: number, border?: number) => ({
+        type: "rich_text_list",
+        style: "ordered",
+        indent,
+        border,
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+      });
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "rich_text",
+            elements: [list("One", 0), list("Two", 1), list("Three", 2), list("Four", 3)],
+          },
+          {
+            type: "rich_text",
+            elements: [list("Bordered", 0, 1), list("Bordered, nested", 1, 1)],
+          },
+        ],
+      });
+      const items = await page.$$eval(".sbk-rich-list__item", (els) =>
+        els.map((el) => {
+          const block = el.closest(".sbk-rich-text")!.getBoundingClientRect().left;
+          return [el.firstChild!.textContent, Math.round(el.getBoundingClientRect().left - block)];
+        }),
+      );
+      expect(items).toEqual([
+        ["One", 20],
+        ["Two", 48],
+        ["Three", 76],
+        ["Four", 104],
+        ["Bordered", 31],
+        ["Bordered, nested", 59],
+      ]);
+    });
+  });
+
   describe("links", () => {
     it("shows the shared focus ring and no underline for keyboard focus", async () => {
       const page = await harness.open({

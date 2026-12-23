@@ -81,6 +81,11 @@
   margin: 0;
 }
 
+/* No reference shows an ordered list in the editor. */
+.sbk-rich-text-input__editor .sbk-rich-list--ordered {
+  padding-left: 11px;
+}
+
 .sbk-rich-text-input__editor .sbk-rich-list--bullet > .sbk-rich-list__item {
   margin-left: 26px;
 }
