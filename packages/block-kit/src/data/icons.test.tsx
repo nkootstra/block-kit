@@ -10,6 +10,7 @@ import {
   MenuCheckIcon,
   PageCaretIcon,
   SearchIcon,
+  SearchSmallIcon,
   SortCaretIcon,
 } from "./icons";
 
@@ -42,6 +43,7 @@ describe("data table and caret icons", () => {
   // comparison in CI is what checks them against Slack's screenshots.
   it.each([
     ["search", () => <SearchIcon />, 16, "stroke 1.5", ["circle", "path"]],
+    ["search small", () => <SearchSmallIcon />, 20, "stroke 1.5", ["circle", "path"]],
     ["expand", () => <ExpandIcon />, 16, "stroke 1.5", ["path", "path", "path", "path"]],
     ["kebab", () => <KebabIcon />, 16, "fill", ["circle", "circle", "circle"]],
     ["sort caret", () => <SortCaretIcon />, 16, "stroke 1.54", ["path"]],

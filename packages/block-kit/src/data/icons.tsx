@@ -17,6 +17,16 @@ export function SearchIcon() {
   );
 }
 
+/** The smaller, heavier magnifying glass inside a data table's filter box: Slack's `search-small`. */
+export function SearchSmallIcon() {
+  return (
+    <StrokeGlyph size={20}>
+      <circle cx="9.73" cy="10.71" r="3.48" />
+      <path d="M12.23 13.24L14 15.03" />
+    </StrokeGlyph>
+  );
+}
+
 /** Two arrows pointing out to opposite corners: Slack's `expand-diagonal`, a data table cell's expand. */
 export function ExpandDiagonalIcon() {
   return (

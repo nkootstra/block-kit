@@ -9,11 +9,16 @@ setDefaultTimeout(30_000);
 
 inEachEngine((engine, harness) => {
   describe("data table and caret icon drawings", () => {
-    // Where each icon shows in a reference fixture: the fixture, the svg and, for the sort menu's
-    // icons, the clicks that open the menu (and sort, so the check shows).
+    // Where each icon shows in a reference fixture: the fixture, the svg and, for the filter box's
+    // and the sort menu's icons, the clicks that open them (and sort, so the check shows).
     type Spot = { fixture: string; svg: string; nth?: number; open?: string[] };
     const SPOTS: Record<string, Spot> = {
       search: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="Search table"] svg' },
+      "search small": {
+        fixture: "catalog/table/basic-data-table",
+        svg: ".sbk-data-table__filter svg",
+        open: ["Search table"],
+      },
       expand: { fixture: "catalog/table/basic-data-table", svg: '[aria-label^="View"] svg' },
       kebab: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="More actions"] svg' },
       sort: { fixture: "catalog/table/basic-data-table", svg: ".sbk-data-table__sort-caret svg" },
@@ -57,9 +62,8 @@ inEachEngine((engine, harness) => {
       const spot = SPOTS[name]!;
       const page = await harness.open(await fixture(spot.fixture));
       for (const label of spot.open ?? []) {
-        await page
-          .getByRole(label === "Amount" ? "button" : "menuitemradio", { name: label })
-          .click();
+        const role = ["Amount", "Search table"].includes(label) ? "button" : "menuitemradio";
+        await page.getByRole(role, { name: label }).click();
         await settle(page);
       }
       return page.locator(spot.svg).nth(spot.nth ?? 0);
@@ -88,6 +92,7 @@ inEachEngine((engine, harness) => {
     // 20-unit box, without strokes, so a shape that moves, grows, shrinks or goes fails.
     const EXTENTS: [string, number[]][] = [
       ["search", [2.35, 2.35, 17.7, 17.7]],
+      ["search small", [6.25, 7.23, 14, 15.03]],
       ["expand", [2.3, 2.3, 17.7, 17.7]],
       ["kebab", [8.16, 2.06, 11.84, 17.94]],
       ["sort", [6.3, 8.05, 13.7, 11.67]],
@@ -133,6 +138,26 @@ inEachEngine((engine, harness) => {
             [16.23, 15.26, 16.32, 15.17],
             [13.37, 13.37, 13.15, 13.15],
             [18.12, 18.12, 18.34, 18.34],
+          ],
+        ],
+      ],
+      "search small": [
+        [
+          0,
+          "stroke",
+          [
+            [5.57, 10.71, 5.43, 10.71],
+            [12.53, 10.71, 12.39, 10.71],
+            [9.73, 6.55, 9.73, 6.41],
+            [9.73, 13.51, 9.73, 13.37],
+          ],
+        ],
+        [
+          1,
+          "stroke",
+          [
+            [13.95, 14.01, 14.05, 13.91],
+            [14.42, 15.45, 14.64, 15.67],
           ],
         ],
       ],
@@ -461,6 +486,29 @@ inEachEngine((engine, harness) => {
         }
       });
     }
+
+    // Slack's 20px box starts 5px into the filter box and 4px down it. Ours starts a hair higher, so
+    // the browser rounds its half pixel up, the way it rounds Slack's glyph.
+    it("puts the filter box's icon on the pixels Slack's is on", async () => {
+      const box = await (
+        await svgOf("search small")
+      ).evaluate((svg) => {
+        const icon = svg.getBoundingClientRect();
+        const field = svg.closest(".sbk-data-table__filter")!.getBoundingClientRect();
+        return {
+          size: [icon.width, icon.height],
+          left: icon.x - field.x,
+          top: icon.y - field.y,
+          rounded: Math.round(icon.y) - Math.floor(field.y),
+        };
+      });
+      expect(box).toEqual({
+        size: [20, 20],
+        left: 5,
+        top: expect.closeTo(3.9, 1),
+        rounded: 4,
+      });
+    });
 
     // Which shapes are filled rather than stroked, in order; an icon not listed is all strokes.
     const FILLED: Record<string, boolean[]> = {
