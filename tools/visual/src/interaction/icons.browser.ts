@@ -45,6 +45,10 @@ inEachEngine((_engine, harness) => {
         mount: "contexts/file_input/modal-input",
         svg: ".sbk-file-input__button svg",
       },
+      "enter hint": {
+        mount: "catalog/input/dispatches-actions",
+        svg: ".sbk-input__hint-icon svg",
+      },
       "modal close": {
         mount: MODAL,
         svg: ".sbk-modal__close svg",
@@ -232,6 +236,7 @@ inEachEngine((_engine, harness) => {
         [8.3, 2.3, 11.7, 17.7],
         ["fill", "fill", "fill"],
       ],
+      "enter arrow": [[0.55, 5.9, 18.1, 19.15], ["stroke 1.7 butt"]],
       table: [
         [2.27, 3.47, 17.73, 16.85],
         ["stroke 1.46 butt", "stroke 1.35 butt", "stroke 1.49 butt"],
@@ -264,6 +269,7 @@ inEachEngine((_engine, harness) => {
       ["picked thumbs up", "picked thumbs up", 18, "rgb(29, 28, 29)"],
       ["picked thumbs down", "picked thumbs down", 18, "rgb(29, 28, 29)"],
       ["file upload", "file upload arrow", 16, "rgb(29, 28, 29)"],
+      ["enter hint", "enter arrow", 12, "rgb(94, 93, 96)"],
       ["modal close", "close cross", 20, "rgb(69, 68, 71)"],
       ["chip remove", "close cross", 18, "rgb(29, 28, 29)"],
       ["table download", "download arrow", 18, "rgb(97, 96, 97)"],
@@ -852,6 +858,25 @@ inEachEngine((_engine, harness) => {
               [5.15, 18.33, 5.15, 18.53],
               [7.95, 15.65, 8.09, 15.79],
               [2.38, 15.62, 2.24, 15.76],
+            ],
+          ],
+        ],
+      ],
+      [
+        "enter arrow",
+        "enter hint",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [17.32, 10, 17.18, 10],
+              [18.88, 10, 19.02, 10],
+              [18.1, 5.97, 18.1, 5.83],
+              [10, 13.77, 10, 13.63],
+              [10, 15.33, 10, 15.47],
+              [2.1, 11.72, 2, 11.63],
+              [2.1, 17.38, 2, 17.47],
             ],
           ],
         ],
