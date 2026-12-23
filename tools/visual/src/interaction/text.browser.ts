@@ -112,6 +112,37 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/fidelity/rich-text-rich-text-list/borders: how far Slack's items stand from the block's
+  // left, and which lists share a quote bar.
+  describe("lists with a border", () => {
+    it("indents bordered lists of either style 11px and leaves the others outside the bar", async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/rich-text-rich-text-list/borders"),
+      );
+      const items = await page.$$eval(".sbk-rich-list__item", (els) => {
+        const bars = [...document.querySelectorAll("blockquote")];
+        return els.map((el) => {
+          const block = el.closest(".sbk-rich-text")!.getBoundingClientRect().left;
+          return [
+            el.textContent,
+            Math.round(el.getBoundingClientRect().left - block),
+            bars.indexOf(el.closest("blockquote")!),
+          ];
+        });
+      });
+      expect(items).toEqual([
+        ["Plain, first", 20, -1],
+        ["Plain, second", 20, -1],
+        ["Bordered, numbered", 31, 0],
+        ["Bordered, bullet", 39, 0],
+        ["Bordered, bullet again", 39, 0],
+        ["Plain, from its offset", 20, -1],
+        ["Bordered bullets alone", 39, 2],
+        ["Second bullet", 39, 2],
+      ]);
+    });
+  });
+
   describe("links", () => {
     it("shows the shared focus ring and no underline for keyboard focus", async () => {
       const page = await harness.open({

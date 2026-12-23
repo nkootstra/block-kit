@@ -72,7 +72,7 @@ links, mentions, emoji, and dates.
     rich_text_list: {
       type: '{ type: "rich_text_list"; style: "bullet" | "ordered"; indent?: number; border?: number; elements: RichTextSection[] }',
       description:
-        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the rich_text_quote elements right after it join, as Slack does.",
+        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists and rich_text_quote elements right after it join, as Slack does; a list with a border and one without don't continue each other.",
     },
     rich_text_quote: {
       type: '{ type: "rich_text_quote"; elements: RichTextElement[] }',
@@ -178,7 +178,9 @@ Consecutive `rich_text_list` elements merge into one outline: a deeper `indent` 
 previous item, and matching a shallower list's `indent`/`style` continues it, numbering on from
 where it left off. `offset` (a Builder/undocumented extension to the public schema) sets the
 starting number of an `ordered` list that starts a new outline; a list that continues an earlier
-one keeps counting and ignores it, as Slack does.
+one keeps counting and ignores it, as Slack does. At the top level, a list with `border: 1` and one
+without a border don't continue each other: the second starts a new outline, which is why the last
+list here needs its `offset`.
 
 <Preview
   payload={{
