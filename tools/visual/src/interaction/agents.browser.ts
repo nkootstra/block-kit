@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { settle, tabTo } from "./harness";
-import { BLUE, fixture, inEachEngine, style } from "./helpers";
+import { BLUE, fixture, inEachEngine, restAndQuarter, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -100,6 +100,28 @@ inEachEngine((engine, harness) => {
           .locator(".sbk-plan__task-icon .sbk-status-icon--error")
           .evaluate((el) => getComputedStyle(el).color);
         expect(color).toBe(gray);
+      });
+    }
+
+    // catalog/agents/plan: every reference holds Slack's sparkle a quarter through its pulse, halfway
+    // between its two colors.
+    for (const [theme, gray] of [
+      ["light", "rgb(138, 137, 141)"],
+      ["dark", "rgb(110, 112, 116)"],
+    ] as const) {
+      it(`rests the sparkle on the middle of its pulse in ${theme}`, async () => {
+        const page = await harness.open({ ...(await fixture("catalog/agents/plan")), theme });
+        const [sparkle] = await restAndQuarter(page, ".sbk-status-icon--sparkle", "color");
+        expect(sparkle!.rest).toBe(gray);
+        // Engines round the halfway color by one.
+        const channels = (color: string) =>
+          color
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map(Number);
+        const quarter = channels(sparkle!.quarter);
+        for (const [i, value] of channels(gray).entries())
+          expect(Math.abs(quarter[i]! - value)).toBeLessThanOrEqual(1);
       });
     }
   });

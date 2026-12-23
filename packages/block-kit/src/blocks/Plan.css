@@ -5,7 +5,7 @@
   --sbk-shimmer-edge: rgb(181, 181, 186);
   --sbk-shimmer-mid: rgb(124, 122, 127);
   --sbk-shimmer-core: rgb(94, 93, 96);
-  --sbk-sparkle-rest: rgb(135, 135, 139);
+  --sbk-sparkle-rest: rgb(138, 137, 141);
 }
 
 .sbk-plan {
@@ -98,8 +98,8 @@
 }
 
 /* While running, Slack shows `ai-sparkle-filled`, its colour pulsing between the shimmer's edge and
-   core. Paused (reduced motion, or a screenshot with animations off) it rests mid-pulse: the median
-   of the colours Slack's captures froze it at. */
+   core. Paused (reduced motion, or a screenshot with animations off) it rests mid-pulse, where every
+   reference holds Slack's. */
 .sbk-status-icon--sparkle {
   display: flex;
   flex: 0 0 auto;

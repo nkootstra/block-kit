@@ -110,3 +110,22 @@ export function inEachEngine(
     tests(engine, { open: (...args) => harness.open(...args) });
   });
 }
+
+/**
+ * How an element that loops looks at rest, as a comparison draws it (its animation taken off), and
+ * a quarter through its cycle, where capture.js holds Slack's while it takes a reference.
+ */
+export const restAndQuarter = (page: Page, selector: string, property: "color" | "transform") =>
+  page.locator(selector).evaluateAll(
+    (els, property) =>
+      els.map((el) => {
+        const [loop] = el.getAnimations();
+        const read = () => getComputedStyle(el)[property];
+        loop!.pause();
+        loop!.currentTime = (loop!.effect!.getTiming().duration as number) / 4;
+        const quarter = read();
+        loop!.cancel();
+        return { rest: read(), quarter };
+      }),
+    property,
+  );
