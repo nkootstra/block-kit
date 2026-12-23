@@ -586,32 +586,43 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     </Popover>
   );
 
+  /** A chosen item as its chip draws it, in the field and in the dialog. */
+  const chipLabel = (item: Item) => {
+    if (isUnresolved(item)) {
+      // The dialog draws a conversation it can't resolve as a channel, never its ID
+      // (extra/fidelity/multi-conversations-select/initial-value@dialog).
+      if (source === "channels" || (source === "conversations" && dialogMode))
+        return privateChannel("sbk-select__chip-label sbk-select__chip-entity");
+      // A person it can't resolve stays a loading skeleton in its chip too, never its ID
+      // (extra/fidelity/multi-users-select/initial-value).
+      if (source === "users")
+        return (
+          <span
+            className="sbk-select__chip-label sbk-select__chip-label--member sbk-select__chip-skeleton"
+            role="img"
+            aria-label={item.id}
+          >
+            <span className="sbk-select__chip-skeleton-avatar" />
+            <span className="sbk-select__chip-text">
+              <span className="sbk-select__chip-skeleton-name" />
+            </span>
+          </span>
+        );
+    }
+    const entry = entryById.get(item.id);
+    if (entry) return <ChipEntity entry={entry} />;
+    return (
+      <span className="sbk-select__chip-label">
+        <span className="sbk-select__chip-text">
+          <span>{item.label || resolveLabel(item.id)}</span>
+        </span>
+      </span>
+    );
+  };
+
   const chips = items.map((item) => (
     <span className="sbk-select__chip" key={item.id}>
-      {source === "channels" && isUnresolved(item) ? (
-        privateChannel("sbk-select__chip-label sbk-select__chip-entity")
-      ) : source === "users" && isUnresolved(item) ? (
-        // A person it can't resolve stays a loading skeleton in its chip too, never its ID
-        // (extra/fidelity/multi-users-select/initial-value).
-        <span
-          className="sbk-select__chip-label sbk-select__chip-label--member sbk-select__chip-skeleton"
-          role="img"
-          aria-label={item.id}
-        >
-          <span className="sbk-select__chip-skeleton-avatar" />
-          <span className="sbk-select__chip-text">
-            <span className="sbk-select__chip-skeleton-name" />
-          </span>
-        </span>
-      ) : entryById.has(item.id) ? (
-        <ChipEntity entry={entryById.get(item.id)!} />
-      ) : (
-        <span className="sbk-select__chip-label">
-          <span className="sbk-select__chip-text">
-            <span>{item.label || resolveLabel(item.id)}</span>
-          </span>
-        </span>
-      )}
+      {chipLabel(item)}
       <span
         className="sbk-select__chip-remove"
         role="button"
@@ -641,10 +652,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       triggerRef.current?.focus();
     };
     // A directory item keeps no label, so it's resolved wherever it's shown.
-    const toItems = (selected: PlainTextOption[]) =>
-      selected.map((o) =>
-        directory ? { id: o.value ?? o.text.text, label: "" } : optionToItem(o),
-      );
+    const toItem = (o: PlainTextOption): Item =>
+      directory ? { id: o.value ?? o.text.text, label: "" } : optionToItem(o);
     return (
       <div className={`sbk-select sbk-select--multi${sizeClass}`} ref={rootRef}>
         <button
@@ -679,19 +688,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 ? (typed) => itemToOption({ id: typed, label: resolveLabel(typed) })
                 : undefined
             }
-            // The dialog draws a channel or conversation it can't resolve as the field's "Private
-            // channel" pill, never its ID (extra/fidelity/multi-conversations-select/initial-value@dialog).
-            chipLabel={
-              source === "channels" || source === "conversations"
-                ? (option) =>
-                    isUnresolved({ id: option.value ?? option.text.text })
-                      ? privateChannel("sbk-select__chip-label sbk-select__chip-entity")
-                      : undefined
-                : undefined
-            }
+            chipLabel={(option) => chipLabel(toItem(option))}
             // As in the Slack client: the button shows the picks at once, Escape and the close
             // button keep them unsent, Cancel goes back to what the dialog opened with.
-            onChange={(selected) => setItems(toItems(selected))}
+            onChange={(selected) => setItems(selected.map(toItem))}
             onClose={closeDialog}
             onCancel={() => {
               setItems(openedWith.current);
@@ -703,7 +703,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 setItems(openedWith.current);
                 return;
               }
-              await commit(toItems(selected));
+              await commit(selected.map(toItem));
             }}
           />
         )}

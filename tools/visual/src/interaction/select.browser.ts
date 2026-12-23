@@ -1015,6 +1015,40 @@ inEachEngine((_engine, harness) => {
       });
     });
 
+    // contexts/multi_users_select/accessory@dialog-picked-user: Slack's selection dialog draws a
+    // person as an input block does, with their photo.
+    it("shows a picked person's photo in the selection dialog", async () => {
+      const photo =
+        "data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+      const page = await harness.open({
+        directory: [{ type: "user", id: "U01", name: "User One", avatarUrl: photo }],
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: { type: "multi_users_select", placeholder: plain("Select users") },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.getByRole("dialog").getByRole("combobox").click();
+      await page.getByRole("option", { name: "User One" }).click();
+      const chip = await page
+        .locator(".sbk-select-dialog__field .sbk-select__chip")
+        .evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const photo = el.querySelector("img")!.getBoundingClientRect();
+          const name = el.querySelector("strong")!;
+          return {
+            height: box.height,
+            photo: [photo.left - box.left, photo.top - box.top, photo.width, photo.height],
+            name: Math.round(name.getBoundingClientRect().left - box.left),
+            weight: getComputedStyle(name).fontWeight,
+          };
+        });
+      expect(chip).toEqual({ height: 28, photo: [1, 1, 26, 26], name: 33, weight: "900" });
+    });
+
     // Every picked token in the references records `max-width: calc(100% - 4px)` and one clamped line
     // (`c-truncate--break_words`). `extra/fidelity/multi-static-select/long-picked-option` and
     // `long-picked-accessory@dialog` show a name cut off by them.
