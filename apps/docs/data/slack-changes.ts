@@ -49,18 +49,6 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
-    id: "2026-12-23-data-table-icons-20px",
-    date: "2026-12-23",
-    area: "data_table",
-    kind: "visual",
-    title: "A data table's button icons grow to 20px",
-    description:
-      "The icons of a `data_table`'s Search, expand and More actions buttons, of a cell's expand button and of the previous page's button are 20px in the same buttons, while the next page's caret stays at 18px.",
-    before: "16px icons in the toolbar, 18px in a cell and on the previous page's button",
-    after: "20px icons",
-    prs: [pr(746)],
-  },
-  {
     id: "2026-12-23-list-border-continuation",
     date: "2026-12-23",
     area: "rich_text",
@@ -83,6 +71,18 @@ export const slackChanges: SlackChange[] = [
     before: "6px above the first task's text",
     after: "4px above the first task's text",
     prs: [pr(712)],
+  },
+  {
+    id: "2026-12-23-data-table-icons-20px",
+    date: "2026-12-23",
+    area: "data_table",
+    kind: "visual",
+    title: "A data table's button icons grow to 20px",
+    description:
+      "The icons of a `data_table`'s Search, expand and More actions buttons, of a cell's expand button and of the previous page's button are 20px in the same buttons, while the next page's caret stays at 18px.",
+    before: "16px icons in the toolbar, 18px in a cell and on the previous page's button",
+    after: "20px icons",
+    prs: [pr(746)],
   },
   {
     id: "2026-12-23-attachment-mention-underline",
