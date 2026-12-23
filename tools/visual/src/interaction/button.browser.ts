@@ -445,7 +445,7 @@ inEachEngine((engine, harness) => {
           checked: "true",
           background: "rgba(0, 0, 0, 0)",
           color: other.color,
-          path: "M4.88 7.24",
+          path: "M5.15 7.66",
         });
         expect(other.checked).toBe("false");
       });

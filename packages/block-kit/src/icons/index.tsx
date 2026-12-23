@@ -90,16 +90,16 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
  */
 const THUMB = (
   <g stroke="currentColor" strokeWidth="1.51" strokeLinejoin="round">
-    <path d="M6.08 7.46H1.72V15.41A1.78 1.78 0 0 0 3.5 17.19H6.08Z" />
-    <path d="M6.08 7.46L10.43 2.2A1.43 1.43 0 0 1 12.9 3.52L11.54 8.11L15.02 7.62Q17.6 7.26 17.35 10.04Q16.69 17.19 13.03 17.19H6.08" />
+    <path d="M6.02 7.34H1.73V15.43A1.78 1.78 0 0 0 3.51 17.21H6.02Z" />
+    <path d="M6.02 7.34H6.63L10.24 2.28A1.51 1.51 0 0 1 12.91 3.6L11.55 8.07L15.02 7.61Q17.6 7.27 17.34 10.05Q16.69 17.21 13.06 17.21H6.02" />
   </g>
 );
 
 /** The picked thumbs-up: the cuff and hand filled, a gap apart. Mirrored for the thumbs-down. */
 const THUMB_FILLED = (
-  <g fill="currentColor" stroke="currentColor" strokeWidth="1.13" strokeLinejoin="round">
-    <path d="M5.14 7.64H2.07V16.2A1.62 1.62 0 0 0 3.69 17.82H5.14Z" />
-    <path d="M7.56 7.91L10.53 2.85A1.67 1.67 0 0 1 13.56 4.22L12.3 8L15.84 7.87Q18.25 7.78 18.07 10.09Q17.48 17.82 12.68 17.82H7.56Z" />
+  <g fill="currentColor" stroke="currentColor" strokeWidth="1.12" strokeLinejoin="round">
+    <path d="M5.15 7.66H2.05V16.19A1.64 1.64 0 0 0 3.69 17.83H5.15Z" />
+    <path d="M7.54 7.84L10.53 2.82A1.69 1.69 0 0 1 13.57 4.26L12.24 7.99L15.83 7.86Q18.21 7.77 18.06 10.09Q17.56 17.83 12.54 17.83H7.54Z" />
   </g>
 );
 
