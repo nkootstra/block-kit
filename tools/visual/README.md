@@ -1041,8 +1041,10 @@ the library draws them from a fixed, version-pinned set, so a payload can't choo
 
 `bun run --cwd tools/visual test:browser` runs the tests that need a browser, including the
 interaction tests below (`bunx playwright install chromium firefox webkit`); `bun run test` runs the
-rest. In CI they run in the `Browser tests` jobs, one per engine, next to the `render-diff` job
-rather than before it; none of them is a required check.
+rest. It runs four test files at once, each in its own process (`bun test --parallel=4`, a process
+per core of a CI runner), so a test file can't count on another's leftovers or on a fixed port. In
+CI they run in the `Browser tests` jobs, one per engine, next to the `render-diff` job rather than
+before it; none of them is a required check.
 
 ## Interaction styles
 

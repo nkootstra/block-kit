@@ -421,8 +421,8 @@ jobs:
       (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) ||
         needs.changes.outputs.browser == 'true')
     runs-on: ubuntu-latest
-    # Chromium takes about 8 minutes, the others about 4; a hang fails fast instead of holding a
-    # runner for six hours.
+    # Chromium takes about 6 minutes, running its files four at a time, and the others 6 to 8 for
+    # their one file; a hang fails fast instead of holding a runner for six hours.
     timeout-minutes: 20
     strategy:
       fail-fast: false
