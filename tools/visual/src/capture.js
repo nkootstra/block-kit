@@ -454,11 +454,12 @@ async ({
     },
   };
 
-  // The payload the Builder was last given and, once Slack's server has checked it (the Builder
-  // asks it with blocks.format), its answer.
-  let loaded = { name: "", payload: undefined, answer: undefined };
+  // The payload the Builder was last given, and Slack's server's last check of each payload (the
+  // Builder asks it with blocks.format), by the payload it was asked about: `answer` once it's in.
+  let loaded = { name: "", payload: undefined };
+  const checks = new Map();
   const load = async (name, payload) => {
-    loaded = { name, payload, answer: undefined };
+    loaded = { name, payload };
     await builder.load(payload);
   };
   /**
@@ -469,8 +470,9 @@ async ({
    * alert of an earlier payload stays up for about 100ms after the URL has the next one.
    */
   const notDrawn = (root) => {
-    const { payload, answer } = loaded;
+    const { payload } = loaded;
     if (payload === undefined || !sameJson(shown(), payload)) return undefined;
+    const answer = checks.get(payloadKey(payload))?.answer;
     if (!answer?.ok) {
       const alert = [...doc.querySelectorAll(".c-alert--level_error")].find(
         (el) => !root.contains(el) && !el.closest(".ReactModalPortal"),
@@ -481,7 +483,7 @@ async ({
       if (message) return { text: `the Builder rejected the payload: ${message}`, wait: settle };
       if (answer)
         return {
-          text: `the Builder rejected the payload: Slack's server answered ${answer.error}`,
+          text: `Slack's server didn't check the payload: ${answer.error}`,
           wait: patience,
         };
     }
@@ -752,7 +754,8 @@ async ({
               .map((key) => [key, canonical(value[key])]),
           )
         : value;
-  const sameJson = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+  const payloadKey = (payload) => JSON.stringify(canonical(payload));
+  const sameJson = (a, b) => payloadKey(a) === payloadKey(b);
   const shown = () => {
     try {
       return JSON.parse(decodeURIComponent(win.location.hash.slice(1)));
@@ -869,21 +872,34 @@ async ({
   // snapshot. A probe that sets it holds those requests from its first step until it has finished
   // (its snapshot included), then sends them, so the spinner stays up as it does for a slow app.
   const xhrProto = win.XMLHttpRequest.prototype;
-  // Keeps the server's answer to the payload loaded last (`notDrawn`); an answer to a request sent
-  // for an earlier payload is kept with that one.
-  const xhrOriginalOpen = xhrProto.open;
+  // Keeps the server's answer to each payload (`checks`). Whatever isn't an answer (an error page, a
+  // dropped request, a timeout, an abort) is a failed one: the Builder may say nothing about it.
+  const { open: xhrOriginalOpen, send: xhrOriginalSend } = xhrProto;
   xhrProto.open = function open(method, url, ...rest) {
-    if (/\/blocks\.format(\?|$)/.test(String(url))) {
-      const asked = loaded;
-      this.addEventListener("load", () => {
-        try {
-          asked.answer = JSON.parse(this.responseText);
-        } catch {
-          // Not an answer; the alert and the preview still tell.
-        }
-      });
-    }
+    this.sbkCheck = /\/blocks\.format(\?|$)/.test(String(url));
     return xhrOriginalOpen.call(this, method, url, ...rest);
+  };
+  xhrProto.send = function send(body) {
+    if (this.sbkCheck) {
+      let asked = loaded.payload;
+      try {
+        asked = JSON.parse(body.get("message"));
+      } catch {
+        // Not the form the Builder sends today: count it for the payload loaded last.
+      }
+      const check = {};
+      checks.set(payloadKey(asked), check);
+      const answered = () => {
+        const error = this.status ? `HTTP ${this.status}` : "no answer";
+        try {
+          check.answer = JSON.parse(this.responseText) ?? { ok: false, error };
+        } catch {
+          check.answer = { ok: false, error };
+        }
+      };
+      this.addEventListener("loadend", answered, { once: true });
+    }
+    return xhrOriginalSend.call(this, body);
   };
   const { open: xhrOpen, send: xhrSend } = xhrProto;
   let releaseActions;
@@ -1633,7 +1649,12 @@ async ({
       };
       // A payload with interactive elements starts from a clean preview, also the first after a
       // load: the Builder's own sample payload uses the same action ids as its catalog's.
-      if (stateful) await neutral();
+      // So does a run's first when the page already holds it (a reload keeps it in the URL): the
+      // Builder doesn't have the text it already has checked again, so nothing would tell whether its
+      // preview is stale.
+      const heldBefore =
+        !adapter && previousPayload === undefined && sameJson(shown(), swap(payload));
+      if (stateful || heldBefore) await neutral();
       await load(name, swap(payload));
       if (builder.previewSize() !== size) await builder.setPreviewSize(size);
       if (builder.previewSize() !== size)
@@ -1933,6 +1954,7 @@ async ({
     win.sbkCaptureRunning = false;
     win.open = open;
     xhrProto.open = xhrOriginalOpen;
+    xhrProto.send = xhrOriginalSend;
     win.removeEventListener("click", noNavigation, true);
     win.removeEventListener("click", blockFilePicker, true);
     inputProto.click = inputClick;

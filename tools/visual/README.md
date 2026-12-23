@@ -476,7 +476,8 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
 - When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
   state kept from an earlier payload, a preview that never took the new one, a keyboard focus an
   earlier item marked), the runner reloads the Builder and resumes; after a slipped focus or held state it retries in place. One item may
-  stop `--retries=<n>` times (3). Anything else stops the run.
+  stop `--retries=<n>` times (3). Anything else stops the run, except a payload the Builder doesn't
+  draw or Slack's server doesn't check (below).
 - What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
   command again resumes where it stopped, and captures again any item whose fixture payload changed
   in between. A run of other prefixes, or `--fresh`, starts over. The item list of the unfinished
@@ -541,18 +542,24 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   capture. At the end it prints, and writes to `test-results/capture/gave-up-<session>.txt`, the
   give-ups grouped by cause with a count each: needs a person at the Builder, needs a workspace
   file (below), missing arrow or scroller, timeout, previous payload (the Builder kept an earlier
-  payload), payload not drawn (next point), preview never settled, stalled, and other, so the
+  payload), payload not drawn and server failure (next two points), preview never settled, stalled, and other, so the
   counts add up. The session keeps them (`capture-gave-up.json` next to
   the profile) until an import, and a later run drops one once its item is captured. Everything
   else is checked as usual, and the run exits 1 when it gave up on anything.
 - A payload the Builder doesn't draw is never captured. The Builder checks each payload with
   Slack's server and keeps the previous preview when it is refused, so `capture.js` stops on the
   item with the Builder's own message ("the Builder rejected the payload: Invalid trigger url.
-  (line 7)"). When the server itself fails, the Builder shows no message, and the item stops with
-  the server's error ("Slack's server answered internal_error"). A payload with blocks that leaves
-  the preview empty stops with "the Builder drew none of the payload's blocks"; one without blocks
-  is meant to be empty and is captured. The runner gives up on such an item at once and goes on
-  with the next, also without `--unattended`, since a rerun of the same payload ends the same way.
+  (line 7)"). A payload with blocks that leaves the preview empty stops with "the Builder drew none
+  of the payload's blocks"; one without blocks is meant to be empty and is captured. The runner
+  gives up on such an item at once and goes on with the next, also without `--unattended`, since a
+  rerun of the same payload ends the same way.
+- When Slack's server itself fails on that check (an error such as `ratelimited`, an error page, a
+  dropped request, a timeout), the Builder can keep the previous preview without a message. The
+  item stops with "Slack's server didn't check the payload" and the reason, and the runner reloads
+  the Builder and tries it again, `--retries` times, before it gives up on the item and goes on. When
+  that happens to three fixtures in a row, with nothing captured in between, the run stops: wait,
+  then run the same command again. With `--unattended` it goes on, trying each item once until one
+  is captured.
 - `tools/visual/capture.local.json` (ignored by git) maps placeholders in the payloads to what the
   Builder should see, and is passed as `substitute` (below). A fixture with a `slack_file` carries
   the placeholder file URL (`https://files.slack.com/files-pri/T0000001-F0000001/file`), which the

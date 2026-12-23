@@ -135,6 +135,12 @@ describe("recoveryFor", () => {
     expect(recoveryFor("Error: a: the Builder drew none of the payload's blocks")).toBe("skip");
   });
 
+  it("reloads when Slack's server didn't check the payload, which the next try can pass", () => {
+    expect(recoveryFor("Error: a/b@dark: Slack's server didn't check the payload: HTTP 502")).toBe(
+      "reload",
+    );
+  });
+
   it("reloads when the Builder's stylesheets or state drifted, or the page navigated", () => {
     expect(
       recoveryFor(

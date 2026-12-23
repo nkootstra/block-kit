@@ -1,6 +1,9 @@
 /** The capture loop of `bun run capture`: run, recover from a stop, resume, give up. */
 import type { Item } from "./items";
-import { recoveryFor } from "./resume";
+import { recoveryFor, serverFailed } from "./resume";
+
+/** After this many fixtures in a row that Slack's server failed on, the server is the trouble. */
+const SERVER_FAILURES = 3;
 
 export interface LoopOptions {
   todo: Item[];
@@ -20,7 +23,7 @@ export interface LoopOptions {
 export interface LoopResult {
   /** What stopped the run, when it stopped before the end. */
   failure?: string;
-  /** The items given up on (`unattended`, or a payload the Builder doesn't draw), with their last error. */
+  /** The items given up on (`unattended`, or a payload that can't be drawn or checked), with their last error. */
   failed: Map<string, string>;
 }
 
@@ -37,6 +40,8 @@ export async function captureLoop(options: LoopOptions): Promise<LoopResult> {
   const { retries, unattended, log = console.log } = options;
   const attempts = new Map<string, number>();
   const failed = new Map<string, string>();
+  /** The fixtures given up on for the server since the last capture or other stop. */
+  const refused = new Set<string>();
   let todo = options.todo;
   // A fresh Builder is the place to go on from, also after a fault: the page may be anywhere. It is
   // reloaded just before the next capture, not at the stop: after the last give-up there is no next
@@ -67,14 +72,24 @@ export async function captureLoop(options: LoopOptions): Promise<LoopResult> {
       const failure = await reloadNow();
       if (failure) return { failure, failed };
     }
+    const before = todo.length;
     todo = await options.remaining(new Set(failed.keys()));
+    if (!serverFailed(error) || todo.length < before) refused.clear();
     const stuck = stoppedOn(error, todo);
     if (!stuck) break;
     const tries = (attempts.get(stuck) ?? 0) + 1;
     attempts.set(stuck, tries);
-    if ((recovery === "reload" || recovery === "retry") && tries <= retries) continue;
+    const again = recovery === "reload" || recovery === "retry";
+    if (again && tries <= retries && refused.size < SERVER_FAILURES) continue;
+    if (serverFailed(error)) refused.add(stuck.replace(/@.*/, ""));
+    if (!unattended && refused.size >= SERVER_FAILURES)
+      return {
+        failure: `${error}\nSlack's server failed on ${SERVER_FAILURES} fixtures in a row`,
+        failed,
+      };
     // A payload the Builder doesn't draw is the fixture's, not the run's: it never stops the run.
-    if (!unattended && recovery !== "skip") return { failure: error, failed };
+    if (!unattended && recovery !== "skip" && !serverFailed(error))
+      return { failure: error, failed };
     log(`giving up on ${stuck}`);
     failed.set(stuck, error);
     todo = await options.remaining(new Set(failed.keys()));

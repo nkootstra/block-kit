@@ -43,6 +43,7 @@ const ERRORS: [string, Cause][] = [
     "rejected",
   ],
   ["Error: x: the Builder drew none of the payload's blocks", "rejected"],
+  ["Error: x: Slack's server didn't check the payload: ratelimited", "server"],
   ["Error: evaluate: Target page, context or browser has been closed", "other"],
 ];
 
@@ -58,7 +59,7 @@ describe("summarizeGiveUps", () => {
 
   it("counts the give-ups by cause so the counts add up to all of them", () => {
     const summary = summarizeGiveUps(failed);
-    expect(summary.total).toBe(16);
+    expect(summary.total).toBe(17);
     expect(summary.byCause).toEqual({
       "needs-person": ["item-0"],
       "missing-control": ["item-1", "item-2", "item-3", "item-4", "item-5"],
@@ -68,7 +69,8 @@ describe("summarizeGiveUps", () => {
       stalled: ["item-11"],
       "needs-file": ["item-12"],
       rejected: ["item-13", "item-14"],
-      other: ["item-15"],
+      server: ["item-15"],
+      other: ["item-16"],
     });
   });
 

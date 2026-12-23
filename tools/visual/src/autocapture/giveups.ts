@@ -4,7 +4,7 @@
  * run of 2000 items doesn't leave its failures in a log nobody scrolls.
  */
 import { join } from "node:path";
-import { payloadNotDrawn } from "./resume";
+import { payloadNotDrawn, serverFailed } from "./resume";
 
 export type Cause =
   | "needs-person"
@@ -13,6 +13,7 @@ export type Cause =
   | "timeout"
   | "previous-payload"
   | "rejected"
+  | "server"
   | "never-settled"
   | "stalled"
   | "other";
@@ -44,6 +45,10 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
     label: "payload not drawn",
     meaning: "the Builder rejected the payload or drew nothing for it",
   },
+  server: {
+    label: "server failure",
+    meaning: "Slack's server didn't check the payload; run the command again later",
+  },
   "never-settled": {
     label: "preview never settled",
     meaning: "the preview kept changing",
@@ -57,6 +62,7 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
 
 export function causeOf(error: string): Cause {
   if (payloadNotDrawn(error)) return "rejected";
+  if (serverFailed(error)) return "server";
   if (/needs a person at the Builder/.test(error)) return "needs-person";
   if (/needs a workspace file/.test(error)) return "needs-file";
   if (/stalled: no progress/.test(error)) return "stalled";

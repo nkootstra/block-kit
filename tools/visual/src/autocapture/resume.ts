@@ -88,14 +88,20 @@ export const payloadNotDrawn = (error: string) =>
     error,
   );
 
+/** Whether capture.js stopped because Slack's server failed to check the payload: not its fault. */
+export const serverFailed = (error: string) =>
+  /^(Error: )?[^:]+: Slack's server didn't check the payload/.test(error);
+
 /**
  * What to do when capture.js stops: `reload` the Builder and resume (it loaded a stylesheet that
- * reorders the cascade, kept an earlier payload or its state, or navigated away), `retry` without a
+ * reorders the cascade, kept an earlier payload or its state, or navigated away, or Slack's server
+ * failed), `retry` without a
  * reload (a held state or the focus slipped), `skip` the item (the Builder doesn't draw its payload,
  * and won't next time), or give up (`fatal`): a fault a rerun won't fix.
  */
 export function recoveryFor(error: string): "reload" | "retry" | "skip" | "fatal" {
   if (payloadNotDrawn(error)) return "skip";
+  if (serverFailed(error)) return "reload";
   if (
     /make the window wider|preview is \d+px wide|timed out waiting for the interaction/.test(error)
   )
