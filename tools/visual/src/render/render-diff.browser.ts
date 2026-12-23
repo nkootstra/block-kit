@@ -15,6 +15,14 @@ const box = (height: string, before = "") =>
     ${before}
     return h("div", { style: { height: ${height}, background: "#36c" } });`);
 
+/** Leaves a font that failed to load in the page of each fixture with an actions block. */
+const BROKEN = `useEffect(() => {
+      if (!has("actions")) return;
+      const font = new FontFace("Broken", "url(data:,)");
+      document.fonts.add(font);
+      font.load().catch(() => {});
+    }, []);`;
+
 describe("renderDiff", () => {
   it("reports no changes when both sides are the same build", async () => {
     const out = await mkdtemp(join(tmpdir(), "render-diff-"));
@@ -70,13 +78,7 @@ describe("renderDiff", () => {
 
   it("lists a fixture that fails to render, and goes on with the rest", async () => {
     const out = await mkdtemp(join(tmpdir(), "render-diff-"));
-    const broken = `useEffect(() => {
-      if (!has("actions")) return;
-      const font = new FontFace("Broken", "url(data:,)");
-      document.fonts.add(font);
-      font.load().catch(() => {});
-    }, []);`;
-    const [base, head] = await Promise.all([box("40"), box("40", broken)]);
+    const [base, head] = await Promise.all([box("40"), box("40", BROKEN)]);
     const manifest = await renderDiff({ base, head, out, only: ["message/"] });
     const error = "Fonts failed to load: Broken";
     expect(manifest).toEqual({
@@ -123,4 +125,32 @@ describe("renderDiff", () => {
     },
     90_000,
   );
+
+  it("renders one side when both are the same build, and both when they differ", async () => {
+    const [same, other] = await Promise.all([box("40"), box("41")]);
+    const pagesOpened = async (base: string) => {
+      const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+      const watch = watchPages();
+      await renderDiff({ base, head: same, out, only: ["message/approval"] }).finally(watch.stop);
+      return watch.pages.length;
+    };
+    // Its light and dark renders are drawn at the same time, each in a page of its own.
+    expect(await pagesOpened(same)).toBe(2);
+    expect(await pagesOpened(other)).toBe(4);
+  }, 60_000);
+
+  it("still lists the fixtures that fail when both sides are the same build", async () => {
+    const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+    const same = await box("40", BROKEN);
+    const manifest = await renderDiff({ base: same, head: same, out, only: ["message/a"] });
+    const error = "Fonts failed to load: Broken";
+    expect(manifest).toEqual({
+      rendered: 0,
+      changed: [],
+      failed: [
+        { fixture: "message/approval", theme: "light", error },
+        { fixture: "message/approval", theme: "dark", error },
+      ],
+    });
+  }, 60_000);
 });

@@ -1024,10 +1024,15 @@ git worktree add --detach ../block-kit-main origin/main
 bun run --cwd tools/visual render:diff --base=../block-kit-main/packages/block-kit [prefix...]
 ```
 
-Every fixture renders in light and dark with both builds, four at a time. Only the renders that
-differ are written to `test-results/render-diff/` as `<fixture>.<theme>.{before,after,diff}.png`,
-listed in `manifest.json`. The diff aligns rows first, the way a text diff aligns lines, so content
-that only moved doesn't count as changed.
+Every fixture renders in light and dark with both builds, four at a time. When both bundle to the
+same page, as on a pull request that leaves the library and its dependencies alone, one build
+renders and nothing counts as changed; that still finds the fixtures that fail. Only the renders
+that differ are written to `test-results/render-diff/` as
+`<fixture>.<theme>.{before,after,diff}.png`, listed in `manifest.json`. The diff aligns rows first,
+the way a text diff aligns lines, so content that only moved doesn't count as changed.
+
+The fixtures, React and the fonts come from the checkout that runs the tool, for both builds, so a
+pull request that only changes a font file shows no changes here.
 
 Renders are deterministic: the message time, time zone and locale are pinned, the fonts are
 embedded, and a fixture's images are replaced by striped placeholders of the same size. The real

@@ -17,6 +17,8 @@ export interface Renderer {
    */
   render(json: string, theme: Theme, onBroken?: (error: Error) => void): Promise<Buffer>;
   close(): Promise<void>;
+  /** The script and stylesheet of its page: renderers with the same page draw the same. */
+  page: string;
 }
 
 /**
@@ -47,8 +49,8 @@ export async function createRenderer(
   } = {},
 ): Promise<Renderer> {
   const [script, style] = await Promise.all([
-    bundle(join(import.meta.dir, "page.tsx"), libRoot),
-    bundle(join(import.meta.dir, "page.css"), libRoot).then(inlineFonts),
+    bundle(join(import.meta.dir, "page.tsx"), libRoot, { paths: false }),
+    bundle(join(import.meta.dir, "page.css"), libRoot, { paths: false }).then(inlineFonts),
   ]);
   const server = servePage(script, style);
   const browser = await chromium.launch();
@@ -71,6 +73,7 @@ export async function createRenderer(
   }
 
   return {
+    page: `${style}\n${script}`,
     async render(json, theme, onBroken) {
       const payload = readPayload(json);
       if (!payload.ok) throw new Error(payload.error);
@@ -236,11 +239,13 @@ async function outsideAnswer(url: string, resourceType: string): Promise<Answer>
  * The bundle is one file, so a code block's lazily loaded Shiki grammars all land in it (9.8 MB
  * against 1.34 MB without). `grammars: false` leaves them out: Shiki then knows no language, and a
  * code block that names one stays plain, which a page that only tests interaction can afford.
+ * `paths: false` leaves out the comments naming the file each module came from (and the rest of the
+ * whitespace), so the same source in two checkouts gives the same bundle.
  */
 export async function bundle(
   entry: string,
   libRoot: string,
-  { grammars = true }: { grammars?: boolean } = {},
+  { grammars = true, paths = true }: { grammars?: boolean; paths?: boolean } = {},
 ): Promise<string> {
   const here = import.meta.dir;
   const plugin: BunPlugin = {
@@ -271,6 +276,7 @@ export async function bundle(
     entrypoints: [entry],
     target: "browser",
     plugins: [plugin],
+    minify: { whitespace: !paths },
     define: { "process.env.NODE_ENV": '"production"' },
   });
   if (!result.success) throw new AggregateError(result.logs, `Couldn't bundle ${entry}`);
