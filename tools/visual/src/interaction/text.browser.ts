@@ -74,7 +74,7 @@ inEachEngine((_engine, harness) => {
   });
 
   describe("links", () => {
-    it("shows the shared focus ring and no underline for keyboard focus", async () => {
+    it("shows the shared focus ring, with 4px corners, and no underline for keyboard focus", async () => {
       const page = await harness.open({
         blocks: [
           {
@@ -88,6 +88,10 @@ inEachEngine((_engine, harness) => {
       expect(s.outlineStyle).toBe("none");
       expect(s.boxShadow.startsWith(`${BLUE} 0px 0px 0px 1px`)).toBe(true);
       expect(s.textDecorationLine).toBe("none");
+      const radius = await page
+        .locator(".sbk-link")
+        .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+      expect(radius).toBe("4px");
     });
 
     // extra/fidelity/rich-text-citation/default: Slack's citation chip darkens on a blue tint,
