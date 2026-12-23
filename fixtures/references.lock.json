@@ -5629,6 +5629,26 @@
     "reference": "4ffbf62ab850c794e807e75e0d1a330eaa9c41bb4c3a1bf16061fba994267216",
     "captured": "2026-12-18"
   },
+  "extra/charts/area-crossing-series": {
+    "payload": "c557d6b48ef1cd8519e4b6786a06b17c8bcfd6fa3e82196bd5f9c45000067b5c",
+    "reference": "c15930860c6e0beefd3f30cb0f4d176c6256dc7704eb377c438165a756dc0c08",
+    "captured": "2026-12-23"
+  },
+  "extra/charts/area-crossing-series@dark": {
+    "payload": "c557d6b48ef1cd8519e4b6786a06b17c8bcfd6fa3e82196bd5f9c45000067b5c",
+    "reference": "1f9b92f84609ec7c546847b0b19f3c4945da177f23b380f7f126ef23edc8e844",
+    "captured": "2026-12-23"
+  },
+  "extra/charts/area-crossing-series@mobile": {
+    "payload": "c557d6b48ef1cd8519e4b6786a06b17c8bcfd6fa3e82196bd5f9c45000067b5c",
+    "reference": "8fa44aff54a41c370b2127ba776092146509df6784a5af809a3e0aa704f82827",
+    "captured": "2026-12-23"
+  },
+  "extra/charts/area-crossing-series@mobile+dark": {
+    "payload": "c557d6b48ef1cd8519e4b6786a06b17c8bcfd6fa3e82196bd5f9c45000067b5c",
+    "reference": "a9acac4e5e51ce4d31aa90863979a8f985ab69944e2329ebfc43c768c04f7dd5",
+    "captured": "2026-12-23"
+  },
   "extra/charts/area-twelve-series": {
     "payload": "eba54abe13997210bdbf224d108cbec3035fb7a691ec70f0cb5caa4f338bac0c",
     "reference": "f26d05292a22cbc18f4e2e49445455942b5a18c2a2795954b1cbeeb1458edfd4",
@@ -5658,6 +5678,26 @@
     "payload": "eba54abe13997210bdbf224d108cbec3035fb7a691ec70f0cb5caa4f338bac0c",
     "reference": "6bae9cf0d345b809c8e24171bb774db477f3d5b6205854bede38823ae407a220",
     "captured": "2026-12-18"
+  },
+  "extra/charts/axis-all-zero": {
+    "payload": "a6488b31a16316ed6735494b6b0129bde8147ced0389541367d9d9efcdfc0497",
+    "reference": "fffdfe404df9490b87899efddb7a1f8988fd01c6aed65f44e116275fd8ef43bb",
+    "captured": "2026-12-23"
+  },
+  "extra/charts/axis-top-199-201": {
+    "payload": "68bb2e376c77566b581bf21e85e70c2852b824ca1972b1eb50aea3d4178b3461",
+    "reference": "8b6db747742d675a7108b8753f084911e15b335c64dd22f77b121bcdbe1c67d3",
+    "captured": "2026-12-23"
+  },
+  "extra/charts/axis-top-349-351": {
+    "payload": "d1665a8b2a10f27e3f190bb02ab0236fa26334f8f6dc1e83f6f26130e4cc3cdc",
+    "reference": "4863ffde554fe5a7526e7c29635ed4954992d62034151408f06621748b01e13a",
+    "captured": "2026-12-23"
+  },
+  "extra/charts/axis-top-74-124": {
+    "payload": "28646310d1f8440f0b16f963dfa27c6194f49dbf677e76fad5ab1156d15d562e",
+    "reference": "278d734cd2761dd89c7c7b2e48923331c8f51c51b4e75b407eb89ba919695b86",
+    "captured": "2026-12-23"
   },
   "extra/charts/pie-twelve-segments": {
     "payload": "9ba82487c3f918c80e6e019e57e1fe111b04df7f03847f39e45a24668d0ebc4b",

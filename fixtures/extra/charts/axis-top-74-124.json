@@ -1,0 +1,66 @@
+{
+  "blocks": [
+    {
+      "type": "data_visualization",
+      "title": "Highest value 74",
+      "chart": {
+        "type": "bar",
+        "series": [
+          {
+            "name": "Count",
+            "data": [
+              {
+                "label": "A",
+                "value": 37
+              },
+              {
+                "label": "B",
+                "value": 74
+              },
+              {
+                "label": "C",
+                "value": 24
+              }
+            ]
+          }
+        ],
+        "axis_config": {
+          "categories": ["A", "B", "C"],
+          "x_label": "Group",
+          "y_label": "Count"
+        }
+      }
+    },
+    {
+      "type": "data_visualization",
+      "title": "Highest value 124",
+      "chart": {
+        "type": "bar",
+        "series": [
+          {
+            "name": "Count",
+            "data": [
+              {
+                "label": "A",
+                "value": 62
+              },
+              {
+                "label": "B",
+                "value": 124
+              },
+              {
+                "label": "C",
+                "value": 41
+              }
+            ]
+          }
+        ],
+        "axis_config": {
+          "categories": ["A", "B", "C"],
+          "x_label": "Group",
+          "y_label": "Count"
+        }
+      }
+    }
+  ]
+}
