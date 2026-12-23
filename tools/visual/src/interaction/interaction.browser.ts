@@ -7929,15 +7929,23 @@ describe.each(engines)("%s", (engine) => {
         const box = (await page.locator(".sbk-chart__bar").nth(nth).boundingBox())!;
         return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
       };
-      return { page, at };
+      // Moves the pointer over a bar and waits for the tooltip to be there. React draws it a moment
+      // after the move; on a busy machine a next move that takes the pointer off the chart can come
+      // first, and then the tooltip never appears.
+      const hover = async (nth: number) => {
+        const { x, y } = await at(nth);
+        await page.mouse.move(x, y);
+        await page
+          .locator(".sbk-chart-tooltip--open.sbk-chart-tooltip--animated")
+          .waitFor({ state: "attached" });
+      };
+      return { page, hover };
     };
 
     it("slides the tooltip after the pointer and fades it, with ECharts' timing", async () => {
-      const { page, at } = await bars();
-      const first = await at(0);
-      await page.mouse.move(first.x, first.y);
-      const next = await at(2);
-      await page.mouse.move(next.x, next.y);
+      const { page, hover } = await bars();
+      await hover(0);
+      await hover(2);
       expect(await motion(page)).toEqual({
         property: "opacity, visibility, transform",
         duration: "0.2s, 0.2s, 0.4s",
@@ -7946,28 +7954,25 @@ describe.each(engines)("%s", (engine) => {
     });
 
     it("fades the tooltip out when the pointer leaves", async () => {
-      const { page, at } = await bars();
-      const first = await at(0);
-      await page.mouse.move(first.x, first.y);
-      const next = await at(2);
-      await page.mouse.move(next.x, next.y);
-      await page.mouse.move(5, 5);
+      const { page, hover } = await bars();
+      await hover(0);
+      await hover(2);
       const tip = page.locator(".sbk-chart-tooltip");
+      // Recorded in the page: read afterwards, the fade could be over before a busy machine asks.
+      await tip.evaluate((el) => {
+        el.addEventListener("transitionrun", (e) => {
+          if ((e as TransitionEvent).propertyName === "opacity") el.setAttribute("data-faded", "");
+        });
+      });
+      await page.mouse.move(5, 5);
       // Leaving starts the fade; once it's done the tooltip is hidden.
-      const fading = await tip.evaluate((el) =>
-        el.getAnimations().some((a) => (a as CSSTransition).transitionProperty === "opacity"),
-      );
-      await page.waitForTimeout(300);
-      expect([fading, await tip.evaluate((el) => getComputedStyle(el).visibility)]).toEqual([
-        true,
-        "hidden",
-      ]);
+      await tip.waitFor({ state: "hidden" });
+      expect(await tip.getAttribute("data-faded")).toBe("");
     });
 
     it("brings the tooltip back with the fade only after a long hide", async () => {
-      const { page, at } = await bars();
-      const first = await at(0);
-      await page.mouse.move(first.x, first.y);
+      const { page, hover } = await bars();
+      await hover(0);
       await page.mouse.move(5, 5);
       // The 500ms count starts once the tooltip has closed, which a busy browser can take a while
       // to get to: wait for that, then well past it.
@@ -7975,8 +7980,7 @@ describe.each(engines)("%s", (engine) => {
         .locator(".sbk-chart-tooltip:not(.sbk-chart-tooltip--open)")
         .waitFor({ state: "attached" });
       await page.waitForTimeout(1000);
-      const next = await at(4);
-      await page.mouse.move(next.x, next.y);
+      await hover(4);
       expect(await motion(page)).toEqual({
         property: "opacity, visibility",
         duration: "0.2s, 0.2s",
@@ -7985,11 +7989,9 @@ describe.each(engines)("%s", (engine) => {
     });
 
     it("keeps the tooltip from sliding when motion is reduced", async () => {
-      const { page, at } = await bars({ reducedMotion: true });
-      const first = await at(0);
-      await page.mouse.move(first.x, first.y);
-      const next = await at(2);
-      await page.mouse.move(next.x, next.y);
+      const { page, hover } = await bars({ reducedMotion: true });
+      await hover(0);
+      await hover(2);
       expect((await motion(page)).property).toBe("opacity, visibility");
     });
   });
