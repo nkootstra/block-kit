@@ -73,7 +73,7 @@ export function Video({ block }: BlockProps) {
           <span className="sbk-video__trigger" aria-hidden="true">
             {" "}
             <span className="sbk-video__expand">
-              <MediaCaret size={14} />
+              <MediaCaret size={16} />
             </span>
           </span>
         </div>

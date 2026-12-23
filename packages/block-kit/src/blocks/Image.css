@@ -24,8 +24,9 @@
 }
 
 /* Slack's `c-icon_button--size_xsmall c-icon_button--default` (since 18 December 2026): a 24px
-   square with 8px corners and a 14px glyph, in the icon buttons' gray, filled on hover
-   (IconButton.css). Taller than the 19.5px caption line, it makes the row 24.5px tall. */
+   square with 8px corners, in the icon buttons' gray, filled on hover (IconButton.css), its glyph
+   16px (since 23 December 2026). Taller than the 19.5px caption line, it makes the row 25.5px
+   tall. */
 .sbk-icon-button.sbk-image__toggle {
   display: inline-flex;
   width: 24px;
@@ -37,8 +38,8 @@
 .sbk-image__toggle .sbk-image__caret {
   display: block;
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .sbk-image__frame {
