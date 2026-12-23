@@ -624,6 +624,52 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // catalog/table/numeric-sort-data-table@sort-asc: the sorted column carries the sort menu's arrow
+  // after its label, centered in the 28px header button.
+  describe("data table sort arrow", () => {
+    it("shows the sorted column's direction after its label", async () => {
+      const page = await harness.open(await fixture("catalog/table/numeric-sort-data-table"));
+      const header = page.getByRole("columnheader", { name: "Amount" }).getByRole("button");
+      const choice = (name: string) => page.getByRole("menuitemradio", { name });
+      const icons = () =>
+        header.evaluate((el) =>
+          [...el.querySelectorAll("svg")].map((svg) => {
+            const box = svg.getBoundingClientRect();
+            const top = box.top - el.getBoundingClientRect().top;
+            return { drawing: svg.innerHTML, top, width: box.width };
+          }),
+        );
+      const [caret, ...others] = await icons();
+      expect(others).toEqual([]);
+      for (const name of ["Ascending", "Descending"]) {
+        await header.click();
+        const drawing = await choice(name).locator("svg").first().innerHTML();
+        await choice(name).click();
+        expect(await icons()).toEqual([{ drawing, top: 6, width: 16 }, caret!]);
+      }
+    });
+
+    it("keeps its size after a column name too long for the column", async () => {
+      const text = (value: string) => ({ type: "raw_text", text: value });
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "data_table",
+            caption: "Deals",
+            rows: [[text("A column name far too long for its column ".repeat(6))], [text("One")]],
+          },
+        ],
+      });
+      const header = page.getByRole("columnheader").first().getByRole("button");
+      await header.click();
+      await page.getByRole("menuitemradio", { name: "Ascending" }).click();
+      const arrow = (await header.locator("svg").first().boundingBox())!;
+      const label = (await header.locator(".sbk-data-table__col-label").boundingBox())!;
+      expect(arrow.width).toBe(16);
+      expect(arrow.x).toBeGreaterThanOrEqual(label.x + label.width);
+    });
+  });
+
   describe("data table column header", () => {
     // extra/fidelity/data-table/empty: Slack sets a header's 13px label on a 16.25px line, and its
     // 16px sort caret inline on that line, 2px below the baseline (`span.NgnZV4`, 17.25px tall,

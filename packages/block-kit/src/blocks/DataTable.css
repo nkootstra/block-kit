@@ -275,6 +275,11 @@
   }
 }
 
+/* A sorted column's arrow, centered after the label. */
+.sbk-data-table__col-header button > svg {
+  flex-shrink: 0;
+}
+
 /* Slack's caret stays hidden, even on a sorted column, until the header is hovered or focused. Its
    16px icon sits inline on the label's line, 2px below the baseline, as Slack's does
    (`extra/fidelity/data-table/empty`). */
