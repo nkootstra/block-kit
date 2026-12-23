@@ -21,7 +21,7 @@ inEachEngine((engine, harness) => {
       },
       expand: { fixture: "catalog/table/basic-data-table", svg: '[aria-label^="View"] svg' },
       "expand cell": {
-        fixture: "catalog/table/basic-data-table",
+        fixture: "extra/fidelity/data-table/long-content",
         svg: ".sbk-data-table__expand svg",
       },
       kebab: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="More actions"] svg' },
