@@ -435,11 +435,13 @@ a.sbk-mention {
   display: block;
   width: 100%;
   height: 100%;
-  transform: rotate(-45deg);
+  /* Where a quarter of the turn leaves it: shown only while animations are off (a screenshot). */
+  transform: rotate(119.58deg);
   animation: sbk-spinner-spin 1.2s cubic-bezier(0.25, 0.29, 0.54, 0.86) infinite;
 }
 
 .sbk-spinner__tail {
+  transform: rotate(67.39deg);
   animation-timing-function: cubic-bezier(0.41, 0.24, 0.64, 0.69);
 }
 

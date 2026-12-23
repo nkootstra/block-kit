@@ -14,6 +14,8 @@ export interface Mount {
   errors?: Record<string, string>;
   /** A modal any action opens through `views.open`, as an app answering the interaction would. */
   opens?: { type: "modal"; [key: string]: unknown };
+  /** The app never answers an interaction, so its block keeps showing that it's waiting. */
+  unanswered?: boolean;
   /**
    * People and channels for `resolvers.directory`: users selects list the people, channels selects
    * the channels, and conversations selects both.
