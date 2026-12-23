@@ -52,10 +52,10 @@ values.
   result as one at a time. CI does this. A browser that crashes, or takes longer than two minutes
   over a reference (`--timeout=<seconds>`), fails that reference with an error in the report. The
   rest is still compared, and the run ends with exit code 1, also without `--check`.
-- Images on another site, such as Slack's app icon and emoji, are fetched once per run. One that the
-  network drops is asked for up to three times, and the log shows each try. If it still doesn't load,
-  on either side, the reference fails with an error that names the side and the image, because a
-  comparison without it says nothing.
+- Fonts, and images on another site such as Slack's app icon and emoji, are fetched once per run. One
+  that the network drops, or a font cut short, is asked for up to three times, and the log shows each
+  try. If it still doesn't load, on either side, the reference fails with an error that names the
+  side and the file, because a comparison without it says nothing.
 - `--update-baseline` records the current mismatch in `fixtures/visual-baseline.<platform>.json`
   and the flagged text runs in `fixtures/text-baseline.<platform>.json` ([Text runs](#text-runs));
   `--update-baseline=lower` only adds new fixtures and lowers improved ones.
