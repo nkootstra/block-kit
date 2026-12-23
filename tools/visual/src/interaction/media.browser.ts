@@ -55,9 +55,9 @@ inEachEngine((engine, harness) => {
   });
 
   // Since 18 December 2026 Slack draws the caret after an image's or a video's title as a
-  // `c-icon_button--size_xsmall`: a 24px square, its 14px glyph centered, in the icon buttons'
-  // secondary gray. It's taller than the line it sits on, so an image's title row grows from
-  // 22.5px to 24.5px (catalog/image/title, catalog/container/media-preview).
+  // `c-icon_button--size_xsmall`: a 24px square in the icon buttons' secondary gray, and since
+  // 23 December 2026 its centered glyph is 16px. It's taller than the line it sits on, so an
+  // image's title row is 25.5px (catalog/image/title, catalog/container/media-preview).
   describe("image and video carets", () => {
     const caret = (page: Page, button: string) =>
       page
@@ -74,7 +74,7 @@ inEachEngine((engine, harness) => {
             color: getComputedStyle(el).color,
           };
         });
-    const SLACK = { button: [24, 24], glyph: [14, 14], centered: [5, 5], radius: "8px" };
+    const SLACK = { button: [24, 24], glyph: [16, 16], centered: [4, 4], radius: "8px" };
 
     for (const [theme, color] of [
       ["light", "rgb(69, 68, 71)"],
@@ -95,13 +95,13 @@ inEachEngine((engine, harness) => {
     }
 
     // Where the 24px button lands on the caption's baseline depends on the engine's font metrics:
-    // Chromium, which the references are measured in, lays the row out at Slack's 24.5px, while
-    // Firefox and WebKit land a quarter pixel either side on Linux (24.75px and 24.25px).
-    it("makes an image's title row about 2px taller, as Slack's caret button does", async () => {
+    // Chromium, which the references are measured in, lays the row out at Slack's 25.5px, while
+    // Firefox and WebKit may land a quarter pixel either side on Linux.
+    it("makes an image's title row about 3px taller, as Slack's caret button does", async () => {
       const page = await harness.open(await fixture("catalog/image/title"));
       const row = await page.locator(".sbk-image__title").first().boundingBox();
-      if (engine === "chromium") expect(row!.height).toBe(24.5);
-      else expect(Math.abs(row!.height - 24.5)).toBeLessThanOrEqual(0.25);
+      if (engine === "chromium") expect(row!.height).toBe(25.5);
+      else expect(Math.abs(row!.height - 25.5)).toBeLessThanOrEqual(0.25);
     });
   });
 
@@ -185,9 +185,9 @@ inEachEngine((engine, harness) => {
     });
   };
   // The expand caret after a video's or an image's title is one drawing (MediaCaret), pointing
-  // down, at 14px in the icon buttons' gray.
+  // down, at 16px in the icon buttons' gray.
   const MEDIA_CARET_DOWN = {
-    drawn: { box: [6.4, 8.13, 13.6, 12.18], stroke: "1.78px", size: [14, 14] },
+    drawn: { box: [6.4, 8.13, 13.6, 12.18], stroke: "1.78px", size: [16, 16] },
     edges: [
       [
         0,

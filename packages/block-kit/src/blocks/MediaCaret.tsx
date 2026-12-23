@@ -1,5 +1,5 @@
 /**
- * The expand caret after an image's or a video's title, a 20-unit glyph that Slack draws at 14px
+ * The expand caret after an image's or a video's title, a 20-unit glyph that Slack draws at 16px
  * in a 24px icon button. Our own drawing, tuned against Slack's pixels: a triangle filled and
  * stroked in the text color, so the stroke's round joins round its corners. It points down, or
  * right for a hidden image, the down triangle turned a quarter about the box's center.

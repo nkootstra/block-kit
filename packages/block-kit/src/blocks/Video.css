@@ -55,8 +55,8 @@
   white-space: nowrap;
 }
 
-/* Drawn as Slack's 24px `c-icon_button--size_xsmall` (since 18 December 2026), its 14px glyph
-   centered, in the icon buttons' gray. Slack's toggles the inline player; ours, with no player
+/* Drawn as Slack's 24px `c-icon_button--size_xsmall` (since 18 December 2026), its 16px glyph
+   (since 23 December 2026) centered, in the icon buttons' gray. Slack's toggles the inline player; ours, with no player
    to show, only takes its place. */
 .sbk-video__expand {
   display: inline-flex;
@@ -73,8 +73,8 @@
 .sbk-video__expand svg {
   display: block;
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .sbk-video__frame {

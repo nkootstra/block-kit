@@ -86,7 +86,7 @@ describe("<Video> icons", () => {
 
   it.each([
     ["play", ".sbk-video__play", "20", "3.29"],
-    ["expand caret", ".sbk-video__expand", "14", "1.78"],
+    ["expand caret", ".sbk-video__expand", "16", "1.78"],
   ])("draws the %s as one triangle, filled and stroked with round joins", (_n, at, size, width) => {
     const svg = svgOf(at);
     const shapes = [...svg.querySelectorAll("path, circle, rect, polygon")];

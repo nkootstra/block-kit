@@ -49,6 +49,18 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-23-media-caret-16px",
+    date: "2026-12-23",
+    area: "image",
+    kind: "visual",
+    title: "The caret after an image's or a video's title grows to 16px",
+    description:
+      "The caret after an image's file size and after a video's title is 16px in the same 24px button, which makes an image's title row 1px taller.",
+    before: "A 14px caret on a 24.5px row",
+    after: "A 16px caret on a 25.5px row",
+    prs: [pr(743)],
+  },
+  {
     id: "2026-12-23-list-border-continuation",
     date: "2026-12-23",
     area: "rich_text",
