@@ -185,7 +185,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
               {renderPreformattedLines(el.elements)}
               <Tooltip label="Copy">
                 <button type="button" className="sbk-rich-text__pre-copy" aria-label="Copy">
-                  <CopyIcon width={16} height={16} />
+                  <CopyIcon width={20} height={20} />
                 </button>
               </Tooltip>
             </pre>

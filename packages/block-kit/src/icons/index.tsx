@@ -336,9 +336,9 @@ export function DownloadIcon(props: SVGProps<SVGSVGElement>) {
 export function CopyIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.54" strokeLinejoin="round">
-        <rect x="6.22" y="2.21" width="11.64" height="11.55" rx="1.82" />
-        <path d="M3.93 5.65A1.73 1.73 0 0 0 2.2 7.38V16.06A1.73 1.73 0 0 0 3.93 17.78H12.1A1.73 1.73 0 0 0 13.82 16.06" />
+      <g stroke="currentColor" strokeWidth="1.51" strokeLinejoin="round">
+        <rect x="6.25" y="2.25" width="11.5" height="11.51" rx="1.5" />
+        <path d="M3.92 6.27A1.68 1.68 0 0 0 2.24 7.95V16.04A1.68 1.68 0 0 0 3.92 17.72H12.2A1.68 1.68 0 0 0 13.88 16.04" />
       </g>
     </svg>
   );
@@ -364,10 +364,10 @@ export function LinkIcon(props: SVGProps<SVGSVGElement>) {
 /** "Open in new tab": an open-cornered box with an arrow leaving it. Our own drawing, tuned against Slack's. */
 export function NewWindowIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M8.15 4.82H5.55A2.9 2.9 0 0 0 2.65 7.72V14.42A2.9 2.9 0 0 0 5.55 17.32H12.25A2.9 2.9 0 0 0 15.15 14.42V11.85" />
-        <path d="M12.65 2.85H17.15V7.35M17.15 2.85L8.77 11.27" />
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M8.25 4.73H5.75A3 3 0 0 0 2.75 7.73V14.22A3 3 0 0 0 5.75 17.22H12.25A3 3 0 0 0 15.25 14.22V11.81" />
+        <path d="M12.75 2.8H17.25V7.28M17.25 2.8L8.74 11.27" />
       </g>
     </svg>
   );

@@ -221,7 +221,7 @@ function LinkCard({ url, href }: { url: string; href: string }) {
               tabIndex={-1}
               onClick={() => copyText(url)}
             >
-              <CopyIcon width={16} height={16} />
+              <CopyIcon width={20} height={20} />
             </button>
           </Tooltip>
         </div>
