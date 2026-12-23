@@ -523,6 +523,21 @@ inEachEngine((_engine, harness) => {
       expect(order[0]).toEqual(table);
     });
 
+    // extra/fidelity/chart-table-modal/many-items@table-hover-close-1 and its @dark reference.
+    for (const [theme, color] of [
+      ["light", "rgb(29, 28, 29)"],
+      ["dark", "rgb(248, 248, 248)"],
+    ] as const) {
+      it(`draws the table modal's close icon in the text color under the pointer in ${theme}`, async () => {
+        const page = await harness.open(await chart("bar-multi-series", theme));
+        await openMenu(page, CHART_TRIGGER);
+        await choose(page, "View as table");
+        await page.hover(`${DIALOG} [aria-label="Close"]`);
+        await settle(page);
+        expect((await style(page, `${DIALOG} [aria-label="Close"]`)).color).toBe(color);
+      });
+    }
+
     it("closes the table modal with Escape, the close button or the overlay", async () => {
       const page = await harness.open(await chart(), { viewport: WIDE });
       const results: (number | string | null)[] = [];
