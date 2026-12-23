@@ -12,6 +12,7 @@ describe("launchOptions", () => {
     const hinted = launchOptions({ hinting: true });
     expect(hinted.args?.filter((arg) => arg.includes("font-render-hinting"))).toEqual([]);
     expect(hinted.args).toContain("--disable-lcd-text");
+    expect(hinted.args).toContain("--disable-partial-raster");
     expect(hinted.ignoreDefaultArgs).toEqual(LAUNCH_OPTIONS.ignoreDefaultArgs);
   });
 });
