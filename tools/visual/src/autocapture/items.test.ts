@@ -36,6 +36,70 @@ describe("captureItems", () => {
     expect(names).not.toContain("gone/fixture");
   });
 
+  it("captures a state, theme or width that has no reference yet when its name is given", () => {
+    const names = [
+      "message/new@open+dark",
+      "message/new@mobile",
+      "catalog/agents/feedback@clicked+dark",
+    ];
+    const items = captureItems({ references, payloads, probes, prefixes: names });
+    expect(items).toEqual([
+      {
+        name: "catalog/agents/feedback@poke-1+dark",
+        payload: { blocks: [{ type: "actions" }] },
+        probe,
+        references: ["catalog/agents/feedback@clicked+dark"],
+      },
+      { name: "message/new@mobile", payload: { blocks: [{ type: "divider" }] } },
+      { name: "message/new@open+dark", payload: { blocks: [{ type: "divider" }] } },
+    ]);
+  });
+
+  // `new@open+dark` was captured first, `new@pick-down` is another state and `@focus-field-10` a
+  // tenth field: none of them is the state asked for.
+  it.each([
+    ["a variant of it", "message/new@pick", ["message/new@pick+dark"]],
+    [
+      "a variant of it and a longer state",
+      "message/new@pick",
+      ["message/new@pick+mobile", "message/new@pick-down"],
+    ],
+    ["a longer state", "message/new@open", ["message/new@open-pick-option-1"]],
+    ["a tenth control", "message/new@focus-field-1", ["message/new@focus-field-10"]],
+  ])("captures a new name when %s has a reference already", (_, name, existing) => {
+    const items = captureItems({
+      references: [...references, ...existing],
+      payloads,
+      probes,
+      prefixes: [name],
+    });
+    expect(items.map((i) => i.name)).toEqual(expect.arrayContaining([name, ...existing]));
+    expect(items).toHaveLength(1 + existing.length);
+  });
+
+  it("takes part of a name as a prefix, not as a state of its own", () => {
+    const names = ["message/approval@mob", "catalog/agents/feedback@po", "message/gone@dark"];
+    const items = captureItems({ references, payloads, probes, prefixes: names });
+    expect(items.map((i) => i.name)).toEqual([
+      "catalog/agents/feedback@poke-1",
+      "message/approval@mobile+dark",
+    ]);
+  });
+
+  it("takes part of a name only a probe takes as a prefix", () => {
+    const [known, prefixes] = [["message/approval"], ["catalog/agents/feedback@click"]];
+    const items = captureItems({ references: known, payloads, probes, prefixes });
+    expect(items.map((i) => i.name)).toEqual(["catalog/agents/feedback@poke-1"]);
+  });
+
+  it("refuses names that no reference can have, all at once", () => {
+    const wrong = ["message/new@dark+mobile", "message/new@Open", "message/new@hover-buton-1"];
+    const prefixes = ["message/approval", ...wrong];
+    expect(() => captureItems({ references, payloads, probes, prefixes })).toThrow(
+      `not a reference name (tools/visual/src/names.ts): ${wrong.join(", ")}`,
+    );
+  });
+
   it("captures what a probe snapshots by running the probe", () => {
     const items = captureItems({ references, payloads, probes, prefixes: ["catalog/"] });
     expect(items).toEqual([
