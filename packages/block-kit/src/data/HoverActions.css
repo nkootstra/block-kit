@@ -119,8 +119,8 @@ a.sbk-hover-actions__button {
   border-top: 1px solid var(--sbk-hover-actions-separator);
 }
 
-/* Slack's `c-menu_item__button`: the 15px glyph in a 20px box 8px before the label, centred in the
-   28px row; the label raised 1px, as in the overflow menu. */
+/* Slack's `c-menu_item__button`: the glyph, 15px in a chart's menu and 16px in a data table's, in a
+   20px wide box 8px before the label, centered in the 28px row; the label raised 1px, as in the overflow menu. */
 .sbk-hover-actions__item {
   display: flex;
   align-items: center;
@@ -129,7 +129,6 @@ a.sbk-hover-actions__button {
 .sbk-hover-actions__icon {
   display: flex;
   flex: 0 0 20px;
-  height: 15px;
   margin-right: 8px;
 }
 
