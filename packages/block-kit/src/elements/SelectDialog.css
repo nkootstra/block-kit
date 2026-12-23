@@ -99,7 +99,7 @@
   align-items: center;
   min-height: 36px;
   margin: 14px 4px 14px 0;
-  padding: 0 8px 4px 4px;
+  padding: 0 28px 4px 4px;
   border: 1px solid var(--sbk-select-border);
   border-radius: 8px;
 }
@@ -131,10 +131,12 @@
   pointer-events: none;
 }
 
-/* A chip's remove control is a real button here; drop the browser's button chrome. */
-.sbk-select-dialog__field .sbk-select__chip-remove {
+/* A chip's remove control is a real button here; drop the browser's button chrome. `:where` leaves the
+   hover tint in Select.css the stronger rule. */
+:where(.sbk-select-dialog__field) .sbk-select__chip-remove {
   padding: 0;
   font: inherit;
+  color: inherit;
   background: none;
   border: 0;
 }
