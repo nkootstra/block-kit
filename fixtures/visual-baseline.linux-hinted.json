@@ -473,5 +473,5 @@
   "message/deploy-approval@mobile": 0.36,
   "message/mrkdwn": 0.08,
   "message/mrkdwn@dark": 0.08,
-  "message/section-accessory@mobile+dark": 0.26
+  "message/section-accessory@mobile+dark": 0.27
 }
