@@ -111,7 +111,7 @@
   }
 }
 
-/* Slack rings its overlay button, a box the thumbnail's size rounded 8px, and the overlay clips
+/* Slack rings its overlay button, a box the thumbnail's size rounded 4px, and the overlay clips
    the ring: only its corners, between the rounding and the box's square edge, show. */
 .sbk-video__frame:focus-visible {
   outline: none;
@@ -123,7 +123,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  border-radius: 8px;
+  border-radius: 4px;
   box-shadow: var(--sbk-focus-shadow);
 }
 

@@ -15,9 +15,9 @@ const GREEN_SQUARE = `data:image/svg+xml,${encodeURIComponent(
 inEachEngine((engine, harness) => {
   describe("videos", () => {
     // catalog/container/media-preview@focus-video-1: Slack rings the thumbnail's overlay button,
-    // a box the thumbnail's size rounded 8px, inside an overlay that clips it. Only the ring's
+    // a box the thumbnail's size rounded 4px, inside an overlay that clips it. Only the ring's
     // corners, between the rounding and the box's square edge, show.
-    it("rings a thumbnail reached with the keyboard inside its box, rounded 8px", async () => {
+    it("rings a thumbnail reached with the keyboard inside its box, rounded 4px", async () => {
       const page = await harness.open(await fixture("catalog/container/media-preview"));
       await tabTo(page, ".sbk-video__frame");
       await settle(page);
@@ -47,7 +47,7 @@ inEachEngine((engine, harness) => {
         outline: "none",
         shadow: "none",
         ring: true,
-        radius: "8px",
+        radius: "4px",
         size: ring.frame,
         clip: "hidden",
       });
