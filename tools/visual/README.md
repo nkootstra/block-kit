@@ -73,6 +73,11 @@ grammar arrive. Both sides draw the same 15px scrollbar, except where Slack's ta
 references, which were captured with overlay scrollbars: a chart's, a table's and a code block's
 scroller get none on either side.
 
+Chromium redraws only the part of a page that changed, and a chart's curves and slanted
+lines come out slightly different where such a redraw cuts through them. The same commit could then
+measure a pixel or more apart from one run to the next. `launch.ts` turns that off
+(`--disable-partial-raster`), so both sides are always drawn whole.
+
 `snapshot.js` freezes a wrapping flex row 1/64px per item wider than Slack laid it out, so its last
 item can't drop to a second line on replay. That moves the items of a centered or right-aligned row,
 such as a chart's legend, by a fraction of a pixel. `compare.ts` takes the extra width back from
