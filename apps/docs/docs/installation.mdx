@@ -28,6 +28,8 @@ import "@nkootstra/block-kit/styles.css";
 
 The stylesheet only styles elements inside the components it ships, and rolls them back to the browser's defaults first. Global styles in your app, such as Tailwind's preflight, don't change how blocks render.
 
+The stylesheet carries the date field's calendar icon as a small font in a `data:` URL. If your app sends a Content Security Policy that limits `font-src`, add `data:` to it; without it, browsers show a system calendar character or an empty box there instead.
+
 </Step>
 <Step title="Load the fonts">
 

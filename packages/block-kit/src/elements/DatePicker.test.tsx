@@ -63,7 +63,8 @@ describe("<DatePicker>", () => {
   it("starts the calendar icon 7.5px into the field, where Slack's glyph box starts", () => {
     const rule = cssRule("elements/DatePicker.css", ".sbk-datepicker__icon");
     expect(rule).toContain("top: 7.5px;");
-    expect(rule).toContain("transform: translateY(-0.1px);");
+    // Text size and no extra leading, so the character fills that box.
+    expect(rule).toContain('font: 13px / 1 "sbk-calendar";');
   });
 
   it("shows the placeholder when no date is selected", () => {

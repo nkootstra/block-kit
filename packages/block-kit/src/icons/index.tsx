@@ -21,7 +21,7 @@ export function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
 
 /**
  * A calendar page: a rounded frame with a header bar and a grid of eight day dots. Our own drawing,
- * in a box the size of the em, so at 13px or 15px it covers the pixels Slack's calendar does.
+ * for an icon button; the date field's is a character of our own font (elements/CalendarFont.css).
  */
 export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
   const dots = [
