@@ -29,4 +29,29 @@ describe("LAUNCH_OPTIONS", () => {
 
     expect(Buffer.compare(flat, layer)).toBe(0);
   });
+
+  // Chromium redraws only the part of a tile that changed, and a slanted or curved edge cut off
+  // there came out slightly different than one drawn whole.
+  it("draws a shape the same after a repaint of part of it", async () => {
+    await page.setContent(`<!doctype html><body style="margin: 0; background: #fff">
+      <svg width="300" height="300" style="display: block">
+        <path d="M150 150 L150 20 A130 130 0 0 1 265 211 Z" fill="#d56a37"/>
+        <path d="M150 150 L265 211 A130 130 0 1 1 150 20 Z" fill="#3b7dd8"/>
+      </svg>
+      <div id="box" style="position: absolute; left: 30px; top: 190px; width: 20px; height: 20px"></div>
+    </body>`);
+    const paintBox = (color: string) =>
+      page.locator("#box").evaluate((box, color) => {
+        box.style.background = color;
+      }, color);
+
+    const before = await page.screenshot();
+    await paintBox("#0a0");
+    const covered = await page.screenshot();
+    await paintBox("");
+    const after = await page.screenshot();
+
+    expect(Buffer.compare(before, covered)).not.toBe(0);
+    expect(Buffer.compare(before, after)).toBe(0);
+  });
 });
