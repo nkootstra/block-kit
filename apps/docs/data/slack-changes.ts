@@ -49,18 +49,6 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
-    id: "2026-12-23-feedback-icons-20px",
-    date: "2026-12-23",
-    area: "feedback_buttons",
-    kind: "visual",
-    title: "The icons of feedback buttons and icon buttons grow to 20px",
-    description:
-      "The thumbs of `feedback_buttons` and the trash can of an `icon_button` are 20px in the same 32px button.",
-    before: "18px icons",
-    after: "20px icons",
-    prs: [pr(745)],
-  },
-  {
     id: "2026-12-23-list-border-continuation",
     date: "2026-12-23",
     area: "rich_text",
@@ -71,6 +59,18 @@ export const slackChanges: SlackChange[] = [
     before: "One list, numbered on, inside one quote bar",
     after: "Two lists, each with its own numbers",
     prs: [pr(714)],
+  },
+  {
+    id: "2026-12-23-feedback-icons-20px",
+    date: "2026-12-23",
+    area: "feedback_buttons",
+    kind: "visual",
+    title: "The icons of feedback buttons and icon buttons grow to 20px",
+    description:
+      "The thumbs of `feedback_buttons` and the trash can of an `icon_button` are 20px in the same 32px button.",
+    before: "18px icons",
+    after: "20px icons",
+    prs: [pr(745)],
   },
   {
     id: "2026-12-23-plan-first-task",
