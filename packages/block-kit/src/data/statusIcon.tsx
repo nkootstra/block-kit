@@ -71,7 +71,7 @@ export function SparkleIcon({ size = 12 }: { size?: number }) {
       aria-hidden="true"
     >
       <svg viewBox="0 0 20 20" width={size} height={size} fill="currentColor">
-        <path d={`${star(7.5, 9.4, 7.1, 1.05)}${star(16, 4.1, 3, 0.3)}${star(16, 16, 3, 0.3)}`} />
+        <path d={`${star(7.5, 9.9, 7.1, 1.1)}${star(16, 4.1, 3, 0.3)}${star(16, 16, 3, 0.3)}`} />
       </svg>
     </span>
   );

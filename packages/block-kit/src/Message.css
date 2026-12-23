@@ -383,7 +383,7 @@
     --sbk-shimmer-edge: rgb(65, 69, 73);
     --sbk-shimmer-mid: rgb(121, 124, 129);
     --sbk-shimmer-core: rgb(154, 155, 158);
-    --sbk-sparkle-rest: rgb(87, 91, 94);
+    --sbk-sparkle-rest: rgb(110, 112, 116);
     --sbk-task-card-text: #9a9b9e;
     --sbk-alert-default-bg: #212428;
     --sbk-alert-default-border: #797c8180;
@@ -575,7 +575,7 @@
   --sbk-shimmer-edge: rgb(65, 69, 73);
   --sbk-shimmer-mid: rgb(121, 124, 129);
   --sbk-shimmer-core: rgb(154, 155, 158);
-  --sbk-sparkle-rest: rgb(87, 91, 94);
+  --sbk-sparkle-rest: rgb(110, 112, 116);
   --sbk-task-card-text: #9a9b9e;
   --sbk-alert-default-bg: #212428;
   --sbk-alert-default-border: #797c8180;

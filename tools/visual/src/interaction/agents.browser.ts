@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { settle, tabTo } from "./harness";
-import { BLUE, fixture, inEachEngine, style } from "./helpers";
+import { BLUE, fixture, inEachEngine, restAndQuarter, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -102,6 +102,28 @@ inEachEngine((engine, harness) => {
         expect(color).toBe(gray);
       });
     }
+
+    // catalog/agents/plan: every reference holds Slack's sparkle a quarter through its pulse, halfway
+    // between its two colors.
+    for (const [theme, gray] of [
+      ["light", "rgb(138, 137, 141)"],
+      ["dark", "rgb(110, 112, 116)"],
+    ] as const) {
+      it(`rests the sparkle on the middle of its pulse in ${theme}`, async () => {
+        const page = await harness.open({ ...(await fixture("catalog/agents/plan")), theme });
+        const [sparkle] = await restAndQuarter(page, ".sbk-status-icon--sparkle", "color");
+        expect(sparkle!.rest).toBe(gray);
+        // Engines round the halfway color by one.
+        const channels = (color: string) =>
+          color
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map(Number);
+        const quarter = channels(sparkle!.quarter);
+        for (const [i, value] of channels(gray).entries())
+          expect(Math.abs(quarter[i]! - value)).toBeLessThanOrEqual(1);
+      });
+    }
   });
 
   describe("status icon drawings", () => {
@@ -188,17 +210,20 @@ inEachEngine((engine, harness) => {
     // caps fails.
     it("puts the sparkle's flanks where they were tuned", async () => {
       const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
-      // The big star's upper-right flank, then each small star's, on the diagonal from its middle.
+      // The big star's bottom point and its upper-right flank, then each small star's flank, on the
+      // diagonal from its middle.
       expect(
         await inside(page, ".sbk-status-icon--sparkle svg path", "fill", [
-          [9.5, 7.4],
-          [10.1, 6.8],
+          [7.5, 16.8],
+          [7.5, 17.2],
+          [9.5, 7.9],
+          [10.1, 7.3],
           [16.7, 3.4],
           [17.1, 3],
           [16.7, 15.3],
           [17.1, 14.9],
         ]),
-      ).toEqual([true, false, true, false, true, false]);
+      ).toEqual([true, false, true, false, true, false, true, false]);
     });
 
     it("puts the check's ring edges, mark corner and round ends where they were tuned", async () => {
@@ -318,6 +343,51 @@ inEachEngine((engine, harness) => {
         return task.top - pill.top;
       });
       expect(offset).toBe(22.5);
+    });
+
+    // catalog/agents/plan@expanded: how far each task's title, caret and status icon start below the
+    // task's top in the reference. The first task has 4px more above it.
+    it("places each task's title, caret and status icon where Slack's sit", async () => {
+      const page = await harness.open(await fixture("catalog/agents/plan"));
+      await page.click(".sbk-plan__pill");
+      await settle(page);
+      const tasks = await page.locator(".sbk-plan__task").evaluateAll((els) =>
+        els.map((el) => {
+          const top = el.getBoundingClientRect().top;
+          const from = (selector: string) =>
+            el.querySelector(selector)!.getBoundingClientRect().top - top;
+          return [
+            from(".sbk-plan__task-title"),
+            from(".sbk-plan__task-caret svg"),
+            from(".sbk-plan__task-icon"),
+          ];
+        }),
+      );
+      expect(tasks).toEqual([
+        [10, 13.5, 16],
+        [6, 9.5, 12],
+        [6, 9.5, 12],
+      ]);
+    });
+
+    // Every reference of an expanded plan has the caret in a 20px box aligned to the title's top.
+    it("keeps a task's caret on the first line of a title that wraps", async () => {
+      const page = await harness.open(await fixture("catalog/agents/plan"));
+      await page.click(".sbk-plan__pill");
+      await settle(page);
+      const [lines, caret] = await page.evaluate(() => {
+        const task = document.querySelectorAll(".sbk-plan__task")[1]!;
+        const title = task.querySelector<HTMLElement>(".sbk-plan__task-title")!;
+        const oneLine = title.getBoundingClientRect().height;
+        title.textContent = "A task with a long title ".repeat(12);
+        return [
+          Math.round(title.getBoundingClientRect().height / oneLine),
+          task.querySelector(".sbk-plan__task-caret svg")!.getBoundingClientRect().top -
+            task.getBoundingClientRect().top,
+        ];
+      });
+      expect(lines).toBeGreaterThan(2);
+      expect(caret).toBe(9.5);
     });
 
     // Slack's expanded tasks are focusable list items with the standard ring, rounded 8px.
