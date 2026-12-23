@@ -315,6 +315,7 @@
     --sbk-content-ter: #9a9b9e;
     --sbk-outline-pry: #797c81;
     --sbk-outline-ter: #797c814d;
+    --sbk-dialog-ring: rgba(232, 232, 232, 0.13);
     --sbk-interaction-hover: #f8f8f814;
     --sbk-interaction-pressed: #f8f8f82e;
     --sbk-highlight: #0a77a7;
@@ -505,6 +506,7 @@
   --sbk-content-ter: #9a9b9e;
   --sbk-outline-pry: #797c81;
   --sbk-outline-ter: #797c814d;
+  --sbk-dialog-ring: rgba(232, 232, 232, 0.13);
   --sbk-interaction-hover: #f8f8f814;
   --sbk-interaction-pressed: #f8f8f82e;
   --sbk-highlight: #0a77a7;

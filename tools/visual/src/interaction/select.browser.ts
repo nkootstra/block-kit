@@ -354,6 +354,28 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    // catalog/section/multi-static-select@dialog and its @dark reference.
+    for (const [theme, ring, background] of [
+      ["light", "rgba(29, 28, 29, 0.13)", "rgb(255, 255, 255)"],
+      ["dark", "rgba(232, 232, 232, 0.13)", "rgb(26, 29, 33)"],
+    ] as const) {
+      it(`draws the dialog's edge and lower corners as Slack does in ${theme}`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/section/multi-static-select")),
+          theme,
+        });
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await settle(page);
+        const { boxShadow } = await style(page, ".sbk-select-dialog");
+        expect(boxShadow).toBe(`${ring} 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 18px 48px 0px`);
+        const footer = await page.locator(".sbk-select-dialog__footer").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [s.backgroundColor, s.borderRadius];
+        });
+        expect(footer).toEqual([background, "0px 0px 8px 8px"]);
+      });
+    }
+
     // extra/fidelity/multi-conversations-select/long-content@dialog: a placeholder too long for one
     // line wraps inside Slack's 36px field, which hides its overflow, so only the first line shows
     // and the footer stays where it is.
