@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PNG } from "pngjs";
 import type { Result } from "./baseline";
+import { ROOT } from "./paths";
 import { writeReference } from "./referenceFile";
 
 const BOX = `<div style="width: 100px; height: 40px; background: #36c"></div>`;
@@ -25,12 +26,45 @@ const SCRIPTS: Record<string, string> = {
 type Side = (images: string) => string;
 const img = (images: string, name: string) =>
   `<div style="width: 100px; height: 40px"><img src="${images}/${name}" width="40" height="40" alt=""></div>`;
+/**
+ * Text in a font from the image server. Every reference gets the fonts of all of them (fontFaces.ts),
+ * so each has a family of its own.
+ */
+const text =
+  (family: string, ...files: string[]): Side =>
+  (site) =>
+    `<div style="width: 100px; height: 40px; font: 16px ${family}">Hello<style>@font-face { font-family: ${family}; src: ${files.map((file) => `url("${site}/${file}")`).join(", ")}; }</style></div>`;
 const good: Side = (images) => img(images, "good.png");
 const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
   "image/good": { slack: good, ours: good },
   "image/second-try": {
     slack: (images) => img(images, "second-try.png"),
     ours: (images) => img(images, "second-try.png"),
+  },
+  "font/good": { slack: text("Good", "good.woff2"), ours: text("Good", "good.woff2") },
+  "font/second-try": {
+    slack: text("Second", "second-try.woff2"),
+    ours: text("Second", "second-try.woff2"),
+  },
+  "font/slack-failed": { slack: text("Failed", "failed.woff2"), ours: text("Good", "good.woff2") },
+  "font/slack-stalled": {
+    slack: text("Stalled", "stalled.woff2"),
+    ours: text("Good", "good.woff2"),
+  },
+  "font/slack-half": { slack: text("Half", "half.woff2"), ours: text("Good", "good.woff2") },
+  // Drawn, but from another file than the one asked for first.
+  "font/slack-next-file": {
+    slack: text("Next", "failed-first.woff2", "good.woff2"),
+    ours: text("Good", "good.woff2"),
+  },
+  "font/ours-failed": {
+    slack: text("Good", "good.woff2"),
+    ours: text("OursFailed", "ours-failed.woff2"),
+  },
+  // Drawn with the fallback font on both sides alike, so no pixel differs.
+  "font/both-failed": {
+    slack: text("Both", "both-failed.woff2"),
+    ours: text("Both", "both-failed.woff2"),
   },
   "image/differs": { slack: good, ours: (images) => img(images, "other.png") },
   "image/slack-failed": { slack: (images) => img(images, "failed.png"), ours: good },
@@ -63,6 +97,12 @@ const png = (red: number) => {
     headers: { "content-type": "image/png" },
   });
 };
+const LATO = new Uint8Array(
+  await Bun.file(
+    join(ROOT, "packages/block-kit/fonts/block-kit-text-latin-regular.woff2"),
+  ).arrayBuffer(),
+);
+const font = (bytes = LATO) => new Response(bytes, { headers: { "content-type": "font/woff2" } });
 const never = () => new Promise<Response>(() => {});
 
 let work: string;
@@ -84,7 +124,10 @@ beforeAll(async () => {
       if (path === "/good.png") return png(200);
       if (path === "/other.png") return png(20);
       if (path === "/second-try.png" && asked[path] > 1) return png(200);
-      if (path === "/stalled.png") return never();
+      if (path === "/good.woff2") return font();
+      if (path === "/half.woff2") return font(LATO.slice(0, LATO.length / 2));
+      if (path === "/second-try.woff2" && asked[path] > 1) return font();
+      if (path.startsWith("/stalled.")) return never();
       return new Response("busy", { status: 503 });
     },
   });
@@ -237,5 +280,49 @@ describe("compare.ts and images", () => {
       ["image/differs", 40 * 40],
       ["image/good", 0],
     ]);
+  }, 60_000);
+});
+
+describe("compare.ts and fonts", () => {
+  it("fails a reference with a font that doesn't load, and names the font and the side", async () => {
+    const names = [
+      "font/both-failed",
+      "font/good",
+      "font/ours-failed",
+      "font/slack-failed",
+      "font/slack-half",
+      "font/slack-next-file",
+      "font/slack-stalled",
+    ];
+    const { exitCode, stderr, rows } = await compare(names, 4);
+    const slack = `waiting for the fonts on Slack's side: ${images()}`;
+    const ours = `waiting for the fonts on our side: ${images()}`;
+    const half = Math.floor(LATO.length / 2);
+    expect(rows).toEqual([
+      ["font/both-failed", `${slack}/both-failed.woff2 didn't load (HTTP 503)`],
+      ["font/good", 0],
+      ["font/ours-failed", `${ours}/ours-failed.woff2 didn't load (HTTP 503)`],
+      ["font/slack-failed", `${slack}/failed.woff2 didn't load (HTTP 503)`],
+      [
+        "font/slack-half",
+        `${slack}/half.woff2 didn't load (only ${half} of the font's ${LATO.length} bytes arrived)`,
+      ],
+      ["font/slack-next-file", `${slack}/failed-first.woff2 didn't load (HTTP 503)`],
+      [
+        "font/slack-stalled",
+        `${slack}/stalled.woff2 didn't load (no answer in ${10 / 15} seconds)`,
+      ],
+    ]);
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain(`font/slack-failed: ${slack}/failed.woff2 didn't load (HTTP 503)`);
+    // Fetched once for the whole run, however many references use them.
+    expect(asked).toMatchObject({ "/good.woff2": 1, "/failed.woff2": 3, "/stalled.woff2": 3 });
+  }, 60_000);
+
+  it("compares as usual when a font loads on the second try, and logs the try", async () => {
+    const { exitCode, stderr, rows } = await compare(["font/second-try"], 1);
+    expect(rows).toEqual([["font/second-try", 0]]);
+    expect(exitCode).toBe(0);
+    expect(stderr).toBe(`font ${images()}/second-try.woff2: HTTP 503, trying again (2 of 3)\n`);
   }, 60_000);
 });

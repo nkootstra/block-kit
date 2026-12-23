@@ -44,7 +44,7 @@
  * --workers compares that many references at a time, each in a browser of its own (workers.ts). A
  * browser that crashes, or takes longer than --timeout (120 seconds) over a reference, fails that
  * reference with an error in the report, and the run ends with exit code 1, also without --check.
- * So does an image that doesn't load on either side (remoteImages.ts).
+ * So does an image or a font that doesn't load on either side (remoteImages.ts, remoteFonts.ts).
  *
  * --check fails when a fixture fails to render or its mismatch exceeds its baseline by more than
  * the tolerance (in percentage points). --baseline compares against another file (CI passes the
@@ -107,7 +107,9 @@ import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
-import { fetchImage, MissingImages, waitForImages } from "./remoteImages";
+import { MissingFiles } from "./fetchFile";
+import { RemoteFonts } from "./remoteFonts";
+import { fetchImage, waitForImages } from "./remoteImages";
 import { type Image, routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
 import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
@@ -314,22 +316,12 @@ const layOverDialog = (p: Page, layers: Layer[]) =>
     });
   }, layers);
 
-// Slack's font CDN doesn't send CORS headers for a null origin; serve fonts through the harness.
-const fontCache = new Map<string, Buffer>();
-const routeFonts = (context: BrowserContext) =>
-  context.route(/\.(woff2?|ttf|otf)(\?.*)?$/, async (route) => {
-    const url = route.request().url();
-    let body = fontCache.get(url);
-    if (!body) {
-      const res = await fetch(url);
-      body = Buffer.from(await res.arrayBuffer());
-      fontCache.set(url, body);
-    }
-    await route.fulfill({
-      body,
-      headers: { "content-type": "font/woff2", "access-control-allow-origin": "*" },
-    });
-  });
+/**
+ * All of a font's or an image's tries take less than the 30 seconds Playwright gives a page to load,
+ * and less than IMAGES_TIMEOUT, so that what fails is the file, by name, and not the page.
+ */
+const FETCH_TIMEOUT = options.timeout / 15;
+const fonts = new RemoteFonts(FETCH_TIMEOUT);
 
 // The reference loads remote images through Slack's slack-imgs.com proxy, which recompresses them,
 // and picsum.photos returns a different random image per request. Serve the original bytes of each
@@ -338,11 +330,6 @@ const routeFonts = (context: BrowserContext) =>
 // in fixtures/assets/samples/, also behind the proxy, so the comparison needs no network for them.
 // Slack's own images (the app icon and emoji on a.slack-edge.com) are fetched, by the harness like
 // the rest, so that one the network drops is asked for again (remoteImages.ts).
-/**
- * All of an image's tries take less than the 30 seconds Playwright gives a page to load, and less
- * than IMAGES_TIMEOUT, so that what fails is the image, by name, and not the page.
- */
-const FETCH_TIMEOUT = options.timeout / 15;
 /** How long a side may wait for its images. */
 const IMAGES_TIMEOUT = (options.timeout * 3) / 10;
 const imageCache = new Map<string, Promise<Image | undefined>>();
@@ -385,7 +372,7 @@ async function openContext(browser: Browser): Promise<BrowserContext> {
     locale: "en-US",
     timezoneId: "UTC",
   });
-  await routeFonts(context);
+  await fonts.route(context);
   await routeImages(context);
   await routeSamples(context);
   await routeSlackFile(context);
@@ -428,7 +415,11 @@ async function settle(page: Page, side: "Slack's" | "our") {
   // A code block that names its language gets its colours once Shiki and the grammar load; it's
   // marked `data-sbk-highlighting` until then.
   await page.waitForFunction(() => !document.querySelector("[data-sbk-highlighting]"));
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await filesLoaded(page, side);
+}
+
+async function filesLoaded(page: Page, side: "Slack's" | "our") {
+  await fonts.wait(page, side);
   await waitForImages(page, side, IMAGES_TIMEOUT);
 }
 
@@ -519,7 +510,7 @@ const listedRows = () =>
   });
 
 /**
- * Compares one reference. Rejects when the browser broke or an image is missing: our side failing to
+ * Compares one reference. Rejects when the browser broke or an image or font is missing: our side failing to
  * render is a result.
  */
 async function compareOne(
@@ -687,8 +678,8 @@ async function compareOne(
       await mirrorSelection(page, refSelection);
     }
     if (parsed.full) await expandOurs(page);
-    // What the state opened may show images of its own.
-    if (state || parsed.full) await waitForImages(page, "our", IMAGES_TIMEOUT);
+    // What the state opened may show images and use fonts of its own.
+    if (state || parsed.full) await filesLoaded(page, "our");
     // Start our root at the same fraction of a pixel as the reference's, with or without
     // popovers (subpixel.ts alignRoot).
     await alignRoot(page, ourTarget, referenceOrigin);
@@ -708,7 +699,7 @@ async function compareOne(
     ourRuns = await page.evaluate(collectTextRuns, ourTarget);
     if (meta.stateStyles && !state) stateStyles = await compareStateStyles(page, meta.stateStyles);
   } catch (err) {
-    if (err instanceof MissingImages) throw err;
+    if (err instanceof MissingFiles) throw err;
     // Rejects when it wasn't our rendering that failed, but the page that crashed or hangs.
     await page.goto("about:blank");
     const error = errors[0] ?? firstLine(err as Error);
@@ -777,7 +768,7 @@ const results = await compareAll({
   compare: compareOne,
   broken: (name, err) => {
     const error =
-      err instanceof MissingImages ? err.message : `the browser crashed or hung: ${firstLine(err)}`;
+      err instanceof MissingFiles ? err.message : `the browser crashed or hung: ${firstLine(err)}`;
     console.error(`  FAIL   ${name}: ${error}`);
     brokenNames.push(name);
     return failedResult(name, error);
@@ -802,7 +793,7 @@ if (prefixes.length === 0 || outArg) console.log(`report: ${join(OUT, "index.htm
 if (brokenNames.length > 0) {
   // Not something our rendering did, so no baseline may be recorded from this run.
   console.error(
-    `\nThe browser broke or an image was missing on ${brokenNames.length}: ${brokenNames.join(", ")}`,
+    `\nThe browser broke or a file was missing on ${brokenNames.length}: ${brokenNames.join(", ")}`,
   );
   if (updateBaseline) process.exit(1);
   process.exitCode = 1;
