@@ -94,19 +94,20 @@ describe("renderDiff", () => {
   }, 60_000);
 
   it.each([
-    ["crash", "goto: Page crashed"],
-    ["hang", "Not finished after 5 seconds"],
+    // Reported when the browser says so, however long a busy machine takes: with a short limit, the
+    // limit was sometimes what got reported.
+    ["crash", "goto: Page crashed", {}],
+    // Nothing reports a hang but the limit.
+    ["hang", "Not finished after 5 seconds", { timeout: 5_000 }],
   ] as const)(
     "blames a page that ends in a %s on the fixture that did it, and still lists what changed",
-    async (how, error) => {
+    async (how, error, limit) => {
       const out = await mkdtemp(join(tmpdir(), "render-diff-"));
       const breaking = `useEffect(() => { if (has("actions")) { ${BREAK_PAGE[how]} } }, []);`;
       const [base, head] = await Promise.all([box("40"), box("50", breaking)]);
       const watch = watchPages();
       const only = ["message/approval", "message/mrkdwn"];
-      const manifest = await renderDiff({ base, head, out, only, timeout: 5_000 }).finally(
-        watch.stop,
-      );
+      const manifest = await renderDiff({ base, head, out, only, ...limit }).finally(watch.stop);
       const changedPixels = 6_000;
       expect(manifest).toEqual({
         rendered: 4,
