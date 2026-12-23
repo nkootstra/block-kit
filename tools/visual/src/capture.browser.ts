@@ -260,7 +260,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
       const code = p.querySelector("pre.shiki");
       if (code) window.log.push("snap shows " + code.textContent);
       window.log.push("snap " + p.className + " " + p.style.width);
-      return "<html>" + (window.fontless ? "" : "<style>@font-face { font-family: Slack-Lato; }</style>") + p.innerHTML + "</html>";
+      return "<html>" + "<style>" + (window.weights ?? [400, 700, 900]).map((w) => "@font-face { font-family: Slack-Lato; font-weight: " + w + "; font-style: normal; }").join("") + "</style>" + p.innerHTML + "</html>";
     };
   </script>
 </body></html>`;
@@ -276,7 +276,7 @@ const formatAnswer = (payload: string, asked: number) => {
 
 async function runReal(
   items: { name: string; payload: unknown }[],
-  setup?: () => unknown,
+  setup?: string | (() => unknown),
   settle = 100,
   stage?: () => unknown,
 ) {
@@ -1452,7 +1452,9 @@ describe("capture.js while the preview animates", () => {
     #sparkle { animation: pulse 2.4s ease-in-out infinite }
     #spinner::before { content: ""; animation: turn 1.2s linear 0.5s infinite }
     #entered { animation: enter 60s linear -30s both }
-  </style><div class="p-bkb_preview__message"><i id="sparkle"></i><i id="spinner"></i><i id="entered"></i></div>`;
+    #late { animation: enter 2s linear -1.3s infinite }
+    #swing { animation: enter 2s linear -1.3s infinite alternate }
+  </style><div class="p-bkb_preview__message"><i id="sparkle"></i><i id="spinner"></i><i id="entered"></i><i id="late"></i><i id="swing"></i></div>`;
 
   it("freezes what loops a quarter through its cycle, so every capture gets the same values", async () => {
     page = await browser.newPage();
@@ -1473,7 +1475,10 @@ describe("capture.js while the preview animates", () => {
       const snap = async () => {
         // A snapshot takes a while; what loops has to stand still all through it.
         await new Promise((r) => setTimeout(r, 200));
-        taken.push(`${style("sparkle").color} ${style("spinner", "::before").rotate}`);
+        taken.push(
+          `${style("sparkle").color} ${style("spinner", "::before").rotate} ` +
+            `${style("late").opacity} ${style("swing").opacity}`,
+        );
         return "<html></html>";
       };
       for (const wait of [0, 330]) {
@@ -1483,8 +1488,35 @@ describe("capture.js while the preview animates", () => {
       const after = document.getAnimations().map((a) => a.playState);
       return { taken, after };
     });
-    expect(taken).toEqual(["rgb(138, 137, 141) 90deg", "rgb(138, 137, 141) 90deg"]);
-    expect(after).toEqual(["running", "running", "running"]);
+    const held = "rgb(138, 137, 141) 90deg 0.25 0.25";
+    expect(taken).toEqual([held, held]);
+    expect(after).toEqual(["running", "running", "running", "running", "running"]);
+  });
+
+  it("captures a page with a loop that follows its scroll position, and leaves the others running", async () => {
+    page = await browser.newPage();
+    await page.setContent(
+      `${ANIMATED}<style>#scrolled { animation: turn auto linear infinite; animation-timeline: scroll() }</style>
+      <div id="scrolled"></div><div style="height:3000px"></div>`,
+    );
+    await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+    const states = await page.evaluate(async () => {
+      const w = window as unknown as { capture: (o: unknown) => Promise<unknown> };
+      await w.capture({
+        items: [{ name: "x/y", payload: {} }],
+        settle: 0,
+        adapter: {
+          load: async () => {},
+          theme: () => "light",
+          setTheme: async () => {},
+          previewSize: () => "desktop",
+          setPreviewSize: async () => {},
+        },
+        snap: async () => "<html></html>",
+      });
+      return document.getAnimations().map((a) => a.playState);
+    });
+    expect(states).toEqual(Array(6).fill("running"));
   });
 
   it("leaves an animation that ends where it is", async () => {
@@ -1516,20 +1548,26 @@ describe("capture.js while the preview animates", () => {
 });
 
 describe("capture.js with a snapshot that misses Slack's fonts", () => {
-  it("stops, asking for a reload, and saves nothing", async () => {
-    const { error } = await runReal(
-      [{ name: "extra/section/a", payload: { blocks: [{ type: "section", text: "a" }] } }],
-      () => Object.assign(window, { fontless: true }),
-    );
-    expect(error).toBe(
-      "Error: extra/section/a: the snapshot recorded none of Slack's text fonts; reload the Builder and resume",
-    );
-    const kept = await page.evaluate(() =>
-      Object.keys(
-        (window as unknown as { sbkCaptureOutput: { references: object } }).sbkCaptureOutput
-          .references,
-      ),
-    );
-    expect(kept).toEqual([]);
-  });
+  it.each([
+    ["none", [], "400, 700, 900"],
+    ["only some", [400, 900], "700"],
+  ] as const)(
+    "stops with %s of them, asking for a reload, and saves nothing",
+    async (_, weights, missing) => {
+      const { error } = await runReal(
+        [{ name: "extra/section/a", payload: { blocks: [{ type: "section", text: "a" }] } }],
+        `Object.assign(window, { weights: ${JSON.stringify(weights)} })`,
+      );
+      expect(error).toBe(
+        `Error: extra/section/a: the snapshot misses Slack-Lato in weight ${missing}; reload the Builder and resume`,
+      );
+      const kept = await page.evaluate(() =>
+        Object.keys(
+          (window as unknown as { sbkCaptureOutput: { references: object } }).sbkCaptureOutput
+            .references,
+        ),
+      );
+      expect(kept).toEqual([]);
+    },
+  );
 });

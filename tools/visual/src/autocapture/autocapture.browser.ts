@@ -4,7 +4,15 @@
 // stop recovered from what the page kept in IndexedDB.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
-import { forget, initScript, recorded, resetRecorded, runCapture, waitForBuilder } from "./browser";
+import {
+  forget,
+  initScript,
+  pageInput,
+  recorded,
+  resetRecorded,
+  runCapture,
+  waitForBuilder,
+} from "./browser";
 
 setDefaultTimeout(30_000);
 
@@ -57,6 +65,23 @@ async function open(): Promise<Page> {
 const refuse = async (instruction: string) => {
   throw new Error(`manual: ${instruction}`);
 };
+
+describe("pageInput", () => {
+  // Slack's select with option groups mostly opens without its first row highlighted when the button
+  // is pressed and released at once, which nobody's hand does.
+  it("holds the button while it clicks, as a person does", async () => {
+    const page = await open();
+    await page.evaluate(() => {
+      const w = window as unknown as { held?: number };
+      let down = 0;
+      document.addEventListener("mousedown", (e) => (down = e.timeStamp));
+      document.addEventListener("mouseup", (e) => (w.held = e.timeStamp - down));
+    });
+    await pageInput(page).click(100, 40);
+    const held = await page.evaluate(() => (window as unknown as { held?: number }).held);
+    expect(held).toBeGreaterThanOrEqual(80);
+  });
+});
 
 describe("waitForBuilder", () => {
   it("leaves a sign-in page alone while the owner types, then opens the Builder's editor", async () => {

@@ -1407,12 +1407,16 @@ async ({
   const holdLoops = () => {
     const loops = doc
       .getAnimations()
-      .filter((a) => a.effect?.getTiming().iterations === Infinity)
+      // One that follows the scroll position has no time to hold it at, and stands still by itself.
+      .filter((a) => a.timeline === doc.timeline && a.effect?.getTiming().iterations === Infinity)
       .map((a) => ({ a, time: a.currentTime, running: a.playState === "running" }));
     for (const { a } of loops) {
       const { delay, duration } = a.effect.getTiming();
+      let time = delay + duration / 4;
+      // Below zero it hasn't started. Two cycles on, one that alternates runs the same way.
+      while (time < 0) time += duration * 2;
       a.pause();
-      a.currentTime = delay + duration / 4;
+      a.currentTime = time;
     }
     return () => {
       for (const { a, time, running } of loops) {
@@ -1489,9 +1493,10 @@ async ({
     const placed = preview()?.getBoundingClientRect();
     const scrollbars = await hideScrollbars();
     const full = want.full ? await widen() : undefined;
-    const release = holdLoops();
+    let release;
     let html;
     try {
+      release = holdLoops();
       html = await snap(win, {
         targets: allControls(preview()),
         // State facts are read at rest, at the preview's own width; a held state would be the
@@ -1502,14 +1507,20 @@ async ({
         ...(placed && { layerOrigin: { x: placed.x, y: placed.y } }),
       });
     } finally {
-      release();
+      release?.();
       full?.undo();
       scrollbars();
     }
     html = html.replace(/ data-sbk-full="[^"]*"/g, "");
-    if (!adapter && !html.includes("font-family: Slack-Lato"))
+    // The Builder loads all three with the page, whatever the preview shows.
+    const missing = [400, 700, 900].filter(
+      (weight) =>
+        !html.includes(`font-family: Slack-Lato; font-weight: ${weight}; font-style: normal`),
+    );
+    if (!adapter && missing.length > 0)
       throw new Error(
-        `${refName}: the snapshot recorded none of Slack's text fonts; reload the Builder and resume`,
+        `${refName}: the snapshot misses Slack-Lato in weight ${missing.join(", ")}; reload the ` +
+          "Builder and resume",
       );
     // A sheet that arrived while the snapshot was taken (a chart's, as it rendered wider).
     reordered("while it snapshotted,");
