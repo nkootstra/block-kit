@@ -23,6 +23,19 @@ bun run --cwd apps/playground dev
 bun run compare
 ```
 
+CI compares against a built playground, which draws the same and loads much faster: a page of the
+dev server loads every module by itself, hundreds of requests per fixture. To do the same, build and
+serve it instead of starting the dev server, and build again after every change:
+
+```bash
+cd apps/playground
+bunx vite build --minify false
+bunx vite preview --port 5180 --strictPort
+```
+
+Leave out `--minify false` and a few state styles read differently, because minifying rewrites CSS
+values.
+
 - `bun run compare -- catalog/container` compares only fixtures under a prefix.
 - `--scale=2` renders both sides at twice the pixel density, for sharp images such as the landing
   page's comparison (`apps/site/src/assets/proof`, one set from `message/approval` and one from
@@ -105,7 +118,7 @@ break at another word, and hinted glyphs land elsewhere than in ours by a fracti
 the score measures changes, not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
 quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
 (`src/sample.ts`), so adding or removing references never moves the others in or out of the sample,
-and `--shard=1/2` and `2/2` split it into two jobs of about 7 minutes, next to the required slices.
+and `--shard=1/2` and `2/2` split it into two jobs of about 4 minutes, next to the required slices.
 The job `compare, hinting on` isn't required and never fails the workflow, on a regression or
 otherwise: its step summary lists the fixtures that moved beyond the tolerance against the base
 branch's hinted baseline (`changes.ts`). On main, `record` rewrites that baseline from the two
