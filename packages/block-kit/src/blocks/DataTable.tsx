@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DataTableCell, dataTableCellText, dataTableSortValue } from "../data/dataTableCells";
 import { copyText, downloadText, MenuAction, toCsv, toTsv } from "../data/HoverActions";
-import { ExpandIcon, KebabIcon, PageCaretIcon, SearchIcon } from "../data/icons";
+import { ExpandIcon, KebabIcon, PageCaretIcon, SearchIcon, SearchSmallIcon } from "../data/icons";
 import { CopyIcon, DownloadIcon } from "../icons";
 import { asString } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
@@ -163,7 +163,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
         {filtering ? (
           <div className="sbk-data-table__filter-wrap">
             <div className="sbk-data-table__filter">
-              <SearchIcon />
+              <SearchSmallIcon />
               <input
                 ref={filterRef}
                 className="sbk-data-table__filter-input"

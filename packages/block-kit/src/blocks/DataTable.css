@@ -92,9 +92,11 @@
 }
 
 .sbk-data-table__filter > svg {
+  /* The header centers the box on half a pixel. The browser moves Slack's font glyph up to a whole
+     one from there, and would move our svg down, a pixel too low. */
+  position: relative;
+  top: -0.1px;
   flex: 0 0 20px;
-  width: 14px;
-  height: 14px;
 }
 
 .sbk-data-table__filter-input {
