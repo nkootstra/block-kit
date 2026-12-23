@@ -1024,10 +1024,10 @@ git worktree add --detach ../block-kit-main origin/main
 bun run --cwd tools/visual render:diff --base=../block-kit-main/packages/block-kit [prefix...]
 ```
 
-Every fixture renders in light and dark with both builds. Only the renders that differ are written
-to `test-results/render-diff/` as `<fixture>.<theme>.{before,after,diff}.png`, listed in
-`manifest.json`. The diff aligns rows first, the way a text diff aligns lines, so content that only
-moved doesn't count as changed.
+Every fixture renders in light and dark with both builds, four at a time. Only the renders that
+differ are written to `test-results/render-diff/` as `<fixture>.<theme>.{before,after,diff}.png`,
+listed in `manifest.json`. The diff aligns rows first, the way a text diff aligns lines, so content
+that only moved doesn't count as changed.
 
 Renders are deterministic: the message time, time zone and locale are pinned, the fonts are
 embedded, and a fixture's images are replaced by striped placeholders of the same size. The real

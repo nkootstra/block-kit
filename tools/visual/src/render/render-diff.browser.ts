@@ -50,6 +50,24 @@ describe("renderDiff", () => {
     );
   }, 60_000);
 
+  it("lists them in the fixtures' order, whichever finishes first", async () => {
+    const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+    // The first two fixtures finish well after the other two.
+    const slow = `if (has("actions")) for (const end = performance.now() + 500; performance.now() < end; );`;
+    const [base, head] = await Promise.all([box("40"), box("50", slow)]);
+    const { changed } = await renderDiff({ base, head, out, only: ["message/"] });
+    expect(changed.map(({ fixture, theme }) => `${fixture} ${theme}`)).toEqual([
+      "message/approval light",
+      "message/approval dark",
+      "message/deploy-approval light",
+      "message/deploy-approval dark",
+      "message/mrkdwn light",
+      "message/mrkdwn dark",
+      "message/section-accessory light",
+      "message/section-accessory dark",
+    ]);
+  }, 60_000);
+
   it("lists a fixture that fails to render, and goes on with the rest", async () => {
     const out = await mkdtemp(join(tmpdir(), "render-diff-"));
     const broken = `useEffect(() => {
