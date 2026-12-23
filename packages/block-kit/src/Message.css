@@ -324,7 +324,6 @@
     --sbk-primary-pressed-tint: rgba(216, 245, 233, 0.18);
     --sbk-danger-hover-tint: rgba(247, 220, 228, 0.08);
     --sbk-danger-pressed-tint: rgba(247, 220, 228, 0.18);
-    --sbk-calendar-grid: #35373b;
     --sbk-keycap-bg: #212428;
     --sbk-keycap-border: rgba(121, 124, 129, 0.3);
     --sbk-menu-divider: #35373b;
@@ -334,7 +333,6 @@
     --sbk-composer-border-focus: #797c81;
     --sbk-composer-toolbar-bg: #212428;
     --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-    --sbk-composer-separator: #212428;
     --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
     --sbk-composer-code-text: rgb(204, 119, 31);
     --sbk-calendar-day: #d1d2d3;
@@ -516,7 +514,6 @@
   --sbk-primary-pressed-tint: rgba(216, 245, 233, 0.18);
   --sbk-danger-hover-tint: rgba(247, 220, 228, 0.08);
   --sbk-danger-pressed-tint: rgba(247, 220, 228, 0.18);
-  --sbk-calendar-grid: #35373b;
   --sbk-keycap-bg: #212428;
   --sbk-keycap-border: rgba(121, 124, 129, 0.3);
   --sbk-menu-divider: #35373b;
@@ -526,7 +523,6 @@
   --sbk-composer-border-focus: #797c81;
   --sbk-composer-toolbar-bg: #212428;
   --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-  --sbk-composer-separator: #212428;
   --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
   --sbk-composer-code-text: rgb(204, 119, 31);
   --sbk-calendar-day: #d1d2d3;

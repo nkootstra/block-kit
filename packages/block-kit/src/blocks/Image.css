@@ -52,7 +52,7 @@
   max-width: 100%;
   width: fit-content;
   border-radius: 8px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 0 0 1px var(--sbk-outline-ter);
   overflow: hidden;
   /* Slack paints the photo as this box's background rather than an <img>. Chrome resamples the two
      differently when downscaling, which on a large photo shifts every high-contrast edge; painting

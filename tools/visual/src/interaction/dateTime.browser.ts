@@ -497,7 +497,7 @@ inEachEngine((_engine, harness) => {
           const c = getComputedStyle(el);
           return { border: c.borderTopColor, fill: c.backgroundColor, text: c.color };
         });
-    const GRID = "rgb(221, 221, 221)";
+    const GRID = "rgba(94, 93, 96, 0.13)";
     const WASH = "rgba(29, 155, 209, 0.2)";
     const WASH_BORDER = "rgba(29, 155, 209, 0.3)";
 

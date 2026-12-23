@@ -80,7 +80,7 @@ inEachEngine((_engine, harness) => {
         selectedDay: {
           "background-color": "rgb(18, 100, 163)",
           color: "rgb(255, 255, 255)",
-          "border-top-color": "rgb(221, 221, 221)",
+          "border-top-color": "rgba(94, 93, 96, 0.13)",
         },
         icon: "rgb(69, 68, 71)",
       },
@@ -110,7 +110,7 @@ inEachEngine((_engine, harness) => {
         selectedDay: {
           "background-color": "rgb(10, 119, 167)",
           color: "rgb(255, 255, 255)",
-          "border-top-color": "rgb(53, 55, 59)",
+          "border-top-color": "rgba(121, 124, 129, 0.3)",
         },
         icon: "rgb(185, 186, 189)",
       },
@@ -265,7 +265,7 @@ inEachEngine((_engine, harness) => {
         calendarShadow:
           "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 4px 12px 0px",
         day: "rgb(29, 28, 29)",
-        grid: "rgb(221, 221, 221)",
+        grid: "rgba(94, 93, 96, 0.13)",
         today: "rgb(18, 100, 163)",
       },
       dark: {
@@ -280,7 +280,7 @@ inEachEngine((_engine, harness) => {
         calendarShadow:
           "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 4px 12px 0px",
         day: "rgb(209, 210, 211)",
-        grid: "rgb(53, 55, 59)",
+        grid: "rgba(121, 124, 129, 0.3)",
         today: "rgb(43, 165, 206)",
       },
     } as const;

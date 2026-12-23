@@ -100,8 +100,8 @@
      (contexts/datetimepicker/actions@open). */
   line-height: 18.75px;
   color: var(--sbk-calendar-day);
-  background: var(--sbk-bg);
-  border: 1px solid var(--sbk-calendar-grid);
+  background: none;
+  border: 1px solid var(--sbk-outline-ter);
   cursor: pointer;
 }
 

@@ -285,6 +285,20 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Slack's `outline-ter`, on the photo's edge (catalog/image/title and its @dark reference).
+  describe("image outline", () => {
+    for (const [theme, color] of [
+      ["light", "rgba(94, 93, 96, 0.13)"],
+      ["dark", "rgba(121, 124, 129, 0.3)"],
+    ] as const) {
+      it(`outlines an image in Slack's ${theme} color`, async () => {
+        const page = await harness.open({ ...(await fixture("catalog/image/title")), theme });
+        const { boxShadow } = await style(page, ".sbk-image__frame");
+        expect(boxShadow).toBe(`${color} 0px 0px 0px 1px inset`);
+      });
+    }
+  });
+
   describe("image caret drawings", () => {
     // The caret after catalog/image/title's caption: pointing down while the image shows, and
     // right once the caret is pressed and the image hidden (catalog/image/title@hidden). The down
