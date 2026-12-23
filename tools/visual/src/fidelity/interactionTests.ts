@@ -1,7 +1,7 @@
 /**
- * Which facts each group of interaction tests (../interaction/interaction.browser.ts) asserts
+ * Which facts each group of interaction tests (../interaction/*.browser.ts) asserts
  * against Slack's values, by its top-level `describe` title. The generator fails when a title here
- * isn't in the test file, or the test file has a group this doesn't list, so the mapping can't
+ * isn't in the test files, or they have a group this doesn't list, so the mapping can't
  * silently drift.
  */
 import type { FactKind, StateId, Theme, Width } from "./axes";

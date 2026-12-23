@@ -1,0 +1,858 @@
+// Interaction tests, run in every engine: see helpers.ts.
+import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import type { Page } from "playwright";
+import { type Mount, settle, tabTo } from "./harness";
+import { CONTENT_SEC, CONTENT_TER, inEachEngine, option, plain, style } from "./helpers";
+
+// Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
+setDefaultTimeout(30_000);
+
+const RED = "rgb(224, 30, 90)"; // #e01e5a, Slack's invalid focus ring
+
+/** An input with a hint, and one whose hint the library writes for `dispatch_action`. */
+const hints = (theme: "light" | "dark"): Mount => ({
+  theme,
+  blocks: [
+    {
+      type: "input",
+      label: plain("Email"),
+      hint: plain("We'll only use this for receipts."),
+      element: { type: "plain_text_input", action_id: "e" },
+    },
+    {
+      type: "input",
+      label: plain("Search"),
+      dispatch_action: true,
+      element: {
+        type: "plain_text_input",
+        action_id: "q",
+        dispatch_action_config: { trigger_actions_on: ["on_enter_pressed"] },
+      },
+    },
+  ],
+});
+
+inEachEngine((_engine, harness) => {
+  describe("input hints", () => {
+    it("colours hints, the dispatch hint and its return icon with Slack's tertiary grey", async () => {
+      const page = await harness.open(hints("light"));
+      const colors = await page.$$eval(".sbk-input__hint-text, .sbk-input__hint-icon", (els) =>
+        els.map((el) => getComputedStyle(el).color),
+      );
+      expect(colors.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(colors)).toEqual(new Set([CONTENT_TER]));
+    });
+
+    it("keeps the dark theme's hint grey", async () => {
+      const page = await harness.open(hints("dark"));
+      expect((await style(page, ".sbk-input__hint-text")).color).toBe("rgb(154, 155, 158)");
+    });
+  });
+
+  // Slack's `c-label__optional_tag` follows the label after a 4px margin. On most fields that's all;
+  // a file input's label is a `legend`, with a space there too (extra/modal/optional-inputs). Where
+  // Slack has no space, ours keeps one for screen readers that takes no room.
+  describe("optional label", () => {
+    const open = async (label: string, type = "plain_text_input", dir = "ltr") => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          blocks: [
+            {
+              type: "input",
+              optional: true,
+              label: plain(label),
+              element: { type, action_id: "e" },
+            },
+          ],
+        },
+      });
+      await page.evaluate((d) => document.documentElement.setAttribute("dir", d), dir);
+      return page;
+    };
+    /**
+     * The room between the label's own words and "(optional)", whichever comes first, and the width
+     * of a space in the label's font, which depends on the platform's font hinting.
+     */
+    const measure = (page: Page) =>
+      page.locator(".sbk-input__label").evaluate((el) => {
+        const box = (node: Node, start: number, end: number) => {
+          const range = document.createRange();
+          range.setStart(node, start);
+          range.setEnd(node, end);
+          return range.getBoundingClientRect();
+        };
+        const words: Node[] = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.textContent!.trim()) words.push(node);
+        }
+        const [label, tag] = words.map((node) => {
+          const text = node.textContent!;
+          return box(node, text.length - text.trimStart().length, text.trimEnd().length);
+        }) as [DOMRect, DOMRect];
+        // Its own element, since WebKit rounds the box of a single character inside a text.
+        const space = document.createElement("span");
+        space.style.whiteSpace = "pre";
+        space.textContent = " ";
+        const gap = Math.max(tag.left - label.right, label.left - tag.right);
+        el.append(space);
+        return {
+          gap,
+          space: space.getBoundingClientRect().width,
+        };
+      });
+
+    const HEBREW = "\u05e9\u05dd \u05de\u05dc\u05d0";
+    for (const [what, label, type, dir, spaces] of [
+      ["4px after a text field's label", "Full name", "plain_text_input", "ltr", 0],
+      ["a space and 4px after a file input's label", "Attached files", "file_input", "ltr", 1],
+      ["4px from a right-to-left label", HEBREW, "plain_text_input", "rtl", 0],
+      [
+        "4px from an English label on a right-to-left page",
+        "Full name",
+        "plain_text_input",
+        "rtl",
+        0,
+      ],
+    ] as const) {
+      it(`sets the tag ${what}`, async () => {
+        const { gap, space } = await measure(await open(label, type, dir));
+        const margin = gap - spaces * space;
+        // Within a tenth of a pixel, compare Slack's margin with itself; otherwise show both.
+        expect(Math.abs(margin - 4) < 0.1 ? 4 : margin).toBe(4);
+      });
+    }
+
+    it("names the field with the words apart", async () => {
+      const page = await open("External");
+      expect(
+        await page.getByRole("textbox", { name: "External (optional)", exact: true }).count(),
+      ).toBe(1);
+    });
+  });
+
+  // Measured in the references captured in Block Kit Builder on 13 December 2026.
+  describe("input field metrics", () => {
+    const metrics = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const s = getComputedStyle(el);
+          return {
+            height: el.getBoundingClientRect().height,
+            padding: s.padding,
+            lineHeight: s.lineHeight,
+          };
+        });
+    const field = (element: Record<string, unknown>, hint?: string): Mount => ({
+      blocks: [
+        {
+          type: "input",
+          label: plain("Label"),
+          ...(hint ? { hint: plain(hint) } : {}),
+          element: { action_id: "f", ...element },
+        },
+      ],
+    });
+
+    // `catalog/input/plain-text-input`: Slack's small `c-input_text` pads 8px on every side.
+    it("pads a plain text input 8px on every side", async () => {
+      const page = await harness.open(field({ type: "plain_text_input" }));
+      expect(await metrics(page, ".sbk-text-input")).toEqual({
+        height: 28,
+        padding: "8px",
+        lineHeight: "18px",
+      });
+    });
+
+    // `catalog/input/datepicker`: 8px above and below the date, 28px beside it for the icons.
+    it("pads a date picker's field 8px above and below the date", async () => {
+      const page = await harness.open(field({ type: "datepicker", initial_date: "1990-04-28" }));
+      expect((await metrics(page, ".sbk-datepicker__input")).padding).toBe("8px 28px");
+    });
+
+    // `extra/input/text-inputs`: a hint is one 22.5px line, like the label above the field.
+    it("sets a hint on a 22.5px line", async () => {
+      const page = await harness.open(field({ type: "plain_text_input" }, "A hint"));
+      const hint = await metrics(page, ".sbk-input__hint");
+      expect({ height: hint.height, lineHeight: hint.lineHeight }).toEqual({
+        height: 22.5,
+        lineHeight: "22.5px",
+      });
+    });
+
+    // `extra/modal/dispatch-rich-text`: Slack's `c-button--medium` keeps the font's own line height.
+    it("keeps the modal footer buttons on the font's own line height", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Title"),
+          submit: plain("Submit"),
+          close: plain("Cancel"),
+          blocks: [{ type: "section", text: plain("Body") }],
+        },
+      });
+      const buttons = await page.$$eval(".sbk-modal__button", (els) =>
+        els.map((el) => getComputedStyle(el).lineHeight),
+      );
+      expect(buttons).toEqual(["normal", "normal"]);
+    });
+  });
+
+  describe("invalid inputs", () => {
+    const invalid: Mount = {
+      errors: { text: "Required", select: "Required", date: "Required", time: "Required" },
+      blocks: [
+        {
+          type: "input",
+          block_id: "text",
+          label: plain("Name"),
+          element: { type: "plain_text_input", action_id: "a" },
+        },
+        {
+          type: "input",
+          block_id: "select",
+          label: plain("Team"),
+          element: {
+            type: "static_select",
+            action_id: "a",
+            options: [option("Alpha"), option("Bravo")],
+          },
+        },
+        {
+          type: "input",
+          block_id: "date",
+          label: plain("Due"),
+          element: { type: "datepicker", action_id: "a" },
+        },
+        {
+          type: "input",
+          block_id: "time",
+          label: plain("At"),
+          element: { type: "timepicker", action_id: "a" },
+        },
+      ],
+    };
+
+    // Text fields show the ring on any focus; buttons only for keyboard focus, as Slack does. The
+    // time picker's field is an input inside its box, so the box draws the ring.
+    for (const [name, focused, ringed] of [
+      ["text input", ".sbk-text-input", ".sbk-text-input"],
+      ["select", ".sbk-select__input", ".sbk-select__control"],
+      ["date picker", ".sbk-datepicker__input", ".sbk-datepicker__input"],
+      ["time picker", ".sbk-timepicker__input", ".sbk-timepicker__control"],
+    ] as const) {
+      it(`${name}: shows a red focus ring`, async () => {
+        const page = await harness.open(invalid);
+        await tabTo(page, focused);
+        await settle(page);
+        expect((await style(page, ringed)).boxShadow.startsWith(`${RED} 0px 0px 0px 1px`)).toBe(
+          true,
+        );
+      });
+    }
+
+    // Measured in Block Kit Builder's dark theme: the error ring stays #e01e5a, while the focus ring
+    // turns #2ba5ce.
+    it("keeps Slack's #e01e5a error ring in dark mode", async () => {
+      const page = await harness.open({ ...invalid, theme: "dark" });
+      await tabTo(page, ".sbk-text-input");
+      await settle(page);
+      expect(
+        (await style(page, ".sbk-text-input")).boxShadow.startsWith(`${RED} 0px 0px 0px 1px`),
+      ).toBe(true);
+    });
+  });
+
+  // Slack counts the characters left inside the field while typing, below zero and red past
+  // max_length, with the red ring; and puts a hint and the dispatch hint on one line.
+  describe("text input limits", () => {
+    const limited = (multiline = false): Mount => ({
+      blocks: [
+        {
+          type: "input",
+          label: plain("Title"),
+          element: { type: "plain_text_input", action_id: "t", max_length: 5, multiline },
+        },
+      ],
+    });
+    const FIELD = ".sbk-text-input";
+    const COUNT = ".sbk-text-input__count";
+
+    /** The count's box relative to the field's, its colour and padding, and the field's room for it. */
+    const count = (page: Page) =>
+      page.evaluate(
+        ([fieldSel, countSel]) => {
+          const fieldEl = document.querySelector(fieldSel)!;
+          const field = fieldEl.getBoundingClientRect();
+          const el = document.querySelector(countSel)!;
+          const box = el.getBoundingClientRect();
+          const c = getComputedStyle(el);
+          return {
+            text: el.textContent,
+            color: c.color,
+            font: `${c.fontSize}/${c.lineHeight}`,
+            padding: c.padding,
+            right: Math.round(field.right - box.right) || 0,
+            top: Math.round(box.top - field.top) || 0,
+            room: Math.abs(parseFloat(getComputedStyle(fieldEl).paddingRight) - box.width) < 1,
+          };
+        },
+        [FIELD, COUNT] as const,
+      );
+
+    // Measured in Block Kit Builder: `c-input_character_count__characters-remaining` sits at the
+    // field's top-right corner with 8px 12px padding, 13px/18px in content-sec, and the field's
+    // right padding grows to the count's width.
+    it("counts the characters left at the field's top right, in Slack's grey", async () => {
+      const page = await harness.open(limited());
+      await page.click(FIELD);
+      await page.keyboard.type("abc");
+      expect(await count(page)).toEqual({
+        text: "2",
+        color: CONTENT_SEC,
+        font: "13px/18px",
+        padding: "8px 12px",
+        right: 0,
+        top: 0,
+        room: true,
+      });
+    });
+
+    it("counts below zero in red past the limit, with the red ring", async () => {
+      const page = await harness.open(limited());
+      await page.click(FIELD);
+      await page.keyboard.type("abcdefg");
+      await settle(page);
+      const c = await count(page);
+      expect([c.text, c.color, c.room]).toEqual(["-2", RED, true]);
+      expect((await style(page, FIELD)).boxShadow.startsWith(`${RED} 0px 0px 0px 1px`)).toBe(true);
+      // Typing isn't cut off at the limit.
+      expect(await page.locator(FIELD).inputValue()).toBe("abcdefg");
+    });
+
+    // In Slack's dark theme the count is #b9babd, and past the limit it keeps the light theme's
+    // #e01e5a rather than the dark danger red.
+    it("keeps Slack's count colours in dark mode", async () => {
+      const page = await harness.open({ ...limited(), theme: "dark" });
+      await page.click(FIELD);
+      await page.keyboard.type("abc");
+      const under = (await count(page)).color;
+      await page.keyboard.type("defg");
+      expect([under, (await count(page)).color]).toEqual(["rgb(185, 186, 189)", RED]);
+    });
+
+    // Slack describes the field with a hidden "N characters remaining", not a bare number.
+    it("describes the field with the characters remaining", async () => {
+      const page = await harness.open(limited());
+      await page.click(FIELD);
+      await page.keyboard.type("abcdefg");
+      const described = await page.locator(FIELD).evaluate((el) =>
+        (el.getAttribute("aria-describedby") ?? "")
+          .split(" ")
+          .map((id) => document.getElementById(id)?.textContent ?? "")
+          .join(" | "),
+      );
+      expect(described).toContain("-2 characters remaining");
+    });
+
+    it("keeps focus in the field when the count first appears", async () => {
+      const page = await harness.open(limited());
+      await page.click(FIELD);
+      await page.keyboard.type("ab");
+      expect(await page.evaluate(() => document.activeElement?.className)).toContain(
+        "sbk-text-input",
+      );
+    });
+
+    it("counts at the top right of a multiline field too, as in Slack", async () => {
+      const page = await harness.open(limited(true));
+      await page.click(FIELD);
+      await page.keyboard.type("abc");
+      const c = await count(page);
+      expect([c.right, c.top, c.room]).toEqual([0, 0, true]);
+    });
+
+    // extra/fidelity/plain-text-input/long-content: an untouched 380-character value under a
+    // max_length of 400 shows no count, yet Slack's 15px textarea keeps 41.4px of right padding,
+    // 12px either side of "20" in the field's own font, so "further" wraps onto line 4 at 320px.
+    it("keeps the hidden count's room in an untouched field, measured in the field's font", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Notes"),
+            element: {
+              type: "plain_text_input",
+              action_id: "n",
+              multiline: true,
+              max_length: 400,
+              initial_value: "a".repeat(380),
+            },
+          },
+        ],
+      });
+      const padding = await page.$eval(FIELD, (el) =>
+        parseFloat(getComputedStyle(el).paddingRight),
+      );
+      expect(await page.locator(COUNT).count()).toBe(0);
+      // 41.4px where glyphs keep their fractional advances (macOS, and compare.ts on Linux); Linux
+      // Chromium's default hinting rounds "20" up to 18px, so within a pixel of it, past the 40px
+      // fallback.
+      expect(padding).toBeGreaterThan(40.5);
+      expect(Math.abs(padding - 41.4)).toBeLessThan(1);
+    });
+
+    it("puts the hint and \"Press 'enter' to submit\" on one line", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Search"),
+            dispatch_action: true,
+            hint: plain("A hint"),
+            element: { type: "plain_text_input", action_id: "q" },
+          },
+        ],
+      });
+      const tops = await page.$$eval(".sbk-input__hint-text", (els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().top)),
+      );
+      expect(tops.length).toBe(2);
+      expect(tops[0]).toBe(tops[1]);
+    });
+  });
+
+  // iOS Safari zooms the page on a quick second tap unless the control opts out with
+  // `touch-action: manipulation`, which keeps pinch zoom. Every control a second tap can mean
+  // something on (a stepper, an option, a toggle) opts out, in the blocks and in the layers
+  // portalled to <body>; text fields keep double-tap to select a word.
+  describe("double-tap zoom", () => {
+    const controls: Mount = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            { type: "button", action_id: "b", text: plain("Go") },
+            { type: "overflow", action_id: "o", options: [option("Edit"), option("Share")] },
+            { type: "datepicker", action_id: "d", initial_date: "1990-04-28" },
+            { type: "checkboxes", action_id: "c", options: [option("Alpha")] },
+            { type: "radio_buttons", action_id: "r", options: [option("Bravo")] },
+          ],
+        },
+        {
+          type: "input",
+          label: plain("Note"),
+          element: { type: "plain_text_input", action_id: "t" },
+        },
+      ],
+    };
+    const touchAction = (page: Page, selectors: string[]) =>
+      page.evaluate(
+        (list) =>
+          Object.fromEntries(
+            list.map((s) => [s, getComputedStyle(document.querySelector(s)!).touchAction]),
+          ),
+        selectors,
+      );
+    const manipulation = (selectors: string[]) =>
+      Object.fromEntries(selectors.map((s) => [s, "manipulation"]));
+
+    it("opts buttons, toggles and their labels out", async () => {
+      const page = await harness.open(controls);
+      const selectors = [
+        ".sbk-button",
+        ".sbk-overflow__button",
+        ".sbk-checkboxes__option",
+        ".sbk-checkboxes__input",
+        ".sbk-radio-buttons__option",
+        ".sbk-radio-buttons__input",
+      ];
+      expect(await touchAction(page, selectors)).toEqual(manipulation(selectors));
+    });
+
+    it("opts a popover's options and the calendar's steppers and days out", async () => {
+      const page = await harness.open(controls);
+      await page.click(".sbk-overflow__button");
+      expect(await touchAction(page, [".sbk-overflow__option"])).toEqual(
+        manipulation([".sbk-overflow__option"]),
+      );
+      await page.keyboard.press("Escape");
+      await page.click(".sbk-datepicker__input");
+      const calendar = [
+        ".sbk-calendar__nav",
+        ".sbk-calendar__cell:not(.sbk-calendar__cell--empty)",
+      ];
+      expect(await touchAction(page, calendar)).toEqual(manipulation(calendar));
+    });
+
+    it("opts a modal's and a confirm dialog's buttons out", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "button",
+                action_id: "open",
+                text: plain("Open"),
+                confirm: {
+                  title: plain("Sure?"),
+                  text: plain("Really."),
+                  confirm: plain("Yes"),
+                  deny: plain("No"),
+                },
+              },
+            ],
+          },
+        ],
+        opens: { type: "modal", title: plain("New entry"), submit: plain("Save"), blocks: [] },
+      });
+      await page.click(".sbk-button");
+      await page.waitForSelector(".sbk-confirm");
+      expect(await touchAction(page, [".sbk-confirm__button"])).toEqual(
+        manipulation([".sbk-confirm__button"]),
+      );
+      await page.click(".sbk-confirm__button--primary, .sbk-confirm__button:last-child");
+      await page.waitForSelector(".sbk-modal-layer .sbk-modal");
+      const modal = [".sbk-modal__close", ".sbk-modal__button"];
+      expect(await touchAction(page, modal)).toEqual(manipulation(modal));
+    });
+
+    it("leaves text fields alone, where a double tap selects a word", async () => {
+      const page = await harness.open(controls);
+      expect(await touchAction(page, [".sbk-text-input"])).toEqual({ ".sbk-text-input": "auto" });
+    });
+  });
+
+  // iOS Safari zooms the page in when a field whose text is smaller than 16px takes focus. Slack's
+  // fields are 13px (15px for multiline and rich text), so on a touch-only screen every text field
+  // takes 16px text in the same box; a desktop keeps Slack's sizes.
+  describe("field text on touch screens", () => {
+    const field = (element: object) => ({ type: "input", label: plain("Field"), element });
+    const fields: Mount = {
+      blocks: [
+        field({ type: "plain_text_input", action_id: "text" }),
+        field({ type: "plain_text_input", action_id: "long", multiline: true }),
+        field({ type: "number_input", action_id: "number", is_decimal_allowed: false }),
+        field({ type: "email_text_input", action_id: "email" }),
+        field({ type: "url_text_input", action_id: "url" }),
+        field({ type: "rich_text_input", action_id: "rich" }),
+        field({ type: "datepicker", action_id: "date" }),
+        field({ type: "timepicker", action_id: "time" }),
+        field({ type: "static_select", action_id: "one", options: [option("Alpha")] }),
+        field({ type: "multi_static_select", action_id: "many", options: [option("Alpha")] }),
+        field({ type: "datetimepicker", action_id: "when" }),
+        field({ type: "plain_text_input", action_id: "short", max_length: 20 }),
+      ],
+    };
+    const FIELDS =
+      "input:not([type=checkbox], [type=radio], [type=file]), textarea, [contenteditable=true]";
+
+    /** Each text field's font size and the height of the box it shows in (a select's or time
+     * picker's frame, or the field itself), in document order. */
+    const measure = (page: Page) =>
+      page.evaluate(
+        (selector) =>
+          [...document.querySelectorAll<HTMLElement>(selector)].map((el) => ({
+            field: `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`,
+            size: getComputedStyle(el).fontSize,
+            height: Math.round(
+              (
+                el.closest(".sbk-select__control, .sbk-timepicker__control") ?? el
+              ).getBoundingClientRect().height,
+            ),
+          })),
+        FIELDS,
+      );
+
+    it("gives every text field 16px text on a touch screen, in the same box", async () => {
+      const desktop = await measure(await harness.open(fields));
+      const touch = await measure(await harness.open(fields, { touch: true }));
+      expect(touch.map((f) => f.size)).toEqual(desktop.map(() => "16px"));
+      expect(touch.map((f) => [f.field, f.height])).toEqual(
+        desktop.map((f) => [f.field, f.height]),
+      );
+    });
+
+    it("keeps Slack's 13px field text, and 15px for multiline and rich text, on a desktop", async () => {
+      const desktop = await measure(await harness.open(fields));
+      expect(new Set(desktop.map((f) => f.size))).toEqual(new Set(["13px", "15px"]));
+      expect(desktop.length).toBeGreaterThanOrEqual(11);
+    });
+
+    it("gives a field in an open popover 16px text too", async () => {
+      const page = await harness.open(
+        {
+          blocks: [
+            {
+              type: "section",
+              text: plain("Pick"),
+              accessory: {
+                type: "multi_static_select",
+                action_id: "m",
+                options: [option("Alpha")],
+              },
+            },
+          ],
+        },
+        { touch: true },
+      );
+      await page.tap(".sbk-section__accessory .sbk-select__control");
+      await settle(page);
+      const sizes = await measure(page);
+      expect(sizes.length).toBeGreaterThan(0);
+      expect(new Set(sizes.map((f) => f.size))).toEqual(new Set(["16px"]));
+    });
+  });
+
+  describe("field placeholders", () => {
+    const inModal = (element: object): Mount => ({
+      view: {
+        type: "modal",
+        title: plain("Fields"),
+        submit: plain("Submit"),
+        blocks: [{ type: "input", label: plain("Label"), element }],
+      },
+    });
+    const inMessage = (...elements: object[]): Mount => ({
+      blocks: [{ type: "actions", elements }],
+    });
+
+    // Every placeholder colour the Builder references record (`[data-ref]::placeholder`, e.g.
+    // `catalog/actions/all-selects@pick`, `extra/fidelity/number-input/long-content`) is Slack's
+    // `content-ter`: #5e5d60 in light and #9a9b9e in dark.
+    const FIELDS: { what: string; mount: Mount; selector: string }[] = [
+      {
+        what: "a users select",
+        mount: inMessage({ type: "users_select", action_id: "u", placeholder: plain("Pick") }),
+        selector: ".sbk-select__input",
+      },
+      {
+        what: "a static select",
+        mount: inMessage({
+          type: "static_select",
+          action_id: "s",
+          options: [option("Alpha")],
+        }),
+        selector: ".sbk-select__input",
+      },
+      {
+        what: "a text input",
+        mount: inModal({ type: "url_text_input", action_id: "url" }),
+        selector: ".sbk-text-input",
+      },
+      {
+        what: "a time picker",
+        mount: inMessage({ type: "timepicker", action_id: "t" }),
+        selector: ".sbk-timepicker__input",
+      },
+      {
+        what: "a date picker",
+        mount: inMessage({ type: "datepicker", action_id: "d" }),
+        selector: ".sbk-datepicker__input",
+      },
+    ];
+    for (const [theme, expected] of [
+      ["light", CONTENT_TER],
+      ["dark", "rgb(154, 155, 158)"],
+    ] as const) {
+      for (const f of FIELDS) {
+        it(`paints ${f.what}'s placeholder in Slack's content-ter in ${theme}`, async () => {
+          const page = await harness.open({ ...f.mount, theme });
+          const color = await page
+            .locator(f.selector)
+            .first()
+            .evaluate((el) => getComputedStyle(el, "::placeholder").color);
+          expect(color).toBe(expected);
+        });
+      }
+    }
+
+    // Block Kit Builder: an email or URL input's text starts 28px in, after its icon, in a modal
+    // as in a message (`contexts/url_text_input/modal-input`, `contexts/email_text_input/modal-input`).
+    for (const type of ["url_text_input", "email_text_input"]) {
+      it(`starts a ${type}'s text 28px in, after its icon, in a modal`, async () => {
+        const page = await harness.open(inModal({ type, action_id: "f" }));
+        const padding = await page
+          .locator(".sbk-text-input")
+          .evaluate((el) => getComputedStyle(el).paddingLeft);
+        expect(padding).toBe("28px");
+      });
+    }
+
+    // Slack centers its envelope and link icons in a 24px box 4px into the field: 13px in a
+    // message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px one
+    // (`contexts/email_text_input/modal-input`). Ours sits 1px and 0.5px lower than Slack's glyph
+    // box, where a snapped SVG paints the pixel rows Slack's glyph does. `INK` is the left, top,
+    // right and bottom of the drawing's shapes relative to the field, as tuned against Slack's
+    // pixels, so a shape that moves, shrinks, turns or flips inside the box fails too.
+    const ICONS = {
+      "a message": { mount: inMessage, box: [9.5, 8.5, 13, 13] },
+      "a modal": { mount: inModal, box: [8.5, 11, 15, 15] },
+    } as const;
+    const INK = {
+      "a message": {
+        email_text_input: [10.17, 9.98, 20.92, 18.32],
+        url_text_input: [10.2, 8.81, 20.9, 19.5],
+      },
+      "a modal": {
+        email_text_input: [9.28, 12.71, 21.68, 22.33],
+        url_text_input: [9.31, 11.35, 21.65, 23.69],
+      },
+    } as const;
+    for (const where of ["a message", "a modal"] as const) {
+      const { mount, box } = ICONS[where];
+      for (const type of ["email_text_input", "url_text_input"] as const) {
+        it(`places a ${type}'s icon where Slack puts it, in ${where}`, async () => {
+          const page = await harness.open(mount({ type, action_id: "f" }));
+          const icon = await page.evaluate(() => {
+            const field = document.querySelector(".sbk-text-input")!.getBoundingClientRect();
+            const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+            const r = svg.getBoundingClientRect();
+            // Each shape's outline (without its stroke, which engines measure differently) taken
+            // through its transforms to the screen.
+            const corners = [...svg.querySelectorAll<SVGGraphicsElement>("rect, path")].flatMap(
+              (shape) => {
+                const b = shape.getBBox();
+                const m = shape.getScreenCTM()!;
+                return [
+                  [b.x, b.y],
+                  [b.x + b.width, b.y],
+                  [b.x, b.y + b.height],
+                  [b.x + b.width, b.y + b.height],
+                ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+              },
+            );
+            const xs = corners.map((p) => p.x - field.x);
+            const ys = corners.map((p) => p.y - field.y);
+            return {
+              box: [r.x - field.x, r.y - field.y, r.width, r.height],
+              ink: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+            };
+          });
+          expect(icon.box).toEqual([...box]);
+          icon.ink.forEach((v, i) => expect(Math.abs(v - INK[where][type][i]!)).toBeLessThan(0.01));
+        });
+      }
+    }
+
+    // The parts' strokes, corners and color, which the extents above don't see: the envelope's
+    // frame and flap, and the link's two loops, in Slack's secondary content color.
+    it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
+      const parts = async (type: string) => {
+        const page = await harness.open(inModal({ type, action_id: "f" }));
+        return page.evaluate(() => {
+          const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+          return {
+            color: getComputedStyle(svg).color,
+            shapes: [...svg.querySelectorAll<SVGGraphicsElement>("rect, path")].map((shape) => [
+              shape.tagName,
+              getComputedStyle(shape).strokeWidth,
+              shape instanceof SVGRectElement
+                ? Math.round(shape.rx.baseVal.value * 1000) / 1000
+                : null,
+            ]),
+          };
+        });
+      };
+      expect(await parts("email_text_input")).toEqual({
+        color: "rgb(69, 68, 71)",
+        shapes: [
+          ["rect", "1.1px", 1.95],
+          ["path", "1.065px", null],
+        ],
+      });
+      expect(await parts("url_text_input")).toEqual({
+        color: "rgb(69, 68, 71)",
+        shapes: [
+          ["rect", "1px", 2],
+          ["rect", "1px", 2],
+        ],
+      });
+    });
+
+    /** The red channel of each screenshot pixel `[x, y]` of the field's icon. */
+    const iconPixels = async (page: Page, points: [number, number][]) => {
+      const { PNG } = await import("pngjs");
+      const png = PNG.sync.read(await page.locator(".sbk-text-input__icon").screenshot());
+      return points.map(([x, y]) => png.data[(y * png.width + x) * 4]!);
+    };
+
+    // The icons are outlines: their strokes paint and the space they enclose shows the field. At
+    // 15px on a modal the icon's screenshot is 16px square and starts a pixel above and left of
+    // its drawing.
+    it("paints the envelope's frame and flap and leaves the rest of it clear, in a modal", async () => {
+      const page = await harness.open(inModal({ type: "email_text_input", action_id: "f" }));
+      // The frame's left side and the flap's point, then inside the frame above and below the flap.
+      const [frame, flap, above, below] = await iconPixels(page, [
+        [1, 6],
+        [7, 8],
+        [3, 9],
+        [7, 10],
+      ]);
+      expect([frame, flap].every((c) => c! < 130)).toBe(true);
+      expect([above, below].every((c) => c! > 250)).toBe(true);
+    });
+
+    it("paints the link's two loops and leaves their middles clear, in a modal", async () => {
+      const page = await harness.open(inModal({ type: "url_text_input", action_id: "f" }));
+      // Each loop's outer edge and where they cross, then the middle of each loop.
+      const [upper, lower, crossing, upperHole, lowerHole] = await iconPixels(page, [
+        [13, 4],
+        [2, 10],
+        [7, 8],
+        [10, 4],
+        [4, 10],
+      ]);
+      expect([upper, lower, crossing].every((c) => c! < 130)).toBe(true);
+      expect([upperHole, lowerHole].every((c) => c! > 250)).toBe(true);
+    });
+
+    /** How far in from the control's outer right edge the select's text has to stop. */
+    const textInset = (page: Page) =>
+      page.evaluate(() => {
+        const control = document.querySelector(".sbk-select__control")!.getBoundingClientRect();
+        const input = document.querySelector<HTMLInputElement>(".sbk-select__input")!;
+        const contentRight =
+          input.getBoundingClientRect().right - parseFloat(getComputedStyle(input).paddingRight);
+        return Math.round(control.right - contentRight);
+      });
+    const conversations = inMessage({
+      type: "conversations_select",
+      action_id: "c",
+      placeholder: plain("Select private conversation"),
+    });
+
+    // Slack's select field is the whole box, with the chevron laid over its right edge, so a long
+    // placeholder runs under the chevron to the field's 8px padding (`catalog/actions/
+    // filtered-conversations-select`: "Select private conversation" fits on one 154px line).
+    it("lets a select's placeholder run under the chevron, as Slack's field does", async () => {
+      const page = await harness.open(conversations);
+      // The text ends at the field's 8px padding, past its 1px border.
+      expect(await textInset(page)).toBe(9);
+    });
+
+    // extra/fidelity/static-select/long-content@open: focused, Slack's small field pads its input
+    // 28px on the right instead of 8px, so the placeholder or query ends before the chevron.
+    it("stops a focused select's text before the chevron, as Slack's field does", async () => {
+      const page = await harness.open(conversations);
+      await page.focus(".sbk-select__input");
+      expect(await textInset(page)).toBe(29);
+    });
+
+    // contexts/static_select/modal-input@open: Slack's medium field pads its input 32px in every
+    // state, so its text stops 33px in (past the 1px border), focused or not, before the chevron.
+    it("stops a medium select's text 33px in, focused or not, as Slack's does", async () => {
+      const page = await harness.open(
+        inModal({ type: "static_select", action_id: "s", options: [option("Alpha")] }),
+      );
+      const rest = await textInset(page);
+      await page.focus(".sbk-select__input");
+      expect([rest, await textInset(page)]).toEqual([33, 33]);
+    });
+  });
+});

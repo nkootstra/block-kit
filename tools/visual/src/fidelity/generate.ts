@@ -71,7 +71,7 @@ export function caseLabels(source: string): Set<string> {
   return new Set([...source.matchAll(/case "([a-z_]+)":/g)].map((m) => m[1]!));
 }
 
-/** Checks the interaction-test mapping against the test file's top-level groups. */
+/** Checks the interaction-test mapping against the test files' top-level groups. */
 export function checkMapping(titles: string[]): string[] {
   const mapped = new Set([...Object.keys(INTERACTION_TESTS), ...OUTSIDE_AXES]);
   const present = new Set(titles);
@@ -79,6 +79,13 @@ export function checkMapping(titles: string[]): string[] {
     ...titles.filter((t) => !mapped.has(t)).map((t) => `unmapped interaction test group "${t}"`),
     ...[...mapped].filter((t) => !present.has(t)).map((t) => `no interaction test group "${t}"`),
   ];
+}
+
+/** The source of every interaction test file, one after another. */
+export async function readInteractionTests(): Promise<string> {
+  const dir = join(import.meta.dir, "../interaction");
+  const files = [...new Glob("*.browser.ts").scanSync(dir)].toSorted();
+  return (await Promise.all(files.map((file) => Bun.file(join(dir, file)).text()))).join("\n");
 }
 
 /** The path given as `--discovery <path>` or `--discovery=<path>`. */
@@ -112,7 +119,7 @@ async function readSources(stylesheet?: string): Promise<Sources> {
     read("blocks/index.ts"),
     read("elements/index.ts"),
     read("blocks/RichText.tsx"),
-    Bun.file(join(import.meta.dir, "../interaction/interaction.browser.ts")).text(),
+    readInteractionTests(),
   ]);
   const problems = checkMapping(describeTitles(tests));
   if (problems.length > 0) throw new Error(problems.join("\n"));

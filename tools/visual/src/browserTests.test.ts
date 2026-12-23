@@ -21,4 +21,19 @@ describe("browser tests", () => {
     }
     expect(found).toEqual([]);
   });
+
+  // The scripts name files by pattern, so a new one runs without being listed. One in a folder no
+  // pattern reaches would never run, and nothing else would say so.
+  it.each([
+    ["test:browser", "**/*.browser.ts"],
+    ["test:interaction", "interaction/**/*.browser.ts"],
+  ])("all run with %s", async (script, files) => {
+    const root = join(import.meta.dir, "..");
+    const { scripts } = await Bun.file(join(root, "package.json")).json();
+    const patterns = scripts[script].split(" ").filter((arg: string) => arg.startsWith("./src/"));
+    const run = patterns.flatMap((p: string) => [...new Bun.Glob(p.slice(2)).scanSync(root)]);
+    const all = [...new Bun.Glob(`src/${files}`).scanSync(root)];
+    expect(all.length).toBeGreaterThan(0);
+    expect(run.toSorted()).toEqual(all.toSorted());
+  });
 });

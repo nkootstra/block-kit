@@ -1,0 +1,1044 @@
+// Interaction tests, run in every engine: see helpers.ts.
+import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import type { Page } from "playwright";
+import { type Mount, settle, tabTo } from "./harness";
+import { BLUE, CONTENT_SEC, fixture, inEachEngine, option, plain, style, TEXT } from "./helpers";
+
+// Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
+setDefaultTimeout(30_000);
+
+const SURFACE_SEC = "rgb(248, 248, 248)"; // #f8f8f8
+
+inEachEngine((_engine, harness) => {
+  describe("select and time picker triggers", () => {
+    const triggers: Mount = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "static_select",
+              action_id: "s",
+              placeholder: plain("Pick one"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+            { type: "timepicker", action_id: "t", placeholder: plain("Pick a time") },
+          ],
+        },
+      ],
+    };
+
+    for (const [name, control, chevron, menu] of [
+      ["select", ".sbk-select__control", ".sbk-select__chevron", ".sbk-select__menu"],
+      [
+        "time picker",
+        ".sbk-timepicker__control",
+        ".sbk-timepicker__chevron",
+        ".sbk-timepicker__menu",
+      ],
+    ] as const) {
+      it(`${name}: fills grey while pressed`, async () => {
+        const page = await harness.open(triggers);
+        await page.hover(control);
+        await page.mouse.down();
+        await settle(page);
+        const fill = (await style(page, control)).backgroundColor;
+        await page.mouse.up();
+        expect(fill).toBe(SURFACE_SEC);
+      });
+
+      // Every `c-select_input` in the references draws its chevron in the text color, with or without
+      // the pointer over it (catalog/actions/all-selects, @dark).
+      for (const [theme, color] of [
+        ["light", TEXT],
+        ["dark", "rgb(248, 248, 248)"],
+      ] as const) {
+        it(`${name}: draws the chevron in the text color in ${theme}`, async () => {
+          const page = await harness.open({ ...triggers, theme });
+          expect((await style(page, `${control} ${chevron}`)).color).toBe(color);
+        });
+      }
+
+      it(`${name}: opens a grey menu`, async () => {
+        const page = await harness.open(triggers);
+        await page.click(control);
+        await settle(page);
+        expect((await style(page, menu)).backgroundColor).toBe(SURFACE_SEC);
+      });
+
+      // Slack's dark `base-sec` equals its `base-pry`, #1a1d21 (measured in Block Kit Builder).
+      it(`${name}: opens a menu on the page colour in the dark theme`, async () => {
+        const page = await harness.open({ ...triggers, theme: "dark" });
+        await page.click(control);
+        await settle(page);
+        expect((await style(page, menu)).backgroundColor).toBe("rgb(26, 29, 33)");
+      });
+    }
+
+    // Slack wraps a multi-select's placeholder across the field, and the field's padding edge clips
+    // it, so the first line shows whole and ends on a word and the top of the second reaches into
+    // the bottom padding. Its `placeholder__` sits 6px inside the border and 12px in from each side
+    // (extra/fidelity/multi-static-select/long-content, multi-users-select/long-content).
+    for (const type of ["multi_static_select", "multi_users_select"]) {
+      it(`${type}: shows a long placeholder's first line whole, where Slack puts it`, async () => {
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "input",
+              label: plain("Colours"),
+              element: {
+                type,
+                action_id: "m",
+                placeholder: plain(
+                  "This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone",
+                ),
+                ...(type === "multi_static_select" ? { options: [option("Alpha")] } : {}),
+              },
+            },
+          ],
+        });
+        const got = await page.locator(".sbk-select__placeholder").evaluate((el) => {
+          const s = getComputedStyle(el);
+          const line = parseFloat(s.lineHeight);
+          const box = el.getBoundingClientRect();
+          const control = el.closest(".sbk-select__control")!;
+          const field = control.getBoundingClientRect();
+          // The field clips at its padding edge, inside its 1px border.
+          const clipBottom = field.bottom - 1;
+          return {
+            textOverflow: s.textOverflow,
+            fieldClips: getComputedStyle(control).overflow,
+            wholeLines: Math.floor((clipBottom - box.top) / line),
+            secondLineCut: box.top + line < clipBottom && box.top + 2 * line > clipBottom,
+            wraps: box.height > line,
+            top: box.top - field.top,
+            left: box.left - field.left,
+            right: field.right - box.right,
+          };
+        });
+        expect(got).toEqual({
+          textOverflow: "clip",
+          fieldClips: "hidden",
+          wholeLines: 1,
+          secondLineCut: true,
+          wraps: true,
+          top: 7,
+          left: 13,
+          right: 1,
+        });
+      });
+    }
+  });
+
+  describe("multi-select section accessory", () => {
+    // `catalog/section/multi-conversations-select@focus-field-1`, captured 14 December 2026: the
+    // keyboard-focused button keeps its 4px corners under the ring, its border transparent (8px
+    // until December 2026, as Slack's other buttons).
+    it("keeps the focused button's 4px corners, as Slack's outline buttons now do", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_conversations_select",
+              action_id: "m",
+              placeholder: plain("Select conversations"),
+            },
+          },
+        ],
+      });
+      const control = ".sbk-section__accessory .sbk-select__control";
+      await tabTo(page, control);
+      await settle(page);
+      const focused = await page.$eval(control, (el) => {
+        const s = getComputedStyle(el);
+        return [s.borderTopLeftRadius, s.borderTopColor];
+      });
+      expect(focused).toEqual(["4px", "rgba(0, 0, 0, 0)"]);
+    });
+
+    // Captured in Block Kit Builder (`catalog/section/multi-static-select@dialog`): a 520 x 208
+    // dialog with a 68px header, the field 14px below it (468 x 36, 8px corners), and a 76px
+    // footer of 36px modal buttons.
+    it("lays the selection dialog out at Slack's 520 x 208", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_static_select",
+              action_id: "m",
+              placeholder: plain("Select options"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await settle(page);
+      const geometry = await page.evaluate(() => {
+        const dialog = document.querySelector(".sbk-select-dialog")!.getBoundingClientRect();
+        const rel = (selector: string) => {
+          const r = document.querySelector(selector)!.getBoundingClientRect();
+          return [r.x - dialog.x, r.y - dialog.y, r.width, r.height].map(Math.round);
+        };
+        const buttons = [...document.querySelectorAll(".sbk-select-dialog__footer button")].map(
+          (b) => {
+            const r = b.getBoundingClientRect();
+            const c = getComputedStyle(b);
+            // The label's width depends on the font, so check Slack's 80px minimum instead.
+            return [c.minWidth, Math.round(r.height), c.fontSize, c.borderTopLeftRadius];
+          },
+        );
+        return {
+          dialog: [Math.round(dialog.width), Math.round(dialog.height)],
+          header: rel(".sbk-select-dialog__header"),
+          close: rel(".sbk-select-dialog__close"),
+          field: rel(".sbk-select-dialog__field"),
+          fieldRadius: getComputedStyle(document.querySelector(".sbk-select-dialog__field")!)
+            .borderTopLeftRadius,
+          buttons,
+        };
+      });
+      expect(geometry).toEqual({
+        dialog: [520, 208],
+        header: [0, 0, 520, 68],
+        close: [468, 16, 36, 36],
+        field: [24, 82, 468, 36],
+        fieldRadius: "8px",
+        buttons: [
+          ["80px", 36, "15px", "8px"],
+          ["80px", 36, "15px", "8px"],
+        ],
+      });
+    });
+
+    // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
+    // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
+    // the row's right, and a click pick drops it (`accessory@open-pick-option-1`).
+    it("opens the dialog's list on a grey first row with the Enter key at its end", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_static_select",
+              action_id: "m",
+              placeholder: plain("Select options"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.click(".sbk-select-dialog__input");
+      await settle(page);
+      const typed = ".sbk-select__menu [data-typed]";
+      expect(await page.locator(typed).textContent()).toBe("AlphaEnter");
+      const row = (await page.locator(typed).boundingBox())!;
+      const key = (await page.locator(`${typed} .sbk-select__keycap`).boundingBox())!;
+      expect(Math.round(row.x + row.width - (key.x + key.width))).toBe(24);
+      await page.click('.sbk-select__menu [role="option"]:nth-child(2)');
+      expect(await page.locator(".sbk-select__menu [data-typed]").count()).toBe(0);
+    });
+
+    // Captured in Block Kit Builder (`@dialog` references): users and conversations multi-selects
+    // open the same selection dialog, titled with their placeholder.
+    for (const [type, title] of [
+      ["multi_users_select", "Select users"],
+      ["multi_conversations_select", "Select conversations"],
+    ] as const) {
+      it(`opens ${type} as a section accessory in the selection dialog`, async () => {
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "section",
+              text: plain("Pick some"),
+              accessory: { type, action_id: "m", placeholder: plain(title) },
+            },
+          ],
+        });
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await settle(page);
+        expect(await page.getByRole("dialog", { name: title }).count()).toBe(1);
+        expect(await page.locator(".sbk-select__menu").count()).toBe(0);
+      });
+    }
+
+    // catalog/section/multi-static-select@dialog(+dark): Slack's field is a `multiSelectInput` with
+    // the select border of the theme, and its placeholder is its own element 6px below and 12px
+    // in from the border's inner edge, in the tertiary text colour.
+    for (const [theme, border, color] of [
+      ["light", "rgb(124, 122, 127)", "rgb(94, 93, 96)"],
+      ["dark", "rgb(121, 124, 129)", "rgb(154, 155, 158)"],
+    ] as const) {
+      it(`draws the dialog field's border and placeholder as Slack does in ${theme}`, async () => {
+        const page = await harness.open({
+          theme,
+          blocks: [
+            {
+              type: "section",
+              text: { type: "mrkdwn", text: "Pick some" },
+              accessory: {
+                type: "multi_static_select",
+                action_id: "m",
+                placeholder: plain("Select options"),
+                options: [option("Alpha")],
+              },
+            },
+          ],
+        });
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await settle(page);
+        const measured = await page.evaluate(() => {
+          const field = document.querySelector(".sbk-select-dialog__field") as HTMLElement;
+          const label = document.querySelector(".sbk-select-dialog__placeholder") as HTMLElement;
+          if (!label) return null;
+          const f = field.getBoundingClientRect();
+          const l = label.getBoundingClientRect();
+          return {
+            border: getComputedStyle(field).borderTopColor,
+            text: label.textContent,
+            color: getComputedStyle(label).color,
+            x: Math.round(l.left - f.left),
+            y: Math.round(l.top - f.top),
+          };
+        });
+        expect(measured).toEqual({ border, text: "Select options", color, x: 13, y: 7 });
+      });
+    }
+
+    // contexts/multi_static_select/accessory@dialog-focus-tab-3(+dark): Slack's header keeps 6px
+    // between a 438px title and the close button, whose icon is in the secondary color, and a
+    // keyboard-focused Cancel shows the focus ring without its border.
+    for (const [theme, icon] of [
+      ["light", CONTENT_SEC],
+      ["dark", "rgb(185, 186, 189)"],
+    ] as const) {
+      it(`draws the dialog's title, close icon and focused Cancel as Slack does in ${theme}`, async () => {
+        const page = await harness.open({
+          theme,
+          blocks: [
+            {
+              type: "section",
+              text: plain("Pick some"),
+              accessory: {
+                type: "multi_static_select",
+                action_id: "m",
+                placeholder: plain("Select options"),
+                options: [option("Alpha")],
+              },
+            },
+          ],
+        });
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await settle(page);
+        const title = (await page.locator(".sbk-select-dialog__title").boundingBox())!;
+        const close = (await page.locator(".sbk-select-dialog__close").boundingBox())!;
+        expect([Math.round(title.width), Math.round(close.x - title.x - title.width)]).toEqual([
+          438, 6,
+        ]);
+        expect((await style(page, ".sbk-select-dialog__close")).color).toBe(icon);
+
+        const cancel = ".sbk-select-dialog__footer button:first-child";
+        const rest = await style(page, cancel);
+        expect(rest.borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
+        await tabTo(page, cancel);
+        await settle(page);
+        const focused = await style(page, cancel);
+        expect(focused.borderTopColor).toBe("rgba(0, 0, 0, 0)");
+        expect(focused.boxShadow).not.toBe("none");
+      });
+    }
+
+    // extra/fidelity/multi-conversations-select/long-content@dialog: a placeholder too long for one
+    // line wraps inside Slack's 36px field, which hides its overflow, so only the first line shows
+    // and the footer stays where it is.
+    it("clips a long placeholder to the dialog field's single line", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick some"),
+            accessory: {
+              type: "multi_conversations_select",
+              action_id: "m",
+              placeholder: plain(
+                "This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone",
+              ),
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await settle(page);
+      const measured = await page.evaluate(() => {
+        const field = document.querySelector(".sbk-select-dialog__field") as HTMLElement;
+        const label = document.querySelector(".sbk-select-dialog__placeholder") as HTMLElement;
+        const dialog = document.querySelector(".sbk-select-dialog")!.getBoundingClientRect();
+        return {
+          overflow: getComputedStyle(field).overflow,
+          fieldHeight: Math.round(field.getBoundingClientRect().height),
+          wraps: label.getBoundingClientRect().height > 22,
+          dialogHeight: Math.round(dialog.height),
+        };
+      });
+      expect(measured).toEqual({
+        overflow: "hidden",
+        fieldHeight: 36,
+        wraps: true,
+        dialogHeight: 208,
+      });
+    });
+
+    it("opens a 520px Select options dialog with its field at rest, and shows the count after Confirm", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: { type: "mrkdwn", text: "Pick some" },
+            accessory: {
+              type: "multi_static_select",
+              action_id: "m",
+              placeholder: plain("Select options"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await settle(page);
+      expect((await page.locator(".sbk-select-dialog").boundingBox())?.width).toBe(520);
+      // Slack focuses the dialog, and its field opens at rest: grey border, no focus ring
+      // (catalog/section/multi-static-select@dialog). Tab reaches Close, then the field, in
+      // Slack's order.
+      expect(
+        await page.evaluate(() => document.activeElement?.classList.contains("sbk-select-dialog")),
+      ).toBe(true);
+      expect(
+        await page.locator(".sbk-select-dialog__field").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [s.borderTopColor, s.boxShadow];
+        }),
+      ).toEqual(["rgb(124, 122, 127)", "none"]);
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
+        "Close",
+      );
+      await page.keyboard.press("Tab");
+      expect(
+        await page.evaluate(() =>
+          document.activeElement?.classList.contains("sbk-select-dialog__input"),
+        ),
+      ).toBe(true);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      // The list stays open over the footer while picking, as Slack's does; a press elsewhere in
+      // the dialog closes it.
+      await page.click(".sbk-select-dialog__title");
+      await page.getByRole("button", { name: "Confirm" }).click();
+      await settle(page);
+      expect(await page.locator(".sbk-select-dialog").count()).toBe(0);
+      expect(await page.locator(".sbk-section__accessory .sbk-select__control").textContent()).toBe(
+        "1 selected",
+      );
+    });
+  });
+
+  describe("static select list", () => {
+    const select: Mount = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "static_select",
+              action_id: "s",
+              placeholder: plain("Pick one"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          ],
+        },
+      ],
+    };
+
+    it("opens a 322px list that starts 12px left of the field", async () => {
+      const page = await harness.open(select);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const [field, menu] = await Promise.all(
+        [".sbk-select__control", ".sbk-select__menu"].map((s) => page.locator(s).boundingBox()),
+      );
+      expect(menu?.width).toBe(322);
+      expect(Math.round((menu?.x ?? 0) - (field?.x ?? 0))).toBe(-12);
+    });
+
+    // Measured in Block Kit Builder: Slack's menus cover the field's bottom 4px.
+    it("opens over the field's bottom 4px", async () => {
+      const page = await harness.open(select);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const [field, menu] = await Promise.all(
+        [".sbk-select__control", ".sbk-select__menu"].map((s) => page.locator(s).boundingBox()),
+      );
+      expect(Math.round(menu?.y ?? 0) - Math.round((field?.y ?? 0) + (field?.height ?? 0))).toBe(
+        -4,
+      );
+    });
+
+    it("highlights the first option on open and narrows the list to what's typed", async () => {
+      const page = await harness.open(select);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const active = () =>
+        page.locator(".sbk-select__option[data-active] .sbk-select__option-text").allTextContents();
+      expect(await active()).toEqual(["Alpha"]);
+      // Slack matches the start of a word: "ch" finds Charlie, "ar" would find nothing.
+      await page.keyboard.type("ch");
+      await settle(page);
+      expect(await page.locator(".sbk-select__option-text").allTextContents()).toEqual(["Charlie"]);
+      expect(await active()).toEqual(["Charlie"]);
+    });
+
+    // extra/fidelity/static-select/many-items@scroll-field-1: Slack starts scrolling when the
+    // ninth option is highlighted, keeping the list's 12px padding below it.
+    it("keeps the list's padding in view as the arrow keys scroll it", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                placeholder: plain("Pick one"),
+                options: Array.from({ length: 20 }, (_, i) => option(`Option ${i + 1}`)),
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const scrollTops: number[] = [];
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("ArrowDown");
+        scrollTops.push(await page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop));
+      }
+      expect(scrollTops).toEqual([0, 0, 0, 0, 0, 0, 0, 12, 40, 68, 96, 124]);
+    });
+  });
+
+  // Measured in Block Kit Builder (light theme): the states Slack's option lists show as you type.
+  describe("select list states", () => {
+    const select: Mount = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "static_select",
+              action_id: "s",
+              placeholder: plain("Pick one"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          ],
+        },
+      ],
+    };
+    const grouped: Mount = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "static_select",
+              action_id: "g",
+              placeholder: plain("Grouped"),
+              option_groups: [
+                { label: plain("Group one"), options: [option("Alpha"), option("Bravo")] },
+                { label: plain("Group two"), options: [option("Charlie")] },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const multi: Mount = {
+      blocks: [
+        {
+          type: "input",
+          label: plain("Multi"),
+          element: {
+            type: "multi_static_select",
+            action_id: "m",
+            placeholder: plain("Pick some"),
+            initial_options: [option("Alpha")],
+            options: [option("Alpha"), option("Bravo"), option("Charlie")],
+          },
+        },
+      ],
+    };
+    type Box = { x: number; y: number; width: number; height: number };
+    const box = (page: Page, selector: string): Promise<Box> =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.x, y: r.y, width: r.width, height: r.height };
+        });
+    const css = (page: Page, selector: string, props: string[]) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate(
+          (el, ps) =>
+            Object.fromEntries(ps.map((p) => [p, getComputedStyle(el).getPropertyValue(p)])),
+          props,
+        );
+    const TYPED = ".sbk-select__option[data-active][data-typed]";
+
+    // Captured in Block Kit Builder (`catalog/section/static-select@open`): as a section's
+    // accessory the list opens over the field's bottom 4px even when the section's text wraps.
+    it("opens a section accessory's list under the field, not under a wrapping section", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain(
+              "A section whose text wraps over several lines, so the section is much taller than its select.",
+            ),
+            accessory: {
+              type: "static_select",
+              action_id: "s",
+              placeholder: plain("Pick one"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const [field, menu] = (await Promise.all(
+        [".sbk-select__control", ".sbk-select__menu"].map((s) => box(page, s)),
+      )) as [Box, Box];
+      expect(Math.round(menu.y) - Math.round(field.y + field.height)).toBe(-4);
+    });
+
+    // Captured in Block Kit Builder (`catalog/input/static-select@open`): in an input block the
+    // single select's list is 22px wider than the field and starts 12px to its left, as the
+    // multi-select's does.
+    it("opens an input block's single select list 22px wider than the field, 12px to its left", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Label"),
+            element: {
+              type: "static_select",
+              action_id: "s",
+              placeholder: plain("Select an item"),
+              options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const [field, menu] = (await Promise.all(
+        [".sbk-select__control", ".sbk-select__menu"].map((s) => box(page, s)),
+      )) as [Box, Box];
+      expect([Math.round(menu.x - field.x), Math.round(menu.width - field.width)]).toEqual([
+        -12, 22,
+      ]);
+    });
+
+    // Captured in Block Kit Builder (`extra/actions/more-elements@open`): the external select is
+    // typed into; its list opens at 322 x 52, 12px left of the field and over its bottom 4px, with
+    // the minimum-length hint in the no-results text.
+    it("opens a typed-into external select on its minimum-length hint", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "external_select",
+                action_id: "e",
+                placeholder: plain("Search tickets"),
+                min_query_length: 2,
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const [field, menu] = (await Promise.all(
+        [".sbk-select__control", ".sbk-select__menu"].map((s) => box(page, s)),
+      )) as [Box, Box];
+      expect([
+        Math.round(menu.x - field.x),
+        Math.round(menu.y) - Math.round(field.y + field.height),
+        Math.round(menu.width),
+        Math.round(menu.height),
+      ]).toEqual([-12, -4, 322, 52]);
+      const hint = page.getByText("Type a minimum of 2 characters to see options.");
+      expect(await hint.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(69, 68, 71)");
+    });
+
+    // Slack's hint is a paragraph inside its ellipsis label, so the ellipsis never reaches it: in
+    // the 274px between the row's 24px paddings, "…to see op" is cut off mid-word
+    // (`contexts/external_select/actions@open`).
+    it("cuts a long minimum-length hint off at the row's padding, with no ellipsis", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "external_select",
+                action_id: "e",
+                placeholder: plain("Search tickets"),
+                min_query_length: 2,
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const hint = await page.locator(".sbk-select__no-results").evaluate((el) => {
+        const row = el.parentElement!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          clipped: el.scrollWidth > el.clientWidth,
+          inset: [box.left - row.left, row.right - box.right],
+          overflow: style.overflowX,
+          textOverflow: style.textOverflow,
+        };
+      });
+      expect(hint).toEqual({
+        clipped: true,
+        inset: [24, 24],
+        overflow: "hidden",
+        textOverflow: "clip",
+      });
+    });
+
+    /** Opens the list from the keyboard: focus the field, then ArrowDown. */
+    async function openWithKeyboard(page: Page) {
+      await page.focus(".sbk-select__control input");
+      await page.keyboard.press("ArrowDown");
+      await settle(page);
+    }
+
+    // Captured in Block Kit Builder (`@open` references): a click opens the list on the blue
+    // highlight, first row, white text, with no Enter key.
+    it("opens on the blue highlight, without the key, when clicked", async () => {
+      const page = await harness.open(select);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      expect(await page.locator(".sbk-select__keycap").count()).toBe(0);
+      expect(
+        await css(page, ".sbk-select__option[data-active]", ["background-color", "color"]),
+      ).toEqual({ "background-color": BLUE, color: "rgb(255, 255, 255)" });
+      expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
+    });
+
+    it("opens on a grey typed highlight with Slack's Enter key 24px from the right, from the keyboard", async () => {
+      const page = await harness.open(select);
+      await openWithKeyboard(page);
+      expect(await css(page, TYPED, ["background-color", "color"])).toEqual({
+        "background-color": "rgba(29, 28, 29, 0.06)",
+        color: TEXT,
+      });
+      const [menu, row, key] = (await Promise.all(
+        [".sbk-select__menu", TYPED, `${TYPED} .sbk-select__keycap`].map((s) => box(page, s)),
+      )) as [Box, Box, Box];
+      expect(Math.round(menu.x + menu.width - (key.x + key.width))).toBe(24);
+      expect([Math.round(key.height), Math.round(key.y - row.y)]).toEqual([20, 6]);
+      expect(Math.abs(key.width - 38.7)).toBeLessThan(1.5);
+      expect(
+        await css(page, `${TYPED} .sbk-select__keycap`, [
+          "background-color",
+          "border-bottom",
+          "border-radius",
+          "font-size",
+        ]),
+      ).toEqual({
+        "background-color": "rgb(234, 234, 234)",
+        "border-bottom": "1px solid rgba(94, 93, 96, 0.13)",
+        "border-radius": "4px",
+        "font-size": "13px",
+      });
+    });
+
+    it("turns the typed highlight into the blue keyboard one, without the key, on an arrow key", async () => {
+      const page = await harness.open(select);
+      await openWithKeyboard(page);
+      await page.keyboard.press("ArrowDown");
+      await settle(page);
+      expect(await page.locator(".sbk-select__keycap").count()).toBe(0);
+      expect(
+        await css(page, ".sbk-select__option[data-active]", ["background-color", "color"]),
+      ).toEqual({ "background-color": BLUE, color: "rgb(255, 255, 255)" });
+      expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
+    });
+
+    it("says nothing could be found in a 52px list when nothing matches", async () => {
+      const page = await harness.open(select);
+      await page.click(".sbk-select__control");
+      await page.keyboard.type("zz");
+      await settle(page);
+      const menu = await box(page, ".sbk-select__menu");
+      expect([menu.width, menu.height]).toEqual([322, 52]);
+      expect(await page.locator(".sbk-select__option").textContent()).toBe(
+        "😕 Nothing could be found.",
+      );
+      expect((await css(page, ".sbk-select__no-results", ["color"])).color).toBe("rgb(69, 68, 71)");
+    });
+
+    it("heads option groups with 28px labels and splits them with a 16px rule", async () => {
+      const page = await harness.open(grouped);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      expect((await box(page, ".sbk-select__menu")).height).toBe(180);
+      expect(
+        await css(page, ".sbk-select__group-label", [
+          "height",
+          "font-size",
+          "color",
+          "padding-left",
+        ]),
+      ).toEqual({
+        height: "28px",
+        "font-size": "15px",
+        color: "rgb(69, 68, 71)",
+        "padding-left": "24px",
+      });
+      expect(
+        (await css(page, ".sbk-select__group .sbk-select__option", ["padding-left"]))[
+          "padding-left"
+        ],
+      ).toBe("32px");
+      expect((await box(page, ".sbk-select__divider")).height).toBe(16);
+      const rule = await page
+        .locator(".sbk-select__divider")
+        .evaluate((el) => getComputedStyle(el, "::before").borderTopColor);
+      expect(rule).toBe("rgb(221, 221, 221)");
+    });
+
+    it("opens an input block's multi-select list 22px wider than the field, 12px to its left", async () => {
+      const page = await harness.open(multi);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const [field, menu] = (await Promise.all(
+        [".sbk-select__control", ".sbk-select__menu"].map((s) => box(page, s)),
+      )) as [Box, Box];
+      expect(Math.round(menu.width - field.width)).toBe(22);
+      expect(Math.round(menu.x - field.x)).toBe(-12);
+    });
+
+    it("ticks a multi-select's chosen option in Slack's blue, in the 16px before its label", async () => {
+      const page = await harness.open(multi);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const chosen = ".sbk-select__option--selected";
+      const [row, check, label] = (await Promise.all(
+        [chosen, `${chosen} .sbk-select__check`, `${chosen} .sbk-select__option-text`].map((s) =>
+          box(page, s),
+        ),
+      )) as [Box, Box, Box];
+      expect([Math.round(check.x - row.x), Math.round(check.width)]).toEqual([6, 16]);
+      expect(Math.round(label.x - row.x)).toBe(24);
+      expect((await css(page, `${chosen} .sbk-select__check`, ["color"])).color).toBe(BLUE);
+      expect(await page.locator(".sbk-select__check").count()).toBe(1);
+    });
+  });
+
+  describe("multi-select chips", () => {
+    const chips: Mount = {
+      blocks: [
+        {
+          type: "input",
+          block_id: "b",
+          label: plain("Pick some"),
+          element: {
+            type: "multi_static_select",
+            action_id: "m",
+            options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            initial_options: [option("Alpha"), option("Bravo")],
+          },
+        },
+      ],
+    };
+    const REMOVE = ".sbk-select__chip-remove";
+
+    it("darkens the remove button on a faint tint under the pointer", async () => {
+      const page = await harness.open(chips);
+      await page.hover(REMOVE);
+      await settle(page);
+      const s = await style(page, REMOVE);
+      expect([s.color, s.backgroundColor]).toEqual([TEXT, "rgba(29, 28, 29, 0.06)"]);
+    });
+
+    it("removes a chip with Enter on its remove button", async () => {
+      const page = await harness.open(chips);
+      await tabTo(page, REMOVE);
+      await page.keyboard.press("Enter");
+      await settle(page);
+      expect(await page.locator(".sbk-select__chip").allTextContents()).toEqual(["Bravo"]);
+    });
+
+    // extra/fidelity/multi-users-select/initial-value: a person Slack can't resolve keeps a 178px
+    // chip: its 120px name bar keeps 4px after it, as Slack's member name does, so the member's box
+    // is 150px and the remove button starts 155px in, past the chip's 1px border and 4px gap.
+    it("keeps an unresolved person's chip 178px wide, its remove button 155px in", async () => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/multi-users-select/initial-value"),
+      );
+      const geometry = await page.evaluate(() => {
+        const chip = document.querySelector(".sbk-select__chip")!.getBoundingClientRect();
+        const bar = document.querySelector(".sbk-select__chip-skeleton-name")!;
+        const remove = document.querySelector(".sbk-select__chip-remove")!.getBoundingClientRect();
+        return {
+          chip: chip.width,
+          remove: remove.x - chip.x,
+          gap: parseFloat(getComputedStyle(bar).marginRight),
+        };
+      });
+      expect(geometry).toEqual({ chip: 178, remove: 155, gap: 4 });
+    });
+
+    // catalog/input/multi-users-select@pick: Slack's member name keeps 4px after it, before the
+    // member's own 4px. extra/fidelity/multi-channels-select/empty@pick: a channel has only its
+    // token's 4px, as an option has (catalog/input/multi-static-select@pick+mobile).
+    describe("the space between a chip's text and its remove button", () => {
+      const people = [
+        { type: "user", id: "U01", name: "Ada", self: true },
+        { type: "user", id: "U02", name: "Grace" },
+        { type: "channel", id: "C01", name: "general" },
+      ] as const;
+      const directorySelect = (type: string, initial: object): Mount => ({
+        directory: [...people],
+        blocks: [
+          {
+            type: "input",
+            block_id: "b",
+            label: plain("Pick some"),
+            element: { type, action_id: "m", ...initial },
+          },
+        ],
+      });
+      const spaces = (page: Page) =>
+        page.locator(".sbk-select__chip").evaluateAll((all) =>
+          all.map((chip) => {
+            const text = chip.querySelector(".sbk-select__chip-text > *")!.getBoundingClientRect();
+            const remove = chip.querySelector(".sbk-select__chip-remove")!.getBoundingClientRect();
+            return Math.round((remove.left - text.right) * 10) / 10;
+          }),
+        );
+
+      it("is 8px after a person, with or without (you), in a users select", async () => {
+        const page = await harness.open(
+          directorySelect("multi_users_select", { initial_users: ["U01", "U02"] }),
+        );
+        expect(await spaces(page)).toEqual([8, 8]);
+      });
+
+      it("is 8px after a person and 4px after a channel in a conversations select", async () => {
+        const page = await harness.open(
+          directorySelect("multi_conversations_select", { initial_conversations: ["U02", "C01"] }),
+        );
+        expect(await spaces(page)).toEqual([8, 4]);
+      });
+
+      it("is 4px after a channel in a channels select, and after an option", async () => {
+        const page = await harness.open(
+          directorySelect("multi_channels_select", { initial_channels: ["C01"] }),
+        );
+        expect(await spaces(page)).toEqual([4]);
+        expect(await spaces(await harness.open(chips))).toEqual([4, 4]);
+      });
+    });
+  });
+
+  // A touch screen has no pointer resting anywhere, but after a tap the engine keeps the tapped
+  // element in :hover until the next tap lands elsewhere, so a hover wash would stay painted on it.
+  // Colours measured in Block Kit Builder in both themes (the dark pass of the state audit). Each
+  // theme gets the same probes, so a dark fix can't move a light colour.
+  // Measured in Block Kit Builder's dark theme: the Enter key on the typed match, the rule between
+  // option groups and the "Nothing could be found" text.
+  describe("select list extras in dark mode", () => {
+    const groups: Mount = {
+      theme: "dark",
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "static_select",
+              action_id: "g",
+              placeholder: plain("Groups"),
+              option_groups: [
+                { label: plain("One"), options: [option("Alpha"), option("Bravo")] },
+                { label: plain("Two"), options: [option("Charlie")] },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const colours = (page: Page, selector: string, props: string[]) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el, names) => {
+          const c = getComputedStyle(el);
+          return Object.fromEntries(names.map((n) => [n, c.getPropertyValue(n)]));
+        }, props);
+
+    it("draws the Enter key on Slack's dark keycap", async () => {
+      const page = await harness.open(groups);
+      await page.click(".sbk-select__control");
+      await page.keyboard.type("a");
+      await settle(page);
+      expect(
+        await colours(page, ".sbk-select__keycap", ["background-color", "border-bottom-color"]),
+      ).toEqual({
+        "background-color": "rgb(33, 36, 40)",
+        "border-bottom-color": "rgba(121, 124, 129, 0.3)",
+      });
+    });
+
+    it("rules the option groups apart in Slack's dark grey", async () => {
+      const page = await harness.open(groups);
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const rule = await page.evaluate(() =>
+        [...document.querySelectorAll(".sbk-select__menu .sbk-select__divider")].map(
+          (el) => getComputedStyle(el, "::before").borderTopColor,
+        ),
+      );
+      expect(rule).toEqual(["rgb(53, 55, 59)"]);
+    });
+
+    it("writes Nothing could be found in Slack's dark secondary text", async () => {
+      const page = await harness.open(groups);
+      await page.click(".sbk-select__control");
+      await page.keyboard.type("zzz");
+      await settle(page);
+      const color = await page
+        .getByText("Nothing could be found.", { exact: false })
+        .first()
+        .evaluate((el) => getComputedStyle(el).color);
+      expect(color).toBe("rgb(185, 186, 189)");
+    });
+  });
+});

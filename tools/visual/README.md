@@ -1067,21 +1067,25 @@ the library draws them from a fixed, version-pinned set, so a payload can't choo
 `bun run --cwd tools/visual test:browser` runs the tests that need a browser, including the
 interaction tests below (`bunx playwright install chromium firefox webkit`); `bun run test` runs the
 rest. It runs four test files at once, each in its own process (`bun test --parallel=4`, a process
-per core of a CI runner), so a test file can't count on another's leftovers or on a fixed port. In
-CI they run in the `Browser tests` jobs, one per engine, next to the `render-diff` job rather than
+per core of a CI runner), so a test file can't count on another's leftovers or on a fixed port. Any
+`*.browser.ts` file in `src` or a folder in it is picked up; `browserTests.test.ts` fails when one
+sits deeper than that. In CI they run in the `Browser tests` jobs, one per engine, next to the `render-diff` job rather than
 before it; none of them is a required check.
 
 ## Interaction styles
 
 jsdom doesn't load the stylesheet, so the package's unit tests can't see how a control looks while
-it's hovered, pressed, focused or animating. `src/interaction/interaction.browser.ts` checks that in
-Chromium, Firefox and WebKit: `src/interaction/harness.ts` bundles the library's source like the
+it's hovered, pressed, focused or animating. The tests in `src/interaction/*.browser.ts`, a file per
+component, check that in Chromium, Firefox and WebKit: `src/interaction/harness.ts` bundles the library's source like the
 render diff does, draws a payload in a blank page, and drives it with a real pointer and keyboard.
 Each case asserts a computed style or a painted pixel against Slack's value, such as the gray of a
 pressed select, the red focus ring of an invalid input or the 80ms curve of a button. It also
 covers rendering no reference can show, such as a non-square card icon, which Slack's sample payloads
 don't have.
 
+- A new file wraps its tests in `inEachEngine` (`src/interaction/helpers.ts`), which gives each engine
+  a browser and closes its pages after every test. A new top-level group is also listed in
+  `src/fidelity/interactionTests.ts`; a check fails until it is.
 - The chart menu test checks the arrow and line in Download chart data. The redrawn icon drawings
   tests check each of our drawings in `icons/index.tsx` where a component shows it: its size, its
   shapes in the 20-unit box, its edges and stroke widths, and that it paints in the text color.
@@ -1094,8 +1098,8 @@ don't have.
   than 2px to whole CSS pixels at any scale, so only WebKit on a 2x screen (Safari on a Retina
   display) paints a checkbox's 1.5px border; the declared width is checked in every engine.
 
-`SBK_ENGINES=firefox,webkit` runs only those engines (`bun run test:interaction` runs this file
-alone). CI runs each engine in its own `Browser tests (<engine>)` job, in the Playwright image that
+`SBK_ENGINES=firefox,webkit` runs only those engines (`bun run test:interaction` runs these
+files alone, or `bun test ./src/interaction/table.browser.ts` one of them). CI runs each engine in its own `Browser tests (<engine>)` job, in the Playwright image that
 has all three browsers: Chromium runs every browser test, Firefox and WebKit only these.
 
 ## Behaviour probes

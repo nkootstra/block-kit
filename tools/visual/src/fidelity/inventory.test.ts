@@ -1,7 +1,14 @@
 import { describe, expect, it } from "bun:test";
 import { join } from "node:path";
 import { type Component, COMPONENTS } from "./components";
-import { caseLabels, checkMapping, discoveryPath, metaHasMotion, registryKeys } from "./generate";
+import {
+  caseLabels,
+  checkMapping,
+  discoveryPath,
+  metaHasMotion,
+  readInteractionTests,
+  registryKeys,
+} from "./generate";
 import { FINDINGS } from "./findings";
 import { describeTitles, INTERACTION_TESTS } from "./interactionTests";
 import {
@@ -103,11 +110,8 @@ describe("components", () => {
 });
 
 describe("interaction test mapping", () => {
-  it("matches the interaction test file's groups", async () => {
-    const source = await Bun.file(
-      join(import.meta.dir, "../interaction/interaction.browser.ts"),
-    ).text();
-    expect(checkMapping(describeTitles(source))).toEqual([]);
+  it("matches the interaction test files' groups", async () => {
+    expect(checkMapping(describeTitles(await readInteractionTests()))).toEqual([]);
   });
 
   it("only names known components", () => {
