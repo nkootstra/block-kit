@@ -118,7 +118,7 @@ break at another word, and hinted glyphs land elsewhere than in ours by a fracti
 the score measures changes, not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
 quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
 (`src/sample.ts`), so adding or removing references never moves the others in or out of the sample,
-and `--shard=1/2` and `2/2` split it into two jobs of about 7 minutes, next to the required slices.
+and `--shard=1/2` and `2/2` split it into two jobs of about 4 minutes, next to the required slices.
 The job `compare, hinting on` isn't required and never fails the workflow, on a regression or
 otherwise: its step summary lists the fixtures that moved beyond the tolerance against the base
 branch's hinted baseline (`changes.ts`). On main, `record` rewrites that baseline from the two

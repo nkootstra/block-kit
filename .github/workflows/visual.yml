@@ -121,8 +121,8 @@ jobs:
     if: needs.changes.outputs.visual == 'true'
     runs-on: ubuntu-latest
     # Pull requests and main compare the fixtures in eight slices at once (compare.ts --shard),
-    # about 7 minutes each; on main, `record` merges the slices' reports into the baseline. A manual
-    # run takes every fixture in one job, about 50 minutes. A hang fails fast instead of holding a
+    # about 4 minutes each; on main, `record` merges the slices' reports into the baseline. A manual
+    # run takes every fixture in one job, about 20 minutes. A hang fails fast instead of holding a
     # runner for six hours.
     timeout-minutes: 75
     strategy:
@@ -210,7 +210,7 @@ jobs:
   # off so Linux draws macOS's metrics, which hides a font file that loses its hinting: the unhinted
   # Lato files #591 replaced measured 2.61% here against 0.73% for Slack's. It only reports: how each
   # fixture moved against the base branch's fixtures/visual-baseline.linux-hinted.json goes to the
-  # step summary, and nothing fails on a regression. Not a required check. About 7 minutes a slice.
+  # step summary, and nothing fails on a regression. Not a required check. About 4 minutes a slice.
   # It never fails the workflow either (continue-on-error): a timeout or a crash here mustn't turn a
   # run red that recorded the main baseline. Label changes don't change what renders, so a label's
   # run skips it.
