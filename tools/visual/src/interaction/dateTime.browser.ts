@@ -1195,6 +1195,22 @@ inEachEngine((_engine, harness) => {
         await replaceFont(page, "none");
         await calendarDrawn(page, SVG);
       });
+
+      it(`keeps it in place there without the sbk-root wrapper, in ${where}`, async () => {
+        const page = await harness.open(mount(date), { scale: 8 });
+        await page.evaluate(() => {
+          for (const root of document.querySelectorAll(".sbk-root"))
+            root.classList.remove("sbk-root");
+        });
+        // Nothing resets the indent for the input here, so its border would cross the calendar.
+        await page.addStyleTag({
+          content: `body { text-indent: 16px; }
+            .sbk-datepicker__input { visibility: hidden; }`,
+        });
+        await calendarDrawn(page, FONT);
+        await replaceFont(page, "none");
+        await calendarDrawn(page, SVG);
+      });
     }
 
     // contexts/timepicker/modal-input@open: Slack's medium input fills the 36px field, so Chromium

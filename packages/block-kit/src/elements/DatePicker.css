@@ -23,6 +23,7 @@
   height: 13px;
   font: 13px / 1 "sbk-calendar";
   letter-spacing: 0;
+  text-indent: 0;
   color: var(--sbk-badge-text);
 }
 
