@@ -49,6 +49,18 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-23-plan-first-task",
+    date: "2026-12-23",
+    area: "plan",
+    kind: "visual",
+    title: "An expanded plan starts its first task 2px higher",
+    description:
+      "The first task of an expanded plan starts 4px below the title's row instead of 6px, which makes the plan 2px shorter, and each task's caret sits on the first line of its title: half a pixel higher, and no longer in the middle of a title that wraps.",
+    before: "6px above the first task's text",
+    after: "4px above the first task's text",
+    prs: [pr(712)],
+  },
+  {
     id: "2026-12-23-attachment-mention-underline",
     date: "2026-12-23",
     area: "rich_text",
