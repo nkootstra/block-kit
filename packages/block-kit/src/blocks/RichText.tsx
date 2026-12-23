@@ -453,15 +453,11 @@ export function renderLeaf(
       );
       break;
     }
-    // extra/fidelity/rich-text-attachment-mention/default: a plain link.
+    // extra/fidelity/rich-text-attachment-mention/default: a plain link, underlined since December
+    // 2026.
     case "attachment_mention":
       content = (
-        <Link
-          className="sbk-link sbk-rich-text__entity-link"
-          href={el.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
           {asString(el.text) || asString(el.url)}
         </Link>
       );

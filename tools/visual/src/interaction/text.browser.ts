@@ -36,6 +36,23 @@ inEachEngine((_engine, harness) => {
     }
   });
 
+  // extra/fidelity/rich-text-{attachment,work-object}-mention/default.
+  describe("mentions that link to a URL", () => {
+    for (const [type, line] of [
+      ["attachment", "underline"],
+      ["work-object", "none"],
+    ] as const)
+      it(`draws the link of an "${type}" mention with text-decoration ${line}`, async () => {
+        const page = await harness.open(
+          await fixture(`extra/fidelity/rich-text-${type}-mention/default`),
+        );
+        const drawn = await page
+          .locator(".sbk-rich-text a")
+          .evaluate((el) => getComputedStyle(el).textDecorationLine);
+        expect(drawn).toBe(line);
+      });
+  });
+
   // extra/fidelity/rich-text-rich-text-preformatted/mixed: a bordered block sits 13px into its
   // quote with 13px of padding on the left, and a link takes the block's own text colour, underlined.
   describe("preformatted blocks", () => {
