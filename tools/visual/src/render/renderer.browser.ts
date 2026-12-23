@@ -152,7 +152,7 @@ describe("renderer", () => {
         useEffect(() => {
           if (how === "crash") { ${BREAK_PAGE.crash} }
           if (how === "hang") { ${BREAK_PAGE.hang} }
-          if (how === "later") setTimeout(() => { for (;;); }, 500);
+          if (how === "later") window.hangLater = () => { for (;;); };
         }, []);
         return h("p", null, how ?? "next");`);
       const fresh = await createRenderer(library);
@@ -189,8 +189,25 @@ describe("renderer", () => {
         60_000,
       );
 
+      // The payload is told to hang its page once its render is over. By then its document is gone,
+      // so nothing is left to do it, and the same page draws the next one.
       it("draws the next payload when the last one would have hung the page later", async () => {
-        expect(await renderAfter("later", () => Bun.sleep(1_000))).toEqual([]);
+        let opened: Page[] = [];
+        const hangLater = (pages: Page[]) => {
+          opened = pages;
+          return Promise.all(
+            pages.map((page) =>
+              page.evaluate(() => {
+                const { hangLater } = window as { hangLater?: () => void };
+                // Not at once: a page that hangs in here would never answer.
+                if (hangLater) setTimeout(hangLater);
+              }),
+            ),
+          );
+        };
+        expect(await renderAfter("later", hangLater)).toEqual([]);
+        // A page that did hang is replaced by another.
+        expect(opened).toHaveLength(atOnce);
       }, 60_000);
 
       it("draws the next payload when the page crashed while nothing was drawn in it", async () => {
