@@ -25,6 +25,7 @@ window.mountBlockKit = ({
   theme = "light",
   errors,
   opens,
+  unanswered,
   directory,
   slackFiles,
   users,
@@ -51,6 +52,7 @@ window.mountBlockKit = ({
       }}
       onAction={(_action, { views }) => {
         if (opens) views.open(opens as unknown as Parameters<typeof views.open>[0]);
+        if (unanswered) return new Promise<void>(() => {});
       }}
       surface={view ? (view.type as "modal" | "home") : "message"}
     >

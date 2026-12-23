@@ -9,6 +9,7 @@ import {
   list,
   option,
   plain,
+  restAndQuarter,
   SLACK_CURVE,
   style,
   TEXT,
@@ -88,6 +89,26 @@ inEachEngine((engine, harness) => {
         ],
       });
       await expectSlackButtonTransition(page, ".sbk-button");
+    });
+
+    // contexts/button/accessory@click-button-1: every reference holds the two arcs of Slack's spinner
+    // a quarter through their turn, at these angles.
+    it("rests the waiting button's spinner a quarter through its turn", async () => {
+      const page = await harness.open({
+        blocks: [
+          { type: "actions", elements: [{ type: "button", text: plain("Go"), action_id: "b" }] },
+        ],
+        unanswered: true,
+      });
+      await page.click(".sbk-button");
+      await page.waitForSelector(".sbk-spinner__arc");
+      const degrees = (matrix: string) => {
+        const [cos, sin] = matrix.match(/-?[\d.]+(?:e-?\d+)?/g)!.map(Number);
+        return Math.round((Math.atan2(sin!, cos!) * 1800) / Math.PI) / 10;
+      };
+      const arcs = await restAndQuarter(page, ".sbk-spinner__arc", "transform");
+      expect(arcs.map((arc) => degrees(arc.rest))).toEqual([119.6, 67.4]);
+      expect(arcs.map((arc) => degrees(arc.quarter))).toEqual([119.6, 67.4]);
     });
 
     it("eases the modal footer buttons on the same curve", async () => {
