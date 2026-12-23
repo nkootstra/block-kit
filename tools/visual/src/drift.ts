@@ -568,12 +568,14 @@ export async function checkPixels(options: {
       for (let attempt = 1; attempt <= 2; attempt++) {
         await rm(out, { recursive: true, force: true });
         const exited = await run(compare);
-        if (exited !== 0) {
+        const report = Bun.file(join(out, "report.json"));
+        // A run whose browser broke fails too, but with a report that says on what.
+        if (exited !== 0 && !(await report.exists())) {
           if (attempt === 2)
             throw new Error(`compare.ts failed twice on slice ${slice} of the ${side} references`);
           continue;
         }
-        sliceResults = await Bun.file(join(out, "report.json")).json();
+        sliceResults = await report.json();
         if (!sliceResults.some((r) => r.error)) break;
       }
       results[side].push(...sliceResults);
