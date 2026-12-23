@@ -80,11 +80,22 @@ export function planRun(options: {
 }
 
 /**
+ * Whether capture.js stopped because the Builder didn't draw the item's payload. Checked before any
+ * other error: the Builder's own message follows, and can have any words in it.
+ */
+export const payloadNotDrawn = (error: string) =>
+  /^(Error: )?[^:]+: the Builder (rejected the payload|drew none of the payload's blocks)/.test(
+    error,
+  );
+
+/**
  * What to do when capture.js stops: `reload` the Builder and resume (it loaded a stylesheet that
  * reorders the cascade, kept an earlier payload or its state, or navigated away), `retry` without a
- * reload (a held state or the focus slipped), or give up (`fatal`): a fault a rerun won't fix.
+ * reload (a held state or the focus slipped), `skip` the item (the Builder doesn't draw its payload,
+ * and won't next time), or give up (`fatal`): a fault a rerun won't fix.
  */
-export function recoveryFor(error: string): "reload" | "retry" | "fatal" {
+export function recoveryFor(error: string): "reload" | "retry" | "skip" | "fatal" {
+  if (payloadNotDrawn(error)) return "skip";
   if (
     /make the window wider|preview is \d+px wide|timed out waiting for the interaction/.test(error)
   )

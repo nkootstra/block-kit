@@ -20,7 +20,7 @@ export interface LoopOptions {
 export interface LoopResult {
   /** What stopped the run, when it stopped before the end. */
   failure?: string;
-  /** The items given up on (`unattended`), with their last error. */
+  /** The items given up on (`unattended`, or a payload the Builder doesn't draw), with their last error. */
   failed: Map<string, string>;
 }
 
@@ -72,8 +72,9 @@ export async function captureLoop(options: LoopOptions): Promise<LoopResult> {
     if (!stuck) break;
     const tries = (attempts.get(stuck) ?? 0) + 1;
     attempts.set(stuck, tries);
-    if (recovery !== "fatal" && tries <= retries) continue;
-    if (!unattended) return { failure: error, failed };
+    if ((recovery === "reload" || recovery === "retry") && tries <= retries) continue;
+    // A payload the Builder doesn't draw is the fixture's, not the run's: it never stops the run.
+    if (!unattended && recovery !== "skip") return { failure: error, failed };
     log(`giving up on ${stuck}`);
     failed.set(stuck, error);
     todo = await options.remaining(new Set(failed.keys()));

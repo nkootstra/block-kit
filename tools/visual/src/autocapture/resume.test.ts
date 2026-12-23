@@ -128,6 +128,13 @@ describe("planRun", () => {
 });
 
 describe("recoveryFor", () => {
+  it("skips an item the Builder doesn't draw, whatever words the Builder's message has", () => {
+    expect(
+      recoveryFor("Error: a/b@dark: the Builder rejected the payload: Reload this url. (line 7)"),
+    ).toBe("skip");
+    expect(recoveryFor("Error: a: the Builder drew none of the payload's blocks")).toBe("skip");
+  });
+
   it("reloads when the Builder's stylesheets or state drifted, or the page navigated", () => {
     expect(
       recoveryFor(

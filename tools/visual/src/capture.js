@@ -64,6 +64,7 @@ async ({
   stateStyles = true,
   chipTimeout = 30_000,
   lookup = 5000,
+  patience = 15_000,
   settle = 1000,
   timeout = 120_000,
   viewport = 1440,
@@ -453,6 +454,44 @@ async ({
     },
   };
 
+  // The payload the Builder was last given and, once Slack's server has checked it (the Builder
+  // asks it with blocks.format), its answer.
+  let loaded = { name: "", payload: undefined, answer: undefined };
+  const load = async (name, payload) => {
+    loaded = { name, payload, answer: undefined };
+    await builder.load(payload);
+  };
+  /**
+   * Why the preview doesn't show the payload the Builder was given, and how long that has to stay so
+   * before it counts. As measured on 23 December 2026, the Builder keeps the preview it had, drawn
+   * again with other markup, in two cases: under a red alert when the payload is invalid, and
+   * without a word when Slack's server fails on it, after asking it three times in 13 seconds. The
+   * alert of an earlier payload stays up for about 100ms after the URL has the next one.
+   */
+  const notDrawn = (root) => {
+    const { payload, answer } = loaded;
+    if (payload === undefined || !sameJson(shown(), payload)) return undefined;
+    if (!answer?.ok) {
+      const alert = [...doc.querySelectorAll(".c-alert--level_error")].find(
+        (el) => !root.contains(el) && !el.closest(".ReactModalPortal"),
+      );
+      const message = alert?.textContent
+        .trim()
+        .replace(/^There[’']s an issue with your JSON: /, "");
+      if (message) return { text: `the Builder rejected the payload: ${message}`, wait: settle };
+      if (answer)
+        return {
+          text: `the Builder rejected the payload: Slack's server answered ${answer.error}`,
+          wait: patience,
+        };
+    }
+    // A payload without blocks is meant to be empty; one with blocks isn't.
+    const list = root.querySelector(".p-sui-bkb_previews-blocks");
+    if (payload.blocks?.length > 0 && list && !list.querySelector('[data-qa="bkb_block_name"]'))
+      return { text: "the Builder drew none of the payload's blocks", wait: patience };
+    return undefined;
+  };
+
   // Waits until the preview's HTML stops changing, its images have loaded and its contact cards
   // have found their members. When it gives up it says what it last saw, so a stuck load can be
   // told from a preview that keeps changing.
@@ -461,17 +500,37 @@ async ({
     let since = 0;
     let t0 = performance.now();
     let why = "there was no preview";
+    let problem;
+    let problemSince = 0;
     while (performance.now() - t0 < 60_000) {
       await sleep(Math.min(250, settle || 1));
       // macOS pauses a hidden tab; wait it out rather than time out.
       if (doc.visibilityState === "hidden") {
         t0 = performance.now();
         since = 0;
+        problem = undefined;
         continue;
       }
       const root = preview();
       const now = root ? root.innerHTML : "";
       if (!root) continue;
+      const undrawn = adapter ? undefined : notDrawn(root);
+      if (undrawn?.text !== problem) {
+        problem = undrawn?.text;
+        problemSince = performance.now();
+      }
+      if (undrawn) {
+        why = undrawn.text;
+        if (performance.now() - problemSince >= undrawn.wait)
+          throw new Error(`${loaded.name}: ${undrawn.text}`);
+        continue;
+      }
+      if (root.querySelector(".p-bkb_preview__block--is_loading")) {
+        why = "the Builder was still loading the payload";
+        since = 0;
+        html = "";
+        continue;
+      }
       if (now === before) {
         why = "it still showed the previous payload (the Builder didn't take the new one)";
         continue;
@@ -810,6 +869,22 @@ async ({
   // snapshot. A probe that sets it holds those requests from its first step until it has finished
   // (its snapshot included), then sends them, so the spinner stays up as it does for a slow app.
   const xhrProto = win.XMLHttpRequest.prototype;
+  // Keeps the server's answer to the payload loaded last (`notDrawn`); an answer to a request sent
+  // for an earlier payload is kept with that one.
+  const xhrOriginalOpen = xhrProto.open;
+  xhrProto.open = function open(method, url, ...rest) {
+    if (/\/blocks\.format(\?|$)/.test(String(url))) {
+      const asked = loaded;
+      this.addEventListener("load", () => {
+        try {
+          asked.answer = JSON.parse(this.responseText);
+        } catch {
+          // Not an answer; the alert and the preview still tell.
+        }
+      });
+    }
+    return xhrOriginalOpen.call(this, method, url, ...rest);
+  };
   const { open: xhrOpen, send: xhrSend } = xhrProto;
   let releaseActions;
   const holdActions = () => {
@@ -1552,14 +1627,14 @@ async ({
         // for.
         const before =
           !adapter && sameJson(shown(), empty) ? undefined : (preview()?.innerHTML ?? "");
-        await builder.load(empty);
+        await load(name, empty);
         if (!adapter) await settled(before);
         cleared = preview()?.innerHTML;
       };
       // A payload with interactive elements starts from a clean preview, also the first after a
       // load: the Builder's own sample payload uses the same action ids as its catalog's.
       if (stateful) await neutral();
-      await builder.load(swap(payload));
+      await load(name, swap(payload));
       if (builder.previewSize() !== size) await builder.setPreviewSize(size);
       if (builder.previewSize() !== size)
         throw new Error(`${name}: the Builder's preview is ${builder.previewSize()}, not ${size}`);
@@ -1571,7 +1646,7 @@ async ({
       // capture then froze the previous item under this name. Check the Builder's own record of
       // what it shows (its URL) against the payload, reload once if it differs, then give up.
       if (!adapter && !sameJson(shown(), swap(payload))) {
-        await builder.load(swap(payload));
+        await load(name, swap(payload));
         await settled(cleared ?? previous);
         if (!sameJson(shown(), swap(payload)))
           throw new Error(`${name}: the Builder kept showing the previous payload`);
@@ -1579,7 +1654,7 @@ async ({
       previousPayload = JSON.stringify(payload);
       if (stateful && foreignState(payload).length > 0) {
         await neutral();
-        await builder.load(swap(payload));
+        await load(name, swap(payload));
         if (!adapter) await settled(cleared);
         const foreign = foreignState(payload);
         if (foreign.length > 0)
@@ -1595,7 +1670,7 @@ async ({
       // is complete, so render the payload again and capture that one.
       if (preview()?.querySelector("pre.shiki")) {
         await neutral();
-        await builder.load(swap(payload));
+        await load(name, swap(payload));
         if (!adapter) await settled(cleared);
       }
 
@@ -1857,6 +1932,7 @@ async ({
     await flush();
     win.sbkCaptureRunning = false;
     win.open = open;
+    xhrProto.open = xhrOriginalOpen;
     win.removeEventListener("click", noNavigation, true);
     win.removeEventListener("click", blockFilePicker, true);
     inputProto.click = inputClick;

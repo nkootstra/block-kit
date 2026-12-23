@@ -149,6 +149,50 @@ const REAL_BUILDER = `<!doctype html><html><body>
         }, 50);
       },
     };
+    // \`window.strict\`: the Builder has its server check each payload (blocks.format), as measured
+    // on 23 December 2026. The URL takes the payload first; then the alert of an earlier payload goes
+    // and the preview on show is marked as loading; the answer replaces the preview, or puts the old
+    // one back, drawn again with other markup, under an alert with what is wrong. When the server
+    // itself fails, the Builder asks twice more and puts the old preview back without a word.
+    const lax = cm.CodeMirror.setValue;
+    cm.CodeMirror.setValue = function (v) {
+      if (!window.strict) return lax.call(this, v);
+      this.value = v;
+      const payload = JSON.parse(v);
+      const preview = document.querySelector("#stage > div");
+      const list = () => preview.querySelector(".p-sui-bkb_previews-blocks");
+      clearTimeout(window.debounce);
+      const ask = (left) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", "https://slack.test/api/blocks.format?_x_id=1");
+        request.addEventListener("load", () => {
+          const answer = JSON.parse(request.responseText);
+          if (answer.error === "internal_error" && left > 0) return setTimeout(ask, 150, left - 1);
+          for (const b of list().children) b.classList.remove("p-bkb_preview__block--is_loading");
+          if (answer.ok)
+            list().innerHTML = payload.blocks
+              .filter((b) => b.type !== "ghost")
+              .map((b) => '<div class="p-bkb_preview__block"><div data-qa="bkb_block_name">' + JSON.stringify(b) + "</div></div>")
+              .join("");
+          else for (const b of list().children) b.setAttribute("aria-label", "kept " + ++window.kept);
+          if (!answer.errors) return;
+          const alert = document.createElement("div");
+          alert.className = "c-alert c-alert--boxed c-alert--level_error";
+          alert.innerHTML = "There’s an issue with your JSON: " + answer.errors[0].message + ". (<a>line 7</a>)";
+          document.getElementById("stage").before(alert);
+        });
+        request.send(v);
+      };
+      window.debounce = setTimeout(() => {
+        location.hash = encodeURIComponent(v);
+        setTimeout(() => {
+          document.querySelector(".c-alert--level_error")?.remove();
+          for (const b of list().children) b.classList.add("p-bkb_preview__block--is_loading");
+          ask(2);
+        }, 40);
+      }, 50);
+    };
+    window.kept = 0;
     const theme = document.getElementById("theme");
     theme.addEventListener("click", () => {
       const toDark = theme.getAttribute("aria-label") === "Switch to dark mode";
@@ -206,8 +250,24 @@ const REAL_BUILDER = `<!doctype html><html><body>
   </script>
 </body></html>`;
 
+/** The answers of Slack's blocks.format, as measured: what is wrong, or that the server failed. */
+const formatAnswer = (payload: string) => {
+  if (payload.includes("workflow_button"))
+    return { ok: false, error: "invalid_blocks", errors: [{ message: "Invalid trigger url" }] };
+  if (payload.includes('"remote"')) return { ok: false, error: "internal_error" };
+  return { ok: true };
+};
+
 async function runReal(items: { name: string; payload: unknown }[], setup?: () => unknown) {
   page = await browser.newPage();
+  await page.route("https://slack.test/**", async (route) => {
+    const payload = route.request().postData() ?? "";
+    if (payload.includes("slow")) await Bun.sleep(600);
+    await route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      json: formatAnswer(payload),
+    });
+  });
   await page.setContent(REAL_BUILDER);
   if (setup) await page.evaluate(setup);
   await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
@@ -218,7 +278,13 @@ async function runReal(items: { name: string; payload: unknown }[], setup?: () =
       log: string[];
     };
     try {
-      const results = await w.capture({ items: list, snap: w.snap, settle: 100, viewport: false });
+      const results = await w.capture({
+        items: list,
+        snap: w.snap,
+        settle: 100,
+        patience: 1500,
+        viewport: false,
+      });
       return { results, error: undefined, log: w.log.filter((l) => !l.startsWith("ignored")) };
     } catch (e) {
       return {
@@ -448,6 +514,122 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
     expect(Object.keys(results)).toHaveLength(2);
     expect(Date.now() - started).toBeLessThan(10_000);
+  });
+});
+
+describe("capture.js with a payload the Builder doesn't draw", () => {
+  // The weekly run of 22 December 2026 saved the preview the Builder keeps as the capture of
+  // `extra/fidelity/workflow-button/mixed` and three other fixtures.
+  const strict = () => {
+    (window as unknown as { strict: boolean }).strict = true;
+    document.querySelector("#stage > div")!.innerHTML =
+      '<div class="p-sui-bkb_previews-blocks"><div class="p-bkb_preview__block"><div data-qa="bkb_block_name">sample</div></div></div>';
+  };
+  const section = (text: string) => ({ blocks: [{ type: "section", text }] });
+  const rejected = {
+    blocks: [{ type: "actions", elements: [{ type: "workflow_button", action_id: "run" }] }],
+  };
+  const kept = () =>
+    page.evaluate(() =>
+      Object.keys(
+        (window as unknown as { sbkCaptureOutput: { references: object } }).sbkCaptureOutput
+          .references,
+      ),
+    );
+
+  it("stops with the Builder's message on a rejected payload and saves no preview", async () => {
+    const { error, log } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        { name: "extra/fidelity/workflow-button/mixed", payload: rejected },
+      ],
+      strict,
+    );
+    expect(error).toBe(
+      "Error: extra/fidelity/workflow-button/mixed: the Builder rejected the payload: Invalid trigger url. (line 7)",
+    );
+    expect(await kept()).toEqual(["extra/section/a"]);
+    expect(log.filter((l) => l.startsWith("snap"))).toHaveLength(1);
+  });
+
+  it("stops on a rejected payload that is the first one the page is given", async () => {
+    const { error } = await runReal(
+      [
+        {
+          name: "extra/fidelity/message-attachments/mixed",
+          payload: { blocks: [{ type: "section", text: "workflow_button" }] },
+        },
+      ],
+      strict,
+    );
+    expect(error).toMatch(/message-attachments\/mixed: the Builder rejected the payload: Invalid/);
+    expect(await kept()).toEqual([]);
+  });
+
+  it("captures a valid payload while the alert of a rejected one is still up", async () => {
+    const { error, results } = await runReal(
+      [{ name: "extra/section/a", payload: section("a") }],
+      async () => {
+        (window as unknown as { strict: boolean }).strict = true;
+        document.querySelector("#stage > div")!.innerHTML =
+          '<div class="p-sui-bkb_previews-blocks"><div class="p-bkb_preview__block"><div data-qa="bkb_block_name">sample</div></div></div>';
+        const editor = document.querySelector(".CodeMirror") as unknown as {
+          CodeMirror: { setValue(v: string): void };
+        };
+        editor.CodeMirror.setValue('{"blocks":[{"type":"workflow_button"}]}');
+        while (!document.querySelector(".c-alert--level_error"))
+          await new Promise((r) => setTimeout(r, 10));
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/a"]).toContain('"text":"a"');
+  });
+
+  it("doesn't capture the earlier preview while the Builder is still loading the payload", async () => {
+    const { error, results } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        { name: "extra/section/slow", payload: section("slow") },
+      ],
+      strict,
+    );
+    expect(error).toBeUndefined();
+    expect(results["extra/section/slow"]).toContain('"text":"slow"');
+  });
+
+  it("stops when Slack's server fails on the payload, which the Builder doesn't say", async () => {
+    const { error } = await runReal(
+      [
+        { name: "extra/section/a", payload: section("a") },
+        {
+          name: "extra/file/remote-file.unverified",
+          payload: { blocks: [{ type: "file", external_id: "F0123456789", source: "remote" }] },
+        },
+      ],
+      strict,
+    );
+    expect(error).toBe(
+      "Error: extra/file/remote-file.unverified: the Builder rejected the payload: Slack's server answered internal_error",
+    );
+    expect(await kept()).toEqual(["extra/section/a"]);
+  });
+
+  it("stops on a payload the Builder accepts and draws none of the blocks of", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/ghost/default", payload: { blocks: [{ type: "ghost" }] } }],
+      strict,
+    );
+    expect(error).toBe("Error: extra/ghost/default: the Builder drew none of the payload's blocks");
+    expect(await kept()).toEqual([]);
+  });
+
+  it("captures a payload without blocks, which is meant to be empty", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/modal/empty", payload: { blocks: [] } }],
+      strict,
+    );
+    expect(error).toBeUndefined();
+    expect(await kept()).toEqual(["extra/modal/empty"]);
   });
 });
 

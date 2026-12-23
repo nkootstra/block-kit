@@ -38,6 +38,11 @@ const ERRORS: [string, Cause][] = [
     "Error: catalog/image/slack-image: needs a workspace file: tools/visual/capture.local.json maps no file to https://files.slack.com/files-pri/T0000001-F0000001/file",
     "needs-file",
   ],
+  [
+    "Error: x: the Builder rejected the payload: Message timed out: reload the arrow. (line 7)",
+    "rejected",
+  ],
+  ["Error: x: the Builder drew none of the payload's blocks", "rejected"],
   ["Error: evaluate: Target page, context or browser has been closed", "other"],
 ];
 
@@ -53,7 +58,7 @@ describe("summarizeGiveUps", () => {
 
   it("counts the give-ups by cause so the counts add up to all of them", () => {
     const summary = summarizeGiveUps(failed);
-    expect(summary.total).toBe(14);
+    expect(summary.total).toBe(16);
     expect(summary.byCause).toEqual({
       "needs-person": ["item-0"],
       "missing-control": ["item-1", "item-2", "item-3", "item-4", "item-5"],
@@ -62,7 +67,8 @@ describe("summarizeGiveUps", () => {
       "never-settled": ["item-10"],
       stalled: ["item-11"],
       "needs-file": ["item-12"],
-      other: ["item-13"],
+      rejected: ["item-13", "item-14"],
+      other: ["item-15"],
     });
   });
 

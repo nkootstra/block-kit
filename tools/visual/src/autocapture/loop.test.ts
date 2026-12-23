@@ -79,6 +79,19 @@ describe("captureLoop", () => {
     expect(run.calls.filter((c) => c.startsWith("capture"))).toHaveLength(3);
   });
 
+  for (const unattended of [false, true])
+    it(`gives up at once on a payload the Builder rejects and goes on, unattended: ${unattended}`, async () => {
+      const rejected = "the Builder rejected the payload: Invalid trigger url. (line 7)";
+      const run = fake(["a", "b", "c"], { b: [rejected] });
+      const result = await captureLoop({ ...run.options, retries: 3, unattended });
+      expect(result).toEqual({ failed: new Map([["b", `Error: b: ${rejected}`]]) });
+      expect(run.calls.filter((c) => c.startsWith("capture"))).toEqual([
+        "capture a,b,c",
+        "capture c",
+      ]);
+      expect([...run.recorded]).toEqual(["a", "c"]);
+    });
+
   it("stops at once on a fault a rerun won't fix", async () => {
     const run = fake(["a", "b"], {
       a: ["timed out waiting for the interaction"],

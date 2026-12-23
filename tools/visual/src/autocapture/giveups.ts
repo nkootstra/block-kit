@@ -4,6 +4,7 @@
  * run of 2000 items doesn't leave its failures in a log nobody scrolls.
  */
 import { join } from "node:path";
+import { payloadNotDrawn } from "./resume";
 
 export type Cause =
   | "needs-person"
@@ -11,6 +12,7 @@ export type Cause =
   | "missing-control"
   | "timeout"
   | "previous-payload"
+  | "rejected"
   | "never-settled"
   | "stalled"
   | "other";
@@ -38,6 +40,10 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
     label: "previous payload",
     meaning: "the Builder kept showing the payload of an earlier item",
   },
+  rejected: {
+    label: "payload not drawn",
+    meaning: "the Builder rejected the payload or drew nothing for it",
+  },
   "never-settled": {
     label: "preview never settled",
     meaning: "the preview kept changing",
@@ -50,6 +56,7 @@ export const CAUSES: Record<Cause, { label: string; meaning: string }> = {
 };
 
 export function causeOf(error: string): Cause {
+  if (payloadNotDrawn(error)) return "rejected";
   if (/needs a person at the Builder/.test(error)) return "needs-person";
   if (/needs a workspace file/.test(error)) return "needs-file";
   if (/stalled: no progress/.test(error)) return "stalled";
