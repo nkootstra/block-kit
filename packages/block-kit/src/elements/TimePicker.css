@@ -26,13 +26,6 @@
   background-color: var(--sbk-surface-sec);
 }
 
-.sbk-timepicker__icon {
-  flex: 0 0 auto;
-  width: 13px;
-  height: 20px;
-  color: var(--sbk-badge-text);
-}
-
 /* Slack's c-select_input: the time is typed into a text input that fills the box between the icons.
    Its text is the primary colour on an 18px line (22.5px in the medium field below), where the
    overlay that shows the closed field's value is the body colour on the control's line. Slack's
@@ -92,11 +85,15 @@
   opacity: 1;
 }
 
+/* Slack's glyph sits in a 13px box centered in the field, 7.5px down, and snaps to the pixel grid
+   from there, as our box does (DatePicker.css has the same). The last fraction of a pixel goes in a
+   transform, which isn't snapped. */
 .sbk-timepicker__icon {
   flex: 0 0 auto;
   width: 13px;
-  height: 20px;
+  height: 13px;
   color: var(--sbk-badge-text);
+  transform: translateY(-0.07px);
 }
 
 .sbk-timepicker__value,
@@ -194,6 +191,7 @@
 .sbk-timepicker--medium .sbk-timepicker__icon {
   width: 15px;
   height: 15px;
+  transform: translateY(0.26px);
 }
 
 .sbk-timepicker--medium .sbk-timepicker__content {
