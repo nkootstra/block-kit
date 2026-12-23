@@ -118,6 +118,8 @@
   --sbk-content-ter: #5e5d60;
   --sbk-outline-pry: #7c7a7f;
   --sbk-outline-ter: rgba(94, 93, 96, 0.13);
+  /* The hairline around the multi-select dialog. */
+  --sbk-dialog-ring: rgba(29, 28, 29, 0.13);
   --sbk-interaction-hover: #4544470f;
   --sbk-interaction-pressed: #45444721;
   --sbk-highlight: #1264a3;
