@@ -905,6 +905,9 @@
   "contexts/multi_users_select/accessory@dialog": [
     "x|Cancel|0"
   ],
+  "contexts/multi_users_select/accessory@dialog-picked-user+mobile": [
+    "x|Cancel|0"
+  ],
   "contexts/multi_users_select/accessory@open": [
     "x|Cancel|0"
   ],
@@ -998,6 +1001,14 @@
     "x|12:00 PM|0"
   ],
   "extra/actions/more-elements@pick": [
+    "x|APP|0",
+    "x|12:00 PM|0"
+  ],
+  "extra/charts/area-crossing-series@mobile": [
+    "x|APP|0",
+    "x|12:00 PM|0"
+  ],
+  "extra/charts/axis-all-zero": [
     "x|APP|0",
     "x|12:00 PM|0"
   ],
@@ -1416,6 +1427,17 @@
     "x|12:00 PM|0"
   ],
   "extra/fidelity/multi-static-select/long-content@open+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0"
+  ],
+  "extra/fidelity/multi-static-select/long-picked-accessory@dialog+mobile": [
+    "x|Cancel|0"
+  ],
+  "extra/fidelity/multi-static-select/long-picked-accessory@mobile+dark": [
+    "x|APP|0",
+    "x|12:00 PM|0"
+  ],
+  "extra/fidelity/multi-static-select/long-picked-option@mobile": [
     "x|APP|0",
     "x|12:00 PM|0"
   ],
