@@ -1,9 +1,10 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { join } from "node:path";
+import type { Page } from "playwright";
 import { PNG } from "pngjs";
 import { createRenderer, type Renderer } from "./renderer";
-import { stubLibrary } from "./stubLibrary";
+import { BREAK_PAGE, crash, stubLibrary, watchPages } from "./stubLibrary";
 import { FIXTURES, PACKAGE } from "../paths";
 
 const fixture = (name: string) => Bun.file(join(FIXTURES, `${name}.json`)).text();
@@ -63,6 +64,12 @@ describe("renderer", () => {
       "a listener on the document": `document.addEventListener("look", () => { window.heard = true })`,
       "a value kept by a module": `kept = "kept"`,
       "a font that failed to load": `const font = new FontFace("Late", "url(data:,)"); font.load().catch(() => {}); document.fonts.add(font)`,
+      "a value in localStorage": `localStorage.setItem("kept", "kept")`,
+      "a value in sessionStorage": `sessionStorage.setItem("kept", "kept")`,
+      "a cookie": `document.cookie = "kept=kept"`,
+      "a name on the window": `window.name = "kept"`,
+      "a database": `indexedDB.open("kept")`,
+      "a cached response": `caches.open("kept")`,
     };
     const LOOK = `
       const [{ leave }] = blocks;
@@ -71,6 +78,10 @@ describe("renderer", () => {
           .map(([what, code]) => `${JSON.stringify(what)}() { ${code} }`)
           .join(",")} }[leave];
         plant?.();
+        if (leave) return;
+        Promise.all([indexedDB.databases(), caches.keys()]).then((found) => {
+          if (found.flat().length) document.getElementById("sbk-render").style.background = "red";
+        });
       }, []);
       if (leave) return h("p", null, "leaves " + leave);
       document.dispatchEvent(new Event("look"));
@@ -81,6 +92,9 @@ describe("renderer", () => {
         dialogs: document.querySelectorAll("[role=dialog]").length,
         scrolled: window.scrollY,
         heard: window.heard,
+        stored: [localStorage.getItem("kept"), sessionStorage.getItem("kept")],
+        cookie: document.cookie,
+        name: window.name,
       }, null, 1));`;
     const look = JSON.stringify([{ type: "look" }]);
     let library: string;
@@ -110,6 +124,82 @@ describe("renderer", () => {
       }
     });
   });
+
+  // Its screenshot is taken by then, so the fixture itself is fine. The page isn't, and the payload
+  // that gets it next has nothing to do with that.
+  describe("after a render that broke its page", () => {
+    const next = JSON.stringify([{ type: "next" }]);
+    const breaking = (how: string) => JSON.stringify([{ type: "breaking", how }]);
+    let library: string;
+    let untouched: Buffer;
+    beforeAll(async () => {
+      library = await stubLibrary(`
+        const [{ how }] = blocks;
+        useEffect(() => {
+          if (how === "crash") { ${BREAK_PAGE.crash} }
+          if (how === "hang") { ${BREAK_PAGE.hang} }
+          if (how === "later") setTimeout(() => { for (;;); }, 500);
+        }, []);
+        return h("p", null, how ?? "next");`);
+      const fresh = await createRenderer(library);
+      untouched = await fresh.render(next, "light");
+      await fresh.close();
+    });
+
+    describe.each([1, 4])("%i at a time", (atOnce) => {
+      const each = <T>(render: () => Promise<T>) =>
+        Promise.all(Array.from({ length: atOnce }, render));
+
+      /** Renders payloads that break their page, then as many that don't, and lists who's to blame. */
+      async function renderAfter(how: string, between?: (pages: Page[]) => Promise<unknown>) {
+        const watch = watchPages();
+        const stub = await createRenderer(library, { timeout: 5_000 });
+        watch.stop();
+        const blamed: string[] = [];
+        try {
+          await each(() => stub.render(breaking(how), "light", () => blamed.push("breaking")));
+          await between?.(watch.pages);
+          const after = await each(() => stub.render(next, "light", () => blamed.push("next")));
+          for (const png of after) expect(Buffer.compare(png, untouched)).toBe(0);
+        } finally {
+          await stub.close();
+        }
+        return blamed;
+      }
+
+      it.each(["crash", "hang"])(
+        "draws the next payload when the page ends in a %s, and blames the one that did it",
+        async (how) => {
+          expect(await renderAfter(how)).toEqual(Array(atOnce).fill("breaking"));
+        },
+        60_000,
+      );
+
+      it("draws the next payload when the last one would have hung the page later", async () => {
+        expect(await renderAfter("later", () => Bun.sleep(1_000))).toEqual([]);
+      }, 60_000);
+
+      it("draws the next payload when the page crashed while nothing was drawn in it", async () => {
+        const crashAll = (pages: Page[]) => Promise.all(pages.map(crash));
+        expect(await renderAfter("nothing", crashAll)).toEqual([]);
+      }, 60_000);
+    });
+  });
+
+  it("gives up on a payload that never finishes drawing, and draws the next", async () => {
+    const library = await stubLibrary(`
+      useEffect(() => { if (blocks[0].hang) for (;;); }, []);
+      return h("p", null, "drawn");`);
+    const stub = await createRenderer(library, { timeout: 5_000 });
+    try {
+      const hung = stub.render(JSON.stringify([{ type: "x", hang: true }]), "light");
+      expect(await hung.catch((err: Error) => err.message)).toBe("Not finished after 5 seconds");
+      const png = PNG.sync.read(await stub.render(JSON.stringify([{ type: "x" }]), "light"));
+      expect(png.width).toBe(600);
+    } finally {
+      await stub.close();
+    }
+  }, 60_000);
 
   it.each(["provider", "html"] as const)(
     "draws a light render after a dark one as if it came first, with the theme set through the %s",

@@ -4,7 +4,7 @@ import { mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { renderDiff } from "./render-diff";
-import { stubLibrary } from "./stubLibrary";
+import { BREAK_PAGE, stubLibrary, watchPages } from "./stubLibrary";
 import { PACKAGE } from "../paths";
 
 // Boxes instead of text, so the pixel counts are the same on every machine. Of the four message
@@ -72,4 +72,37 @@ describe("renderDiff", () => {
       ],
     });
   }, 60_000);
+
+  it.each([
+    ["crash", "crashed"],
+    ["hang", "Not finished after 5 seconds"],
+  ] as const)(
+    "blames a page that ends in a %s on the fixture that did it, and still lists what changed",
+    async (how, error) => {
+      const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+      const breaking = `useEffect(() => { if (has("actions")) { ${BREAK_PAGE[how]} } }, []);`;
+      const [base, head] = await Promise.all([box("40"), box("50", breaking)]);
+      const watch = watchPages();
+      const only = ["message/approval", "message/mrkdwn"];
+      const manifest = await renderDiff({ base, head, out, only, timeout: 5_000 }).finally(
+        watch.stop,
+      );
+      const changedPixels = 6_000;
+      expect(manifest).toEqual({
+        rendered: 4,
+        changed: [
+          { fixture: "message/approval", theme: "light", changedPixels },
+          { fixture: "message/approval", theme: "dark", changedPixels },
+          { fixture: "message/mrkdwn", theme: "light", changedPixels },
+          { fixture: "message/mrkdwn", theme: "dark", changedPixels },
+        ],
+        failed: (["light", "dark"] as const).map((theme) => ({
+          fixture: "message/approval",
+          theme,
+          error: expect.stringMatching(`^Its page broke after it was drawn: .*${error}`),
+        })),
+      });
+    },
+    90_000,
+  );
 });
