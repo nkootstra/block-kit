@@ -219,7 +219,8 @@ the input block's `hint` as well.
 As an `input` block, a multi-static-select shows selected options as removable chips inside the
 field, and grows to fit them. Empty, any multi-select in an `input` block shows its placeholder
 across the whole field and cuts it off after the first line at a whole word, with no "…", as Slack
-does. Removing a chip with its "x" fires the action with the remaining `selected_options`:
+does. A name too long for the field is cut off with an ellipsis, so its "x" stays in view. Removing a
+chip with its "x" fires the action with the remaining `selected_options`:
 
 <Preview
   payload={{

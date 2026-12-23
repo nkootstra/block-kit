@@ -391,6 +391,8 @@
 .sbk-select__chip {
   display: flex;
   align-items: center;
+  /* Its own 4px margin and the chip never pass the field: a long name is cut off instead. */
+  max-width: calc(100% - 4px);
   margin: 4px 0 0 4px;
   padding-block: 0;
   padding-inline: 0 4px;
@@ -415,13 +417,20 @@
 
 .sbk-select__chip-label {
   display: flex;
+  min-width: 0;
   padding: 0 4px;
 }
 
-/* The label is a flow-root on the chip's 18px strut, so 15px text makes its line 27px tall. */
+/* The label sits on the chip's 18px strut, so 15px text makes its line 27px tall. It's Slack's
+   `c-truncate--break_words`: one line, cut off at any letter with an ellipsis. No reference shows a
+   name that long; every picked token records these styles (catalog/input/multi-users-select@pick). */
 .sbk-select__chip-text {
-  display: flow-root;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
   overflow: hidden;
+  white-space: break-spaces;
+  word-break: break-all;
 }
 
 .sbk-select__chip-text > :is(span, strong) {
@@ -532,6 +541,7 @@
 
 .sbk-select__chip-remove {
   display: flex;
+  flex: none;
   cursor: pointer;
 }
 
