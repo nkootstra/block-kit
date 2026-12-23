@@ -22,6 +22,7 @@ inEachEngine((engine, harness) => {
       expand: { fixture: "catalog/table/basic-data-table", svg: '[aria-label^="View"] svg' },
       kebab: { fixture: "catalog/table/basic-data-table", svg: '[aria-label="More actions"] svg' },
       sort: { fixture: "catalog/table/basic-data-table", svg: ".sbk-data-table__sort-caret svg" },
+      container: { fixture: "catalog/container/collapsible", svg: ".sbk-container__chevron svg" },
       "page left": {
         fixture: "catalog/table/paginated-data-table",
         svg: '[aria-label="Previous page"] svg',
@@ -96,6 +97,7 @@ inEachEngine((engine, harness) => {
       ["expand", [2.3, 2.3, 17.7, 17.7]],
       ["kebab", [8.16, 2.06, 11.84, 17.94]],
       ["sort", [6.3, 8.05, 13.7, 11.67]],
+      ["container", [6.3, 8.05, 13.7, 11.67]],
       ["page left", [7.86, 6.56, 11.2, 13.44]],
       ["page right", [8.55, 6.56, 11.95, 13.44]],
       ["plan caret", [7.542, 5.654, 12.253, 14.346]],
@@ -271,6 +273,16 @@ inEachEngine((engine, harness) => {
             [5.86, 7.62, 5.64, 7.41],
             [14.14, 7.62, 14.36, 7.41],
             [10.0, 12.29, 10.0, 12.59],
+          ],
+        ],
+      ],
+      container: [
+        [
+          0,
+          "stroke",
+          [
+            [7.66, 10.36, 7.56, 10.46],
+            [8.64, 9.36, 8.74, 9.26],
           ],
         ],
       ],

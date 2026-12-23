@@ -52,7 +52,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "alert icon drawings": [{ components: ["alert"], states: ["default"], facts: ["styles"] }],
   "data table and caret icon drawings": [
     {
-      components: ["data_table", "plan", "carousel"],
+      components: ["data_table", "plan", "carousel", "container"],
       states: ["default"],
       facts: ["styles"],
     },
