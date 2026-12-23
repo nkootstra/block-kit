@@ -1031,6 +1031,9 @@ that differ are written to `test-results/render-diff/` as
 `<fixture>.<theme>.{before,after,diff}.png`, listed in `manifest.json`. The diff aligns rows first,
 the way a text diff aligns lines, so content that only moved doesn't count as changed.
 
+The fixtures, React and the fonts come from the checkout that runs the tool, for both builds, so a
+pull request that only changes a font file shows no changes here.
+
 Renders are deterministic: the message time, time zone and locale are pinned, the fonts are
 embedded, and a fixture's images are replaced by striped placeholders of the same size. The real
 images never show, because renders end up public; only their size is read. Emoji are the exception:

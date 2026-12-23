@@ -126,6 +126,19 @@ describe("renderDiff", () => {
     90_000,
   );
 
+  it("renders one side when both are the same build, and both when they differ", async () => {
+    const [same, other] = await Promise.all([box("40"), box("41")]);
+    const pagesOpened = async (base: string) => {
+      const out = await mkdtemp(join(tmpdir(), "render-diff-"));
+      const watch = watchPages();
+      await renderDiff({ base, head: same, out, only: ["message/approval"] }).finally(watch.stop);
+      return watch.pages.length;
+    };
+    // Its light and dark renders are drawn at the same time, each in a page of its own.
+    expect(await pagesOpened(same)).toBe(2);
+    expect(await pagesOpened(other)).toBe(4);
+  }, 60_000);
+
   it("still lists the fixtures that fail when both sides are the same build", async () => {
     const out = await mkdtemp(join(tmpdir(), "render-diff-"));
     const same = await box("40", BROKEN);
