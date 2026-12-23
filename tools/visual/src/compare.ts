@@ -5,7 +5,7 @@
  *   bun tools/visual/src/compare.ts [fixture-prefix...] [--base=http://localhost:5180]
  *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>] [--allow-increase]]
  *     [--update-baseline[=lower]] [--scale=2] [--sample=1/<count>] [--shard=<index>/<count>]
- *     [--hinting]
+ *     [--hinting] [--workers=1] [--timeout=<seconds>]
  *     [--references=<dir>] [--out=<dir>]
  *
  * A reference named `<fixture>@<state>` was captured after interacting with Slack's preview (a plan
@@ -39,6 +39,10 @@
  *
  * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
  * decides), and --shard then slices that sample.
+ *
+ * --workers compares that many references at a time, each in a browser of its own (workers.ts). A
+ * browser that crashes, or takes longer than --timeout (120 seconds) over a reference, fails that
+ * reference with an error in the report, and the run ends with exit code 1, also without --check.
  *
  * --check fails when a fixture fails to render or its mismatch exceeds its baseline by more than
  * the tolerance (in percentage points). --baseline compares against another file (CI passes the
@@ -118,6 +122,7 @@ import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES, ROOT } from "./paths";
 import { FontPools } from "./fontFaces";
 import { listReferenceNames, readReference, referenceExists } from "./referenceFile";
+import { compareAll } from "./workers";
 
 const args = process.argv.slice(2);
 const outArg = option(args, "out");
@@ -192,8 +197,6 @@ const names = options.select(
     (name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)),
   ),
 );
-
-const browser = await chromium.launch(options.launch);
 
 // The references were captured with classic 15px scrollbars (an overflowing block reserves a
 // horizontal track below its last line), while headless Chromium hides them (--hide-scrollbars) and
@@ -375,11 +378,28 @@ async function openContext(browser: Browser): Promise<BrowserContext> {
   return context;
 }
 
-const context = await openContext(browser);
-// With hinting on, each reference is also laid out without it, to see which of its text Slack drew
-// on one line (hintedLines.ts).
-const plainBrowser = options.hinting ? await chromium.launch(launchOptions()) : undefined;
-const plainPage = plainBrowser && (await (await openContext(plainBrowser)).newPage());
+/** What one of `--workers` draws in, with browsers of its own. */
+interface Worker {
+  context: BrowserContext;
+  /** The page most references are drawn in, one after another. */
+  sharedPage: Page;
+  /**
+   * With hinting on, each reference is also laid out without it, to see which of its text Slack drew
+   * on one line (hintedLines.ts).
+   */
+  plainPage?: Page;
+}
+
+async function openWorker(): Promise<Worker> {
+  const context = await openContext(await chromium.launch(options.launch));
+  const sharedPage = await context.newPage();
+  if (!options.hinting) return { context, sharedPage };
+  const plain = await openContext(await chromium.launch(launchOptions()));
+  return { context, sharedPage, plainPage: await plain.newPage() };
+}
+
+const closeWorker = ({ context, plainPage }: Worker) =>
+  Promise.all([context.browser()?.close(), plainPage?.context().browser()?.close()]);
 
 /**
  * Lets transitions and smooth scrolling started by a state's clicks finish before the screenshot,
@@ -450,8 +470,6 @@ if (REFERENCES !== FIXTURES) {
   }
 }
 
-const results: Result[] = [];
-const sharedPage = await context.newPage();
 const probes = await readProbes();
 const held = heldSnapshots(probes);
 
@@ -492,7 +510,11 @@ const listedRows = () =>
     };
   });
 
-for (const name of names) {
+/** Compares one reference. Rejects when the browser broke: our side failing to render is a result. */
+async function compareOne(
+  name: string,
+  { context, sharedPage, plainPage }: Worker,
+): Promise<Result> {
   // A placeholder in a box frozen around the real name leaves what follows it out of place.
   const html = releaseNameWidths(await readReference(REFERENCES, name));
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
@@ -669,24 +691,19 @@ for (const name of names) {
     ourRuns = await page.evaluate(collectTextRuns, ourTarget);
     if (meta.stateStyles && !state) stateStyles = await compareStateStyles(page, meta.stateStyles);
   } catch (err) {
-    const error = errors[0] ?? (err as Error).message.split("\n")[0];
-    const failed = reference ?? { width: meta.width, height: meta.height };
-    results.push({
-      name,
-      reference: { width: failed.width, height: failed.height },
-      actual: { width: 0, height: 0 },
-      mismatch: failed.width * failed.height,
-      ratio: 1,
-      error,
-    });
+    // Rejects when it wasn't our rendering that failed, but the page that crashed or hangs.
+    await page.goto("about:blank");
+    const error = errors[0] ?? firstLine(err as Error);
     console.log(`  FAIL   ${name}  ${error}`);
-    continue;
+    return failedResult(name, error, reference ?? meta);
   } finally {
     page.off("pageerror", onError);
     if (refPage !== page) await refPage.close();
     if (page !== sharedPage) await page.close();
   }
   if (!reference) throw new Error(`${name}: no reference screenshot`);
+  // Ends our render, so that a page it broke fails this reference and not the next one.
+  if (page === sharedPage) await page.goto("about:blank");
 
   const width = Math.max(reference.width, actual.width);
   const height = Math.max(reference.height, actual.height);
@@ -719,7 +736,6 @@ for (const name of names) {
     ...(stateStyles && { stateStyles }),
     ...(scrollers && { scrollers }),
   };
-  results.push(result);
   const text = result.text as TextRunReport;
   console.log(
     `${(result.ratio * 100).toFixed(2).padStart(6)}%  ${name}  ref ${reference.width}x${reference.height}  ours ${actual.width}x${actual.height}  text ${text.matched}/${referenceRuns.length} matched, ${text.findings.length} flagged${text.motion.length > 0 ? `, ${text.motion.length} moving differently` : ""}${stateStyles?.length ? `, ${stateStyles.length} state styles differ` : ""}${scrollers?.length ? `, ${scrollers.length} scroll differences` : ""}${scoresPixels(name) ? "" : ", pixels not scored"}`,
@@ -730,10 +746,24 @@ for (const name of names) {
     for (const line of stateStyles ?? []) console.log(`         state ${line}`);
     for (const line of scrollers ?? []) console.log(`         scroll ${line}`);
   }
+  return result;
 }
 
-await browser.close();
-await plainBrowser?.close();
+const brokenNames: string[] = [];
+const results = await compareAll({
+  names,
+  workers: options.workers,
+  timeout: options.timeout,
+  open: openWorker,
+  close: closeWorker,
+  compare: compareOne,
+  broken: (name, err) => {
+    const error = `the browser crashed or hung: ${firstLine(err)}`;
+    console.error(`  FAIL   ${name}: ${error}`);
+    brokenNames.push(name);
+    return failedResult(name, error);
+  },
+});
 
 // Filtered runs are for iterating on a few fixtures; only a full run rewrites the report, unless
 // it goes to a directory of its own.
@@ -749,6 +779,13 @@ console.log(
   `\n${results.length} fixtures, mean mismatch ${(mean * 100).toFixed(2)}%${unscored > 0 ? ` (${unscored} not scored)` : ""}`,
 );
 if (prefixes.length === 0 || outArg) console.log(`report: ${join(OUT, "index.html")}`);
+
+if (brokenNames.length > 0) {
+  // Not something our rendering did, so no baseline may be recorded from this run.
+  console.error(`\nThe browser broke on ${brokenNames.length}: ${brokenNames.join(", ")}`);
+  if (updateBaseline) process.exit(1);
+  process.exitCode = 1;
+}
 
 const readBaseline = async (file: string): Promise<Baseline> =>
   existsSync(file) ? await Bun.file(file).json() : {};
@@ -819,6 +856,23 @@ if (check) {
     process.exit(1);
   }
   console.log(`\nNo visual regressions (tolerance ${tolerance} points, none for text runs).`);
+}
+
+function firstLine(err: Error): string {
+  return err.message.split("\n")[0] ?? "";
+}
+
+/** The result of a reference that couldn't be compared: all of it counts as mismatch. */
+function failedResult(name: string, error: string, size = { width: 0, height: 0 }): Result {
+  const { width, height } = size;
+  return {
+    name,
+    reference: { width, height },
+    actual: { width: 0, height: 0 },
+    mismatch: width * height,
+    ratio: 1,
+    error,
+  };
 }
 
 /** One line per flagged text run, for reading a fixture's text-run results. */

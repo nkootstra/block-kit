@@ -44,6 +44,10 @@ values.
 - `bun run compare:check` fails when a fixture regresses past its baseline (0.1 pp tolerance).
 - `--shard=2/4` compares one slice of the fixtures: every fourth one, starting from the second.
   CI checks a pull request in eight slices at once; a slice can't update the baseline.
+- `--workers=4` compares four references at a time, each in a browser of its own, with the same
+  result as one at a time. CI does this. A browser that crashes, or takes longer than two minutes
+  over a reference (`--timeout=<seconds>`), fails that reference with an error in the report. The
+  rest is still compared, and the run ends with exit code 1, also without `--check`.
 - `--update-baseline` records the current mismatch in `fixtures/visual-baseline.<platform>.json`
   and the flagged text runs in `fixtures/text-baseline.<platform>.json` ([Text runs](#text-runs));
   `--update-baseline=lower` only adds new fixtures and lowers improved ones.
@@ -118,7 +122,7 @@ break at another word, and hinted glyphs land elsewhere than in ours by a fracti
 the score measures changes, not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
 quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
 (`src/sample.ts`), so adding or removing references never moves the others in or out of the sample,
-and `--shard=1/2` and `2/2` split it into two jobs of about 4 minutes, next to the required slices.
+and `--shard=1/2` and `2/2` split it into two jobs of about 2 minutes, next to the required slices.
 The job `compare, hinting on` isn't required and never fails the workflow, on a regression or
 otherwise: its step summary lists the fixtures that moved beyond the tolerance against the base
 branch's hinted baseline (`changes.ts`). On main, `record` rewrites that baseline from the two

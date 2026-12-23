@@ -545,6 +545,29 @@ describe("checkPixels", () => {
     }
   });
 
+  // compare.ts exits 1 when its browser crashed or hung, with a report of everything else.
+  it("keeps the report of a slice whose browser broke twice, and counts what it broke on as drifted", async () => {
+    const server = playground();
+    const work = await mkdtemp(join(tmpdir(), "pixels-"));
+    try {
+      const changes = await checkPixels({
+        ...sides,
+        work,
+        base: `http://localhost:${server.port}`,
+        compare: async (args) => {
+          const broke = arg(args, "references").includes("/captured/");
+          const row = { ...result("demo/a", 0.5), ...(broke && { error: "the browser crashed" }) };
+          await Bun.write(join(arg(args, "out"), "report.json"), JSON.stringify([row]));
+          return broke ? 1 : 0;
+        },
+      });
+      expect(changes).toMatchObject([{ name: "demo/a", error: expect.any(String) }]);
+    } finally {
+      server.stop(true);
+      await rm(work, { recursive: true, force: true });
+    }
+  });
+
   it("lets the other side finish before it throws one side's failure", async () => {
     const server = playground();
     const work = await mkdtemp(join(tmpdir(), "pixels-"));

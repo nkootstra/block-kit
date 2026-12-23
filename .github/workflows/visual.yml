@@ -121,8 +121,8 @@ jobs:
     if: needs.changes.outputs.visual == 'true'
     runs-on: ubuntu-latest
     # Pull requests and main compare the fixtures in eight slices at once (compare.ts --shard),
-    # about 4 minutes each; on main, `record` merges the slices' reports into the baseline. A manual
-    # run takes every fixture in one job, about 20 minutes. A hang fails fast instead of holding a
+    # about 2 minutes each; on main, `record` merges the slices' reports into the baseline. A manual
+    # run takes every fixture in one job, about 10 minutes. A hang fails fast instead of holding a
     # runner for six hours.
     timeout-minutes: 75
     strategy:
@@ -169,7 +169,7 @@ jobs:
         env:
           ALLOW_INCREASE: ${{ contains(github.event.pull_request.labels.*.name, 'visual-baseline-increase') && '--allow-increase' || '' }}
         run: >-
-          bun tools/visual/src/compare.ts --check --shard=${{ matrix.shard }}
+          bun tools/visual/src/compare.ts --check --workers=4 --shard=${{ matrix.shard }}
           --baseline=base/fixtures/visual-baseline.linux.json
           --text-baseline=base/fixtures/text-baseline.linux.json
           $ALLOW_INCREASE
@@ -178,7 +178,7 @@ jobs:
       # only measures, writing test-results/visual/report.json for `record` to merge.
       - name: Measure
         if: github.event_name == 'push'
-        run: bun tools/visual/src/compare.ts --shard=${{ matrix.shard }}
+        run: bun tools/visual/src/compare.ts --workers=4 --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push'
         with:
@@ -188,10 +188,10 @@ jobs:
 
       - name: Update baseline
         if: github.event_name == 'workflow_dispatch' && inputs.update_baseline
-        run: bun tools/visual/src/compare.ts --update-baseline
+        run: bun tools/visual/src/compare.ts --workers=4 --update-baseline
       - name: Compare
         if: github.event_name == 'workflow_dispatch' && !inputs.update_baseline
-        run: bun tools/visual/src/compare.ts --check
+        run: bun tools/visual/src/compare.ts --check --workers=4
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -210,7 +210,7 @@ jobs:
   # off so Linux draws macOS's metrics, which hides a font file that loses its hinting: the unhinted
   # Lato files #591 replaced measured 2.61% here against 0.73% for Slack's. It only reports: how each
   # fixture moved against the base branch's fixtures/visual-baseline.linux-hinted.json goes to the
-  # step summary, and nothing fails on a regression. Not a required check. About 4 minutes a slice.
+  # step summary, and nothing fails on a regression. Not a required check. About 2 minutes a slice.
   # It never fails the workflow either (continue-on-error): a timeout or a crash here mustn't turn a
   # run red that recorded the main baseline. Label changes don't change what renders, so a label's
   # run skips it.
@@ -260,7 +260,7 @@ jobs:
           sparse-checkout: fixtures/visual-baseline.linux-hinted.json
           sparse-checkout-cone-mode: false
       - name: Compare
-        run: bun tools/visual/src/compare.ts --hinting --sample=1/4 --shard=${{ matrix.shard }}
+        run: bun tools/visual/src/compare.ts --hinting --workers=4 --sample=1/4 --shard=${{ matrix.shard }}
       # `bash` runs with pipefail, so a crash in changes.ts fails the step instead of hiding behind tee.
       - name: Summarize the changes
         if: github.event_name == 'pull_request'

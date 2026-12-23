@@ -5,6 +5,7 @@ import { inlineFonts } from "./fonts";
 import { leavePage, loadPage, PageLoadError, servePage } from "./pageServer";
 import { type Payload, readPayload } from "./payload";
 import { loadImage } from "../samples";
+import { within } from "../within";
 import { imageSize, placeholderSvg } from "./placeholder";
 
 export type Theme = "light" | "dark";
@@ -100,20 +101,6 @@ export async function createRenderer(
       await server.stop();
     },
   };
-}
-
-/** Rejects when `work` takes longer than that: Playwright's `evaluate` waits forever by itself. */
-async function within<T>(milliseconds: number, work: Promise<T>): Promise<T> {
-  const { promise: late, reject } = Promise.withResolvers<never>();
-  const timer = setTimeout(
-    () => reject(new Error(`Not finished after ${milliseconds / 1000} seconds`)),
-    milliseconds,
-  );
-  try {
-    return await Promise.race([work, late]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 /** A browser page and the session that speaks Chromium's own protocol to it. */
