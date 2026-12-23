@@ -941,7 +941,8 @@ inEachEngine((_engine, harness) => {
           all.map((chip) => {
             const text = chip.querySelector(".sbk-select__chip-text > *")!.getBoundingClientRect();
             const remove = chip.querySelector(".sbk-select__chip-remove")!.getBoundingClientRect();
-            return Math.round((remove.left - text.right) * 10) / 10;
+            const gap = Math.max(remove.left - text.right, text.left - remove.right);
+            return Math.round(gap * 10) / 10;
           }),
         );
 
@@ -965,6 +966,52 @@ inEachEngine((_engine, harness) => {
         );
         expect(await spaces(page)).toEqual([4]);
         expect(await spaces(await harness.open(chips))).toEqual([4, 4]);
+      });
+
+      // Slack has no right-to-left reference: the chip mirrors its left-to-right spaces.
+      describe("on a right-to-left page", () => {
+        const rtl = async (mount: Mount) => {
+          const page = await harness.open(mount);
+          await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+          await settle(page);
+          return page;
+        };
+
+        it("is the same after a person, a channel and an option", async () => {
+          const picked = await rtl(
+            directorySelect("multi_conversations_select", {
+              initial_conversations: ["U02", "C01"],
+            }),
+          );
+          expect(await spaces(picked)).toEqual([8, 4]);
+          expect(await spaces(await rtl(chips))).toEqual([4, 4]);
+        });
+
+        it("is the same after a person it can't resolve", async () => {
+          const page = await rtl({
+            ...directorySelect("multi_users_select", { initial_users: ["U09"] }),
+            directory: [],
+          });
+          expect(await spaces(page)).toEqual([8]);
+        });
+
+        it("keeps a person's avatar 6px and a channel's icon 2px before the name", async () => {
+          const page = await rtl(
+            directorySelect("multi_conversations_select", {
+              initial_conversations: ["U02", "C01"],
+            }),
+          );
+          const gaps = await page.locator(".sbk-select__chip").evaluateAll((all) =>
+            all.map((chip) => {
+              const picture = chip.querySelector(
+                ".sbk-select__chip-avatar, .sbk-select__chip-icon",
+              );
+              const text = chip.querySelector(".sbk-select__chip-text")!.getBoundingClientRect();
+              return Math.round((picture!.getBoundingClientRect().left - text.right) * 10) / 10;
+            }),
+          );
+          expect(gaps).toEqual([6, 2]);
+        });
       });
     });
   });
