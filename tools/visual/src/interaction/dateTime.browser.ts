@@ -1081,6 +1081,10 @@ inEachEngine((_engine, harness) => {
       ["is missing from the stylesheet", (page: Page) => replaceFont(page, "none")],
     ] as const;
 
+    // A font whose one character is a blank hair space, 0.6em wide as in Menlo and Courier.
+    const WIDE_HAIR_SPACE =
+      "data:font/woff2;base64,d09GMgABAAAAAAEoAAoAAAAAAoAAAADhAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAocNgE2AiQDBgsGAAQgBXgHIBvhAQAuDoxbn8HSRXJs4LOQZxFVe389e0uMMkQXssXY77B4HArrec5DedBfNxds2WKKhjZ0iGAQ4bx4IAt6u3Givu/p5PjulxCSEokD5SxuAUWW29gSnWI0q9sVo2ZpQZP8Aq/BySoY6k5AYWDfEOxrJ2gtnKzO52lxC4ACjaCxAGgQem1hox+mvwkIwueF77ct/8tj/MKPh9nzQF3VhKFAGCdzqBnzUFcCAEh3EkFpAQUAgPYiILYQUJZsGdIr4shhnWXT0wLa9Y359fD0ddT3fS2RegftqA8LAjkqz4AjDAA=";
+
     // Lines through the second row of dots and through the middle column of dots.
     for (const [where, mount, rowAt, across, columnAt, down] of [
       [
@@ -1168,6 +1172,33 @@ inEachEngine((_engine, harness) => {
           }
         });
       }
+
+      it(`draws the date field's calendar as an svg when the app forces a monospaced font, in ${where}`, async () => {
+        const page = await harness.open(mount(date), { scale: 8 });
+        await page.addStyleTag({
+          content: `@font-face { font-family: "wide"; src: url("${WIDE_HAIR_SPACE}"); }
+            * { font-family: "wide", monospace !important; }`,
+        });
+        const width = await page.evaluate(async () => {
+          await document.fonts.load('13px "wide"', "\u200A");
+          return document.querySelector(".sbk-datepicker__icon")!.getBoundingClientRect().width;
+        });
+        // 0.6em: the test font is the one that's used.
+        expect(width / (where === "a message" ? 13 : 15)).toBeCloseTo(0.6, 1);
+        await calendarDrawn(page, SVG);
+      });
+
+      it(`keeps the date field's calendar in place when the app indents its text, in ${where}`, async () => {
+        const page = await harness.open(mount(date), { scale: 8 });
+        // The indent moves the input too, so its border would cross the calendar.
+        await page.addStyleTag({
+          content: `body { text-indent: 16px; }
+            .sbk-datepicker__input { visibility: hidden !important; }`,
+        });
+        await calendarDrawn(page, FONT);
+        await replaceFont(page, "none");
+        await calendarDrawn(page, SVG);
+      });
     }
 
     // contexts/timepicker/modal-input@open: Slack's medium input fills the 36px field, so Chromium
