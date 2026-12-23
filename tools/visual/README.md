@@ -449,7 +449,8 @@ bun run capture message/approval
 state, theme and width `references.lock.json` has), every fixture under them without a reference
 yet, and every probe, in Block Kit Builder, without a person at the keyboard. A new fixture's other
 states, themes and widths have no name in the lock yet, so give each one whole
-(`message/approval@open+dark`):
+(`message/approval@open+dark`). A name no reference can have (`@dark+mobile`, `@hover-buton-1`) is
+refused before anything is captured:
 
 - It opens Playwright's Chromium on a persistent profile in `tools/visual/.auth/chromium` (ignored
   by git). The first run waits, 15 minutes by default (`--sign-in-timeout=<minutes>`), for the owner
