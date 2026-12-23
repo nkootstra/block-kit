@@ -210,17 +210,20 @@ inEachEngine((engine, harness) => {
     // caps fails.
     it("puts the sparkle's flanks where they were tuned", async () => {
       const page = await harness.open(await fixture("catalog/agents/task-card-statuses"));
-      // The big star's upper-right flank, then each small star's, on the diagonal from its middle.
+      // The big star's bottom point and its upper-right flank, then each small star's flank, on the
+      // diagonal from its middle.
       expect(
         await inside(page, ".sbk-status-icon--sparkle svg path", "fill", [
-          [9.5, 7.4],
-          [10.1, 6.8],
+          [7.5, 16.8],
+          [7.5, 17.2],
+          [9.5, 7.9],
+          [10.1, 7.3],
           [16.7, 3.4],
           [17.1, 3],
           [16.7, 15.3],
           [17.1, 14.9],
         ]),
-      ).toEqual([true, false, true, false, true, false]);
+      ).toEqual([true, false, true, false, true, false, true, false]);
     });
 
     it("puts the check's ring edges, mark corner and round ends where they were tuned", async () => {
