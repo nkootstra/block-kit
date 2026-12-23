@@ -14,7 +14,8 @@ const DIRECTIONS = [
  * A sortable column header. As in Slack, pressing it opens a small "Sort" menu rather than sorting
  * straight away: Ascending and Descending, with the current one checked, and Clear Sort once this
  * column is the sorted one. The menu takes the focus as it opens and keeps it on Tab; Escape gives it
- * back to the header. The header itself shows no sort arrow; its caret only appears on hover.
+ * back to the header. A sorted column shows its direction as an arrow after the label; the caret only
+ * appears on hover or focus.
  */
 export function DataTableColumnHeader({
   label,
@@ -63,6 +64,8 @@ export function DataTableColumnHeader({
         onClick={() => setOpen((o) => !o)}
       >
         <span className="sbk-data-table__col-label">{label}</span>
+        {sorted === "asc" && <ArrowUpIcon />}
+        {sorted === "desc" && <ArrowDownIcon />}
         <span className="sbk-data-table__sort-caret">
           <SortCaretIcon />
         </span>
