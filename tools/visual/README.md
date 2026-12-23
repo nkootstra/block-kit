@@ -747,8 +747,10 @@ at the real name's width, so redaction also releases the width, `flex-basis`, `m
 `min-width` on a placeholder's own element and on a wrapper holding only it; the placeholder lays
 out at its own width, and whatever follows it (a presence dot) moves with it. In a select the
 measured sizes of every box around the name are released up to the box sized to fit it: a member's
-primary content, a channel's entity text, or the field's value showing a picked member or channel,
-which clips what overflows it.
+primary content, a channel's entity text, the field's value showing a picked member or channel,
+which clips what overflows it, or a multi-select's token, whose remove cross follows the name.
+`compare.ts` releases them on every reference it reads too, so a reference redacted before a box was
+added here is drawn right without a recapture.
 
 The Builder lists members and channels by the workspace's recent activity, so the order of an
 open list, and which of its channels are private, differ between capture sessions. Redaction

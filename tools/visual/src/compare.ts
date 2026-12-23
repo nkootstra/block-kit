@@ -96,7 +96,7 @@ import { readMeta } from "./meta";
 import { unringPointerFocus } from "./pointerFocus";
 import { undoRowAllowance } from "./rowAllowance";
 import { sameCaptureRun } from "./sameCaptureRun";
-import { SLACK_FILE_PLACEHOLDER } from "./redact";
+import { releaseNameWidths, SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
@@ -493,7 +493,8 @@ const listedRows = () =>
   });
 
 for (const name of names) {
-  const html = await readReference(REFERENCES, name);
+  // A placeholder in a box frozen around the real name leaves what follows it out of place.
+  const html = releaseNameWidths(await readReference(REFERENCES, name));
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
   const icon = html.match(
     /<img[^>]*class="(?:p-bkb_preview__app_icon|p-bkb_preview_modal__title_icon)"[^>]*src="([^"]+)"/,
