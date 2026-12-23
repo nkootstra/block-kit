@@ -810,6 +810,23 @@ inEachEngine((engine, harness) => {
   });
 
   describe("table actions", () => {
+    // catalog/table/basic-data-table@menu+mobile: 16px icons, 6px from the top of their 28px rows.
+    it("centers the More actions menu's icons in their rows", async () => {
+      const page = await harness.open(await fixture("catalog/table/basic-data-table"));
+      await page.getByRole("button", { name: "More actions" }).click();
+      await settle(page);
+      const icons = await page.locator('[role="menuitem"]').evaluateAll((rows) =>
+        rows.map((row) => {
+          const icon = row.querySelector("svg")!.getBoundingClientRect();
+          return [icon.height, +(icon.top - row.getBoundingClientRect().top).toFixed(2)];
+        }),
+      );
+      expect(icons).toEqual([
+        [16, 6],
+        [16, 6],
+      ]);
+    });
+
     for (const theme of ["light", "dark"] as const) {
       for (const width of [390, 800]) {
         it(`keeps the buttons at the message edge for a narrow ${theme} table at ${width}px`, async () => {
