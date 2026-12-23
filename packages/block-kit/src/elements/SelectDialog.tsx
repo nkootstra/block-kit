@@ -17,8 +17,8 @@ const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
  * pick reaches the accessory's button at once (`onChange`), as in the Slack client; nothing is sent
  * until Confirm. Escape and the close button keep the picks (`onClose`); Cancel goes back to what
  * the dialog opened with (`onCancel`). Tab stays inside the dialog, and the field opens its list when it takes the focus. A users, conversations or channels select lists its `resolvers.directory` entries, and
- * `addTyped` turns a typed id no entry matches into a chip on Enter. `chipLabel` draws a chip's
- * label in place of its option text when it returns one.
+ * `addTyped` turns a typed id no entry matches into a chip on Enter. `chipLabel` draws what a
+ * chip holds before its remove button.
  */
 export function SelectDialog({
   options,
@@ -36,8 +36,8 @@ export function SelectDialog({
   placeholder: string;
   /** Turns a typed id into a chip on Enter when no listed option matches it. */
   addTyped?: (typed: string) => PlainTextOption;
-  /** A chip's label, or `undefined` for its option text. */
-  chipLabel?: (option: PlainTextOption) => ReactNode;
+  /** What a chip holds before its remove button: a name, with a person's photo or a channel's icon. */
+  chipLabel: (option: PlainTextOption) => ReactNode;
   onConfirm: (selected: PlainTextOption[]) => void;
   /** Cancel: back to the picks the dialog opened with. */
   onCancel: () => void;
@@ -161,13 +161,7 @@ export function SelectDialog({
           <div className="sbk-select-dialog__field" ref={fieldRef}>
             {draft.map((option) => (
               <span className="sbk-select__chip" key={optionId(option)}>
-                {chipLabel?.(option) ?? (
-                  <span className="sbk-select__chip-label">
-                    <span className="sbk-select__chip-text">
-                      <span>{option.text.text}</span>
-                    </span>
-                  </span>
-                )}
+                {chipLabel(option)}
                 <button
                   type="button"
                   className="sbk-select__chip-remove"

@@ -481,9 +481,12 @@ if (REFERENCES !== FIXTURES) {
 const probes = await readProbes();
 const held = heldSnapshots(probes);
 
-/** Each option row a reference shows, as directoryOrder reads it. Runs in the page. */
-const listedRows = () =>
-  [...document.querySelectorAll('[role="option"]')].map((o) => {
+/**
+ * Each option row a reference shows, or each element `selector` finds instead, as directoryOrder
+ * reads it. Runs in the page.
+ */
+const listedRows = (selector = '[role="option"]') =>
+  [...document.querySelectorAll(selector)].map((o) => {
     const text = o.textContent ?? "";
     const nameEl = o.querySelector('[data-qa="member_name"]');
     const presence = o
@@ -640,7 +643,9 @@ async function compareOne(
   // A pick shows its value, not the list: the list it picked from is the one the fixture's @open
   // reference shows (filtered-conversations-select@pick picks by position), when the two were
   // captured in the same run. One recaptured on its own later may list the workspace differently.
-  let listed = directoryOrder(await refPage.evaluate(listedRows));
+  let listed = directoryOrder(
+    await refPage.evaluate(listedRows, state?.listsPicked ? '[data-qa="token_member"]' : undefined),
+  );
   const openSibling = `${parsed.fixture}@open`;
   if (
     listed.length === 0 &&
@@ -651,7 +656,7 @@ async function compareOne(
     if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
       const listPage = await context.newPage();
       await listPage.setContent(openHtml);
-      listed = directoryOrder(await listPage.evaluate(listedRows));
+      listed = directoryOrder(await listPage.evaluate(listedRows, undefined));
       await listPage.close();
     } else {
       console.warn(

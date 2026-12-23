@@ -15,6 +15,11 @@ export interface State {
   reference?: (page: Page) => Promise<void>;
   /** The state is the pointer resting on a control: don't move it away before the screenshot. */
   keepPointer?: boolean;
+  /**
+   * The state shows picked members but not the list they came from, so ours lists the members on the
+   * reference's chips.
+   */
+  listsPicked?: boolean;
 }
 
 /** States captured for one fixture, keyed `<fixture>@<interaction>`. */
@@ -143,6 +148,15 @@ export const STATES: Record<string, State> = {
   }),
   "contexts/multi_static_select/accessory@pick": dialogPick("Select items", /^Option 1$/),
   "contexts/multi_users_select/accessory@pick": dialogPick("Select users", /User One/),
+  // The probe filters on "slackbot", so no one from the workspace is picked. Redaction names the
+  // one it picks User One.
+  "contexts/multi_users_select/accessory@dialog-picked-user": {
+    ours: async (p) => {
+      await pickInDialog(p, "Select users", /User One/);
+      await p.keyboard.press("Tab");
+    },
+    listsPicked: true,
+  },
   "extra/actions/more-elements@pick": pick(
     (p) => p.getByRole("combobox", { name: "Pick a channel", exact: true }),
     { option: /channel-one/ },
@@ -283,13 +297,18 @@ function arrowPick(field: Find): State {
   };
 }
 
+/** Opens a section accessory multi-select's dialog and picks one option in it. */
+async function pickInDialog(p: Page, button: string | RegExp, option: RegExp): Promise<void> {
+  await p.getByRole("button", { name: button, exact: typeof button === "string" }).click();
+  await p.getByRole("dialog").getByRole("combobox").click();
+  await p.getByRole("option", { name: option }).first().click();
+}
+
 /** Picks one option in a section accessory multi-select's dialog and confirms it. */
 function dialogPick(button: string | RegExp, option: RegExp): State {
   return {
     ours: async (p) => {
-      await p.getByRole("button", { name: button, exact: typeof button === "string" }).click();
-      await p.getByRole("dialog").getByRole("combobox").click();
-      await p.getByRole("option", { name: option }).first().click();
+      await pickInDialog(p, button, option);
       await confirm(p);
     },
   };
@@ -456,7 +475,8 @@ function hoversLast(steps: Step[]): boolean {
 
 /**
  * The replay for a reference, whatever theme and width it was captured at, or undefined. `probes`
- * are the behaviour probes (probes.ts); one with `snapshot` replays its steps.
+ * are the behaviour probes (probes.ts); one with `snapshot` replays its steps, unless STATES has
+ * steps of our own for it.
  */
 export function stateFor(name: string, probes?: Map<string, Probe>): State | undefined {
   const { fixture, interaction } = parseReferenceName(name);
@@ -465,6 +485,8 @@ export function stateFor(name: string, probes?: Map<string, Probe>): State | und
   if (input) return inputState(input);
   if (interaction === "submit-errors") return SUBMIT_ERRORS;
   if (interaction === "scrolled-end") return SCROLLED_END;
+  const own = STATES[`${fixture}@${interaction}`];
+  if (own) return own;
   const steps = probes && probeSnapshots(probes).get(`${fixture}@${interaction}`);
   if (steps)
     return {
@@ -473,8 +495,5 @@ export function stateFor(name: string, probes?: Map<string, Probe>): State | und
       // after it (hover → wait for the tooltip → snapshot) leaves it where it is.
       keepPointer: hoversLast(steps),
     };
-  return (
-    STATES[`${fixture}@${interaction}`] ??
-    (interaction in OPEN_STATES ? OPEN_STATES[interaction as keyof typeof OPENERS] : undefined)
-  );
+  return interaction in OPEN_STATES ? OPEN_STATES[interaction as keyof typeof OPENERS] : undefined;
 }
