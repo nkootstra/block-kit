@@ -27,14 +27,15 @@ const TEXT_INPUTS = [
 ];
 
 /**
- * Groups whose facts lie outside the inventory's axes (touch screens, forced colours): they hold
- * the package to platform conventions, not to a Builder state.
+ * Groups whose facts lie outside the inventory's axes (touch screens, forced colours, an app's own
+ * styles): they hold the package to platform conventions, not to a Builder state.
  */
 export const OUTSIDE_AXES = [
   "focus in forced-colours mode",
   "hover on touch screens",
   "double-tap zoom",
   "field text on touch screens",
+  "in an app that indents its text",
 ];
 
 export const INTERACTION_TESTS: Record<string, TestFacts[]> = {

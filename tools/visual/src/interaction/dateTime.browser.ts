@@ -1190,10 +1190,22 @@ inEachEngine((_engine, harness) => {
 
       it(`keeps the date field's calendar in place when the app indents its text, in ${where}`, async () => {
         const page = await harness.open(mount(date), { scale: 8 });
-        // The indent moves the input too, so its border would cross the calendar.
+        await page.addStyleTag({ content: "body { text-indent: 16px; }" });
+        await calendarDrawn(page, FONT);
+        await replaceFont(page, "none");
+        await calendarDrawn(page, SVG);
+      });
+
+      it(`keeps it in place there without the sbk-root wrapper, in ${where}`, async () => {
+        const page = await harness.open(mount(date), { scale: 8 });
+        await page.evaluate(() => {
+          for (const root of document.querySelectorAll(".sbk-root"))
+            root.classList.remove("sbk-root");
+        });
+        // Nothing resets the indent for the input here, so its border would cross the calendar.
         await page.addStyleTag({
           content: `body { text-indent: 16px; }
-            .sbk-datepicker__input { visibility: hidden !important; }`,
+            .sbk-datepicker__input { visibility: hidden; }`,
         });
         await calendarDrawn(page, FONT);
         await replaceFont(page, "none");
