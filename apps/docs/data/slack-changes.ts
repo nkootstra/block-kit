@@ -230,8 +230,8 @@ export const slackChanges: SlackChange[] = [
       "A multi-select's list opened by a click or by tabbing into it highlights no row and shows no Enter key, so Enter picks nothing until an arrow key highlights a row.",
     before: "First row greyed, with an Enter key",
     after: "No row highlighted until the first arrow key",
-    note: "This undoes the 2 December 2026 change: Block Kit Builder greyed the first row then and highlighted none on 13 and 14 December 2026. A section accessory's selection dialog is unchanged.",
-    prs: [pr(527)],
+    note: "Slack never undid the 2 December 2026 change for a person's click: our recordings of 13 and 14 December 2026 released the mouse button at once. Recorded again on 24 December 2026 with a click as long as a person's, a clicked list starts on its first row, grayed with an Enter key. Tabbing into the field still highlights no row.",
+    prs: [pr(527), pr(804)],
   },
   {
     id: "2026-12-13-confirm-line-height",

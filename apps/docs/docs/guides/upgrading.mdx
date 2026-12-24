@@ -12,6 +12,13 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Enter right after a click picks a multi-select's first row
+
+Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
+Slack, so Enter picks that row. Before, Enter did nothing until an arrow key highlighted a row. If
+your tests click the field and press Enter, expect the pick, and its action if the block has
+`dispatch_action`.
+
 ### An actions block in a modal has two columns
 
 In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
@@ -59,6 +66,12 @@ or the row you reached with the arrow keys or the mouse. It closes the list and 
 the next Tab moves on. Until now it closed the list without a pick and moved on at once. If your
 tests press Tab there, expect the pick, and its action if the block has `dispatch_action`. Text that
 Escape left in the field is cleared when the focus leaves it.
+
+### Enter waits for an external select's new options
+
+In an external select with an `onOptions` handler, Enter picks nothing while the list still shows
+the options for what was typed before. Until now it picked the first of those. If your tests type and
+press Enter at once, wait until the new options show.
 
 ### Keys in a multi-select's dialog
 
@@ -199,6 +212,21 @@ A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If 
 `@nkootstra/block-kit/mrkdwn` yourself, a timestamp that isn't a number now gives a `date` node with
 `NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
 `formatSlackDate` returns an empty string.
+
+### Text takes its own direction
+
+As in Slack, a Hebrew or Arabic text now runs from right to left on any page, so its period or
+question mark stands at its left end, and names or numbers inside it are in the right order. It
+still starts at the same edge as before, except for quotes and code blocks inside such a `mrkdwn`
+text, which now start at the right. English texts look the same on a left-to-right page. On a
+right-to-left page, the period or exclamation mark that ends one moves from its left end to its
+right, where it belongs. A quote in an English `mrkdwn` text has its bar at the left there.
+
+The texts of blocks, buttons, options and labels carry `dir="auto"` for this, some on a new `<span>`
+inside the element that held the text. A style of your own for every `span` in a button or a title
+now reaches the new one too. Snapshots of the markup change. In a test, a query such as
+`getByText("Save")` can return that `<span>` instead of the element around it. Prefer
+`getByRole("button", { name: "Save" })`.
 
 ### Every block of a view has its block_id in the payload
 

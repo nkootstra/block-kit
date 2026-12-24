@@ -1,4 +1,11 @@
-import { type KeyboardEvent, type MouseEvent, type RefObject, useEffect, useState } from "react";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { isShortcut } from "./isShortcut";
 
 /**
@@ -6,7 +13,7 @@ import { isShortcut } from "./isShortcut";
  * `mouseenter`, and WebKit `mousemove` too, without any movement. An event from a script, such as a
  * test's, has no movement either, and counts.
  */
-export function hasMoved({ nativeEvent }: MouseEvent): boolean {
+function hasMoved({ nativeEvent }: MouseEvent): boolean {
   return !nativeEvent.isTrusted || nativeEvent.movementX !== 0 || nativeEvent.movementY !== 0;
 }
 
@@ -24,6 +31,7 @@ export function useMenuNavigation({
   onOpen,
   listRef,
   noneStop = false,
+  wheelClears = false,
 }: {
   open: boolean;
   count: number;
@@ -39,6 +47,11 @@ export function useMenuNavigation({
    * as Slack's select lists do. Its menus wrap straight from one end to the other.
    */
   noneStop?: boolean;
+  /**
+   * Whether a wheel that scrolls another row under a resting pointer leaves no row highlighted, as in
+   * Slack's time list (`contexts/timepicker/actions@wheel`), instead of highlighting that row.
+   */
+  wheelClears?: boolean;
 }) {
   const [active, setActive] = useState(-1);
 
@@ -57,7 +70,22 @@ export function useMenuNavigation({
     row?.scrollIntoView?.({ block: "nearest" });
   }, [active, listRef]);
 
+  // Whether the wheel, rather than a key, last moved the rows. The highlight then goes to the row that
+  // comes to lie under the pointer (`extra/fidelity/static-select/many-items@wheel`).
+  const wheeled = useRef(false);
+  useEffect(() => {
+    if (!open) return;
+    wheeled.current = false;
+    const onWheel = () => {
+      wheeled.current = true;
+    };
+    const doc = listRef?.current?.ownerDocument ?? document;
+    doc.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    return () => doc.removeEventListener("wheel", onWheel, { capture: true });
+  }, [open, listRef]);
+
   function onKeyDown(e: KeyboardEvent) {
+    wheeled.current = false;
     // React also hands over the keys pressed in a dialog the menu opened, such as `confirm`'s. Those
     // are the dialog's own.
     const target = e.target as Node;
@@ -108,18 +136,24 @@ export function useMenuNavigation({
     }
   }
 
+  /** Whether a pointer event on a row hands the highlight to that row. */
+  const pointed = (e: MouseEvent) => hasMoved(e) || wheeled.current;
+
   /**
    * Props for the row at `index`: pointer movement moves the highlight, like Slack's lists. A pointer
-   * at rest doesn't, though the rows move under it as the arrow keys scroll the list.
+   * at rest doesn't while the arrow keys scroll the rows under it, but does while the wheel does.
    */
   function itemProps(index: number) {
+    const onPointer = (e: MouseEvent) => {
+      if (!pointed(e)) return;
+      setActive(wheelClears && !hasMoved(e) ? -1 : index);
+    };
     return {
-      onMouseMove: (e: MouseEvent) => {
-        if (hasMoved(e) && active !== index) setActive(index);
-      },
+      onMouseEnter: onPointer,
+      onMouseMove: onPointer,
       "data-active": active === index || undefined,
     };
   }
 
-  return { active, setActive, onKeyDown, itemProps };
+  return { active, setActive, onKeyDown, pointed, itemProps };
 }

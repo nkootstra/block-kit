@@ -160,8 +160,14 @@ read from the reference alone. Without hinting, a box is let go of its frozen wi
 its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
 it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
 ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
-popover's or dialog's own width and place, except the tooltips and cards below, heights, how far a list was scrolled, and the text in a
-chart's drawing.
+popover's or dialog's own width and place, except the tooltips and cards below, heights, how far a
+list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width short
+of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
+where macOS's label put Slack's.
+
+A table's columns follow their text, so a table that scrolls sideways can be wider or narrower than
+the one Slack scrolled. One that Slack had scrolled to its end is scrolled to its end again, wherever
+that is now (`restoreScroll` in `src/scrollers.ts`); any other offset is replayed as recorded.
 
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
 the rule that placed it without hinting: its middle over its control's, or its right edge on its
@@ -1200,7 +1206,8 @@ next to its fixture, written like a fixture payload (`src/probes.ts`):
 A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "key": "Shift+Tab" }` (Playwright's
 key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
 (pixels or `"end"`, `left` and/or `top`, scripted on both sides since a scroll needs no trusted
-input) or `{ "snapshot": "<label>" }`; a target is a control address or
+input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests) or
+`{ "snapshot": "<label>" }`; a target is a control address or
 `{ "role": "option", "name": "Bravo" }` for something in an open layer. `"snapshot": true` also
 captures a reference after the last step, named after the probe, and a `snapshot` step captures
 one at that point, named `<fixture>@<label>` with the item's theme and width; a hover right before

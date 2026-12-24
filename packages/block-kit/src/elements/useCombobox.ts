@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { hasMoved, useMenuNavigation } from "./useMenuNavigation";
+import { useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
 import { isShortcut } from "./isShortcut";
 
@@ -23,7 +23,6 @@ export function useCombobox({
   onQueryChange,
   count,
   initialIndex,
-  clickedIndex = initialIndex,
   onChoose,
   onSubmitQuery,
   listRef,
@@ -39,6 +38,7 @@ export function useCombobox({
   keyOpenTyped = true,
   tabPicks,
   chosenAsPlaceholder = true,
+  wheelClears,
 }: {
   /** What's typed; the owner filters its rows by it, so it owns the state. */
   query: string;
@@ -48,15 +48,10 @@ export function useCombobox({
   /** The row highlighted when the list opens. */
   initialIndex: number;
   /**
-   * The row highlighted when a click opens the list, if not `initialIndex`. Slack's multi-select
-   * opens on a click with no row highlighted; the first arrow key highlights the first.
-   */
-  clickedIndex?: number;
-  /**
    * Whether a click that opens the list starts on the typed highlight (grey, with an Enter key)
-   * instead of the blue one. Slack's section accessory multi-select dialog does
-   * (`contexts/multi_static_select/accessory@open-hover-option-1`); its multi-select field no
-   * longer does (December 2026).
+   * instead of the blue one. Slack's multi-select field does
+   * (`contexts/multi_static_select/modal-input@open`), and so does its section accessory dialog
+   * (`contexts/multi_static_select/accessory@open-hover-option-1`).
    */
   clickedTyped?: boolean;
   onChoose: (index: number) => void;
@@ -119,6 +114,8 @@ export function useCombobox({
    * single static select empties the field to its own placeholder instead.
    */
   chosenAsPlaceholder?: boolean;
+  /** Whether scrolling with the wheel leaves no row highlighted, as in Slack's time list. */
+  wheelClears?: boolean;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -131,9 +128,12 @@ export function useCombobox({
   const [typed, setTyped] = useState(true);
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
+  // Set by `openUnhighlighted` until the list has opened.
+  const unhighlighted = useRef(false);
   useEffect(() => {
     if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
     else pointerOpen.current = false;
+    unhighlighted.current = false;
   }, [open, clickedTyped, keyOpenTyped]);
 
   function setOpen(next: boolean) {
@@ -144,8 +144,7 @@ export function useCombobox({
   const nav = useMenuNavigation({
     open,
     count,
-    // Read as the list opens, after the click that opens it marks `pointerOpen`.
-    initialIndex: pointerOpen.current ? clickedIndex : initialIndex,
+    initialIndex: unhighlighted.current ? -1 : initialIndex,
     onChoose,
     // Escape.
     onClose: () => {
@@ -156,6 +155,7 @@ export function useCombobox({
     onOpen: () => setOpenState(true),
     listRef,
     noneStop: true,
+    wheelClears,
   });
 
   /** Keys for the input, or for a container around a button trigger and its list. */
@@ -280,28 +280,36 @@ export function useCombobox({
     "aria-setsize": number;
     "aria-posinset": number;
     "data-active": true | undefined;
-    onMouseMove?: (e: MouseEvent) => void;
+    onMouseEnter: (e: MouseEvent) => void;
+    onMouseMove: (e: MouseEvent) => void;
   } {
     const item = nav.itemProps(index);
+    // Moving the pointer over the list hands the highlight to it.
+    const onPointer = (e: MouseEvent) => {
+      if (typedHighlight && nav.pointed(e)) setTyped(false);
+      item.onMouseMove(e);
+    };
     return {
       id: optionId(index),
       "aria-setsize": count,
       "aria-posinset": index + 1,
       ...item,
-      // Moving the pointer over the list hands the highlight to it.
-      onMouseMove: (e: MouseEvent) => {
-        if (typedHighlight && hasMoved(e)) setTyped(false);
-        item.onMouseMove(e);
-      },
+      onMouseEnter: onPointer,
+      onMouseMove: onPointer,
     };
   }
 
   return {
     open,
     setOpen,
-    /** Opens the list as a click does, with no keyboard highlight: a multi-select tabbed into. */
+    /** Opens the list as a click on the input does: a press on the field around it. */
     openAsClicked() {
       pointerOpen.current = true;
+      setOpenState(true);
+    },
+    /** Opens the list with no row highlighted: a multi-select tabbed into. */
+    openUnhighlighted() {
+      unhighlighted.current = true;
       setOpenState(true);
     },
     /** Opens or closes the list from a button trigger; a click opens it as `inputProps` does. */

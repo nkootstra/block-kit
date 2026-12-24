@@ -278,7 +278,10 @@ describe("a multi_static_select section accessory", () => {
     const field = within(dialog()).getByRole("combobox");
     await act(async () => fireEvent.click(field));
     const bravo = screen.getByRole("option", { name: "Bravo" });
-    await act(async () => fireEvent.mouseMove(bravo));
+    await act(async () => {
+      fireEvent.mouseEnter(bravo);
+      fireEvent.mouseMove(bravo);
+    });
     expect(bravo.hasAttribute("data-active")).toBe(true);
     expect(field.getAttribute("aria-activedescendant")).toBe(bravo.id);
     expect(document.querySelector("[data-typed]")).toBeNull();
