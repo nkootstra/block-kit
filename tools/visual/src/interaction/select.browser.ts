@@ -724,6 +724,47 @@ inEachEngine((_engine, harness) => {
       );
     });
 
+    // extra/payloads/selects@outside-click.
+    it("only closes the open list on a click on another select, and opens that on the next", async () => {
+      const page = await harness.open(await fixture("extra/payloads/selects"));
+      const fields = page.locator(".sbk-select__control");
+      const state = async () => {
+        await settle(page);
+        return page.evaluate(() => {
+          const inputs = [...document.querySelectorAll('.sbk-select [role="combobox"]')];
+          return {
+            focused: inputs.indexOf(document.activeElement!),
+            open: inputs.findIndex((i) => i.getAttribute("aria-expanded") === "true"),
+          };
+        });
+      };
+      await fields.nth(0).click();
+      expect(await state()).toEqual({ focused: 0, open: 0 });
+      // At its left edge, clear of the first one's list.
+      await fields.nth(1).click();
+      expect(await state()).toEqual({ focused: 0, open: -1 });
+      await fields.nth(1).click();
+      expect(await state()).toEqual({ focused: 1, open: 1 });
+    });
+
+    // Where it's a press for the context menu, no click follows and maybe no release either.
+    it("loses no later click to a right press on another select", async () => {
+      const page = await harness.open(await fixture("extra/payloads/selects"));
+      const fields = page.locator(".sbk-select__control");
+      await fields.nth(0).click();
+      const box = (await fields.nth(1).boundingBox())!;
+      await page.mouse.move(box.x + 5, box.y + box.height / 2);
+      await page.mouse.down({ button: "right" });
+      const clicks = await page.evaluateHandle(() => {
+        const seen: string[] = [];
+        document.addEventListener("click", (e) => seen.push((e.target as Element).tagName));
+        document.body.click();
+        return seen;
+      });
+      expect(await clicks.jsonValue()).toEqual(["BODY"]);
+      await page.mouse.up({ button: "right" });
+    });
+
     it("highlights the first option on open and narrows the list to what's typed", async () => {
       const page = await harness.open(select);
       await page.click(".sbk-select__control");
@@ -1078,6 +1119,34 @@ inEachEngine((_engine, harness) => {
       )) as [Box, Box];
       expect(Math.round(menu.width - field.width)).toBe(22);
       expect(Math.round(menu.x - field.x)).toBe(-12);
+    });
+
+    // contexts/static_select/actions@typed-option: Slack's query starts 9px in, where its placeholder
+    // does.
+    it("keeps the text you type in a single select where its placeholder was", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                options: [option("Alpha"), option("Bravo")],
+              },
+            ],
+          },
+        ],
+      });
+      const inset = () =>
+        page.locator(".sbk-select__input").evaluate((input) => {
+          const field = input.closest(".sbk-select__control")!;
+          return input.getBoundingClientRect().x - field.getBoundingClientRect().x;
+        });
+      const placeholder = await inset();
+      await page.click(".sbk-select__control");
+      await page.keyboard.type("Br");
+      expect([placeholder, await inset()]).toEqual([9, 9]);
     });
 
     it("ticks a multi-select's chosen option in Slack's blue, in the 16px before its label", async () => {
