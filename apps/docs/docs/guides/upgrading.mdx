@@ -12,6 +12,11 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Data tables read `page_size`
+
+A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
+showed 5. If a payload already has the field, its table changes height and its pager has other pages.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
@@ -28,6 +33,12 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+### Every modal has a footer
+
+A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
+`submit` either. Until now it had only the X, or a lone Submit. The modal is 77px taller if it had no
+footer. In your tests, "Close" can now find two buttons: the X and this one.
 
 ### Enter keeps an untouched time list open
 

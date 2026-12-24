@@ -144,7 +144,7 @@ inEachEngine((_engine, harness) => {
       expect(await active(page)).toBe("Close");
     });
 
-    it("goes round from the last radio group, which Tab stops at once", async () => {
+    it("goes round through the footer's own Close, stopping once at a radio group", async () => {
       const radios = { type: "radio_buttons", action_id: "r", options: colors };
       const page = await open({
         type: "modal",
@@ -153,7 +153,11 @@ inEachEngine((_engine, harness) => {
       });
       await page.focus('input[type="radio"]');
       await press(page, "Tab");
+      expect(await active(page)).toContain("sbk-modal__button--secondary");
+      await press(page, "Tab");
       expect(await active(page)).toBe("Close");
+      await press(page, "Shift+Tab");
+      expect(await active(page)).toContain("sbk-modal__button--secondary");
       await press(page, "Shift+Tab");
       expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).checked)).toBe(
         true,
