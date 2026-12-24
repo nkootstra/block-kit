@@ -880,7 +880,7 @@
 }
 
 .sbk-select__option[data-active] .sbk-select__option-description {
-  color: var(--sbk-menu-highlight-description, inherit);
+  color: var(--sbk-menu-highlight-description);
 }
 
 .sbk-select__option-description {

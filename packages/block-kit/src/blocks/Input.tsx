@@ -17,6 +17,8 @@ import type { BlockProps, Json } from "../types";
 
 /** The end marks of any script, with a closing quote or bracket after them. */
 const ENDS = /[\p{Terminal_Punctuation}…]["'”’»」』)\]]*$/u;
+/** A shortcode at the end, whose colon is no end mark. */
+const SHORTCODE_LAST = /:[^\s:]+:$/;
 
 /**
  * Slack ends a hint with a period, which is part of its text (extra/modal/typed-emoji). That it adds
@@ -24,7 +26,8 @@ const ENDS = /[\p{Terminal_Punctuation}…]["'”’»」』)\]]*$/u;
  */
 function withPeriod(hint: PlainTextElement): PlainTextElement {
   const text = asString(hint.text)?.trimEnd();
-  return !text || ENDS.test(text) ? hint : { ...hint, text: `${text}.` };
+  const ended = text && ENDS.test(text) && !SHORTCODE_LAST.test(text);
+  return !text || ended ? hint : { ...hint, text: `${text}.` };
 }
 
 /** Slack's Builder preview adds a "Press 'enter' to submit" hint below a single-line plain text

@@ -333,6 +333,19 @@ describe("<Input> block", () => {
     },
   );
 
+  it.each(["Ship it :tada:", "Ask :wave::skin-tone-4:"])(
+    "adds a period to the hint %s, whose last colon closes a shortcode",
+    (text) => {
+      const hint = { type: "plain_text", text, emoji: false };
+      render(
+        <BlockKitProvider>
+          <Input block={block({ hint })} blockId="b1" index={0} />
+        </BlockKitProvider>,
+      );
+      expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(`${text}.`);
+    },
+  );
+
   it("keeps a hint that already ends in a period as it is", () => {
     render(
       <BlockKitProvider>
