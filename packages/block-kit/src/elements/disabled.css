@@ -112,6 +112,14 @@
   opacity: 0.38;
 }
 
+/* The mark is part of Slack's box and fades with it. Ours lies on top, so it takes the color that
+   gives (extra/modal/disabled-inputs@dark). */
+@media (forced-colors: none) {
+  .sbk-disabled .sbk-checkboxes__mark {
+    color: color-mix(in srgb, var(--sbk-on-highlight) 38%, var(--sbk-bg));
+  }
+}
+
 /* Slack fades the whole composer, and the buttons under the text once more. */
 .sbk-disabled .sbk-rich-text-input {
   background: var(--sbk-disabled-field-bg);
