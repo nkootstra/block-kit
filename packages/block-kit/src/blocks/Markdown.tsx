@@ -80,7 +80,7 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
         const level = depth >= 3 ? 3 : depth;
         nodes.push(
           <Tag key={key++} className={`sbk-header sbk-header--level-${level}`}>
-            {renderInline(heading.children)}
+            <span dir="auto">{renderInline(heading.children)}</span>
           </Tag>,
         );
         break;
