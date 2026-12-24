@@ -1,5 +1,5 @@
 import { act, cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type BlockKitProviderProps } from "../context";
 import { Message } from "../Message";
 import { clickAsync } from "../elements/test-utils";
@@ -113,5 +113,109 @@ describe("pending actions", () => {
     expect(accessory?.getAttribute("aria-busy")).toBe("true");
     await act(async () => work.resolve());
     expect(container.querySelector(".sbk-section__spinner")).toBeNull();
+  });
+
+  // Inferred, not recorded: a button whose content changed is a new one.
+  describe("when an update changes the button", () => {
+    const never = () => new Promise<void>(() => {});
+    const approve = (value: string, label = "Approve") => ({
+      type: "button",
+      action_id: "approve",
+      text: { type: "plain_text", text: label },
+      value,
+    });
+    const section = (value: string, extra: object = {}) => ({
+      type: "section",
+      text: { type: "mrkdwn", text: `Request ${value}` },
+      accessory: { ...approve(value), ...extra },
+    });
+    const page = (label: string) => ({
+      type: "actions",
+      block_id: "pages",
+      elements: [approve("next", label)],
+    });
+    /** Renders `before`, whose first press updates the message to `after` and never settles. */
+    function renderUpdating(before: unknown[], after: unknown[]) {
+      const sent: unknown[] = [];
+      const view = renderBlocks(before, {
+        onAction: (action, { message }) => {
+          sent.push((action as { value?: string }).value);
+          if (sent.length === 1) message?.update({ blocks: after as never });
+          return never();
+        },
+      });
+      return { ...view, sent };
+    }
+
+    it("starts the button that takes a removed block's place fresh, without a spinner", async () => {
+      const { container, getAllByRole, getByRole, sent } = renderUpdating(
+        [section("A"), section("B")],
+        [section("B")],
+      );
+      await clickAsync(getAllByRole("button")[0] as HTMLElement);
+      const button = getByRole("button");
+      expect(button.hasAttribute("aria-disabled")).toBe(false);
+      expect(container.querySelector(".sbk-section__spinner")).toBeNull();
+      await clickAsync(button);
+      expect(sent).toEqual(["A", "B"]);
+      expect(container.querySelectorAll(".sbk-section__spinner")).toHaveLength(1);
+    });
+
+    it("starts a relabeled button with the same IDs fresh, and leaves it the focus", async () => {
+      const { container, getByRole, sent } = renderUpdating([page("Page 1")], [page("Page 2")]);
+      const button = getByRole("button");
+      button.focus();
+      await clickAsync(button);
+      expect(getByRole("button", { name: "Page 2" })).toBe(document.activeElement);
+      expect(button.hasAttribute("aria-disabled")).toBe(false);
+      expect(spinner(container)).toBeNull();
+      await clickAsync(getByRole("button"));
+      expect(sent).toHaveLength(2);
+    });
+
+    it("keeps the button waiting when the payload is equal, only built again", async () => {
+      vi.useFakeTimers();
+      try {
+        // As Slack echoes it, with the keys in another order.
+        const echoed = { text: { emoji: true, text: "Approve", type: "plain_text" } };
+        const { container, getByRole, sent } = renderUpdating(
+          [section("A")],
+          [section("A", echoed), { type: "divider" }],
+        );
+        await clickAsync(getByRole("button"));
+        expect(container.querySelector(".sbk-divider")).not.toBeNull();
+        expect(getByRole("button").getAttribute("aria-disabled")).toBe("true");
+        await act(async () => void vi.advanceTimersByTime(1000));
+        await clickAsync(getByRole("button"));
+        expect(sent).toEqual(["A"]);
+        expect(container.querySelectorAll(".sbk-section__spinner")).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps the new button waiting for its own request when the old one's settles", async () => {
+      vi.useFakeTimers();
+      try {
+        const first = deferred();
+        const onAction = vi
+          .fn((_: unknown, _context: unknown): Promise<void> => never())
+          .mockImplementationOnce((_, context) => {
+            const { message } = context as { message: { update: (m: object) => void } };
+            message.update({ blocks: [page("Page 2")] });
+            return first.promise;
+          });
+        const { container, getByRole } = renderBlocks([page("Page 1")], { onAction });
+        await clickAsync(getByRole("button"));
+        await clickAsync(getByRole("button"));
+        await act(async () => first.resolve());
+        await act(async () => void vi.advanceTimersByTime(1000));
+        await clickAsync(getByRole("button"));
+        expect(onAction).toHaveBeenCalledTimes(2);
+        expect(spinner(container)).not.toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });

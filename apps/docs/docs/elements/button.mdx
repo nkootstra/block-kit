@@ -227,6 +227,9 @@ returned a promise, a press on the same button also sends nothing until that pro
 or rejected; it only starts another second. Other buttons keep working. A promise that never settles
 keeps the button from sending again, so give your request a timeout.
 
+An update that changes what the button sends, such as its text or `value`, makes it a new button: it
+takes a press at once, also with the same `action_id`, and the spinner of the old one goes.
+
 With a `confirm` dialog, the second counts from the press that opens the dialog.
 
 A pressed button keeps the focus, after a click as after Enter or Space, as Slack's does. The focus

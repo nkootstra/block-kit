@@ -1,4 +1,5 @@
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { buttonContent } from "../buttonContent";
 import { asObject, classModifier } from "../payloadValues";
 import type { Button as ButtonElement, PlainTextElement } from "@slack/types";
 import { useConfirm } from "../confirm/useConfirm";
@@ -14,16 +15,19 @@ import { BUTTON_LABEL_MAX, truncate } from "./truncate";
  * medians of 1007 to 1048ms; contexts/button/accessory@press-twice). With a `confirm` it counts from
  * the press that opens the dialog, and the answer neither starts nor stops it.
  *
- * Inferred, not recorded: a button that takes this one's place with the same `action_id` takes over
- * what is left of it.
+ * Inferred, not recorded: a button whose content changed is a new one, which takes a press at once,
+ * also with the same `block_id` and `action_id`.
  */
 const PRESS_REST_MS = 1000;
 
 /** On the surface `@nkootstra/block-kit/testing` renders, where each click counts (testing/render.tsx). */
 const NO_REST = '[data-sbk-press-rest="off"]';
 
-/** `press()` tells whether a press counts; `resting` is true for {@link PRESS_REST_MS} after one. */
-function usePressRest() {
+/**
+ * `press()` tells whether a press counts; `resting` is true for {@link PRESS_REST_MS} after one, or
+ * until the button's `content` changes.
+ */
+function usePressRest(content: string) {
   const [resting, setResting] = useState(false);
   // Read by the second click of a pair, which can come before React has rendered `resting`.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -34,7 +38,7 @@ function usePressRest() {
       // Hidden in an <Activity>, a button keeps its state, and nothing would end the rest.
       setResting(false);
     },
-    [],
+    [content],
   );
   const press = (button: Element) => {
     if (button.closest(NO_REST)) return true;
@@ -52,10 +56,15 @@ function usePressRest() {
 export function Button({ element, blockId }: ElementProps<ButtonElement>) {
   const { dispatch } = useBlockKitConfig();
   const { ask, dialog } = useConfirm(element.confirm);
-  const { resting, press } = usePressRest();
+  // The element keeps its place on the page, and with it the focus, when its content changes.
+  const content = buttonContent(element);
+  const { resting, press } = usePressRest(content);
   // Slack sends nothing for a button whose last request is still open: a press, or Yes in its
   // dialog, only starts another second of rest. Other buttons aren't held up by it.
-  const waiting = useRef(false);
+  const open = useRef<{ content: string }>(undefined);
+  useEffect(() => {
+    if (open.current?.content !== content) open.current = undefined;
+  }, [content]);
   const text = asObject<PlainTextElement>(element.text);
   const className = ["sbk-button", classModifier(element.style) && `sbk-button--${element.style}`]
     .filter(Boolean)
@@ -63,7 +72,8 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
 
   const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     if (!press(event.currentTarget) || !(await ask())) return;
-    if (!waiting.current) {
+    // A dialog can outlive the content it was opened for, so this compares, too.
+    if (open.current?.content !== content) {
       const answer = dispatch({
         type: "button",
         action_id: element.action_id ?? "",
@@ -76,10 +86,11 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         ...(element.confirm ? { confirm: element.confirm } : {}),
       });
       if (answer) {
-        waiting.current = true;
+        const request = { content };
+        open.current = request;
         // It settles when the handler rejects, too.
         void answer.then(() => {
-          waiting.current = false;
+          if (open.current === request) open.current = undefined;
         });
       }
     }
