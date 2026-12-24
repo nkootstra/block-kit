@@ -176,6 +176,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /file_input\/modal-input@poke-file-1/,
     line: /(focus\.\w+|layers|tooltip): Slack /,
   },
+  {
+    reason:
+      "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the select, as both do for a checkbox.",
+    in: /select-confirm@pick-asks/,
+    line: /\(key Escape\): focus\.\w+: Slack missing, ours /,
+  },
 ];
 
 /** The differences no entry explains. Adds the entries that were needed to `used`. */
