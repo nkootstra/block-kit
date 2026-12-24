@@ -234,6 +234,10 @@ function addModalScrollbar(html: string): string {
  * Builder hashes since December 2026 (`dragWrapper___5blE` is `_5blEX`, `blockSidebar__z8zkg`
  * `z8zkgf`), so references captured then still hold them. Drops the group's shadow, the sidebar,
  * and the motion the meta recorded for either.
+ *
+ * Some blocks also hold a frame with the block's name in it (`p-bkb_preview__highlight`), which shows
+ * only with the pointer on the block. It gets the `opacity:0` it has in every idle capture, so those
+ * references stay as they are.
  */
 function dropBlockChrome(html: string): string {
   const refs: string[] = [];
@@ -250,7 +254,12 @@ function dropBlockChrome(html: string): string {
       const ref = /\bdata-ref="(\d+)"/.exec(tag)?.[1];
       if (ref) refs.push(ref);
       return tag.replace(/box-shadow:[^;"]*;?/, "");
-    });
+    })
+    .replace(/<div class="p-bkb_preview__highlight\b[^>]*>/g, (tag) =>
+      /[;"]opacity:0[;"]/.test(tag)
+        ? tag
+        : tag.replace(/(?<=[;"])opacity:[^;"]*;?/, "").replace(/style="/, 'style="opacity:0;'),
+    );
   if (refs.length === 0) return out;
   return out.replace(META_SCRIPT, (script, json: string) => {
     const meta = JSON.parse(json) as { motion?: Record<string, unknown> };
