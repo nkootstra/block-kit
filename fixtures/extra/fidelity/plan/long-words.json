@@ -16,7 +16,7 @@
                 "elements": [
                   {
                     "type": "text",
-                    "text": "Checked the release notes"
+                    "text": "Checked the notes"
                   }
                 ]
               }
@@ -30,7 +30,7 @@
                 "elements": [
                   {
                     "type": "text",
-                    "text": "Found nothing to change"
+                    "text": "Nothing to change"
                   }
                 ]
               }
