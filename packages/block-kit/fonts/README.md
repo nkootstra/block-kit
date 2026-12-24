@@ -69,9 +69,9 @@ all five styles), so an arrow next to a letter or a ≤ next to a digit sits whe
 Letters are another matter: Slack kerns a Latin Extended or Vietnamese letter against the plain letter
 beside it, and here that pair isn't kerned. Eight ordinary lines of Vietnamese came out 0 to 1.8px wider
 than Slack's at 15px, and a line listing nearly all the letters 3.2 to 3.6px (HarfBuzz, all five styles).
-Cyrillic and Greek words are in one file, so they are kerned as in Slack; only a letter next to a
-space, a digit or punctuation isn't, which moved most lines measured by 0 to 1.4px and one Belarusian
-line by up to 2.4px.
+Cyrillic and Greek words are in one file, so they are kerned as in Slack. Lines of Russian, Ukrainian,
+Belarusian, Bulgarian, Serbian, Macedonian and Kazakh draw the same pixels as in Slack; a line of Greek
+with much punctuation came out 0.2 to 0.9px narrower.
 
 Two other ways to split the files were measured:
 
