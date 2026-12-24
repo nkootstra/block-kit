@@ -1,0 +1,24 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "- [x] Done task\n- [ ] Open task\n- A plain bullet between tasks\n- [x] Done after the bullet"
+    },
+    {
+      "type": "markdown",
+      "text": "1. [x] Numbered done\n2. [ ] Numbered open\n3. Numbered plain"
+    },
+    {
+      "type": "markdown",
+      "text": "- [x] Done parent\n  - [ ] Open child\n  - Plain child\n- [ ] Open parent\n  - [x] Done child with **bold** and `code`\n- Plain parent\n  - [ ] Task under a bullet"
+    },
+    {
+      "type": "markdown",
+      "text": "- Code with a blank line:\n\n  ```\n  first line\n    indented line\n\n  after a blank line\n  ```\n\n  A paragraph after the code\n- Code with a language:\n\n  ```js\n  const a = 1;\n  ```\n- ```\n  only code\n  ```"
+    },
+    {
+      "type": "markdown",
+      "text": "- First paragraph\n\n  Second paragraph\n- A quote in an item:\n\n  > Quoted text\n- A heading in an item\n\n  ## Inner heading\n- A rule in an item\n\n  ---\n- A table in an item\n\n  | A | B |\n  | - | - |\n  | 1 | 2 |\n- Last item"
+    }
+  ]
+}
