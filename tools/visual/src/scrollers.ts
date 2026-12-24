@@ -59,8 +59,7 @@ export function restoreScroll(page: Page, scrollers: Scroller[], hinting = false
   const list = scrollers.map(({ ref, scrollWidth, clientWidth, scrollLeft }) => ({
     ref,
     scrollLeft,
-    // The three are rounded, each on its own.
-    toEnd: hinting && scrollLeft >= scrollWidth - clientWidth - 1,
+    toEnd: hinting && scrollLeft >= scrollWidth - clientWidth,
   }));
   return page.evaluate((all) => {
     for (const { ref, scrollLeft, toEnd } of all)

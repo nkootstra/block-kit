@@ -128,8 +128,8 @@ describe("a label that takes another number of lines with font hinting on", () =
   });
 
   it("keeps a height Slack gave its box", async () => {
-    // Room for five lines: the fourth fits, and the field stays where it is.
-    const slack = input({ label: "height:118px" });
+    // 1px more than its three lines and padding: the fourth runs over the field, which stays put.
+    const slack = input({ label: "height:75px" });
     expect(await differences(slack, slack)).toEqual(SAME);
     expect((await differences(slack, input())).findings).toContain("y|Pick some|0");
   });
@@ -144,6 +144,32 @@ describe("the boxes fitHeights looks at", () => {
     expect(await fitHeights(hinted, plain)).toBe(0);
     expect(await hinted.content()).toBe(before);
   });
+
+  // A layer's place was measured along with its height: snapshot.js puts a popover in the reference
+  // and a dialog beside it.
+  for (const [kind, before, after] of [
+    ["popover", `<div id="sbk-reference"><div data-sbk-layer="popover">`, "</div></div>"],
+    ["dialog", `<div data-sbk-layer="dialog" style="width:max-content">`, "</div>"],
+  ] as const) {
+    it(`are none in a ${kind}`, async () => {
+      const message = await freeze(input());
+      const root = `<div id="sbk-reference">`;
+      const end = message.lastIndexOf("</div>");
+      const start = message.indexOf(root);
+      const reference =
+        message.slice(0, start) +
+        before +
+        message.slice(start + root.length, end) +
+        after +
+        message.slice(end + "</div>".length);
+      await loadReference(plain, reference);
+      await loadReference(hinted, spaced(reference, WIDER));
+      const layer = await hinted.content();
+      // The label does take another line.
+      expect(await fitHeights(hinted, plain)).toBe(1);
+      expect(await hinted.content()).toBe(layer);
+    });
+  }
 
   it("are left as they were in the page without hinting", async () => {
     await loadReference(plain, await freeze(input()));

@@ -165,9 +165,10 @@ a list was scrolled, and a chart's drawing. A line or area chart ends half its l
 short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
 where macOS's label put Slack's.
 
-A table's columns follow their text, so a table that scrolls sideways can be wider or narrower than
-the one Slack scrolled. One that Slack had scrolled to its end is scrolled to its end again, wherever
-that is now (`restoreScroll` in `src/scrollers.ts`); any other offset is replayed as recorded.
+What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
+columns follow their text. Every container recorded at its end, a code block or a chart as well as a
+table, is scrolled to its end again, wherever that is now (`restoreScroll` in `src/scrollers.ts`);
+any other offset is replayed as recorded.
 
 A long text can take a line more or fewer than without hinting. The boxes around such a text get
 their height back from what they hold, so a field under a label that takes an eighth line moves down
