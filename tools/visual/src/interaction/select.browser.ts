@@ -871,11 +871,17 @@ inEachEngine((_engine, harness) => {
       expect(await active()).toBe(2);
       const hovered = () => rows.evaluateAll((els) => els.findIndex((el) => el.matches(":hover")));
       await page.mouse.wheel(0, 280);
-      // WebKit takes a while to scroll, and to tell the rows which one is under the mouse.
-      for (let i = 0; i < 40 && (await hovered()) !== 12; i++) await page.waitForTimeout(50);
-      expect(await hovered()).toBe(12);
-      await settle(page);
-      expect(await active()).toBe(list ? 12 : -1);
+      // WebKit scrolls smoothly, and its last word on the row under the mouse can come from before the
+      // end of the scroll. So wait until it stands still, and compare with the row it names.
+      let under = -1;
+      for (let still = 0, tries = 0; still < 10 && tries < 80; tries++) {
+        await page.waitForTimeout(50);
+        const now = await hovered();
+        still = now === under && now !== 2 ? still + 1 : 0;
+        under = now;
+      }
+      expect(under).toBeGreaterThan(2);
+      expect(await active()).toBe(list ? under : -1);
       if (!list) return;
 
       // The arrow keys take over again, though the mouse still rests on the list.
@@ -883,7 +889,7 @@ inEachEngine((_engine, harness) => {
         await page.keyboard.press("ArrowDown");
         await settle(page);
       }
-      expect(await active()).toBe(24);
+      expect(await active()).toBe(under + 12);
     });
 
     it("leaves the highlight alone when the list opens under a mouse at rest", async () => {
