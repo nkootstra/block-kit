@@ -44,6 +44,10 @@ shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` s
 and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
 check them again.
 
+A view with a [`markdown`](/blocks/markdown) block has less space between all its blocks, as Slack
+draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
+tab in between. Messages stay the same.
+
 ### Slack files in context blocks, cards and containers
 
 A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
