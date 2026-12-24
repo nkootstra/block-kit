@@ -280,6 +280,29 @@ describe("<DataTable> pagination", () => {
     );
   });
 
+  it("goes back a page at once after the payload changed to fewer pages", () => {
+    const table = (page_size: number) => (
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />
+    );
+    const { container, rerender } = render(table(3));
+    fireEvent.click(screen.getByRole("button", { name: "3" }));
+    expect(bodyRowsText(container)).toEqual([["Row 7"]]);
+    rerender(table(5));
+    expect(bodyRowsText(container)).toEqual([["Row 6"], ["Row 7"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    expect(bodyRowsText(container)).toEqual([
+      ["Row 1"],
+      ["Row 2"],
+      ["Row 3"],
+      ["Row 4"],
+      ["Row 5"],
+    ]);
+  });
+
   it("shows every row without a pager when they fit in page_size", () => {
     const { container } = render(
       <DataTable
@@ -577,6 +600,89 @@ describe("<DataTable> More actions", () => {
       "Name\tAmount\nAlpha\t10\nBravo\t2\nCharlie\t100\nDelta\t5",
     );
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("<DataTable> buttons in cells", () => {
+  const button = (label: string, extra: object = {}): Json => ({
+    type: "action_cell",
+    element: {
+      type: "button",
+      action_id: `do_${label.toLowerCase()}`,
+      text: { type: "plain_text", text: label },
+      value: label,
+      ...extra,
+    },
+    fallback: rawText(`${label} in Slack`),
+  });
+  const approvals = {
+    type: "data_table",
+    caption: "Approvals",
+    rows: [
+      [rawText("Request"), rawText("Action")],
+      [rawText("New laptop"), button("Review")],
+      [rawText("Travel"), button("Approve", { style: "primary" })],
+    ],
+  };
+  const requests = (container: HTMLElement) => bodyRowsText(container).map((row) => row[0]);
+
+  it("draws the button, and reports a click with the table's block_id", async () => {
+    const onAction = vi.fn();
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <DataTable block={asDataTableBlock(approvals)} blockId="approvals" index={0} />
+      </BlockKitProvider>,
+    );
+    const approve = screen.getByRole("button", { name: "Approve" });
+    expect(approve.closest('[role="cell"]')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(approve);
+    });
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onAction.mock.calls[0]?.[0]).toMatchObject({
+      type: "button",
+      block_id: "approvals",
+      action_id: "do_approve",
+      value: "Approve",
+    });
+  });
+
+  it("sorts, filters and copies a button by its label", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    const { container } = render(
+      <DataTable block={asDataTableBlock(approvals)} blockId="b1" index={0} />,
+    );
+    sortBy("Action", "Ascending");
+    expect(requests(container)).toEqual(["Travel", "New laptop"]);
+    fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "revi" } });
+    expect(requests(container)).toEqual(["New laptop"]);
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Copy table" }));
+    });
+    expect(writeText).toHaveBeenCalledWith("Request\tAction\nNew laptop\tReview\nTravel\tApprove");
+  });
+
+  it("shows the fallback of a cell whose element isn't a button", () => {
+    const rows = [
+      [rawText("Due")],
+      [{ type: "action_cell", element: { type: "datepicker" }, fallback: rawNumber(12) }],
+      [{ type: "action_cell" }],
+    ];
+    const { container } = render(
+      <DataTable block={asDataTableBlock({ ...approvals, rows })} blockId="b1" index={0} />,
+    );
+    expect(bodyRowsText(container)).toEqual([["12"], [""]]);
+  });
+
+  it("shows a button's label as text in the header, which is a button itself", () => {
+    const rows = [[button("Approve")], [rawText("Yes")]];
+    render(<DataTable block={asDataTableBlock({ ...approvals, rows })} blockId="b1" index={0} />);
+    const header = screen.getByRole("columnheader");
+    expect(within(header).getAllByRole("button")).toHaveLength(1);
+    expect(header.textContent).toBe("Approve");
   });
 });
 

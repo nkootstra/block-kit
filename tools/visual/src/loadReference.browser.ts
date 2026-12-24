@@ -40,4 +40,26 @@ describe("loadReference", () => {
     await loadReference(page, `<body><div id="sbk-reference">Reference</div></body>`);
     expect(await page.textContent("#sbk-reference")).toBe("Reference");
   });
+
+  // Slack draws a <b> at 700 wherever it sits; the browser's own rule makes it 900 in bold text.
+  for (const tag of ["b", "strong"]) {
+    const weightOf = async (style: string) => {
+      await loadReference(
+        page,
+        `<body><div id="sbk-reference" style="font-weight:700">Release <${tag}${style}>4.2</${tag}></div></body>`,
+      );
+      return page.evaluate(
+        (name) => getComputedStyle(document.querySelector(name)!).fontWeight,
+        tag,
+      );
+    };
+
+    it(`draws a <${tag}> without a written weight at 700 inside a 700 parent`, async () => {
+      expect(await weightOf("")).toBe("700");
+    });
+
+    it(`keeps the weight written on a <${tag}>`, async () => {
+      expect(await weightOf(' style="font-weight:400"')).toBe("400");
+    });
+  }
 });

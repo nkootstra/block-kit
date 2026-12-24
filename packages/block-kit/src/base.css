@@ -60,6 +60,7 @@
   --sbk-citation-hover-text: rgb(11, 76, 140);
   --sbk-menu-highlight-bg: #1264a3;
   --sbk-menu-highlight-text: #fff;
+  --sbk-menu-highlight-description: #fff;
   --sbk-focus-ring: #1264a3;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #1264a3;
@@ -271,6 +272,12 @@
   color: var(--sbk-muted);
   border: 1px dashed var(--sbk-border);
   border-radius: 4px;
+}
+
+/* As in a mrkdwn text, a word that is wider than its line breaks (extra/section/unbroken-text).
+   Buttons, options in a list and select values keep to one line with their own `white-space: nowrap`. */
+.sbk-plain-text {
+  overflow-wrap: anywhere;
 }
 
 .sbk-mrkdwn {
@@ -509,6 +516,7 @@ a.sbk-mention {
 .sbk-datepicker__input:focus,
 .sbk-select__control:focus-visible,
 .sbk-select__control[aria-expanded="true"],
+.sbk-select--button .sbk-select__control:focus,
 .sbk-select--typeable .sbk-select__control:focus-within,
 .sbk-select--field-typed .sbk-select__control:focus-within,
 .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
@@ -536,6 +544,7 @@ a.sbk-mention {
   .sbk-datepicker__input:focus,
   .sbk-select__control:focus-visible,
   .sbk-select__control[aria-expanded="true"],
+  .sbk-select--button .sbk-select__control:focus,
   .sbk-select--typeable .sbk-select__control:focus-within,
   .sbk-select--field-typed .sbk-select__control:focus-within,
   .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
@@ -553,6 +562,7 @@ a.sbk-mention {
 .sbk-select__control[aria-invalid="true"]:focus-visible,
 .sbk-select__control[aria-invalid="true"][aria-expanded="true"],
 .sbk-input__element .sbk-select--multi .sbk-select__control[aria-invalid="true"]:focus,
+.sbk-select--button .sbk-select__control[aria-invalid="true"]:focus,
 .sbk-select--typeable .sbk-select__control:has([aria-invalid="true"]):focus-within,
 .sbk-select--field-typed .sbk-select__control:has([aria-invalid="true"]):focus-within,
 .sbk-timepicker__control:has([aria-invalid="true"]):focus-within,

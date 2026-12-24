@@ -112,7 +112,7 @@ const HEADER_HEIGHT = 36;
  * rows to those with a cell that contains a term;
  * pagination kicks in above `page_size` data rows, matching Slack's Builder.
  */
-export function DataTable({ block }: BlockProps<DataTableBlock>) {
+export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
   const config = useBlockKitConfig();
   // Payloads are untyped JSON: a row that isn't an array renders as an empty one, keeping its place.
   const rows = useMemo(
@@ -379,12 +379,16 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
                 className="sbk-data-table__row"
                 role="row"
                 aria-rowindex={r + 2}
+                // The row's place in the payload, which sorting and paging don't change: the testing
+                // helpers find a button by it.
+                data-row={rows.indexOf(row)}
                 style={gridStyle}
               >
                 {row.map((cell, i) => (
                   <DataTableBodyCell
                     key={i}
                     cell={cell}
+                    blockId={blockId}
                     columnIndex={i}
                     rowHeader={i === rowHeaderColumn}
                     mark={cellMatch(cell, term, config)}
@@ -414,7 +418,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
               className="sbk-data-table__page-nav"
               aria-label="Previous page"
               aria-disabled={currentPage === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              onClick={() => setPage(Math.max(0, currentPage - 1))}
             >
               <PageCaretIcon direction="left" />
             </button>
@@ -436,7 +440,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
               className="sbk-data-table__page-nav"
               aria-label="Next page"
               aria-disabled={currentPage === totalPages - 1}
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              onClick={() => setPage(Math.min(totalPages - 1, currentPage + 1))}
             >
               <PageCaretIcon direction="right" />
             </button>

@@ -5,6 +5,7 @@ import type { ViewLike } from "../index";
 import { readFileSync } from "node:fs";
 import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
 import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
+import { click as press } from "./dom";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -221,6 +222,25 @@ describe("renderBlocks", () => {
     expect(ui.state.choices?.notify).toMatchObject({ selected_options: [{ value: "sms" }] });
   });
 
+  it("picks from a static select without a search field", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "controls",
+        elements: [
+          {
+            type: "static_select",
+            action_id: "stage",
+            show_search_input: false,
+            options: [option("Planning", "planning"), option("Released", "released")],
+          },
+        ],
+      },
+    ]);
+    await ui.select("stage", "released");
+    expect(ui.lastAction).toMatchObject({ selected_option: { value: "released" } });
+  });
+
   it("names the options a select shows when the value isn't one", async () => {
     const ui = renderBlocks([
       {
@@ -421,6 +441,76 @@ describe("renderBlocks", () => {
     // Numbered from 0 within the branch that renders, as the renderer does.
     expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "cond-1" });
     expect(ui.lastAction?.text).toMatchObject({ text: "Desktop" });
+  });
+
+  describe("buttons in a data table", () => {
+    const row = (name: string) => [
+      { type: "raw_text", text: name },
+      {
+        type: "action_cell",
+        element: {
+          type: "button",
+          action_id: `open_${name}`,
+          text: text(`Open ${name}`),
+          value: name,
+        },
+      },
+    ];
+    /** Two pages of rows: "a" to "e", and "f" and "g". */
+    const table = {
+      type: "data_table",
+      block_id: "requests",
+      rows: [row("header"), ...["a", "b", "c", "d", "e", "f", "g"].map(row)],
+    };
+
+    it.each([
+      ["its action_id", "open_b"],
+      ["its label", "Open b"],
+      ["its action_id and block_id", { actionId: "open_b", blockId: "requests" }],
+    ])("presses one named by %s", async (_, target) => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await ui.click(target);
+      expect(ui.lastAction).toMatchObject({
+        type: "button",
+        action_id: "open_b",
+        block_id: "requests",
+        value: "b",
+      });
+    });
+
+    it("turns to the page a button is on, forward and back", async () => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await ui.click("open_g");
+      expect(ui.lastAction).toMatchObject({ value: "g" });
+      await ui.click("open_a");
+      expect(ui.lastAction).toMatchObject({ value: "a" });
+    });
+
+    it("tells rows with the same button apart after the table is sorted", async () => {
+      const same = (name: string, id: string) => [
+        { type: "raw_text", text: name },
+        {
+          type: "action_cell",
+          element: { type: "button", action_id: id, text: text("Open"), value: name },
+        },
+      ];
+      const rows = [row("header"), same("Zoe", "open_1"), same("Ada", "open_2")];
+      const ui = renderBlocks([{ ...table, rows }] as unknown as AnyBlock[]);
+      const { container } = ui;
+      await press(container.querySelector('[role="columnheader"] button')!);
+      const items = [...document.querySelectorAll('[role^="menuitem"]')];
+      await press(items.find((item) => item.textContent?.includes("Ascending"))!);
+      expect(container.querySelector('[role="row"][aria-rowindex="2"]')?.textContent).toContain(
+        "Ada",
+      );
+      await ui.click("open_1");
+      expect(ui.lastAction).toMatchObject({ value: "Zoe" });
+    });
+
+    it("doesn't find the header's button, which shows as text", async () => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await expect(ui.click("open_header")).rejects.toThrow('No element matches "open_header"');
+    });
   });
 
   it("presses a button on a carousel's card", async () => {
@@ -868,6 +958,33 @@ describe("every element the docs list", () => {
     expect(ui.lastAction).toMatchObject({ action_id: "card_no", block_id: "card" });
     await ui.click("card_ok");
     expect(ui.lastAction).toMatchObject({ action_id: "card_ok" });
+  });
+
+  it("connects and disconnects an auth provider", async () => {
+    const provider = (value: string, fields: object) => ({
+      type: "auth_provider",
+      block_id: value,
+      value,
+      name: text(value),
+      ...fields,
+    });
+    const ui = renderBlocks([
+      provider("tracker", { is_connected: false }),
+      provider("calendar", { is_connected: true }),
+      provider("mail", {
+        is_connected: true,
+        accessory: { type: "overflow", action_id: "manage", options: [option("Switch", "switch")] },
+      }),
+    ] as unknown as AnyBlock[]);
+    await ui.click("auth_provider_connect");
+    expect(ui.lastAction).toMatchObject({ block_id: "tracker", value: "tracker" });
+    await ui.click("auth_provider_disconnect");
+    expect(ui.lastAction).toMatchObject({ block_id: "calendar", value: "calendar" });
+    await ui.select("manage", "auth_provider_disconnect");
+    expect(ui.lastAction).toMatchObject({
+      block_id: "mail",
+      selected_option: { value: "auth_provider_disconnect" },
+    });
   });
 
   it("picks in conversations, channels and the multi directory selects", async () => {
