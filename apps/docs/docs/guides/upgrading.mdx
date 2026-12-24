@@ -229,7 +229,8 @@ message time only, pass that zone to `<Message>`.
 than 182 days before or after now, as Slack does: "Nov 30" instead of "Nov 30, 2026". This holds for
 `<!date^…>` in mrkdwn, a rich text `date` and `formatSlackDate`. If your tests compare such a text,
 set the clock, or pass `now` to `formatSlackDate`. If you always need the year, use `{date_num}`,
-`{date_slash}` or `{date_long_full}`.
+`{date_slash}` or `{date_long_full}`. That last one no longer starts with the weekday: it is "November
+30th, 2026", as in Slack.
 
 A date in a server-rendered page no longer causes a hydration mismatch when the browser reads it in
 another zone or at another moment. For that, a linked date now has a `<span>` inside its link, which

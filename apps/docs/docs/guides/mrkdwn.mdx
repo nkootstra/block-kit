@@ -144,7 +144,8 @@ Unknown tokens are left as-is.
 
 As in Slack, a date less than 182 days away, before or after now, has no year: `{date_short}` is "Nov
 30" when that was last month, and "Nov 30, 2026" half a year later. `{date_num}`, `{date_slash}` and
-`{date_long_full}` always have it.
+`{date_long_full}` ("November 30th, 2026") always have it. On a page that stays open for days, a date
+changes only when its component is drawn again.
 
 `formatSlackDate` does the same formatting outside of parsed mrkdwn, useful when you have a raw
 timestamp and format string from elsewhere:
