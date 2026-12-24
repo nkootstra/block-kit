@@ -3,6 +3,7 @@ import { asString } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import { Block } from "./Block";
+import { NestedContext } from "./containerContext";
 import { type LayoutItem, layoutRows } from "./layoutItems";
 
 const GRID_LINES = ["none", "rows", "outer"];
@@ -40,9 +41,11 @@ export function Layout({ block }: BlockProps) {
       <div
         className={`sbk-layout__grid sbk-layout__grid--${oneOf(GRID_LINES, json.grid_lines, "none")}`}
       >
-        {layoutRows(json).map((row, i) => (
-          <LayoutRow key={i} items={row} />
-        ))}
+        <NestedContext.Provider value={true}>
+          {layoutRows(json).map((row, i) => (
+            <LayoutRow key={i} items={row} />
+          ))}
+        </NestedContext.Provider>
       </div>
     </div>
   );

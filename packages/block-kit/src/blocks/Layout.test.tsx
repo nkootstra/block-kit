@@ -38,6 +38,25 @@ describe("a layout block", () => {
     expect(screen.getByRole("group", { name: "Release summary" })).toBeTruthy();
   });
 
+  it("draws an image in a view as a message does, with the caret that hides it", () => {
+    const image = {
+      type: "image",
+      image_url: "https://example.com/a.png",
+      alt_text: "A beagle",
+      title: { type: "plain_text", text: "Beagle" },
+    };
+    render(
+      <BlockKitProvider surface="home">
+        <Blocks
+          blocks={
+            [{ type: "layout", label: "Pets", rows: [{ items: [{ block: image }] }] }] as never
+          }
+        />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Image preview" })).toBeTruthy();
+  });
+
   it("doesn't draw its fallback", () => {
     show({
       label: "Release",
