@@ -232,6 +232,60 @@ describe("<DataTable> pagination", () => {
     expect(screen.queryByLabelText("Pagination")).toBeNull();
   });
 
+  it("shows page_size rows per page, with the pager and the spacer to match", () => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size: 3 })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container).map((r) => r[0])).toEqual(["Row 1", "Row 2", "Row 3"]);
+    expect(
+      Array.from(container.querySelectorAll(".sbk-data-table__page-btn"), (b) => b.textContent),
+    ).toEqual(["1", "2", "3"]);
+    fireEvent.click(screen.getByLabelText("3"));
+    expect(bodyRowsText(container).map((r) => r[0])).toEqual(["Row 7"]);
+    // One of three rows on the last page: two 48px rows' worth of space.
+    expect(container.querySelector<HTMLElement>(".sbk-data-table__spacer")?.style.height).toBe(
+      "96px",
+    );
+  });
+
+  it("shows every row without a pager when they fit in page_size", () => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size: 7 })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(7);
+    expect(screen.queryByLabelText("Pagination")).toBeNull();
+  });
+
+  it.each([1, 100])("takes a page_size of %i, the ends of Slack's range", (page_size) => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(Math.min(page_size, 7));
+  });
+
+  it.each([0, -1, 101, 2.5, "3", null])("shows 5 rows for a page_size of %j", (page_size) => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(5);
+  });
+
   it("shows exactly PAGE_SIZE (5) rows per page and paginates the rest", () => {
     const { container } = render(
       <DataTable block={asDataTableBlock(paginatedBlock)} blockId="b1" index={0} />,
