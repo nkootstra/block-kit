@@ -132,6 +132,9 @@ one row. Those are drawn here anyway, so a preview that looks right can still be
 An unknown `width`, `grid_lines` or `horizontal_alignment` counts as left out. An item without a block
 isn't drawn.
 
+A `section` or a `divider` takes the whole width of its item, also when it's aligned: only the
+section's text moves. An aligned block of another type, such as `context` or `actions`, is as wide as its content.
+
 :::note
 Each width has a smallest size. Where a row can't fit its items, as in a narrow message, they move to
 the next line in the same order. An item with a large image takes a line of its own. As in Slack, a row
