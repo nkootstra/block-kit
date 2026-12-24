@@ -1,0 +1,77 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Release summary",
+      "is_label_visible": true,
+      "grid_lines": "rows",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Stage*\nIn review"
+                }
+              }
+            },
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Owner*\nAda Lovelace"
+                }
+              }
+            },
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Due*\nJanuary 15"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "wide",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Next step*\nWrite the notes and tell the team"
+                }
+              }
+            },
+            {
+              "width": "narrow",
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "actions",
+                "block_id": "cov_la",
+                "elements": [
+                  {
+                    "type": "button",
+                    "action_id": "cov_la_1",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Open"
+                    },
+                    "value": "cov_la_1",
+                    "style": "primary"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

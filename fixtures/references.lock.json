@@ -6959,6 +6959,46 @@
     "reference": "0282da39ba534f52d7e73dfca8a0dbe1f755c077bbce19dbfa60499cd6b182ee",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/layout/columns": {
+    "payload": "22a9544b26f0a6247a75acadf7d840446390c5e4d1da44f068c67c94e4e8ef22",
+    "reference": "81ae7e18d51f720b393fa80df037acced42eebd6254850f7bc0dc48bf682c08e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/columns@dark": {
+    "payload": "22a9544b26f0a6247a75acadf7d840446390c5e4d1da44f068c67c94e4e8ef22",
+    "reference": "5410de43bdb80f4029ec974fc044a022526e464ee9161f1b1f42f4b37aa9da99",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/columns@mobile": {
+    "payload": "22a9544b26f0a6247a75acadf7d840446390c5e4d1da44f068c67c94e4e8ef22",
+    "reference": "f487b3c3b0f575cffebe506aeb9dd6cf6cb2342355c0b020cec268e08adec8b3",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/columns@mobile+dark": {
+    "payload": "22a9544b26f0a6247a75acadf7d840446390c5e4d1da44f068c67c94e4e8ef22",
+    "reference": "949131a4b02569060c149cd1b9886810723027109b197663c8015237a4393f97",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/outer-lines": {
+    "payload": "2e19b94e82a5eae9b849dc194ea76e73689229edd71e4f0bfbaba48b0c3ce7ff",
+    "reference": "1fd35361b55f5d8cd2e471e7afcdaa1813a7fe417d71a8f10bba7a984cb3acab",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/outer-lines@dark": {
+    "payload": "2e19b94e82a5eae9b849dc194ea76e73689229edd71e4f0bfbaba48b0c3ce7ff",
+    "reference": "7e9f9909cf11338fcbd29a5599149fb0c33ff0f4f00527c994f641338a116971",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/outer-lines@mobile": {
+    "payload": "2e19b94e82a5eae9b849dc194ea76e73689229edd71e4f0bfbaba48b0c3ce7ff",
+    "reference": "a3d75f6c9fce69af9839364d6dfc248e06ec15129032cdb96b323b6d34cd36ce",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/outer-lines@mobile+dark": {
+    "payload": "2e19b94e82a5eae9b849dc194ea76e73689229edd71e4f0bfbaba48b0c3ce7ff",
+    "reference": "7db19c5b1e832887b2bb58ac27b898976731f3900917bb19b68973092e45a4d9",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/markdown/lists": {
     "payload": "db1dc88e2aefea11f30b7cf26ee8546eea4f79c32ea792e0085c38f0bb908f71",
     "reference": "42fbc53ff8862f5f243cabbe0990352f0f2b7d67e3301940117859373fc54b4d",
