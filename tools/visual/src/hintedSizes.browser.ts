@@ -89,6 +89,9 @@ const TABLE = `<table style="border-collapse:collapse">${[
 ]
   .map((row) => `<tr>${row.map(cell).join("")}</tr>`)
   .join("")}</table>`;
+/** The highlighted row of a list, with its key at the end. */
+const row = (key = "", column = "") =>
+  `<div style="display:flex;width:300px"><span style="flex:1">User One</span><span style="flex:none;margin-left:16px;${column}"><b style="display:inline-grid;justify-items:center;min-width:20px;height:20px;padding:0 4px;border-bottom:1px solid #888;background:#ddd;font:13px/13px sans-serif;${key}">Enter</b></span></div>`;
 
 describe("a reference's boxes with font hinting on", () => {
   for (const [what, body] of [
@@ -96,6 +99,7 @@ describe("a reference's boxes with font hinting on", () => {
     ["a dialog's buttons", footer()],
     ["a short label at its least width", footer({ label: "OK" })],
     ["a table's columns", TABLE],
+    ["the key in a list's highlighted row", row()],
     ["a label in a column", `<div style="display:flex;flex-direction:column">${HEADER}</div>`],
   ] as const) {
     it(`gives ${what} the widths ours has`, async () => {
@@ -162,12 +166,36 @@ describe("a difference in ours, on boxes that follow their text", () => {
   });
 });
 
+describe("a difference in ours, on the key in a list's highlighted row", () => {
+  for (const [what, ours] of [
+    ["padding", row("padding:0 5px")],
+    ["font size", row("font-size:14px")],
+    ["font weight", row("font-weight:700")],
+    ["a larger least width", row("min-width:60px")],
+    ["a column of its own width", row("grid-template-columns:40px")],
+    ["the label at the start of its column", row("justify-items:start;min-width:60px")],
+    ["room after the key", row("", "margin-right:1px")],
+  ] as const) {
+    it(`reports ${what}`, async () => {
+      const { findings, samePixels } = await differences(row(), ours);
+      expect(findings.some((finding) => finding.includes("|Enter|"))).toBe(true);
+      expect(samePixels).toBe(false);
+    });
+  }
+});
+
 describe("a box that isn't sized by its text", () => {
   const SPAN = `<span style="display:inline-block">Your App</span>`;
 
   it("keeps the width Slack gave it", async () => {
     await loadReleased(await freeze(`<div id="fixed" style="width:200px">${SPAN}</div>`));
     expect(await widths(["#fixed"])).toEqual({ "#fixed": [200, 200] });
+  });
+
+  it("keeps the width Slack gave a grid's column", async () => {
+    const grid = `<span id="grid" style="display:inline-grid;grid-template-columns:60px">${SPAN}</span>`;
+    await loadReleased(await freeze(grid));
+    expect(await widths(["#grid"])).toEqual({ "#grid": [60, 60] });
   });
 
   // A box without text stays frozen, so one that took the room beside a label still adds up with

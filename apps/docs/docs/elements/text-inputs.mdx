@@ -49,7 +49,8 @@ they don't appear in an `actions` block or as a section accessory.
     },
     initial_value: {
       type: "string",
-      description: "The value shown when the surface loads.",
+      description:
+        "The value shown when the surface loads. A `number_input` starts empty when it is no number to the browser, such as `5.`, `+5` or `1,5`.",
     },
     placeholder: {
       type: "PlainTextElement",
@@ -75,7 +76,7 @@ they don't appear in an `actions` block or as a section accessory.
     is_decimal_allowed: {
       type: "boolean",
       description:
-        "`number_input` only. Allows a decimal point when `true`; otherwise only whole numbers can be typed. Required for this variant.",
+        "`number_input` only. Allows decimals when `true`; otherwise a modal refuses anything but a whole number. Required for this variant.",
     },
     min_value: {
       type: "string",
@@ -178,8 +179,17 @@ Pressing Enter inside a multiline field inserts a newline instead of submitting.
 `email_text_input` and `url_text_input` show an envelope or link icon at the start of the field,
 where Slack puts its own: 13px on a message, 15px in a modal or Home tab. The icons are our own
 drawings, not Slack's.
-`number_input` restricts what can be typed to digits (and, with `is_decimal_allowed: true`, a
-single decimal point), Slack rejects the keystroke rather than showing it and clearing it.
+`number_input` is a browser number field, as in Slack: screen readers announce it as one, and the up
+and down arrow keys change the number by one, between `min_value` and `max_value`. The browser decides
+which keys it takes, so some show a letter or a second minus sign and others don't. Text that is no
+number, such as "1-2", has an empty value in every browser. A modal then shows "Please enter a number."
+on Submit, and pressing Enter sends no action. The same goes for a decimal without
+`is_decimal_allowed: true`, with "Please enter a whole number."
+
+The same rule holds for `initial_value`. The browser takes digits with an optional leading minus,
+decimal point and exponent, such as `-1.5` or `1e5`. For anything else, such as `5.`, `+5`, `1,5` or
+`0x10`, the field starts empty and so does its value in `state.values`. It isn't rewritten to the
+number it looks like. A JSON number, such as `7` instead of `"7"`, is shown and reported as `"7"`.
 
 ### Dispatching actions as you type
 

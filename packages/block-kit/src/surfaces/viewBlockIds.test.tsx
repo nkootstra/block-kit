@@ -5,6 +5,7 @@ import { type ActionContext, BlockKitProvider, type StateValues } from "../conte
 import { clickAsync } from "../elements/test-utils";
 import { Message } from "../Message";
 import type { ViewLike } from "../payloads";
+import { VALIDATION_MESSAGES } from "../validation";
 import { HomeTab, type HomeTabView } from "./HomeTab";
 import { Modal, type ModalView } from "./Modal";
 
@@ -117,6 +118,51 @@ describe("an app that sends the payload's blocks back in views.update", () => {
     type("New 1", "Edsger");
     await change();
     expect([field("New 2").value, field("New 1").value]).toEqual(["", "Edsger"]);
+  });
+});
+
+describe("number inputs without a block_id", () => {
+  const number = (label: string) => {
+    const block = input(label);
+    return { ...block, optional: true, element: { ...block.element, type: "number_input" } };
+  };
+
+  it("keep their number, and take over a text input's, through views.update", async () => {
+    const payloads = await openPeople((blocks) => [
+      number("New"),
+      ...blocks.map((block) => {
+        const { type: kind, element } = block as ReturnType<typeof input>;
+        if (kind !== "input") return block;
+        return { ...(block as object), element: { ...element, type: "number_input" } };
+      }),
+    ]);
+    type("First", "5.");
+    type("Second", "7");
+    await change();
+    type("New", "3");
+    await change();
+    // Every update adds an empty one on top.
+    expect(screen.getAllByRole<HTMLInputElement>("spinbutton").map((f) => f.value)).toEqual([
+      "",
+      "3",
+      "",
+      "7",
+    ]);
+    // "First" is required and "5." is no number, so it has to be filled in before it is sent.
+    type("First", "4");
+    expect(await submitted(payloads)).toMatchObject({ First: "4", Second: "7" });
+  });
+
+  it("show the error of text that is no number at their own block", async () => {
+    render(
+      <BlockKitProvider>
+        <Modal view={viewOf([number("First"), number("Second")]) as ModalView} />
+      </BlockKitProvider>,
+    );
+    Object.defineProperty(field("Second"), "validity", { value: { badInput: true } });
+    await clickAsync(screen.getByRole("button", { name: "Save" }));
+    const error = screen.getByText(VALIDATION_MESSAGES.number);
+    expect(error.closest("[data-block-id]")?.contains(field("Second"))).toBe(true);
   });
 });
 
