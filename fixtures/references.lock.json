@@ -7006,12 +7006,22 @@
   },
   "extra/fidelity/data-table/filter-mentions@filter-user": {
     "payload": "ed16c2e6243a609e845ce019cdb10275e4c90e3baa52488d149c7f464e09b85a",
-    "reference": "e43d85ba7bb0ef7e6b4909f331e18e8367a2e2ea2bd76803f38d91fe122a3620",
+    "reference": "c6d19933b3006d3f02162ae039aef01feb9e9264a36daea1a64ffeaa2d39c6b2",
     "captured": "2026-12-24"
   },
   "extra/fidelity/data-table/filter-mentions@filter-user+dark": {
     "payload": "ed16c2e6243a609e845ce019cdb10275e4c90e3baa52488d149c7f464e09b85a",
-    "reference": "70c91c0e18c04e7b83bd0191dbaa9e90cf2528bc395750cecee4e9a4bc2e8bae",
+    "reference": "5ec986ada8a15b696d24103597689b2e53009a161486942c5735ee42e335bc02",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/filter-mentions@loaded": {
+    "payload": "ed16c2e6243a609e845ce019cdb10275e4c90e3baa52488d149c7f464e09b85a",
+    "reference": "401e908c633132d652196fba44723c18fadea447fe7a9cbf9d2225cc86fb644d",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/filter-mentions@loaded+dark": {
+    "payload": "ed16c2e6243a609e845ce019cdb10275e4c90e3baa52488d149c7f464e09b85a",
+    "reference": "9e5fe77605e1c7a83efeda28e3e1c949e509bfe41bd335f8b5f7bce7f046d119",
     "captured": "2026-12-24"
   },
   "extra/fidelity/data-table/long-content": {

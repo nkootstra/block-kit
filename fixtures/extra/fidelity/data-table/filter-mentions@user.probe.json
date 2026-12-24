@@ -1,6 +1,12 @@
 {
   "steps": [
     {
+      "wait": 5000
+    },
+    {
+      "snapshot": "loaded"
+    },
+    {
       "click": {
         "role": "button",
         "name": "Search table"
