@@ -2,6 +2,7 @@ import type { Option, RadioButtons as RadioButtonsElement } from "@slack/types";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
+import { Message } from "../Message";
 import { RadioButtons } from "./RadioButtons";
 import { clickAsync } from "./test-utils";
 import { cssRule } from "../cssRule";
@@ -118,6 +119,47 @@ describe("<RadioButtons>", () => {
     );
     await clickAsync(screen.getAllByRole("radio")[0]!);
     expect(state.b1?.a1).toEqual({ type: "radio_buttons", selected_option: sent("a", "A") });
+  });
+
+  describe("in two copies of one message", () => {
+    const [weekly, daily] = [option("weekly", "Weekly"), option("daily", "Daily")];
+    function renderTwice(initial?: Option) {
+      const message = {
+        blocks: [
+          {
+            type: "actions" as const,
+            block_id: "digest",
+            elements: [
+              {
+                type: "radio_buttons" as const,
+                action_id: "frequency",
+                options: [weekly, daily],
+                ...(initial && { initial_option: initial }),
+              },
+            ],
+          },
+        ],
+      };
+      render(
+        <>
+          <Message {...message} />
+          <Message {...message} />
+        </>,
+      );
+      return screen.getAllByRole<HTMLInputElement>("radio");
+    }
+
+    it("keeps the first copy's choice when the second gets another", async () => {
+      const radios = renderTwice();
+      await clickAsync(radios[0]!);
+      await clickAsync(radios[3]!);
+      expect(radios.map((r) => r.checked)).toEqual([true, false, false, true]);
+    });
+
+    it("shows initial_option in both", () => {
+      const radios = renderTwice(weekly);
+      expect(radios.map((r) => r.checked)).toEqual([true, false, true, false]);
+    });
   });
 
   it("shares a name across options within one radio group so only one can be checked natively", () => {
