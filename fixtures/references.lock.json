@@ -10309,6 +10309,16 @@
     "reference": "d3dfdc0d655e25ce2d9750e37b7ce2041fdcc208a5294d91b8d4cdf512ec939c",
     "captured": "2026-12-24"
   },
+  "extra/home/common-blocks": {
+    "payload": "4e444101d29d2eb8572ac5f8f8b5287ed23c06b28b481024f1cc60ee52943978",
+    "reference": "370d5dd5bc95e5b1ddd9c5768646f1217c62d9babe8d97fadc902ab8aa24146f",
+    "captured": "2026-12-24"
+  },
+  "extra/home/common-blocks@dark": {
+    "payload": "4e444101d29d2eb8572ac5f8f8b5287ed23c06b28b481024f1cc60ee52943978",
+    "reference": "4eefb2cf4ac7ae037d7b2a0d055e2961a93c7a1e2fd2c02a10ed177ea265b0de",
+    "captured": "2026-12-24"
+  },
   "extra/home/dashboard": {
     "payload": "78200e62c138bd03ac51c4a0f9845d3709e1b2485e289403d901cfb80fb8146c",
     "reference": "4dfc39eb3209f7288033165bfec2b3c7457eb9608c8719296787309b696e99df",
