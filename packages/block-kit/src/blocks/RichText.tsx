@@ -669,7 +669,7 @@ function buildListForest(run: RichTextListExt[]): ListGroup[] {
   return forest;
 }
 
-/** Ordered lists count in the browser's markers; bullets are Slack's icon glyphs, drawn in CSS. */
+/** Ordered lists count in the browser's markers; bullets are our own drawings, in CSS. */
 const ORDERED_MARKERS = ["decimal", "lower-alpha", "lower-roman"];
 
 function renderListGroup(group: ListGroup, ctx: RenderCtx, key: number, depth: number): ReactNode {
