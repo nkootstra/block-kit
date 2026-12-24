@@ -546,11 +546,6 @@ inEachEngine((_engine, harness) => {
     it("breaks a word wider than the block in texts, labels and titles", async () => {
       const word = "Donaudampfschifffahrtsgesellschaft".repeat(4);
       const text = plain(word);
-      const said = {
-        type: "rich_text",
-        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: word }] }],
-      };
-      const task = { task_id: "t", title: word, status: "complete", details: said, output: said };
       const options = [{ text, description: text, value: "a" }];
       const page = await harness.open(
         {
@@ -561,13 +556,12 @@ inEachEngine((_engine, harness) => {
             { type: "actions", elements: [{ type: "checkboxes", options }] },
             { type: "actions", elements: [{ type: "radio_buttons", options }] },
             { type: "video", title: text, description: text, alt_text: "A video" },
-            { type: "plan", title: word, tasks: [task] },
+            { type: "plan", title: word, tasks: [] },
             { type: "task_card", task_id: "t", title: word, status: "complete" },
           ],
         },
         { viewport: { width: 512, height: 2400 } },
       );
-      await page.click(".sbk-plan__pill");
       await settle(page);
       const past = await page.evaluate((long) => {
         const edge = document.querySelector(".sbk-blocks")!.getBoundingClientRect().right;
@@ -584,27 +578,29 @@ inEachEngine((_engine, harness) => {
         }
         return found;
       }, word);
-      expect(past).toEqual({ words: 17, past: [] });
+      expect(past).toEqual({ words: 14, past: [] });
     });
 
-    // extra/fidelity/text-object/long-words@expanded
-    it("cuts a word wider than the block off in a task card's details and output, not in its title", async () => {
+    // extra/fidelity/text-object/long-words@expanded+dark, extra/fidelity/plan/long-words@expanded
+    it("breaks a word wider than the block in the title of a task card or a plan, and cuts it off in the task", async () => {
       const word = "unbreakable".repeat(9);
       const said = {
         type: "rich_text",
         elements: [{ type: "rich_text_section", elements: [{ type: "text", text: word }] }],
       };
+      const task = {
+        task_id: "t",
+        title: word,
+        status: "complete",
+        details: said,
+        output: said,
+        sources: [{ type: "url", url: "https://example.com", text: word }],
+      };
       const page = await harness.open(
         {
           blocks: [
-            {
-              type: "task_card",
-              task_id: "t",
-              title: word,
-              status: "complete",
-              details: said,
-              output: said,
-            },
+            { type: "task_card", ...task },
+            { type: "plan", title: word, tasks: [task] },
           ],
         },
         { viewport: { width: 512, height: 600 } },
@@ -612,6 +608,7 @@ inEachEngine((_engine, harness) => {
       // The block cuts it off 8px past its edge, as Slack's does, and a message has more space than that.
       await page.addStyleTag({ content: "body { padding: 0 20px; }" });
       await page.click(".sbk-task-card__pill");
+      await page.click(".sbk-plan__pill");
       await settle(page);
       const drawn = await page.evaluate(() => {
         const lines = (selector: string) => {
@@ -620,14 +617,28 @@ inEachEngine((_engine, harness) => {
           return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
         };
         return {
-          title: lines(".sbk-task-card__pill-title"),
-          details: lines(".sbk-task-card__details .sbk-rich-text__section"),
-          output: lines(".sbk-task-card__output .sbk-rich-text__section"),
+          card: {
+            title: lines(".sbk-task-card__pill-title"),
+            details: lines(".sbk-task-card__details .sbk-rich-text__section"),
+            output: lines(".sbk-task-card__output .sbk-rich-text__section"),
+            source: lines(".sbk-task-card__source-link"),
+          },
+          plan: {
+            title: lines(".sbk-plan__pill-title"),
+            task: lines(".sbk-plan__task-title"),
+            details: lines(".sbk-plan__task-details .sbk-rich-text__section"),
+            output: lines(".sbk-plan__task-output .sbk-rich-text__section"),
+            source: lines(".sbk-plan__task-source-link"),
+          },
           // Nothing scrolls sideways for it.
           scrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
-      expect(drawn).toEqual({ title: 2, details: 1, output: 1, scrolls: false });
+      expect(drawn).toEqual({
+        card: { title: 2, details: 1, output: 1, source: 1 },
+        plan: { title: 2, task: 1, details: 1, output: 1, source: 1 },
+        scrolls: false,
+      });
     });
 
     // extra/fidelity/static-select/long-content@open and extra/modal/typed-emoji@open: Slack keeps a
