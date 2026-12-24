@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { CONTENT_SEC, CONTENT_TER, inEachEngine, option, plain, style } from "./helpers";
+import { CONTENT_SEC, CONTENT_TER, fixture, inEachEngine, option, plain, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -491,7 +491,8 @@ inEachEngine((_engine, harness) => {
             padding: c.padding,
             right: Math.round(field.right - box.right) || 0,
             top: Math.round(box.top - field.top) || 0,
-            room: Math.abs(parseFloat(getComputedStyle(fieldEl).paddingRight) - box.width) < 1,
+            // Within 2px: the room is measured in the field's font, the count is drawn in its own.
+            room: Math.abs(parseFloat(getComputedStyle(fieldEl).paddingRight) - box.width) < 2,
           };
         },
         [FIELD, COUNT] as const,
@@ -499,7 +500,7 @@ inEachEngine((_engine, harness) => {
 
     // Measured in Block Kit Builder: `c-input_character_count__characters-remaining` sits at the
     // field's top-right corner with 8px 12px padding, 13px/18px in content-sec, and the field's
-    // right padding grows to the count's width.
+    // right padding grows to the count's room.
     it("counts the characters left at the field's top right, in Slack's grey", async () => {
       const page = await harness.open(limited());
       await page.click(FIELD);
@@ -525,6 +526,37 @@ inEachEngine((_engine, harness) => {
       expect((await style(page, FIELD)).boxShadow.startsWith(`${RED} 0px 0px 0px 1px`)).toBe(true);
       // Typing isn't cut off at the limit.
       expect(await page.locator(FIELD).inputValue()).toBe("abcdefg");
+    });
+
+    // extra/modal/emoji-length@typed: four fields with text, and one count, in the last.
+    it("shows the count only in the field with the focus, 13px from its edge", async () => {
+      const page = await harness.open({
+        view: (await fixture("extra/modal/emoji-length")) as Mount["view"],
+      });
+      const fields = page.locator(FIELD);
+      const shown = () =>
+        page.$$eval(COUNT, (els) =>
+          els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent),
+        );
+      await fields.nth(0).click();
+      await page.keyboard.insertText("🎉");
+      expect(await shown()).toEqual(["8"]);
+      await fields.nth(3).click();
+      expect(await shown()).toEqual([]);
+      await page.keyboard.type("abc");
+      expect(await shown()).toEqual(["7"]);
+      await fields.nth(0).click();
+      expect(await shown()).toEqual(["8"]);
+      const text = await page.evaluate(
+        ([fieldSel, countSel]) => {
+          const field = document.querySelector(fieldSel)!.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(countSel)!);
+          return Math.round(field.right - range.getBoundingClientRect().right);
+        },
+        [FIELD, COUNT] as const,
+      );
+      expect(text).toBe(13);
     });
 
     // extra/modal/emoji-length@count-* has the lengths. `limited` allows 5.
