@@ -511,6 +511,21 @@ inEachEngine((_engine, harness) => {
       expect(gaps).toEqual([0, 0]);
     });
 
+    // The gap in the bar is too light for the visual comparison to count.
+    it("draws one bar beside quotes in a row", async () => {
+      const page = await harness.open({
+        blocks: [{ type: "markdown", text: "> First\n>\n> Second\n>\n> Third" }],
+      });
+      const gaps = await page.evaluate(() => {
+        const bars = [...document.querySelectorAll("blockquote")].map((quote) => {
+          const { top, bottom } = quote.getBoundingClientRect();
+          return { top: top + Number.parseFloat(getComputedStyle(quote, "::before").top), bottom };
+        });
+        return bars.slice(1).map((bar, i) => Math.max(0, bar.top - bars[i]!.bottom));
+      });
+      expect(gaps).toEqual([0, 0]);
+    });
+
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
     // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
     // The last category ("Fri") starts out of view and scrolls into it; the plot inside is laid

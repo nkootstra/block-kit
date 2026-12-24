@@ -90,25 +90,11 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
       case "thematicBreak":
         nodes.push(<hr key={key++} className="sbk-divider" />);
         break;
-      case "code": {
-        const code = node as Code;
-        if (code.lang) {
-          nodes.push(<CodeBlock key={key++} language={code.lang} code={code.value} />);
-        } else {
-          nodes.push(
-            <pre key={key++} className="sbk-rich-text__pre">
-              {code.value}
-            </pre>,
-          );
-        }
+      case "code":
+        nodes.push(renderCode(node as Code, key++));
         break;
-      }
       case "blockquote":
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote">
-            {renderQuoteChildren((node as Blockquote).children)}
-          </blockquote>,
-        );
+        nodes.push(renderQuote(node as Blockquote, key++));
         break;
       case "list":
         nodes.push(renderList(node as List, key++, 0));
@@ -137,15 +123,65 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
 
 const SPACED_NODES = new Set<RootContent["type"]>(["list", "blockquote", "code"]);
 
-/** Consecutive paragraphs inside a blockquote are joined with a plain line break, no spacer. */
-function renderQuoteChildren(children: RootContent[]): ReactNode {
-  const paragraphs = children.filter((c): c is Paragraph => c.type === "paragraph");
-  return paragraphs.map((p, i) => (
-    <Fragment key={i}>
-      {i > 0 && <br />}
-      {renderInline(p.children)}
-    </Fragment>
+function renderCode(code: Code, key: number): ReactNode {
+  if (code.lang) return <CodeBlock key={key} language={code.lang} code={code.value} />;
+  return (
+    <pre key={key} className="sbk-rich-text__pre">
+      {code.value}
+    </pre>
+  );
+}
+
+/**
+ * Slack draws each paragraph as a quote of its own, 4px apart, unless there is a list or code block
+ * among them: then one quote holds them all (extra/fidelity/markdown/quotes). A divider in a quote
+ * doesn't show.
+ */
+function renderQuote(quote: Blockquote, key: number): ReactNode {
+  const parts = quotedBlocks(quote.children).filter((node) => !HIDDEN_NODES.has(node.type));
+  if (parts.some((node) => node.type === "list" || node.type === "code"))
+    return (
+      <blockquote key={key} className="sbk-rich-text__quote sbk-rich-text__quote--group">
+        {parts.map((node, i) => {
+          if (node.type === "list") return renderList(node, i, 0);
+          if (node.type === "code") return renderCode(node, i);
+          return (
+            <div key={i} className="sbk-rich-text__quote-text">
+              {renderQuotedText(node)}
+            </div>
+          );
+        })}
+      </blockquote>
+    );
+
+  const quotes = parts.map((node, i) => (
+    <blockquote key={i} className="sbk-rich-text__quote">
+      {renderQuotedText(node)}
+    </blockquote>
   ));
+  // In a box of their own, where the margins between them collapse.
+  return quotes.length > 1 ? (
+    <div key={key}>{quotes}</div>
+  ) : (
+    <Fragment key={key}>{quotes}</Fragment>
+  );
+}
+
+const HIDDEN_NODES = new Set<RootContent["type"]>(["thematicBreak", "definition"]);
+
+/** The blocks of a quote, with those of a quote inside it in its place. */
+function quotedBlocks(children: RootContent[], depth = 0): RootContent[] {
+  return children.flatMap((node): RootContent[] => {
+    if (node.type !== "blockquote") return [node];
+    if (depth < MAX_DEPTH) return quotedBlocks(node.children, depth + 1);
+    return [{ type: "paragraph", children: [{ type: "text", value: plainText(node) }] }];
+  });
+}
+
+/** A heading is bold text in a quote; the rest shows as it does in a list item. */
+function renderQuotedText(node: RootContent): ReactNode {
+  if (node.type === "heading") return <b>{renderInline(node.children)}</b>;
+  return withBreaks(itemLines(node, PLAIN));
 }
 
 /**
