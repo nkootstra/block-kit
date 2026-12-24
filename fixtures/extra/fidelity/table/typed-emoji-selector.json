@@ -1,0 +1,59 @@
+{
+  "blocks": [
+    {
+      "type": "table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Kind of text ⚠ here"
+          },
+          {
+            "type": "raw_text",
+            "text": "Characters"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Bare in this cell"
+          },
+          {
+            "type": "raw_text",
+            "text": "© ❤ ⚠"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "With the selector here"
+          },
+          {
+            "type": "raw_text",
+            "text": "©️ ❤️ ⚠️"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "In a rich text cell"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Rich © ❤ ⚠ then ©️ ❤️ ⚠️ ✅"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}
