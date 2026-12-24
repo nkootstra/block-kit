@@ -121,7 +121,7 @@ export function SortCaretIcon({ size }: { size?: number }) {
 export function ArrowUpIcon() {
   return (
     <StrokeGlyph>
-      <path d="M10 16.25V3.75M4.75 9L10 3.75L15.25 9" />
+      <path d="M10 16.25V3.75M4.75 9.25L10 3.75L15.25 9.25" />
     </StrokeGlyph>
   );
 }
@@ -130,7 +130,7 @@ export function ArrowUpIcon() {
 export function ArrowDownIcon() {
   return (
     <StrokeGlyph>
-      <path d="M10 3.75V16.25M4.75 11L10 16.25L15.25 11" />
+      <path d="M10 3.75V16.25M4.75 10.75L10 16.25L15.25 10.75" />
     </StrokeGlyph>
   );
 }
