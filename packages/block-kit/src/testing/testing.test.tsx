@@ -887,7 +887,7 @@ describe("every element the docs list", () => {
     expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "grid-2" });
     await ui.click({ blockId: "grid-1", actionId: "go" });
     expect(ui.lastAction).toMatchObject({ text: { text: "Two" } });
-    await expect(ui.click("Fallback")).rejects.toThrow();
+    await expect(ui.click("Fallback")).rejects.toThrow("No element matches");
   });
 
   it("picks in conversations, channels and the multi directory selects", async () => {
