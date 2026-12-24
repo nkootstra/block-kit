@@ -108,6 +108,27 @@ export function RichText({ block }: BlockProps<RichTextBlock>) {
 }
 
 /**
+ * A `rich_text` object in a heading, a container's title: its elements in the heading's own type.
+ * Its sections stand after each other, a space between them, instead of each on its own line.
+ */
+export function InlineRichText({ value }: { value: RichTextBlock }) {
+  const { resolvers, timeZone } = useBlockKitConfig();
+  return (
+    <span className="sbk-rich-text--inline">
+      {renderTopLevel(asArray(value.elements) as RichTextBlockElement[], {
+        resolvers,
+        timeZone,
+      }).map((node, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          {node}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/**
  * A task's details or output, in a plan or a task card: a rich text block in the task's own text
  * size and color, with a direction of its own, as in Slack.
  */

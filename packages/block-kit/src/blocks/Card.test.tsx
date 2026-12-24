@@ -78,6 +78,42 @@ describe("<Card>", () => {
     expect(container.querySelector(".sbk-card__icon--fallback")).toBeNull();
   });
 
+  // extra/fidelity/card/slack-icons
+  it("draws each of Slack's other icons, and no two alike", () => {
+    const names = [
+      "archive",
+      "book",
+      "bot",
+      "check",
+      "clipboard",
+      "code",
+      "email",
+      "file",
+      "flag",
+      "folder",
+      "gear",
+      "globe",
+      "heart",
+      "info",
+      "key",
+      "link",
+      "pin",
+      "plus",
+      "refresh",
+      "sparkle",
+      "star",
+      "tag",
+      "trash",
+    ];
+    const drawings = names.map((name) => {
+      const block = { type: "card", slack_icon: { type: "icon", name } };
+      const { container } = render(<Card block={block as never} blockId="b1" index={0} />);
+      return container.querySelector(".sbk-card__icon--slack svg")?.innerHTML ?? `no ${name}`;
+    });
+    expect(drawings.filter((drawing) => drawing.startsWith("no "))).toEqual([]);
+    expect(new Set(drawings).size).toBe(23);
+  });
+
   it("shows a Slack file as its icon and hero image, from resolvers.slackFile", () => {
     const block = {
       type: "card",

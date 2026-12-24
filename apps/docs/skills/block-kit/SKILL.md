@@ -28,7 +28,7 @@ import "@fontsource/roboto-mono/400.css";
 ```
 
 The stylesheet resets and styles only elements inside the package's components, so global CSS
-such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended and symbol subsets, under the SIL Open Font
+such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended, Vietnamese and symbol subsets, under the SIL Open Font
 License). Skip it if the app already serves a font named `Slack-Lato` or `Lato`.
 
 ## Render a surface
@@ -292,9 +292,12 @@ expect(payload.view.state.values).toMatchObject({
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. A video's caret looks the same but is decoration: there is no player to expand.
-- **A card's `slack_icon`** draws `rocket`, `calendar`, `bug`, `lightbulb`, `star-filled` and
-  `warning` with the package's own drawings at Slack's size; any other name shows a neutral badge
-  with the name in a tooltip. An `icon` image takes precedence over `slack_icon`.
+- **A card's `slack_icon`** draws 29 of the 54 icons Slack documents (`archive`, `book`, `bot`, `bug`,
+  `calendar`, `check`, `clipboard`, `code`, `email`, `file`, `flag`, `folder`, `gear`, `globe`,
+  `heart`, `info`, `key`, `lightbulb`, `link`, `pin`, `plus`, `refresh`, `rocket`, `sparkle`, `star`,
+  `star-filled`, `tag`, `trash`, `warning`) with the package's own drawings at Slack's size; any
+  other name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over
+  `slack_icon`.
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
@@ -309,6 +312,10 @@ expect(payload.view.state.values).toMatchObject({
   colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
   highlighted rows, pressed formatting buttons, menus, calendars, hover cards and dialogs get an
   outline, and a chosen day or time stays marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
+- **A `layout` block** puts up to three blocks beside each other in a row. A row that doesn't fit
+  wraps, and then drops the `horizontal_alignment` of all its items, as in Slack. Blocks in it
+  without a `block_id` get one numbered across the rows (`<layout's block_id>-0`, `-1`, …). Its
+  `fallback` is for Slack clients that don't know the block and is never drawn here.
 - **Unknown block types** render the block's `fallback` array in their place when it has one.
 
 ## Entry points
