@@ -29,6 +29,7 @@ export function useCombobox({
   open: controlledOpen,
   onOpenChange,
   keepQuery = false,
+  keepQueryOnEscape = false,
   typedHighlight = false,
   clickedTyped = false,
   highlightOnType = true,
@@ -68,6 +69,12 @@ export function useCombobox({
    * select does after Escape or a press elsewhere. Otherwise closing clears it.
    */
   keepQuery?: boolean;
+  /**
+   * Keep it after Escape only, as Slack's multi-select field does
+   * (`contexts/multi_static_select/modal-input@typed-option`). What it does when the list closes
+   * another way isn't captured, and clears it.
+   */
+  keepQueryOnEscape?: boolean;
   /**
    * Slack's select lists start in a "typed" highlight (`--pseudo-active`: a grey row with an Enter
    * key) when the keyboard opens them and while you type; the first arrow key turns that same row
@@ -132,8 +139,10 @@ export function useCombobox({
     count,
     initialIndex: unhighlighted.current ? -1 : initialIndex,
     onChoose,
+    // Escape.
     onClose: () => {
-      setOpen(false);
+      if (keepQueryOnEscape) setOpenState(false);
+      else setOpen(false);
       (returnFocusRef ?? inputRef).current?.focus();
     },
     onOpen: () => setOpenState(true),
@@ -216,7 +225,7 @@ export function useCombobox({
       "aria-label": label,
       // While open, the chosen value stays visible as the placeholder until something is typed.
       placeholder: open && chosenAsPlaceholder ? (display ?? placeholder) : placeholder,
-      value: open || (keepQuery && query) ? query : (display ?? ""),
+      value: open || ((keepQuery || keepQueryOnEscape) && query) ? query : (display ?? ""),
       onClick: () => {
         if (!open) pointerOpen.current = true;
         setOpenState(true);

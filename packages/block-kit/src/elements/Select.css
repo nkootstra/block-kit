@@ -566,6 +566,13 @@
   padding: 12px 0;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the list ends. */
+@media (forced-colors: active) {
+  .sbk-select__menu {
+    outline: 1px solid;
+  }
+}
+
 /* The typed-into single static select's list is Slack's 322px, starting 12px left of the field
    (the offset is the Popover's). */
 .sbk-select__menu--typeable {

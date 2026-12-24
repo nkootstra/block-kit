@@ -1,0 +1,41 @@
+{
+  "type": "modal",
+  "callback_id": "report",
+  "title": {
+    "type": "plain_text",
+    "text": "Report"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Send the report"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "send",
+          "text": {
+            "type": "plain_text",
+            "text": "Send the report"
+          },
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "action_id": "delete",
+          "text": {
+            "type": "plain_text",
+            "text": "Delete the report"
+          },
+          "style": "danger"
+        }
+      ]
+    }
+  ]
+}

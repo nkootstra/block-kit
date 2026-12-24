@@ -33,6 +33,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the dialog ends. */
+@media (forced-colors: active) {
+  .sbk-select-dialog,
+  .sbk-select-dialog:focus {
+    outline: 1px solid;
+  }
+}
+
 .sbk-select-dialog__header {
   display: flex;
   align-items: center;

@@ -97,7 +97,8 @@ import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
 import { fitTitles, keepLines } from "./hintedLines";
-import { contentSizes, releaseSizes } from "./hintedSizes";
+import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
+import { placeTooltip, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -585,7 +586,10 @@ async function compareOne(
   await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
   await markChartScrollers(page);
   await settle(page, "Slack's");
-  let sizes: Awaited<ReturnType<typeof contentSizes>> = [];
+  // The control a tooltip or a card opened over.
+  const anchor = meta.input && meta.targets?.[meta.input.target];
+  let sizes: Release[] = [];
+  let tooltip: TooltipRule | null = null;
   if (plainPage) {
     await plainPage.setViewportSize(page.viewportSize()!);
     await loadReference(plainPage, html);
@@ -596,6 +600,8 @@ async function compareOne(
     await fitTitles(page, plainPage);
     sizes = await plainPage.evaluate(contentSizes);
     await releaseSizes(page, sizes);
+    if (popovers && !dialog)
+      tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes] as const);
   }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
@@ -620,7 +626,7 @@ async function compareOne(
     if (plainPage) {
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
-      await releaseSizes(refPage, sizes);
+      await releaseSizes(refPage, [...sizes, ...(tooltip?.sizes ?? [])]);
     }
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
@@ -630,7 +636,7 @@ async function compareOne(
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
-    const anchor = meta.input && meta.targets?.[meta.input.target];
+    if (tooltip && anchor) await refPage.evaluate(placeTooltip, [tooltip.align, anchor] as const);
     await refPage.evaluate(followResizedBars, anchor);
   }
   const refBoxes = popovers ? await boxesOf(refPage, refTarget) : [];

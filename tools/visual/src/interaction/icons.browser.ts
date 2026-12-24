@@ -136,6 +136,9 @@ inEachEngine((_engine, harness) => {
         reveal: [
           ["hover", ".sbk-dataviz"],
           ["click", ".sbk-hover-actions--chart .sbk-hover-actions__button"],
+          // Its color is the highlighted row's. The menu opens under the resting pointer here, and
+          // when a browser notices that varies (WebKit takes a timer), so point at the row.
+          ["hover", '[role="menuitem"]:has-text("View as table")'],
         ],
       },
       "chart image": {

@@ -1,0 +1,113 @@
+import type { Release } from "./hintedSizes";
+
+/** How a tooltip was sized by its text and placed over its control, read from the reference. */
+export interface TooltipRule {
+  /** `center`: its middle over the control's. `end`: its right edge on the control's. */
+  align: "center" | "end";
+  /** What frees its width and lets its arrow follow it, for `releaseSizes`. */
+  sizes: Release[];
+}
+
+/**
+ * The rule that sized and placed the reference's tooltip, or null when none explains it. `sizes`
+ * are the boxes `contentSizes` found. Runs in a page without font hinting through `page.evaluate`,
+ * so it must stay self-contained; it leaves the page as it was.
+ *
+ * As in hintedSizes.ts, this is read from the reference alone: nothing of ours is looked at. A
+ * tooltip follows a rule only if, without hinting, all of these hold:
+ *
+ * - Its width is its text's: with it and the boxes in it free, nothing in it moves. A menu Slack
+ *   gave a width shrinks to its longest item then.
+ * - Its arrow points at its middle, or, where it lines up with the control's right edge, stands at
+ *   its own distance from the right.
+ * - It stands where that puts it, on the whole pixel a snapshot records.
+ *
+ * Anything else stays frozen: a tooltip the window's edge pushed aside, a menu, a list as wide as
+ * its field, a card lined up with the left of its link.
+ */
+export function tooltipRule([anchorRef, sizes]: readonly [
+  anchorRef: string | undefined,
+  sizes: Release[],
+]): TooltipRule | null {
+  const root = document.getElementById("sbk-reference");
+  const layers = document.querySelectorAll<HTMLElement>('[data-sbk-layer="popover"]');
+  const tip = layers[0]?.firstElementChild as HTMLElement | null | undefined;
+  const anchor = anchorRef && root?.querySelector(`[data-ref="${anchorRef}"]`);
+  if (!root || !anchor || !tip?.style?.width.endsWith("px") || layers.length !== 1) return null;
+  if (tip.contains(anchor) || !/\S/.test(tip.textContent)) return null;
+
+  const all = [...document.body.querySelectorAll<HTMLElement>("*")];
+  const parts = [tip, ...tip.querySelectorAll<HTMLElement>("*")];
+  const boxes = () => parts.map((el) => el.getBoundingClientRect());
+  const frozen = boxes();
+  // The snapshot rounds a width up to 1/64px.
+  const same = (a: number, b: number) => Math.abs(a - b) < 0.07;
+  const inPlace = () =>
+    boxes().every((now, i) =>
+      (["x", "y", "width", "height"] as const).every((k) => same(now[k], frozen[i]![k])),
+    );
+  const before = parts.map((el) => el.getAttribute("style"));
+  const add = (el: Element, css: string) =>
+    el.setAttribute("style", `${el.getAttribute("style")};${css}`);
+  const freed: Release[] = [];
+  /** Frees a box if nothing in the tooltip moves by it. */
+  const free = (el: HTMLElement, css: string) => {
+    const own = el.getAttribute("style")!;
+    add(el, css);
+    const ok = inPlace();
+    if (ok) freed.push({ at: all.indexOf(el), css });
+    else el.setAttribute("style", own);
+    return ok;
+  };
+
+  const box = frozen[0]!;
+  const arrow = parts.find(
+    (el) => getComputedStyle(el).position === "absolute" && !/\S/.test(el.textContent),
+  );
+  // Always in place, for an arrow at its own distance from the right edge.
+  const centered = !arrow || free(arrow, "left:50%;right:auto");
+  if (!centered) free(arrow, "left:auto");
+  // contentSizes leaves a box without text frozen: an emoji's picture sits in one that fills the
+  // tooltip. Freed while the tooltip isn't, it stays as wide only if it does.
+  for (const el of [...tip.children] as HTMLElement[])
+    if (el !== arrow && !/\S/.test(el.textContent) && getComputedStyle(el).display === "block")
+      free(el, "width:auto");
+  for (const { at, css } of sizes) if (tip.contains(all[at]!)) add(all[at]!, css);
+  const byText = free(tip, "width:max-content");
+  parts.forEach((el, i) => {
+    if (before[i] !== null) el.setAttribute("style", before[i]!);
+  });
+  if (!byText) return null;
+
+  const control = anchor.getBoundingClientRect();
+  const exact = centered ? control.x + (control.width - box.width) / 2 : control.right - box.width;
+  // Half a pixel of rounding, and the 1/64px.
+  if (Math.abs(exact - box.x) > 0.57) return null;
+  return { align: centered ? "center" : "end", sizes: freed };
+}
+
+/**
+ * Places the reference's tooltip by its rule once its sizes are free, in the same reference with
+ * font hinting. Runs in the page through `page.evaluate`, so it must stay self-contained.
+ *
+ * Slack measures a tooltip's text, then places it. Hinted, "Remove" makes it 71px wide where macOS
+ * made it 70.625px, so with the frozen width its arrow stood a fraction of a pixel, and with a
+ * longer label its text up to 2px, beside ours. Paddings, font size, height, the gap to the control
+ * and the arrow's own size and offset stay as recorded.
+ */
+export function placeTooltip([align, anchorRef]: readonly [
+  align: TooltipRule["align"],
+  anchorRef: string,
+]): void {
+  const root = document.getElementById("sbk-reference")!;
+  const layer = document.querySelector<HTMLElement>('[data-sbk-layer="popover"]')!;
+  const { width } = layer.firstElementChild!.getBoundingClientRect();
+  const control = root.querySelector(`[data-ref="${anchorRef}"]`)!.getBoundingClientRect();
+  const exact =
+    align === "center" ? control.x + (control.width - width) / 2 : control.right - width;
+  const left = Math.round(exact - root.getBoundingClientRect().x);
+  layer.style.left = `${left}px`;
+  // snapshot.js pads the page for a layer that sticks out to the left of the message.
+  const padding = Number.parseFloat(getComputedStyle(document.body).paddingLeft);
+  document.body.style.paddingLeft = `${Math.max(padding, -left)}px`;
+}

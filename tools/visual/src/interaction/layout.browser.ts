@@ -597,6 +597,37 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/modal/actions-blocks: Slack gives each element of a modal's actions block half the row,
+  // also one on its own, and its small field.
+  describe("a modal's actions blocks", () => {
+    it("are two columns of 224px, 16px apart", async () => {
+      const view = (await fixture("extra/modal/actions-blocks")) as Mount["view"];
+      const page = await harness.open({ view });
+      // As wide as the blocks in Block Kit Builder's 520px modal, whatever the engine's scrollbar takes.
+      await page.addStyleTag({ content: ".sbk-modal .sbk-blocks { width: 464px }" });
+      const blocks = await page.evaluate(() => {
+        const body = document.querySelector(".sbk-modal__body")!.getBoundingClientRect();
+        const elements =
+          ".sbk-button, .sbk-select__control, .sbk-datepicker__input, .sbk-overflow__button";
+        return [...document.querySelectorAll(".sbk-actions")].map((block) =>
+          [...block.querySelectorAll(elements)].map((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect();
+            return [x - body.x, y - body.y, width, height].map(Math.round).join(" ");
+          }),
+        );
+      });
+      expect(blocks).toEqual([
+        ["24 16 224 28"],
+        ["24 68 224 28", "256 68 224 28"],
+        ["24 120 224 28", "256 120 224 28", "24 156 224 28"],
+        ["24 208 224 28", "256 208 224 28", "24 244 224 28", "256 244 224 28", "24 280 224 28"],
+        ["24 332 224 28", "256 332 224 28", "24 368 224 28", "256 368 224 28"],
+        ["24 420 224 28"],
+        ["24 472 224 28", "256 472 224 28"],
+      ]);
+    });
+  });
+
   // Every container captured since 2026-10-07 (catalog/container/media-preview, with-image,
   // data-entry-form, extra/fidelity/container/*): Slack's containerBlock keeps 16px above and 8px
   // below the card, inside its block (the block wrapper is 16 + card + 8 tall).

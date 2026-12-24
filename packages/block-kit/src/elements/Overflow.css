@@ -51,6 +51,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the menu ends. */
+@media (forced-colors: active) {
+  .sbk-overflow__menu,
+  .sbk-overflow__menu:focus {
+    outline: 1px solid;
+  }
+}
+
 /* `c-menu_item__button`: 15px text on a 28px line, 24px side padding. */
 .sbk-overflow__option {
   min-height: 28px;

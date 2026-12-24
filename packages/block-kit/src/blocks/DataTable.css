@@ -334,6 +334,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the menu ends. */
+@media (forced-colors: active) {
+  .sbk-data-table__sort-menu,
+  .sbk-data-table__sort-menu:focus {
+    outline: 1px solid;
+  }
+}
+
 .sbk-data-table__sort-heading {
   padding: 4px 24px;
   font: 13px / 18px var(--sbk-font);

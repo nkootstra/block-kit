@@ -18,6 +18,13 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the modal ends. */
+@media (forced-colors: active) {
+  .sbk-modal {
+    outline: 1px solid;
+  }
+}
+
 .sbk-modal__header {
   position: relative;
   display: flex;
@@ -121,6 +128,11 @@
 
 /* The modal's 16px block gap already spaces sections; Slack drops their message-surface margins. */
 .sbk-modal .sbk-section {
+  margin: 0;
+}
+
+/* And its actions block's 8px bottom margin (extra/modal/actions-blocks). */
+.sbk-modal .sbk-actions {
   margin: 0;
 }
 

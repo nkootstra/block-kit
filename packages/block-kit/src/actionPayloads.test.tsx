@@ -13,8 +13,8 @@
  *
  * A recording made by a behaviour probe (`<fixture>@<probe>.probe.json` next to it, see
  * tools/visual/src/probes.ts) needs no INTERACTIONS entry: its steps are replayed here. Recordings
- * of a view's events (`view_submission`, `view_closed`) aren't compared until this test renders
- * views.
+ * of a view's events (`view_submission`, `view_closed`) aren't compared here, as this test renders
+ * no views; payloads.test.ts compares the `view_submission` ones.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
@@ -323,7 +323,7 @@ const OURS: Record<string, string> = {
   input: ".sbk-text-input",
   submit: ".sbk-modal__button--primary",
   cancel: ".sbk-modal__button--secondary",
-  link: "a.sbk-link",
+  link: "a.sbk-link, a.sbk-rtmini__link",
   mention:
     ".sbk-mention, .sbk-mention--broadcast, .sbk-mention--private, .sbk-mention--unresolved, .sbk-mention--missing",
   card: ".sbk-card",

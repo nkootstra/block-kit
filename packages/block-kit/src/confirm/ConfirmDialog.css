@@ -42,6 +42,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the dialog ends. */
+@media (forced-colors: active) {
+  .sbk-confirm,
+  .sbk-confirm:focus {
+    outline: 1px solid;
+  }
+}
+
 @keyframes sbk-confirm-dim-in {
   from {
     opacity: 0;
