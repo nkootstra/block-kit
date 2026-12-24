@@ -351,10 +351,14 @@
   cursor: pointer;
 }
 
+/* Slack lays its hover tint over the button's hover gray
+   (extra/fidelity/chart-table-modal/many-items@table-hover-close-1). */
 @media (hover: hover) and (pointer: fine) {
   .sbk-chart-table__close:hover {
     color: var(--sbk-text);
-    background: var(--sbk-icon-button-hover-bg);
+    background: linear-gradient(var(--sbk-interaction-hover), var(--sbk-interaction-hover))
+      var(--sbk-icon-button-hover-bg);
+    background-blend-mode: var(--sbk-blend-interaction);
   }
 }
 

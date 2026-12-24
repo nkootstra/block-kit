@@ -11,7 +11,13 @@ import { imageUrl } from "./safeUrl";
 import type { AnyBlock } from "@slack/types";
 import { useMemo, useState } from "react";
 import { Blocks } from "./Blocks";
-import { actionTs, type MessageApi, type MessageUpdate, SurfaceScope } from "./context";
+import {
+  actionTs,
+  type MessageApi,
+  type MessageUpdate,
+  SurfaceScope,
+  useBlockKitConfig,
+} from "./context";
 import { ordinal } from "./elements/dateFormat";
 import { Mrkdwn } from "./Mrkdwn";
 import { Tooltip } from "./Tooltip";
@@ -96,7 +102,7 @@ export interface MessageProps {
   app?: MessageApp;
   /** Message timestamp (Slack `ts`, seconds). Defaults to now. */
   ts?: string | number;
-  /** IANA zone for the displayed time. Defaults to the viewer's zone, like Slack. */
+  /** IANA zone for the displayed time. Defaults to the provider's, else the viewer's, like Slack. */
   timeZone?: string;
   /**
    * A Slack message object (e.g. from `conversations.history`, or as stored by
@@ -144,7 +150,8 @@ export function Message({
   const message = inert(messageProp);
   // Props a host fills from a payload too, so they can be of any shape: a wrong one is ignored.
   const givenTs = tsText(message?.ts) ?? tsText(ts) ?? mountTs;
-  const timeZone = knownTimeZone(timeZoneProp);
+  const config = useBlockKitConfig();
+  const timeZone = knownTimeZone(timeZoneProp) ?? config.timeZone;
   const appObject = asObject<Record<string, unknown>>(appProp);
   const app: MessageApp = {
     name: asString(appObject?.name) ?? DEFAULT_APP.name,
