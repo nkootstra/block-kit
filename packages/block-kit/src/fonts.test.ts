@@ -199,7 +199,10 @@ describe("fonts.css", () => {
       family,
       weight,
       style,
-      file?.replace(/^block-kit-text-((?:latin|symbols)(?:-ext)?|vietnamese)-.*$/, "$1"),
+      file?.replace(
+        /^block-kit-text-((?:latin|symbols)(?:-ext)?|vietnamese|cyrillic|greek)-.*$/,
+        "$1",
+      ),
     ]);
     expect(styles).toEqual([
       ...each("latin"),
@@ -207,13 +210,15 @@ describe("fonts.css", () => {
       ...each("symbols"),
       ...each("symbols-ext"),
       ...each("vietnamese"),
+      ...each("cyrillic"),
+      ...each("greek"),
     ]);
   });
 
   it("points at font files that exist", () => {
     const missing = faces.filter(({ file }) => !file || !existsSync(join(fonts, file)));
     expect(missing).toEqual([]);
-    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(25);
+    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(35);
   });
 
   it("limits each face to its own characters, so a page fetches only the files it draws with", () => {
@@ -247,7 +252,7 @@ describe("fonts.css", () => {
   // file without them (fonts/README.md).
   it("lists exactly the characters the files past Latin have, but for the X and the o", () => {
     const others = faces.filter(({ file }) => !file?.includes("-latin-"));
-    expect(others).toHaveLength(15);
+    expect(others).toHaveLength(25);
     for (const { file, range } of others) {
       const extra = [..."Xo"].map((c) => c.codePointAt(0)!);
       expect([...characters(join(fonts, file!))].toSorted((a, b) => a - b)).toEqual([
@@ -261,6 +266,9 @@ describe("fonts.css", () => {
     ["symbols", "←→↔↕≤≥≠≈∞√∑●○□─│☀"],
     ["symbols-ext", "⁰⁵₂⅓⅔№℠฿①❶"],
     ["vietnamese", "ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự"],
+    // Russian, then the letters Ukrainian, Belarusian, Serbian, Macedonian and Kazakh add.
+    ["cyrillic", "абвгдеёжзийклмнопрстуфхцчшщъыьэюяґєіїўђјљњћџѓѕќәғқңөұүһ"],
+    ["greek", "αβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΐΰΆΈΉΊΌΎΏ"],
   ])("draws what people type from the %s files", (part, typed) => {
     const face = faces.find(({ file }) => file === `block-kit-text-${part}-regular.woff2`);
     expect([...typed].filter((c) => !face?.range.has(c.codePointAt(0)!))).toEqual([]);

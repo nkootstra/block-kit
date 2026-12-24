@@ -15,7 +15,8 @@ can change how your app behaves, newest first, and what to do about each. While 
 ### The package is bigger, because it ships Lato
 
 The package now contains the build of Lato that Slack serves, with the letters of Latin-script
-languages, Vietnamese included. Packed it is 1.1 MB instead of 0.2, and unpacked 1.8 MB instead of 0.8.
+languages (Vietnamese included), modern Cyrillic and modern Greek. Packed it is 1.3 MB instead of 0.2,
+and unpacked 1.9 MB instead of 0.8.
 
 Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
 a browser then fetches only the files whose characters a page uses. If you load Lato from
@@ -127,6 +128,23 @@ A click, Enter or Space on a `button` element now leaves the focus on the button
 From 0.10 on, the press took it away. If your own tests press a button and then expect
 `document.body` to have the focus, expect the button instead.
 
+### A second press on a button sends nothing for a second, or while your promise is pending
+
+For a second after a press, a `button` element now has `aria-disabled="true"` and ignores
+presses, as in Slack, so a double click or a repeated Enter sends one action. Before, it sent two.
+
+If `onAction` or `onPayload` returns a promise, a press on the same button also sends nothing until it
+settles, resolved or rejected. Other buttons keep working. A promise that never settles keeps the button
+from sending again, so make sure yours always settles, for example with a timeout on the request. A
+handler that returns nothing only has the second. A button an update gave another `value` or
+`url` is a new button, which takes a press at once; another text leaves it the same one, so give a
+"Next page" button a `value` per page. Buttons with the same `action_id` in blocks without a `block_id`
+need a `value` to be told apart.
+
+If your tests press one button twice in a row, let the first promise settle and wait until
+`aria-disabled` is gone. A surface rendered with `@nkootstra/block-kit/testing` needs neither: it skips the
+second, and `await ui.click()` waits for your promise.
+
 ### A data table's page arrows are no longer `disabled`
 
 At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has
@@ -162,9 +180,10 @@ so that row is shorter. Check any height you set yourself around either.
 In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
 or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
-draws its own checkboxes in the text, you can stop doing so. HTML tags, images and footnotes within
-text used to disappear and now show as text. Text after a nested list now stands above that list.
-The 4px gap between `markdown` blocks that follow each other is gone too.
+draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
+and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
+note of a single word disappears, and its `[^1]` becomes "^1". Text after a nested list now stands
+above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
 
@@ -180,11 +199,33 @@ In an external select with an `onOptions` handler, Enter picks nothing while the
 the options for what was typed before. Until now it picked the first of those. If your tests type and
 press Enter at once, wait until the new options show.
 
+### Markdown shows a bare address as a chip
+
+In a `markdown` block, an address without a text of its own is now a chip with a link icon and a short
+label: `https://example.com/docs/` reads "example.com/docs". Tests that look for the whole address as
+text have to look at the link's `href` instead. For a plain link, give it a text:
+`[example.com/docs](https://example.com/docs)`.
+
+An image (`![Diagram](https://example.com/diagram.png)`) is now a link to the image, or a chip without a
+description, where it used to be left out. Links by reference (`[guide][1]`) are now links too.
+
+A block of HTML used to be left out, and now shows as text, except for its comments. An `<img>` is a
+link to the image, and the `<summary>` of `<details>` is bold text. If your app sends HTML that people
+shouldn't see, take it out of the text first; Slack shows it too.
+
+The last paragraph of a `markdown` block also no longer has an 8px space below it.
+
 ### Markdown quotes show all they hold
 
 A quote in a `markdown` block used to show only its paragraphs. As in Slack, it now also shows its
 lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<blockquote>` of its own,
 4px from the next, which can change a snapshot of the markup.
+
+### A quote before a bordered list shares its bar
+
+In a `rich_text` block, a `rich_text_quote` right before a list with `border: 1` is now part of the
+quote around that list, as one after it already was. The two were 4px apart, so such a block is a
+little less tall, and there is one `<blockquote>` where there were two.
 
 ### Keys in a multi-select's dialog
 

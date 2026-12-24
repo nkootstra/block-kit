@@ -1,6 +1,8 @@
 import type { Button as ButtonElement } from "@slack/types";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import * as React from "react";
+import type { ComponentType, ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "./Button";
 import { clickAsync } from "./test-utils";
@@ -168,6 +170,190 @@ describe("<Button>", () => {
       await clickAsync(screen.getByRole("button", { name: "Cancel" }));
       expect(document.activeElement).toBe(button);
       expect(onAction).not.toHaveBeenCalled();
+    });
+  });
+
+  // contexts/button/accessory@press-twice: a second quick press does nothing. @enter-button-1: a
+  // later one, while the app hasn't answered the first, disables the button for another second.
+  describe("a second press", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    function withResolvers() {
+      let resolve = () => {};
+      let reject = (_: Error) => {};
+      const promise = new Promise<void>((ok, no) => {
+        resolve = ok;
+        reject = no;
+      });
+      return { promise, resolve, reject };
+    }
+    type Deferred = ReturnType<typeof withResolvers>;
+    const never = () => new Promise<void>(() => {});
+    const later = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
+
+    function renderButton(onAction: () => unknown, extra: Record<string, unknown> = {}) {
+      const { unmount } = render(
+        <BlockKitProvider onAction={onAction as () => void}>
+          <Button element={textElement("Approve", { action_id: "a1", ...extra })} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      return { button: screen.getByRole("button", { name: "Approve" }), unmount };
+    }
+
+    it("does nothing for a second, also when the handler returns nothing", async () => {
+      const onAction = vi.fn();
+      const { button } = renderButton(onAction);
+      await clickAsync(button);
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      await later(999);
+      await clickAsync(button);
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("does nothing when both come before React renders", async () => {
+      const onAction = vi.fn();
+      const { button } = renderButton(onAction);
+      await act(async () => {
+        button.click();
+        button.click();
+      });
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends a second action after that when the handler returns nothing", async () => {
+      const onAction = vi.fn();
+      const { button } = renderButton(onAction);
+      await clickAsync(button);
+      await later(1000);
+      expect(button.hasAttribute("aria-disabled")).toBe(false);
+      await clickAsync(button);
+      expect(onAction).toHaveBeenCalledTimes(2);
+    });
+
+    // Measured in Block Kit Builder with the first request held open, 24 December 2026.
+    it("sends nothing while the first is pending, but starts a new second", async () => {
+      const onAction = vi.fn(never);
+      const { button } = renderButton(onAction);
+      await clickAsync(button);
+      await later(1000);
+      expect(button.hasAttribute("aria-disabled")).toBe(false);
+      await clickAsync(button);
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["resolves", (answer: Deferred) => answer.resolve()],
+      ["rejects", (answer: Deferred) => answer.reject(new Error("No answer"))],
+    ])("sends again once the first promise %s", async (_, settle) => {
+      const answer = withResolvers();
+      const onAction = vi.fn(() => answer.promise);
+      const { button } = renderButton(onAction);
+      await clickAsync(button);
+      await act(async () => settle(answer));
+      await later(1000);
+      await clickAsync(button);
+      expect(onAction).toHaveBeenCalledTimes(2);
+    });
+
+    it("sends another button's action within the second, and leaves the first one's alone", async () => {
+      const onAction = vi.fn(never);
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <Button element={textElement("Approve", { action_id: "a1" })} blockId="b1" />
+          <Button element={textElement("Deny", { action_id: "a2" })} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      const [first, second] = screen.getAllByRole("button") as [HTMLElement, HTMLElement];
+      await clickAsync(first);
+      await later(600);
+      await clickAsync(second);
+      expect(onAction).toHaveBeenCalledTimes(2);
+      await later(400);
+      expect(first.hasAttribute("aria-disabled")).toBe(false);
+      expect(second.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("leaves no timer behind when the button is gone", async () => {
+      const { button, unmount } = renderButton(vi.fn());
+      await clickAsync(button);
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    // <Activity> came with React 19.2, and the types of React 18 don't have it.
+    const { Activity } = React as {
+      Activity?: ComponentType<{ mode: "visible" | "hidden"; children?: ReactNode }>;
+    };
+    it.skipIf(!Activity)("counts again once a hidden button is shown", async () => {
+      const onAction = vi.fn();
+      const tree = (mode: "visible" | "hidden") => (
+        <BlockKitProvider onAction={onAction}>
+          {Activity && (
+            <Activity mode={mode}>
+              <Button element={textElement("Approve", { action_id: "a1" })} blockId="b1" />
+            </Activity>
+          )}
+        </BlockKitProvider>
+      );
+      const { rerender } = render(tree("visible"));
+      await clickAsync(screen.getByRole("button", { name: "Approve" }));
+      rerender(tree("hidden"));
+      rerender(tree("visible"));
+      const button = screen.getByRole("button", { name: "Approve" });
+      expect(button.hasAttribute("aria-disabled")).toBe(false);
+      await clickAsync(button);
+      expect(onAction).toHaveBeenCalledTimes(2);
+    });
+
+    it("opens the button's url once", async () => {
+      const open = vi.spyOn(window, "open").mockImplementation(() => null);
+      const { button } = renderButton(vi.fn(), { url: "https://example.com" });
+      await clickAsync(button);
+      await clickAsync(button);
+      expect(open).toHaveBeenCalledTimes(1);
+      open.mockRestore();
+    });
+
+    const confirm = {
+      title: { type: "plain_text", text: "Are you sure?" },
+      text: { type: "plain_text", text: "This cannot be undone." },
+      confirm: { type: "plain_text", text: "Do it" },
+      deny: { type: "plain_text", text: "Cancel" },
+    };
+
+    it("sends nothing for Yes in the dialog while the first is pending", async () => {
+      const onAction = vi.fn(never);
+      const { button } = renderButton(onAction, { confirm });
+      await clickAsync(button);
+      await clickAsync(screen.getByRole("button", { name: "Do it" }));
+      await later(1000);
+      await clickAsync(button);
+      await clickAsync(screen.getByRole("button", { name: "Do it" }));
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens the dialog again a second after the press that opened it, once dismissed", async () => {
+      const { button } = renderButton(vi.fn(), { confirm });
+      await clickAsync(button);
+      await later(700);
+      await clickAsync(screen.getByRole("button", { name: "Cancel" }));
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      await later(300);
+      await clickAsync(button);
+      expect(screen.getByRole("alertdialog")).toBeTruthy();
+    });
+
+    it("opens one confirm dialog, whose answer sends one action", async () => {
+      const onAction = vi.fn();
+      const { button } = renderButton(onAction, { confirm });
+      await clickAsync(button);
+      await clickAsync(button);
+      expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+      await clickAsync(screen.getByRole("button", { name: "Do it" }));
+      expect(onAction).toHaveBeenCalledTimes(1);
     });
   });
 });

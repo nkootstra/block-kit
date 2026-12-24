@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Сборка готова к выпуску"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Все проверки прошли успешно\n*Съешь же ещё этих мягких французских булок*\n_Релиз №5 → сегодня в 10:00, Slack и Ёлка_\n*_Все проверки прошли успешно_*\nда выпей чаю — объём 5≤10"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Все проверки прошли успешно *Съешь же ещё этих мягких французских булок* _Релиз №5 → сегодня в 10:00, Slack и Ёлка_"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_font",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_font_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Одобрить"
+          },
+          "value": "cov_font_1"
+        }
+      ]
+    }
+  ]
+}
