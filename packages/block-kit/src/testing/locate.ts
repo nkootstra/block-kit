@@ -1,3 +1,4 @@
+import { authProviderElement } from "../blocks/authProviderElement";
 import { click, textOf as shownText } from "./dom";
 
 /** A block or element in a payload: any JSON object. */
@@ -18,6 +19,7 @@ type Slot =
   | { kind: "actions"; index: number }
   | { kind: "context_actions"; index: number }
   | { kind: "accessory" }
+  | { kind: "auth_provider" }
   | { kind: "input" }
   | { kind: "card"; index: number };
 
@@ -100,6 +102,8 @@ export function walk(blocks: unknown): Hit[] {
       objects(block.elements).forEach((e, index) => add(e, { kind: "context_actions", index }));
     } else if (block.type === "section") {
       add(objects([block.accessory])[0], { kind: "accessory" });
+    } else if (block.type === "auth_provider") {
+      add({ ...authProviderElement(block) }, { kind: "auth_provider" });
     } else if (block.type === "input") {
       add(objects([block.element])[0], { kind: "input" });
     } else if (block.type === "card") {
@@ -272,6 +276,8 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
       return own(block, ".sbk-context-actions__item")[slot.index];
     case "accessory":
       return own(block, ".sbk-section__accessory")[0];
+    case "auth_provider":
+      return own(block, ".sbk-auth-provider > .sbk-button, .sbk-auth-provider > .sbk-overflow")[0];
     case "input":
       return own(block, ".sbk-input__element")[0];
     case "card": {

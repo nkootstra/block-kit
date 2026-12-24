@@ -1,0 +1,162 @@
+---
+title: Auth provider block
+sidebar:
+  label: Auth provider
+description: Shows whether an account is connected to your app, with a button to connect or disconnect it.
+seo:
+  title: "Slack auth provider block"
+  description: "Slack's auth_provider block, rendered in React the way Slack shows it: a service's icon and name, whether the account is connected, and a Connect or Disconnect button."
+---
+
+`auth_provider` shows whether the user's account in another service is connected to your app, with a
+**Connect** or **Disconnect** button. Slack
+[documents it](https://docs.slack.dev/reference/block-kit/blocks/auth-provider-block) for modals and the
+Home tab.
+
+<Preview
+  payload={{
+    type: "home",
+    blocks: [
+      {
+        type: "auth_provider",
+        value: "tracker",
+        name: { type: "plain_text", text: "Example Tracker" },
+        description: { type: "plain_text", text: "See your tickets in Slack." },
+        is_connected: false,
+        icon_url: "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      },
+      {
+        type: "auth_provider",
+        value: "calendar",
+        name: { type: "plain_text", text: "Example Calendar" },
+        is_connected: true,
+        icon_url: "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      },
+    ],
+  }}
+/>
+
+## Fields
+
+<TypeTable
+  type={{
+    type: {
+      type: "string",
+      description: "Always `auth_provider`.",
+      required: true,
+    },
+    value: {
+      type: "string",
+      description: "Names the provider in your app. Sent as the `value` of both buttons.",
+      required: true,
+    },
+    name: {
+      type: "PlainTextElement",
+      description: "The provider's name.",
+      required: true,
+    },
+    is_connected: {
+      type: "boolean",
+      description: "Whether the account is connected. Anything but `true` draws **Connect**.",
+      required: true,
+    },
+    description: {
+      type: "PlainTextElement",
+      description: "What connecting is for. Shown only while the account isn't connected.",
+    },
+    icon_url: {
+      type: "string",
+      description:
+        "The provider's icon, 48×48. Without it, the block shows the `icon` of the `<View>` or `<Modal>` around it, as Slack shows your app's.",
+    },
+    auth_url: {
+      type: "string",
+      description: "Opened in a new tab by **Connect**.",
+    },
+    disconnect_url: {
+      type: "string",
+      description: "Opened in a new tab by **Disconnect**.",
+    },
+    connected_identity: {
+      type: "PlainTextElement",
+      description:
+        "The name of the connected account. Accepted, but not shown: see the note below.",
+    },
+    connected_context: {
+      type: "PlainTextElement",
+      description:
+        "More about the connection, such as a workspace name. Accepted, but not shown: see the note below.",
+    },
+    accessory: {
+      type: "OverflowElement",
+      description:
+        "An [overflow menu](/elements/overflow) in place of **Disconnect**, once connected.",
+    },
+    fallback: {
+      type: "Block[]",
+      description: "For Slack clients that don't know `auth_provider`. Never rendered here.",
+    },
+  }}
+/>
+
+:::note
+Slack documents that a connected account shows its `connected_identity` and `connected_context`. Block
+Kit Builder, which we record Slack from, leaves both out, so this library does too until we have a
+recording of a published Home tab.
+
+A block without an `icon_url`, in a view without an `icon`, shows an empty gray square. Slack shows a
+default icon there.
+:::
+
+## Interactivity
+
+The buttons send a `block_actions` payload with an `action_id` Slack chose, the same for every
+provider. The action's `value` says which one it is:
+
+| Click                                  | `action_id`                | Provider                                                        |
+| -------------------------------------- | -------------------------- | --------------------------------------------------------------- |
+| **Connect**                            | `auth_provider_connect`    | `value`                                                         |
+| **Disconnect**                         | `auth_provider_disconnect` | `value`                                                         |
+| **Disconnect** in the `accessory` menu | The menu's own             | Not sent. `selected_option.value` is `auth_provider_disconnect` |
+
+If the block has an `auth_url` or `disconnect_url`, it also opens in a new tab. Only an address the
+browser can open safely does, so a `javascript:` one never runs.
+
+## Examples
+
+### With a menu
+
+With an `accessory`, a connected account has a menu instead of a button. **Disconnect** comes first,
+followed by at most four of your own options. One of yours with the value `auth_provider_disconnect` is
+left out. This follows Slack's documentation; we have no recording of it.
+
+<Preview
+  payload={{
+    type: "home",
+    blocks: [
+      {
+        type: "auth_provider",
+        value: "calendar",
+        name: { type: "plain_text", text: "Example Calendar" },
+        is_connected: true,
+        icon_url: "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+        accessory: {
+          type: "overflow",
+          action_id: "manage_calendar",
+          options: [{ text: { type: "plain_text", text: "Switch accounts" }, value: "switch" }],
+        },
+      },
+    ],
+  }}
+/>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Contact card" href="/blocks/contact-card" icon="id-card">
+    A person or team's contact details, laid out as a card.
+  </Card>
+  <Card title="Surfaces" href="/surfaces" icon="app-window">
+    Modals and the Home tab, where Slack accepts this block.
+  </Card>
+</CardGroup>

@@ -503,3 +503,19 @@ export function EyeClosedIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+/**
+ * A plug on the diagonal, on the button that disconnects an account: two prongs, a round-backed body
+ * and a cord. Our own drawing, tuned against Slack's.
+ */
+export function PlugIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path
+          d="M-2.1 0V-3.9M2.1 0V-3.9M-4.25 0H4.25V3A4.25 4.25 0 0 1-4.25 3ZM0 7.25V10.7A2.6 2.6 0 0 1-2.6 13.3"
+          transform="translate(13.5 8) rotate(45)"
+        />
+      </g>
+    </svg>
+  );
+}
