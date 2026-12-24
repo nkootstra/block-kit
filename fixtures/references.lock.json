@@ -3866,13 +3866,13 @@
   },
   "catalog/table/basic-data-table@scrolled-end+mobile": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "f9eafe6c84a2f73d6c0beea5f361a3b9a4d24e918abf293800f6dce8351fba95",
-    "captured": "2026-12-23"
+    "reference": "dca6e368995360ca47ecaadd659146104c7eeef13ff2feeeb7d38a61c0555974",
+    "captured": "2026-12-24"
   },
   "catalog/table/basic-data-table@scrolled-end+mobile+dark": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "3806a239d041e013d3305b72c6ae74bc48505ecaa39392cff9d92c15060b6a73",
-    "captured": "2026-12-23"
+    "reference": "12da2a4e50e4d8e7a7670a20a4606abd6aff2078c8cbde261210fb761a2d5623",
+    "captured": "2026-12-24"
   },
   "catalog/table/basic-data-table@sort-asc+dark": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
