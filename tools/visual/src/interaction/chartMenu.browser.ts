@@ -524,17 +524,26 @@ inEachEngine((_engine, harness) => {
     });
 
     // extra/fidelity/chart-table-modal/many-items@table-hover-close-1 and its @dark reference.
-    for (const [theme, color] of [
-      ["light", "rgb(29, 28, 29)"],
-      ["dark", "rgb(248, 248, 248)"],
+    for (const [theme, color, gray, tint, blend] of [
+      ["light", "rgb(29, 28, 29)", "rgb(234, 234, 234)", "rgba(69, 68, 71, 0.06)", "multiply"],
+      ["dark", "rgb(248, 248, 248)", "rgb(33, 36, 40)", "rgba(248, 248, 248, 0.08)", "lighten"],
     ] as const) {
-      it(`draws the table modal's close icon in the text color under the pointer in ${theme}`, async () => {
+      it(`tints the table modal's close button under the pointer in ${theme}`, async () => {
         const page = await harness.open(await chart("bar-multi-series", theme));
         await openMenu(page, CHART_TRIGGER);
         await choose(page, "View as table");
         await page.hover(`${DIALOG} [aria-label="Close"]`);
         await settle(page);
-        expect((await style(page, `${DIALOG} [aria-label="Close"]`)).color).toBe(color);
+        const drawn = await page.locator(`${DIALOG} [aria-label="Close"]`).evaluate((el) => {
+          const css = getComputedStyle(el);
+          return [
+            css.color,
+            css.backgroundColor,
+            css.backgroundImage,
+            css.backgroundBlendMode.split(",")[0],
+          ];
+        });
+        expect(drawn).toEqual([color, gray, `linear-gradient(${tint}, ${tint})`, blend]);
       });
     }
 
