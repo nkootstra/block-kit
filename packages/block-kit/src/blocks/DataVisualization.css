@@ -125,7 +125,8 @@
 }
 
 /* An English axis title keeps its order there: "Change (%)", not "(%) Change". */
-[dir="rtl"] :is(.sbk-dataviz__y-label-text, .sbk-dataviz__x-label) {
+[dir="rtl"]
+  :is(.sbk-dataviz__y-label-text, .sbk-dataviz__x-label):not(:where([dir="rtl"] [dir="ltr"] *)) {
   unicode-bidi: plaintext;
 }
 
@@ -273,17 +274,17 @@
 .sbk-chart-tooltip__dot {
   width: 10px;
   height: 10px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   border-radius: 10px;
 }
 
 .sbk-chart-tooltip__name {
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 .sbk-chart-tooltip__value {
-  margin-left: auto;
-  padding-left: 20px;
+  margin-inline-start: auto;
+  padding-inline-start: 20px;
   font-weight: 900;
 }
 
@@ -336,7 +337,8 @@
 .sbk-chart-table__header {
   position: relative;
   flex: 0 0 70px;
-  padding: 20px 76px 20px 28px;
+  padding-block: 20px;
+  padding-inline: 28px 76px;
 }
 
 .sbk-chart-table__title {
@@ -354,6 +356,8 @@
   position: absolute;
   top: 20px;
   right: 20px;
+  left: 20px;
+  margin-inline-start: auto;
   display: grid;
   place-items: center;
   width: 36px;
