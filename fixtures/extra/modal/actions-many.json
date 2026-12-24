@@ -1,0 +1,75 @@
+{
+  "type": "modal",
+  "callback_id": "actions-many",
+  "title": {
+    "type": "plain_text",
+    "text": "Actions"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "button_1",
+          "text": {
+            "type": "plain_text",
+            "text": "One"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_2",
+          "text": {
+            "type": "plain_text",
+            "text": "Two"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_3",
+          "text": {
+            "type": "plain_text",
+            "text": "Three"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_4",
+          "text": {
+            "type": "plain_text",
+            "text": "Four"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_5",
+          "text": {
+            "type": "plain_text",
+            "text": "Five"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_6",
+          "text": {
+            "type": "plain_text",
+            "text": "Six"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_7",
+          "text": {
+            "type": "plain_text",
+            "text": "Seven"
+          }
+        }
+      ]
+    }
+  ]
+}

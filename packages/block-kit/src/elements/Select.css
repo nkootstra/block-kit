@@ -31,7 +31,8 @@
    As a section/actions accessory it stays a 28px button. */
 .sbk-input__element .sbk-select--multi .sbk-select__control {
   height: 36px;
-  padding: 4px 28px 4px 12px;
+  padding-block: 4px;
+  padding-inline: 12px 28px;
   font-size: 15px;
   line-height: 22.5px;
 }
@@ -62,7 +63,8 @@
   height: auto;
   min-height: 36px;
   align-items: flex-start;
-  padding: 0 28px 4px 4px;
+  padding-block: 0 4px;
+  padding-inline: 4px 28px;
 }
 
 /* Slack's multi-external select is typed into after its chips (`c-multi_select_input`): the query
@@ -115,7 +117,7 @@
 /* With no chevron, Slack's placeholder runs to the field's right edge (`right: 0`), into the
    padding the chevron would have. */
 .sbk-input__element .sbk-select--multi .sbk-select__placeholder {
-  margin-right: -28px;
+  margin-inline-end: -28px;
 }
 
 /* Its closed input-block box is a text field, not a dropdown: no chevron, 15px placeholder. */
@@ -163,13 +165,13 @@
 /* Slack's single select is a full-width text input with the chevron laid over its right edge, so
    the text runs under the chevron and only truncates at the input's own 8px padding. */
 .sbk-select:not(.sbk-select--multi) :is(.sbk-select__value, .sbk-select__placeholder) {
-  margin-right: -28px;
+  margin-inline-end: -28px;
 }
 
 .sbk-select__value,
 .sbk-select__placeholder {
   flex: 1;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -183,18 +185,18 @@
    our border sits inside the control, so pull both 1px outwards. The placeholder keeps the
    border's inset, as Slack's lives in the bordered <input>. */
 .sbk-select__value {
-  margin-left: -1px;
+  margin-inline-start: -1px;
 }
 
 /* The typed field's overlay already sits 8px in, where Slack's `c-select_input__content` starts,
    and takes the body text's color. */
 .sbk-select__content .sbk-select__value {
-  margin-left: 0;
+  margin-inline-start: 0;
   color: var(--sbk-text-body);
 }
 
 .sbk-select__chevron {
-  margin-right: -1px;
+  margin-inline-end: -1px;
 }
 
 /* A single static select is typed into, as Slack's c-select_input is: the query sits in a text
@@ -219,8 +221,8 @@
    chevron, less the chevron's 1px pull outwards. Its 8px padding is the input's own, as Slack's
    is. */
 .sbk-select:not(.sbk-select--multi) .sbk-select__input {
-  margin-right: -35px;
-  padding-right: 8px;
+  margin-inline-end: -35px;
+  padding-inline-end: 8px;
 }
 
 /* Focused, Slack's small input pads 28px on the right, so its placeholder or query ends before the
@@ -229,7 +231,7 @@
    focused or not; our medium control already pads 12px rather than 8px, so its input needs 28px. */
 .sbk-select:not(.sbk-select--multi) .sbk-select__input:focus,
 .sbk-select--medium:not(.sbk-select--multi) .sbk-select__input {
-  padding-right: 28px;
+  padding-inline-end: 28px;
 }
 
 .sbk-select__input::placeholder {
@@ -263,12 +265,13 @@
   inset: 0;
   display: flex;
   align-items: center;
-  padding: 0 28px 0 7px;
+  padding-block: 0;
+  padding-inline: 7px 28px;
   pointer-events: none;
 }
 
 .sbk-select--medium .sbk-select__content {
-  padding: 0 32px 0 11px;
+  padding-inline: 11px 32px;
 }
 
 /* Slack's `c-select_input__content_text`: the chosen value in the softer body text, on a 19.5px

@@ -322,6 +322,22 @@
   "extra/fidelity/data-table/mixed": [],
   "extra/fidelity/data-table/mixed@dark": [],
   "extra/fidelity/data-table/mixed@hover-mention-1+dark": [],
+  "extra/fidelity/data-table/typed-emoji": [
+    "missing|Service|0",
+    "missing|✅ Health|0",
+    "missing|⚠️ Slow since Monday toda|0",
+    "extra|Service 🚀|0",
+    "extra|✅ Healthy|0",
+    "extra|⚠️ Slow since Monday today|0"
+  ],
+  "extra/fidelity/data-table/typed-emoji@dark": [
+    "missing|Service|0",
+    "missing|✅ Health|0",
+    "missing|⚠️ Slow since Monday toda|0",
+    "extra|Service 🚀|0",
+    "extra|✅ Healthy|0",
+    "extra|⚠️ Slow since Monday today|0"
+  ],
   "extra/fidelity/data-visualization/many-items@mobile+dark": [],
   "extra/fidelity/data-visualization/many-items@scrolled-end+mobile": [],
   "extra/fidelity/data-visualization/mixed": [],
@@ -374,6 +390,8 @@
   ],
   "extra/fidelity/markdown/mixed": [],
   "extra/fidelity/markdown/mixed@dark": [],
+  "extra/fidelity/markdown/typed-emoji": [],
+  "extra/fidelity/markdown/typed-emoji@dark": [],
   "extra/fidelity/message-attachments/long-content@mobile": [],
   "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": [],
   "extra/fidelity/multi-channels-select/empty@hover-field-1+dark": [],
@@ -474,7 +492,17 @@
   "extra/fidelity/table/many-items@mobile": [],
   "extra/fidelity/table/many-items@mobile+full": [],
   "extra/fidelity/table/mixed@mobile+dark": [],
+  "extra/fidelity/table/typed-emoji@mobile+dark": [],
+  "extra/fidelity/text-object/bare-emoji": [
+    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
+  ],
+  "extra/fidelity/text-object/bare-emoji@dark": [
+    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
+  ],
+  "extra/fidelity/text-object/emoji-sequences": [],
+  "extra/fidelity/text-object/emoji-sequences@dark": [],
   "extra/fidelity/text-object/mixed@mobile": [],
+  "extra/fidelity/text-object/only-emoji@mobile": [],
   "extra/fidelity/timepicker/empty": [],
   "extra/fidelity/timepicker/empty@dark": [],
   "extra/fidelity/timepicker/empty@open": [],
@@ -489,6 +517,8 @@
   "extra/media/video@mobile": [],
   "extra/modal/actions-blocks": [],
   "extra/modal/actions-blocks@dark": [],
+  "extra/modal/actions-rich-text": [],
+  "extra/modal/actions-rich-text@dark": [],
   "extra/modal/long-button-labels@hover-button-2+dark": [],
   "extra/modal/required-multi-selects@open+dark": [],
   "extra/payloads/accessory-multi-selects": [],
@@ -506,6 +536,8 @@
   "extra/payloads/selects@change-single": [],
   "extra/payloads/selects@mobile+dark": [],
   "extra/rich-text/mentions-and-styles@mobile+dark": [],
+  "extra/rich-text/typed-emoji": [],
+  "extra/rich-text/typed-emoji@dark": [],
   "interactive/open-modal": [],
   "interactive/open-modal@dark": [],
   "interactive/open-modal@open": [],

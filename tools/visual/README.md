@@ -115,6 +115,16 @@ such as a chart's legend, by a fraction of a pixel. `compare.ts` takes the extra
 those rows (`src/rowAllowance.ts`), and only where the row is wider than its parent by exactly that
 much and its items stay on their lines, so a legend that really is out of place still shows.
 
+The references were captured on a screen with two device pixels to a CSS pixel, where Chromium lays
+out in 1/128px. A width that ends on half a 1/64px can't be laid out on the comparison's screen, so
+it is frozen rounded up. Where two of them fill a row, the row comes out 1/64px too long and the
+button after a section's text starts that much late. `compare.ts` takes it back from the box that
+fills the row (`src/exactStarts.ts`), and only where the reference itself shows the rounding: the
+exact width, twice the `transform-origin` or the newer captures' `data-sbk-width`, ends on a half,
+and the row is too long by exactly those halves. A table's columns and a row of columns that shrank
+stay as they were frozen (`extra/fidelity/table/long-content`, `catalog/reference/fallback-canary`),
+as nothing in the reference tells which way each one was rounded.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
@@ -150,13 +160,14 @@ read from the reference alone. Without hinting, a box is let go of its frozen wi
 its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
 it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
 ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
-popover's or dialog's own width and place, heights, how far a list was scrolled, and the text in a
+popover's or dialog's own width and place, except the tooltips and cards below, heights, how far a list was scrolled, and the text in a
 chart's drawing.
 
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
 the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
-keeps its width and place.
+keeps its width and place. Captures from December 2026 on record where the window's edges were (the
+meta's `room`), so a tooltip that stands at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
@@ -892,7 +903,9 @@ lays out like the live page:
 - **Widths are all frozen,** rounded up to the next 1/64px layout unit. A width serializes to six
   significant digits ("100.062px" for 100.0625), and a label sized to its text would wrap a hair
   short. Leaving content-sized widths to the replay is worse: it changes what the boxes beside them
-  shrink and grow to, so a checkbox label's text lost 4px and wrapped.
+  shrink and grow to, so a checkbox label's text lost 4px and wrapped. A width that ends on half a
+  layout unit, on a screen with two device pixels to a CSS pixel, is also kept exact in
+  `data-sbk-width`. References from before December 2026 don't have it and need no recapture.
 - **A flex item in a row is pinned** to its frozen width (`flex: 0 0 <width>`), so the rounded-up
   row can't squeeze a tight item and an item with its own `flex-basis` doesn't ignore its width.
 - **A wrapping flex row gets one more layout unit per item.** Chrome sizes such a row from its items'

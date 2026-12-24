@@ -1,0 +1,44 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Off in a header ✅ :rocket:",
+        "emoji": false
+      }
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "On in a header ✅ :rocket:",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "plain_text",
+        "text": "Off in a section ✅ :rocket:",
+        "emoji": false
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_ef",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_ef_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Off ✅ :rocket:",
+            "emoji": false
+          },
+          "value": "cov_ef_1"
+        }
+      ]
+    }
+  ]
+}

@@ -81,6 +81,126 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/modal/actions-rich-text: a 228px field has room for Bold to Link, and a "More options"
+  // button takes the place of the formats after them.
+  describe("rich text toolbar in a narrow field", () => {
+    const composer: Mount = {
+      view: {
+        type: "modal",
+        title: plain("New entry"),
+        blocks: [
+          {
+            type: "input",
+            block_id: "summary",
+            label: plain("Summary"),
+            element: { type: "rich_text_input", action_id: "a" },
+          },
+        ],
+      },
+    };
+    const TOOLBAR = ".sbk-rich-text-input__toolbar";
+    /** The buttons drawn in the bar: their names, and the last one's place and size. */
+    const drawn = (page: Page) =>
+      page.locator(TOOLBAR).evaluate((bar) => {
+        const tools = [...bar.querySelectorAll("button")].filter(
+          (tool) => tool.getClientRects().length > 0,
+        );
+        const last = tools.at(-1)!.getBoundingClientRect();
+        return {
+          labels: tools.map((tool) => tool.getAttribute("aria-label")),
+          last: [last.x - bar.getBoundingClientRect().x, last.width],
+        };
+      });
+    const labels = async (page: Page) => (await drawn(page)).labels;
+    const resize = async (page: Page, width: number) => {
+      await page.addStyleTag({ content: `.sbk-rich-text-input { width: ${width}px !important }` });
+      await settle(page);
+    };
+    const FOLDED = ["Bold", "Italic", "Underline", "Strikethrough", "Link", "More options"];
+    const ALL = [
+      ...FOLDED.slice(0, 5),
+      "Ordered list",
+      "Bulleted list",
+      "Blockquote",
+      "Code",
+      "Code block",
+    ];
+
+    it("folds the formats that don't fit, and brings them back when they do", async () => {
+      const page = await harness.open(composer);
+      expect(await labels(page)).toEqual(ALL);
+
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+      // Slack's "More options" starts 173px into the bar, 28px wide.
+      expect((await drawn(page)).last).toEqual([173, 28]);
+
+      await resize(page, 400);
+      expect(await labels(page)).toEqual(ALL);
+    });
+
+    // Each width is the narrowest that still has room for that many formats: the bar, its 8px of
+    // padding and the field's border.
+    it.each([
+      [346, 10],
+      [344, 9],
+      [312, 8],
+      [271, 7],
+      [239, 6],
+      [207, 5],
+      [166, 4],
+      [134, 3],
+    ])("shows as many formats as a %dpx field has room for: %d", async (width, count) => {
+      const page = await harness.open(composer);
+      const fits = async () =>
+        page.locator(TOOLBAR).evaluate((bar) => bar.scrollWidth <= bar.clientWidth);
+      await resize(page, width);
+      expect(await labels(page)).toEqual(
+        count === 10 ? ALL : [...ALL.slice(0, count), "More options"],
+      );
+      expect(await fits()).toBe(true);
+      await resize(page, width - 1);
+      expect(await labels(page)).toEqual([...ALL.slice(0, count - 1), "More options"]);
+      expect(await fits()).toBe(true);
+    });
+
+    // As a server sends it: the markup and the styles, with no script to measure anything.
+    it("folds before the page's script runs", async () => {
+      const page = await harness.open(composer);
+      await page.locator(".sbk-rich-text-input").evaluate((field) => {
+        field.replaceWith(field.cloneNode(true));
+      });
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+
+    // Tailwind 4 and other resets have this rule.
+    it("shows More options on a page that resets [hidden] with !important", async () => {
+      const page = await harness.open(composer);
+      await page.addStyleTag({ content: "[hidden] { display: none !important }" });
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+
+    it("has room for every format in a field sized to its content", async () => {
+      const page = await harness.open(composer);
+      await page.addStyleTag({
+        content: ".sbk-rich-text-input { width: fit-content !important }",
+      });
+      await settle(page);
+      expect(await labels(page)).toEqual(ALL);
+    });
+
+    it("stays folded when Aa hides the bar and shows it again", async () => {
+      const page = await harness.open(composer);
+      await resize(page, 228);
+      const aa = page.locator(".sbk-rich-text-input__action--formatting");
+      await aa.click();
+      await aa.click();
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+  });
+
   describe("rich text toolbar drawings", () => {
     // The formatting bar's and the composer row's glyphs: our own drawings, tuned against Slack's
     // pixels, in a 20-unit box drawn at 18px. Each shape lists points that must land on it and

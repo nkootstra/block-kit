@@ -10,9 +10,8 @@ import type { BlockProps, Json } from "../types";
 // Slack's Builder gives these element types their own full-width row in an actions block,
 // stacked vertically, instead of letting them sit side-by-side with other actions like a button
 // or select does. Confirmed via inspect.ts against catalog/actions/checkboxes and
-// catalog/actions/radio-buttons (`p-actions_block__action--full_width`). A datetimepicker's two
-// boxes stretch to fill the row too (extra/actions/more-elements).
-const FULL_WIDTH_TYPES = new Set(["checkboxes", "radio_buttons", "datetimepicker"]);
+// catalog/actions/radio-buttons (`p-actions_block__action--full_width`).
+const FULL_WIDTH_TYPES = new Set(["checkboxes", "radio_buttons"]);
 
 // Slack shows the first five elements and a "+ N more" button for the rest
 // (`bk_actions_block_truncation`, extra/fidelity/actions/many-items).
@@ -34,8 +33,9 @@ export function Actions({ block, blockId }: BlockProps<ActionsBlock>) {
           {elements.slice(0, elements.length - hidden).map((element, i) => {
             const fullWidth =
               FULL_WIDTH_TYPES.has(element.type as string) ||
-              // Half a modal's row is too narrow for its toolbar. Not captured in Slack yet.
-              (columns && element.type === "rich_text_input");
+              // Its two boxes stretch to fill a message's row (extra/actions/more-elements). In a
+              // modal it takes half, with the time under the date (extra/modal/actions-pickers).
+              (!columns && element.type === "datetimepicker");
             return (
               <div
                 key={asString(element.action_id) ?? i}
