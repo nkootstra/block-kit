@@ -1,0 +1,148 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "Joined emoji",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Task"
+          },
+          {
+            "type": "raw_text",
+            "text": "Status"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Release build one"
+          },
+          {
+            "type": "raw_text",
+            "text": "👩‍⚕️ on call since Monday"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          },
+          {
+            "type": "raw_text",
+            "text": "Done"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "data_table",
+      "caption": "Flag",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Task"
+          },
+          {
+            "type": "raw_text",
+            "text": "Status"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Release build one"
+          },
+          {
+            "type": "raw_text",
+            "text": "🇳🇱 on call since Monday"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          },
+          {
+            "type": "raw_text",
+            "text": "Done"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "data_table",
+      "caption": "Skin tone",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Task"
+          },
+          {
+            "type": "raw_text",
+            "text": "Status"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Release build one"
+          },
+          {
+            "type": "raw_text",
+            "text": "👍🏽 on call since Monday"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          },
+          {
+            "type": "raw_text",
+            "text": "Done"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "data_table",
+      "caption": "Selector",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Task"
+          },
+          {
+            "type": "raw_text",
+            "text": "Status"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Release build one"
+          },
+          {
+            "type": "raw_text",
+            "text": "⚠️ on call since Monday"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          },
+          {
+            "type": "raw_text",
+            "text": "Done"
+          }
+        ]
+      ]
+    }
+  ]
+}
