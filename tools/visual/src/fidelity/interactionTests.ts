@@ -40,6 +40,7 @@ export const OUTSIDE_AXES = [
   "field text on touch screens",
   "rich text with a direction of its own",
   "in an app that indents its text",
+  "right-to-left text on a left-to-right page",
   "on a right-to-left page",
   "the edge of a dialog's filled buttons in forced colors",
 ];

@@ -44,6 +44,8 @@ interface Tooltip {
   off?: number;
   /** Where the control starts in the message. */
   at?: number;
+  /** The window's edge that pushed it aside by a twentieth of a pixel. */
+  nudged?: "left" | "right";
 }
 
 /** A message with a tooltip open over its button, laid out the way Slack does it. */
@@ -56,8 +58,14 @@ async function open(page: Page, tooltip: Tooltip, hinting = false): Promise<void
       <div id="tip" style="position:relative;display:inline-block;max-width:200px;padding:8px 12px;font:700 13px/16px sans-serif;text-align:center;color:#fff;background:#1d1c1d;${tip}">${label}<i id="arrow" style="position:absolute;bottom:-6px;${right};width:9px;height:9px;background:#1d1c1d;transform-origin:0 100%;transform:rotate(-45deg);${arrow}"></i></div>
     </div></div></div></body>`;
   await loadReference(page, hinting ? wider(html) : html);
-  await page.evaluate(({ align = "center", gap = 8, off = 0 }) => {
+  await page.evaluate(({ align = "center", gap = 8, off = 0, nudged }) => {
     const content = document.querySelector<HTMLElement>(".ReactModal__Content")!;
+    if (nudged) {
+      const { width } = document.getElementById("tip")!.getBoundingClientRect();
+      const wanted = nudged === "left" ? 3.95 : innerWidth - 4 - width + 0.05;
+      const message = document.querySelector<HTMLElement>(".p-bkb_preview__message")!;
+      message.style.paddingLeft = `${wanted + (width - 31) / 2}px`;
+    }
     const box = document.getElementById("control")!.getBoundingClientRect();
     const { width, height } = document.getElementById("tip")!.getBoundingClientRect();
     const left = {
@@ -67,7 +75,8 @@ async function open(page: Page, tooltip: Tooltip, hinting = false): Promise<void
     }[align];
     content.style.width = "max-content";
     // Slack keeps a tooltip in the window.
-    content.style.left = `${Math.max(4, Math.round(left)) + off}px`;
+    const kept = Math.min(Math.max(4, left), innerWidth - 4 - width);
+    content.style.left = `${Math.round(kept) + off}px`;
     content.style.top = `${Math.round(box.y - gap - height)}px`;
   }, tooltip);
 }
@@ -83,13 +92,17 @@ async function reference(slack: Tooltip) {
       targets: [{ address: "control", el: document.getElementById("control") }],
     }),
   );
-  const anchor = readMeta<{ targets: Record<string, string> }>(html)!.targets.control!;
+  const { targets, room } = readMeta<{
+    targets: Record<string, string>;
+    room: { left: number; right: number };
+  }>(html)!;
+  const anchor = targets.control!;
   await loadReference(plain, html);
   await loadReference(hinted, wider(html));
   const frozen = await hinted.screenshot();
   const sizes = await plain.evaluate(contentSizes);
   const before = await plain.content();
-  const rule = await plain.evaluate(tooltipRule, [anchor, sizes] as const);
+  const rule = await plain.evaluate(tooltipRule, [anchor, sizes, room] as const);
   expect(await plain.content()).toBe(before);
   await releaseSizes(hinted, [...sizes, ...(rule?.sizes ?? [])]);
   if (rule) await hinted.evaluate(placeTooltip, [rule.align, anchor] as const);
@@ -166,6 +179,8 @@ describe("a difference in our tooltip, where the reference's follows its text", 
 describe("a popover no rule explains", () => {
   for (const [what, slack] of [
     ["a tooltip the window's edge pushed aside", { at: 2 }],
+    ["one the window's left edge pushed aside by less than half a pixel", { nudged: "left" }],
+    ["one the window's right edge pushed aside by less than half a pixel", { nudged: "right" }],
     ["a tooltip that stands beside its place", { off: 2 }],
     ["a tooltip whose arrow points elsewhere", { arrow: "left:30%" }],
     ["a card along its control's left edge", { align: "start", arrow: "display:none" }],
