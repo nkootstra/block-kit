@@ -70,6 +70,7 @@ describe("parseMarkdown on hostile input", () => {
     ["mixed unclosed emphasis", (n: number) => fill("*a_", n)],
     ["unclosed strikethrough", (n: number) => fill("~a~", n)],
     ["unclosed brackets on every line", (n: number) => fill("[a\n", n)],
+    ["an image tag with a long attribute", (n: number) => `<img ${"a".repeat(n - 6)}>`],
   ])(
     "parses %s in linear time",
     (_, text) => {
@@ -187,11 +188,17 @@ describe("parseMarkdown past a paragraph's delimiter cap", () => {
     ["a table", "\n| a | b |\n| - | - |\n| 1 | 2 |"],
     ["a table right under it", "| [a] | *b* |\n| - | - |\n| [1] | _2_ |\n| 3 | 4 |"],
     ["a quote line after line", "> [a\n> [b\n> **c**"],
-    ["an HTML block", "<div>\n*x*\n</div>"],
     ["a fence in a list item", "- item\n\n  ```\n  a * b * c\n  more\n  ```\n- next"],
   ])("keeps %s on the next line a block", (_, next) => {
     const text = `${capped}\n${next}`;
     expect(blockShape(parseMarkdown(text))).toEqual(blockShape(gfmTree(text)));
+  });
+
+  it("keeps HTML on the next line a block, as text", () => {
+    const html = "<div>\n*x*\n</div>";
+    const { children } = parseMarkdown(`${capped}\n${html}`);
+    expect(children).toHaveLength(2);
+    expect(children[1]).toEqual({ type: "paragraph", children: [{ type: "text", value: html }] });
   });
 
   it("keeps a fenced block's text when the cap falls inside it", () => {

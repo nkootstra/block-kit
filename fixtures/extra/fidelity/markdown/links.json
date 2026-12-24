@@ -1,0 +1,40 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "Bare: https://example.com and https://example.com/ and http://example.com/docs/ and www.example.com/docs"
+    },
+    {
+      "type": "markdown",
+      "text": "Long: https://example.com/releases/2026/december/notes/a-very-long-page-name-that-goes-on-and-on?query=one&other=two#section-three end"
+    },
+    {
+      "type": "markdown",
+      "text": "Query: https://example.com/a?b=c and hash https://example.com/a#b and port https://example.com:8080/a and encoded https://example.com/a%20b"
+    },
+    {
+      "type": "markdown",
+      "text": "Angle: <https://example.com/docs> and own text [https://example.com/docs](https://example.com/docs) and [example.com/docs](https://example.com/docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "Mail: ada@example.com and <ada@example.com> and [write](mailto:ada@example.com)"
+    },
+    {
+      "type": "markdown",
+      "text": "**Bold https://example.com/docs** and *italic https://example.com/docs* and ~~struck https://example.com/docs~~ and (https://example.com/docs)."
+    },
+    {
+      "type": "markdown",
+      "text": "# Heading https://example.com/docs"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item https://example.com/docs\n- [ ] Task https://example.com/docs\n\n> Quote https://example.com/docs"
+    },
+    {
+      "type": "markdown",
+      "text": "| Link | Text |\n| - | - |\n| https://example.com/docs | plain |"
+    }
+  ]
+}

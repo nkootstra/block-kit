@@ -228,6 +228,20 @@ export const LIMITS: Limit[] = [
         : undefined,
   },
   {
+    id: "layout",
+    rule: "A layout's label is at most 150 characters, with 1 to 5 rows of 1 to 3 items",
+    docs: "blocks/layout-block",
+    check: (o) =>
+      o.type === "layout"
+        ? (longer(o.label, 150) ??
+          more(o.rows, 5) ??
+          fewer(o.rows, 1) ??
+          (Array.isArray(o.rows) ? (o.rows as Obj[]) : [])
+            .map((row) => more(row.items, 3) ?? fewer(row.items, 1))
+            .find(Boolean))
+        : undefined,
+  },
+  {
     id: "auth-provider",
     rule: "An auth provider's name, identity and context are at most 75 characters, its value and description 150, its URLs 3,000",
     docs: "blocks/auth-provider-block",

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { shortcodeText, typedText } from "../emoji/EmojiText";
 import { CloseIcon } from "../icons";
+import { MrkdwnSpan } from "../Mrkdwn";
 import { Text } from "../Text";
 
 export interface ConfirmDialogProps {
@@ -88,7 +89,17 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
           </button>
         </div>
         <div id={textId} className="sbk-confirm__text">
-          <Text text={confirm.text} />
+          {/* Slack leaves *bold* and the like as typed here (extra/actions/button-confirm@confirm). */}
+          {confirm.text?.type === "mrkdwn" ? (
+            <MrkdwnSpan
+              text={confirm.text.text}
+              verbatim={confirm.text.verbatim}
+              dir="auto"
+              formatting={false}
+            />
+          ) : (
+            <Text text={confirm.text} />
+          )}
         </div>
         <div className="sbk-confirm__actions">
           <button

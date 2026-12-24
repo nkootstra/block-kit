@@ -54,11 +54,14 @@ lightweight syntax (`*bold*`, `_italic_`) with no headings or tables. It also di
 plain GitHub-flavored markdown, parsed by Slack on render.
 :::
 
-Raw HTML is never rendered as HTML. Tags within a paragraph or a list item show as text, as they were
-typed; a block of HTML outside a list doesn't show. An image shows as its description, or as its
-address if it has none. Links keep only http, https, mailto, slack and
-relative URLs and open in a new tab with `rel="noopener noreferrer"`; any other scheme loses its
-`href`. See [Untrusted input](/guides/untrusted-input).
+Raw HTML is never rendered as HTML. As in Slack, tags show as text, as they were typed, and comments
+don't show. There are two exceptions: `<img>` is a link to the image that reads its `alt`, or "image"
+without one, and `<details>` shows its `<summary>` in bold with the rest below it, always open. Slack
+has no footnotes: `[^1]` and its note show as typed, unless the note is a single word. Then the note
+goes, and `[^1]` reads "^1".
+
+Links keep only http, https, mailto, slack and relative URLs and open in a new tab with
+`rel="noopener noreferrer"`; any other scheme loses its `href`. See [Untrusted input](/guides/untrusted-input).
 
 A paragraph keeps its first 500 runs of `*`, `_` or `~` and brackets (a `**` is one run: 250 bold
 words) as markdown; from the next one on, the rest of the paragraph shows as written. Text built to
@@ -69,6 +72,9 @@ input we tried took about 130 ms on an Apple M1 Pro), and a payload's `markdown`
 The budget is per payload: a message, a modal, a Home tab and each attachment has its own. Blocks
 count in the order they render, nested ones included. A `condition` block counts the blocks it shows
 first, then those of its other branches, which don't render but still count.
+
+In a modal or on the Home tab, one `markdown` block changes the space between all the blocks of the
+view, as in Slack: they stand against each other, with only their own margins between them.
 
 ## Examples
 
@@ -110,8 +116,7 @@ shows as plain text on lines of its own, and a divider doesn't show.
 
 Slack rearranges some of what a list item holds, and the preview shows that too: text after a nested
 list moves up to the item's other text, above that list. A list in a quote in a list item is left
-out with all its text, so Slack's readers won't see it. That was seen in Slack for a quote with nothing
-but a list in it; that the list also goes when the quote has text around it is inferred.
+out with all its text, so Slack's readers won't see it.
 
 <Preview
   payload={{
@@ -134,6 +139,30 @@ paragraph gap as a paragraph before whatever follows it:
       {
         type: "markdown",
         text: "- A bullet\n- Another bullet\n  - A nested bullet\n\n1. A numbered item\n2. Another one\n\n- [x] A done task\n- [ ] An open task\n\n> A quote\n\nA closing paragraph.",
+      },
+    ],
+  }}
+/>
+
+### Links
+
+A web address on its own, typed bare, as `<https://example.com>` or as the text of a link to it, shows
+as a chip with a link icon, as in Slack. The chip shortens the address: no `https://`, `www.`, port or
+last slash, and "…" for what follows a `#`, the middle of a path of five steps or more and the values
+of a query after the second. Pointing at it shows the whole address. A link
+with a text of its own and a mail address are plain links, and in a heading an address stays text.
+
+An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
+with its description as the text, or a chip if it has no description. The image's title is left out.
+An image inside a link shows its description and keeps that link's address, and one in a heading is
+plain text. To show the picture itself, use an [`image` block](/blocks/image).
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "markdown",
+        text: "The notes are at https://example.com/docs#notes, or read [the guide](https://example.com/guide).",
       },
     ],
   }}

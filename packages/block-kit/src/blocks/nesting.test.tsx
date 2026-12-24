@@ -10,7 +10,7 @@ function nested(type: string, key: string, depth: number) {
     text: { type: "plain_text", text: "Innermost" },
   };
   for (let i = 0; i < depth; i++) {
-    block = { type, [key]: [block] };
+    block = type === "layout" ? { type, rows: [{ items: [{ block }] }] } : { type, [key]: [block] };
   }
   return block;
 }
@@ -20,6 +20,7 @@ describe("nested blocks", () => {
     ["callout", "child_blocks"],
     ["container", "child_blocks"],
     ["condition", "default"],
+    ["layout", "rows"],
   ])("renders %s blocks nested 1000 deep without overflowing the stack", (type, key) => {
     const html = renderToStaticMarkup(<Blocks blocks={[nested(type, key, 1000) as never]} />);
     expect(html).toContain(`sbk-block--${type}`);

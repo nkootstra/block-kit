@@ -57,7 +57,8 @@ changes.
     },
     text: {
       type: "PlainTextElement | MrkdwnElement",
-      description: "The explanatory body text. Maximum length is 300 characters.",
+      description:
+        "The explanatory body text. Maximum length is 300 characters. In `mrkdwn`, links, mentions, dates and emoji are drawn, but `*bold*`, `_italic_`, `~strike~`, code and quotes stay as typed, as in Slack.",
       required: true,
     },
     confirm: {
@@ -107,7 +108,7 @@ button's own color and the dialog's confirm button agree.
               title: { type: "plain_text", text: "Delete this channel?" },
               text: {
                 type: "mrkdwn",
-                text: "Everything in *#releases* will be lost. This can't be undone.",
+                text: "Everything in #releases will be lost. This can't be undone.",
               },
               confirm: { type: "plain_text", text: "Delete" },
               deny: { type: "plain_text", text: "Cancel" },

@@ -199,20 +199,26 @@ describe("fonts.css", () => {
       family,
       weight,
       style,
-      file?.replace(/^block-kit-text-((?:latin|symbols)(?:-ext)?)-.*$/, "$1"),
+      file?.replace(
+        /^block-kit-text-((?:latin|symbols)(?:-ext)?|vietnamese|cyrillic|greek)-.*$/,
+        "$1",
+      ),
     ]);
     expect(styles).toEqual([
       ...each("latin"),
       ...each("latin-ext"),
       ...each("symbols"),
       ...each("symbols-ext"),
+      ...each("vietnamese"),
+      ...each("cyrillic"),
+      ...each("greek"),
     ]);
   });
 
   it("points at font files that exist", () => {
     const missing = faces.filter(({ file }) => !file || !existsSync(join(fonts, file)));
     expect(missing).toEqual([]);
-    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(20);
+    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(35);
   });
 
   it("limits each face to its own characters, so a page fetches only the files it draws with", () => {
@@ -221,8 +227,8 @@ describe("fonts.css", () => {
     expect(faces.filter((face) => face.range.size === 0)).toEqual([]);
     expect(latin[0]!.range.has("a".codePointAt(0)!)).toBe(true);
     expect(latin[0]!.range.has(0x142)).toBe(false);
-    // ł (Polish), ğ (Turkish), č (Czech) and ẵ (Vietnamese) are what @fontsource/lato's latin-ext
-    // face covered.
+    // ł (Polish), ğ (Turkish), č (Czech) and ỳ (Welsh) are what @fontsource/lato's latin-ext face
+    // covered. It left out most Vietnamese letters, which have files of their own.
     expect([0x142, 0x11f, 0x10d, 0x1ef3].filter((letter) => !ext[0]!.range.has(letter))).toEqual(
       [],
     );
@@ -244,10 +250,10 @@ describe("fonts.css", () => {
   // A page would download the file for a character it doesn't have, or never draw one it has. The X
   // and the o are only in the files for macOS, which draws the other glyphs differently from Slack's
   // file without them (fonts/README.md).
-  it("lists exactly the characters the symbol files have, but for the X and the o", () => {
-    const symbols = faces.filter(({ file }) => file?.includes("-symbols-"));
-    expect(symbols).toHaveLength(10);
-    for (const { file, range } of symbols) {
+  it("lists exactly the characters the files past Latin have, but for the X and the o", () => {
+    const others = faces.filter(({ file }) => !file?.includes("-latin-"));
+    expect(others).toHaveLength(25);
+    for (const { file, range } of others) {
       const extra = [..."Xo"].map((c) => c.codePointAt(0)!);
       expect([...characters(join(fonts, file!))].toSorted((a, b) => a - b)).toEqual([
         ...extra,
@@ -259,6 +265,10 @@ describe("fonts.css", () => {
   it.each([
     ["symbols", "←→↔↕≤≥≠≈∞√∑●○□─│☀"],
     ["symbols-ext", "⁰⁵₂⅓⅔№℠฿①❶"],
+    ["vietnamese", "ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự"],
+    // Russian, then the letters Ukrainian, Belarusian, Serbian, Macedonian and Kazakh add.
+    ["cyrillic", "абвгдеёжзийклмнопрстуфхцчшщъыьэюяґєіїўђјљњћџѓѕќәғқңөұүһ"],
+    ["greek", "αβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΐΰΆΈΉΊΌΎΏ"],
   ])("draws what people type from the %s files", (part, typed) => {
     const face = faces.find(({ file }) => file === `block-kit-text-${part}-regular.woff2`);
     expect([...typed].filter((c) => !face?.range.has(c.codePointAt(0)!))).toEqual([]);
