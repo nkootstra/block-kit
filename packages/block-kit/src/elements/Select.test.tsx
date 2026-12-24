@@ -814,6 +814,28 @@ describe("<Select> users, conversations and channels from resolvers.directory", 
   });
 });
 
+describe("<Select> external selects without onOptions", () => {
+  const typed = { text: { type: "plain_text", text: "PROJ-7", emoji: true }, value: "PROJ-7" };
+
+  it.each([
+    ["external_select", { selected_option: typed }],
+    ["multi_external_select", { selected_options: [typed] }],
+  ])("%s sends the value typed as an option", async (type, sent) => {
+    const onAction = vi.fn();
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Select element={{ type, action_id: "issue" } as never} blockId="b" />
+      </BlockKitProvider>,
+    );
+    const field = screen.getByRole("combobox");
+    fireEvent.click(field);
+    fireEvent.change(field, { target: { value: "PROJ-7" } });
+    await keyDownAsync(field, "Enter");
+    expect(onAction).toHaveBeenCalledWith(expect.objectContaining(sent), expect.anything());
+    expect(onAction.mock.lastCall?.[1].state.b.issue).toMatchObject(sent);
+  });
+});
+
 describe("<Select> external_select with onOptions", () => {
   const element = {
     type: "external_select",

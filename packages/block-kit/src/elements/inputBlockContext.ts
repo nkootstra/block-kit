@@ -61,6 +61,16 @@ export function useInputLabelId(): string | undefined {
   return useContext(InputLabelContext);
 }
 
+/**
+ * The id for the field the `input` block's `label` element points at, so that a click on the label
+ * goes to the field. Undefined outside an input block, and for an element with no single field.
+ */
+export const InputFieldIdContext = createContext<string | undefined>(undefined);
+
+export function useInputFieldId(): string | undefined {
+  return useContext(InputFieldIdContext);
+}
+
 /** The id of the error shown under an `input` block's element, while it has one. */
 export const InputErrorContext = createContext<string | undefined>(undefined);
 

@@ -227,6 +227,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
   ],
   "input hints": [{ components: ["input"], states: ["default"], facts: ["styles"], themes: BOTH }],
+  "input label": [
+    {
+      components: ["input", "plain_text_input", "static_select", "datepicker", "timepicker"],
+      states: ["default"],
+      facts: ["behaviour"],
+    },
+  ],
   "optional label": [{ components: ["input"], states: ["default"], facts: ["styles"] }],
   "input field metrics": [
     {
@@ -459,6 +466,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       widths: ["mobile"],
     },
   ],
+  "a pressed button": [{ components: ["button"], states: ["focus-visible"], facts: ["behaviour"] }],
   "carousel arrows": [
     {
       components: ["carousel"],

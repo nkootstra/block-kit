@@ -10,6 +10,7 @@ import { isoDateValue, ordinal } from "./dateFormat";
 import {
   useInClearableInput,
   useInInputBlock,
+  useInputLabelId,
   useInvalidProps,
   useMediumField,
 } from "./inputBlockContext";
@@ -43,6 +44,7 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useFocusOnLoad<HTMLInputElement>(element);
   const invalid = useInvalidProps();
+  const labelId = useInputLabelId();
   const actionId = element.action_id ?? "";
   const field = useDateField({
     inputRef,
@@ -99,7 +101,13 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
   }
 
   return (
-    <div className={`sbk-datepicker${medium ? " sbk-datepicker--medium" : ""}`} ref={rootRef}>
+    <div
+      className={`sbk-datepicker${medium ? " sbk-datepicker--medium" : ""}`}
+      ref={rootRef}
+      // The field itself is always "Date"; the group says which (contexts/datepicker/*).
+      role="group"
+      {...(labelId ? { "aria-labelledby": labelId } : { "aria-label": "Date" })}
+    >
       <DateField
         field={field}
         placeholder={asString(element.placeholder?.text) ?? "Select a date"}

@@ -229,11 +229,16 @@ export function ChannelHashIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-/** A close cross: two flat-ended strokes. Our own drawing, tuned against Slack's. */
+/** A close cross: two round-ended strokes. Our own drawing, at the size of Slack's. */
 export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <path d="M4 4L15.92 15.92M15.92 4L4 15.92" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M4 4L16 16M16 4L4 16"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

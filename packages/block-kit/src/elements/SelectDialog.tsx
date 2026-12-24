@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { CloseIcon } from "../icons";
 import { Text } from "../Text";
+import { isComposing } from "./isComposing";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
@@ -152,7 +153,7 @@ export function SelectDialog({
             trapTab(e);
             return;
           }
-          if (e.key !== "Escape") return;
+          if (e.key !== "Escape" || isComposing(e)) return;
           e.preventDefault();
           e.stopPropagation();
           onClose();
@@ -221,9 +222,7 @@ export function SelectDialog({
             >
               <div
                 className="sbk-select__menu sbk-select__menu--wide"
-                role="listbox"
-                aria-multiselectable="true"
-                id={combo.listId}
+                {...combo.listProps({ label: placeholder, multi: true })}
                 ref={listRef}
               >
                 {rows.map((option, i) => (

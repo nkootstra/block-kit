@@ -99,7 +99,7 @@ export interface Broadcast {
 /** `<!date^1392734382^{date_short} at {time}^https://link|fallback>`. */
 export interface DateNode {
   type: "date";
-  /** Unix timestamp in seconds. */
+  /** Unix timestamp in seconds, or `NaN` for one that isn't a number: show `fallback` then. */
   timestamp: number;
   /** Format string with `{token}` placeholders. */
   format: string;

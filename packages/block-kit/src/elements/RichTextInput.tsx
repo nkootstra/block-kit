@@ -14,6 +14,7 @@ import { RichTextComposerActions, RichTextToolbar } from "./RichTextToolbar";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useInputLabelId, useInvalidProps } from "./inputBlockContext";
 import { firstText, formatsAt, readRichTextValue, renderRichTextValue } from "./richTextValue";
+import { isComposing } from "./isComposing";
 
 /** Slack's placeholder when the payload sets none (fixtures/contexts/rich_text_input/modal-input). */
 const DEFAULT_PLACEHOLDER = "Write something";
@@ -135,7 +136,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== "Enter" || e.shiftKey || !dispatchEnabled) return;
+    if (e.key !== "Enter" || e.shiftKey || isComposing(e) || !dispatchEnabled) return;
     if (!triggers.includes("on_enter_pressed")) return;
     e.preventDefault();
     fire();

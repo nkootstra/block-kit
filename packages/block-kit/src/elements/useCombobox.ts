@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useMenuNavigation } from "./useMenuNavigation";
+import { isComposing } from "./isComposing";
 
 /**
  * The typeable trigger Slack's select and time pickers share (`c-select_input`): a text input with
@@ -146,6 +147,7 @@ export function useCombobox({
 
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
+    if (isComposing(e)) return;
     if (e.key === "Tab") {
       const highlighted = nav.active >= 0 && nav.active < count;
       const untouched = typedHighlight && typed && query.trim() === "";
@@ -234,9 +236,36 @@ export function useCombobox({
     };
   }
 
-  /** Props for the row at `index`, tying it to the input's aria-activedescendant. */
+  /**
+   * Props for the list. Slack names it as it names the field, by its `aria-label`: `label` is that
+   * name, "Options" where an input block's label names the field instead, and `labelledBy` the
+   * elements a field reads its name from when that includes more than the block's label.
+   */
+  function listProps({
+    label,
+    labelledBy,
+    multi = false,
+  }: {
+    label: string;
+    labelledBy?: string;
+    multi?: boolean;
+  }) {
+    return {
+      role: "listbox",
+      id: listId,
+      ...(labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": label }),
+      "aria-multiselectable": multi,
+    };
+  }
+
+  /**
+   * Props for the row at `index`, tying it to the input's aria-activedescendant and saying which of
+   * how many it is.
+   */
   function optionProps(index: number): {
     id: string;
+    "aria-setsize": number;
+    "aria-posinset": number;
     "data-active": true | undefined;
     onMouseEnter?: () => void;
     onMouseMove?: () => void;
@@ -244,6 +273,8 @@ export function useCombobox({
     const item = nav.itemProps(index);
     return {
       id: optionId(index),
+      "aria-setsize": count,
+      "aria-posinset": index + 1,
       ...item,
       // Moving the pointer over the list hands the highlight to it.
       onMouseMove: () => {
@@ -272,6 +303,7 @@ export function useCombobox({
     optionId,
     inputRef,
     inputProps,
+    listProps,
     optionProps,
     active: nav.active,
     /** Leaves no row highlighted, as Slack's selection dialog does after a click picks one. */
