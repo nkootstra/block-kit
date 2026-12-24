@@ -1085,6 +1085,25 @@ describe("<Select> list states", () => {
     ).toBeNull();
   });
 
+  it("highlights no row on Tab after a touch on the multi-select that became a scroll", () => {
+    render(
+      <BlockKitProvider surface="modal">
+        <InputBlockContext.Provider value={true}>
+          <Select
+            element={{ ...static3, type: "multi_static_select" } as unknown as SelectElement}
+            blockId="b1"
+          />
+        </InputBlockContext.Provider>
+      </BlockKitProvider>,
+    );
+    const input = screen.getByRole("combobox");
+    fireEvent.pointerDown(input, { pointerType: "touch" });
+    fireEvent.pointerCancel(input, { pointerType: "touch" });
+    fireEvent.focus(input);
+    expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
+    expect(document.querySelector("[data-active]")).toBeNull();
+  });
+
   // contexts/multi_static_select/modal-input@add-remove and @open: a click opens the list on a gray
   // first row with an Enter key. Enter picks it and closes the list; the next arrow key opens it
   // again, and Enter on an option already picked changes nothing.

@@ -12,6 +12,12 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Enter right after a click picks a multi-select's first row
+
+Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
+Slack, so Enter picks that row and sends its action. Before, Enter did nothing until an arrow key
+highlighted a row. If your tests click the field and press Enter, expect a pick.
+
 ### Radio buttons no longer have a name made from their IDs
 
 The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a

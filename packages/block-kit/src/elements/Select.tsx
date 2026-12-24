@@ -471,7 +471,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // keyboard opens it (`catalog/input/multi-static-select@open`).
     clickedTyped: multi,
     keyOpenTyped: !(multi && flatOptions.some(isSelected)),
-    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder).
+    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder). After
+    // a click on a multi-select that's inferred from the list a key opens.
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
       const option = flatOptions[i];
@@ -822,6 +823,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           className="sbk-select__control"
           onPointerDown={() => {
             pressed.current = true;
+          }}
+          onPointerCancel={() => {
+            // A touch that turned into a scroll presses nothing.
+            pressed.current = false;
           }}
           onClick={() => {
             // A press on the field while it has the focus gives it none.
