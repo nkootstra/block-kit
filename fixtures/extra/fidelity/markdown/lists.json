@@ -1,0 +1,8 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "Release checklist:\n\n- [x] Run the tests\n- [ ] Write the notes\n\n1. Build the package\n   - Check the size\n     - Compare with the last one\n2. Publish it:\n\n   ```\n   npm publish\n   ```\n3. Tell the team"
+    }
+  ]
+}
