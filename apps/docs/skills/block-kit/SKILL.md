@@ -94,6 +94,8 @@ async function handleAction(action: BlockAction, { message }: ActionContext) {
 </BlockKitProvider>;
 ```
 
+A modal opened through `views` is a dialog: it takes the focus, keeps Tab inside and closes on Escape
+as its X does. A `<Modal>` you render yourself is a still that does none of this.
 Modal submissions arrive through `onSubmit`. To send interactions to a real Slack app's request URL
 instead, see https://docs.block-kit.dev/guides/connecting-your-app.md: `httpTransport({ url, token? })`
 in the browser, `createInteractionRelay({ requestUrl, signingSecret, token? })` on the server. The
@@ -296,13 +298,11 @@ expect(payload.view.state.values).toMatchObject({
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).
   Hovering a bar, point or slice shows Slack's tooltip, which slides after the pointer and fades in
   and out.
-- **A message's primary and danger buttons and a data table's current page** are outlined in forced
-  colors (high contrast), where the system repaints their fill.
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
-  colors (high contrast), focused controls and the filled buttons of dialogs and modals get an
-  outline the system paints. A desktop message
-  looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
+  colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
+  highlighted rows, pressed formatting buttons, menus, calendars, hover cards and dialogs get an
+  outline, and a chosen day or time stays marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
 - **Unknown block types** render the block's `fallback` array in their place when it has one.
 
 ## Entry points

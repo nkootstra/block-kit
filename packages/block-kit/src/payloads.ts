@@ -1,5 +1,6 @@
 import type { AnyBlock } from "@slack/types";
 import type { BlockAction, StateValues } from "./context";
+import { withBlockIds } from "./blockIds";
 
 /**
  * Builders for the exact JSON Slack sends to an app's request URL: `block_actions`,
@@ -111,7 +112,7 @@ function toViewOutput(view: ViewLike, state: StateValues, identity: ResolvedIden
     title: normalizeText(view.title ?? null),
     close: normalizeText(view.close ?? null),
     submit: normalizeText(view.submit ?? null),
-    blocks: normalizeBlocks(view.blocks),
+    blocks: withBlockIds(normalizeBlocks(view.blocks)),
     private_metadata: view.private_metadata ?? "",
     state: { values: normalizeState(state) },
     hash: view.hash ?? "0.0000000000",
@@ -186,7 +187,8 @@ function normalizeState(state: StateValues): StateValues {
 
 /**
  * Blocks as Slack echoes a stored view: every text object normalized like {@link normalizeText},
- * and an input block's `optional` and `dispatch_action` filled in as `false`.
+ * an input block's `optional` and `dispatch_action` filled in as `false`, and a plain text input's
+ * `dispatch_action_config` as Enter.
  */
 function normalizeBlocks<T>(blocks: T): T {
   return normalizeBlockNode(blocks) as T;
@@ -208,6 +210,9 @@ function normalizeBlockNode(node: unknown): unknown {
   if (object.type === "input") {
     out.optional ??= false;
     out.dispatch_action ??= false;
+  }
+  if (object.type === "plain_text_input") {
+    out.dispatch_action_config ??= { trigger_actions_on: ["on_enter_pressed"] };
   }
   return out;
 }

@@ -318,6 +318,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the dialog ends. */
+@media (forced-colors: active) {
+  .sbk-chart-table,
+  .sbk-chart-table:focus {
+    outline: 1px solid;
+  }
+}
+
 .sbk-chart-table__header {
   position: relative;
   flex: 0 0 70px;

@@ -185,7 +185,8 @@ Clicking the field opens the list under it with the chosen option highlighted, o
 with or without `option_groups`. A chosen option is marked with a check and `aria-selected`, and the
 field shows the placeholder while the list is open. In a message, a long placeholder or query runs
 under the chevron at rest and stops before it while the field has focus; in a modal or Home tab it
-always stops before the chevron, as Slack's does. In an `input` block the list is a little wider
+always stops before the chevron, as Slack's does. With a list open, clicking another select only
+closes the list, as in Slack; click again to open the other. In an `input` block the list is a little wider
 than the field, and screen readers name the field by the block's label, as in Slack, rather than its
 placeholder; a multi-select you type into is named the same way.
 
@@ -700,7 +701,7 @@ each option its position ("2 of 5"), as Slack's does. The name is the select's p
 | Enter              | The list                                            | Picks the highlighted option and closes the list. ArrowDown opens it again for a multi-select's next pick                        |
 | Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                       |
 | Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                  |
-| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens                                                                   |
+| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens. In a multi-select's field, Tab clears it                         |
 | Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                   |
 | Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                            |
 | Escape             | A section-accessory multi-select's dialog           | Closes it, keeping the picks without sending them                                                                                |

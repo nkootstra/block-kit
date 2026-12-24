@@ -1,5 +1,5 @@
 import type { AnyBlock, PlainTextOption } from "@slack/types";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type DirectoryEntry, type StateValues } from "../context";
@@ -1047,6 +1047,32 @@ describe("<Select> list states", () => {
     expect(rows()).toEqual(["BravoEnter"]);
   });
 
+  // contexts/multi_static_select/modal-input@typed-option: Escape closes the list and leaves the text.
+  it("keeps what was typed in a multi-select after Escape, and clears it after a pick", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "br" } });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(input.value).toBe("br");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(rows()).toEqual(["BravoEnter"]);
+    await keyDownAsync(input, "Enter");
+    expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(input.value).toBe("");
+  });
+
+  it("clears what was typed in a multi-select when Tab closes its list", () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "br" } });
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(input.value).toBe("");
+  });
+
   it("asks for the minimum number of characters before an external select searches", () => {
     renderSelect(
       { type: "external_select", action_id: "e1", min_query_length: 2 } as unknown as SelectElement,
@@ -1546,6 +1572,137 @@ describe("<Select> in an input block", () => {
       </BlockKitProvider>,
     );
     expect(screen.getByRole("combobox", { name: "Pick one" })).toBeTruthy();
+  });
+});
+
+// Block Kit Builder: `extra/payloads/selects@outside-click`.
+describe("<Select> pressing another select while one is open", () => {
+  const select = (name: string, type = "static_select") => ({
+    type,
+    action_id: name,
+    placeholder: { type: "plain_text", text: name },
+    options: [opt("a", "A"), opt("b", "B")],
+  });
+
+  /** A mouse's press, release and click, with the focus a press gives unless it's prevented. */
+  function press(el: HTMLElement) {
+    if (fireEvent.mouseDown(el)) act(() => el.focus());
+    fireEvent.mouseUp(el);
+    fireEvent.click(el, { detail: 1 });
+  }
+
+  function renderSelects(...elements: ReturnType<typeof select>[]) {
+    render(
+      <BlockKitProvider>
+        <Message
+          blocks={
+            [
+              ...elements.map((element) => ({
+                type: "input",
+                label: { type: "plain_text", text: element.action_id },
+                element,
+              })),
+              {
+                type: "actions",
+                elements: [
+                  {
+                    type: "button",
+                    action_id: "go",
+                    text: { type: "plain_text", text: "Go" },
+                  },
+                ],
+              },
+            ] as unknown as AnyBlock[]
+          }
+        />
+      </BlockKitProvider>,
+    );
+  }
+  const field = (name: string) => screen.getByRole("combobox", { name });
+
+  it.each([
+    ["static_select", "static_select"],
+    ["static_select", "multi_static_select"],
+    ["multi_static_select", "static_select"],
+  ])("only closes the open list, from a %s to a %s", (first, second) => {
+    renderSelects(select("First", first), select("Second", second));
+    press(field("First"));
+    expect(field("First").getAttribute("aria-expanded")).toBe("true");
+
+    press(field("Second"));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(document.activeElement).toBe(field("First"));
+
+    press(field("Second"));
+    expect(field("Second").getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(field("Second"));
+  });
+
+  it("still lets a press on something else through", () => {
+    renderSelects(select("First"));
+    press(field("First"));
+    const button = screen.getByRole("button", { name: "Go" });
+    const onClick = vi.fn();
+    button.addEventListener("click", onClick);
+    press(button);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes no later click when the press ended without one", async () => {
+    renderSelects(select("First"), select("Second"));
+    press(field("First"));
+    // Released away from where it was pressed, a press makes no click.
+    fireEvent.mouseDown(field("Second"));
+    fireEvent.mouseUp(document.body);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    fireEvent.click(field("Second"), { detail: 1 });
+    expect(field("Second").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  /** Counts the clicks that reach the app's button. */
+  function countClicks() {
+    const button = screen.getByRole("button", { name: "Go" });
+    const onClick = vi.fn();
+    button.addEventListener("click", onClick);
+    return { button, onClick };
+  }
+
+  it.each([
+    ["a right press", { button: 2 }],
+    ["a Ctrl-click", { button: 0, ctrlKey: true }],
+    ["a middle press", { button: 1 }],
+  ])("leaves %s alone, and closes the list as any press outside does", (_name, init) => {
+    renderSelects(select("First"), select("Second"));
+    press(field("First"));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    const { button, onClick } = countClicks();
+    // True unless a handler prevented it.
+    expect(fireEvent.mouseDown(field("Second"), init)).toBe(true);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(button, { detail: 1 });
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  // A release the page never hears of: a dialog of the browser's, or one that a script stops.
+  it("takes no click of a later press when the release never came", () => {
+    renderSelects(select("First"), select("Second"));
+    press(field("First"));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    const { button, onClick } = countClicks();
+    fireEvent.mouseDown(field("Second"));
+    press(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes no click of the keyboard or a script when the release never came", () => {
+    renderSelects(select("First"), select("Second"));
+    press(field("First"));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    const { button, onClick } = countClicks();
+    fireEvent.mouseDown(field("Second"));
+    button.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 

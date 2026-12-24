@@ -82,15 +82,14 @@ export const FINDINGS: Finding[] = [
   },
   {
     id: "typed-select-keyboard",
-    title: "A typed-into select's arrow keys, outside click and field value differ from Slack's",
+    title: "A typed-into select's arrow keys and field value differ from Slack's",
     evidence: [
       "Probe contexts/static_select/accessory@scroll-field-1 (16 October 2026): Slack's ArrowDown runs Option 1, 2, 3 and then back to no highlight (the field) before Option 1 again; ours wraps from Option 3 straight to Option 1.",
-      "Probe extra/payloads/selects@outside-click: with the first select open, a click on the second only closes the first in Slack; ours opens the second.",
       'Every typed-into select probe: Slack keeps the input empty while its value layer shows the choice (field-1.value ""); ours keeps the chosen label in the input, transparent behind the layer.',
     ],
     suspect: [
       "packages/block-kit/src/elements/useMenuNavigation.ts: a no-highlight step at the end of the cycle for typed-into lists.",
-      "packages/block-kit/src/elements/Popover.tsx and Select.tsx: whether the click that dismisses an open list also reaches the control under it, and the input's value while the overlay shows.",
+      "packages/block-kit/src/elements/Select.tsx: the input's value while the overlay shows.",
     ],
     next: "Replay the probes on ours (bun tools/visual/src/probes.ts contexts/static_select extra/payloads/selects) after a fix; the external select probes will show whether it shares each one.",
     components: ["static_select", "external_select", "option"],
@@ -319,18 +318,5 @@ export const FINDINGS: Finding[] = [
     ],
     next: 'The typeahead probe now types "3", which has no space; a probe that types "Option 3" would record the space pick on its own. Replay both on ours (bun tools/visual/src/probes.ts contexts/static_select).',
     components: ["static_select", "option"],
-  },
-  {
-    id: "outside-click-only-closes",
-    title: "A click on another select while Slack's menu is open only closes the menu",
-    evidence: [
-      "Light desktop real-input run, extra/payloads/selects@outside-click: with field-1's list open, the first real click on field-2 closed the list and didn't open field-2; a second click opened it. Slack's open menu lays an overlay over the page, which takes the click.",
-      "The committed recording (selects@outside-click.behaviour.json) shows field-2 open after step 2 because only the second click counted: capture.js then counted a click only when it reached field-2. It now counts the first, which landed inside field-2's box, so a new recording shows the click that only closes.",
-    ],
-    suspect: [
-      "Not a harness bug: Slack's behaviour. Ours: packages/block-kit/src/elements/Popover.tsx, whether an outside click also reaches the control under it.",
-    ],
-    next: "Re-record extra/payloads/selects@outside-click, then replay it on ours (bun tools/visual/src/probes.ts extra/payloads/selects).",
-    components: ["static_select"],
   },
 ];

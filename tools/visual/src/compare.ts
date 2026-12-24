@@ -96,8 +96,10 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
+import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
-import { contentSizes, releaseSizes } from "./hintedSizes";
+import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
+import { placeTooltip, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -575,17 +577,18 @@ async function compareOne(
       ? `#sbk-render > *, ${OUR_POPOVERS}`
       : "#sbk-render > *";
 
+  const focused = meta.focus?.target ? meta.targets?.[meta.focus.target] : undefined;
   // A control a click focused: Slack's screen drew no auto outline on it (pointerFocus.ts).
-  const pointerFocused =
-    meta.focus?.visible === false && meta.focus.target
-      ? meta.targets?.[meta.focus.target]
-      : undefined;
+  const pointerFocused = meta.focus?.visible === false ? focused : undefined;
 
   await loadReference(page, html);
   await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
   await markChartScrollers(page);
   await settle(page, "Slack's");
-  let sizes: Awaited<ReturnType<typeof contentSizes>> = [];
+  // The control a tooltip or a card opened over.
+  const anchor = meta.input && meta.targets?.[meta.input.target];
+  let sizes: Release[] = [];
+  let tooltip: TooltipRule | null = null;
   if (plainPage) {
     await plainPage.setViewportSize(page.viewportSize()!);
     await loadReference(plainPage, html);
@@ -596,9 +599,12 @@ async function compareOne(
     await fitTitles(page, plainPage);
     sizes = await plainPage.evaluate(contentSizes);
     await releaseSizes(page, sizes);
+    if (popovers && !dialog)
+      tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes] as const);
   }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
+  await page.evaluate(cutFocusedField, focused);
   await page.evaluate(undoRowAllowance);
   await restoreScroll(page, meta.scrollers ?? []);
   if (dialog) await snapDialog(page);
@@ -620,17 +626,18 @@ async function compareOne(
     if (plainPage) {
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
-      await releaseSizes(refPage, sizes);
+      await releaseSizes(refPage, [...sizes, ...(tooltip?.sizes ?? [])]);
     }
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
+    await refPage.evaluate(cutFocusedField, focused);
     await refPage.evaluate(undoRowAllowance);
     await restoreScroll(refPage, meta.scrollers ?? []);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
-    const anchor = meta.input && meta.targets?.[meta.input.target];
+    if (tooltip && anchor) await refPage.evaluate(placeTooltip, [tooltip.align, anchor] as const);
     await refPage.evaluate(followResizedBars, anchor);
   }
   const refBoxes = popovers ? await boxesOf(refPage, refTarget) : [];

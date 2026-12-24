@@ -25,6 +25,14 @@
   pointer-events: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color sets the buttons apart from the
+   image or chart they float over. */
+@media (forced-colors: active) {
+  .sbk-hover-actions {
+    outline: 1px solid;
+  }
+}
+
 /* Not scoped to hovering pointers: on a touch screen a tap is the only way to reveal the actions. */
 .sbk-hover-actions-host:hover > .sbk-hover-actions,
 .sbk-hover-actions-host:focus-within > .sbk-hover-actions,
@@ -144,4 +152,13 @@ a.sbk-hover-actions__button {
   color: var(--sbk-menu-disabled);
   background: none;
   cursor: default;
+}
+
+/* Forced-colors mode paints it like the others; the system's own gray tells it apart. */
+@media (forced-colors: active) {
+  .sbk-overflow__option.sbk-hover-actions__item--disabled,
+  .sbk-overflow__option.sbk-hover-actions__item--disabled[data-active] {
+    color: GrayText;
+    outline: none;
+  }
 }

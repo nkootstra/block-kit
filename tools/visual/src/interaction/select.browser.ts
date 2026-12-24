@@ -724,6 +724,47 @@ inEachEngine((_engine, harness) => {
       );
     });
 
+    // extra/payloads/selects@outside-click.
+    it("only closes the open list on a click on another select, and opens that on the next", async () => {
+      const page = await harness.open(await fixture("extra/payloads/selects"));
+      const fields = page.locator(".sbk-select__control");
+      const state = async () => {
+        await settle(page);
+        return page.evaluate(() => {
+          const inputs = [...document.querySelectorAll('.sbk-select [role="combobox"]')];
+          return {
+            focused: inputs.indexOf(document.activeElement!),
+            open: inputs.findIndex((i) => i.getAttribute("aria-expanded") === "true"),
+          };
+        });
+      };
+      await fields.nth(0).click();
+      expect(await state()).toEqual({ focused: 0, open: 0 });
+      // At its left edge, clear of the first one's list.
+      await fields.nth(1).click();
+      expect(await state()).toEqual({ focused: 0, open: -1 });
+      await fields.nth(1).click();
+      expect(await state()).toEqual({ focused: 1, open: 1 });
+    });
+
+    // Where it's a press for the context menu, no click follows and maybe no release either.
+    it("loses no later click to a right press on another select", async () => {
+      const page = await harness.open(await fixture("extra/payloads/selects"));
+      const fields = page.locator(".sbk-select__control");
+      await fields.nth(0).click();
+      const box = (await fields.nth(1).boundingBox())!;
+      await page.mouse.move(box.x + 5, box.y + box.height / 2);
+      await page.mouse.down({ button: "right" });
+      const clicks = await page.evaluateHandle(() => {
+        const seen: string[] = [];
+        document.addEventListener("click", (e) => seen.push((e.target as Element).tagName));
+        document.body.click();
+        return seen;
+      });
+      expect(await clicks.jsonValue()).toEqual(["BODY"]);
+      await page.mouse.up({ button: "right" });
+    });
+
     it("highlights the first option on open and narrows the list to what's typed", async () => {
       const page = await harness.open(select);
       await page.click(".sbk-select__control");
@@ -1080,7 +1121,76 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(menu.x - field.x)).toBe(-12);
     });
 
-    it("ticks a multi-select's chosen option in Slack's blue, in the 16px before its label", async () => {
+    // Slack's tick starts the same 18px before the label in a group, whose options sit 8px further
+    // in (`extra/modal/form@open`, `extra/fidelity/static-select/mixed@open`). `tick` is the left,
+    // top, right and bottom of the middle of its stroke, in pixels from the row's top left corner.
+    // The browser paints it half a pixel lower, from the next whole pixel.
+    const alpha = { options: [option("Alpha"), option("Bravo")] };
+    for (const [where, options, tick] of [
+      ["a list", alpha, [10.35, 11.64, 16.65, 17.04]],
+      [
+        "a group",
+        { option_groups: [{ label: plain("Group one"), ...alpha }] },
+        [18.35, 11.64, 24.65, 17.04],
+      ],
+    ] as const) {
+      it(`draws the chosen option's tick at Slack's size and place, in ${where}`, async () => {
+        const element = {
+          type: "static_select",
+          action_id: "t",
+          placeholder: plain("Pick one"),
+          initial_option: option("Alpha"),
+          ...options,
+        };
+        const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+        await page.click(".sbk-select__control");
+        await settle(page);
+        const drawn = await page.evaluate(() => {
+          const path = document.querySelector<SVGPathElement>(".sbk-select__check path")!;
+          const row = path.closest("[role=option]")!.getBoundingClientRect();
+          const b = path.getBBox();
+          const m = path.getScreenCTM()!;
+          const from = new DOMPoint(b.x, b.y).matrixTransform(m);
+          const to = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
+          return {
+            tick: [from.x - row.x, from.y - row.y, to.x - row.x, to.y - row.y],
+            stroke: parseFloat(getComputedStyle(path).strokeWidth) * m.a,
+          };
+        });
+        drawn.tick.forEach((v, i) => expect(Math.abs(v - tick[i]!)).toBeLessThan(0.02));
+        expect(drawn.stroke).toBeCloseTo(1.125, 2);
+      });
+    }
+
+    // contexts/static_select/actions@typed-option: Slack's query starts 9px in, where its placeholder
+    // does.
+    it("keeps the text you type in a single select where its placeholder was", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                options: [option("Alpha"), option("Bravo")],
+              },
+            ],
+          },
+        ],
+      });
+      const inset = () =>
+        page.locator(".sbk-select__input").evaluate((input) => {
+          const field = input.closest(".sbk-select__control")!;
+          return input.getBoundingClientRect().x - field.getBoundingClientRect().x;
+        });
+      const placeholder = await inset();
+      await page.click(".sbk-select__control");
+      await page.keyboard.type("Br");
+      expect([placeholder, await inset()]).toEqual([9, 9]);
+    });
+
+    it("ticks a multi-select's chosen option in Slack's blue, 18px before its label", async () => {
       const page = await harness.open(multi);
       await page.click(".sbk-select__control");
       await settle(page);
@@ -1090,7 +1200,7 @@ inEachEngine((_engine, harness) => {
           box(page, s),
         ),
       )) as [Box, Box, Box];
-      expect([Math.round(check.x - row.x), Math.round(check.width)]).toEqual([6, 16]);
+      expect([Math.round(check.x - row.x), Math.round(check.width)]).toEqual([6, 15]);
       expect(Math.round(label.x - row.x)).toBe(24);
       expect((await css(page, `${chosen} .sbk-select__check`, ["color"])).color).toBe(BLUE);
       expect(await page.locator(".sbk-select__check").count()).toBe(1);

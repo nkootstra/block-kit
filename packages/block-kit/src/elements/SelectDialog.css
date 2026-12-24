@@ -33,6 +33,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the dialog ends. */
+@media (forced-colors: active) {
+  .sbk-select-dialog,
+  .sbk-select-dialog:focus {
+    outline: 1px solid;
+  }
+}
+
 .sbk-select-dialog__header {
   display: flex;
   align-items: center;
@@ -107,6 +115,13 @@
 .sbk-select-dialog__field:focus-within {
   border-color: transparent;
   box-shadow: var(--sbk-focus-shadow);
+}
+
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows focus. */
+@media (forced-colors: active) {
+  .sbk-select-dialog__field:focus-within {
+    outline: 2px solid;
+  }
 }
 
 .sbk-select-dialog__input {
