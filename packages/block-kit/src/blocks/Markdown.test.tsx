@@ -256,6 +256,44 @@ describe("<Markdown>", () => {
     expect(container.textContent).toContain("deep");
   });
 
+  const chips = (text: string) => {
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    return [...container.querySelectorAll(".sbk-rich-text__slug")].map(
+      (chip) => `${chip.textContent} ${chip.querySelector("a")?.getAttribute("href")}`,
+    );
+  };
+
+  it("draws a bare address, or a link whose text is its address, as a chip with a short label", () => {
+    expect(
+      chips(
+        "https://example.com/ <http://example.com/a#b> www.example.com/c [https://example.com/d](https://example.com/d)",
+      ),
+    ).toEqual([
+      "example.com https://example.com/",
+      "example.com/a#… http://example.com/a#b",
+      "example.com/c http://www.example.com/c",
+      "example.com/d https://example.com/d",
+    ]);
+  });
+
+  it("draws chips in a list item, a quote and a table cell, struck through in a done task", () => {
+    const url = "https://example.com/docs";
+    const chip = `example.com/docs ${url}`;
+    expect(chips(`- ${url}\n\n> ${url}\n\n| A |\n| - |\n| ${url} |`)).toEqual([chip, chip, chip]);
+    expect(listItems(`- [x] ${url}`)[0]?.querySelector("s")?.textContent).toBe("example.com/docs");
+  });
+
+  it("keeps a link with its own text and a mail address as links, and an address in a heading as text", () => {
+    expect(
+      chips("[example.com/docs](https://example.com/docs) ada@example.com <ada@example.com>"),
+    ).toEqual([]);
+    const { container } = render(
+      <Markdown block={block("# See https://example.com/docs")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("h1")?.textContent).toBe("See https://example.com/docs");
+    expect(container.querySelector("h1 a")).toBeNull();
+  });
+
   it("renders a GFM table with header and body rows", () => {
     const { container } = render(
       <Markdown block={block("| A | B |\n| --- | --- |\n| 1 | 2 |")} blockId="b1" index={0} />,
@@ -272,7 +310,17 @@ describe("<Markdown>", () => {
     );
     const sections = container.querySelectorAll(".sbk-markdown__section");
     expect(sections).toHaveLength(1);
-    expect(sections[0]?.querySelectorAll(".sbk-rich-text__br")).toHaveLength(2);
+    expect(sections[0]?.querySelectorAll(".sbk-rich-text__br")).toHaveLength(1);
+  });
+
+  it("puts a paragraph break after a paragraph unless it comes last", () => {
+    const breaks = (text: string) => {
+      const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      return container.querySelectorAll(".sbk-rich-text__br").length;
+    };
+    expect(breaks("One")).toBe(0);
+    expect(breaks("One\n\nTwo")).toBe(1);
+    expect(breaks("One\n\n# Two")).toBe(1);
   });
 
   it("puts a paragraph break after a list, quote or code snippet unless it comes last", () => {

@@ -139,6 +139,25 @@ paragraph gap as a paragraph before whatever follows it:
   }}
 />
 
+### Links
+
+A web address on its own, typed bare, as `<https://example.com>` or as the text of a link to it, shows
+as a chip with a link icon, as in Slack. The chip shortens the address: no `https://`, `www.`, port or
+last slash, and "…" for the middle of a long path and for what follows a `#`. Pointing at it or
+focusing it shows the whole address. A link with a text of its own and a mail address are plain links,
+and in a heading an address stays text.
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "markdown",
+        text: "The notes are at https://example.com/docs#notes, or read [the guide](https://example.com/guide).",
+      },
+    ],
+  }}
+/>
+
 ### Fenced code blocks
 
 A fenced code block with a language tag renders as Slack draws it: a language label, a copy button

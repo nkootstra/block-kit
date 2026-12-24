@@ -128,6 +128,15 @@ In an external select with an `onOptions` handler, Enter picks nothing while the
 the options for what was typed before. Until now it picked the first of those. If your tests type and
 press Enter at once, wait until the new options show.
 
+### Markdown shows a bare address as a chip
+
+In a `markdown` block, an address without a text of its own is now a chip with a link icon and a short
+label: `https://example.com/docs/` reads "example.com/docs". Tests that look for the whole address as
+text have to look at the link's `href` instead. For a plain link, give it a text:
+`[example.com/docs](https://example.com/docs)`.
+
+The last paragraph of a `markdown` block also no longer has an 8px space below it.
+
 ### Markdown quotes show all they hold
 
 A quote in a `markdown` block used to show only its paragraphs. As in Slack, it now also shows its
