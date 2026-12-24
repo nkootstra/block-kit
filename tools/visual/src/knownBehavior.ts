@@ -172,12 +172,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "Slack's multi-select keeps the text you typed when Escape closes its list; ours clears it.",
-    in: /multi_static_select\/modal-input@typed-option/,
-    line: /\(key Escape\): field-1\.value: Slack "3", ours ""$/,
-  },
-  {
-    reason:
       "Slack's file input opens its Add file dialog; ours opens the system's file picker (file-input-slack-dialog).",
     in: /file_input\/modal-input@poke-file-1/,
     line: /(focus\.\w+|layers|tooltip): Slack /,
