@@ -367,6 +367,13 @@ channels, user groups, `@here` and dates. They now show, as in Slack. In a data 
 when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
 text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
+### Styled links and code in tables look like Slack's
+
+A bold, italic, struck-through or code link in a `rich_text` cell of a [`table`](/blocks/table) or
+[`data_table`](/blocks/data-table) now shows that style; it was left out. Links in a `table` are
+underlined, as they already were in a data table. Inline code in a cell now looks as it does in a
+[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
+
 ### A number input is a number field
 
 A `number_input` now renders `<input type="number">`, as Slack does, instead of `type="text"`. If your

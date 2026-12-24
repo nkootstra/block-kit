@@ -100,3 +100,25 @@ describe("<Table>", () => {
     expect(container.querySelectorAll("tbody tr").length).toBe(0);
   });
 });
+
+// extra/fidelity/table/styled-links
+describe("<Table> links with a style", () => {
+  it.each([
+    ["bold", "B"],
+    ["italic", "I"],
+    ["code", "CODE"],
+    ["underline", "U"],
+    ["strike", "S"],
+  ])("draws a %s link in a <%s>", (style, tag) => {
+    const link: Json = { type: "link", url: "https://example.com/docs", text: "The notes" };
+    const cell: Json = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ ...link, style: { [style]: true } }] }],
+    };
+    const rows = [[{ type: "raw_text", text: "Link" }], [cell]];
+    render(<Table block={asTableBlock({ type: "table", rows })} blockId="b1" index={0} />);
+    const drawn = screen.getByRole("link", { name: "The notes" });
+    expect(drawn.getAttribute("href")).toBe("https://example.com/docs");
+    expect(drawn.parentElement?.tagName).toBe(tag);
+  });
+});

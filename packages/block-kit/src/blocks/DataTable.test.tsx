@@ -1236,3 +1236,31 @@ describe("<DataTable> column widths", () => {
     expect(row?.style.gridTemplateColumns).toBe("minmax(120px, 29fr)");
   });
 });
+
+// extra/fidelity/data-table/styled-links
+describe("<DataTable> links with a style", () => {
+  it.each([
+    ["bold", "B"],
+    ["italic", "I"],
+    ["code", "CODE"],
+    ["underline", "U"],
+    ["strike", "S"],
+  ])("draws a %s link in a <%s>", (style, tag) => {
+    const link: Json = { type: "link", url: "https://example.com/docs", text: "The notes" };
+    const cell: Json = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ ...link, style: { [style]: true } }] }],
+    };
+    const rows = [[{ type: "raw_text", text: "Link" }], [cell]];
+    render(
+      <DataTable
+        block={asDataTableBlock({ type: "data_table", caption: "Links", rows })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    const drawn = screen.getByRole("link", { name: "The notes" });
+    expect(drawn.getAttribute("href")).toBe("https://example.com/docs");
+    expect(drawn.parentElement?.tagName).toBe(tag);
+  });
+});
