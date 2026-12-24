@@ -49,6 +49,23 @@ A view with a [`markdown`](/blocks/markdown) block has less space between all it
 draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
 tab in between. Messages stay the same.
 
+### Submit checks inputs inside other blocks
+
+An empty required input, or one with an invalid value, now also stops Submit when it's in a
+[`container`](/blocks/container), a [`callout`](/blocks/callout), a `condition` or a `fallback`. Before,
+such a modal was submitted. A collapsed container opens when there's an error in it, also one your app
+returns, and the person can close it again. That it opens is our own choice, not
+recorded: Slack refuses a container in a modal.
+
+The values of the inputs, selects and other elements in a collapsed container are now in the view's
+state from the start; before, they were there once the container had been open. For that, a modal and
+the Home tab keep the content of a collapsed container on the page, hidden. If your app's own tests
+expect not to find a field there, check that it isn't visible instead. In a message the content is
+still off the page.
+
+The [testing helpers](/guides/testing) now open the collapsed containers around an element before they
+use it, in messages too, where they threw an error before.
+
 ### Slack files in context blocks, cards and containers
 
 A `slack_file` image in a [`context`](/blocks/context) block, and one that is a

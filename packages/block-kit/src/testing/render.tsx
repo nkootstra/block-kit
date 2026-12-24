@@ -35,7 +35,16 @@ import {
   selectOptions,
   typeText,
 } from "./drivers";
-import { blockNode, describeTarget, expand, find, type Hit, nodeOf, type Target } from "./locate";
+import {
+  blockNode,
+  describeTarget,
+  expand,
+  find,
+  type Hit,
+  isCollapsed,
+  nodeOf,
+  type Target,
+} from "./locate";
 
 /** Slack's `view_submission` payload, as `submit()` returns it. */
 export type ViewSubmissionPayload = ReturnType<typeof buildViewSubmissionPayload>;
@@ -163,7 +172,7 @@ export interface BlockKitTester {
    */
   back(): Promise<ViewClosedPayload | undefined>;
 
-  /** The rendered node of a block or element, or null when it isn't rendered. */
+  /** The rendered node of a block or element, or null when it isn't rendered or is in a collapsed container. */
   findElement(target: Target): HTMLElement | null;
   /** {@link findElement}, throwing when it isn't rendered. */
   getElement(target: Target): HTMLElement;
@@ -613,10 +622,12 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   const readErrors = (): Record<string, string> => {
     const node = surface();
     return Object.fromEntries(
-      [...node.querySelectorAll<HTMLElement>(".sbk-input__error")].map((error) => [
-        error.closest("[data-block-id]")?.getAttribute("data-block-id") ?? "",
-        textOf(error),
-      ]),
+      [...node.querySelectorAll<HTMLElement>(".sbk-input__error")]
+        .filter((error) => !isCollapsed(error))
+        .map((error) => [
+          error.closest("[data-block-id]")?.getAttribute("data-block-id") ?? "",
+          textOf(error),
+        ]),
     );
   };
 
