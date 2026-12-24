@@ -131,6 +131,7 @@ interface Waiting {
   y?: number;
   key?: string;
   text?: string;
+  by?: number;
 }
 
 /**
@@ -183,6 +184,7 @@ async function capture(
         if (waiting.do === "click") await page.mouse.click(waiting.x!, waiting.y!);
         if (waiting.do === "key") await page.keyboard.press(waiting.key!);
         if (waiting.do === "type") await page.keyboard.type(waiting.text!);
+        if (waiting.do === "wheel") await page.mouse.wheel(0, waiting.by!);
         if (waiting.do === "move-away") await page.mouse.move(890, 590);
       }
     }
@@ -1541,6 +1543,34 @@ describe("probes that capture a state reached in more than one step, and scroll 
       active: "option-1",
     });
     expect(output.behaviour["catalog/actions/colours@arrow-in"].observations).toHaveLength(4);
+    await page.close();
+  });
+
+  it("turns the wheel where the pointer rests, with real input", async () => {
+    const { page, output, seen } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@wheel",
+          payload: {},
+          probe: { steps: [{ hover: "field-1" }, { wheel: 140 }] },
+        },
+      ],
+      {},
+      async (p) => {
+        await p.evaluate(() => {
+          const w = window as unknown as Record<string, unknown>;
+          document.addEventListener("wheel", (e) => {
+            w.wheel = [e.isTrusted, e.deltaY, (e.target as Element).getAttribute("role")];
+          });
+        });
+      },
+    );
+    expect(seen.map((s) => s.do)).toEqual(["hover", "wheel"]);
+    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).wheel)).toEqual(
+      [true, 140, "combobox"],
+    );
+    expect(output.behaviour["catalog/actions/colours@wheel"].observations).toHaveLength(3);
     await page.close();
   });
 
