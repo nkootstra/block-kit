@@ -19,6 +19,12 @@ message on one page shared one group: picking in one cleared the other. Each gro
 generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
 label instead.
 
+### A pressed button keeps the focus again
+
+A click, Enter or Space on a `button` element now leaves the focus on the button, as Slack does.
+From 0.10 on, the press took it away. If your own tests press a button and then expect
+`document.body` to have the focus, expect the button instead.
+
 ### A users, conversations or channels select no longer sends what you search for
 
 With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
@@ -30,6 +36,12 @@ and without a directory Enter still takes whatever is typed.
 The [testing helpers](/guides/testing) follow: `select()` throws for a value the directory doesn't
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
+
+### A value typed into an external select is sent
+
+Without `onOptions`, an `external_select` or `multi_external_select` takes what is typed on Enter, but
+its action and `state.values` had no `selected_option`. They now carry an option with the typed text
+as its `text` and `value`.
 
 ### Message times follow the provider's timeZone
 
@@ -43,6 +55,26 @@ When you update a view or message, an element now keeps what the user entered on
 `block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
 keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
 If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
+
+### An action's state holds only its own message or view
+
+With several messages under one provider, or a `<Modal>` beside a message, the `state` your handlers
+get used to hold the values of all of them, and one could overwrite another's. It now holds those of
+the message or view the action came from, as in Slack. `onStateChange`, and `useBlockKit().state`
+outside a message or view, still cover everything under the provider. A component inside one gets
+that surface's state.
+
+A block without a `block_id` inside another block or an attachment also gets another generated ID:
+the second child of the first block is `block-0-1`, no longer `block-1`, which was the second block's
+ID too. IDs of top-level blocks stay as they are. If your code looks up a value by a generated ID,
+give the block a `block_id` of your own.
+
+### Values of blocks an update removed are no longer sent
+
+After `views.update`, `message.update` or a `response_action: "update"`, `state.values` holds only
+the elements the new view or message has, as in Slack. Values of blocks that were gone used to stay
+in every later payload. To carry an earlier step's answers through a modal, save them when that step
+is submitted, or put them in `private_metadata`. `onStateChange` is called when values are dropped.
 
 ## 0.10
 
@@ -65,10 +97,9 @@ container clips its overflow, leave that much room on the right.
 
 ### A pressed button no longer keeps the focus
 
-After a click, or Enter or Space, a `button` element now leaves nothing focused, as Slack does; Tab
-still moves on to the next control. A button with a `confirm` dialog still gets the focus back when
-the dialog closes. If your own tests press a button and then expect it to have the focus, expect
-`document.body` instead, or focus the button again first.
+After a click, or Enter or Space, a `button` element left nothing focused from this release until
+0.13. Slack keeps the focus on the button, and since
+[0.13](#a-pressed-button-keeps-the-focus-again) the package does too.
 
 ## 0.6
 

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { collectTextRuns } from "./collectTextRuns";
 import { fitTitles, keepLines } from "./hintedLines";
+import { contentSizes, releaseSizes } from "./hintedSizes";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { FIXTURES, ROOT } from "./paths";
@@ -94,6 +95,21 @@ describe("a reference with font hinting on", () => {
       expect(width % 1).toBe(0);
       expect(pivot).toBe(width / 2);
       expect(await title(plain)).toEqual(frozen);
+    },
+  );
+
+  it.skipIf(process.platform !== "linux")(
+    "keeps a name in the width macOS gave it, until releaseSizes",
+    async () => {
+      const html = await readReference(FIXTURES, TAG);
+      await Promise.all([load(plain, html), load(hinted, html)]);
+      const name = (page: Page) =>
+        page.locator("[data-ref='1']").evaluate((el) => el.getBoundingClientRect().width);
+      expect([await name(plain), await name(hinted)]).toEqual([62.0625, 62.0625]);
+
+      await releaseSizes(hinted, await plain.evaluate(contentSizes));
+      // Hinted letters are whole pixels wide.
+      expect([await name(plain), await name(hinted)]).toEqual([62.0625, 63]);
     },
   );
 });

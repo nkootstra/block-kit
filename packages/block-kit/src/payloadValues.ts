@@ -52,8 +52,12 @@ export function optionsIn(value: unknown): PlainTextOption[] {
 }
 
 /** A block's `block_id`, or the one it gets from its position when the payload gives none. */
-export function blockIdOf(block: Record<string, unknown>, index: number): string {
-  return typeof block.block_id === "string" ? block.block_id : `block-${index}`;
+export function blockIdOf(
+  block: Record<string, unknown>,
+  index: number,
+  parentId = "block",
+): string {
+  return typeof block.block_id === "string" ? block.block_id : `${parentId}-${index}`;
 }
 
 /** `value` if it is a string, or `undefined`. */
