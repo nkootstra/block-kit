@@ -7,7 +7,7 @@ import { Message } from "../Message";
 import { cssRule } from "../cssRule";
 import { InputBlockContext } from "./inputBlockContext";
 import { Select, type SelectElement } from "./Select";
-import { clickAsync, keyDownAsync } from "./test-utils";
+import { blurAsync, clickAsync, keyDownAsync } from "./test-utils";
 
 afterEach(cleanup);
 
@@ -1063,14 +1063,59 @@ describe("<Select> list states", () => {
     expect(input.value).toBe("");
   });
 
-  it("clears what was typed in a multi-select when Tab closes its list", () => {
+  // contexts/multi_static_select/modal-input@typed-tab.
+  it("picks a multi-select's match on Tab, and keeps the focus in the field", async () => {
+    const onAction = vi.fn();
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement, {
+      onAction,
+    });
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    input.focus();
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "br" } });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(input.value).toBe("");
+    expect(document.activeElement).toBe(input);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  // contexts/multi_static_select/modal-input@arrow-tab.
+  it("picks the row the arrow keys reached in a multi-select on Tab", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  // contexts/multi_static_select/modal-input@typed-escape-tab.
+  it("clears what Escape left in a multi-select once the focus leaves it", async () => {
     renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
     const input = screen.getByRole("combobox") as HTMLInputElement;
     fireEvent.click(input);
     fireEvent.change(input, { target: { value: "br" } });
-    fireEvent.keyDown(input, { key: "Tab" });
-    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(await keyDownAsync(input, "Tab")).toBe(true);
+    await blurAsync(input);
     expect(input.value).toBe("");
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
+  it("leaves a multi-select on Tab when nothing was typed or nothing matches", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    for (const typed of ["", "zzz"]) {
+      fireEvent.click(input);
+      if (typed) fireEvent.change(input, { target: { value: typed } });
+      expect(await keyDownAsync(input, "Tab")).toBe(true);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+    }
   });
 
   it("asks for the minimum number of characters before an external select searches", () => {

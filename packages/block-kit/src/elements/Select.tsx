@@ -498,6 +498,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
     keepQuery: typeable,
     keepQueryOnEscape: fieldTyped,
+    // Tab picks the match of what's typed, or the row the arrow keys highlighted, and stays in the
+    // field (`contexts/multi_static_select/modal-input@typed-tab` and `@arrow-tab`), as in the
+    // selection dialog.
+    tabPicks: (i) => fieldTyped && !!flatOptions[i] && !isSelected(flatOptions[i]),
     typedHighlight: true,
     chosenAsPlaceholder: !typeable,
   });
@@ -845,6 +849,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
                   combo.openAsClicked();
+                }}
+                // What Escape left in the field goes once the focus does
+                // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
+                onBlur={() => {
+                  if (!open) setQuery("");
                 }}
               />
               {/* Slack draws the placeholder as text laid over the empty field, not the input's own. */}

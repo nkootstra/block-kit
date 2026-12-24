@@ -50,6 +50,13 @@ the package's now. A block that takes the total past it, and every `markdown` bl
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
 
+### Tab picks in a multi-select
+
+In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed, or
+the row you reached with the arrow keys. It closes the list, sends the action and stays in the field;
+the next Tab moves on. Until now it closed the list without a pick and moved on at once. If your
+tests press Tab there, expect the pick.
+
 ### Keys in a multi-select's dialog
 
 In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
