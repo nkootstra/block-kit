@@ -58,16 +58,16 @@ const MIN_COLUMN_WIDTH = 120;
  * Slack divides a table's width between its columns by weight: the longest text in the column,
  * counting every row, clamped to this range (a column of short cells weighs 8, one
  * of paragraphs 40). Measured in Block Kit Builder: columns of 30, 13 and 19 characters get
- * `minmax(120px, 30fr) minmax(120px, 13fr) minmax(120px, 19fr)`. Whether Slack counts the header row
- * isn't known: no reference has a header longer than its column's body, so we count it.
+ * `minmax(120px, 30fr) minmax(120px, 13fr) minmax(120px, 19fr)`. The header row counts too: a header
+ * of 9 characters above cells of 7 gives 9fr (extra/fidelity/data-table/typed-emoji).
  */
 const MIN_COLUMN_WEIGHT = 8;
 const MAX_COLUMN_WEIGHT = 40;
 
 /**
- * How many characters a reader sees. Slack counts ❤️, which is ❤ and U+FE0F, as one
- * (extra/fidelity/data-table/typed-emoji-selector); that it counts joined emoji, flags and skin
- * tones as one too is inferred. A browser without `Intl.Segmenter` counts code points.
+ * How many characters a reader sees. Slack counts an emoji as one, however many code points it has:
+ * a joined emoji, a flag, a skin tone and ⚠️ (extra/fidelity/data-table/emoji-column-widths). A
+ * browser without `Intl.Segmenter` counts code points.
  */
 function visibleLength(text: string): number {
   // Splitting is slow for a large table, and Latin-1 text never needs it.

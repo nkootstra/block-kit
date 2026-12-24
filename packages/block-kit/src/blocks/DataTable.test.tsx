@@ -761,7 +761,7 @@ describe("<DataTable> column widths", () => {
     expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 23fr)");
   });
 
-  // Inferred: no recording has one of these in a column's longest cell yet.
+  // extra/fidelity/data-table/emoji-column-widths, but for the accent, which is inferred
   it.each([
     ["a joined emoji", "\u{1f469}\u200d\u{1f4bb}"],
     ["a flag", "\u{1f1f3}\u{1f1f1}"],
@@ -770,6 +770,12 @@ describe("<DataTable> column widths", () => {
   ])("counts %s as one character", (_, character) => {
     const text = `Ten chars ${character}`;
     expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 11fr)");
+  });
+
+  // extra/fidelity/data-table/typed-emoji
+  it("counts a header that is longer than its cells", () => {
+    const rows = [[rawText("Service \u{1f680}")], [rawText("Billing")]];
+    expect(columnTemplates(rows)[0]).toBe("minmax(120px, 9fr)");
   });
 
   it("counts a rich text cell by the text it shows, not its markup", () => {
