@@ -98,7 +98,7 @@ Click the pill to expand the card and see its details, output, and sources.
     details: {
       type: "RichTextBlock",
       description:
-        "What the task is doing, shown when the card is expanded. Text renders as text, never as HTML. `text`, `link` and `user` elements show, and so does the text inside quote and preformatted sections, as plain text; emoji, channel, date, usergroup and broadcast elements and lists are dropped. Links follow the same rules as `sources`. See [Untrusted input](/guides/untrusted-input).",
+        "What the task is doing, shown when the card is expanded. Text renders as text, never as HTML. Emoji, mentions, channels and dates show as in a [`rich_text` block](/blocks/rich-text). The text inside quote and preformatted sections shows as plain text, and lists are dropped. Links follow the same rules as `sources`. See [Untrusted input](/guides/untrusted-input).",
     },
     output: {
       type: "RichTextBlock",
@@ -108,7 +108,11 @@ Click the pill to expand the card and see its details, output, and sources.
     icon: {
       type: "SlackIcon",
       description:
-        "Part of `TaskCardBlock` in `@slack/types`. The renderer ignores it: the pill always shows the status icon.",
+        "Part of `TaskCardBlock` in `@slack/types`. The renderer ignores it, as Slack does: the pill always shows the status icon.",
+    },
+    hide_title: {
+      type: "boolean",
+      description: "Ignored, as in Slack: the title always shows.",
     },
     sources: {
       type: '{ type: "url"; url: string; text?: string }[]',

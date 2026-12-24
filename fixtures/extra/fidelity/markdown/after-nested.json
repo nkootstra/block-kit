@@ -1,0 +1,24 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "- Before\n  - Nested\n\n  After the nested list\n\n  Second paragraph after it\n- Next item"
+    },
+    {
+      "type": "markdown",
+      "text": "1. One\n   - Nested\n\n   After the nested list\n2. Two"
+    },
+    {
+      "type": "markdown",
+      "text": "- [x] Done\n  - [ ] Open\n\n  After the nested task\n- [ ] Next"
+    },
+    {
+      "type": "markdown",
+      "text": "- Quote with a list:\n\n  > - q1\n  >   - deeper\n  > - q2\n- > 1. one\n  > 2. two\n- > - [x] done"
+    },
+    {
+      "type": "markdown",
+      "text": "- a\n  - b\n\n    ```\n    code in the nested item\n    ```\n\n  back in the outer item"
+    }
+  ]
+}

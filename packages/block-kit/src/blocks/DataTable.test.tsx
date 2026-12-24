@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { cssRule } from "../cssRule";
@@ -34,6 +35,33 @@ const numericBlock = {
     [rawText("Bravo"), rawNumber(2)],
     [rawText("Charlie"), rawNumber(100)],
     [rawText("Delta"), rawNumber(5)],
+  ],
+};
+
+const richCell = (...sections: Json[][]): Json => ({
+  type: "rich_text",
+  elements: sections.map((elements) => ({ type: "rich_text_section", elements })),
+});
+/** The cells of extra/fidelity/data-table/rich-cells. */
+const richCells = {
+  type: "data_table",
+  rows: [
+    [rawText("Status"), rawText("Notes")],
+    [
+      richCell([
+        { type: "emoji", name: "white_check_mark" },
+        { type: "text", text: " Healthy" },
+      ]),
+      richCell([
+        { type: "broadcast", range: "here" },
+        { type: "text", text: " due " },
+        { type: "date", timestamp: 1767261600, format: "{date_short}", fallback: "no date" },
+      ]),
+    ],
+    [
+      richCell([{ type: "text", text: "First line" }], [{ type: "text", text: "Second line" }]),
+      richCell([{ type: "channel", channel_id: "C0123456789" }]),
+    ],
   ],
 };
 
@@ -232,7 +260,84 @@ describe("<DataTable> pagination", () => {
     expect(screen.queryByLabelText("Pagination")).toBeNull();
   });
 
-  it("shows exactly PAGE_SIZE (5) rows per page and paginates the rest", () => {
+  it("shows page_size rows per page, with the pager and the spacer to match", () => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size: 3 })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container).map((r) => r[0])).toEqual(["Row 1", "Row 2", "Row 3"]);
+    expect(
+      Array.from(container.querySelectorAll(".sbk-data-table__page-btn"), (b) => b.textContent),
+    ).toEqual(["1", "2", "3"]);
+    fireEvent.click(screen.getByLabelText("3"));
+    expect(bodyRowsText(container).map((r) => r[0])).toEqual(["Row 7"]);
+    // One of three rows on the last page: two 48px rows' worth of space.
+    expect(container.querySelector<HTMLElement>(".sbk-data-table__spacer")?.style.height).toBe(
+      "96px",
+    );
+  });
+
+  it("goes back a page at once after the payload changed to fewer pages", () => {
+    const table = (page_size: number) => (
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />
+    );
+    const { container, rerender } = render(table(3));
+    fireEvent.click(screen.getByRole("button", { name: "3" }));
+    expect(bodyRowsText(container)).toEqual([["Row 7"]]);
+    rerender(table(5));
+    expect(bodyRowsText(container)).toEqual([["Row 6"], ["Row 7"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    expect(bodyRowsText(container)).toEqual([
+      ["Row 1"],
+      ["Row 2"],
+      ["Row 3"],
+      ["Row 4"],
+      ["Row 5"],
+    ]);
+  });
+
+  it("shows every row without a pager when they fit in page_size", () => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size: 7 })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(7);
+    expect(screen.queryByLabelText("Pagination")).toBeNull();
+  });
+
+  it.each([1, 100])("takes a page_size of %i, the ends of Slack's range", (page_size) => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(Math.min(page_size, 7));
+  });
+
+  it.each([0, -1, 101, 2.5, "3", null])("shows 5 rows for a page_size of %j", (page_size) => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(5);
+  });
+
+  it("shows 5 rows per page without a page_size and paginates the rest", () => {
     const { container } = render(
       <DataTable block={asDataTableBlock(paginatedBlock)} blockId="b1" index={0} />,
     );
@@ -451,6 +556,19 @@ describe("<DataTable> cells", () => {
     ).toBe("@U0123456789");
   });
 
+  it("draws the emoji, @here, date and channel of a rich text cell", () => {
+    const { container } = render(
+      <BlockKitProvider timeZone="UTC">
+        <DataTable block={asDataTableBlock(richCells)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("img", { name: "white check mark emoji" })).toBeTruthy();
+    expect(bodyRowsText(container)).toEqual([
+      [" Healthy", "@here due Jan 1, 2026"],
+      ["First lineSecond line", "Private channel"],
+    ]);
+  });
+
   it("exposes toolbar buttons with accessible labels including the caption", () => {
     render(<DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />);
     expect(screen.getByLabelText("Search table")).toBeTruthy();
@@ -482,6 +600,174 @@ describe("<DataTable> More actions", () => {
       "Name\tAmount\nAlpha\t10\nBravo\t2\nCharlie\t100\nDelta\t5",
     );
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("<DataTable> text of rich cells", () => {
+  const resolvers = {
+    user: () => "Ada Lovelace",
+    channel: () => "general",
+    usergroup: () => "platform",
+  };
+  function renderRich(block: object) {
+    return render(
+      <BlockKitProvider timeZone="UTC" resolvers={resolvers}>
+        <DataTable block={asDataTableBlock(block)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    ).container;
+  }
+  const filterBy = (value: string) => {
+    fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+  };
+
+  it("copies emoji as shortcodes, names and dates as shown, and sections apart", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    renderRich({
+      ...richCells,
+      rows: [
+        ...richCells.rows,
+        [
+          richCell([{ type: "user", user_id: "U0123456789" }]),
+          richCell([{ type: "usergroup", usergroup_id: "S0123456789" }]),
+        ],
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Copy table" }));
+    });
+    expect(writeText).toHaveBeenCalledWith(
+      [
+        "Status\tNotes",
+        ":white_check_mark: Healthy\t'@here due Jan 1, 2026",
+        "First line Second line\t#general",
+        "'@Ada Lovelace\t'@platform",
+      ].join("\n"),
+    );
+  });
+
+  it("filters by a date or a channel's name", () => {
+    const container = renderRich(richCells);
+    filterBy("jan 1");
+    expect(bodyRowsText(container)).toEqual([[" Healthy", "@here due Jan 1, 2026"]]);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "#gen" } });
+    expect(bodyRowsText(container)).toEqual([["First lineSecond line", "#general"]]);
+  });
+
+  it("highlights the term where it stands, after an emoji and in a second section", () => {
+    const container = renderRich(richCells);
+    const marks = () =>
+      Array.from(container.querySelectorAll(".sbk-data-table__match"), (m) => m.textContent);
+    filterBy("healthy");
+    expect(marks()).toEqual(["Healthy"]);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "second" } });
+    expect(marks()).toEqual(["Second"]);
+  });
+
+  const single = (...elements: Json[]) => ({
+    type: "data_table",
+    rows: [[rawText("Item")], ...elements.map((element) => [richCell([element])])],
+  });
+  /** What each element shows, which is also what it counts as when a reader copies the table. */
+  const SHOWN: [string, Json, string][] = [
+    ["a link without text", { type: "link", url: "https://example.com" }, "https://example.com"],
+    ["a private channel", { type: "channel", channel_id: "C0999999999" }, "Private channel"],
+    ["an ID too short for a channel", { type: "channel", channel_id: "C012" }, "#C012"],
+    ["a color", { type: "color", value: "#1264a3" }, "#1264a3"],
+    [
+      "a canvas user mention",
+      { type: "canvas_user_mention", user_id: "U0123456789" },
+      "@Ada Lovelace",
+    ],
+    ["a private canvas", { type: "canvas", file_id: "F0123456789" }, "Private canvas"],
+    ["a deleted workflow", { type: "workflow_mention", workflow_id: "Wf012" }, "Deleted workflow"],
+    [
+      "a citation",
+      { type: "citation", url: "https://example.com", text: "example.com", index: 1 },
+      "1·example.com",
+    ],
+    ["an unknown element, which draws nothing", { type: "future", text: "hidden" }, ""],
+  ];
+  const someChannels = (block: object) =>
+    render(
+      <BlockKitProvider
+        timeZone="UTC"
+        resolvers={{
+          ...resolvers,
+          channel: (id) => (id === "C0123456789" ? "general" : undefined),
+        }}
+      >
+        <DataTable block={asDataTableBlock(block)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    ).container;
+
+  it.each(SHOWN)("copies %s as the text it shows", async (_, element, text) => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    const container = someChannels(single(element));
+    expect(bodyRowsText(container)).toEqual([[text]]);
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Copy table" }));
+    });
+    // A leading "@" gets a quote, so a spreadsheet can't read it as a formula.
+    expect(writeText).toHaveBeenCalledWith(`Item\n${text.startsWith("@") ? "'" : ""}${text}`);
+  });
+
+  it.each([
+    ["a link without text", { type: "link", url: "https://example.com" }, "example"],
+    ["a user", { type: "user", user_id: "U0123456789" }, "Ada"],
+    ["a channel", { type: "channel", channel_id: "C0123456789" }, "gen"],
+    ["a private channel", { type: "channel", channel_id: "C0999999999" }, "Private"],
+    ["@here", { type: "broadcast", range: "here" }, "her"],
+    ["a date", { type: "date", timestamp: 1767261600, format: "{date_short}" }, "Jan 1"],
+    ["a private canvas", { type: "canvas", file_id: "F0123456789" }, "canvas"],
+  ] as [string, Json, string][])("highlights the term in %s", (_, element, term) => {
+    const container = someChannels(single({ type: "text", text: "none" }, element));
+    filterBy(term);
+    expect(bodyRowsText(container)).toHaveLength(1);
+    expect(container.querySelector(".sbk-data-table__match")?.textContent).toBe(term);
+  });
+
+  it("corrects a date a server drew for another moment", () => {
+    // The server drew the page a year before the reader opens it, when the year could be left out.
+    const table = (
+      <DataTable
+        block={asDataTableBlock(
+          single({ type: "date", timestamp: 1767261600, format: "{date_short}" }),
+        )}
+        blockId="b1"
+        index={0}
+      />
+    );
+    const container = document.body.appendChild(document.createElement("div"));
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2025-12-24T12:00:00Z") });
+    try {
+      container.innerHTML = renderToString(table);
+      expect(bodyRowsText(container)).toEqual([["Jan 1"]]);
+      vi.setSystemTime(new Date("2026-12-24T12:00:00Z"));
+      render(table, { container, hydrate: true });
+      expect(bodyRowsText(container)).toEqual([["Jan 1, 2026"]]);
+    } finally {
+      vi.useRealTimers();
+      container.remove();
+    }
+  });
+
+  it("highlights an emoji found by its shortcode", () => {
+    const container = someChannels(single({ type: "emoji", name: "tada" }));
+    filterBy("tada");
+    const match = container.querySelector<HTMLElement>(".sbk-data-table__match");
+    expect(within(match!).getByRole("img", { name: "tada emoji" })).toBeTruthy();
+  });
+
+  it("counts an emoji as one character and a section break as one in a column's weight", () => {
+    // Slack's own columns are 22fr and 21fr wide here: "First line", a break and "Second line", and
+    // "@here due Jan 1, 2026". A shortcode would make the first 26 (extra/fidelity/data-table/rich-cells).
+    const row = renderRich(richCells).querySelector<HTMLElement>(".sbk-data-table__row");
+    expect(row?.style.gridTemplateColumns).toBe("minmax(120px, 22fr) minmax(120px, 21fr)");
   });
 });
 
@@ -755,6 +1041,64 @@ describe("<DataTable> column widths", () => {
     );
   });
 
+  // extra/fidelity/data-table/typed-emoji-selector
+  it("counts an emoji followed by U+FE0F as one character", () => {
+    const text = "Rich \u00a9 \u2764 \u26a0 then \u00a9\ufe0f \u2764\ufe0f \u26a0\ufe0f \u2705";
+    expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 23fr)");
+  });
+
+  // extra/fidelity/data-table/emoji-column-widths, but for the accent, which is inferred
+  it.each([
+    ["a joined emoji", "\u{1f469}\u200d\u{1f4bb}"],
+    ["a flag", "\u{1f1f3}\u{1f1f1}"],
+    ["a skin tone", "\u{1f44d}\u{1f3fd}"],
+    ["an accent typed as its own character", "e\u0301"],
+  ])("counts %s as one character", (_, character) => {
+    const text = `Ten chars ${character}`;
+    expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 11fr)");
+  });
+
+  it("counts a cell once, however often the table draws, and only up to 40 characters", () => {
+    const segment = Intl.Segmenter.prototype.segment;
+    let texts = 0;
+    let characters = 0;
+    const spy = vi.spyOn(Intl.Segmenter.prototype, "segment").mockImplementation(function (
+      this: Intl.Segmenter,
+      text,
+    ) {
+      texts += 1;
+      const segments = segment.call(this, text);
+      const counted = function* () {
+        for (const character of segments) {
+          characters += 1;
+          yield character;
+        }
+      };
+      return { [Symbol.iterator]: counted } as unknown as Intl.Segments;
+    });
+    try {
+      const rows = [[rawText("Text")], [rawText("\u2705".repeat(500))], [rawText("\u2705 a")]];
+      const { container } = render(
+        <DataTable block={asDataTableBlock({ type: "data_table", rows })} blockId="b1" index={0} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "a" } });
+      expect(container.querySelector<HTMLElement>('[role="row"]')?.style.gridTemplateColumns).toBe(
+        "minmax(120px, 40fr)",
+      );
+      expect(texts).toBeLessThanOrEqual(2);
+      expect(characters).toBeLessThanOrEqual(43);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // extra/fidelity/data-table/typed-emoji
+  it("counts a header that is longer than its cells", () => {
+    const rows = [[rawText("Service \u{1f680}")], [rawText("Billing")]];
+    expect(columnTemplates(rows)[0]).toBe("minmax(120px, 9fr)");
+  });
+
   it("counts a rich text cell by the text it shows, not its markup", () => {
     const rich: Json = {
       type: "rich_text",
@@ -770,6 +1114,28 @@ describe("<DataTable> column widths", () => {
       ],
     };
     expect(columnTemplates([[rawText("Notes")], [rich]])[0]).toBe("minmax(120px, 15fr)");
+  });
+
+  it.each([
+    ["a header", 0],
+    ["a cell", 1],
+  ])("counts an emoji element in %s as one character", (_, richRow) => {
+    const rich: Json = {
+      type: "rich_text",
+      elements: [
+        {
+          type: "rich_text_section",
+          elements: [
+            { type: "emoji", name: "tada" },
+            { type: "text", text: " Launched it " },
+            { type: "emoji", name: "tada" },
+          ],
+        },
+      ],
+    };
+    const rows = [[rawText("Text")], [rawText("Text")]];
+    rows[richRow] = [rich];
+    expect(columnTemplates(rows)[0]).toBe("minmax(120px, 15fr)");
   });
 
   it("keeps the weights while a filter hides the rows that set them", () => {

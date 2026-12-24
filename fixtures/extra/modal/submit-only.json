@@ -1,0 +1,20 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "This view only has a submit button."
+      }
+    }
+  ]
+}

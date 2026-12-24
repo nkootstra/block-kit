@@ -1,6 +1,7 @@
-import { formatSlackDate, type InlineNode, type MrkdwnNode, parse } from "./parser";
+import { type InlineNode, type MrkdwnNode, parse } from "./parser";
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "./context";
+import { DateText } from "./DateText";
 import { Emoji } from "./emoji";
 import { drawTypedEmoji, isOwnUrl } from "./emoji/EmojiText";
 import { LockFilledIcon } from "./icons";
@@ -123,22 +124,16 @@ function renderNode(
     }
     case "broadcast":
       return <span className="sbk-mention--broadcast">{`@${node.range}`}</span>;
-    case "date": {
-      // A date that can't be shown formats as "".
-      const text = formatSlackDate(node.timestamp, node.format, { timeZone }) || node.fallback;
-      return node.url ? (
-        <Link
-          className="sbk-link sbk-link--date"
-          href={node.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {text}
-        </Link>
-      ) : (
-        <span className="sbk-mrkdwn__date">{text}</span>
+    case "date":
+      return (
+        <DateText
+          timestamp={node.timestamp}
+          format={node.format}
+          fallback={node.fallback}
+          url={node.url}
+          timeZone={timeZone}
+        />
       );
-    }
     case "emoji":
       return <Emoji name={node.name} skinTone={node.skinTone} size={emojiSize} />;
   }
@@ -149,15 +144,35 @@ function renderNode(
  * isn't a channel Slack could look up, so it shows the raw `#id` as text in a span of its own,
  * and only a real-looking id gets the locked pill (extra/fidelity/mrkdwn-channel/mixed).
  */
-export function UnresolvedChannel({ id }: { id: string }) {
-  return id.length >= 9 ? <PrivateChannel /> : <span className="sbk-mention--raw">{`#${id}`}</span>;
+export function UnresolvedChannel({
+  id,
+  label = unresolvedChannelText(id),
+}: {
+  id: string;
+  /** The same text, partly highlighted. */
+  label?: ReactNode;
+}) {
+  return looksLikeChannel(id) ? (
+    <PrivateChannel label={label} />
+  ) : (
+    <span className="sbk-mention--raw">{label}</span>
+  );
 }
+
+const looksLikeChannel = (id: string) => id.length >= 9;
+
+/** What {@link UnresolvedChannel} shows. */
+export function unresolvedChannelText(id: string): string {
+  return looksLikeChannel(id) ? PRIVATE_CHANNEL : `#${id}`;
+}
+
+const PRIVATE_CHANNEL = "Private channel";
 
 /**
  * A channel mention no resolver names: Slack's `c-missing_channel--private` pill, with a hover card
  * saying why its name isn't shown (extra/fidelity/rich-text-channel/mixed@hover-mention-1).
  */
-export function PrivateChannel() {
+export function PrivateChannel({ label = PRIVATE_CHANNEL }: { label?: ReactNode }) {
   return (
     <HoverCard
       className="sbk-hover-card--channel"
@@ -165,7 +180,7 @@ export function PrivateChannel() {
     >
       <span className="sbk-mention--private">
         <LockFilledIcon className="sbk-mention__lock-icon" focusable="false" />
-        Private channel
+        {label}
       </span>
     </HoverCard>
   );
