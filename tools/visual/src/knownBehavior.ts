@@ -116,7 +116,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       'Our test directory has nobody named "slackbot", so there is nothing to highlight or pick.',
-    in: PEOPLE,
+    // The recordings that type it.
+    in: /(users|conversations)_select\/.*@(pick|submit|dialog-)|conversations-select@dialog-find-user|@pick-confirm-(users|conversations)|optional-inputs@submit/,
     line: /activeOption: Slack "<member>", ours null$|option-1\.(disabled: Slack missing, ours "true"|selected: Slack missing, ours "false")$|(\(key Enter\)|\(click submit-1\)): (layers: |field-\d\.(expanded|value): ).*|(field-1\.value|focus\.\w+|field-\d\.value): Slack ("1 selected"|null|"combobox"|"Select users"), ours /,
   },
   {
