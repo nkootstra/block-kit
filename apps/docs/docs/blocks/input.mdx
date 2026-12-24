@@ -104,7 +104,7 @@ reaches `state` once the user sets one (see [State](#state-in-a-modal-or-home-ta
     optional: {
       type: "boolean",
       description:
-        "Lets the modal submit with this field empty. Not shown on a message-surface preview, only in a modal or Home tab form.",
+        "Lets the modal submit with this field empty. Without it, a screen reader announces the field as required, except a multi-select, `rich_text_input` or `file_input`, as in Slack. Not shown on a message-surface preview, only in a modal or Home tab form.",
       default: "false",
     },
     dispatch_action: {

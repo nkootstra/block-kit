@@ -6,7 +6,7 @@ import { asString } from "../payloadValues";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
-import { useInputLabelId, useInvalidProps } from "./inputBlockContext";
+import { useInputLabelId, useInvalidProps, useRequiredProps } from "./inputBlockContext";
 
 export interface TextInputElement extends Json {
   type: "plain_text_input" | "email_text_input" | "url_text_input" | "number_input";
@@ -64,6 +64,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   // Slack counts only once the text has been edited: an untouched initial_value shows no count.
   const [edited, setEdited] = useState(false);
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const focusRef = useFocusOnLoad<HTMLInputElement & HTMLTextAreaElement>(
     element as { focus_on_load?: boolean },
   );
@@ -171,6 +172,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     ref: focusRef,
     // In an input block Slack labels the field by the block's label.
     ...(labelId ? { "aria-labelledby": labelId } : { "aria-label": element.action_id }),
+    ...required,
     ...invalid,
     ...(outOfBounds ? { "aria-invalid": true as const } : {}),
     ...(remaining !== undefined
