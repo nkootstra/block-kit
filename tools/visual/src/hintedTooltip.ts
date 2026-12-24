@@ -23,11 +23,14 @@ export interface TooltipRule {
  * - It stands where that puts it, on the whole pixel a snapshot records.
  *
  * Anything else stays frozen: a tooltip the window's edge pushed aside, a menu, a list as wide as
- * its field, a card lined up with the left of its link.
+ * its field, a card lined up with the left of its link. An edge that pushed it by half a pixel or
+ * less leaves it where the rule would, so with `room`, the window's edges as the meta records them
+ * from December 2026, a tooltip within 10px of one stays frozen too.
  */
-export function tooltipRule([anchorRef, sizes]: readonly [
+export function tooltipRule([anchorRef, sizes, room]: readonly [
   anchorRef: string | undefined,
   sizes: Release[],
+  room?: { left: number; right: number },
 ]): TooltipRule | null {
   const root = document.getElementById("sbk-reference");
   const layers = document.querySelectorAll<HTMLElement>('[data-sbk-layer="popover"]');
@@ -79,6 +82,8 @@ export function tooltipRule([anchorRef, sizes]: readonly [
   });
   if (!byText) return null;
 
+  const { x } = root.getBoundingClientRect();
+  if (room && (box.x - x - room.left < 10 || room.right - (box.right - x) < 10)) return null;
   const control = anchor.getBoundingClientRect();
   const exact = centered ? control.x + (control.width - box.width) / 2 : control.right - box.width;
   // Half a pixel of rounding, and the 1/64px.

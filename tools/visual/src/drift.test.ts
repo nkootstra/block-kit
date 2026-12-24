@@ -68,6 +68,14 @@ describe("compareCapture", () => {
     expect(report.payloadChanged).toEqual([]);
   });
 
+  it("counts a capture that also records exact widths and the window's edges as unchanged", () => {
+    const newer = snapshot(payload)
+      .replace("<span>", '<span data-sbk-width="28.0078125">')
+      .replace('"height":40', '"height":40,"room":{"left":-300,"right":900}');
+    const report = run({ "demo/section": newer });
+    expect(report.unchanged).toEqual(["demo/section"]);
+  });
+
   it("reports a changed style as drift, naming the property", () => {
     const report = run({ "demo/section": snapshot(payload, "padding:6px") });
     expect(report.unchanged).toEqual([]);
