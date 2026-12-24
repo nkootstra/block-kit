@@ -31,7 +31,8 @@
   flex-wrap: wrap;
 }
 
-/* An item takes its share of what the smallest widths leave free in its line: 1, 2 or 3 parts. */
+/* An item takes its share of what the smallest widths leave free in its line: 1, 2 or 3 parts
+   (extra/fidelity/layout/item-widths). */
 .sbk-layout__item {
   box-sizing: border-box;
   display: flex;

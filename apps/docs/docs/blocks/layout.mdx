@@ -111,7 +111,8 @@ Each item:
     },
     width: {
       type: '"narrow" | "standard" | "wide"',
-      description: "The item's share of the space left over in its row: 1, 2 or 3 parts.",
+      description:
+        "How wide the item is: at least 100, 160 or 200px, plus 1, 2 or 3 parts of the space left over in its line.",
       default: '"standard"',
     },
     horizontal_alignment: {
@@ -127,7 +128,8 @@ isn't drawn.
 
 :::note
 Each width has a smallest size. Where a row can't fit its items, as in a narrow message, they move to
-the next line in the same order. An item with a large image takes a line of its own.
+the next line in the same order. An item with a large image takes a line of its own. As in Slack, a row
+that takes more than one line drops the `horizontal_alignment` of all its items.
 :::
 
 ## Interactivity

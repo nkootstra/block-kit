@@ -1,4 +1,3 @@
-import { layoutBlocks } from "../blocks/layoutItems";
 import { click, textOf as shownText } from "./dom";
 
 /** A block or element in a payload: any JSON object. */
@@ -56,6 +55,17 @@ function objects(value: unknown): Json[] {
 
 function textOf(value: unknown): string | undefined {
   return typeof value === "object" && value !== null ? str((value as Json).text) : undefined;
+}
+
+/**
+ * The blocks a `layout` block holds, across its rows, as blocks/layoutItems.ts numbers them. This
+ * entry can't import the renderer's modules.
+ */
+function layoutBlocks(block: Json): Json[] {
+  if (block.type !== "layout") return [];
+  return objects(block.rows)
+    .flatMap((row) => objects(row.items))
+    .flatMap((item) => objects([item.block]));
 }
 
 /**

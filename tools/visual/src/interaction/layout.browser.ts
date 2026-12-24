@@ -615,6 +615,53 @@ inEachEngine((_engine, harness) => {
 
   // extra/modal/actions-blocks: Slack gives each element of a modal's actions block half the row,
   // also one on its own, and its small field.
+  // extra/fidelity/layout/item-alignment: once a row's items take more than one line, Slack aligns
+  // none of them.
+  describe("a layout's rows", () => {
+    const button = (label: string) => ({
+      type: "actions",
+      elements: [{ type: "button", action_id: label, text: { type: "plain_text", text: label } }],
+    });
+    const aligned = {
+      type: "layout",
+      label: "Buttons",
+      rows: [
+        {
+          items: ["One", "Two"].map((label) => ({
+            horizontal_alignment: "end",
+            block: button(label),
+          })),
+        },
+      ],
+    };
+    /** Each item's room before and after its button, in whole pixels, and its line. */
+    const items = (page: Page) =>
+      page.locator(".sbk-layout__item").evaluateAll((cells) =>
+        cells.map((cell) => {
+          const box = cell.getBoundingClientRect();
+          const inner = cell.querySelector("button")!.getBoundingClientRect();
+          return { atEnd: inner.left - box.left > box.right - inner.right, top: box.top };
+        }),
+      );
+
+    it("drops the alignment of a row while it takes more than one line", async () => {
+      const page = await harness.open({ blocks: [aligned] });
+      const wide = await items(page);
+      expect(wide.map((item) => item.atEnd)).toEqual([true, true]);
+      expect(wide[0]!.top).toBe(wide[1]!.top);
+
+      await page.setViewportSize({ width: 300, height: 700 });
+      await page.waitForFunction(() => !document.querySelector(".sbk-layout__item--align-end"));
+      const narrow = await items(page);
+      expect(narrow.map((item) => item.atEnd)).toEqual([false, false]);
+      expect(narrow[0]!.top).toBeLessThan(narrow[1]!.top);
+
+      await page.setViewportSize({ width: 800, height: 700 });
+      await page.waitForFunction(() => document.querySelector(".sbk-layout__item--align-end"));
+      expect((await items(page)).map((item) => item.atEnd)).toEqual([true, true]);
+    });
+  });
+
   describe("a modal's actions blocks", () => {
     it("are two columns of 224px, 16px apart", async () => {
       const view = (await fixture("extra/modal/actions-blocks")) as Mount["view"];
