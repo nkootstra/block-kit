@@ -260,7 +260,12 @@ function renderInlineNode(node: PhrasingContent, depth: number): ReactNode {
     case "delete":
       return <s>{renderInline(node.children, depth + 1)}</s>;
     case "inlineCode":
-      return <code className="sbk-mrkdwn__code">{(node as InlineCode).value}</code>;
+      // The code keeps every space, so a line break has to become one.
+      return (
+        <code className="sbk-mrkdwn__code">
+          {(node as InlineCode).value.replace(/\r?\n/g, " ")}
+        </code>
+      );
     case "link": {
       const link = node as Link;
       return (
