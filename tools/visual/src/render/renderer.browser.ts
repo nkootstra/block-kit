@@ -140,25 +140,37 @@ describe("renderer", () => {
   });
 
   // On a busy machine two frames could pass before React ran a component's effects, and a font that
-  // one of them loads wasn't there yet to be checked.
-  it("waits for the effects of what it draws, however late React gets to its work", async () => {
-    const library = await stubLibrary(
-      `useEffect(() => {
-        const font = new FontFace("Late", "url(data:,)");
-        document.fonts.add(font);
-        font.load().catch(() => {});
+  // one of them loads wasn't there yet to be checked. What such an effect changes in turn can still
+  // come later.
+  it("runs the effects of the first draw before it checks the fonts", async () => {
+    const failFont = (name: string) => `{
+      const font = new FontFace(${JSON.stringify(name)}, "url(data:,)");
+      document.fonts.add(font);
+      font.load().catch(() => {});
+    }`;
+    // React plans its work with `setImmediate` when there is one as it loads. This one is late, and
+    // leaves a font behind, so the test also fails when React plans its work some other way.
+    const watch = watchPages(`window.setImmediate = (work) => {
+      if (!window.planned) ${failFont("planned late")}
+      window.planned = true;
+      return setTimeout(work, 300);
+    };`);
+    // The state it sets is what React has to plan: the first draw itself may not need it.
+    const library = await stubLibrary(`
+      const [, setDrawn] = useState(false);
+      useEffect(() => {
+        ${failFont("from an effect")}
+        setDrawn(true);
       }, []);
-      return h("p", null, "drawn");`,
-      // What React schedules its work with, when it's there.
-      `window.setImmediate = (work) => setTimeout(work, 300);`,
-    );
-    const stub = await createRenderer(library);
+      return h("p", null, "drawn");`);
+    const stub = await createRenderer(library).finally(watch.stop);
     try {
       const error = await stub.render(JSON.stringify([{ type: "any" }]), "light").then(
-        () => undefined,
+        () => "",
         (err: Error) => err.message,
       );
-      expect(error).toBe("Fonts failed to load: Late");
+      expect(error).toContain("from an effect");
+      expect(error).toContain("planned late");
     } finally {
       await stub.close();
     }

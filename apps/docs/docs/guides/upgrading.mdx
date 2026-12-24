@@ -194,8 +194,9 @@ If you changed an `action_id` between updates and relied on the text staying, ke
 With several messages under one provider, or a `<Modal>` beside a message, the `state` your handlers
 get used to hold the values of all of them, and one could overwrite another's. It now holds those of
 the message or view the action came from, as in Slack. `onStateChange`, and `useBlockKit().state`
-outside a message or view, still cover everything under the provider. A component inside one gets
-that surface's state.
+outside a message or view, still cover every message and view you render under the provider. A
+component inside one gets that surface's state. A modal opened through `views` calls `onStateChange`
+with its own values only, as before.
 
 A block without a `block_id` inside another block or an attachment also gets another generated ID:
 the second child of the first block is `block-0-1`, no longer `block-1`, which was the second block's

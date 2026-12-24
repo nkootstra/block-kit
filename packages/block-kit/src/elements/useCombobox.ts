@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
+import { isShortcut } from "./isShortcut";
 
 /**
  * The typeable trigger Slack's select and time pickers share (`c-select_input`): a text input with
@@ -156,7 +157,7 @@ export function useCombobox({
 
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
-    if (isComposing(e)) return;
+    if (isComposing(e) || (open && isShortcut(e))) return;
     if (e.key === "Tab") {
       const highlighted = nav.active >= 0 && nav.active < count;
       const untouched = typedHighlight && typed && query.trim() === "";

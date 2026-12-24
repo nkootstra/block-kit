@@ -267,8 +267,11 @@ inEachEngine((_engine, harness) => {
         ["stroke 1.7 round", "stroke 1.52 round"],
       ],
       "message bubble": [[2.19, 2.21, 17.55, 17.57], ["stroke 1.48 butt"]],
-      // Slack's house is 17 by 17 units, its window 3 by 3.
-      house: [[1.52, 1.5, 18.48, 18.5], ["fill"]],
+      // With its roof line's width, 17 by 17 units like Slack's. The window is 3 by 3.
+      house: [
+        [2.25, 2, 17.75, 18.5],
+        ["stroke 1.5 round", "fill"],
+      ],
     };
     // Where each drawing shows: the spot, the drawing, its size in CSS pixels and the color the
     // consumer gives it in the light theme. An icon that resizes, rescales its 20-unit box, takes
@@ -1799,6 +1802,15 @@ inEachEngine((_engine, harness) => {
         [
           [
             0,
+            "stroke",
+            [
+              [1.55, 7.25, 1.45, 7.25],
+              [18.45, 7.25, 18.55, 7.25],
+              [10, 1.55, 10, 1.4],
+            ],
+          ],
+          [
+            1,
             "fill",
             [
               [10.95, 11.5, 11.05, 11.5],

@@ -428,7 +428,10 @@ export interface BlockKitProviderProps {
    * load URL would. Without it, external selects accept a typed value on Enter instead.
    */
   onOptions?: (payload: BlockSuggestionPayload) => OptionsResponse | Promise<OptionsResponse>;
-  /** Called whenever an input value changes, with the full `state.values`. */
+  /**
+   * Called whenever an input value changes, with the values of every message and view rendered under
+   * the provider. A modal opened through `views` calls it with its own values only.
+   */
   onStateChange?: (state: StateValues) => void;
   resolvers?: Resolvers;
   /**

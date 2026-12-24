@@ -8,6 +8,7 @@ import type { BlockProps, Json } from "../types";
 import { DataTableBodyCell } from "./DataTableBodyCell";
 import { DataTableColumnHeader, type SortDirection } from "./DataTableColumnHeader";
 import { cellMatch, rowMatches } from "./dataTableFilter";
+import { isShortcut } from "../elements/isShortcut";
 
 interface DataTableBlock extends Json {
   type: "data_table";
@@ -39,6 +40,7 @@ const PAGER_KEYS: Record<string, (from: number, count: number) => number> = {
 };
 
 function onPagerKeyDown(e: KeyboardEvent<HTMLElement>) {
+  if (isShortcut(e)) return;
   const move = own(PAGER_KEYS, e.key);
   if (!move) return;
   // The frame scrolls sideways with the same keys.

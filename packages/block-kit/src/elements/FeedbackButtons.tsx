@@ -5,6 +5,7 @@ import { ThumbsDownFilledIcon, ThumbsDownIcon, ThumbsUpFilledIcon, ThumbsUpIcon 
 import { Tooltip } from "../Tooltip";
 import type { ElementProps } from "../types";
 import { asObject, asString } from "../payloadValues";
+import { isShortcut } from "./isShortcut";
 
 type Kind = "positive" | "negative";
 
@@ -39,6 +40,7 @@ export function FeedbackButtons({ element, blockId }: ElementProps<FeedbackButto
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    if (isShortcut(e)) return;
     e.preventDefault();
     const next: Kind =
       picked === "positive" || (!picked && e.currentTarget === refs.positive.current)
