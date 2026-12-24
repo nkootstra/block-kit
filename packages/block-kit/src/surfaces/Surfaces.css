@@ -245,6 +245,20 @@
   box-shadow: inset 0 -2px 0 0 rgb(74, 21, 75);
 }
 
+/* Forced-colors mode drops the shadow that underlines the open tab; a border draws it there. */
+@media (forced-colors: active) {
+  .sbk-home__tab {
+    position: relative;
+  }
+
+  .sbk-home__tab::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-bottom: 2px solid;
+  }
+}
+
 /* The Home tab uses Slack's "medium" buttons: 36px tall, at least 80px wide, 15px text, rounder
    corners. */
 .sbk-home .sbk-button {

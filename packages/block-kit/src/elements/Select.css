@@ -766,6 +766,15 @@
   color: var(--sbk-menu-selected-text);
 }
 
+/* Forced-colors mode repaints both colors; an outline inside the row shows the highlight there. The
+   chosen option has its check. */
+@media (forced-colors: active) {
+  .sbk-select__option[data-active] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
 /* `c-select_options_list__option_shortcut`: 16px after the label, holding a 20px key that sits on
    the bottom of the row's 23.2px line box. */
 .sbk-select__shortcut {
@@ -803,6 +812,13 @@
    `c-select_options_list__selected`). */
 .sbk-select__option[data-active]:not([data-typed]) .sbk-select__check {
   color: inherit;
+}
+
+/* Forced colors leave an svg its own color, which may not show on the system's background. */
+@media (forced-colors: active) {
+  .sbk-select__option .sbk-select__check {
+    color: CanvasText;
+  }
 }
 
 /* In an input block, Slack's multi-select and typed-into single select lists are 22px wider than the field (the Popover starts it

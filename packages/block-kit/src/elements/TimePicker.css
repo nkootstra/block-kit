@@ -172,6 +172,31 @@
   background: var(--sbk-menu-highlight-bg);
 }
 
+/* Forced-colors mode repaints both colors: an outline inside the row shows the highlight, and a
+   check in its padding the chosen time. */
+@media (forced-colors: active) {
+  .sbk-timepicker__option[data-active] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+
+  .sbk-timepicker__option--selected {
+    position: relative;
+  }
+
+  .sbk-timepicker__option--selected::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 4px;
+    height: 9px;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-60%) rotate(45deg);
+  }
+}
+
 .sbk-timepicker__hint {
   margin-top: 4px;
   font-size: 12px;

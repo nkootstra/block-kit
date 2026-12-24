@@ -148,3 +148,9 @@ a.sbk-hover-actions__button {
   background: none;
   cursor: default;
 }
+
+@media (forced-colors: active) {
+  .sbk-overflow__option.sbk-hover-actions__item--disabled {
+    outline: none;
+  }
+}
