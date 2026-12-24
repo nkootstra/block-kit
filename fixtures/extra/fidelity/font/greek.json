@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Η έκδοση είναι έτοιμη"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Όλοι οι έλεγχοι πέρασαν\n*Ξεσκεπάζω την ψυχοφθόρα βδελυγμία*\n_Έκδοση 5 → σήμερα στις 10:00, Slack_\n*_Όλοι οι έλεγχοι πέρασαν_*\nΑΐδιο, προϋπόθεση; Ώρα · Ύψος · Ήλιος"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Όλοι οι έλεγχοι πέρασαν *Ξεσκεπάζω την ψυχοφθόρα βδελυγμία* _Έκδοση 5 → σήμερα στις 10:00, Slack_"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_font",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_font_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Έγκριση"
+          },
+          "value": "cov_font_1"
+        }
+      ]
+    }
+  ]
+}

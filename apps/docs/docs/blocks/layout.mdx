@@ -133,7 +133,9 @@ An unknown `width`, `grid_lines` or `horizontal_alignment` counts as left out. A
 isn't drawn.
 
 A `section` or a `divider` takes the whole width of its item, also when it's aligned: only the
-section's text moves. An aligned block of another type, such as `context` or `actions`, is as wide as its content.
+section's text moves. An aligned `context` or `actions` block is as wide as its content. The other
+blocks, such as `input`, `table`, `container` and `alert`, are drawn that way too, but we haven't
+recorded how Slack draws those.
 
 :::note
 Each width has a smallest size. Where a row can't fit its items, as in a narrow message, they move to

@@ -72,7 +72,7 @@ links, mentions, emoji, and dates.
     rich_text_list: {
       type: '{ type: "rich_text_list"; style: "bullet" | "ordered"; indent?: number; border?: number; elements: RichTextSection[] }',
       description:
-        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists and rich_text_quote elements right after it join, as Slack does; a list with a border and one without don't continue each other.",
+        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists right after it and the rich_text_quote elements right before and after it join, as Slack does; a list with a border and one without don't continue each other.",
     },
     rich_text_quote: {
       type: '{ type: "rich_text_quote"; elements: RichTextElement[] }',

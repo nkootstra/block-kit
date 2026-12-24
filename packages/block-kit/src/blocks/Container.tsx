@@ -83,7 +83,7 @@ export function Container({ block }: BlockProps) {
   const body = (
     <div className="sbk-container__body">
       <InContainerContext.Provider value={true}>
-        <NestedContext.Provider value={true}>
+        <NestedContext.Provider value="container">
           {children.map((child, i) => (
             <Block key={asString(child.block_id) ?? i} block={child} index={i} />
           ))}
