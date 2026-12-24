@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "type": "3"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "key": "Tab"
+    }
+  ]
+}

@@ -194,6 +194,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const minQueryLength = element.min_query_length ?? DEFAULT_MIN_QUERY_LENGTH;
   const [remoteGroups, setRemoteGroups] = useState<OptionGroupView[] | undefined>();
   const [loading, setLoading] = useState(false);
+  // The query `remoteGroups` answers. Until the next answer the list shows the rows of the last one,
+  // which a key doesn't pick from.
+  const [answered, setAnswered] = useState<string | undefined>();
+  const outdated = remote && (loading || answered !== query);
 
   useEffect(() => {
     if (!open || !remote || !loadOptions) return;
@@ -212,7 +216,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         } catch {
           if (!cancelled) setRemoteGroups([]);
         } finally {
-          if (!cancelled) setLoading(false);
+          if (!cancelled) {
+            setAnswered(query);
+            setLoading(false);
+          }
         }
       },
       query ? SUGGESTION_DEBOUNCE_MS : 0,
@@ -340,6 +347,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
+  const full = !!element.max_selected_items && items.length >= element.max_selected_items;
+
   async function selectItem(item: Item) {
     if (element.confirm) {
       // The list makes way for the dialog (extra/actions/select-confirm@pick-asks).
@@ -349,7 +358,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     if (!(await ask())) return;
     if (multi) {
       if (items.some((i) => i.id === item.id)) return;
-      if (element.max_selected_items && items.length >= element.max_selected_items) return;
+      if (full) return;
       await commit([...items, item]);
       setQuery("");
     } else {
@@ -482,7 +491,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     onChoose: async (i) => {
       const option = flatOptions[i];
       // Enter on an option the field already has leaves it picked, and the list open.
-      if (!option || (fieldTyped && isSelected(option))) return;
+      if (!option || outdated || (fieldTyped && isSelected(option))) return;
       await selectItem(optionToItem(option));
       // After Enter picks an option, Slack's multi-select list closes and its field keeps the
       // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
@@ -506,6 +515,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
     keepQuery: typeable,
     keepQueryOnEscape: fieldTyped,
+    // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
+    // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
+    // `@pointed-tab`), as in the selection dialog. Unlike there, it picks the gray first row of a
+    // clicked list too (`@clicked-tab`). A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
+    // item past that limit there, without sending an action (24 December 2026).
+    tabPicks: (i) =>
+      fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
     typedHighlight: true,
     chosenAsPlaceholder: !typeable,
   });
@@ -833,22 +849,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div
           className="sbk-select__control"
-          onPointerDown={() => {
-            pressed.current = true;
-          }}
-          onPointerCancel={() => {
-            // A touch that turned into a scroll presses nothing.
-            pressed.current = false;
-          }}
-          onClick={() => {
-            // A press on the field while it has the focus gives it none.
-            pressed.current = false;
-          }}
           onMouseDown={(e) => {
-            if ((e.target as Element).closest(".sbk-select__chip-remove, .sbk-select__input"))
+            const at = e.target as Element;
+            const input = combo.inputRef.current;
+            if (!input || at.closest(".sbk-select__chip-remove")) return;
+            if (at === input) {
+              // The browser gives it the focus next, unless it has that already. A touch that turns
+              // into a scroll sends no `mousedown`.
+              pressed.current = !input.matches(":focus");
               return;
+            }
             e.preventDefault();
-            combo.inputRef.current?.focus();
+            pressed.current = true;
+            input.focus();
             pressed.current = false;
             combo.openAsClicked();
           }}
@@ -874,6 +887,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                     return;
                   if (byPress) combo.openAsClicked();
                   else combo.openUnhighlighted();
+                }}
+                // What Escape left in the field goes once the focus does
+                // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
+                onBlur={(e) => {
+                  // Switching to another window leaves the field the document's active element.
+                  const input = e.currentTarget;
+                  if (!open && input.ownerDocument.activeElement !== input) setQuery("");
                 }}
               />
               {/* Slack draws the placeholder as text laid over the empty field, not the input's own. */}
