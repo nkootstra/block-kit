@@ -101,6 +101,12 @@
   padding: 0 20px;
 }
 
+/* A card with only details ends 4px lower: Slack still draws the empty output after them, and the
+   line runs on beside it (extra/fidelity/task-card/icon-hide-title@details). */
+.sbk-task-card__details:last-child {
+  padding-bottom: 4px;
+}
+
 .sbk-task-card__details::before {
   content: "";
   position: absolute;
@@ -116,15 +122,22 @@
 
 /* A task's rich text, in a plan too, has a direction of its own but stays at the page's side, as
    Slack's does (left). */
-.sbk-task-rich-text {
+.sbk-rich-text.sbk-task-rich-text {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
   text-align: -webkit-match-parent;
   text-align: match-parent;
 }
 
-/* Slack underlines the links inside a task's rich text. */
-.sbk-task-card__details .sbk-rtmini__link,
-.sbk-task-card__output .sbk-rtmini__link {
-  text-decoration: underline;
+/* A code block takes the task's text color too (extra/fidelity/plan/rich-details@details). */
+.sbk-task-rich-text .sbk-rich-text__pre {
+  color: inherit;
+}
+
+/* Slack centers the 22px emoji on a task's 19.5px line, without making the line taller. */
+.sbk-task-rich-text .sbk-emoji:not(.sbk-rich-text__jumbo-emoji .sbk-emoji) {
+  margin-block: -1.25px;
 }
 
 .sbk-task-card__step {

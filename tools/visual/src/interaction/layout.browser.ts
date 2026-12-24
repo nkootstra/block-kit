@@ -681,6 +681,30 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/fidelity/task-card/icon-hide-title@details: the card after an open one starts 4px lower.
+  it("keeps 4px, crossed by its line, under the details an open task card ends with", async () => {
+    const details = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Found it" }] }],
+    };
+    const page = await harness.open({
+      blocks: [{ type: "task_card", task_id: "t", title: "Search", status: "complete", details }],
+    });
+    await page.click(".sbk-task-card__pill");
+    await settle(page);
+    const { card, text, line } = await page.evaluate(() => {
+      const box = document.querySelector(".sbk-task-card__details")!;
+      return {
+        card: document.querySelector(".sbk-task-card")!.getBoundingClientRect().bottom,
+        text: box.firstElementChild!.getBoundingClientRect().bottom,
+        line:
+          box.getBoundingClientRect().top + parseFloat(getComputedStyle(box, "::before").height),
+      };
+    });
+    expect(card - text).toBeCloseTo(4, 1);
+    expect(card - line).toBeCloseTo(0, 1);
+  });
+
   // No reference shows a right-to-left page: the distances are Slack's left-to-right ones, mirrored.
   // Only `dir` is set, as a page can be right-to-left without its language saying so.
   describe("on a right-to-left page", () => {

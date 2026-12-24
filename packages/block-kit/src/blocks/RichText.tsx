@@ -1,4 +1,4 @@
-import { asArray, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
+import { asArray, asObject, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import type {
   RichTextBlock,
@@ -9,15 +9,16 @@ import type {
   RichTextSection,
 } from "@slack/types";
 import { DateText } from "../DateText";
+import { formatSlackDate } from "../parser";
 import { Fragment, type HTMLAttributes, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
 import { skinToneOf } from "../emoji/lookup";
 import { HoverCard, LinkHoverCard } from "../HoverCard";
 import { Link, MentionLink } from "../Link";
-import { UnresolvedChannel } from "../Mrkdwn";
+import { UnresolvedChannel, unresolvedChannelText } from "../Mrkdwn";
 import type { BlockProps } from "../types";
-import { PrivateUser, UnavailableUsergroup, UserMention } from "../UserMention";
+import { LabeledUserMention, PrivateUser, UnavailableUsergroup } from "../UserMention";
 import {
   CopyIcon,
   EyeClosedIcon,
@@ -91,7 +92,9 @@ type Resolvers = ReturnType<typeof useBlockKitConfig>["resolvers"];
 
 export interface RenderCtx {
   resolvers: Resolvers;
-  timeZone: string | undefined;
+  timeZone?: string | undefined;
+  /** Highlights part of the text an element shows, which starts `from` characters into it. */
+  mark?: (text: string, from: number) => ReactNode;
 }
 
 export function RichText({ block }: BlockProps<RichTextBlock>) {
@@ -102,6 +105,37 @@ export function RichText({ block }: BlockProps<RichTextBlock>) {
       {renderTopLevel(asArray(block.elements) as RichTextBlockElement[], ctx)}
     </div>
   );
+}
+
+/**
+ * A task's details or output, in a plan or a task card: a rich text block in the task's own text
+ * size and color, with a direction of its own, as in Slack.
+ */
+export function TaskRichText({ value }: { value: unknown }) {
+  const { resolvers, timeZone } = useBlockKitConfig();
+  const elements = asObject<RichTextBlock>(value)?.elements;
+  return (
+    <div className="sbk-rich-text sbk-task-rich-text" dir="auto">
+      {renderTopLevel(objectsIn<RichTextBlockElement>(elements).map(knownPart), {
+        resolvers,
+        timeZone,
+      })}
+    </div>
+  );
+}
+
+const PART_TYPES = new Set<unknown>([
+  "rich_text_section",
+  "rich_text_list",
+  "rich_text_quote",
+  "rich_text_preformatted",
+]);
+
+/** A part of a task's text without a type we know is drawn as a section, so its text isn't lost. */
+function knownPart(part: RichTextBlockElement): RichTextBlockElement {
+  return PART_TYPES.has(part.type)
+    ? part
+    : { type: "rich_text_section", elements: part.elements as RichTextElement[] };
 }
 
 function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): ReactNode[] {
@@ -264,15 +298,80 @@ function mergeTextRuns(elements: RichTextElement[]): RichTextElement[] {
   return merged;
 }
 
+const CITATION_DOT = "·";
+
+/**
+ * The text {@link renderLeaf} shows for an element, and so what counts as a table cell's text. A
+ * user or user group no resolver names shows none, only the outline of a name, and neither does an
+ * emoji, which is an image.
+ */
+export function leafText(el: Leaf, { resolvers, timeZone }: RenderCtx): string {
+  switch (el.type) {
+    case "text":
+    case "tag":
+      return asString(el.text) ?? "";
+    case "link":
+    case "work_object_mention":
+    case "attachment_mention":
+      return asString(el.text) || asString(el.url) || "";
+    case "user":
+    case "canvas_user_mention": {
+      const name = resolvers.user?.(el.user_id);
+      return name ? `@${name}` : "";
+    }
+    case "usergroup": {
+      const name = resolvers.usergroup?.(el.usergroup_id);
+      return name ? `@${name}` : "";
+    }
+    case "channel": {
+      const name = resolvers.channel?.(el.channel_id);
+      return name ? `#${name}` : unresolvedChannelText(asString(el.channel_id) ?? "");
+    }
+    case "broadcast":
+      return `@${asString(el.range) ?? ""}`;
+    case "date":
+      // An invalid timestamp formats as "", and Slack shows the fallback instead.
+      return (
+        formatSlackDate(el.timestamp, el.format, { timeZone }) || (asString(el.fallback) ?? "")
+      );
+    case "color":
+      return asString(el.value) ?? "";
+    case "salesforce_data_field":
+      return "Record was deleted";
+    case "workflow_mention":
+      return "Deleted workflow";
+    case "message_mention":
+      return "Private message";
+    case "file":
+      return "Hidden file";
+    case "canvas":
+      return "Private canvas";
+    case "list_record":
+      return "Private list";
+    case "citation": {
+      const index = typeof el.index === "object" ? "" : (el.index ?? "");
+      const name = citationName(el.details) || asString(el.text) || asString(el.url) || "";
+      return `${index}${CITATION_DOT}${name}`;
+    }
+    default:
+      return "";
+  }
+}
+
+/** Any inline element of a section. */
+export type Leaf = RichTextElement | RichTextTag | RichTextSalesforceDataField | RichTextEntityLeaf;
+
 /** One inline element of a section, styled. The rich text input's editor draws its initial value
  * with it too. */
 export function renderLeaf(
-  el: RichTextElement | RichTextTag | RichTextSalesforceDataField | RichTextEntityLeaf,
+  el: Leaf,
   ctx: RenderCtx,
   emojiSize: number,
   isFirst = false,
 ): ReactNode {
   let content: ReactNode;
+  const shown = leafText(el, ctx);
+  const label = ctx.mark ? ctx.mark(shown, 0) : shown;
   switch (el.type) {
     case "text":
       if (typeof el.text !== "string") return null;
@@ -282,7 +381,7 @@ export function renderLeaf(
       content = (
         <LinkHoverCard url={el.url}>
           <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
-            {asString(el.text) || asString(el.url)}
+            {label}
           </Link>
         </LinkHoverCard>
       );
@@ -302,7 +401,7 @@ export function renderLeaf(
     case "user": {
       const name = ctx.resolvers.user?.(el.user_id);
       content = name ? (
-        <UserMention id={el.user_id} name={name} />
+        <LabeledUserMention id={el.user_id} name={name} label={label} />
       ) : (
         <PrivateUser id={el.user_id} />
       );
@@ -312,7 +411,7 @@ export function renderLeaf(
     case "canvas_user_mention": {
       const name = ctx.resolvers.user?.(el.user_id);
       content = name ? (
-        <UserMention id={el.user_id} name={name} />
+        <LabeledUserMention id={el.user_id} name={name} label={label} />
       ) : (
         <PrivateUser id={el.user_id} />
       );
@@ -322,7 +421,7 @@ export function renderLeaf(
       const name = ctx.resolvers.usergroup?.(el.usergroup_id);
       content = name ? (
         <MentionLink type="usergroup" id={el.usergroup_id}>
-          {`@${name}`}
+          {label}
         </MentionLink>
       ) : (
         <UnavailableUsergroup />
@@ -333,15 +432,15 @@ export function renderLeaf(
       const name = ctx.resolvers.channel?.(el.channel_id);
       content = name ? (
         <MentionLink type="channel" id={el.channel_id}>
-          {`#${name}`}
+          {label}
         </MentionLink>
       ) : (
-        <UnresolvedChannel id={el.channel_id} />
+        <UnresolvedChannel id={asString(el.channel_id) ?? ""} label={label} />
       );
       break;
     }
     case "broadcast":
-      content = <span className="sbk-mention--broadcast">{`@${el.range}`}</span>;
+      content = <span className="sbk-mention--broadcast">{label}</span>;
       break;
     case "date":
       content = (
@@ -351,6 +450,7 @@ export function renderLeaf(
           fallback={asString(el.fallback)}
           url={el.url}
           timeZone={ctx.timeZone}
+          mark={ctx.mark}
         />
       );
       break;
@@ -359,7 +459,7 @@ export function renderLeaf(
       if (typeof el.value !== "string") return null;
       content = (
         <Fragment>
-          {el.value}
+          {label}
           <span
             className="sbk-rich-text__color-swatch"
             style={hexColor(el.value) ? { background: el.value } : undefined}
@@ -375,7 +475,7 @@ export function renderLeaf(
     case "tag":
       // extra/fidelity/rich-text-tag/default: Slack's `tag-span`, a 24px pill in the tag's colour.
       // Blue is the only colour captured so far; any other draws as blue until it is.
-      content = <span className="sbk-rich-text__tag">{asString(el.text)}</span>;
+      content = <span className="sbk-rich-text__tag">{label}</span>;
       break;
     case "salesforce_data_field":
       // extra/fidelity/rich-text-salesforce-data-field/default: a renderer outside Slack can't
@@ -393,7 +493,7 @@ export function renderLeaf(
               ))}
             </g>
           </svg>
-          Record was deleted
+          {label}
         </span>
       );
       break;
@@ -401,7 +501,7 @@ export function renderLeaf(
     // can't look these up for the Builder's preview either, and shows what it shows a person
     // without access, whatever text the payload gives.
     case "workflow_mention":
-      content = <Slug icon={<TrashIcon />} label="Deleted workflow" disabled />;
+      content = <Slug icon={<TrashIcon />} label={label} disabled />;
       break;
     // Hovered, Slack's message mention says why it can't show the message, in a hover card like a
     // private channel's but with 12px padding, from the mention's left edge (default@hover-entity-1).
@@ -412,18 +512,18 @@ export function renderLeaf(
           className="sbk-hover-card--message"
           content="You don’t have access to this message (it may be private, in a workspace you’re not a part of, or deleted)"
         >
-          <Slug icon={<MessageIcon />} label="Private message" disabled />
+          <Slug icon={<MessageIcon />} label={label} disabled />
         </HoverCard>
       );
       break;
     case "file":
-      content = <Slug icon={<EyeClosedIcon />} label="Hidden file" disabled />;
+      content = <Slug icon={<EyeClosedIcon />} label={label} disabled />;
       break;
     case "canvas":
-      content = <Slug icon={<LockFilledIcon />} label="Private canvas" />;
+      content = <Slug icon={<LockFilledIcon />} label={label} />;
       break;
     case "list_record":
-      content = <Slug icon={<LockFilledIcon />} label="Private list" />;
+      content = <Slug icon={<LockFilledIcon />} label={label} />;
       break;
     // extra/fidelity/rich-text-work-object-mention/default: the payload's text, linked, behind the
     // app's icon from resolvers.app. Without one Slack shows its default app icon, an image we
@@ -445,7 +545,7 @@ export function renderLeaf(
                 <span className="sbk-rich-text__slug-app" aria-hidden="true" />
               )
             }
-            label={asString(el.text) || asString(el.url) || ""}
+            label={label}
           />
         </Link>
       );
@@ -456,13 +556,17 @@ export function renderLeaf(
     case "attachment_mention":
       content = (
         <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
-          {asString(el.text) || asString(el.url)}
+          {label}
         </Link>
       );
       break;
     // extra/fidelity/rich-text-citation/default: Slack's citation chip, "1 · 🔗 example.com",
     // linked to the source.
-    case "citation":
+    case "citation": {
+      // The index is bold and the link icon follows the dot, so each part is marked by itself.
+      const at = shown.indexOf(CITATION_DOT);
+      const part = (from: number, to?: number) =>
+        ctx.mark ? ctx.mark(shown.slice(from, to), from) : shown.slice(from, to);
       content = (
         <Link
           className="sbk-link sbk-rich-text__citation"
@@ -471,12 +575,15 @@ export function renderLeaf(
           rel="noopener noreferrer"
         >
           <span className="sbk-rich-text__citation-contents">
-            <b>{typeof el.index === "object" ? null : el.index}</b>·<LinkIcon />
-            {citationName(el.details) || asString(el.text) || asString(el.url)}
+            <b>{part(0, at)}</b>
+            {part(at, at + CITATION_DOT.length)}
+            <LinkIcon />
+            {part(at + CITATION_DOT.length)}
           </span>
         </Link>
       );
       break;
+    }
     default:
       content = null;
   }
@@ -504,7 +611,7 @@ function Slug({
   label,
   disabled,
   ...rest
-}: { icon: ReactNode; label: string; disabled?: boolean } & HTMLAttributes<HTMLSpanElement>) {
+}: { icon: ReactNode; label: ReactNode; disabled?: boolean } & HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
       {...rest}
