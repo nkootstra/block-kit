@@ -35,6 +35,15 @@ export function RichTextMini({ value, mark }: { value: Json; mark?: TextMark }) 
   );
 }
 
+/** A task's details or output, in a plan or a task card: Slack gives each its own direction. */
+export function TaskRichText({ value }: { value: Json }) {
+  return (
+    <div className="sbk-task-rich-text" dir="auto">
+      <RichTextMini value={value} />
+    </div>
+  );
+}
+
 function RichTextMiniLeaf({
   element,
   from = 0,

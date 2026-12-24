@@ -23,7 +23,8 @@ own images, and so does `@nkootstra/block-kit`, including workspace custom emoji
 ## Standard emoji
 
 Any shortcode from Slack's standard set renders automatically: nothing to configure. By default,
-images come from the Apple emoji set on jsDelivr, matching what Slack itself uses:
+images come from the Apple emoji set on jsDelivr, matching what Slack itself uses. That set has no ♀, ♂ and ⚕,
+so those three come from the Google set, as in Slack:
 
 ```tsx
 <Message blocks={[{ type: "section", text: { type: "mrkdwn", text: "Ship it :rocket:" } }]} />
@@ -42,7 +43,7 @@ Override the image source with `emoji.imageUrl`, given a unified codepoint seque
 
 By default every viewer's browser fetches these images from `cdn.jsdelivr.net`, which then sees
 their IP address and the page they're on, and a Content Security Policy needs it in `img-src`. To
-keep emoji on your own host, copy the image set there and point `imageUrl` at it.
+keep emoji on your own host, copy the Apple image set and those three Google images there and point `imageUrl` at them.
 
 ## Emoji typed as characters
 
@@ -148,8 +149,8 @@ shortcode. Escape hides it.
 
 ## Sizing
 
-An emoji renders at Slack's inline size: 22px in most text, and 16px in a context block, on a button,
-in a plan's or task's own text and in a data table's header. Components that take an `emojiSize` prop, such as `<Mrkdwn>` and `<Text>`, pass it straight through, useful for a larger emoji in
+An emoji renders at Slack's inline size: 22px in most text, and 16px in a context block and on a
+button. Plan and task titles and a data table's header show emoji as the characters that were typed. Components that take an `emojiSize` prop, such as `<Mrkdwn>` and `<Text>`, pass it straight through, useful for a larger emoji in
 a header or a smaller one in dense UI:
 
 ```tsx

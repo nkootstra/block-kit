@@ -38,7 +38,9 @@ export const OUTSIDE_AXES = [
   "double-tap zoom",
   "states in forced colors",
   "field text on touch screens",
+  "rich text with a direction of its own",
   "in an app that indents its text",
+  "right-to-left text on a left-to-right page",
   "on a right-to-left page",
   "the edge of a dialog's filled buttons in forced colors",
 ];
@@ -438,6 +440,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "button widths by surface": [{ components: ["button"], states: ["default"], facts: ["styles"] }],
   "tooltip placement": [{ components: ["tooltip"], states: ["hover"], facts: ["styles"] }],
   "rich text input footer divider": [
+    { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
+  ],
+  "rich text toolbar in a narrow field": [
     { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
   ],
   "rich text toolbar drawings": [

@@ -18,6 +18,7 @@ import type {
 } from "mdast";
 import { Fragment, type ReactNode, useContext, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
+import { NumberText } from "../data/NumberText";
 import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
@@ -80,7 +81,7 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
         const level = depth >= 3 ? 3 : depth;
         nodes.push(
           <Tag key={key++} className={`sbk-header sbk-header--level-${level}`}>
-            {renderInline(heading.children)}
+            <span dir="auto">{renderInline(heading.children)}</span>
           </Tag>,
         );
         break;
@@ -219,7 +220,9 @@ function MarkdownTable({ table }: { table: Table }) {
               <tr>
                 {headerRow.children.map((cell, i) => (
                   <th key={i} style={{ textAlign: align[i] ?? undefined }}>
-                    {renderInline(cell.children, 0, false)}
+                    <NumberText text={plainText(cell)}>
+                      {renderInline(cell.children, 0, false)}
+                    </NumberText>
                   </th>
                 ))}
               </tr>
@@ -230,7 +233,9 @@ function MarkdownTable({ table }: { table: Table }) {
               <tr key={i}>
                 {row.children.map((cell: TableCell, j) => (
                   <td key={j} style={{ textAlign: align[j] ?? undefined }}>
-                    {renderInline(cell.children, 0, false)}
+                    <NumberText text={plainText(cell)}>
+                      {renderInline(cell.children, 0, false)}
+                    </NumberText>
                   </td>
                 ))}
               </tr>

@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
+import { NumberText } from "../data/NumberText";
 import { CloseIcon } from "../icons";
 
 export interface ChartTableModalProps {
@@ -99,7 +100,7 @@ export function ChartTableModal({ title, rows, onClose }: ChartTableModalProps) 
                   <tr>
                     {header.map((cell, i) => (
                       <th key={i} className="sbk-table__th">
-                        {cell}
+                        <NumberText text={cell} />
                       </th>
                     ))}
                   </tr>
@@ -110,7 +111,7 @@ export function ChartTableModal({ title, rows, onClose }: ChartTableModalProps) 
                   <tr key={r}>
                     {row.map((cell, i) => (
                       <td key={i} className="sbk-table__td">
-                        {cell}
+                        <NumberText text={cell} />
                       </td>
                     ))}
                   </tr>
