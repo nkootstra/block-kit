@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "type": "option"
+    },
+    {
+      "snapshot": "typed-options"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "snapshot": "typed-arrow"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "Enter"
+    }
+  ]
+}

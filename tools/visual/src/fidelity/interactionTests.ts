@@ -36,6 +36,7 @@ export const OUTSIDE_AXES = [
   "focus in forced-colours mode",
   "hover on touch screens",
   "double-tap zoom",
+  "states in forced colors",
   "field text on touch screens",
   "in an app that indents its text",
   "the edge of a dialog's filled buttons in forced colors",
