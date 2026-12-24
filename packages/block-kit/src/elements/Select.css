@@ -792,9 +792,19 @@
   white-space: nowrap;
 }
 
-.sbk-select__option:has(.sbk-select__option-description) {
-  padding-top: 4px;
-  padding-bottom: 4px;
+/* Slack's `p-block-kit-select_options`: the description beside its label, in the same 28px row. Both
+   keep their width, and what doesn't fit is cut off (extra/modal/typed-emoji@open). */
+.sbk-select__option-label:has(.sbk-select__option-description) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbk-select__option-label:has(.sbk-select__option-description) > * {
+  flex-shrink: 0;
 }
 
 /* `--active` (pointer or keyboard highlight) inverts to white on blue, teal in dark; the chosen
@@ -914,11 +924,11 @@
 }
 
 .sbk-select__option[data-active] .sbk-select__option-description {
-  color: inherit;
+  color: var(--sbk-menu-highlight-description);
 }
 
 .sbk-select__option-description {
-  margin-top: -2px;
+  margin-inline-start: 4px;
   font-size: 13px;
   line-height: 1.25;
   color: var(--sbk-menu-secondary-text);
@@ -933,23 +943,10 @@
   overflow: hidden;
 }
 
-.sbk-select__menu--button .sbk-select__option:has(.sbk-select__option-description) {
-  padding-block: 0;
-}
-
 :is(.sbk-select__menu--button, .sbk-select--button)
   :is(.sbk-select__option-text, .sbk-select__option-description) {
   flex: none;
   white-space: nowrap;
-}
-
-:is(.sbk-select__menu--button, .sbk-select--button) .sbk-select__option-description {
-  margin-block-start: 0;
-  margin-inline-start: 4px;
-}
-
-.sbk-select__menu--button .sbk-select__option[data-active] .sbk-select__option-description {
-  color: var(--sbk-menu-highlight-secondary-text);
 }
 
 /* An external select's "Loading…" row while it waits on the app's options. */

@@ -1,0 +1,61 @@
+{
+  "blocks": [
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "image",
+          "slack_file": {
+            "url": "https://files.slack.com/files-pri/T0000001-F0000001/file"
+          },
+          "alt_text": "A beagle"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "Shared by *Ada Lovelace*"
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "icon": {
+        "type": "image",
+        "slack_file": {
+          "url": "https://files.slack.com/files-pri/T0000001-F0000001/file"
+        },
+        "alt_text": "A beagle"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "A card with a Slack file"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "Its icon is a file"
+      }
+    },
+    {
+      "type": "container",
+      "icon": {
+        "type": "image",
+        "slack_file": {
+          "url": "https://files.slack.com/files-pri/T0000001-F0000001/file"
+        },
+        "alt_text": "A beagle"
+      },
+      "title": {
+        "type": "plain_text",
+        "text": "A container with a Slack file"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Its icon is a file"
+          }
+        }
+      ]
+    }
+  ]
+}
