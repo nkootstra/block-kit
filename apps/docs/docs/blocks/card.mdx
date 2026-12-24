@@ -58,12 +58,12 @@ text, and buttons) inside a bordered box. It's a library-invented block, not par
     icon: {
       type: '{ type: "image"; image_url: string; alt_text?: string }',
       description:
-        "A 36×36 rounded icon, left of the title and subtitle. Takes precedence over `slack_icon`.",
+        "A 36×36 rounded icon, left of the title and subtitle, on a light gray square that shows around an image that isn't square and through a transparent one. Takes precedence over `slack_icon`.",
     },
     slack_icon: {
       type: '{ type: "icon"; name: string }',
       description:
-        "One of Slack's [icons](#slack-icons), by name. Any other name shows a neutral badge with the name in a tooltip.",
+        "One of Slack's icons, by name. A name that isn't [drawn yet](#slack-icons) shows a neutral badge with the name in a tooltip.",
     },
     title: {
       type: "PlainTextElement | MrkdwnElement",
@@ -241,10 +241,11 @@ An entirely empty card renders just its `hero_image`.
   }}
 />
 
-Slack shows an icon for each of these names: `archive`, `book`, `bot`, `bug`, `calendar`, `check`,
+Slack documents 54 icon names. These 29 have their icon: `archive`, `book`, `bot`, `bug`, `calendar`, `check`,
 `clipboard`, `code`, `email`, `file`, `flag`, `folder`, `gear`, `globe`, `heart`, `info`, `key`,
 `lightbulb`, `link`, `pin`, `plus`, `refresh`, `rocket`, `sparkle`, `star`, `star-filled`, `tag`,
-`trash` and `warning`. They're our own drawings, at Slack's size and place.
+`trash` and `warning`. They're our own drawings, at Slack's size and place. The other 25, such as
+`bookmark`, `comment` and `user`, show the neutral badge until they're drawn too.
 
 ### With and without a subtitle
 
