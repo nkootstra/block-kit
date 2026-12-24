@@ -158,6 +158,13 @@ export const STATES: Record<string, State> = {
     listsPicked: true,
   },
   "contexts/multi_users_select/accessory@dialog-found-user": dialogSearch("Select users"),
+  "contexts/users_select/actions@typed-user": {
+    ours: async (p) => {
+      const field = p.getByRole("combobox", { name: "Select a user", exact: true });
+      await field.click();
+      await searchUserOne(p, field);
+    },
+  },
   "catalog/section/multi-conversations-select@dialog-found-user":
     dialogSearch("Select conversations"),
   "extra/actions/more-elements@pick": pick(
@@ -308,21 +315,26 @@ async function pickInDialog(p: Page, button: string | RegExp, option: RegExp): P
 }
 
 /**
- * Searches a section accessory multi-select's dialog for the member the probe finds with
- * "slackbot". Redaction names that member User One and leaves the typed text, so ours searches for
- * User One, and its field then shows the text the reference shows.
+ * Types a search for the member the probe finds with "slackbot" in the focused `field`. Redaction
+ * names that member User One and leaves the typed text, so ours searches for User One, and its
+ * field then shows the text the reference shows.
  */
+async function searchUserOne(p: Page, field: Locator) {
+  await p.keyboard.type("User One");
+  await p.getByRole("option", { name: /User One/ }).waitFor();
+  await field.evaluate((input: HTMLInputElement) => {
+    input.value = "slackbot";
+  });
+}
+
+/** Searches a section accessory multi-select's dialog for that member. */
 function dialogSearch(button: string): State {
   return {
     ours: async (p) => {
       await p.getByRole("button", { name: button, exact: true }).click();
       const field = p.getByRole("dialog").getByRole("combobox");
       await field.click();
-      await p.keyboard.type("User One");
-      await p.getByRole("option", { name: /User One/ }).waitFor();
-      await field.evaluate((input: HTMLInputElement) => {
-        input.value = "slackbot";
-      });
+      await searchUserOne(p, field);
     },
   };
 }

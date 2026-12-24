@@ -83,6 +83,13 @@
   box-shadow: var(--sbk-focus-shadow);
 }
 
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows focus. */
+@media (forced-colors: active) {
+  .sbk-data-table__filter:focus-within {
+    outline: 2px solid;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .sbk-data-table__filter {
     transition:
@@ -137,6 +144,13 @@
 .sbk-data-table__match {
   color: var(--sbk-data-table-match-text);
   background-color: var(--sbk-data-table-match-bg);
+}
+
+/* Forced-colors mode repaints the mark's background; an outline shows the term there. */
+@media (forced-colors: active) {
+  .sbk-data-table__match {
+    outline: 1px solid;
+  }
 }
 
 /*
@@ -352,6 +366,14 @@
   background: var(--sbk-menu-highlight-bg);
 }
 
+/* Forced-colors mode repaints the highlight; an outline inside the row shows it there. */
+@media (forced-colors: active) {
+  .sbk-data-table__sort-item[data-active] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
 /* Slack's 16px glyphs sit at the start of their 20px boxes. */
 .sbk-data-table__sort-icon {
   display: flex;
@@ -513,6 +535,14 @@
 .sbk-data-table__expand:focus-visible {
   outline: none;
   box-shadow: var(--sbk-focus-shadow);
+}
+
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows focus. */
+@media (forced-colors: active) {
+  .sbk-data-table__expand:focus-visible {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
