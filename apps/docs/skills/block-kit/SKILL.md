@@ -196,7 +196,8 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
 - Payload URLs are filtered: links, link buttons and overflow options only follow `http`, `https`,
   `mailto`, `slack` or relative URLs; `javascript:`, `data:` and other schemes render without an
   `href` and open nothing. `linkComponent` only gets URLs that passed, so don't re-add a check there,
-  and never bypass it by rendering a payload URL into your own `<a>` or `window.open`.
+  and never bypass it by rendering a payload URL into your own `<a>` or `window.open`. In a
+  `markdown` block a relative link is plain text; write the whole address there.
 - Relative link and image URLs resolve against the host page, not Slack: a relative `image_url`
   makes the viewer's browser GET that path from the app's own server, with their cookies. Keep GET
   routes free of side effects, or drop relative URLs from untrusted payloads before rendering.

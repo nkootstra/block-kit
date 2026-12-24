@@ -184,7 +184,10 @@ describe("<Markdown>", () => {
   // extra/fidelity/markdown/quote-in-item: a note of one word is the address of a link.
   it("has no footnotes in a list item, as Slack doesn't", () => {
     const items = listItems("- Item[^1]\n\n  [^1]: Note\n\n      - In the note\n- Next");
-    expect(items.map((item) => item.textContent)).toEqual(["Item^1- In the note", "Next"]);
+    expect(items.map((item) => item.innerHTML)).toEqual([
+      "Item<span>^1</span><br>- In the note",
+      "Next",
+    ]);
   });
 
   it("keeps the text around a list in a quote in a list item", () => {
@@ -338,6 +341,14 @@ describe("<Markdown>", () => {
       "text https://example.com/a.png",
       "img https://example.com/a.png",
     ]);
+  });
+
+  it("shows a link or image without a whole address as text", () => {
+    const text =
+      "[a](/docs), [b](#c), [d][1], ![e](f.png) and [g](mailto:ada@example.com)\n\n[1]: h";
+    expect(links(text)).toEqual(["g mailto:ada@example.com"]);
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    expect(container.textContent).toBe("a, b, d, e and g");
   });
 
   it("gives an image no unsafe address", () => {
