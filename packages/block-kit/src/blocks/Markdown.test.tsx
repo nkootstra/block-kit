@@ -183,6 +183,11 @@ describe("<Markdown>", () => {
       "https://example.com/a.png",
     ],
     ["a footnote", "- a[^1]\n\n  [^1]: The note", "a[^1]<br>[^1]: The note"],
+    [
+      "a list in a footnote",
+      "- a[^1]\n\n  [^1]: note\n\n      - in note\n        - deeper",
+      "a[^1]<br>[^1]: note<br>in note<br>deeper",
+    ],
   ])("keeps the text of %s in a list item", (_, text, html) => {
     expect(listItems(text).map((item) => item.innerHTML)).toEqual([html]);
   });
@@ -196,6 +201,59 @@ describe("<Markdown>", () => {
   it("leaves out a list in a quote in a list item, as Slack does", () => {
     const items = listItems("- Quote:\n\n  > - q1\n  > - q2\n- > 1. one\n- Next");
     expect(items.map((item) => item.textContent)).toEqual(["Quote:", "\u00a0", "Next"]);
+  });
+
+  const quotes = (text: string) => {
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    return [...container.querySelectorAll("blockquote")];
+  };
+
+  it("draws each paragraph of a quote as a quote, a nested quote's too, and a heading in bold", () => {
+    const parts = quotes("> ## Heading\n>\n> Text\n>\n> > Inner\n>\n> Outer again");
+    expect(parts.map((quote) => quote.innerHTML)).toEqual([
+      "<b>Heading</b>",
+      "Text",
+      "Inner",
+      "Outer again",
+    ]);
+  });
+
+  it("keeps a list, its numbers and checkboxes and a code block in one quote with the text around", () => {
+    const [quote, ...more] = quotes(
+      "> Before\n>\n> - One\n>   - Nested\n>\n> 1. Numbered\n>\n> - [x] Done\n>\n> ```\n> npm test\n> ```\n>\n> After",
+    );
+    expect(more).toEqual([]);
+    expect([...quote!.children].map((part) => `${part.tagName} ${part.textContent}`)).toEqual([
+      "DIV Before",
+      "UL OneNested",
+      "OL Numbered",
+      "UL Done",
+      "PRE npm test",
+      "DIV After",
+    ]);
+    expect(quote?.querySelectorAll("li li")).toHaveLength(1);
+    expect(boxes(quote?.querySelectorAll("li")[3])).toEqual(["Done"]);
+  });
+
+  it("shows the rows of a table in a quote as typed", () => {
+    const [quote] = quotes("> | A | B |\n> | - | - |\n> | 1 | 2 |");
+    expect(quote?.innerHTML).toBe("| A | B |<br>| - | - |<br>| 1 | 2 |");
+  });
+
+  it("keeps the text of HTML and a footnote in a quote", () => {
+    const parts = quotes("> <div>\n> text\n> </div>\n>\n> a[^1]\n>\n> [^1]: The note");
+    expect(parts.map((quote) => quote.innerHTML)).toEqual([
+      "&lt;div&gt;<br>text<br>&lt;/div&gt;",
+      "a[^1]",
+      "[^1]: The note",
+    ]);
+  });
+
+  it("draws a quote nested thousands deep without overflowing the stack", () => {
+    const { container } = render(
+      <Markdown block={block(`${"> ".repeat(3000)}deep`)} blockId="b1" index={0} />,
+    );
+    expect(container.textContent).toContain("deep");
   });
 
   it("renders a GFM table with header and body rows", () => {
