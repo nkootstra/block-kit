@@ -1221,6 +1221,20 @@ describe("<DataTable> column widths", () => {
     expect(columnTemplates(rows)[0]).toBe("minmax(120px, 15fr)");
   });
 
+  // extra/fidelity/data-table/action-cells-emoji-label
+  it("counts a shortcode in a button's label by its characters", () => {
+    const button: Json = {
+      type: "action_cell",
+      element: {
+        type: "button",
+        action_id: "approve",
+        text: { type: "plain_text", text: ":tada: Approve the request", emoji: true },
+      },
+      fallback: rawText("Approve this one"),
+    };
+    expect(columnTemplates([[rawText("Action")], [button]])[0]).toBe("minmax(120px, 26fr)");
+  });
+
   it("keeps the weights while a filter hides the rows that set them", () => {
     const rows = [
       [rawText("Name")],

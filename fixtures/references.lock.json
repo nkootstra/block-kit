@@ -6194,6 +6194,16 @@
     "reference": "2ab2d8d231580303444f390bdc3c03fcc807011a0dd5aa917e14708cf774216f",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/auth-provider/long-content": {
+    "payload": "5d6633777950488a46b1aefa26ee2abf334eb7fd3f2df084b22ed02d41b1f120",
+    "reference": "0189232f47816a3aef08356e1449c4cfb4a383168dcff4ec554321d008b65986",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/auth-provider/long-content@dark": {
+    "payload": "5d6633777950488a46b1aefa26ee2abf334eb7fd3f2df084b22ed02d41b1f120",
+    "reference": "c31abfddc214def89537a142f1e15690c49a024259595b660483b08589c8d0f5",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/button/long-content": {
     "payload": "5c9a05302e738b0c66db884a15e9582c261a6095ada6aac18a729121c63fd6d0",
     "reference": "3dcc9330df89c7c618ca6df1af1aa2a24c94caf4654a78bec982326c3032b85c",
@@ -6667,6 +6677,26 @@
   "extra/fidelity/data-table/action-cells": {
     "payload": "b6ef7974ec7634f8c956040725b36accecdf4868585484a7780482faf997b89d",
     "reference": "10929e9b00cabf4eb25e294ba8dd9db4f6d5e5f9d94be9a3904b87625881c7fa",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "a14061aef9582466107e928bc1c877805f5d74fc762fc02b2c8ae1b152c20b4c",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@dark": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "5d10d5563aaadadb1fd0ab2ffd9fd4c7d355d516c879575f23831b471fe9f6ce",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@mobile": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "b8302fcd1ee4c5002d99d38f82b79ef8e349f59eaa017f9cd2c286f62c7e2cfd",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@mobile+dark": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "584f0c5a83e91d2be70ef1d0fa0ae409c5ddccfe0ff0e0bdf81eebbf9f2dfe12",
     "captured": "2026-12-24"
   },
   "extra/fidelity/data-table/action-cells-long-label": {
@@ -7427,6 +7457,26 @@
   "extra/fidelity/input/long-content@open+dark": {
     "payload": "89095eb42f8a2c05cd981788a5b909101e152e2d2d2f5c9e71d3ea086bdfcba0",
     "reference": "34c025eef1e8923a41d2a9255b0242bc9c710eb0ecb2731ae6e6950a13702d14",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/after-nested": {
+    "payload": "7dbf4bc56de947e968f614880df2288d1487279c08b73f63974d815a9f945bcb",
+    "reference": "84edda6d9006032e4e70c1ad66d46373a6ac15be0068ceefe9459ec2a157586c",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/after-nested@dark": {
+    "payload": "7dbf4bc56de947e968f614880df2288d1487279c08b73f63974d815a9f945bcb",
+    "reference": "57ba5f374cdbcc776ddadc5972d451b670607447fd4b83a4bebd9ec498246741",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/after-nested@mobile": {
+    "payload": "7dbf4bc56de947e968f614880df2288d1487279c08b73f63974d815a9f945bcb",
+    "reference": "e4a027537653386aa396dccd13299cf1e1f7fd455a5d07f772ddbdc3e60b70c9",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/after-nested@mobile+dark": {
+    "payload": "7dbf4bc56de947e968f614880df2288d1487279c08b73f63974d815a9f945bcb",
+    "reference": "9706fd89669da080ec48f6fbaf197a7c7e0600ed31fd7063bf6592c89bab4480",
     "captured": "2026-12-24"
   },
   "extra/fidelity/markdown/html": {
@@ -8648,6 +8698,46 @@
     "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
     "reference": "dc4eb3a1998c5d01c5ab2f572f10e3621ca6663ba0429ddd90e82097bf1dd3c5",
     "captured": "2026-12-18"
+  },
+  "extra/fidelity/plan/long-words": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "dbd9631fbc8c7965cfbbedac0945208ddd9ff0c1442a0bf1da0650bbd540b76b",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@dark": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "5b95840aff4d4e3f7c04bcaafff7a993a3489b119fe4bb0e0d33eedef08bdedf",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "3d729c5e60f44df71c80a6a9fb6abc705139fcb4494217478ecd1b2af983f0a3",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded+dark": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "063ed71f44275c66a0359214683b5b8a2ea4cf09f2f98968b2b509f5378cbdd1",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded+mobile": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "790271a7379b0726053851459156425c76725f3d227a24672b81943a201a6a96",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded+mobile+dark": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "0791c06ca863382e6078a6c2d49c60b4174ae3a7a2fce400e363b685386e92a7",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@mobile": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "2efb0de4a3461fc2aa77b87352a412b5cb5ad4cdf55ca4aeac8da7480c7fb5d6",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@mobile+dark": {
+    "payload": "67e4b0289b0adb77616d772b525aea3942f71d89e6f7dff634710332271d70dc",
+    "reference": "b28d348dc0c442debff7d2460a62093712d5fb8c967f1c0a6e3c989fdcc07727",
+    "captured": "2026-12-24"
   },
   "extra/fidelity/plan/mixed": {
     "payload": "7e655d22fcd27d28721a0fef8a4abaac6cbf0a3374890d6a601397baca746ba2",
@@ -10842,6 +10932,16 @@
   "extra/modal/hint-endings": {
     "payload": "38a12ee3e128a185462486c9ba725808f68d0de5013d490eec80191b962772bf",
     "reference": "0adbfe2ab7f60a8389f526156368e2d27ac5b60d10878f4512fe11fe28164359",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/hint-endings-scripts": {
+    "payload": "e3d9b3b54bdd1c74453645b4ad38fe203744891f315fa15e9575d00766c9dc48",
+    "reference": "972edbb85543329b280acf3733805aea8865137f6478595456ae209f56442516",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/hint-endings-scripts@dark": {
+    "payload": "e3d9b3b54bdd1c74453645b4ad38fe203744891f315fa15e9575d00766c9dc48",
+    "reference": "e01c27a23dd60244de82c990458cf358a1c6796a6980b9b2e0b0485f258d833f",
     "captured": "2026-12-24"
   },
   "extra/modal/hint-endings@dark": {

@@ -184,7 +184,7 @@ In the light theme a hovered row is tinted; in the dark theme it isn't, as in Sl
 
 Columns don't share the width equally. As in Slack, each column's share follows its longest cell
 (rich text counted by the text it shows, an emoji as one character), at least the weight of 8 characters and at most 40, and no
-column narrows below 120px: a table of short cells splits evenly, a column of long text takes more,
+column narrows below 120px. In a button's label, a shortcode such as `:tada:` counts by its characters instead. So a table of short cells splits evenly, a column of long text takes more,
 and once the columns need more than the frame is wide, it scrolls sideways. Filtering or paging
 doesn't change the shares, since they come from every row, the header included.
 
