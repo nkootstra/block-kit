@@ -19,11 +19,37 @@ export interface TextProps {
  * Renders a Block Kit text object. Anything that isn't one (a missing text, or a `text` that isn't a
  * string) renders nothing.
  */
-export function Text({ text, emojiSize = 22, ownDirection = true }: TextProps) {
+export function Text(props: TextProps) {
+  return <TextWithEmoji {...props} />;
+}
+
+/**
+ * The text of a select's, checkbox's or radio button's option, or of a container's subtitle: Slack
+ * leaves emoji typed there as characters (extra/modal/typed-emoji@open,
+ * extra/fidelity/text-object/emoji-in-blocks).
+ */
+export function TextKeepingEmoji(props: Omit<TextProps, "emojiSize">) {
+  return <TextWithEmoji {...props} typedEmoji={false} />;
+}
+
+function TextWithEmoji({
+  text,
+  emojiSize = 22,
+  ownDirection = true,
+  typedEmoji = true,
+}: TextProps & { typedEmoji?: boolean }) {
   if (typeof text !== "object" || text === null || typeof text.text !== "string") return null;
   const dir = ownDirection ? "auto" : undefined;
   if (text.type === "mrkdwn") {
-    return <MrkdwnSpan text={text.text} verbatim={text.verbatim} emojiSize={emojiSize} dir={dir} />;
+    return (
+      <MrkdwnSpan
+        text={text.text}
+        verbatim={text.verbatim}
+        emojiSize={emojiSize}
+        typedEmoji={typedEmoji}
+        dir={dir}
+      />
+    );
   }
 
   // plain_text draws `:name:` shortcodes and typed emoji as images; `emoji: false` opts out.
@@ -37,7 +63,7 @@ export function Text({ text, emojiSize = 22, ownDirection = true }: TextProps) {
 
   return (
     <span className="sbk-plain-text" dir={dir}>
-      {drawEmoji(text.text, emojiSize)}
+      {drawEmoji(text.text, emojiSize, typedEmoji ? undefined : (value) => value)}
     </span>
   );
 }

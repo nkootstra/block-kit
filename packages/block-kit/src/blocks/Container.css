@@ -104,7 +104,8 @@
 }
 
 /* A mrkdwn subtitle takes the subtitle's type, not the body text's
-   (extra/fidelity/container/rich-text-title). */
+   (extra/fidelity/container/rich-text-title,
+   extra/fidelity/text-object/emoji-in-blocks). */
 .sbk-container__subtitle .sbk-mrkdwn {
   font-size: inherit;
   line-height: inherit;

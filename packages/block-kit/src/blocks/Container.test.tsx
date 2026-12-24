@@ -170,6 +170,32 @@ describe("<Container>", () => {
     expect(screen.getByRole("group", { name: "First Second" }).textContent).toBe("First Second");
   });
 
+  it("shows no icon for a Slack file, also when the app can resolve it", () => {
+    const block = {
+      type: "container",
+      title: { type: "plain_text", text: "Title" },
+      icon: { type: "image", slack_file: { id: "F0000001" }, alt_text: "A beagle" },
+      child_blocks: [],
+    };
+    render(
+      <BlockKitProvider resolvers={{ slackFile: () => ({ url: "https://example.com/a.png" }) }}>
+        <Container block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByText("Title")).toBeTruthy();
+    expect(screen.queryByAltText("A beagle")).toBeNull();
+  });
+
+  it("shows an icon with an image_url", () => {
+    const block = {
+      type: "container",
+      icon: { type: "image", image_url: "https://example.com/a.png", alt_text: "A beagle" },
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByAltText<HTMLImageElement>("A beagle").src).toBe("https://example.com/a.png");
+  });
+
   it("defaults to the standard width modifier", () => {
     const block = { type: "container", child_blocks: [] };
     const { container } = render(<Container block={block as never} blockId="b1" index={0} />);

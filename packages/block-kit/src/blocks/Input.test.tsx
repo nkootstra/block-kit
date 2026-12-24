@@ -254,7 +254,7 @@ describe("<Input> block", () => {
         />
       </BlockKitProvider>,
     );
-    expect(screen.getByText("Some help text")).toBeTruthy();
+    expect(screen.getByText("Some help text.")).toBeTruthy();
   });
 
   it("synthesizes \"Press 'enter' to submit\" when dispatch_action defaults to on_enter_pressed", () => {
@@ -304,6 +304,41 @@ describe("<Input> block", () => {
     expect(hints[0]!.textContent?.replace(/\s+/g, " ").trim()).toBe(
       "Custom hint. Press 'enter' to submit",
     );
+  });
+
+  // extra/modal/typed-emoji
+  it("ends the hint with a period without the enter hint too", () => {
+    render(
+      <BlockKitProvider>
+        <Input
+          block={block({ hint: { type: "plain_text", text: "Pick one of these" } })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(document.querySelector(".sbk-input__hint")?.textContent).toBe("Pick one of these.");
+  });
+
+  // extra/modal/hint-endings
+  it.each([
+    ["Really?", "Really?"],
+    ["Done!", "Done!"],
+    ["Wait...", "Wait..."],
+    ["終わり。", "終わり。"],
+    ["Wait…", "Wait…."],
+    ["Pick one:", "Pick one:."],
+    ["(like this)", "(like this)."],
+    ["Ship it 🎉", "Ship it 🎉."],
+    ["Ship it :tada:", "Ship it :tada:."],
+  ])("shows the hint %s as %s", (text, shown) => {
+    const hint = { type: "plain_text", text, emoji: false };
+    render(
+      <BlockKitProvider>
+        <Input block={block({ hint })} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(shown);
   });
 
   it("keeps a hint that already ends in a period as it is", () => {

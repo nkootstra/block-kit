@@ -1,10 +1,11 @@
-import type { RichTextBlock } from "@slack/types";
+import type { PlainTextElement, RichTextBlock } from "@slack/types";
 import { useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { SortCaretIcon } from "../data/icons";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import { Text, type TextObject } from "../Text";
+import { shortcodeText, typedText } from "../emoji/EmojiText";
+import { Text, TextKeepingEmoji, type TextObject } from "../Text";
 import type { BlockProps, Json } from "../types";
 import { useBlockKitConfig } from "../context";
 import { Block } from "./Block";
@@ -21,20 +22,23 @@ const WIDTHS = ["narrow", "standard", "wide", "full"];
 export function Container({ block }: BlockProps) {
   const json = block as Json;
   const title = json.title as TextObject | undefined;
-  const { resolvers, timeZone } = useBlockKitConfig();
+  const config = useBlockKitConfig();
   // Slack shows the rich text title when a container has both. One that draws nothing doesn't count.
   const richText = asObject<Json>(json.rich_text_title);
-  const name = richText && richTextName(richText, resolvers, timeZone);
-  const richTitle = name ? richText : undefined;
+  const richName = richText && richTextName(richText, config);
+  const plainName = shortcodeText(title as PlainTextElement | undefined);
+  const name = richName || plainName;
   const subtitle = json.subtitle as TextObject | undefined;
-  const icon = asObject<Json>(json.icon);
+  // Slack draws no icon here for a `slack_file`, unlike a card (extra/context/slack-file).
+  const image = asObject<Json>(json.icon);
+  const icon = image?.slack_file ? undefined : image;
   const isCollapsible = json.is_collapsible === true;
   const width = WIDTHS.includes(json.width as string) ? (json.width as string) : "standard";
   const hasHeaderDivider = json.has_header_divider === true;
   const children = objectsIn<Json>(json.child_blocks);
   const [collapsed, setCollapsed] = useState(isCollapsible && json.default_collapsed === true);
 
-  const hasHeader = Boolean(title || richTitle || subtitle || icon || isCollapsible);
+  const hasHeader = Boolean(title || richName || subtitle || icon || isCollapsible);
 
   const header = hasHeader && (
     <div className="sbk-container__titles">
@@ -46,19 +50,23 @@ export function Container({ block }: BlockProps) {
         />
       )}
       <div className="sbk-container__title-col">
-        {(richTitle || title) && (
+        {(richName || title) && (
           <span className="sbk-container__title">
-            {richTitle ? (
-              <InlineRichText value={richTitle as unknown as RichTextBlock} />
+            {richName ? (
+              <InlineRichText value={richText as unknown as RichTextBlock} />
+            ) : title?.type === "mrkdwn" ? (
+              <Text text={title} ownDirection={false} />
             ) : (
-              title && <Text text={title} ownDirection={false} />
+              <span className="sbk-plain-text" data-text={typedText(title as PlainTextElement)}>
+                {plainName}
+              </span>
             )}
           </span>
         )}
         {subtitle && (
           <span className="sbk-container__subtitle">
-            {/* Only a mrkdwn one takes its own direction (extra/fidelity/container/rich-text-title). */}
-            <Text text={subtitle} ownDirection={subtitle.type === "mrkdwn"} />
+            {/* Only a mrkdwn one takes its own direction (extra/fidelity/text-object/emoji-in-blocks). */}
+            <TextKeepingEmoji text={subtitle} ownDirection={subtitle.type === "mrkdwn"} />
           </span>
         )}
       </div>
@@ -85,6 +93,7 @@ export function Container({ block }: BlockProps) {
   return (
     <div
       className={`sbk-container sbk-container--${width}`}
+      // Slack names a container by its title, in every recording of one.
       {...(name ? { role: "group", "aria-label": name } : {})}
       // A date in the name depends on the moment and the time zone, as in DateText.
       suppressHydrationWarning
