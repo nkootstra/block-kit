@@ -71,3 +71,46 @@ export function drawLabel(
   const value = cut(asString(text?.text) ?? "");
   return text?.emoji === false ? value : drawEmoji(value, size);
 }
+
+/** The shortcode Slack writes for a typed emoji, e.g. `:+1::skin-tone-4:`. */
+function shortcodeOf({ name, skinTone, tones = "" }: TypedEmoji): string {
+  return `:${name}:${skinTone ? `:skin-tone-${skinTone}:` : tones}`;
+}
+
+/**
+ * A text's pieces where Slack shows shortcodes as text. `emoji: false` keeps the characters, and so
+ * does an emoji without a shortcode in our table; no recording shows either.
+ */
+function shortcodePieces(text: PlainTextElement | undefined): Array<string | TypedEmoji> {
+  const value = asString(text?.text) ?? "";
+  return text?.emoji === false ? [value] : splitTypedEmoji(value);
+}
+
+/**
+ * A `plain_text` object's text with the emoji typed in it as shortcodes, for an attribute: a text
+ * field's placeholder, and the name a screen reader gets for a select or a container
+ * (extra/modal/typed-emoji, extra/actions/typed-emoji).
+ */
+export function shortcodeText(text: PlainTextElement | undefined): string | undefined {
+  if (asString(text?.text) === undefined) return undefined;
+  return shortcodePieces(text)
+    .map((piece) => (typeof piece === "string" ? piece : shortcodeOf(piece)))
+    .join("");
+}
+
+/**
+ * {@link shortcodeText} to show on the page, in a confirm dialog's title and buttons
+ * (extra/actions/typed-emoji@asks) and a container's title
+ * (extra/fidelity/text-object/emoji-in-blocks). What reads the text back gets the characters.
+ */
+export function drawShortcodes(text: PlainTextElement | undefined): ReactNode {
+  return shortcodePieces(text).map((piece, i) =>
+    typeof piece === "string" ? (
+      <Fragment key={i}>{piece}</Fragment>
+    ) : (
+      <span key={i} data-text={piece.text}>
+        {shortcodeOf(piece)}
+      </span>
+    ),
+  );
+}

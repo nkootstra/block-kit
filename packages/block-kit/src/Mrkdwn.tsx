@@ -16,13 +16,31 @@ export interface MrkdwnProps {
   emojiSize?: number;
 }
 
+/** How emoji are drawn: their size, and whether those typed as characters are images too. */
+interface EmojiStyle {
+  size: number;
+  typed: boolean;
+}
+
 /** Renders a Slack mrkdwn string. */
-export function Mrkdwn({ text, verbatim = false, emojiSize = 22 }: MrkdwnProps) {
+export function Mrkdwn(props: MrkdwnProps) {
+  return <MrkdwnText {...props} />;
+}
+
+/** {@link Mrkdwn}, which can leave the emoji typed as characters as they are. */
+export function MrkdwnText({
+  text,
+  verbatim = false,
+  emojiSize = 22,
+  typedEmoji = true,
+}: MrkdwnProps & { typedEmoji?: boolean }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   if (typeof text !== "string") return null;
   const root = parse(text, { verbatim });
   return (
-    <span className="sbk-mrkdwn">{renderNodes(root.children, resolvers, timeZone, emojiSize)}</span>
+    <span className="sbk-mrkdwn">
+      {renderNodes(root.children, resolvers, timeZone, { size: emojiSize, typed: typedEmoji })}
+    </span>
   );
 }
 
@@ -30,10 +48,10 @@ function renderNodes(
   nodes: MrkdwnNode[],
   resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
   timeZone: string | undefined,
-  emojiSize: number,
+  emoji: EmojiStyle,
 ): ReactNode[] {
   return nodes.map((node, i) => (
-    <Fragment key={i}>{renderNode(node, resolvers, timeZone, emojiSize)}</Fragment>
+    <Fragment key={i}>{renderNode(node, resolvers, timeZone, emoji)}</Fragment>
   ));
 }
 
@@ -41,17 +59,17 @@ function renderNode(
   node: MrkdwnNode,
   resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
   timeZone: string | undefined,
-  emojiSize: number,
+  emoji: EmojiStyle,
 ): ReactNode {
   switch (node.type) {
     case "text":
-      return renderText(node.value, emojiSize);
+      return renderText(node.value, emoji);
     case "bold":
-      return <b>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</b>;
+      return <b>{renderNodes(node.children, resolvers, timeZone, emoji)}</b>;
     case "italic":
-      return <i>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</i>;
+      return <i>{renderNodes(node.children, resolvers, timeZone, emoji)}</i>;
     case "strike":
-      return <s>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</s>;
+      return <s>{renderNodes(node.children, resolvers, timeZone, emoji)}</s>;
     case "code":
       // The code keeps every space, so a line break has to become one.
       return <code className="sbk-mrkdwn__code">{node.value.replace(/\r?\n/g, " ")}</code>;
@@ -60,7 +78,7 @@ function renderNode(
     case "quote":
       return (
         <blockquote className="sbk-mrkdwn__quote">
-          {renderNodes(node.children, resolvers, timeZone, emojiSize)}
+          {renderNodes(node.children, resolvers, timeZone, emoji)}
         </blockquote>
       );
     case "link": {
@@ -71,7 +89,7 @@ function renderNode(
             {label?.type === "text" && isOwnUrl(label.value, node.url)
               ? label.value
               : node.children
-                ? renderNodes(node.children, resolvers, timeZone, emojiSize)
+                ? renderNodes(node.children, resolvers, timeZone, emoji)
                 : node.url}
           </Link>
         </LinkHoverCard>
@@ -128,7 +146,7 @@ function renderNode(
       );
     }
     case "emoji":
-      return <Emoji name={node.name} skinTone={node.skinTone} size={emojiSize} />;
+      return <Emoji name={node.name} skinTone={node.skinTone} size={emoji.size} />;
   }
 }
 
@@ -159,12 +177,12 @@ export function PrivateChannel() {
   );
 }
 
-function renderText(value: string, emojiSize: number): ReactNode {
+function renderText(value: string, emoji: EmojiStyle): ReactNode {
   const lines = value.split("\n");
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {drawTypedEmoji(line, emojiSize)}
+      {emoji.typed ? drawTypedEmoji(line, emoji.size) : line}
     </Fragment>
   ));
 }

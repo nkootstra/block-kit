@@ -3,6 +3,7 @@ import type { ConfirmationDialog } from "@slack/types";
 import { type KeyboardEvent, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
+import { drawShortcodes, shortcodeText } from "../emoji/EmojiText";
 import { CloseIcon } from "../icons";
 import { Text } from "../Text";
 
@@ -69,7 +70,7 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={confirm.title ? titleId : undefined}
-        aria-label={confirm.title ? undefined : (confirm.confirm?.text ?? "Confirm")}
+        aria-label={confirm.title ? undefined : (shortcodeText(confirm.confirm) ?? "Confirm")}
         aria-describedby={textId}
         tabIndex={-1}
         onKeyDown={onKeyDown}
@@ -79,7 +80,7 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
         <div className="sbk-confirm__header">
           {confirm.title && (
             <h2 id={titleId} className="sbk-confirm__title">
-              {confirm.title.text}
+              {drawShortcodes(confirm.title)}
             </h2>
           )}
           <button type="button" className="sbk-confirm__close" aria-label="Close" onClick={onDeny}>
@@ -95,14 +96,14 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
             className="sbk-confirm__button sbk-confirm__button--deny"
             onClick={onDeny}
           >
-            {confirm.deny?.text ?? "Cancel"}
+            {confirm.deny?.text == null ? "Cancel" : drawShortcodes(confirm.deny)}
           </button>
           <button
             type="button"
             className={`sbk-confirm__button sbk-confirm__button--${confirmStyle}`}
             onClick={onConfirm}
           >
-            {confirm.confirm?.text ?? "Confirm"}
+            {confirm.confirm?.text == null ? "Confirm" : drawShortcodes(confirm.confirm)}
           </button>
         </div>
       </div>

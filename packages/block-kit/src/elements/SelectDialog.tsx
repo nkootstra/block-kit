@@ -3,7 +3,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState 
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { CloseIcon } from "../icons";
-import { Text } from "../Text";
+import { TextKeepingEmoji } from "../Text";
 import { isComposing } from "./isComposing";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
@@ -25,6 +25,7 @@ export function SelectDialog({
   options,
   initial,
   placeholder,
+  spokenPlaceholder,
   matches,
   addTyped,
   rowLabel,
@@ -37,6 +38,8 @@ export function SelectDialog({
   options: PlainTextOption[];
   initial: PlainTextOption[];
   placeholder: string;
+  /** The name of the field and its list for screen readers. */
+  spokenPlaceholder: string;
   /** Whether the list shows an option for what's typed. */
   matches: (option: PlainTextOption, query: string) => boolean;
   /** Turns a typed id into a chip on Enter when no listed option matches it; undefined if it's no id. */
@@ -194,7 +197,7 @@ export function SelectDialog({
               </span>
             )}
             <input
-              {...combo.inputProps(undefined, placeholder)}
+              {...combo.inputProps(undefined, placeholder, spokenPlaceholder)}
               // Slack's field opens its list when it takes the focus, on a greyed first row that
               // Tab leaves unpicked (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
               onPointerDown={() => {
@@ -222,7 +225,7 @@ export function SelectDialog({
             >
               <div
                 className="sbk-select__menu sbk-select__menu--wide"
-                {...combo.listProps({ label: placeholder, multi: true })}
+                {...combo.listProps({ label: spokenPlaceholder, multi: true })}
                 ref={listRef}
               >
                 {rows.map((option, i) => (
@@ -248,7 +251,7 @@ export function SelectDialog({
                     <span className="sbk-select__option-label">
                       {rowLabel?.(option) ?? (
                         <span className="sbk-select__option-text">
-                          <Text text={option.text} />
+                          <TextKeepingEmoji text={option.text} />
                         </span>
                       )}
                     </span>

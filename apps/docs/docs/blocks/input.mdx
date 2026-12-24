@@ -99,7 +99,8 @@ reaches `state` once the user sets one (see [State](#state-in-a-modal-or-home-ta
     },
     hint: {
       type: "PlainTextElement",
-      description: "Muted helper text below the element. Maximum length is 2000 characters.",
+      description:
+        "Muted helper text below the element. Slack ends it with a period if it has none. Maximum length is 2000 characters.",
     },
     optional: {
       type: "boolean",
@@ -380,8 +381,7 @@ show a new initial value. The value of an element the update leaves out is dropp
 ```
 
 A single-line `on_enter_pressed`-dispatching plain text input shows a "Press 'enter' to submit"
-hint below it, matching Slack's Builder preview (number, email and URL inputs don't). With the block's own `hint`, both share one line, the hint
-ending in a period:
+hint below it, matching Slack's Builder preview (number, email and URL inputs don't). With the block's own `hint`, both share one line:
 
 <Preview
   payload={{

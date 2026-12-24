@@ -118,8 +118,8 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
           {block.hint && (
             <span className="sbk-input__hint-text">
               <Text text={block.hint} />
-              {/* Slack ends the hint with a period when the enter hint follows it. */}
-              {showDispatchHint && !asString(block.hint.text)?.trimEnd().endsWith(".") && "."}
+              {/* Slack ends every hint with a period (extra/modal/typed-emoji). */}
+              {!asString(block.hint.text)?.trimEnd().endsWith(".") && "."}
             </span>
           )}
           {showDispatchHint && (

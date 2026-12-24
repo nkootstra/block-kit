@@ -11,7 +11,9 @@ import {
 } from "../context";
 import { OpenLayersContext } from "../openLayers";
 import { buildViewClosedPayload, buildViewSubmissionPayload, type ViewLike } from "../payloads";
+import type { PlainTextElement } from "@slack/types";
 import { asObject, asString, inert } from "../payloadValues";
+import { drawLabel, EMOJI_SIZE } from "../emoji/EmojiText";
 import { imageUrl } from "../safeUrl";
 import { VALIDATION_MESSAGES, validateView } from "../validation";
 import { useModalDialog } from "./useModalDialog";
@@ -151,7 +153,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
         <div className="sbk-modal__title-row">
           {icon && <img className="sbk-modal__icon" src={imageUrl(icon)} alt="" />}
           <h2 id={titleId} className="sbk-modal__title">
-            {title}
+            {drawLabel(asObject<PlainTextElement>(view.title), EMOJI_SIZE)}
           </h2>
         </div>
         <button type="button" className="sbk-modal__close" aria-label="Close" onClick={dismiss}>
@@ -171,7 +173,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
               className="sbk-modal__button sbk-modal__button--secondary"
               onClick={back}
             >
-              {textOf(view.close)}
+              {drawLabel(asObject<PlainTextElement>(view.close), EMOJI_SIZE)}
             </button>
           )}
           {view.submit && (
@@ -180,7 +182,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
               className="sbk-modal__button sbk-modal__button--primary"
               onClick={submit}
             >
-              {textOf(view.submit)}
+              {drawLabel(asObject<PlainTextElement>(view.submit), EMOJI_SIZE)}
             </button>
           )}
         </div>

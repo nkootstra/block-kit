@@ -306,6 +306,20 @@ describe("<Input> block", () => {
     );
   });
 
+  // extra/modal/typed-emoji
+  it("ends the hint with a period without the enter hint too", () => {
+    render(
+      <BlockKitProvider>
+        <Input
+          block={block({ hint: { type: "plain_text", text: "Pick one of these" } })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(document.querySelector(".sbk-input__hint")?.textContent).toBe("Pick one of these.");
+  });
+
   it("keeps a hint that already ends in a period as it is", () => {
     render(
       <BlockKitProvider>
