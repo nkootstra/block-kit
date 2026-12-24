@@ -6,6 +6,11 @@ export interface ParseOptions {
    * bare URLs are turned into links. When `true`, only explicit `<...>` markup is linked.
    */
   verbatim?: boolean;
+  /**
+   * Whether `*bold*`, `_italic_`, `~strike~`, code and quotes are formatted. A confirm dialog leaves
+   * them as typed, and still reads links, mentions, dates and emoji.
+   */
+  formatting?: boolean;
 }
 
 type Marker = "*" | "_" | "~";
@@ -14,6 +19,8 @@ const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
 const BARE_URL_RE = /^(?:https?:\/\/|www\.)[^\s<>]+/i;
+/** The same where code isn't formatted: a backtick still ends the URL, a `*` or `_` doesn't. */
+const UNFORMATTED_URL_RE = /^(?:https?:\/\/|www\.)[^\s<>`]+/i;
 /** Punctuation a bare URL doesn't end with: `see https://slack.com.` links without the period. */
 const TRAILING_PUNCTUATION = new Set([".", ",", ";", ":", "!", "?", "'", '"', ")", "]"]);
 
@@ -29,7 +36,9 @@ function trimTrailingPunctuation(url: string): string {
 
 /** Parses Slack mrkdwn into an AST. Never throws: malformed markup is kept as text. */
 export function parse(input: string, options: ParseOptions = {}): Root {
-  return { type: "root", children: parseBlocks(input, options) };
+  const children =
+    options.formatting === false ? parseInline(input, options) : parseBlocks(input, options);
+  return { type: "root", children };
 }
 
 export function decodeEntities(text: string): string {
@@ -111,6 +120,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   const nodes: InlineNode[] = [];
   let buffer = "";
   let i = 0;
+  const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
   const closers = closerFinder(text);
 
@@ -123,7 +133,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
     const ch = text[i] as string;
     const prev = text[i - 1];
 
-    if (ch === "`") {
+    if (formatting && ch === "`") {
       const end = nextIndex("`", i + 1);
       if (end > i + 1) {
         flush();
@@ -146,7 +156,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
       }
     }
 
-    if (ch === "*" || ch === "_" || ch === "~") {
+    if (formatting && (ch === "*" || ch === "_" || ch === "~")) {
       if (isBoundary(prev)) {
         const end = closers(i, ch);
         if (end !== -1) {
@@ -178,7 +188,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
 
     if (!options.verbatim && (ch === "h" || ch === "w" || ch === "H" || ch === "W")) {
       if (isBoundary(prev)) {
-        const match = BARE_URL_RE.exec(text.slice(i));
+        const match = (formatting ? BARE_URL_RE : UNFORMATTED_URL_RE).exec(text.slice(i));
         if (match) {
           const raw = trimTrailingPunctuation(match[0]);
           if (raw.length > 0 && !/^www\.$/i.test(raw)) {

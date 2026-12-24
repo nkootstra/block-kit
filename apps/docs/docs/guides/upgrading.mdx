@@ -92,6 +92,18 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### A confirm dialog shows its text without formatting
+
+In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,
+code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
+and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
+
+### A select closes its list when its confirm dialog opens
+
+Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
+before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
+list behind the dialog, or pick again without opening it, need to open it first.
+
 ### Every modal has a footer
 
 A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no

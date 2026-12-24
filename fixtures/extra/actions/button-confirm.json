@@ -1,0 +1,25 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "release",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "deploy",
+          "text": { "type": "plain_text", "text": "Deploy" },
+          "value": "deploy",
+          "confirm": {
+            "title": { "type": "plain_text", "text": "Deploy the release?" },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This puts *version 2* on <https://example.com|production> _now_ :rocket:\nIt runs `deploy` &amp; tells <!here>. ~No way back.~"
+            },
+            "confirm": { "type": "plain_text", "text": "Deploy" },
+            "deny": { "type": "plain_text", "text": "Not yet" }
+          }
+        }
+      ]
+    }
+  ]
+}
