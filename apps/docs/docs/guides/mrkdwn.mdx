@@ -117,8 +117,9 @@ than a user/channel mention:
 ## Dates
 
 `<!date^1392734382^{date_short} at {time}^https://example.com|Feb 18, 2014>` formats a Unix timestamp
-in the viewer's own locale and time zone, with an optional link and a `|fallback` shown only when the
-format can't be rendered:
+in American English, in the provider's `timeZone` or else the viewer's own. It takes an optional
+link, and a `|fallback` that is shown only when there is no date to format, such as a timestamp that
+isn't a number:
 
 <Preview
   payload={{

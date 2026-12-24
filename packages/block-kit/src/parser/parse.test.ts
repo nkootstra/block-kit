@@ -114,6 +114,12 @@ describe("parse", () => {
     ]);
   });
 
+  it("keeps a date with no timestamp and no fallback as text", () => {
+    expect(inline("<!date^soon^{date_short}>")).toEqual([
+      { type: "text", value: "<!date^soon^{date_short}>" },
+    ]);
+  });
+
   it("parses emoji with skin tones", () => {
     expect(inline(":wave: :thumbsup::skin-tone-3:")).toEqual([
       { type: "emoji", name: "wave" },
