@@ -181,12 +181,10 @@
   margin-left: 26px;
 }
 
-/* The editor's bullet is a little larger than a message's (about 8px across, not 7) and centred
-   15px left of the text. */
+/* The editor's bullet is a message's, 2px closer to the text. */
 .sbk-rich-text-input__editor .sbk-rich-list--bullet > .sbk-rich-list__item::before {
   margin-left: -26px;
   margin-right: 4px;
-  mask-size: 17px 17px;
 }
 
 .sbk-rich-text-input__editor .sbk-mrkdwn__code {

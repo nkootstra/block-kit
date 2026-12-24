@@ -4,6 +4,7 @@ import { focusCalendarDay } from "./calendar/CalendarPopover";
 import { parseTypedDate } from "./dateFormat";
 import { useInputFieldId, type useInvalidProps, useRequiredProps } from "./inputBlockContext";
 import type { useFocusOnLoad } from "./useFocusOnLoad";
+import { isShortcut } from "./isShortcut";
 
 interface DateFieldOptions {
   /** The field, as `useFocusOnLoad` returns it. */
@@ -91,7 +92,7 @@ export function useDateField({ inputRef, focusOnLoad, display, onType }: DateFie
         e.preventDefault();
         void takeTyped();
       }
-      if (e.key === "ArrowDown") {
+      if (e.key === "ArrowDown" && !isShortcut(e, { opens: true })) {
         e.preventDefault();
         if (open) focusDay();
         else {

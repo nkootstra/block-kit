@@ -7,7 +7,7 @@ import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpe
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
 
-inEachEngine((_engine, harness) => {
+inEachEngine((engine, harness) => {
   // Every reference with a quote: rgb(221, 221, 221) in light, rgb(185, 186, 189) in dark
   // (extra/fidelity/rich-text-rich-text-quote/long-content@dark).
   describe("quote bars", () => {
@@ -140,6 +140,104 @@ inEachEngine((_engine, harness) => {
         ["Bordered bullets alone", 39, 2],
         ["Second bullet", 39, 2],
       ]);
+    });
+  });
+
+  // extra/fidelity/rich-text-rich-text-list/{nested,borders}: Slack's dot and square are 6.75px across
+  // and start 7.625px into the 28px before the text, 9.125px down an item that starts on a whole
+  // pixel and 9.625px down one that starts on half a pixel.
+  // A second level's ring is as wide, with a 1.125px stroke (many-items, mentions-and-styles).
+  describe("bullets", () => {
+    it("draws a dot, a ring and a square where Slack does, then starts over", async () => {
+      const list = (indent: number) => ({
+        type: "rich_text_list",
+        style: "bullet",
+        indent,
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Item" }] }],
+      });
+      const page = await harness.open(
+        { blocks: [{ type: "rich_text", elements: [0, 1, 2, 3, 4, 5].map(list) }] },
+        { scale: 8 },
+      );
+      const { PNG } = await import("pngjs");
+      const clip = { x: 0, y: 0, width: 200, height: 200 };
+      const png = PNG.sync.read(await page.screenshot({ clip }));
+      const items = await page.$$eval(".sbk-rich-list__item", (els) =>
+        els.map((el) => [el.getBoundingClientRect().x - 28, el.getBoundingClientRect().y] as const),
+      );
+      expect(items.length).toBe(6);
+      for (const [i, [x, y]] of items.entries()) {
+        const ink = (px: number, py: number) =>
+          png.data[((y * 8 + py) * png.width + x * 8 + px) * 4]! < 150;
+        /** Where the ink starts and stops along a row, in pixels from the slot's left. */
+        const edges = (py: number) =>
+          Array.from({ length: 26 * 8 }, (_, px) => px + 1)
+            .filter((px) => ink(px, py) !== ink(px - 1, py))
+            .map((px) => px / 8);
+        const rows = Array.from({ length: 22 * 8 }, (_, py) => py).filter(
+          (py) => edges(py).length > 0,
+        );
+        const [top, bottom] = [rows[0]!, rows.at(-1)! + 1];
+        const start = y % 1 === 0 ? 9.125 : 9.625;
+        // A dot's and a ring's top row is short, a square's nearly as wide as the square.
+        const [middle, first] = [
+          [[7.625, 14.375], 1.25],
+          [[7.625, 8.75, 13.25, 14.375], 1.25],
+          [[7.625, 14.375], 5.25],
+        ][i % 3] as [number[], number];
+        const drawn = edges(Math.round((top + bottom) / 2));
+        expect(drawn.length).toBe(middle.length);
+        const [left, right] = edges(top);
+        const across = drawn.map((v, k) => Math.abs(v - middle[k]!));
+        expect(Math.max(...across)).toBeLessThanOrEqual(0.13);
+        // The references are Chromium's. The other engines round a line's place in their own way.
+        expect(Math.abs(top / 8 - start)).toBeLessThanOrEqual(engine === "chromium" ? 0.13 : 1);
+        expect(Math.abs((bottom - top) / 8 - 6.75)).toBeLessThanOrEqual(0.13);
+        expect(Math.abs(right! - left! - first)).toBeLessThan(1);
+      }
+    });
+
+    // extra/fidelity/rich-text-input/mixed
+    it("draws the editor's dot as wide as a message's, 18.375px left of the text", async () => {
+      const list = {
+        type: "rich_text_list",
+        style: "bullet",
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Item" }] }],
+      };
+      const page = await harness.open(
+        {
+          view: {
+            type: "modal",
+            title: { type: "plain_text", text: "Notes" },
+            blocks: [
+              {
+                type: "input",
+                label: { type: "plain_text", text: "Note" },
+                element: {
+                  type: "rich_text_input",
+                  action_id: "note",
+                  initial_value: { type: "rich_text", elements: [list] },
+                },
+              },
+            ],
+          },
+        },
+        { scale: 8 },
+      );
+      const { PNG } = await import("pngjs");
+      const item = await page.$eval(".sbk-rich-list__item", (el) =>
+        el.getBoundingClientRect().toJSON(),
+      );
+      const clip = { x: item.x - 24, y: item.y, width: 20, height: item.height };
+      const png = PNG.sync.read(await page.screenshot({ clip }));
+      const inked = Array.from({ length: png.width }, (_, x) => x).filter((x) =>
+        Array.from({ length: png.height }, (_, y) => png.data[(y * png.width + x) * 4]!).some(
+          (red) => red < 150,
+        ),
+      );
+      const [left, right] = [inked[0]! / 8 - 24, (inked.at(-1)! + 1) / 8 - 24];
+      expect(Math.abs(left + 18.375)).toBeLessThanOrEqual(0.13);
+      expect(Math.abs(right + 11.625)).toBeLessThanOrEqual(0.13);
     });
   });
 
