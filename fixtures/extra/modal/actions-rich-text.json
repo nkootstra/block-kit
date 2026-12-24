@@ -1,0 +1,40 @@
+{
+  "type": "modal",
+  "callback_id": "actions-rich-text",
+  "title": {
+    "type": "plain_text",
+    "text": "Actions"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "rich_text_input",
+          "action_id": "rich_text_input_1"
+        },
+        {
+          "type": "button",
+          "action_id": "button_2",
+          "text": {
+            "type": "plain_text",
+            "text": "Send"
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "rich_text_input",
+          "action_id": "rich_text_input_3"
+        }
+      ]
+    }
+  ]
+}

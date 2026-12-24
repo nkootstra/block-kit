@@ -466,8 +466,10 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
           : (el.querySelector<HTMLElement>(TABBABLE) ?? el);
         focusable.focus();
         await clickAsync(el);
-      } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));
-      else if ("key" in step) await pressKey(at(), step.key);
+      } else if ("hover" in step) {
+        fireEvent.mouseEnter(probeTarget(step.hover));
+        fireEvent.mouseMove(probeTarget(step.hover));
+      } else if ("key" in step) await pressKey(at(), step.key);
       else if ("type" in step) {
         const field = at() as HTMLInputElement;
         fireEvent.change(field, { target: { value: `${field.value ?? ""}${step.type}` } });
@@ -615,6 +617,10 @@ const KNOWN_UNSENT: Record<string, string> = {
   "contexts/multi_static_select/modal-input@arrow-tab":
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@typed-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@pointed-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@typed-pointed-tab":
     "an input block without dispatch_action sends nothing",
 };
 

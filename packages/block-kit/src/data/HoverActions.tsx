@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { Popover } from "../elements/Popover";
+import { readText } from "../emoji/readText";
 import { useMenuNavigation } from "../elements/useMenuNavigation";
 import {
   CopyIcon,
@@ -231,9 +232,7 @@ export function MenuAction({
 /** Reads a rendered `<table>` into rows of cell text. */
 export function tableRows(table: HTMLTableElement | null): string[][] {
   if (!table) return [];
-  return Array.from(table.rows, (row) =>
-    Array.from(row.cells, (cell) => (cell.textContent ?? "").trim()),
-  );
+  return Array.from(table.rows, (row) => Array.from(row.cells, (cell) => readText(cell).trim()));
 }
 
 const NUMBER_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;

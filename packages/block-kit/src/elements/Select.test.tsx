@@ -1151,44 +1151,32 @@ describe("<Select> list states", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  it("leaves a multi-select on Tab when the pointer only passed over a row", async () => {
+  // contexts/multi_static_select/modal-input@pointed-tab and @typed-pointed-tab.
+  it.each(["", "a"])("picks the row the mouse moved to on Tab, with %j typed", async (typed) => {
     renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
     const input = screen.getByRole("combobox");
     fireEvent.click(input);
-    const bravo = screen.getByRole("option", { name: /Bravo/ });
-    fireEvent.mouseEnter(bravo);
-    fireEvent.mouseMove(bravo);
-    expect(bravo.hasAttribute("data-active")).toBe(true);
-    expect(await keyDownAsync(input, "Tab")).toBe(true);
-    expect(screen.queryByRole("listbox")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+    if (typed) fireEvent.change(input, { target: { value: typed } });
+    const last = screen.getAllByRole("option").at(-1)!;
+    const name = last.textContent!.replace("Enter", "");
+    fireEvent.mouseMove(last);
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: `Remove ${name}` })).toBeTruthy();
   });
 
-  it("picks what typing or the arrow keys reached on Tab, wherever the pointer is", async () => {
+  // A list that narrows under a mouse at rest only sends `mouseenter`.
+  it("picks the first match on Tab with the mouse at rest on another row", async () => {
     renderSelect({
       ...static3,
       type: "multi_static_select",
-      options: [opt("1", "Alpha"), opt("2", "Alto"), opt("3", "Algae"), opt("4", "Bravo")],
+      options: [opt("1", "Alpha"), opt("2", "Alto"), opt("3", "Bravo")],
     } as unknown as SelectElement);
     const input = screen.getByRole("combobox");
-    const point = (name: RegExp) => {
-      fireEvent.mouseEnter(screen.getByRole("option", { name }));
-      fireEvent.mouseMove(screen.getByRole("option", { name }));
-    };
     fireEvent.click(input);
     fireEvent.change(input, { target: { value: "al" } });
-    point(/Alto/);
-    point(/Algae/);
+    fireEvent.mouseEnter(screen.getByRole("option", { name: /Alto/ }));
     expect(await keyDownAsync(input, "Tab")).toBe(false);
     expect(screen.getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
-
-    fireEvent.click(input);
-    point(/Alto/);
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    point(/Bravo/);
-    expect(await keyDownAsync(input, "Tab")).toBe(false);
-    expect(screen.getByRole("button", { name: "Remove Algae" })).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(2);
   });
 
   it("leaves a multi-select on Tab once it has its maximum", async () => {

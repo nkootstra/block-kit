@@ -1,0 +1,50 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "Service health 🚀",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Service 🚀"
+          },
+          {
+            "type": "raw_text",
+            "text": "Status"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Search"
+          },
+          {
+            "type": "raw_text",
+            "text": "✅ Healthy"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Billing"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "⚠️ Slow since Monday today"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

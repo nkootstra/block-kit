@@ -15,10 +15,12 @@ can change how your app behaves, newest first, and what to do about each. While 
 ### An actions block in a modal has two columns
 
 In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
-width, also when it's on its own, as in Slack. Select menus and date and time pickers there are 28px
-tall instead of 36px, and the block no longer adds 8px below itself, so the modal is less tall. You
-don't need to change your payloads. If your own CSS sizes these elements, or your tests compare
-screenshots of modals, check them again.
+width, also when it's on its own, as in Slack. Only checkboxes and radio buttons keep a row of their
+own: a date-time picker now shows its time under its date, and a rich text input folds the
+formatting buttons that don't fit into a "More options" button. Select menus and date and time
+pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
+modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
+your tests compare screenshots of modals, check them again.
 
 ### Radio buttons no longer have a name made from their IDs
 
@@ -52,11 +54,11 @@ Markdown, shorten it or send it as more than one message.
 
 ### Tab picks in a multi-select
 
-In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed, or
-the row you reached with the arrow keys. It closes the list and stays in the field; the next Tab
-moves on. Until now it closed the list without a pick and moved on at once. If your tests press Tab
-there, expect the pick, and its action if the block has `dispatch_action`. Text that Escape left in
-the field is cleared when the focus leaves it.
+In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed,
+or the row you reached with the arrow keys or the mouse. It closes the list and stays in the field;
+the next Tab moves on. Until now it closed the list without a pick and moved on at once. If your
+tests press Tab there, expect the pick, and its action if the block has `dispatch_action`. Text that
+Escape left in the field is cleared when the focus leaves it.
 
 ### Keys in a multi-select's dialog
 
@@ -140,6 +142,26 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 `label`, those styles now reach it: its class is still `sbk-input__label`. The other elements keep a
 `<div>`.
 
+### Emoji typed as characters are images
+
+An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`, in
+`mrkdwn` and `plain_text` objects and `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
+keep one as text, type U+FE0E after it. In rich text and tables it stays a character, as in Slack.
+Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
+keep the character as it was typed. Selecting text in the page and copying it now gives the
+`:shortcode:`, as in Slack. Three things to check:
+
+- The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
+  Content Security Policy, allow it in `img-src`, or set
+  [`emoji.imageUrl`](/guides/emoji#standard-emoji) to your own host.
+- Emoji images, those of shortcodes too, now have the name Slack gives screen readers: "tada emoji"
+  instead of ":tada:". The alt text is still the shortcode, so `getByAltText(":tada:")` works as before,
+  but `getByRole("img", { name: ":tada:" })` becomes `{ name: "tada emoji" }`.
+- A test that looks for a typed character finds an image instead:
+  `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
+  [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
+  the character. It now returns shortcodes too, which it used to leave out.
+
 ### A number input is a number field
 
 A `number_input` now renders `<input type="number">`, as Slack does, instead of `type="text"`. If your
@@ -157,6 +179,13 @@ and its value in `state.values` empty. Send a plain number, such as `5` or `1.5`
 
 In some browsers, such as Chrome, scrolling over the field while it has the focus changes its number.
 We expect the same in Slack, whose field is of the same kind, but haven't seen it there.
+
+### Lists, quotes and selects follow a right-to-left page
+
+On a page with `dir="rtl"`, the bullets and numbers of a list, the bar of a quote, the text of a single
+select and the status icon of a task card or plan now sit on the right, where the text starts. Bullets
+used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
+changes on a left-to-right page.
 
 ### Message times follow the provider's timeZone
 

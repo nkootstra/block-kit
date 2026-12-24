@@ -806,6 +806,67 @@ inEachEngine((_engine, harness) => {
       }
       expect(scrollTops).toEqual([0, 0, 0, 0, 0, 0, 0, 12, 40, 68, 96, 124]);
     });
+
+    // The rows scroll under the pointer, which browsers report as the pointer entering them.
+    it("keeps the arrow keys' highlight with the mouse at rest on the list", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                placeholder: plain("Pick one"),
+                options: Array.from({ length: 20 }, (_, i) => option(`Option ${i + 1}`)),
+              },
+            ],
+          },
+        ],
+      });
+      const highlighted = () => page.locator(".sbk-select__option[data-active]").innerText();
+      await page.click(".sbk-select__control");
+      await page.locator(".sbk-select__option").nth(3).hover();
+      expect(await highlighted()).toBe("Option 4");
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press("ArrowDown");
+        // Long enough for the browser to report the row now under the pointer.
+        await settle(page);
+      }
+      expect(await highlighted()).toBe("Option 14");
+
+      const box = (await page.locator(".sbk-select__menu").boundingBox())!;
+      await page.mouse.move(box.x + 40, box.y + 30);
+      expect(await highlighted()).not.toBe("Option 14");
+    });
+
+    it("leaves the highlight alone when the list opens under a mouse at rest", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                placeholder: plain("Pick one"),
+                options: Array.from({ length: 5 }, (_, i) => option(`Option ${i + 1}`)),
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      const third = (await page.locator(".sbk-select__option").nth(2).boundingBox())!;
+      await page.keyboard.press("Escape");
+      await page.mouse.move(third.x + 20, third.y + 10);
+      await page.keyboard.press("ArrowDown");
+      await settle(page);
+      await page.waitForTimeout(300);
+      expect(await page.locator(".sbk-select__option[data-active]").innerText()).toStartWith(
+        "Option 1",
+      );
+    });
   });
 
   // Measured in Block Kit Builder (light theme): the states Slack's option lists show as you type.
@@ -1153,6 +1214,34 @@ inEachEngine((_engine, harness) => {
       expect(await state()).toEqual({ chips: ["Bravo"], text: "ch", focused: true, lists: 0 });
       await page.keyboard.press("Tab");
       expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: false, lists: 0 });
+    });
+
+    // The list narrows under the mouse, which stays where it was.
+    it("picks the first match on Tab with the mouse at rest on the list", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: ["Bravo", "Alpha", "Alto", "Algae"].map((name) => option(name)),
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      await field.click();
+      const second = (await page.locator(".sbk-select__option").nth(1).boundingBox())!;
+      await page.keyboard.press("Escape");
+      await page.mouse.move(second.x + 20, second.y + 10);
+      await page.keyboard.type("al");
+      await page.waitForTimeout(300);
+      await page.keyboard.press("Tab");
+      expect(
+        (await page.locator(".sbk-select__chip").allInnerTexts()).map((chip) => chip.trim()),
+      ).toEqual(["Alpha"]);
     });
 
     // Slack's tick starts the same 18px before the label in a group, whose options sit 8px further

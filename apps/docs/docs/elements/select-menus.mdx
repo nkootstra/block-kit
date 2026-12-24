@@ -702,7 +702,7 @@ each option its position ("2 of 5"), as Slack's does. The name is the select's p
 | Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                       |
 | Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                  |
 | Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens                                                                   |
-| Tab                | A multi-select's list in an `input` block           | Picks the first match, or the row you reached with the arrow keys, closes the list and stays in the field                        |
+| Tab                | A multi-select's list in an `input` block           | Picks the first match, or the row the arrow keys or the mouse highlighted, and stays in the field                                |
 | Tab                | Out of a multi-select in an `input` block           | Clears what you typed                                                                                                            |
 | Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                   |
 | Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                            |

@@ -507,9 +507,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
     keepQuery: typeable,
     keepQueryOnEscape: fieldTyped,
-    // Tab picks the match of what's typed, or the row the arrow keys highlighted, and stays in the
-    // field (`contexts/multi_static_select/modal-input@typed-tab` and `@arrow-tab`), as in the
-    // selection dialog. A full field lets Tab move on, and so does a list still waiting for its
+    // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
+    // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
+    // `@pointed-tab`), as in the selection dialog. A full field lets Tab move on, and so does a list still waiting for its
     // options.
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),

@@ -351,6 +351,17 @@ async (win = window, options = {}) => {
     // written back; keep the box the clamp needs.
     if (cs.getPropertyValue("-webkit-line-clamp") !== "none") overrides.display = "-webkit-box";
     el.setAttribute("style", diff(cs, base, parent, true, overrides));
+    // On a screen with two device pixels to a CSS pixel a width can end on half a layout unit,
+    // which the comparison's screen can't lay out: `style` holds it rounded up, and this keeps the
+    // exact one (exactStarts.ts). The transform origin, half the width, tells that no transform is
+    // in the measured one.
+    const exact = src.getBoundingClientRect().width;
+    if (
+      overrides.width &&
+      Math.abs(exact * UNIT - Math.round(exact * UNIT)) > 0.1 &&
+      Math.abs(exact - Number.parseFloat(cs.transformOrigin) * 2) < 0.02
+    )
+      el.setAttribute("data-sbk-width", String(exact));
     // The Builder's draggable block wrapper transitions its selection highlight; that's the
     // Builder's motion, not Slack's.
     const builderChrome = builderWrapper(src);
@@ -664,6 +675,11 @@ async (win = window, options = {}) => {
     // its height leaves; compare.ts draws ours in a window this size.
     ...(layers.some((l) => l.kind === "dialog") && {
       window: { width: win.innerWidth, height: win.innerHeight },
+    }),
+    // How far the window reaches to the left and right of the preview's left edge, so a tooltip at
+    // the window's edge can be told from one in its own place (hintedTooltip.ts).
+    ...(layers.some((l) => l.kind === "popover") && {
+      room: { left: -origin.x, right: win.innerWidth - origin.x },
     }),
     ...(Object.keys(targetRefs).length > 0 && { targets: targetRefs }),
     ...(scrollers.length > 0 && { scrollers }),

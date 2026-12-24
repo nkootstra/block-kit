@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useMenuNavigation } from "./useMenuNavigation";
+import { hasMoved, useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
 import { isShortcut } from "./isShortcut";
 
@@ -107,11 +107,11 @@ export function useCombobox({
   /**
    * Whether Tab on the highlighted row at an index picks it and closes the list, leaving the focus
    * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's
-   * multi-select and its selection dialog do for the keyboard's blue highlight and for the match of
-   * what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not for the
-   * grey first row with nothing typed (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
-   * The pointer doesn't count, moving or at rest: Tab then takes the row that typing or the keys
-   * highlighted before it, if any. No recording shows Slack's Tab after the pointer moved.
+   * multi-select and its selection dialog do for the blue highlight, whether the keys or the mouse
+   * moved it there (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), and for
+   * the match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not
+   * for the grey first row with nothing typed
+   * (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
   tabPicks?: (index: number) => boolean;
   /**
@@ -131,10 +131,7 @@ export function useCombobox({
   const [typed, setTyped] = useState(true);
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
-  // Once the pointer took the highlight: the row that typing or the keys had highlighted, or -1.
-  const keyed = useRef<number | undefined>(undefined);
   useEffect(() => {
-    keyed.current = undefined;
     if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
     else pointerOpen.current = false;
   }, [open, clickedTyped, keyOpenTyped]);
@@ -161,24 +158,21 @@ export function useCombobox({
     noneStop: true,
   });
 
-  /** Whether the highlight is the grey row a list opens on, with nothing typed. */
-  const untouched = typedHighlight && typed && query.trim() === "";
-
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (isComposing(e) || (open && isShortcut(e))) return;
     if (e.key === "Tab") {
-      const index = keyed.current ?? (untouched ? -1 : nav.active);
-      if (open && !e.shiftKey && index >= 0 && index < count && tabPicks?.(index)) {
+      const highlighted = nav.active >= 0 && nav.active < count;
+      const untouched = typedHighlight && typed && query.trim() === "";
+      if (open && !e.shiftKey && highlighted && !untouched && tabPicks?.(nav.active)) {
         e.preventDefault();
-        onChoose(index);
+        onChoose(nav.active);
         setOpen(false);
         return;
       }
       if (open) setOpen(false);
       return;
     }
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) keyed.current = undefined;
     // Typing highlights the first row, and with no rows left an effect takes that back: Enter right
     // after a paste can come before it.
     const noneHighlighted = nav.active < 0 || count === 0;
@@ -246,7 +240,6 @@ export function useCombobox({
       },
       onChange: (e: ChangeEvent<HTMLInputElement>) => {
         pointerOpen.current = false;
-        keyed.current = undefined;
         onQueryChange(e.target.value);
         setOpenState(true);
         setTyped(true);
@@ -287,8 +280,7 @@ export function useCombobox({
     "aria-setsize": number;
     "aria-posinset": number;
     "data-active": true | undefined;
-    onMouseEnter?: () => void;
-    onMouseMove?: () => void;
+    onMouseMove?: (e: MouseEvent) => void;
   } {
     const item = nav.itemProps(index);
     return {
@@ -297,14 +289,9 @@ export function useCombobox({
       "aria-posinset": index + 1,
       ...item,
       // Moving the pointer over the list hands the highlight to it.
-      onMouseEnter: () => {
-        keyed.current ??= untouched ? -1 : nav.active;
-        item.onMouseEnter();
-      },
-      onMouseMove: () => {
-        keyed.current ??= untouched ? -1 : nav.active;
-        if (typedHighlight) setTyped(false);
-        item.onMouseMove();
+      onMouseMove: (e: MouseEvent) => {
+        if (typedHighlight && hasMoved(e)) setTyped(false);
+        item.onMouseMove(e);
       },
     };
   }
