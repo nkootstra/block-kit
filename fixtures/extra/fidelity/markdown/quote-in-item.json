@@ -1,0 +1,20 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "- Item\n\n  > Before the list\n  >\n  > - In the quote\n  >\n  > After the list\n- Next"
+    },
+    {
+      "type": "markdown",
+      "text": "- One\n-\n- Three"
+    },
+    {
+      "type": "markdown",
+      "text": "- One\n- <!-- only a comment -->\n- Three"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item[^1]\n\n  [^1]: Note\n\n      - In the note\n- Next"
+    }
+  ]
+}
