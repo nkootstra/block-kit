@@ -193,26 +193,16 @@ function renderList(list: List, key: number, depth: number): ReactNode {
 
 function renderListItem(item: ListItem, key: number, depth: number, task: boolean): ReactNode {
   const look = { typed: true, struck: item.checked === true };
-  const parts: ReactNode[] = [];
-  let lines: ReactNode[] = [];
-  const closeLines = () => {
-    if (lines.length > 0) parts.push(withBreaks(lines));
-    lines = [];
-  };
-  for (const node of item.children) {
-    if (node.type === "list") {
-      closeLines();
-      parts.push(renderList(node, 0, depth + 1));
-    } else lines.push(...itemLines(node, look));
-  }
-  closeLines();
+  const nested = item.children.filter((node): node is List => node.type === "list");
+  // Slack draws all of an item's text above its nested lists, also what was written after them
+  // (extra/fidelity/markdown/after-nested).
+  const lines = item.children.flatMap((node) => itemLines(node, look));
 
   return (
     <li key={key} className="sbk-rich-list__item">
       {task && <CheckboxIcon checked={item.checked === true} />}
-      {parts.map((part, i) => (
-        <Fragment key={i}>{part}</Fragment>
-      ))}
+      {lines.length > 0 || nested.length > 0 ? withBreaks(lines) : "\u00a0"}
+      {nested.map((list, i) => renderList(list, i, depth + 1))}
     </li>
   );
 }
@@ -227,7 +217,8 @@ const withBreaks = (lines: ReactNode[]): ReactNode =>
 
 /**
  * What a list item holds besides its nested lists, a line each. Only the text is left of a heading,
- * quote, code block or table, and nothing of a divider (extra/fidelity/markdown/list-items).
+ * quote, code block or table, and nothing of a divider (extra/fidelity/markdown/list-items) or of a
+ * list in a quote, which Slack drops with its text (extra/fidelity/markdown/after-nested).
  */
 function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
   const inside = (nodes: RootContent[]) => nodes.flatMap((n) => itemLines(n, look, depth + 1));
@@ -242,8 +233,6 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
       return tableSource(node).map((row) => strike(row, look.struck));
     case "blockquote":
       return inside(node.children);
-    case "list":
-      return node.children.flatMap((item) => inside(item.children));
     case "footnoteDefinition": {
       const [first, ...rest] = inside(node.children);
       const note = (

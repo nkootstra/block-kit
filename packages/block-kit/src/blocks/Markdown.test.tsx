@@ -168,8 +168,6 @@ describe("<Markdown>", () => {
   });
 
   it.each([
-    ["a list in a quote", "- a\n\n  > - q1\n  > - q2", "a<br>q1<br>q2"],
-    ["a quote with a numbered item", "- > 1. one", "one"],
     [
       "an HTML block",
       "- a\n\n  <div>\n  text\n  </div>",
@@ -189,9 +187,15 @@ describe("<Markdown>", () => {
     expect(listItems(text).map((item) => item.innerHTML)).toEqual([html]);
   });
 
-  it("draws text after a nested list below that list", () => {
+  // extra/fidelity/markdown/after-nested, as are the lists in a quote below.
+  it("moves text after a nested list up to the item's other text, as Slack does", () => {
     const [item] = listItems("- Before\n  - Nested\n\n  After\n\n  Last");
-    expect(item?.innerHTML.replace(/<ul.*<\/ul>/, "<ul>")).toBe("Before<ul>After<br>Last");
+    expect(item?.innerHTML.replace(/<ul.*<\/ul>/, "<ul>")).toBe("Before<br>After<br>Last<ul>");
+  });
+
+  it("leaves out a list in a quote in a list item, as Slack does", () => {
+    const items = listItems("- Quote:\n\n  > - q1\n  > - q2\n- > 1. one\n- Next");
+    expect(items.map((item) => item.textContent)).toEqual(["Quote:", "\u00a0", "Next"]);
   });
 
   it("renders a GFM table with header and body rows", () => {
