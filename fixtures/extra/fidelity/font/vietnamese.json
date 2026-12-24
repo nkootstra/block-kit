@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Bản dựng đã được phát hành"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Cảm ơn bạn đã gửi yêu cầu\n*Việc kiểm tra kết thúc lúc 9 giờ sáng*\n_Người dùng ở Huế và Đà Nẵng đều truy cập được_\n*_Cảm ơn bạn đã gửi yêu cầu_*\nẨn ẫ ậ ắ ằ ẳ ẵ ặ ẹ ẻ ẽ ể ễ ỉ ị ọ ỏ ổ ỗ ộ ớ ở ỡ ợ ụ ủ ứ ừ ử ữ ự"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Cảm ơn bạn đã gửi yêu cầu *Việc kiểm tra kết thúc lúc 9 giờ sáng* _Người dùng ở Huế và Đà Nẵng đều truy cập được_"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_font",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_font_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Chấp nhận"
+          },
+          "value": "cov_font_1"
+        }
+      ]
+    }
+  ]
+}
