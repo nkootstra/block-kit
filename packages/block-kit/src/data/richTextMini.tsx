@@ -1,34 +1,54 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { type Leaf, leafText, type RenderCtx, renderLeaf } from "../blocks/RichText";
 import { useBlockKitConfig } from "../context";
-import { objectsIn } from "../payloadValues";
+import { emojiImage } from "../emoji/Emoji";
+import { skinToneOf } from "../emoji/lookup";
+import { asString, objectsIn } from "../payloadValues";
 import type { Json } from "../types";
 import { markText, type TextMark } from "./textMark";
 import { Link } from "../Link";
-import { PrivateUser, UserMention } from "../UserMention";
+
+/** What the text of a cell depends on besides the payload. */
+export type TextConfig = Pick<
+  ReturnType<typeof useBlockKitConfig>,
+  "resolvers" | "timeZone" | "emoji"
+>;
 
 /**
- * Minimal renderer for the `rich_text` objects embedded as table cells
- * (`{type:"rich_text", elements:[{type:"rich_text_section", elements:[...]}]}`): `text` and `link`
- * leaf elements with basic styling, and user mentions, drawn as the `rich_text` block draws them.
- * It stays self-contained rather than depending on the full `rich_text` block (owned separately).
+ * Slack draws the sections of a cell on one line with nothing between them, but counts one
+ * character there: `extra/fidelity/data-table/rich-cells` has a column as wide as "First line",
+ * "Second line" and one more.
+ */
+const SECTION_BREAK = "\n";
+
+/** An emoji's size in a cell, whatever else the cell holds. */
+const EMOJI_SIZE = 22;
+
+/**
+ * Renderer for the `rich_text` objects embedded as table cells
+ * (`{type:"rich_text", elements:[{type:"rich_text_section", elements:[...]}]}`), with `mark` (a
+ * filter's match) highlighted. Every element but text and links is drawn as the `rich_text` block
+ * draws it.
  */
 export function RichTextMini({ value, mark }: { value: Json; mark?: TextMark }) {
+  const config = useBlockKitConfig();
   if (!value || typeof value !== "object") return null;
-  const elements = objectsIn<Json>((value as Json).elements);
   // Each leaf's offset into the text richTextMiniToString reads, so a mark lands on the right leaf.
   let offset = 0;
   return (
     <>
-      {elements.map((section, i) => {
-        const leaves = objectsIn<Json>(section.elements);
+      {objectsIn<Json>(value.elements).map((section, i) => {
+        if (i > 0) offset += SECTION_BREAK.length;
         return (
-          <Fragment key={i}>
-            {leaves.map((el, j) => {
+          <span key={i} className="sbk-rtmini__section">
+            {objectsIn<Json>(section.elements).map((el, j) => {
               const from = offset;
-              offset += typeof el.text === "string" ? el.text.length : 0;
-              return <RichTextMiniLeaf key={j} element={el} from={from} mark={mark} />;
+              offset += cellText(el, config).length;
+              return (
+                <RichTextMiniLeaf key={j} element={el} from={from} mark={mark} config={config} />
+              );
             })}
-          </Fragment>
+          </span>
         );
       })}
     </>
@@ -39,14 +59,16 @@ function RichTextMiniLeaf({
   element,
   from = 0,
   mark,
+  config,
 }: {
   element: Json;
   from?: number;
   mark?: TextMark;
+  config: TextConfig;
 }) {
-  if (element.type === "user") return <RichTextMiniUser id={String(element.user_id ?? "")} />;
+  const text = cellText(element, config);
+  const marked = markText(text, from, mark);
   if (element.type === "link") {
-    const text = typeof element.text === "string" ? element.text : String(element.url ?? "");
     return (
       <Link
         className="sbk-rtmini__link"
@@ -54,14 +76,26 @@ function RichTextMiniLeaf({
         target="_blank"
         rel="noreferrer noopener"
       >
-        {typeof element.text === "string" ? markText(text, from, mark) : text}
+        {marked}
       </Link>
     );
   }
-  if (element.type !== "text") return null;
-  const text = typeof element.text === "string" ? element.text : "";
+  if (element.type === "emoji" && marked !== text) {
+    // The term is in its shortcode, which only its image shows.
+    return <span className="sbk-data-table__match">{renderCellLeaf(element, config)}</span>;
+  }
+  if (element.type !== "text") {
+    return (
+      <>
+        {renderCellLeaf(element, {
+          ...config,
+          mark: (part, at) => markText(part, from + at, mark),
+        })}
+      </>
+    );
+  }
   const style = (element.style ?? {}) as Json;
-  let node: ReactNode = markText(text, from, mark);
+  let node: ReactNode = marked;
   if (style.code) node = <code className="sbk-rtmini__code">{node}</code>;
   if (style.bold) node = <b>{node}</b>;
   if (style.italic) node = <i>{node}</i>;
@@ -69,22 +103,33 @@ function RichTextMiniLeaf({
   return <>{node}</>;
 }
 
+const renderCellLeaf = (element: Json, ctx: RenderCtx) =>
+  renderLeaf(element as unknown as Leaf, ctx, EMOJI_SIZE);
+
 /**
- * A user mention: the resolved name, or, like Slack's `c-missing_text` for a user it can't find,
- * the loading skeleton.
+ * An element's text as it's shown, for counting, searching and copying. An emoji, which is an image,
+ * is its shortcode, or `emojiText`.
  */
-function RichTextMiniUser({ id }: { id: string }) {
-  const name = useBlockKitConfig().resolvers.user?.(id);
-  return name ? <UserMention id={id} name={name} /> : <PrivateUser id={id} />;
+function cellText(element: Json, config: TextConfig, emojiText?: string): string {
+  if (element.type !== "emoji") return leafText(element as unknown as Leaf, config);
+  const name = asString(element.name);
+  if (!name) return "";
+  if (emojiText !== undefined) return emojiText;
+  const tone = (element.skin_tone as number) ?? skinToneOf(asString(element.unicode));
+  return emojiImage(name, tone, config.emoji)?.label ?? `:${name}:`;
 }
 
-/** Plain-text extraction of a rich_text value, used for sorting table cells. */
-export function richTextMiniToString(value: Json): string {
+/**
+ * The text of a rich_text value, for sorting, filtering, copying and measuring table cells.
+ * `emojiText` stands in for each emoji's shortcode.
+ */
+export function richTextMiniToString(value: Json, config: TextConfig, emojiText?: string): string {
   if (!value || typeof value !== "object") return "";
-  return objectsIn<Json>((value as Json).elements)
-    .map((section) => {
-      const leaves = objectsIn<Json>(section.elements);
-      return leaves.map((leaf) => (typeof leaf.text === "string" ? leaf.text : "")).join("");
-    })
-    .join("");
+  return objectsIn<Json>(value.elements)
+    .map((section) =>
+      objectsIn<Json>(section.elements)
+        .map((leaf) => cellText(leaf, config, emojiText))
+        .join(""),
+    )
+    .join(SECTION_BREAK);
 }

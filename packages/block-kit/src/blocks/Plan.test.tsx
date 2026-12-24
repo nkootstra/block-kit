@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Json } from "../types";
 import { Plan } from "./Plan";
+import { BlockKitProvider } from "../context";
 import { cssRule, cssRulesWith } from "../cssRule";
 
 /** Plan's block prop is narrowed beyond `Json`; tests build plain JSON fixtures and cast in. */
@@ -52,7 +53,6 @@ const block = {
   ],
 };
 
-/** The text of the header holding a task's title, hidden status text included. */
 /** The details of extra/fidelity/plan/rich-details, one part of each kind. */
 const richDetails: Json = {
   type: "rich_text",
@@ -126,6 +126,47 @@ describe("<Plan>", () => {
     expect(content.getByText("found 3 breaking changes").tagName).toBe("PRE");
     expect(content.getByRole("img", { name: "tada emoji" })).toBeTruthy();
     expect(content.getByText("Checked two sources").textContent).toBe("Checked two sources");
+  });
+
+  it.each([undefined, "rich_text_table"])("keeps the text of a part with type %s", (type) => {
+    const details = {
+      type: "rich_text",
+      elements: [{ type, elements: [{ type: "text", text: "Kept" }] }],
+    };
+    const rich = { task_id: "t", title: "Read the notes", status: "complete", details };
+    render(<Plan block={asPlanBlock({ ...block, tasks: [rich] })} blockId="b1" index={0} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("Kept")).toBeTruthy();
+  });
+
+  it("draws the emoji, channel and date in a task's details and output", () => {
+    const shown = (elements: object[]) => ({
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements }],
+    });
+    const rich = {
+      task_id: "t",
+      title: "Tell the team",
+      status: "complete",
+      details: shown([
+        { type: "emoji", name: "tada" },
+        { type: "text", text: " Posted in " },
+        { type: "channel", channel_id: "C0123456789" },
+      ]),
+      output: shown([
+        { type: "text", text: "Due " },
+        { type: "date", timestamp: 1767261600, format: "{date_short}", fallback: "no date" },
+      ]),
+    };
+    render(
+      <BlockKitProvider timeZone="UTC" resolvers={{ channel: () => "general" }}>
+        <Plan block={asPlanBlock({ ...block, tasks: [rich] })} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("img", { name: "tada emoji" })).toBeTruthy();
+    expect(screen.getByText("#general")).toBeTruthy();
+    expect(screen.getByText("Jan 1, 2026")).toBeTruthy();
   });
 
   it("collapses again on a second click", () => {

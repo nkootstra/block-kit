@@ -108,7 +108,11 @@ Click the pill to expand the card and see its details, output, and sources.
     icon: {
       type: "SlackIcon",
       description:
-        "Part of `TaskCardBlock` in `@slack/types`. The renderer ignores it: the pill always shows the status icon.",
+        "Part of `TaskCardBlock` in `@slack/types`. The renderer ignores it, as Slack does: the pill always shows the status icon.",
+    },
+    hide_title: {
+      type: "boolean",
+      description: "Ignored, as in Slack: the title always shows.",
     },
     sources: {
       type: '{ type: "url"; url: string; text?: string }[]',

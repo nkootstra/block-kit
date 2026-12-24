@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { BlockKitProvider } from "../context";
 import { cssRule, cssRulesWith } from "../cssRule";
 import type { Json } from "../types";
 import { TaskCard } from "./TaskCard";
@@ -191,6 +192,46 @@ describe("<TaskCard>", () => {
     expect(screen.getByText("found 3 breaking changes").tagName).toBe("PRE");
     expect(screen.getByRole("img", { name: "tada emoji" })).toBeTruthy();
     expect(screen.getByText("Checked two sources").textContent).toBe("Checked two sources");
+  });
+
+  it.each([undefined, "rich_text_table"])("keeps the text of a part with type %s", (type) => {
+    const details = {
+      type: "rich_text",
+      elements: [{ type, elements: [{ type: "text", text: "Kept" }] }],
+    };
+    const rich = { ...block, sources: [], details };
+    render(<TaskCard block={asTaskCardBlock(rich)} blockId="b1" index={0} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("Kept")).toBeTruthy();
+  });
+
+  it("draws the emoji, channel and date in a card's details and output", () => {
+    const shown = (elements: object[]) => ({
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements }],
+    });
+    const rich = {
+      ...block,
+      sources: [],
+      details: shown([
+        { type: "emoji", name: "tada" },
+        { type: "text", text: " Posted in " },
+        { type: "channel", channel_id: "C0123456789" },
+      ]),
+      output: shown([
+        { type: "text", text: "Due " },
+        { type: "date", timestamp: 1767261600, format: "{date_short}", fallback: "no date" },
+      ]),
+    };
+    render(
+      <BlockKitProvider timeZone="UTC" resolvers={{ channel: () => "general" }}>
+        <TaskCard block={asTaskCardBlock(rich)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("img", { name: "tada emoji" })).toBeTruthy();
+    expect(screen.getByText("#general")).toBeTruthy();
+    expect(screen.getByText("Jan 1, 2026")).toBeTruthy();
   });
 
   it("renders a link element inline within rich_text details", () => {

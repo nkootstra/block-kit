@@ -101,6 +101,12 @@
   padding: 0 20px;
 }
 
+/* A card with only details ends 4px lower: Slack still draws the empty output after them, and the
+   line runs on beside it (extra/fidelity/task-card/icon-hide-title@details). */
+.sbk-task-card__details:last-child {
+  padding-bottom: 4px;
+}
+
 .sbk-task-card__details::before {
   content: "";
   position: absolute;

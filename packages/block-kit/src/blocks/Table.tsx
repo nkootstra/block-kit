@@ -1,4 +1,6 @@
 import { type CSSProperties, useRef } from "react";
+import { useBlockKitConfig } from "../context";
+import { ONE_CHARACTER } from "../data/dataTableCells";
 import { TableActions } from "../data/HoverActions";
 import { NumberText } from "../data/NumberText";
 import { RichTextMini, richTextMiniToString } from "../data/richTextMini";
@@ -21,9 +23,10 @@ export interface TableBlock extends Json {
 
 /** Renders one cell's content: a `rich_text` object, or a plain-text `raw_text`/legacy string cell. */
 function Cell({ cell }: { cell: Json }) {
+  const config = useBlockKitConfig();
   if (cell && typeof cell === "object" && cell.type === "rich_text") {
     return (
-      <NumberText text={richTextMiniToString(cell)}>
+      <NumberText text={richTextMiniToString(cell, config, ONE_CHARACTER)}>
         <RichTextMini value={cell} />
       </NumberText>
     );

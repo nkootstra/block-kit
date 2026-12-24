@@ -1,5 +1,11 @@
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
-import { DataTableCell, dataTableCellText, dataTableSortValue } from "../data/dataTableCells";
+import { useBlockKitConfig } from "../context";
+import {
+  DataTableCell,
+  dataTableCellText,
+  dataTableSortValue,
+  ONE_CHARACTER,
+} from "../data/dataTableCells";
 import { copyText, downloadText, MenuAction, toCsv, toTsv } from "../data/HoverActions";
 import { ExpandIcon, KebabIcon, PageCaretIcon, SearchIcon, SearchSmallIcon } from "../data/icons";
 import { CopyIcon, DownloadIcon } from "../icons";
@@ -15,9 +21,19 @@ interface DataTableBlock extends Json {
   type: "data_table";
   caption?: string;
   rows: Json[][];
+  page_size?: number;
 }
 
+/** Slack's default for `page_size`, and the most rows it allows on a page. */
 const PAGE_SIZE = 5;
+const MAX_PAGE_SIZE = 100;
+
+/** The rows on a page: the payload's `page_size`, or 5 for one Slack would refuse. */
+function readPageSize(value: unknown): number {
+  const size = Number.isInteger(value) ? (value as number) : 0;
+  return size >= 1 && size <= MAX_PAGE_SIZE ? size : PAGE_SIZE;
+}
+
 /** How many page buttons Slack's pager shows at once. */
 const PAGE_BUTTONS = 5;
 
@@ -94,9 +110,10 @@ const HEADER_HEIGHT = 36;
  * header), and a small toolbar. Each column header opens a Sort menu (ascending, descending, or back to insertion order),
  * a cell cut off at its edge can be expanded to show its whole content, and Search filters the
  * rows to those with a cell that contains a term;
- * pagination kicks in above `PAGE_SIZE` data rows, matching Slack's Builder.
+ * pagination kicks in above `page_size` data rows, matching Slack's Builder.
  */
 export function DataTable({ block }: BlockProps<DataTableBlock>) {
+  const config = useBlockKitConfig();
   // Payloads are untyped JSON: a row that isn't an array renders as an empty one, keeping its place.
   const rows = useMemo(
     () =>
@@ -105,6 +122,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
   );
   const [header, ...body] = rows;
   const caption = asString(block.caption);
+  const pageSize = readPageSize(block.page_size);
   const columnCount = header?.length ?? 0;
   // An index that names no column of the table leaves Slack's default, the first one.
   const rowHeaderColumn = Math.max(
@@ -133,17 +151,20 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
       gridTemplateColumns: Array.from({ length: columnCount }, (_, column) => {
         let weight = MIN_COLUMN_WEIGHT;
         for (const row of rows) {
-          weight = Math.max(weight, visibleLength(dataTableCellText(row[column])));
+          weight = Math.max(
+            weight,
+            visibleLength(dataTableCellText(row[column], config, ONE_CHARACTER)),
+          );
         }
         return `minmax(${MIN_COLUMN_WIDTH}px, ${weight}fr)`;
       }).join(" "),
     }),
-    [rows, columnCount],
+    [rows, columnCount, config],
   );
 
   const filteredBody = useMemo(
-    () => (term ? body.filter((row) => Array.isArray(row) && rowMatches(row, term)) : body),
-    [body, term],
+    () => (term ? body.filter((row) => Array.isArray(row) && rowMatches(row, term, config)) : body),
+    [body, term, config],
   );
 
   const sortedBody = useMemo(() => {
@@ -151,8 +172,8 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
     const { column, direction } = sort;
     const withIndex = filteredBody.map((row, i) => ({ row, i }));
     withIndex.sort((a, b) => {
-      const va = dataTableSortValue(a.row[column]);
-      const vb = dataTableSortValue(b.row[column]);
+      const va = dataTableSortValue(a.row[column], config);
+      const vb = dataTableSortValue(b.row[column], config);
       let cmp: number;
       if (typeof va === "number" && typeof vb === "number") cmp = va - vb;
       else cmp = String(va).localeCompare(String(vb));
@@ -160,13 +181,13 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
       return direction === "asc" ? cmp : -cmp;
     });
     return withIndex.map((entry) => entry.row);
-  }, [filteredBody, sort]);
+  }, [filteredBody, sort, config]);
 
-  const totalPages = Math.max(1, Math.ceil(sortedBody.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(sortedBody.length / pageSize));
   const currentPage = Math.min(page, totalPages - 1);
   const visibleRows =
-    sortedBody.length > PAGE_SIZE
-      ? sortedBody.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE)
+    sortedBody.length > pageSize
+      ? sortedBody.slice(currentPage * pageSize, currentPage * pageSize + pageSize)
       : sortedBody;
 
   const pages = pageWindow(currentPage, totalPages);
@@ -202,12 +223,15 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
 
   // A filtered table keeps the height of its first page, as Slack's does: the frame's grey shows
   // below the rows that are left, and the empty state fills the whole of it.
-  const pageRows = Math.min(PAGE_SIZE, body.length);
+  const pageRows = Math.min(pageSize, body.length);
   const noResults = term !== "" && sortedBody.length === 0;
 
   // Slack's "More actions" menu: the whole table, header first and in the payload's order, copied
   // tab-separated (it pastes into spreadsheets) or downloaded as CSV, as the table block's actions.
-  const textRows = () => rows.map((row) => (Array.isArray(row) ? row.map(dataTableCellText) : []));
+  const textRows = () =>
+    rows.map((row) =>
+      Array.isArray(row) ? row.map((cell) => dataTableCellText(cell, config)) : [],
+    );
   const menuItems = [
     {
       label: "Copy table",
@@ -363,7 +387,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
                     cell={cell}
                     columnIndex={i}
                     rowHeader={i === rowHeaderColumn}
-                    mark={cellMatch(cell, term)}
+                    mark={cellMatch(cell, term, config)}
                   />
                 ))}
               </div>
@@ -377,7 +401,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
             style={{ height: (pageRows - visibleRows.length) * ROW_HEIGHT }}
           />
         ) : null}
-        {sortedBody.length > PAGE_SIZE ? (
+        {sortedBody.length > pageSize ? (
           <div
             className="sbk-data-table__pagination"
             role="toolbar"
