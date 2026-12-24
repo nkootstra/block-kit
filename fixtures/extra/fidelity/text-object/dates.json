@@ -1,0 +1,18 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "date_num: <!date^1767261600^{date_num}|fallback>\ndate: <!date^1767261600^{date}|fallback>\ndate_short: <!date^1767261600^{date_short}|fallback>\ndate_long: <!date^1767261600^{date_long}|fallback>\ndate_pretty: <!date^1767261600^{date_pretty}|fallback>\ndate_slash: <!date^1767261600^{date_slash}|fallback>\ntime_secs: <!date^1767261600^{time_secs}|fallback>"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Near: <!date^1796030000^{date} · {date_short} · {date_long}|fallback>"
+      }
+    }
+  ]
+}
