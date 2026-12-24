@@ -48,6 +48,10 @@ export function useMenuNavigation({
   }, [active, listRef]);
 
   function onKeyDown(e: KeyboardEvent) {
+    // React also hands over the keys pressed in a dialog the menu opened, such as `confirm`'s. Those
+    // are the dialog's own.
+    const target = e.target as Node;
+    if (!e.currentTarget.contains(target) && !listRef?.current?.contains(target)) return;
     if (!open) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -79,6 +83,12 @@ export function useMenuNavigation({
           e.preventDefault();
           onChoose(active);
         }
+        break;
+      // An open menu keeps the focus, as Slack's does (extra/fidelity/data-table/many-items@tab-column-1).
+      // Let go, it would stay open where no key reaches it. A select's list closes on Tab instead, in
+      // useCombobox.
+      case "Tab":
+        e.preventDefault();
         break;
       case "Escape":
         e.preventDefault();
