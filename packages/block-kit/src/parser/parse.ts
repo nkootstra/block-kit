@@ -244,12 +244,13 @@ function parseSpecial(command: string, label: string | undefined): InlineNode | 
   }
   if (command.startsWith("date^")) {
     const [, ts, format, url] = command.split("^");
-    const timestamp = Number(ts);
-    if (!ts || !Number.isFinite(timestamp) || format === undefined) return null;
+    const timestamp = ts ? Number(ts) : Number.NaN;
+    // Without a fallback there is nothing to show in the date's place but the raw text.
+    if ((!Number.isFinite(timestamp) || format === undefined) && !label) return null;
     return {
       type: "date",
       timestamp,
-      format: decodeEntities(format),
+      format: decodeEntities(format ?? ""),
       ...(url ? { url: decodeEntities(url) } : {}),
       fallback: decodeEntities(label ?? ""),
     };

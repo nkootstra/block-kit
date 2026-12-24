@@ -74,9 +74,8 @@ theme, override the tokens under `[data-theme="dark"]`:
 ```
 
 :::note
-A modal opened through `views.open`/`views.push` renders in a nested provider that doesn't inherit
-`theme`. It follows the surrounding page instead, matching how a real Slack modal always uses the
-workspace's theme rather than something set per-message.
+A modal opened through `views.open`/`views.push` has the `theme` of the provider that opened it, menus
+and dialogs included.
 :::
 
 ## CSS custom properties

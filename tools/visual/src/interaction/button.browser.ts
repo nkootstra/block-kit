@@ -608,6 +608,29 @@ inEachEngine((engine, harness) => {
       expect(Math.round(menu.y) - Math.round(button.y + button.height)).toBe(4);
     });
 
+    // catalog/section/overflow and contexts/overflow/home: 13px in a message's small button, 15px in
+    // the Home tab's medium one. The dots are 3.5 of 20 units wide and reach from 2 to 18.
+    it("draws its dots at Slack's size in a message and larger on the Home tab", async () => {
+      const elements = [{ type: "overflow", action_id: "o", options: [option("Edit")] }];
+      const blocks = [{ type: "actions", elements }];
+      const dots = async (mount: Mount) => {
+        const page = await harness.open(mount);
+        return page.locator(".sbk-overflow__button svg").evaluate((el) => {
+          const drawn = [...el.querySelectorAll("circle")].map((c) => c.getBBox());
+          const last = drawn.at(-1)!;
+          return {
+            size: el.getBoundingClientRect().width,
+            from: drawn[0]!.x,
+            to: last.x + last.width,
+            widths: drawn.map((d) => d.width),
+          };
+        });
+      };
+      const drawing = { from: 2, to: 18, widths: [3.5, 3.5, 3.5] };
+      expect(await dots({ blocks })).toEqual({ size: 13, ...drawing });
+      expect(await dots({ view: { type: "home", blocks } })).toEqual({ size: 15, ...drawing });
+    });
+
     // Captured in Block Kit Builder (`catalog/section/overflow@open`): each option's label
     // (`c-menu_item__label`) sits 1px above its 28px row.
     it("raises each option's label 1px in its row", async () => {

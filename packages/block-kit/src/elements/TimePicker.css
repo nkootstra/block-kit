@@ -169,7 +169,7 @@
 
 .sbk-timepicker__option[data-active] {
   color: var(--sbk-menu-highlight-text);
-  background: var(--sbk-menu-highlight-bg);
+  background: var(--sbk-highlight);
 }
 
 .sbk-timepicker__hint {

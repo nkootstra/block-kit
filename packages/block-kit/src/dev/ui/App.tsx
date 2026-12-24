@@ -19,6 +19,7 @@ import {
   type Snapshot,
   type StoredMessage,
 } from "../protocol";
+import { isComposing } from "../../elements/isComposing";
 
 type Place = { kind: "channel"; id: string } | { kind: "app"; tab: "home" | "messages" };
 
@@ -349,7 +350,7 @@ function Composer({
     setText("");
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) send(event);
+    if (event.key === "Enter" && !event.shiftKey && !isComposing(event)) send(event);
   };
   return (
     <form className="bkd-composer" onSubmit={send}>

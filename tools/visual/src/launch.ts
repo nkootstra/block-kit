@@ -20,8 +20,10 @@ import type { LaunchOptions } from "playwright";
  * a chart was drawn: `catalog/data-visualization/line-multi-series@mobile` measured 34 or 35 pixels
  * on the same commit. `--disable-partial-raster` redraws every tile whole.
  *
- * `hinting: true` leaves Chromium's font hinting on, as Linux users see text: CI's hinting-on
- * comparison (compare.ts --hinting) measures with it, so a font file that loses its hinting shows.
+ * `hinting: true` leaves the hinting on that headless Chromium does by itself, full hinting: every
+ * advance is a whole pixel. CI's hinting-on comparison (compare.ts --hinting) measures with it, so a
+ * font file that loses its hinting shows. It isn't what most people on Linux see: with the slight
+ * hinting desktops usually ask for, text has macOS's widths.
  */
 export function launchOptions({ hinting = false }: { hinting?: boolean } = {}): LaunchOptions {
   return {
