@@ -323,11 +323,7 @@
   "extra/fidelity/data-table/mixed@dark": [],
   "extra/fidelity/data-table/mixed@hover-mention-1+dark": [],
   "extra/fidelity/data-table/typed-emoji": [
-    "missing|Service|0",
-    "missing|✅ Health|0",
     "missing|⚠️ Slow since Monday toda|0",
-    "extra|Service 🚀|0",
-    "extra|✅ Healthy|0",
     "extra|⚠️ Slow since Monday today|0"
   ],
   "extra/fidelity/data-table/typed-emoji-selector@mobile": [
@@ -343,11 +339,7 @@
     "extra|Rich © ❤ ⚠ then ©️|0"
   ],
   "extra/fidelity/data-table/typed-emoji@dark": [
-    "missing|Service|0",
-    "missing|✅ Health|0",
     "missing|⚠️ Slow since Monday toda|0",
-    "extra|Service 🚀|0",
-    "extra|✅ Healthy|0",
     "extra|⚠️ Slow since Monday today|0"
   ],
   "extra/fidelity/data-visualization/many-items@mobile+dark": [],
@@ -417,11 +409,7 @@
   "extra/fidelity/overflow/many-items@mobile": [],
   "extra/fidelity/plain-text-input/long-content@mobile+dark": [],
   "extra/fidelity/plan/mixed@mobile": [],
-  "extra/fidelity/plan/typed-emoji@details": [
-    "missing|Read the release notes|0",
-    "missing|✅|0",
-    "extra|Read the release notes ✅|0"
-  ],
+  "extra/fidelity/plan/typed-emoji@details": [],
   "extra/fidelity/plan/typed-emoji@mobile": [],
   "extra/fidelity/radio-buttons/long-content@mobile+dark": [],
   "extra/fidelity/radio-buttons/many-items@mobile+dark": [],
