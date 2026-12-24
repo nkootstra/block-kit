@@ -1455,6 +1455,8 @@ inEachEngine((_engine, harness) => {
       const lists = () => page.locator(".sbk-select__menu").count();
       await one!.click();
       await page.keyboard.press("Escape");
+      // The ring fades in.
+      await settle(page);
       expect(await one!.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("5px");
       await page.keyboard.press("Space");
       expect(await lists()).toBe(1);
