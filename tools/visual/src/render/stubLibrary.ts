@@ -9,9 +9,10 @@ import { chromium, type Page } from "playwright";
  * whose `<Message>` runs `draw`, the body of a function component given `blocks` and React's
  * `createElement` as `h`. It draws exactly what a test needs, such as a box of a known size, and
  * can leave behind what a payload can't make the real library leave (an open popover, a timer).
- * `kept` is a variable of its module, for a value that outlives a render.
+ * `kept` is a variable of its module, for a value that outlives a render. `setup` runs once, before
+ * React loads.
  */
-export async function stubLibrary(draw: string): Promise<string> {
+export async function stubLibrary(draw: string, setup = ""): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "stub-library-"));
   await mkdir(join(root, "src"));
   await writeFile(join(root, "src/styles.css"), "");
@@ -19,6 +20,7 @@ export async function stubLibrary(draw: string): Promise<string> {
     join(root, "src/index.ts"),
     `import { createElement as h, useEffect } from "react";
 let kept;
+${setup}
 export const BlockKitProvider = ({ children }) => children;
 export const View = () => null;
 export function Message({ blocks }) {${draw}}
