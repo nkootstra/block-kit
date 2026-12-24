@@ -12,12 +12,41 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### The package is bigger, because it ships Lato
+
+The package now contains the build of Lato that Slack serves, with the letters of Latin-script
+languages, Vietnamese included. Packed it is 1.1 MB instead of 0.2, and unpacked 1.8 MB instead of 0.8.
+
+Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
+a browser then fetches only the files whose characters a page uses. If you load Lato from
+`@fontsource/lato`, import `fonts.css` instead, so text is as wide as in Slack;
+[Installation](/installation) shows how. Without that change your page keeps the Lato it has.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
 button that opens a plain list, as in Slack. Before, the field was ignored and you could type in the
 select. Nothing changes for a select that leaves the field out. If your tests type in such a select,
 click it and pick an option instead.
+
+### Layout blocks are drawn
+
+A [`layout`](/blocks/layout) block now shows its blocks beside each other. Before, it showed only
+the word "layout". Its buttons and menus send actions, and in a modal its inputs are part of the
+submission, so a required one left empty stops Submit.
+
+Its `fallback`, meant for Slack clients that don't know the block, is never drawn.
+
+### A container shows its `rich_text_title`
+
+A [`container`](/blocks/container) with a `rich_text_title` had no title before. It now shows one, and
+shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` subtitle is now as small
+and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
+check them again.
+
+A view with a [`markdown`](/blocks/markdown) block has less space between all its blocks, as Slack
+draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
+tab in between. Messages stay the same.
 
 ### Slack files in context blocks, cards and containers
 
@@ -39,6 +68,17 @@ Slack, so Enter picks that row. Before, Enter did nothing until an arrow key hig
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
 
+### An image in a modal or on the Home tab has its title below it
+
+As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
+its title below the image, and no longer has the file size, the caret that hides the image or
+**Hide image** in its menu. On the Home tab the image can be up to 600px wide, and what doesn't fit
+is cut off at the edge of the tab. If your tests look for the "Image preview" button there, or
+compare screenshots, change them. Images in messages stay the same.
+
+A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
+Home tab an `input` block has 12px more space above and below it.
+
 ### An actions block in a modal has two columns
 
 In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
@@ -48,6 +88,18 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+### A confirm dialog shows its text without formatting
+
+In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,
+code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
+and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
+
+### A select closes its list when its confirm dialog opens
+
+Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
+before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
+list behind the dialog, or pick again without opening it, need to open it first.
 
 ### Every modal has a footer
 
@@ -140,6 +192,15 @@ In the dialog a multi-select opens from a section, Tab now picks the row you typ
 with the arrow keys, and never removes a pick. With nothing typed it picks nothing. Picking with
 Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
 then does nothing: type for the next option first.
+
+### Cards draw 23 more of Slack's icons
+
+A card's `slack_icon` now draws 29 of the 54 names Slack documents, listed under
+[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the other 23 showed a gray badge
+with the name in a tooltip. The remaining 25 names still show that badge.
+
+An image in a card's `icon` now has Slack's light gray square behind it. You see it around an image
+that isn't square and through a transparent one.
 
 ### A carousel shows one card at a time
 

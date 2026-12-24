@@ -1,0 +1,102 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Lines of text and dividers",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "A long first line here\nshort"
+                }
+              }
+            },
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "divider"
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "A long first line here\nshort"
+                }
+              }
+            },
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "divider"
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "A long first line here\nshort"
+                }
+              }
+            },
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "divider"
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "context",
+                "elements": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "A long first line here\nshort"
+                  }
+                ]
+              }
+            },
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "section",
+                "fields": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Stage*\nIn review"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Owner*\nAda Lovelace"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
