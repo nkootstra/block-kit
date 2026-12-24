@@ -179,6 +179,14 @@ select and the status icon of a task card or plan now sit on the right, where th
 used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
 changes on a left-to-right page.
 
+### Numbers and times read in order on a right-to-left page
+
+On a page with `dir="rtl"`, a `number_input` now shows "-2.5" instead of "2.5-", and the time pickers
+"10:30 AM" instead of "AM 10:30". Both stay at the right of their field. In the pickers' lists, each
+time is now in a `<span dir="ltr">`, on any page, which can change a snapshot of the markup. In a
+test, `getByText("10:00 AM")` can return that `<span>` instead of the option around it. Prefer
+`getByRole("option", { name: "10:00 AM" })`.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
