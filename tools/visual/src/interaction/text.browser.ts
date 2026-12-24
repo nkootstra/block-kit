@@ -866,5 +866,36 @@ inEachEngine((engine, harness) => {
       await page.waitForTimeout(600);
       expect(await tooltip(page).count()).toBe(0);
     });
+
+    it("follow the size and the text of a name while the pointer is on it", async () => {
+      const show = (name: string) => ({
+        view: { type: "home", blocks: [{ type: "auth_provider", value: "a", name: plain(name) }] },
+      });
+      const long = "Example Tracker for the whole company";
+      const page = await harness.open(show(long), { viewport: { width: 400, height: 700 } });
+      const name = page.locator(".sbk-auth-provider__name");
+      await name.hover();
+      await tooltip(page).waitFor();
+
+      // It fits, and is cut off again after the pointer left.
+      await page.setViewportSize({ width: 800, height: 700 });
+      await tooltip(page).waitFor({ state: "detached" });
+      await page.mouse.move(5, 600);
+      await page.setViewportSize({ width: 400, height: 700 });
+      await page.waitForTimeout(600);
+      expect(await tooltip(page).count()).toBe(0);
+
+      // A longer name in the open tooltip leaves the name itself in sight.
+      await name.hover();
+      await tooltip(page).waitFor();
+      await page.evaluate((mount) => window.mountBlockKit(mount), show(`${long}, `.repeat(6)));
+      await page.waitForFunction(
+        () => (document.querySelector('[role="tooltip"]')?.textContent?.length ?? 0) > 200,
+      );
+      await settle(page);
+      const tip = (await tooltip(page).boundingBox())!;
+      const box = (await name.boundingBox())!;
+      expect(tip.y + tip.height <= box.y || tip.y >= box.y + box.height).toBe(true);
+    });
   });
 });

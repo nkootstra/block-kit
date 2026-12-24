@@ -85,6 +85,47 @@ describe("<Tooltip>", () => {
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
   });
 
+  describe("whose label goes away under the pointer", () => {
+    const ui = (label?: string) => (
+      <Tooltip label={label}>
+        <button type="button">Name</button>
+      </Tooltip>
+    );
+    const wait = () => act(() => vi.advanceTimersByTime(1000));
+
+    it("stays closed when the label comes back after the pointer left", () => {
+      const { rerender } = render(ui("The whole name"));
+      fireEvent.mouseEnter(screen.getByRole("button"));
+      wait();
+      expect(screen.getByRole("tooltip").textContent).toBe("The whole name");
+      rerender(ui());
+      expect(screen.queryByRole("tooltip")).toBeNull();
+      fireEvent.mouseLeave(screen.getByRole("button"));
+      rerender(ui("The whole name"));
+      wait();
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
+
+    it("doesn't open for a hover from before the label went away", () => {
+      const { rerender } = render(ui("The whole name"));
+      fireEvent.mouseEnter(screen.getByRole("button"));
+      rerender(ui());
+      fireEvent.mouseLeave(screen.getByRole("button"));
+      wait();
+      rerender(ui("The whole name"));
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
+
+    it("leaves Escape to the page", () => {
+      const { rerender } = render(ui("The whole name"));
+      fireEvent.mouseEnter(screen.getByRole("button"));
+      wait();
+      rerender(ui());
+      // `fireEvent` returns false when something prevented the key's default.
+      expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(true);
+    });
+  });
+
   it("renders the anchor untouched when the label is empty", () => {
     render(
       <Tooltip label="">
