@@ -138,6 +138,28 @@ describe("the state of a surface", () => {
     ]);
   });
 
+  it("tells onStateChange a modal's own values only when `views` opened it", async () => {
+    const onStateChange = vi.fn();
+    render(
+      <BlockKitProvider
+        onStateChange={onStateChange}
+        onAction={(_action, { views }) => {
+          views.open({
+            type: "modal",
+            title: plain("Form"),
+            blocks: [due("2026-03-03"), { ...due("2026-04-04"), block_id: "later" } as AnyBlock],
+          });
+        }}
+      >
+        <Message ts="1" blocks={[due("2026-01-01"), send("Open")]} />
+        <Message ts="2" blocks={[{ ...due("2026-02-02"), block_id: "second" } as AnyBlock]} />
+      </BlockKitProvider>,
+    );
+    expect(dates(onStateChange.mock.lastCall?.[0])).toEqual(["2026-01-01", "2026-02-02"]);
+    await clickAsync(screen.getByRole("button", { name: "Open" }));
+    expect(dates(onStateChange.mock.lastCall?.[0])).toEqual(["2026-03-03", "2026-04-04"]);
+  });
+
   describe("after an update", () => {
     const input = (block_id: string, element: object) => ({
       type: "input",
