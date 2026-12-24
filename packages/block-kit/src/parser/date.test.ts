@@ -41,6 +41,14 @@ describe("formatSlackDate", () => {
     expect(at(near, "{date_num} · {date_slash}")).toBe("2026-11-30 · 11/30/2026");
   });
 
+  it("writes {date_long_full} with its year and without a weekday, however near", () => {
+    const now = Date.parse("2026-12-24T12:00:00Z");
+    const on = (day: string) =>
+      formatSlackDate(Date.parse(`${day}T12:00:00Z`) / 1000, "{date_long_full}", { ...opts, now });
+    expect(on("2026-11-30")).toBe("November 30th, 2026");
+    expect(on("2025-01-20")).toBe("January 20th, 2025");
+  });
+
   it("uses relative day names for _pretty tokens", () => {
     const now = (TS + 86_400) * 1000;
     expect(formatSlackDate(TS, "{date_pretty}", { ...opts, now })).toBe("Yesterday");

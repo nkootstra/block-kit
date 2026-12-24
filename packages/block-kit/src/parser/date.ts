@@ -72,7 +72,7 @@ export function formatSlackDate(
     date_short: dateShort,
     date_short_pretty: () => relativeDay() ?? dateShort(),
     date_long: dateLong,
-    date_long_full: () => `${parts({ weekday: "long" }).weekday}, ${dayOfMonth()}, ${year()}`,
+    date_long_full: () => `${dayOfMonth()}, ${year()}`,
     date_long_pretty: () => relativeDay() ?? dateLong(),
     time: () => fmt({ hour: "numeric", minute: "2-digit" }),
     time_secs: () => fmt({ hour: "numeric", minute: "2-digit", second: "2-digit" }),

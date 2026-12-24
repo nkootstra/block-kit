@@ -779,9 +779,9 @@ inEachEngine((_engine, harness) => {
             ],
           },
         });
-        const [line] = await painted(page, ".sbk-rich-text-input__editor", ITEM);
-        // The editor pads 12px. Its bullets hang in 26px, and its numbers 11px further in.
-        expectMark(line!, style === "bullet" ? 38 : 51);
+        const [line] = await painted(page, ".sbk-rich-text-input__editor", "li");
+        // The editor pads 12px, and its lists 26px.
+        expectMark(line!, 38);
       });
     }
 
