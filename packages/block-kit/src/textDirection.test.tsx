@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "./context";
 import { clickAsync } from "./elements/test-utils";
 import { Message } from "./Message";
@@ -33,6 +33,9 @@ const references = (readdirSync(FIXTURES, { recursive: true }) as string[]).filt
 describe('dir="auto"', () => {
   it.each(references)("stands on the texts it does in %s", (path) => {
     const slack = brotliDecompressSync(readFileSync(join(FIXTURES, path))).toString();
+    // A date leaves out its year by how far away it is, so it reads as it did when it was recorded.
+    const recorded = /"capturedAt":"([^"]+)"/.exec(slack)![1]!;
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(recorded) });
     const name = path.replace(/(@dark)?\.reference\.html\.br$/, ".json");
     const payload = JSON.parse(readFileSync(join(FIXTURES, name), "utf8"));
     const ours = renderToStaticMarkup(
@@ -54,7 +57,10 @@ describe('dir="auto"', () => {
     await open();
     return ownDirection(document.querySelector(selector)!.outerHTML);
   }
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
   const plain = (text: string) => ({ type: "plain_text", text });
   const option = (text: string) => ({ text: plain(text), value: text });
 
