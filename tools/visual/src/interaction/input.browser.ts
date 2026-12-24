@@ -232,6 +232,153 @@ inEachEngine((_engine, harness) => {
     }
   });
 
+  // Slack's is a browser number field with a min and a max (extra/input/text-inputs).
+  describe("number input", () => {
+    const FIELD = ".sbk-text-input";
+    const open = async (element: Record<string, unknown>) => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Quantity"),
+            element: { type: "number_input", action_id: "n", ...element },
+          },
+        ],
+      });
+      await page.click(FIELD);
+      return page;
+    };
+    const press = async (page: Page, ...keys: string[]) => {
+      for (const key of keys) await page.keyboard.press(key);
+      return page.locator(FIELD).inputValue();
+    };
+
+    it("steps by one with the arrow keys, and stops at min_value and max_value", async () => {
+      const page = await open({ min_value: "1", max_value: "4", initial_value: "3" });
+      expect(await press(page, "ArrowUp")).toBe("4");
+      expect(await press(page, "ArrowUp")).toBe("4");
+      expect(await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown")).toBe("1");
+    });
+
+    // contexts/number_input/modal-input@hover-input-1 and @focus-input-1: no buttons at the end.
+    it("has no spin buttons to press at its end", async () => {
+      const page = await open({ initial_value: "3" });
+      const { width, height } = (await page.locator(FIELD).boundingBox())!;
+      for (let x = width - 4; x > width - 30; x -= 4) {
+        await page.locator(FIELD).click({ position: { x, y: height / 2 - 4 } });
+      }
+      expect(await page.locator(FIELD).inputValue()).toBe("3");
+    });
+
+    /** Types the text; "<" is Backspace, "D" Delete, "L" ArrowLeft and "S" Shift+ArrowLeft. */
+    const enter = async (page: Page, keys: string) => {
+      const named: Record<string, string> = {
+        "<": "Backspace",
+        D: "Delete",
+        L: "ArrowLeft",
+        S: "Shift+ArrowLeft",
+      };
+      for (const key of keys) {
+        if (named[key]) await page.keyboard.press(named[key]);
+        else await page.keyboard.type(key);
+      }
+    };
+    /** The text the field shows, which only its selection gives, and the value it reports. */
+    const read = (page: Page) =>
+      page.locator(FIELD).evaluate((el) => {
+        const field = el as HTMLInputElement;
+        const { value, validity } = field;
+        field.select();
+        return { shown: String(getSelection()), value, bad: validity.badInput };
+      });
+
+    // What a key does differs by browser: Safari refuses the second "-" of "1-2", Chrome shows it.
+    // In each, the value is the number shown, or empty and marked as no number.
+    const typed =
+      "5.-5 23.-2 5..5 1-2 --1 5-- 1.2.3 -.5 -..5 1,5 +5 5. - 1e5 2e abc 5abc 5.LL- -5<7 5.5<-7";
+    for (const keys of typed.split(" ")) {
+      it(`never reports another number than it shows, for the keys "${keys}"`, async () => {
+        const page = await open({ is_decimal_allowed: true });
+        await enter(page, keys);
+        const { shown, value, bad } = await read(page);
+        expect(bad || shown === "" ? value : Number(value)).toBe(
+          bad || shown === "" ? "" : Number(shown),
+        );
+      });
+    }
+
+    for (const [keys, value] of [
+      ["-1.5", "-1.5"],
+      ["5.5SSD.7", "5.7"],
+      ["12.34SSS<.5", "12.5"],
+      ["5S-3", "-3"],
+      ["7L-", "-7"],
+    ] as const) {
+      it(`takes ${value} from the keys "${keys}"`, async () => {
+        const page = await open({ is_decimal_allowed: true });
+        await enter(page, keys);
+        expect(await read(page)).toEqual({ shown: value, value, bad: false });
+      });
+    }
+
+    it("is refused by a modal while it holds text that is no number, also when optional", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          submit: plain("Submit"),
+          blocks: [
+            {
+              type: "input",
+              optional: true,
+              label: plain("Quantity"),
+              element: { type: "number_input", action_id: "n", is_decimal_allowed: true },
+            },
+          ],
+        },
+      });
+      await page.click(FIELD);
+      // "2e" is no number in any browser, and each of them shows it.
+      await enter(page, "2e");
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-input__error").innerText()).toBe("Please enter a number.");
+      expect((await read(page)).shown).toBe("2e");
+      // Emptied again, the optional field has nothing left to refuse.
+      await press(page, "End", "Backspace", "Backspace");
+      expect(await page.locator(".sbk-input__error").count()).toBe(0);
+    });
+
+    it("starts empty, and is submitted as empty, for an initial_value that is no number", async () => {
+      const texts = ["5.", "+5", " 7 ", "0x10", "1,5", "1e999"];
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          submit: plain("Submit"),
+          blocks: texts.map((initial_value, i) => ({
+            type: "input",
+            block_id: `b${i}`,
+            label: plain("Quantity"),
+            element: {
+              type: "number_input",
+              action_id: "n",
+              is_decimal_allowed: true,
+              initial_value,
+            },
+          })),
+        },
+      });
+      const shown = await page
+        .locator(FIELD)
+        .evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
+      expect(shown).toEqual(texts.map(() => ""));
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-input__error").allInnerTexts()).toEqual(
+        texts.map(() => "Please complete this required field."),
+      );
+    });
+  });
+
   describe("invalid inputs", () => {
     const invalid: Mount = {
       errors: { text: "Required", select: "Required", date: "Required", time: "Required" },

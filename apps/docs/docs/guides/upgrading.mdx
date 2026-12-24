@@ -132,6 +132,24 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 `label`, those styles now reach it: its class is still `sbk-input__label`. The other elements keep a
 `<div>`.
 
+### A number input is a number field
+
+A `number_input` now renders `<input type="number">`, as Slack does, instead of `type="text"`. If your
+own tests find it by role, look for `spinbutton` instead of `textbox`. If your page styles
+`input[type="number"]`, those styles now reach it. In a `<form>` of your own, the browser now checks
+`min_value` and `max_value` when that form is submitted, unless it has `noValidate`.
+
+The browser now decides which keys the field takes. It can show text that is no number, such as "1-2",
+and its value in `state.values` is then empty: a modal refuses to submit it, and Enter sends no action.
+Without `is_decimal_allowed: true`, a decimal can be typed but is refused in the same way. An exponent
+such as `1e5` is a number, and is sent as typed.
+
+An `initial_value` the browser doesn't take as a number, such as `5.`, `+5` or `1,5`, leaves the field
+and its value in `state.values` empty. Send a plain number, such as `5` or `1.5`.
+
+In some browsers, such as Chrome, scrolling over the field while it has the focus changes its number.
+We expect the same in Slack, whose field is of the same kind, but haven't seen it there.
+
 ### Lists, quotes and selects follow a right-to-left page
 
 On a page with `dir="rtl"`, the bullets and numbers of a list, the bar of a quote, the text of a single
