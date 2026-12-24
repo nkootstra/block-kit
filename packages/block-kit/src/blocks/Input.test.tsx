@@ -182,6 +182,47 @@ describe("<Input> block", () => {
     ).toBeTruthy();
   });
 
+  // contexts/*/modal-input: Slack's `label` points at these fields. The click itself is in
+  // tools/visual/src/interaction/input.browser.ts, "input label".
+  it.each([
+    ["plain_text_input", "textbox", {}],
+    ["plain_text_input", "textbox", { multiline: true }],
+    ["email_text_input", "textbox", {}],
+    ["url_text_input", "textbox", {}],
+    ["static_select", "combobox", { options: [{ text: plain("Mint"), value: "mint" }] }],
+    ["users_select", "combobox", {}],
+    ["datepicker", "textbox", {}],
+    ["timepicker", "combobox", {}],
+  ])("ties the label to its %s", (type, role, extra) => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({ label: plain("Arrival"), element: { type, action_id: "a1", ...extra } })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    const label = screen.getByText("Arrival").closest("label");
+    expect(label?.control).toBe(screen.getByRole(role));
+  });
+
+  it("has no label element where the label names a group or several fields", () => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({
+            label: plain("Arrival"),
+            element: { type: "datetimepicker", action_id: "a1" },
+          })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByText("Arrival").closest("label")).toBeNull();
+  });
+
   it("does not render '(optional)' when the block is required", () => {
     render(
       <BlockKitProvider surface="modal">
