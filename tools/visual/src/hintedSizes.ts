@@ -55,6 +55,10 @@ export function contentSizes(): Release[] {
       if (!release([el, ...parts], "width:auto")) release(parts, "width:auto");
     }
     if (/^(inline|contents|none)$|^table/.test(display)) continue;
+    // A grid's columns are frozen as well: the key in a list's highlighted row has one, as wide as
+    // "Enter". Freed before the box is, a column Slack gave a width shows in the box's own width.
+    if (display.endsWith("grid") && /^[\d.]+px$/.test(el.style.gridTemplateColumns))
+      release([el], "grid-template-columns:auto");
     // A box that fills its room fits its text too while that is frozen, so filling is tried first
     // wherever a box usually fills: outside a row, and alone in one.
     const { display: around, flexDirection } = getComputedStyle(parent);
