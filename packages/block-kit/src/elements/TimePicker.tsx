@@ -13,6 +13,7 @@ import {
   useInInputBlock,
   useInputLabelId,
   useInvalidProps,
+  useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
@@ -62,9 +63,8 @@ export const TIMES: readonly string[] = HOURS;
 const CLEAR = "clear";
 
 export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
-  const { setValue, dispatch, surface } = useBlockKitConfig();
-  // Slack draws the small field in messages and the medium one in modals and on App Home.
-  const medium = surface !== "message";
+  const { setValue, dispatch } = useBlockKitConfig();
+  const medium = useMediumField();
   const { ask, dialog } = useConfirm(element.confirm);
   // A malformed initial_time is left out, as any field of the wrong shape is: the field starts empty.
   const initialTime = hhmmValue(element.initial_time);

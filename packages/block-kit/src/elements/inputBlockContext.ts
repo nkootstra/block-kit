@@ -38,6 +38,19 @@ export function useRequiredProps(): { "aria-required"?: true } {
   return inInput && !clearable ? { "aria-required": true } : {};
 }
 
+/** True while rendering the elements of a modal's actions block, whose fields Slack draws small. */
+export const SmallFieldContext = createContext(false);
+
+/**
+ * True where Slack draws its medium (36px) field: in modals and on App Home, except in a modal's
+ * actions block (`extra/modal/actions-blocks`). Messages have the small (28px) one.
+ */
+export function useMediumField(): boolean {
+  const small = useContext(SmallFieldContext);
+  const { surface } = useBlockKitConfig();
+  return surface !== "message" && !small;
+}
+
 /**
  * The id of the `input` block's label. Slack labels the block's text fields and time picker by
  * it (`aria-labelledby`), so a screen reader reads the label the user sees.

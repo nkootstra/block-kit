@@ -7,7 +7,12 @@ import type { ElementProps } from "../types";
 import { CalendarPopover } from "./calendar/CalendarPopover";
 import { DateField, useDateField } from "./DateField";
 import { isoDateValue, ordinal } from "./dateFormat";
-import { useInClearableInput, useInInputBlock, useInvalidProps } from "./inputBlockContext";
+import {
+  useInClearableInput,
+  useInInputBlock,
+  useInvalidProps,
+  useMediumField,
+} from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 
 /**
@@ -27,9 +32,8 @@ function formatDate(date: string, long: boolean): string {
 }
 
 export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
-  const { setValue, dispatch, surface } = useBlockKitConfig();
-  // Slack draws the small field in messages and the medium one in modals and on App Home.
-  const medium = surface !== "message";
+  const { setValue, dispatch } = useBlockKitConfig();
+  const medium = useMediumField();
   const inInputBlock = useInInputBlock();
   const clearable = useInClearableInput();
   const { ask, dialog } = useConfirm(element.confirm);

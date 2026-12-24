@@ -122,6 +122,11 @@
   margin: 0;
 }
 
+/* And its actions block's 8px bottom margin (extra/modal/actions-blocks). */
+.sbk-modal .sbk-actions {
+  margin: 0;
+}
+
 /* So does a divider block: in a modal it sits 16px from the blocks on either side, not 16px plus
    its 8px message margins (extra/fidelity/divider/mixed). */
 .sbk-modal .sbk-block--divider > .sbk-divider {
