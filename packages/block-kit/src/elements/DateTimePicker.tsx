@@ -247,7 +247,9 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
             <ChevronDownIcon className="sbk-datetimepicker__chevron" />
             {overlay && (
               <span className="sbk-datetimepicker__content" aria-hidden="true">
-                <span className="sbk-datetimepicker__content-text">{timeDisplay}</span>
+                <span className="sbk-datetimepicker__content-text" dir="ltr">
+                  {timeDisplay}
+                </span>
               </span>
             )}
           </label>
@@ -289,7 +291,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
                 onClick={() => (row === CLEAR ? clear() : pickTime(row))}
                 {...combo.optionProps(i)}
               >
-                {row === CLEAR ? "Clear selection" : formatTime(row)}
+                {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
           </div>

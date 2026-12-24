@@ -9,6 +9,7 @@ import { DataTableBodyCell } from "./DataTableBodyCell";
 import { DataTableColumnHeader, type SortDirection } from "./DataTableColumnHeader";
 import { cellMatch, rowMatches } from "./dataTableFilter";
 import { isShortcut } from "../elements/isShortcut";
+import { sidewaysKey } from "../elements/sidewaysKey";
 
 interface DataTableBlock extends Json {
   type: "data_table";
@@ -31,7 +32,8 @@ function pageWindow(current: number, total: number): number[] {
   return Array.from({ length: count }, (_, i) => start + i);
 }
 
-/** The keys that move the focus along the pager, to the button at the index they give. */
+/** The keys that move the focus along the pager, to the button at the index they give, from left to
+ * right (see `sidewaysKey`). */
 const PAGER_KEYS: Record<string, (from: number, count: number) => number> = {
   ArrowLeft: (from, count) => (from - 1 + count) % count,
   ArrowRight: (from, count) => (from + 1) % count,
@@ -41,7 +43,7 @@ const PAGER_KEYS: Record<string, (from: number, count: number) => number> = {
 
 function onPagerKeyDown(e: KeyboardEvent<HTMLElement>) {
   if (isShortcut(e)) return;
-  const move = own(PAGER_KEYS, e.key);
+  const move = own(PAGER_KEYS, sidewaysKey(e));
   if (!move) return;
   // The frame scrolls sideways with the same keys.
   e.preventDefault();

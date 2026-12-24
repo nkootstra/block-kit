@@ -1221,6 +1221,17 @@ inEachEngine((engine, harness) => {
       });
     }
 
+    it("leaves a chart's buttons at the top right in a left-to-right part", async () => {
+      const page = await rtl(chart);
+      await page.evaluate(() => document.body.setAttribute("dir", "ltr"));
+      await settle(page);
+      const host = await box(page, ".sbk-hover-actions-host");
+      const buttons = await box(page, ".sbk-hover-actions");
+      expect([buttons.y - host.y, host.x + host.width - buttons.x - buttons.width]).toEqual([
+        16, 16,
+      ]);
+    });
+
     it("keeps the order of an axis title", async () => {
       const page = await rtl({
         ...chart,
@@ -1252,7 +1263,8 @@ inEachEngine((engine, harness) => {
       const page = await rtl(dataTable);
       const cell = await box(page, ".sbk-data-table__cell:has(.sbk-data-table__expand-wrap)");
       const button = await box(page, ".sbk-data-table__expand-wrap");
-      expect(button.x - cell.x).toBeCloseTo(4, 0);
+      // 4px inside the table's 1px edge, which the last cell draws.
+      expect(button.x - cell.x).toBeCloseTo(5, 0);
     });
 
     it("clears a data table's filter from the other end than its text", async () => {
