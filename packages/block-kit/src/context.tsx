@@ -1024,7 +1024,8 @@ export function SurfaceBinding({
  * still being handled (`onAction` or `onPayload` returned a promise that hasn't settled). The
  * actions block and a section's accessory use it to show Slack's spinner while the app works.
  *
- * `elements` are the ones below it. An action of a button that is no longer among them stops counting: another block can take the place of the one it was in.
+ * `elements` are the ones below it. An action of a button that is no longer among them stops counting:
+ * another block can take the place of the one it was in.
  */
 export function TrackActions({
   elements,
