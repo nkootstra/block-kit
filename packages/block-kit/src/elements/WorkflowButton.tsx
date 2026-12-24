@@ -1,7 +1,8 @@
-import { asObject, asString, classModifier } from "../payloadValues";
+import { asObject, classModifier } from "../payloadValues";
 import type { PlainTextElement, WorkflowButton as WorkflowButtonElement } from "@slack/types";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
+import { drawLabel, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { WorkflowIcon } from "../icons";
 import type { ElementProps } from "../types";
 
@@ -45,7 +46,7 @@ export function WorkflowButton({ element, blockId }: ElementProps<WorkflowButton
       >
         <WorkflowIcon className="sbk-workflow-button__icon" />
         <span className="sbk-button__label">
-          <span dir="auto">{asString(text?.text)}</span>
+          <span dir="auto">{drawLabel(text, SMALL_EMOJI_SIZE)}</span>
         </span>
       </button>
       {dialog}

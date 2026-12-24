@@ -30,14 +30,18 @@
 
 .sbk-rich-text__quote {
   margin: 4px 0;
-  padding-left: 16px;
+  padding-inline-start: 16px;
   position: relative;
 }
 
+/* Placed by its margin, as the quote in base.css. */
 .sbk-rich-text__quote::before {
   content: "";
+  display: block;
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  bottom: 0;
+  margin-inline-start: -16px;
   width: 4px;
   border-radius: 8px;
   background: var(--sbk-quote-bar);
@@ -126,7 +130,7 @@
 /* Only an outermost list with a border, of either style, pads 11px before its items
    (extra/fidelity/rich-text-rich-text-list/borders, nested). */
 .sbk-rich-text__quote--group > .sbk-rich-list {
-  padding-left: 11px;
+  padding-inline-start: 11px;
 }
 
 .sbk-rich-list--bullet {
@@ -141,8 +145,7 @@
   display: inline-block;
   width: 22px;
   height: 15px;
-  margin-left: -28px;
-  margin-right: 6px;
+  margin-inline: -28px 6px;
   vertical-align: -2px;
   background: currentColor;
   mask: var(--sbk-bullet) 0 0 / 22px 15px no-repeat;
@@ -165,28 +168,34 @@
 }
 
 .sbk-rich-list--ordered > .sbk-rich-list__item {
-  margin: 0 0 0 20px;
-  padding-left: 8px;
+  margin: 0;
+  margin-inline-start: 20px;
+  padding-inline-start: 8px;
 }
 
 .sbk-rich-list--bullet > .sbk-rich-list__item {
-  margin: 0 0 0 28px;
+  margin: 0;
+  margin-inline-start: 28px;
 }
 
 /* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes after it, under one
    bar. The list keeps its own indent; the quoted text inside the group indents like a quote. */
 .sbk-rich-text__quote--group {
-  padding-left: 0;
+  padding-inline-start: 0;
+}
+
+.sbk-rich-text__quote--group::before {
+  margin-inline-start: 0;
 }
 
 .sbk-rich-text__quote-text {
-  padding-left: 16px;
+  padding-inline-start: 16px;
 }
 
 /* A bordered preformatted block sits 13px into its quote, with 13px of padding on the left
    (extra/fidelity/rich-text-rich-text-preformatted/mixed). */
 .sbk-rich-text__quote--group > .sbk-rich-text__pre {
-  margin-left: 13px;
+  margin-inline-start: 13px;
   padding-left: 13px;
 }
 

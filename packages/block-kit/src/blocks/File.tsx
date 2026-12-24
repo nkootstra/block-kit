@@ -1,5 +1,6 @@
 import type { BlockProps, Json } from "../types";
 
+/** A page with a folded corner. Here since the first version (afbfa351); origin not known. */
 function FileIcon() {
   return (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">

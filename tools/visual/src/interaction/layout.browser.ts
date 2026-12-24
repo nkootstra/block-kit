@@ -644,4 +644,212 @@ inEachEngine((_engine, harness) => {
       ]);
     });
   });
+
+  // No reference shows a right-to-left page: the distances are Slack's left-to-right ones, mirrored.
+  // Only `dir` is set, as a page can be right-to-left without its language saying so.
+  describe("on a right-to-left page", () => {
+    const rtl = async (mount: Mount) => {
+      const page = await harness.open(mount);
+      await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+      await settle(page);
+      return page;
+    };
+    /**
+     * What is painted on the first line of each `line`, from the right edge of its `block`: the
+     * start and end of every piece, where a gap of 5px or more ends one. Marks, bars and text alike.
+     */
+    const painted = async (page: Page, block: string, line: string) => {
+      const rows = await page.locator(line).evaluateAll(
+        (els, block) =>
+          els.map((el) => {
+            const { left, right } = el.closest(block)!.getBoundingClientRect();
+            return { left, right, y: el.getBoundingClientRect().y };
+          }),
+        block,
+      );
+      const { PNG } = await import("pngjs");
+      const png = PNG.sync.read(await page.screenshot());
+      return rows.map(({ left, right, y }) => {
+        const edge = Math.round(right);
+        const inked = (x: number) =>
+          Array.from({ length: 18 }, (_, i) => Math.round(y) + 2 + i).some(
+            (row) => png.data[(row * png.width + x) * 4]! < 230,
+          );
+        const pieces: [number, number][] = [];
+        for (let x = edge - 1; x >= Math.round(left); x--) {
+          if (!inked(x)) continue;
+          const [from, to] = [edge - 1 - x, edge - x];
+          const last = pieces.at(-1);
+          if (last && from - last[1] < 5) last[1] = to;
+          else pieces.push([from, to]);
+        }
+        return pieces;
+      });
+    };
+    /** Holds a line to a mark in the 28px before its text, clear of the text. */
+    const expectMark = ([mark, text]: [number, number][], start: number) => {
+      expect(mark![0]).toBeGreaterThanOrEqual(start - 28);
+      expect(mark![1]).toBeLessThanOrEqual(start - 6);
+      expect(text![0]).toBeGreaterThanOrEqual(start - 1);
+      expect(text![0]).toBeLessThanOrEqual(start + 3);
+    };
+    const list = (style: string, indent: number, border?: number) => ({
+      type: "rich_text_list",
+      style,
+      indent,
+      border,
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Item" }] }],
+    });
+    const ITEM = ".sbk-rich-list__item";
+
+    for (const style of ["bullet", "ordered"]) {
+      it(`keeps the marks of ${style} rich text lists right of their text, nested too`, async () => {
+        const elements = [0, 1, 2].map((indent) => list(style, indent));
+        const page = await rtl({ blocks: [{ type: "rich_text", elements }] });
+        const lines = await painted(page, ".sbk-rich-text", ITEM);
+        expect(lines.length).toBe(3);
+        for (const [i, line] of lines.entries()) expectMark(line, [28, 56, 84][i]!);
+      });
+
+      it(`puts the bar of a bordered ${style} list right of its marks`, async () => {
+        const elements = [list(style, 0, 1), list(style, 1, 1)];
+        const page = await rtl({ blocks: [{ type: "rich_text", elements }] });
+        const lines = await painted(page, ".sbk-rich-text", ITEM);
+        expect(lines.length).toBe(2);
+        for (const [i, [bar, ...line]] of lines.entries()) {
+          expect(bar).toEqual([0, 4]);
+          expect(line.length).toBe(2);
+          expectMark(line, [39, 67][i]!);
+        }
+      });
+
+      it(`keeps the marks of ${style} lists right of their text in a rich text input`, async () => {
+        const page = await rtl({
+          view: {
+            type: "modal",
+            title: plain("Notes"),
+            blocks: [
+              {
+                type: "input",
+                label: plain("Note"),
+                element: {
+                  type: "rich_text_input",
+                  action_id: "note",
+                  initial_value: { type: "rich_text", elements: [list(style, 0)] },
+                },
+              },
+            ],
+          },
+        });
+        const [line] = await painted(page, ".sbk-rich-text-input__editor", ITEM);
+        // The editor pads 12px. Its bullets hang in 26px, and its numbers 11px further in.
+        expectMark(line!, style === "bullet" ? 38 : 51);
+      });
+    }
+
+    it("keeps the marks of Markdown lists right of their text, nested too", async () => {
+      const page = await rtl({
+        blocks: [{ type: "markdown", text: "- Item\n  - Item\n\nText\n\n1. Item\n   1. Item" }],
+      });
+      const lines = await painted(page, ".sbk-block", ITEM);
+      expect(lines.length).toBe(4);
+      for (const [i, line] of lines.entries()) expectMark(line, [28, 56, 28, 56][i]!);
+    });
+
+    it("puts a quote's bar right of its text, 16px in", async () => {
+      const quote = {
+        type: "rich_text_quote",
+        elements: [{ type: "text", text: "Item" }],
+      };
+      const page = await rtl({
+        blocks: [
+          { type: "rich_text", elements: [quote] },
+          { type: "section", text: { type: "mrkdwn", text: "&gt; Item" } },
+          { type: "markdown", text: "> Item" },
+        ],
+      });
+      const quotes = ".sbk-rich-text__quote, .sbk-mrkdwn__quote";
+      const lines = await painted(page, quotes, quotes);
+      expect(lines.length).toBe(3);
+      for (const [bar, text, ...rest] of lines) {
+        expect(bar).toEqual([0, 4]);
+        expect(text![0]).toBeGreaterThanOrEqual(15);
+        expect(text![0]).toBeLessThanOrEqual(19);
+        expect(rest).toEqual([]);
+      }
+    });
+
+    it("keeps a single select's placeholder and value inside its field, clear of the chevron", async () => {
+      const select = { type: "static_select", options: [option("Alpha")] };
+      const page = await rtl({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              { ...select, action_id: "a", placeholder: plain("Pick") },
+              { ...select, action_id: "b", initial_option: option("Alpha") },
+            ],
+          },
+        ],
+      });
+      const field = ".sbk-select__control";
+      const lines = await painted(page, field, `${field} > .sbk-select__chevron`);
+      expect(lines.length).toBe(2);
+      for (const pieces of lines) {
+        // The field's borders at both ends, and between them the text and the chevron.
+        expect(pieces.length).toBe(4);
+        const [text, chevron] = [pieces[1]!, pieces[2]!];
+        expect(text[0]).toBeGreaterThanOrEqual(8);
+        expect(text[0]).toBeLessThanOrEqual(11);
+        expect(chevron[0]).toBeGreaterThan(160);
+      }
+    });
+
+    it("starts a multi-select's placeholder and its first chip at the field's right", async () => {
+      const field = (action_id: string, more: object) => ({
+        type: "input",
+        label: plain("Pick"),
+        element: { type: "multi_static_select", action_id, options: [option("Alpha")], ...more },
+      });
+      const page = await rtl({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          blocks: [
+            field("a", { placeholder: plain("A placeholder that is long ".repeat(8)) }),
+            field("b", { initial_options: [option("Alpha")] }),
+          ],
+        },
+      });
+      const gaps = await page.$$eval(".sbk-select__control", (fields) =>
+        fields.map((el) => {
+          const start = el.querySelector(".sbk-select__placeholder, .sbk-select__chip")!;
+          const [box, inside] = [el.getBoundingClientRect(), start.getBoundingClientRect()];
+          return [box.right - inside.right, inside.left >= box.left].map(String);
+        }),
+      );
+      // Slack's 12px and 4px, inside a border of 1px.
+      expect(gaps).toEqual([
+        ["13", "true"],
+        ["5", "true"],
+      ]);
+    });
+
+    it("keeps the status icon of a task card and a plan inside the block, 8px from its title", async () => {
+      const task = { type: "task_card", task_id: "t1", title: "Build", status: "complete" };
+      const page = await rtl({
+        blocks: [task, { type: "plan", title: "Release", tasks: [task] }],
+      });
+      for (const name of ["task-card", "plan"]) {
+        const [block, icon, title] = await Promise.all(
+          [`.sbk-${name}`, `.sbk-${name}__pill-icon`, `.sbk-${name}__pill-title`].map(async (s) => {
+            const { x, width } = (await page.locator(s).first().boundingBox())!;
+            return { left: x, right: x + width };
+          }),
+        );
+        expect(block!.right - icon!.right).toBeCloseTo(0, 0);
+        expect(icon!.left - title!.right).toBeCloseTo(8, 0);
+      }
+    });
+  });
 });

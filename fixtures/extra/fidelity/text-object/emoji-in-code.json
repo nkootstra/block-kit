@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "An emoji in `code ✅ here`, *bold ✅ text*, _italic ✅ text_, ~struck ✅ text~ and <https://example.com/docs|a link ✅ here>\n```A code block ✅ too```"
+      }
+    }
+  ]
+}

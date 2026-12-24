@@ -310,14 +310,19 @@
 
 .sbk-mrkdwn__quote {
   margin: 4px 0;
-  padding-left: 16px;
+  padding-inline-start: 16px;
   position: relative;
 }
 
+/* The bar has no left or right, so it stays at the quote's start, in right-to-left text too. Not
+   `inset-inline-start`: our bundler makes that depend on the page's language instead of its `dir`. */
 .sbk-mrkdwn__quote::before {
   content: "";
+  display: block;
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  bottom: 0;
+  margin-inline-start: -16px;
   width: 4px;
   border-radius: 8px;
   background: var(--sbk-quote-bar);
