@@ -307,6 +307,10 @@ describe("renderBlocks", () => {
         },
       ],
       {
+        identity: {
+          user: { id: "U0123456789", username: "ada" },
+          team: { id: "T0123456789", domain: "example" },
+        },
         onOptions: (payload) => ({
           options: [option(`Ticket matching ${payload.value}`, "T-1"), option("Other", "T-2")],
         }),
@@ -317,6 +321,8 @@ describe("renderBlocks", () => {
     expect(ui.payloads.find((p) => p.type === "block_suggestion")).toMatchObject({
       action_id: "ticket",
       value: "printer",
+      user: { id: "U0123456789" },
+      team: { id: "T0123456789", domain: "example" },
     });
     expect(ui.lastAction).toMatchObject({
       type: "external_select",

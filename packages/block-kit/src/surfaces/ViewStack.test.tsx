@@ -141,6 +141,50 @@ describe("views (modals opened by an interaction)", () => {
     expect(screen.queryByRole("heading", { name: "Form" })).toBeNull();
   });
 
+  it("updates the view an externalId names, also when it isn't on top", async () => {
+    const onAction = (action: BlockAction, { views }: ActionContext) => {
+      if (action.action_id === "open") views.open({ ...formView(), external_id: "form-1" });
+      if (action.action_id === "push") {
+        views.push(detailsView);
+        views.update({ ...formView(), title: plain("Renamed form") }, { externalId: "form-1" });
+      }
+    };
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Message blocks={openButton} />
+      </BlockKitProvider>,
+    );
+    await clickAsync(screen.getByRole("button", { name: "Open form" }));
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "More" }));
+    expect(dialog("Details")).toBeTruthy();
+
+    await clickAsync(within(dialog("Details")).getByRole("button", { name: "Back" }));
+    expect(dialog("Renamed form")).toBeTruthy();
+  });
+
+  it("drops the errors an app answered with once it updates the view", async () => {
+    const onAction = (action: BlockAction, { views }: ActionContext) => {
+      if (action.action_id === "open") views.open(formView());
+      if (action.action_id === "push") views.update(formView());
+    };
+    render(
+      <BlockKitProvider
+        onAction={onAction}
+        onSubmit={() => ({ response_action: "errors", errors: { name: "That name is taken" } })}
+      >
+        <Message blocks={openButton} />
+      </BlockKitProvider>,
+    );
+    await clickAsync(screen.getByRole("button", { name: "Open form" }));
+    fireEvent.change(within(dialog("Form")).getByRole("textbox"), { target: { value: "Ada" } });
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "Save" }));
+    expect(screen.getByText("That name is taken")).toBeTruthy();
+
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "More" }));
+    expect(screen.queryByText("That name is taken")).toBeNull();
+    expect((within(dialog("Form")).getByRole("textbox") as HTMLInputElement).value).toBe("Ada");
+  });
+
   it("updates a view in place from a dispatch_action input, keeping unchanged inputs", async () => {
     const dispatchingForm = (echo?: string): ViewLike => ({
       ...formView(),
