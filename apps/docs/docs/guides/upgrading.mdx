@@ -12,6 +12,16 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### The package is bigger, because it ships Lato
+
+The package now contains the build of Lato that Slack serves, with the letters of Latin-script
+languages, Vietnamese included. Packed it is 1.1 MB instead of 0.2, and unpacked 1.8 MB instead of 0.8.
+
+Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
+a browser then fetches only the files whose characters a page uses. If you load Lato from
+`@fontsource/lato`, import `fonts.css` instead, so text is as wide as in Slack;
+[Installation](/installation) shows how. Without that change your page keeps the Lato it has.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
@@ -87,6 +97,18 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### A confirm dialog shows its text without formatting
+
+In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,
+code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
+and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
+
+### A select closes its list when its confirm dialog opens
+
+Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
+before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
+list behind the dialog, or pick again without opening it, need to open it first.
+
 ### Every modal has a footer
 
 A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
@@ -122,6 +144,12 @@ tests look for `:disabled` there, look for `[aria-disabled="true"]`.
 The pager is now one Tab stop, and the arrow keys move between its buttons. The table is a `group`
 named "Compact view of" and its caption, its rows and columns are numbered, and it reads
 `row_header_column_index`.
+
+### Data tables draw their buttons
+
+An `action_cell` of a [`data_table`](/blocks/data-table) was an empty cell. It now shows its button, and
+a click calls `onAction` with the table's `block_id`. If your handler assumes that actions only come
+from other blocks, handle the buttons of your tables there too.
 
 ### Markdown blocks share Slack's 12,000 characters
 
@@ -159,6 +187,12 @@ Escape left in the field is cleared when the focus leaves it.
 In an external select with an `onOptions` handler, Enter picks nothing while the list still shows
 the options for what was typed before. Until now it picked the first of those. If your tests type and
 press Enter at once, wait until the new options show.
+
+### Markdown quotes show all they hold
+
+A quote in a `markdown` block used to show only its paragraphs. As in Slack, it now also shows its
+lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<blockquote>` of its own,
+4px from the next, which can change a snapshot of the markup.
 
 ### Keys in a multi-select's dialog
 

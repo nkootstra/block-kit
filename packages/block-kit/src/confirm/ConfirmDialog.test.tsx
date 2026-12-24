@@ -47,6 +47,33 @@ describe("confirm dialog", () => {
     expect(description?.textContent).toBe("This can't be undone.");
   });
 
+  // extra/actions/button-confirm@confirm.
+  it("leaves the formatting marks of its text as typed, and draws links, mentions and emoji", async () => {
+    const text =
+      "This puts *version 2* on <https://example.com|production> _now_ :rocket:\nIt runs `deploy` &amp; tells <!here>. ~No way back.~";
+    render(
+      <BlockKitProvider>
+        <Button
+          element={
+            {
+              ...deleteButton,
+              confirm: { ...deleteButton.confirm, text: { type: "mrkdwn", text } },
+            } as ButtonElement
+          }
+          blockId="b1"
+        />
+      </BlockKitProvider>,
+    );
+    const { dialog } = await openDialog();
+    const body = document.getElementById(dialog.getAttribute("aria-describedby")!)!;
+    expect(body.textContent).toBe(
+      "This puts *version 2* on production _now_ It runs `deploy` & tells @here. ~No way back.~",
+    );
+    expect(body.querySelector("a")!.getAttribute("href")).toBe("https://example.com");
+    expect(body.querySelector("img")!.getAttribute("alt")).toBe(":rocket:");
+    expect(body.querySelectorAll("br")).toHaveLength(1);
+  });
+
   // extra/actions/more-elements@confirm-focus-tab-1: Slack focuses the dialog itself, so the
   // first Tab reaches its close button.
   it("focuses the dialog itself when it opens", async () => {

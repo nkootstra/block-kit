@@ -75,6 +75,25 @@ describe("parse", () => {
     ]);
   });
 
+  // A confirm dialog's text (extra/fidelity/confirm/bare-links@confirm): the mark after a bare URL is
+  // part of the link, and a backtick ends it.
+  it.each([
+    ["*https://e.com/a*", ["*", "https://e.com/a*"]],
+    ["_https://e.com/a_", ["_", "https://e.com/a_"]],
+    ["`https://e.com/a`", ["`", "https://e.com/a", "`"]],
+    ["*see https://e.com/a.*", ["*see ", "https://e.com/a.*"]],
+  ])("links the URL of %j as Slack does, unformatted", (text, parts) => {
+    const { children } = parse(text, { formatting: false });
+    expect(
+      children.map((node) =>
+        node.type === "link" ? node.url : node.type === "text" && node.value,
+      ),
+    ).toEqual(parts);
+    expect(children.map((node) => node.type)).toEqual(
+      parts.map((part) => (part.startsWith("https") ? "link" : "text")),
+    );
+  });
+
   it("auto-links bare URLs unless verbatim", () => {
     expect(inline("see https://slack.com.")).toEqual([
       { type: "text", value: "see " },
@@ -148,6 +167,7 @@ describe("parse on hostile input", () => {
 
   it.each(Object.entries(cases))("parses %s in linear time", (_, text) => {
     expectLinearTime((n) => parse(text(n)), 100_000);
+    expectLinearTime((n) => parse(text(n), { formatting: false }), 100_000);
     const root = parse(text(100_000));
     expect(root.children.length).toBeGreaterThan(0);
   });
