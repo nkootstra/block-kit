@@ -11,10 +11,11 @@ import {
   PADLOCK,
   SearchIcon,
 } from "../icons";
+import { shortcodeText } from "../emoji/EmojiText";
 import type { OptionsResponse } from "../payloads";
 import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import { Text } from "../Text";
+import { TextKeepingEmoji } from "../Text";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
@@ -466,6 +467,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const placeholder =
     asString(element.placeholder?.text) ??
     (source === "static" && !multi ? "Pick an option" : "Select an item");
+  // Slack shows an emoji typed in it as the character, and names the field and its list by the
+  // shortcode (extra/actions/typed-emoji@open).
+  const spokenPlaceholder = shortcodeText(element.placeholder) ?? placeholder;
 
   /** Whether the focus a multi-select's field is about to get comes from a press on it. */
   const pressed = useRef(false);
@@ -560,7 +564,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       <div
         className={`sbk-select__menu${typeable ? " sbk-select__menu--typeable" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
         {...combo.listProps({
-          label: typeable && labelId ? "Options" : placeholder,
+          label: typeable && labelId ? "Options" : spokenPlaceholder,
           multi,
         })}
         ref={listRef}
@@ -745,6 +749,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             }
             initial={items.map(itemToOption)}
             placeholder={placeholder}
+            spokenPlaceholder={spokenPlaceholder}
             matches={(option, typed) => {
               const entry = option.value === undefined ? undefined : entryById.get(option.value);
               return entry ? entryMatches(entry, typed) : matchesQuery(option.text.text, typed);
@@ -800,7 +805,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         <label className="sbk-select__control">
           <input
             id={fieldId}
-            {...labelled(combo.inputProps(display, placeholder))}
+            {...labelled(combo.inputProps(display, placeholder, spokenPlaceholder))}
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.
             {...(unresolved && overlay && items[0] ? { value: items[0].id } : {})}
@@ -871,7 +876,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             {chips}
             <span className="sbk-select__typed">
               <input
-                {...labelled(combo.inputProps(undefined, "", placeholder))}
+                {...labelled(combo.inputProps(undefined, "", spokenPlaceholder))}
                 {...invalid}
                 // Slack's multi-select field says it's enabled (`aria-disabled="false"`), in every
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
@@ -1167,12 +1172,12 @@ function SelectOption({
           <DirectoryRow entry={entry} />
         ) : (
           <span className="sbk-select__option-text">
-            <Text text={option.text} />
+            <TextKeepingEmoji text={option.text} />
           </span>
         )}
         {option.description && (
           <span className="sbk-select__option-description">
-            <Text text={option.description} />
+            <TextKeepingEmoji text={option.description} />
           </span>
         )}
       </span>

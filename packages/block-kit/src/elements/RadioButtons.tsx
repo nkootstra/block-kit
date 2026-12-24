@@ -2,7 +2,7 @@ import type { Option, RadioButtons as RadioButtonsElement } from "@slack/types";
 import { useEffect, useId, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
-import { Text } from "../Text";
+import { TextKeepingEmoji } from "../Text";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
 import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
@@ -67,11 +67,11 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
           />
           <span className="sbk-radio-buttons__body">
             <span className="sbk-radio-buttons__text">
-              <Text text={option.text} />
+              <TextKeepingEmoji text={option.text} />
             </span>
             {option.description && (
               <span className="sbk-radio-buttons__description">
-                <Text text={option.description} />
+                <TextKeepingEmoji text={option.description} />
               </span>
             )}
           </span>

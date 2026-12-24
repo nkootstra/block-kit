@@ -2,7 +2,7 @@ import type { Checkboxes as CheckboxesElement, Option } from "@slack/types";
 import { useEffect, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
-import { Text } from "../Text";
+import { TextKeepingEmoji } from "../Text";
 import { asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
 import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
@@ -66,11 +66,11 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
             {checked && <CheckboxMark />}
             <span className="sbk-checkboxes__body">
               <span className="sbk-checkboxes__text">
-                <Text text={option.text} />
+                <TextKeepingEmoji text={option.text} />
               </span>
               {option.description && (
                 <span className="sbk-checkboxes__description">
-                  <Text text={option.description} />
+                  <TextKeepingEmoji text={option.description} />
                 </span>
               )}
             </span>

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { CHARACTER_DISPATCH_DELAY } from "./characterDispatch";
 import { EmailIcon, LinkGlyphIcon } from "../icons";
+import { shortcodeText } from "../emoji/EmojiText";
 import { asString } from "../payloadValues";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
@@ -209,7 +210,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   // Slack leaves a disabled field's out, its own too (extra/modal/disabled-more-inputs).
   const placeholder = disabled
     ? ""
-    : (asString(element.placeholder?.text) ?? DEFAULT_PLACEHOLDER[element.type]);
+    : (shortcodeText(element.placeholder) ?? DEFAULT_PLACEHOLDER[element.type]);
 
   const labelId = useInputLabelId();
   const fieldId = useInputFieldId();

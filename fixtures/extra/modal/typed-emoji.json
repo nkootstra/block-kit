@@ -1,0 +1,141 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "🚀 Release"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "🎉 Ship"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "❌ Cancel"
+  },
+  "blocks": [
+    {
+      "type": "alert",
+      "level": "warning",
+      "text": {
+        "type": "mrkdwn",
+        "text": "One check ⚠️ is late"
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_me1",
+      "label": {
+        "type": "plain_text",
+        "text": "Stage 🌱 of the release"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Pick one 👍 of these"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "cov_me1a",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage 🌱"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "🌱 Planning"
+            },
+            "value": "planning",
+            "description": {
+              "type": "plain_text",
+              "text": "Still open 🌱"
+            }
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "🚀 Released"
+            },
+            "value": "released"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_me2",
+      "label": {
+        "type": "plain_text",
+        "text": "Checks ✅"
+      },
+      "element": {
+        "type": "checkboxes",
+        "action_id": "cov_me2a",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "✅ Tests pass"
+            },
+            "value": "tests",
+            "description": {
+              "type": "plain_text",
+              "text": "All of them 🎉"
+            }
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "📝 Notes written"
+            },
+            "value": "notes"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_me3",
+      "label": {
+        "type": "plain_text",
+        "text": "Owner 👤"
+      },
+      "element": {
+        "type": "radio_buttons",
+        "action_id": "cov_me3a",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "🐶 Ada Lovelace"
+            },
+            "value": "ada"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "🐱 Grace Hopper"
+            },
+            "value": "grace"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_me4",
+      "label": {
+        "type": "plain_text",
+        "text": "Note 📝"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_me4a",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Write a note 📝"
+        }
+      }
+    }
+  ]
+}
