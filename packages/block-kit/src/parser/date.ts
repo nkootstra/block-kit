@@ -11,7 +11,7 @@ export interface FormatDateOptions {
 }
 
 const TOKEN_RE =
-  /\{(date_num|date_slash|date_long_full|date_long_pretty|date_long|date_pretty|date_short_pretty|date_short|date|time_secs|time|ago)\}/g;
+  /\{(date_num|date_slash|date_long_full|date_long_pretty|date_long|date_pretty|date_short_pretty|date_short|date|day_divider_pretty|time_secs|time|ago)\}/g;
 
 /**
  * How close a date is, in days before or after now, for Slack to leave its year out. Its docs say
@@ -59,7 +59,18 @@ export function formatSlackDate(
   const date_ = () => (near ? dayOfMonth() : `${dayOfMonth()}, ${year()}`);
   const dateShort = () =>
     fmt({ month: "short", day: "numeric", year: near ? undefined : "numeric" });
-  const dateLong = () => `${parts({ weekday: "long" }).weekday}, ${date_()}`;
+  const weekday = () => parts({ weekday: "long" }).weekday;
+  const dateLong = () => `${weekday()}, ${date_()}`;
+  const dateLongFull = () => `${dayOfMonth()}, ${year()}`;
+  // Not by how near the date is: on 24 December 2026 Slack left the year out of January 1st, 2026 and
+  // wrote it for January 20th, 2027 (extra/fidelity/rich-text-date/tokens, day-names).
+  // That it goes by the calendar year is inferred from those.
+  const dayDivider = () => {
+    const thisYear = new Intl.DateTimeFormat(locale, { timeZone, year: "numeric" });
+    return thisYear.format(date) === thisYear.format(now)
+      ? `${weekday()}, ${dayOfMonth()}`
+      : dateLongFull();
+  };
 
   const tokens: Record<string, () => string> = {
     date_num: () => {
@@ -72,8 +83,9 @@ export function formatSlackDate(
     date_short: dateShort,
     date_short_pretty: () => relativeDay() ?? dateShort(),
     date_long: dateLong,
-    date_long_full: () => `${dayOfMonth()}, ${year()}`,
+    date_long_full: dateLongFull,
     date_long_pretty: () => relativeDay() ?? dateLong(),
+    day_divider_pretty: () => relativeDay() ?? dayDivider(),
     time: () => fmt({ hour: "numeric", minute: "2-digit" }),
     time_secs: () => fmt({ hour: "numeric", minute: "2-digit", second: "2-digit" }),
     ago: () => ago(date.getTime(), now, locale),

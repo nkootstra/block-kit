@@ -1,0 +1,37 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "auth_provider",
+      "value": "cov_a",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Tracker"
+      },
+      "description": {
+        "type": "plain_text",
+        "text": "See your tickets in Slack."
+      },
+      "is_connected": false,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png"
+    },
+    {
+      "type": "auth_provider",
+      "value": "cov_b",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Calendar"
+      },
+      "is_connected": true,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "connected_identity": {
+        "type": "plain_text",
+        "text": "name@example.com"
+      },
+      "connected_context": {
+        "type": "plain_text",
+        "text": "Example workspace"
+      }
+    }
+  ]
+}

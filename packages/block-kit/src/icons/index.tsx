@@ -3,7 +3,7 @@
  * font or copy its outlines: the icon is our own drawing, built from simple shapes and tuned by
  * comparing its pixels with the reference snapshots.
  */
-import type { SVGProps } from "react";
+import { type SVGProps, useId } from "react";
 
 /**
  * A chevron: one stroke through three points. Our own drawing; the points and the stroke's width were
@@ -380,6 +380,61 @@ export function LinkIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/**
+ * A task's checkbox in a Markdown list: a rounded frame, or a filled one with a check left out of it.
+ * Our own drawing, from two boxes and a stroke through three points measured from Slack's.
+ */
+export function CheckboxIcon({ checked }: { checked: boolean }) {
+  const check = useId();
+  return (
+    <svg
+      className="sbk-rich-list__checkbox"
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      role="img"
+      aria-label={checked ? "Done" : "To do"}
+    >
+      {checked ? (
+        <>
+          <mask id={check}>
+            <rect width="20" height="20" fill="white" />
+            <path
+              d="M6.75 10L8.75 12.75L13.25 7.25"
+              fill="none"
+              stroke="black"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </mask>
+          <rect
+            x="1.5"
+            y="1.5"
+            width="17"
+            height="17"
+            rx="3"
+            fill="currentColor"
+            mask={`url(#${check})`}
+          />
+        </>
+      ) : (
+        <rect
+          x="2.25"
+          y="2.25"
+          width="15.5"
+          height="15.5"
+          rx="3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      )}
+    </svg>
+  );
+}
+
 /** "Open in new tab": an open-cornered box with an arrow leaving it. Our own drawing, tuned against Slack's. */
 export function NewWindowIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -498,6 +553,22 @@ export function EyeClosedIcon(props: SVGProps<SVGSVGElement>) {
         <path
           d="M10 13.91V15.36M6.72 13.28L6.4 14.42M13.28 13.28L13.6 14.42M4.31 11.44L3.31 12.82M15.69 11.44L16.69 12.82"
           strokeWidth="1.52"
+        />
+      </g>
+    </svg>
+  );
+}
+/**
+ * A plug on the diagonal, on the button that disconnects an account: two prongs, a round-backed body
+ * and a cord. Our own drawing, tuned against Slack's.
+ */
+export function PlugIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path
+          d="M-2.1 0V-3.9M2.1 0V-3.9M-4.25 0H4.25V3A4.25 4.25 0 0 1-4.25 3ZM0 7.25V10.7A2.6 2.6 0 0 1-2.6 13.3"
+          transform="translate(13.5 8) rotate(45)"
         />
       </g>
     </svg>
