@@ -151,9 +151,21 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   // What differs for a reader. Each waits for a decision, a capture or a fix.
   {
     reason:
-      "Slack marks a button disabled for a moment after a press. Needs a capture of two quick presses.",
-    in: /@(click|enter|poke|space|tab)-button-\d$/,
-    line: /button-\d\.disabled: Slack "true", ours missing$/,
+      "A pressed button is disabled for a second. The replay steps faster than the capture did, so ours can still be in that second when Slack's is past it.",
+    in: /@(press-twice|tab-button-1|enter-button-[12]|space-button-2)$/,
+    line: /^after step 2 .*: button-1\.disabled: Slack missing, ours "true"$/,
+  },
+  {
+    reason:
+      "A pressed button is disabled for a second. One that opens a confirm dialog sends nothing, so the capture waited longer than that second for a payload before it read Slack; the replay reads ours within it.",
+    in: /@(confirm-(escape|focus-tab-[12]|hover-confirm-1)|poke-confirm-1|asks)$/,
+    line: /^after step [12] .*: button-[12]\.disabled: Slack missing, ours "true"$/,
+  },
+  {
+    reason:
+      "A press on the disabled button focuses the Builder's draggable wrapper; ours has none, and the button keeps the focus.",
+    in: /@press-twice/,
+    line: /focus\.(target|role|name): Slack (null|"A section with an accessoryClick me"), ours /,
   },
   {
     reason: "Slack focuses a clicked card, emoji or video overlay that has no role or name.",
@@ -186,6 +198,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "Slack's file input opens its Add file dialog; ours opens the system's file picker (file-input-slack-dialog).",
     in: /file_input\/modal-input@poke-file-1/,
     line: /(focus\.\w+|layers|tooltip): Slack /,
+  },
+  {
+    reason:
+      "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the select, as both do for a checkbox.",
+    in: /select-confirm@pick-asks/,
+    line: /\(key Escape\): focus\.\w+: Slack missing, ours /,
   },
 ];
 

@@ -88,26 +88,31 @@ describe("emoji typed as characters", () => {
 
   // A URL shown as it is, not as a label someone wrote for it.
   it.each([
-    ["a bare URL", section(URL_WITH_EMOJI)],
-    ["a URL in angle brackets", section(`<${URL_WITH_EMOJI}>`)],
-    ["a markdown URL", { type: "markdown", text: URL_WITH_EMOJI }],
-    ["a markdown URL in angle brackets", { type: "markdown", text: `<${URL_WITH_EMOJI}>` }],
-  ])("stay characters in %s without a label", (_, block) => {
+    ["a bare URL", section(URL_WITH_EMOJI), URL_WITH_EMOJI],
+    ["a URL in angle brackets", section(`<${URL_WITH_EMOJI}>`), URL_WITH_EMOJI],
+    // Markdown shows these as a chip, with a short label.
+    ["a markdown URL", { type: "markdown", text: URL_WITH_EMOJI }, "example.com/✅?q=🇳🇱"],
+    [
+      "a markdown URL in angle brackets",
+      { type: "markdown", text: `<${URL_WITH_EMOJI}>` },
+      "example.com/✅?q=🇳🇱",
+    ],
+  ])("stay characters in %s without a label", (_, block, label) => {
     const container = draw(block);
     expect(emoji(container)).toEqual([]);
     const link = container.querySelector("a");
-    expect(link?.textContent).toBe(URL_WITH_EMOJI);
+    expect(link?.textContent).toBe(label);
     expect(link?.getAttribute("href")).toBe(URL_WITH_EMOJI);
   });
 
   it("stay characters in a bare www address, whose link adds http://", () => {
-    for (const block of [
-      section("www.example.com/✅"),
-      { type: "markdown", text: "www.example.com/✅" },
-    ]) {
+    for (const [block, label] of [
+      [section("www.example.com/✅"), "www.example.com/✅"],
+      [{ type: "markdown", text: "www.example.com/✅" }, "example.com/✅"],
+    ] as const) {
       const container = draw(block);
       expect(emoji(container)).toEqual([]);
-      expect(container.querySelector("a")?.textContent).toBe("www.example.com/✅");
+      expect(container.querySelector("a")?.textContent).toBe(label);
     }
   });
 

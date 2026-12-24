@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { clickAgainAsync } from "../../elements/test-utils";
 import type { ViewLike } from "../../payloads";
 import { createEmulator, type Emulator } from "../emulator";
 import type { Snapshot } from "../protocol";
@@ -146,7 +147,7 @@ describe("the block-kit dev page when things fail", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Go" }));
     await screen.findByRole("alert");
     app = answers(200);
-    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    await clickAgainAsync(screen.getByRole("button", { name: "Go" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 

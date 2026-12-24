@@ -24,10 +24,12 @@ import {
   type ViewResponseAction,
 } from "./payloads";
 import { withBlockIds, withSameBlockIds } from "./blockIds";
+import { buttonIdentity } from "./buttonIdentity";
 import { type BlockList, isRemoved, payloadIds, type PayloadIds } from "./payloadIds";
 import { knownTimeZone } from "./payloadValues";
 import { Modal, type ModalView } from "./surfaces/Modal";
 import { ModalLayer } from "./surfaces/ModalLayer";
+import type { Json } from "./types";
 import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
 /**
@@ -1021,10 +1023,25 @@ export function SurfaceBinding({
  * Tracks the actions sent from the elements below it: `children` gets `true` while one of them is
  * still being handled (`onAction` or `onPayload` returned a promise that hasn't settled). The
  * actions block and a section's accessory use it to show Slack's spinner while the app works.
+ *
+ * `elements` are the ones below it. An action of a button that is no longer among them stops counting:
+ * another block can take the place of the one it was in.
  */
-export function TrackActions({ children }: { children: (pending: boolean) => ReactNode }) {
+export function TrackActions({
+  elements,
+  children,
+}: {
+  elements: Json[];
+  children: (pending: boolean) => ReactNode;
+}) {
   const context = useBlockKitConfig();
-  const [pending, setPending] = useState(0);
+  /** The actions being handled, each with the identity of the button that sent it. */
+  const [pending, setPending] = useState<{ button?: string }[]>([]);
+  if (pending.length > 0) {
+    const buttons = new Set(elements.filter((e) => e.type === "button").map(buttonIdentity));
+    const current = pending.filter(({ button }) => button === undefined || buttons.has(button));
+    if (current.length < pending.length) setPending(current);
+  }
   // A message.update() or delete() in the handler can unmount the block before its promise settles.
   const mounted = useRef(true);
   useEffect(() => {
@@ -1038,9 +1055,10 @@ export function TrackActions({ children }: { children: (pending: boolean) => Rea
     (action, scope) => {
       const result = dispatch(action, scope);
       if (result) {
-        setPending((n) => n + 1);
+        const entry = action.type === "button" ? { button: buttonIdentity(action) } : {};
+        setPending((entries) => [...entries, entry]);
         void result.then(() => {
-          if (mounted.current) setPending((n) => n - 1);
+          if (mounted.current) setPending((entries) => entries.filter((e) => e !== entry));
         });
       }
       return result;
@@ -1051,7 +1069,11 @@ export function TrackActions({ children }: { children: (pending: boolean) => Rea
     () => ({ ...context, dispatch: tracked }),
     [context, tracked],
   );
-  return <BlockKitContext.Provider value={value}>{children(pending > 0)}</BlockKitContext.Provider>;
+  return (
+    <BlockKitContext.Provider value={value}>
+      {children(pending.length > 0)}
+    </BlockKitContext.Provider>
+  );
 }
 
 /**

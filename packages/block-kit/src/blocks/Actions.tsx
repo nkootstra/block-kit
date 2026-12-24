@@ -24,7 +24,7 @@ export function Actions({ block, blockId }: BlockProps<ActionsBlock>) {
   const elements = objectsIn<Json>(block.elements);
   const hidden = expanded ? 0 : Math.max(0, elements.length - VISIBLE_ELEMENTS);
   return (
-    <TrackActions>
+    <TrackActions elements={elements}>
       {(pending) => (
         <div
           className={`sbk-actions${columns ? " sbk-actions--columns" : ""}`}

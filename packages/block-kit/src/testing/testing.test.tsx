@@ -93,6 +93,25 @@ describe("renderBlocks", () => {
     });
   });
 
+  it("sends an action for each click on the same button", async () => {
+    const ui = renderBlocks(approval);
+    await ui.click("approve");
+    await ui.click("approve");
+    expect(ui.actions).toHaveLength(2);
+  });
+
+  it("sends an action for each click on the same button with fake timers", async () => {
+    vi.useFakeTimers();
+    try {
+      const ui = renderBlocks(approval);
+      await ui.click("approve");
+      await ui.click("approve");
+      expect(ui.actions).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("clicks by label, and stamps the identity it's given", async () => {
     const ui = renderBlocks(approval, {
       identity: { user: { id: "U0123456789", username: "ada" } },
@@ -958,6 +977,26 @@ describe("every element the docs list", () => {
     expect(ui.lastAction).toMatchObject({ action_id: "card_no", block_id: "card" });
     await ui.click("card_ok");
     expect(ui.lastAction).toMatchObject({ action_id: "card_ok" });
+  });
+
+  it("reaches the blocks of a layout, numbered as they're drawn", async () => {
+    const items = (...labels: string[]) => ({
+      items: labels.map((label) => ({ block: goButton(label) })),
+    });
+    const ui = renderBlocks([
+      {
+        type: "layout",
+        block_id: "grid",
+        label: "Steps",
+        rows: [null, { items: [null, {}, { block: "x" }] }, items("One", "Two"), items("Three")],
+        fallback: [goButton("Fallback")],
+      },
+    ] as unknown as AnyBlock[]);
+    await ui.click("Three");
+    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "grid-2" });
+    await ui.click({ blockId: "grid-1", actionId: "go" });
+    expect(ui.lastAction).toMatchObject({ text: { text: "Two" } });
+    await expect(ui.click("Fallback")).rejects.toThrow("No element matches");
   });
 
   it("connects and disconnects an auth provider", async () => {
