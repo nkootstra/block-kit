@@ -701,7 +701,7 @@ each option its position ("2 of 5"), as Slack's does. The name is the select's p
 | Enter              | The list                                            | Picks the highlighted option and closes the list. ArrowDown opens it again for a multi-select's next pick                        |
 | Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                       |
 | Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                  |
-| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens                                                                   |
+| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens. In a multi-select's field, Tab clears it                         |
 | Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                   |
 | Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                            |
 | Escape             | A section-accessory multi-select's dialog           | Closes it, keeping the picks without sending them                                                                                |
