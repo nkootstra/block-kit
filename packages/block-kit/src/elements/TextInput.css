@@ -13,6 +13,19 @@
   color: var(--sbk-content-ter);
 }
 
+/* Slack's references show no spin buttons in a number input, hovered or focused
+   (`contexts/number_input/modal-input`). `textfield` takes them out in Chrome and Firefox, the
+   pseudo-elements in Safari. */
+.sbk-text-input[type="number"] {
+  appearance: textfield;
+}
+
+.sbk-text-input::-webkit-inner-spin-button,
+.sbk-text-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
 /* Slack's Builder uses a taller "medium" control on a modal/Home tab surface (36px, more
    horizontal padding, 15px text) instead of the message-surface preview's 28px "small" control. */
 .sbk-text-input--medium {
@@ -64,6 +77,21 @@
   top: 11px;
   width: 15px;
   height: 15px;
+}
+
+/* The link is drawn in the glyph's own box. That snaps to whole pixels from 7.5px and 10.5px down
+   and is painted a fraction of a pixel from there, which goes in a transform, as that isn't
+   snapped (TimePicker.css has the same). */
+.sbk-text-input__icon--link {
+  left: 10px;
+  top: 7.5px;
+  transform: translate(-0.5px, -0.05px);
+}
+
+.sbk-text-input__icon--link.sbk-text-input__icon--medium {
+  left: 9px;
+  top: 10.5px;
+  transform: translate(-0.5px, 0.25px);
 }
 
 /* Slack's `c-input_character_count__characters-remaining`: the characters left, at the field's

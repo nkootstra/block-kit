@@ -19,8 +19,10 @@ import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInInputBlock,
+  useInputFieldId,
   useInputLabelId,
   useInvalidProps,
+  useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
@@ -98,7 +100,9 @@ function fieldName(source: Source, plural: boolean): string {
 }
 
 function itemToPayload(source: Source, item: Item): unknown {
-  return source === "static" || source === "external" ? item.option : item.id;
+  if (source !== "static" && source !== "external") return item.id;
+  // A value typed into an external select without `onOptions` is an option with itself for a text.
+  return item.option ?? { text: { type: "plain_text", text: item.id }, value: item.id };
 }
 
 function initialItems(element: SelectElement, source: Source, multi: boolean): Item[] {
@@ -168,10 +172,9 @@ const DEFAULT_MIN_QUERY_LENGTH = 3;
 const SUGGESTION_DEBOUNCE_MS = 250;
 
 export function Select({ element, blockId }: ElementProps<SelectElement>) {
-  const { setValue, dispatch, resolvers, surface, loadOptions } = useBlockKitConfig();
-  // Slack's Builder uses a taller "medium" control (36px) for a modal/Home tab surface than the
-  // message-surface preview's 28px "small" control (independent of the multi-select bump below).
-  const sizeClass = surface === "message" ? "" : " sbk-select--medium";
+  const { setValue, dispatch, resolvers, loadOptions } = useBlockKitConfig();
+  // Independent of the multi-select bump below.
+  const sizeClass = useMediumField() ? " sbk-select--medium" : "";
   const { ask, dialog } = useConfirm(element.confirm);
   const { source, multi } = parseType(element.type);
   const actionId = element.action_id ?? "";
@@ -425,6 +428,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // In an input block Slack names the field by the block's label, not its placeholder
   // (contexts/*_select/modal-input@submit); the chosen option stays the field's value.
   const labelId = useInputLabelId();
+  const fieldId = useInputFieldId();
   const labelled = <T extends object>(props: T) =>
     labelId ? { ...props, "aria-label": undefined, "aria-labelledby": labelId } : props;
   const dialogMode = inAccessory && multi && source !== "external";
@@ -493,6 +497,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     listRef,
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
     keepQuery: typeable,
+    keepQueryOnEscape: fieldTyped,
     typedHighlight: true,
     chosenAsPlaceholder: !typeable,
   });
@@ -524,13 +529,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     <Popover
       anchorRef={rootRef}
       onDismiss={() => combo.setOpen(false)}
+      // With a list open, Slack's press on another select only closes it, and the focus stays
+      // (`extra/payloads/selects@outside-click`). Its calendar lets the press through
+      // (`contexts/datetimepicker/actions@keyboard`); for other controls it isn't recorded.
+      absorbs=".sbk-select__control"
       offsetX={typeable || wideList ? -12 : 0}
       gap={MENU_GAP}
     >
       <div
         className={`sbk-select__menu${typeable ? " sbk-select__menu--typeable" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
-        role="listbox"
-        id={combo.listId}
+        {...combo.listProps({
+          label: typeable && labelId ? "Options" : placeholder,
+          multi,
+        })}
         ref={listRef}
         // A press on a row leaves focus in the field that's typed into, so it doesn't reopen.
         onMouseDown={fieldTyped ? (e) => e.preventDefault() : undefined}
@@ -596,6 +607,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             role="option"
             aria-disabled="true"
             aria-selected="false"
+            aria-setsize={1}
+            aria-posinset={1}
           >
             {/* Slack's `no-results-message`, the same text for both. */}
             <span className="sbk-select__no-results">
@@ -758,6 +771,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {/* A label, so a press on the chevron or padding lands in the input as on Slack's field. */}
         <label className="sbk-select__control">
           <input
+            id={fieldId}
             {...labelled(combo.inputProps(display, placeholder))}
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.
@@ -900,15 +914,16 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 /** The small "z" a snoozed person's icon shows in its cut-away top-right quarter. */
 const SNOOZE_Z = (
   <g stroke="currentColor">
-    <path d="M10.7 4.55H15.35M10.7 8.25H15.35" strokeWidth="1.4" />
-    <path d="M14.35 5.25L11.7 7.55" strokeWidth="1.5" />
+    <path d="M11.25 4.25H14.75M11.25 8.25H14.75" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M14 5L11.6 8" strokeWidth="1.5" />
   </g>
 );
 
 /**
  * The presence icon after a person's name, in a 20-unit box: an active person's dot, an away
  * person's ring, either with a quarter cut away for a small "z" while notifications are snoozed, and
- * Slackbot's heart. Our own drawings, sized to cover the pixels of Slack's
+ * Slackbot's heart. Our own drawings at the size of Slack's: 9 units across, the ring 1.5 thick, the
+ * "z" 5 by 5.5 with 1.5 between it and the dot
  * (`contexts/users_select/accessory@open`, `contexts/conversations_select/accessory@open`,
  * `catalog/section/users-select@pick`, `extra/fidelity/users-select/long-content@pick`).
  */
@@ -916,17 +931,20 @@ const PRESENCE: Record<
   NonNullable<Extract<DirectoryEntry, { type: "user" }>["presence"]>,
   { label: string; away?: boolean; shape: ReactNode }
 > = {
-  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.45" fill="currentColor" /> },
+  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.5" fill="currentColor" /> },
   away: {
     label: "Away",
     away: true,
-    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.4" />,
+    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.5" />,
   },
   snoozed: {
     label: "Active, notifications snoozed",
     shape: (
       <>
-        <path d="M9.85 5.55A4.45 4.45 0 1 0 14.3 10H9.85Z" fill="currentColor" />
+        <path
+          d="M10 5.5A4.5 4.5 0 1 0 14.47 10.5H10.5A1.5 1.5 0 0 1 9 9V8.5Q9 7.6 9.5 7T10 5.5Z"
+          fill="currentColor"
+        />
         {SNOOZE_Z}
       </>
     ),
@@ -936,7 +954,7 @@ const PRESENCE: Record<
     away: true,
     shape: (
       <>
-        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.5" />
         {SNOOZE_Z}
       </>
     ),
@@ -944,11 +962,10 @@ const PRESENCE: Record<
   slackbot: {
     label: "Active",
     shape: (
-      <g fill="currentColor">
-        <circle cx="7.67" cy="7.7" r="2.62" />
-        <circle cx="12.33" cy="7.7" r="2.62" />
-        <path d="M4.84 9.82L10 14.75L15.16 9.82L10 7.7Z" />
-      </g>
+      <path
+        d="M10 6.6A2.6 2.6 0 0 0 5 7.6Q5 11.3 10 14.4Q15 11.3 15 7.6A2.6 2.6 0 0 0 10 6.6Z"
+        fill="currentColor"
+      />
     ),
   },
 };

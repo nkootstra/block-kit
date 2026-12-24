@@ -212,6 +212,18 @@ inEachEngine((_engine, harness) => {
       }
     }
 
+    // The same in every reference of an image, a chart and a table with actions.
+    for (const [theme, ring] of [
+      ["light", "rgba(29, 28, 29, 0.13)"],
+      ["dark", "rgba(232, 232, 232, 0.13)"],
+    ] as const) {
+      it(`edges the ${theme} pill of actions as Slack does`, async () => {
+        const page = await harness.open(await mounts.image(theme));
+        const { boxShadow } = await style(page, ".sbk-hover-actions");
+        expect(boxShadow).toBe(`${ring} 0px 0px 0px 1px, rgba(0, 0, 0, 0.047) 0px 1px 2px 0px`);
+      });
+    }
+
     const PRESSED = {
       light: "linear-gradient(rgba(69, 68, 71, 0.13), rgba(69, 68, 71, 0.13))",
       dark: "linear-gradient(rgba(248, 248, 248, 0.18), rgba(248, 248, 248, 0.18))",

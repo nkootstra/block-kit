@@ -202,6 +202,183 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // Slack's `label` points at these fields (contexts/*/modal-input).
+  describe("input label", () => {
+    for (const [type, extra] of [
+      ["plain_text_input", {}],
+      ["plain_text_input", { multiline: true }],
+      ["static_select", { options: [option("Alpha")] }],
+      ["datepicker", {}],
+      ["timepicker", {}],
+    ] as const) {
+      it(`focuses its ${type}${"multiline" in extra ? " with several lines" : ""} when clicked`, async () => {
+        const page = await harness.open({
+          view: {
+            type: "modal",
+            title: plain("Form"),
+            blocks: [
+              {
+                type: "input",
+                label: plain("Arrival"),
+                element: { type, action_id: "a", ...extra },
+              },
+            ],
+          },
+        });
+        await page.getByText("Arrival", { exact: true }).click();
+        const field = page.locator(".sbk-input__element").locator("input, textarea").first();
+        expect(await field.evaluate((el) => el === document.activeElement)).toBe(true);
+      });
+    }
+  });
+
+  // Slack's is a browser number field with a min and a max (extra/input/text-inputs).
+  describe("number input", () => {
+    const FIELD = ".sbk-text-input";
+    const open = async (element: Record<string, unknown>) => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Quantity"),
+            element: { type: "number_input", action_id: "n", ...element },
+          },
+        ],
+      });
+      await page.click(FIELD);
+      return page;
+    };
+    const press = async (page: Page, ...keys: string[]) => {
+      for (const key of keys) await page.keyboard.press(key);
+      return page.locator(FIELD).inputValue();
+    };
+
+    it("steps by one with the arrow keys, and stops at min_value and max_value", async () => {
+      const page = await open({ min_value: "1", max_value: "4", initial_value: "3" });
+      expect(await press(page, "ArrowUp")).toBe("4");
+      expect(await press(page, "ArrowUp")).toBe("4");
+      expect(await press(page, "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown")).toBe("1");
+    });
+
+    // contexts/number_input/modal-input@hover-input-1 and @focus-input-1: no buttons at the end.
+    it("has no spin buttons to press at its end", async () => {
+      const page = await open({ initial_value: "3" });
+      const { width, height } = (await page.locator(FIELD).boundingBox())!;
+      for (let x = width - 4; x > width - 30; x -= 4) {
+        await page.locator(FIELD).click({ position: { x, y: height / 2 - 4 } });
+      }
+      expect(await page.locator(FIELD).inputValue()).toBe("3");
+    });
+
+    /** Types the text; "<" is Backspace, "D" Delete, "L" ArrowLeft and "S" Shift+ArrowLeft. */
+    const enter = async (page: Page, keys: string) => {
+      const named: Record<string, string> = {
+        "<": "Backspace",
+        D: "Delete",
+        L: "ArrowLeft",
+        S: "Shift+ArrowLeft",
+      };
+      for (const key of keys) {
+        if (named[key]) await page.keyboard.press(named[key]);
+        else await page.keyboard.type(key);
+      }
+    };
+    /** The text the field shows, which only its selection gives, and the value it reports. */
+    const read = (page: Page) =>
+      page.locator(FIELD).evaluate((el) => {
+        const field = el as HTMLInputElement;
+        const { value, validity } = field;
+        field.select();
+        return { shown: String(getSelection()), value, bad: validity.badInput };
+      });
+
+    // What a key does differs by browser: Safari refuses the second "-" of "1-2", Chrome shows it.
+    // In each, the value is the number shown, or empty and marked as no number.
+    const typed =
+      "5.-5 23.-2 5..5 1-2 --1 5-- 1.2.3 -.5 -..5 1,5 +5 5. - 1e5 2e abc 5abc 5.LL- -5<7 5.5<-7";
+    for (const keys of typed.split(" ")) {
+      it(`never reports another number than it shows, for the keys "${keys}"`, async () => {
+        const page = await open({ is_decimal_allowed: true });
+        await enter(page, keys);
+        const { shown, value, bad } = await read(page);
+        expect(bad || shown === "" ? value : Number(value)).toBe(
+          bad || shown === "" ? "" : Number(shown),
+        );
+      });
+    }
+
+    for (const [keys, value] of [
+      ["-1.5", "-1.5"],
+      ["5.5SSD.7", "5.7"],
+      ["12.34SSS<.5", "12.5"],
+      ["5S-3", "-3"],
+      ["7L-", "-7"],
+    ] as const) {
+      it(`takes ${value} from the keys "${keys}"`, async () => {
+        const page = await open({ is_decimal_allowed: true });
+        await enter(page, keys);
+        expect(await read(page)).toEqual({ shown: value, value, bad: false });
+      });
+    }
+
+    it("is refused by a modal while it holds text that is no number, also when optional", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          submit: plain("Submit"),
+          blocks: [
+            {
+              type: "input",
+              optional: true,
+              label: plain("Quantity"),
+              element: { type: "number_input", action_id: "n", is_decimal_allowed: true },
+            },
+          ],
+        },
+      });
+      await page.click(FIELD);
+      // "2e" is no number in any browser, and each of them shows it.
+      await enter(page, "2e");
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-input__error").innerText()).toBe("Please enter a number.");
+      expect((await read(page)).shown).toBe("2e");
+      // Emptied again, the optional field has nothing left to refuse.
+      await press(page, "End", "Backspace", "Backspace");
+      expect(await page.locator(".sbk-input__error").count()).toBe(0);
+    });
+
+    it("starts empty, and is submitted as empty, for an initial_value that is no number", async () => {
+      const texts = ["5.", "+5", " 7 ", "0x10", "1,5", "1e999"];
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          submit: plain("Submit"),
+          blocks: texts.map((initial_value, i) => ({
+            type: "input",
+            block_id: `b${i}`,
+            label: plain("Quantity"),
+            element: {
+              type: "number_input",
+              action_id: "n",
+              is_decimal_allowed: true,
+              initial_value,
+            },
+          })),
+        },
+      });
+      const shown = await page
+        .locator(FIELD)
+        .evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
+      expect(shown).toEqual(texts.map(() => ""));
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-input__error").allInnerTexts()).toEqual(
+        texts.map(() => "Please complete this required field."),
+      );
+    });
+  });
+
   describe("invalid inputs", () => {
     const invalid: Mount = {
       errors: { text: "Required", select: "Required", date: "Required", time: "Required" },
@@ -687,28 +864,38 @@ inEachEngine((_engine, harness) => {
     // Slack centers its envelope and link icons in a 24px box 4px into the field: 13px in a
     // message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px one
     // (`contexts/email_text_input/modal-input`). Ours sits 1px and 0.5px lower than Slack's glyph
-    // box, where a snapped SVG paints the pixel rows Slack's glyph does. `INK` is the left, top,
-    // right and bottom of the drawing's shapes relative to the field, as tuned against Slack's
-    // pixels, so a shape that moves, shrinks, turns or flips inside the box fails too.
+    // box, where a snapped SVG paints the pixel rows Slack's glyph does. The link sits in the glyph's
+    // own box, the fraction of a pixel in its transform. `INK` is the left, top, right and bottom of
+    // the drawing's shapes relative to the field, without their strokes: the envelope's as tuned
+    // against Slack's pixels, the link's as measured in Slack's glyph. A shape that moves, shrinks,
+    // turns or flips inside the box fails too.
     const ICONS = {
-      "a message": { mount: inMessage, box: [9.5, 8.5, 13, 13] },
-      "a modal": { mount: inModal, box: [8.5, 11, 15, 15] },
+      "a message": {
+        mount: inMessage,
+        email_text_input: [9.5, 8.5, 13, 13],
+        url_text_input: [9.5, 7.45, 13, 13],
+      },
+      "a modal": {
+        mount: inModal,
+        email_text_input: [8.5, 11, 15, 15],
+        url_text_input: [8.5, 10.75, 15, 15],
+      },
     } as const;
     const INK = {
       "a message": {
         email_text_input: [10.17, 9.98, 20.92, 18.32],
-        url_text_input: [10.2, 8.81, 20.9, 19.5],
+        url_text_input: [11.29, 9.24, 20.71, 18.66],
       },
       "a modal": {
         email_text_input: [9.28, 12.71, 21.68, 22.33],
-        url_text_input: [9.31, 11.35, 21.65, 23.69],
+        url_text_input: [10.56, 12.81, 21.44, 23.69],
       },
     } as const;
     for (const where of ["a message", "a modal"] as const) {
-      const { mount, box } = ICONS[where];
       for (const type of ["email_text_input", "url_text_input"] as const) {
         it(`places a ${type}'s icon where Slack puts it, in ${where}`, async () => {
-          const page = await harness.open(mount({ type, action_id: "f" }));
+          const box = ICONS[where][type];
+          const page = await harness.open(ICONS[where].mount({ type, action_id: "f" }));
           const icon = await page.evaluate(() => {
             const field = document.querySelector(".sbk-text-input")!.getBoundingClientRect();
             const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
@@ -734,14 +921,14 @@ inEachEngine((_engine, harness) => {
               ink: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
             };
           });
-          expect(icon.box).toEqual([...box]);
+          icon.box.forEach((v, i) => expect(Math.abs(v - box[i]!)).toBeLessThan(0.01));
           icon.ink.forEach((v, i) => expect(Math.abs(v - INK[where][type][i]!)).toBeLessThan(0.01));
         });
       }
     }
 
     // The parts' strokes, corners and color, which the extents above don't see: the envelope's
-    // frame and flap, and the link's two loops, in Slack's secondary content color.
+    // frame and flap, and the link's two halves, in Slack's secondary content color.
     it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
       const parts = async (type: string) => {
         const page = await harness.open(inModal({ type, action_id: "f" }));
@@ -769,8 +956,8 @@ inEachEngine((_engine, harness) => {
       expect(await parts("url_text_input")).toEqual({
         color: "rgb(69, 68, 71)",
         shapes: [
-          ["rect", "1px", 2],
-          ["rect", "1px", 2],
+          ["path", "1.5px", null],
+          ["path", "1.5px", null],
         ],
       });
     });
@@ -798,17 +985,17 @@ inEachEngine((_engine, harness) => {
       expect([above, below].every((c) => c! > 250)).toBe(true);
     });
 
-    it("paints the link's two loops and leaves their middles clear, in a modal", async () => {
+    it("paints the link's two halves and leaves their middles clear, in a modal", async () => {
       const page = await harness.open(inModal({ type: "url_text_input", action_id: "f" }));
-      // Each loop's outer edge and where they cross, then the middle of each loop.
-      const [upper, lower, crossing, upperHole, lowerHole] = await iconPixels(page, [
+      // Each half's outer edge and the end of the upper one, then the middle of each half.
+      const [upper, lower, end, upperHole, lowerHole] = await iconPixels(page, [
         [13, 4],
         [2, 10],
-        [7, 8],
+        [6, 8],
         [10, 4],
         [4, 10],
       ]);
-      expect([upper, lower, crossing].every((c) => c! < 130)).toBe(true);
+      expect([upper, lower, end].every((c) => c! < 130)).toBe(true);
       expect([upperHole, lowerHole].every((c) => c! > 250)).toBe(true);
     });
 

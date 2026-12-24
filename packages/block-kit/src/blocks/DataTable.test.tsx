@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
@@ -243,11 +243,11 @@ describe("<DataTable> pagination", () => {
       "Row 4",
       "Row 5",
     ]);
-    expect(screen.getByLabelText("Previous page").hasAttribute("disabled")).toBe(true);
+    expect(screen.getByLabelText("Previous page").getAttribute("aria-disabled")).toBe("true");
 
     fireEvent.click(screen.getByLabelText("Next page"));
     expect(bodyRowsText(container).map((r) => r[0])).toEqual(["Row 6", "Row 7"]);
-    expect(screen.getByLabelText("Next page").hasAttribute("disabled")).toBe(true);
+    expect(screen.getByLabelText("Next page").getAttribute("aria-disabled")).toBe("true");
 
     fireEvent.click(screen.getByLabelText("1"));
     expect(bodyRowsText(container).map((r) => r[0])[0]).toBe("Row 1");
@@ -271,6 +271,139 @@ describe("<DataTable> pagination", () => {
     fireEvent.click(screen.getByLabelText("Next page"));
     sortBy("Name", "Descending");
     expect(bodyRowsText(container).map((r) => r[0])[0]).toBe("Row 7");
+  });
+});
+
+// catalog/table/basic-data-table and paginated-data-table: Slack counts the rows it draws, header
+// included, not the ones on other pages.
+describe("<DataTable> for a screen reader", () => {
+  const rows: Json[][] = [[rawText("ID"), rawText("Name")]];
+  for (let i = 1; i <= 7; i++) rows.push([rawText(`${i}`), rawText(`Row ${i}`)]);
+  const show = (extra: object = {}) =>
+    render(
+      <DataTable
+        block={asDataTableBlock({ type: "data_table", caption: "Pipeline", rows, ...extra })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+  const attributes = (role: string, name: string) =>
+    screen.getAllByRole(role).map((el) => el.getAttribute(name));
+
+  it("is a group named after its caption", () => {
+    show();
+    const group = screen.getByRole("group", { name: "Compact view of Pipeline" });
+    expect(group.contains(screen.getByRole("table"))).toBe(true);
+    expect(group.contains(screen.getByRole("toolbar", { name: "Pagination" }))).toBe(true);
+  });
+
+  it("is no group without a caption to name it", () => {
+    show({ caption: undefined });
+    expect(screen.queryByRole("group")).toBeNull();
+  });
+
+  it("counts and numbers the rows and columns of the page it shows", () => {
+    show();
+    const table = screen.getByRole("table");
+    expect(table.getAttribute("aria-colcount")).toBe("2");
+    expect(table.getAttribute("aria-rowcount")).toBe("6");
+    expect(attributes("row", "aria-rowindex")).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(attributes("columnheader", "aria-colindex")).toEqual(["1", "2"]);
+    expect(attributes("rowheader", "aria-colindex")).toEqual(["1", "1", "1", "1", "1"]);
+    expect(attributes("cell", "aria-colindex")).toEqual(["2", "2", "2", "2", "2"]);
+    fireEvent.click(screen.getByLabelText("Next page"));
+    expect(table.getAttribute("aria-rowcount")).toBe("3");
+    expect(attributes("row", "aria-rowindex")).toEqual(["1", "2", "3"]);
+  });
+
+  // catalog/table/basic-data-table@filter-empty.
+  it("counts one row when a filter leaves none", () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
+    expect(screen.getByRole("table").getAttribute("aria-rowcount")).toBe("1");
+  });
+
+  it("takes the row header from row_header_column_index", () => {
+    show({ row_header_column_index: 1 });
+    expect(screen.getAllByRole("rowheader")[0]!.textContent).toBe("Row 1");
+    expect(screen.getAllByRole("cell")[0]!.textContent).toBe("1");
+  });
+
+  it.each([-1, 2, 0.5, "1", null])("takes the first column for an index of %j", (index) => {
+    show({ row_header_column_index: index });
+    expect(screen.getAllByRole("rowheader")[0]!.textContent).toBe("1");
+  });
+});
+
+describe("<DataTable> pager", () => {
+  const rows: Json[][] = [[rawText("Name")]];
+  for (let i = 1; i <= 12; i++) rows.push([rawText(`Row ${i}`)]);
+  const button = (name: string) => screen.getByRole("button", { name });
+  const tabStops = () =>
+    within(screen.getByRole("toolbar", { name: "Pagination" }))
+      .getAllByRole("button")
+      .filter((b) => b.tabIndex === 0)
+      .map((b) => b.getAttribute("aria-label"));
+  const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+  const focusedLabel = () => document.activeElement?.getAttribute("aria-label");
+
+  function show() {
+    render(
+      <DataTable
+        block={asDataTableBlock({ type: "data_table", caption: "Pipeline", rows })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+  }
+
+  // The Tab stops of catalog/table/paginated-data-table and @page-2, where Next page was pressed.
+  it("is one Tab stop: the current page, then whichever control was used last", () => {
+    show();
+    expect(tabStops()).toEqual(["1"]);
+    act(() => button("Next page").focus());
+    fireEvent.click(button("Next page"));
+    expect(tabStops()).toEqual(["Next page"]);
+  });
+
+  it("moves between its buttons with the arrow keys, Home and End", () => {
+    show();
+    act(() => button("1").focus());
+    const seen = ["ArrowRight", "ArrowLeft", "ArrowLeft", "ArrowLeft", "Home", "End"].map((key) => {
+      press(key);
+      return focusedLabel();
+    });
+    expect(seen).toEqual(["2", "1", "Previous page", "Next page", "Previous page", "Next page"]);
+    expect(tabStops()).toEqual(["Next page"]);
+  });
+
+  it("keeps the focus on an arrow that reaches the last page, and does nothing there", () => {
+    show();
+    act(() => button("Next page").focus());
+    for (let i = 0; i < 3; i++) fireEvent.click(button("Next page"));
+    expect(focusedLabel()).toBe("Next page");
+    expect(button("Next page").getAttribute("aria-disabled")).toBe("true");
+    expect(button("3").getAttribute("aria-current")).toBe("page");
+    expect(button("Previous page").getAttribute("aria-disabled")).toBe("false");
+  });
+
+  it("goes back to the current page as its Tab stop when the last one used is out of the window", () => {
+    const many = [[rawText("Name")]];
+    for (let i = 1; i <= 40; i++) many.push([rawText(`Row ${i}`)]);
+    render(
+      <DataTable
+        block={asDataTableBlock({ type: "data_table", caption: "Pipeline", rows: many })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    act(() => button("5").focus());
+    fireEvent.click(button("5"));
+    act(() => button("7").focus());
+    fireEvent.click(button("7"));
+    sortBy("Name", "Ascending");
+    expect(tabStops()).toEqual(["1"]);
   });
 });
 

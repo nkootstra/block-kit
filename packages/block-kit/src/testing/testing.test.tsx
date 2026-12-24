@@ -307,6 +307,10 @@ describe("renderBlocks", () => {
         },
       ],
       {
+        identity: {
+          user: { id: "U0123456789", username: "ada" },
+          team: { id: "T0123456789", domain: "example" },
+        },
         onOptions: (payload) => ({
           options: [option(`Ticket matching ${payload.value}`, "T-1"), option("Other", "T-2")],
         }),
@@ -317,6 +321,8 @@ describe("renderBlocks", () => {
     expect(ui.payloads.find((p) => p.type === "block_suggestion")).toMatchObject({
       action_id: "ticket",
       value: "printer",
+      user: { id: "U0123456789" },
+      team: { id: "T0123456789", domain: "example" },
     });
     expect(ui.lastAction).toMatchObject({
       type: "external_select",
@@ -413,7 +419,7 @@ describe("renderBlocks", () => {
     ]);
     await ui.click("go");
     // Numbered from 0 within the branch that renders, as the renderer does.
-    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "block-1" });
+    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "cond-1" });
     expect(ui.lastAction?.text).toMatchObject({ text: "Desktop" });
   });
 
@@ -1065,6 +1071,48 @@ describe("state, rerender and cleanup", () => {
     expect(ui.view).toBeUndefined();
     expect(ui.state).toMatchObject({ row: { team: { selected_option: { value: "blue" } } } });
     expect(ui.state).not.toHaveProperty("title_block");
+  });
+
+  it("finds the right input when an update or rerender puts a new block on top", async () => {
+    const row = (name: string) => ({
+      type: "input" as const,
+      label: text(name),
+      element: { type: "plain_text_input" as const, action_id: "name" },
+    });
+    const more = {
+      type: "actions" as const,
+      block_id: "more",
+      elements: [{ type: "button" as const, action_id: "add", text: text("Add") }],
+    };
+    const ui = renderView(
+      { type: "modal", title: text("People"), blocks: [row("First"), more] },
+      {
+        onPayload: (payload, { views }) => {
+          if ("view" in payload && payload.view)
+            views.update({
+              type: "modal",
+              title: text("People"),
+              blocks: [row("New"), ...payload.view.blocks],
+            });
+        },
+      },
+    );
+    const valueOf = (label: string) => {
+      const block = (ui.blocks as readonly { block_id?: string; label?: { text: string } }[]).find(
+        (b) => b.label?.text === label,
+      );
+      return ui.state[block?.block_id ?? ""]?.name?.value;
+    };
+    await ui.type({ label: "First" }, "Ada");
+    await ui.click("add");
+    await ui.type({ label: "New" }, "Grace");
+    expect([valueOf("New"), valueOf("First")]).toEqual(["Grace", "Ada"]);
+
+    const again = renderView({ type: "modal", title: text("People"), blocks: [row("First")] });
+    await again.type({ label: "First" }, "Ada");
+    again.rerender([row("New"), row("First")]);
+    await again.type({ label: "New" }, "Grace");
+    expect(Object.values(again.state).map((v) => v.name?.value)).toEqual(["Ada", "Grace"]);
   });
 
   it("rerenders a view's blocks, keeping the rest of the view", async () => {

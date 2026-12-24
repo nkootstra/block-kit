@@ -1,8 +1,9 @@
 import type { ActionsBlock } from "@slack/types";
 import { useState } from "react";
-import { TrackActions } from "../context";
+import { TrackActions, useBlockKitConfig } from "../context";
 import { SpinnerIcon } from "../data/statusIcon";
 import { Element } from "../elements/Element";
+import { SmallFieldContext } from "../elements/inputBlockContext";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 
@@ -19,20 +20,30 @@ const VISIBLE_ELEMENTS = 5;
 
 export function Actions({ block, blockId }: BlockProps<ActionsBlock>) {
   const [expanded, setExpanded] = useState(false);
+  // Slack lays a modal's actions block out in two columns (`extra/modal/actions-blocks`).
+  const columns = useBlockKitConfig().surface === "modal";
   const elements = objectsIn<Json>(block.elements);
   const hidden = expanded ? 0 : Math.max(0, elements.length - VISIBLE_ELEMENTS);
   return (
     <TrackActions>
       {(pending) => (
-        <div className="sbk-actions" aria-busy={pending || undefined}>
+        <div
+          className={`sbk-actions${columns ? " sbk-actions--columns" : ""}`}
+          aria-busy={pending || undefined}
+        >
           {elements.slice(0, elements.length - hidden).map((element, i) => {
-            const fullWidth = FULL_WIDTH_TYPES.has(element.type as string);
+            const fullWidth =
+              FULL_WIDTH_TYPES.has(element.type as string) ||
+              // Half a modal's row is too narrow for its toolbar. Not captured in Slack yet.
+              (columns && element.type === "rich_text_input");
             return (
               <div
                 key={asString(element.action_id) ?? i}
                 className={`sbk-actions__action${fullWidth ? " sbk-actions__action--full-width" : ""}`}
               >
-                <Element element={element} blockId={blockId} />
+                <SmallFieldContext.Provider value={columns}>
+                  <Element element={element} blockId={blockId} />
+                </SmallFieldContext.Provider>
               </div>
             );
           })}

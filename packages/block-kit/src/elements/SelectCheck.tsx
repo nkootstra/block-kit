@@ -1,18 +1,21 @@
-/** The tick Slack draws left of a multi-select's chosen row, in an inline list and in its dialog. */
+/**
+ * The tick Slack draws left of a chosen row, in an inline list and in a multi-select's dialog. Our
+ * own drawing at the size of Slack's: a 1.5 stroke in a box of 20 units, 15px wide.
+ */
 export function SelectCheck() {
   return (
     <svg
       className="sbk-select__check"
-      viewBox="0 0 16 22"
-      width="16"
-      height="22"
+      viewBox="0 0 20 20"
+      width="15"
+      height="15"
       aria-hidden="true"
     >
       <path
-        d="M4.5 11.2 7 13.7l4.5-5.1"
+        d="M5.8 10.75L8.1 14.05L14.2 6.85"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.3"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

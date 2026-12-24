@@ -4,6 +4,8 @@
 
 /* Slack's `c-label`: 22.5px lines since December 2026 (22px before). */
 .sbk-input__label {
+  /* A `label` where the block has one field, a `div` elsewhere. */
+  display: block;
   font: 700 15px / 22.5px var(--sbk-font);
   color: var(--sbk-text-body);
   margin-bottom: 8px;

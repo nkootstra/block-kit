@@ -139,6 +139,31 @@ describe("renderer", () => {
     });
   });
 
+  // On a busy machine two frames could pass before React ran a component's effects, and a font that
+  // one of them loads wasn't there yet to be checked.
+  it("waits for the effects of what it draws, however late React gets to its work", async () => {
+    const library = await stubLibrary(
+      `useEffect(() => {
+        const font = new FontFace("Late", "url(data:,)");
+        document.fonts.add(font);
+        font.load().catch(() => {});
+      }, []);
+      return h("p", null, "drawn");`,
+      // What React schedules its work with, when it's there.
+      `window.setImmediate = (work) => setTimeout(work, 300);`,
+    );
+    const stub = await createRenderer(library);
+    try {
+      const error = await stub.render(JSON.stringify([{ type: "any" }]), "light").then(
+        () => undefined,
+        (err: Error) => err.message,
+      );
+      expect(error).toBe("Fonts failed to load: Late");
+    } finally {
+      await stub.close();
+    }
+  });
+
   // Its screenshot is taken by then, so the fixture itself is fine. The page isn't, and the payload
   // that gets it next has nothing to do with that.
   describe("after a render that broke its page", () => {

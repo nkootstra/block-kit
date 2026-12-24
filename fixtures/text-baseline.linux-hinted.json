@@ -1,869 +1,238 @@
 {
-  "catalog/actions/all-selects": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@focus-field-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@focus-field-3+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@hover-field-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@hover-field-2": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@hover-field-2+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@hover-field-3+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@open+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/all-selects@pick+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/button@hover-button-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/checkboxes": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/checkboxes@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/datepickers": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/datepickers@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/datepickers@focus-field-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/datepickers@hover-field-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/datepickers@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/datepickers@open+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/datepickers@pick+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/filtered-conversations-select@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/radio-buttons": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/radio-buttons@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/radio-buttons@pick+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/selects-with-initial-options@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/selects-with-initial-options@pick": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/selects-with-initial-options@pick+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/timepicker@focus-field-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/timepicker@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/actions/timepicker@pick+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/message-feedback@focus-feedback-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/message-feedback@focus-icon-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/message-feedback@hover-feedback-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/message-feedback@hover-icon-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan-error": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan-error@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan-error@expanded+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan-error@hover-pill-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan@expanded": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan@expanded-focus-tab-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan@expanded-focus-tab-3+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan@expanded-hover-source-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/plan@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/task-card-statuses@expanded+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/task-card-statuses@focus-pill-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/task-card-statuses@hover-pill-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/task-card-statuses@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/agents/task-card@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/callout/callout": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/callout/callout@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/callout/callout@hidden+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-content-only": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-content-only@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-header-only": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-header-only@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "catalog/actions/all-selects": [],
+  "catalog/actions/all-selects@dark": [],
+  "catalog/actions/all-selects@focus-field-1+dark": [],
+  "catalog/actions/all-selects@focus-field-3+mobile": [],
+  "catalog/actions/all-selects@hover-field-1+mobile": [],
+  "catalog/actions/all-selects@hover-field-2": [],
+  "catalog/actions/all-selects@hover-field-2+mobile+dark": [],
+  "catalog/actions/all-selects@hover-field-3+dark": [],
+  "catalog/actions/all-selects@open": [],
+  "catalog/actions/all-selects@open+mobile+dark": [],
+  "catalog/actions/all-selects@pick+mobile": [],
+  "catalog/actions/button@hover-button-1": [],
+  "catalog/actions/checkboxes": [],
+  "catalog/actions/checkboxes@dark": [],
+  "catalog/actions/datepickers": [],
+  "catalog/actions/datepickers@dark": [],
+  "catalog/actions/datepickers@focus-field-1+dark": [],
+  "catalog/actions/datepickers@hover-field-1+mobile": [],
+  "catalog/actions/datepickers@open": [],
+  "catalog/actions/datepickers@open+mobile+dark": [],
+  "catalog/actions/datepickers@pick+mobile": [],
+  "catalog/actions/filtered-conversations-select@mobile": [],
+  "catalog/actions/radio-buttons": [],
+  "catalog/actions/radio-buttons@dark": [],
+  "catalog/actions/radio-buttons@pick+mobile": [],
+  "catalog/actions/selects-with-initial-options@mobile+dark": [],
+  "catalog/actions/selects-with-initial-options@pick": [],
+  "catalog/actions/selects-with-initial-options@pick+mobile+dark": [],
+  "catalog/actions/timepicker@focus-field-1+mobile": [],
+  "catalog/actions/timepicker@mobile": [],
+  "catalog/actions/timepicker@pick+dark": [],
+  "catalog/agents/message-feedback@focus-feedback-1+mobile": [],
+  "catalog/agents/message-feedback@focus-icon-1+dark": [],
+  "catalog/agents/message-feedback@hover-feedback-1+dark": [],
+  "catalog/agents/message-feedback@hover-icon-1+mobile": [],
+  "catalog/agents/plan-error": [],
+  "catalog/agents/plan-error@dark": [],
+  "catalog/agents/plan-error@expanded+mobile": [],
+  "catalog/agents/plan-error@hover-pill-1+mobile+dark": [],
+  "catalog/agents/plan@expanded": [],
+  "catalog/agents/plan@expanded-focus-tab-1+mobile": [],
+  "catalog/agents/plan@expanded-focus-tab-3+dark": [],
+  "catalog/agents/plan@expanded-hover-source-1+mobile": [],
+  "catalog/agents/plan@mobile+dark": [],
+  "catalog/agents/task-card-statuses@expanded+mobile+dark": [],
+  "catalog/agents/task-card-statuses@focus-pill-1+dark": [],
+  "catalog/agents/task-card-statuses@hover-pill-1+mobile": [],
+  "catalog/agents/task-card-statuses@mobile+dark": [],
+  "catalog/agents/task-card@mobile": [],
+  "catalog/callout/callout": [],
+  "catalog/callout/callout@dark": [],
+  "catalog/callout/callout@hidden+mobile+dark": [],
+  "catalog/card-and-carousel/card-content-only": [],
+  "catalog/card-and-carousel/card-content-only@dark": [],
+  "catalog/card-and-carousel/card-header-only": [],
+  "catalog/card-and-carousel/card-header-only@dark": [],
   "catalog/card-and-carousel/card-image-and-text@hover-link-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
     "x|Link|0",
     "x|http://google.com|0"
   ],
-  "catalog/card-and-carousel/card-image-only": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-image-only@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-with-slack-icon@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-with-subtext@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "catalog/card-and-carousel/card-without-icon": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-without-icon@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/card-and-carousel/card-without-image@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "catalog/card-and-carousel/card@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "catalog/card-and-carousel/carousel@focus-arrow-2+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "catalog/card-and-carousel/carousel@full": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "catalog/card-and-carousel/carousel@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "catalog/card-and-carousel/carousel@scrolled+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "catalog/container/collapsible@focus-collapse-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/collapsible@hover-collapse-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/collapsible@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/data-entry-form@hover-input-1": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Cancel|0"
-  ],
-  "catalog/container/data-entry-form@hover-input-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Cancel|0"
-  ],
-  "catalog/container/data-entry-form@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Cancel|0"
-  ],
-  "catalog/container/header-divider": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/header-divider@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/icon-plus-subtitle@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/media-preview@hover-video-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/media-preview@hover-video-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/media-preview@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/with-callout": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/container/with-callout@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/data-visualization/area-multi-series@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/area-multi-series@mobile+full": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/area-single-series@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Concurrent users|0"
-  ],
-  "catalog/data-visualization/area-single-series@scrolled-end+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Concurrent users|0"
-  ],
-  "catalog/data-visualization/bar-multi-series": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/bar-multi-series@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/bar-negative-values@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/data-visualization/bar-negative-values@scrolled-end+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/data-visualization/line-multi-series@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/line-multi-series@scrolled-end+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/line-negative-values@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/data-visualization/line-negative-values@mobile+full": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/data-visualization/line-single-series": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Active users|0"
-  ],
-  "catalog/data-visualization/line-single-series@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Active users|0"
-  ],
-  "catalog/data-visualization/pie-dominant-segment": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/pie-dominant-segment@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Mobile|0"
-  ],
-  "catalog/data-visualization/pie-single-segment": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/data-visualization/pie-single-segment@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/image/no-title@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/image/title@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/datepicker@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/dispatches-actions": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/dispatches-actions@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/dispatches-custom-actions": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/dispatches-custom-actions@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/multi-static-select@hover-field-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/multi-static-select@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/multi-users-select@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/multi-users-select@open+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/multi-users-select@pick": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/multiline-plain-text-input@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/radio-buttons@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/radio-buttons@pick": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/static-select@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/input/timepicker@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/markdown/code": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/markdown/code@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/markdown/headings-and-dividers@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/markdown/table@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "catalog/card-and-carousel/card-image-only": [],
+  "catalog/card-and-carousel/card-image-only@dark": [],
+  "catalog/card-and-carousel/card-with-slack-icon@mobile+dark": [],
+  "catalog/card-and-carousel/card-with-subtext@mobile": [],
+  "catalog/card-and-carousel/card-without-icon": [],
+  "catalog/card-and-carousel/card-without-icon@dark": [],
+  "catalog/card-and-carousel/card-without-image@mobile": [],
+  "catalog/card-and-carousel/card@mobile+dark": [],
+  "catalog/card-and-carousel/carousel@focus-arrow-2+mobile+dark": [],
+  "catalog/card-and-carousel/carousel@full": [],
+  "catalog/card-and-carousel/carousel@mobile+dark": [],
+  "catalog/card-and-carousel/carousel@scrolled+mobile": [],
+  "catalog/container/collapsible@focus-collapse-1+dark": [],
+  "catalog/container/collapsible@hover-collapse-1+mobile": [],
+  "catalog/container/collapsible@mobile+dark": [],
+  "catalog/container/data-entry-form@hover-input-1": [],
+  "catalog/container/data-entry-form@hover-input-1+mobile+dark": [],
+  "catalog/container/data-entry-form@open+dark": [],
+  "catalog/container/header-divider": [],
+  "catalog/container/header-divider@dark": [],
+  "catalog/container/icon-plus-subtitle@mobile": [],
+  "catalog/container/media-preview@hover-video-1": [],
+  "catalog/container/media-preview@hover-video-1+mobile+dark": [],
+  "catalog/container/media-preview@mobile": [],
+  "catalog/container/with-callout": [],
+  "catalog/container/with-callout@dark": [],
+  "catalog/data-visualization/area-multi-series@mobile": [],
+  "catalog/data-visualization/area-multi-series@mobile+full": [],
+  "catalog/data-visualization/area-single-series@mobile+dark": [],
+  "catalog/data-visualization/area-single-series@scrolled-end+mobile": [],
+  "catalog/data-visualization/bar-multi-series": [],
+  "catalog/data-visualization/bar-multi-series@dark": [],
+  "catalog/data-visualization/bar-negative-values@mobile+dark": [],
+  "catalog/data-visualization/bar-negative-values@scrolled-end+mobile": [],
+  "catalog/data-visualization/line-multi-series@mobile+dark": [],
+  "catalog/data-visualization/line-multi-series@scrolled-end+mobile": [],
+  "catalog/data-visualization/line-negative-values@mobile": [],
+  "catalog/data-visualization/line-negative-values@mobile+full": [],
+  "catalog/data-visualization/line-single-series": [],
+  "catalog/data-visualization/line-single-series@dark": [],
+  "catalog/data-visualization/pie-dominant-segment": [],
+  "catalog/data-visualization/pie-dominant-segment@dark": [],
+  "catalog/data-visualization/pie-single-segment": [],
+  "catalog/data-visualization/pie-single-segment@dark": [],
+  "catalog/image/no-title@mobile+dark": [],
+  "catalog/image/title@mobile+dark": [],
+  "catalog/input/datepicker@mobile": [],
+  "catalog/input/dispatches-actions": [],
+  "catalog/input/dispatches-actions@dark": [],
+  "catalog/input/dispatches-custom-actions": [],
+  "catalog/input/dispatches-custom-actions@dark": [],
+  "catalog/input/multi-static-select@hover-field-1": [],
+  "catalog/input/multi-static-select@open+dark": [],
+  "catalog/input/multi-users-select@mobile+dark": [],
+  "catalog/input/multi-users-select@open+mobile": [],
+  "catalog/input/multi-users-select@pick": [],
+  "catalog/input/multiline-plain-text-input@mobile+dark": [],
+  "catalog/input/radio-buttons@mobile+dark": [],
+  "catalog/input/radio-buttons@pick": [],
+  "catalog/input/static-select@open+dark": [],
+  "catalog/input/timepicker@mobile+dark": [],
+  "catalog/markdown/code": [],
+  "catalog/markdown/code@dark": [],
+  "catalog/markdown/headings-and-dividers@mobile+dark": [],
+  "catalog/markdown/table@mobile+dark": [],
   "catalog/reference/fallback-canary": [
-    "x|APP|0",
-    "x|12:00 PM|0",
     "x|Rendered via|0",
     "x|the fallback|0",
     "x|convention|0"
   ],
   "catalog/reference/fallback-canary@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
     "x|Rendered via|0",
     "x|the fallback|0",
     "x|convention|0"
   ],
-  "catalog/rich-text/basic": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/basic@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/emoji": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/emoji@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "catalog/rich-text/basic": [],
+  "catalog/rich-text/basic@dark": [],
+  "catalog/rich-text/emoji": [],
+  "catalog/rich-text/emoji@dark": [],
   "catalog/rich-text/emoji@hover-emoji-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
     "x|:basketball:|0"
   ],
-  "catalog/rich-text/italic@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/kitchen-sink@hover-copy-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/kitchen-sink@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/kitchen-sink@mobile+full": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/rich-text/list@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/checkboxes": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/checkboxes@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/datepicker@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/image@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/link-button": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/link-button@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/markdown": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/markdown@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "catalog/rich-text/italic@mobile": [],
+  "catalog/rich-text/kitchen-sink@hover-copy-1": [],
+  "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": [],
+  "catalog/rich-text/kitchen-sink@mobile": [],
+  "catalog/rich-text/kitchen-sink@mobile+full": [],
+  "catalog/rich-text/list@mobile": [],
+  "catalog/section/checkboxes": [],
+  "catalog/section/checkboxes@dark": [],
+  "catalog/section/datepicker@mobile+dark": [],
+  "catalog/section/image@mobile": [],
+  "catalog/section/link-button": [],
+  "catalog/section/link-button@dark": [],
+  "catalog/section/markdown": [],
+  "catalog/section/markdown@dark": [],
   "catalog/section/multi-conversations-select@dialog-found-user+mobile": [
     "x|Enter|0"
   ],
-  "catalog/section/multi-conversations-select@focus-field-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/multi-conversations-select@hover-field-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/multi-conversations-select@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/multi-conversations-select@pick+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/multi-static-select@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Select options|0"
-  ],
-  "catalog/section/overflow@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/overflow@open+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/overflow@pick+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/radio-buttons": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/radio-buttons@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/slack-image@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/static-select@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/text-fields": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/text-fields@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/timepicker@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/users-select@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/section/users-select@pick+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/default": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/default@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/divider": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/divider@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/level-2": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/level-2@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/level-3@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/level-4@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/markdown@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/structure/plain-text@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table@expand-cell-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table@focus-column-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table@hover-cell-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table@hover-column-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table@scrolled-end+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/basic-data-table@sort-asc+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/numeric-sort-data-table": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/numeric-sort-data-table@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/numeric-sort-data-table@sort-asc": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/paginated-data-table@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/simple-table@actions": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/simple-table@full": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "catalog/table/simple-table@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/button/accessory@click-button-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/button/accessory@click-button-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/button/accessory@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/button/actions@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "catalog/section/multi-conversations-select@focus-field-1+mobile": [],
+  "catalog/section/multi-conversations-select@hover-field-1+dark": [],
+  "catalog/section/multi-conversations-select@mobile": [],
+  "catalog/section/multi-conversations-select@pick+dark": [],
+  "catalog/section/multi-static-select@mobile": [],
+  "catalog/section/overflow@mobile+dark": [],
+  "catalog/section/overflow@open+mobile": [],
+  "catalog/section/overflow@pick+mobile+dark": [],
+  "catalog/section/radio-buttons": [],
+  "catalog/section/radio-buttons@dark": [],
+  "catalog/section/slack-image@mobile+dark": [],
+  "catalog/section/static-select@mobile": [],
+  "catalog/section/text-fields": [],
+  "catalog/section/text-fields@dark": [],
+  "catalog/section/timepicker@mobile": [],
+  "catalog/section/users-select@mobile": [],
+  "catalog/section/users-select@pick+dark": [],
+  "catalog/structure/default": [],
+  "catalog/structure/default@dark": [],
+  "catalog/structure/divider": [],
+  "catalog/structure/divider@dark": [],
+  "catalog/structure/level-2": [],
+  "catalog/structure/level-2@dark": [],
+  "catalog/structure/level-3@mobile+dark": [],
+  "catalog/structure/level-4@mobile": [],
+  "catalog/structure/markdown@mobile": [],
+  "catalog/structure/plain-text@mobile+dark": [],
+  "catalog/table/basic-data-table": [],
+  "catalog/table/basic-data-table@dark": [],
+  "catalog/table/basic-data-table@expand-cell-1+mobile": [],
+  "catalog/table/basic-data-table@focus-column-1+dark": [],
+  "catalog/table/basic-data-table@hover-cell-1+dark": [],
+  "catalog/table/basic-data-table@hover-column-1+mobile": [],
+  "catalog/table/basic-data-table@scrolled-end+mobile+dark": [],
+  "catalog/table/basic-data-table@sort-asc+mobile+dark": [],
+  "catalog/table/numeric-sort-data-table": [],
+  "catalog/table/numeric-sort-data-table@dark": [],
+  "catalog/table/numeric-sort-data-table@sort-asc": [],
+  "catalog/table/paginated-data-table@mobile+dark": [],
+  "catalog/table/simple-table@actions": [],
+  "catalog/table/simple-table@full": [],
+  "catalog/table/simple-table@mobile+dark": [],
+  "contexts/button/accessory@click-button-1": [],
+  "contexts/button/accessory@click-button-1+mobile+dark": [],
+  "contexts/button/accessory@mobile+dark": [],
+  "contexts/button/actions@mobile": [],
   "contexts/button/home": [],
   "contexts/button/home@dark": [],
-  "contexts/channels_select/accessory@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/channels_select/actions@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/channels_select/accessory@mobile": [],
+  "contexts/channels_select/actions@mobile+dark": [],
   "contexts/channels_select/modal-input": [],
   "contexts/channels_select/modal-input@dark": [],
   "contexts/channels_select/modal-input@hover-submit-1+dark": [],
   "contexts/channels_select/modal-input@open": [],
-  "contexts/checkboxes/accessory@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/checkboxes/actions@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/checkboxes/accessory@mobile": [],
+  "contexts/checkboxes/actions@mobile+dark": [],
   "contexts/checkboxes/modal-input": [],
   "contexts/checkboxes/modal-input@dark": [],
-  "contexts/conversations_select/accessory@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/conversations_select/actions@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/conversations_select/accessory@mobile": [],
+  "contexts/conversations_select/actions@mobile+dark": [],
   "contexts/conversations_select/modal-input": [],
   "contexts/conversations_select/modal-input@dark": [],
   "contexts/conversations_select/modal-input@open": [],
-  "contexts/datepicker/accessory@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/datepicker/actions": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/datepicker/actions@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/datepicker/actions@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/datetimepicker/actions@hover-field-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/datetimepicker/actions@hover-field-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/datetimepicker/actions@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/datepicker/accessory@open+dark": [],
+  "contexts/datepicker/actions": [],
+  "contexts/datepicker/actions@dark": [],
+  "contexts/datepicker/actions@open": [],
+  "contexts/datetimepicker/actions@hover-field-1": [],
+  "contexts/datetimepicker/actions@hover-field-1+mobile+dark": [],
+  "contexts/datetimepicker/actions@open+dark": [],
   "contexts/datetimepicker/modal-input@focus-field-2": [],
   "contexts/email_text_input/modal-input": [],
   "contexts/email_text_input/modal-input@dark": [],
-  "contexts/external_select/accessory@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/external_select/actions@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/external_select/accessory@mobile+dark": [],
+  "contexts/external_select/actions@mobile": [],
   "contexts/external_select/home": [],
   "contexts/external_select/home@dark": [],
   "contexts/external_select/home@open": [],
@@ -876,10 +245,7 @@
     "x|access to any files shared here|0"
   ],
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": [],
-  "contexts/multi_static_select/accessory@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/multi_static_select/accessory@mobile": [],
   "contexts/multi_static_select/accessory@open-focus-option-1+mobile": [],
   "contexts/multi_static_select/accessory@open-hover-option-1+dark": [],
   "contexts/multi_static_select/accessory@open-pick-option-1": [],
@@ -887,431 +253,112 @@
   "contexts/multi_static_select/modal-input": [],
   "contexts/multi_static_select/modal-input@dark": [],
   "contexts/multi_static_select/modal-input@open": [],
-  "contexts/multi_users_select/accessory": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/multi_users_select/accessory@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/multi_users_select/accessory": [],
+  "contexts/multi_users_select/accessory@dark": [],
   "contexts/multi_users_select/accessory@dialog": [],
   "contexts/multi_users_select/accessory@dialog-found-user+dark": [
     "x|Enter|0"
   ],
   "contexts/multi_users_select/accessory@dialog-picked-user+mobile": [],
   "contexts/multi_users_select/accessory@open": [],
-  "contexts/multi_users_select/accessory@pick+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/multi_users_select/accessory@pick+mobile": [],
   "contexts/multiline_plain_text_input/modal-input": [],
   "contexts/multiline_plain_text_input/modal-input@dark": [],
   "contexts/number_input/modal-input@focus-input-1": [],
-  "contexts/overflow/accessory@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/overflow/actions": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/overflow/actions@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/overflow/actions@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/overflow/accessory@open+dark": [],
+  "contexts/overflow/actions": [],
+  "contexts/overflow/actions@dark": [],
+  "contexts/overflow/actions@open": [],
   "contexts/plain_text_input/modal-input": [],
   "contexts/plain_text_input/modal-input@dark": [],
-  "contexts/radio_buttons/accessory@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/radio_buttons/actions@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/radio_buttons/accessory@mobile": [],
+  "contexts/radio_buttons/actions@mobile+dark": [],
   "contexts/radio_buttons/modal-input": [],
   "contexts/radio_buttons/modal-input@dark": [],
   "contexts/rich_text_input/modal-input@hover-richtext-1": [],
-  "contexts/static_select/accessory": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/static_select/accessory@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/static_select/accessory@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/static_select/actions@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/static_select/accessory": [],
+  "contexts/static_select/accessory@dark": [],
+  "contexts/static_select/accessory@open": [],
+  "contexts/static_select/actions@open+dark": [],
   "contexts/static_select/home@open+dark": [],
-  "contexts/timepicker/accessory": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/timepicker/accessory@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/timepicker/accessory@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/timepicker/actions@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/timepicker/accessory": [],
+  "contexts/timepicker/accessory@dark": [],
+  "contexts/timepicker/accessory@open": [],
+  "contexts/timepicker/actions@open+dark": [],
   "contexts/timepicker/home@open+dark": [],
   "contexts/url_text_input/modal-input@focus-input-1": [],
-  "contexts/users_select/accessory@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "contexts/users_select/actions@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "contexts/users_select/accessory@mobile": [],
+  "contexts/users_select/actions@mobile+dark": [],
   "contexts/users_select/modal-input": [],
   "contexts/users_select/modal-input@dark": [],
   "contexts/users_select/modal-input@open": [],
   "extra/actions/more-elements@confirm-focus-tab-2+dark": [],
   "extra/actions/more-elements@confirm-hover-confirm-1+dark": [],
   "extra/actions/more-elements@confirm+dark": [],
-  "extra/actions/more-elements@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/actions/more-elements@pick": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/charts/area-crossing-series@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/charts/axis-all-zero": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/context-actions/feedback-row@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/actions/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|+ 20 more|0"
-  ],
+  "extra/actions/more-elements@mobile+dark": [],
+  "extra/actions/more-elements@pick": [],
+  "extra/charts/area-crossing-series@mobile": [],
+  "extra/charts/axis-all-zero": [],
+  "extra/confirm/long-danger-label": [],
+  "extra/confirm/long-danger-label@confirm": [],
+  "extra/confirm/long-danger-label@confirm-hover-confirm-1": [],
+  "extra/confirm/long-danger-label@dark": [],
+  "extra/context-actions/feedback-row@mobile": [],
+  "extra/fidelity/actions/many-items@mobile+dark": [],
   "extra/fidelity/alert/long-content": [],
   "extra/fidelity/alert/long-content@dark": [],
-  "extra/fidelity/button/long-content": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/button/long-content@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/card/mixed@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/carousel/many-items@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
-  "extra/fidelity/carousel/many-items@mobile+full": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Action Button|0"
-  ],
+  "extra/fidelity/button/long-content": [],
+  "extra/fidelity/button/long-content@dark": [],
+  "extra/fidelity/card/mixed@mobile+dark": [],
+  "extra/fidelity/carousel/many-items@mobile": [],
+  "extra/fidelity/carousel/many-items@mobile+full": [],
   "extra/fidelity/channels-select/long-content@confirm+dark": [],
-  "extra/fidelity/channels-select/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/channels-select/long-content@pick": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/chart-table-modal/many-items@table-focus-tab-2+mobile": [
-    "x|Tue|0",
-    "x|Wed|0",
-    "x|Thu|0",
-    "x|Fri|0",
-    "x|13|0",
-    "x|16|0",
-    "x|19|0",
-    "x|22|0",
-    "x|23|0",
-    "x|26|0",
-    "x|29|0",
-    "x|32|0",
-    "x|33|0",
-    "x|36|0",
-    "x|39|0",
-    "x|42|0",
-    "x|43|0",
-    "x|46|0",
-    "x|49|0",
-    "x|52|0",
-    "x|53|0",
-    "x|56|0",
-    "x|59|0",
-    "x|62|0",
-    "x|63|0",
-    "x|66|0",
-    "x|69|0",
-    "x|72|0",
-    "x|73|0",
-    "x|76|0",
-    "x|79|0",
-    "x|82|0",
-    "x|83|0",
-    "x|86|0",
-    "x|89|0",
-    "x|92|0",
-    "x|93|0",
-    "x|96|0",
-    "x|99|0",
-    "x|102|0",
-    "x|103|0",
-    "x|106|0",
-    "x|109|0",
-    "x|112|0",
-    "x|113|0",
-    "x|116|0",
-    "x|119|0",
-    "x|122|0",
-    "x|123|0",
-    "x|126|0",
-    "x|129|0",
-    "x|132|0"
-  ],
-  "extra/fidelity/chart-table-modal/many-items@table-hover-close-1+mobile": [
-    "x|Tue|0",
-    "x|Wed|0",
-    "x|Thu|0",
-    "x|Fri|0",
-    "x|13|0",
-    "x|16|0",
-    "x|19|0",
-    "x|22|0",
-    "x|23|0",
-    "x|26|0",
-    "x|29|0",
-    "x|32|0",
-    "x|33|0",
-    "x|36|0",
-    "x|39|0",
-    "x|42|0",
-    "x|43|0",
-    "x|46|0",
-    "x|49|0",
-    "x|52|0",
-    "x|53|0",
-    "x|56|0",
-    "x|59|0",
-    "x|62|0",
-    "x|63|0",
-    "x|66|0",
-    "x|69|0",
-    "x|72|0",
-    "x|73|0",
-    "x|76|0",
-    "x|79|0",
-    "x|82|0",
-    "x|83|0",
-    "x|86|0",
-    "x|89|0",
-    "x|92|0",
-    "x|93|0",
-    "x|96|0",
-    "x|99|0",
-    "x|102|0",
-    "x|103|0",
-    "x|106|0",
-    "x|109|0",
-    "x|112|0",
-    "x|113|0",
-    "x|116|0",
-    "x|119|0",
-    "x|122|0",
-    "x|123|0",
-    "x|126|0",
-    "x|129|0",
-    "x|132|0"
-  ],
-  "extra/fidelity/checkboxes/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/checkboxes/long-content@pick+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/checkboxes/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/condition/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/confirm/long-content@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/contact-card/mixed": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/contact-card/mixed@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/container/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/container/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/context/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/context/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/conversations-select/long-content@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/data-table/empty@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/data-table/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/data-table/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/data-table/mixed": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/data-table/mixed@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/data-table/mixed@hover-mention-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/data-visualization/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Requests|0"
-  ],
-  "extra/fidelity/data-visualization/many-items@scrolled-end+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Requests|0"
-  ],
-  "extra/fidelity/data-visualization/mixed": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|iOS|0",
-    "x|Net|0"
-  ],
-  "extra/fidelity/data-visualization/mixed@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|iOS|0",
-    "x|Net|0"
-  ],
-  "extra/fidelity/datepicker/empty@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/datetimepicker/empty": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/channels-select/long-content@mobile+dark": [],
+  "extra/fidelity/channels-select/long-content@pick": [],
+  "extra/fidelity/chart-table-modal/many-items@table-focus-tab-2+mobile": [],
+  "extra/fidelity/chart-table-modal/many-items@table-hover-close-1+mobile": [],
+  "extra/fidelity/checkboxes/long-content@mobile+dark": [],
+  "extra/fidelity/checkboxes/long-content@pick+mobile+dark": [],
+  "extra/fidelity/checkboxes/many-items@mobile+dark": [],
+  "extra/fidelity/condition/mixed@mobile": [],
+  "extra/fidelity/confirm/long-content@mobile": [],
+  "extra/fidelity/contact-card/mixed": [],
+  "extra/fidelity/contact-card/mixed@dark": [],
+  "extra/fidelity/container/long-content@mobile+dark": [],
+  "extra/fidelity/container/many-items@mobile+dark": [],
+  "extra/fidelity/context/long-content@mobile+dark": [],
+  "extra/fidelity/context/many-items@mobile+dark": [],
+  "extra/fidelity/conversations-select/long-content@open+dark": [],
+  "extra/fidelity/data-table/empty@mobile": [],
+  "extra/fidelity/data-table/long-content@mobile+dark": [],
+  "extra/fidelity/data-table/many-items@mobile+dark": [],
+  "extra/fidelity/data-table/mixed": [],
+  "extra/fidelity/data-table/mixed@dark": [],
+  "extra/fidelity/data-table/mixed@hover-mention-1+dark": [],
+  "extra/fidelity/data-visualization/many-items@mobile+dark": [],
+  "extra/fidelity/data-visualization/many-items@scrolled-end+mobile": [],
+  "extra/fidelity/data-visualization/mixed": [],
+  "extra/fidelity/data-visualization/mixed@dark": [],
+  "extra/fidelity/datepicker/empty@open+dark": [],
+  "extra/fidelity/datetimepicker/empty": [],
   "extra/fidelity/datetimepicker/empty@confirm": [],
-  "extra/fidelity/datetimepicker/empty@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/datetimepicker/empty@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/datetimepicker/empty@pick+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/email-text-input/initial-value@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/email-text-input/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/external-select/initial-value@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/external-select/long-content": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/external-select/long-content@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/external-select/long-content@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/header/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/datetimepicker/empty@dark": [],
+  "extra/fidelity/datetimepicker/empty@open": [],
+  "extra/fidelity/datetimepicker/empty@pick+mobile": [],
+  "extra/fidelity/email-text-input/initial-value@mobile+dark": [],
+  "extra/fidelity/email-text-input/long-content@mobile+dark": [],
+  "extra/fidelity/external-select/initial-value@mobile": [],
+  "extra/fidelity/external-select/long-content": [],
+  "extra/fidelity/external-select/long-content@dark": [],
+  "extra/fidelity/external-select/long-content@open": [],
+  "extra/fidelity/header/long-content@mobile+dark": [],
   "extra/fidelity/icon-button/mixed@confirm+dark": [],
-  "extra/fidelity/icon-button/mixed@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/icon-button/mixed@mobile+dark": [],
   "extra/fidelity/input/long-content@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
     "y|Pick some|0"
   ],
-  "extra/fidelity/markdown/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/markdown/long-content@mobile+dark": [],
   "extra/fidelity/markdown/long-content@scrolled-end+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
     "x|Q3|0",
     "x|Q4|0",
     "x|Total|0",
@@ -1338,566 +385,149 @@
     "x|+5%|0",
     "x|Team D|0"
   ],
-  "extra/fidelity/markdown/mixed": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/markdown/mixed@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/message-attachments/long-content@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-channels-select/empty@hover-field-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-channels-select/empty@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-channels-select/empty@pick+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-channels-select/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-channels-select/open@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/markdown/mixed": [],
+  "extra/fidelity/markdown/mixed@dark": [],
+  "extra/fidelity/message-attachments/long-content@mobile": [],
+  "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": [],
+  "extra/fidelity/multi-channels-select/empty@hover-field-1+dark": [],
+  "extra/fidelity/multi-channels-select/empty@mobile": [],
+  "extra/fidelity/multi-channels-select/empty@pick+dark": [],
+  "extra/fidelity/multi-channels-select/long-content@mobile+dark": [],
+  "extra/fidelity/multi-channels-select/open@open+dark": [],
   "extra/fidelity/multi-conversations-select/initial-value@dialog+dark": [],
   "extra/fidelity/multi-conversations-select/initial-value@open+dark": [],
   "extra/fidelity/multi-conversations-select/long-content@dialog+dark": [],
   "extra/fidelity/multi-conversations-select/long-content@open+dark": [],
-  "extra/fidelity/multi-external-select/empty@focus-field-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-external-select/empty@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-external-select/long-content": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-external-select/long-content@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-external-select/long-content@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-external-select/open@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-static-select/initial-value@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-static-select/long-content@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/multi-external-select/empty@focus-field-1+mobile+dark": [],
+  "extra/fidelity/multi-external-select/empty@mobile+dark": [],
+  "extra/fidelity/multi-external-select/long-content": [],
+  "extra/fidelity/multi-external-select/long-content@dark": [],
+  "extra/fidelity/multi-external-select/long-content@open": [],
+  "extra/fidelity/multi-external-select/open@mobile": [],
+  "extra/fidelity/multi-static-select/initial-value@open+dark": [],
+  "extra/fidelity/multi-static-select/long-content@open+dark": [],
   "extra/fidelity/multi-static-select/long-picked-accessory@dialog+mobile": [],
-  "extra/fidelity/multi-static-select/long-picked-accessory@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-static-select/long-picked-option@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-static-select/many-items@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-static-select/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-users-select/initial-value@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/multi-users-select/long-content@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/multi-static-select/long-picked-accessory@mobile+dark": [],
+  "extra/fidelity/multi-static-select/long-picked-option@mobile": [],
+  "extra/fidelity/multi-static-select/many-items@open+dark": [],
+  "extra/fidelity/multi-static-select/mixed@mobile": [],
+  "extra/fidelity/multi-users-select/initial-value@open+dark": [],
+  "extra/fidelity/multi-users-select/long-content@open+dark": [],
   "extra/fidelity/number-input/long-content": [],
   "extra/fidelity/number-input/long-content@dark": [],
-  "extra/fidelity/option-group/many-items@open-field-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/option-group/many-items@open-field-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/option-group/many-items@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/option-group/many-items@open-field-1": [],
+  "extra/fidelity/option-group/many-items@open-field-1+mobile+dark": [],
+  "extra/fidelity/option-group/many-items@open+dark": [],
   "extra/fidelity/option/long-content@confirm+dark": [],
-  "extra/fidelity/option/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/option/long-content@pick": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/option/mixed": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/option/mixed@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/option/mixed@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/overflow/many-items@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/plain-text-input/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/plan/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/radio-buttons/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/radio-buttons/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/radio-buttons/mixed": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/radio-buttons/mixed@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-attachment-mention/default": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-attachment-mention/default@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-attachment-mention/default@hover-link-1+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-broadcast/mixed@hover-mention-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-broadcast/mixed@hover-mention-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-broadcast/mixed@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-canvas-message-unfurl/default@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-canvas/default@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-channel/mixed@hover-mention-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-channel/mixed@hover-mention-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-channel/mixed@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-citation/default@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-date/mixed": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-date/mixed@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-date/mixed@focus-link-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-emoji/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-file/default": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-file/default@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-file/default@hover-entity-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-file/default@hover-entity-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/option/long-content@mobile+dark": [],
+  "extra/fidelity/option/long-content@pick": [],
+  "extra/fidelity/option/mixed": [],
+  "extra/fidelity/option/mixed@dark": [],
+  "extra/fidelity/option/mixed@open": [],
+  "extra/fidelity/overflow/many-items@mobile": [],
+  "extra/fidelity/plain-text-input/long-content@mobile+dark": [],
+  "extra/fidelity/plan/mixed@mobile": [],
+  "extra/fidelity/radio-buttons/long-content@mobile+dark": [],
+  "extra/fidelity/radio-buttons/many-items@mobile+dark": [],
+  "extra/fidelity/radio-buttons/mixed": [],
+  "extra/fidelity/radio-buttons/mixed@dark": [],
+  "extra/fidelity/rich-text-attachment-mention/default": [],
+  "extra/fidelity/rich-text-attachment-mention/default@dark": [],
+  "extra/fidelity/rich-text-attachment-mention/default@hover-link-1+dark": [],
+  "extra/fidelity/rich-text-broadcast/mixed@hover-mention-1": [],
+  "extra/fidelity/rich-text-broadcast/mixed@hover-mention-1+mobile+dark": [],
+  "extra/fidelity/rich-text-broadcast/mixed@mobile+dark": [],
+  "extra/fidelity/rich-text-canvas-message-unfurl/default@mobile+dark": [],
+  "extra/fidelity/rich-text-canvas/default@mobile": [],
+  "extra/fidelity/rich-text-channel/mixed@hover-mention-1": [],
+  "extra/fidelity/rich-text-channel/mixed@hover-mention-1+mobile+dark": [],
+  "extra/fidelity/rich-text-channel/mixed@mobile+dark": [],
+  "extra/fidelity/rich-text-citation/default@mobile+dark": [],
+  "extra/fidelity/rich-text-date/mixed": [],
+  "extra/fidelity/rich-text-date/mixed@dark": [],
+  "extra/fidelity/rich-text-date/mixed@focus-link-1+mobile": [],
+  "extra/fidelity/rich-text-emoji/mixed@mobile": [],
+  "extra/fidelity/rich-text-file/default": [],
+  "extra/fidelity/rich-text-file/default@dark": [],
+  "extra/fidelity/rich-text-file/default@hover-entity-1": [],
+  "extra/fidelity/rich-text-file/default@hover-entity-1+mobile+dark": [],
   "extra/fidelity/rich-text-input/many-lines": [],
   "extra/fidelity/rich-text-input/many-lines@dark": [],
   "extra/fidelity/rich-text-input/mixed": [],
   "extra/fidelity/rich-text-input/mixed@dark": [],
-  "extra/fidelity/rich-text-list-record/default": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-list-record/default@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-list-record/default@hover-entity-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-message-mention/default@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-rich-text-list/many-items": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-rich-text-list/many-items@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-rich-text-preformatted/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-rich-text-quote/long-content@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-tag/default@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-team/default@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-user/mixed@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-usergroup/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-work-object-mention/default@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-workflow-mention/default": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-workflow-mention/default@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-workflow-mention/default@hover-entity-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/rich-text-workflow-mention/default@hover-entity-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/section/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/section/many-items@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/show-more/default": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/show-more/default@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/slack-icon/mixed@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/static-select/long-content@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/static-select/many-items@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/static-select/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/table/long-content@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Not wrapped|0",
-    "x|This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the line height and any truncation Slack applies all show. It goes on a little longer, past three hundred characters, which is where long text starts to behave differently.|0"
-  ],
-  "extra/fidelity/table/long-content@mobile+full": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "y|desktop|0",
-    "y|width, and|0",
-    "y|phone, so|0",
-    "y|the|1",
-    "y|wrapping,|0",
-    "y|the line|0",
-    "y|height and|0",
-    "y|any|0",
-    "y|truncation|0",
-    "y|Slack|0",
-    "y|applies all|0",
-    "y|show. It|0",
-    "y|goes on a|0",
-    "y|little|0",
-    "y|longer,|0",
-    "y|past three|0",
-    "y|hundred|0",
-    "y|characters,|0",
-    "y|which is|0",
-    "y|where|0",
-    "y|long text|0",
-    "y|starts to|0",
-    "y|behave|0",
-    "y|differently.|0",
-    "missing|lines at|0",
-    "missing|the|0",
-    "missing|further|0",
-    "missing|still on a|0",
-    "extra|lines at the|0",
-    "extra|further still|0",
-    "extra|on a|0"
-  ],
-  "extra/fidelity/table/many-items@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/table/many-items@mobile+full": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/table/mixed@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/text-object/mixed@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/timepicker/empty": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/timepicker/empty@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/timepicker/empty@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/users-select/long-content@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/fidelity/video/long-content@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/input/datetimepicker": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/input/datetimepicker@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/input/datetimepicker@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/input/more-selects@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/input/more-selects@pick+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/input/text-inputs@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/media/video@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
+  "extra/fidelity/rich-text-list-record/default": [],
+  "extra/fidelity/rich-text-list-record/default@dark": [],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1": [],
+  "extra/fidelity/rich-text-list-record/default@hover-entity-1+mobile+dark": [],
+  "extra/fidelity/rich-text-message-mention/default@mobile": [],
+  "extra/fidelity/rich-text-rich-text-list/many-items": [],
+  "extra/fidelity/rich-text-rich-text-list/many-items@dark": [],
+  "extra/fidelity/rich-text-rich-text-preformatted/mixed@mobile": [],
+  "extra/fidelity/rich-text-rich-text-quote/long-content@mobile": [],
+  "extra/fidelity/rich-text-tag/default@mobile": [],
+  "extra/fidelity/rich-text-team/default@mobile+dark": [],
+  "extra/fidelity/rich-text-user/mixed@mobile+dark": [],
+  "extra/fidelity/rich-text-usergroup/mixed@mobile": [],
+  "extra/fidelity/rich-text-work-object-mention/default@hover-link-1+mobile": [],
+  "extra/fidelity/rich-text-work-object-mention/default@mobile": [],
+  "extra/fidelity/rich-text-workflow-mention/default": [],
+  "extra/fidelity/rich-text-workflow-mention/default@dark": [],
+  "extra/fidelity/rich-text-workflow-mention/default@hover-entity-1": [],
+  "extra/fidelity/rich-text-workflow-mention/default@hover-entity-1+mobile+dark": [],
+  "extra/fidelity/section/long-content@mobile+dark": [],
+  "extra/fidelity/section/many-items@mobile+dark": [],
+  "extra/fidelity/show-more/default": [],
+  "extra/fidelity/show-more/default@dark": [],
+  "extra/fidelity/slack-icon/mixed@mobile+dark": [],
+  "extra/fidelity/static-select/long-content@open+dark": [],
+  "extra/fidelity/static-select/many-items@open+dark": [],
+  "extra/fidelity/static-select/mixed@mobile": [],
+  "extra/fidelity/table/long-content@mobile": [],
+  "extra/fidelity/table/long-content@mobile+full": [],
+  "extra/fidelity/table/many-items@mobile": [],
+  "extra/fidelity/table/many-items@mobile+full": [],
+  "extra/fidelity/table/mixed@mobile+dark": [],
+  "extra/fidelity/text-object/mixed@mobile": [],
+  "extra/fidelity/timepicker/empty": [],
+  "extra/fidelity/timepicker/empty@dark": [],
+  "extra/fidelity/timepicker/empty@open": [],
+  "extra/fidelity/users-select/long-content@open+dark": [],
+  "extra/fidelity/video/long-content@mobile+dark": [],
+  "extra/input/datetimepicker": [],
+  "extra/input/datetimepicker@dark": [],
+  "extra/input/datetimepicker@open": [],
+  "extra/input/more-selects@mobile": [],
+  "extra/input/more-selects@pick+dark": [],
+  "extra/input/text-inputs@mobile": [],
+  "extra/media/video@mobile": [],
+  "extra/modal/actions-blocks": [],
+  "extra/modal/actions-blocks@dark": [],
+  "extra/modal/long-button-labels@hover-button-2+dark": [],
   "extra/modal/required-multi-selects@open+dark": [],
-  "extra/payloads/accessory-multi-selects": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Select channels|0"
-  ],
-  "extra/payloads/accessory-multi-selects@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Select channels|0"
-  ],
+  "extra/payloads/accessory-multi-selects": [],
+  "extra/payloads/accessory-multi-selects@dark": [],
   "extra/payloads/accessory-multi-selects@dialog": [],
   "extra/payloads/accessory-multi-selects@open": [],
-  "extra/payloads/accessory-multi-selects@pick+mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/buttons@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Open link|0"
-  ],
-  "extra/payloads/choices@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/dispatch-inputs@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/overflow-url": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/overflow-url@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/overflow-url@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/pickers@open+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/selects@change-single": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/payloads/selects@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "extra/rich-text/mentions-and-styles@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "interactive/open-modal": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "interactive/open-modal@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "interactive/open-modal@open": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "interactive/update-message@click-button-1": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "interactive/update-message@click-button-1+mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "interactive/update-message@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "message/approval@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "message/deploy-approval@mobile": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|View changes|0"
-  ],
-  "message/mrkdwn": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "message/mrkdwn@dark": [
-    "x|APP|0",
-    "x|12:00 PM|0"
-  ],
-  "message/section-accessory@mobile+dark": [
-    "x|APP|0",
-    "x|12:00 PM|0",
-    "x|Learn more|0",
-    "x|(41 kB)|0"
-  ]
+  "extra/payloads/accessory-multi-selects@pick+mobile": [],
+  "extra/payloads/buttons@mobile+dark": [],
+  "extra/payloads/choices@mobile": [],
+  "extra/payloads/dispatch-inputs@mobile": [],
+  "extra/payloads/overflow-url": [],
+  "extra/payloads/overflow-url@dark": [],
+  "extra/payloads/overflow-url@open": [],
+  "extra/payloads/pickers@open+dark": [],
+  "extra/payloads/selects@change-single": [],
+  "extra/payloads/selects@mobile+dark": [],
+  "extra/rich-text/mentions-and-styles@mobile+dark": [],
+  "interactive/open-modal": [],
+  "interactive/open-modal@dark": [],
+  "interactive/open-modal@open": [],
+  "interactive/update-message@click-button-1": [],
+  "interactive/update-message@click-button-1+mobile+dark": [],
+  "interactive/update-message@mobile+dark": [],
+  "message/approval@mobile": [],
+  "message/deploy-approval@mobile": [],
+  "message/mrkdwn": [],
+  "message/mrkdwn@dark": [],
+  "message/section-accessory@mobile+dark": []
 }

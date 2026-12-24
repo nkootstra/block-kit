@@ -12,12 +12,14 @@ export interface EmojiProps {
   size?: number;
 }
 
-/** Renders a `:name:` shortcode as an image, matching Slack exactly. Unknown names fall back to the literal text. */
-export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
-  const { emoji } = useBlockKitConfig();
+/** An emoji's image and its shortcode with colons, or null for a name that isn't an emoji. */
+export function emojiImage(
+  name: string,
+  skinTone: number | undefined,
+  emoji: ReturnType<typeof useBlockKitConfig>["emoji"],
+): { src: string; label: string } | null {
   const resolved = resolveEmoji(name, skinTone, emoji.custom);
-  if (!resolved) return <>{`:${name}:`}</>;
-
+  if (!resolved) return null;
   // Slack names the tone too, e.g. `:wave::skin-tone-4:`.
   const label =
     resolved.kind === "unicode" && skinTone && skinTone >= 2 && skinTone <= 6
@@ -27,6 +29,21 @@ export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
     resolved.kind === "custom"
       ? resolved.url
       : (emoji.imageUrl ?? defaultEmojiImageUrl)(resolved.unified);
+  return { src, label };
+}
+
+/** `:wave::skin-tone-4:`, with or without the outer colons, as a name and a tone. */
+export function splitShortcode(shortcode: string): { name: string; skinTone?: number } {
+  const [name = "", tone] = shortcode.replace(/^:|:$/g, "").split("::skin-tone-");
+  return { name, skinTone: tone ? Number(tone) : undefined };
+}
+
+/** Renders a `:name:` shortcode as an image, matching Slack exactly. Unknown names fall back to the literal text. */
+export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
+  const { emoji } = useBlockKitConfig();
+  const image = emojiImage(name, skinTone, emoji);
+  if (!image) return <>{`:${name}:`}</>;
+  const { src, label } = image;
 
   // Slack's tooltip shows the emoji again, 64px on a white tile, above its shortcode
   // (catalog/rich-text/emoji@hover-emoji-1).

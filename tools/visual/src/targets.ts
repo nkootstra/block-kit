@@ -186,7 +186,7 @@ export const OURS: Record<Kind, string> = {
   input: ".sbk-text-input",
   submit: ".sbk-modal__button--primary",
   cancel: ".sbk-modal__button--secondary",
-  link: "a.sbk-link",
+  link: "a.sbk-link, a.sbk-rtmini__link",
   mention:
     ".sbk-mention, .sbk-mention--broadcast, .sbk-mention--private, .sbk-mention--unresolved, .sbk-mention--missing",
   card: ".sbk-card",

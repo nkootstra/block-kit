@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { CalendarIcon, ChevronDownIcon } from "../icons";
 import { focusCalendarDay } from "./calendar/CalendarPopover";
 import { parseTypedDate } from "./dateFormat";
-import { type useInvalidProps, useRequiredProps } from "./inputBlockContext";
+import { useInputFieldId, type useInvalidProps, useRequiredProps } from "./inputBlockContext";
 import type { useFocusOnLoad } from "./useFocusOnLoad";
 
 interface DateFieldOptions {
@@ -82,6 +82,8 @@ export function useDateField({ inputRef, focusOnLoad, display, onType }: DateFie
     onClick: () => setOpen(true),
     onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Escape") {
+        // The calendar or the typed text takes this Escape; the next one closes the modal it's in.
+        if (open || text !== null) e.preventDefault();
         setText(null);
         setOpen(false);
       }
@@ -129,6 +131,7 @@ interface DateFieldProps {
 
 /** The field's calendar glyph, text input and chevron button, as Slack's `c-input_text_icon`. */
 export function DateField({ field, placeholder, invalid }: DateFieldProps) {
+  const fieldId = useInputFieldId();
   const required = useRequiredProps();
   return (
     <div className="sbk-datepicker__input_wrap">
@@ -136,6 +139,7 @@ export function DateField({ field, placeholder, invalid }: DateFieldProps) {
         <CalendarIcon />
       </span>
       <input
+        id={fieldId}
         className="sbk-datepicker__input"
         placeholder={placeholder}
         {...required}

@@ -1,17 +1,20 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Blocks } from "../Blocks";
 import { CloseIcon } from "../icons";
 import {
   type StateValues,
   type SubmitResult,
-  SurfaceScope,
+  SurfaceBinding,
+  SurfaceState,
   useBlockKit,
   useLiveView,
 } from "../context";
+import { OpenLayersContext } from "../openLayers";
 import { buildViewClosedPayload, buildViewSubmissionPayload, type ViewLike } from "../payloads";
 import { asObject, asString, inert } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import { validateView } from "../validation";
+import { VALIDATION_MESSAGES, validateView } from "../validation";
+import { useModalDialog } from "./useModalDialog";
 
 /** A plain_text object's text, when it is one with a string text. */
 function textOf(value: unknown): string | undefined {
@@ -30,8 +33,39 @@ export interface ModalProps {
 
 const EMPTY_MODAL: ModalView = { type: "modal", blocks: [] };
 
+/** Errors by `block_id`, and the input state they are about. */
+interface ShownErrors {
+  errors: Record<string, string>;
+  state: StateValues;
+}
+
+/**
+ * Errors for the number fields that hold text a browser can't read as a number, such as "1-2". Their
+ * value is empty, so the view's state can't tell them from fields that were left empty.
+ */
+function unreadNumbers(body: HTMLElement | null): Record<string, string> {
+  const fields = [...(body?.querySelectorAll<HTMLInputElement>('input[type="number"]') ?? [])];
+  return Object.fromEntries(
+    fields
+      .filter((field) => field.validity.badInput)
+      .map((field) => [
+        field.closest("[data-block-id]")?.getAttribute("data-block-id") ?? "",
+        VALIDATION_MESSAGES.number,
+      ]),
+  );
+}
+
 /** A Slack modal: header (icon + title + close), a scrollable body of blocks, and a close/submit footer. */
-export function Modal({ view: viewGiven, icon }: ModalProps) {
+export function Modal(props: ModalProps) {
+  // Around the footer too: Submit checks and sends this modal's own state.
+  return (
+    <SurfaceState>
+      <ModalSurface {...props} />
+    </SurfaceState>
+  );
+}
+
+function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   // A host may pass a view straight from a payload: one that isn't an object shows an empty modal.
   const viewProp = asObject<ModalView>(viewGiven) ?? EMPTY_MODAL;
   const { state, identity, onSubmit, onClose, views, stackedView, respond } = useBlockKit();
@@ -42,16 +76,31 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
   const { view: liveView, update } = useLiveView(viewProp, !stacked);
   const view = inert(liveView);
   const [appErrors, setAppErrors] = useState<Record<string, string>>({});
-  // Slack's own pre-submit checks. An error hides once its field changes.
-  const [checked, setChecked] = useState<{ errors: Record<string, string>; state: StateValues }>();
-  const clientErrors = Object.fromEntries(
-    Object.entries(checked?.errors ?? {}).filter(([id]) => state[id] === checked?.state[id]),
-  );
+  // An error hides once its field changes.
+  const current = (shown: ShownErrors | undefined) =>
+    Object.fromEntries(
+      Object.entries(shown?.errors ?? {}).filter(([id]) => state[id] === shown?.state[id]),
+    );
+  // Slack's own pre-submit checks.
+  const [checked, setChecked] = useState<ShownErrors>();
+  // What the app answered with, and the values it was shown next to.
+  const answered = (stacked && stackedView?.errors) || appErrors;
+  const [fromApp, setFromApp] = useState<ShownErrors>({ errors: answered, state });
+  if (fromApp.errors !== answered) setFromApp({ errors: answered, state });
   // Compared by content: the modal re-renders on every input change, and a new errors object would
   // re-render every block in it.
-  const errorsJson = JSON.stringify(stacked ? clientErrors : { ...appErrors, ...clientErrors });
+  const errorsJson = JSON.stringify({ ...current(fromApp), ...current(checked) });
   const errors = useMemo<Record<string, string>>(() => JSON.parse(errorsJson), [errorsJson]);
-  const body = useMemo(() => <Blocks blocks={view.blocks} />, [view.blocks]);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [openLayers] = useState(() => new Set<() => void>());
+  const body = useMemo(
+    () => (
+      <OpenLayersContext.Provider value={openLayers}>
+        <Blocks blocks={view.blocks} />
+      </OpenLayersContext.Provider>
+    ),
+    [view.blocks, openLayers],
+  );
 
   // Stacked modals are an app's own views, so they report `view_closed` only when it asked to
   // (`notify_on_close`), as Slack does. A standalone modal always reports it: its host needs to
@@ -67,7 +116,7 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
     if (stacked && view.id) respond?.(view.id, undefined);
   };
   const submit = async () => {
-    const invalid = validateView(view.blocks, state);
+    const invalid = { ...validateView(view.blocks, state), ...unreadNumbers(bodyRef.current) };
     setChecked({ errors: invalid, state });
     if (Object.keys(invalid).length > 0) return;
 
@@ -86,27 +135,33 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
       return;
     }
     if (!result) return;
-    if (result.response_action === "errors") setAppErrors(result.errors);
+    // A copy, so the same object returned again counts as a new answer.
+    if (result.response_action === "errors") setAppErrors({ ...result.errors });
     else if (result.response_action === "update") update(result.view);
     else if (result.response_action === "push") views.push(result.view);
     else if (result.response_action === "clear") views.clear();
   };
 
+  const title = textOf(view.title);
+  const { ref, titleId, dialogProps } = useModalDialog(stacked, title, dismiss, openLayers);
+
   return (
-    <div className="sbk-root sbk-modal" data-surface="modal">
+    <div ref={ref} className="sbk-root sbk-modal" data-surface="modal" {...dialogProps}>
       <div className="sbk-modal__header">
         <div className="sbk-modal__title-row">
           {icon && <img className="sbk-modal__icon" src={imageUrl(icon)} alt="" />}
-          <h2 className="sbk-modal__title">{textOf(view.title)}</h2>
+          <h2 id={titleId} className="sbk-modal__title">
+            {title}
+          </h2>
         </div>
         <button type="button" className="sbk-modal__close" aria-label="Close" onClick={dismiss}>
           <CloseIcon width="20" height="20" />
         </button>
       </div>
-      <div className="sbk-modal__body">
-        <SurfaceScope container={{ type: "view", view }} errors={errors}>
+      <div className="sbk-modal__body" ref={bodyRef}>
+        <SurfaceBinding container={{ type: "view", view }} errors={errors}>
           {body}
-        </SurfaceScope>
+        </SurfaceBinding>
       </div>
       {(view.close || view.submit) && (
         <div className="sbk-modal__footer">

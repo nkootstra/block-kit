@@ -12,12 +12,70 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### An actions block in a modal has two columns
+
+In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
+width, also when it's on its own, as in Slack. Select menus and date and time pickers there are 28px
+tall instead of 36px, and the block no longer adds 8px below itself, so the modal is less tall. You
+don't need to change your payloads. If your own CSS sizes these elements, or your tests compare
+screenshots of modals, check them again.
+
 ### Radio buttons no longer have a name made from their IDs
 
 The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
 message on one page shared one group: picking in one cleared the other. Each group now has a
 generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
 label instead.
+
+### A pressed button keeps the focus again
+
+A click, Enter or Space on a `button` element now leaves the focus on the button, as Slack does.
+From 0.10 on, the press took it away. If your own tests press a button and then expect
+`document.body` to have the focus, expect the button instead.
+
+### A data table's page arrows are no longer `disabled`
+
+At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has
+`aria-disabled="true"` instead of `disabled`, as in Slack, so it can keep the focus. If your CSS or
+tests look for `:disabled` there, look for `[aria-disabled="true"]`.
+
+The pager is now one Tab stop, and the arrow keys move between its buttons. The table is a `group`
+named "Compact view of" and its caption, its rows and columns are numbered, and it reads
+`row_header_column_index`.
+
+### Markdown blocks share Slack's 12,000 characters
+
+Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does
+the package's now. A block that takes the total past it, and every `markdown` block after that one,
+shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
+Markdown, shorten it or send it as more than one message.
+
+### Keys in a multi-select's dialog
+
+In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
+with the arrow keys, and never removes a pick. With nothing typed it picks nothing. Picking with
+Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
+then does nothing: type for the next option first.
+
+### A carousel shows one card at a time
+
+A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
+a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
+clicks a button on one of them has to press "Next slide" first.
+
+### A modal opened through `views` is a dialog
+
+A modal your app opens with `views.open` or `views.push` now has `role="dialog"`, `aria-modal` and its
+title as its name. It takes the focus as it opens, keeps Tab inside, and gives the focus back when it
+closes. Three things to check:
+
+- Escape now closes it as the X does: the whole stack closes, and `onClose` runs under the same rules
+  as for the X. If your app closes modals on Escape itself, remove that.
+- An app that moves the focus after `views.open` no longer needs to.
+- A test that finds a dialog by role, such as `getByRole("dialog")` for a `confirm` or selection
+  dialog, may now find the modal too. Look for it by name.
+
+A `<Modal>` you render yourself is unchanged.
 
 ### A users, conversations or channels select no longer sends what you search for
 
@@ -31,11 +89,91 @@ The [testing helpers](/guides/testing) follow: `select()` throws for a value the
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
 
+### A value typed into an external select is sent
+
+Without `onOptions`, an `external_select` or `multi_external_select` takes what is typed on Enter, but
+its action and `state.values` had no `selected_option`. They now carry an option with the typed text
+as its `text` and `value`.
+
+### Clicking another select first closes the open one
+
+While a select's list is open, a click on another select now only closes that list, as in Slack; the
+next click opens the other one. You don't need to change your app. A browser test that clicks
+straight from one open select to another needs a second click, or Escape first.
+
+### Enter closes a multi-select's list
+
+Picking an option in a multi-select with Enter now closes its list and leaves the focus in the field,
+as in Slack. A test that picks two options with the keyboard needs an extra ArrowDown after the first
+Enter, to open the list again. The selection dialog of a multi-select beside a section stays open, as
+before.
+
+### Open option lists have a name
+
+The open list of a select, time picker or datetime picker is now named for screen readers, as in
+Slack: by its field's placeholder, or "Options" for a single select or time picker in an `input`
+block. You don't need to change your app. A test that finds a field by that name alone, such as
+`getByLabelText("Pick one")`, now finds the field and its list while the list is open; ask for the
+role too, with `getByRole("combobox", { name: "Pick one" })`.
+
+### Checkboxes, radio buttons, file inputs and date pickers are named groups
+
+In an input block, the element around these controls is now a group named by the block's label, as in
+Slack, so a screen reader reads the label with them. Outside one, a date picker's group is "Date" and
+a datetime picker's "Date and time".
+
+If your own tests look a date up with `getByLabelText`, they can now find the group as well as the
+field. Look up the field by role instead: `getByRole("textbox", { name: "Date" })`.
+
+### An input block's label is a label element
+
+The label of a text field, single select, date picker or time picker is now a `<label>` for its field
+instead of a `<div>`, as in Slack, so a click on it goes to the field. If your page styles every
+`label`, those styles now reach it: its class is still `sbk-input__label`. The other elements keep a
+`<div>`.
+
+### A number input is a number field
+
+A `number_input` now renders `<input type="number">`, as Slack does, instead of `type="text"`. If your
+own tests find it by role, look for `spinbutton` instead of `textbox`. If your page styles
+`input[type="number"]`, those styles now reach it. In a `<form>` of your own, the browser now checks
+`min_value` and `max_value` when that form is submitted, unless it has `noValidate`.
+
+The browser now decides which keys the field takes. It can show text that is no number, such as "1-2",
+and its value in `state.values` is then empty: a modal refuses to submit it, and Enter sends no action.
+Without `is_decimal_allowed: true`, a decimal can be typed but is refused in the same way. An exponent
+such as `1e5` is a number, and is sent as typed.
+
+An `initial_value` the browser doesn't take as a number, such as `5.`, `+5` or `1,5`, leaves the field
+and its value in `state.values` empty. Send a plain number, such as `5` or `1.5`.
+
+In some browsers, such as Chrome, scrolling over the field while it has the focus changes its number.
+We expect the same in Slack, whose field is of the same kind, but haven't seen it there.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
 now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
 message time only, pass that zone to `<Message>`.
+
+### A date with a fallback always parses as a date
+
+A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If you call `parse` from
+`@nkootstra/block-kit/mrkdwn` yourself, a timestamp that isn't a number now gives a `date` node with
+`NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
+`formatSlackDate` returns an empty string.
+
+### Every block of a view has its block_id in the payload
+
+In `view_submission`, `view_closed`, `block_suggestion` and a view's `block_actions`, each block in
+`view.blocks` now carries a `block_id`, as Slack's do, also when your view sets none. It is the key
+of the block's values in `view.state.values`, so you can look one up from the other. A
+`plain_text_input` without a `dispatch_action_config` now shows Slack's default there. Both only
+add fields: you have something to change only if a test compares the whole payload, or the `view` of
+the [testing helpers](/guides/testing).
+
+You can send `view.blocks` back in `views.update`, with a row added or removed: the blocks you keep
+hold what was entered in them, and one without a `block_id` starts empty with an ID of its own.
 
 ### An input with another action_id starts fresh
 
@@ -43,6 +181,26 @@ When you update a view or message, an element now keeps what the user entered on
 `block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
 keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
 If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
+
+### An action's state holds only its own message or view
+
+With several messages under one provider, or a `<Modal>` beside a message, the `state` your handlers
+get used to hold the values of all of them, and one could overwrite another's. It now holds those of
+the message or view the action came from, as in Slack. `onStateChange`, and `useBlockKit().state`
+outside a message or view, still cover everything under the provider. A component inside one gets
+that surface's state.
+
+A block without a `block_id` inside another block or an attachment also gets another generated ID:
+the second child of the first block is `block-0-1`, no longer `block-1`, which was the second block's
+ID too. IDs of top-level blocks stay as they are. If your code looks up a value by a generated ID,
+give the block a `block_id` of your own.
+
+### Values of blocks an update removed are no longer sent
+
+After `views.update`, `message.update` or a `response_action: "update"`, `state.values` holds only
+the elements the new view or message has, as in Slack. Values of blocks that were gone used to stay
+in every later payload. To carry an earlier step's answers through a modal, save them when that step
+is submitted, or put them in `private_metadata`. `onStateChange` is called when values are dropped.
 
 ## 0.10
 
@@ -65,10 +223,9 @@ container clips its overflow, leave that much room on the right.
 
 ### A pressed button no longer keeps the focus
 
-After a click, or Enter or Space, a `button` element now leaves nothing focused, as Slack does; Tab
-still moves on to the next control. A button with a `confirm` dialog still gets the focus back when
-the dialog closes. If your own tests press a button and then expect it to have the focus, expect
-`document.body` instead, or focus the button again first.
+After a click, or Enter or Space, a `button` element left nothing focused from this release until
+0.13. Slack keeps the focus on the button, and since
+[0.13](#a-pressed-button-keeps-the-focus-again) the package does too.
 
 ## 0.6
 
@@ -89,8 +246,8 @@ expect the leading `'`.
 Links, link buttons and overflow options now follow only `http`, `https`, `mailto`, `slack` and
 relative URLs ([#214](https://github.com/nkootstra/block-kit/pull/214)). Any other scheme
 (`javascript:`, `data:`, `vbscript:` and the rest) is dropped without an error: a link keeps its
-text and has no `href`, and a button still sends its action but opens nothing. Image URLs aren't
-checked. See [URL safety](/reference/block-kit-provider#url-safety).
+text and has no `href`, and a button still sends its action but opens nothing. Image URLs weren't
+checked in 0.6; they are now. See [URL safety](/reference/block-kit-provider#url-safety).
 
 You don't need to change anything. On React 18, which the package supports, earlier releases let a
 crafted `javascript:` link in a message run script in the page, so upgrade if you render messages

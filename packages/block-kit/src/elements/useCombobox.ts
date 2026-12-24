@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useMenuNavigation } from "./useMenuNavigation";
+import { isComposing } from "./isComposing";
 
 /**
  * The typeable trigger Slack's select and time pickers share (`c-select_input`): a text input with
@@ -29,6 +30,7 @@ export function useCombobox({
   open: controlledOpen,
   onOpenChange,
   keepQuery = false,
+  keepQueryOnEscape = false,
   typedHighlight = false,
   clickedTyped = false,
   highlightOnType = true,
@@ -73,6 +75,12 @@ export function useCombobox({
    * select does after Escape or a press elsewhere. Otherwise closing clears it.
    */
   keepQuery?: boolean;
+  /**
+   * Keep it after Escape only, as Slack's multi-select field does
+   * (`contexts/multi_static_select/modal-input@typed-option`). What it does when the list closes
+   * another way isn't captured, and clears it.
+   */
+  keepQueryOnEscape?: boolean;
   /**
    * Slack's select lists start in a "typed" highlight (`--pseudo-active`: a grey row with an Enter
    * key) when the keyboard opens them and while you type; the first arrow key turns that same row
@@ -135,8 +143,10 @@ export function useCombobox({
     // Read as the list opens, after the click that opens it marks `pointerOpen`.
     initialIndex: pointerOpen.current ? clickedIndex : initialIndex,
     onChoose,
+    // Escape.
     onClose: () => {
-      setOpen(false);
+      if (keepQueryOnEscape) setOpenState(false);
+      else setOpen(false);
       (returnFocusRef ?? inputRef).current?.focus();
     },
     onOpen: () => setOpenState(true),
@@ -146,6 +156,7 @@ export function useCombobox({
 
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
+    if (isComposing(e)) return;
     if (e.key === "Tab") {
       const highlighted = nav.active >= 0 && nav.active < count;
       const untouched = typedHighlight && typed && query.trim() === "";
@@ -218,7 +229,7 @@ export function useCombobox({
       "aria-label": label,
       // While open, the chosen value stays visible as the placeholder until something is typed.
       placeholder: open && chosenAsPlaceholder ? (display ?? placeholder) : placeholder,
-      value: open || (keepQuery && query) ? query : (display ?? ""),
+      value: open || ((keepQuery || keepQueryOnEscape) && query) ? query : (display ?? ""),
       onClick: () => {
         if (!open) pointerOpen.current = true;
         setOpenState(true);
@@ -234,9 +245,36 @@ export function useCombobox({
     };
   }
 
-  /** Props for the row at `index`, tying it to the input's aria-activedescendant. */
+  /**
+   * Props for the list. Slack names it as it names the field, by its `aria-label`: `label` is that
+   * name, "Options" where an input block's label names the field instead, and `labelledBy` the
+   * elements a field reads its name from when that includes more than the block's label.
+   */
+  function listProps({
+    label,
+    labelledBy,
+    multi = false,
+  }: {
+    label: string;
+    labelledBy?: string;
+    multi?: boolean;
+  }) {
+    return {
+      role: "listbox",
+      id: listId,
+      ...(labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": label }),
+      "aria-multiselectable": multi,
+    };
+  }
+
+  /**
+   * Props for the row at `index`, tying it to the input's aria-activedescendant and saying which of
+   * how many it is.
+   */
   function optionProps(index: number): {
     id: string;
+    "aria-setsize": number;
+    "aria-posinset": number;
     "data-active": true | undefined;
     onMouseEnter?: () => void;
     onMouseMove?: () => void;
@@ -244,6 +282,8 @@ export function useCombobox({
     const item = nav.itemProps(index);
     return {
       id: optionId(index),
+      "aria-setsize": count,
+      "aria-posinset": index + 1,
       ...item,
       // Moving the pointer over the list hands the highlight to it.
       onMouseMove: () => {
@@ -272,6 +312,7 @@ export function useCombobox({
     optionId,
     inputRef,
     inputProps,
+    listProps,
     optionProps,
     active: nav.active,
     /** Leaves no row highlighted, as Slack's selection dialog does after a click picks one. */

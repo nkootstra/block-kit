@@ -62,15 +62,17 @@ export function UserMention({ id, name }: UserMentionProps) {
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Before anything else sees it, so a modal it's in stays open.
+        e.preventDefault();
         setOpen(false);
         anchorRef.current?.focus();
       }
     };
     document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
 

@@ -11,8 +11,10 @@ import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInClearableInput,
   useInInputBlock,
+  useInputFieldId,
   useInputLabelId,
   useInvalidProps,
+  useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
@@ -62,9 +64,8 @@ export const TIMES: readonly string[] = HOURS;
 const CLEAR = "clear";
 
 export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
-  const { setValue, dispatch, surface } = useBlockKitConfig();
-  // Slack draws the small field in messages and the medium one in modals and on App Home.
-  const medium = surface !== "message";
+  const { setValue, dispatch } = useBlockKitConfig();
+  const medium = useMediumField();
   const { ask, dialog } = useConfirm(element.confirm);
   // A malformed initial_time is left out, as any field of the wrong shape is: the field starts empty.
   const initialTime = hhmmValue(element.initial_time);
@@ -157,7 +158,9 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   // Slack names the field by its placeholder ("Time" without one), and in an input block by the
   // block's label.
   const labelId = useInputLabelId();
-  const named = combo.inputProps(display, asString(element.placeholder?.text) ?? "Time");
+  const fieldId = useInputFieldId();
+  const name = asString(element.placeholder?.text) ?? "Time";
+  const named = combo.inputProps(display, name);
   const input = labelId ? { ...named, "aria-label": undefined, "aria-labelledby": labelId } : named;
   // Slack keeps the chosen time in the input but draws it in a layer over the field
   // (`c-select_input__content`), hiding the input's own text, until the list opens for typing.
@@ -169,6 +172,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
       <label className="sbk-timepicker__control">
         <ClockIcon className="sbk-timepicker__icon" />
         <input
+          id={fieldId}
           {...input}
           {...required}
           {...invalid}
@@ -190,8 +194,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
         >
           <div
             className={`sbk-timepicker__menu${inInputBlock ? " sbk-timepicker__menu--input" : ""}`}
-            role="listbox"
-            id={combo.listId}
+            {...combo.listProps({ label: labelId ? "Options" : name })}
             ref={listRef}
           >
             {rows.map((row, i) => (

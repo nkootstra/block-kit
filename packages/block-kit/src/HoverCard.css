@@ -10,6 +10,13 @@
   box-shadow: var(--sbk-popover-shadow);
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the card ends. */
+@media (forced-colors: active) {
+  .sbk-hover-card {
+    outline: 1px solid;
+  }
+}
+
 /* An unresolved channel mention's card: `padding_100`, 340px wide
    (extra/fidelity/rich-text-channel/mixed@hover-mention-1). */
 .sbk-hover-card--channel {
