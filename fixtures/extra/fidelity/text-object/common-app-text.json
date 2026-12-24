@@ -1,0 +1,18 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Build <https://example.com/42|#42>* failed :rotating_light:\n• _Unit tests_: 3 failed\n• ~Lint~ `skipped`\nAsk <mailto:name@example.com|the owner> or see *_the log_*\n&gt; Exit code 1"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": ":not_a_real_emoji: 10:30:45 and a*b*c snake_case_name"
+      }
+    }
+  ]
+}
