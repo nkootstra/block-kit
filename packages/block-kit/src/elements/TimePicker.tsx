@@ -133,7 +133,8 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     },
     onSubmitQuery: (typed) => {
       const t = parseTime(typed);
-      if (t) pick(t);
+      // The chosen time as the list opened with it wasn't typed (`contexts/timepicker/actions@wheel`).
+      if (t && !(time && typed === formatTime(time))) pick(t);
     },
     listRef,
     highlightOnType: false,
