@@ -1231,8 +1231,15 @@ last Actions Preview payload the probe produced to `<fixture>@<probe>.actions.js
 With the playground running, `bun tools/visual/src/probes.ts [prefix...] [--check]` replays every
 recording on our rendering with Playwright's real pointer and keyboard, observes it with the same
 `observe.js`, and lists each difference
-(`after step 2 (key ArrowDown): activeOption: Slack "Bravo", ours "Alpha"`). `--check` fails when
-any recording differs.
+(`after step 2 (key ArrowDown): activeOption: Slack "Bravo", ours "Alpha"`).
+
+CI's `Recorded behavior` job runs it with `--check` over all recordings. That leaves out the
+differences explained in `src/knownBehavior.ts`, each with its reason, and fails on:
+
+- any other difference: ours no longer does what Slack did, or never did. Fix ours, or explain the
+  difference with an entry that names its recordings.
+- an entry that nothing needs any more: remove it. One marked `until` a pull request is only
+  reported; remove it once that has merged, so the difference can't come back unnoticed.
 
 ## Action payloads
 
