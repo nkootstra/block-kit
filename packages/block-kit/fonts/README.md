@@ -26,8 +26,8 @@ match either way, but without the glyph names the same text draws other pixels. 
 draws pixel for pixel like Slack's on both platforms.
 
 Sizes: each Latin file is 45.2 to 48.7 KB (236.1 KB for the five), each Latin Extended file 86.0 to
-95.1 KB (460.2 KB for the five), each `symbols` file 7.6 to 7.8 KB (38.6 KB for the five) and each
-`symbols-ext` file 13.5 to 14.2 KB (69.2 KB for the five). A page downloads a file only when a character in its range is drawn, so
+95.1 KB (460.2 KB for the five), each `symbols` file 8.0 to 8.3 KB (40.9 KB for the five) and each
+`symbols-ext` file 13.9 to 14.6 KB (71.1 KB for the five). A page downloads a file only when a character in its range is drawn, so
 English text loads the Latin file of each style it uses and nothing else.
 
 ```sh
@@ -47,6 +47,11 @@ the arrows, math signs, shapes, box lines and ☀ of Slack's files in `symbols`,
 subscripts, fractions, circled numbers, №, ℠, ฿ and other signs in `symbols-ext`. They are two files so
 a page with only an arrow downloads the small one. Each range lists only characters the files have, so
 an emoji or a symbol Lato lacks downloads nothing.
+
+They also take `--glyphs=X,o`. macOS adjusts how it draws every glyph of a font by its X and its o, so
+without those two the same symbols came out in slightly different pixels than from Slack's file; with
+them they are identical in all five styles. Their `unicode-range` leaves the two letters out, so no
+page draws text from them.
 
 Text is kerned within a file, not between two. Slack's Lato kerns no symbol against the Latin files'
 characters except ∙ next to L or l and ℠ next to some letters (measured with HarfBuzz for each pair, in
