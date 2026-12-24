@@ -1,0 +1,67 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "selects",
+      "elements": [
+        {
+          "type": "static_select",
+          "action_id": "single",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Choose"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Alpha"
+              },
+              "description": {
+                "type": "plain_text",
+                "text": "Short description"
+              },
+              "value": "alpha"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "This sentence is here to make the text long enough to wrap onto several lin"
+              },
+              "value": "sentence"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakab"
+              },
+              "value": "word"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Bravo"
+              },
+              "description": {
+                "type": "plain_text",
+                "text": "This sentence is here to make the text long enough to wrap onto several lin"
+              },
+              "value": "bravo"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Charlie"
+              },
+              "description": {
+                "type": "plain_text",
+                "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakab"
+              },
+              "value": "charlie"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

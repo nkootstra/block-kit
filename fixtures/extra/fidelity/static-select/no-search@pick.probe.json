@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": "option-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "pick"
+    },
+    {
+      "click": "field-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "pick-open"
+    }
+  ]
+}
