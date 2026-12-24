@@ -84,9 +84,12 @@ your tests click the field and press Enter, expect the pick, and its action if t
 
 As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
 its title below the image, and no longer has the file size, the caret that hides the image or
-**Hide image** in its menu. On the Home tab the image can be up to 600px wide, and what doesn't fit
-is cut off at the edge of the tab. If your tests look for the "Image preview" button there, or
-compare screenshots, change them. Images in messages stay the same.
+**Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On the
+Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
+or of the [`container`](/blocks/container) it's in. If your tests look for the "Image preview" button
+there, or compare screenshots, change them. Images in messages stay the same.
+
+A `context` block that comes first in a container has 4px less space above it.
 
 A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
 Home tab an `input` block has 12px more space above and below it.
@@ -181,10 +184,15 @@ Markdown, shorten it or send it as more than one message.
 
 ### Long words break, and options stay on one line
 
-A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields,
-titles and tasks it now breaks, which makes those blocks taller. In an open option list it's the other
-way around: a label too long for its row used to wrap, and is now cut off at the end of its one line,
-so that row is shorter. Check any height you set yourself around either.
+A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields
+and titles it now breaks, which makes those blocks taller. In a task it stays on one line, as in Slack,
+and is cut off just past the edge of the block: in the title of a task in a `plan`, and in the details,
+output and sources of a `plan` or `task_card`. In an open option list it's the other way around: a label
+too long for its row used to wrap, and is now cut off at the end of its one line, so that row is shorter.
+Check any height you set yourself around either.
+
+A word cut off in a task reaches 8px past the block. If a message touches the edge of your page, that can
+make the page scroll sideways; `overflow-x: clip` on your own container prevents it.
 
 ### Markdown task lists have checkboxes
 

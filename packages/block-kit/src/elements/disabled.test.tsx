@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import type { Json } from "../types";
 import { Message } from "../Message";
@@ -325,6 +325,28 @@ describe("an update that disables an element, or enables it again", () => {
     expect(button.hasAttribute("aria-disabled")).toBe(false);
     expect(document.activeElement).toBe(button);
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  // Button.tsx marks a pressed button aria-disabled for a second.
+  it("leaves a button disabled when the second after its press ends", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const draw = (disabled: boolean) => (
+      <BlockKitProvider>
+        <Element
+          element={{ type: "button", action_id: "a1", text: text("Deploy"), disabled }}
+          blockId="b1"
+        />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(draw(false));
+    const button = screen.getByRole("button");
+    await clickAsync(button);
+    rerender(draw(true));
+    await act(async () => void vi.advanceTimersByTime(1000));
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    rerender(draw(false));
+    expect(button.hasAttribute("aria-disabled")).toBe(false);
   });
 
   const confirm = {

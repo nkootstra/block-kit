@@ -11,7 +11,7 @@ import {
   PADLOCK,
   SearchIcon,
 } from "../icons";
-import { shortcodeText } from "../emoji/EmojiText";
+import { characterText, shortcodeText } from "../emoji/EmojiText";
 import type { OptionsResponse } from "../payloads";
 import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
@@ -176,7 +176,7 @@ const DEFAULT_MIN_QUERY_LENGTH = 3;
 const SUGGESTION_DEBOUNCE_MS = 250;
 
 export function Select({ element, blockId }: ElementProps<SelectElement>) {
-  const { setValue, dispatch, resolvers, loadOptions } = useBlockKitConfig();
+  const { setValue, dispatch, resolvers, loadOptions, emoji } = useBlockKitConfig();
   // Independent of the multi-select bump below.
   const sizeClass = useMediumField() ? " sbk-select--medium" : "";
   const { ask, dialog } = useConfirm(element.confirm);
@@ -986,7 +986,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 <OptionLabel option={chosen} />
               </span>
             ) : (
-              `--${placeholder}--`
+              `--${characterText(element.placeholder, emoji.custom) ?? placeholder}--`
             )}
           </span>
           <ChevronDownIcon className="sbk-select__chevron" />

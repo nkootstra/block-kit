@@ -140,6 +140,13 @@ before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 1
 references have it, so `extra/fidelity/data-table/typed-emoji` and
 `extra/fidelity/text-object/emoji-false` differ there.
 
+The photo in `extra/fidelity/text-object/emoji-in-blocks` differs by about 2,500 pixels on desktop,
+because our box for it is 1/64px taller. Slack reserves a photo's height with a percentage padding,
+which Chromium lays out as 287.984px for this one; ours takes its height from the image, 288px. The
+photo starts on half a pixel there, so its bottom edge rounds to another pixel and the whole photo is
+scaled to a height one pixel different. With Slack's height every pixel of the photo is equal. We
+leave it: matching it takes an extra layout after every image loads, for a difference nobody can see.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.

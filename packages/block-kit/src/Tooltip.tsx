@@ -72,12 +72,12 @@ export function Tooltip({
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const empty = label === undefined || label === null || label === "";
+  // Without a label there is no tooltip and nothing that notices the pointer leave, so it closes.
+  const isEmpty = label === undefined || label === null || label === "";
+  if (isEmpty && open) setOpen(false);
   useEffect(() => {
-    if (!empty) return;
-    clearTimeout(timer.current);
-    setOpen(false);
-  }, [empty]);
+    if (isEmpty) clearTimeout(timer.current);
+  }, [isEmpty]);
 
   // Escape dismisses the tooltip without moving the pointer or focus, as Slack's does
   // (catalog/rich-text/kitchen-sink@poke-copy-1).
@@ -124,10 +124,10 @@ export function Tooltip({
       left: Math.round(left),
       side,
     });
-  }, [open, placement, align, gap]);
+  }, [open, placement, align, gap, label]);
 
   // In the same place as with a label, so an anchor that gets or loses its tooltip isn't built again.
-  if (empty)
+  if (isEmpty)
     return (
       <>
         {children}
