@@ -1181,7 +1181,7 @@ inEachEngine((engine, harness) => {
         }, cover);
 
     for (const [name, block, inset] of [
-      ["chart", chart, 16],
+      ["chart", chart, 92],
       ["table", table, 12],
       ["image", image, 10],
     ] as const) {
@@ -1193,6 +1193,60 @@ inEachEngine((engine, harness) => {
         expect(inner.x - outer.x).toBeCloseTo(inset, 0);
       });
     }
+
+    // Labels turned 45° push the axis in, and a long title reaches the other side of the card.
+    for (const [name, width, label, title] of [
+      ["wide", 1300, "Jan", "Profit and loss"],
+      ["narrow", 1070, "January 2026", "Profit and loss per month of our shops"],
+    ] as const) {
+      it(`floats a ${name} chart's buttons clear of its title and long numbers`, async () => {
+        const long = Array.from({ length: 6 }, (_, i) => ({
+          label: `${label} ${i}`,
+          value: i % 2 ? 1500 : -1500,
+        }));
+        const page = await rtl({
+          ...chart,
+          title,
+          chart: {
+            type: "line",
+            series: [{ name: "Profit", data: long }],
+            axis_config: { categories: long.map((d) => d.label), y_label: "Change (%)" },
+          },
+        });
+        await page.setViewportSize({ width, height: 700 });
+        await settle(page);
+        expect(await page.locator(".sbk-chart--rotated").count()).toBe(name === "narrow" ? 1 : 0);
+        expect(await page.locator(".sbk-chart__tick", { hasText: "1,500" }).count()).toBe(2);
+        expect(await covered(page, ".sbk-hover-actions-host", ".sbk-hover-actions")).toEqual([]);
+      });
+    }
+
+    it("keeps the order of an axis title", async () => {
+      const page = await rtl({
+        ...chart,
+        chart: {
+          ...chart.chart,
+          axis_config: { ...chart.chart.axis_config, x_label: "Change (%)", y_label: "Change (%)" },
+        },
+      });
+      // The vertical title is turned a quarter to the left, so it runs up the page.
+      const starts = await page.evaluate(() =>
+        [".sbk-dataviz__x-label", ".sbk-dataviz__y-label-text"].map((selector) => {
+          const text = document.querySelector(selector)!.firstChild!;
+          const [first, last] = [0, text.textContent!.length - 1].map((i) => {
+            const range = document.createRange();
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            return range.getBoundingClientRect();
+          });
+          return [last!.x - first!.x > 20, first!.y - last!.y > 20];
+        }),
+      );
+      expect(starts).toEqual([
+        [true, false],
+        [false, true],
+      ]);
+    });
 
     it("expands a cut-off cell from its left end, not over the start of its text", async () => {
       const page = await rtl(dataTable);

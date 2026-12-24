@@ -124,6 +124,11 @@
   rotate: -90deg;
 }
 
+/* An English axis title keeps its order there: "Change (%)", not "(%) Change". */
+[dir="rtl"] :is(.sbk-dataviz__y-label-text, .sbk-dataviz__x-label) {
+  unicode-bidi: plaintext;
+}
+
 .sbk-dataviz__body > .sbk-chart {
   flex: 1;
   min-width: 0;

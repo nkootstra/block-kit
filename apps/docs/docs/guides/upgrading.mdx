@@ -175,9 +175,11 @@ We expect the same in Slack, whose field is of the same kind, but haven't seen i
 ### Charts and tables stay readable on a right-to-left page
 
 On a page with `dir="rtl"`, the buttons that show over a chart, a table or an image are now at the left,
-where they cover no text, and their menus open to the other side. The same goes for the button that
-expands a cut-off cell and for the "Clear" in a data table's search field. If your own styles
-move one with `right`, set `left` to the same for such a page.
+off the title and the first column, and their menus open to the other side. A chart with axes has its
+button past the numbers of the vertical axis and under the first line of the title, so only a title
+of nearly two full lines can reach it. The same goes for the button that expands a cut-off cell and
+for the "Clear" in a data table's search field. If your own styles move one with `right`, set `left`
+for such a page.
 
 Numbers keep their sign at the left: "-2" used to be drawn as "2-" on such a page. A table cell or a
 value in a chart's tooltip that starts with a number has a `<span dir="ltr">` around it for this, on
