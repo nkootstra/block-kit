@@ -66,6 +66,21 @@
   height: 15px;
 }
 
+/* The link is drawn in the glyph's own box. That snaps to whole pixels from 7.5px and 10.5px down
+   and is painted a fraction of a pixel from there, which goes in a transform, as that isn't
+   snapped (TimePicker.css has the same). */
+.sbk-text-input__icon--link {
+  left: 10px;
+  top: 7.5px;
+  transform: translate(-0.5px, -0.05px);
+}
+
+.sbk-text-input__icon--link.sbk-text-input__icon--medium {
+  left: 9px;
+  top: 10.5px;
+  transform: translate(-0.5px, 0.25px);
+}
+
 /* Slack's `c-input_character_count__characters-remaining`: the characters left, at the field's
    top-right corner (in a textarea too), 13px/18px in content-sec with 8px 12px padding; negative
    and red past max_length. The field's right padding is set to the count's width inline, so text

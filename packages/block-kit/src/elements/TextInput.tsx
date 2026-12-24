@@ -217,7 +217,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     element.type === "email_text_input" ? (
       <EmailIcon className={iconClass} />
     ) : element.type === "url_text_input" ? (
-      <LinkGlyphIcon className={iconClass} />
+      <LinkGlyphIcon className={`${iconClass} sbk-text-input__icon--link`} />
     ) : null;
 
   if (element.multiline) {
