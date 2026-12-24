@@ -75,8 +75,10 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
     let result: SubmitResult;
     try {
       result = await onSubmit?.(buildViewSubmissionPayload({ view, state, identity }), { views });
-    } catch {
-      // The app couldn't be reached or failed: like Slack, leave the modal open to retry.
+    } catch (error) {
+      // The app couldn't be reached or failed: like Slack, leave the modal open to retry. Logged, as
+      // nothing on the page says so.
+      console.error("block-kit: onSubmit failed, so the modal stays open.", error);
       return;
     }
     if (stacked && view.id) {
