@@ -68,6 +68,8 @@ values.
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
   result for every reference, so a missing slice can't drop fixtures from the baselines.
   `--platform=linux` picks the baselines to write when the slices ran on another platform.
+  `--compared=<commit>` is for a main that moved while the slices ran: when references changed since
+  that commit, it writes nothing and exits with 3, and CI leaves the recording to the newer run.
 - `--references=<dir>` compares the references in another directory laid out like `fixtures/`
   (only those; payloads and probes still come from `fixtures/`), and `--out=<dir>` writes the
   images, `report.json` and `index.html` there instead of `test-results/visual/`, filtered or not.
@@ -143,13 +145,18 @@ there gets the width of its hinted text and turns around the middle of that, as 
 sized or turned differently keeps its box.
 
 Other boxes that are only as wide as their text follow it too (`src/hintedSizes.ts`): the app's name
-and the APP badge, buttons, table columns. Which ones is read from the reference alone. Without
-hinting, a box is let go of its frozen width, and it follows its text from then on if nothing in it
-moved; a box Slack gave a width of its own moves, and keeps it. Paddings, borders, gaps, font sizes
-and least widths stay as recorded, so one that is wrong in ours still shows
-(`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a popover's or
-dialog's own width and place, heights, how far a list was scrolled, and the text in a chart's
-drawing.
+and the APP badge, buttons, table columns, the Enter key in a list's highlighted row. Which ones is
+read from the reference alone. Without hinting, a box is let go of its frozen width, and it follows
+its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
+it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
+ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
+popover's or dialog's own width and place, heights, how far a list was scrolled, and the text in a
+chart's drawing.
+
+A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
+the rule that placed it without hinting: its middle over its control's, or its right edge on its
+control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
+keeps its width and place.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
@@ -397,7 +404,10 @@ the input in its meta (`input`), its controls' `data-ref`s (`targets`) and, as e
 its motion. The meta also records which control had focus and whether it matched `:focus-visible`
 (`focus`). Chromium draws no `auto` outline on a control a click focused, but the frozen copy, which
 carries the control's `:focus` style inline without the focus, would draw one, so `compare.ts` takes
-it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`).
+it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`). Nor does it draw an
+"…" in a text field that has focus, while the frozen field, which has none, would end in one:
+`compare.ts` cuts off the text of the field the meta names instead (`focusedField.ts`; Slack's open
+select, `extra/fidelity/static-select/long-content@open`). A field without that record keeps its "…".
 
 ### Wide content
 
