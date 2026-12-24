@@ -311,7 +311,13 @@ const button = (extra: object) =>
   actions({ type: "button", action_id: "b", text: plain("Open"), ...extra });
 
 // Popups stand out from the page by their shadow alone. Each needs a line around it instead.
-const POPUPS: Record<string, Pick<State, "mount" | "enter" | "selector">> = {
+const POPUPS: Record<
+  string,
+  Pick<State, "mount" | "enter" | "selector"> & {
+    /** Its border has its background's color until the system repaints both. */
+    repainted?: boolean;
+  }
+> = {
   "a select's list": {
     mount: select,
     enter: openThen(".sbk-select__control"),
@@ -336,6 +342,25 @@ const POPUPS: Record<string, Pick<State, "mount" | "enter" | "selector">> = {
     mount: chart,
     enter: moreActions,
     selector: ".sbk-hover-actions__menu",
+  },
+  "the More actions button": {
+    mount: chart,
+    enter: (page) => page.hover(".sbk-hover-actions-host"),
+    selector: ".sbk-hover-actions",
+  },
+  "a chart's tooltip": {
+    mount: chart,
+    enter: (page) => page.hover(".sbk-hover-actions-host svg"),
+    selector: ".sbk-chart-tooltip--open",
+    repainted: true,
+  },
+  "a cut-off cell's full text": {
+    mount: () => fixture("extra/fidelity/data-table/long-content"),
+    enter: async (page) => {
+      await tabTo(page, ".sbk-data-table__expand");
+      await press(page, "Enter");
+    },
+    selector: ".sbk-data-table__cell-popover",
   },
   "a chart's table": {
     mount: chart,
@@ -457,7 +482,7 @@ async function forced(
   return page;
 }
 
-inEachEngine((_engine, harness) => {
+inEachEngine((engine, harness) => {
   describe("states in forced colors", () => {
     const cases = Object.entries(STATES).flatMap(([what, state]) =>
       (state.palettes ?? ["light"]).map((colorScheme) => [what, state, colorScheme] as const),
@@ -469,6 +494,8 @@ inEachEngine((_engine, harness) => {
       });
     }
     for (const [what, popup] of Object.entries(POPUPS)) {
+      // Playwright's WebKit matches the media query but repaints nothing.
+      if (popup.repainted && engine === "webkit") continue;
       it(`draws a line around ${what} at the same size`, async () => {
         const page = await forced(harness, popup, "light");
         if (!page) return;
@@ -487,8 +514,8 @@ inEachEngine((_engine, harness) => {
           await settle(page);
         }
       };
-      const selector = `${DISABLED}[data-active]`;
-      const page = await forced(harness, { mount: chart, enter, selector }, "light");
+      const highlighted = `${DISABLED}[data-active]`;
+      const page = await forced(harness, { mount: chart, enter, selector: highlighted }, "light");
       if (!page) return;
       const color = (selector: string) => page.$eval(selector, (el) => getComputedStyle(el).color);
       expect(await color(DISABLED)).not.toBe(await color(".sbk-hover-actions__item"));
