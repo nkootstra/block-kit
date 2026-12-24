@@ -368,9 +368,6 @@ function isBareUrl({ url, children }: Link): boolean {
 /** Slack leaves a bare address with a user name in it as text (extra/fidelity/markdown/short-links). */
 const URL_WITH_USER = /^https?:\/\/[^/?#]*@/i;
 
-/** Slack draws a link to anything else, such as `/docs`, as text (extra/fidelity/markdown/quote-in-item). */
-const WHOLE_URL = /^[a-z][a-z\d+.-]*:/i;
-
 function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactNode {
   if (depth >= MAX_DEPTH) return strike(nodes.map(plainText).join(""), look.struck);
   return nodes.map((node, i) => <Fragment key={i}>{renderInlineNode(node, depth, look)}</Fragment>);
@@ -418,8 +415,6 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
           </span>
         );
       }
-      if (!WHOLE_URL.test(link.url))
-        return <span>{renderInline(link.children, depth + 1, look)}</span>;
       return (
         <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
           {renderInline(link.children, depth + 1, { ...look, typed: false })}

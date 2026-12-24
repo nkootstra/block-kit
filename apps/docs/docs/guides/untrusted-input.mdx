@@ -44,8 +44,7 @@ Your server's part, each explained below:
   whatever host the payload names. Render payloads from people you don't trust only where that's acceptable,
   or replace the image block with one that checks the host (see [Custom blocks](/reference/custom-blocks#replace-a-built-in)).
 - **Relative URLs:** a relative link or image URL resolves against the page that renders the
-  message, not against Slack. `/settings` links to your own app's `/settings`, except in a `markdown`
-  block, where a relative link is plain text, and an `image_url`
+  message, not against Slack. `/settings` links to your own app's `/settings`, and an `image_url`
   of `/api/export` makes the viewer's browser send a GET request to your own server, with their
   cookies, as soon as the message shows. Keep GET routes free of side effects, or drop relative
   URLs from payloads you don't trust before you render them. A URL that starts with `//` (or two backslashes,

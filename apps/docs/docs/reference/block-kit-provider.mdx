@@ -119,7 +119,7 @@ block's `image_url` goes through the check too, and also keeps `blob:` and `data
 Other image URLs (icons, avatars, thumbnails) go through that same image check.
 
 A relative URL resolves against the page that renders the message, not against Slack, so a relative
-link opens a page of your own app (in a `markdown` block it is plain text) and a relative image makes the viewer's browser request that path
+link opens a page of your own app and a relative image makes the viewer's browser request that path
 from your server, with their cookies. See [Untrusted input](/guides/untrusted-input) for what that
 means for payloads you don't trust.
 
