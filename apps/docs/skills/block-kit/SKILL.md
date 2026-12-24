@@ -28,7 +28,7 @@ import "@fontsource/roboto-mono/400.css";
 ```
 
 The stylesheet resets and styles only elements inside the package's components, so global CSS
-such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended and symbol subsets, under the SIL Open Font
+such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended, Vietnamese and symbol subsets, under the SIL Open Font
 License). Skip it if the app already serves a font named `Slack-Lato` or `Lato`.
 
 ## Render a surface
@@ -282,7 +282,8 @@ expect(payload.view.state.values).toMatchObject({
   Download chart data and Download table show the same down arrow above a line.
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
-  a data table's Search filters its rows in the page. A data table's columns share its width by
+  a data table's Search filters its rows in the page. A button in a data table (an `action_cell`) does
+  call `onAction`, with the table's `block_id`. A data table's columns share its width by
   their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
   Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to

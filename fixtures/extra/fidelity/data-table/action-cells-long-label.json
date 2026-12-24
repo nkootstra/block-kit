@@ -1,0 +1,65 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "Approvals",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Request"
+          },
+          {
+            "type": "raw_text",
+            "text": "Action"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "New laptop"
+          },
+          {
+            "type": "action_cell",
+            "element": {
+              "type": "button",
+              "action_id": "long_label_1",
+              "text": {
+                "type": "plain_text",
+                "text": "Approve the request and notify everyone on the platform team right away"
+              },
+              "value": "long_label_1",
+              "style": "primary"
+            },
+            "fallback": {
+              "type": "raw_text",
+              "text": "Approve the request and notify everyone on the platform team right away"
+            }
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Travel"
+          },
+          {
+            "type": "action_cell",
+            "element": {
+              "type": "button",
+              "action_id": "long_label_2",
+              "text": {
+                "type": "plain_text",
+                "text": "Review"
+              },
+              "value": "long_label_2"
+            },
+            "fallback": {
+              "type": "raw_text",
+              "text": "Review"
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

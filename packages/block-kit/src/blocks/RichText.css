@@ -57,6 +57,13 @@
   background: var(--sbk-quote-bar);
 }
 
+/* Quotes in a row have one bar: each reaches over the 4px between them, and 4px further to cover the
+   round end of the one before (extra/fidelity/markdown/quotes). */
+.sbk-rich-text__quote:not(.sbk-rich-text__quote--group)
+  + .sbk-rich-text__quote:not(.sbk-rich-text__quote--group)::before {
+  top: -8px;
+}
+
 .sbk-rich-text__pre {
   display: block;
   position: relative;

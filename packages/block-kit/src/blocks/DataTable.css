@@ -515,6 +515,14 @@
   padding: 0 12px;
 }
 
+/* A button in a cell. As in Slack, the box is as tall as the button and cuts off the focus ring except
+   on the right. That it also cuts off a button wider than the column is inferred. */
+.sbk-data-table__cell-action {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
 /*
  * Slack's `c-truncate--break_words`: overlong text breaks anywhere, even mid-word, and only its first
  * 22.5px line shows, ending in an ellipsis. The box is as wide as its text, up to the cell. The
