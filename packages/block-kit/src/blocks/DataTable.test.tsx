@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { cssRule } from "../cssRule";
@@ -651,6 +652,31 @@ describe("<DataTable> text of rich cells", () => {
     filterBy(term);
     expect(bodyRowsText(container)).toHaveLength(1);
     expect(container.querySelector(".sbk-data-table__match")?.textContent).toBe(term);
+  });
+
+  it("corrects a date a server drew for another moment", () => {
+    // The server drew the page a year before the reader opens it, when the year could be left out.
+    const table = (
+      <DataTable
+        block={asDataTableBlock(
+          single({ type: "date", timestamp: 1767261600, format: "{date_short}" }),
+        )}
+        blockId="b1"
+        index={0}
+      />
+    );
+    const container = document.body.appendChild(document.createElement("div"));
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2025-12-24T12:00:00Z") });
+    try {
+      container.innerHTML = renderToString(table);
+      expect(bodyRowsText(container)).toEqual([["Jan 1"]]);
+      vi.setSystemTime(new Date("2026-12-24T12:00:00Z"));
+      render(table, { container, hydrate: true });
+      expect(bodyRowsText(container)).toEqual([["Jan 1, 2026"]]);
+    } finally {
+      vi.useRealTimers();
+      container.remove();
+    }
   });
 
   it("highlights an emoji found by its shortcode", () => {

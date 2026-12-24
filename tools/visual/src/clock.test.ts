@@ -1,11 +1,31 @@
 import { describe, expect, it } from "bun:test";
 import { join } from "node:path";
-import { referenceClock } from "./clock";
+import { readsClock, referenceClock } from "./clock";
 import { readReference } from "./referenceFile";
 
 const timeField = (shown: string) =>
   '<div class="c-select_input__content c-time_picker__select_input_content" ' +
   `data-qa="bk_datetime_picker_time_picker-input-content"><span style="width:65px">${shown}</span></div>`;
+
+describe("readsClock", () => {
+  const section = (text: string) => ({
+    blocks: [{ type: "section", text: { type: "mrkdwn", text } }],
+  });
+
+  it("says a payload with a date or a datetimepicker shows another text at another moment", () => {
+    expect(readsClock(section("Due <!date^1796030000^{date_short}|soon>"))).toBe(true);
+    const date = { type: "date", timestamp: 1796030000, format: "{ago}" };
+    const elements = [{ type: "rich_text_section", elements: [date] }];
+    expect(readsClock({ blocks: [{ type: "rich_text", elements }] })).toBe(true);
+    const picker = { type: "datetimepicker", action_id: "when" };
+    expect(readsClock({ blocks: [{ type: "actions", elements: [picker] }] })).toBe(true);
+  });
+
+  it("leaves other payloads on the clock of the comparison", () => {
+    expect(readsClock(section("The date is soon"))).toBe(false);
+    expect(readsClock(undefined)).toBe(false);
+  });
+});
 
 describe("referenceClock", () => {
   it("goes back to the minute a datetimepicker shows when the pick came before the snapshot's minute", () => {

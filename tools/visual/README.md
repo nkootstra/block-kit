@@ -497,7 +497,10 @@ to the preview):
   fills in the time of day when a date is picked, so a reference with one gets the capture time (the
   meta's `capturedAt`) instead. Slack reads its clock at the pick, a few seconds before the
   snapshot, so when the time field shows the minute before the capture's, ours reads the last moment
-  of that minute (`clock.ts`). Ours shows it in Europe/Amsterdam, where the references were
+  of that minute (`clock.ts`). A payload with a date, a rich text `date` or mrkdwn's `<!date^…>`,
+  gets the capture time too: Slack leaves the year out of a day within 182 days and can write
+  "Yesterday" or "9 months ago". So its reference keeps comparing with the text it was captured with,
+  whatever day the comparison runs ([dates](#dates-in-a-payload)). Ours shows it in Europe/Amsterdam, where the references were
   captured. `normalize.ts` pins every unresolved mention's placeholder bar to 120px and keeps the
   width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
   against those widths is moved as far as pinning moved the mention, onto another line if need be
@@ -1128,6 +1131,14 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
    (`test-results/drift/`), in `committed/` and `captured/`, never in `fixtures/`; `--base`
    points it at another playground. The capture runner's own drift check is this one: `bun run
    capture` runs it after every capture, and its `--import` takes only what it keeps as drifted.
+
+   <a id="dates-in-a-payload"></a>A payload with a date can have another text in every capture, so
+   its markup drifts by itself. `--pixels` draws ours at the time of each side's own capture, and
+   the two dates then differ from ours no more than before: such a reference is listed as drifted
+   in markup only, and never imported for its date alone. Anything else Slack changed in it still
+   moves a comparison, and so does a date Slack writes in a new way. A fixture needs no mark for
+   this: `readsClock` in `clock.ts` finds the dates in its payload. Without `--pixels`, and with the
+   runner's `--markup-only`, it does count as drifted.
 
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the

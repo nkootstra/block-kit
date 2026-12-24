@@ -8,6 +8,7 @@ import type {
   RichTextQuote,
   RichTextSection,
 } from "@slack/types";
+import { DateText } from "../DateText";
 import { formatSlackDate } from "../parser";
 import { Fragment, type HTMLAttributes, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
@@ -411,17 +412,15 @@ export function renderLeaf(
       content = <span className="sbk-mention--broadcast">{label}</span>;
       break;
     case "date":
-      content = el.url ? (
-        <Link
-          className="sbk-link sbk-link--date"
-          href={el.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {label}
-        </Link>
-      ) : (
-        <span className="sbk-mrkdwn__date">{label}</span>
+      content = (
+        <DateText
+          timestamp={el.timestamp}
+          format={el.format}
+          fallback={asString(el.fallback)}
+          url={el.url}
+          timeZone={ctx.timeZone}
+          mark={ctx.mark}
+        />
       );
       break;
     case "color":
