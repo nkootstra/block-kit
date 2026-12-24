@@ -1,0 +1,24 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": ":rocket: Release"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": ":tada: Ship"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": ":x: Cancel"
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "A plan with emoji in its labels."
+      }
+    }
+  ]
+}
