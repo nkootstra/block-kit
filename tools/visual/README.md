@@ -122,8 +122,10 @@ CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual
 `launch.ts` turns Chromium's font hinting off (`--font-render-hinting=none`), so Linux lays text out
 with the fractional advances the references were captured with on macOS. A font file that loses its
 hinting measures the same there as one that has it, though, so the comparison can't tell. With
-hinting on it can: the unhinted Lato files #591 replaced measured 2.61% mean mismatch, against 0.73%
-for Slack's files, on a quarter of the fixtures.
+hinting on it can. When #591 replaced the unhinted Lato files, they measured 2.61% mean mismatch on
+a quarter of the fixtures, against 0.73% for Slack's. #770 then let a reference's boxes follow their
+hinted text, which took Slack's files from 0.305% to 0.032% (December 2026, run 51569513041). The
+current figures per fixture are in `fixtures/visual-baseline.linux-hinted.json`.
 
 Hinting on means full hinting, what headless Chromium does when it isn't told otherwise: each letter
 is as wide as its hinted outline, a whole number of pixels. That isn't what most people on Linux see.
