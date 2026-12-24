@@ -1,0 +1,36 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "report",
+          "text": {
+            "type": "plain_text",
+            "text": "Report"
+          },
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Are you sure?"
+            },
+            "text": {
+              "type": "plain_text",
+              "text": "Everyone in the channel will see it."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Delete the report"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Cancel"
+            },
+            "style": "danger"
+          }
+        }
+      ]
+    }
+  ]
+}

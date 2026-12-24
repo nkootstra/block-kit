@@ -19,6 +19,7 @@ import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInInputBlock,
+  useInputFieldId,
   useInputLabelId,
   useInvalidProps,
   useRequiredProps,
@@ -427,6 +428,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // In an input block Slack names the field by the block's label, not its placeholder
   // (contexts/*_select/modal-input@submit); the chosen option stays the field's value.
   const labelId = useInputLabelId();
+  const fieldId = useInputFieldId();
   const labelled = <T extends object>(props: T) =>
     labelId ? { ...props, "aria-label": undefined, "aria-labelledby": labelId } : props;
   const dialogMode = inAccessory && multi && source !== "external";
@@ -526,13 +528,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     <Popover
       anchorRef={rootRef}
       onDismiss={() => combo.setOpen(false)}
+      // With a list open, Slack's press on another select only closes it, and the focus stays
+      // (`extra/payloads/selects@outside-click`). Its calendar lets the press through
+      // (`contexts/datetimepicker/actions@keyboard`); for other controls it isn't recorded.
+      absorbs=".sbk-select__control"
       offsetX={typeable || wideList ? -12 : 0}
       gap={MENU_GAP}
     >
       <div
         className={`sbk-select__menu${typeable ? " sbk-select__menu--typeable" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
-        role="listbox"
-        id={combo.listId}
+        {...combo.listProps({
+          label: typeable && labelId ? "Options" : placeholder,
+          multi,
+        })}
         ref={listRef}
         // A press on a row leaves focus in the field that's typed into, so it doesn't reopen.
         onMouseDown={fieldTyped ? (e) => e.preventDefault() : undefined}
@@ -598,6 +606,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             role="option"
             aria-disabled="true"
             aria-selected="false"
+            aria-setsize={1}
+            aria-posinset={1}
           >
             {/* Slack's `no-results-message`, the same text for both. */}
             <span className="sbk-select__no-results">
@@ -760,6 +770,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {/* A label, so a press on the chevron or padding lands in the input as on Slack's field. */}
         <label className="sbk-select__control">
           <input
+            id={fieldId}
             {...labelled(combo.inputProps(display, placeholder))}
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.

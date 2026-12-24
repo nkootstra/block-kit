@@ -222,9 +222,7 @@ export function SelectDialog({
             >
               <div
                 className="sbk-select__menu sbk-select__menu--wide"
-                role="listbox"
-                aria-multiselectable="true"
-                id={combo.listId}
+                {...combo.listProps({ label: placeholder, multi: true })}
                 ref={listRef}
               >
                 {rows.map((option, i) => (

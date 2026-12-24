@@ -21,10 +21,13 @@ const CONTENT_HEIGHT = 48;
  */
 export function DataTableBodyCell({
   cell,
+  columnIndex,
   rowHeader,
   mark,
 }: {
   cell: Json;
+  /** The column's place in the table, from 0. */
+  columnIndex: number;
   rowHeader: boolean;
   /** A table filter's match in the cell, highlighted. */
   mark?: TextMark;
@@ -65,7 +68,11 @@ export function DataTableBodyCell({
   };
 
   return (
-    <div className="sbk-data-table__cell" role={rowHeader ? "rowheader" : "cell"}>
+    <div
+      className="sbk-data-table__cell"
+      role={rowHeader ? "rowheader" : "cell"}
+      aria-colindex={columnIndex + 1}
+    >
       <div ref={contentRef} className="sbk-data-table__cell-content">
         <span ref={textRef} className="sbk-data-table__truncate">
           <DataTableCell cell={cell} mark={mark} />

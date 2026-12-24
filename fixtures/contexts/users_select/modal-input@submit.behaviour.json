@@ -84,7 +84,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": "<member>",
+      "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {

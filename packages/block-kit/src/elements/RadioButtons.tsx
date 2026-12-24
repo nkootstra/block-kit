@@ -5,7 +5,7 @@ import { useBlockKitConfig } from "../context";
 import { Text } from "../Text";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
-import { useRequiredProps } from "./inputBlockContext";
+import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 
 export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElement>) {
@@ -15,6 +15,7 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
     asObject<Option>(element.initial_option),
   );
   const actionId = element.action_id ?? "";
+  const labelId = useInputLabelId();
   // On the group: ARIA has no required state for a single radio, though Slack sets it there.
   const required = useRequiredProps();
   // Generated per group, as Slack's is: two copies of a message carry the same IDs, and the browser
@@ -44,7 +45,7 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
   };
 
   return (
-    <div className="sbk-radio-buttons" role="radiogroup" {...required}>
+    <div className="sbk-radio-buttons" role="radiogroup" aria-labelledby={labelId} {...required}>
       {objectsIn<Option>(element.options).map((option, i) => (
         <label className="sbk-radio-buttons__option" key={asString(option.value) ?? i}>
           <input

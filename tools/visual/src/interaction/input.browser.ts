@@ -202,6 +202,36 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // Slack's `label` points at these fields (contexts/*/modal-input).
+  describe("input label", () => {
+    for (const [type, extra] of [
+      ["plain_text_input", {}],
+      ["plain_text_input", { multiline: true }],
+      ["static_select", { options: [option("Alpha")] }],
+      ["datepicker", {}],
+      ["timepicker", {}],
+    ] as const) {
+      it(`focuses its ${type}${"multiline" in extra ? " with several lines" : ""} when clicked`, async () => {
+        const page = await harness.open({
+          view: {
+            type: "modal",
+            title: plain("Form"),
+            blocks: [
+              {
+                type: "input",
+                label: plain("Arrival"),
+                element: { type, action_id: "a", ...extra },
+              },
+            ],
+          },
+        });
+        await page.getByText("Arrival", { exact: true }).click();
+        const field = page.locator(".sbk-input__element").locator("input, textarea").first();
+        expect(await field.evaluate((el) => el === document.activeElement)).toBe(true);
+      });
+    }
+  });
+
   describe("invalid inputs", () => {
     const invalid: Mount = {
       errors: { text: "Required", select: "Required", date: "Required", time: "Required" },
