@@ -3,8 +3,10 @@ import type { AnyBlock } from "@slack/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ViewLike } from "../index";
 import { readFileSync } from "node:fs";
+import { authProviderElement } from "../blocks/authProviderElement";
 import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
 import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
+import { walk } from "./locate";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -1210,6 +1212,51 @@ describe("state, rerender and cleanup", () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+it("finds the button or menu an auth provider draws", () => {
+  const options = ["switch", "auth_provider_disconnect", "usage", "scopes", "help", "about"].map(
+    (value) => option(`Own ${value}`, value),
+  );
+  const accessory = {
+    type: "overflow",
+    action_id: "manage",
+    options: [null, { value: "no-text" }, { text: {}, value: "empty" }, ...options],
+  };
+  const block = { type: "auth_provider", value: "tracker", name: text("Tracker") };
+  const shape = (element?: Record<string, unknown>) => ({
+    type: element?.type,
+    action_id: element?.action_id,
+    label: (element?.text as { text?: string } | undefined)?.text,
+    options: (element?.options as { value: string; text: { text: string } }[] | undefined)?.map(
+      (o) => [o.text.text, o.value],
+    ),
+  });
+  const found = [
+    {},
+    { is_connected: "yes", accessory },
+    { is_connected: true },
+    { is_connected: true, accessory: "x" },
+    { is_connected: true, accessory },
+  ].map((fields) => {
+    const payload = { ...block, ...fields };
+    const element = shape(walk([payload]).find((hit) => hit.element)?.element);
+    expect(element).toEqual(shape({ ...authProviderElement(payload) }));
+    return element;
+  });
+  expect(found.map((element) => element.label ?? element.options)).toEqual([
+    "Connect",
+    "Connect",
+    "Disconnect",
+    "Disconnect",
+    [
+      ["Disconnect", "auth_provider_disconnect"],
+      ["Own switch", "switch"],
+      ["Own usage", "usage"],
+      ["Own scopes", "scopes"],
+      ["Own help", "help"],
+    ],
+  ]);
 });
 
 const source = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
