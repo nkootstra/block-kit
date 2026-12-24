@@ -31,6 +31,8 @@ const TEXT_INPUTS = [
  * styles): they hold the package to platform conventions, not to a Builder state.
  */
 export const OUTSIDE_AXES = [
+  "the edge of a message's filled buttons in forced colors",
+  "the current page of a data table in forced colors",
   "focus in forced-colours mode",
   "hover on touch screens",
   "double-tap zoom",

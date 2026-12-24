@@ -291,6 +291,8 @@ expect(payload.view.state.values).toMatchObject({
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).
   Hovering a bar, point or slice shows Slack's tooltip, which slides after the pointer and fades in
   and out.
+- **A message's primary and danger buttons and a data table's current page** are outlined in forced
+  colors (high contrast), where the system repaints their fill.
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
   colors (high contrast), focused controls and the filled buttons of dialogs and modals get an
