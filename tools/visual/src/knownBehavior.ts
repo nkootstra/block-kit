@@ -94,8 +94,14 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "A click on a disabled button focuses the Builder's region around the block, so the next Tab reaches that button. Without such a region, Tab goes on from the button.",
+      "A click on a disabled button focuses the Builder's region around the block; ours has no such region.",
     in: /actions\/disabled@(keys|why)/,
+    line: /\((click button-1|wait 300)\): focus\.\w+: Slack ("preview"|null), ours missing$/,
+  },
+  {
+    reason:
+      "The same click: Tab goes on from that region to the button in Slack, and from the button to the next one in ours. Goes once the probe that starts with Tab is recorded.",
+    in: /actions\/disabled@keys/,
     line: /after step \d+ .*: (focus\.\w+|tooltip): /,
   },
   {

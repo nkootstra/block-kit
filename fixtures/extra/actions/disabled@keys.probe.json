@@ -1,9 +1,6 @@
 {
   "steps": [
     {
-      "click": "button-1"
-    },
-    {
       "key": "Tab"
     },
     {
