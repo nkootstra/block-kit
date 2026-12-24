@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { drawTypedEmoji } from "../emoji/EmojiText";
+import { splitTypedEmoji } from "../emoji/typed";
 
 /** A stretch of a cell's text, as offsets into it: what a table filter marks. */
 export interface TextMark {
@@ -9,16 +11,33 @@ export interface TextMark {
 /**
  * A piece of a cell's text that starts `from` characters into it, with the part `mark` covers
  * wrapped in Slack's highlight (`c-mrkdwn__highlight`).
+ * Typed emoji are drawn as images unless `emoji` is false; one the mark covers in part (👍 found in
+ * 👍🏽) is marked whole, since half an image can't be.
  */
-export function markText(text: string, from: number, mark: TextMark | undefined): ReactNode {
-  const start = mark ? Math.max(mark.start - from, 0) : 0;
-  const end = mark ? Math.min(mark.end - from, text.length) : 0;
-  if (!mark || start >= end) return text;
+export function markText(
+  text: string,
+  from: number,
+  mark: TextMark | undefined,
+  emoji = true,
+): ReactNode {
+  const draw = (part: string) => (emoji ? drawTypedEmoji(part) : part);
+  let start = mark ? Math.max(mark.start - from, 0) : 0;
+  let end = mark ? Math.min(mark.end - from, text.length) : 0;
+  if (!mark || start >= end) return draw(text);
+  let at = 0;
+  for (const piece of emoji ? splitTypedEmoji(text) : []) {
+    const next = at + (typeof piece === "string" ? piece : piece.text).length;
+    if (typeof piece !== "string") {
+      if (at < start && start < next) start = at;
+      if (at < end && end < next) end = next;
+    }
+    at = next;
+  }
   return (
     <>
-      {text.slice(0, start)}
-      <span className="sbk-data-table__match">{text.slice(start, end)}</span>
-      {text.slice(end)}
+      {draw(text.slice(0, start))}
+      <span className="sbk-data-table__match">{draw(text.slice(start, end))}</span>
+      {draw(text.slice(end))}
     </>
   );
 }

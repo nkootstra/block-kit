@@ -39,7 +39,12 @@ export function splitShortcode(shortcode: string): { name: string; skinTone?: nu
 }
 
 /** Renders a `:name:` shortcode as an image, matching Slack exactly. Unknown names fall back to the literal text. */
-export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
+export function Emoji(props: EmojiProps) {
+  return <InlineEmoji {...props} />;
+}
+
+/** {@link Emoji}, which can carry the character it was typed as, for what reads the text back. */
+export function InlineEmoji({ name, skinTone, size = 22, text }: EmojiProps & { text?: string }) {
   const { emoji } = useBlockKitConfig();
   const image = emojiImage(name, skinTone, emoji);
   if (!image) return <>{`:${name}:`}</>;
@@ -58,7 +63,7 @@ export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
 
   return (
     <Tooltip label={tip}>
-      <span className="sbk-emoji" style={{ width: size, height: size }}>
+      <span className="sbk-emoji" data-text={text} style={{ width: size, height: size }}>
         <img
           className="sbk-emoji__img"
           src={imageUrl(src)}

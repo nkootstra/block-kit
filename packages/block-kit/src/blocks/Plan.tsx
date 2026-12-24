@@ -10,6 +10,7 @@ import {
   type TaskStatus,
   TimelineIcon,
 } from "../data/statusIcon";
+import { drawTypedEmoji } from "../emoji/EmojiText";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
@@ -90,7 +91,7 @@ function TaskRow({ task }: { task: PlanTask }) {
             onClick={() => setOpen((value) => !value)}
           >
             <span className="sbk-plan__task-title" id={titleId}>
-              {title}
+              {drawTypedEmoji(title ?? "")}
             </span>
             <StatusText status={task.status} id={statusId} />
             <span className="sbk-plan__task-caret">
@@ -99,7 +100,7 @@ function TaskRow({ task }: { task: PlanTask }) {
           </button>
         ) : (
           <div className="sbk-plan__task-header">
-            <span className="sbk-plan__task-title">{title}</span>
+            <span className="sbk-plan__task-title">{drawTypedEmoji(title ?? "")}</span>
             <StatusText status={task.status} id={statusId} />
           </div>
         )}
@@ -167,7 +168,7 @@ export function Plan({ block }: BlockProps<PlanBlock>) {
             className={`sbk-plan__pill-title${isRunning(status) ? " sbk-plan__pill-title--running" : ""}`}
             id={titleId}
           >
-            {asString(block.title)}
+            {drawTypedEmoji(asString(block.title) ?? "")}
           </span>
           <StatusText status={status} id={statusId} />
           <span className="sbk-plan__pill-chevron">

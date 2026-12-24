@@ -42,7 +42,7 @@ import { Mrkdwn } from "@nkootstra/block-kit";
       description:
         "Slack's verbatim flag. When false, bare URLs (https://... or www...) are auto-linked.",
     },
-    emojiSize: { type: "number", default: "22", description: "Pixel size for :emoji: images." },
+    emojiSize: { type: "number", default: "22", description: "Pixel size for emoji images." },
   }}
 />
 
@@ -56,7 +56,7 @@ import { Text } from "@nkootstra/block-kit";
 <Text text={{ type: "plain_text", text: "Hello :wave:" }} />;
 ```
 
-A `plain_text` object has no formatting beyond emoji shortcodes: no bold, links or mentions, since
+A `plain_text` object has no formatting beyond emoji: no bold, links or mentions, since
 that's what Slack itself restricts it to.
 
 ## Supported syntax
@@ -191,7 +191,7 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
     parsePlainTextEmoji: {
       type: "(input: string) => Array<Text | Emoji>",
       description:
-        "Splits a plain_text string into text and emoji nodes, with no other mrkdwn parsing. This is what `Text` uses for plain_text objects.",
+        "Splits a plain_text string into text and emoji nodes, with no other mrkdwn parsing. This is what `Text` uses for plain_text objects. Like `parse`, it finds `:shortcode:` emoji; one typed as a character stays in its text node.",
     },
   }}
 />

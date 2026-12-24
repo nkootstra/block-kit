@@ -43,6 +43,20 @@ Without `onOptions`, an `external_select` or `multi_external_select` takes what 
 its action and `state.values` had no `selected_option`. They now carry an option with the typed text
 as its `text` and `value`.
 
+### Emoji typed as characters are images
+
+An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`.
+Button labels also draw shortcodes now. Payloads and `state.values` keep the text as you wrote it. Two
+things to check:
+
+- The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
+  Content Security Policy, allow it in `img-src`, or set
+  [`emoji.imageUrl`](/guides/emoji#standard-emoji) to your own host.
+- A test that looks for the character finds an image instead, with the shortcode as its alt text:
+  `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: ":tada: Celebrate" }`. In the
+  [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
+  the character. It now returns shortcodes too, which it used to leave out.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It

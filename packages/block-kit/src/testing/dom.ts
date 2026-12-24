@@ -102,7 +102,7 @@ const INLINE = new Set([
 /**
  * The text a user reads in `node`, with whitespace collapsed: text in separate boxes (blocks,
  * buttons, cells) is spaced apart, where `textContent` would run it together. Hidden content is
- * left out, and a field counts with its value.
+ * left out, a field counts with its value, and an emoji with its character or shortcode.
  */
 export function textOf(node: Node, { named = false } = {}): string {
   const parts: string[] = [];
@@ -116,6 +116,11 @@ export function textOf(node: Node, { named = false } = {}): string {
     if (element.hidden || element.tagName === "STYLE" || element.tagName === "SCRIPT") return;
     if (named && element.getAttribute("aria-hidden") === "true") return;
     if (element.namespaceURI === "http://www.w3.org/2000/svg") return;
+    // An emoji is an image: read the character it was typed as, or its shortcode.
+    if (element.classList.contains("sbk-emoji")) {
+      parts.push(element.dataset.text ?? element.querySelector("img")?.alt ?? "");
+      return;
+    }
     const inline = INLINE.has(element.tagName);
     if (!inline) parts.push(" ");
     if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {

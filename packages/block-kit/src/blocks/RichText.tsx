@@ -12,6 +12,7 @@ import { formatSlackDate } from "../parser";
 import { Fragment, type HTMLAttributes, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
+import { drawTypedEmoji } from "../emoji/EmojiText";
 import { skinToneOf } from "../emoji/lookup";
 import { HoverCard, LinkHoverCard } from "../HoverCard";
 import { Link, MentionLink } from "../Link";
@@ -92,6 +93,8 @@ type Resolvers = ReturnType<typeof useBlockKitConfig>["resolvers"];
 export interface RenderCtx {
   resolvers: Resolvers;
   timeZone: string | undefined;
+  /** Leaves typed emoji as characters, for the rich text input, whose text is read back. */
+  plainEmoji?: boolean;
 }
 
 export function RichText({ block }: BlockProps<RichTextBlock>) {
@@ -272,17 +275,20 @@ export function renderLeaf(
   emojiSize: number,
   isFirst = false,
 ): ReactNode {
+  // Inline code shows characters as they are.
+  const draw = (text: string) =>
+    ctx.plainEmoji || el.style?.code ? text : drawTypedEmoji(text, emojiSize);
   let content: ReactNode;
   switch (el.type) {
     case "text":
       if (typeof el.text !== "string") return null;
-      content = renderTextWithBreaks(el.text, isFirst);
+      content = renderTextWithBreaks(el.text, isFirst, draw);
       break;
     case "link":
       content = (
         <LinkHoverCard url={el.url}>
           <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
-            {asString(el.text) || asString(el.url)}
+            {draw(asString(el.text) || asString(el.url) || "")}
           </Link>
         </LinkHoverCard>
       );
@@ -547,7 +553,11 @@ function applyStyle(content: ReactNode, style: RichTextElement["style"] | undefi
  * but the Builder instead shows the same small spacer used for multi-`\n` gaps — so that one case
  * is special-cased explicitly.
  */
-function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
+function renderTextWithBreaks(
+  value: string,
+  isFirst: boolean,
+  draw: (text: string) => ReactNode,
+): ReactNode {
   const parts = value.split(/(\n+)/);
   // `split` on a capturing regex leaves an empty "" entry wherever the match sits at the very
   // start of the string, so the real leading run lives at index 1, not index 0.
@@ -559,7 +569,7 @@ function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
       if (part.length === 1 && !isLeading) return <br key={i} />;
       return <span key={i} className="sbk-rich-text__br" />;
     }
-    return <Fragment key={i}>{part}</Fragment>;
+    return <Fragment key={i}>{draw(part)}</Fragment>;
   });
 }
 

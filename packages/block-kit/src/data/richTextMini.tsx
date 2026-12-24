@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
+import { drawTypedEmoji } from "../emoji/EmojiText";
 import { objectsIn } from "../payloadValues";
 import type { Json } from "../types";
 import { markText, type TextMark } from "./textMark";
@@ -54,14 +55,15 @@ function RichTextMiniLeaf({
         target="_blank"
         rel="noreferrer noopener"
       >
-        {typeof element.text === "string" ? markText(text, from, mark) : text}
+        {typeof element.text === "string" ? markText(text, from, mark) : drawTypedEmoji(text)}
       </Link>
     );
   }
   if (element.type !== "text") return null;
   const text = typeof element.text === "string" ? element.text : "";
   const style = (element.style ?? {}) as Json;
-  let node: ReactNode = markText(text, from, mark);
+  // Inline code shows characters as they are.
+  let node: ReactNode = markText(text, from, mark, !style.code);
   if (style.code) node = <code className="sbk-rtmini__code">{node}</code>;
   if (style.bold) node = <b>{node}</b>;
   if (style.italic) node = <i>{node}</i>;

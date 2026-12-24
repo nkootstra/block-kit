@@ -1,14 +1,13 @@
 ---
 title: Emoji
-description: "Standard, custom and skin-toned :shortcode: emoji, and the plain_text emoji flag."
+description: "Standard, custom and skin-toned :shortcode: emoji, emoji typed as characters, and the plain_text emoji flag."
 seo:
   description: "Render Slack emoji in React: standard :shortcode: emoji, custom workspace emoji, skin tones, and how the plain_text emoji flag changes what Slack shows."
   title: "Slack emoji shortcodes in React"
 ---
 
-Slack sends emoji as `:shortcode:` text, never images, inside mrkdwn, rich text, and plain text
-objects. `@nkootstra/block-kit` resolves each shortcode to an image the way Slack's client does,
-including workspace custom emoji and skin tone modifiers.
+A payload holds emoji as text: a `:shortcode:`, or the character itself (🎉). Slack draws both as its
+own images, and so does `@nkootstra/block-kit`, including workspace custom emoji and skin tones.
 
 <Preview
   payload={{
@@ -44,6 +43,37 @@ Override the image source with `emoji.imageUrl`, given a unified codepoint seque
 By default every viewer's browser fetches these images from `cdn.jsdelivr.net`, which then sees
 their IP address and the page they're on, and a Content Security Policy needs it in `img-src`. To
 keep emoji on your own host, copy the image set there and point `imageUrl` at it.
+
+## Emoji typed as characters
+
+An emoji typed as a character is drawn as the same image as its shortcode, so it looks the same on
+every reader's device: ✅ is `:white_check_mark:` and 👍🏽 is `:+1::skin-tone-4:`, which is also the
+image's alt text.
+
+<Preview
+  payload={{
+    blocks: [
+      { type: "header", text: { type: "plain_text", text: "🚀 Release 4.2 is live" } },
+      {
+        type: "section",
+        text: { type: "mrkdwn", text: "✅ Build passed\n⚠️ Two warnings\n👍🏽 Approved by the team" },
+      },
+    ],
+  }}
+/>
+
+This covers mrkdwn, plain text, rich text and `markdown` blocks, table cells, plan and task titles, and
+button labels. A character stays a character:
+
+- in inline code and code blocks, and in plain text with `emoji: false`;
+- when it is text unless told otherwise, such as ©, ™, ❤ or a digit, and U+FE0F doesn't follow it; or
+  when U+FE0E, which asks for the text form, does;
+- when the emoji set has no image under one shortcode for it, such as a couple in two skin tones;
+- in overflow menus, confirm dialogs, a modal's title and buttons, option group labels, a select's
+  chosen value, form fields, charts and the title, author and footer of an attachment.
+
+Only the drawing changes. Actions, `state.values`, a table's copy and download, and searches in selects
+and tables keep the character as it was typed.
 
 ## Custom emoji
 
@@ -116,8 +146,8 @@ a header or a smaller one in dense UI:
 
 ## plain_text and the emoji flag
 
-A `plain_text` text object converts `:shortcode:` to emoji images by default, same as `mrkdwn`. Set
-`emoji: false` to show the literal colons-and-name text instead, useful for values that happen to
+A `plain_text` text object draws `:shortcode:` and typed emoji as images by default, same as `mrkdwn`.
+Set `emoji: false` to show the text as it is instead, useful for values that happen to
 contain a colon, like a code or a time range, that shouldn't be treated as emoji:
 
 ```tsx

@@ -2,6 +2,7 @@ import { formatSlackDate, type InlineNode, type MrkdwnNode, parse } from "./pars
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "./context";
 import { Emoji } from "./emoji";
+import { drawTypedEmoji } from "./emoji/EmojiText";
 import { LockFilledIcon } from "./icons";
 import { HoverCard, LinkHoverCard } from "./HoverCard";
 import { Link, MentionLink } from "./Link";
@@ -11,7 +12,7 @@ export interface MrkdwnProps {
   text: string;
   /** Slack's `verbatim` flag. When false (the default), bare URLs are linked. */
   verbatim?: boolean;
-  /** Pixel size for `:emoji:` images. Defaults to 22 (Slack's inline size at 15px text). */
+  /** Pixel size for emoji images. Defaults to 22 (Slack's inline size at 15px text). */
   emojiSize?: number;
 }
 
@@ -44,7 +45,7 @@ function renderNode(
 ): ReactNode {
   switch (node.type) {
     case "text":
-      return renderText(node.value);
+      return renderText(node.value, emojiSize);
     case "bold":
       return <b>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</b>;
     case "italic":
@@ -151,12 +152,12 @@ export function PrivateChannel() {
   );
 }
 
-function renderText(value: string): ReactNode {
+function renderText(value: string, emojiSize: number): ReactNode {
   const lines = value.split("\n");
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {line}
+      {drawTypedEmoji(line, emojiSize)}
     </Fragment>
   ));
 }

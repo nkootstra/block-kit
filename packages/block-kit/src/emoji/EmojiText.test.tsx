@@ -1,0 +1,168 @@
+import type { AnyBlock } from "@slack/types";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Blocks } from "../Blocks";
+import { BlockKitProvider } from "../context";
+import { Modal } from "../surfaces/Modal";
+import { readText } from "./readText";
+
+afterEach(cleanup);
+
+const draw = (...blocks: unknown[]) => render(<Blocks blocks={blocks as AnyBlock[]} />).container;
+const emoji = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll<HTMLImageElement>(".sbk-emoji__img"), (img) => img.alt);
+const section = (text: string) => ({ type: "section", text: { type: "mrkdwn", text } });
+const richText = (...elements: unknown[]) => ({
+  type: "rich_text",
+  elements: [{ type: "rich_text_section", elements }],
+});
+
+describe("emoji typed as characters", () => {
+  // extra/fidelity/text-object/unicode-emoji
+  it("are Slack's images, named by their shortcode, in the sizes Slack draws", () => {
+    const container = draw(
+      { type: "header", text: { type: "plain_text", text: "🚀 Release 4.2 is live" } },
+      section("✅ Build passed\n⚠️ Two warnings\n👍🏽 Approved by the team"),
+      { type: "context", elements: [{ type: "mrkdwn", text: "🕒 Finished in 4 minutes" }] },
+      {
+        type: "actions",
+        elements: [
+          { type: "button", action_id: "a", text: { type: "plain_text", text: "🎉 Celebrate" } },
+          { type: "button", action_id: "b", text: { type: "plain_text", text: ":eyes: Look" } },
+        ],
+      },
+    );
+    const images = Array.from(
+      container.querySelectorAll<HTMLImageElement>(".sbk-emoji__img"),
+      (img) => [img.alt, img.src.replace(/.*\//, ""), img.style.width],
+    );
+    expect(images).toEqual([
+      [":rocket:", "1f680.png", "22px"],
+      [":white_check_mark:", "2705.png", "22px"],
+      [":warning:", "26a0-fe0f.png", "22px"],
+      [":+1::skin-tone-4:", "1f44d-1f3fd.png", "22px"],
+      [":clock3:", "1f552.png", "16px"],
+      [":tada:", "1f389.png", "16px"],
+      [":eyes:", "1f440.png", "16px"],
+    ]);
+    expect(container.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it.each([
+    ["a bold word", section("*🎉 done*")],
+    ["a link's label", section("<https://example.com|🎉 done>")],
+    ["a quote", section("> 🎉 done")],
+    ["a markdown block", { type: "markdown", text: "# 🎉 done" }],
+    ["a markdown table", { type: "markdown", text: "| a |\n| - |\n| 🎉 done |" }],
+    ["rich text", richText({ type: "text", text: "🎉 done", style: { bold: true } })],
+    ["a rich text link", richText({ type: "link", url: "https://example.com", text: "🎉 done" })],
+    ["a table cell", { type: "table", rows: [[{ type: "raw_text", text: "🎉 done" }]] }],
+    ["a rich table cell", { type: "table", rows: [[richText({ type: "text", text: "🎉 done" })]] }],
+    ["a plan's title", { type: "plan", title: "🎉 done", tasks: [] }],
+    ["a task's title", { type: "task_card", task_id: "t", title: "🎉 done", status: "complete" }],
+  ])("are images in %s", (_, block) => {
+    expect(emoji(draw(block))).toEqual([":tada:"]);
+  });
+
+  it.each([
+    ["inline code", section("`🎉 done`")],
+    ["a code block", section("```🎉 done```")],
+    ["markdown code", { type: "markdown", text: "`🎉 done`" }],
+    ["rich text code", richText({ type: "text", text: "🎉 done", style: { code: true } })],
+    [
+      "a table cell's code",
+      {
+        type: "table",
+        rows: [[richText({ type: "text", text: "🎉 done", style: { code: true } })]],
+      },
+    ],
+    [
+      "plain text with emoji off",
+      { type: "section", text: { type: "plain_text", text: "🎉 done", emoji: false } },
+    ],
+    [
+      "a button with emoji off",
+      {
+        type: "actions",
+        elements: [
+          {
+            type: "button",
+            action_id: "a",
+            text: { type: "plain_text", text: "🎉 done", emoji: false },
+          },
+        ],
+      },
+    ],
+  ])("stay characters in %s", (_, block) => {
+    const container = draw(block);
+    expect(emoji(container)).toEqual([]);
+    expect(container.textContent).toContain("🎉 done");
+  });
+
+  it("reach the app as they were typed when a button is pressed", async () => {
+    const onAction = vi.fn();
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Blocks
+          blocks={[
+            {
+              type: "actions",
+              elements: [
+                {
+                  type: "button",
+                  action_id: "a",
+                  value: "🎉",
+                  text: { type: "plain_text", text: "🎉 Celebrate" },
+                },
+              ],
+            },
+          ]}
+        />
+      </BlockKitProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Celebrate/ }));
+    await waitFor(() => expect(onAction).toHaveBeenCalled());
+    expect(onAction.mock.calls[0]?.[0]).toMatchObject({
+      value: "🎉",
+      text: { type: "plain_text", text: "🎉 Celebrate", emoji: true },
+    });
+  });
+
+  it("stay in the value of a rich text input", () => {
+    const onSubmit = vi.fn();
+    render(
+      <BlockKitProvider onSubmit={onSubmit}>
+        <Modal
+          view={
+            {
+              type: "modal",
+              title: { type: "plain_text", text: "Note" },
+              submit: { type: "plain_text", text: "Send" },
+              blocks: [
+                {
+                  type: "input",
+                  block_id: "b",
+                  label: { type: "plain_text", text: "Note" },
+                  element: {
+                    type: "rich_text_input",
+                    action_id: "a",
+                    initial_value: richText({ type: "text", text: "🎉 done" }),
+                  },
+                },
+              ],
+            } as never
+          }
+        />
+      </BlockKitProvider>,
+    );
+    const editor = screen.getByRole("textbox");
+    expect(editor.textContent).toBe("🎉 done");
+    fireEvent.input(editor);
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(JSON.stringify(onSubmit.mock.calls)).toContain('"text":"🎉 done"');
+  });
+
+  it("read back as they were typed, and a shortcode as its shortcode", () => {
+    expect(readText(draw(section("a👍🏽b :tada: ✅")))).toBe("a👍🏽b :tada: ✅");
+  });
+});

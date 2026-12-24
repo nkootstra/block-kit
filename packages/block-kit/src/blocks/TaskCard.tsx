@@ -3,6 +3,7 @@ import { Collapse } from "../data/Collapse";
 import { CaretIcon } from "../data/icons";
 import { RichTextMini } from "../data/richTextMini";
 import { DotIcon, isRunning, StatusIcon, StatusText, type TaskStatus } from "../data/statusIcon";
+import { drawTypedEmoji } from "../emoji/EmojiText";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
@@ -39,7 +40,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
         className={`sbk-task-card__pill-title${isRunning(block.status) ? " sbk-task-card__pill-title--running" : ""}`}
         id={titleId}
       >
-        {asString(block.title)}
+        {drawTypedEmoji(asString(block.title) ?? "")}
       </span>
       <StatusText status={block.status} id={statusId} />
       {expandable ? (

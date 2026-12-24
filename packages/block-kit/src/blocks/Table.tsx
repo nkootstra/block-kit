@@ -1,5 +1,6 @@
 import { type CSSProperties, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
+import { drawTypedEmoji } from "../emoji/EmojiText";
 import { RichTextMini } from "../data/richTextMini";
 import { asArray, asObject } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
@@ -24,7 +25,7 @@ function Cell({ cell }: { cell: Json }) {
     return <RichTextMini value={cell} />;
   }
   if (cell && typeof cell === "object" && typeof cell.text === "string") {
-    return <>{cell.text}</>;
+    return <>{drawTypedEmoji(cell.text)}</>;
   }
   return null;
 }

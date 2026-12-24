@@ -1,5 +1,4 @@
 import type { MarkdownBlock } from "@slack/types";
-import { parsePlainTextEmoji } from "../parser";
 import type {
   Blockquote,
   Code,
@@ -19,7 +18,7 @@ import type {
 } from "mdast";
 import { Fragment, type ReactNode, useContext, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
-import { Emoji } from "../emoji";
+import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
 import type { BlockProps } from "../types";
@@ -252,7 +251,7 @@ function renderInline(nodes: PhrasingContent[], depth = 0): ReactNode {
 function renderInlineNode(node: PhrasingContent, depth: number): ReactNode {
   switch (node.type) {
     case "text":
-      return renderTextWithEmoji((node as Text).value);
+      return drawEmoji((node as Text).value, EMOJI_SIZE, renderSoftBreaks);
     case "strong":
       return <b>{renderInline(node.children, depth + 1)}</b>;
     case "emphasis":
@@ -281,17 +280,6 @@ function renderInlineNode(node: PhrasingContent, depth: number): ReactNode {
   }
 }
 
-function renderTextWithEmoji(value: string): ReactNode {
-  const nodes = parsePlainTextEmoji(value);
-  return nodes.map((node, i) =>
-    node.type === "emoji" ? (
-      <Emoji key={i} name={node.name} skinTone={node.skinTone} size={22} />
-    ) : (
-      <Fragment key={i}>{renderSoftBreaks(node.value)}</Fragment>
-    ),
-  );
-}
-
 /** A GFM "lazy continuation" line within a paragraph/blockquote is a literal `\n` in the text
  * node's value; render each as a visual line break rather than letting it collapse to a space. */
 function renderSoftBreaks(value: string): ReactNode {
@@ -299,7 +287,7 @@ function renderSoftBreaks(value: string): ReactNode {
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {line}
+      {drawTypedEmoji(line)}
     </Fragment>
   ));
 }
