@@ -41,6 +41,23 @@ describe("<Tooltip>", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
+  it("takes Escape before a modal around it sees the key", () => {
+    const taken: boolean[] = [];
+    render(
+      <div role="presentation" onKeyDown={(e) => taken.push(e.defaultPrevented)}>
+        <Tooltip label="Copy">
+          <button type="button">copy</button>
+        </Tooltip>
+      </div>,
+    );
+    const button = screen.getByRole("button");
+    fireEvent.mouseEnter(button);
+    act(() => vi.advanceTimersByTime(300));
+    fireEvent.keyDown(button, { key: "Escape" });
+    fireEvent.keyDown(button, { key: "Escape" });
+    expect(taken).toEqual([true, false]);
+  });
+
   it("never shows when the pointer leaves before the delay", () => {
     render(
       <Tooltip label="Copy table">

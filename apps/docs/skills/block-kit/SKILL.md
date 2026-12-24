@@ -90,6 +90,8 @@ async function handleAction(action: BlockAction, { message }: ActionContext) {
 </BlockKitProvider>;
 ```
 
+A modal opened through `views` is a dialog: it takes the focus, keeps Tab inside and closes on Escape
+as its X does. A `<Modal>` you render yourself is a still that does none of this.
 Modal submissions arrive through `onSubmit`. To send interactions to a real Slack app's request URL
 instead, see https://docs.block-kit.dev/guides/connecting-your-app.md: `httpTransport({ url, token? })`
 in the browser, `createInteractionRelay({ requestUrl, signingSecret, token? })` on the server. The
@@ -257,16 +259,16 @@ expect(payload.view.state.values).toMatchObject({
 ## Things that trip people up
 
 - **Server rendering:** the main entry ships `"use client"`, so import components straight into a
-  Next.js Server Component. Always pass `ts` (the message's Slack timestamp) to a server-rendered
-  `<Message>`; without it the component stamps the current time and hydration mismatches.
+  Next.js Server Component. Always pass `ts` (the message's Slack timestamp) and `timeZone` (such as
+  `"Europe/Amsterdam"`) to a server-rendered `<Message>`; without them the component stamps the
+  current time, or shows the server's time zone, and hydration mismatches.
 - **Theme:** `theme="light" | "dark"` on the provider forces a color scheme; otherwise the page's
   `data-theme` or the system preference applies. Colors are `--sbk-*` CSS custom properties,
   including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colors
   (`--sbk-chart-1` to `-12`, and `-lift` for hover) and area chart fills (`--sbk-chart-area-1` to
   `-12`).
-- **Focus after a button press:** a `button` lets go of the focus once it's clicked or pressed
-  with Enter or Space, as in Slack (Tab still moves on from it). A `confirm` dialog takes the
-  focus and gives it back to its button.
+- **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
+  in Slack. A `confirm` dialog takes the focus and gives it back to its button.
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.
@@ -275,7 +277,8 @@ expect(payload.view.state.values).toMatchObject({
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
   a data table's Search filters its rows in the page. A data table's columns share its width by
-  their longest cell (8 to 40 characters' weight, never under 120px), not equally.
+  their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
+  Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. A video's caret looks the same but is decoration: there is no player to expand.
@@ -291,13 +294,11 @@ expect(payload.view.state.values).toMatchObject({
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).
   Hovering a bar, point or slice shows Slack's tooltip, which slides after the pointer and fades in
   and out.
-- **A message's primary and danger buttons and a data table's current page** are outlined in forced
-  colors (high contrast), where the system repaints their fill.
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
-  colors (high contrast), focused controls and the filled buttons of dialogs and modals get an
-  outline the system paints. A desktop message
-  looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
+  colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
+  highlighted rows and pressed formatting buttons get an outline, and a chosen day or time stays
+  marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
 - **Unknown block types** render the block's `fallback` array in their place when it has one.
 
 ## Entry points

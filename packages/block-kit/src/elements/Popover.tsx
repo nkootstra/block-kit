@@ -1,6 +1,7 @@
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
+import { OpenLayersContext } from "../openLayers";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /** Space between the anchor and the popover, as in Slack's menus. */
@@ -14,8 +15,16 @@ export const MENU_GAP = -4;
 export interface PopoverProps {
   /** The element the popover opens from; it's placed below it, or above when there's no room. */
   anchorRef: RefObject<HTMLElement | null>;
-  /** Called on a press outside both the anchor and the popover. */
+  /**
+   * Called on a press outside both the anchor and the popover, and on an Escape in the modal it's in
+   * that nothing else has taken.
+   */
   onDismiss: () => void;
+  /**
+   * Controls outside it, as a selector, whose plain left press only dismisses the popover: it neither
+   * reaches the control nor moves the focus. Any other press outside does both.
+   */
+  absorbs?: string;
   /** Space between the anchor and the popover; Slack's table sort menu sits flush below its header. */
   gap?: number;
   /** Horizontal shift from the anchor's left edge; Slack's select menus start 12px to its left. */
@@ -26,6 +35,30 @@ export interface PopoverProps {
    */
   onPlaced?: () => void;
   children: ReactNode;
+}
+
+/**
+ * Keeps the click that ends the press under way from reaching anything. That click follows the
+ * release at once. A release can go unheard (a dialog of the browser's opens, a script stops it),
+ * so the next press ends this one too, and a click without a press (`detail` 0: the keyboard's or a
+ * script's) is let through.
+ */
+function absorbClick() {
+  const press = new AbortController();
+  const end = () => press.abort();
+  const options = { capture: true, signal: press.signal };
+  window.addEventListener("mousedown", end, options);
+  window.addEventListener("mouseup", () => setTimeout(end), options);
+  window.addEventListener(
+    "click",
+    (e) => {
+      if (e.detail === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      end();
+    },
+    options,
+  );
 }
 
 /**
@@ -42,6 +75,7 @@ export interface PopoverProps {
 export function Popover({
   anchorRef,
   onDismiss,
+  absorbs,
   gap = DEFAULT_GAP,
   offsetX = 0,
   onPlaced,
@@ -52,7 +86,7 @@ export function Popover({
   const [position, setPosition] = useState<{ top: number; left: number; width: number } | null>(
     null,
   );
-  // The latest onDismiss, for the document listener below without re-adding it on every render.
+  // The latest onDismiss, for the listeners below without re-adding them on every render.
   const dismiss = useRef(onDismiss);
   useClientLayoutEffect(() => {
     dismiss.current = onDismiss;
@@ -127,14 +161,39 @@ export function Popover({
   }, [placed]);
 
   useEffect(() => {
+    const outside = (target: Node) =>
+      !anchorRef.current?.contains(target) && !layerRef.current?.contains(target);
     function onDocDown(e: MouseEvent) {
-      const target = e.target as Node;
-      if (anchorRef.current?.contains(target) || layerRef.current?.contains(target)) return;
+      if (outside(e.target as Node)) dismiss.current();
+    }
+    // On the way down, before the control's own handlers and the focus the press would give it.
+    function onAbsorbedDown(e: MouseEvent) {
+      // Only a plain left press ends in a click; others open the context menu, or do nothing here.
+      if (e.button !== 0 || e.ctrlKey) return;
+      const target = e.target as Element;
+      if (!absorbs || !outside(target) || !target.closest?.(absorbs)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      absorbClick();
       dismiss.current();
     }
     document.addEventListener("mousedown", onDocDown);
-    return () => document.removeEventListener("mousedown", onDocDown);
-  }, [anchorRef]);
+    document.addEventListener("mousedown", onAbsorbedDown, true);
+    return () => {
+      document.removeEventListener("mousedown", onDocDown);
+      document.removeEventListener("mousedown", onAbsorbedDown, true);
+    };
+  }, [anchorRef, absorbs]);
+
+  const openLayers = useContext(OpenLayersContext);
+  useEffect(() => {
+    if (!openLayers) return;
+    const close = () => dismiss.current();
+    openLayers.add(close);
+    return () => {
+      openLayers.delete(close);
+    };
+  }, [openLayers]);
 
   if (typeof document === "undefined") return null;
   return createPortal(

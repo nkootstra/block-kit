@@ -202,6 +202,25 @@
   border-color: var(--sbk-on-highlight);
 }
 
+/* Forced-colors mode repaints the fill, so the chosen day takes the system's own colors for what is
+   selected. Its focus outline would take the text's color, which the page around it may share. */
+@media (forced-colors: active) {
+  .sbk-calendar__cell--selected {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .sbk-calendar__cell--selected.sbk-calendar__cell--today::after {
+    border-color: HighlightText;
+  }
+
+  .sbk-calendar__cell--selected:focus-visible,
+  .sbk-calendar__grid--keyboard .sbk-calendar__cell--selected:focus {
+    outline-color: CanvasText;
+  }
+}
+
 /* Slack's `c-date_picker__clear_selection`: a full-width bold footer that turns blue on hover. */
 .sbk-calendar__footer {
   margin: 16px -16px -16px;

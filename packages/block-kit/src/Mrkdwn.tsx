@@ -105,7 +105,8 @@ function renderNode(
     case "broadcast":
       return <span className="sbk-mention--broadcast">{`@${node.range}`}</span>;
     case "date": {
-      const text = formatSlackDate(node.timestamp, node.format, { timeZone });
+      // A date that can't be shown formats as "".
+      const text = formatSlackDate(node.timestamp, node.format, { timeZone }) || node.fallback;
       return node.url ? (
         <Link
           className="sbk-link sbk-link--date"

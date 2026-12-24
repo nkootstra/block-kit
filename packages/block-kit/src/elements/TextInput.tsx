@@ -6,7 +6,13 @@ import { asString } from "../payloadValues";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
-import { useInputLabelId, useInvalidProps, useRequiredProps } from "./inputBlockContext";
+import {
+  useInputFieldId,
+  useInputLabelId,
+  useInvalidProps,
+  useRequiredProps,
+} from "./inputBlockContext";
+import { isComposing } from "./isComposing";
 
 export interface TextInputElement extends Json {
   type: "plain_text_input" | "email_text_input" | "url_text_input" | "number_input";
@@ -149,6 +155,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   function onKeyDown(e: React.KeyboardEvent) {
     if (
       e.key === "Enter" &&
+      !isComposing(e) &&
       !element.multiline &&
       dispatchEnabled &&
       triggers.includes("on_enter_pressed") &&
@@ -163,8 +170,10 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   const placeholder = asString(element.placeholder?.text) ?? DEFAULT_PLACEHOLDER[element.type];
 
   const labelId = useInputLabelId();
+  const fieldId = useInputFieldId();
   const invalidDescribed = invalid["aria-describedby"];
   const commonProps = {
+    id: fieldId,
     className: `sbk-text-input${sizeClass}${remaining !== undefined ? " sbk-text-input--counted" : ""}`,
     value,
     placeholder,

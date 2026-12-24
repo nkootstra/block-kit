@@ -5,7 +5,7 @@ import { useBlockKitConfig } from "../context";
 import { Text } from "../Text";
 import { asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
-import { useRequiredProps } from "./inputBlockContext";
+import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 
 /** Two options are "the same" option when their values match, as Slack compares them. */
@@ -21,6 +21,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
   );
   const actionId = element.action_id ?? "";
   const required = useRequiredProps();
+  const labelId = useInputLabelId();
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
   };
 
   return (
-    <div className="sbk-checkboxes" role="group">
+    <div className="sbk-checkboxes" role="group" aria-labelledby={labelId}>
       {objectsIn<Option>(element.options).map((option, i) => {
         const checked = selected.some((o) => sameOption(o, option));
         return (

@@ -36,6 +36,7 @@ export const OUTSIDE_AXES = [
   "focus in forced-colours mode",
   "hover on touch screens",
   "double-tap zoom",
+  "states in forced colors",
   "field text on touch screens",
   "in an app that indents its text",
   "the edge of a dialog's filled buttons in forced colors",
@@ -227,6 +228,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
   ],
   "input hints": [{ components: ["input"], states: ["default"], facts: ["styles"], themes: BOTH }],
+  "input label": [
+    {
+      components: ["input", "plain_text_input", "static_select", "datepicker", "timepicker"],
+      states: ["default"],
+      facts: ["behaviour"],
+    },
+  ],
   "optional label": [{ components: ["input"], states: ["default"], facts: ["styles"] }],
   "input field metrics": [
     {
@@ -346,6 +354,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["styles", "behaviour"],
     },
   ],
+  "an opened modal's keys": [
+    {
+      components: ["modal-frame"],
+      states: ["open", "focus-visible"],
+      facts: ["behaviour"],
+    },
+  ],
   "modal overlay": [
     { components: ["modal-frame"], states: ["default"], facts: ["styles", "motion"] },
   ],
@@ -459,6 +474,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       widths: ["mobile"],
     },
   ],
+  "a pressed button": [{ components: ["button"], states: ["focus-visible"], facts: ["behaviour"] }],
   "carousel arrows": [
     {
       components: ["carousel"],
