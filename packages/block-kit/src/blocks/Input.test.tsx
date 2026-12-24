@@ -320,31 +320,26 @@ describe("<Input> block", () => {
     expect(document.querySelector(".sbk-input__hint")?.textContent).toBe("Pick one of these.");
   });
 
-  // Inferred: no recording has a hint with another end mark.
-  it.each(["Really?", "Done!", "Wait…", "終わり。", "Pick one:", "(See the docs.)", 'Say "hi!"'])(
-    "adds no period to the hint %s",
-    (text) => {
-      render(
-        <BlockKitProvider>
-          <Input block={block({ hint: { type: "plain_text", text } })} blockId="b1" index={0} />
-        </BlockKitProvider>,
-      );
-      expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(text);
-    },
-  );
-
-  it.each(["Ship it :tada:", "Ask :wave::skin-tone-4:"])(
-    "adds a period to the hint %s, whose last colon closes a shortcode",
-    (text) => {
-      const hint = { type: "plain_text", text, emoji: false };
-      render(
-        <BlockKitProvider>
-          <Input block={block({ hint })} blockId="b1" index={0} />
-        </BlockKitProvider>,
-      );
-      expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(`${text}.`);
-    },
-  );
+  // extra/modal/hint-endings
+  it.each([
+    ["Really?", "Really?"],
+    ["Done!", "Done!"],
+    ["Wait...", "Wait..."],
+    ["終わり。", "終わり。"],
+    ["Wait…", "Wait…."],
+    ["Pick one:", "Pick one:."],
+    ["(like this)", "(like this)."],
+    ["Ship it 🎉", "Ship it 🎉."],
+    ["Ship it :tada:", "Ship it :tada:."],
+  ])("shows the hint %s as %s", (text, shown) => {
+    const hint = { type: "plain_text", text, emoji: false };
+    render(
+      <BlockKitProvider>
+        <Input block={block({ hint })} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(shown);
+  });
 
   it("keeps a hint that already ends in a period as it is", () => {
     render(

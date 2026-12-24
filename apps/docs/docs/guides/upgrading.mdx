@@ -195,9 +195,8 @@ Slack. A test that finds a group by role alone may now find the container too; l
 
 ### A hint ends in a period
 
-An input's `hint` that has no end mark now gets a period, as in Slack. Before, that happened only
-beside the "Press 'enter' to submit" hint. A hint that ends in another mark, such as `?`, `!` or `。`,
-stays as it is; no recording of Slack shows one yet. A test that looks for the exact text of a hint needs the
+An input's `hint` now gets a period, as in Slack, unless it ends in `.`, `?`, `!` or `。`. Before, that
+happened only beside the "Press 'enter' to submit" hint. A test that looks for the exact text of a hint needs the
 period.
 
 ### An option's description is beside its label

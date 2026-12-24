@@ -15,19 +15,15 @@ import { asArray, asObject, asString, own } from "../payloadValues";
 import { Text } from "../Text";
 import type { BlockProps, Json } from "../types";
 
-/** The end marks of any script, with a closing quote or bracket after them. */
-const ENDS = /[\p{Terminal_Punctuation}…]["'”’»」』)\]]*$/u;
-/** A shortcode at the end, whose colon is no end mark. */
-const SHORTCODE_LAST = /:[^\s:]+:$/;
-
 /**
- * Slack ends a hint with a period, which is part of its text (extra/modal/typed-emoji). That it adds
- * none after another end mark, such as "?" or "。", is inferred.
+ * Slack ends a hint with a period, which is part of its text, unless its last character is one of
+ * these. "…", ":", ")" and an emoji do get one (extra/modal/hint-endings).
  */
+const ENDED = /[.?!。]$/;
+
 function withPeriod(hint: PlainTextElement): PlainTextElement {
   const text = asString(hint.text)?.trimEnd();
-  const ended = text && ENDS.test(text) && !SHORTCODE_LAST.test(text);
-  return !text || ended ? hint : { ...hint, text: `${text}.` };
+  return !text || ENDED.test(text) ? hint : { ...hint, text: `${text}.` };
 }
 
 /** Slack's Builder preview adds a "Press 'enter' to submit" hint below a single-line plain text
