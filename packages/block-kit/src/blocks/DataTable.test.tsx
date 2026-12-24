@@ -232,7 +232,61 @@ describe("<DataTable> pagination", () => {
     expect(screen.queryByLabelText("Pagination")).toBeNull();
   });
 
-  it("shows exactly PAGE_SIZE (5) rows per page and paginates the rest", () => {
+  it("shows page_size rows per page, with the pager and the spacer to match", () => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size: 3 })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container).map((r) => r[0])).toEqual(["Row 1", "Row 2", "Row 3"]);
+    expect(
+      Array.from(container.querySelectorAll(".sbk-data-table__page-btn"), (b) => b.textContent),
+    ).toEqual(["1", "2", "3"]);
+    fireEvent.click(screen.getByLabelText("3"));
+    expect(bodyRowsText(container).map((r) => r[0])).toEqual(["Row 7"]);
+    // One of three rows on the last page: two 48px rows' worth of space.
+    expect(container.querySelector<HTMLElement>(".sbk-data-table__spacer")?.style.height).toBe(
+      "96px",
+    );
+  });
+
+  it("shows every row without a pager when they fit in page_size", () => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size: 7 })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(7);
+    expect(screen.queryByLabelText("Pagination")).toBeNull();
+  });
+
+  it.each([1, 100])("takes a page_size of %i, the ends of Slack's range", (page_size) => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(Math.min(page_size, 7));
+  });
+
+  it.each([0, -1, 101, 2.5, "3", null])("shows 5 rows for a page_size of %j", (page_size) => {
+    const { container } = render(
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(bodyRowsText(container)).toHaveLength(5);
+  });
+
+  it("shows 5 rows per page without a page_size and paginates the rest", () => {
     const { container } = render(
       <DataTable block={asDataTableBlock(paginatedBlock)} blockId="b1" index={0} />,
     );
@@ -753,6 +807,64 @@ describe("<DataTable> column widths", () => {
     expect(columnTemplates([[rawText("Note")], [rawText("x".repeat(319))]])[0]).toBe(
       "minmax(120px, 40fr)",
     );
+  });
+
+  // extra/fidelity/data-table/typed-emoji-selector
+  it("counts an emoji followed by U+FE0F as one character", () => {
+    const text = "Rich \u00a9 \u2764 \u26a0 then \u00a9\ufe0f \u2764\ufe0f \u26a0\ufe0f \u2705";
+    expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 23fr)");
+  });
+
+  // extra/fidelity/data-table/emoji-column-widths, but for the accent, which is inferred
+  it.each([
+    ["a joined emoji", "\u{1f469}\u200d\u{1f4bb}"],
+    ["a flag", "\u{1f1f3}\u{1f1f1}"],
+    ["a skin tone", "\u{1f44d}\u{1f3fd}"],
+    ["an accent typed as its own character", "e\u0301"],
+  ])("counts %s as one character", (_, character) => {
+    const text = `Ten chars ${character}`;
+    expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 11fr)");
+  });
+
+  it("counts a cell once, however often the table draws, and only up to 40 characters", () => {
+    const segment = Intl.Segmenter.prototype.segment;
+    let texts = 0;
+    let characters = 0;
+    const spy = vi.spyOn(Intl.Segmenter.prototype, "segment").mockImplementation(function (
+      this: Intl.Segmenter,
+      text,
+    ) {
+      texts += 1;
+      const segments = segment.call(this, text);
+      const counted = function* () {
+        for (const character of segments) {
+          characters += 1;
+          yield character;
+        }
+      };
+      return { [Symbol.iterator]: counted } as unknown as Intl.Segments;
+    });
+    try {
+      const rows = [[rawText("Text")], [rawText("\u2705".repeat(500))], [rawText("\u2705 a")]];
+      const { container } = render(
+        <DataTable block={asDataTableBlock({ type: "data_table", rows })} blockId="b1" index={0} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "a" } });
+      expect(container.querySelector<HTMLElement>('[role="row"]')?.style.gridTemplateColumns).toBe(
+        "minmax(120px, 40fr)",
+      );
+      expect(texts).toBeLessThanOrEqual(2);
+      expect(characters).toBeLessThanOrEqual(43);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // extra/fidelity/data-table/typed-emoji
+  it("counts a header that is longer than its cells", () => {
+    const rows = [[rawText("Service \u{1f680}")], [rawText("Billing")]];
+    expect(columnTemplates(rows)[0]).toBe("minmax(120px, 9fr)");
   });
 
   it("counts a rich text cell by the text it shows, not its markup", () => {
