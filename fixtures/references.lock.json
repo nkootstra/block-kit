@@ -9519,6 +9519,26 @@
     "reference": "8fcffc8ad9343b27a1eeb1c7d96ae5abe7e10464f7584d2f6b8442b83ab35cea",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/text-object/bare-emoji": {
+    "payload": "cff6babd6c5778f27690f3ec1d927e0772727f32d8bf10cbd428e57abe8cc126",
+    "reference": "ec8f564b351841f5e969cc5a5fd766360369248fc1e5761e4113deed8b4a521e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/bare-emoji@dark": {
+    "payload": "cff6babd6c5778f27690f3ec1d927e0772727f32d8bf10cbd428e57abe8cc126",
+    "reference": "d0c89a11092eeea51c6598f319a3bbe30072a1fd398c36fe4fb3852d0ccae373",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/bare-emoji@mobile": {
+    "payload": "cff6babd6c5778f27690f3ec1d927e0772727f32d8bf10cbd428e57abe8cc126",
+    "reference": "fb99c277fcedcea3478557e2aa535d766275fbac5c8ed5ddce157d0173dc2605",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/bare-emoji@mobile+dark": {
+    "payload": "cff6babd6c5778f27690f3ec1d927e0772727f32d8bf10cbd428e57abe8cc126",
+    "reference": "5689fd4d86f857259f4889f5e46d8a14f845a3dd11c3727313039644830db380",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/text-object/common-app-text": {
     "payload": "82d40eaaa8ad15870001f07b6e75bded09248026a484043835109d19704093bc",
     "reference": "1153fe62c2d339ff233419e43795495a5ff5cca4967c135ebf33658a11ab69b4",
