@@ -15,7 +15,7 @@
   border-radius: 8px;
 }
 
-/* No icon in the payload or for the view: Slack shows a default icon, an image we can't use. */
+/* No icon in the payload or for the view, or one that fails to load: Slack shows a default icon, an image we can't use. */
 .sbk-auth-provider__icon:empty {
   background: var(--sbk-badge-bg);
 }
@@ -42,12 +42,16 @@
   line-height: 22.5px;
 }
 
+/* Slack cuts the name off after one line and the description after two. */
 .sbk-auth-provider__name,
 .sbk-auth-provider__description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: break-spaces;
+  word-break: break-all;
 }
 
 .sbk-auth-provider__name {
@@ -71,6 +75,8 @@
 }
 
 .sbk-auth-provider__description {
+  -webkit-line-clamp: 2;
+  word-break: break-word;
   color: var(--sbk-content-ter);
 }
 

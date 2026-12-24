@@ -52,7 +52,7 @@ Home tab.
     },
     name: {
       type: "PlainTextElement",
-      description: "The provider's name.",
+      description: "The provider's name, cut off after one line.",
       required: true,
     },
     is_connected: {
@@ -62,7 +62,8 @@ Home tab.
     },
     description: {
       type: "PlainTextElement",
-      description: "What connecting is for. Shown only while the account isn't connected.",
+      description:
+        "What connecting is for, cut off after two lines. Shown only while the account isn't connected.",
     },
     icon_url: {
       type: "string",
@@ -71,11 +72,13 @@ Home tab.
     },
     auth_url: {
       type: "string",
-      description: "Opened in a new tab by **Connect**.",
+      description:
+        "Opened in a new tab by **Connect**. Slack only accepts a host your app lists in `features.user_connections.auth_hosts`.",
     },
     disconnect_url: {
       type: "string",
-      description: "Opened in a new tab by **Disconnect**.",
+      description:
+        "Opened in a new tab by **Disconnect**. Its host needs to be listed like that of `auth_url`.",
     },
     connected_identity: {
       type: "PlainTextElement",
@@ -90,7 +93,7 @@ Home tab.
     accessory: {
       type: "OverflowElement",
       description:
-        "An [overflow menu](/elements/overflow) in place of **Disconnect**, once connected.",
+        "An [overflow menu](/elements/overflow) in place of **Disconnect**, once connected. Its `action_id` can't be `auth_provider_connect` or `auth_provider_disconnect`.",
     },
     fallback: {
       type: "Block[]",
@@ -104,8 +107,9 @@ Slack documents that a connected account shows its `connected_identity` and `con
 Kit Builder, which we record Slack from, leaves both out, so this library does too until we have a
 recording of a published Home tab.
 
-A block without an `icon_url`, in a view without an `icon`, shows an empty gray square. Slack shows a
-default icon there.
+A block without an `icon_url`, in a view without an `icon`, shows an empty gray square, and so does an
+icon that fails to load. Slack shows a default icon there. On a phone's width the block keeps this
+layout; we have no recording of Slack's.
 :::
 
 ## Interactivity

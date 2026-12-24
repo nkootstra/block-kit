@@ -147,6 +147,30 @@ describe("<AuthProvider>", () => {
     expect(container.querySelector("img")).toBeNull();
   });
 
+  it("shows the empty slot for an icon that fails to load", () => {
+    const { container } = renderBlock({ icon_url: "https://example.com/gone.png" });
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector(".sbk-auth-provider__icon")?.childNodes.length).toBe(0);
+  });
+
+  it("tries an icon again when its URL changes", () => {
+    const block = (icon_url: string) => (
+      <AuthProvider block={{ ...tracker, icon_url } as never} blockId="b1" index={0} />
+    );
+    const { container, rerender } = render(block("https://example.com/gone.png"));
+    fireEvent.error(container.querySelector("img")!);
+    rerender(block("https://example.com/new.png"));
+    expect(container.querySelector("img")?.src).toBe("https://example.com/new.png");
+  });
+
+  it.each([[{}], [text("")]])("has no description for %j", (description) => {
+    renderBlock({ description });
+    const group = screen.getByRole("group");
+    expect(group.hasAttribute("aria-describedby")).toBe(false);
+    expect(group.textContent).toBe("Example TrackerConnect");
+  });
+
   it("counts a missing or unknown is_connected as not connected", () => {
     renderBlock({ is_connected: "yes" });
     expect(screen.getByRole("button").textContent).toBe("Connect");

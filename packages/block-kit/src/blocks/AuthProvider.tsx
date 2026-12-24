@@ -1,5 +1,5 @@
 import type { Button } from "@slack/types";
-import { useContext, useId } from "react";
+import { useContext, useId, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { Overflow } from "../elements/Overflow";
 import { PlugIcon } from "../icons";
@@ -21,9 +21,11 @@ export function AuthProvider({ block, blockId }: BlockProps) {
   const viewIcon = useContext(ViewIconContext);
   const id = useId();
   const name = asString(asObject(json.name)?.text) ?? "";
-  const description = asObject<Json>(json.description);
+  const describes = asObject<Json>(json.description);
+  const description = asString(describes?.text) ? describes : undefined;
   const isConnected = json.is_connected === true;
   const icon = imageUrl(asString(json.icon_url)) ?? imageUrl(viewIcon);
+  const [failedIcon, setFailedIcon] = useState<string>();
 
   const element = authProviderElement(json);
   const press = (button: Button) => {
@@ -44,7 +46,11 @@ export function AuthProvider({ block, blockId }: BlockProps) {
         ? { "aria-labelledby": `${id} ${id}-status` }
         : description && { "aria-describedby": `${id}-description` })}
     >
-      <div className="sbk-auth-provider__icon">{icon && <img src={icon} alt="" />}</div>
+      <div className="sbk-auth-provider__icon">
+        {icon && icon !== failedIcon && (
+          <img src={icon} alt="" onError={() => setFailedIcon(icon)} />
+        )}
+      </div>
       <div className="sbk-auth-provider__text">
         <div className="sbk-auth-provider__title">
           <span className="sbk-auth-provider__name">
