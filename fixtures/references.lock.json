@@ -7099,6 +7099,26 @@
     "reference": "f9494671cab80d20403404e8d30b9d6767d4da8cf3e5e4dfd996e9d4aa422ace",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/font/ukrainian": {
+    "payload": "036168680792530e77202e081a182a646c468d3aee49284b250ced41bb78b7dc",
+    "reference": "2187c53d97389598db90bd2f30d534a1e6ad8c1b7d5540da7c434f122606d216",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/ukrainian@dark": {
+    "payload": "036168680792530e77202e081a182a646c468d3aee49284b250ced41bb78b7dc",
+    "reference": "4463f853d6223c39184e6898f6678725722ae3c601d01e489feef9671ce5182e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/ukrainian@mobile": {
+    "payload": "036168680792530e77202e081a182a646c468d3aee49284b250ced41bb78b7dc",
+    "reference": "820dd28781ebbb9ab72a7c396b3433313bd6bcfac22bc60e068fa6e9df0e9fca",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/ukrainian@mobile+dark": {
+    "payload": "036168680792530e77202e081a182a646c468d3aee49284b250ced41bb78b7dc",
+    "reference": "d0ee7c73aa677d041aa70210f8aad8a748e49738351ae74e83ee6bf941bd303f",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/font/vietnamese": {
     "payload": "5a9a6ea9028d02841764ed18b29b96f460807ca3fd0dcdde58a10ca5e45f0fae",
     "reference": "644d917d750f8c2d0095e4b6685891a73384ef100a083edaf2a381f7b35c28fc",
