@@ -1409,19 +1409,21 @@ async ({
       .getAnimations()
       // One that follows the scroll position has no time to hold it at, and stands still by itself.
       .filter((a) => a.timeline === doc.timeline && a.effect?.getTiming().iterations === Infinity)
-      .map((a) => ({ a, time: a.currentTime, running: a.playState === "running" }));
+      .map((a) => ({ a, time: a.currentTime, rate: a.playbackRate }));
     for (const { a } of loops) {
       const { delay, duration } = a.effect.getTiming();
       let time = delay + duration / 4;
       // Below zero it hasn't started. Two cycles on, one that alternates runs the same way.
       while (time < 0) time += duration * 2;
-      a.pause();
+      // Not with pause(): once a script has called pause() or play() on a CSS animation, the page's
+      // own animation-play-state no longer reaches it.
+      a.playbackRate = 0;
       a.currentTime = time;
     }
     return () => {
-      for (const { a, time, running } of loops) {
+      for (const { a, time, rate } of loops) {
+        a.playbackRate = rate;
         a.currentTime = time;
-        if (running) a.play();
       }
     };
   };
