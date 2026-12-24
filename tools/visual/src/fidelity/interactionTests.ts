@@ -86,6 +86,10 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: DIRECTORY, states: ["open"], facts: ["styles"], themes: BOTH },
     { components: DIRECTORY, states: ["many-items"], facts: ["behaviour"] },
   ],
+  "a long label on a dialog's buttons": [
+    { components: ["confirm"], states: ["open"], facts: ["styles"] },
+    { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
+  ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "redrawn icon drawings": [
     {
