@@ -85,11 +85,12 @@ describe("a table Slack scrolled to its end, with font hinting on", () => {
     expect(await differences(table(8, 9))).toContain("x|Total|0");
   });
 
-  it("replays any other offset as recorded", async () => {
-    const [scroller] = recorded(20);
-    await drawReference([scroller!]);
-    expect(await left()).toBe(scroller!.scrollLeft);
-  });
+  for (const short of [1, 2, 20])
+    it(`replays an offset ${short}px short of the end as recorded`, async () => {
+      const [scroller] = recorded(short);
+      await drawReference([scroller!]);
+      expect(await left()).toBe(scroller!.scrollLeft);
+    });
 });
 
 describe("a table Slack scrolled to its end, without font hinting", () => {

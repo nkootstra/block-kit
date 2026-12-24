@@ -35,9 +35,10 @@
  *
  * --hinting leaves Chromium's full font hinting on (launch.ts), and reads and writes the
  * `<platform>-hinted` baselines instead. Text a reference draws on one line without hinting stays on
- * one line, a rotated title turns around its own middle (hintedLines.ts), and a box that is only as
- * wide as its text follows it (hintedSizes.ts). CI
- * runs it on a sample and only reports changes.
+ * one line, a rotated title turns around its own middle (hintedLines.ts), a box that is only as wide
+ * as its text follows it (hintedSizes.ts), and the boxes around text that takes another number of
+ * lines are as tall as that makes them (hintedHeights.ts). CI runs it on a sample and only reports
+ * changes.
  *
  * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
  * decides), and --shard then slices that sample.
@@ -99,6 +100,7 @@ import { compareOptions } from "./compareOptions";
 import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
+import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { launchOptions } from "./launch";
@@ -403,7 +405,7 @@ interface Worker {
   /**
    * With hinting on, each reference is also laid out without it, to see which of its text Slack drew
    * on one line, which rotated titles fill their box (hintedLines.ts) and which boxes are only as
-   * wide as their text (hintedSizes.ts).
+   * wide as their text (hintedSizes.ts) or as tall as what they hold (hintedHeights.ts).
    */
   plainPage?: Page;
 }
@@ -602,6 +604,7 @@ async function compareOne(
     await fitTitles(page, plainPage);
     sizes = await plainPage.evaluate(contentSizes);
     await releaseSizes(page, sizes);
+    await fitHeights(page, plainPage);
     if (popovers && !dialog)
       tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes, meta.room] as const);
   }
@@ -631,6 +634,7 @@ async function compareOne(
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
       await releaseSizes(refPage, [...sizes, ...(tooltip?.sizes ?? [])]);
+      await fitHeights(refPage, plainPage);
     }
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
