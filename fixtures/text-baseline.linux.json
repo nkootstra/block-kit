@@ -1410,6 +1410,10 @@
   "extra/fidelity/external-select/long-content@mobile+dark": [],
   "extra/fidelity/external-select/long-content@open": [],
   "extra/fidelity/external-select/long-content@open+dark": [],
+  "extra/fidelity/font/symbols": [],
+  "extra/fidelity/font/symbols@dark": [],
+  "extra/fidelity/font/symbols@mobile": [],
+  "extra/fidelity/font/symbols@mobile+dark": [],
   "extra/fidelity/header/long-content": [],
   "extra/fidelity/header/long-content@dark": [],
   "extra/fidelity/header/long-content@mobile": [],
@@ -1870,22 +1874,14 @@
   "extra/fidelity/task-card/typed-emoji@details+dark": [],
   "extra/fidelity/task-card/typed-emoji@mobile": [],
   "extra/fidelity/task-card/typed-emoji@mobile+dark": [],
-  "extra/fidelity/text-object/bare-emoji": [
-    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
-  ],
+  "extra/fidelity/text-object/bare-emoji": [],
   "extra/fidelity/text-object/bare-emoji-all": [],
   "extra/fidelity/text-object/bare-emoji-all@dark": [],
   "extra/fidelity/text-object/bare-emoji-all@mobile": [],
   "extra/fidelity/text-object/bare-emoji-all@mobile+dark": [],
-  "extra/fidelity/text-object/bare-emoji@dark": [
-    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
-  ],
-  "extra/fidelity/text-object/bare-emoji@mobile": [
-    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎|0"
-  ],
-  "extra/fidelity/text-object/bare-emoji@mobile+dark": [
-    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎|0"
-  ],
+  "extra/fidelity/text-object/bare-emoji@dark": [],
+  "extra/fidelity/text-object/bare-emoji@mobile": [],
+  "extra/fidelity/text-object/bare-emoji@mobile+dark": [],
   "extra/fidelity/text-object/emoji-false": [],
   "extra/fidelity/text-object/emoji-false@dark": [],
   "extra/fidelity/text-object/emoji-false@mobile": [],
@@ -1906,6 +1902,10 @@
   "extra/fidelity/text-object/only-emoji@dark": [],
   "extra/fidelity/text-object/only-emoji@mobile": [],
   "extra/fidelity/text-object/only-emoji@mobile+dark": [],
+  "extra/fidelity/text-object/symbols": [],
+  "extra/fidelity/text-object/symbols@dark": [],
+  "extra/fidelity/text-object/symbols@mobile": [],
+  "extra/fidelity/text-object/symbols@mobile+dark": [],
   "extra/fidelity/text-object/unicode-emoji": [],
   "extra/fidelity/text-object/unicode-emoji@dark": [],
   "extra/fidelity/text-object/unicode-emoji@mobile": [],
@@ -2083,6 +2083,10 @@
   "extra/section/text-and-fields@dark": [],
   "extra/section/text-and-fields@mobile": [],
   "extra/section/text-and-fields@mobile+dark": [],
+  "extra/section/unbroken-text": [],
+  "extra/section/unbroken-text@dark": [],
+  "extra/section/unbroken-text@mobile": [],
+  "extra/section/unbroken-text@mobile+dark": [],
   "interactive/open-modal": [],
   "interactive/open-modal@dark": [],
   "interactive/open-modal@mobile": [],

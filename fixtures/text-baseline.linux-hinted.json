@@ -358,6 +358,7 @@
   "extra/fidelity/external-select/long-content": [],
   "extra/fidelity/external-select/long-content@dark": [],
   "extra/fidelity/external-select/long-content@open": [],
+  "extra/fidelity/font/symbols@mobile": [],
   "extra/fidelity/header/long-content@mobile+dark": [],
   "extra/fidelity/icon-button/mixed@confirm+dark": [],
   "extra/fidelity/icon-button/mixed@mobile+dark": [],
@@ -474,17 +475,15 @@
   "extra/fidelity/table/typed-emoji-selector@mobile+dark": [],
   "extra/fidelity/table/typed-emoji@mobile+dark": [],
   "extra/fidelity/task-card/typed-emoji@details+dark": [],
-  "extra/fidelity/text-object/bare-emoji": [
-    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
-  ],
+  "extra/fidelity/text-object/bare-emoji": [],
   "extra/fidelity/text-object/bare-emoji-all@mobile": [],
-  "extra/fidelity/text-object/bare-emoji@dark": [
-    "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
-  ],
+  "extra/fidelity/text-object/bare-emoji@dark": [],
   "extra/fidelity/text-object/emoji-sequences": [],
   "extra/fidelity/text-object/emoji-sequences@dark": [],
   "extra/fidelity/text-object/mixed@mobile": [],
   "extra/fidelity/text-object/only-emoji@mobile": [],
+  "extra/fidelity/text-object/symbols": [],
+  "extra/fidelity/text-object/symbols@dark": [],
   "extra/fidelity/timepicker/empty": [],
   "extra/fidelity/timepicker/empty@dark": [],
   "extra/fidelity/timepicker/empty@open": [],
@@ -521,6 +520,8 @@
   "extra/rich-text/typed-emoji": [],
   "extra/rich-text/typed-emoji-selector@mobile": [],
   "extra/rich-text/typed-emoji@dark": [],
+  "extra/section/unbroken-text": [],
+  "extra/section/unbroken-text@dark": [],
   "interactive/open-modal": [],
   "interactive/open-modal@dark": [],
   "interactive/open-modal@open": [],

@@ -492,6 +492,22 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    // extra/section/unbroken-text: Slack breaks a header inside a word wider than the block, into
+    // three lines in messages of both widths.
+    for (const width of [512, 400]) {
+      it(`breaks a header inside a word that doesn't fit in a message ${width}px wide`, async () => {
+        const page = await harness.open(await fixture("extra/section/unbroken-text"), {
+          viewport: { width, height: 900 },
+        });
+        const { lines, overflow } = await page.locator(".sbk-header").evaluate((el) => ({
+          lines:
+            el.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(el).lineHeight),
+          overflow: el.scrollWidth - el.clientWidth,
+        }));
+        expect({ lines, overflow }).toEqual({ lines: 3, overflow: 0 });
+      });
+    }
+
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
     // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
     // The last category ("Fri") starts out of view and scrolls into it; the plot inside is laid
@@ -851,10 +867,10 @@ inEachEngine((_engine, harness) => {
           return [box.right - inside.right, inside.left >= box.left].map(String);
         }),
       );
-      // Slack's 12px and 4px, inside a border of 1px.
+      // As from left to right: Slack's 12px, and 4px with a chip's own 4px, inside a border of 1px.
       expect(gaps).toEqual([
         ["13", "true"],
-        ["5", "true"],
+        ["9", "true"],
       ]);
     });
 

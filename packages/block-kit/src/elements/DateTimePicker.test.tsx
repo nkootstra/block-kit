@@ -242,6 +242,16 @@ describe("<DateTimePicker>", () => {
       expect(sent(onAction).selected_date_time).toBe(ts("2026-01-01T11:00:00Z"));
     });
 
+    // As in the timepicker (contexts/timepicker/actions@wheel).
+    it("leaves the time list open on Enter when nothing was typed or highlighted", async () => {
+      const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:37:00Z") });
+      fireEvent.click(timeInput());
+      expect(activeRow()).toBeUndefined();
+      await keyDownAsync(timeInput(), "Enter");
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
     it("opens on the chosen time from the keyboard too", async () => {
       renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
       await keyDownAsync(timeInput(), "ArrowDown");
