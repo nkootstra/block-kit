@@ -1090,7 +1090,7 @@ function DirectoryRow({ entry }: { entry: DirectoryEntry }) {
 
 /**
  * A chosen person or channel as Slack's `c-token` draws it: a person's 26px avatar flush with the
- * chip's left edge, 6px before the name in black (`c-token--member`), or a channel's 18px icon 2px
+ * chip's left edge, 6px before the name in bold (`c-token--member`), or a channel's 18px icon 2px
  * before its name (`c-token_channel`).
  */
 function ChipEntity({ entry }: { entry: DirectoryEntry }) {
