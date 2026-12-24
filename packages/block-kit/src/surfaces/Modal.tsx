@@ -165,32 +165,29 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
           {body}
         </SurfaceBinding>
       </div>
-      {(view.close || view.submit) && (
-        <div className="sbk-modal__footer">
-          {view.close && (
-            <button
-              type="button"
-              className="sbk-modal__button sbk-modal__button--secondary"
-              onClick={back}
-            >
-              <span dir="auto">
-                {drawLabel(asObject<PlainTextElement>(view.close), EMOJI_SIZE)}
-              </span>
-            </button>
-          )}
-          {view.submit && (
-            <button
-              type="button"
-              className="sbk-modal__button sbk-modal__button--primary"
-              onClick={submit}
-            >
-              <span dir="auto">
-                {drawLabel(asObject<PlainTextElement>(view.submit), EMOJI_SIZE)}
-              </span>
-            </button>
-          )}
-        </div>
-      )}
+      <div className="sbk-modal__footer">
+        {/* Slack always offers a way out: "Close" without the text of a `close` (extra/modal/no-buttons). */}
+        <button
+          type="button"
+          className="sbk-modal__button sbk-modal__button--secondary"
+          onClick={back}
+        >
+          <span dir="auto">
+            {textOf(view.close)
+              ? drawLabel(asObject<PlainTextElement>(view.close), EMOJI_SIZE)
+              : "Close"}
+          </span>
+        </button>
+        {view.submit && (
+          <button
+            type="button"
+            className="sbk-modal__button sbk-modal__button--primary"
+            onClick={submit}
+          >
+            <span dir="auto">{drawLabel(asObject<PlainTextElement>(view.submit), EMOJI_SIZE)}</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

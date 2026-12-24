@@ -295,11 +295,12 @@ describe("emoji typed in the other places a payload has text", () => {
       type: "modal",
       title: plain("🚀 :eyes:", off),
       submit: plain("🎉 Ship", off),
+      close: plain("❌ Cancel", off),
       blocks: [],
     };
     const { container: modal } = render(<Modal view={view as never} />);
     expect(sizes(modal)).toEqual([]);
-    expect(modal.textContent).toBe("🚀 :eyes:🎉 Ship");
+    expect(modal.textContent).toBe("🚀 :eyes:❌ Cancel🎉 Ship");
   });
 
   // extra/actions/typed-emoji@menu
