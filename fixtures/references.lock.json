@@ -9799,6 +9799,26 @@
     "reference": "5b5c89c17891e8eec9cc85d6322f28f7448b6c99278fee30005c24e84d7094ce",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/text-object/symbols": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "268bf06eb23622a3949b8a01b3bbfa9c647841a3df2795ba0e08d5613a584361",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/symbols@dark": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "05c91bc1925b60543f251214fa952594d6f94bc5789ff9e1c5d34be0abf16b91",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/symbols@mobile": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "59ae5a20a6e688fb0b49e897b78e5aeeaeb897c045ec346c8c737d2c2ef2eb50",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/symbols@mobile+dark": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "079ae662cd7addb697a608c0ea71cf0e7fb78f2198567cad24d9a8084a85f811",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/text-object/unicode-emoji": {
     "payload": "4dc546652a72be6806ed297802a0a4733a5291e0578b91dfcff47715fb8720c5",
     "reference": "7bd262703de70b118a55ab56ecbbc5b57f28b792da3c0cef00fba7d94961b6d5",
