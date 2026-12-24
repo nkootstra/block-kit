@@ -80,6 +80,12 @@ export function useMenuNavigation({
           onChoose(active);
         }
         break;
+      // An open menu keeps the focus, as Slack's does (extra/fidelity/data-table/many-items@tab-column-1).
+      // Let go, it would stay open where no key reaches it. A select's list closes on Tab instead, in
+      // useCombobox.
+      case "Tab":
+        e.preventDefault();
+        break;
       case "Escape":
         e.preventDefault();
         onClose();

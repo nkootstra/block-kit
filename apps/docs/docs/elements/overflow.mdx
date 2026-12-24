@@ -168,7 +168,7 @@ As in Slack, the action doesn't carry the `url`:
 The menu opens 250px wide, its left edge under the button's, as Slack's does; near the window's
 right edge it shifts left to stay inside the window, as every menu and calendar does. Opening it moves
 focus into the menu: the first ArrowDown highlights the first item, the arrow keys and Home/End move
-the highlight, and Enter picks it. Escape or picking an item closes the menu and returns focus to
+the highlight, and Enter picks it. Tab stays in the open menu. Escape or picking an item closes the menu and returns focus to
 the button; an outside click closes it without moving focus. Like a button, overflow doesn't write
 to `state.values`: it's a one-shot action, not a persisted value.
 
