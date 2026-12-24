@@ -7,10 +7,6 @@
         [
           {
             "type": "raw_text",
-            "text": "שם"
-          },
-          {
-            "type": "raw_text",
             "text": "סכום"
           },
           {
@@ -21,10 +17,6 @@
         [
           {
             "type": "raw_text",
-            "text": "אדה"
-          },
-          {
-            "type": "raw_text",
             "text": "12"
           },
           {
@@ -33,10 +25,6 @@
           }
         ],
         [
-          {
-            "type": "raw_text",
-            "text": "גרייס"
-          },
           {
             "type": "raw_text",
             "text": "34"
