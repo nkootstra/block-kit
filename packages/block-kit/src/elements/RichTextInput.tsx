@@ -56,7 +56,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
   // Drawn once: after that the editor's DOM is the user's, and the same element keeps React from
   // touching it on a re-render.
   const [initialContent] = useState(() =>
-    renderRichTextValue(element.initial_value, { resolvers, timeZone, plainEmoji: true }),
+    renderRichTextValue(element.initial_value, { resolvers, timeZone }),
   );
   const [formatting, setFormatting] = useState(true);
   const [empty, setEmpty] = useState(() => isBlank(element.initial_value));

@@ -6,6 +6,8 @@ export interface TypedEmoji {
   name: string;
   /** 2-6, as in Slack's `skin-tone-N`. */
   skinTone?: number;
+  /** The skin tones of two people as Slack shows them, `:skin-tone-4-6:`, in text after the image. */
+  tones?: string;
   /** The characters as typed. */
   text: string;
 }
@@ -14,7 +16,7 @@ export interface TypedEmoji {
 const MAYBE_EMOJI = /[\ufe0f\u20e3\u200d\p{Regional_Indicator}\p{Extended_Pictographic}]/u;
 
 /**
- * The characters of the emoji set that Slack leaves as text in a text object unless U+FE0F follows.
+ * The characters of the emoji set that Slack leaves as text unless U+FE0F follows.
  * It draws the others, such as ❤ and ↔ (extra/fidelity/text-object/bare-emoji has ten of them).
  */
 const TEXT_MARKS = "©®™";
@@ -29,42 +31,66 @@ const EMOJI = new RegExp(
 );
 
 const TONES = /-(1f3f[b-f])/g;
+/** Two people or hands, each with a skin tone of their own: the first and the last picture. */
+const TWO_TONES = /^[^-]+-(1f3f[b-f])-200d-(?:.*-)?[^-]+-(1f3f[b-f])$/;
+/** Those whose emoji without tones is a character of its own, by their codepoints without tones. */
+const PAIRS: Record<string, string> = {
+  "1f469-200d-1f91d-200d-1f468": "1f46b",
+  "1f468-200d-1f91d-200d-1f468": "1f46c",
+  "1f469-200d-1f91d-200d-1f469": "1f46d",
+  "1f9d1-200d-2764-200d-1f48b-200d-1f9d1": "1f48f",
+  "1f9d1-200d-2764-200d-1f9d1": "1f491",
+  "1faf1-200d-1faf2": "1f91d",
+};
 const withoutSelectors = (unified: string) => unified.replaceAll("-fe0f", "");
 
 /** The standard emoji `text` is, or null when Slack has no single shortcode for it. */
-function typedEmoji(text: string, bare: boolean): TypedEmoji | null {
+function typedEmoji(text: string): TypedEmoji | null {
   const { codes, names, toned } = emojiTable();
   const codepoints = Array.from(text, (char) =>
     (char.codePointAt(0) as number).toString(16).padStart(4, "0"),
   );
   const typed = withoutSelectors(codepoints.join("-"));
+  const pair = TWO_TONES.exec(typed);
+  if (pair) return typedPair(typed, pair, text);
   const modifier = typed.match(TONES)?.[0].slice(1);
   const name = codes.get(typed.replace(TONES, ""));
   if (name === undefined) return null;
   const unified = names.get(name) as string;
-  if (!modifier) {
-    // Unicode has ❤ and © as text until U+FE0F says otherwise.
-    const isText = codepoints.length === 1 && unified.endsWith("-fe0f");
-    return isText && (!bare || TEXT_MARKS.includes(text)) ? null : { name, text };
-  }
-  // Only an emoji in one tone has a shortcode: two people can each have their own.
+  if (!modifier) return TEXT_MARKS.includes(text) ? null : { name, text };
   if (!toned.has(unified)) return null;
-  return { name, skinTone: SKIN_TONE_MODIFIERS.indexOf(modifier) + 2, text };
+  return { name, skinTone: slackTone(modifier), text };
+}
+
+const slackTone = (modifier: string) => SKIN_TONE_MODIFIERS.indexOf(modifier) + 2;
+
+/**
+ * Two people with a skin tone each. Slack has images for them, but this is a quirk of its own: it
+ * draws the pair without tones and shows the tones as text after it
+ * (extra/fidelity/text-object/emoji-sequences).
+ */
+function typedPair(typed: string, [, first, last]: RegExpExecArray, text: string) {
+  const [one, two] = [slackTone(first as string), slackTone(last as string)];
+  const untoned = typed.replace(TONES, "");
+  const whole = PAIRS[untoned];
+  // Such a pair in one tone is that character with one modifier, not two people joined.
+  if (whole ? one === two : !/-(?:1f91d|2764)-/.test(untoned)) return null;
+  const name = emojiTable().codes.get(whole ?? untoned);
+  return name === undefined ? null : { name, tones: `:skin-tone-${one}-${two}:`, text };
 }
 
 /**
- * Splits text at the emoji typed in it as characters, which Slack shows as its own images
- * (extra/fidelity/text-object/unicode-emoji; flags, keycaps and joined emoji aren't in it and follow
- * from the image set). The pieces' texts joined are the text as it was.
- * With `bare`, for the text of a `mrkdwn` or `plain_text` object, that includes characters such as ❤
- * without the U+FE0F that makes them emoji. In rich text Slack leaves those as text.
+ * Splits the text of a `mrkdwn`, `plain_text` or `markdown` object at the emoji typed in it as
+ * characters, which Slack shows as its own images there (extra/fidelity/text-object/unicode-emoji and
+ * emoji-sequences). In rich text and tables it leaves them as characters (extra/rich-text/typed-emoji,
+ * extra/fidelity/table/typed-emoji). The pieces' texts joined are the text as it was.
  */
-export function splitTypedEmoji(text: string, bare = false): Array<string | TypedEmoji> {
+export function splitTypedEmoji(text: string): Array<string | TypedEmoji> {
   if (!MAYBE_EMOJI.test(text)) return text ? [text] : [];
   const pieces: Array<string | TypedEmoji> = [];
   let from = 0;
   for (const match of text.matchAll(EMOJI)) {
-    const emoji = typedEmoji(match[0], bare);
+    const emoji = typedEmoji(match[0]);
     if (!emoji) continue;
     if (match.index > from) pieces.push(text.slice(from, match.index));
     pieces.push(emoji);

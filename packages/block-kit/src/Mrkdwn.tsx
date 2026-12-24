@@ -164,7 +164,7 @@ function renderText(value: string, emojiSize: number): ReactNode {
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {drawTypedEmoji(line, emojiSize, true)}
+      {drawTypedEmoji(line, emojiSize)}
     </Fragment>
   ));
 }

@@ -16,11 +16,13 @@ const typed = (unified: string) =>
   String.fromCodePoint(...unified.split("-").map((code) => Number.parseInt(code, 16)));
 
 /** What the text becomes: its strings, and each emoji as its shortcode. */
-const read = (text: string, bare?: boolean) =>
-  splitTypedEmoji(text, bare).map((piece) =>
+const read = (text: string) =>
+  splitTypedEmoji(text).map((piece) =>
     typeof piece === "string"
       ? piece
-      : [`:${piece.name}:${piece.skinTone ? `:skin-tone-${piece.skinTone}:` : ""}`],
+      : [
+          `:${piece.name}:${piece.skinTone ? `:skin-tone-${piece.skinTone}:` : (piece.tones ?? "")}`,
+        ],
   );
 
 describe("splitTypedEmoji", () => {
@@ -80,14 +82,13 @@ describe("splitTypedEmoji", () => {
 
   it.each([
     ["digits and signs", "#1 * 42"],
-    ["text characters without an emoji selector", "© 2026 Ada™ ❤ ☎ ↔"],
+    ["signs without an emoji selector", "© 2026 Ada™"],
     ["an emoji with the text selector", "✅\ufe0e ⚠\ufe0e"],
     ["a toned emoji with the text selector", "👍🏽\ufe0e"],
     ["a joined emoji with the text selector", "👩‍💻\ufe0e"],
     ["a lone skin tone", "🏽"],
     ["an unpaired regional indicator", "🇳"],
     ["a flag that isn't one", "🇽🇽"],
-    ["a pair in two skin tones, which no shortcode names", "👩🏽‍🤝‍👨🏿"],
     ["a couple in one tone where only two tones exist", "👨🏽‍❤️‍👨"],
     ["a shortcode", ":tada:"],
     ["nothing", ""],
@@ -96,26 +97,20 @@ describe("splitTypedEmoji", () => {
     expect(splitTypedEmoji(text).every((piece) => typeof piece === "string")).toBe(true);
   });
 
-  // extra/fidelity/text-object/bare-emoji: the section's three lines, and its rich text.
-  describe("characters that are text unless U+FE0F follows", () => {
+  // The lines of extra/fidelity/text-object/bare-emoji.
+  describe("characters that Unicode counts as text unless U+FE0F follows", () => {
     const characters = [..."©®™❤⚠☎✔☀ℹ▶↔♻‼"];
-    const drawn = (selector: string, bare: boolean) =>
-      characters.filter((char) => typeof splitTypedEmoji(char + selector, bare)[0] !== "string");
+    const drawn = (selector: string) =>
+      characters.filter((char) => typeof splitTypedEmoji(char + selector)[0] !== "string");
 
-    it("are emoji in a text object, except ©, ® and ™", () => {
-      expect(drawn("", true)).toEqual([..."❤⚠☎✔☀ℹ▶↔♻‼"]);
-    });
-
-    it("are text elsewhere, next to an emoji too", () => {
-      expect(drawn("", false)).toEqual([]);
-      expect(read("© ❤ ✅")).toEqual(["© ❤ ", [":white_check_mark:"]]);
+    it("are emoji, except ©, ® and ™", () => {
+      expect(drawn("")).toEqual([..."❤⚠☎✔☀ℹ▶↔♻‼"]);
+      expect(read("© ❤")).toEqual(["© ", [":heart:"]]);
     });
 
     it("are all emoji with U+FE0F and all text with U+FE0E", () => {
-      for (const bare of [true, false]) {
-        expect(drawn("\ufe0f", bare)).toEqual(characters);
-        expect(drawn("\ufe0e", bare)).toEqual([]);
-      }
+      expect(drawn("\ufe0f")).toEqual(characters);
+      expect(drawn("\ufe0e")).toEqual([]);
     });
 
     it("are every such character of the emoji set, except ©, ® and ™", () => {
@@ -123,16 +118,31 @@ describe("splitTypedEmoji", () => {
         .filter(({ unified }) => /^[^-]+-FE0F$/.test(unified))
         .map(({ unified }) => typed(unified.replace("-FE0F", "")));
       expect(bare.length).toBeGreaterThan(200);
-      expect(bare.filter((char) => typeof splitTypedEmoji(char, true)[0] === "string")).toEqual([
+      expect(bare.filter((char) => typeof splitTypedEmoji(char)[0] === "string")).toEqual([
         "©",
         "®",
         "™",
       ]);
     });
+  });
 
-    it("leave digits, # and * alone", () => {
-      expect(read("#1 * 42", true)).toEqual(["#1 * 42"]);
-    });
+  // extra/fidelity/text-object/emoji-sequences, a quirk of Slack's.
+  it("finds two people with a skin tone each as the pair without tones, then the tones", () => {
+    expect(read("👩🏽‍🤝‍👨🏿")).toEqual([[":man_and_woman_holding_hands::skin-tone-4-6:"]]);
+  });
+
+  it("finds every pair of emoji-datasource in two skin tones that way", () => {
+    const tones = ["1F3FB", "1F3FC", "1F3FD", "1F3FE", "1F3FF"];
+    let checked = 0;
+    for (const { short_names, skin_variations = {} } of source) {
+      for (const [key, { unified }] of Object.entries(skin_variations)) {
+        if (!key.includes("-")) continue;
+        checked++;
+        const [one, two] = key.split("-").map((tone) => tones.indexOf(tone) + 2);
+        expect(read(typed(unified))).toEqual([[`:${short_names[0]}::skin-tone-${one}-${two}:`]]);
+      }
+    }
+    expect(checked).toBe(295);
   });
 
   it("converts © and ™ typed with the emoji selector", () => {

@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
-import { EMOJI_SIZE, isOwnUrl } from "../emoji/EmojiText";
 import { objectsIn } from "../payloadValues";
 import type { Json } from "../types";
 import { markText, type TextMark } from "./textMark";
@@ -13,15 +12,7 @@ import { PrivateUser, UserMention } from "../UserMention";
  * leaf elements with basic styling, and user mentions, drawn as the `rich_text` block draws them.
  * It stays self-contained rather than depending on the full `rich_text` block (owned separately).
  */
-export function RichTextMini({
-  value,
-  mark,
-  emojiSize = EMOJI_SIZE,
-}: {
-  value: Json;
-  mark?: TextMark;
-  emojiSize?: number;
-}) {
+export function RichTextMini({ value, mark }: { value: Json; mark?: TextMark }) {
   if (!value || typeof value !== "object") return null;
   const elements = objectsIn<Json>((value as Json).elements);
   // Each leaf's offset into the text richTextMiniToString reads, so a mark lands on the right leaf.
@@ -35,15 +26,7 @@ export function RichTextMini({
             {leaves.map((el, j) => {
               const from = offset;
               offset += typeof el.text === "string" ? el.text.length : 0;
-              return (
-                <RichTextMiniLeaf
-                  key={j}
-                  element={el}
-                  from={from}
-                  mark={mark}
-                  emojiSize={emojiSize}
-                />
-              );
+              return <RichTextMiniLeaf key={j} element={el} from={from} mark={mark} />;
             })}
           </Fragment>
         );
@@ -56,12 +39,10 @@ function RichTextMiniLeaf({
   element,
   from = 0,
   mark,
-  emojiSize,
 }: {
   element: Json;
   from?: number;
   mark?: TextMark;
-  emojiSize: number;
 }) {
   if (element.type === "user") return <RichTextMiniUser id={String(element.user_id ?? "")} />;
   if (element.type === "link") {
@@ -73,17 +54,14 @@ function RichTextMiniLeaf({
         target="_blank"
         rel="noreferrer noopener"
       >
-        {typeof element.text === "string"
-          ? markText(text, from, mark, isOwnUrl(text, element.url) ? null : emojiSize)
-          : text}
+        {typeof element.text === "string" ? markText(text, from, mark) : text}
       </Link>
     );
   }
   if (element.type !== "text") return null;
   const text = typeof element.text === "string" ? element.text : "";
   const style = (element.style ?? {}) as Json;
-  // Inline code shows characters as they are.
-  let node: ReactNode = markText(text, from, mark, style.code ? null : emojiSize);
+  let node: ReactNode = markText(text, from, mark);
   if (style.code) node = <code className="sbk-rtmini__code">{node}</code>;
   if (style.bold) node = <b>{node}</b>;
   if (style.italic) node = <i>{node}</i>;

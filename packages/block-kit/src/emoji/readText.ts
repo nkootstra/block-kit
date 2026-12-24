@@ -4,9 +4,11 @@
  */
 export function readText(node: Node): string {
   if (node.nodeType === 3) return node.nodeValue ?? "";
-  if (node.nodeType === 1 && (node as Element).classList.contains("sbk-emoji")) {
-    const emoji = node as Element;
-    return emoji.getAttribute("data-text") ?? emoji.querySelector("img")?.alt ?? "";
+  if (node.nodeType === 1) {
+    const element = node as Element;
+    const typed = element.getAttribute("data-text");
+    if (typed !== null) return typed;
+    if (element.classList.contains("sbk-emoji")) return element.querySelector("img")?.alt ?? "";
   }
   return Array.from(node.childNodes, readText).join("");
 }

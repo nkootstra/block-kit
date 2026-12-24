@@ -117,7 +117,7 @@ export function textOf(node: Node, { named = false } = {}): string {
     if (named && element.getAttribute("aria-hidden") === "true") return;
     if (element.namespaceURI === "http://www.w3.org/2000/svg") return;
     // An emoji is an image: read the character it was typed as, or its shortcode.
-    if (element.classList.contains("sbk-emoji")) {
+    if (element.dataset.text !== undefined || element.classList.contains("sbk-emoji")) {
       parts.push(element.dataset.text ?? element.querySelector("img")?.alt ?? "");
       return;
     }

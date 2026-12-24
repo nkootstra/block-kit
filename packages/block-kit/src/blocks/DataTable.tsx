@@ -2,7 +2,6 @@ import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 
 import { DataTableCell, dataTableCellText, dataTableSortValue } from "../data/dataTableCells";
 import { copyText, downloadText, MenuAction, toCsv, toTsv } from "../data/HoverActions";
 import { ExpandIcon, KebabIcon, PageCaretIcon, SearchIcon, SearchSmallIcon } from "../data/icons";
-import { SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { CopyIcon, DownloadIcon } from "../icons";
 import { asString, own } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
@@ -286,7 +285,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
                 <DataTableColumnHeader
                   key={i}
                   columnIndex={i}
-                  label={<DataTableCell cell={cell} emojiSize={SMALL_EMOJI_SIZE} />}
+                  label={<DataTableCell cell={cell} />}
                   sorted={sort?.column === i ? sort.direction : null}
                   onSort={(direction) => sortColumn(i, direction)}
                 />

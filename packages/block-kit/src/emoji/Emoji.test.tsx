@@ -27,6 +27,8 @@ describe("<Emoji>", () => {
   // extra/fidelity/text-object/unicode-emoji, extra/context/mixed, extra/rich-text/mentions-and-styles
   it.each([
     ["white_check_mark", undefined, "white check mark emoji"],
+    ["flag-nl", undefined, "flag nl emoji"],
+    ["-1", undefined, "-1 emoji"],
     ["+1", 2, "+1 emoji with light skin tone"],
     ["wave", 3, "wave emoji with medium-light skin tone"],
     ["+1", 4, "+1 emoji with medium skin tone"],

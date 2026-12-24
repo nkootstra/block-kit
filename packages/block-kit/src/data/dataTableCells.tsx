@@ -1,4 +1,3 @@
-import { EMOJI_SIZE, isOwnUrl } from "../emoji/EmojiText";
 import type { Json } from "../types";
 import { RichTextMini, richTextMiniToString } from "./richTextMini";
 import { Link } from "../Link";
@@ -8,21 +7,12 @@ import { markText, type TextMark } from "./textMark";
  * Renders a `data_table` cell: `raw_text`, `raw_number`, `url`, or `rich_text`, with `mark` (a
  * filter's match) highlighted.
  */
-export function DataTableCell({
-  cell,
-  mark,
-  emojiSize = EMOJI_SIZE,
-}: {
-  cell: Json;
-  mark?: TextMark;
-  emojiSize?: number;
-}) {
+export function DataTableCell({ cell, mark }: { cell: Json; mark?: TextMark }) {
   if (!cell || typeof cell !== "object") return null;
   switch (cell.type) {
     case "rich_text":
-      return <RichTextMini value={cell} mark={mark} emojiSize={emojiSize} />;
-    case "url": {
-      const label = typeof cell.text === "string" ? cell.text : String(cell.url ?? "");
+      return <RichTextMini value={cell} mark={mark} />;
+    case "url":
       return (
         <Link
           className="sbk-rtmini__link sbk-data-table__url-link"
@@ -30,23 +20,17 @@ export function DataTableCell({
           target="_blank"
           rel="noreferrer noopener"
         >
-          {markText(label, 0, mark, isOwnUrl(label, cell.url) ? null : emojiSize)}
+          {markText(typeof cell.text === "string" ? cell.text : String(cell.url ?? ""), 0, mark)}
         </Link>
       );
-    }
     case "raw_number":
       return (
         <>
-          {markText(
-            typeof cell.text === "string" ? cell.text : String(cell.value ?? ""),
-            0,
-            mark,
-            emojiSize,
-          )}
+          {markText(typeof cell.text === "string" ? cell.text : String(cell.value ?? ""), 0, mark)}
         </>
       );
     default:
-      return <>{markText(typeof cell.text === "string" ? cell.text : "", 0, mark, emojiSize)}</>;
+      return <>{markText(typeof cell.text === "string" ? cell.text : "", 0, mark)}</>;
   }
 }
 

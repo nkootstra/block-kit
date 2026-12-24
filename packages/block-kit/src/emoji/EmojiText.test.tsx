@@ -62,59 +62,36 @@ describe("emoji typed as characters", () => {
     expect(emoji(draw(richText({ type: "text", text })))).toEqual([]);
   });
 
+  // extra/fidelity/text-object/emoji-in-code and extra/fidelity/markdown/typed-emoji
   it.each([
-    ["a bold word", section("*🎉 done*")],
+    ["bold text", section("*🎉 done*")],
+    ["italic text", section("_🎉 done_")],
+    ["struck text", section("~🎉 done~")],
     ["a link's label", section("<https://example.com|🎉 done>")],
     ["a quote", section("> 🎉 done")],
-    ["a markdown block", { type: "markdown", text: "# 🎉 done" }],
-    ["a markdown table", { type: "markdown", text: "| a |\n| - |\n| 🎉 done |" }],
-    ["rich text", richText({ type: "text", text: "🎉 done", style: { bold: true } })],
-    ["a markdown link's label", { type: "markdown", text: "[🎉 done](https://example.com)" }],
-    ["a rich text link", richText({ type: "link", url: "https://example.com", text: "🎉 done" })],
-    ["a table cell", { type: "table", rows: [[{ type: "raw_text", text: "🎉 done" }]] }],
-    ["a rich table cell", { type: "table", rows: [[richText({ type: "text", text: "🎉 done" })]] }],
-    ["a plan's title", { type: "plan", title: "🎉 done", tasks: [] }],
-    ["a task's title", { type: "task_card", task_id: "t", title: "🎉 done", status: "complete" }],
+    ["a markdown heading", { type: "markdown", text: "# 🎉 done" }],
+    ["a markdown paragraph", { type: "markdown", text: "🎉 done" }],
+    ["bold markdown", { type: "markdown", text: "**🎉 done**" }],
+    ["a markdown list", { type: "markdown", text: "- 🎉 done" }],
+    ["a markdown quote", { type: "markdown", text: "> 🎉 done" }],
   ])("are images in %s", (_, block) => {
     expect(emoji(draw(block))).toEqual([":tada:"]);
   });
 
-  it("are 16px in the 13px text of a task and a data table's header", () => {
-    const container = draw(
-      {
-        type: "task_card",
-        task_id: "t",
-        title: "🎉 done",
-        status: "complete",
-        details: richText({ type: "text", text: "🎉 done" }),
-      },
-      { type: "data_table", caption: "Builds", rows: [[{ type: "raw_text", text: "🎉 done" }]] },
-    );
-    fireEvent.click(container.querySelector(".sbk-task-card__pill")!);
-    expect(
-      Array.from(container.querySelectorAll<HTMLElement>(".sbk-emoji"), (el) => el.style.width),
-    ).toEqual(["16px", "16px", "16px"]);
+  // extra/fidelity/text-object/emoji-sequences
+  it("show two people's skin tones as text after the image, and read back as typed", () => {
+    const container = draw(section("👩🏽‍🤝‍👨🏿 pair"));
+    expect(emoji(container)).toEqual([":man_and_woman_holding_hands:"]);
+    expect(container.textContent).toBe(":skin-tone-4-6: pair");
+    expect(readText(container)).toBe("👩🏽‍🤝‍👨🏿 pair");
   });
 
   // A URL shown as it is, not as a label someone wrote for it.
   it.each([
     ["a bare URL", section(URL_WITH_EMOJI)],
     ["a URL in angle brackets", section(`<${URL_WITH_EMOJI}>`)],
-    ["a rich text link", richText({ type: "link", url: URL_WITH_EMOJI })],
     ["a markdown URL", { type: "markdown", text: URL_WITH_EMOJI }],
     ["a markdown URL in angle brackets", { type: "markdown", text: `<${URL_WITH_EMOJI}>` }],
-    [
-      "a table's rich text link",
-      { type: "table", rows: [[richText({ type: "link", url: URL_WITH_EMOJI })]] },
-    ],
-    [
-      "a data table's URL",
-      {
-        type: "data_table",
-        caption: "Links",
-        rows: [[{ type: "raw_text", text: "Link" }], [{ type: "url", url: URL_WITH_EMOJI }]],
-      },
-    ],
   ])("stay characters in %s without a label", (_, block) => {
     const container = draw(block);
     expect(emoji(container)).toEqual([]);
@@ -134,16 +111,30 @@ describe("emoji typed as characters", () => {
     }
   });
 
-  it("are images in the label of a data table's URL", () => {
-    const container = draw({
-      type: "data_table",
-      caption: "Links",
-      rows: [
-        [{ type: "raw_text", text: "Link" }],
-        [{ type: "url", url: URL_WITH_EMOJI, text: "🎉 done" }],
-      ],
-    });
-    expect(emoji(container)).toEqual([":tada:"]);
+  // extra/rich-text/typed-emoji, extra/rich-text/only-typed-emoji, extra/fidelity/table/typed-emoji,
+  // extra/fidelity/data-table/typed-emoji and extra/fidelity/markdown/typed-emoji
+  it.each([
+    ["rich text", richText({ type: "text", text: "🎉 done" })],
+    ["bold rich text", richText({ type: "text", text: "🎉 done", style: { bold: true } })],
+    ["a rich text link", richText({ type: "link", url: "https://example.com", text: "🎉 done" })],
+    ["a table cell", { type: "table", rows: [[{ type: "raw_text", text: "🎉 done" }]] }],
+    ["a rich table cell", { type: "table", rows: [[richText({ type: "text", text: "🎉 done" })]] }],
+    [
+      "a data table",
+      {
+        type: "data_table",
+        caption: "Builds",
+        rows: [[{ type: "raw_text", text: "Build" }], [{ type: "raw_text", text: "🎉 done" }]],
+      },
+    ],
+    ["a markdown link", { type: "markdown", text: "[🎉 done](https://example.com)" }],
+    ["a markdown table", { type: "markdown", text: "| a |\n| - |\n| 🎉 done |" }],
+    ["a plan's title", { type: "plan", title: "🎉 done", tasks: [] }],
+    ["a task's title", { type: "task_card", task_id: "t", title: "🎉 done", status: "complete" }],
+  ])("stay characters in %s", (_, block) => {
+    const container = draw(block);
+    expect(emoji(container)).toEqual([]);
+    expect(container.textContent).toContain("🎉 done");
   });
 
   it.each([
@@ -161,13 +152,6 @@ describe("emoji typed as characters", () => {
     ["a markdown code block", { type: "markdown", text: "```\n🎉 done\n```" }],
     ["markdown code", { type: "markdown", text: "`🎉 done`" }],
     ["rich text code", richText({ type: "text", text: "🎉 done", style: { code: true } })],
-    [
-      "a table cell's code",
-      {
-        type: "table",
-        rows: [[richText({ type: "text", text: "🎉 done", style: { code: true } })]],
-      },
-    ],
     [
       "plain text with emoji off",
       { type: "section", text: { type: "plain_text", text: "🎉 done", emoji: false } },

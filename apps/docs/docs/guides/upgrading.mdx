@@ -134,9 +134,9 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 
 ### Emoji typed as characters are images
 
-An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`.
-In `mrkdwn` and `plain_text` that includes symbols such as ❤, ⚠, ✔ and ↔; to keep one as text, type
-U+FE0E after it.
+An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`, in
+`mrkdwn` and `plain_text` objects and `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
+keep one as text, type U+FE0E after it. In rich text and tables it stays a character, as in Slack.
 Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
 keep the character as it was typed. Selecting text in the page and copying it now gives the
 `:shortcode:`, as in Slack. Three things to check:

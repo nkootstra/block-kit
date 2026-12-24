@@ -38,7 +38,7 @@ const TONE_NAMES = ["light", "medium-light", "medium", "medium-dark", "dark"];
 /** An emoji's name for screen readers, e.g. "white check mark emoji". */
 function spokenName(name: string, skinTone = 0): string {
   const tone = TONE_NAMES[skinTone - 2];
-  return `${name.replaceAll("_", " ")} emoji${tone ? ` with ${tone} skin tone` : ""}`;
+  return `${name.replace(/(?<!^)[-_]/g, " ")} emoji${tone ? ` with ${tone} skin tone` : ""}`;
 }
 
 /** `:wave::skin-tone-4:`, with or without the outer colons, as a name and a tone. */

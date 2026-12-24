@@ -57,7 +57,7 @@ export function Preview() {
 }
 ```
 
-Emoji, as a `:shortcode:` or typed as a character, are drawn as images from `cdn.jsdelivr.net`, so a
+Emoji, as a `:shortcode:` or typed as a character (outside rich text and tables), are drawn as images from `cdn.jsdelivr.net`, so a
 Content Security Policy needs it in `img-src`, or point `emoji.imageUrl` on the provider at another
 host. In a test, find one by its alt text, the shortcode.
 

@@ -11,21 +11,24 @@ export const SMALL_EMOJI_SIZE = 16;
 
 /**
  * Text with the emoji typed in it as characters drawn as Slack's images, and everything else,
- * shortcodes included, as it is. Text without emoji comes back as the same string. `bare` is
- * {@link splitTypedEmoji}'s, for text objects.
+ * shortcodes included, as it is. Text without emoji comes back as the same string.
  */
-export function drawTypedEmoji(text: string, size = EMOJI_SIZE, bare = false): ReactNode {
-  return drawPieces(splitTypedEmoji(text, bare), size);
+export function drawTypedEmoji(text: string, size = EMOJI_SIZE): ReactNode {
+  const pieces = splitTypedEmoji(text);
+  if (pieces.every((piece) => typeof piece === "string")) return text;
+  return pieces.map((piece, i) => (
+    <Fragment key={i}>{typeof piece === "string" ? piece : drawPiece(piece, size)}</Fragment>
+  ));
 }
 
-/** What {@link splitTypedEmoji} made of a text, drawn; a string when no piece is an emoji. */
-export function drawPieces(pieces: Array<string | TypedEmoji>, size: number): ReactNode {
-  if (pieces.every((piece) => typeof piece === "string")) return pieces.join("");
-  return pieces.map((piece, i) => (
-    <Fragment key={i}>
-      {typeof piece === "string" ? piece : <InlineEmoji {...piece} size={size} />}
-    </Fragment>
-  ));
+function drawPiece({ tones, text, ...emoji }: TypedEmoji, size: number): ReactNode {
+  if (!tones) return <InlineEmoji {...emoji} text={text} size={size} />;
+  return (
+    <span data-text={text}>
+      <InlineEmoji {...emoji} size={size} />
+      {tones}
+    </span>
+  );
 }
 
 /**
@@ -43,7 +46,7 @@ export function isOwnUrl(label: string, url: unknown): boolean {
 export function drawEmoji(
   text: string,
   size = EMOJI_SIZE,
-  draw: (text: string) => ReactNode = (value) => drawTypedEmoji(value, size, true),
+  draw: (text: string) => ReactNode = (value) => drawTypedEmoji(value, size),
 ): ReactNode {
   return parsePlainTextEmoji(text).map((node, i) => (
     <Fragment key={i}>
