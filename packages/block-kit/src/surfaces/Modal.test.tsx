@@ -236,17 +236,29 @@ describe("<Modal>", () => {
     });
   });
 
-  it("omits the footer when a view has neither close nor submit", () => {
+  // extra/modal/no-buttons and submit-only.
+  it.each([
+    ["neither close nor submit", {}, ["Close"]],
+    ["only a submit", { submit: { type: "plain_text", text: "Save" } }, ["Close", "Save"]],
+    ["only a close", { close: { type: "plain_text", text: "Done" } }, ["Done"]],
+  ])("shows a footer with a close button for a view with %s", (_, buttons, expected) => {
+    const onClose = vi.fn();
     render(
-      <BlockKitProvider>
+      <BlockKitProvider onClose={onClose}>
         <Modal
-          view={{
-            type: "modal",
-            blocks: [{ type: "section", text: { type: "plain_text", text: "hi" } }],
-          }}
+          view={
+            {
+              type: "modal",
+              ...buttons,
+              blocks: [{ type: "section", text: { type: "plain_text", text: "hi" } }],
+            } as never
+          }
         />
       </BlockKitProvider>,
     );
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    const footer = [...document.querySelectorAll(".sbk-modal__footer button")];
+    expect(footer.map((button) => button.textContent)).toEqual(expected);
+    fireEvent.click(footer[0]!);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
