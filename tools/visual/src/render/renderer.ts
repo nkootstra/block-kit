@@ -188,7 +188,7 @@ const NOT_FOUND: Answer = { status: 404, body: "", contentType: "text/plain" };
  * image shows. They are the one image a render shows as it is.
  */
 const EMOJI =
-  /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-datasource-apple@[\d.]+\/img\/apple\/64\/[0-9a-f-]+\.png$/;
+  /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-datasource-(apple|google)@[\d.]+\/img\/\1\/64\/[0-9a-f-]+\.png$/;
 
 /**
  * A render loads nothing from the network as is, emoji aside. An image is replaced by a placeholder

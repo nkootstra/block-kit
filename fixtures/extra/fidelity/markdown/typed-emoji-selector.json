@@ -1,0 +1,8 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "Bare characters in markdown: © ® ™ ❤ ⚠ ☎ ✔ ☀ ℹ ▶ ↔ ♻ ‼\n\nWith the emoji selector: ©️ ®️ ™️ ❤️ ⚠️ ☎️ ✔️ ☀️ ℹ️ ▶️ ↔️ ♻️ ‼️\n\nFlag, keycap, joined and toned: 🇳🇱 1️⃣ 👩‍💻 👍🏽"
+    }
+  ]
+}

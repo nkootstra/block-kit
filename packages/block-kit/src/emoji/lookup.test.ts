@@ -1,14 +1,15 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { resolveEmoji } from "./lookup";
+import { defaultEmojiImageUrl, resolveEmoji } from "./lookup";
 import { emojiTable } from "./table";
 
 // data.generated.ts is packed, so what it unpacks to is checked against where it came from.
 interface SourceEmoji {
   unified: string;
   short_names: string[];
-  skin_variations?: Record<string, { unified: string }>;
+  has_img_apple: boolean;
+  skin_variations?: Record<string, { unified: string; has_img_apple: boolean }>;
 }
 const source: SourceEmoji[] = JSON.parse(
   readFileSync(createRequire(import.meta.url).resolve("emoji-datasource/emoji.json"), "utf8"),
@@ -72,5 +73,23 @@ describe("resolveEmoji", () => {
     ["male-detective", "1f575-1f3fd-200d-2642-fe0f"],
   ])("draws %s in skin tone 4 as %s", (name, unified) => {
     expect(resolveEmoji(name, 4, undefined)).toEqual({ kind: "unicode", unified });
+  });
+});
+
+describe("defaultEmojiImageUrl", () => {
+  it("asks for an image that exists: Apple's, or Google's for the three Apple's set lacks", () => {
+    const images = source.flatMap((emoji) => [
+      emoji,
+      ...Object.values(emoji.skin_variations ?? {}),
+    ]);
+    const lacking = images.filter((image) => !image.has_img_apple);
+    expect(lacking.map(({ unified }) => unified)).toEqual(["2640-FE0F", "2642-FE0F", "2695-FE0F"]);
+    const google = images.filter(({ unified }) =>
+      defaultEmojiImageUrl(unified.toLowerCase()).includes("/img/google/"),
+    );
+    expect(google).toEqual(lacking);
+    expect(new URL(defaultEmojiImageUrl("2640-fe0f")).pathname).toBe(
+      "/npm/emoji-datasource-google@16.0.0/img/google/64/2640-fe0f.png",
+    );
   });
 });

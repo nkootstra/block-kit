@@ -167,6 +167,23 @@ function nameRecords(file: string): Map<number, string> {
   return found;
 }
 
+/** The code points a WOFF2 file has glyphs for, from its cmap's format 4 subtables. */
+function characters(file: string): Set<number> {
+  const cmap = tables(file).get("cmap")!;
+  const found = new Set<number>();
+  for (let i = 0; i < cmap.readUInt16BE(2); i++) {
+    const at = cmap.readUInt32BE(4 + i * 8 + 4);
+    if (cmap.readUInt16BE(at) !== 4) continue;
+    const size = cmap.readUInt16BE(at + 6);
+    for (let segment = 0; segment < size; segment += 2) {
+      const end = cmap.readUInt16BE(at + 14 + segment);
+      const start = cmap.readUInt16BE(at + 16 + size + segment);
+      for (let c = start; c <= end && c !== 0xffff; c++) found.add(c);
+    }
+  }
+  return found;
+}
+
 const each = (part: string) =>
   [
     ["Slack-Lato", "400", "normal", part],
@@ -177,20 +194,25 @@ const each = (part: string) =>
   ] as const;
 
 describe("fonts.css", () => {
-  it("declares Slack-Lato's five styles, each in a Latin and a Latin Extended file", () => {
+  it("declares Slack-Lato's five styles, each in the same files", () => {
     const styles = faces.map(({ family, weight, style, file }) => [
       family,
       weight,
       style,
-      file?.replace(/^block-kit-text-(latin(?:-ext)?)-.*$/, "$1"),
+      file?.replace(/^block-kit-text-((?:latin|symbols)(?:-ext)?)-.*$/, "$1"),
     ]);
-    expect(styles).toEqual([...each("latin"), ...each("latin-ext")]);
+    expect(styles).toEqual([
+      ...each("latin"),
+      ...each("latin-ext"),
+      ...each("symbols"),
+      ...each("symbols-ext"),
+    ]);
   });
 
   it("points at font files that exist", () => {
     const missing = faces.filter(({ file }) => !file || !existsSync(join(fonts, file)));
     expect(missing).toEqual([]);
-    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(10);
+    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(20);
   });
 
   it("limits each face to its own characters, so a page fetches only the files it draws with", () => {
@@ -205,6 +227,41 @@ describe("fonts.css", () => {
       [],
     );
     expect([...latin[0]!.range].filter((c) => ext[0]!.range.has(c))).toEqual([]);
+  });
+
+  it("lists each character in one face of a style only", () => {
+    const twice = faces.flatMap((face, i) =>
+      faces
+        .slice(i + 1)
+        .filter(({ weight, style }) => weight === face.weight && style === face.style)
+        .flatMap(({ file, range }) =>
+          [...range].filter((c) => face.range.has(c)).map((c) => `${file} U+${c.toString(16)}`),
+        ),
+    );
+    expect(twice).toEqual([]);
+  });
+
+  // A page would download the file for a character it doesn't have, or never draw one it has. The X
+  // and the o are only in the files for macOS, which draws the other glyphs differently from Slack's
+  // file without them (fonts/README.md).
+  it("lists exactly the characters the symbol files have, but for the X and the o", () => {
+    const symbols = faces.filter(({ file }) => file?.includes("-symbols-"));
+    expect(symbols).toHaveLength(10);
+    for (const { file, range } of symbols) {
+      const extra = [..."Xo"].map((c) => c.codePointAt(0)!);
+      expect([...characters(join(fonts, file!))].toSorted((a, b) => a - b)).toEqual([
+        ...extra,
+        ...range,
+      ]);
+    }
+  });
+
+  it.each([
+    ["symbols", "←→↔↕≤≥≠≈∞√∑●○□─│☀"],
+    ["symbols-ext", "⁰⁵₂⅓⅔№℠฿①❶"],
+  ])("draws what people type from the %s files", (part, typed) => {
+    const face = faces.find(({ file }) => file === `block-kit-text-${part}-regular.woff2`);
+    expect([...typed].filter((c) => !face?.range.has(c.codePointAt(0)!))).toEqual([]);
   });
 });
 
