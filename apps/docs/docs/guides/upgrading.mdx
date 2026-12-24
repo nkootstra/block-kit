@@ -29,6 +29,12 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### Every modal has a footer
+
+A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
+`submit` either. Until now it had only the X, or a lone Submit. The modal is 77px taller if it had no
+footer. In your tests, "Close" can now find two buttons: the X and this one.
+
 ### Enter keeps an untouched time list open
 
 In the time list of a `timepicker` or `datetimepicker`, Enter now does nothing when you haven't typed
