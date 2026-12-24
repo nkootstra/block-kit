@@ -141,6 +141,7 @@ export function ThumbsDownFilledIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Three dots in a row. Our own drawing, the dots 3.5 units wide and 2 from the edges as Slack's. */
 export function KebabIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -151,9 +152,9 @@ export function KebabIcon(props: SVGProps<SVGSVGElement>) {
       aria-hidden="true"
       {...props}
     >
-      <circle cx="4" cy="10" r="1.7" />
-      <circle cx="10" cy="10" r="1.7" />
-      <circle cx="16" cy="10" r="1.7" />
+      <circle cx="3.75" cy="10" r="1.75" />
+      <circle cx="10" cy="10" r="1.75" />
+      <circle cx="16.25" cy="10" r="1.75" />
     </svg>
   );
 }
@@ -402,14 +403,17 @@ export function OpenInWindowIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-/** "More actions": three dots in a column. Our own drawing, tuned against Slack's. */
+/**
+ * "More actions": three dots in a column. Our own drawing, the dots 3.5 units wide and 2 from the
+ * edges as Slack's.
+ */
 export function EllipsisVerticalIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
       <g fill="currentColor">
-        <circle cx="10" cy="4" r="1.7" />
-        <circle cx="10" cy="10" r="1.7" />
-        <circle cx="10" cy="16" r="1.7" />
+        <circle cx="10" cy="3.75" r="1.75" />
+        <circle cx="10" cy="10" r="1.75" />
+        <circle cx="10" cy="16.25" r="1.75" />
       </g>
     </svg>
   );

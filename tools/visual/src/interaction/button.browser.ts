@@ -5,6 +5,7 @@ import { type Mount, paintedAt, settle, tabTo } from "./harness";
 import {
   CONTENT_SEC,
   fixture,
+  focused,
   inEachEngine,
   list,
   option,
@@ -81,8 +82,85 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Forced colors repaint a filled button like the page around it. An outline button has a border to
+  // show where it is; a filled one has none, so there it draws an outline inside its own edge.
+  describe("the edge of a message's filled buttons in forced colors", () => {
+    for (const kind of ["primary", "danger"] as const) {
+      it(`outlines a ${kind} button without changing its size, and keeps the focus outline`, async () => {
+        const selector = `.sbk-button--${kind}`;
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "actions",
+              elements: [{ type: "button", text: plain("Approve"), action_id: "b", style: kind }],
+            },
+          ],
+        });
+        const outline = async () => {
+          const s = await style(page, selector);
+          return [s.outlineStyle, s.outlineWidth, s.outlineOffset];
+        };
+        const size = () =>
+          page.locator(selector).evaluate((el) => [el.clientWidth, el.clientHeight]);
+        const before = await size();
+        expect((await outline())[0]).toBe("none");
+
+        await page.emulateMedia({ forcedColors: "active" });
+        // Not every engine can emulate forced colors; where it can't, the media query never applies.
+        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+        await settle(page);
+        expect(await outline()).toEqual(["solid", "1px", "-1px"]);
+        expect(await size()).toEqual(before);
+        // Down the middle of the button: its edge, a row lower where it starts on half a pixel, then
+        // its fill.
+        const middle = before[0]! / 2;
+        const [top, next, fill] = [
+          await paintedAt(page, selector, middle, 0),
+          await paintedAt(page, selector, middle, 1),
+          await paintedAt(page, selector, middle, 4),
+        ].map(String);
+        expect([top, next].some((edge) => edge !== fill)).toBe(true);
+
+        await tabTo(page, selector);
+        expect(await outline()).toEqual(["solid", "2px", "0px"]);
+      });
+    }
+  });
+
   // Slack's `c-icon_button--outline` (catalog/card-and-carousel/carousel, its @dark and its
   // @focus-arrow-2 references). The first arrow is grayed at the first card, so the second is read.
+  // interactive/update-message@click-button-1 and @enter-button-2: Slack's button keeps the focus.
+  // The reference of the click shows no focus ring.
+  describe("a pressed button", () => {
+    const unringed = { boxShadow: "none", outlineStyle: "none" };
+    const ring = async (page: Page) => {
+      await page.mouse.move(790, 690);
+      await settle(page);
+      const { boxShadow, outlineStyle } = await style(page, ".sbk-button");
+      return { boxShadow, outlineStyle };
+    };
+
+    it("shows no focus ring after a mouse click, and Tab moves on from it", async () => {
+      const page = await harness.open(await fixture("interactive/update-message"));
+      await page.locator(".sbk-button").first().click();
+      expect(await ring(page)).toEqual(unringed);
+      // WebKit, like Safari, doesn't focus a clicked button; Tab still starts from it.
+      if (engine !== "webkit") expect(await focused(page)).toBe("Approve");
+      await page.keyboard.press("Tab");
+      expect(await focused(page)).toBe("Deny");
+    });
+
+    it("keeps the focus and its ring after Enter", async () => {
+      const page = await harness.open(await fixture("interactive/update-message"));
+      await tabTo(page, ".sbk-button");
+      const before = await ring(page);
+      await page.keyboard.press("Enter");
+      expect(await focused(page)).toBe("Approve");
+      expect(before).not.toEqual(unringed);
+      expect(await ring(page)).toEqual(before);
+    });
+  });
+
   describe("carousel arrows", () => {
     for (const [theme, icon, border] of [
       ["light", "rgb(69, 68, 71)", "rgba(94, 93, 96, 0.45)"],
@@ -530,6 +608,29 @@ inEachEngine((engine, harness) => {
       expect(Math.round(menu.y) - Math.round(button.y + button.height)).toBe(4);
     });
 
+    // catalog/section/overflow and contexts/overflow/home: 13px in a message's small button, 15px in
+    // the Home tab's medium one. The dots are 3.5 of 20 units wide and reach from 2 to 18.
+    it("draws its dots at Slack's size in a message and larger on the Home tab", async () => {
+      const elements = [{ type: "overflow", action_id: "o", options: [option("Edit")] }];
+      const blocks = [{ type: "actions", elements }];
+      const dots = async (mount: Mount) => {
+        const page = await harness.open(mount);
+        return page.locator(".sbk-overflow__button svg").evaluate((el) => {
+          const drawn = [...el.querySelectorAll("circle")].map((c) => c.getBBox());
+          const last = drawn.at(-1)!;
+          return {
+            size: el.getBoundingClientRect().width,
+            from: drawn[0]!.x,
+            to: last.x + last.width,
+            widths: drawn.map((d) => d.width),
+          };
+        });
+      };
+      const drawing = { from: 2, to: 18, widths: [3.5, 3.5, 3.5] };
+      expect(await dots({ blocks })).toEqual({ size: 13, ...drawing });
+      expect(await dots({ view: { type: "home", blocks } })).toEqual({ size: 15, ...drawing });
+    });
+
     // Captured in Block Kit Builder (`catalog/section/overflow@open`): each option's label
     // (`c-menu_item__label`) sits 1px above its 28px row.
     it("raises each option's label 1px in its row", async () => {
@@ -577,6 +678,58 @@ inEachEngine((engine, harness) => {
       expect(await page.evaluate(() => document.activeElement?.getAttribute("role"))).toBe("menu");
       await page.keyboard.press("ArrowDown");
       expect(await page.locator(".sbk-overflow__option[data-active]").textContent()).toBe("Edit");
+    });
+
+    // Slack's data table menu keeps the focus on Tab (extra/fidelity/data-table/many-items@tab-column-1).
+    for (const [menu, trigger, blocks] of [
+      ["overflow menu", ".sbk-overflow__button", overflow.blocks],
+      [
+        "data table's More actions menu",
+        '.sbk-data-table [aria-label="More actions"]',
+        [
+          {
+            type: "data_table",
+            caption: "Stages",
+            rows: [[{ type: "raw_text", text: "Stage" }], [{ type: "raw_text", text: "Build" }]],
+          },
+        ],
+      ],
+    ] as const) {
+      it(`keeps the ${menu} working after Tab`, async () => {
+        const page = await harness.open({ blocks: [...blocks!] });
+        await page.click(trigger);
+        for (const key of ["ArrowDown", "Tab", "ArrowDown"]) await page.keyboard.press(key);
+        expect(await page.locator('[role="menuitem"][data-active]').count()).toBe(1);
+        expect(
+          await page.locator('[role="menuitem"]').nth(1).getAttribute("data-active"),
+        ).not.toBeNull();
+        await page.keyboard.press("Escape");
+        expect(await page.locator('[role="menu"]').count()).toBe(0);
+      });
+    }
+
+    // The menu stays open behind the dialog, and React hands it the keys pressed there.
+    it("leaves the keys to the confirm dialog an option opens", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "overflow",
+                action_id: "o",
+                options: [option("Edit"), option("Delete")],
+                confirm: { title: plain("Sure?"), text: plain("It goes."), deny: plain("Keep") },
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-overflow__button");
+      for (const key of ["ArrowDown", "Enter", "Tab", "Tab"]) await page.keyboard.press(key);
+      expect(await focused(page)).toBe("Keep");
+      await page.keyboard.press("Enter");
+      expect(await page.locator('[role="alertdialog"]').count()).toBe(0);
     });
 
     it("returns focus to the trigger when Escape closes it", async () => {

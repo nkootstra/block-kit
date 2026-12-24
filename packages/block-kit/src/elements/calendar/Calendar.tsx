@@ -4,6 +4,8 @@ import { ordinal } from "../dateFormat";
 export interface CalendarProps {
   /** `YYYY-MM-DD`, or undefined for no selection. */
   value?: string;
+  /** The day to mark as today, and to open on without a value. The viewer's own day by default. */
+  today?: string;
   /** `pointer` is true for a press with the mouse or a finger, false for Enter or Space. */
   onSelect: (date: string, pointer: boolean) => void;
   /** When given (and a date is selected), a "Clear selection" footer is shown, as in Slack. */
@@ -21,11 +23,6 @@ function toISO(y: number, m: number, d: number) {
 function todayISO() {
   const now = new Date();
   return toISO(now.getFullYear(), now.getMonth(), now.getDate());
-}
-
-/** The day the calendar opens on: the selected one, else now. */
-function openingDay(value: string | undefined) {
-  return value ? new Date(`${value}T00:00:00Z`) : new Date();
 }
 
 /**
@@ -158,14 +155,12 @@ function CalendarHeader({ month, go }: { month: string; go: (months: number) => 
  * day cells, a ring around today, and solid blue for the selected day. The grid is one tab stop:
  * the focused day (the selected one, else today, else the 1st) takes Tab, and the arrow keys move
  * it a day or a week, turning the month when they cross its edge. */
-export function Calendar({ value, onSelect, onClear }: CalendarProps) {
-  const [year, setYear] = useState(() => openingDay(value).getUTCFullYear());
-  const [month, setMonth] = useState(() => openingDay(value).getUTCMonth());
-  const [focused, setFocused] = useState(() => {
-    if (value) return value;
-    const today = todayISO();
-    return today.startsWith(toISO(year, month, 1).slice(0, 7)) ? today : toISO(year, month, 1);
-  });
+export function Calendar({ value, onSelect, onClear, today = todayISO() }: CalendarProps) {
+  // Read as a day, not a moment, so the month is that day's in every zone.
+  const [openedOn] = useState(() => new Date(`${value || today}T00:00:00Z`));
+  const [year, setYear] = useState(() => openedOn.getUTCFullYear());
+  const [month, setMonth] = useState(() => openedOn.getUTCMonth());
+  const [focused, setFocused] = useState(value || today);
   const gridRef = useRef<HTMLDivElement>(null);
   // Set once the arrow keys move the focused day, which then shows like a hovered one, as Slack's
   // keyboard-active day does; Firefox doesn't count that script-moved focus as `:focus-visible`.
@@ -208,7 +203,6 @@ export function Calendar({ value, onSelect, onClear }: CalendarProps) {
   const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) =>
     cells.slice(w * 7, w * 7 + 7),
   );
-  const today = todayISO();
   const lastRow = Math.floor((startWeekday + daysInMonth - 1) / 7);
   const lastRowFull = (startWeekday + daysInMonth) % 7 === 0;
 

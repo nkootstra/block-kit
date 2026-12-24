@@ -877,6 +877,37 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // The green fill that marks the current page is gone in forced colors, so an outline marks it.
+  describe("the current page of a data table in forced colors", () => {
+    it("is outlined without changing its size, and no other page is", async () => {
+      const page = await harness.open(await fixture("catalog/table/paginated-data-table"));
+      const buttons = () =>
+        page.locator(".sbk-data-table__page-btn").evaluateAll((all) =>
+          all.map((el) => {
+            const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(el);
+            return {
+              size: [el.clientWidth, el.clientHeight],
+              current: el.getAttribute("aria-current"),
+              outline: outlineStyle === "none" ? "none" : `${outlineWidth} ${outlineOffset}`,
+            };
+          }),
+        );
+      const before = await buttons();
+      expect(before.length).toBeGreaterThan(1);
+      expect(before.map(({ outline }) => outline)).toEqual(before.map(() => "none"));
+
+      await page.emulateMedia({ forcedColors: "active" });
+      // Not every engine can emulate forced colors; where it can't, the media query never applies.
+      if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+      expect(await buttons()).toEqual(
+        before.map((button) => ({
+          ...button,
+          outline: button.current === "page" ? "1px -1px" : "none",
+        })),
+      );
+    });
+  });
+
   describe("data table cell text", () => {
     // extra/fidelity/data-table/mixed: Slack underlines a link in a rich text cell
     // (`c-link c-link--underline`), in the link color.

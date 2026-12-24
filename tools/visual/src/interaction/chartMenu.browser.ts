@@ -189,6 +189,29 @@ inEachEngine((_engine, harness) => {
       }
     }
 
+    // catalog/callout/callout@menu and catalog/data-visualization/area-multi-series@menu: an open
+    // menu leaves its button as it is at rest once the pointer is off it.
+    const AT_REST = {
+      chart: { light: "rgb(97, 96, 97)", dark: "rgb(171, 171, 173)" },
+      image: { light: "rgb(69, 68, 71)", dark: "rgb(185, 186, 189)" },
+    } as const;
+    for (const host of ["chart", "image"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        it(`leaves a ${theme} ${host}'s button plain while its menu is open`, async () => {
+          const page = await hovered(host, theme);
+          await page.click(button(host));
+          await page.mouse.move(0, 0);
+          await settle(page);
+          expect(await page.locator(button(host)).getAttribute("aria-expanded")).toBe("true");
+          const s = await style(page, button(host));
+          expect({ background: s.backgroundColor, color: s.color }).toEqual({
+            background: "rgba(0, 0, 0, 0)",
+            color: AT_REST[host][theme],
+          });
+        });
+      }
+    }
+
     const PRESSED = {
       light: "linear-gradient(rgba(69, 68, 71, 0.13), rgba(69, 68, 71, 0.13))",
       dark: "linear-gradient(rgba(248, 248, 248, 0.18), rgba(248, 248, 248, 0.18))",

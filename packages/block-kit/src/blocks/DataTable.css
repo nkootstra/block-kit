@@ -573,7 +573,7 @@
 }
 
 /* Slack fades the arrow at either end of the pages to half. */
-.sbk-data-table__page-nav:disabled {
+.sbk-data-table__page-nav[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
 }
@@ -596,6 +596,15 @@
 .sbk-data-table__page-btn--active {
   color: var(--sbk-data-table-active-text);
   background-color: var(--sbk-data-table-active);
+}
+
+/* Forced-colors mode repaints the fill, so an outline marks the current page there. Keyboard focus
+   shows the browser's own. */
+@media (forced-colors: active) {
+  .sbk-data-table__page-btn--active:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 }
 
 .sbk-data-table__page-btn:not(.sbk-data-table__page-btn--active):focus-visible {

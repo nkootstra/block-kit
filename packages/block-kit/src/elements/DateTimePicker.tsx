@@ -257,6 +257,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
         <CalendarPopover
           anchorRef={dateFieldRef}
           value={value?.date}
+          today={now().date}
           onSelect={pickDate}
           onClear={clearable && value ? clear : undefined}
           {...dateField.popoverProps}

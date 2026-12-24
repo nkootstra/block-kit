@@ -221,8 +221,8 @@ spinner until it settles ([Waiting on your app](/guides/interactivity#waiting-on
 `state.values`: Slack only tracks state for elements that hold a value across interactions
 (selects, inputs, date pickers, and so on).
 
-Once pressed, with a click or with Enter or Space, a button lets go of the focus, as Slack's does;
-Tab still moves on from it to the next control. A button with a `confirm` dialog moves the focus
+A pressed button keeps the focus, after a click as after Enter or Space, as Slack's does. The focus
+ring shows only when the keyboard moved the focus there. A button with a `confirm` dialog moves the focus
 into the dialog and gets it back when the dialog closes.
 
 ## Related

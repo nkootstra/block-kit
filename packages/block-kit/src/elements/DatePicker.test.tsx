@@ -602,3 +602,25 @@ describe("<DatePicker>", () => {
     });
   });
 });
+
+describe("the calendar of an empty datepicker", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ["America/New_York", "2026-02-01T02:00:00Z", "January 2026", "2026-01-31"],
+    ["Asia/Tokyo", "2026-01-31T16:00:00Z", "February 2026", "2026-02-01"],
+  ])(
+    "opens on the viewer's own day in %s, where UTC is in another month",
+    (zone, now, month, day) => {
+      vi.stubEnv("TZ", zone);
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(now) });
+      render(<DatePicker element={{ type: "datepicker", action_id: "due" }} blockId="b" />);
+      fireEvent.click(screen.getByRole("textbox"));
+      expect(screen.getByRole("grid", { name: month })).toBeTruthy();
+      expect(document.querySelector("[aria-current=date]")?.getAttribute("data-date")).toBe(day);
+    },
+  );
+});

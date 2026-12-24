@@ -448,6 +448,17 @@ describe("<DateTimePicker>", () => {
     });
   });
 
+  it("opens the calendar on today in that zone, and marks it", () => {
+    // 31 October in UTC, already 1 November on Kiritimati (UTC+14).
+    vi.setSystemTime(new Date("2026-10-31T10:30:00Z"));
+    renderPicker({}, { timeZone: "Pacific/Kiritimati" });
+    fireEvent.click(dateInput());
+    expect(screen.getByRole("grid", { name: "November 2026" })).toBeTruthy();
+    expect(document.querySelector("[aria-current=date]")?.getAttribute("data-date")).toBe(
+      "2026-11-01",
+    );
+  });
+
   it("keeps the time list open while typing, and closes it on Escape", () => {
     renderPicker();
     fireEvent.click(timeInput());
