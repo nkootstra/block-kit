@@ -9044,6 +9044,16 @@
     "reference": "6f82904ca8f4a25c156e21446a2ec91f60b1c776d040b9887fa401d0f40546cb",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/rich-text-input/nested-lists": {
+    "payload": "27f48a46023120f6b3be7d3258cadcd4417e6a155f4d31ea11718fa755176cba",
+    "reference": "dd47bd34d91102801a9b3a6a4cc1339ec1917440de4a74e6ddce73c7e6353032",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/rich-text-input/nested-lists@dark": {
+    "payload": "27f48a46023120f6b3be7d3258cadcd4417e6a155f4d31ea11718fa755176cba",
+    "reference": "be4ff9c01844b7242fa209b80d51c2b02a12e6c4b0f15645d76d618ccd96b9ed",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/rich-text-list-record/default": {
     "payload": "a6df72dc3bce92db7659849235a3513b308316c3e7b8df189fe9d56e23882af0",
     "reference": "0ae790bc2f3c5d6f77e19fc2c9dbf0748a1679e84966bca17331c2c578fa87e4",
