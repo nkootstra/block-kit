@@ -10340,13 +10340,23 @@
     "captured": "2026-12-24"
   },
   "extra/home/common-blocks": {
+    "payload": "42645a4f04555c11be7f2cb73975383a02263e3d5bc67208bc573660813b006c",
+    "reference": "6eef70caac0190ec9eb370bf127316a721f7b83cb26b30e9e97cbfcfd56910b8",
+    "captured": "2026-12-24"
+  },
+  "extra/home/common-blocks-markdown": {
     "payload": "4e444101d29d2eb8572ac5f8f8b5287ed23c06b28b481024f1cc60ee52943978",
-    "reference": "370d5dd5bc95e5b1ddd9c5768646f1217c62d9babe8d97fadc902ab8aa24146f",
+    "reference": "652cd24b95ea725c33ff6d6587f074ef4c8c8be75ce835b7ff861252070ffa29",
+    "captured": "2026-12-24"
+  },
+  "extra/home/common-blocks-markdown@dark": {
+    "payload": "4e444101d29d2eb8572ac5f8f8b5287ed23c06b28b481024f1cc60ee52943978",
+    "reference": "7d7dddf38afc3dcdf671e949a886e314c6b341678f42d92865c000de423f0cb4",
     "captured": "2026-12-24"
   },
   "extra/home/common-blocks@dark": {
-    "payload": "4e444101d29d2eb8572ac5f8f8b5287ed23c06b28b481024f1cc60ee52943978",
-    "reference": "4eefb2cf4ac7ae037d7b2a0d055e2961a93c7a1e2fd2c02a10ed177ea265b0de",
+    "payload": "42645a4f04555c11be7f2cb73975383a02263e3d5bc67208bc573660813b006c",
+    "reference": "c0a8ce138d9bd8afadd0050a0f48e267560b7a3dcd38493b0d0c6769e6421035",
     "captured": "2026-12-24"
   },
   "extra/home/dashboard": {
@@ -10510,13 +10520,23 @@
     "captured": "2026-12-24"
   },
   "extra/modal/common-blocks": {
+    "payload": "ac8fd238b6a2cf8082c4072e8dc9052cadee71072a8b13d268cfd6d9e6706c36",
+    "reference": "a2ee82db1f0292b86e2511d660dc457582a2c3a1de09f106503cbde4cfbed2df",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/common-blocks-markdown": {
     "payload": "80ac33f1da76486ad137607f4f48bf5140bd47f6ddf2e5f67c6bd0ef41e4dfd0",
-    "reference": "56ae5ef0d065c4f06bd1d2050ef037c21aff0d638034de7cd6d3a15928283680",
+    "reference": "f831d7ee25c6614e07eac390e43c68e47eed1d68d7b3cf38aff194e576dfaca0",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/common-blocks-markdown@dark": {
+    "payload": "80ac33f1da76486ad137607f4f48bf5140bd47f6ddf2e5f67c6bd0ef41e4dfd0",
+    "reference": "9bdeee3c3feb45d34df7a0c926bab3768a44be09d15ee1f4f4d2759da93efe85",
     "captured": "2026-12-24"
   },
   "extra/modal/common-blocks@dark": {
-    "payload": "80ac33f1da76486ad137607f4f48bf5140bd47f6ddf2e5f67c6bd0ef41e4dfd0",
-    "reference": "b1c439248592234bbc999f01af432a84ba8b772870d96ea2e43f341097b11166",
+    "payload": "ac8fd238b6a2cf8082c4072e8dc9052cadee71072a8b13d268cfd6d9e6706c36",
+    "reference": "547c4887fc41a629ba2d4dbe27f699d30a71bb2e56f3f5d798b250fb9560aac1",
     "captured": "2026-12-24"
   },
   "extra/modal/disabled-inputs": {

@@ -100,10 +100,6 @@
       ]
     },
     {
-      "type": "markdown",
-      "text": "**Status:** ready\n\n- First\n- Second"
-    },
-    {
       "type": "table",
       "block_id": "cov_hb_table",
       "rows": [
