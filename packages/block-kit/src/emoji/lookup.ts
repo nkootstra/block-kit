@@ -50,7 +50,14 @@ export function skinToneOf(unicode: string | undefined): number | undefined {
   return at === -1 ? undefined : at + 2;
 }
 
+/**
+ * ♀, ♂ and ⚕ have no image in the Apple set. Slack draws Google's for them
+ * (extra/fidelity/text-object/bare-emoji-all).
+ */
+const NOT_IN_APPLE = new Set(["2640-fe0f", "2642-fe0f", "2695-fe0f"]);
+
 /** Apple emoji set served from jsDelivr, Slack's own image source for standard emoji. */
 export function defaultEmojiImageUrl(unified: string): string {
-  return `https://cdn.jsdelivr.net/npm/emoji-datasource-apple@16.0.0/img/apple/64/${unified}.png`;
+  const set = NOT_IN_APPLE.has(unified) ? "google" : "apple";
+  return `https://cdn.jsdelivr.net/npm/emoji-datasource-${set}@16.0.0/img/${set}/64/${unified}.png`;
 }
