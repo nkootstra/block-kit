@@ -1,3 +1,8 @@
+/* An element that isn't disabled is laid out as if nothing were around it. */
+.sbk-element {
+  display: contents;
+}
+
 /* An element with `disabled: true`, in Slack's `tooltip_parent` (extra/actions/disabled,
    extra/modal/disabled-inputs). */
 .sbk-disabled {

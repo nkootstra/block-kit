@@ -1,15 +1,18 @@
 import {
   createContext,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
   useContext,
   useId,
   useMemo,
+  useRef,
 } from "react";
 import { asObject, asString } from "../payloadValues";
 import { Tooltip } from "../Tooltip";
 import type { Json } from "../types";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import { useInInputBlock } from "./inputBlockContext";
 
 interface DisabledProps {
@@ -38,10 +41,26 @@ const REASON_GAP = 3;
 const PASSES = new Set(["Tab", "Escape", "Shift", "Control", "Alt", "Meta"]);
 
 /**
- * An element with `disabled: true`: its reason as a tooltip and for screen readers, and no press,
- * key or text getting through to it, whatever the element is.
+ * Runs `close` when an update disables the element: a list, calendar or confirm dialog it had open
+ * would otherwise stay, with nothing in it that works.
  */
-export function DisabledElement({ element, children }: { element: Json; children: ReactNode }) {
+export function useCloseWhenDisabled(close: () => void) {
+  const isDisabled = useDisabled() !== undefined;
+  const latest = useRef(close);
+  latest.current = close;
+  useClientLayoutEffect(() => {
+    if (isDisabled) latest.current();
+  }, [isDisabled]);
+}
+
+/**
+ * Around every element that can be disabled. With `disabled: true` it shows the reason as a tooltip
+ * and to screen readers, and lets no press, key or text through, whatever the element is. Without, it
+ * does nothing and has no box of its own. It's there in both, so an update that disables an element
+ * keeps what the user entered and where the focus is.
+ */
+export function CanBeDisabled({ element, children }: { element: Json; children: ReactNode }) {
+  const isDisabled = element.disabled === true;
   const inInput = useInInputBlock();
   const reasonId = useId();
   const own = asString(asObject(element.disabled_reason)?.text);
@@ -55,35 +74,38 @@ export function DisabledElement({ element, children }: { element: Json; children
     e.preventDefault();
     e.stopPropagation();
   };
+  const blocked = {
+    className: `sbk-disabled${inInput ? " sbk-disabled--input" : ""}`,
+    onMouseDownCapture: (e: MouseEvent) => {
+      // As a press beside it would, one on a button or select takes the focus away. A text
+      // field or checkbox gets it (extra/actions/disabled@keys, disabled-inputs@press).
+      const target = e.target as Element;
+      if (!target.closest("button, .sbk-select, [role=combobox]")) return;
+      e.preventDefault();
+      (document.activeElement as HTMLElement | null)?.blur();
+    },
+    onClickCapture: stop,
+    onChangeCapture: stop,
+    onKeyDownCapture: (e: KeyboardEvent) => {
+      // A shortcut such as Ctrl+C or Ctrl+R is the browser's.
+      if (!PASSES.has(e.key) && !e.ctrlKey && !e.metaKey) stop(e);
+    },
+  };
   return (
-    <DisabledContext.Provider value={props}>
+    <DisabledContext.Provider value={isDisabled ? props : undefined}>
       <Tooltip
-        label={reason}
+        label={isDisabled ? reason : undefined}
         gap={REASON_GAP}
         // A checkbox shows its reason on hover only (disabled-inputs@focus-checkbox-1).
         focus={element.type !== "checkboxes"}
       >
-        <span
-          className={`sbk-disabled${inInput ? " sbk-disabled--input" : ""}`}
-          onMouseDownCapture={(e) => {
-            // As a press beside it would, one on a button or select takes the focus away. A text
-            // field or checkbox gets it (extra/actions/disabled@keys, disabled-inputs@press).
-            const target = e.target as Element;
-            if (!target.closest("button, .sbk-select, [role=combobox]")) return;
-            e.preventDefault();
-            (document.activeElement as HTMLElement | null)?.blur();
-          }}
-          onClickCapture={stop}
-          onChangeCapture={stop}
-          onKeyDownCapture={(e: KeyboardEvent) => {
-            // A shortcut such as Ctrl+C or Ctrl+R is the browser's.
-            if (!PASSES.has(e.key) && !e.ctrlKey && !e.metaKey) stop(e);
-          }}
-        >
+        <span {...(isDisabled ? blocked : { className: "sbk-element" })}>
           {children}
-          <span id={reasonId} className="sbk-visually-hidden">
-            {reason}
-          </span>
+          {isDisabled && (
+            <span id={reasonId} className="sbk-visually-hidden">
+              {reason}
+            </span>
+          )}
         </span>
       </Tooltip>
     </DisabledContext.Provider>

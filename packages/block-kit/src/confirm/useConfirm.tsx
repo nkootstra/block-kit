@@ -1,6 +1,7 @@
 import type { ConfirmationDialog } from "@slack/types";
 import { useCallback, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { useCloseWhenDisabled } from "../elements/disabled";
 
 /**
  * Wires up a confirm-before-acting flow for an element's `confirm` object. `ask()` resolves
@@ -15,6 +16,11 @@ export function useConfirm(confirm: ConfirmationDialog | undefined) {
     if (!confirm) return Promise.resolve(true);
     return new Promise<boolean>((resolve) => setResolver(() => resolve));
   }, [confirm]);
+
+  useCloseWhenDisabled(() => {
+    resolver?.(false);
+    setResolver(null);
+  });
 
   const dialog =
     resolver && confirm ? (

@@ -28,6 +28,7 @@
 
 .sbk-actions--columns
   > .sbk-actions__action:not(.sbk-actions__action--full-width)
+  > .sbk-element
   > :is(.sbk-button, .sbk-select, .sbk-datepicker, .sbk-timepicker, .sbk-overflow),
 .sbk-actions--columns .sbk-overflow__button {
   width: 100%;

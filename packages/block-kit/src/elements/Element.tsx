@@ -1,7 +1,7 @@
 import { inert } from "../payloadValues";
 import type { Json } from "../types";
 import { elementComponents } from ".";
-import { DisabledElement } from "./disabled";
+import { CanBeDisabled } from "./disabled";
 import { Unsupported } from "./Unsupported";
 
 /** Renders any interactive or image element. Unsupported types render a visible placeholder. */
@@ -24,9 +24,7 @@ export function Element({ element: elementProp, blockId }: { element: Json; bloc
       blockId={blockId}
     />
   );
-  return element.disabled === true ? (
-    <DisabledElement element={element}>{drawn}</DisabledElement>
-  ) : (
-    drawn
-  );
+  // Slack has no way to disable an image.
+  if (element.type === "image") return drawn;
+  return <CanBeDisabled element={element}>{drawn}</CanBeDisabled>;
 }

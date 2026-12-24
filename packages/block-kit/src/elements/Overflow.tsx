@@ -7,7 +7,7 @@ import { KebabIcon } from "../icons";
 import { safeUrl } from "../safeUrl";
 import { asString, optionsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
-import { useDisabled } from "./disabled";
+import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { Popover } from "./Popover";
 
@@ -21,6 +21,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
   const actionId = element.action_id ?? "";
   const idPrefix = useId();
   const disabled = useDisabled();
+  useCloseWhenDisabled(() => setOpen(false));
   const options = optionsIn(element.options);
 
   async function choose(option: PlainTextOption) {

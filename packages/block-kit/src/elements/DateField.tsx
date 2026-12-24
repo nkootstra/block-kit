@@ -5,7 +5,7 @@ import { parseTypedDate } from "./dateFormat";
 import { useInputFieldId, type useInvalidProps, useRequiredProps } from "./inputBlockContext";
 import type { useFocusOnLoad } from "./useFocusOnLoad";
 import { isShortcut } from "./isShortcut";
-import { useDisabled } from "./disabled";
+import { useCloseWhenDisabled, useDisabled } from "./disabled";
 
 interface DateFieldOptions {
   /** The field, as `useFocusOnLoad` returns it. */
@@ -35,6 +35,8 @@ export function useDateField({ inputRef, focusOnLoad, display, onType }: DateFie
   const popupRef = useRef<HTMLDivElement>(null);
   // What's typed into the field, while it differs from the chosen date; null shows the date.
   const [text, setText] = useState<string | null>(null);
+
+  useCloseWhenDisabled(() => setOpen(false));
 
   function focusDay() {
     focusCalendarDay(popupRef.current);

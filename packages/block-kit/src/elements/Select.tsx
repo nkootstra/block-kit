@@ -26,7 +26,7 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
-import { useDisabled } from "./disabled";
+import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useButtonSelectKeys } from "./useButtonSelectKeys";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
@@ -464,6 +464,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       value: item.id,
     };
   const [dialogOpen, setDialogOpen] = useState(false);
+  useCloseWhenDisabled(() => setDialogOpen(false));
   /** The picks the selection dialog opened with, which its Cancel goes back to. */
   const openedWith = useRef<Item[]>([]);
 
@@ -913,7 +914,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                   const byPress = pressed.current;
                   pressed.current = false;
                   const from = e.relatedTarget as Element | null;
-                  if (!inInputBlock || open) return;
+                  if (disabled || !inInputBlock || open) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
                   if (byPress) combo.openAsClicked();
@@ -1005,7 +1006,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         // coming back from the list, after a pick or Escape, leaves it closed.
         onFocus={(e) => {
           const from = e.relatedTarget as Element | null;
-          if (!multi || !inInputBlock || open || !e.currentTarget.matches(":focus-visible")) return;
+          if (
+            disabled ||
+            !multi ||
+            !inInputBlock ||
+            open ||
+            !e.currentTarget.matches(":focus-visible")
+          )
+            return;
           if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover"))) return;
           combo.openUnhighlighted();
         }}

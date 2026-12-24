@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import type { Json } from "../types";
+import { Message } from "../Message";
+import { Modal } from "../surfaces/Modal";
 import { Element } from "./Element";
 import { clickAsync, keyDownAsync } from "./test-utils";
 
@@ -208,3 +210,142 @@ describe("a disabled element", () => {
     }
   });
 });
+
+/** A modal with `element` in an input block, which `update` draws again with more fields. */
+function renderInModal(element: Json) {
+  const onSubmit = vi.fn();
+  const draw = (more: object) => (
+    <BlockKitProvider onSubmit={onSubmit}>
+      <Modal
+        view={
+          {
+            type: "modal",
+            title: text("Release plan"),
+            submit: text("Save"),
+            blocks: [
+              {
+                type: "input",
+                block_id: "b1",
+                label: text("Field"),
+                element: { action_id: "a1", ...element, ...more },
+              },
+            ],
+          } as never
+        }
+      />
+    </BlockKitProvider>
+  );
+  const { rerender } = render(draw({}));
+  return {
+    update: (more: object) => rerender(draw(more)),
+    submitted: async () => {
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      return onSubmit.mock.lastCall?.[0].view.state.values.b1.a1;
+    },
+  };
+}
+
+describe("an update that disables an element, or enables it again", () => {
+  it("keeps the text typed into it, and submits that", async () => {
+    const { update, submitted } = renderInModal({
+      type: "plain_text_input",
+      initial_value: "init",
+    });
+    const field = screen.getByRole<HTMLInputElement>("textbox");
+    fireEvent.change(field, { target: { value: "typed" } });
+    act(() => field.focus());
+
+    update({ disabled: true });
+    expect(screen.getByRole("textbox")).toBe(field);
+    expect(field.value).toBe("typed");
+    expect(field.readOnly).toBe(true);
+    expect(await submitted()).toMatchObject({ value: "typed" });
+
+    update({ disabled: false });
+    expect(field.value).toBe("typed");
+    expect(field.readOnly).toBe(false);
+    expect(await submitted()).toMatchObject({ value: "typed" });
+  });
+
+  it("keeps a ticked checkbox ticked", async () => {
+    const { update, submitted } = renderInModal({ type: "checkboxes", options });
+    await clickAsync(screen.getByRole("checkbox", { name: "Released" }));
+    update({ disabled: true });
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Released" }).checked).toBe(true);
+    expect(await submitted()).toMatchObject({ selected_options: [{ value: "released" }] });
+    update({});
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Released" }).checked).toBe(true);
+  });
+
+  it.each([
+    ["button", { type: "button", text: text("Deploy") }],
+    ["icon button", { type: "icon_button", icon: "trash", text: text("Delete") }],
+    ["file input", { type: "file_input" }],
+  ])("leaves the focus on a %s", (_, element) => {
+    const draw = (disabled: boolean) => (
+      <BlockKitProvider>
+        <Element element={{ action_id: "a1", ...element, disabled }} blockId="b1" />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(draw(false));
+    const button = screen.getByRole("button");
+    act(() => button.focus());
+    rerender(draw(true));
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(button);
+    rerender(draw(false));
+    expect(button.hasAttribute("aria-disabled")).toBe(false);
+    expect(document.activeElement).toBe(button);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  const confirm = {
+    title: text("Sure?"),
+    text: text("Really?"),
+    confirm: text("Y"),
+    deny: text("N"),
+  };
+  it.each([
+    ["overflow menu", { type: "overflow", options }, "button", ".sbk-popover"],
+    ["select", { type: "static_select", options }, "combobox", ".sbk-popover"],
+    ["multi-select", { type: "multi_static_select", options }, "button", ".sbk-select-dialog"],
+    ["time picker", { type: "timepicker" }, "combobox", ".sbk-popover"],
+    ["date picker", { type: "datepicker" }, "textbox", ".sbk-popover"],
+    ["date-time picker", { type: "datetimepicker" }, "textbox", ".sbk-popover"],
+    ["button", { type: "button", text: text("Go"), confirm }, "button", ".sbk-confirm"],
+  ])("closes what a %s has open", async (_, element, role, layer) => {
+    const draw = (disabled: boolean) => (
+      <BlockKitProvider>
+        <Message
+          blocks={
+            [
+              {
+                type: "section",
+                text: text("Release"),
+                accessory: { action_id: "a1", ...element, disabled },
+              },
+            ] as never
+          }
+        />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(draw(false));
+    await clickAsync(screen.getByRole(role));
+    expect(document.querySelector(layer)).not.toBeNull();
+    rerender(draw(true));
+    expect(document.querySelector(layer)).toBeNull();
+    rerender(draw(false));
+    expect(document.querySelector(layer)).toBeNull();
+  });
+});
+
+// Tab opens the list of one that works (catalog/input/multi-users-select@focus-field-1).
+it.each(["static", "users", "external", "conversations", "channels"])(
+  "a disabled multi_%s_select in an input block stays closed when Tab reaches it",
+  (source) => {
+    renderInModal({ type: `multi_${source}_select`, options, disabled: true });
+    act(() => screen.getByRole("combobox").focus());
+    expect(screen.getByRole("combobox").getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector(".sbk-popover")).toBeNull();
+  },
+);
