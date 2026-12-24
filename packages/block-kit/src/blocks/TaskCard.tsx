@@ -3,7 +3,7 @@ import { Collapse } from "../data/Collapse";
 import { CaretIcon } from "../data/icons";
 import { RichTextMini } from "../data/richTextMini";
 import { DotIcon, isRunning, StatusIcon, StatusText, type TaskStatus } from "../data/statusIcon";
-import { drawTypedEmoji } from "../emoji/EmojiText";
+import { drawTypedEmoji, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
@@ -40,7 +40,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
         className={`sbk-task-card__pill-title${isRunning(block.status) ? " sbk-task-card__pill-title--running" : ""}`}
         id={titleId}
       >
-        {drawTypedEmoji(asString(block.title) ?? "")}
+        {drawTypedEmoji(asString(block.title) ?? "", SMALL_EMOJI_SIZE)}
       </span>
       <StatusText status={block.status} id={statusId} />
       {expandable ? (
@@ -72,7 +72,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
         <div className="sbk-task-card__body">
           {block.details ? (
             <div className="sbk-task-card__details">
-              <RichTextMini value={block.details} />
+              <RichTextMini value={block.details} emojiSize={SMALL_EMOJI_SIZE} />
             </div>
           ) : null}
           {block.output || sources.length > 0 ? (
@@ -86,7 +86,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
               <div className="sbk-task-card__step-content">
                 {block.output ? (
                   <div className="sbk-task-card__output">
-                    <RichTextMini value={block.output} />
+                    <RichTextMini value={block.output} emojiSize={SMALL_EMOJI_SIZE} />
                   </div>
                 ) : null}
                 {sources.length > 0 ? (

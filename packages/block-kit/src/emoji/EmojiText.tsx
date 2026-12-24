@@ -5,7 +5,7 @@ import { parsePlainTextEmoji } from "../parser";
 import { Emoji, InlineEmoji } from "./Emoji";
 import { splitTypedEmoji } from "./typed";
 
-/** Slack's emoji sizes: 22px in 15px text, 16px in a context block and on a button. */
+/** Slack's emoji sizes: 22px in 15px text, 16px in 13px text (a context block, a button). */
 export const EMOJI_SIZE = 22;
 export const SMALL_EMOJI_SIZE = 16;
 

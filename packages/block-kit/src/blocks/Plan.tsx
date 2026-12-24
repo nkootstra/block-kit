@@ -10,7 +10,7 @@ import {
   type TaskStatus,
   TimelineIcon,
 } from "../data/statusIcon";
-import { drawTypedEmoji } from "../emoji/EmojiText";
+import { drawTypedEmoji, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
@@ -91,7 +91,7 @@ function TaskRow({ task }: { task: PlanTask }) {
             onClick={() => setOpen((value) => !value)}
           >
             <span className="sbk-plan__task-title" id={titleId}>
-              {drawTypedEmoji(title ?? "")}
+              {drawTypedEmoji(title ?? "", SMALL_EMOJI_SIZE)}
             </span>
             <StatusText status={task.status} id={statusId} />
             <span className="sbk-plan__task-caret">
@@ -100,7 +100,9 @@ function TaskRow({ task }: { task: PlanTask }) {
           </button>
         ) : (
           <div className="sbk-plan__task-header">
-            <span className="sbk-plan__task-title">{drawTypedEmoji(title ?? "")}</span>
+            <span className="sbk-plan__task-title">
+              {drawTypedEmoji(title ?? "", SMALL_EMOJI_SIZE)}
+            </span>
             <StatusText status={task.status} id={statusId} />
           </div>
         )}
@@ -108,12 +110,12 @@ function TaskRow({ task }: { task: PlanTask }) {
           <div className="sbk-plan__task-body">
             {details ? (
               <div className="sbk-plan__task-details" id={part("details", true)}>
-                <RichTextMini value={details} />
+                <RichTextMini value={details} emojiSize={SMALL_EMOJI_SIZE} />
               </div>
             ) : null}
             {output ? (
               <div className="sbk-plan__task-output" id={part("output", true)}>
-                <RichTextMini value={output} />
+                <RichTextMini value={output} emojiSize={SMALL_EMOJI_SIZE} />
               </div>
             ) : null}
             {sources.length > 0 ? (
@@ -168,7 +170,7 @@ export function Plan({ block }: BlockProps<PlanBlock>) {
             className={`sbk-plan__pill-title${isRunning(status) ? " sbk-plan__pill-title--running" : ""}`}
             id={titleId}
           >
-            {drawTypedEmoji(asString(block.title) ?? "")}
+            {drawTypedEmoji(asString(block.title) ?? "", SMALL_EMOJI_SIZE)}
           </span>
           <StatusText status={status} id={statusId} />
           <span className="sbk-plan__pill-chevron">

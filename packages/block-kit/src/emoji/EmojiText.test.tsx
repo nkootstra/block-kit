@@ -64,6 +64,23 @@ describe("emoji typed as characters", () => {
     expect(emoji(draw(block))).toEqual([":tada:"]);
   });
 
+  it("are 16px in the 13px text of a task and a data table's header", () => {
+    const container = draw(
+      {
+        type: "task_card",
+        task_id: "t",
+        title: "🎉 done",
+        status: "complete",
+        details: richText({ type: "text", text: "🎉 done" }),
+      },
+      { type: "data_table", caption: "Builds", rows: [[{ type: "raw_text", text: "🎉 done" }]] },
+    );
+    fireEvent.click(container.querySelector(".sbk-task-card__pill")!);
+    expect(
+      Array.from(container.querySelectorAll<HTMLElement>(".sbk-emoji"), (el) => el.style.width),
+    ).toEqual(["16px", "16px", "16px"]);
+  });
+
   it.each([
     ["inline code", section("`🎉 done`")],
     ["a code block", section("```🎉 done```")],

@@ -136,7 +136,8 @@ shortcode. Escape hides it.
 
 ## Sizing
 
-Every emoji renders at Slack's inline size (22px, matching 15px body text) by default. Components that
+An emoji renders at Slack's inline size: 22px in 15px body text, and 16px in the 13px text of a context
+block, a button or a task. Components that
 take an `emojiSize` prop, such as `<Mrkdwn>` and `<Text>`, pass it straight through, useful for a larger emoji in
 a header or a smaller one in dense UI:
 

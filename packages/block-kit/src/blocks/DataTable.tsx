@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DataTableCell, dataTableCellText, dataTableSortValue } from "../data/dataTableCells";
 import { copyText, downloadText, MenuAction, toCsv, toTsv } from "../data/HoverActions";
 import { ExpandIcon, KebabIcon, PageCaretIcon, SearchIcon, SearchSmallIcon } from "../data/icons";
+import { SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { CopyIcon, DownloadIcon } from "../icons";
 import { asString } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
@@ -235,7 +236,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
               {header?.map((cell, i) => (
                 <DataTableColumnHeader
                   key={i}
-                  label={<DataTableCell cell={cell} />}
+                  label={<DataTableCell cell={cell} emojiSize={SMALL_EMOJI_SIZE} />}
                   sorted={sort?.column === i ? sort.direction : null}
                   onSort={(direction) => sortColumn(i, direction)}
                 />
