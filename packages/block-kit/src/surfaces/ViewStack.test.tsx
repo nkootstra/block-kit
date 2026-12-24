@@ -407,6 +407,52 @@ describe("an opened modal as a dialog", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  const options = ["Red", "Blue"].map((text) => ({
+    text: { type: "plain_text", text },
+    value: text,
+  }));
+  // Each opens a layer that is drawn at the end of the page; `opens` is what a click opens it from.
+  const layers = [
+    { element: { type: "datepicker" }, opens: ".sbk-datepicker__input" },
+    { element: { type: "datetimepicker" }, opens: ".sbk-datepicker__input" },
+    { element: { type: "datetimepicker" }, opens: '[role="combobox"]' },
+    { element: { type: "timepicker" }, opens: '[role="combobox"]' },
+    { element: { type: "static_select", options }, opens: ".sbk-select__control" },
+    {
+      element: { type: "multi_static_select", options },
+      opens: ".sbk-select__input",
+    },
+    { element: { type: "overflow", options }, opens: ".sbk-overflow__button" },
+  ];
+  for (const { element, opens } of layers) {
+    it(`closes an open ${element.type} (${opens}) before itself, wherever the focus is`, async () => {
+      const picker = { ...element, action_id: "a" };
+      const label = { type: "plain_text", text: "Pick" };
+      const blocks =
+        element.type === "overflow"
+          ? [{ type: "actions", elements: [picker] }]
+          : [{ type: "input", label, element: picker }];
+      renderPage({ ...formView(), blocks: blocks as unknown as ViewLike["blocks"] });
+      await openFrom(pageControl());
+      const close = within(dialog("Form")).getByRole("button", { name: "Close" });
+      const layer = () => document.querySelector(".sbk-popover");
+
+      for (const target of [close, document.body]) {
+        await clickAsync(dialog("Form").querySelector(opens)!);
+        act(() =>
+          target === close ? close.focus() : (document.activeElement as HTMLElement).blur(),
+        );
+        expect(layer()).not.toBeNull();
+        fireEvent.keyDown(target, { key: "Escape" });
+        expect(layer()).toBeNull();
+        expect(document.activeElement).toBe(target);
+        expect(dialog("Form")).toBeTruthy();
+      }
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  }
+
   it("closes on Escape after a click beside it", async () => {
     renderPage(formView());
     await openFrom(pageControl());
@@ -420,6 +466,8 @@ describe("an opened modal as a dialog", () => {
     await openFrom(pageControl());
     const field = within(dialog("Form")).getByRole("textbox");
     fireEvent.keyDown(field, { key: "Escape", isComposing: true });
+    // Safari has ended the composition by then: only the key code tells.
+    fireEvent.keyDown(field, { key: "Escape", keyCode: 229 });
     expect(screen.getByRole("dialog", { name: "Form" })).toBeTruthy();
   });
 

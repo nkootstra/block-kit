@@ -9,6 +9,7 @@ import {
   useBlockKit,
   useLiveView,
 } from "../context";
+import { OpenLayersContext } from "../openLayers";
 import { buildViewClosedPayload, buildViewSubmissionPayload, type ViewLike } from "../payloads";
 import { asObject, asString, inert } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
@@ -74,7 +75,15 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   // re-render every block in it.
   const errorsJson = JSON.stringify({ ...current(fromApp), ...current(checked) });
   const errors = useMemo<Record<string, string>>(() => JSON.parse(errorsJson), [errorsJson]);
-  const body = useMemo(() => <Blocks blocks={view.blocks} />, [view.blocks]);
+  const [openLayers] = useState(() => new Set<() => void>());
+  const body = useMemo(
+    () => (
+      <OpenLayersContext.Provider value={openLayers}>
+        <Blocks blocks={view.blocks} />
+      </OpenLayersContext.Provider>
+    ),
+    [view.blocks, openLayers],
+  );
 
   // Stacked modals are an app's own views, so they report `view_closed` only when it asked to
   // (`notify_on_close`), as Slack does. A standalone modal always reports it: its host needs to
@@ -117,7 +126,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   };
 
   const title = textOf(view.title);
-  const { ref, titleId, dialogProps } = useModalDialog(stacked, title, dismiss);
+  const { ref, titleId, dialogProps } = useModalDialog(stacked, title, dismiss, openLayers);
 
   return (
     <div ref={ref} className="sbk-root sbk-modal" data-surface="modal" {...dialogProps}>

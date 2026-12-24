@@ -212,6 +212,27 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    it("closes a calendar Tab has left before the modal, and keeps what was typed", async () => {
+      const page = await open(
+        modal(
+          input("Name", { type: "plain_text_input", action_id: "n" }),
+          input("Day", { type: "datepicker", action_id: "d" }),
+        ),
+      );
+      const calendar = page.locator(".sbk-datepicker__popup");
+      const name = page.locator(".sbk-modal").getByRole("textbox", { name: "Name" });
+      await name.fill("Ada Lovelace");
+      await page.click(".sbk-modal .sbk-datepicker__input");
+      await calendar.waitFor();
+      await press(page, "Tab");
+      expect([await active(page), await calendar.count()]).toEqual(["Open calendar", 1]);
+      await press(page, "Escape");
+      expect([await active(page), await calendar.count()]).toEqual(["Open calendar", 0]);
+      expect(await name.inputValue()).toBe("Ada Lovelace");
+      await press(page, "Escape");
+      expect(await modals(page)).toBe(0);
+    });
+
     it("closes a menu, and the confirm dialog of a button, before the modal", async () => {
       const confirm = { title: plain("Sure?"), text: plain("It goes."), deny: plain("Keep") };
       const page = await open(

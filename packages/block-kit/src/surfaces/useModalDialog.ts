@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useEffect, useId, useRef } from "react";
+import { isComposing } from "../elements/isComposing";
 
 const CONTROLS =
   'a[href], button, input, select, textarea, [tabindex], [contenteditable=""], [contenteditable="true"]';
@@ -60,11 +61,17 @@ function wrapTab(event: Pick<KeyboardEvent, "shiftKey" | "preventDefault">, root
 
 /**
  * Makes an opened modal a dialog: its role and name, Tab going round inside it, and Escape closing
- * it. A modal drawn on its own (`opened` false) is a still: it gets no props and handles no keys.
+ * it, once nothing in `openLayers` is left to close. A modal drawn on its own (`opened` false) is a
+ * still: it gets no props and handles no keys.
  *
  * No recording shows the keys in Slack's own modal; these follow its confirm and selection dialogs.
  */
-export function useModalDialog(opened: boolean, title: string | undefined, dismiss: () => void) {
+export function useModalDialog(
+  opened: boolean,
+  title: string | undefined,
+  dismiss: () => void,
+  openLayers: ReadonlySet<() => void>,
+) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -75,7 +82,10 @@ export function useModalDialog(opened: boolean, title: string | undefined, dismi
     if (event.key === "Tab") wrapTab(event, layer);
     else if (event.key === "Escape") {
       event.preventDefault();
-      dismiss();
+      // A list or calendar the focus has left is still open, and closes first.
+      const closeLayer = [...openLayers].at(-1);
+      if (closeLayer) closeLayer();
+      else dismiss();
     }
   }
   const latest = useRef(handleKey);
@@ -107,7 +117,7 @@ export function useModalDialog(opened: boolean, title: string | undefined, dismi
       tabIndex: -1,
       onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
         // Something open in the modal took the key: Escape closes a list or calendar first.
-        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+        if (event.defaultPrevented || isComposing(event)) return;
         const target = event.target as Element;
         // A dialog opened from the modal has its own keys. React passes them on here.
         const dialog = target.closest('[aria-modal="true"]');
