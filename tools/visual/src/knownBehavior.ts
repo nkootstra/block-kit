@@ -147,8 +147,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "A pressed button is disabled for a second. The replay steps faster than the capture did, so ours can still be in that second when Slack's is past it.",
-    in: /@(press-twice|(click|enter|poke|space|tab)-button-\d)$/,
-    line: /button-\d\.disabled: Slack missing, ours "true"$/,
+    in: /@(press-twice|tab-button-1|enter-button-[12]|space-button-2)$/,
+    line: /^after step 2 .*: button-1\.disabled: Slack missing, ours "true"$/,
   },
   {
     reason:

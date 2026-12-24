@@ -15,6 +15,7 @@ import {
   style,
   TEXT,
 } from "./helpers";
+import { runSteps } from "../probes";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -173,6 +174,13 @@ inEachEngine((engine, harness) => {
     it("sends one action for a double click", async () => {
       const page = await harness.open({ blocks: SECTION });
       await page.locator(".sbk-button").dblclick();
+      expect(await actionCount(page)).toBe(1);
+    });
+
+    // Playwright's own click would wait for the button to take presses again, and then count.
+    it("gets a probe's second click while it is still disabled", async () => {
+      const page = await harness.open({ blocks: SECTION });
+      await runSteps(page, [{ click: "button-1" }, { click: "button-1" }]);
       expect(await actionCount(page)).toBe(1);
     });
 

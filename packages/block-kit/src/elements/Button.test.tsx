@@ -1,6 +1,7 @@
 import type { Button as ButtonElement } from "@slack/types";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import * as React from "react";
+import type { ComponentType, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "./Button";
@@ -228,8 +229,10 @@ describe("<Button>", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
-    // <Activity> came with React 19.2.
-    const { Activity } = React as { Activity?: typeof React.Activity };
+    // <Activity> came with React 19.2, and the types of React 18 don't have it.
+    const { Activity } = React as {
+      Activity?: ComponentType<{ mode: "visible" | "hidden"; children?: ReactNode }>;
+    };
     it.skipIf(!Activity)("counts again once a hidden button is shown", async () => {
       const onAction = vi.fn();
       const tree = (mode: "visible" | "hidden") => (
