@@ -17,7 +17,7 @@ export interface PopoverProps {
   /** Called on a press outside both the anchor and the popover. */
   onDismiss: () => void;
   /**
-   * Controls outside it, as a selector, whose press only dismisses the popover: the press neither
+   * Controls outside it, as a selector, whose plain left press only dismisses the popover: it neither
    * reaches the control nor moves the focus. Any other press outside does both.
    */
   absorbs?: string;
@@ -33,18 +33,27 @@ export interface PopoverProps {
   children: ReactNode;
 }
 
-/** Keeps the click that ends the press under way from reaching anything. */
+/**
+ * Keeps the click that ends the press under way from reaching anything. That click follows the
+ * release at once. A release can go unheard (a dialog of the browser's opens, a script stops it),
+ * so the next press ends this one too, and a click without a press (`detail` 0: the keyboard's or a
+ * script's) is let through.
+ */
 function absorbClick() {
-  const absorb = (e: MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  document.addEventListener("click", absorb, { capture: true, once: true });
-  // The click, if one comes, follows the release at once; a later one isn't this press's.
-  document.addEventListener(
-    "mouseup",
-    () => setTimeout(() => document.removeEventListener("click", absorb, true)),
-    { capture: true, once: true },
+  const press = new AbortController();
+  const end = () => press.abort();
+  const options = { capture: true, signal: press.signal };
+  window.addEventListener("mousedown", end, options);
+  window.addEventListener("mouseup", () => setTimeout(end), options);
+  window.addEventListener(
+    "click",
+    (e) => {
+      if (e.detail === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      end();
+    },
+    options,
   );
 }
 
@@ -153,6 +162,8 @@ export function Popover({
     }
     // On the way down, before the control's own handlers and the focus the press would give it.
     function onAbsorbedDown(e: MouseEvent) {
+      // Only a plain left press ends in a click; others open the context menu, or do nothing here.
+      if (e.button !== 0 || e.ctrlKey) return;
       const target = e.target as Element;
       if (!absorbs || !outside(target) || !target.closest?.(absorbs)) return;
       e.preventDefault();

@@ -1562,7 +1562,7 @@ describe("<Select> pressing another select while one is open", () => {
   function press(el: HTMLElement) {
     if (fireEvent.mouseDown(el)) act(() => el.focus());
     fireEvent.mouseUp(el);
-    fireEvent.click(el);
+    fireEvent.click(el, { detail: 1 });
   }
 
   function renderSelects(...elements: ReturnType<typeof select>[]) {
@@ -1630,8 +1630,53 @@ describe("<Select> pressing another select while one is open", () => {
     fireEvent.mouseDown(field("Second"));
     fireEvent.mouseUp(document.body);
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-    fireEvent.click(field("Second"));
+    fireEvent.click(field("Second"), { detail: 1 });
     expect(field("Second").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  /** Counts the clicks that reach the app's button. */
+  function countClicks() {
+    const button = screen.getByRole("button", { name: "Go" });
+    const onClick = vi.fn();
+    button.addEventListener("click", onClick);
+    return { button, onClick };
+  }
+
+  it.each([
+    ["a right press", { button: 2 }],
+    ["a Ctrl-click", { button: 0, ctrlKey: true }],
+    ["a middle press", { button: 1 }],
+  ])("leaves %s alone, and closes the list as any press outside does", (_name, init) => {
+    renderSelects(select("First"), select("Second"));
+    press(field("First"));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    const { button, onClick } = countClicks();
+    // True unless a handler prevented it.
+    expect(fireEvent.mouseDown(field("Second"), init)).toBe(true);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(button, { detail: 1 });
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  // A release the page never hears of: a dialog of the browser's, or one that a script stops.
+  it("takes no click of a later press when the release never came", () => {
+    renderSelects(select("First"), select("Second"));
+    press(field("First"));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    const { button, onClick } = countClicks();
+    fireEvent.mouseDown(field("Second"));
+    press(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes no click of the keyboard or a script when the release never came", () => {
+    renderSelects(select("First"), select("Second"));
+    press(field("First"));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    const { button, onClick } = countClicks();
+    fireEvent.mouseDown(field("Second"));
+    button.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 
