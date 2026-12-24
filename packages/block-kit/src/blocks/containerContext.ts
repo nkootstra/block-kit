@@ -7,5 +7,5 @@ export function useInContainer(): boolean {
   return useContext(InContainerContext);
 }
 
-/** True for blocks another block draws a box around, a `container` or a `callout`, at any depth. */
+/** True for blocks inside another one, a `container`, `callout` or `layout`, at any depth. */
 export const NestedContext = createContext(false);

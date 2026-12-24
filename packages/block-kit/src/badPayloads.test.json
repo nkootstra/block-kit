@@ -33,6 +33,17 @@
     "blocks": [null]
   },
   {
+    "blocks": [{ "type": "layout" }]
+  },
+  {
+    "blocks": [{ "type": "layout", "label": {}, "is_label_visible": true, "rows": 0 }]
+  },
+  {
+    "blocks": [
+      { "type": "layout", "rows": [null, { "items": [null, { "block": null }, { "block": {} }] }] }
+    ]
+  },
+  {
     "blocks": [{ "type": "auth_provider" }]
   },
   {
