@@ -100,7 +100,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "The same click: Tab goes on from that region to the button in Slack, and from the button to the next one in ours. Goes once the probe that starts with Tab is recorded.",
+      "The same click: Tab goes on from that region to the button in Slack, and from the button to the next one in ours. Stays, as a probe can't reach the buttons without a click: a first Tab goes to the Builder's own.",
     in: /actions\/disabled@keys/,
     line: /after step \d+ .*: (focus\.\w+|tooltip): /,
   },
