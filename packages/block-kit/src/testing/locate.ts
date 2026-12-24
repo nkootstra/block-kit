@@ -1,4 +1,3 @@
-import { authProviderElement } from "../blocks/authProviderElement";
 import { click, textOf as shownText } from "./dom";
 
 /** A block or element in a payload: any JSON object. */
@@ -60,6 +59,23 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
+ * The button or menu an `auth_provider` block draws, which its payload doesn't hold. As
+ * blocks/authProviderElement.ts decides; this entry can't import the renderer's modules.
+ */
+function authProviderElement(block: Json): Json {
+  const isConnected = block.is_connected === true;
+  const text = { type: "plain_text", text: isConnected ? "Disconnect" : "Connect" };
+  const accessory = isConnected ? objects([block.accessory])[0] : undefined;
+  if (!accessory) {
+    const action_id = isConnected ? "auth_provider_disconnect" : "auth_provider_connect";
+    return { type: "button", action_id, text };
+  }
+  const value = "auth_provider_disconnect";
+  const own = objects(accessory.options).filter((option) => option.value !== value);
+  return { ...accessory, type: "overflow", options: [{ text, value }, ...own.slice(0, 4)] };
+}
+
+/**
  * Whether a condition's case matches, as blocks/Condition.tsx decides: the renderer is Slack's
  * desktop client, so only `client` conditions on `desktop` hold.
  */
@@ -103,7 +119,7 @@ export function walk(blocks: unknown): Hit[] {
     } else if (block.type === "section") {
       add(objects([block.accessory])[0], { kind: "accessory" });
     } else if (block.type === "auth_provider") {
-      add({ ...authProviderElement(block) }, { kind: "auth_provider" });
+      add(authProviderElement(block), { kind: "auth_provider" });
     } else if (block.type === "input") {
       add(objects([block.element])[0], { kind: "input" });
     } else if (block.type === "card") {
