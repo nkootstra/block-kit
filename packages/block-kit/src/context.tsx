@@ -217,6 +217,8 @@ export interface MessageApi {
 export interface SurfaceScopeValue {
   container: Container;
   message?: MessageApi;
+  /** The surface's own `state.values`. The provider's, of every surface under it, when left out. */
+  state?: StateValues;
 }
 
 export interface ActionContext {
@@ -369,6 +371,23 @@ const BlockKitContext = createContext<BlockKitConfig>({
   views: noopViews,
 });
 const StateContext = createContext<StateValues>({});
+/** Tells the provider a surface's state, or that the surface is gone. */
+const ReportStateContext =
+  createContext<(surface: object, state: StateValues | undefined) => void>(noop);
+
+/** `state` with one element's value recorded, or taken out when `value` is undefined. */
+function withValue(
+  state: StateValues,
+  blockId: string,
+  actionId: string,
+  value: ElementState | undefined,
+): StateValues {
+  const block = { ...state[blockId] };
+  if (value === undefined) delete block[actionId];
+  // Kept as Slack reports it in state.values: option and placeholder text with `emoji: true`.
+  else block[actionId] = normalizeEchoes(value);
+  return { ...state, [blockId]: block };
+}
 
 export interface BlockKitProviderProps {
   children: ReactNode;
@@ -585,18 +604,36 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
 
   const respond = parent?.respond ?? ownRespond;
 
+  // The state of each surface under this provider, the last one changed last, and under this ref
+  // itself what elements outside any surface reported. `state` is all of them in one object.
+  const surfacesRef = useRef(new Map<object, StateValues>());
+  const onStateChangeRef = useRef(onStateChange);
+  onStateChangeRef.current = onStateChange;
+  const reportState = useCallback((surface: object, surfaceState: StateValues | undefined) => {
+    const surfaces = surfacesRef.current;
+    if (surfaces.get(surface) === surfaceState) return;
+    surfaces.delete(surface);
+    if (surfaceState) surfaces.set(surface, surfaceState);
+    const blocks = new Map<string, StateValues[string]>();
+    for (const values of surfaces.values()) {
+      for (const [blockId, block] of Object.entries(values)) {
+        blocks.set(blockId, { ...blocks.get(blockId), ...block });
+      }
+    }
+    // Defines each ID as an own key, also one such as `__proto__`.
+    const next: StateValues = Object.fromEntries(blocks);
+    stateRef.current = next;
+    setState(next);
+    // A surface that leaves the page isn't a change the user made.
+    if (surfaceState) onStateChangeRef.current?.(next);
+  }, []);
+
   const setValue = useCallback(
     (blockId: string, actionId: string, value: ElementState | undefined) => {
-      const block = { ...stateRef.current[blockId] };
-      if (value === undefined) delete block[actionId];
-      // Kept as Slack reports it in state.values: option and placeholder text with `emoji: true`.
-      else block[actionId] = normalizeEchoes(value);
-      const next = { ...stateRef.current, [blockId]: block };
-      stateRef.current = next;
-      setState(next);
-      onStateChange?.(next);
+      const own = surfacesRef.current.get(surfacesRef) ?? {};
+      reportState(surfacesRef, withValue(own, blockId, actionId, value));
     },
-    [onStateChange],
+    [reportState],
   );
 
   const seedValue = useCallback(
@@ -619,7 +656,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
       } as BlockAction);
       const message = scope?.message;
       const results: ActionResult[] = [
-        onAction?.(full, { state: stateRef.current, views, message }),
+        onAction?.(full, { state: scope?.state ?? stateRef.current, views, message }),
       ];
       const container = scope?.container ?? containerRef.current;
       if (onPayload && container) {
@@ -627,7 +664,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
           onPayload(
             buildBlockActionsPayload({
               action: full,
-              state: stateRef.current,
+              state: scope?.state ?? stateRef.current,
               container,
               identity,
             }),
@@ -655,7 +692,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
           blockId,
           value,
           container,
-          state: stateRef.current,
+          state: scope?.state ?? stateRef.current,
           identity,
         }),
       );
@@ -740,9 +777,11 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
   return (
     <BlockKitContext.Provider value={value}>
       <StateContext.Provider value={state}>
-        <StackContext.Provider value={stackValue}>
-          {theme ? <div data-theme={theme}>{content}</div> : content}
-        </StackContext.Provider>
+        <ReportStateContext.Provider value={reportState}>
+          <StackContext.Provider value={stackValue}>
+            {theme ? <div data-theme={theme}>{content}</div> : content}
+          </StackContext.Provider>
+        </ReportStateContext.Provider>
       </StateContext.Provider>
     </BlockKitContext.Provider>
   );
@@ -792,7 +831,55 @@ export function useContainer(container: Container | undefined): void {
   });
 }
 
-export interface SurfaceScopeProps extends SurfaceScopeValue {
+/**
+ * Gives one surface a state of its own: two messages, or a message and a modal, can use the same
+ * `block_id` and `action_id`, and each one's payloads carry only its own values. The provider gets
+ * every change too, for `onStateChange` and for components outside the surface.
+ */
+export function SurfaceState({ children }: { children: ReactNode }) {
+  const context = useBlockKitConfig();
+  const reportState = useContext(ReportStateContext);
+  const [state, setState] = useState<StateValues>({});
+  // Read when an action is sent, which can be in the same tick as a change.
+  const stateRef = useRef(state);
+
+  useEffect(() => {
+    // Strict mode runs this twice, and an <Activity> each time it's shown again.
+    if (Object.keys(stateRef.current).length > 0) reportState(stateRef, stateRef.current);
+    return () => reportState(stateRef, undefined);
+  }, [reportState]);
+
+  const setValue = useCallback<BlockKitContextValue["setValue"]>(
+    (blockId, actionId, value) => {
+      const next = withValue(stateRef.current, blockId, actionId, value);
+      stateRef.current = next;
+      setState(next);
+      reportState(stateRef, next);
+    },
+    [reportState],
+  );
+  const seedValue = useCallback<BlockKitContextValue["seedValue"]>(
+    (blockId, actionId, value) => {
+      if (stateRef.current[blockId]?.[actionId] === undefined) setValue(blockId, actionId, value);
+    },
+    [setValue],
+  );
+  const value = useMemo<BlockKitConfig>(
+    () => ({ ...context, setValue, seedValue }),
+    [context, setValue, seedValue],
+  );
+  return (
+    <BlockKitContext.Provider value={value}>
+      <SurfaceStateRef.Provider value={stateRef}>
+        <StateContext.Provider value={state}>{children}</StateContext.Provider>
+      </SurfaceStateRef.Provider>
+    </BlockKitContext.Provider>
+  );
+}
+
+const SurfaceStateRef = createContext<{ readonly current: StateValues } | undefined>(undefined);
+
+export interface SurfaceScopeProps extends Omit<SurfaceScopeValue, "state"> {
   /** Extra validation errors (by block_id) shown on top of the provider's. */
   errors?: Record<string, string>;
   children: ReactNode;
@@ -803,8 +890,18 @@ export interface SurfaceScopeProps extends SurfaceScopeValue {
  * container (and message handle), even when several surfaces share a provider. `<Message>`,
  * `<Modal>` and `<HomeTab>` render one; custom surfaces can too.
  */
-export function SurfaceScope({ container, message, errors, children }: SurfaceScopeProps) {
+export function SurfaceScope(props: SurfaceScopeProps) {
+  return (
+    <SurfaceState>
+      <SurfaceBinding {...props} />
+    </SurfaceState>
+  );
+}
+
+/** {@link SurfaceScope} for a surface that already has its {@link SurfaceState}. */
+export function SurfaceBinding({ container, message, errors, children }: SurfaceScopeProps) {
   const context = useBlockKitConfig();
+  const stateRef = useContext(SurfaceStateRef);
   const scopeRef = useRef<SurfaceScopeValue>({ container, message });
   scopeRef.current = { container, message };
   // Keeps the old container registration working for code that reads it (e.g. custom elements
@@ -814,15 +911,20 @@ export function SurfaceScope({ container, message, errors, children }: SurfaceSc
   // A standalone <Modal>/<HomeTab> is that surface even under a provider set up for messages.
   const surface: Surface = container.type === "view" ? container.view.type : "message";
   const scopedDispatch = useCallback<BlockKitContextValue["dispatch"]>(
-    (action, scope) => dispatch(action, scope ?? scopeRef.current),
-    [dispatch],
+    (action, scope) => dispatch(action, scope ?? { ...scopeRef.current, state: stateRef?.current }),
+    [dispatch, stateRef],
   );
   const scopedLoadOptions = useMemo<BlockKitContextValue["loadOptions"]>(
     () =>
       loadOptions &&
       ((actionId, blockId, value, scope) =>
-        loadOptions(actionId, blockId, value, scope ?? scopeRef.current)),
-    [loadOptions],
+        loadOptions(
+          actionId,
+          blockId,
+          value,
+          scope ?? { ...scopeRef.current, state: stateRef?.current },
+        )),
+    [loadOptions, stateRef],
   );
   const value = useMemo<BlockKitConfig>(
     () => ({

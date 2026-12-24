@@ -44,6 +44,19 @@ When you update a view or message, an element now keeps what the user entered on
 keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
 If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
 
+### An action's state holds only its own message or view
+
+With several messages under one provider, or a `<Modal>` beside a message, the `state` your handlers
+get used to hold the values of all of them, and one could overwrite another's. It now holds those of
+the message or view the action came from, as in Slack. `onStateChange`, and `useBlockKit().state`
+outside a message or view, still cover everything under the provider. A component inside one gets
+that surface's state.
+
+A block without a `block_id` inside another block or an attachment also gets another generated ID:
+the second child of the first block is `block-0-1`, no longer `block-1`, which was the second block's
+ID too. IDs of top-level blocks stay as they are. If your code looks up a value by a generated ID,
+give the block a `block_id` of your own.
+
 ## 0.10
 
 ### Actions show a spinner while your app answers

@@ -11,6 +11,7 @@ import { imageUrl } from "./safeUrl";
 import type { AnyBlock } from "@slack/types";
 import { useMemo, useState } from "react";
 import { Blocks } from "./Blocks";
+import { ParentIdContext } from "./blocks/Block";
 import {
   actionTs,
   type MessageApi,
@@ -217,7 +218,7 @@ export function Message({
           {objectsIn(message?.attachments).length > 0 && (
             <div className="sbk-attachments">
               {objectsIn<SlackAttachment>(message?.attachments).map((attachment, i) => (
-                <Attachment key={i} attachment={attachment} />
+                <Attachment key={i} attachment={attachment} index={i} />
               ))}
             </div>
           )}
@@ -276,7 +277,7 @@ function resolveHeader(message: SlackMessageLike | undefined, app: MessageApp): 
   };
 }
 
-function Attachment({ attachment: raw }: { attachment: SlackAttachment }) {
+function Attachment({ attachment: raw, index }: { attachment: SlackAttachment; index: number }) {
   // Only strings render as text or reach a `src`; anything else in their place is left out.
   const attachment = {
     ...raw,
@@ -359,7 +360,11 @@ function Attachment({ attachment: raw }: { attachment: SlackAttachment }) {
         {attachment.image_url && (
           <img className="sbk-attachment__image" src={imageUrl(attachment.image_url)} alt="" />
         )}
-        {blocks.length > 0 && <Blocks blocks={blocks as AnyBlock[]} />}
+        {blocks.length > 0 && (
+          <ParentIdContext.Provider value={`attachment-${index}`}>
+            <Blocks blocks={blocks as AnyBlock[]} />
+          </ParentIdContext.Provider>
+        )}
         {attachment.footer && (
           <div className="sbk-attachment__footer">
             {attachment.footer_icon && (
