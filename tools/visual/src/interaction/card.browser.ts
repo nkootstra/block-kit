@@ -639,5 +639,39 @@ inEachEngine((_engine, harness) => {
       // The cut falls on a space, not between two letters.
       expect(text.slice(shown - 1, shown + 1)).toMatch(/\s/);
     });
+
+    // extra/fidelity/card/mixed@mobile: "two …", the space kept, not "two…".
+    it("keeps the space before the ellipsis of a cut title and subtitle", async () => {
+      const text = "Words with far more of them than the card has room for on one line";
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "card",
+            title: { type: "mrkdwn", text },
+            subtitle: { type: "mrkdwn", text },
+          },
+        ],
+      });
+      const spaces = await page
+        .locator(".sbk-card__title, .sbk-card__subtitle")
+        .evaluateAll((lines) =>
+          lines.map((el) => {
+            const bottom = el.getBoundingClientRect().bottom;
+            const node = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
+            // The width of the last space on the first line.
+            let width = 0;
+            for (let i = 0; i < node.textContent!.length; i++) {
+              if (node.textContent![i] !== " ") continue;
+              const range = document.createRange();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const r = range.getClientRects()[0];
+              if (r && r.height > 0 && r.top < bottom - 1) width = r.width;
+            }
+            return width > 2;
+          }),
+        );
+      expect(spaces).toEqual([true, true]);
+    });
   });
 });
