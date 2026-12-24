@@ -19,6 +19,8 @@ const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
 const BARE_URL_RE = /^(?:https?:\/\/|www\.)[^\s<>]+/i;
+/** The same where code isn't formatted: a backtick still ends the URL, a `*` or `_` doesn't. */
+const UNFORMATTED_URL_RE = /^(?:https?:\/\/|www\.)[^\s<>`]+/i;
 /** Punctuation a bare URL doesn't end with: `see https://slack.com.` links without the period. */
 const TRAILING_PUNCTUATION = new Set([".", ",", ";", ":", "!", "?", "'", '"', ")", "]"]);
 
@@ -121,9 +123,6 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
   const closers = closerFinder(text);
-  // Unformatted, where the span each kind of mark opened last would end. A bare URL in it ends there
-  // at the latest, as it does formatted.
-  const spanEnds: Partial<Record<Marker | "`", number>> = {};
 
   const flush = () => {
     if (buffer) pushText(nodes, decodeEntities(buffer));
@@ -133,13 +132,6 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   while (i < text.length) {
     const ch = text[i] as string;
     const prev = text[i - 1];
-
-    if (!formatting && (ch === "*" || ch === "_" || ch === "~" || ch === "`")) {
-      if ((spanEnds[ch] ?? -1) < i) {
-        if (ch === "`") spanEnds[ch] = nextIndex(ch, i + 1);
-        else if (isBoundary(prev)) spanEnds[ch] = closers(i, ch);
-      }
-    }
 
     if (formatting && ch === "`") {
       const end = nextIndex("`", i + 1);
@@ -196,8 +188,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
 
     if (!options.verbatim && (ch === "h" || ch === "w" || ch === "H" || ch === "W")) {
       if (isBoundary(prev)) {
-        const spanEnd = Math.min(text.length, ...Object.values(spanEnds).filter((end) => end > i));
-        const match = BARE_URL_RE.exec(text.slice(i, spanEnd));
+        const match = (formatting ? BARE_URL_RE : UNFORMATTED_URL_RE).exec(text.slice(i));
         if (match) {
           const raw = trimTrailingPunctuation(match[0]);
           if (raw.length > 0 && !/^www\.$/i.test(raw)) {

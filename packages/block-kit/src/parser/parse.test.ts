@@ -75,20 +75,23 @@ describe("parse", () => {
     ]);
   });
 
-  // A confirm dialog's text.
+  // A confirm dialog's text (extra/fidelity/confirm/bare-links@confirm): the mark after a bare URL is
+  // part of the link, and a backtick ends it.
   it.each([
-    ["*https://e.com/a*", ["https://e.com/a"]],
-    ["_https://e.com/a_", ["https://e.com/a"]],
-    ["~https://e.com/a~", ["https://e.com/a"]],
-    ["`https://e.com/a`", ["https://e.com/a"]],
-    ["*see https://e.com/a.*", ["https://e.com/a"]],
-    ["*_https://e.com/a_ or https://e.com/b*", ["https://e.com/a", "https://e.com/b"]],
-    ["*Now* https://e.com/a_b*c", ["https://e.com/a_b*c"]],
-  ])("links the URLs of %j without the marks around them, unformatted", (text, urls) => {
+    ["*https://e.com/a*", ["*", "https://e.com/a*"]],
+    ["_https://e.com/a_", ["_", "https://e.com/a_"]],
+    ["`https://e.com/a`", ["`", "https://e.com/a", "`"]],
+    ["*see https://e.com/a.*", ["*see ", "https://e.com/a.*"]],
+  ])("links the URL of %j as Slack does, unformatted", (text, parts) => {
     const { children } = parse(text, { formatting: false });
-    const links = children.filter((node) => node.type === "link");
-    expect(links.map((link) => link.url)).toEqual(urls);
-    expect(children.every((node) => node.type === "link" || node.type === "text")).toBe(true);
+    expect(
+      children.map((node) =>
+        node.type === "link" ? node.url : node.type === "text" && node.value,
+      ),
+    ).toEqual(parts);
+    expect(children.map((node) => node.type)).toEqual(
+      parts.map((part) => (part.startsWith("https") ? "link" : "text")),
+    );
   });
 
   it("auto-links bare URLs unless verbatim", () => {
