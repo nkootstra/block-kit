@@ -6,22 +6,13 @@ import { asObject, asString, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import { Text, type TextObject } from "../Text";
 import type { BlockProps, Json } from "../types";
+import { useBlockKitConfig } from "../context";
 import { Block } from "./Block";
 import { InContainerContext } from "./containerContext";
 import { InlineRichText } from "./RichText";
+import { richTextName } from "./richTextName";
 
 const WIDTHS = ["narrow", "standard", "wide", "full"];
-
-/**
- * The name Slack gives a container with a rich text title: its text, with an emoji as its shortcode
- * (extra/fidelity/container/rich-text-title). What it writes for a mention or a date isn't recorded.
- */
-function richTextName(title: Json): string {
-  return objectsIn<Json>(title.elements)
-    .flatMap((section) => objectsIn<Json>(section.elements))
-    .map((el) => (el.type === "emoji" ? `:${asString(el.name) ?? ""}:` : (asString(el.text) ?? "")))
-    .join("");
-}
 
 /**
  * A bordered, optionally-collapsible group of child blocks with a header (icon/title/subtitle).
@@ -30,9 +21,11 @@ function richTextName(title: Json): string {
 export function Container({ block }: BlockProps) {
   const json = block as Json;
   const title = json.title as TextObject | undefined;
-  // Slack shows the rich text title when a container has both.
-  const richTitle = asObject<Json>(json.rich_text_title);
-  const name = richTitle && richTextName(richTitle);
+  const { resolvers, timeZone } = useBlockKitConfig();
+  // Slack shows the rich text title when a container has both. One that draws nothing doesn't count.
+  const richText = asObject<Json>(json.rich_text_title);
+  const name = richText && richTextName(richText, resolvers, timeZone);
+  const richTitle = name ? richText : undefined;
   const subtitle = json.subtitle as TextObject | undefined;
   const icon = asObject<Json>(json.icon);
   const isCollapsible = json.is_collapsible === true;
@@ -93,6 +86,8 @@ export function Container({ block }: BlockProps) {
     <div
       className={`sbk-container sbk-container--${width}`}
       {...(name ? { role: "group", "aria-label": name } : {})}
+      // A date in the name depends on the moment and the time zone, as in DateText.
+      suppressHydrationWarning
     >
       {isCollapsible ? (
         <button

@@ -55,12 +55,12 @@ Home tab.
     },
     title: {
       type: "PlainTextElement | MrkdwnElement",
-      description: "Bold text in the header, on one line.",
+      description: "Bold text in the header. A line that doesn't fit is cut off with an ellipsis.",
     },
     rich_text_title: {
       type: "RichTextBlock",
       description:
-        "The title as a `rich_text` block, with emoji, links and styled text. Shown instead of `title` when a container has both.",
+        "The title as a `rich_text` block, with emoji, links and styled text. Shown instead of `title`, unless it has nothing to show.",
     },
     subtitle: {
       type: "PlainTextElement | MrkdwnElement",
@@ -298,8 +298,11 @@ clipped at the card's edges.
   }}
 />
 
-The whole title is bold, so text with the `bold` style looks the same as the text around it. The
-container is a `group` named by the title's text, with an emoji as its shortcode: "Release 4.2
+The whole title is bold, so text with the `bold` style looks the same as the text around it. Sections
+stand after each other with a space between them. A line break in the text, a list or a quote starts a
+new line.
+
+The container is a `group` named by what the title shows, with an emoji as its shortcode: "Release 4.2
 :rocket:".
 
 ### Header divider
