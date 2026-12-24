@@ -7,11 +7,12 @@ describe("launchOptions", () => {
     expect(launchOptions().args).toContain("--font-render-hinting=none");
   });
 
-  // The hinting-on comparison draws text the way Linux users' Chromium does.
+  // The hinting-on comparison draws with full hinting, headless Chromium's default.
   it("leaves Chromium's own font hinting on when asked, and keeps the rest", () => {
     const hinted = launchOptions({ hinting: true });
     expect(hinted.args?.filter((arg) => arg.includes("font-render-hinting"))).toEqual([]);
     expect(hinted.args).toContain("--disable-lcd-text");
+    expect(hinted.args).toContain("--disable-partial-raster");
     expect(hinted.ignoreDefaultArgs).toEqual(LAUNCH_OPTIONS.ignoreDefaultArgs);
   });
 });

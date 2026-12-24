@@ -1,4 +1,5 @@
 @import "./calendar/Calendar.css";
+@import "./CalendarFont.css";
 
 .sbk-datepicker {
   position: relative;
@@ -10,19 +11,42 @@
   position: relative;
 }
 
-/* Slack's glyph sits in a 13px box centered in the 28px field, 7.5px down, and its glyph snaps to
-   the pixel grid from wherever that lands: a field at y 24.5 in an actions block puts it a pixel
+/* Slack's calendar is a character of its icon font, in a 13px box centered in the 28px field, 7.5px
+   down. Ours is a character of our own font (CalendarFont.css), so the browser rounds both the same
+   way: to a whole pixel down the page, where a field at y 24.5 in an actions block puts it a pixel
    higher than one at y 47 in an input block (catalog/actions/datepickers, catalog/input/datepicker,
-   recaptured December 2026). Chrome snaps our `top` from the same point the same way; the last
-   tenth goes in a transform, which isn't snapped. */
+   recaptured December 2026), and across as it rounds text. */
 .sbk-datepicker__icon {
   position: absolute;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 8px;
   left: 8px;
+  width: fit-content;
+  margin-inline-end: auto;
   top: 7.5px;
-  transform: translateY(-0.1px);
-  width: 13px;
   height: 13px;
+  font: 13px / 1 "sbk-calendar";
+  letter-spacing: 0;
+  text-indent: 0;
   color: var(--sbk-badge-text);
+}
+
+/* A hair space: as wide as the text is tall in our font, blank and narrower in any other: a pixel or
+   two in most, 0.6em in monospaced ones such as Menlo. The icon's box is as wide as this character. */
+.sbk-datepicker__icon::before {
+  content: "\200A";
+}
+
+/* The same calendar for a page without the font: one whose policy blocks it, or that's still loading
+   it. It has no width while the icon's box is wider than 0.8em. */
+.sbk-datepicker__icon svg {
+  position: absolute;
+  top: 0;
+  /* From the start of the line, left or right, also where it's wider than the box. */
+  right: 0;
+  left: 0;
+  width: clamp(0px, (0.8em - 100%) * 99, 1em);
+  height: 1em;
 }
 
 .sbk-datepicker__input {
@@ -45,6 +69,8 @@
   position: absolute;
   top: 0;
   right: 0;
+  left: 0;
+  margin-inline-start: auto;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -95,6 +121,13 @@
   box-shadow: var(--sbk-popover-shadow);
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the calendar ends. */
+@media (forced-colors: active) {
+  .sbk-datepicker__popup {
+    outline: 1px solid;
+  }
+}
+
 /* Slack's c-date_picker_input--medium, used in modals and on App Home (messages keep the small
    field above): a 227.5px, 36px-tall field with 15px text 32px in, the calendar glyph 12px in, and
    the chevron centred in a 36px button. */
@@ -103,16 +136,17 @@
 }
 
 .sbk-datepicker--medium .sbk-datepicker__icon {
+  right: 12px;
   left: 12px;
   top: 10.5px;
-  transform: none;
-  width: 15px;
   height: 15px;
+  font-size: 15px;
 }
 
 .sbk-datepicker--medium .sbk-datepicker__input {
   height: 36px;
-  padding: 4px 36px 4px 32px;
+  padding-block: 4px;
+  padding-inline: 32px 36px;
   font: 15px / normal var(--sbk-font);
 }
 

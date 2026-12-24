@@ -48,15 +48,26 @@ export function diffScrollers(slack: Scroller[], ours: Scroller[]): string[] {
   return lines;
 }
 
-/** Scrolls the reference's frozen containers back to where Slack's were. */
-export function restoreScroll(page: Page, scrollers: Scroller[]): Promise<void> {
-  return page.evaluate((list) => {
-    for (const { ref, scrollLeft } of list)
+/**
+ * Scrolls the reference's frozen containers back to where Slack's were.
+ *
+ * With `hinting`, one that Slack had scrolled to its end goes to its end. Its content follows the
+ * hinted text (hintedSizes.ts), so a table can be 4px wider than the one Slack scrolled, and at the
+ * recorded offset it stops short of the end where ours stands.
+ */
+export function restoreScroll(page: Page, scrollers: Scroller[], hinting = false): Promise<void> {
+  const list = scrollers.map(({ ref, scrollWidth, clientWidth, scrollLeft }) => ({
+    ref,
+    scrollLeft,
+    toEnd: hinting && scrollLeft >= scrollWidth - clientWidth,
+  }));
+  return page.evaluate((all) => {
+    for (const { ref, scrollLeft, toEnd } of all)
       if (ref && scrollLeft > 0) {
         const el = document.querySelector(`#sbk-reference [data-ref="${ref}"]`);
-        if (el) el.scrollLeft = scrollLeft;
+        if (el) el.scrollLeft = toEnd ? el.scrollWidth : scrollLeft;
       }
-  }, scrollers);
+  }, list);
 }
 
 /**

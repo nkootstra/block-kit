@@ -20,6 +20,24 @@ describe("niceLinearScale", () => {
     expect(scale.ticks).toEqual([-2, 0, 2, 4, 6]);
   });
 
+  // Read from Block Kit Builder (extra/charts/axis-top-*, axis-all-zero, area-crossing-series): values
+  // on either side of where Slack moves to the next step.
+  it.each([
+    [70, 10, 70],
+    [74, 10, 80],
+    [124, 20, 140],
+    [199, 30, 210],
+    [201, 50, 250],
+    [349, 50, 350],
+    [351, 100, 400],
+    [0, 0.2, 1],
+  ])("labels a 0-%d range every %d, up to %d", (highest, step, top) => {
+    const { ticks } = niceLinearScale(0, highest);
+    expect(ticks.map(formatTick)).toEqual(
+      Array.from({ length: Math.round(top / step) + 1 }, (_, i) => formatTick(i * step)),
+    );
+  });
+
   it("always includes 0 even when all data is positive", () => {
     const scale = niceLinearScale(120, 480);
     expect(scale.min).toBeLessThanOrEqual(0);

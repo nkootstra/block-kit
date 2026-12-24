@@ -1,7 +1,8 @@
 /**
- * Linear "nice tick" scale for the chart y-axis, reverse-engineered from Slack's Builder:
- * it always aims for ~6 intervals, picking the smallest step from {1, 2, 3, 5, 10} * 10^n
- * that covers the data range, and always includes 0.
+ * The y-axis scale of Slack's charts, worked out from Block Kit Builder: about five steps, each the
+ * nearest of {1, 2, 3, 5, 10} * 10^n to a fifth of the range, always including 0. The range runs
+ * from the step at or below the lowest value to the one at or above the highest, so there can be
+ * more than five.
  */
 export interface NiceScale {
   min: number;
@@ -10,17 +11,21 @@ export interface NiceScale {
   ticks: number[];
 }
 
-const STEP_CANDIDATES = [1, 2, 3, 5, 10];
+/** Where Slack moves on to the next step: below 1.5 it's 1, below 2.5 it's 2, and so on. */
+const STEPS = [
+  { below: 1.5, step: 1 },
+  { below: 2.5, step: 2 },
+  { below: 4, step: 3 },
+  { below: 7, step: 5 },
+];
 
 function niceStep(rawStep: number): number {
   if (rawStep <= 0) return 1;
   const mag = 10 ** Math.floor(Math.log10(rawStep));
-  const norm = rawStep / mag;
-  const candidate = STEP_CANDIDATES.find((c) => c >= norm - 1e-9) ?? 10;
-  return candidate * mag;
+  return (STEPS.find(({ below }) => rawStep / mag < below)?.step ?? 10) * mag;
 }
 
-export function niceLinearScale(dataMin: number, dataMax: number, targetIntervals = 6): NiceScale {
+export function niceLinearScale(dataMin: number, dataMax: number, targetIntervals = 5): NiceScale {
   const min = Math.min(0, dataMin);
   const max = Math.max(0, dataMax === dataMin ? dataMin + 1 : dataMax);
   const step = niceStep((max - min) / targetIntervals);

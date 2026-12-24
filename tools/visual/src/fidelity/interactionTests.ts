@@ -1,7 +1,7 @@
 /**
- * Which facts each group of interaction tests (../interaction/interaction.browser.ts) asserts
+ * Which facts each group of interaction tests (../interaction/*.browser.ts) asserts
  * against Slack's values, by its top-level `describe` title. The generator fails when a title here
- * isn't in the test file, or the test file has a group this doesn't list, so the mapping can't
+ * isn't in the test files, or they have a group this doesn't list, so the mapping can't
  * silently drift.
  */
 import type { FactKind, StateId, Theme, Width } from "./axes";
@@ -27,14 +27,22 @@ const TEXT_INPUTS = [
 ];
 
 /**
- * Groups whose facts lie outside the inventory's axes (touch screens, forced colours): they hold
- * the package to platform conventions, not to a Builder state.
+ * Groups whose facts lie outside the inventory's axes (touch screens, forced colours, an app's own
+ * styles): they hold the package to platform conventions, not to a Builder state.
  */
 export const OUTSIDE_AXES = [
+  "the edge of a message's filled buttons in forced colors",
+  "the current page of a data table in forced colors",
   "focus in forced-colours mode",
   "hover on touch screens",
   "double-tap zoom",
+  "states in forced colors",
   "field text on touch screens",
+  "rich text with a direction of its own",
+  "in an app that indents its text",
+  "right-to-left text on a left-to-right page",
+  "on a right-to-left page",
+  "the edge of a dialog's filled buttons in forced colors",
 ];
 
 export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
@@ -42,6 +50,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["plan", "task_card"], states: ["hover", "focus-visible"], facts: ["styles"] },
   ],
   "plan tasks": [{ components: ["plan"], states: ["focus-visible"], facts: ["styles"] }],
+  "number input": [{ components: ["number_input"], states: ["default"], facts: ["behaviour"] }],
   "status icon colors": [
     { components: ["plan", "task_card"], states: ["default"], facts: ["styles"], themes: BOTH },
   ],
@@ -51,7 +60,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "alert icon drawings": [{ components: ["alert"], states: ["default"], facts: ["styles"] }],
   "data table and caret icon drawings": [
     {
-      components: ["data_table", "plan", "carousel"],
+      components: ["data_table", "plan", "carousel", "container"],
       states: ["default"],
       facts: ["styles"],
     },
@@ -85,6 +94,10 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: DIRECTORY, states: ["open"], facts: ["styles"], themes: BOTH },
     { components: DIRECTORY, states: ["many-items"], facts: ["behaviour"] },
   ],
+  "a long label on a dialog's buttons": [
+    { components: ["confirm"], states: ["open"], facts: ["styles"] },
+    { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
+  ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "redrawn icon drawings": [
     {
@@ -92,6 +105,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
         "feedback_buttons",
         "icon_button",
         "file_input",
+        "input",
         "multi_users_select",
         "markdown",
         "image",
@@ -110,6 +124,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["data_table", "data_visualization"], states: ["open"], facts: ["styles"] },
     { components: ["card"], states: ["hover"], facts: ["styles"] },
   ],
+  "color swatches": [
+    {
+      components: ["rich_text.color"],
+      states: ["default"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "quote bars": [
     {
       components: ["rich_text.rich_text_quote"],
@@ -121,6 +143,21 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "preformatted blocks": [
     { components: ["rich_text.rich_text_preformatted"], states: ["mixed"], facts: ["styles"] },
   ],
+  "mentions that link to a URL": [
+    {
+      components: ["rich_text.attachment_mention", "rich_text.work_object_mention"],
+      states: ["default"],
+      facts: ["styles"],
+    },
+  ],
+  "lists with a border": [
+    { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
+  ],
+  "numbered lists": [
+    { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
+  ],
+  bullets: [{ components: ["rich_text"], states: ["default"], facts: ["styles"] }],
+  "inline code": [{ components: ["markdown", "section"], states: ["default"], facts: ["styles"] }],
   links: [
     { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
     {
@@ -139,6 +176,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
   "video icon drawings": [{ components: ["video"], states: ["default"], facts: ["styles"] }],
   "calendar arrow drawings": [{ components: ["datepicker"], states: ["open"], facts: ["styles"] }],
+  "image outline": [
+    { components: ["image"], states: ["default"], facts: ["styles"], themes: BOTH },
+  ],
   "image caret drawings": [
     { components: ["image"], states: ["default", "toggled"], facts: ["styles"] },
   ],
@@ -184,7 +224,23 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["behaviour"],
     },
   ],
+  "copy buttons": [
+    {
+      components: ["rich_text.rich_text_preformatted"],
+      states: ["default", "hover", "pressed"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "input hints": [{ components: ["input"], states: ["default"], facts: ["styles"], themes: BOTH }],
+  "input label": [
+    {
+      components: ["input", "plain_text_input", "static_select", "datepicker", "timepicker"],
+      states: ["default"],
+      facts: ["behaviour"],
+    },
+  ],
+  "optional label": [{ components: ["input"], states: ["default"], facts: ["styles"] }],
   "input field metrics": [
     {
       components: ["input", "plain_text_input", "datepicker", "modal-frame"],
@@ -204,12 +260,17 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
     { components: ["plain_text_input"], states: ["long-content"], facts: ["behaviour"] },
   ],
+  "data table sort arrow": [
+    { components: ["data_table"], states: ["selected"], facts: ["styles"] },
+  ],
   "data table column header": [
     { components: ["data_table"], states: ["default"], facts: ["styles"] },
   ],
+  "data table pager": [{ components: ["data_table"], states: ["many-items"], facts: ["styles"] }],
   "data table cell text": [
     { components: ["data_table"], states: ["long-content"], facts: ["styles"] },
   ],
+  "data table filter": [{ components: ["data_table"], states: ["mixed"], facts: ["styles"] }],
   "card icon": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
   "card slack icon drawings": [
     { components: ["slack_icon"], states: ["mixed"], facts: ["styles"] },
@@ -298,6 +359,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["styles", "behaviour"],
     },
   ],
+  "an opened modal's keys": [
+    {
+      components: ["modal-frame"],
+      states: ["open", "focus-visible"],
+      facts: ["behaviour"],
+    },
+  ],
   "modal overlay": [
     { components: ["modal-frame"], states: ["default"], facts: ["styles", "motion"] },
   ],
@@ -374,6 +442,12 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "rich text input footer divider": [
     { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
   ],
+  "rich text input lists": [
+    { components: ["rich_text_input"], states: ["mixed"], facts: ["styles", "behaviour"] },
+  ],
+  "rich text toolbar in a narrow field": [
+    { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
+  ],
   "rich text toolbar drawings": [
     { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
   ],
@@ -394,6 +468,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
     { components: ["button", "icon_button"], states: ["hover"], facts: ["styles"], themes: BOTH },
   ],
+  "chart y-axis title": [
+    { components: ["data_visualization"], states: ["default"], facts: ["styles"] },
+  ],
   "chart fills": [
     { components: ["data_visualization"], states: ["mixed"], facts: ["styles"], themes: BOTH },
   ],
@@ -406,6 +483,23 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       states: ["default"],
       facts: ["styles"],
       widths: ["mobile"],
+    },
+  ],
+  "a pressed button": [{ components: ["button"], states: ["focus-visible"], facts: ["behaviour"] }],
+  "carousel arrows": [
+    {
+      components: ["carousel"],
+      states: ["default", "focus-visible"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
+  "a modal's actions blocks": [
+    {
+      components: ["actions", "button", "static_select", "datepicker", "overflow"],
+      states: ["default"],
+      facts: ["styles"],
+      widths: ["desktop"],
     },
   ],
   "container spacing": [

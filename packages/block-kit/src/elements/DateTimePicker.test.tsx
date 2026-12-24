@@ -44,6 +44,11 @@ const timeInput = () => screen.getByRole("combobox") as HTMLInputElement;
 const dateText = () => dateInput().value || dateInput().placeholder;
 /** Whether the calendar popup is showing. */
 const calendarOpen = () => document.querySelector(".sbk-datepicker__popup") !== null;
+/** The highlighted row of the open time list, as a screen reader hears it. */
+const activeRow = () => {
+  const id = timeInput().getAttribute("aria-activedescendant");
+  return id ? document.getElementById(id)?.textContent : undefined;
+};
 /** What the time field shows: the chosen time while closed, else its placeholder. */
 const timeText = () =>
   document.querySelector(".sbk-datetimepicker__content-text")?.textContent ??
@@ -225,19 +230,56 @@ describe("<DateTimePicker>", () => {
       expect(screen.getAllByRole("option")[0]!.textContent).toBe("Clear selection");
     });
 
-    // contexts/datetimepicker/actions@keyboard (6 December 2026): Slack opens the list with no row
-    // highlighted, as its timepicker does, so the first ArrowDown lands on the first row, here
-    // "Clear selection", and Enter takes it.
-    it("opens with nothing highlighted and starts ArrowDown at the first row", async () => {
+    // contexts/datetimepicker/actions@keyboard and modal-input@submit (14 December 2026): the list
+    // opens on the chosen time, ArrowDown goes to the hour after it and Enter takes that.
+    it("opens on the chosen time, so ArrowDown and Enter take the next hour", async () => {
       const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
       fireEvent.click(timeInput());
-      const input = timeInput();
-      expect(input.getAttribute("aria-activedescendant")).toBeNull();
-      await keyDownAsync(input, "ArrowDown");
-      const active = input.getAttribute("aria-activedescendant");
-      expect(active && document.getElementById(active)?.textContent).toBe("Clear selection");
-      await keyDownAsync(input, "Enter");
-      expect(sent(onAction).selected_date_time).toBeNull();
+      expect(activeRow()).toBe("11:00 AM");
+      await keyDownAsync(timeInput(), "ArrowDown");
+      expect(activeRow()).toBe("12:00 PM");
+      await keyDownAsync(timeInput(), "Enter");
+      expect(sent(onAction).selected_date_time).toBe(ts("2026-01-01T11:00:00Z"));
+    });
+
+    // As in the timepicker (contexts/timepicker/actions@wheel).
+    it("leaves the time list open on Enter when nothing was typed or highlighted", async () => {
+      const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:37:00Z") });
+      fireEvent.click(timeInput());
+      expect(activeRow()).toBeUndefined();
+      await keyDownAsync(timeInput(), "Enter");
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it("sends the chosen time again when it's typed over itself", async () => {
+      const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:37:00Z") });
+      fireEvent.click(timeInput());
+      fireEvent.change(timeInput(), { target: { value: "" } });
+      fireEvent.change(timeInput(), { target: { value: "11:37 AM" } });
+      await keyDownAsync(timeInput(), "Enter");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens on the chosen time from the keyboard too", async () => {
+      renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
+      await keyDownAsync(timeInput(), "ArrowDown");
+      expect(activeRow()).toBe("11:00 AM");
+    });
+
+    it("opens with nothing highlighted while no time is chosen", async () => {
+      renderPicker();
+      fireEvent.click(timeInput());
+      expect(activeRow()).toBeUndefined();
+      await keyDownAsync(timeInput(), "ArrowDown");
+      expect(activeRow()).toBe("12:00 AM");
+    });
+
+    it("takes the typed time, not the row the list opened on", async () => {
+      const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
+      await typeTime("3 PM");
+      expect(sent(onAction).selected_date_time).toBe(ts("2026-01-01T14:00:00Z"));
     });
 
     it("takes a typed time that isn't on the hour", async () => {
@@ -324,6 +366,15 @@ describe("<DateTimePicker>", () => {
   // (contexts/datetimepicker/actions), the input block's label then "Time" in an input block
   // (contexts/datetimepicker/modal-input). The date half is "Date" in both.
   describe("names the time field as Slack does", () => {
+    // contexts/datetimepicker/actions
+    it('groups its fields as "Date and time", with the date in "Date and time Date"', () => {
+      renderPicker();
+      const both = screen.getByRole("group", { name: "Date and time" });
+      expect(both.contains(timeInput())).toBe(true);
+      const date = screen.getByRole("group", { name: "Date and time Date" });
+      expect(date.contains(screen.getByRole("textbox", { name: "Date" }))).toBe(true);
+    });
+
     it('reads "Date and time Time" outside an input block', () => {
       renderPicker();
       expect(screen.getByRole("combobox", { name: "Date and time Time" })).toBe(timeInput());
@@ -415,6 +466,17 @@ describe("<DateTimePicker>", () => {
       expect(dateText()).toBe("Today");
       expect(sent(onAction).selected_date_time).toBe(ts("2026-10-07T13:00:00Z"));
     });
+  });
+
+  it("opens the calendar on today in that zone, and marks it", () => {
+    // 31 October in UTC, already 1 November on Kiritimati (UTC+14).
+    vi.setSystemTime(new Date("2026-10-31T10:30:00Z"));
+    renderPicker({}, { timeZone: "Pacific/Kiritimati" });
+    fireEvent.click(dateInput());
+    expect(screen.getByRole("grid", { name: "November 2026" })).toBeTruthy();
+    expect(document.querySelector("[aria-current=date]")?.getAttribute("data-date")).toBe(
+      "2026-11-01",
+    );
   });
 
   it("keeps the time list open while typing, and closes it on Escape", () => {

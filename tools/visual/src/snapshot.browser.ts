@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { collectTextRuns } from "./collectTextRuns";
 import { createHarness, type Harness, settle } from "./interaction/harness";
+import { loadReference } from "./loadReference";
 import { metaJson } from "./meta";
 import { FIXTURES } from "./paths";
 
@@ -38,9 +39,12 @@ interface Box {
 function allBoxes(): Box[] {
   const root = document.querySelector(".p-bkb_preview__message")!;
   const origin = root.getBoundingClientRect();
+  // An element inside a hidden one keeps its own display.
+  const hidden = (el: Element | null): boolean =>
+    !!el && el !== root && (getComputedStyle(el).display === "none" || hidden(el.parentElement));
   return [...root.querySelectorAll("*")]
     .filter((el) => !(el instanceof HTMLScriptElement || el instanceof HTMLStyleElement))
-    .filter((el) => getComputedStyle(el).display !== "none")
+    .filter((el) => !hidden(el))
     .map((el) => {
       const r = el.getBoundingClientRect();
       return {
@@ -265,6 +269,115 @@ describe("snapshot.js", () => {
     expect(replayed.footer).toEqual(live.footer);
     expect(replayed.grid).toEqual(live.grid);
   });
+
+  // The browser indents these on the side their text starts, so right to left the default space is
+  // on the right, and a page that takes it away has to have its zero written down. Slack's rich text
+  // input lost it, and its Hebrew lists replayed 40px too far left.
+  for (const [what, open, close] of [
+    ["bulleted list", '<ul style="padding:0">', "</ul>"],
+    ["numbered list", '<ol style="padding:0">', "</ol>"],
+    ["description", '<dl><dd style="margin:0">', "</dd></dl>"],
+  ] as const)
+    it(`keeps the space a page took away from a right-to-left ${what}`, async () => {
+      const { live, replayed } = await snapshotAndReplay(
+        `<div dir="rtl">${open}<div id="content">שלום</div>${close}</div>`,
+      );
+      expect(live.content).toMatchObject({ x: 0, width: 400 });
+      expect(replayed.content).toEqual(live.content);
+    });
+
+  it("keeps a right-to-left list's direction and the browser's own indent", async () => {
+    const { live, replayed } = await snapshotAndReplay(
+      `<ul dir="rtl"><li id="item"><span id="text">שלום</span></li></ul>`,
+    );
+    expect(live.item).toMatchObject({ x: 0, width: 360 });
+    expect(replayed).toEqual(live);
+  });
+
+  it("keeps a left-to-right list in place after a right-to-left one of the same size", async () => {
+    const { live, replayed } = await snapshotAndReplay(
+      `<ul dir="rtl" style="padding:0"><li id="hebrew">שלום</li></ul><ul dir="ltr" style="padding:0"><li id="english">Hello</li></ul>`,
+    );
+    expect(live.english).toMatchObject({ x: 0, width: 400 });
+    expect(replayed).toEqual(live);
+  });
+
+  it("keeps the direction a preview takes from the page around it", async () => {
+    await page.setContent(
+      `<!doctype html><body dir="rtl" style="margin:0;font:15px sans-serif"><div class="p-bkb_preview__message" style="width:400px"><div id="block" style="width:50px;height:10px"></div><ul><li id="item">שלום</li></ul></div></body>`,
+    );
+    const live = await boxes();
+    expect(live.block).toMatchObject({ x: 350, width: 50 });
+    expect(live.item).toMatchObject({ x: 0, width: 360 });
+    await page.setContent(await snapshot(page));
+    expect(await boxes()).toEqual(live);
+  });
+
+  // Some of the browser's own rules depend on what is around the element, so a value that equals the
+  // tag's default on its own can still be lost. Each case sets the value such a rule would change.
+  for (const [what, property, value, html] of [
+    [
+      "a bold <b> in a bold title",
+      "font-weight",
+      "700",
+      `<div style="font-weight:700">Release <b id="own" style="font-weight:700">4.2</b></div>`,
+    ],
+    [
+      "a bold <strong> in a bold title",
+      "font-weight",
+      "700",
+      `<div style="font-weight:700">Release <strong id="own" style="font-weight:700">4.2</strong></div>`,
+    ],
+    [
+      "a <b> at 900 in a bold title",
+      "font-weight",
+      "900",
+      `<div style="font-weight:700">Release <b id="own">4.2</b></div>`,
+    ],
+    [
+      "<code> as large as the text around it",
+      "font-size",
+      "16px",
+      `Run <code id="own" style="font-size:16px">deploy</code>`,
+    ],
+    [
+      "a list in a list with the outer one's marker",
+      "list-style-type",
+      "disc",
+      `<ul><li>One<ul id="own" style="list-style-type:disc"><li>Two</li></ul></li></ul>`,
+    ],
+    [
+      "a list in a list with a margin of its own",
+      "margin-top",
+      "16px",
+      `<ul><li>One<ul id="own" style="margin:16px 0"><li>Two</li></ul></li></ul>`,
+    ],
+    [
+      "a table cell on the baseline",
+      "vertical-align",
+      "baseline",
+      `<table><tbody><tr><td id="own" style="vertical-align:baseline">1</td></tr></tbody></table>`,
+    ],
+    [
+      "a narrow <hr> at the left",
+      "margin-left",
+      "0px",
+      `<hr id="own" style="width:100px;margin-left:0;margin-right:0">`,
+    ],
+  ] as const)
+    it(`keeps the ${property} of ${what}`, async () => {
+      const read = () =>
+        page.evaluate(
+          (name) => getComputedStyle(document.getElementById("own")!).getPropertyValue(name),
+          property,
+        );
+      await page.setContent(
+        `<!doctype html><body style="margin:0;font-family:sans-serif"><div class="p-bkb_preview__message">${html}</div></body>`,
+      );
+      expect(await read()).toBe(value);
+      await loadReference(page, await snapshot(page));
+      expect(await read()).toBe(value);
+    });
 
   // Our own rendering stands in for the Builder: real flex and grid layouts, fonts, images that
   // fail to load. Every element of the replay must land where it did live.
@@ -567,6 +680,33 @@ describe("snapshot.js", () => {
       "";
     expect(style("auto")).not.toMatch(/(^|;)height:/);
     expect(style("fixed")).toMatch(/(^|;)height:60px/);
+  });
+
+  it("lists Slack's font files in one order, and the italic ones only where text is italic", async () => {
+    const faces = async (body: string, files: string[]) => {
+      await page.setContent(
+        `<!doctype html><body><div class="p-bkb_preview__message" style="width:400px">${body}</div></body>`,
+      );
+      await page.evaluate((names) => Object.assign(window, { sbkResources: names }), files);
+      const html = await snapshot(page);
+      return [...html.matchAll(/src: url\("https:\/\/fonts\.test\/([\w-]+)\.woff2/g)].map(
+        (m) => m[1],
+      );
+    };
+    const files = ["RobotoMono-Regular", "lato-italic-bold-1", "lato-bold-1", "lato-italic-1"];
+    const loaded = [...files, "lato-regular-1", "lato-bold-1"].map(
+      (f) => `https://fonts.test/${f}.woff2`,
+    );
+    const upright = ["lato-regular-1", "lato-bold-1", "RobotoMono-Regular"];
+    expect(await faces("<p>Text</p>", loaded)).toEqual(upright);
+    expect(await faces("<p>Text</p>", loaded.toReversed())).toEqual(upright);
+    expect(await faces("<p>Some <i>text</i></p>", loaded)).toEqual([
+      "lato-regular-1",
+      "lato-bold-1",
+      "lato-italic-1",
+      "lato-italic-bold-1",
+      "RobotoMono-Regular",
+    ]);
   });
 
   it("keeps a size the page sets explicitly", async () => {

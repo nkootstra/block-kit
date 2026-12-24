@@ -1,11 +1,11 @@
 import { useId, useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { CaretIcon } from "../data/icons";
-import { RichTextMini } from "../data/richTextMini";
 import { DotIcon, isRunning, StatusIcon, StatusText, type TaskStatus } from "../data/statusIcon";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
+import { TaskRichText } from "./RichText";
 
 interface TaskCardSource extends Json {
   type: "url";
@@ -71,7 +71,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
         <div className="sbk-task-card__body">
           {block.details ? (
             <div className="sbk-task-card__details">
-              <RichTextMini value={block.details} />
+              <TaskRichText value={block.details} />
             </div>
           ) : null}
           {block.output || sources.length > 0 ? (
@@ -85,7 +85,7 @@ export function TaskCard({ block }: BlockProps<TaskCardBlock>) {
               <div className="sbk-task-card__step-content">
                 {block.output ? (
                   <div className="sbk-task-card__output">
-                    <RichTextMini value={block.output} />
+                    <TaskRichText value={block.output} />
                   </div>
                 ) : null}
                 {sources.length > 0 ? (

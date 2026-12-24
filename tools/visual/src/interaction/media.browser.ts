@@ -1,0 +1,405 @@
+// Interaction tests, run in every engine: see helpers.ts.
+import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import type { Locator, Page } from "playwright";
+import { settle, tabTo } from "./harness";
+import { BLUE, fixture, greenExtent, inEachEngine, style } from "./helpers";
+
+// Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
+setDefaultTimeout(30_000);
+
+/** A solid green 1254 x 1254 image, the size of the logo the slack_file references use. */
+const GREEN_SQUARE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254"><rect width="1254" height="1254" fill="#00c800"/></svg>',
+)}`;
+
+inEachEngine((engine, harness) => {
+  describe("videos", () => {
+    // catalog/container/media-preview@focus-video-1: Slack rings the thumbnail's overlay button,
+    // a box the thumbnail's size rounded 4px, inside an overlay that clips it. Only the ring's
+    // corners, between the rounding and the box's square edge, show.
+    it("rings a thumbnail reached with the keyboard inside its box, rounded 4px", async () => {
+      const page = await harness.open(await fixture("catalog/container/media-preview"));
+      await tabTo(page, ".sbk-video__frame");
+      await settle(page);
+      const frame = await style(page, ".sbk-video__frame");
+      const ring = await page
+        .locator(".sbk-video__frame")
+        .first()
+        .evaluate((el) => {
+          const s = getComputedStyle(el, "::after");
+          const box = el.getBoundingClientRect();
+          return {
+            boxShadow: s.boxShadow,
+            radius: s.borderTopLeftRadius,
+            size: [s.width, s.height],
+            frame: [`${box.width}px`, `${box.height}px`],
+            clip: getComputedStyle(el).overflow,
+          };
+        });
+      expect({
+        outline: frame.outlineStyle,
+        shadow: frame.boxShadow,
+        ring: ring.boxShadow.startsWith(`${BLUE} 0px 0px 0px 1px`),
+        radius: ring.radius,
+        size: ring.size,
+        clip: ring.clip,
+      }).toEqual({
+        outline: "none",
+        shadow: "none",
+        ring: true,
+        radius: "4px",
+        size: ring.frame,
+        clip: "hidden",
+      });
+    });
+  });
+
+  // Since 18 December 2026 Slack draws the caret after an image's or a video's title as a
+  // `c-icon_button--size_xsmall`: a 24px square in the icon buttons' secondary gray, and since
+  // 23 December 2026 its centered glyph is 16px. It's taller than the line it sits on, so an
+  // image's title row is 25.5px (catalog/image/title, catalog/container/media-preview).
+  describe("image and video carets", () => {
+    const caret = (page: Page, button: string) =>
+      page
+        .locator(button)
+        .first()
+        .evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const glyph = el.querySelector("svg")!.getBoundingClientRect();
+          return {
+            button: [box.width, box.height],
+            glyph: [glyph.width, glyph.height],
+            centered: [glyph.left - box.left, glyph.top - box.top],
+            radius: getComputedStyle(el).borderTopLeftRadius,
+            color: getComputedStyle(el).color,
+          };
+        });
+    const SLACK = { button: [24, 24], glyph: [16, 16], centered: [4, 4], radius: "8px" };
+
+    for (const [theme, color] of [
+      ["light", "rgb(69, 68, 71)"],
+      ["dark", "rgb(185, 186, 189)"],
+    ] as const) {
+      it(`draws an image's caret as a 24px icon button in the ${theme} theme`, async () => {
+        const page = await harness.open({ ...(await fixture("catalog/image/title")), theme });
+        expect(await caret(page, ".sbk-image__toggle")).toEqual({ ...SLACK, color });
+      });
+
+      it(`draws a video's caret as a 24px icon button in the ${theme} theme`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/container/media-preview")),
+          theme,
+        });
+        expect(await caret(page, ".sbk-video__expand")).toEqual({ ...SLACK, color });
+      });
+    }
+
+    // Where the 24px button lands on the caption's baseline depends on the engine's font metrics:
+    // Chromium, which the references are measured in, lays the row out at Slack's 25.5px, while
+    // Firefox and WebKit may land a quarter pixel either side on Linux.
+    it("makes an image's title row about 3px taller, as Slack's caret button does", async () => {
+      const page = await harness.open(await fixture("catalog/image/title"));
+      const row = await page.locator(".sbk-image__title").first().boundingBox();
+      if (engine === "chromium") expect(row!.height).toBe(25.5);
+      else expect(Math.abs(row!.height - 25.5)).toBeLessThanOrEqual(0.25);
+    });
+  });
+
+  // Video and image icons: triangles of our own, tuned against Slack's pixels, each filled and
+  // stroked in its text color so the stroke's round joins round its corners. These read one
+  // where it shows on the page.
+  type TriangleEdges = [number, "fill" | "stroke", number[][]][];
+  /** A triangle's corners in its 20-unit box (without the stroke), stroke width and page size. */
+  const drawnTriangle = (svg: Locator) =>
+    svg.evaluate((el) => {
+      const path = el.querySelector("path")!;
+      const b = path.getBBox();
+      const box = el.getBoundingClientRect();
+      return {
+        box: [b.x, b.y, b.x + b.width, b.y + b.height],
+        stroke: getComputedStyle(path).strokeWidth,
+        size: [box.width, box.height],
+        shapes: el.querySelectorAll("path, circle, rect, polygon").length,
+      };
+    });
+  const expectDrawn = async (
+    svg: Locator,
+    expected: { box: number[]; stroke: string; size: number[] },
+  ) => {
+    const drawn = await drawnTriangle(svg);
+    drawn.box.forEach((v, i) => expect(Math.abs(v - expected.box[i]!)).toBeLessThan(0.02));
+    expect({ stroke: drawn.stroke, size: drawn.size, shapes: drawn.shapes }).toEqual({
+      stroke: expected.stroke,
+      size: expected.size,
+      shapes: 1,
+    });
+  };
+  // The edges the corners can't see. Each pair of points sits just inside and just outside one
+  // tuned edge, in the icon's own units: the fill's edges 0.07 inside and outside each side, and
+  // the stroke's 0.07 from either side of each side and 0.15 from each round join, whose
+  // hit-testing engines approximate. Pairs are [x, y inside, x, y outside].
+  const expectEdges = async (svg: Locator, edges: TriangleEdges) => {
+    for (const [index, part, pairs] of edges) {
+      const hits = await svg.evaluate(
+        (el, [index, part, pairs]) => {
+          const shape = el.querySelectorAll<SVGGeometryElement>("path")[index]!;
+          return pairs.map(([ix, iy, ox, oy]) => {
+            const hit = (x: number, y: number) =>
+              part === "fill"
+                ? shape.isPointInFill(new DOMPoint(x, y))
+                : shape.isPointInStroke(new DOMPoint(x, y));
+            return [hit(ix!, iy!), hit(ox!, oy!)];
+          });
+        },
+        [index, part, pairs] as const,
+      );
+      expect({ part, hits }).toEqual({ part, hits: pairs.map(() => [true, false]) });
+    }
+  };
+  // Geometry can't see paint. The triangle fills and strokes in the icon's text color at full
+  // opacity, with round joins, and every element from it up to the svg is opaque and visible.
+  const expectPaint = async (svg: Locator, color: string) => {
+    const paint = await svg.evaluate((el) => {
+      const path = el.querySelector("path")!;
+      const style = getComputedStyle(path);
+      let opacity = 1;
+      for (let e: Element | null = path; e && e !== el.parentElement; e = e.parentElement) {
+        opacity *= Number(getComputedStyle(e).opacity);
+      }
+      return {
+        color: getComputedStyle(el).color,
+        fill: [style.fill, Number(style.fillOpacity)],
+        stroke: [style.stroke, Number(style.strokeOpacity)],
+        join: style.strokeLinejoin,
+        visibility: style.visibility,
+        opacity,
+      };
+    });
+    expect(paint).toEqual({
+      color,
+      fill: [color, 1],
+      stroke: [color, 1],
+      join: "round",
+      visibility: "visible",
+      opacity: 1,
+    });
+  };
+  // The expand caret after a video's or an image's title is one drawing (MediaCaret), pointing
+  // down, at 16px in the icon buttons' gray.
+  const MEDIA_CARET_DOWN = {
+    drawn: { box: [6.4, 8.13, 13.6, 12.18], stroke: "1.78px", size: [16, 16] },
+    edges: [
+      [
+        0,
+        "fill",
+        [
+          [10.0, 8.2, 10.0, 8.06],
+          [11.75, 10.11, 11.85, 10.2],
+          [8.25, 10.11, 8.15, 10.2],
+        ],
+      ],
+      [
+        0,
+        "stroke",
+        [
+          [10.0, 8.95, 10.0, 9.09],
+          [10.0, 7.31, 10.0, 7.17],
+          [11.19, 9.61, 11.08, 9.52],
+          [12.41, 10.7, 12.52, 10.79],
+          [8.81, 9.61, 8.92, 9.52],
+          [7.59, 10.7, 7.48, 10.79],
+          [5.72, 7.83, 5.45, 7.7],
+          [14.28, 7.83, 14.55, 7.7],
+          [10.0, 12.92, 10.0, 13.22],
+        ],
+      ],
+    ] as TriangleEdges,
+    color: "rgb(69, 68, 71)",
+  };
+
+  describe("video icon drawings", () => {
+    // The play pill's triangle and the title's expand caret, where they show in a reference
+    // fixture.
+    const SPOTS: Record<string, string> = {
+      play: ".sbk-video__play svg",
+      caret: ".sbk-video__expand svg",
+    };
+    const svgOf = async (name: string) => {
+      const page = await harness.open(await fixture("catalog/container/media-preview"));
+      return page.locator(SPOTS[name]!).first();
+    };
+
+    const DRAWN: [string, { box: number[]; stroke: string; size: number[] }][] = [
+      ["play", { box: [4.14, 3.03, 16.49, 16.97], stroke: "3.29px", size: [20, 20] }],
+      ["caret", MEDIA_CARET_DOWN.drawn],
+    ];
+    for (const [name, expected] of DRAWN) {
+      it(`draws the ${name} icon at its tuned size`, async () => {
+        await expectDrawn(await svgOf(name), expected);
+      });
+    }
+
+    const PROBES: Record<string, TriangleEdges> = {
+      play: [
+        [
+          0,
+          "fill",
+          [
+            [10.28, 6.58, 10.35, 6.45],
+            [10.28, 13.42, 10.35, 13.55],
+            [4.21, 10.0, 4.07, 10.0],
+          ],
+        ],
+        [
+          0,
+          "stroke",
+          [
+            [9.54, 7.89, 9.47, 8.01],
+            [11.09, 5.14, 11.16, 5.02],
+            [9.54, 12.11, 9.47, 11.99],
+            [11.09, 14.86, 11.16, 14.98],
+            [5.71, 10.0, 5.85, 10.0],
+            [2.56, 10.0, 2.42, 10.0],
+            [3.39, 1.74, 3.23, 1.48],
+            [17.98, 10.0, 18.28, 10.0],
+            [3.39, 18.26, 3.23, 18.52],
+          ],
+        ],
+      ],
+      caret: MEDIA_CARET_DOWN.edges,
+    };
+    for (const [name, edges] of Object.entries(PROBES)) {
+      it(`puts the ${name} icon's edges where they were tuned`, async () => {
+        await expectEdges(await svgOf(name), edges);
+      });
+    }
+
+    // White on the play pill, the icon buttons' gray for the caret.
+    for (const [name, color] of [
+      ["play", "rgb(255, 255, 255)"],
+      ["caret", MEDIA_CARET_DOWN.color],
+    ] as const) {
+      it(`paints the ${name} icon opaque, in its text color`, async () => {
+        await expectPaint(await svgOf(name), color);
+      });
+    }
+  });
+
+  // Slack's `outline-ter`, on the photo's edge (catalog/image/title and its @dark reference).
+  describe("image outline", () => {
+    for (const [theme, color] of [
+      ["light", "rgba(94, 93, 96, 0.13)"],
+      ["dark", "rgba(121, 124, 129, 0.3)"],
+    ] as const) {
+      it(`outlines an image in Slack's ${theme} color`, async () => {
+        const page = await harness.open({ ...(await fixture("catalog/image/title")), theme });
+        const { boxShadow } = await style(page, ".sbk-image__frame");
+        expect(boxShadow).toBe(`${color} 0px 0px 0px 1px inset`);
+      });
+    }
+  });
+
+  describe("image caret drawings", () => {
+    // The caret after catalog/image/title's caption: pointing down while the image shows, and
+    // right once the caret is pressed and the image hidden (catalog/image/title@hidden). The down
+    // caret is the video title's; the right one is it turned a quarter.
+    const svgOf = async (name: string) => {
+      const page = await harness.open(await fixture("catalog/image/title"));
+      if (name === "right") {
+        await page.locator(".sbk-image__toggle").first().click();
+        // Off the button, so it shows its resting gray rather than its hover color.
+        await page.mouse.move(0, 0);
+        await settle(page);
+      }
+      return page.locator(".sbk-image__caret").first();
+    };
+
+    const DRAWN: [string, { box: number[]; stroke: string; size: number[] }][] = [
+      ["down", MEDIA_CARET_DOWN.drawn],
+      ["right", { ...MEDIA_CARET_DOWN.drawn, box: [8.13, 6.4, 12.18, 13.6] }],
+    ];
+    for (const [name, expected] of DRAWN) {
+      it(`draws the ${name} caret at its tuned size`, async () => {
+        await expectDrawn(await svgOf(name), expected);
+      });
+    }
+
+    const PROBES: Record<string, TriangleEdges> = {
+      down: MEDIA_CARET_DOWN.edges,
+      right: [
+        [
+          0,
+          "fill",
+          [
+            [10.11, 8.25, 10.2, 8.15],
+            [10.11, 11.75, 10.2, 11.85],
+            [8.2, 10.0, 8.06, 10.0],
+          ],
+        ],
+        [
+          0,
+          "stroke",
+          [
+            [9.61, 8.81, 9.52, 8.92],
+            [10.7, 7.59, 10.79, 7.48],
+            [9.61, 11.19, 9.52, 11.08],
+            [10.7, 12.41, 10.79, 12.52],
+            [8.95, 10.0, 9.09, 10.0],
+            [7.31, 10.0, 7.17, 10.0],
+            [7.83, 5.72, 7.7, 5.45],
+            [12.92, 10.0, 13.22, 10.0],
+            [7.83, 14.28, 7.7, 14.55],
+          ],
+        ],
+      ],
+    };
+    for (const [name, edges] of Object.entries(PROBES)) {
+      it(`puts the ${name} caret's edges where they were tuned`, async () => {
+        await expectEdges(await svgOf(name), edges);
+      });
+    }
+
+    for (const [name] of DRAWN) {
+      it(`paints the ${name} caret opaque, in the icon buttons' gray`, async () => {
+        await expectPaint(await svgOf(name), MEDIA_CARET_DOWN.color);
+      });
+    }
+  });
+
+  // Measured from Block Kit Builder's slack_file references: Slack draws a workspace file from its
+  // 800px thumbnail at 2x, so a 1254px square logo shows at 400 x 400 in a 432px-wide message and
+  // fills the width (320 x 320) on mobile, while an image_url of the same size fills the message.
+  describe("image block sizes", () => {
+    const FILE = "https://files.slack.com/files-pri/T0000001-F0000001/file";
+    const image = (source: object) => [{ type: "image", ...source, alt_text: "logo" }];
+    for (const theme of ["light", "dark"] as const) {
+      it(`${theme}: caps a resolved slack_file at 400 x 400`, async () => {
+        const page = await harness.open({
+          blocks: image({ slack_file: { url: FILE } }),
+          slackFiles: { [FILE]: { url: GREEN_SQUARE, size: 400_401 } },
+          theme,
+        });
+        expect(await greenExtent(page, ".sbk-image__frame")).toEqual({ width: 400, height: 400 });
+      });
+
+      it(`${theme}: keeps a slack_file square within a narrow message`, async () => {
+        const page = await harness.open(
+          {
+            blocks: image({ slack_file: { url: FILE } }),
+            slackFiles: { [FILE]: { url: GREEN_SQUARE } },
+            theme,
+          },
+          { viewport: { width: 300, height: 700 } },
+        );
+        const { width, height } = await greenExtent(page, ".sbk-image__frame");
+        expect(width).toBeLessThan(300);
+        expect(Math.abs(width - height)).toBeLessThanOrEqual(1);
+      });
+
+      it(`${theme}: lets an image_url fill the message`, async () => {
+        const page = await harness.open({ blocks: image({ image_url: GREEN_SQUARE }), theme });
+        expect((await greenExtent(page, ".sbk-image__frame")).width).toBeGreaterThan(400);
+      });
+    }
+  });
+});

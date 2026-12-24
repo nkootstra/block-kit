@@ -39,15 +39,27 @@ export function HomeTab({ view: viewGiven }: HomeTabProps) {
   );
 }
 
-/** A filled house with a small window, like the glyph on Slack's Home tab. */
+/**
+ * Our own drawing of a filled house: a roof line past the walls, over a body with a window. The
+ * window is what a rounded frame leaves open, over a smaller hole in the body.
+ */
 function HomeIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden>
       <path
+        d="M2.25 7.25 9.44 2.4a1 1 0 0 1 1.12 0l7.19 4.85"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
         fill="currentColor"
         fillRule="evenodd"
-        d="M9.3 2.4a1.25 1.25 0 0 1 1.4 0l7 4.7a.75.75 0 0 1-.7 1.3v6.2c0 2.1-1.7 3.9-3.8 3.9H6.8C4.7 18.5 3 16.7 3 14.6V8.4a.75.75 0 0 1-.7-1.3zM11.5 10.5a.5.5 0 0 0-.5.5v1.5a.5.5 0 0 0 .5.5H13a.5.5 0 0 0 .5-.5V11a.5.5 0 0 0-.5-.5z"
+        d="M3 6.75 10 2l7 4.75v7.95a3.8 3.8 0 0 1-3.8 3.8H6.8A3.8 3.8 0 0 1 3 14.7zM10.75 9.75h3.5v3.5h-3.5z"
       />
+      <rect x="10.5" y="9.5" width="4" height="4" rx="1.5" fill="none" stroke="currentColor" />
     </svg>
   );
 }

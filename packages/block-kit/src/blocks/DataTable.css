@@ -83,6 +83,13 @@
   box-shadow: var(--sbk-focus-shadow);
 }
 
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows focus. */
+@media (forced-colors: active) {
+  .sbk-data-table__filter:focus-within {
+    outline: 2px solid;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .sbk-data-table__filter {
     transition:
@@ -92,9 +99,11 @@
 }
 
 .sbk-data-table__filter > svg {
+  /* The header centers the box on half a pixel. The browser moves Slack's font glyph up to a whole
+     one from there, and would move our svg down, a pixel too low. */
+  position: relative;
+  top: -0.1px;
   flex: 0 0 20px;
-  width: 14px;
-  height: 14px;
 }
 
 .sbk-data-table__filter-input {
@@ -103,6 +112,8 @@
   height: 16px;
   padding: 0 4px;
   font: inherit;
+  /* Slack's own: the message's taller line would sit a pixel higher in these 16px. */
+  line-height: normal;
   color: inherit;
   background: transparent;
   border: none;
@@ -116,28 +127,34 @@
 .sbk-data-table__filter-clear {
   position: absolute;
   top: 50%;
+  /* At the end of the line, so left on a right-to-left page: the margin takes the room between. */
   right: 8px;
+  left: 8px;
+  width: fit-content;
+  margin-inline-start: auto;
   padding: 0;
   font: inherit;
   font-size: 13px;
   line-height: 18px;
   color: var(--sbk-content-ter);
+  text-decoration: underline;
   background: none;
   border: none;
   cursor: pointer;
   transform: translateY(-50%);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .sbk-data-table__filter-clear:hover {
-    text-decoration: underline;
-  }
-}
-
 /* Slack marks the term in each matching cell, at its first occurrence (`c-mrkdwn__highlight`). */
 .sbk-data-table__match {
   color: var(--sbk-data-table-match-text);
   background-color: var(--sbk-data-table-match-bg);
+}
+
+/* Forced-colors mode repaints the mark's background; an outline shows the term there. */
+@media (forced-colors: active) {
+  .sbk-data-table__match {
+    outline: 1px solid;
+  }
 }
 
 /*
@@ -276,12 +293,17 @@
   }
 }
 
+/* A sorted column's arrow, centered after the label. */
+.sbk-data-table__col-header button > svg {
+  flex-shrink: 0;
+}
+
 /* Slack's caret stays hidden, even on a sorted column, until the header is hovered or focused. Its
    16px icon sits inline on the label's line, 2px below the baseline, as Slack's does
    (`extra/fidelity/data-table/empty`). */
 .sbk-data-table__sort-caret {
   display: block;
-  margin-left: auto;
+  margin-inline-start: auto;
   opacity: 0;
 }
 
@@ -316,6 +338,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the menu ends. */
+@media (forced-colors: active) {
+  .sbk-data-table__sort-menu,
+  .sbk-data-table__sort-menu:focus {
+    outline: 1px solid;
+  }
+}
+
 .sbk-data-table__sort-heading {
   padding: 4px 24px;
   font: 13px / 18px var(--sbk-font);
@@ -348,19 +378,30 @@
   background: var(--sbk-menu-highlight-bg);
 }
 
+/* Forced-colors mode repaints the highlight; an outline inside the row shows it there. */
+@media (forced-colors: active) {
+  .sbk-data-table__sort-item[data-active] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
 /* Slack's 16px glyphs sit at the start of their 20px boxes. */
 .sbk-data-table__sort-icon {
   display: flex;
   width: 20px;
   height: 16px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 /* The checked item's check hangs in the 24px gutter, 4px from the menu's edge. */
 .sbk-data-table__sort-check {
   position: absolute;
   top: 6px;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 4px;
   left: 4px;
+  margin-inline-end: auto;
   display: flex;
   width: 20px;
   height: 16px;
@@ -400,11 +441,11 @@
 }
 
 .sbk-data-table__cell:first-child {
-  border-left: 1px solid var(--sbk-button-border);
+  border-inline-start: 1px solid var(--sbk-button-border);
 }
 
 .sbk-data-table__cell:last-child {
-  border-right: 1px solid var(--sbk-button-border);
+  border-inline-end: 1px solid var(--sbk-button-border);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -438,11 +479,48 @@
   border-bottom-right-radius: 8px;
 }
 
+/* On a right-to-left page the first cell is at the right. */
+[dir="rtl"]
+  .sbk-data-table__row:first-child
+  .sbk-data-table__cell:first-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 8px;
+}
+
+[dir="rtl"]
+  .sbk-data-table__row:first-child
+  .sbk-data-table__cell:last-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 0;
+}
+
+[dir="rtl"]
+  .sbk-data-table__row:last-child
+  .sbk-data-table__cell:first-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 8px;
+}
+
+[dir="rtl"]
+  .sbk-data-table__row:last-child
+  .sbk-data-table__cell:last-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 0;
+}
+
 .sbk-data-table__cell-content {
   display: flex;
   align-items: center;
   height: 48px;
   padding: 0 12px;
+}
+
+/* A button in a cell. As in Slack, the box is as tall as the button and cuts off the focus ring except
+   on the right. That it also cuts off a button wider than the column is inferred. */
+.sbk-data-table__cell-action {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 /*
@@ -471,8 +549,11 @@
 .sbk-data-table__expand-wrap {
   position: absolute;
   top: 8px;
+  /* At the end of the line, so left on a right-to-left page: the margin takes the room between. */
   right: 4px;
+  left: 4px;
   width: 32px;
+  margin-inline-start: auto;
   height: 32px;
   background-color: var(--sbk-row-hover-bg);
   opacity: 0;
@@ -509,6 +590,14 @@
 .sbk-data-table__expand:focus-visible {
   outline: none;
   box-shadow: var(--sbk-focus-shadow);
+}
+
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows focus. */
+@media (forced-colors: active) {
+  .sbk-data-table__expand:focus-visible {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -550,7 +639,7 @@
   gap: 4px;
   height: 32px;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 16.25px;
   color: var(--sbk-badge-text);
 }
 
@@ -569,7 +658,7 @@
 }
 
 /* Slack fades the arrow at either end of the pages to half. */
-.sbk-data-table__page-nav:disabled {
+.sbk-data-table__page-nav[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
 }
@@ -594,6 +683,15 @@
   background-color: var(--sbk-data-table-active);
 }
 
+/* Forced-colors mode repaints the fill, so an outline marks the current page there. Keyboard focus
+   shows the browser's own. */
+@media (forced-colors: active) {
+  .sbk-data-table__page-btn--active:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
+
 .sbk-data-table__page-btn:not(.sbk-data-table__page-btn--active):focus-visible {
   color: var(--sbk-text);
   background-color: var(--sbk-button-hover-bg);
@@ -615,6 +713,18 @@
 
 .sbk-data-table__page-btn--active:active {
   background-color: rgb(0, 110, 81);
+}
+
+/* A section of rich text in a cell, on one line with the next. Slack's is an inline `div`, which
+   browsers isolate: its direction is its own, and its last letter isn't kerned with the next
+   section's first (extra/fidelity/table/rich-cells). */
+.sbk-rtmini__section {
+  unicode-bidi: isolate;
+}
+
+/* Slack centers the 22px emoji in the 22.5px line. */
+.sbk-rtmini__section .sbk-emoji {
+  margin-top: 0.25px;
 }
 
 .sbk-rtmini__link {
@@ -643,4 +753,9 @@
   border: 1px solid var(--sbk-code-border);
   border-radius: 3px;
   padding: 1px 3px;
+}
+
+/* On a right-to-left page it points the other way. */
+[dir="rtl"] .sbk-data-table__page-nav svg:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

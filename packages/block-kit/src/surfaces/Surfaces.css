@@ -14,6 +14,15 @@
     0 0 0 1px var(--sbk-border),
     0 18px 48px rgba(0, 0, 0, 0.35);
   overflow: hidden;
+  /* An opened modal takes the focus itself, without a ring, as Slack's confirm dialog does. */
+  outline: none;
+}
+
+/* Forced-colors mode drops the shadow; a line in the system color shows where the modal ends. */
+@media (forced-colors: active) {
+  .sbk-modal {
+    outline: 1px solid;
+  }
 }
 
 .sbk-modal__header {
@@ -36,7 +45,7 @@
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
-  margin-right: 16px;
+  margin-inline-end: 16px;
   border-radius: 4px;
   object-fit: cover;
 }
@@ -56,13 +65,18 @@
   white-space: nowrap;
 }
 
+/* Slack centers an emoji on its line, which is 30px high here. */
+.sbk-modal__title .sbk-emoji {
+  top: 4px;
+}
+
 .sbk-modal__close {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
   width: 33.4375px;
   height: 36px;
-  margin-left: 16px;
+  margin-inline-start: 16px;
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -81,8 +95,9 @@
    whose thumb only shows on hover. The track takes its width whether or not the body overflows. */
 .sbk-modal__body {
   flex: 1 1 auto;
-  padding: 8px 20px 16px 24px;
-  border-right: 4px solid transparent;
+  padding-block: 8px 16px;
+  padding-inline: 24px 20px;
+  border-inline-end: 4px solid transparent;
   overflow: hidden auto;
 }
 
@@ -119,6 +134,11 @@
 
 /* The modal's 16px block gap already spaces sections; Slack drops their message-surface margins. */
 .sbk-modal .sbk-section {
+  margin: 0;
+}
+
+/* And its actions block's 8px bottom margin (extra/modal/actions-blocks). */
+.sbk-modal .sbk-actions {
   margin: 0;
 }
 
@@ -160,6 +180,11 @@
   transition-timing-function: cubic-bezier(0.36, 0.19, 0.29, 1);
 }
 
+/* On an 18px line the emoji sticks out 2px on both sides, and leaves the line its height. */
+.sbk-modal__button .sbk-emoji {
+  margin-block: -2px;
+}
+
 /* Same `c-button` hover model as elements/Button.css. */
 @media (hover: hover) and (pointer: fine) {
   .sbk-modal__button:hover {
@@ -172,9 +197,18 @@
 }
 
 .sbk-modal__button--primary {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-primary);
   color: #fff;
+}
+
+/* Forced-colors mode repaints the fill, so the button gets an edge there, drawn inside so that its
+   size stays the same. Under keyboard focus the 2px outline in base.css takes its place. */
+@media (forced-colors: active) {
+  .sbk-modal__button--primary:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 }
 
 .sbk-modal__button--primary:active {
@@ -227,13 +261,27 @@
   align-items: center;
   gap: 4px;
   height: 32px;
-  margin-left: 25px;
+  margin-inline-start: 25px;
   /* Slack's tab title is body-sized (15px, 16px before November 2026), at the same 22.5px line. */
   font-size: 15px;
   line-height: 1.5;
   font-weight: 700;
   /* Slack's aubergine, independent of the app's primary (green) buttons. */
   box-shadow: inset 0 -2px 0 0 rgb(74, 21, 75);
+}
+
+/* Forced-colors mode drops the shadow that underlines the open tab; a border draws it there. */
+@media (forced-colors: active) {
+  .sbk-home__tab {
+    position: relative;
+  }
+
+  .sbk-home__tab::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-bottom: 2px solid;
+  }
 }
 
 /* The Home tab uses Slack's "medium" buttons: 36px tall, at least 80px wide, 15px text, rounder
@@ -249,6 +297,11 @@
   width: 31px;
   height: 36px;
   border-radius: 8px;
+}
+
+.sbk-home .sbk-overflow__button svg {
+  width: 15px;
+  height: 15px;
 }
 
 .sbk-home__content {

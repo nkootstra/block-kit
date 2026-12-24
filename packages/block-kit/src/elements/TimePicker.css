@@ -21,22 +21,9 @@
   cursor: pointer;
 }
 
-/* The same `c-select_button` pressed fill and chevron hover as Select.css. */
+/* The same `c-select_button` pressed fill as Select.css. */
 .sbk-timepicker__control:active {
   background-color: var(--sbk-surface-sec);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sbk-timepicker__control:hover .sbk-timepicker__chevron {
-    color: var(--sbk-text);
-  }
-}
-
-.sbk-timepicker__icon {
-  flex: 0 0 auto;
-  width: 13px;
-  height: 20px;
-  color: var(--sbk-badge-text);
 }
 
 /* Slack's c-select_input: the time is typed into a text input that fills the box between the icons.
@@ -93,26 +80,36 @@
   text-overflow: ellipsis;
 }
 
+/* A time reads from left to right on any page ("10:30 AM"), at the page's side. */
+.sbk-timepicker__input:not(:placeholder-shown) {
+  direction: ltr;
+}
+
+[dir="rtl"] .sbk-timepicker__input:not(:placeholder-shown) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 .sbk-timepicker__input::placeholder {
   color: var(--sbk-content-ter);
   opacity: 1;
 }
 
-.sbk-timepicker__chevron {
-  color: var(--sbk-text);
-}
-
+/* Slack's glyph sits in a 13px box centered in the field, 7.5px down, and snaps to the pixel grid
+   from there, as our box does (DatePicker.css has the same). The last fraction of a pixel goes in a
+   transform, which isn't snapped. */
 .sbk-timepicker__icon {
   flex: 0 0 auto;
   width: 13px;
-  height: 20px;
+  height: 13px;
   color: var(--sbk-badge-text);
+  transform: translateY(-0.07px);
 }
 
 .sbk-timepicker__value,
 .sbk-timepicker__placeholder {
   flex: 1;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -126,7 +123,7 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  color: var(--sbk-badge-text);
+  color: var(--sbk-text);
 }
 
 .sbk-timepicker__menu {
@@ -147,6 +144,13 @@
   background: var(--sbk-surface-sec);
   border-radius: 4px;
   box-shadow: var(--sbk-select-list-shadow);
+}
+
+/* Forced-colors mode drops the shadow; a line in the system color shows where the list ends. */
+@media (forced-colors: active) {
+  .sbk-timepicker__menu {
+    outline: 1px solid;
+  }
 }
 
 /* Same `c-select_options_list__option` rows as Select.css. */
@@ -182,7 +186,32 @@
 
 .sbk-timepicker__option[data-active] {
   color: var(--sbk-menu-highlight-text);
-  background: var(--sbk-menu-highlight-bg);
+  background: var(--sbk-highlight);
+}
+
+/* Forced-colors mode repaints both colors: an outline inside the row shows the highlight, and a
+   check in its padding the chosen time. */
+@media (forced-colors: active) {
+  .sbk-timepicker__option[data-active] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+
+  .sbk-timepicker__option--selected {
+    position: relative;
+  }
+
+  .sbk-timepicker__option--selected::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 4px;
+    height: 9px;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-60%) rotate(45deg);
+  }
 }
 
 .sbk-timepicker__hint {
@@ -204,6 +233,7 @@
 .sbk-timepicker--medium .sbk-timepicker__icon {
   width: 15px;
   height: 15px;
+  transform: translateY(0.26px);
 }
 
 .sbk-timepicker--medium .sbk-timepicker__content {

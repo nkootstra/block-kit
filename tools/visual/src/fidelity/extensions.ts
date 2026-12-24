@@ -29,7 +29,7 @@ export const EXTENSIONS: Extension[] = [
       "capture.js already walks `document.styleSheets` (to detect repeated sheets). A new `sbkRules(element)` lists, for each captured control, the rules whose selector matches it once its state pseudo-classes (:hover, :focus-visible, :active, :disabled, [aria-*]) are stripped, and resolves their declarations against the element's computed style (var() substituted, colours as rgb()).",
       "Output: derived values only, never Slack's selectors or CSS text. A style fact is `{ component, state, theme, property, value, source: 'rule' | 'computed', captured }` in `fixtures/style-facts/<component>.json`, maintainer-owned like references and covered by the lock (hash of the facts plus the payload).",
       "Keyframes: for an element with `animation-name`, record the keyframe offsets' resolved values (opacity, transform) with the duration, easing and delay already in the meta's motion.",
-      "Checked by a new interaction-test helper that asserts our computed value per fact, so the hand-written expected values in interaction.browser.ts can point at the facts file instead.",
+      "Checked by a new interaction-test helper that asserts our computed value per fact, so the hand-written expected values in interaction/*.browser.ts can point at the facts file instead.",
     ],
   },
   {

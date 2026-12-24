@@ -1,11 +1,11 @@
 /**
  * Pixel-compares our rendering of every fixture against its Block Kit Builder reference snapshot.
- * Needs the playground dev server (`bun run --cwd apps/playground dev`).
+ * Needs the playground (`bun run --cwd apps/playground dev`, or a build: see the README).
  *
  *   bun tools/visual/src/compare.ts [fixture-prefix...] [--base=http://localhost:5180]
  *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>] [--allow-increase]]
  *     [--update-baseline[=lower]] [--scale=2] [--sample=1/<count>] [--shard=<index>/<count>]
- *     [--hinting]
+ *     [--hinting] [--workers=1] [--timeout=<seconds>]
  *     [--references=<dir>] [--out=<dir>]
  *
  * A reference named `<fixture>@<state>` was captured after interacting with Slack's preview (a plan
@@ -33,11 +33,20 @@
  * landing page's comparison. Baselines are recorded at 1, so don't combine it with --check or
  * --update-baseline.
  *
- * --hinting leaves Chromium's font hinting on (launch.ts), as Linux users see text, and reads and
- * writes the `<platform>-hinted` baselines instead. CI runs it on a sample and only reports changes.
+ * --hinting leaves Chromium's full font hinting on (launch.ts), and reads and writes the
+ * `<platform>-hinted` baselines instead. Text a reference draws on one line without hinting stays on
+ * one line, a rotated title turns around its own middle (hintedLines.ts), a box that is only as wide
+ * as its text follows it (hintedSizes.ts), and the boxes around text that takes another number of
+ * lines are as tall as that makes them (hintedHeights.ts). CI runs it on a sample and only reports
+ * changes.
  *
  * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
  * decides), and --shard then slices that sample.
+ *
+ * --workers compares that many references at a time, each in a browser of its own (workers.ts). A
+ * browser that crashes, or takes longer than --timeout (120 seconds) over a reference, fails that
+ * reference with an error in the report, and the run ends with exit code 1, also without --check.
+ * So does an image or a font that doesn't load on either side (remoteImages.ts, remoteFonts.ts).
  *
  * --check fails when a fixture fails to render or its mismatch exceeds its baseline by more than
  * the tolerance (in percentage points). --baseline compares against another file (CI passes the
@@ -67,12 +76,12 @@
  * reports the ones that disappeared; --update-baseline=lower only drops resolved findings (and adds
  * new fixtures), --update-baseline rewrites them. --text-baseline compares against another file.
  */
-import { referenceClock } from "./clock";
+import { readsClock, referenceClock } from "./clock";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import pixelmatch from "pixelmatch";
-import { chromium, type Page } from "playwright";
+import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import {
   type Baseline,
@@ -88,16 +97,28 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
+import { emojiWidth } from "./emojiWidth";
+import { exactStarts } from "./exactStarts";
+import { cutFocusedField } from "./focusedField";
+import { fitTitles, keepLines } from "./hintedLines";
+import { fitHeights } from "./hintedHeights";
+import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
+import { placeTooltip, type TooltipRule, tooltipRule } from "./hintedTooltip";
+import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { unringPointerFocus } from "./pointerFocus";
+import { undoRowAllowance } from "./rowAllowance";
 import { sameCaptureRun } from "./sameCaptureRun";
-import { SLACK_FILE_PLACEHOLDER } from "./redact";
+import { releaseNameWidths, SLACK_FILE_PLACEHOLDER } from "./redact";
 import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
-import { type Image, loadImage, routeSamples } from "./samples";
+import { MissingFiles } from "./fetchFile";
+import { RemoteFonts } from "./remoteFonts";
+import { fetchImage, waitForImages } from "./remoteImages";
+import { routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
 import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
@@ -114,6 +135,7 @@ import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES, ROOT } from "./paths";
 import { FontPools } from "./fontFaces";
 import { listReferenceNames, readReference, referenceExists } from "./referenceFile";
+import { compareAll } from "./workers";
 
 const args = process.argv.slice(2);
 const outArg = option(args, "out");
@@ -159,12 +181,15 @@ interface Meta {
   layers?: Layer[];
   /** The Builder's window, recorded with a fullscreen modal (snapshot.js). */
   window?: { width: number; height: number };
+  /** The window's edges, from the preview's left (snapshot.js); absent in older captures. */
+  room?: { left: number; right: number };
   /** What each control's state rules change (snapshot.js); absent in older captures. */
   stateStyles?: StateStyles;
   /** The preview's horizontal scroll containers (snapshot.js); absent in older captures. */
   scrollers?: Scroller[];
   /** When the reference was captured (snapshot.js). */
   capturedAt?: string;
+  payload?: unknown;
   /** Each control address's `data-ref` in the snapshot (snapshot.js). */
   targets?: Record<string, string>;
   /** The real input the capture held on a control (capture.js). */
@@ -188,14 +213,6 @@ const names = options.select(
     (name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)),
   ),
 );
-
-const browser = await chromium.launch(options.launch);
-const context = await browser.newContext({
-  viewport: { width: 1200, height: 900 },
-  deviceScaleFactor: scale,
-  locale: "en-US",
-  timezoneId: "UTC",
-});
 
 // The references were captured with classic 15px scrollbars (an overflowing block reserves a
 // horizontal track below its last line), while headless Chromium hides them (--hide-scrollbars) and
@@ -234,6 +251,9 @@ const SCROLLBAR_CSS = `
 ::-webkit-scrollbar-thumb { background: rgba(29, 28, 29, 0.35); border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
 [class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
 `;
+
+/** What every page gets, on both sides: the scrollbars above and the system emoji's width. */
+const BOTH_SIDES_CSS = `${await emojiWidth(process.platform)}${SCROLLBAR_CSS}`;
 
 /** Selects again the text snapshot.js recorded as selected in the reference's focused field. */
 const restoreSelection = (p: Page) =>
@@ -310,41 +330,47 @@ const layOverDialog = (p: Page, layers: Layer[]) =>
     });
   }, layers);
 
-// Slack's font CDN doesn't send CORS headers for a null origin; serve fonts through the harness.
-const fontCache = new Map<string, Buffer>();
-await context.route(/\.(woff2?|ttf|otf)(\?.*)?$/, async (route) => {
-  const url = route.request().url();
-  let body = fontCache.get(url);
-  if (!body) {
-    const res = await fetch(url);
-    body = Buffer.from(await res.arrayBuffer());
-    fontCache.set(url, body);
-  }
-  await route.fulfill({
-    body,
-    headers: { "content-type": "font/woff2", "access-control-allow-origin": "*" },
-  });
-});
+/**
+ * All of a font's or an image's tries take less than the 30 seconds Playwright gives a page to load,
+ * and less than IMAGES_TIMEOUT, so that what fails is the file, by name, and not the page.
+ */
+const FETCH_TIMEOUT = options.timeout / 15;
+const fonts = new RemoteFonts(FETCH_TIMEOUT);
 
 // The reference loads remote images through Slack's slack-imgs.com proxy, which recompresses them,
 // and picsum.photos returns a different random image per request. Serve the original bytes of each
 // image, loaded once, to both sides so only rendering differences remain. Our samples
 // (cdn.block-kit.dev/samples/, which every fixture's images are) come from their committed copies
 // in fixtures/assets/samples/, also behind the proxy, so the comparison needs no network for them.
-const imageCache = new Map<string, Promise<Image | undefined>>();
-await context.route(/slack-imgs\.com|picsum\.photos/, async (route) => {
-  const url = route.request().url();
-  const proxied = new URL(url).hostname === "slack-imgs.com";
-  const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
-  if (!imageCache.has(key)) imageCache.set(key, loadImage(key));
-  const image = await imageCache.get(key);
-  if (!image) return route.fulfill({ status: 404, body: "" });
-  await route.fulfill({
-    body: Buffer.from(image.body),
-    headers: { "content-type": image.type, "access-control-allow-origin": "*" },
+// Slack's own images (the app icon and emoji on a.slack-edge.com) are fetched, by the harness like
+// the rest, so that one the network drops is asked for again (remoteImages.ts).
+/** How long a side may wait for its images. */
+const IMAGES_TIMEOUT = (options.timeout * 3) / 10;
+const imageCache = new Map<string, ReturnType<typeof fetchImage>>();
+/** Why an image a page asked for couldn't be served, by its URL. */
+const imageProblems = new Map<string, string>();
+const routeImages = (context: BrowserContext) =>
+  context.route(/^https?:/, async (route) => {
+    const url = route.request().url();
+    if (route.request().resourceType() !== "image" || new URL(url).origin === new URL(base).origin)
+      return route.fallback();
+    const proxied = new URL(url).hostname === "slack-imgs.com";
+    const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
+    let file = imageCache.get(key);
+    if (!file) {
+      file = fetchImage(key, { timeout: FETCH_TIMEOUT });
+      imageCache.set(key, file);
+    }
+    const image = await file;
+    if ("problem" in image) {
+      imageProblems.set(url, image.problem);
+      return route.fulfill({ status: 404, body: "" });
+    }
+    await route.fulfill({
+      body: Buffer.from(image.body),
+      headers: { "content-type": image.type, "access-control-allow-origin": "*" },
+    });
   });
-});
-await routeSamples(context);
 
 // A Slack file in a reference is redacted to SLACK_FILE_PLACEHOLDER (redact.ts), whichever of the
 // file's URLs Slack used (the original or a thumbnail). Serve both sides the committed copy of the
@@ -353,12 +379,52 @@ await routeSamples(context);
 const slackFile = await Bun.file(
   join(FIXTURES, "assets/samples/beagle.e3711bc4.jpg"),
 ).arrayBuffer();
-await context.route(SLACK_FILE_PLACEHOLDER, (route) =>
-  route.fulfill({
-    body: Buffer.from(slackFile),
-    headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
-  }),
-);
+const routeSlackFile = (context: BrowserContext) =>
+  context.route(SLACK_FILE_PLACEHOLDER, (route) =>
+    route.fulfill({
+      body: Buffer.from(slackFile),
+      headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
+    }),
+  );
+
+/** A context both sides can be drawn in, with every font and image served as above. */
+async function openContext(browser: Browser): Promise<BrowserContext> {
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 900 },
+    deviceScaleFactor: scale,
+    locale: "en-US",
+    timezoneId: "UTC",
+  });
+  await fonts.route(context);
+  await routeImages(context);
+  await routeSamples(context);
+  await routeSlackFile(context);
+  return context;
+}
+
+/** What one of `--workers` draws in, with browsers of its own. */
+interface Worker {
+  context: BrowserContext;
+  /** The page most references are drawn in, one after another. */
+  sharedPage: Page;
+  /**
+   * With hinting on, each reference is also laid out without it, to see which of its text Slack drew
+   * on one line, which rotated titles fill their box (hintedLines.ts) and which boxes are only as
+   * wide as their text (hintedSizes.ts) or as tall as what they hold (hintedHeights.ts).
+   */
+  plainPage?: Page;
+}
+
+async function openWorker(): Promise<Worker> {
+  const context = await openContext(await chromium.launch(options.launch));
+  const sharedPage = await context.newPage();
+  if (!options.hinting) return { context, sharedPage };
+  const plain = await openContext(await chromium.launch(launchOptions()));
+  return { context, sharedPage, plainPage: await plain.newPage() };
+}
+
+const closeWorker = ({ context, plainPage }: Worker) =>
+  Promise.all([context.browser()?.close(), plainPage?.context().browser()?.close()]);
 
 /**
  * Lets transitions and smooth scrolling started by a state's clicks finish before the screenshot,
@@ -369,18 +435,16 @@ async function afterInteraction(page: Page, keepPointer = false) {
   await page.waitForTimeout(600);
 }
 
-async function settle(page: Page) {
+async function settle(page: Page, side: "Slack's" | "our") {
   // A code block that names its language gets its colours once Shiki and the grammar load; it's
   // marked `data-sbk-highlighting` until then.
   await page.waitForFunction(() => !document.querySelector("[data-sbk-highlighting]"));
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(
-      [...document.images].map((img) =>
-        img.complete ? null : new Promise((r) => img.addEventListener("load", r, { once: true })),
-      ),
-    );
-  });
+  await filesLoaded(page, side);
+}
+
+async function filesLoaded(page: Page, side: "Slack's" | "our") {
+  await fonts.wait(page, side);
+  await waitForImages(page, side, IMAGES_TIMEOUT, imageProblems);
 }
 
 async function shot(page: Page, selector: string): Promise<PNG> {
@@ -429,14 +493,15 @@ if (REFERENCES !== FIXTURES) {
   }
 }
 
-const results: Result[] = [];
-const sharedPage = await context.newPage();
 const probes = await readProbes();
 const held = heldSnapshots(probes);
 
-/** Each option row a reference shows, as directoryOrder reads it. Runs in the page. */
-const listedRows = () =>
-  [...document.querySelectorAll('[role="option"]')].map((o) => {
+/**
+ * Each option row a reference shows, or each element `selector` finds instead, as directoryOrder
+ * reads it. Runs in the page.
+ */
+const listedRows = (selector = '[role="option"]') =>
+  [...document.querySelectorAll(selector)].map((o) => {
     const text = o.textContent ?? "";
     const nameEl = o.querySelector('[data-qa="member_name"]');
     const presence = o
@@ -471,8 +536,16 @@ const listedRows = () =>
     };
   });
 
-for (const name of names) {
-  const html = await readReference(REFERENCES, name);
+/**
+ * Compares one reference. Rejects when the browser broke or an image or font is missing: our side failing to
+ * render is a result.
+ */
+async function compareOne(
+  name: string,
+  { context, sharedPage, plainPage }: Worker,
+): Promise<Result> {
+  // A placeholder in a box frozen around the real name leaves what follows it out of place.
+  const html = releaseNameWidths(await readReference(REFERENCES, name));
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
   const icon = html.match(
     /<img[^>]*class="(?:p-bkb_preview__app_icon|p-bkb_preview_modal__title_icon)"[^>]*src="([^"]+)"/,
@@ -480,14 +553,14 @@ for (const name of names) {
   // Slack's calendar marks the day the reference was captured as today, and ours marks the day the
   // comparison runs, so a calendar reference drifted a day each day. Ours gets a page whose clock
   // reads the capture day. A datetimepicker fills in the time of day when a date is picked, and a
-  // rich text `date` can read "9 months ago" or "Yesterday", so their pages read the capture time
+  // date can read "9 months ago" or leave out its year, so their pages read the capture time
   // (for a picked datetimepicker, the minute its time field shows: referenceClock).
   const today = html.match(
     /c-date_picker_calendar__date--is_today[^>]*?data-value="(\d{4}-\d{2}-\d{2})"/,
   )?.[1];
   const clock = today
     ? new Date(`${today}T12:00:00`)
-    : meta.capturedAt && /"type":"(datetimepicker|date)"/.test(html)
+    : meta.capturedAt && readsClock(meta.payload)
       ? referenceClock(html, new Date(meta.capturedAt))
       : undefined;
   // A dialog is drawn in a window the size of the Builder's (layout.ts windowFor).
@@ -514,19 +587,38 @@ for (const name of names) {
       ? `#sbk-render > *, ${OUR_POPOVERS}`
       : "#sbk-render > *";
 
+  const focused = meta.focus?.target ? meta.targets?.[meta.focus.target] : undefined;
   // A control a click focused: Slack's screen drew no auto outline on it (pointerFocus.ts).
-  const pointerFocused =
-    meta.focus?.visible === false && meta.focus.target
-      ? meta.targets?.[meta.focus.target]
-      : undefined;
+  const pointerFocused = meta.focus?.visible === false ? focused : undefined;
 
   await loadReference(page, html);
-  await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
+  await page.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
   await markChartScrollers(page);
-  await settle(page);
+  await settle(page, "Slack's");
+  // The control a tooltip or a card opened over.
+  const anchor = meta.input && meta.targets?.[meta.input.target];
+  let sizes: Release[] = [];
+  let tooltip: TooltipRule | null = null;
+  if (plainPage) {
+    await plainPage.setViewportSize(page.viewportSize()!);
+    await loadReference(plainPage, html);
+    await plainPage.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
+    await markChartScrollers(plainPage);
+    await settle(plainPage, "Slack's");
+    await keepLines(page, plainPage);
+    await fitTitles(page, plainPage);
+    sizes = await plainPage.evaluate(contentSizes);
+    await releaseSizes(page, sizes);
+    await fitHeights(page, plainPage);
+    if (popovers && !dialog)
+      tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes, meta.room] as const);
+  }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
-  await restoreScroll(page, meta.scrollers ?? []);
+  await page.evaluate(cutFocusedField, focused);
+  await page.evaluate(undoRowAllowance);
+  await page.evaluate(exactStarts);
+  await restoreScroll(page, meta.scrollers ?? [], options.hinting);
   if (dialog) await snapDialog(page);
   const state = stateFor(name, probes);
   if (parsed.interaction && !state)
@@ -535,22 +627,31 @@ for (const name of names) {
   // A popover's crop needs both sides' boxes, so the reference is kept open on its own page.
   const refPage = popovers ? await context.newPage() : page;
   if (popovers) {
-    await refPage.setContent(html, { waitUntil: "load" });
+    await loadReference(refPage, html);
     // Slack draws popovers in a layer above the preview; frozen beside it with no z-index, one
     // would paint under a hovered block (`p-bkb_preview__rendered-block`, z-index 1).
     await refPage.addStyleTag({
-      content: `${fontPools.faces()}${SCROLLBAR_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
+      content: `${fontPools.faces()}${BOTH_SIDES_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
     });
     await markChartScrollers(refPage);
-    await settle(refPage);
+    await settle(refPage, "Slack's");
+    if (plainPage) {
+      await keepLines(refPage, plainPage);
+      await fitTitles(refPage, plainPage);
+      await releaseSizes(refPage, [...sizes, ...(tooltip?.sizes ?? [])]);
+      await fitHeights(refPage, plainPage);
+    }
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
-    await restoreScroll(refPage, meta.scrollers ?? []);
+    await refPage.evaluate(cutFocusedField, focused);
+    await refPage.evaluate(undoRowAllowance);
+    await refPage.evaluate(exactStarts);
+    await restoreScroll(refPage, meta.scrollers ?? [], options.hinting);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
-    const anchor = meta.input && meta.targets?.[meta.input.target];
+    if (tooltip && anchor) await refPage.evaluate(placeTooltip, [tooltip.align, anchor] as const);
     await refPage.evaluate(followResizedBars, anchor);
   }
   const refBoxes = popovers ? await boxesOf(refPage, refTarget) : [];
@@ -570,7 +671,9 @@ for (const name of names) {
   // A pick shows its value, not the list: the list it picked from is the one the fixture's @open
   // reference shows (filtered-conversations-select@pick picks by position), when the two were
   // captured in the same run. One recaptured on its own later may list the workspace differently.
-  let listed = directoryOrder(await refPage.evaluate(listedRows));
+  let listed = directoryOrder(
+    await refPage.evaluate(listedRows, state?.listsPicked ? '[data-qa="token_member"]' : undefined),
+  );
   const openSibling = `${parsed.fixture}@open`;
   if (
     listed.length === 0 &&
@@ -580,8 +683,8 @@ for (const name of names) {
     const openHtml = await readReference(REFERENCES, openSibling);
     if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
       const listPage = await context.newPage();
-      await listPage.setContent(openHtml);
-      listed = directoryOrder(await listPage.evaluate(listedRows));
+      await loadReference(listPage, openHtml);
+      listed = directoryOrder(await listPage.evaluate(listedRows, undefined));
       await listPage.close();
     } else {
       console.warn(
@@ -600,7 +703,7 @@ for (const name of names) {
   let scrollers: string[] | undefined;
   try {
     await page.goto(url.href, { waitUntil: "load" });
-    await page.addStyleTag({ content: fontPools.ourFaces() + SCROLLBAR_CSS });
+    await page.addStyleTag({ content: fontPools.ourFaces() + BOTH_SIDES_CSS });
     await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)
@@ -608,7 +711,7 @@ for (const name of names) {
         content: `#sbk-render{margin-left:${room.left}px;margin-top:${room.top}px}`,
       });
     await page.waitForSelector("#sbk-render > *", { timeout: 10_000 });
-    await settle(page);
+    await settle(page, "our");
     if (!parsed.full && !state && meta.scrollers)
       scrollers = diffScrollers(meta.scrollers, await ourScrollers(page));
     if (state) {
@@ -617,6 +720,8 @@ for (const name of names) {
       await mirrorSelection(page, refSelection);
     }
     if (parsed.full) await expandOurs(page);
+    // What the state opened may show images and use fonts of its own.
+    if (state || parsed.full) await filesLoaded(page, "our");
     // Start our root at the same fraction of a pixel as the reference's, with or without
     // popovers (subpixel.ts alignRoot).
     await alignRoot(page, ourTarget, referenceOrigin);
@@ -636,24 +741,20 @@ for (const name of names) {
     ourRuns = await page.evaluate(collectTextRuns, ourTarget);
     if (meta.stateStyles && !state) stateStyles = await compareStateStyles(page, meta.stateStyles);
   } catch (err) {
-    const error = errors[0] ?? (err as Error).message.split("\n")[0];
-    const failed = reference ?? { width: meta.width, height: meta.height };
-    results.push({
-      name,
-      reference: { width: failed.width, height: failed.height },
-      actual: { width: 0, height: 0 },
-      mismatch: failed.width * failed.height,
-      ratio: 1,
-      error,
-    });
+    if (err instanceof MissingFiles) throw err;
+    // Rejects when it wasn't our rendering that failed, but the page that crashed or hangs.
+    await page.goto("about:blank");
+    const error = errors[0] ?? firstLine(err as Error);
     console.log(`  FAIL   ${name}  ${error}`);
-    continue;
+    return failedResult(name, error, reference ?? meta);
   } finally {
     page.off("pageerror", onError);
     if (refPage !== page) await refPage.close();
     if (page !== sharedPage) await page.close();
   }
   if (!reference) throw new Error(`${name}: no reference screenshot`);
+  // Ends our render, so that a page it broke fails this reference and not the next one.
+  if (page === sharedPage) await page.goto("about:blank");
 
   const width = Math.max(reference.width, actual.width);
   const height = Math.max(reference.height, actual.height);
@@ -686,7 +787,6 @@ for (const name of names) {
     ...(stateStyles && { stateStyles }),
     ...(scrollers && { scrollers }),
   };
-  results.push(result);
   const text = result.text as TextRunReport;
   console.log(
     `${(result.ratio * 100).toFixed(2).padStart(6)}%  ${name}  ref ${reference.width}x${reference.height}  ours ${actual.width}x${actual.height}  text ${text.matched}/${referenceRuns.length} matched, ${text.findings.length} flagged${text.motion.length > 0 ? `, ${text.motion.length} moving differently` : ""}${stateStyles?.length ? `, ${stateStyles.length} state styles differ` : ""}${scrollers?.length ? `, ${scrollers.length} scroll differences` : ""}${scoresPixels(name) ? "" : ", pixels not scored"}`,
@@ -697,9 +797,25 @@ for (const name of names) {
     for (const line of stateStyles ?? []) console.log(`         state ${line}`);
     for (const line of scrollers ?? []) console.log(`         scroll ${line}`);
   }
+  return result;
 }
 
-await browser.close();
+const brokenNames: string[] = [];
+const results = await compareAll({
+  names,
+  workers: options.workers,
+  timeout: options.timeout,
+  open: openWorker,
+  close: closeWorker,
+  compare: compareOne,
+  broken: (name, err) => {
+    const error =
+      err instanceof MissingFiles ? err.message : `the browser crashed or hung: ${firstLine(err)}`;
+    console.error(`  FAIL   ${name}: ${error}`);
+    brokenNames.push(name);
+    return failedResult(name, error);
+  },
+});
 
 // Filtered runs are for iterating on a few fixtures; only a full run rewrites the report, unless
 // it goes to a directory of its own.
@@ -715,6 +831,15 @@ console.log(
   `\n${results.length} fixtures, mean mismatch ${(mean * 100).toFixed(2)}%${unscored > 0 ? ` (${unscored} not scored)` : ""}`,
 );
 if (prefixes.length === 0 || outArg) console.log(`report: ${join(OUT, "index.html")}`);
+
+if (brokenNames.length > 0) {
+  // Not something our rendering did, so no baseline may be recorded from this run.
+  console.error(
+    `\nThe browser broke or a file was missing on ${brokenNames.length}: ${brokenNames.join(", ")}`,
+  );
+  if (updateBaseline) process.exit(1);
+  process.exitCode = 1;
+}
 
 const readBaseline = async (file: string): Promise<Baseline> =>
   existsSync(file) ? await Bun.file(file).json() : {};
@@ -785,6 +910,23 @@ if (check) {
     process.exit(1);
   }
   console.log(`\nNo visual regressions (tolerance ${tolerance} points, none for text runs).`);
+}
+
+function firstLine(err: Error): string {
+  return err.message.split("\n")[0] ?? "";
+}
+
+/** The result of a reference that couldn't be compared: all of it counts as mismatch. */
+function failedResult(name: string, error: string, size = { width: 0, height: 0 }): Result {
+  const { width, height } = size;
+  return {
+    name,
+    reference: { width, height },
+    actual: { width: 0, height: 0 },
+    mismatch: width * height,
+    ratio: 1,
+    error,
+  };
 }
 
 /** One line per flagged text run, for reading a fixture's text-run results. */

@@ -5,13 +5,14 @@
   --sbk-shimmer-edge: rgb(181, 181, 186);
   --sbk-shimmer-mid: rgb(124, 122, 127);
   --sbk-shimmer-core: rgb(94, 93, 96);
-  --sbk-sparkle-rest: rgb(135, 135, 139);
+  --sbk-sparkle-rest: rgb(138, 137, 141);
 }
 
 .sbk-plan {
   display: flex;
   flex-direction: column;
   margin: 8px 0;
+  overflow-wrap: anywhere;
 }
 
 .sbk-plan__pill {
@@ -24,7 +25,7 @@
   cursor: pointer;
   font: inherit;
   color: inherit;
-  text-align: left;
+  text-align: start;
   max-width: 100%;
 }
 
@@ -32,7 +33,7 @@
    caret sit `vertical-align: middle` on the 13px title's line. */
 .sbk-plan__pill-content {
   display: block;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   text-indent: -20px;
   font-size: 15px;
   /* The 19.5px title makes each line 22.5px tall, and since November 2026 Slack's toggle is that
@@ -60,7 +61,8 @@
   width: 12px;
   height: 12px;
   vertical-align: middle;
-  margin: 0 8px 0 0;
+  margin: 0;
+  margin-inline-end: 8px;
   font-size: 13px;
   line-height: normal;
   text-indent: 0;
@@ -80,7 +82,7 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   width: 13px;
   height: 13px;
   text-indent: 0;
@@ -98,8 +100,8 @@
 }
 
 /* While running, Slack shows `ai-sparkle-filled`, its colour pulsing between the shimmer's edge and
-   core. Paused (reduced motion, or a screenshot with animations off) it rests mid-pulse: the median
-   of the colours Slack's captures froze it at. */
+   core. Paused (reduced motion, or a screenshot with animations off) it rests mid-pulse, where every
+   reference holds Slack's. */
 .sbk-status-icon--sparkle {
   display: flex;
   flex: 0 0 auto;
@@ -214,9 +216,8 @@
   flex: 0 0 6px;
 }
 
-/* Slack's first step sits 11px below the toggle, not 12. */
 .sbk-plan__task:first-child .sbk-plan__line--top {
-  flex-basis: 11px;
+  flex-basis: 10px;
 }
 
 .sbk-plan__line--bottom {
@@ -238,14 +239,20 @@
   margin: 2px 0;
 }
 
+/* Slack's icons keep their size in it (catalog/agents/plan-error@expanded). */
+.sbk-plan__task-icon svg {
+  flex-shrink: 0;
+}
+
 .sbk-plan__task-content {
   flex: 1 1 auto;
   min-width: 0;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
+/* The first task starts 4px below the toggle (6px until December 2026; catalog/agents/plan@expanded). */
 .sbk-plan__task:first-child .sbk-plan__task-content {
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 /* Slack's `taskHeaderSlim`: an unstyled button, the title and a 13px caret 4px apart. A task with
@@ -277,11 +284,13 @@ div.sbk-plan__task-header {
   margin: 2px 0;
 }
 
-/* Slack's caret sits 1px below the header's centre line. */
+/* Slack centers the caret on the title's first line, in a 20px box level with the title's top. */
 .sbk-plan__task-caret {
   display: flex;
+  align-items: center;
+  align-self: flex-start;
   width: 13px;
-  height: 13px;
+  height: 20px;
   margin-top: 2px;
 }
 
@@ -312,4 +321,11 @@ div.sbk-plan__task-header {
   .sbk-plan__task-source-link:hover {
     text-decoration: underline;
   }
+}
+
+/* Collapsed, on a right-to-left page it points the other way. */
+[dir="rtl"]
+  [aria-expanded="false"]
+  :is(.sbk-plan__pill-chevron, .sbk-plan__task-caret):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

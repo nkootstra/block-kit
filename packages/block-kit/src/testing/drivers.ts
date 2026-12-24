@@ -17,6 +17,9 @@ export const SUGGESTION_DELAY = 250 + 50;
 /** Slack's default `min_query_length` (`DEFAULT_MIN_QUERY_LENGTH` in elements/Select.tsx). */
 export const DEFAULT_MIN_QUERY_LENGTH = 3;
 
+/** What a directory select takes as a typed ID (`SLACK_ID` in elements/Select.tsx, which a test reads). */
+export const SLACK_ID = /^[UWCGD](?=.*\d|.{8})[A-Z0-9]+$/;
+
 export interface DriverContext {
   hit: Hit;
   /** The wrapper the element renders in. */
@@ -121,12 +124,7 @@ function labelsFor(ctx: DriverContext, value: string): string[] {
   const option =
     optionFor(staticOptions(json), value) ?? optionFor(responseOptions(ctx.suggestions()), value);
   const labels = [textOfObject(option?.text)];
-  const source = /^(?:multi_)?(users|conversations|channels)_select$/.exec(typeOf(ctx))?.[1];
-  if (source) {
-    const entries: DirectoryEntry[] =
-      ctx.resolvers.directory?.(source as "users" | "conversations" | "channels") ?? [];
-    labels.push(entries.find((e) => e.id === value)?.name);
-  }
+  labels.push(directoryOf(ctx)?.find((e) => e.id === value)?.name);
   labels.push(value);
   return [...new Set(labels.filter((l): l is string => l !== undefined && l !== ""))];
 }
@@ -177,9 +175,21 @@ const PICKABLE = [
   "feedback_buttons",
 ];
 
-/** A select whose options come from the app or the directory: Enter takes a typed id. */
-function typedSource(ctx: DriverContext): boolean {
-  return !/^(?:multi_)?static_select$/.test(typeOf(ctx));
+/** What `resolvers.directory` lists for a users, conversations or channels select, if anything. */
+function directoryOf(ctx: DriverContext): DirectoryEntry[] | undefined {
+  const source = /^(?:multi_)?(users|conversations|channels)_select$/.exec(typeOf(ctx))?.[1];
+  return source
+    ? ctx.resolvers.directory?.(source as "users" | "conversations" | "channels")
+    : undefined;
+}
+
+/**
+ * Whether Enter takes `value` typed into the select: its options come from the app or the
+ * directory, and with a directory the value is a Slack ID, not a name it doesn't list.
+ */
+function takesTyped(ctx: DriverContext, value: string): boolean {
+  if (/^(?:multi_)?static_select$/.test(typeOf(ctx))) return false;
+  return !directoryOf(ctx) || SLACK_ID.test(value);
 }
 
 /**
@@ -217,13 +227,16 @@ async function pickFromList(
     await click(row);
     return;
   }
-  if (field && typedSource(ctx) && !remote) {
+  if (field && takesTyped(ctx, value) && !remote) {
     await typeInto(field, value);
     await keyDown(field, "Enter");
     return;
   }
+  const idHint = directoryOf(ctx)
+    ? ` An ID the directory doesn't list has to look like Slack's, such as "U0123456789".`
+    : "";
   throw new Error(
-    `No option ${labels.map((l) => `"${l}"`).join(" or ")} in ${typeOf(ctx)} "${String(element(ctx).action_id)}". Its list shows ${rowNames(list, '[role="option"]')}.`,
+    `No option ${labels.map((l) => `"${l}"`).join(" or ")} in ${typeOf(ctx)} "${String(element(ctx).action_id)}". Its list shows ${rowNames(list, '[role="option"]')}.${idHint}`,
   );
 }
 
@@ -283,7 +296,7 @@ export async function selectOptions(
 
 async function pickOverflow(ctx: DriverContext, values: string[]): Promise<void> {
   if (values.length !== 1) throw new Error("An overflow menu takes one value.");
-  await click(within(ctx.node, 'button[aria-label="More options"]'));
+  await click(within(ctx.node, ".sbk-overflow__button"));
   const menu = lastInDocument('[role="menu"]');
   const labels = labelsFor(ctx, values[0]!);
   const item = menu && findRow(menu, '[role="menuitem"]', labels);

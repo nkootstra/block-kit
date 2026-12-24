@@ -36,11 +36,29 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  color: rgb(69, 68, 71);
+  color: var(--sbk-content-sec);
   background: none;
   border: none;
   border-radius: 8px;
   cursor: default;
+  transition-property: color, background-color, border-color;
+  transition-duration: 80ms;
+  transition-timing-function: cubic-bezier(0.36, 0.19, 0.29, 1);
+}
+
+/* Slack's `c-icon_button--default`, as in IconButton.css. */
+.sbk-code-block__copy:active {
+  color: var(--sbk-text);
+  background-color: var(--sbk-icon-button-hover-bg);
+  background-image: linear-gradient(var(--sbk-interaction-pressed), var(--sbk-interaction-pressed));
+  background-blend-mode: var(--sbk-blend-interaction);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sbk-code-block__copy:hover {
+    color: var(--sbk-text);
+    background-color: var(--sbk-icon-button-hover-bg);
+  }
 }
 
 .sbk-code-block__scroll {

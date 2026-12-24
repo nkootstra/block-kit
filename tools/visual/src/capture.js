@@ -64,6 +64,7 @@ async ({
   stateStyles = true,
   chipTimeout = 30_000,
   lookup = 5000,
+  patience = 15_000,
   settle = 1000,
   timeout = 120_000,
   viewport = 1440,
@@ -453,6 +454,48 @@ async ({
     },
   };
 
+  // The payload the Builder was last given, and Slack's server's last check of each payload (the
+  // Builder asks it with blocks.format), by payload: `asked`, then its `answer`. A payload that was
+  // only loaded, or on the page before this run, has neither.
+  let loaded = { name: "", payload: undefined };
+  const checks = new Map();
+  const load = async (name, payload) => {
+    loaded = { name, payload };
+    if (!checks.has(payloadKey(payload))) checks.set(payloadKey(payload), {});
+    await builder.load(payload);
+  };
+  /**
+   * Why the preview doesn't show the payload the Builder was given, and how long that has to stay so
+   * before it counts. As measured on 23 December 2026, the Builder keeps the preview it had, drawn
+   * again with other markup, in two cases: under a red alert when the payload is invalid, and
+   * without a word when Slack's server fails on it, after asking it three times in 13 seconds. The
+   * alert of an earlier payload stays up for about 100ms after the URL has the next one.
+   */
+  const notDrawn = (root) => {
+    const { payload } = loaded;
+    if (payload === undefined || !sameJson(shown(), payload)) return undefined;
+    const answer = checks.get(payloadKey(payload))?.answer;
+    if (!answer?.ok) {
+      const alert = [...doc.querySelectorAll(".c-alert--level_error")].find(
+        (el) => !root.contains(el) && !el.closest(".ReactModalPortal"),
+      );
+      const message = alert?.textContent
+        .trim()
+        .replace(/^There[’']s an issue with your JSON: /, "");
+      if (message) return { text: `the Builder rejected the payload: ${message}`, wait: settle };
+      if (answer)
+        return {
+          text: `Slack's server didn't check the payload: ${answer.error}`,
+          wait: patience,
+        };
+    }
+    // A payload without blocks is meant to be empty; one with blocks isn't.
+    const list = root.querySelector(".p-sui-bkb_previews-blocks");
+    if (payload.blocks?.length > 0 && list && !list.querySelector('[data-qa="bkb_block_name"]'))
+      return { text: "the Builder drew none of the payload's blocks", wait: patience };
+    return undefined;
+  };
+
   // Waits until the preview's HTML stops changing, its images have loaded and its contact cards
   // have found their members. When it gives up it says what it last saw, so a stuck load can be
   // told from a preview that keeps changing.
@@ -461,17 +504,39 @@ async ({
     let since = 0;
     let t0 = performance.now();
     let why = "there was no preview";
+    let problem;
+    let problemSince = 0;
     while (performance.now() - t0 < 60_000) {
       await sleep(Math.min(250, settle || 1));
       // macOS pauses a hidden tab; wait it out rather than time out.
       if (doc.visibilityState === "hidden") {
         t0 = performance.now();
         since = 0;
+        problem = undefined;
         continue;
       }
       const root = preview();
       const now = root ? root.innerHTML : "";
       if (!root) continue;
+      const undrawn = adapter ? undefined : notDrawn(root);
+      if (undrawn?.text !== problem) {
+        problem = undrawn?.text;
+        problemSince = performance.now();
+      }
+      if (undrawn) {
+        why = undrawn.text;
+        if (performance.now() - problemSince >= undrawn.wait)
+          throw new Error(`${loaded.name}: ${undrawn.text}`);
+        continue;
+      }
+      const check = checks.get(payloadKey(loaded.payload));
+      const checking = !adapter && check?.asked && !check.answer;
+      if (checking || root.querySelector(".p-bkb_preview__block--is_loading")) {
+        why = "the Builder was still loading the payload";
+        since = 0;
+        html = "";
+        continue;
+      }
       if (now === before) {
         why = "it still showed the previous payload (the Builder didn't take the new one)";
         continue;
@@ -693,7 +758,8 @@ async ({
               .map((key) => [key, canonical(value[key])]),
           )
         : value;
-  const sameJson = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+  const payloadKey = (payload) => JSON.stringify(canonical(payload));
+  const sameJson = (a, b) => payloadKey(a) === payloadKey(b);
   const shown = () => {
     try {
       return JSON.parse(decodeURIComponent(win.location.hash.slice(1)));
@@ -810,6 +876,44 @@ async ({
   // snapshot. A probe that sets it holds those requests from its first step until it has finished
   // (its snapshot included), then sends them, so the spinner stays up as it does for a slow app.
   const xhrProto = win.XMLHttpRequest.prototype;
+  checks.set(payloadKey(shown()), {});
+  // Keeps the server's answer to each payload (`checks`). Whatever isn't an answer (an error page, a
+  // dropped request, a timeout, an abort) is a failed one: the Builder may say nothing about it.
+  const { open: xhrOriginalOpen, send: xhrOriginalSend } = xhrProto;
+  xhrProto.open = function open(method, url, ...rest) {
+    this.sbkCheck = /\/blocks\.format(\?|$)/.test(String(url));
+    return xhrOriginalOpen.call(this, method, url, ...rest);
+  };
+  xhrProto.send = function send(body) {
+    if (this.sbkCheck) {
+      let key;
+      try {
+        // A message is posted as `message`, a modal and App Home as `view`.
+        key = payloadKey(JSON.parse(body.get("message") ?? body.get("view")));
+      } catch {
+        // Not the form the Builder sends today.
+      }
+      // A request that can't be tied to a payload counts as a failed one for the payload loaded last.
+      const known = checks.has(key);
+      const check = { asked: true };
+      checks.set(known ? key : payloadKey(loaded.payload), check);
+      const answered = () => {
+        if (!known) {
+          const error = "it was asked about a payload capture.js didn't load";
+          check.answer = { ok: false, error };
+          return;
+        }
+        const error = this.status ? `HTTP ${this.status}` : "no answer";
+        try {
+          check.answer = JSON.parse(this.responseText) ?? { ok: false, error };
+        } catch {
+          check.answer = { ok: false, error };
+        }
+      };
+      this.addEventListener("loadend", answered, { once: true });
+    }
+    return xhrOriginalSend.call(this, body);
+  };
   const { open: xhrOpen, send: xhrSend } = xhrProto;
   let releaseActions;
   const holdActions = () => {
@@ -925,8 +1029,17 @@ async ({
         y: event.clientY,
       });
   };
-  const LISTENED = ["pointerdown", "mousedown", "click", "keydown", "pointermove", "pointerover"];
-  for (const type of LISTENED) win.addEventListener(type, listen, true);
+  const LISTENED = [
+    "pointerdown",
+    "mousedown",
+    "click",
+    "keydown",
+    "wheel",
+    "pointermove",
+    "pointerover",
+  ];
+  // Passive, so listening to the wheel doesn't hold up the scroll it causes.
+  for (const type of LISTENED) win.addEventListener(type, listen, { capture: true, passive: true });
   // A control and the wrappers that draw the same box: the pointer can rest on an overlay beside
   // the matched element (a time picker's value drawn over its input), so the control counts as
   // hovered when any of them is.
@@ -1236,6 +1349,13 @@ async ({
       });
       return;
     }
+    if (step.wheel !== undefined) {
+      if (!real) throw new Error(`${name}: step ${i + 1} turns the wheel, which needs real input`);
+      const since = trusted.length;
+      return ask(name, { ...where, do: "wheel", by: step.wheel }, () =>
+        trusted.slice(since).some((e) => e.type === "wheel"),
+      );
+    }
     if (step.key !== undefined) {
       const { key, ...modifiers } = keyOf(step.key);
       await quiet();
@@ -1294,6 +1414,36 @@ async ({
     await ask(name, { ...where, do: "click", target: describe(spec), ...at }, () =>
       pressed(since, el, at.box),
     );
+  };
+
+  // What loops (a running task's sparkle, a button's spinner) would be frozen wherever the snapshot
+  // happens to find it. It's held a quarter through its cycle instead, so two captures get the same
+  // values; there a pulse is halfway between its two colors, where the package's own rests. What
+  // ends is left alone: `settle` has waited for it.
+  const holdLoops = () => {
+    const loops = doc
+      .getAnimations()
+      // One whose cycle takes no time has ended already, and has no quarter to hold it at.
+      .filter((a) => a.effect?.getTiming().duration > 0)
+      // One that follows the scroll position has no time to hold it at, and stands still by itself.
+      .filter((a) => a.timeline === doc.timeline && a.effect?.getTiming().iterations === Infinity)
+      .map((a) => ({ a, time: a.currentTime, rate: a.playbackRate }));
+    for (const { a } of loops) {
+      const { delay, duration } = a.effect.getTiming();
+      let time = delay + duration / 4;
+      // Below zero it hasn't started. Two cycles on, one that alternates runs the same way.
+      while (time < 0) time += duration * 2;
+      // Not with pause(): once a script has called pause() or play() on a CSS animation, the page's
+      // own animation-play-state no longer reaches it.
+      a.playbackRate = 0;
+      a.currentTime = time;
+    }
+    return () => {
+      for (const { a, time, rate } of loops) {
+        a.playbackRate = rate;
+        a.currentTime = time;
+      }
+    };
   };
 
   // A tall payload gives the Builder's preview pane a vertical scrollbar, which takes 8px off the
@@ -1363,8 +1513,10 @@ async ({
     const placed = preview()?.getBoundingClientRect();
     const scrollbars = await hideScrollbars();
     const full = want.full ? await widen() : undefined;
+    let release;
     let html;
     try {
+      release = holdLoops();
       html = await snap(win, {
         targets: allControls(preview()),
         // State facts are read at rest, at the preview's own width; a held state would be the
@@ -1375,10 +1527,21 @@ async ({
         ...(placed && { layerOrigin: { x: placed.x, y: placed.y } }),
       });
     } finally {
+      release?.();
       full?.undo();
       scrollbars();
     }
     html = html.replace(/ data-sbk-full="[^"]*"/g, "");
+    // The Builder loads all three with the page, whatever the preview shows.
+    const missing = [400, 700, 900].filter(
+      (weight) =>
+        !html.includes(`font-family: Slack-Lato; font-weight: ${weight}; font-style: normal`),
+    );
+    if (!adapter && missing.length > 0)
+      throw new Error(
+        `${refName}: the snapshot misses Slack-Lato in weight ${missing.join(", ")}; reload the ` +
+          "Builder and resume",
+      );
     // A sheet that arrived while the snapshot was taken (a chart's, as it rendered wider).
     reordered("while it snapshotted,");
     if (!holds())
@@ -1431,8 +1594,9 @@ async ({
   // given a neutral payload of the same surface, which unmounts every element, and after loading,
   // what the preview shows is checked against what the payload sets: chips, input values, checked
   // boxes. A difference is retried once through the neutral payload, then the run stops.
+  // No fixture may have one of these: the preview couldn't change from it to the fixture's.
   const NEUTRAL = {
-    message: { blocks: [{ type: "divider" }] },
+    message: { blocks: [{ type: "divider" }, { type: "divider" }] },
     modal: {
       type: "modal",
       title: { type: "plain_text", text: "Reset" },
@@ -1543,35 +1707,49 @@ async ({
       // Load first: it switches the surface, and App Home and modals disable the size menu, so a
       // mobile message right after a modal couldn't set its width the other way round.
       const stateful = elementsOf(payload).length > 0 || keepsState(payload);
+      // The neutral preview, which the item's own has to replace: the Builder updates its URL before
+      // its preview and can take seconds longer, and an unchanged divider would pass for settled.
+      let cleared;
       const neutral = async () => {
-        await builder.load(NEUTRAL[surfaceOf(payload)]);
-        if (!adapter) await settled(preview()?.innerHTML ?? "");
+        const empty = NEUTRAL[surfaceOf(payload)];
+        // A Builder just opened or reloaded can show the neutral payload already: no change to wait
+        // for.
+        const before =
+          !adapter && sameJson(shown(), empty) ? undefined : (preview()?.innerHTML ?? "");
+        await load(name, empty);
+        if (!adapter) await settled(before);
+        cleared = preview()?.innerHTML;
       };
       // A payload with interactive elements starts from a clean preview, also the first after a
       // load: the Builder's own sample payload uses the same action ids as its catalog's.
-      if (stateful) await neutral();
-      await builder.load(swap(payload));
+      // So does a run's first when the page already holds it (a reload keeps it in the URL): the
+      // Builder doesn't have the text it already has checked again, so nothing would tell whether its
+      // preview is stale.
+      const heldBefore =
+        !adapter && previousPayload === undefined && sameJson(shown(), swap(payload));
+      if (stateful || heldBefore) await neutral();
+      await load(name, swap(payload));
       if (builder.previewSize() !== size) await builder.setPreviewSize(size);
       if (builder.previewSize() !== size)
         throw new Error(`${name}: the Builder's preview is ${builder.previewSize()}, not ${size}`);
       // The same payload again (another theme or width of it) can render the same HTML, so don't wait
       // for it to differ from the last capture.
       const same = JSON.stringify(payload) === previousPayload;
-      if (!adapter) await settled(same ? undefined : previous);
+      if (!adapter) await settled(cleared ?? (same ? undefined : previous));
       // Switching from a modal back to a message, the Builder has kept showing the modal: the
       // capture then froze the previous item under this name. Check the Builder's own record of
       // what it shows (its URL) against the payload, reload once if it differs, then give up.
       if (!adapter && !sameJson(shown(), swap(payload))) {
-        await builder.load(swap(payload));
-        await settled(previous);
+        await load(name, swap(payload));
+        await settled(cleared ?? previous);
         if (!sameJson(shown(), swap(payload)))
           throw new Error(`${name}: the Builder kept showing the previous payload`);
       }
       previousPayload = JSON.stringify(payload);
       if (stateful && foreignState(payload).length > 0) {
         await neutral();
-        await builder.load(swap(payload));
-        if (!adapter) await settled(undefined);
+        await load(name, swap(payload));
+        if (!adapter) await settled(cleared);
         const foreign = foreignState(payload);
         if (foreign.length > 0)
           throw new Error(
@@ -1586,8 +1764,8 @@ async ({
       // is complete, so render the payload again and capture that one.
       if (preview()?.querySelector("pre.shiki")) {
         await neutral();
-        await builder.load(swap(payload));
-        if (!adapter) await settled(undefined);
+        await load(name, swap(payload));
+        if (!adapter) await settled(cleared);
       }
 
       // The Builder keeps an image hidden across payloads, the neutral one included: after
@@ -1848,6 +2026,8 @@ async ({
     await flush();
     win.sbkCaptureRunning = false;
     win.open = open;
+    xhrProto.open = xhrOriginalOpen;
+    xhrProto.send = xhrOriginalSend;
     win.removeEventListener("click", noNavigation, true);
     win.removeEventListener("click", blockFilePicker, true);
     inputProto.click = inputClick;

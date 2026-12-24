@@ -14,13 +14,17 @@ const DIRECTIONS = [
  * A sortable column header. As in Slack, pressing it opens a small "Sort" menu rather than sorting
  * straight away: Ascending and Descending, with the current one checked, and Clear Sort once this
  * column is the sorted one. The menu takes the focus as it opens and keeps it on Tab; Escape gives it
- * back to the header. The header itself shows no sort arrow; its caret only appears on hover.
+ * back to the header. A sorted column shows its direction as an arrow after the label; the caret only
+ * appears on hover or focus.
  */
 export function DataTableColumnHeader({
+  columnIndex,
   label,
   sorted,
   onSort,
 }: {
+  /** The column's place in the table, from 0. */
+  columnIndex: number;
   label: ReactNode;
   /** This column's direction, or null when the table is unsorted or sorted by another column. */
   sorted: SortDirection | null;
@@ -51,6 +55,7 @@ export function DataTableColumnHeader({
   return (
     <div
       role="columnheader"
+      aria-colindex={columnIndex + 1}
       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
       className="sbk-data-table__col-header"
       onKeyDown={nav.onKeyDown}
@@ -63,6 +68,8 @@ export function DataTableColumnHeader({
         onClick={() => setOpen((o) => !o)}
       >
         <span className="sbk-data-table__col-label">{label}</span>
+        {sorted === "asc" && <ArrowUpIcon />}
+        {sorted === "desc" && <ArrowDownIcon />}
         <span className="sbk-data-table__sort-caret">
           <SortCaretIcon />
         </span>
@@ -76,16 +83,7 @@ export function DataTableColumnHeader({
           // with no item highlighted after a click; the arrow keys then move through it.
           onPlaced={() => listRef.current?.focus()}
         >
-          <div
-            className="sbk-data-table__sort-menu"
-            role="menu"
-            ref={listRef}
-            tabIndex={-1}
-            // Tab stays in the open menu, as in Slack's (extra/fidelity/data-table/many-items@tab-column-1).
-            onKeyDown={(e) => {
-              if (e.key === "Tab") e.preventDefault();
-            }}
-          >
+          <div className="sbk-data-table__sort-menu" role="menu" ref={listRef} tabIndex={-1}>
             <div className="sbk-data-table__sort-heading" role="presentation">
               Sort
             </div>

@@ -228,6 +228,21 @@ describe("a multi_static_select section accessory", () => {
     expect(within(dialog()).getByText("Bravo")).toBeTruthy();
   });
 
+  // `extra/payloads/accessory-multi-selects@pick-confirm-users`: the match of what's typed is gray,
+  // and the first arrow key turns that row blue rather than moving on.
+  it("grays the match of what's typed until an arrow key", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    const field = within(dialog()).getByRole("combobox");
+    fireEvent.click(field);
+    fireEvent.change(field, { target: { value: "br" } });
+    const bravo = screen.getByRole("option", { name: /Bravo/ });
+    expect(bravo.hasAttribute("data-typed")).toBe(true);
+    expect(field.getAttribute("aria-activedescendant")).toBeNull();
+    await keyDownAsync(field, "ArrowDown");
+    expect(field.getAttribute("aria-activedescendant")).toBe(bravo.id);
+  });
+
   it("drops the greyed first row once a click picks", async () => {
     renderAccessory();
     fireEvent.click(trigger());
@@ -333,6 +348,220 @@ describe.each([
       expect.anything(),
     );
     expect(trigger("1 selected")).toBeTruthy();
+  });
+});
+
+describe("a multi_users_select section accessory's list", () => {
+  function openWithPeople() {
+    render(
+      <BlockKitProvider
+        resolvers={{
+          directory: () => [
+            { type: "user", id: "U01", name: "ada", realName: "Ada Lovelace", presence: "active" },
+            { type: "user", id: "U02", name: "grace", realName: "Grace Hopper" },
+          ],
+        }}
+      >
+        <Message
+          blocks={
+            [
+              {
+                type: "section",
+                text: { type: "mrkdwn", text: "Pick some" },
+                accessory: { type: "multi_users_select", placeholder: plain("Select users") },
+              },
+            ] as never
+          }
+        />
+      </BlockKitProvider>,
+    );
+    fireEvent.click(trigger("Select users"));
+    const input = within(screen.getByRole("dialog")).getByRole("combobox");
+    fireEvent.click(input);
+    return input;
+  }
+  const rows = () => screen.queryAllByRole("option").map((row) => row.textContent);
+
+  // What each key leaves picked, and whether the list is still open, in every state the field can be
+  // in. Tab only ever adds a pick; `stays` says it keeps the focus in the field, as in Slack's
+  // recording of a pick (accessory@dialog-find-user-tab). A key that picks closes the list
+  // (accessory@dialog-pick-user), so pressing it again changes nothing.
+  type Input = HTMLElement;
+  const type = (value: string) => (input: Input) => fireEvent.change(input, { target: { value } });
+  const press =
+    (...keys: string[]) =>
+    async (input: Input) => {
+      for (const key of keys) await keyDownAsync(input, key);
+    };
+  const then =
+    (...steps: ((input: Input) => unknown)[]) =>
+    async (input: Input) => {
+      for (const step of steps) await step(input);
+    };
+  const click = (name: RegExp) => () => clickAsync(screen.getByRole("option", { name }));
+  const STATES: {
+    state: string;
+    reach: (input: Input) => unknown;
+    before: string[];
+    tab: { picked: string[]; stays: boolean };
+    enter: string[];
+  }[] = [
+    {
+      state: "open, nothing typed, on the gray first row",
+      reach: () => {},
+      before: [],
+      tab: { picked: [], stays: false },
+      enter: ["ada"],
+    },
+    {
+      state: "open, on the match of what's typed",
+      reach: type("gr"),
+      before: [],
+      tab: { picked: ["grace"], stays: true },
+      enter: ["grace"],
+    },
+    {
+      state: "open, on a row the arrow keys reached",
+      reach: press("ArrowDown", "ArrowDown"),
+      before: [],
+      tab: { picked: ["grace"], stays: true },
+      enter: ["grace"],
+    },
+    {
+      state: "open, nothing matching what's typed",
+      reach: type("U99"),
+      before: [],
+      tab: { picked: [], stays: false },
+      enter: ["U99"],
+    },
+    {
+      state: "open, on a match that is already picked",
+      reach: then(click(/ada/), type("ada")),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: [],
+    },
+    {
+      state: "open, on an already picked row the arrow keys reached",
+      reach: then(click(/ada/), press("ArrowDown")),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: [],
+    },
+    {
+      state: "open, just picked with a click",
+      reach: click(/ada/),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: ["ada"],
+    },
+    {
+      state: "open, the match of what's typed just picked with a click",
+      reach: then(type("gr"), click(/grace/)),
+      before: ["grace"],
+      tab: { picked: ["grace"], stays: false },
+      enter: ["grace"],
+    },
+    {
+      state: "open, past the only match of what's typed",
+      reach: then(type("gr"), press("ArrowDown", "ArrowDown")),
+      before: [],
+      tab: { picked: [], stays: false },
+      enter: [],
+    },
+    {
+      state: "just picked with Enter after typing",
+      reach: then(type("ada"), press("Enter")),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: ["ada"],
+    },
+    {
+      state: "just picked with Enter after an arrow key",
+      reach: press("ArrowDown", "Enter"),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: ["ada"],
+    },
+    {
+      state: "just picked with Tab",
+      reach: then(type("ada"), press("Tab")),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: ["ada"],
+    },
+    {
+      state: "closed, nothing picked",
+      reach: press("Tab"),
+      before: [],
+      tab: { picked: [], stays: false },
+      enter: [],
+    },
+    {
+      state: "typing again after a pick closed the list",
+      reach: then(type("ada"), press("Enter"), type("gr")),
+      before: ["ada"],
+      tab: { picked: ["ada", "grace"], stays: true },
+      enter: ["ada", "grace"],
+    },
+    {
+      state: "typing a picked name again after a pick closed the list",
+      reach: then(type("ada"), press("Tab"), type("ada")),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: [],
+    },
+  ];
+  const picked = () =>
+    screen
+      .queryAllByRole("button", { name: /^Remove / })
+      .map((button) => button.getAttribute("aria-label")!.replace("Remove ", ""));
+
+  describe.each(STATES)("$state", ({ reach, before, tab, enter }) => {
+    const arrive = async () => {
+      const input = openWithPeople();
+      await reach(input);
+      expect(picked()).toEqual(before);
+      return input;
+    };
+
+    it("Tab", async () => {
+      const input = await arrive();
+      // A Tab the field handles is canceled, so the focus stays there.
+      let moves = true;
+      await act(async () => void (moves = fireEvent.keyDown(input, { key: "Tab" })));
+      expect({ picked: picked(), stays: !moves }).toEqual(tab);
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("Enter", async () => {
+      const input = await arrive();
+      await keyDownAsync(input, "Enter");
+      expect(picked()).toEqual(enter);
+    });
+
+    it("Escape", async () => {
+      const input = await arrive();
+      await keyDownAsync(input, "Escape");
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(
+        trigger(before.length > 0 ? `${before.length} selected` : "Select users"),
+      ).toBeTruthy();
+    });
+  });
+
+  it("shows a person's presence and full name", () => {
+    openWithPeople();
+    const ada = screen.getByRole("option", { name: /Ada Lovelace/ });
+    expect(within(ada).getByRole("img", { name: "Active" })).toBeTruthy();
+  });
+
+  it("finds a person by their name or full name", () => {
+    const input = openWithPeople();
+    fireEvent.change(input, { target: { value: "hopper" } });
+    expect(rows()).toEqual(["graceGrace HopperEnter"]);
+    fireEvent.change(input, { target: { value: "ada" } });
+    expect(rows()).toEqual(["adaAda LovelaceEnter"]);
   });
 });
 

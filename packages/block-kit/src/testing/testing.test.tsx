@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ViewLike } from "../index";
 import { readFileSync } from "node:fs";
 import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
-import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SUGGESTION_DELAY } from "./drivers";
+import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
+import { click as press } from "./dom";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -221,6 +222,25 @@ describe("renderBlocks", () => {
     expect(ui.state.choices?.notify).toMatchObject({ selected_options: [{ value: "sms" }] });
   });
 
+  it("picks from a static select without a search field", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "controls",
+        elements: [
+          {
+            type: "static_select",
+            action_id: "stage",
+            show_search_input: false,
+            options: [option("Planning", "planning"), option("Released", "released")],
+          },
+        ],
+      },
+    ]);
+    await ui.select("stage", "released");
+    expect(ui.lastAction).toMatchObject({ selected_option: { value: "released" } });
+  });
+
   it("names the options a select shows when the value isn't one", async () => {
     const ui = renderBlocks([
       {
@@ -279,6 +299,10 @@ describe("renderBlocks", () => {
     });
     await withDirectory.select("assignee", "U0000000002");
     expect(withDirectory.lastAction).toMatchObject({ selected_user: "U0000000002" });
+    // A name the directory doesn't list isn't an ID, so the select wouldn't take it.
+    await expect(withDirectory.select("assignee", "Alan Turing")).rejects.toThrow(
+      'No option "Alan Turing" in users_select "assignee". Its list shows "Ada Lovelace", "Grace Hopper". An ID the directory doesn\'t list has to look like Slack\'s, such as "U0123456789".',
+    );
     withDirectory.unmount();
 
     const bare = renderBlocks(blocks);
@@ -303,6 +327,10 @@ describe("renderBlocks", () => {
         },
       ],
       {
+        identity: {
+          user: { id: "U0123456789", username: "ada" },
+          team: { id: "T0123456789", domain: "example" },
+        },
         onOptions: (payload) => ({
           options: [option(`Ticket matching ${payload.value}`, "T-1"), option("Other", "T-2")],
         }),
@@ -313,6 +341,8 @@ describe("renderBlocks", () => {
     expect(ui.payloads.find((p) => p.type === "block_suggestion")).toMatchObject({
       action_id: "ticket",
       value: "printer",
+      user: { id: "U0123456789" },
+      team: { id: "T0123456789", domain: "example" },
     });
     expect(ui.lastAction).toMatchObject({
       type: "external_select",
@@ -409,8 +439,78 @@ describe("renderBlocks", () => {
     ]);
     await ui.click("go");
     // Numbered from 0 within the branch that renders, as the renderer does.
-    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "block-1" });
+    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "cond-1" });
     expect(ui.lastAction?.text).toMatchObject({ text: "Desktop" });
+  });
+
+  describe("buttons in a data table", () => {
+    const row = (name: string) => [
+      { type: "raw_text", text: name },
+      {
+        type: "action_cell",
+        element: {
+          type: "button",
+          action_id: `open_${name}`,
+          text: text(`Open ${name}`),
+          value: name,
+        },
+      },
+    ];
+    /** Two pages of rows: "a" to "e", and "f" and "g". */
+    const table = {
+      type: "data_table",
+      block_id: "requests",
+      rows: [row("header"), ...["a", "b", "c", "d", "e", "f", "g"].map(row)],
+    };
+
+    it.each([
+      ["its action_id", "open_b"],
+      ["its label", "Open b"],
+      ["its action_id and block_id", { actionId: "open_b", blockId: "requests" }],
+    ])("presses one named by %s", async (_, target) => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await ui.click(target);
+      expect(ui.lastAction).toMatchObject({
+        type: "button",
+        action_id: "open_b",
+        block_id: "requests",
+        value: "b",
+      });
+    });
+
+    it("turns to the page a button is on, forward and back", async () => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await ui.click("open_g");
+      expect(ui.lastAction).toMatchObject({ value: "g" });
+      await ui.click("open_a");
+      expect(ui.lastAction).toMatchObject({ value: "a" });
+    });
+
+    it("tells rows with the same button apart after the table is sorted", async () => {
+      const same = (name: string, id: string) => [
+        { type: "raw_text", text: name },
+        {
+          type: "action_cell",
+          element: { type: "button", action_id: id, text: text("Open"), value: name },
+        },
+      ];
+      const rows = [row("header"), same("Zoe", "open_1"), same("Ada", "open_2")];
+      const ui = renderBlocks([{ ...table, rows }] as unknown as AnyBlock[]);
+      const { container } = ui;
+      await press(container.querySelector('[role="columnheader"] button')!);
+      const items = [...document.querySelectorAll('[role^="menuitem"]')];
+      await press(items.find((item) => item.textContent?.includes("Ascending"))!);
+      expect(container.querySelector('[role="row"][aria-rowindex="2"]')?.textContent).toContain(
+        "Ada",
+      );
+      await ui.click("open_1");
+      expect(ui.lastAction).toMatchObject({ value: "Zoe" });
+    });
+
+    it("doesn't find the header's button, which shows as text", async () => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await expect(ui.click("open_header")).rejects.toThrow('No element matches "open_header"');
+    });
   });
 
   it("presses a button on a carousel's card", async () => {
@@ -424,6 +524,15 @@ describe("renderBlocks", () => {
     await ui.click("second_open");
     expect(ui.lastAction).toMatchObject({ action_id: "second_open", block_id: "second" });
     expect(ui.getText({ blockId: "second" })).toContain("Two");
+  });
+
+  it("finds and reads text with emoji typed in it, which render as images", async () => {
+    const card = { ...openCard("first", "✅ Ready :tada:"), actions: [] as unknown[] };
+    card.actions = [{ type: "button", action_id: "go", text: text("🎉 Celebrate") }];
+    const ui = renderBlocks([card as unknown as AnyBlock]);
+    expect(ui.getText({ blockId: "first" })).toContain("✅ Ready :tada:");
+    await ui.click("🎉 Celebrate");
+    expect(ui.lastAction).toMatchObject({ action_id: "go", text: { text: "🎉 Celebrate" } });
   });
 
   it("reaches elements in nested blocks", async () => {
@@ -851,6 +960,33 @@ describe("every element the docs list", () => {
     expect(ui.lastAction).toMatchObject({ action_id: "card_ok" });
   });
 
+  it("connects and disconnects an auth provider", async () => {
+    const provider = (value: string, fields: object) => ({
+      type: "auth_provider",
+      block_id: value,
+      value,
+      name: text(value),
+      ...fields,
+    });
+    const ui = renderBlocks([
+      provider("tracker", { is_connected: false }),
+      provider("calendar", { is_connected: true }),
+      provider("mail", {
+        is_connected: true,
+        accessory: { type: "overflow", action_id: "manage", options: [option("Switch", "switch")] },
+      }),
+    ] as unknown as AnyBlock[]);
+    await ui.click("auth_provider_connect");
+    expect(ui.lastAction).toMatchObject({ block_id: "tracker", value: "tracker" });
+    await ui.click("auth_provider_disconnect");
+    expect(ui.lastAction).toMatchObject({ block_id: "calendar", value: "calendar" });
+    await ui.select("manage", "auth_provider_disconnect");
+    expect(ui.lastAction).toMatchObject({
+      block_id: "mail",
+      selected_option: { value: "auth_provider_disconnect" },
+    });
+  });
+
   it("picks in conversations, channels and the multi directory selects", async () => {
     const ui = renderBlocks(
       [
@@ -1063,6 +1199,48 @@ describe("state, rerender and cleanup", () => {
     expect(ui.state).not.toHaveProperty("title_block");
   });
 
+  it("finds the right input when an update or rerender puts a new block on top", async () => {
+    const row = (name: string) => ({
+      type: "input" as const,
+      label: text(name),
+      element: { type: "plain_text_input" as const, action_id: "name" },
+    });
+    const more = {
+      type: "actions" as const,
+      block_id: "more",
+      elements: [{ type: "button" as const, action_id: "add", text: text("Add") }],
+    };
+    const ui = renderView(
+      { type: "modal", title: text("People"), blocks: [row("First"), more] },
+      {
+        onPayload: (payload, { views }) => {
+          if ("view" in payload && payload.view)
+            views.update({
+              type: "modal",
+              title: text("People"),
+              blocks: [row("New"), ...payload.view.blocks],
+            });
+        },
+      },
+    );
+    const valueOf = (label: string) => {
+      const block = (ui.blocks as readonly { block_id?: string; label?: { text: string } }[]).find(
+        (b) => b.label?.text === label,
+      );
+      return ui.state[block?.block_id ?? ""]?.name?.value;
+    };
+    await ui.type({ label: "First" }, "Ada");
+    await ui.click("add");
+    await ui.type({ label: "New" }, "Grace");
+    expect([valueOf("New"), valueOf("First")]).toEqual(["Grace", "Ada"]);
+
+    const again = renderView({ type: "modal", title: text("People"), blocks: [row("First")] });
+    await again.type({ label: "First" }, "Ada");
+    again.rerender([row("New"), row("First")]);
+    await again.type({ label: "New" }, "Grace");
+    expect(Object.values(again.state).map((v) => v.name?.value)).toEqual(["Ada", "Grace"]);
+  });
+
   it("rerenders a view's blocks, keeping the rest of the view", async () => {
     const ui = renderView(ticketModal);
     ui.rerender([{ type: "section", block_id: "only", text: text("Replaced") }]);
@@ -1124,14 +1302,14 @@ describe("state, rerender and cleanup", () => {
   });
 });
 
+const source = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+
 /**
  * A numeric constant's value in a source file. Read from the source: exporting these would let the
  * build inline them, and change the main bundle's bytes.
  */
 function constant(file: string, name: string): number {
-  const match = new RegExp(`^const ${name} = (\\d+);$`, "m").exec(
-    readFileSync(new URL(file, import.meta.url), "utf8"),
-  );
+  const match = new RegExp(`^const ${name} = (\\d+);$`, "m").exec(source(file));
   expect(match, `${name} in ${file}`).not.toBeNull();
   return Number(match![1]);
 }
@@ -1140,6 +1318,7 @@ it("keeps the copied delays and limits equal to the renderer's", () => {
   const debounce = constant("../elements/Select.tsx", "SUGGESTION_DEBOUNCE_MS");
   expect(SUGGESTION_DELAY).toBeGreaterThan(debounce);
   expect(SUGGESTION_DELAY - debounce).toBeLessThanOrEqual(100);
+  expect(source("../elements/Select.tsx")).toContain(`const SLACK_ID = ${String(SLACK_ID)};`);
   expect(DEFAULT_MIN_QUERY_LENGTH).toBe(
     constant("../elements/Select.tsx", "DEFAULT_MIN_QUERY_LENGTH"),
   );

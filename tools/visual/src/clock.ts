@@ -1,6 +1,17 @@
 /** The zone the references were captured in, as the playground renders them (RenderOnly.tsx). */
 const CAPTURE_ZONE = "Europe/Amsterdam";
 
+/**
+ * What makes a rendering read the clock, in a payload: a datetimepicker, which fills in the time when
+ * a date is picked, and a date, in rich text or as mrkdwn's `<!date^…>`, which can say "Yesterday" or
+ * "9 months ago" and leaves out the year of a day within six months.
+ */
+const READS_CLOCK = /"type":"(?:datetimepicker|date)"|!date\^/;
+
+/** Whether what `payload` shows depends on the moment it is rendered. */
+export const readsClock = (payload: unknown): boolean =>
+  READS_CLOCK.test(JSON.stringify(payload) ?? "");
+
 /** The time of day a datetimepicker's time field shows ("10:01 PM"). */
 const TIME_SHOWN =
   /data-qa="bk_datetime_picker_time_picker-input-content"[^>]*>(?:<[^>]+>)*\s*(\d{1,2}:\d{2}\s[AP]M)\s*</;

@@ -92,4 +92,46 @@ describe("<Actions> block", () => {
     );
     expect(screen.getAllByRole("button")).toHaveLength(5);
   });
+
+  // extra/modal/actions-pickers and actions-rich-text.
+  it("gives only checkboxes and radio buttons the full row in a modal", () => {
+    const options = [{ text: { type: "plain_text", text: "One" }, value: "1" }];
+    const { container } = render(
+      <BlockKitProvider surface="modal">
+        <Actions
+          block={block([
+            { type: "rich_text_input", action_id: "rich" },
+            { type: "datetimepicker", action_id: "when" },
+            { type: "checkboxes", action_id: "checks", options },
+            { type: "radio_buttons", action_id: "radios", options },
+            { type: "button", action_id: "btn", text: { type: "plain_text", text: "Go" } },
+          ])}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(fullRows(container)).toEqual([false, false, true, true, false]);
+  });
+
+  // extra/actions/more-elements.
+  it("gives a date-time picker the full row in a message", () => {
+    const { container } = render(
+      <BlockKitProvider>
+        <Actions
+          block={block([{ type: "datetimepicker", action_id: "when" }])}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(fullRows(container)).toEqual([true]);
+  });
 });
+
+/** Whether each element of the actions block has a row of its own. */
+function fullRows(container: HTMLElement): boolean[] {
+  return [...container.querySelectorAll(".sbk-actions__action")].map((action) =>
+    action.classList.contains("sbk-actions__action--full-width"),
+  );
+}

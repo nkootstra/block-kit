@@ -31,4 +31,20 @@ describe("compareOptions", () => {
     expect([...first, ...second].toSorted()).toEqual(all.toSorted());
     expect(compareOptions([], "linux", "/f").select(names)).toEqual(names);
   });
+
+  it("compares one reference at a time unless --workers says otherwise", () => {
+    expect(compareOptions([], "linux", "/f").workers).toBe(1);
+    expect(compareOptions(["--workers=4"], "linux", "/f").workers).toBe(4);
+  });
+
+  it.each(["0", "1.5", "-2"])("refuses --workers=%s", (count) => {
+    expect(() => compareOptions([`--workers=${count}`], "linux", "/f")).toThrow(
+      `--workers takes a whole number of 1 or more, not "${count}"`,
+    );
+  });
+
+  it("gives each reference two minutes, or what --timeout says in seconds", () => {
+    expect(compareOptions([], "linux", "/f").timeout).toBe(120_000);
+    expect(compareOptions(["--timeout=5"], "linux", "/f").timeout).toBe(5_000);
+  });
 });

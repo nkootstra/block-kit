@@ -99,12 +99,13 @@ reaches `state` once the user sets one (see [State](#state-in-a-modal-or-home-ta
     },
     hint: {
       type: "PlainTextElement",
-      description: "Muted helper text below the element. Maximum length is 2000 characters.",
+      description:
+        "Muted helper text below the element. It gets a period at the end, as in Slack, unless it ends in `.`, `?`, `!` or `。`. Maximum length is 2000 characters.",
     },
     optional: {
       type: "boolean",
       description:
-        "Lets the modal submit with this field empty. Not shown on a message-surface preview, only in a modal or Home tab form.",
+        "Lets the modal submit with this field empty. Without it, a screen reader announces the field as required, except a multi-select, `rich_text_input` or `file_input`, as in Slack. Not shown on a message-surface preview, only in a modal or Home tab form.",
       default: "false",
     },
     dispatch_action: {
@@ -282,9 +283,17 @@ for `multi_static_select`, `users_select`, `external_select`, and the rest.
   }}
 />
 
+Screen readers read the block's label with its field. Checkboxes, radio buttons, a file input and the
+date pickers are a group with that name, as in Slack, so the label is read on entering the group.
+
+A click on the label goes to the field, as in Slack: it focuses a text field, and opens a single
+select, date picker or time picker as a click on it does. The label of any other element, such as
+checkboxes, a multi-select or a datetime picker, only names it.
+
 ### Optional field
 
-An optional field shows an "(optional)" suffix next to its label, in a modal or Home tab form:
+An optional field shows an "(optional)" suffix after its label, spaced as in Slack, in a modal or Home tab form. It's
+part of the field's accessible name, which a screen reader reads as "Label (optional)":
 
 <Preview
   payload={{
@@ -342,6 +351,10 @@ user hasn't touched is reported with its empty value, `null` for a single value 
 (`selected_options`, `selected_users`, …). A `rich_text_input` is reported as just its `type`, and
 an initial value is reported as set. In a message, only elements with a value are reported.
 
+When the app updates the view or message, an element keeps what the user entered only while its
+`block_id` and `action_id` stay the same, as in Slack. Give it another `action_id` to clear it, or to
+show a new initial value. The value of an element the update leaves out is dropped from `state.values`.
+
 <Preview
   actions
   payload={{
@@ -368,8 +381,7 @@ an initial value is reported as set. In a message, only elements with a value ar
 ```
 
 A single-line `on_enter_pressed`-dispatching plain text input shows a "Press 'enter' to submit"
-hint below it, matching Slack's Builder preview (number, email and URL inputs don't). With the block's own `hint`, both share one line, the hint
-ending in a period:
+hint below it, matching Slack's Builder preview (number, email and URL inputs don't). With the block's own `hint`, both share one line:
 
 <Preview
   payload={{

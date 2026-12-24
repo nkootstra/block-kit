@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildBlockActionsPayload,
@@ -88,6 +90,17 @@ describe("buildViewSubmissionPayload", () => {
     expect(payload.view.callback_id).toBe("new_ticket");
     expect(payload.view.hash).toBeTruthy();
   });
+});
+
+it("sends the default for an identity field that is undefined, as one left out", () => {
+  // What `identity={{ user: session?.user }}` gives before the session has loaded.
+  const payload = buildViewSubmissionPayload({ view, state: {}, identity: { user: undefined } });
+  expect(payload.user.id).toBe("U00000000");
+});
+
+it("keeps a team of null, which Slack sends for an org-wide install", () => {
+  const payload = buildViewSubmissionPayload({ view, state: {}, identity: { team: null } });
+  expect(payload.team).toBeNull();
 });
 
 describe("buildViewClosedPayload", () => {
@@ -264,6 +277,7 @@ describe("the view as Slack echoes it", () => {
     expect(echoed.blocks).toEqual([
       {
         type: "section",
+        block_id: "block-0",
         text: { type: "mrkdwn", text: "*All fields* are shared.", verbatim: false },
       },
       {
@@ -274,11 +288,36 @@ describe("the view as Slack echoes it", () => {
           type: "plain_text_input",
           action_id: "summary_input",
           placeholder: { type: "plain_text", text: "Write something", emoji: true },
+          dispatch_action_config: { trigger_actions_on: ["on_enter_pressed"] },
         },
         optional: false,
         dispatch_action: false,
       },
     ]);
+  });
+
+  // Slack's `view.blocks` name every block, by the ID that keys `state.values`.
+  it("gives a block without a block_id the one its value is under", () => {
+    const { view: echoed } = buildViewSubmissionPayload({
+      view: {
+        ...form,
+        blocks: [{ type: "divider" }, { type: "divider", block_id: "rule" }, { type: "divider" }],
+      },
+      state: {},
+    });
+    expect(echoed.blocks).toEqual([
+      { type: "divider", block_id: "block-0" },
+      { type: "divider", block_id: "rule" },
+      { type: "divider", block_id: "block-2" },
+    ]);
+  });
+
+  it("numbers the blocks as they are drawn, without the entries that aren't blocks", () => {
+    const { view: echoed } = buildViewSubmissionPayload({
+      view: { ...form, blocks: [null, { type: "divider" }] as never },
+      state: {},
+    });
+    expect(echoed.blocks).toEqual([null, { type: "divider", block_id: "block-0" }]);
   });
 
   it("normalizes the options in state.values", () => {
@@ -293,5 +332,40 @@ describe("the view as Slack echoes it", () => {
     const before = JSON.stringify({ form, state });
     buildViewSubmissionPayload({ view: form, state });
     expect(JSON.stringify({ form, state })).toBe(before);
+  });
+});
+
+// The `view_submission` payloads Block Kit Builder showed. actionPayloads.test.tsx covers
+// `block_actions`.
+describe("a recorded view_submission", () => {
+  const fixtures = join(__dirname, "../../../fixtures");
+  const recorded = (readdirSync(fixtures, { recursive: true }) as string[])
+    .filter((path) => path.endsWith(".actions.json"))
+    .map((path) => ({ path, text: readFileSync(join(fixtures, path), "utf8") }))
+    .filter(({ text }) => JSON.parse(text).type === "view_submission");
+  /** Generated or set by the Builder, and redacted in the recordings. */
+  const IDENTITY = [
+    "id",
+    "root_view_id",
+    "external_id",
+    "team_id",
+    "app_installed_team_id",
+    "app_id",
+    "bot_id",
+    "hash",
+  ];
+  const withoutIdentity = (view: object) =>
+    Object.fromEntries(Object.entries(view).filter(([key]) => !IDENTITY.includes(key)));
+
+  it("exists", () => expect(recorded.length).toBeGreaterThan(0));
+
+  it.each(recorded)("$path has the view ours sends", ({ path, text }) => {
+    // Slack's generated IDs are redacted to <block_id>, <block_id_2> and so on.
+    const slack = JSON.parse(
+      text.replace(/<block_id(?:_(\d+))?>/g, (_, n = "1") => `block-${Number(n) - 1}`),
+    );
+    const view = JSON.parse(readFileSync(join(fixtures, `${path.split("@")[0]}.json`), "utf8"));
+    const ours = buildViewSubmissionPayload({ view, state: slack.view.state.values });
+    expect(withoutIdentity(ours.view)).toEqual(withoutIdentity(slack.view));
   });
 });

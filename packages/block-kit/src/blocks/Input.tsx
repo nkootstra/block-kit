@@ -1,4 +1,4 @@
-import type { InputBlock } from "@slack/types";
+import type { InputBlock, PlainTextElement } from "@slack/types";
 import { useEffect, useId } from "react";
 import { SuppressActions, useBlockKitConfig } from "../context";
 import { Element } from "../elements/Element";
@@ -7,12 +7,24 @@ import {
   InputBlockContext,
   InputLabelContext,
   InputErrorContext,
+  InputFieldIdContext,
   InputOptionalContext,
 } from "../elements/inputBlockContext";
 import { ReturnIcon } from "../icons";
 import { asArray, asObject, asString, own } from "../payloadValues";
 import { Text } from "../Text";
 import type { BlockProps, Json } from "../types";
+
+/**
+ * Slack ends a hint with a period, which is part of its text, unless its last character is one of
+ * these. "…", ":", ")" and an emoji do get one (extra/modal/hint-endings).
+ */
+const ENDED = /[.?!。]$/;
+
+function withPeriod(hint: PlainTextElement): PlainTextElement {
+  const text = asString(hint.text)?.trimEnd();
+  return !text || ENDED.test(text) ? hint : { ...hint, text: `${text}.` };
+}
 
 /** Slack's Builder preview adds a "Press 'enter' to submit" hint below a single-line plain text
  * input whose owning `input` block dispatches on the (default) `on_enter_pressed` trigger; with
@@ -28,6 +40,24 @@ function dispatchHint(block: InputBlock): boolean {
   const triggers = config?.trigger_actions_on ?? ["on_enter_pressed"];
   return asArray(triggers).includes("on_enter_pressed");
 }
+
+/**
+ * The elements with one field, which Slack's `label` points at. The others are a group or several
+ * fields that take the label as their name (the `modal-input` references).
+ */
+const ONE_FIELD = new Set([
+  "plain_text_input",
+  "email_text_input",
+  "url_text_input",
+  "number_input",
+  "static_select",
+  "external_select",
+  "users_select",
+  "conversations_select",
+  "channels_select",
+  "datepicker",
+  "timepicker",
+]);
 
 /**
  * Slack's form field wrapper: label (+"(optional)" suffix), the element itself, an optional hint
@@ -52,32 +82,45 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
   const error = own(errors, blockId);
   const errorId = useId();
   const labelId = useId();
+  const id = useId();
+  const fieldId = ONE_FIELD.has(elementType) ? id : undefined;
+  const Label = fieldId ? "label" : "div";
   const showDispatchHint = dispatchHint(block);
   // Slack's Builder preview never shows the "(optional)" suffix on the message-surface preview
   // (an `input` block there only ever appears inside a workflow step, where it's implied); it
   // only renders it for a modal/Home tab form.
   const showOptional = block.optional && surface !== "message";
+  // Slack labels most fields with a `label`, where only a margin sets "(optional)" off, and a file
+  // input with a `legend`, which has a space there as well (extra/modal/optional-inputs).
+  const spaceBeforeOptional = elementType === "file_input";
 
   return (
     <div className={`sbk-input${error ? " sbk-input--error" : ""}`}>
-      <div className="sbk-input__label" id={labelId}>
+      <Label className="sbk-input__label" id={labelId} htmlFor={fieldId}>
         <Text text={block.label} />
-        {showOptional && <span className="sbk-input__optional"> (optional)</span>}
-      </div>
+        {showOptional && (
+          <>
+            {spaceBeforeOptional ? " " : <span className="sbk-input__optional-space"> </span>}
+            <span className="sbk-input__optional">(optional)</span>
+          </>
+        )}
+      </Label>
       <div className="sbk-input__element">
         <InputBlockContext.Provider value={true}>
           <InputLabelContext.Provider value={labelId}>
-            <InputOptionalContext.Provider value={block.optional === true}>
-              <InputErrorContext.Provider value={error ? errorId : undefined}>
-                {block.dispatch_action === true ? (
-                  <Element element={element} blockId={blockId} />
-                ) : (
-                  <SuppressActions>
+            <InputFieldIdContext.Provider value={fieldId}>
+              <InputOptionalContext.Provider value={block.optional === true}>
+                <InputErrorContext.Provider value={error ? errorId : undefined}>
+                  {block.dispatch_action === true ? (
                     <Element element={element} blockId={blockId} />
-                  </SuppressActions>
-                )}
-              </InputErrorContext.Provider>
-            </InputOptionalContext.Provider>
+                  ) : (
+                    <SuppressActions>
+                      <Element element={element} blockId={blockId} />
+                    </SuppressActions>
+                  )}
+                </InputErrorContext.Provider>
+              </InputOptionalContext.Provider>
+            </InputFieldIdContext.Provider>
           </InputLabelContext.Provider>
         </InputBlockContext.Provider>
       </div>
@@ -85,9 +128,7 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
         <div className="sbk-input__hint">
           {block.hint && (
             <span className="sbk-input__hint-text">
-              <Text text={block.hint} />
-              {/* Slack ends the hint with a period when the enter hint follows it. */}
-              {showDispatchHint && !asString(block.hint.text)?.trimEnd().endsWith(".") && "."}
+              <Text text={withPeriod(block.hint)} />
             </span>
           )}
           {showDispatchHint && (

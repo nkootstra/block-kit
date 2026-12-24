@@ -1,0 +1,94 @@
+{
+  "blocks": [
+    {
+      "type": "data_visualization",
+      "block_id": "viz-area-crossing",
+      "title": "Crossing series",
+      "chart": {
+        "type": "area",
+        "series": [
+          {
+            "name": "Desktop",
+            "data": [
+              {
+                "label": "Mon",
+                "value": 10
+              },
+              {
+                "label": "Tue",
+                "value": 60
+              },
+              {
+                "label": "Wed",
+                "value": 20
+              },
+              {
+                "label": "Thu",
+                "value": 70
+              },
+              {
+                "label": "Fri",
+                "value": 15
+              }
+            ]
+          },
+          {
+            "name": "Mobile",
+            "data": [
+              {
+                "label": "Mon",
+                "value": 50
+              },
+              {
+                "label": "Tue",
+                "value": 15
+              },
+              {
+                "label": "Wed",
+                "value": 55
+              },
+              {
+                "label": "Thu",
+                "value": 20
+              },
+              {
+                "label": "Fri",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "name": "Tablet",
+            "data": [
+              {
+                "label": "Mon",
+                "value": 30
+              },
+              {
+                "label": "Tue",
+                "value": 35
+              },
+              {
+                "label": "Wed",
+                "value": 40
+              },
+              {
+                "label": "Thu",
+                "value": 30
+              },
+              {
+                "label": "Fri",
+                "value": 35
+              }
+            ]
+          }
+        ],
+        "axis_config": {
+          "categories": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+          "x_label": "Day",
+          "y_label": "Users"
+        }
+      }
+    }
+  ]
+}

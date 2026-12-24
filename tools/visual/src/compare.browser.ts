@@ -1,0 +1,354 @@
+// Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
+// The whole of compare.ts, against references and a playground of its own.
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { PNG } from "pngjs";
+import type { Result } from "./baseline";
+import { ROOT } from "./paths";
+import { writeReference } from "./referenceFile";
+
+const BOX = `<div style="width: 100px; height: 40px; background: #36c"></div>`;
+const reference = (
+  content: string,
+) => `<!doctype html><body><div id="sbk-reference">${content}</div>
+<script type="application/json" id="sbk-reference-meta">{"width":100,"height":40}</script></body>`;
+
+/** What each fixture's page does besides drawing the reference's box, by the fixture's name. */
+const SCRIPTS: Record<string, string> = {
+  "demo/hangs": "for (;;);",
+  // Its screenshot is fine, but nothing else can be drawn in that page.
+  "demo/hangs-later": `addEventListener("pagehide", () => { for (;;); });`,
+};
+
+/** What a side of a fixture draws instead of the box, by the fixture's name. */
+type Side = (images: string) => string;
+const img = (images: string, name: string) =>
+  `<div style="width: 100px; height: 40px"><img src="${images}/${name}" width="40" height="40" alt=""></div>`;
+/**
+ * Text in a font from the image server. Every reference gets the fonts of all of them (fontFaces.ts),
+ * so each has a family of its own.
+ */
+const text =
+  (family: string, ...files: string[]): Side =>
+  (site) =>
+    `<div style="width: 100px; height: 40px; font: 16px ${family}">Hello<style>@font-face { font-family: ${family}; src: ${files.map((file) => `url("${site}/${file}")`).join(", ")}; }</style></div>`;
+const good: Side = (images) => img(images, "good.png");
+const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
+  "image/good": { slack: good, ours: good },
+  "image/second-try": {
+    slack: (images) => img(images, "second-try.png"),
+    ours: (images) => img(images, "second-try.png"),
+  },
+  "font/good": { slack: text("Good", "good.woff2"), ours: text("Good", "good.woff2") },
+  "font/second-try": {
+    slack: text("Second", "second-try.woff2"),
+    ours: text("Second", "second-try.woff2"),
+  },
+  "font/slack-failed": { slack: text("Failed", "failed.woff2"), ours: text("Good", "good.woff2") },
+  "font/slack-stalled": {
+    slack: text("Stalled", "stalled.woff2"),
+    ours: text("Good", "good.woff2"),
+  },
+  "font/slack-half": { slack: text("Half", "half.woff2"), ours: text("Good", "good.woff2") },
+  // Drawn, but from another file than the one asked for first.
+  "font/slack-next-file": {
+    slack: text("Next", "failed-first.woff2", "good.woff2"),
+    ours: text("Good", "good.woff2"),
+  },
+  "font/ours-failed": {
+    slack: text("Good", "good.woff2"),
+    ours: text("OursFailed", "ours-failed.woff2"),
+  },
+  // Drawn with the fallback font on both sides alike, so no pixel differs.
+  "font/both-failed": {
+    slack: text("Both", "both-failed.woff2"),
+    ours: text("Both", "both-failed.woff2"),
+  },
+  "image/differs": { slack: good, ours: (images) => img(images, "other.png") },
+  "image/slack-failed": { slack: (images) => img(images, "failed.png"), ours: good },
+  "image/slack-stalled": { slack: (images) => img(images, "stalled.png"), ours: good },
+  "image/ours-failed": { slack: good, ours: (images) => img(images, "failed.png") },
+  "image/ours-stalled": { slack: good, ours: (images) => img(images, "stalled.png") },
+  // Missing on both sides alike, so no pixel differs.
+  "image/both-failed": {
+    slack: (images) => img(images, "failed.png"),
+    ours: (images) => img(images, "failed.png"),
+  },
+  // Sent as if it were whole: without the check, both sides show the same half and no pixel differs.
+  "image/both-half": {
+    slack: (images) => img(images, "half.png"),
+    ours: (images) => img(images, "half.png"),
+  },
+  "image/ours-half": { slack: good, ours: (images) => img(images, "half.png") },
+  "image/not-a-png": { slack: (images) => img(images, "drawing.svg"), ours: good },
+  "image/background-failed": {
+    slack: (images) =>
+      `<div style="width: 100px; height: 40px; background: url(${images}/failed.png)"></div>`,
+    ours: () => `<div style="width: 100px; height: 40px"></div>`,
+  },
+  // Added after the page loaded, and served by the playground, which compare.ts doesn't ask again.
+  "image/ours-never-answers": {
+    slack: good,
+    ours: () => `<div id="late" style="width: 100px; height: 40px"></div><script>
+      addEventListener("load", () => { late.innerHTML = '<img src="/never.png" width="40" height="40">'; });
+    </script>`,
+  },
+};
+
+const png = (red: number) => {
+  const image = new PNG({ width: 40, height: 40 });
+  for (let i = 0; i < image.data.length; i += 4) image.data.set([red, 0, 0, 255], i);
+  return new Uint8Array(PNG.sync.write(image));
+};
+const send = (body: Uint8Array<ArrayBuffer> | string, type = "image/png") =>
+  new Response(body, { headers: { "content-type": type } });
+const LATO = new Uint8Array(
+  await Bun.file(
+    join(ROOT, "packages/block-kit/fonts/block-kit-text-latin-regular.woff2"),
+  ).arrayBuffer(),
+);
+const font = (bytes = LATO) => new Response(bytes, { headers: { "content-type": "font/woff2" } });
+const never = () => new Promise<Response>(() => {});
+
+let work: string;
+/** Another site's images, as Slack's CDN is to the playground. */
+let cdn: ReturnType<typeof Bun.serve>;
+const images = () => `http://localhost:${cdn.port}`;
+/** How often each image was asked for since the last run started. */
+let asked: Record<string, number> = {};
+let playground: ReturnType<typeof Bun.serve>;
+/** The compare.ts running now, for the page of `demo/crashes`. */
+let running: number;
+beforeAll(async () => {
+  work = await mkdtemp(join(tmpdir(), "compare-"));
+  cdn = Bun.serve({
+    port: 0,
+    fetch(req) {
+      const path = new URL(req.url).pathname;
+      asked[path] = (asked[path] ?? 0) + 1;
+      if (path === "/good.png") return send(png(200));
+      if (path === "/other.png") return send(png(20));
+      if (path === "/half.png") return send(png(200).slice(0, 60));
+      if (path === "/drawing.svg")
+        return send(`<svg xmlns="http://www.w3.org/2000/svg"/>`, "image/svg+xml");
+      if (path === "/second-try.png" && asked[path] > 1) return send(png(200));
+      if (path === "/good.woff2") return font();
+      if (path === "/half.woff2") return font(LATO.slice(0, LATO.length / 2));
+      if (path === "/second-try.woff2" && asked[path] > 1) return font();
+      if (path.startsWith("/stalled.")) return never();
+      return new Response("busy", { status: 503 });
+    },
+  });
+  playground = Bun.serve({
+    port: 0,
+    fetch(req) {
+      if (new URL(req.url).pathname === "/never.png") return never();
+      const name = new URL(req.url).searchParams.get("render") ?? "";
+      if (name === "demo/crashes") killPages(running);
+      const script = SCRIPTS[name] ?? "";
+      return new Response(
+        `<!doctype html><body><div id="sbk-render">${SIDES[name]?.ours?.(images()) ?? BOX}</div><script>${script}</script></body>`,
+        { headers: { "content-type": "text/html" } },
+      );
+    },
+  });
+});
+afterAll(async () => {
+  playground.stop(true);
+  cdn.stop(true);
+  await rm(work, { recursive: true, force: true });
+});
+
+/** Kills the processes that draw the pages of the browser `pid` started, as running out of memory does. */
+function killPages(pid: number): void {
+  const processes = Bun.spawnSync(["ps", "-axo", "pid=,ppid=,command="])
+    .stdout.toString()
+    .split("\n")
+    .map((line) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line))
+    .filter((match) => match !== null)
+    .map(([, id, parent, command]) => ({ id: Number(id), parent: Number(parent), command }));
+  const kill = (parent: number) => {
+    for (const child of processes.filter((p) => p.parent === parent)) {
+      if (child.command!.includes("--type=renderer")) process.kill(child.id, "SIGKILL");
+      kill(child.id);
+    }
+  };
+  kill(pid);
+}
+
+/** Runs compare.ts on references named `names`, and reads what it wrote. */
+async function compare(names: string[], workers: number) {
+  const dir = await mkdtemp(join(work, "run-"));
+  asked = {};
+  for (const name of names) {
+    const content = SIDES[name]?.slack?.(images()) ?? BOX;
+    await writeReference(join(dir, "references"), name, reference(content));
+  }
+  const child = Bun.spawn(
+    [
+      "bun",
+      resolve(import.meta.dir, "compare.ts"),
+      `--references=${join(dir, "references")}`,
+      `--out=${join(dir, "out")}`,
+      `--base=http://localhost:${playground.port}`,
+      `--workers=${workers}`,
+      "--timeout=10",
+    ],
+    { stdout: "pipe", stderr: "pipe" },
+  );
+  running = child.pid;
+  const [exitCode, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);
+  const results = (await Bun.file(join(dir, "out/report.json")).json()) as Result[];
+  return { exitCode, stderr, rows: results.map((r) => [r.name, r.error ?? r.mismatch]) };
+}
+
+describe("compare.ts --workers", () => {
+  it("reports every reference in the same order, whatever the number of workers", async () => {
+    const names = ["a", "b", "c", "d", "e", "f"].map((name) => `demo/${name}`);
+    const [one, four] = [await compare(names, 1), await compare(names, 4)];
+    expect(one).toEqual({ exitCode: 0, stderr: "", rows: names.map((name) => [name, 0]) });
+    expect(four).toEqual(one);
+  }, 60_000);
+
+  it("fails a reference whose page hangs, during or after its screenshot, and draws the rest", async () => {
+    const { exitCode, stderr, rows } = await compare(
+      ["demo/a", "demo/b", "demo/hangs", "demo/hangs-later", "demo/x", "demo/y"],
+      2,
+    );
+    const error = "the browser crashed or hung: Not finished after 10 seconds";
+    expect(rows).toEqual([
+      ["demo/a", 0],
+      ["demo/b", 0],
+      ["demo/hangs", error],
+      ["demo/hangs-later", error],
+      ["demo/x", 0],
+      ["demo/y", 0],
+    ]);
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain(`demo/hangs: ${error}`);
+  }, 60_000);
+
+  it("fails a reference whose page crashes, and draws the rest", async () => {
+    const { exitCode, stderr, rows } = await compare(["demo/a", "demo/crashes", "demo/x"], 1);
+    const error = "the browser crashed or hung: goto: Page crashed";
+    expect(rows).toEqual([
+      ["demo/a", 0],
+      ["demo/crashes", error],
+      ["demo/x", 0],
+    ]);
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain(`demo/crashes: ${error}`);
+  }, 60_000);
+});
+
+describe("compare.ts and images", () => {
+  it("fails a reference with an image that doesn't load, and names the image and the side", async () => {
+    const names = [
+      "image/background-failed",
+      "image/both-failed",
+      "image/both-half",
+      "image/good",
+      "image/not-a-png",
+      "image/ours-failed",
+      "image/ours-half",
+      "image/ours-never-answers",
+      "image/ours-stalled",
+      "image/slack-failed",
+      "image/slack-stalled",
+    ];
+    const { exitCode, stderr, rows } = await compare(names, 4);
+    const slack = `waiting for the images on Slack's side: ${images()}`;
+    const ours = `waiting for the images on our side: ${images()}`;
+    const cut = "a PNG that is cut short or damaged";
+    expect(rows).toEqual([
+      ["image/background-failed", `${slack}/failed.png didn't load (HTTP 503)`],
+      ["image/both-failed", `${slack}/failed.png didn't load (HTTP 503)`],
+      ["image/both-half", `${slack}/half.png didn't load (${cut})`],
+      ["image/good", 0],
+      [
+        "image/not-a-png",
+        `${slack}/drawing.svg didn't load (not a PNG, the only kind that can be checked: add this kind to imageProblem in tools/visual/src/remoteImages.ts)`,
+      ],
+      ["image/ours-failed", `${ours}/failed.png didn't load (HTTP 503)`],
+      ["image/ours-half", `${ours}/half.png didn't load (${cut})`],
+      [
+        "image/ours-never-answers",
+        `waiting for the images on our side: http://localhost:${playground.port}/never.png didn't answer in 3 seconds`,
+      ],
+      ["image/ours-stalled", `${ours}/stalled.png didn't load (no answer in ${10 / 15} seconds)`],
+      ["image/slack-failed", `${slack}/failed.png didn't load (HTTP 503)`],
+      ["image/slack-stalled", `${slack}/stalled.png didn't load (no answer in ${10 / 15} seconds)`],
+    ]);
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain(`image/slack-failed: ${slack}/failed.png didn't load (HTTP 503)`);
+    // Fetched once for the whole run, however many references show them.
+    expect(asked).toEqual({
+      "/good.png": 1,
+      "/failed.png": 3,
+      "/stalled.png": 3,
+      "/half.png": 3,
+      "/drawing.svg": 3,
+    });
+  }, 60_000);
+
+  it("compares as usual when an image loads on the second try, and logs the try", async () => {
+    const { exitCode, stderr, rows } = await compare(["image/second-try"], 1);
+    expect(rows).toEqual([["image/second-try", 0]]);
+    expect(exitCode).toBe(0);
+    expect(stderr).toContain(`${images()}/second-try.png: HTTP 503, trying again (2 of 3)`);
+  }, 60_000);
+
+  it("still reports an image that differs", async () => {
+    const { rows } = await compare(["image/differs", "image/good"], 1);
+    expect(rows).toEqual([
+      ["image/differs", 40 * 40],
+      ["image/good", 0],
+    ]);
+  }, 60_000);
+});
+
+describe("compare.ts and fonts", () => {
+  it("fails a reference with a font that doesn't load, and names the font and the side", async () => {
+    const names = [
+      "font/both-failed",
+      "font/good",
+      "font/ours-failed",
+      "font/slack-failed",
+      "font/slack-half",
+      "font/slack-next-file",
+      "font/slack-stalled",
+    ];
+    const { exitCode, stderr, rows } = await compare(names, 4);
+    const slack = `waiting for the fonts on Slack's side: ${images()}`;
+    const ours = `waiting for the fonts on our side: ${images()}`;
+    const half = Math.floor(LATO.length / 2);
+    expect(rows).toEqual([
+      ["font/both-failed", `${slack}/both-failed.woff2 didn't load (HTTP 503)`],
+      ["font/good", 0],
+      ["font/ours-failed", `${ours}/ours-failed.woff2 didn't load (HTTP 503)`],
+      ["font/slack-failed", `${slack}/failed.woff2 didn't load (HTTP 503)`],
+      [
+        "font/slack-half",
+        `${slack}/half.woff2 didn't load (only ${half} of the font's ${LATO.length} bytes arrived)`,
+      ],
+      ["font/slack-next-file", `${slack}/failed-first.woff2 didn't load (HTTP 503)`],
+      [
+        "font/slack-stalled",
+        `${slack}/stalled.woff2 didn't load (no answer in ${10 / 15} seconds)`,
+      ],
+    ]);
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain(`font/slack-failed: ${slack}/failed.woff2 didn't load (HTTP 503)`);
+    // Fetched once for the whole run, however many references use them.
+    expect(asked).toMatchObject({ "/good.woff2": 1, "/failed.woff2": 3, "/stalled.woff2": 3 });
+  }, 60_000);
+
+  it("compares as usual when a font loads on the second try, and logs the try", async () => {
+    const { exitCode, stderr, rows } = await compare(["font/second-try"], 1);
+    expect(rows).toEqual([["font/second-try", 0]]);
+    expect(exitCode).toBe(0);
+    expect(stderr).toBe(`font ${images()}/second-try.woff2: HTTP 503, trying again (2 of 3)\n`);
+  }, 60_000);
+});

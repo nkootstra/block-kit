@@ -72,7 +72,7 @@ links, mentions, emoji, and dates.
     rich_text_list: {
       type: '{ type: "rich_text_list"; style: "bullet" | "ordered"; indent?: number; border?: number; elements: RichTextSection[] }',
       description:
-        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the rich_text_quote elements right after it join, as Slack does.",
+        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists and rich_text_quote elements right after it join, as Slack does; a list with a border and one without don't continue each other.",
     },
     rich_text_quote: {
       type: '{ type: "rich_text_quote"; elements: RichTextElement[] }',
@@ -178,7 +178,9 @@ Consecutive `rich_text_list` elements merge into one outline: a deeper `indent` 
 previous item, and matching a shallower list's `indent`/`style` continues it, numbering on from
 where it left off. `offset` (a Builder/undocumented extension to the public schema) sets the
 starting number of an `ordered` list that starts a new outline; a list that continues an earlier
-one keeps counting and ignores it, as Slack does.
+one keeps counting and ignores it, as Slack does. At the top level, a list with `border: 1` and one
+without a border don't continue each other: the second starts a new outline, which is why the last
+list here needs its `offset`.
 
 <Preview
   payload={{
@@ -239,7 +241,7 @@ one keeps counting and ignores it, as Slack does.
 
 ### Preformatted / code block
 
-Without a `language`, preformatted text renders as a plain monospace block. Its copy button appears when the pointer or the keyboard focus reaches the block, with a "Copy" tooltip, as in Slack. The button is named "Copy", and Escape hides the tooltip:
+Without a `language`, preformatted text renders as a plain monospace block. Its copy button appears when the pointer or the keyboard focus reaches the block, with a "Copy" tooltip, as in Slack; the button itself turns gray under the pointer, and a shade stronger while pressed. The button is named "Copy", and Escape hides the tooltip:
 
 <Preview
   payload={{
@@ -532,7 +534,7 @@ shows it to someone who can't open it, whatever `text` the payload gives:
 | `canvas`              | A blue pill with a lock and "Private canvas"                              |
 | `list_record`         | A blue pill with a lock and "Private list"                                |
 | `work_object_mention` | A blue pill with the app's icon and the element's `text`, linked to `url` |
-| `attachment_mention`  | The element's `text` as a link to `url`, without an underline             |
+| `attachment_mention`  | The element's `text` as an underlined link to `url`                       |
 | `citation`            | A small blue chip, "1 · 🔗 example.com", linked to `url`                  |
 | `team`                | Nothing: Slack draws no mention for a workspace it can't look up          |
 
@@ -542,7 +544,8 @@ ones don't change.
 Resting the pointer on a `message_mention` shows Slack's hover card: "You don't have access to this
 message (it may be private, in a workspace you're not a part of, or deleted)".
 
-A citation shows its `index`, then `details.display_name` (or its `text`) after Slack's link icon.
+A citation shows its `index`, then `details.display_name` (or its `text`) after a link icon, our own
+drawing at Slack's size and place.
 
 A work object shows its app's icon from `resolvers.app`, as Slack does (see
 [Mentions and resolvers](/guides/mentions-and-resolvers)). Without it the icon is a square in the

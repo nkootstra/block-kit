@@ -12,12 +12,14 @@ export interface EmojiProps {
   size?: number;
 }
 
-/** Renders a `:name:` shortcode as an image, matching Slack exactly. Unknown names fall back to the literal text. */
-export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
-  const { emoji } = useBlockKitConfig();
+/** An emoji's image and its shortcode with colons, or null for a name that isn't an emoji. */
+export function emojiImage(
+  name: string,
+  skinTone: number | undefined,
+  emoji: ReturnType<typeof useBlockKitConfig>["emoji"],
+): { src: string; label: string } | null {
   const resolved = resolveEmoji(name, skinTone, emoji.custom);
-  if (!resolved) return <>{`:${name}:`}</>;
-
+  if (!resolved) return null;
   // Slack names the tone too, e.g. `:wave::skin-tone-4:`.
   const label =
     resolved.kind === "unicode" && skinTone && skinTone >= 2 && skinTone <= 6
@@ -27,6 +29,35 @@ export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
     resolved.kind === "custom"
       ? resolved.url
       : (emoji.imageUrl ?? defaultEmojiImageUrl)(resolved.unified);
+  return { src, label };
+}
+
+/** What Slack calls the tones, from skin-tone-2 to skin-tone-6; the last two follow Unicode's names. */
+const TONE_NAMES = ["light", "medium-light", "medium", "medium-dark", "dark"];
+
+/** An emoji's name for screen readers, e.g. "white check mark emoji". */
+function spokenName(name: string, skinTone = 0): string {
+  const tone = TONE_NAMES[skinTone - 2];
+  return `${name.replace(/(?<!^)[-_]/g, " ")} emoji${tone ? ` with ${tone} skin tone` : ""}`;
+}
+
+/** `:wave::skin-tone-4:`, with or without the outer colons, as a name and a tone. */
+export function splitShortcode(shortcode: string): { name: string; skinTone?: number } {
+  const [name = "", tone] = shortcode.replace(/^:|:$/g, "").split("::skin-tone-");
+  return { name, skinTone: tone ? Number(tone) : undefined };
+}
+
+/** Renders a `:name:` shortcode as an image, matching Slack exactly. Unknown names fall back to the literal text. */
+export function Emoji(props: EmojiProps) {
+  return <InlineEmoji {...props} />;
+}
+
+/** {@link Emoji}, which can carry the character it was typed as, for what reads the text back. */
+export function InlineEmoji({ name, skinTone, size = 22, text }: EmojiProps & { text?: string }) {
+  const { emoji } = useBlockKitConfig();
+  const image = emojiImage(name, skinTone, emoji);
+  if (!image) return <>{`:${name}:`}</>;
+  const { src, label } = image;
 
   // Slack's tooltip shows the emoji again, 64px on a white tile, above its shortcode
   // (catalog/rich-text/emoji@hover-emoji-1).
@@ -41,11 +72,12 @@ export function Emoji({ name, skinTone, size = 22 }: EmojiProps) {
 
   return (
     <Tooltip label={tip}>
-      <span className="sbk-emoji" style={{ width: size, height: size }}>
+      <span className="sbk-emoji" data-text={text} style={{ width: size, height: size }}>
         <img
           className="sbk-emoji__img"
           src={imageUrl(src)}
           alt={label}
+          aria-label={spokenName(name, skinTone)}
           draggable={false}
           style={{ width: size, height: size, top: size / 2, marginTop: -size / 2 }}
         />

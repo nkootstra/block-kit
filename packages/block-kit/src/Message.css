@@ -11,7 +11,7 @@
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   object-fit: cover;
 }
 
@@ -42,12 +42,12 @@
 .sbk-message__sender {
   /* Slack's dark theme sets the app name lighter (#f8f8f8) than the message text (#d1d2d3). */
   color: var(--sbk-text);
-  margin-right: 4px;
+  margin-inline-end: 4px;
   font-weight: 900;
 }
 
 .sbk-message__badge {
-  margin-right: 4px;
+  margin-inline-end: 4px;
   padding: 1px 3px;
   border-radius: 2px;
   font-size: 10px;
@@ -58,7 +58,7 @@
 }
 
 .sbk-message__time {
-  margin-right: 4px;
+  margin-inline-end: 4px;
   font-size: 12px;
   line-height: 12px;
   color: var(--sbk-text-sec);
@@ -68,6 +68,12 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* Slack leaves no gap between markdown blocks in a row (extra/fidelity/markdown/list-items). A
+   container's blocks have none to begin with. */
+.sbk-blocks > .sbk-block--markdown + .sbk-block--markdown {
+  margin-top: -4px;
 }
 
 .sbk-message__edited {
@@ -93,7 +99,7 @@
 
 .sbk-attachment {
   display: flex;
-  border-left: 4px solid var(--sbk-border);
+  border-inline-start: 4px solid var(--sbk-border);
   border-radius: 4px;
 }
 
@@ -102,8 +108,12 @@
   min-width: 0;
   padding: 8px 12px;
   border: 1px solid var(--sbk-border);
-  border-left: none;
+  border-inline-start: none;
   border-radius: 0 4px 4px 0;
+}
+
+[dir="rtl"] .sbk-attachment__body:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  border-radius: 4px 0 0 4px;
 }
 
 .sbk-attachment__pretext {
@@ -192,6 +202,13 @@
   cursor: default;
 }
 
+.sbk-reactions__img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
 .sbk-reactions__count {
   color: var(--sbk-link);
   font-weight: 700;
@@ -277,6 +294,7 @@
     --sbk-citation-hover-text: rgb(64, 179, 228);
     --sbk-menu-highlight-bg: #1264a3;
     --sbk-menu-highlight-text: #fff;
+    --sbk-menu-highlight-description: #f8f8f8;
     --sbk-focus-ring: #2ba5ce;
     --sbk-focus-ring-invalid: #e01e5a;
     --sbk-checkbox-checked: #0a77a7;
@@ -296,7 +314,9 @@
     --sbk-code-diff-range-bg: #0a165a;
     --sbk-code-deleted-bg: #5a1005;
     --sbk-code-inserted-bg: #123111;
-    --sbk-menu-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.12);
+    --sbk-menu-shadow:
+      0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+      0 10px 15px -3px rgba(0, 0, 0, 0.098);
     --sbk-menu-selected-text: #2ba5ce;
     --sbk-menu-separator: #797c814d;
     --sbk-menu-disabled: #9a9b9e;
@@ -315,6 +335,7 @@
     --sbk-content-ter: #9a9b9e;
     --sbk-outline-pry: #797c81;
     --sbk-outline-ter: #797c814d;
+    --sbk-dialog-ring: rgba(232, 232, 232, 0.13);
     --sbk-interaction-hover: #f8f8f814;
     --sbk-interaction-pressed: #f8f8f82e;
     --sbk-highlight: #0a77a7;
@@ -324,7 +345,6 @@
     --sbk-primary-pressed-tint: rgba(216, 245, 233, 0.18);
     --sbk-danger-hover-tint: rgba(247, 220, 228, 0.08);
     --sbk-danger-pressed-tint: rgba(247, 220, 228, 0.18);
-    --sbk-calendar-grid: #35373b;
     --sbk-keycap-bg: #212428;
     --sbk-keycap-border: rgba(121, 124, 129, 0.3);
     --sbk-menu-divider: #35373b;
@@ -334,14 +354,14 @@
     --sbk-composer-border-focus: #797c81;
     --sbk-composer-toolbar-bg: #212428;
     --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-    --sbk-composer-separator: #212428;
     --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
     --sbk-composer-code-text: rgb(204, 119, 31);
     --sbk-calendar-day: #d1d2d3;
     --sbk-calendar-today: #2ba5ce;
     --sbk-avatar-placeholder: #35373b;
-    --sbk-hover-actions-icon: #b9babd;
-    --sbk-hover-actions-shadow: 0 0 0 1px #797c814d, 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+    --sbk-hover-actions-icon: #ababad;
+    --sbk-hover-actions-shadow:
+      0 0 0 1px rgba(232, 232, 232, 0.13), 0 1px 2px 0 rgba(0, 0, 0, 0.047);
     --sbk-table-border: #797c814d;
     --sbk-dataviz-border: #797c814d;
     --sbk-dataviz-tick: #9a9b9e;
@@ -383,7 +403,7 @@
     --sbk-shimmer-edge: rgb(65, 69, 73);
     --sbk-shimmer-mid: rgb(121, 124, 129);
     --sbk-shimmer-core: rgb(154, 155, 158);
-    --sbk-sparkle-rest: rgb(87, 91, 94);
+    --sbk-sparkle-rest: rgb(110, 112, 116);
     --sbk-task-card-text: #9a9b9e;
     --sbk-alert-default-bg: #212428;
     --sbk-alert-default-border: #797c8180;
@@ -469,6 +489,7 @@
   --sbk-citation-hover-text: rgb(64, 179, 228);
   --sbk-menu-highlight-bg: #1264a3;
   --sbk-menu-highlight-text: #fff;
+  --sbk-menu-highlight-description: #f8f8f8;
   --sbk-focus-ring: #2ba5ce;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #0a77a7;
@@ -488,7 +509,9 @@
   --sbk-code-diff-range-bg: #0a165a;
   --sbk-code-deleted-bg: #5a1005;
   --sbk-code-inserted-bg: #123111;
-  --sbk-menu-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.12);
+  --sbk-menu-shadow:
+    0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+    0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-menu-selected-text: #2ba5ce;
   --sbk-menu-separator: #797c814d;
   --sbk-menu-disabled: #9a9b9e;
@@ -507,6 +530,7 @@
   --sbk-content-ter: #9a9b9e;
   --sbk-outline-pry: #797c81;
   --sbk-outline-ter: #797c814d;
+  --sbk-dialog-ring: rgba(232, 232, 232, 0.13);
   --sbk-interaction-hover: #f8f8f814;
   --sbk-interaction-pressed: #f8f8f82e;
   --sbk-highlight: #0a77a7;
@@ -516,7 +540,6 @@
   --sbk-primary-pressed-tint: rgba(216, 245, 233, 0.18);
   --sbk-danger-hover-tint: rgba(247, 220, 228, 0.08);
   --sbk-danger-pressed-tint: rgba(247, 220, 228, 0.18);
-  --sbk-calendar-grid: #35373b;
   --sbk-keycap-bg: #212428;
   --sbk-keycap-border: rgba(121, 124, 129, 0.3);
   --sbk-menu-divider: #35373b;
@@ -526,14 +549,13 @@
   --sbk-composer-border-focus: #797c81;
   --sbk-composer-toolbar-bg: #212428;
   --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-  --sbk-composer-separator: #212428;
   --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
   --sbk-composer-code-text: rgb(204, 119, 31);
   --sbk-calendar-day: #d1d2d3;
   --sbk-calendar-today: #2ba5ce;
   --sbk-avatar-placeholder: #35373b;
-  --sbk-hover-actions-icon: #b9babd;
-  --sbk-hover-actions-shadow: 0 0 0 1px #797c814d, 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+  --sbk-hover-actions-icon: #ababad;
+  --sbk-hover-actions-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 1px 2px 0 rgba(0, 0, 0, 0.047);
   --sbk-table-border: #797c814d;
   --sbk-dataviz-border: #797c814d;
   --sbk-dataviz-tick: #9a9b9e;
@@ -575,7 +597,7 @@
   --sbk-shimmer-edge: rgb(65, 69, 73);
   --sbk-shimmer-mid: rgb(121, 124, 129);
   --sbk-shimmer-core: rgb(154, 155, 158);
-  --sbk-sparkle-rest: rgb(87, 91, 94);
+  --sbk-sparkle-rest: rgb(110, 112, 116);
   --sbk-task-card-text: #9a9b9e;
   --sbk-alert-default-bg: #212428;
   --sbk-alert-default-border: #797c8180;

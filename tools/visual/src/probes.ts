@@ -18,6 +18,8 @@
  * - `{ "scroll": "scroller-1", "left": "end" }`: scrolls a block that scrolls itself (a carousel, a
  *   data table, a wide table) to `left` and/or `top`, in pixels or `"end"`. Scripted on both sides:
  *   a scroll needs no trusted input. Observations record each scroller's offsets.
+ * - `{ "wheel": 280 }`: turns the wheel that many pixels down (up when negative) wherever the pointer
+ *   rests, without moving it: over an option after a hover, the list scrolls under the pointer.
  * - `{ "snapshot": "open-hover-option-2" }`: captures a reference at that point, named
  *   `<fixture>@<label>` (with the item's theme and width). compare.ts replays the steps before it;
  *   a hover right before it is held through it. This is how a state that takes more than one
@@ -33,7 +35,11 @@
  * `<fixture>@<probe>.actions.json`. This file replays a recording's steps on our rendering with
  * Playwright's real pointer and keyboard and lists where our observations differ:
  *
- *   bun tools/visual/src/probes.ts [fixture-prefix...] [--base=http://localhost:5180] [--check]
+ *   bun tools/visual/src/probes.ts [fixture-prefix...] [--base=http://localhost:5180] [--workers=4]
+ *     [--check]
+ *
+ * With `--check`, which CI runs, it lists only the differences knownBehavior.ts doesn't explain, and
+ * fails on them and on an explanation that nothing needs any more.
  *
  * Probes sit next to their fixture, like the payload recordings, because they're as specific to a
  * payload as a recording is: bundle.ts ships them to the Builder with the payload, and the
@@ -41,10 +47,11 @@
  */
 import { join } from "node:path";
 import { Glob } from "bun";
-import type { ElementHandle, Page } from "playwright";
+import type { Browser, ElementHandle, Page } from "playwright";
 import { parseInputState } from "./names";
 import { findTarget, OURS, ourRoot, parseTarget } from "./targets";
-import { option, PLAYGROUND, positional } from "./args";
+import { numberOption, option, PLAYGROUND, positional } from "./args";
+import { type KnownDifference, staleDifferences, unknownDifferences } from "./knownBehavior";
 import { FIXTURES } from "./paths";
 
 export type TargetSpec = string | { role: string; name: string };
@@ -55,6 +62,7 @@ export type Step =
   | { type: string }
   | { wait: number }
   | { scroll: TargetSpec; left?: number | "end"; top?: number | "end" }
+  | { wheel: number }
   | { snapshot: string };
 
 export interface Probe {
@@ -141,7 +149,7 @@ export function parseProbe(value: unknown): Probe {
       };
     }
     if (keys.length !== 1)
-      throw new Error(`${where}: one of click, hover, key, type, wait, scroll or snapshot`);
+      throw new Error(`${where}: one of click, hover, key, type, wait, scroll, wheel or snapshot`);
     const [kind] = keys as [string];
     const v = step[kind];
     if (kind === "click") return { click: parseTargetSpec(v, where) };
@@ -149,6 +157,8 @@ export function parseProbe(value: unknown): Probe {
     if (kind === "key" && typeof v === "string" && v !== "") return { key: v };
     if (kind === "type" && typeof v === "string") return { type: v };
     if (kind === "wait" && typeof v === "number" && v >= 0 && v <= 10_000) return { wait: v };
+    if (kind === "wheel" && typeof v === "number" && Number.isFinite(v) && v !== 0)
+      return { wheel: v };
     if (kind === "snapshot" && typeof v === "string" && LABEL.test(v)) {
       if (parseInputState(v) || RESERVED.has(v))
         throw new Error(
@@ -275,6 +285,7 @@ export async function runSteps(page: Page, steps: Step[]): Promise<void> {
 export async function runStep(page: Page, step: Step): Promise<void> {
   if ("snapshot" in step) return;
   if ("wait" in step) await page.waitForTimeout(step.wait);
+  else if ("wheel" in step) await page.mouse.wheel(0, step.wheel);
   else if ("scroll" in step) {
     const { left, top } = step;
     await (
@@ -426,8 +437,38 @@ export function describeStep(step: Step | undefined): string {
   if ("type" in step) return `type ${JSON.stringify(step.type)}`;
   if ("scroll" in step)
     return `scroll ${target(step.scroll)}${step.left !== undefined ? ` left ${step.left}` : ""}${step.top !== undefined ? ` top ${step.top}` : ""}`;
+  if ("wheel" in step) return `wheel ${step.wheel}`;
   if ("snapshot" in step) return `snapshot ${step.snapshot}`;
   return `wait ${step.wait}`;
+}
+
+/** Replays one recording in a page of its own and lists where ours differs from it. */
+async function compareRecording(browser: Browser, base: string, name: string): Promise<string[]> {
+  const read = (path: string) => Bun.file(join(FIXTURES, path)).json();
+  const recording = (await read(`${name}.behaviour.json`)) as Behaviour;
+  const fixture = name.split("@")[0]!;
+  // The Builder's preview widths: a modal is 520px, a message and App Home 512px.
+  const { type: surface } = (await read(`${fixture}.json`)) as { type?: string };
+  const url = new URL(base);
+  url.searchParams.set("render", fixture);
+  url.searchParams.set("width", surface === "modal" ? "520" : "512");
+  if (recording.holdActions) url.searchParams.set("hold", "");
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 900 },
+    locale: "en-US",
+    timezoneId: "UTC",
+  });
+  try {
+    await page.goto(url.href, { waitUntil: "load" });
+    await page.waitForSelector("#sbk-render > *");
+    await page.mouse.move(1190, 890);
+    const ours = await replay(page, recording.steps);
+    return diffObservations(recording.steps, recording.observations, ours);
+  } catch (err) {
+    return [`replay failed: ${(err as Error).message.split("\n")[0]}`];
+  } finally {
+    await page.close();
+  }
 }
 
 if (import.meta.main) {
@@ -435,46 +476,40 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const base = option(args, "base") ?? PLAYGROUND;
   const prefixes = positional(args);
+  const names = [...new Glob("**/*.behaviour.json").scanSync(FIXTURES)]
+    .map((path) => path.replace(/\.behaviour\.json$/, ""))
+    .filter((name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)))
+    .sort();
   const browser = await chromium.launch();
-  const page = await browser.newPage({
-    viewport: { width: 1200, height: 900 },
-    locale: "en-US",
-    timezoneId: "UTC",
-  });
+  const found = new Map<string, string[]>();
+  const queue = [...names];
+  // Each recording has a page of its own, and most of a replay is waiting for it to settle.
+  await Promise.all(
+    Array.from({ length: numberOption(args, "workers", 4) }, async () => {
+      for (let name = queue.shift(); name; name = queue.shift())
+        found.set(name, await compareRecording(browser, base, name));
+    }),
+  );
+  await browser.close();
+  const check = args.includes("--check");
+  const used = new Set<KnownDifference>();
   let differing = 0;
-  let count = 0;
-  for await (const path of new Glob("**/*.behaviour.json").scan(FIXTURES)) {
-    const name = path.replace(/\.behaviour\.json$/, "");
-    if (prefixes.length > 0 && !prefixes.some((p) => name.startsWith(p))) continue;
-    const recording = (await Bun.file(join(FIXTURES, path)).json()) as Behaviour;
-    const url = new URL(base);
-    const fixture = name.split("@")[0]!;
-    // The Builder's preview widths: a modal is 520px, a message and App Home 512px.
-    const surface = (
-      (await Bun.file(join(FIXTURES, `${fixture}.json`)).json()) as { type?: string }
-    ).type;
-    url.searchParams.set("render", fixture);
-    url.searchParams.set("width", surface === "modal" ? "520" : "512");
-    if (recording.holdActions) url.searchParams.set("hold", "");
-    await page.goto(url.href, { waitUntil: "load" });
-    await page.waitForSelector("#sbk-render > *");
-    await page.mouse.move(1190, 890);
-    count++;
-    let lines: string[];
-    try {
-      lines = diffObservations(
-        recording.steps,
-        recording.observations,
-        await replay(page, recording.steps),
-      );
-    } catch (err) {
-      lines = [`replay failed: ${(err as Error).message.split("\n")[0]}`];
-    }
+  for (const name of names) {
+    const all = found.get(name)!;
+    const unknown = unknownDifferences(name, all, used);
+    const lines = check ? unknown : all;
     if (lines.length > 0) differing++;
+    else if (check) continue;
     console.log(`${lines.length === 0 ? "  same " : "  DIFF "} ${name}`);
     for (const line of lines) console.log(`         ${line}`);
   }
-  await browser.close();
-  console.log(`\n${count} behaviour recordings, ${differing} behave differently`);
-  if (args.includes("--check") && differing > 0) process.exit(1);
+  // Only a replay of every recording can tell that an entry has nothing left to explain.
+  const stale = check && prefixes.length === 0 ? staleDifferences(used) : [];
+  for (const { reason, until } of stale)
+    console.log(`  ${until ? "done " : "STALE"}  knownBehavior.ts: ${reason}`);
+  console.log(
+    `\n${names.length} behaviour recordings, ${differing} behave differently${check ? " in a way knownBehavior.ts doesn't explain" : ""}`,
+  );
+  if (names.length === 0) throw new Error("No behaviour recording has such a name");
+  if (check && (differing > 0 || stale.some((k) => !k.until))) process.exit(1);
 }

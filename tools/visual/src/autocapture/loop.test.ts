@@ -79,6 +79,82 @@ describe("captureLoop", () => {
     expect(run.calls.filter((c) => c.startsWith("capture"))).toHaveLength(3);
   });
 
+  for (const unattended of [false, true])
+    it(`gives up at once on a payload the Builder rejects and goes on, unattended: ${unattended}`, async () => {
+      const rejected = "the Builder rejected the payload: Invalid trigger url. (line 7)";
+      const run = fake(["a", "b", "c"], { b: [rejected] });
+      const result = await captureLoop({ ...run.options, retries: 3, unattended });
+      expect(result).toEqual({ failed: new Map([["b", `Error: b: ${rejected}`]]) });
+      expect(run.calls.filter((c) => c.startsWith("capture"))).toEqual([
+        "capture a,b,c",
+        "capture c",
+      ]);
+      expect([...run.recorded]).toEqual(["a", "c"]);
+    });
+
+  const REFUSED = "Slack's server didn't check the payload: ratelimited";
+  const captures = (run: { calls: string[] }) =>
+    run.calls.filter((c) => c.startsWith("capture")).length;
+
+  it("tries an item again when Slack's server fails", async () => {
+    const run = fake(["a", "b"], { a: [REFUSED, REFUSED] });
+    const result = await captureLoop({ ...run.options, retries: 2, unattended: false });
+    expect(result).toEqual({ failed: new Map() });
+    expect([...run.recorded]).toEqual(["a", "b"]);
+  });
+
+  it("gives up on an item Slack's server keeps failing on and goes on", async () => {
+    const run = fake(["a", "b"], { a: Array(3).fill(REFUSED) });
+    const result = await captureLoop({ ...run.options, retries: 2, unattended: false });
+    expect(result).toEqual({ failed: new Map([["a", `Error: a: ${REFUSED}`]]) });
+    expect(captures(run)).toBe(4);
+    expect([...run.recorded]).toEqual(["b"]);
+  });
+
+  const refuseAll = (names: string[]) =>
+    fake(names, Object.fromEntries(names.map((n) => [n, Array(9).fill(REFUSED)])));
+
+  it("stops when Slack's server fails on three fixtures in a row", async () => {
+    const run = refuseAll(["a", "a@dark", "b", "c", "d"]);
+    const result = await captureLoop({ ...run.options, retries: 1, unattended: false });
+    expect(result.failure).toBe(
+      `Error: c: ${REFUSED}\nSlack's server failed on 3 fixtures in a row`,
+    );
+    expect([...result.failed.keys()]).toEqual(["a", "a@dark", "b"]);
+    expect(captures(run)).toBe(8);
+  });
+
+  it("goes on when Slack's server fails on three fixtures with a capture in between", async () => {
+    const run = fake(["a", "b", "c", "d"], {
+      a: [REFUSED],
+      b: [REFUSED],
+      d: [REFUSED],
+    });
+    const result = await captureLoop({ ...run.options, retries: 0, unattended: false });
+    expect(result.failure).toBeUndefined();
+    expect([...result.failed.keys()]).toEqual(["a", "b", "d"]);
+  });
+
+  it("goes on when the server answered about another payload in between", async () => {
+    const run = fake(["a", "b", "c", "d"], {
+      a: [REFUSED],
+      b: [REFUSED],
+      c: ["the Builder rejected the payload: Invalid trigger url. (line 7)"],
+      d: [REFUSED],
+    });
+    const result = await captureLoop({ ...run.options, retries: 0, unattended: false });
+    expect(result.failure).toBeUndefined();
+    expect(result.failed.size).toBe(4);
+  });
+
+  it("unattended, goes on through a failing server, trying each item once after three", async () => {
+    const run = refuseAll(["a", "b", "c", "d", "e"]);
+    const result = await captureLoop({ ...run.options, retries: 3, unattended: true });
+    expect(result.failure).toBeUndefined();
+    expect(result.failed.size).toBe(5);
+    expect(captures(run)).toBe(4 + 4 + 4 + 1 + 1);
+  });
+
   it("stops at once on a fault a rerun won't fix", async () => {
     const run = fake(["a", "b"], {
       a: ["timed out waiting for the interaction"],

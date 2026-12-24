@@ -198,6 +198,57 @@ describe("<RichTextInput>", () => {
     expect(state.b1?.a1).toEqual({ type: "rich_text_input", rich_text_value: mixed });
   });
 
+  const list = (style: string, indent: number, ...texts: string[]) => ({
+    type: "rich_text_list",
+    style,
+    indent,
+    elements: texts.map((text) => ({
+      type: "rich_text_section",
+      elements: [{ type: "text", text }],
+    })),
+  });
+
+  it("draws lists of one style as one list, and reports them as they came", () => {
+    const value = {
+      type: "rich_text",
+      elements: [
+        list("ordered", 0, "One"),
+        list("ordered", 1, "One, a", "One, b"),
+        list("ordered", 0, "Two"),
+        list("bullet", 2, "Deep"),
+      ],
+    } as unknown as RichTextBlock;
+    let state: StateValues = {};
+    const box = renderValue(value, (s) => (state = s));
+    expect([...box.children].map((el) => [el.tagName, el.children.length])).toEqual([
+      ["OL", 4],
+      ["UL", 1],
+    ]);
+    fireEvent.input(box);
+    expect(state.b1?.a1).toEqual({ type: "rich_text_input", rich_text_value: value });
+  });
+
+  it("reports the items of a pasted nested list in the order they stand", () => {
+    let state: StateValues = {};
+    const box = renderValue(richText("x"), (s) => (state = s));
+    box.innerHTML =
+      "<ul><li>A<ol><li>B</li></ol></li><li>C</li><ul><li>D<ul><li>E</li></ul></li></ul></ul>";
+    fireEvent.input(box);
+    expect(state.b1?.a1).toEqual({
+      type: "rich_text_input",
+      rich_text_value: {
+        type: "rich_text",
+        elements: [
+          list("bullet", 0, "A"),
+          list("ordered", 1, "B"),
+          list("bullet", 0, "C"),
+          list("bullet", 1, "D"),
+          list("bullet", 2, "E"),
+        ],
+      },
+    });
+  });
+
   it("joins the editor's lines into one section", () => {
     let state: StateValues = {};
     const box = renderValue(richText("first"), (s) => (state = s));

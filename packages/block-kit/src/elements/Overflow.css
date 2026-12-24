@@ -51,6 +51,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the menu ends. */
+@media (forced-colors: active) {
+  .sbk-overflow__menu,
+  .sbk-overflow__menu:focus {
+    outline: 1px solid;
+  }
+}
+
 /* `c-menu_item__button`: 15px text on a 28px line, 24px side padding. */
 .sbk-overflow__option {
   min-height: 28px;
@@ -70,8 +78,21 @@
   text-overflow: ellipsis;
 }
 
+/* Slack centers an emoji on its line; this one is 28px high, 6px more than the emoji. */
+.sbk-overflow__label .sbk-emoji {
+  top: 3px;
+}
+
 /* Highlighted (pointer or keyboard) `c-menu_item__button`: white on blue. */
 .sbk-overflow__option[data-active] {
   color: var(--sbk-menu-highlight-text);
   background: var(--sbk-menu-highlight-bg);
+}
+
+/* Forced-colors mode repaints the highlight; an outline inside the row shows it there. */
+@media (forced-colors: active) {
+  .sbk-overflow__option[data-active] {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
 }

@@ -3,8 +3,8 @@ import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState 
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { CloseIcon } from "../icons";
-import { Text } from "../Text";
-import { matchesQuery } from "./matchesQuery";
+import { TextKeepingEmoji } from "../Text";
+import { isComposing } from "./isComposing";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
@@ -17,14 +17,18 @@ const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
  * pick reaches the accessory's button at once (`onChange`), as in the Slack client; nothing is sent
  * until Confirm. Escape and the close button keep the picks (`onClose`); Cancel goes back to what
  * the dialog opened with (`onCancel`). Tab stays inside the dialog, and the field opens its list when it takes the focus. A users, conversations or channels select lists its `resolvers.directory` entries, and
- * `addTyped` turns a typed id no entry matches into a chip on Enter. `chipLabel` draws a chip's
- * label in place of its option text when it returns one.
+ * `matches` says which of them the typed text finds. `addTyped` turns a typed id no entry matches
+ * into a chip on Enter; while an entry matches, what's typed is a search and Enter adds nothing. `rowLabel` draws a person's or a channel's row, and `chipLabel` what a chip
+ * holds before its remove button.
  */
 export function SelectDialog({
   options,
   initial,
   placeholder,
+  spokenPlaceholder,
+  matches,
   addTyped,
+  rowLabel,
   chipLabel,
   onConfirm,
   onCancel,
@@ -34,10 +38,16 @@ export function SelectDialog({
   options: PlainTextOption[];
   initial: PlainTextOption[];
   placeholder: string;
-  /** Turns a typed id into a chip on Enter when no listed option matches it. */
-  addTyped?: (typed: string) => PlainTextOption;
-  /** A chip's label, or `undefined` for its option text. */
-  chipLabel?: (option: PlainTextOption) => ReactNode;
+  /** The name of the field and its list for screen readers. */
+  spokenPlaceholder: string;
+  /** Whether the list shows an option for what's typed. */
+  matches: (option: PlainTextOption, query: string) => boolean;
+  /** Turns a typed id into a chip on Enter when no listed option matches it; undefined if it's no id. */
+  addTyped?: (typed: string) => PlainTextOption | undefined;
+  /** An option's row in the list, for a person or a channel; any other shows its text. */
+  rowLabel?: (option: PlainTextOption) => ReactNode;
+  /** What a chip holds before its remove button: a name, with a person's photo or a channel's icon. */
+  chipLabel: (option: PlainTextOption) => ReactNode;
   onConfirm: (selected: PlainTextOption[]) => void;
   /** Cancel: back to the picks the dialog opened with. */
   onCancel: () => void;
@@ -60,7 +70,7 @@ export function SelectDialog({
     changed.current?.(draft);
   }, [draft]);
 
-  const rows = options.filter((o) => matchesQuery(o.text.text, query));
+  const rows = options.filter((o) => matches(o, query));
   const chosen = (option: PlainTextOption) => draft.some((d) => optionId(d) === optionId(option));
   const toggle = (option: PlainTextOption) =>
     setDraft((current) =>
@@ -78,14 +88,22 @@ export function SelectDialog({
     // a hovered row turns blue and takes its place (`contexts/multi_static_select/accessory@open-hover-option-1`).
     clickedTyped: true,
     typedHighlight: true,
-    tabPicks: true,
+    // Tab adds a pick and never takes one away.
+    tabPicks: (i, untouched) => !untouched && !!rows[i] && !chosen(rows[i]),
+    // A key that picks also closes the list and clears what's typed, as in Slack
+    // (`contexts/multi_users_select/accessory@dialog-pick-user`); a click leaves both.
     onChoose: (i) => {
       const option = rows[i];
-      if (option) toggle(option);
+      if (!option) return;
+      toggle(option);
+      combo.setOpen(false);
     },
     onSubmitQuery: addTyped
       ? (typed) => {
-          const option = addTyped(typed);
+          // A click on a match leaves the text typed and no row highlighted, as does an arrow key
+          // past the last one.
+          const option = rows.length === 0 ? addTyped(typed) : undefined;
+          if (!option) return;
           if (!chosen(option)) setDraft((current) => [...current, option]);
           setQuery("");
         }
@@ -138,7 +156,7 @@ export function SelectDialog({
             trapTab(e);
             return;
           }
-          if (e.key !== "Escape") return;
+          if (e.key !== "Escape" || isComposing(e)) return;
           e.preventDefault();
           e.stopPropagation();
           onClose();
@@ -161,13 +179,7 @@ export function SelectDialog({
           <div className="sbk-select-dialog__field" ref={fieldRef}>
             {draft.map((option) => (
               <span className="sbk-select__chip" key={optionId(option)}>
-                {chipLabel?.(option) ?? (
-                  <span className="sbk-select__chip-label">
-                    <span className="sbk-select__chip-text">
-                      <span>{option.text.text}</span>
-                    </span>
-                  </span>
-                )}
+                {chipLabel(option)}
                 <button
                   type="button"
                   className="sbk-select__chip-remove"
@@ -185,7 +197,7 @@ export function SelectDialog({
               </span>
             )}
             <input
-              {...combo.inputProps(undefined, placeholder)}
+              {...combo.inputProps(undefined, placeholder, spokenPlaceholder)}
               // Slack's field opens its list when it takes the focus, on a greyed first row that
               // Tab leaves unpicked (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
               onPointerDown={() => {
@@ -213,9 +225,7 @@ export function SelectDialog({
             >
               <div
                 className="sbk-select__menu sbk-select__menu--wide"
-                role="listbox"
-                aria-multiselectable="true"
-                id={combo.listId}
+                {...combo.listProps({ label: spokenPlaceholder, multi: true })}
                 ref={listRef}
               >
                 {rows.map((option, i) => (
@@ -239,9 +249,11 @@ export function SelectDialog({
                     {chosen(option) && <SelectCheck />}
                     {/* The label takes the row's free width, so the Enter key sits at its end. */}
                     <span className="sbk-select__option-label">
-                      <span className="sbk-select__option-text">
-                        <Text text={option.text} />
-                      </span>
+                      {rowLabel?.(option) ?? (
+                        <span className="sbk-select__option-text">
+                          <TextKeepingEmoji text={option.text} />
+                        </span>
+                      )}
                     </span>
                     {combo.typed && combo.active === i && (
                       <span className="sbk-select__shortcut" aria-hidden="true">

@@ -109,12 +109,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
   font-size: 13px;
   font-weight: 700;
-  text-align: center;
+  line-height: 18px;
   pointer-events: none;
+}
+
+/* Slack sets the title on a horizontal line and turns the finished line. Vertical text
+   (`writing-mode`) looks the same but draws its letters differently. A title longer than the plot
+   stays on one line, centered on it. */
+.sbk-dataviz__y-label-text {
+  flex: none;
+  white-space: nowrap;
+  rotate: -90deg;
+}
+
+/* An English axis title keeps its order there: "Change (%)", not "(%) Change". */
+[dir="rtl"]
+  :is(.sbk-dataviz__y-label-text, .sbk-dataviz__x-label):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  unicode-bidi: plaintext;
 }
 
 .sbk-dataviz__body > .sbk-chart {
@@ -127,6 +140,8 @@
 }
 
 .sbk-chart__svg {
+  /* A chart runs from left to right on any page, and so do the numbers on its axis. */
+  direction: ltr;
   display: block;
   width: 100%;
   height: auto;
@@ -259,17 +274,17 @@
 .sbk-chart-tooltip__dot {
   width: 10px;
   height: 10px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   border-radius: 10px;
 }
 
 .sbk-chart-tooltip__name {
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 .sbk-chart-tooltip__value {
-  margin-left: auto;
-  padding-left: 20px;
+  margin-inline-start: auto;
+  padding-inline-start: 20px;
   font-weight: 900;
 }
 
@@ -311,10 +326,19 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the dialog ends. */
+@media (forced-colors: active) {
+  .sbk-chart-table,
+  .sbk-chart-table:focus {
+    outline: 1px solid;
+  }
+}
+
 .sbk-chart-table__header {
   position: relative;
   flex: 0 0 70px;
-  padding: 20px 76px 20px 28px;
+  padding-block: 20px;
+  padding-inline: 28px 76px;
 }
 
 .sbk-chart-table__title {
@@ -332,6 +356,8 @@
   position: absolute;
   top: 20px;
   right: 20px;
+  left: 20px;
+  margin-inline-start: auto;
   display: grid;
   place-items: center;
   width: 36px;
@@ -344,9 +370,14 @@
   cursor: pointer;
 }
 
+/* Slack lays its hover tint over the button's hover gray
+   (extra/fidelity/chart-table-modal/many-items@table-hover-close-1). */
 @media (hover: hover) and (pointer: fine) {
   .sbk-chart-table__close:hover {
-    background: var(--sbk-icon-button-hover-bg);
+    color: var(--sbk-text);
+    background: linear-gradient(var(--sbk-interaction-hover), var(--sbk-interaction-hover))
+      var(--sbk-icon-button-hover-bg);
+    background-blend-mode: var(--sbk-blend-interaction);
   }
 }
 

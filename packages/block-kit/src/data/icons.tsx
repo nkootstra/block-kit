@@ -10,9 +10,19 @@ import type { CSSProperties, ReactNode } from "react";
 /** A magnifying glass, on a data table's Search button. */
 export function SearchIcon() {
   return (
-    <StrokeGlyph>
-      <circle cx="9.05" cy="9.05" r="6.7" />
-      <path d="M13.79 13.79L17.7 17.7" />
+    <StrokeGlyph size={20} width={1.51}>
+      <circle cx="8.99" cy="8.99" r="6.76" />
+      <path d="M14.03 14.03L17.76 17.76" />
+    </StrokeGlyph>
+  );
+}
+
+/** The smaller, heavier magnifying glass inside a data table's filter box: Slack's `search-small`. */
+export function SearchSmallIcon() {
+  return (
+    <StrokeGlyph size={20}>
+      <circle cx="9.73" cy="10.71" r="3.48" />
+      <path d="M12.23 13.24L14 15.03" />
     </StrokeGlyph>
   );
 }
@@ -20,9 +30,9 @@ export function SearchIcon() {
 /** Two arrows pointing out to opposite corners: Slack's `expand-diagonal`, a data table cell's expand. */
 export function ExpandDiagonalIcon() {
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
       <path
-        d="M13.25 2.25h4.5v4.5M17.5 2.5l-5.75 5.75M6.75 17.75h-4.5v-4.5M2.5 17.5l5.75-5.75"
+        d="M13.25 2.24H17.75V6.75M17.47 2.54L11.74 8.23M6.75 17.76H2.25V13.25M2.53 17.46L8.26 11.77"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
@@ -35,11 +45,11 @@ export function ExpandDiagonalIcon() {
 /** Four arrows pointing out to the corners, on a data table's expand button. */
 export function ExpandIcon() {
   return (
-    <StrokeGlyph>
+    <StrokeGlyph size={20}>
       {[0, 90, 180, 270].map((turn) => (
         <path
           key={turn}
-          d="M12.82 2.3H17.7V7.18M16.75 3.25L11.97 8.03"
+          d="M12.75 2.25H17.75V7.25M16.71 3.29L12.28 7.72"
           transform={`rotate(${turn} 10 10)`}
         />
       ))}
@@ -50,10 +60,10 @@ export function ExpandIcon() {
 /** Three dots in a column, on a data table's More actions button. */
 export function KebabIcon() {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-      <circle cx="10" cy="3.9" r="1.84" />
-      <circle cx="10" cy="10" r="1.84" />
-      <circle cx="10" cy="16.1" r="1.84" />
+    <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <circle cx="10" cy="3.82" r="1.72" />
+      <circle cx="10" cy="10" r="1.72" />
+      <circle cx="10" cy="16.18" r="1.72" />
     </svg>
   );
 }
@@ -81,23 +91,27 @@ export function CaretIcon({
 }
 
 const PAGE_CARETS = {
-  left: "M11.2 6.56L7.86 10L11.2 13.44",
-  right: "M8.55 6.56L11.95 10L8.55 13.44",
+  left: { d: "M11.32 6.44L7.78 10L11.32 13.56", size: 20, width: 1.6 },
+  right: { d: "M8.55 6.56L11.95 10L8.55 13.44", size: 18, width: 1.45 },
 };
 
-/** Carets at 18px, on a data table's previous and next page buttons. */
+/** The carets on a data table's page buttons: Slack draws the previous page's larger than the next's. */
 export function PageCaretIcon({ direction }: { direction: "left" | "right" }) {
+  const { d, size, width } = PAGE_CARETS[direction];
   return (
-    <StrokeGlyph size={18} width={1.45}>
-      <path d={PAGE_CARETS[direction]} />
+    <StrokeGlyph size={size} width={width}>
+      <path d={d} />
     </StrokeGlyph>
   );
 }
 
-/** A chevron pointing down, shown on a sortable column header while it's hovered or focused. */
-export function SortCaretIcon() {
+/**
+ * A chevron pointing down: on a sortable column header while it's hovered or focused, and at 15px on
+ * a collapsible container.
+ */
+export function SortCaretIcon({ size }: { size?: number }) {
   return (
-    <StrokeGlyph width={1.54}>
+    <StrokeGlyph size={size} width={1.54}>
       <path d="M6.3 8.05L10 11.67L13.7 8.05" />
     </StrokeGlyph>
   );
@@ -107,7 +121,7 @@ export function SortCaretIcon() {
 export function ArrowUpIcon() {
   return (
     <StrokeGlyph>
-      <path d="M10 16V4.4M5.2 9.2L10 4.4L14.8 9.2" />
+      <path d="M10 16.25V3.75M4.75 9.25L10 3.75L15.25 9.25" />
     </StrokeGlyph>
   );
 }
@@ -116,7 +130,7 @@ export function ArrowUpIcon() {
 export function ArrowDownIcon() {
   return (
     <StrokeGlyph>
-      <path d="M10 4V15.6M5.2 10.8L10 15.6L14.8 10.8" />
+      <path d="M10 3.75V16.25M4.75 10.75L10 16.25L15.25 10.75" />
     </StrokeGlyph>
   );
 }

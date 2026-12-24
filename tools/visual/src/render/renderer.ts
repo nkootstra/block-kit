@@ -1,99 +1,186 @@
 import { join } from "node:path";
 import type { BunPlugin } from "bun";
-import { type Browser, type BrowserContext, chromium } from "playwright";
+import { type Browser, type CDPSession, chromium, type Page } from "playwright";
 import { inlineFonts } from "./fonts";
-import { readPayload } from "./payload";
+import { leavePage, loadPage, PageLoadError, servePage } from "./pageServer";
+import { type Payload, readPayload } from "./payload";
 import { loadImage } from "../samples";
+import { within } from "../within";
 import { imageSize, placeholderSvg } from "./placeholder";
 
 export type Theme = "light" | "dark";
 export type ThemeVia = "provider" | "html";
 
 export interface Renderer {
-  /** Renders a fixture payload to a PNG. Rejects when the payload isn't valid Block Kit. */
-  render(json: string, theme: Theme): Promise<Buffer>;
+  /**
+   * Renders a fixture payload to a PNG. Rejects when the payload isn't valid Block Kit. When the
+   * page crashes or hangs after that, the PNG is still good, and `onBroken` hears what happened.
+   */
+  render(json: string, theme: Theme, onBroken?: (error: Error) => void): Promise<Buffer>;
   close(): Promise<void>;
+  /** The script and stylesheet of its page: renderers with the same page draw the same. */
+  page: string;
 }
 
 /**
  * Renders payloads with the library in `libRoot` (a `packages/block-kit` directory, of this
  * checkout or another one), bundled from its source. The page is built once per renderer: the
- * library, React and the fonts in one script and one stylesheet, so a render needs no server.
+ * library, React and the fonts in one script and one stylesheet, served to its browser alone.
+ *
+ * A browser page draws one payload after another, each in a new document: nothing the library left
+ * in the last one (a style, a timer, focus, a cache of its own) can reach the next. What it left in
+ * the browser's storage is cleared. Each render leaves the page itself before another gets it, so a
+ * page that crashes or hangs is the doing of the payload it drew, and is replaced. Loading the
+ * document again by its URL is what makes that cheap. Chromium keeps the 10 MB script, downloaded
+ * and compiled, for as long as the page is open; in a new page, that took most of a render.
  */
 export async function createRenderer(
   libRoot: string,
   {
     systemColorScheme = "light",
     themeVia = "provider",
+    timeout = 60_000,
   }: {
     /** The operating system's color scheme the page sees; renders don't depend on it. */
     systemColorScheme?: Theme;
     /** How the page applies the theme: the provider's `theme` prop, or `data-theme` on <html>. */
     themeVia?: ThemeVia;
+    /** How many milliseconds loading, drawing or leaving a page may take. */
+    timeout?: number;
   } = {},
 ): Promise<Renderer> {
   const [script, style] = await Promise.all([
-    bundle(join(import.meta.dir, "page.tsx"), libRoot),
-    bundle(join(import.meta.dir, "page.css"), libRoot).then(inlineFonts),
+    bundle(join(import.meta.dir, "page.tsx"), libRoot, { paths: false }),
+    bundle(join(import.meta.dir, "page.css"), libRoot, { paths: false }).then(inlineFonts),
   ]);
+  const server = servePage(script, style);
   const browser = await chromium.launch();
+  const idle: Tab[] = [];
+
+  /** A tab with the page loaded: a used one, or a new one when there's none that still works. */
+  async function loadedTab(): Promise<Tab> {
+    const used = idle.pop();
+    const tab = used ?? (await openTab(browser, server.url, systemColorScheme));
+    try {
+      await within(timeout, loadPage(tab.page, server.url));
+      return tab;
+    } catch (err) {
+      await tab.page.context().close();
+      // The last payload was gone from a used tab, and this one isn't in it yet: neither broke it.
+      if (!used || err instanceof PageLoadError) throw err;
+      console.warn(`A page broke between two renders, so another takes over: ${err}`);
+      return loadedTab();
+    }
+  }
+
   return {
-    render: (json, theme) =>
-      render(browser, script, style, json, theme, systemColorScheme, themeVia),
-    close: () => browser.close(),
+    page: `${style}\n${script}`,
+    async render(json, theme, onBroken) {
+      const payload = readPayload(json);
+      if (!payload.ok) throw new Error(payload.error);
+      const tab = await loadedTab();
+      let png: Buffer;
+      try {
+        png = await within(timeout, draw(tab.page, payload, theme, themeVia));
+      } catch (err) {
+        // The page may be what failed, so the next render opens another.
+        await tab.page.context().close();
+        throw err;
+      }
+      try {
+        await within(timeout, leavePage(tab.page, tab.chrome, server.url));
+        idle.push(tab);
+      } catch (err) {
+        await tab.page.context().close();
+        onBroken?.(err as Error);
+      }
+      return png;
+    },
+    async close() {
+      await browser.close();
+      await server.stop();
+    },
   };
 }
 
-async function render(
-  browser: Browser,
-  script: string,
-  style: string,
-  json: string,
-  theme: Theme,
-  systemColorScheme: Theme,
-  themeVia: ThemeVia,
-): Promise<Buffer> {
-  const payload = readPayload(json);
-  if (!payload.ok) throw new Error(payload.error);
+/** A browser page and the session that speaks Chromium's own protocol to it. */
+interface Tab {
+  page: Page;
+  chrome: CDPSession;
+}
+
+async function openTab(browser: Browser, origin: URL, colorScheme: Theme): Promise<Tab> {
   const context = await browser.newContext({
     viewport: { width: 1200, height: 900 },
     deviceScaleFactor: 1,
     // The theme comes from the provider's `theme` prop, whatever the system prefers.
-    colorScheme: systemColorScheme,
+    colorScheme,
     locale: "en-US",
     timezoneId: "UTC",
   });
-  await context.route(/^https?:/, serveFromCache);
-  try {
-    const page = await context.newPage();
-    await page.setContent(`<!doctype html><style>${style}</style><div id="root"></div>`);
-    await page.addScriptTag({ content: script });
-    await page.evaluate(([p, t, via]) => window.renderBlockKit(p, t, via), [
-      payload,
-      theme,
-      themeVia,
-    ] as const);
-    const failedFonts = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return [...document.fonts].filter((f) => f.status === "error").map((f) => f.family);
-    });
-    if (failedFonts.length) throw new Error(`Fonts failed to load: ${failedFonts.join(", ")}`);
-    await page.evaluate(async () => {
-      await Promise.all(
-        [...document.images].map((img) =>
-          img.complete ? null : new Promise((r) => img.addEventListener("load", r, { once: true })),
-        ),
-      );
-    });
-    return await page.locator("#sbk-render > *").first().screenshot({ animations: "disabled" });
-  } finally {
-    await context.close();
-  }
+  const page = await context.newPage();
+  const chrome = await context.newCDPSession(page);
+  // `within` sets the limit, so that every step has the same one.
+  page.setDefaultTimeout(0);
+  await answerRequests(chrome, origin);
+  return { page, chrome };
 }
 
-type Response = { status: number; body: string | Buffer; contentType: string };
+/**
+ * Answers every request the page makes outside `origin` (outsideAnswer, below). Through Chromium's
+ * own protocol, because Playwright's `route` turns the browser's cache off: the script would then
+ * be downloaded again for every render, which takes longer than drawing one.
+ */
+async function answerRequests(chrome: CDPSession, { origin }: URL): Promise<void> {
+  chrome.on("Fetch.requestPaused", async ({ requestId, request, resourceType }) => {
+    try {
+      if (new URL(request.url).origin === origin) {
+        await chrome.send("Fetch.continueRequest", { requestId });
+        return;
+      }
+      const { status, body, contentType } = await outsideAnswer(request.url, resourceType);
+      await chrome.send("Fetch.fulfillRequest", {
+        requestId,
+        responseCode: status,
+        responseHeaders: [{ name: "content-type", value: contentType }],
+        body: Buffer.from(body).toString("base64"),
+      });
+    } catch {
+      // The page moved on or closed before its request was answered.
+    }
+  });
+  await chrome.send("Fetch.enable", { patterns: [{ urlPattern: "http*" }] });
+}
 
-const NOT_FOUND: Response = { status: 404, body: "", contentType: "text/plain" };
+async function draw(
+  page: Page,
+  payload: Extract<Payload, { ok: true }>,
+  theme: Theme,
+  themeVia: ThemeVia,
+): Promise<Buffer> {
+  await page.evaluate(([p, t, via]) => window.renderBlockKit(p, t, via), [
+    payload,
+    theme,
+    themeVia,
+  ] as const);
+  const failedFonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.status === "error").map((f) => f.family);
+  });
+  if (failedFonts.length) throw new Error(`Fonts failed to load: ${failedFonts.join(", ")}`);
+  await page.evaluate(async () => {
+    await Promise.all(
+      [...document.images].map((img) =>
+        img.complete ? null : new Promise((r) => img.addEventListener("load", r, { once: true })),
+      ),
+    );
+  });
+  return page.locator("#sbk-render > *").first().screenshot({ animations: "disabled" });
+}
+
+type Answer = { status: number; body: string | Buffer; contentType: string };
+
+const NOT_FOUND: Answer = { status: 404, body: "", contentType: "text/plain" };
 
 /**
  * Emoji images: the library builds these URLs itself from a fixed, version-pinned set
@@ -101,7 +188,7 @@ const NOT_FOUND: Response = { status: 404, body: "", contentType: "text/plain" }
  * image shows. They are the one image a render shows as it is.
  */
 const EMOJI =
-  /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-datasource-apple@[\d.]+\/img\/apple\/64\/[0-9a-f-]+\.png$/;
+  /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-datasource-(apple|google)@[\d.]+\/img\/\1\/64\/[0-9a-f-]+\.png$/;
 
 /**
  * A render loads nothing from the network as is, emoji aside. An image is replaced by a placeholder
@@ -110,15 +197,14 @@ const EMOJI =
  * loaded once per process, so every renderer gets the same answer. Anything else, and
  * an image whose size is unknown, is a 404.
  */
-const responses = new Map<string, Promise<Response>>();
+const answers = new Map<string, Promise<Answer>>();
 
-const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => {
-  if (route.request().resourceType() !== "image") return route.fulfill(NOT_FOUND);
-  const url = route.request().url();
-  let response = responses.get(url);
-  if (!response) {
-    response = loadImage(url)
-      .then((image): Response => {
+async function outsideAnswer(url: string, resourceType: string): Promise<Answer> {
+  if (resourceType !== "Image") return NOT_FOUND;
+  let answer = answers.get(url);
+  if (!answer) {
+    answer = loadImage(url)
+      .then((image): Answer => {
         if (!image) return NOT_FOUND;
         const bytes = image.body;
         if (EMOJI.test(url))
@@ -129,10 +215,10 @@ const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => 
           : NOT_FOUND;
       })
       .catch(() => NOT_FOUND);
-    responses.set(url, response);
+    answers.set(url, answer);
   }
-  await route.fulfill(await response);
-};
+  return answer;
+}
 
 /**
  * Bundles a page entry for the browser with `@nkootstra/block-kit` pointing at `libRoot`'s source.
@@ -140,11 +226,13 @@ const serveFromCache: Parameters<BrowserContext["route"]>[1] = async (route) => 
  * The bundle is one file, so a code block's lazily loaded Shiki grammars all land in it (9.8 MB
  * against 1.34 MB without). `grammars: false` leaves them out: Shiki then knows no language, and a
  * code block that names one stays plain, which a page that only tests interaction can afford.
+ * `paths: false` leaves out the comments naming the file each module came from (and the rest of the
+ * whitespace), so the same source in two checkouts gives the same bundle.
  */
 export async function bundle(
   entry: string,
   libRoot: string,
-  { grammars = true }: { grammars?: boolean } = {},
+  { grammars = true, paths = true }: { grammars?: boolean; paths?: boolean } = {},
 ): Promise<string> {
   const here = import.meta.dir;
   const plugin: BunPlugin = {
@@ -175,6 +263,7 @@ export async function bundle(
     entrypoints: [entry],
     target: "browser",
     plugins: [plugin],
+    minify: { whitespace: !paths },
     define: { "process.env.NODE_ENV": '"production"' },
   });
   if (!result.success) throw new AggregateError(result.logs, `Couldn't bundle ${entry}`);

@@ -29,7 +29,7 @@
   background: none;
   font: inherit;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: default;
 }
 
@@ -103,11 +103,19 @@
   white-space: nowrap;
 }
 
+/* A mrkdwn subtitle takes the subtitle's type, not the body text's
+   (extra/fidelity/text-object/emoji-in-blocks). */
+.sbk-container__subtitle .sbk-mrkdwn {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
 .sbk-container__chevron {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .sbk-container__chevron--collapsed {
@@ -152,4 +160,9 @@
   > .sbk-block--section:first-child
   .sbk-section {
   margin-top: 0;
+}
+
+/* On a right-to-left page it points the other way. */
+[dir="rtl"] .sbk-container__chevron--collapsed:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

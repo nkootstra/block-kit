@@ -75,7 +75,7 @@ const resolvers: Resolvers = {
     slackFile: {
       type: "(file: { id?: string; url?: string }) => { url: string; size?: number } | undefined",
       description:
-        "A slack_file image's loadable URL and its size in bytes, e.g. from files.info. The image block and image element show it like an image_url, with Slack's \"(400 kB)\" caption (decimal kilobytes) when the size is known; an image block's file shows at most 400 x 400. Without it, an image block shows the alt-text placeholder.",
+        "A slack_file image's loadable URL and its size in bytes, e.g. from files.info. The image block, the image element and a card's images show it like an image_url, with Slack's \"(400 kB)\" caption (decimal kilobytes) when the size is known; an image block's file shows at most 400 x 400. Without it, an image block shows the alt-text placeholder.",
     },
     imageSize: {
       type: "(url: string) => number | undefined",
@@ -308,6 +308,10 @@ unresolved shows its name once it arrives. `createWebApiResolvers` is the same w
 `subscribe` to hear when a lookup completes. Because the resolver functions must stay synchronous, a
 lookup that hasn't finished returns `undefined` and schedules a background fetch; lookups made within
 `batchWindowMs` (default 20ms) are sent together.
+
+An id Slack doesn't know stays unresolved. A lookup that fails for another reason, such as a rate
+limit or a lost connection, is made again by the first render that needs the name at least 30 seconds
+later.
 
 They implement `user`, `channel`, `usergroup` and `userProfile`: the profile card's name, title,
 pronouns, avatar, status and local time come from the same `users.info` call as the name.

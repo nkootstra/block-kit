@@ -11,8 +11,11 @@ import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInClearableInput,
   useInInputBlock,
+  useInputFieldId,
   useInputLabelId,
   useInvalidProps,
+  useMediumField,
+  useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
@@ -61,9 +64,8 @@ export const TIMES: readonly string[] = HOURS;
 const CLEAR = "clear";
 
 export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
-  const { setValue, dispatch, surface } = useBlockKitConfig();
-  // Slack draws the small field in messages and the medium one in modals and on App Home.
-  const medium = surface !== "message";
+  const { setValue, dispatch } = useBlockKitConfig();
+  const medium = useMediumField();
   const { ask, dialog } = useConfirm(element.confirm);
   // A malformed initial_time is left out, as any field of the wrong shape is: the field starts empty.
   const initialTime = hhmmValue(element.initial_time);
@@ -71,6 +73,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const inInputBlock = useInInputBlock();
   const clearable = useInClearableInput();
   const actionId = element.action_id ?? "";
@@ -122,14 +125,16 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     count: rows.length,
     // Slack opens its time list with nothing highlighted, even with a time chosen.
     initialIndex: -1,
+    wheelClears: true,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
       else if (row) pick(row);
     },
-    onSubmitQuery: (typed) => {
+    onSubmitQuery: (typed, edited) => {
       const t = parseTime(typed);
-      if (t) pick(t);
+      // The chosen time as the list opened with it wasn't typed (`contexts/timepicker/actions@wheel`).
+      if (t && edited) pick(t);
     },
     listRef,
     highlightOnType: false,
@@ -155,7 +160,9 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   // Slack names the field by its placeholder ("Time" without one), and in an input block by the
   // block's label.
   const labelId = useInputLabelId();
-  const named = combo.inputProps(display, asString(element.placeholder?.text) ?? "Time");
+  const fieldId = useInputFieldId();
+  const name = asString(element.placeholder?.text) ?? "Time";
+  const named = combo.inputProps(display, name);
   const input = labelId ? { ...named, "aria-label": undefined, "aria-labelledby": labelId } : named;
   // Slack keeps the chosen time in the input but draws it in a layer over the field
   // (`c-select_input__content`), hiding the input's own text, until the list opens for typing.
@@ -167,14 +174,18 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
       <label className="sbk-timepicker__control">
         <ClockIcon className="sbk-timepicker__icon" />
         <input
+          id={fieldId}
           {...input}
+          {...required}
           {...invalid}
           className={`sbk-timepicker__input${overlay ? " sbk-timepicker__input--behind" : ""}`}
         />
         <ChevronDownIcon className="sbk-timepicker__chevron" />
         {overlay && (
           <span className="sbk-timepicker__content" aria-hidden="true">
-            <span className="sbk-timepicker__content-text">{display}</span>
+            <span className="sbk-timepicker__content-text" dir="ltr">
+              {display}
+            </span>
           </span>
         )}
       </label>
@@ -187,8 +198,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
         >
           <div
             className={`sbk-timepicker__menu${inInputBlock ? " sbk-timepicker__menu--input" : ""}`}
-            role="listbox"
-            id={combo.listId}
+            {...combo.listProps({ label: labelId ? "Options" : name })}
             ref={listRef}
           >
             {rows.map((row, i) => (
@@ -207,7 +217,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
                 }}
                 {...combo.optionProps(i)}
               >
-                {row === CLEAR ? "Clear selection" : formatTime(row)}
+                {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
           </div>

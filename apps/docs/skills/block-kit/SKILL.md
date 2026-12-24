@@ -28,7 +28,7 @@ import "@fontsource/roboto-mono/400.css";
 ```
 
 The stylesheet resets and styles only elements inside the package's components, so global CSS
-such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin and Latin Extended subsets, under the SIL Open Font
+such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended and symbol subsets, under the SIL Open Font
 License). Skip it if the app already serves a font named `Slack-Lato` or `Lato`.
 
 ## Render a surface
@@ -56,6 +56,11 @@ export function Preview() {
   );
 }
 ```
+
+Emoji, as a `:shortcode:` or typed as a character (outside rich text, tables and options), are drawn as images from `cdn.jsdelivr.net`, so a
+Content Security Policy needs it in `img-src`, or point `emoji.imageUrl` on the provider at another
+host. In a test, find one by its alt text, the shortcode. Confirm dialog titles and
+buttons, container titles and text field placeholders show the shortcode as text instead.
 
 ## Handle actions
 
@@ -90,6 +95,8 @@ async function handleAction(action: BlockAction, { message }: ActionContext) {
 </BlockKitProvider>;
 ```
 
+A modal opened through `views` is a dialog: it takes the focus, keeps Tab inside and closes on Escape
+as its X does. A `<Modal>` you render yourself is a still that does none of this.
 Modal submissions arrive through `onSubmit`. To send interactions to a real Slack app's request URL
 instead, see https://docs.block-kit.dev/guides/connecting-your-app.md: `httpTransport({ url, token? })`
 in the browser, `createInteractionRelay({ requestUrl, signingSecret, token? })` on the server. The
@@ -137,7 +144,8 @@ placeholder square without it) and an `attachment_mention` show their `text` lin
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url`, and a
 `team` mention draws nothing, as in Slack.
 
-`slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element) to a
+`slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
+icon or hero image; a container's icon draws none, as in Slack) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
 draws a resolved file at most 400 x 400, as Slack does, and without a resolver shows its alt-text
 placeholder.
@@ -156,6 +164,8 @@ select offers (`source` is `"users"`, `"conversations"` or `"channels"`), drawn 
 `{ type: "user", id, name, realName?, avatarUrl?, self?, badge?, bot?, presence? }` or
 `{ type: "channel", id, name, private? }`. `presence` is `"active"`, `"away"`, `"snoozed"`,
 `"away_snoozed"` or `"slackbot"`. A conversations select applies its `filter` to them.
+Enter picks a listed match, or a typed Slack ID (`U0123456789`) nothing matches; a name nothing
+matches picks nothing. Without `directory`, Enter picks whatever is typed as an ID.
 
 `@nkootstra/block-kit/web-api` builds resolvers (names and `userProfile`) from the Slack Web API.
 The bot token never goes to the browser: on the server, `createResolverRelay({ client, token? })`
@@ -255,16 +265,16 @@ expect(payload.view.state.values).toMatchObject({
 ## Things that trip people up
 
 - **Server rendering:** the main entry ships `"use client"`, so import components straight into a
-  Next.js Server Component. Always pass `ts` (the message's Slack timestamp) to a server-rendered
-  `<Message>`; without it the component stamps the current time and hydration mismatches.
+  Next.js Server Component. Always pass `ts` (the message's Slack timestamp) and `timeZone` (such as
+  `"Europe/Amsterdam"`) to a server-rendered `<Message>`; without them the component stamps the
+  current time, or shows the server's time zone, and hydration mismatches.
 - **Theme:** `theme="light" | "dark"` on the provider forces a color scheme; otherwise the page's
   `data-theme` or the system preference applies. Colors are `--sbk-*` CSS custom properties,
   including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colors
   (`--sbk-chart-1` to `-12`, and `-lift` for hover) and area chart fills (`--sbk-chart-area-1` to
   `-12`).
-- **Focus after a button press:** a `button` lets go of the focus once it's clicked or pressed
-  with Enter or Space, as in Slack (Tab still moves on from it). A `confirm` dialog takes the
-  focus and gives it back to its button.
+- **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
+  in Slack. A `confirm` dialog takes the focus and gives it back to its button.
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.
@@ -272,9 +282,11 @@ expect(payload.view.state.values).toMatchObject({
   Download chart data and Download table show the same down arrow above a line.
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
-  a data table's Search filters its rows in the page. A data table's columns share its width by
-  their longest cell (8 to 40 characters' weight, never under 120px), not equally.
-- **An image's caret** is a 24px icon button named "Image preview", as Slack names it (it used to
+  a data table's Search filters its rows in the page. A button in a data table (an `action_cell`) does
+  call `onAction`, with the table's `block_id`. A data table's columns share its width by
+  their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
+  Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
+- **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. A video's caret looks the same but is decoration: there is no player to expand.
 - **A card's `slack_icon`** draws `rocket`, `calendar`, `bug`, `lightbulb`, `star-filled` and
@@ -291,8 +303,9 @@ expect(payload.view.state.values).toMatchObject({
   and out.
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
-  colors (high contrast), focused controls get an outline the system paints. A desktop message
-  looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
+  colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
+  highlighted rows, pressed formatting buttons, menus, calendars, hover cards and dialogs get an
+  outline, and a chosen day or time stays marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
 - **Unknown block types** render the block's `fallback` array in their place when it has one.
 
 ## Entry points

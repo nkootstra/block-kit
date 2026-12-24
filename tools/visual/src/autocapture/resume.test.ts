@@ -128,6 +128,19 @@ describe("planRun", () => {
 });
 
 describe("recoveryFor", () => {
+  it("skips an item the Builder doesn't draw, whatever words the Builder's message has", () => {
+    expect(
+      recoveryFor("Error: a/b@dark: the Builder rejected the payload: Reload this url. (line 7)"),
+    ).toBe("skip");
+    expect(recoveryFor("Error: a: the Builder drew none of the payload's blocks")).toBe("skip");
+  });
+
+  it("reloads when Slack's server didn't check the payload, which the next try can pass", () => {
+    expect(recoveryFor("Error: a/b@dark: Slack's server didn't check the payload: HTTP 502")).toBe(
+      "reload",
+    );
+  });
+
   it("reloads when the Builder's stylesheets or state drifted, or the page navigated", () => {
     expect(
       recoveryFor(
@@ -135,6 +148,11 @@ describe("recoveryFor", () => {
       ),
     ).toBe("reload");
     expect(recoveryFor("a: the Builder kept showing the previous payload")).toBe("reload");
+    expect(
+      recoveryFor(
+        "Error: the preview never settled: it still showed the previous payload (the Builder didn't take the new one)",
+      ),
+    ).toBe("reload");
     // A multi-select's list ignores Escape, so only a fresh page closes one an earlier item opened.
     expect(
       recoveryFor(

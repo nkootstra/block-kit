@@ -13,7 +13,14 @@ import { CHARACTER_DISPATCH_DELAY } from "./characterDispatch";
 import { RichTextComposerActions, RichTextToolbar } from "./RichTextToolbar";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useInputLabelId, useInvalidProps } from "./inputBlockContext";
-import { firstText, formatsAt, readRichTextValue, renderRichTextValue } from "./richTextValue";
+import {
+  firstText,
+  formatsAt,
+  markLists,
+  readRichTextValue,
+  renderRichTextValue,
+} from "./richTextValue";
+import { isComposing } from "./isComposing";
 
 /** Slack's placeholder when the payload sets none (fixtures/contexts/rich_text_input/modal-input). */
 const DEFAULT_PLACEHOLDER = "Write something";
@@ -68,6 +75,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
     if (editor) setOverflowing(editor.scrollHeight > editor.clientHeight);
   };
   useClientLayoutEffect(() => {
+    if (ref.current) markLists(ref.current);
     measure();
     const editor = ref.current;
     if (!editor || typeof ResizeObserver === "undefined") return;
@@ -126,6 +134,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
     if (!editor) return;
     const value = readRichTextValue(editor);
     setEmpty(isBlank(value));
+    markLists(editor);
     measure();
     setValue(blockId, actionId, { type: "rich_text_input", rich_text_value: value });
     if (dispatchEnabled && triggers.includes("on_character_entered")) {
@@ -135,7 +144,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== "Enter" || e.shiftKey || !dispatchEnabled) return;
+    if (e.key !== "Enter" || e.shiftKey || isComposing(e) || !dispatchEnabled) return;
     if (!triggers.includes("on_enter_pressed")) return;
     e.preventDefault();
     fire();
@@ -150,6 +159,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
         <div
           ref={ref}
           className="sbk-rich-text-input__editor"
+          dir="auto"
           contentEditable
           suppressContentEditableWarning
           role="textbox"

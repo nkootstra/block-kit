@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
@@ -108,8 +109,8 @@ const KNOWN_TAGS = [
  * A WOFF2 file's tables, decompressed, by tag. A glyf or loca table in its WOFF2 transform is keyed
  * "glyf transformed" or "loca transformed".
  */
-function tables(file: string): Map<string, Buffer> {
-  const woff = readFileSync(file);
+function tables(file: string | Buffer): Map<string, Buffer> {
+  const woff = typeof file === "string" ? readFileSync(file) : file;
   const count = woff.readUInt16BE(12);
   const compressed = woff.readUInt32BE(20);
   let at = 48;
@@ -166,6 +167,23 @@ function nameRecords(file: string): Map<number, string> {
   return found;
 }
 
+/** The code points a WOFF2 file has glyphs for, from its cmap's format 4 subtables. */
+function characters(file: string): Set<number> {
+  const cmap = tables(file).get("cmap")!;
+  const found = new Set<number>();
+  for (let i = 0; i < cmap.readUInt16BE(2); i++) {
+    const at = cmap.readUInt32BE(4 + i * 8 + 4);
+    if (cmap.readUInt16BE(at) !== 4) continue;
+    const size = cmap.readUInt16BE(at + 6);
+    for (let segment = 0; segment < size; segment += 2) {
+      const end = cmap.readUInt16BE(at + 14 + segment);
+      const start = cmap.readUInt16BE(at + 16 + size + segment);
+      for (let c = start; c <= end && c !== 0xffff; c++) found.add(c);
+    }
+  }
+  return found;
+}
+
 const each = (part: string) =>
   [
     ["Slack-Lato", "400", "normal", part],
@@ -176,20 +194,25 @@ const each = (part: string) =>
   ] as const;
 
 describe("fonts.css", () => {
-  it("declares Slack-Lato's five styles, each in a Latin and a Latin Extended file", () => {
+  it("declares Slack-Lato's five styles, each in the same files", () => {
     const styles = faces.map(({ family, weight, style, file }) => [
       family,
       weight,
       style,
-      file?.replace(/^block-kit-text-(latin(?:-ext)?)-.*$/, "$1"),
+      file?.replace(/^block-kit-text-((?:latin|symbols)(?:-ext)?)-.*$/, "$1"),
     ]);
-    expect(styles).toEqual([...each("latin"), ...each("latin-ext")]);
+    expect(styles).toEqual([
+      ...each("latin"),
+      ...each("latin-ext"),
+      ...each("symbols"),
+      ...each("symbols-ext"),
+    ]);
   });
 
   it("points at font files that exist", () => {
     const missing = faces.filter(({ file }) => !file || !existsSync(join(fonts, file)));
     expect(missing).toEqual([]);
-    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(10);
+    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(20);
   });
 
   it("limits each face to its own characters, so a page fetches only the files it draws with", () => {
@@ -204,6 +227,41 @@ describe("fonts.css", () => {
       [],
     );
     expect([...latin[0]!.range].filter((c) => ext[0]!.range.has(c))).toEqual([]);
+  });
+
+  it("lists each character in one face of a style only", () => {
+    const twice = faces.flatMap((face, i) =>
+      faces
+        .slice(i + 1)
+        .filter(({ weight, style }) => weight === face.weight && style === face.style)
+        .flatMap(({ file, range }) =>
+          [...range].filter((c) => face.range.has(c)).map((c) => `${file} U+${c.toString(16)}`),
+        ),
+    );
+    expect(twice).toEqual([]);
+  });
+
+  // A page would download the file for a character it doesn't have, or never draw one it has. The X
+  // and the o are only in the files for macOS, which draws the other glyphs differently from Slack's
+  // file without them (fonts/README.md).
+  it("lists exactly the characters the symbol files have, but for the X and the o", () => {
+    const symbols = faces.filter(({ file }) => file?.includes("-symbols-"));
+    expect(symbols).toHaveLength(10);
+    for (const { file, range } of symbols) {
+      const extra = [..."Xo"].map((c) => c.codePointAt(0)!);
+      expect([...characters(join(fonts, file!))].toSorted((a, b) => a - b)).toEqual([
+        ...extra,
+        ...range,
+      ]);
+    }
+  });
+
+  it.each([
+    ["symbols", "←→↔↕≤≥≠≈∞√∑●○□─│☀"],
+    ["symbols-ext", "⁰⁵₂⅓⅔№℠฿①❶"],
+  ])("draws what people type from the %s files", (part, typed) => {
+    const face = faces.find(({ file }) => file === `block-kit-text-${part}-regular.woff2`);
+    expect([...typed].filter((c) => !face?.range.has(c.codePointAt(0)!))).toEqual([]);
   });
 });
 
@@ -248,6 +306,26 @@ describe("the font files", () => {
       return !glyf || glyf.readUInt32BE(8 + 6 * 4) === 0;
     });
     expect(empty).toEqual([]);
+  });
+});
+
+describe("the date field's calendar font", () => {
+  const source = readFileSync(join(root, "src/elements/CalendarFont.css"), "utf8");
+  const font = Buffer.from(/base64,([\w+/=]+)"/.exec(source)?.[1] ?? "", "base64");
+
+  // On Linux with hinting on, FreeType reshapes a TrueType font whose prep program is 7 bytes or
+  // shorter, which moves the calendar's lines off Slack's. Only CI's report-only comparison draws
+  // with hinting on, so nothing else fails if the program goes.
+  it("has a program long enough that FreeType leaves its outlines alone", () => {
+    expect(tables(font).get("prep")?.length).toBeGreaterThan(7);
+  });
+
+  // The script needs Python packages, so nothing runs it again. If this fails, run the command at
+  // its top.
+  it("was written by build/calendar-font.py as it is now", () => {
+    const script = readFileSync(join(root, "build/calendar-font.py"));
+    const version = createHash("sha256").update(script).digest("hex").slice(0, 12);
+    expect(source).toContain(`build/calendar-font.py (${version})`);
   });
 });
 

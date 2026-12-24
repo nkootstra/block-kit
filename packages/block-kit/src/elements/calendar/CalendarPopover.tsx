@@ -8,6 +8,8 @@ export interface CalendarPopoverProps {
   /** The popup itself, so the field can move focus into the calendar while it's open. */
   popupRef: RefObject<HTMLDivElement | null>;
   value?: string;
+  /** The day to mark as today, and to open on without a value. The viewer's own day by default. */
+  today?: string;
   /** `pointer` is true for a day picked with a press, false for one picked with the keyboard. */
   onSelect: (date: string, pointer: boolean) => void;
   /** Offered as Slack's "Clear selection" footer while a date is chosen. */
@@ -36,6 +38,7 @@ export function CalendarPopover({
   anchorRef,
   popupRef,
   value,
+  today,
   onSelect,
   onClear,
   onDismiss,
@@ -66,7 +69,7 @@ export function CalendarPopover({
           onEscape();
         }}
       >
-        <Calendar value={value} onSelect={onSelect} onClear={onClear} />
+        <Calendar value={value} today={today} onSelect={onSelect} onClear={onClear} />
       </div>
     </Popover>
   );

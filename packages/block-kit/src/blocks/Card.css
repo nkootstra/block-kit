@@ -73,7 +73,13 @@
 }
 
 /* extra/fidelity/card/mixed: Slack clamps the title and subtitle to one line rather than cutting
-   them with `nowrap`, so a long one ends after its last whole word and an ellipsis. */
+   them with `nowrap`, so a long one ends after its last whole word and an ellipsis. It keeps the
+   space after that word (`break-spaces`), so the ellipsis stands a space away. */
+.sbk-card__title,
+.sbk-card__subtitle {
+  white-space: break-spaces;
+}
+
 .sbk-card__title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -112,6 +118,19 @@
 
 .sbk-card__body {
   line-height: 22.5px;
+}
+
+/* Slack centers an emoji on its line: 15px on 22.5px, 13px on 16.25px and 22px on 22.5px. */
+.sbk-card__title .sbk-emoji {
+  top: 3.75px;
+}
+
+.sbk-card__subtitle .sbk-emoji {
+  top: 1.625px;
+}
+
+.sbk-card__body .sbk-emoji {
+  top: 0.25px;
 }
 
 .sbk-card__subtext {

@@ -1,0 +1,111 @@
+import { type KeyboardEvent, useEffect, useId, useRef } from "react";
+import { isComposing } from "../elements/isComposing";
+
+const CONTROLS =
+  'a[href], button, input, select, textarea, [tabindex], [contenteditable=""], [contenteditable="true"]';
+
+/** What Tab stops at inside `root`, in order. */
+function tabStops(root: Element): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(CONTROLS)].filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.matches(":disabled") &&
+      !el.closest("[hidden]") &&
+      el.checkVisibility?.({ visibilityProperty: true }) !== false,
+  );
+}
+
+/**
+ * Moves on from the last Tab stop in `root` to the first, and back. The browser does the rest, such
+ * as stopping once at a radio group: a modal starts and ends with a button.
+ */
+function wrapTab(event: Pick<KeyboardEvent, "shiftKey" | "preventDefault">, root: Element) {
+  const stops = tabStops(root);
+  const active = document.activeElement;
+  const first = stops[0];
+  const last = stops.at(-1);
+  const outside = !root.contains(active);
+  if (event.shiftKey) {
+    if (!outside && active !== root && active !== first) return;
+    event.preventDefault();
+    last?.focus();
+  } else {
+    if (!outside && first && active !== last) return;
+    event.preventDefault();
+    first?.focus();
+  }
+}
+
+/**
+ * Makes an opened modal a dialog: its role and name, Tab going round inside it, and Escape closing
+ * it, once nothing in `openLayers` is left to close. A modal drawn on its own (`opened` false) is a
+ * still: it gets no props and handles no keys.
+ *
+ * No recording shows the keys in Slack's own modal; these follow its confirm and selection dialogs.
+ */
+export function useModalDialog(
+  opened: boolean,
+  title: string | undefined,
+  dismiss: () => void,
+  openLayers: ReadonlySet<() => void>,
+) {
+  const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  function handleKey(
+    event: Pick<KeyboardEvent, "key" | "shiftKey" | "preventDefault">,
+    layer: Element,
+  ) {
+    if (event.key === "Tab") wrapTab(event, layer);
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      // A list or calendar the focus has left is still open, and closes first.
+      const closeLayer = [...openLayers].at(-1);
+      if (closeLayer) closeLayer();
+      else dismiss();
+    }
+  }
+  const latest = useRef(handleKey);
+  useEffect(() => {
+    latest.current = handleKey;
+  });
+
+  // After a click beside the modal, or once the focused element is gone, the page has the keys.
+  useEffect(() => {
+    if (!opened) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.target !== document.body || event.defaultPrevented) return;
+      const dialogs = document.querySelectorAll('[aria-modal="true"]');
+      if (ref.current && dialogs[dialogs.length - 1] === ref.current)
+        latest.current(event, ref.current);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [opened]);
+
+  if (!opened) return { ref, titleId: undefined, dialogProps: undefined };
+  return {
+    ref,
+    titleId: title ? titleId : undefined,
+    dialogProps: {
+      role: "dialog",
+      "aria-modal": true,
+      ...(title ? { "aria-labelledby": titleId } : { "aria-label": "Modal" }),
+      tabIndex: -1,
+      onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+        // Something open in the modal took the key: Escape closes a list or calendar first.
+        if (event.defaultPrevented || isComposing(event)) return;
+        const target = event.target as Element;
+        // A dialog opened from the modal has its own keys. React passes them on here.
+        const dialog = target.closest('[aria-modal="true"]');
+        if (dialog && dialog !== event.currentTarget) return;
+        // A calendar or cell popover is drawn at the end of the page: Tab goes round in it, too.
+        const inside = event.currentTarget.contains(target);
+        const layer = inside ? event.currentTarget : target.closest(".sbk-root");
+        if (!layer) return;
+        if (event.key === "Escape") event.stopPropagation();
+        handleKey(event, layer);
+      },
+    } as const,
+  };
+}

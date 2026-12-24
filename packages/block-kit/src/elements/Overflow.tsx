@@ -2,6 +2,7 @@ import type { Overflow as OverflowElement, PlainTextOption } from "@slack/types"
 import { useId, useRef, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
+import { drawLabel, EMOJI_SIZE } from "../emoji/EmojiText";
 import { KebabIcon } from "../icons";
 import { safeUrl } from "../safeUrl";
 import { asString, optionsIn } from "../payloadValues";
@@ -89,7 +90,9 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
                 onClick={() => choose(option)}
                 {...nav.itemProps(i)}
               >
-                <span className="sbk-overflow__label">{option.text.text}</span>
+                <span className="sbk-overflow__label">
+                  <span dir="auto">{drawLabel(option.text, EMOJI_SIZE)}</span>
+                </span>
               </div>
             ))}
           </div>

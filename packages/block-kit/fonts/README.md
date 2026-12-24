@@ -1,7 +1,7 @@
 # Fonts
 
 `fonts.css` declares Lato 3.100, the text font Slack serves to Block Kit Builder, as the family
-`Slack-Lato` that `--sbk-font` names first. Ten files, five styles in two subsets (Latin and Latin Extended, the ranges `@fontsource/lato` splits Lato into, so no character it covered is lost), are subsets of Slack's own
+`Slack-Lato` that `--sbk-font` names first. Twenty files, five styles in four subsets, are subsets of Slack's own
 `lato-3-lato-{regular,bold,black,italic,italic-bold}-<hash>.woff2` (Lato 3.100 by tyPoland Łukasz
 Dziedzic, SIL Open Font License 1.1, see `OFL.txt`).
 
@@ -18,15 +18,16 @@ The license reserves the name "Lato", and a subset is a modified version, so the
 
 The subsets keep everything of Slack's files that changes how Chromium draws them: the TrueType
 hinting (`fpgm`, `prep`, `cvt ` and each glyph's instructions) and the glyph names (`post` format 2).
-On Linux, Chromium rounds a glyph's advance from its hinted outline, so without the hinting text
-measures differently: 669px where Slack's file sets the same 15px line at 668px. (The required visual
-comparison turns hinting off, `--font-render-hinting=none`, so it can't see this; CI's
-`compare, hinting on` job does, see `tools/visual/README.md`.) On macOS the
-advances match either way, but without the glyph names the same text draws other pixels. With
-both, each file draws pixel for pixel like Slack's on both platforms.
+With full hinting, Chromium on Linux rounds a glyph's advance from its hinted outline, so without
+the hinting text measures differently: 669px where Slack's file sets the same 15px line at 668px.
+(The required visual comparison turns hinting off, `--font-render-hinting=none`, so it can't see
+this; CI's `compare, hinting on` job does, see `tools/visual/README.md`.) On macOS the advances
+match either way, but without the glyph names the same text draws other pixels. With both, each file
+draws pixel for pixel like Slack's on both platforms.
 
 Sizes: each Latin file is 45.2 to 48.7 KB (236.1 KB for the five), each Latin Extended file 86.0 to
-95.1 KB (460.2 KB for the five). A page downloads a file only when a character in its range is drawn, so
+95.1 KB (460.2 KB for the five), each `symbols` file 8.0 to 8.3 KB (40.9 KB for the five) and each
+`symbols-ext` file 13.9 to 14.6 KB (71.1 KB for the five). A page downloads a file only when a character in its range is drawn, so
 English text loads the Latin file of each style it uses and nothing else.
 
 ```sh
@@ -38,8 +39,27 @@ pyftsubset lato-3-lato-regular-e68cf62.woff2 \
 The same command, with the output name to match, makes the other Latin files from the other four
 sources, and the same with `--unicodes="U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"` for `block-kit-text-latin-ext-*`.
 
-then the name records 1, 2, 3, 4 and 6 are set to "Block Kit Text" (fontTools). The ranges are
-Fontsource's `latin` and `latin-ext` ones (the Latin range also keeps U+2074, and `fonts.css` leaves U+0131, U+0152-0153 and U+2020 out of the Latin Extended faces, which Fontsource lists in both). The sources are `https://a.slack-edge.com/bv1-13-br/` plus these file
+Then the name records 1, 2, 3, 4 and 6 are set to "Block Kit Text" (fontTools). The Latin ranges are the ones `@fontsource/lato` splits Lato into, which the files replaced, so no character it covered was lost:
+Fontsource's `latin` and `latin-ext` ones (the Latin range also keeps U+2074, and `fonts.css` leaves U+0131, U+0152-0153 and U+2020 out of the Latin Extended faces, which Fontsource lists in both).
+
+The symbol files are made the same way, with the characters their `unicode-range` in `fonts.css` lists:
+the arrows, math signs, shapes, box lines and ☀ of Slack's files in `symbols`, and its superscripts,
+subscripts, fractions, circled numbers, №, ℠, ฿ and other signs in `symbols-ext`. They are two files so
+a page with only an arrow downloads the small one. Each range lists only characters the files have, so
+an emoji or a symbol Lato lacks downloads nothing.
+
+They also take `--glyphs=X,o`. macOS adjusts how it draws every glyph of a font by its X and its o, so
+without those two the same symbols came out in slightly different pixels than from Slack's file; with
+them they are identical in all five styles. Their `unicode-range` leaves the two letters out, so no
+page draws text from them.
+
+Text is kerned within a file, not between two. Slack's Lato kerns no symbol against the Latin files'
+characters except ∙ next to L or l and ℠ next to some letters (measured with HarfBuzz for each pair, in
+all five styles), so an arrow next to a letter or a ≤ next to a digit sits where Slack has it.
+
+Still left out of the subsets: Vietnamese, Greek, Cyrillic, combining accents and ligatures.
+
+The sources are `https://a.slack-edge.com/bv1-13-br/` plus these file
 names:
 
 | Style       | Source file                             |

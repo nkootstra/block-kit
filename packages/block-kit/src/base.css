@@ -1,7 +1,7 @@
 /* Values measured from Slack's Block Kit Builder (light theme, desktop). */
 :root,
 [data-theme="light"] {
-  --sbk-hover-actions-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 1px 3px 0 #00000014;
+  --sbk-hover-actions-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 1px 2px 0 rgba(0, 0, 0, 0.047);
   --sbk-font: "Slack-Lato", Lato, appleLogo, sans-serif;
   --sbk-font-mono:
     "Slack-Roboto-Mono", "Roboto Mono", Monaco, Menlo, Consolas, "Courier New", monospace;
@@ -60,6 +60,7 @@
   --sbk-citation-hover-text: rgb(11, 76, 140);
   --sbk-menu-highlight-bg: #1264a3;
   --sbk-menu-highlight-text: #fff;
+  --sbk-menu-highlight-description: #fff;
   --sbk-focus-ring: #1264a3;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #1264a3;
@@ -85,7 +86,9 @@
   --sbk-code-diff-range-bg: #dce3fa;
   --sbk-code-deleted-bg: #ffd6d5;
   --sbk-code-inserted-bg: #d7f5c8;
-  --sbk-menu-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.12);
+  --sbk-menu-shadow:
+    0 0 0 1px rgba(29, 28, 29, 0.13), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+    0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-menu-selected-text: #1264a3;
   --sbk-menu-separator: rgba(29, 28, 29, 0.13);
   /* A disabled `c-menu` item ("Copy as image"), and the hover actions menu's `c-menu_separator`. */
@@ -118,6 +121,8 @@
   --sbk-content-ter: #5e5d60;
   --sbk-outline-pry: #7c7a7f;
   --sbk-outline-ter: rgba(94, 93, 96, 0.13);
+  /* The hairline around the multi-select dialog. */
+  --sbk-dialog-ring: rgba(29, 28, 29, 0.13);
   --sbk-interaction-hover: #4544470f;
   --sbk-interaction-pressed: #45444721;
   --sbk-highlight: #1264a3;
@@ -128,7 +133,6 @@
   --sbk-primary-pressed-tint: #0a403238;
   --sbk-danger-hover-tint: #59000f17;
   --sbk-danger-pressed-tint: #59000f38;
-  --sbk-calendar-grid: rgb(221, 221, 221);
   /* A select list's Enter key on its typed highlight, and the rule between option groups. */
   --sbk-keycap-bg: rgb(234, 234, 234);
   --sbk-keycap-border: rgba(94, 93, 96, 0.13);
@@ -144,7 +148,6 @@
   --sbk-composer-border-focus: rgba(94, 93, 96, 0.45);
   --sbk-composer-toolbar-bg: #f8f8f8;
   --sbk-composer-tool: rgba(29, 28, 29, 0.7);
-  --sbk-composer-separator: rgb(234, 234, 234);
   /* A pressed formatting button, and inline code in the editor (its own colour in dark mode). */
   --sbk-composer-tool-pressed-bg: rgba(29, 28, 29, 0.13);
   --sbk-composer-code-text: rgb(192, 19, 67);
@@ -182,6 +185,12 @@
 :is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) :where(:not(svg, svg *))::before,
 :is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) :where(:not(svg, svg *))::after {
   all: revert;
+}
+
+/* The rollback leaves what an element inherits. An app's `text-indent` would move the first line of
+   every text, and every field and button that sits on a line. */
+:is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) {
+  text-indent: 0;
 }
 
 /* WebKit makes a `contenteditable` element editable through `-webkit-user-modify`, which the revert
@@ -265,6 +274,12 @@
   border-radius: 4px;
 }
 
+/* As in a mrkdwn text, a word that is wider than its line breaks (extra/section/unbroken-text).
+   Buttons, options in a list and select values keep to one line with their own `white-space: nowrap`. */
+.sbk-plain-text {
+  overflow-wrap: anywhere;
+}
+
 .sbk-mrkdwn {
   font-family: var(--sbk-font);
   font-size: 15px;
@@ -282,6 +297,8 @@
   border: 1px solid var(--sbk-code-border);
   border-radius: 3px;
   padding: 2px 3px 1px;
+  /* Every space shows, also the one a line wraps at (catalog/markdown/inline-styles@mobile). */
+  white-space-collapse: preserve;
 }
 
 .sbk-mrkdwn__pre {
@@ -300,14 +317,19 @@
 
 .sbk-mrkdwn__quote {
   margin: 4px 0;
-  padding-left: 16px;
+  padding-inline-start: 16px;
   position: relative;
 }
 
+/* The bar has no left or right, so it stays at the quote's start, in right-to-left text too. Not
+   `inset-inline-start`: our bundler makes that depend on the page's language instead of its `dir`. */
 .sbk-mrkdwn__quote::before {
   content: "";
+  display: block;
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  bottom: 0;
+  margin-inline-start: -16px;
   width: 4px;
   border-radius: 8px;
   background: var(--sbk-quote-bar);
@@ -375,7 +397,8 @@ a.sbk-mention {
   color: var(--sbk-mention-private-text);
   background: var(--sbk-mention-private-bg);
   border-radius: 2px;
-  padding: 0 2px 1px 0;
+  padding-block: 0 1px;
+  padding-inline: 0 2px;
 }
 
 /* Slack butts the lock straight up against the channel name, dropped an eighth of an em. */
@@ -429,11 +452,13 @@ a.sbk-mention {
   display: block;
   width: 100%;
   height: 100%;
-  transform: rotate(-45deg);
+  /* Where a quarter of the turn leaves it: shown only while animations are off (a screenshot). */
+  transform: rotate(119.58deg);
   animation: sbk-spinner-spin 1.2s cubic-bezier(0.25, 0.29, 0.54, 0.86) infinite;
 }
 
 .sbk-spinner__tail {
+  transform: rotate(67.39deg);
   animation-timing-function: cubic-bezier(0.41, 0.24, 0.64, 0.69);
 }
 
@@ -491,6 +516,7 @@ a.sbk-mention {
 .sbk-datepicker__input:focus,
 .sbk-select__control:focus-visible,
 .sbk-select__control[aria-expanded="true"],
+.sbk-select--button .sbk-select__control:focus,
 .sbk-select--typeable .sbk-select__control:focus-within,
 .sbk-select--field-typed .sbk-select__control:focus-within,
 .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
@@ -518,6 +544,7 @@ a.sbk-mention {
   .sbk-datepicker__input:focus,
   .sbk-select__control:focus-visible,
   .sbk-select__control[aria-expanded="true"],
+  .sbk-select--button .sbk-select__control:focus,
   .sbk-select--typeable .sbk-select__control:focus-within,
   .sbk-select--field-typed .sbk-select__control:focus-within,
   .sbk-input__element .sbk-select--multi .sbk-select__control:focus,
@@ -535,6 +562,7 @@ a.sbk-mention {
 .sbk-select__control[aria-invalid="true"]:focus-visible,
 .sbk-select__control[aria-invalid="true"][aria-expanded="true"],
 .sbk-input__element .sbk-select--multi .sbk-select__control[aria-invalid="true"]:focus,
+.sbk-select--button .sbk-select__control[aria-invalid="true"]:focus,
 .sbk-select--typeable .sbk-select__control:has([aria-invalid="true"]):focus-within,
 .sbk-select--field-typed .sbk-select__control:has([aria-invalid="true"]):focus-within,
 .sbk-timepicker__control:has([aria-invalid="true"]):focus-within,
@@ -612,9 +640,13 @@ a.sbk-mention {
   text-decoration: none;
 }
 
+/* Its ring has 4px corners (catalog/card-and-carousel/card-image-and-text@focus-link-1). */
+.sbk-link:focus-visible {
+  border-radius: 4px;
+}
+
 /* Slack's date link underlines while hovered, pressed or focused by a press. Keyboard focus shows
-   the shared ring with 4px corners and no underline, as other links do (checked in Block Kit
-   Builder, in a message and in a modal). */
+   no underline, as on other links (checked in Block Kit Builder, in a message and in a modal). */
 @media (hover: hover) and (pointer: fine) {
   .sbk-link--date:hover {
     text-decoration: underline;
@@ -624,10 +656,6 @@ a.sbk-mention {
 .sbk-link--date:active,
 .sbk-link--date:focus:not(:focus-visible) {
   text-decoration: underline;
-}
-
-.sbk-link--date:focus-visible {
-  border-radius: 4px;
 }
 
 /* Keyboard focus shouldn't also paint the pointer's hover shadow on outline buttons. */
@@ -668,33 +696,42 @@ a.sbk-mention {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Slack's square-cornered arrow: a 9px box 6px past the bubble that turns about the corner that
+   becomes its tip, so the tip stays where that corner was. */
 .sbk-tooltip__arrow {
   position: absolute;
   left: 50%;
   width: 9px;
   height: 9px;
-  margin-left: -4.5px;
   background: var(--sbk-tooltip-bg);
-  transform: rotate(45deg);
 }
 
-/* Slack's square-cornered arrow points 6px past the bubble: our 9px box, rotated about its centre,
-   reaches 4.5px * sqrt(2) = 6.36px from it, so its edge sits 6 + 4.5 - 6.36 = 4.14px out. */
 .sbk-tooltip--top .sbk-tooltip__arrow {
-  bottom: -4.14px;
+  bottom: -6px;
+  transform: rotate(-45deg);
+  transform-origin: 0 100%;
 }
 
 .sbk-tooltip--bottom .sbk-tooltip__arrow {
-  top: -4.14px;
+  top: -6px;
+  transform: rotate(45deg);
+  transform-origin: 0 0;
 }
 
-/* Slack's `top-right` tooltip: its arrow sits off-centre. Slack's 9px box ends 16px from the right
-   edge and turns about its bottom-right corner, which puts the tip 16px in; our box turns about
-   its centre, so its right edge goes 16 - 4.5 = 11.5px in. */
+/* Slack's `top-right` tooltip: its arrow ends, and points, 16px from the right edge. */
 .sbk-tooltip--end .sbk-tooltip__arrow {
-  right: 11.5px;
+  right: 16px;
   left: auto;
-  margin-left: 0;
+}
+
+.sbk-tooltip--end.sbk-tooltip--top .sbk-tooltip__arrow {
+  transform: rotate(45deg);
+  transform-origin: 100% 100%;
+}
+
+.sbk-tooltip--end.sbk-tooltip--bottom .sbk-tooltip__arrow {
+  transform: rotate(-45deg);
+  transform-origin: 100% 0;
 }
 
 /* An emoji's tooltip previews it above the shortcode: Slack's `c-emoji__emoji-tooltip`, a 64px
@@ -729,3 +766,8 @@ a.sbk-mention {
   position: fixed;
   z-index: 1000;
 }
+
+/* A rule for right-to-left pages starts with `[dir="rtl"]` and ends with
+   `:not(:where([dir="rtl"] [dir="ltr"] *))`, so it leaves a left-to-right part of such a page alone.
+   `:dir(rtl)` would say the same, but bundlers for older browsers (Lightning CSS, Bun) turn it into
+   a list of languages, which no `dir` changes. */

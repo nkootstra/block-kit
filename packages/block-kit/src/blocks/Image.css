@@ -17,6 +17,11 @@
   word-break: break-word;
 }
 
+/* Slack centers an emoji on the title's 16.25px line, which keeps its height. */
+.sbk-image__title-text .sbk-emoji {
+  margin-block: -2.875px;
+}
+
 .sbk-image__trigger {
   font-size: 13px;
   line-height: 19.5px;
@@ -24,8 +29,9 @@
 }
 
 /* Slack's `c-icon_button--size_xsmall c-icon_button--default` (since 18 December 2026): a 24px
-   square with 8px corners and a 14px glyph, in the icon buttons' gray, filled on hover
-   (IconButton.css). Taller than the 19.5px caption line, it makes the row 24.5px tall. */
+   square with 8px corners, in the icon buttons' gray, filled on hover (IconButton.css), its glyph
+   16px (since 23 December 2026). Taller than the 19.5px caption line, it makes the row 25.5px
+   tall. */
 .sbk-icon-button.sbk-image__toggle {
   display: inline-flex;
   width: 24px;
@@ -37,8 +43,8 @@
 .sbk-image__toggle .sbk-image__caret {
   display: block;
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .sbk-image__frame {
@@ -52,7 +58,7 @@
   max-width: 100%;
   width: fit-content;
   border-radius: 8px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 0 0 1px var(--sbk-outline-ter);
   overflow: hidden;
   /* Slack paints the photo as this box's background rather than an <img>. Chrome resamples the two
      differently when downscaling, which on a large photo shifts every high-contrast edge; painting

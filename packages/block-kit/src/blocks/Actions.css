@@ -1,17 +1,35 @@
 .sbk-actions {
   display: flex;
   flex-wrap: wrap;
+  /* A button next to a taller element stands at its bottom. Slack's block has this in messages and on
+     App Home too (`extra/actions/more-elements`, `extra/modal/actions-pickers`). */
+  align-items: flex-end;
   margin: 0 0 8px;
 }
 
 .sbk-actions__action {
-  margin: 8px 8px 0 0;
+  margin-block: 8px 0;
+  margin-inline: 0 8px;
 }
 
 /* Forces the element onto its own row: with the parent's `flex-wrap: wrap`, a 100%-wide item
    always wraps before and after itself. */
 .sbk-actions__action--full-width {
   flex: 1 1 100%;
+  width: 100%;
+}
+
+/* In a modal, Slack gives every element half the row, also one on its own, and stretches it to fill
+   that half (`extra/modal/actions-blocks`): 224px each in the 464px body. */
+.sbk-actions--columns > .sbk-actions__action:not(.sbk-actions__action--full-width) {
+  flex: 0 0 calc(50% - 8px);
+  min-width: 0;
+}
+
+.sbk-actions--columns
+  > .sbk-actions__action:not(.sbk-actions__action--full-width)
+  > :is(.sbk-button, .sbk-select, .sbk-datepicker, .sbk-timepicker, .sbk-overflow),
+.sbk-actions--columns .sbk-overflow__button {
   width: 100%;
 }
 
@@ -32,7 +50,8 @@
   /* No box of its own: the spinner (13px down, 24px tall) would otherwise make the row 1px taller. */
   width: 0;
   height: 0;
-  margin: 13px 0 0 -5px;
+  margin-block: 13px 0;
+  margin-inline: -5px 0;
 }
 
 /* Shared by the actions block and a section's accessory (Section.css). Slack's spinner is blue in

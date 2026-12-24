@@ -62,6 +62,23 @@ describe("<HoverCard>", () => {
     expect(card()).toBeNull();
   });
 
+  it("takes Escape before a modal around it sees the key", () => {
+    const taken: boolean[] = [];
+    render(
+      <div role="presentation" onKeyDown={(e) => taken.push(e.defaultPrevented)}>
+        <HoverCard content="About this">
+          <span>anchor</span>
+        </HoverCard>
+      </div>,
+    );
+    const anchor = screen.getByText("anchor");
+    fireEvent.mouseEnter(anchor);
+    act(() => vi.advanceTimersByTime(300));
+    fireEvent.keyDown(anchor, { key: "Escape" });
+    fireEvent.keyDown(anchor, { key: "Escape" });
+    expect(taken).toEqual([true, false]);
+  });
+
   // extra/fidelity/context/many-items@tab-link-1: Slack shows no card after a click on a link,
   // though the pointer rests on it.
   it("shows no card once its anchor is clicked", () => {

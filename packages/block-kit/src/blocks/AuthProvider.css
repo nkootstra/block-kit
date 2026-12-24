@@ -1,0 +1,102 @@
+/* extra/home/auth-provider */
+.sbk-auth-provider {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.sbk-auth-provider__icon {
+  flex: 0 0 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* No icon in the payload or for the view, or one that fails to load: Slack shows a default icon, an image we can't use. */
+.sbk-auth-provider__icon:empty {
+  background: var(--sbk-badge-bg);
+}
+
+.sbk-auth-provider__icon img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.sbk-auth-provider__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sbk-auth-provider__title {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  line-height: 22.5px;
+}
+
+/* Slack cuts the name off after one line and the description after two. */
+.sbk-auth-provider__name,
+.sbk-auth-provider__description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: break-spaces;
+  word-break: break-all;
+}
+
+.sbk-auth-provider__name {
+  font-weight: 700;
+  color: var(--sbk-text);
+}
+
+.sbk-auth-provider__connected {
+  flex: 0 0 auto;
+  color: var(--sbk-alert-success-icon);
+}
+
+.sbk-auth-provider__check {
+  stroke: var(--sbk-bg);
+}
+
+.sbk-auth-provider__description,
+.sbk-auth-provider__status {
+  font-size: 13px;
+  line-height: 16.25px;
+}
+
+.sbk-auth-provider__description {
+  -webkit-line-clamp: 2;
+  word-break: break-word;
+  color: var(--sbk-content-ter);
+}
+
+.sbk-auth-provider__status {
+  color: var(--sbk-text);
+}
+
+/* Slack's medium button, in a modal too. */
+.sbk-auth-provider .sbk-button {
+  flex: 0 0 auto;
+  height: 36px;
+  min-width: 80px;
+  padding: 0 12px 1px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.sbk-auth-provider__disconnect {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}

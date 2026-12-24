@@ -60,7 +60,7 @@ import { Message } from "@nkootstra/block-kit";
     timeZone: {
       type: "string",
       description: "IANA zone for the displayed time.",
-      default: "The viewer's zone",
+      default: "The provider's `timeZone`, else the viewer's zone",
     },
     message: {
       type: "SlackMessageLike",
@@ -84,9 +84,12 @@ import { Message } from "@nkootstra/block-kit";
 When you already have a message from Slack's API, say from `conversations.history`, pass it as `message`. It supplies the blocks, text, timestamp and sender (`username`, `icon_url`, `icon_emoji` or `bot_profile`), and renders what surrounds them: legacy attachments, reactions, the thread summary and the `(edited)` marker.
 
 ```tsx
-const { messages } = await slack.conversations.history({ channel: "C0RELEASES", limit: 1 });
+import { Message, type SlackMessageLike } from "@nkootstra/block-kit";
 
-<Message message={messages[0]} channelId="C0RELEASES" />;
+const { messages = [] } = await slack.conversations.history({ channel: "C0RELEASES", limit: 1 });
+
+// Slack's client types a message's blocks more loosely than `Message` does.
+<Message message={messages[0] as SlackMessageLike} channelId="C0RELEASES" />;
 ```
 
 <Preview
@@ -212,7 +215,11 @@ Press **Deploy** with the field empty: the modal validates it the way Slack does
       description: "The view, as you'd pass it to `views.open`. Slack allows up to 100 blocks.",
       required: true,
     },
-    icon: { type: "string", description: "URL of the app icon shown before the title." },
+    icon: {
+      type: "string",
+      description:
+        "URL of the app icon shown before the title, and by an [auth provider](/blocks/auth-provider) block without an `icon_url`.",
+    },
   }}
 />
 

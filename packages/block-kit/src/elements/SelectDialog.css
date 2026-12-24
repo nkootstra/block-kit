@@ -23,7 +23,7 @@
   background: var(--sbk-bg);
   border-radius: 8px;
   box-shadow:
-    0 0 0 1px rgba(29, 28, 29, 0.13),
+    0 0 0 1px var(--sbk-dialog-ring),
     0 18px 48px rgba(0, 0, 0, 0.35);
 }
 
@@ -33,10 +33,19 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the dialog ends. */
+@media (forced-colors: active) {
+  .sbk-select-dialog,
+  .sbk-select-dialog:focus {
+    outline: 1px solid;
+  }
+}
+
 .sbk-select-dialog__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   padding: 16px 24px;
 }
 
@@ -60,9 +69,9 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  margin-right: -8px;
+  margin-inline-end: -8px;
   padding: 0;
-  color: var(--sbk-muted);
+  color: var(--sbk-content-sec);
   background: none;
   border: 0;
   border-radius: 8px;
@@ -97,8 +106,10 @@
   flex-wrap: wrap;
   align-items: center;
   min-height: 36px;
-  margin: 14px 4px 14px 0;
-  padding: 0 8px 4px 4px;
+  margin-block: 14px;
+  margin-inline: 0 4px;
+  padding-block: 0 4px;
+  padding-inline: 4px 28px;
   border: 1px solid var(--sbk-select-border);
   border-radius: 8px;
 }
@@ -108,10 +119,18 @@
   box-shadow: var(--sbk-focus-shadow);
 }
 
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows focus. */
+@media (forced-colors: active) {
+  .sbk-select-dialog__field:focus-within {
+    outline: 2px solid;
+  }
+}
+
 .sbk-select-dialog__input {
   flex: 1;
   min-width: 80px;
-  margin: 4px 0 0 8px;
+  margin-block: 4px 0;
+  margin-inline: 8px 0;
   padding: 0;
   font: inherit;
   color: var(--sbk-text);
@@ -130,10 +149,17 @@
   pointer-events: none;
 }
 
-/* A chip's remove control is a real button here; drop the browser's button chrome. */
-.sbk-select-dialog__field .sbk-select__chip-remove {
+[dir="rtl"] .sbk-select-dialog__placeholder:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  right: 12px;
+  left: auto;
+}
+
+/* A chip's remove control is a real button here; drop the browser's button chrome. `:where` leaves the
+   hover tint in Select.css the stronger rule. */
+:where(.sbk-select-dialog__field) .sbk-select__chip-remove {
   padding: 0;
   font: inherit;
+  color: inherit;
   background: none;
   border: 0;
 }
@@ -143,4 +169,14 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
+  /* Slack's footer paints the dialog's background and lower corners again, which softens the
+     corners' edge. */
+  background: var(--sbk-bg);
+  border-radius: 0 0 8px 8px;
+}
+
+/* The focus ring stands in for Cancel's border, as on Slack's `c-button--outline`. Only here: no
+   reference shows a modal's own Cancel focused. */
+.sbk-select-dialog__footer .sbk-modal__button:not(.sbk-modal__button--primary):focus-visible {
+  border-color: transparent;
 }

@@ -29,6 +29,13 @@
   box-shadow: var(--sbk-popover-shadow);
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the card ends. */
+@media (forced-colors: active) {
+  .sbk-profile-card {
+    outline: 1px solid;
+  }
+}
+
 .sbk-profile-card__avatar {
   flex: 0 0 auto;
   width: 72px;
@@ -62,7 +69,7 @@
 }
 
 .sbk-profile-card__pronouns {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   color: var(--sbk-content-sec);
   font-size: 15px;
   font-weight: 400;

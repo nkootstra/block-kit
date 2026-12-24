@@ -1,8 +1,8 @@
-import { asObject, asString, classModifier } from "../payloadValues";
+import { asObject, classModifier } from "../payloadValues";
 import type { Button as ButtonElement, PlainTextElement } from "@slack/types";
-import type { MouseEvent } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
+import { drawLabel, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { safeUrl } from "../safeUrl";
 import type { ElementProps } from "../types";
 import { BUTTON_LABEL_MAX, truncate } from "./truncate";
@@ -15,13 +15,7 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
     .filter(Boolean)
     .join(" ");
 
-  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
-    // Slack leaves nothing focused once a plain button is pressed, with a click
-    // (interactive/update-message@click-button-1) or with Enter or Space (@enter-button-2,
-    // @space-button-2, contexts/button/accessory@enter-button-1); Tab still moves on from it
-    // (extra/fidelity/actions/many-items@tab-button-1). A confirm dialog takes the focus and gives
-    // it back to the button, so that one keeps it.
-    if (!element.confirm) event.currentTarget.blur();
+  const handleClick = async () => {
     if (!(await ask())) return;
     dispatch({
       type: "button",
@@ -48,7 +42,9 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         aria-label={element.accessibility_label}
       >
         <span className="sbk-button__label">
-          {truncate(asString(text?.text) ?? "", BUTTON_LABEL_MAX)}
+          <span dir="auto">
+            {drawLabel(text, SMALL_EMOJI_SIZE, (label) => truncate(label, BUTTON_LABEL_MAX))}
+          </span>
         </span>
       </button>
       {dialog}

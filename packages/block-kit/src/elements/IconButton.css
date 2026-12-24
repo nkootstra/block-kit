@@ -34,7 +34,8 @@
   background-blend-mode: var(--sbk-blend-interaction);
 }
 
+/* 20px since 23 December 2026, 18px before, in the same 32px button. */
 .sbk-icon-button svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }

@@ -557,6 +557,61 @@ describe("<RichText>", () => {
       render(<RichText block={block as never} blockId="b1" index={0} />);
       expect(screen.getByText("First").closest("blockquote")).toBeNull();
     });
+
+    const list = (value: string, props: Record<string, unknown> = {}) => ({
+      type: "rich_text_list",
+      style: "ordered",
+      indent: 0,
+      elements: [section(value)],
+      ...props,
+    });
+    const renderElements = (...elements: unknown[]) =>
+      render(<RichText block={{ type: "rich_text", elements } as never} blockId="b1" index={0} />);
+    const listOf = (value: string) => screen.getByText(value).closest("ol, ul");
+    const quoteOf = (value: string) => screen.getByText(value).closest("blockquote");
+
+    // extra/fidelity/rich-text-rich-text-list/many-items.
+    it("isn't continued by a list without one, which counts from its own offset", () => {
+      renderElements(
+        bordered,
+        list("Nested", { style: "bullet", indent: 1 }),
+        list("Third", { offset: 2 }),
+        { type: "rich_text_quote", elements: [text("Quoted text")] },
+      );
+      expect(quoteOf("Nested")).toBe(quoteOf("First"));
+      expect(quoteOf("First")).not.toBeNull();
+      expect(quoteOf("Third")).toBeNull();
+      expect(listOf("Third")?.getAttribute("start")).toBe("3");
+      expect(quoteOf("Quoted text")).not.toBeNull();
+      expect(quoteOf("Quoted text")).not.toBe(quoteOf("First"));
+    });
+
+    it("doesn't continue a list without one", () => {
+      renderElements(list("Plain"), list("Bordered", { border: 1, offset: 4 }));
+      expect(quoteOf("Plain")).toBeNull();
+      expect(quoteOf("Bordered")).not.toBeNull();
+      expect(listOf("Bordered")?.getAttribute("start")).toBe("5");
+    });
+
+    it("shares one quote with a bordered list of another style", () => {
+      renderElements(bordered, list("Bullet", { style: "bullet", border: 1 }));
+      expect(quoteOf("Bullet")).not.toBeNull();
+      expect(quoteOf("Bullet")).toBe(quoteOf("First"));
+    });
+
+    it("leaves a list of another style without a border outside its quote", () => {
+      renderElements(bordered, list("Bullet", { style: "bullet" }));
+      expect(quoteOf("Bullet")).toBeNull();
+    });
+
+    it("makes no difference to a nested list, which still continues", () => {
+      renderElements(
+        bordered,
+        list("Nested", { style: "bullet", indent: 1, border: 1 }),
+        list("Nested too", { style: "bullet", indent: 1 }),
+      );
+      expect(listOf("Nested too")).toBe(listOf("Nested"));
+    });
   });
 
   // extra/fidelity/rich-text-{workflow-mention,message-mention,file,canvas,work-object-mention,

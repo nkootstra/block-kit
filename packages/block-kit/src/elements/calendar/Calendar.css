@@ -93,15 +93,16 @@
 .sbk-calendar__cell {
   position: relative;
   min-height: 42px;
-  margin: 0 -1px -1px 0;
+  margin-block: 0 -1px;
+  margin-inline: 0 -1px;
   padding: 10px 0;
   font: inherit;
   /* Slack's 18.75px line, centered in the button's 20px content box
      (contexts/datetimepicker/actions@open). */
   line-height: 18.75px;
   color: var(--sbk-calendar-day);
-  background: var(--sbk-bg);
-  border: 1px solid var(--sbk-calendar-grid);
+  background: none;
+  border: 1px solid var(--sbk-outline-ter);
   cursor: pointer;
 }
 
@@ -202,6 +203,25 @@
   border-color: var(--sbk-on-highlight);
 }
 
+/* Forced-colors mode repaints the fill, so the chosen day takes the system's own colors for what is
+   selected. Its focus outline would take the text's color, which the page around it may share. */
+@media (forced-colors: active) {
+  .sbk-calendar__cell--selected {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .sbk-calendar__cell--selected.sbk-calendar__cell--today::after {
+    border-color: HighlightText;
+  }
+
+  .sbk-calendar__cell--selected:focus-visible,
+  .sbk-calendar__grid--keyboard .sbk-calendar__cell--selected:focus {
+    outline-color: CanvasText;
+  }
+}
+
 /* Slack's `c-date_picker__clear_selection`: a full-width bold footer that turns blue on hover. */
 .sbk-calendar__footer {
   margin: 16px -16px -16px;
@@ -229,4 +249,9 @@
   .sbk-calendar__clear:hover {
     color: var(--sbk-link);
   }
+}
+
+/* On a right-to-left page it points the other way. */
+[dir="rtl"] .sbk-calendar__nav svg:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

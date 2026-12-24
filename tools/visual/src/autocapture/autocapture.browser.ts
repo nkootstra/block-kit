@@ -4,7 +4,15 @@
 // stop recovered from what the page kept in IndexedDB.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
-import { forget, initScript, recorded, resetRecorded, runCapture, waitForBuilder } from "./browser";
+import {
+  forget,
+  initScript,
+  pageInput,
+  recorded,
+  resetRecorded,
+  runCapture,
+  waitForBuilder,
+} from "./browser";
 
 setDefaultTimeout(30_000);
 
@@ -58,6 +66,23 @@ const refuse = async (instruction: string) => {
   throw new Error(`manual: ${instruction}`);
 };
 
+describe("pageInput", () => {
+  // Slack's select with option groups mostly opens without its first row highlighted when the button
+  // is pressed and released at once, which nobody's hand does.
+  it("holds the button while it clicks, as a person does", async () => {
+    const page = await open();
+    await page.evaluate(() => {
+      const w = window as unknown as { held?: number };
+      let down = 0;
+      document.addEventListener("mousedown", (e) => (down = e.timeStamp));
+      document.addEventListener("mouseup", (e) => (w.held = e.timeStamp - down));
+    });
+    await pageInput(page).click(100, 40);
+    const held = await page.evaluate(() => (window as unknown as { held?: number }).held);
+    expect(held).toBeGreaterThanOrEqual(80);
+  });
+});
+
 describe("waitForBuilder", () => {
   it("leaves a sign-in page alone while the owner types, then opens the Builder's editor", async () => {
     const context = await browser.newContext({ bypassCSP: true });
@@ -106,6 +131,26 @@ describe("runCapture", () => {
         return [typeof w.sbkSnap, typeof w.sbkObserve, localStorage.getItem("bkb_layout")];
       }),
     ).toEqual(["function", "function", '{"codePaneRatio":0.5}']);
+    await page.context().close();
+  });
+
+  it("records Slack's fonts on a page that clears its list of loaded files", async () => {
+    // On some loads Slack's own telemetry clears the resource timings, which snapshot.js names the
+    // font files from.
+    const page = await open();
+    await page.route("https://fonts.test/**", (route) =>
+      route.fulfill({ headers: { "access-control-allow-origin": "*" }, body: "" }),
+    );
+    const html = await page.evaluate(async () => {
+      await fetch("https://fonts.test/lato-3-lato-regular-e68cf62.woff2").then((r) => r.text());
+      performance.clearResourceTimings();
+      await new Promise((r) => setTimeout(r, 50));
+      const w = window as unknown as { sbkSnap(win: Window): Promise<string> };
+      return w.sbkSnap(window);
+    });
+    expect(html).toContain(
+      '@font-face { font-family: Slack-Lato; font-weight: 400; font-style: normal; src: url("https://fonts.test/lato-3-lato-regular-e68cf62.woff2")',
+    );
     await page.context().close();
   });
 

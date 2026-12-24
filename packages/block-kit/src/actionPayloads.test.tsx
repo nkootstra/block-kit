@@ -13,8 +13,8 @@
  *
  * A recording made by a behaviour probe (`<fixture>@<probe>.probe.json` next to it, see
  * tools/visual/src/probes.ts) needs no INTERACTIONS entry: its steps are replayed here. Recordings
- * of a view's events (`view_submission`, `view_closed`) aren't compared until this test renders
- * views.
+ * of a view's events (`view_submission`, `view_closed`) aren't compared here, as this test renders
+ * no views; payloads.test.ts compares the `view_submission` ones.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
@@ -323,7 +323,7 @@ const OURS: Record<string, string> = {
   input: ".sbk-text-input",
   submit: ".sbk-modal__button--primary",
   cancel: ".sbk-modal__button--secondary",
-  link: "a.sbk-link",
+  link: "a.sbk-link, a.sbk-rtmini__link",
   mention:
     ".sbk-mention, .sbk-mention--broadcast, .sbk-mention--private, .sbk-mention--unresolved, .sbk-mention--missing",
   card: ".sbk-card",
@@ -379,6 +379,7 @@ type ProbeStep =
   | { hover: ProbeTarget }
   | { key: string }
   | { type: string }
+  | { wheel: number }
   | { wait: number };
 
 function probeTarget(target: ProbeTarget): HTMLElement {
@@ -446,6 +447,12 @@ async function pressKey(el: HTMLElement, combo: string) {
   }
 }
 
+/** The option the recording has highlighted after the wheel step at `index`. */
+function wheeledTo(name: string, index: number) {
+  const recording = JSON.parse(readFileSync(`${FIXTURES}${name}.behaviour.json`, "utf8"));
+  return { role: "option", name: recording.observations[index + 1].activeOption as string };
+}
+
 /** Replays a probe's steps, as tools/visual/src/probes.ts does in a browser. */
 function probeInteraction(name: string): (() => Promise<void>) | undefined {
   let steps: ProbeStep[];
@@ -455,7 +462,7 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
     return undefined;
   }
   return async () => {
-    for (const step of steps) {
+    for (const [i, step] of steps.entries()) {
       const at = () => (document.activeElement as HTMLElement | null) ?? document.body;
       if ("click" in step) {
         const el = probeTarget(step.click);
@@ -467,10 +474,15 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
         focusable.focus();
         await clickAsync(el);
       } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));
+      // jsdom lays nothing out, so the pointer goes to the row the recording saw highlighted.
+      else if ("wheel" in step) fireEvent.mouseEnter(probeTarget(wheeledTo(name, i)));
       else if ("key" in step) await pressKey(at(), step.key);
       else if ("type" in step) {
         const field = at() as HTMLInputElement;
-        fireEvent.change(field, { target: { value: `${field.value ?? ""}${step.type}` } });
+        // A select without search is a button: its letters are keys, not text.
+        if (field.tagName === "BUTTON")
+          for (const letter of step.type) await keyDownAsync(field, letter);
+        else fireEvent.change(field, { target: { value: `${field.value ?? ""}${step.type}` } });
       } else
         await act(async () => {
           await new Promise((resolve) => setTimeout(resolve, step.wait));
@@ -495,12 +507,10 @@ async function dialogPick(placeholder: string | RegExp, option: RegExp) {
 /** Picks options from the "Colours" multi-select in its input block. */
 async function pickColours(...names: string[]) {
   for (const name of names) {
-    // The list stays open after a pick, as Slack's does; open it only when it isn't.
-    if (!screen.queryByRole("option", { name: new RegExp(name) })) {
-      fireEvent.click(
-        within(document.querySelector<HTMLElement>(".sbk-input")!).getByRole("combobox"),
-      );
-    }
+    // The list closes after a pick, as Slack's does, so each pick opens it again.
+    fireEvent.click(
+      within(document.querySelector<HTMLElement>(".sbk-input")!).getByRole("combobox"),
+    );
     await clickAsync(screen.getByRole("option", { name: new RegExp(name) }));
   }
 }
@@ -614,7 +624,43 @@ const KNOWN_UNSENT: Record<string, string> = {
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@add-remove":
     "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@clicked-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@arrow-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@typed-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@pointed-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@typed-pointed-tab":
+    "an input block without dispatch_action sends nothing",
 };
+
+/**
+ * Recordings whose payload file is older than the behavior recording of the same probe, and says
+ * something else. Their payload is read from the behavior recording, the newer of the two, until a
+ * maintainer imports the payload file again; the test below then asks for the entry to go.
+ */
+const OUTDATED_PAYLOADS = [
+  // The payload file (6 December 2026) still sends null, from when Slack's list opened with nothing
+  // highlighted; the behavior recording (14 December) sends 12:00 PM.
+  "contexts/datetimepicker/actions@keyboard",
+];
+
+/** The last payload a probe's behavior recording saw, as import.ts takes it. */
+function behaviorPayload(name: string): Record<string, unknown> {
+  const { observations } = JSON.parse(
+    readFileSync(`${FIXTURES}${name}.behaviour.json`, "utf8"),
+  ) as {
+    observations: { action?: Record<string, unknown> | null }[];
+  };
+  const payload = observations.findLast((o) => o.action)?.action;
+  if (!payload) throw new Error(`${name}.behaviour.json holds no payload`);
+  return payload;
+}
+
+const payloadFile = (name: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(`${FIXTURES}${name}.actions.json`, "utf8"));
 
 interface Recording {
   name: string;
@@ -625,9 +671,10 @@ function recordings(): Recording[] {
   const out: Recording[] = [];
   for (const path of readdirSync(FIXTURES, { recursive: true, encoding: "utf8" })) {
     if (!path.endsWith(".actions.json")) continue;
+    const name = path.replace(/\.actions\.json$/, "");
     out.push({
-      name: path.replace(/\.actions\.json$/, ""),
-      slack: JSON.parse(readFileSync(FIXTURES + path, "utf8")),
+      name,
+      slack: OUTDATED_PAYLOADS.includes(name) ? behaviorPayload(name) : payloadFile(name),
     });
   }
   return out.toSorted((a, b) => a.name.localeCompare(b.name));
@@ -707,6 +754,10 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
       [],
     );
     expect(Object.keys(KNOWN_UNSENT).filter((n) => !all.some((r) => r.name === n))).toEqual([]);
+  });
+
+  it.each(OUTDATED_PAYLOADS)("%s still has an outdated payload file", (name) => {
+    expect(payloadFile(name)).not.toEqual(behaviorPayload(name));
   });
 
   for (const name of Object.keys(KNOWN_UNSENT))

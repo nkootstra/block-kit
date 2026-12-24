@@ -26,7 +26,7 @@ import {
 } from "./lock";
 import { normalize } from "./normalize";
 import { parseCaptureFile } from "./recordings";
-import { FIXTURES } from "./paths";
+import { FIXTURES, ROOT } from "./paths";
 
 const payload = { blocks: [{ type: "section", text: { type: "mrkdwn", text: "Hello" } }] };
 const other = { blocks: [{ type: "section", text: { type: "mrkdwn", text: "Goodbye" } }] };
@@ -66,6 +66,14 @@ describe("compareCapture", () => {
     expect(report.unchanged).toEqual(["demo/section"]);
     expect(report.drifted).toEqual([]);
     expect(report.payloadChanged).toEqual([]);
+  });
+
+  it("counts a capture that also records exact widths and the window's edges as unchanged", () => {
+    const newer = snapshot(payload)
+      .replace("<span>", '<span data-sbk-width="28.0078125">')
+      .replace('"height":40', '"height":40,"room":{"left":-300,"right":900}');
+    const report = run({ "demo/section": newer });
+    expect(report.unchanged).toEqual(["demo/section"]);
   });
 
   it("reports a changed style as drift, naming the property", () => {
@@ -511,7 +519,10 @@ async function listing() {
 describe("checkPixels", () => {
   /** A playground that is this checkout's, as checkPlayground asks. */
   const playground = () =>
-    Bun.serve({ port: 0, fetch: () => new Response("<title>Block Kit Playground</title>") });
+    Bun.serve({
+      port: 0,
+      fetch: () => Response.json({ playground: join(ROOT, "apps/playground") }),
+    });
   const sides = {
     drifted: ["demo/a"],
     committed: new Map([["demo/a", "<committed>"]]),
@@ -539,6 +550,29 @@ describe("checkPixels", () => {
         },
       });
       expect(changes).toEqual([{ name: "demo/a", before: 0.5, after: 2, gained: [] }]);
+    } finally {
+      server.stop(true);
+      await rm(work, { recursive: true, force: true });
+    }
+  });
+
+  // compare.ts exits 1 when its browser crashed or hung, with a report of everything else.
+  it("keeps the report of a slice whose browser broke twice, and counts what it broke on as drifted", async () => {
+    const server = playground();
+    const work = await mkdtemp(join(tmpdir(), "pixels-"));
+    try {
+      const changes = await checkPixels({
+        ...sides,
+        work,
+        base: `http://localhost:${server.port}`,
+        compare: async (args) => {
+          const broke = arg(args, "references").includes("/captured/");
+          const row = { ...result("demo/a", 0.5), ...(broke && { error: "the browser crashed" }) };
+          await Bun.write(join(arg(args, "out"), "report.json"), JSON.stringify([row]));
+          return broke ? 1 : 0;
+        },
+      });
+      expect(changes).toMatchObject([{ name: "demo/a", error: expect.any(String) }]);
     } finally {
       server.stop(true);
       await rm(work, { recursive: true, force: true });
@@ -574,11 +608,14 @@ describe("checkPixels", () => {
   });
 
   it("refuses a playground that isn't this checkout's", async () => {
-    const server = Bun.serve({ port: 0, fetch: () => new Response("no", { status: 403 }) });
+    const server = Bun.serve({
+      port: 0,
+      fetch: () => Response.json({ playground: "/elsewhere/apps/playground" }),
+    });
     try {
       await expect(
         checkPixels({ ...sides, work: tmpdir(), base: `http://localhost:${server.port}` }),
-      ).rejects.toThrow("doesn't serve this checkout");
+      ).rejects.toThrow("serves another checkout");
     } finally {
       server.stop(true);
     }

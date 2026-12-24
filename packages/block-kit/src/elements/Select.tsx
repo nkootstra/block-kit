@@ -11,13 +11,22 @@ import {
   PADLOCK,
   SearchIcon,
 } from "../icons";
+import { shortcodeText } from "../emoji/EmojiText";
 import type { OptionsResponse } from "../payloads";
 import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import { Text } from "../Text";
+import { TextKeepingEmoji } from "../Text";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
-import { useInInputBlock, useInputLabelId, useInvalidProps } from "./inputBlockContext";
+import {
+  useInInputBlock,
+  useInputFieldId,
+  useInputLabelId,
+  useInvalidProps,
+  useMediumField,
+  useRequiredProps,
+} from "./inputBlockContext";
+import { useButtonSelectKeys } from "./useButtonSelectKeys";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -43,6 +52,7 @@ export interface SelectElement extends Json {
   options?: PlainTextOption[];
   option_groups?: OptionGroup[];
   min_query_length?: number;
+  show_search_input?: boolean;
   max_selected_items?: number;
   filter?: {
     include?: string[];
@@ -93,7 +103,9 @@ function fieldName(source: Source, plural: boolean): string {
 }
 
 function itemToPayload(source: Source, item: Item): unknown {
-  return source === "static" || source === "external" ? item.option : item.id;
+  if (source !== "static" && source !== "external") return item.id;
+  // A value typed into an external select without `onOptions` is an option with itself for a text.
+  return item.option ?? { text: { type: "plain_text", text: item.id }, value: item.id };
 }
 
 function initialItems(element: SelectElement, source: Source, multi: boolean): Item[] {
@@ -150,16 +162,22 @@ function matchesConversationFilter(
   return include.includes(kind);
 }
 
+/**
+ * A Slack user, channel or conversation ID, such as `U0123456789` or `USLACKBOT`: capitals and
+ * digits, with a digit or long enough not to be a name typed in capitals. `testing/drivers.ts`
+ * repeats it.
+ */
+const SLACK_ID = /^[UWCGD](?=.*\d|.{8})[A-Z0-9]+$/;
+
 /** Slack's default `min_query_length` for an `external_select`. */
 const DEFAULT_MIN_QUERY_LENGTH = 3;
 /** How long typing must pause before an `external_select` asks the app for options. */
 const SUGGESTION_DEBOUNCE_MS = 250;
 
 export function Select({ element, blockId }: ElementProps<SelectElement>) {
-  const { setValue, dispatch, resolvers, surface, loadOptions } = useBlockKitConfig();
-  // Slack's Builder uses a taller "medium" control (36px) for a modal/Home tab surface than the
-  // message-surface preview's 28px "small" control (independent of the multi-select bump below).
-  const sizeClass = surface === "message" ? "" : " sbk-select--medium";
+  const { setValue, dispatch, resolvers, loadOptions } = useBlockKitConfig();
+  // Independent of the multi-select bump below.
+  const sizeClass = useMediumField() ? " sbk-select--medium" : "";
   const { ask, dialog } = useConfirm(element.confirm);
   const { source, multi } = parseType(element.type);
   const actionId = element.action_id ?? "";
@@ -170,6 +188,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const listRef = useRef<HTMLDivElement>(null);
 
   // An `external_select` with an `onOptions` handler asks the app for options (a
@@ -178,6 +197,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const minQueryLength = element.min_query_length ?? DEFAULT_MIN_QUERY_LENGTH;
   const [remoteGroups, setRemoteGroups] = useState<OptionGroupView[] | undefined>();
   const [loading, setLoading] = useState(false);
+  // The query `remoteGroups` answers. Until the next answer the list shows the rows of the last one,
+  // which a key doesn't pick from.
+  const [answered, setAnswered] = useState<string | undefined>();
+  const outdated = remote && (loading || answered !== query);
 
   useEffect(() => {
     if (!open || !remote || !loadOptions) return;
@@ -196,7 +219,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         } catch {
           if (!cancelled) setRemoteGroups([]);
         } finally {
-          if (!cancelled) setLoading(false);
+          if (!cancelled) {
+            setAnswered(query);
+            setLoading(false);
+          }
         }
       },
       query ? SUGGESTION_DEBOUNCE_MS : 0,
@@ -209,12 +235,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   // The app's directory for a users/conversations/channels select (`resolvers.directory`), the rows
   // Slack lists from the workspace.
-  const entries: DirectoryEntry[] =
+  const listed =
     source === "users" || source === "conversations" || source === "channels"
-      ? (resolvers.directory?.(source) ?? []).filter(
-          (e) => source !== "conversations" || matchesConversationFilter(e, element.filter),
-        )
-      : [];
+      ? resolvers.directory?.(source)
+      : undefined;
+  const entries: DirectoryEntry[] = (listed ?? []).filter(
+    (e) => source !== "conversations" || matchesConversationFilter(e, element.filter),
+  );
   const entryById = new Map(entries.map((e) => [e.id, e]));
 
   const resolveLabel = (id: string): string => {
@@ -228,6 +255,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           : undefined;
     return resolver?.(id) ?? id;
   };
+
+  /**
+   * Whether typed text nothing in the list matches is taken as an ID. With a directory it may be a
+   * misspelled name, so it has to be a listed one or look like Slack's; without, there are no names
+   * to search for.
+   */
+  const isTypedId = (typed: string) => !listed || entryById.has(typed) || SLACK_ID.test(typed);
 
   /** Slack's own Builder preview can't resolve a fabricated id against the real directory, and
    * never shows the raw id: a channel becomes a "Private channel" pill, a user stays a loading
@@ -316,11 +350,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
+  const full = !!element.max_selected_items && items.length >= element.max_selected_items;
+
   async function selectItem(item: Item) {
     if (!(await ask())) return;
     if (multi) {
       if (items.some((i) => i.id === item.id)) return;
-      if (element.max_selected_items && items.length >= element.max_selected_items) return;
+      if (full) return;
       await commit([...items, item]);
       setQuery("");
     } else {
@@ -330,8 +366,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     }
   }
 
-  // A clicked option closes a multi-select's list and puts focus back on its field; Enter keeps it
-  // open for the next pick (Block Kit Builder: the multi-select `@pick` references, and
+  // A clicked option closes a multi-select's list and puts focus back on its field, as Enter does
+  // (Block Kit Builder: the multi-select `@pick` references, and
   // `contexts/multi_static_select/modal-input@add-remove`). A single static select also keeps
   // focus, with its ring, where a users, conversations or channels select lets it go
   // (`catalog/actions/all-selects@pick` against `catalog/section/users-select@pick+dark`).
@@ -354,11 +390,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   // Visible static options, grouped as rendered, plus a flat list for keyboard navigation.
   const directoryOptions: PlainTextOption[] = entries
-    .filter(
-      (e) =>
-        matchesQuery(e.name, query) ||
-        (e.type === "user" && e.realName !== undefined && matchesQuery(e.realName, query)),
-    )
+    .filter((e) => entryMatches(e, query))
     .map((e) => ({ text: { type: "plain_text", text: e.name }, value: e.id }));
   // A chosen conversation, channel or person the directory doesn't list: Slack fetches it and lists
   // it first, selected, drawn as the field draws it (blank, a "Private channel" pill, a skeleton).
@@ -398,7 +430,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // Slack's single users, conversations and channels selects are typed into the same way. Block
   // Kit Builder drew the single static select as a button (`c-select_button`) from 9 to 15 October
   // 2026, and as this typed-into field before and since.
-  const typeable = !multi;
+  // With `show_search_input: false` a static one is such a button after all
+  // (`extra/fidelity/static-select/no-search`).
+  const buttonSelect = !multi && source === "static" && element.show_search_input === false;
+  const typeable = !multi && !buttonSelect;
   // As a section accessory, Slack's multi-selects are a small button (the placeholder, then
   // "N selected") that opens a selection dialog and sends once, on Confirm. Measured for static,
   // users and conversations selects; channels follow conversations, and the external one keeps its
@@ -408,6 +443,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // In an input block Slack names the field by the block's label, not its placeholder
   // (contexts/*_select/modal-input@submit); the chosen option stays the field's value.
   const labelId = useInputLabelId();
+  const fieldId = useInputFieldId();
   const labelled = <T extends object>(props: T) =>
     labelId ? { ...props, "aria-label": undefined, "aria-labelledby": labelId } : props;
   const dialogMode = inAccessory && multi && source !== "external";
@@ -434,7 +470,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const placeholder =
     asString(element.placeholder?.text) ??
     (source === "static" && !multi ? "Pick an option" : "Select an item");
+  // Slack shows an emoji typed in it as the character, and names the field and its list by the
+  // shortcode (extra/actions/typed-emoji@open).
+  const spokenPlaceholder = shortcodeText(element.placeholder) ?? placeholder;
 
+  /** Whether the focus a multi-select's field is about to get comes from a press on it. */
+  const pressed = useRef(false);
+  /** The row a letter opens the list of a select without search on. */
+  const openedAt = useRef<number>(undefined);
   const combo = useCombobox({
     open,
     onOpenChange: setOpen,
@@ -443,37 +486,67 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     count: flatOptions.length,
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
     // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
-    initialIndex: typeable ? 0 : Math.max(0, flatOptions.findIndex(isSelected)),
-    // Opened with a click, Slack's multi-select highlights no row and shows no Enter key
-    // (`catalog/input/multi-static-select@open`, Block Kit Builder since 13 December 2026); the
-    // first arrow key highlights the first row.
-    clickedIndex: multi ? -1 : undefined,
+    initialIndex: typeable
+      ? 0
+      : (openedAt.current ?? Math.max(0, flatOptions.findIndex(isSelected))),
+    // Opened with a click, Slack's multi-select grays a row and shows its Enter key, as when the
+    // keyboard opens it (`catalog/input/multi-static-select@open`).
+    clickedTyped: multi,
     keyOpenTyped: !(multi && flatOptions.some(isSelected)),
-    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder).
+    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder). After
+    // a click on a multi-select that's inferred from the list a key opens.
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
       const option = flatOptions[i];
-      if (!option) return;
+      // Enter on an option the field already has leaves it picked, and the list open.
+      if (!option || outdated || (fieldTyped && isSelected(option))) return;
       await selectItem(optionToItem(option));
-      // After Enter picks an option, Slack's multi-select list stays open with no row highlighted;
-      // the next arrow key starts again from the first (contexts/multi_static_select/modal-input).
-      // From the typed highlight, which a keyboard open still gives a typed field, its list closes
-      // instead, as Slack's did when a click gave it (Block Kit Builder, 2 December 2026).
+      // After Enter picks an option, Slack's multi-select list closes and its field keeps the
+      // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
+      // accessory's external select keeps its list open until Slack's is measured.
       if (multi) {
-        if (fieldTyped && combo.typed) combo.setOpen(false);
+        if (fieldTyped) combo.setOpen(false);
         else combo.clearHighlight();
       }
     },
     // No live directory to search against: typing an id/value and pressing Enter selects it
-    // directly, our approximation for external/users/conversations/channels selects.
-    onSubmitQuery: (typed) => {
-      if (showSearchOnly && !remote) selectItem({ id: typed, label: resolveLabel(typed) });
+    // directly, our approximation for external/users/conversations/channels selects. While the
+    // list has a match, what's typed is a search, though no row is highlighted (an arrow key went
+    // past the last one).
+    onSubmitQuery: async (typed) => {
+      if (showSearchOnly && !remote && flatOptions.length === 0 && isTypedId(typed)) {
+        await selectItem({ id: typed, label: resolveLabel(typed) });
+        if (fieldTyped) combo.setOpen(false);
+      }
     },
     listRef,
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
     keepQuery: typeable,
-    typedHighlight: true,
+    keepQueryOnEscape: fieldTyped,
+    // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
+    // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
+    // `@pointed-tab`), as in the selection dialog. Unlike there, it picks the gray first row of a
+    // clicked list too (`@clicked-tab`). A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
+    // item past that limit there, without sending an action (24 December 2026).
+    tabPicks: (i) =>
+      fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
+    // The button's list opens on the blue highlight, however it's opened.
+    typedHighlight: !buttonSelect,
     chosenAsPlaceholder: !typeable,
+  });
+  const buttonKeys = useButtonSelectKeys({
+    open,
+    labels: flatOptions.map((option) => option.text.text),
+    combo,
+    asks: Boolean(element.confirm),
+    openAt: (index) => {
+      openedAt.current = index;
+      setOpen(true);
+    },
+    onPick: (index) => {
+      const option = flatOptions[index];
+      if (option) selectItem(optionToItem(option));
+    },
   });
   useFocusOnLoad<HTMLElement>(
     element as { focus_on_load?: boolean },
@@ -497,24 +570,30 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       : undefined;
   // In an input block, Slack's multi-select and typed-into single select lists are 22px wider than
   // the field and start 12px left.
-  const wideList = (multi || typeable) && inInputBlock;
+  const wideList = (multi || typeable || buttonSelect) && inInputBlock;
 
   const menu = open && (
     <Popover
       anchorRef={rootRef}
       onDismiss={() => combo.setOpen(false)}
-      offsetX={typeable || wideList ? -12 : 0}
+      // With a list open, Slack's press on another select only closes it, and the focus stays
+      // (`extra/payloads/selects@outside-click`). Its calendar lets the press through
+      // (`contexts/datetimepicker/actions@keyboard`); for other controls it isn't recorded.
+      absorbs=".sbk-select__control"
+      offsetX={!multi || wideList ? -12 : 0}
       gap={MENU_GAP}
     >
       <div
-        className={`sbk-select__menu${typeable ? " sbk-select__menu--typeable" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
-        role="listbox"
-        id={combo.listId}
+        className={`sbk-select__menu${multi ? "" : " sbk-select__menu--typeable"}${buttonSelect ? " sbk-select__menu--button" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
+        {...combo.listProps({
+          label: !multi && labelId ? "Options" : spokenPlaceholder,
+          multi,
+        })}
         ref={listRef}
         // A press on a row leaves focus in the field that's typed into, so it doesn't reopen.
         onMouseDown={fieldTyped ? (e) => e.preventDefault() : undefined}
       >
-        {!typeable &&
+        {multi &&
           !fieldTyped &&
           ((showSearchOnly && entries.length === 0) ||
             (entries.length > 0 ? entries.length : allOptions(element).length) > 8) && (
@@ -550,7 +629,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                         : undefined
                     }
                     selected={isSelected(option)}
-                    check={(multi || typeable) && isSelected(option)}
+                    check={isSelected(option)}
                     typed={combo.typed && combo.active === i}
                     onSelect={() => clickItem(optionToItem(option))}
                     navProps={combo.optionProps(i)}
@@ -562,7 +641,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
               ) : (
                 <div className="sbk-select__group" key={gi}>
                   {gi > 0 && <div className="sbk-select__divider" role="separator" />}
-                  <div className="sbk-select__group-label">{group.label}</div>
+                  <div className="sbk-select__group-label">
+                    <span dir="auto">{group.label}</span>
+                  </div>
                   {rows}
                 </div>
               );
@@ -575,6 +656,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             role="option"
             aria-disabled="true"
             aria-selected="false"
+            aria-setsize={1}
+            aria-posinset={1}
           >
             {/* Slack's `no-results-message`, the same text for both. */}
             <span className="sbk-select__no-results">
@@ -586,32 +669,43 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     </Popover>
   );
 
+  /** A chosen item as its chip draws it, in the field and in the dialog. */
+  const chipLabel = (item: Item) => {
+    if (isUnresolved(item)) {
+      // The dialog draws a conversation it can't resolve as a channel, never its ID
+      // (extra/fidelity/multi-conversations-select/initial-value@dialog).
+      if (source === "channels" || (source === "conversations" && dialogMode))
+        return privateChannel("sbk-select__chip-label sbk-select__chip-entity");
+      // A person it can't resolve stays a loading skeleton in its chip too, never its ID
+      // (extra/fidelity/multi-users-select/initial-value).
+      if (source === "users")
+        return (
+          <span
+            className="sbk-select__chip-label sbk-select__chip-label--member sbk-select__chip-skeleton"
+            role="img"
+            aria-label={item.id}
+          >
+            <span className="sbk-select__chip-skeleton-avatar" />
+            <span className="sbk-select__chip-text">
+              <span className="sbk-select__chip-skeleton-name" />
+            </span>
+          </span>
+        );
+    }
+    const entry = entryById.get(item.id);
+    if (entry) return <ChipEntity entry={entry} />;
+    return (
+      <span className="sbk-select__chip-label">
+        <span className="sbk-select__chip-text">
+          <span>{item.label || resolveLabel(item.id)}</span>
+        </span>
+      </span>
+    );
+  };
+
   const chips = items.map((item) => (
     <span className="sbk-select__chip" key={item.id}>
-      {source === "channels" && isUnresolved(item) ? (
-        privateChannel("sbk-select__chip-label sbk-select__chip-entity")
-      ) : source === "users" && isUnresolved(item) ? (
-        // A person it can't resolve stays a loading skeleton in its chip too, never its ID
-        // (extra/fidelity/multi-users-select/initial-value).
-        <span
-          className="sbk-select__chip-label sbk-select__chip-label--member sbk-select__chip-skeleton"
-          role="img"
-          aria-label={item.id}
-        >
-          <span className="sbk-select__chip-skeleton-avatar" />
-          <span className="sbk-select__chip-text">
-            <span className="sbk-select__chip-skeleton-name" />
-          </span>
-        </span>
-      ) : entryById.has(item.id) ? (
-        <ChipEntity entry={entryById.get(item.id)!} />
-      ) : (
-        <span className="sbk-select__chip-label">
-          <span className="sbk-select__chip-text">
-            <span>{item.label || resolveLabel(item.id)}</span>
-          </span>
-        </span>
-      )}
+      {chipLabel(item)}
       <span
         className="sbk-select__chip-remove"
         role="button"
@@ -641,10 +735,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       triggerRef.current?.focus();
     };
     // A directory item keeps no label, so it's resolved wherever it's shown.
-    const toItems = (selected: PlainTextOption[]) =>
-      selected.map((o) =>
-        directory ? { id: o.value ?? o.text.text, label: "" } : optionToItem(o),
-      );
+    const toItem = (o: PlainTextOption): Item =>
+      directory ? { id: o.value ?? o.text.text, label: "" } : optionToItem(o);
     return (
       <div className={`sbk-select sbk-select--multi${sizeClass}`} ref={rootRef}>
         <button
@@ -660,9 +752,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           {...invalid}
         >
           <span className="sbk-select__placeholder">
-            {items.length > 0
-              ? `${items.length} selected`
-              : truncate(placeholder, DIALOG_TRIGGER_MAX)}
+            <span dir="auto">
+              {items.length > 0
+                ? `${items.length} selected`
+                : truncate(placeholder, DIALOG_TRIGGER_MAX)}
+            </span>
           </span>
         </button>
         {dialogOpen && (
@@ -674,24 +768,27 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             }
             initial={items.map(itemToOption)}
             placeholder={placeholder}
+            spokenPlaceholder={spokenPlaceholder}
+            matches={(option, typed) => {
+              const entry = option.value === undefined ? undefined : entryById.get(option.value);
+              return entry ? entryMatches(entry, typed) : matchesQuery(option.text.text, typed);
+            }}
             addTyped={
               directory
-                ? (typed) => itemToOption({ id: typed, label: resolveLabel(typed) })
-                : undefined
-            }
-            // The dialog draws a channel or conversation it can't resolve as the field's "Private
-            // channel" pill, never its ID (extra/fidelity/multi-conversations-select/initial-value@dialog).
-            chipLabel={
-              source === "channels" || source === "conversations"
-                ? (option) =>
-                    isUnresolved({ id: option.value ?? option.text.text })
-                      ? privateChannel("sbk-select__chip-label sbk-select__chip-entity")
+                ? (typed) =>
+                    isTypedId(typed)
+                      ? itemToOption({ id: typed, label: resolveLabel(typed) })
                       : undefined
                 : undefined
             }
+            rowLabel={(option) => {
+              const entry = option.value === undefined ? undefined : entryById.get(option.value);
+              return entry && <DirectoryRow entry={entry} />;
+            }}
+            chipLabel={(option) => chipLabel(toItem(option))}
             // As in the Slack client: the button shows the picks at once, Escape and the close
             // button keep them unsent, Cancel goes back to what the dialog opened with.
-            onChange={(selected) => setItems(toItems(selected))}
+            onChange={(selected) => setItems(selected.map(toItem))}
             onClose={closeDialog}
             onCancel={() => {
               setItems(openedWith.current);
@@ -703,7 +800,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 setItems(openedWith.current);
                 return;
               }
-              await commit(toItems(selected));
+              await commit(selected.map(toItem));
             }}
           />
         )}
@@ -726,10 +823,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {/* A label, so a press on the chevron or padding lands in the input as on Slack's field. */}
         <label className="sbk-select__control">
           <input
-            {...labelled(combo.inputProps(display, placeholder))}
+            id={fieldId}
+            {...labelled(combo.inputProps(display, placeholder, spokenPlaceholder))}
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.
             {...(unresolved && overlay && items[0] ? { value: items[0].id } : {})}
+            {...required}
             {...invalid}
             className={`sbk-select__input${overlay ? " sbk-select__input--behind" : ""}`}
           />
@@ -745,7 +844,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                   <DirectoryRow entry={chosenEntry} />
                 </span>
               ) : (
-                <span className="sbk-select__content-text">{display}</span>
+                <span className="sbk-select__content-text">
+                  <span dir="auto">{display}</span>
+                </span>
               )}
             </span>
           )}
@@ -773,10 +874,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         <div
           className="sbk-select__control"
           onMouseDown={(e) => {
-            if ((e.target as Element).closest(".sbk-select__chip-remove, .sbk-select__input"))
+            const at = e.target as Element;
+            const input = combo.inputRef.current;
+            if (!input || at.closest(".sbk-select__chip-remove")) return;
+            if (at === input) {
+              // The browser gives it the focus next, unless it has that already. A touch that turns
+              // into a scroll sends no `mousedown`.
+              pressed.current = !input.matches(":focus");
               return;
+            }
             e.preventDefault();
-            combo.inputRef.current?.focus();
+            pressed.current = true;
+            input.focus();
+            pressed.current = false;
             combo.openAsClicked();
           }}
         >
@@ -784,20 +894,30 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             {chips}
             <span className="sbk-select__typed">
               <input
-                {...labelled(combo.inputProps(undefined, "", placeholder))}
+                {...labelled(combo.inputProps(undefined, "", spokenPlaceholder))}
                 {...invalid}
                 // Slack's multi-select field says it's enabled (`aria-disabled="false"`), in every
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
                 aria-disabled={false}
                 className="sbk-select__input"
-                // Focus arriving from outside, by Tab or a press, opens the list as a click does
-                // (`extra/fidelity/multi-external-select/empty@focus-field-1+mobile`).
+                // Focus arriving from outside opens the list: by a press as a click does, by Tab with
+                // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
                 onFocus={(e) => {
+                  const byPress = pressed.current;
+                  pressed.current = false;
                   const from = e.relatedTarget as Element | null;
                   if (!inInputBlock || open) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
-                  combo.openAsClicked();
+                  if (byPress) combo.openAsClicked();
+                  else combo.openUnhighlighted();
+                }}
+                // What Escape left in the field goes once the focus does
+                // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
+                onBlur={(e) => {
+                  // Switching to another window leaves the field the document's active element.
+                  const input = e.currentTarget;
+                  if (!open && input.ownerDocument.activeElement !== input) setQuery("");
                 }}
               />
               {/* Slack draws the placeholder as text laid over the empty field, not the input's own. */}
@@ -816,6 +936,50 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     );
   }
 
+  if (buttonSelect) {
+    const chosen = items[0]?.option;
+    return (
+      <div className={`sbk-select sbk-select--button${sizeClass}`} ref={rootRef}>
+        <button
+          ref={triggerRef}
+          id={fieldId}
+          type="button"
+          className="sbk-select__control"
+          onClick={(e) => {
+            // Safari doesn't focus a clicked button, and the arrow keys go to what has the focus.
+            e.currentTarget.focus();
+            openedAt.current = undefined;
+            combo.toggleFromTrigger(e);
+          }}
+          {...buttonKeys}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? combo.listId : undefined}
+          aria-activedescendant={
+            open && combo.active >= 0 ? combo.optionId(combo.active) : undefined
+          }
+          {...labelled({ "aria-label": spokenPlaceholder })}
+          {...required}
+          {...invalid}
+        >
+          <span className="sbk-select__value">
+            {chosen ? (
+              <span className="sbk-select__chosen">
+                <OptionLabel option={chosen} />
+              </span>
+            ) : (
+              `--${placeholder}--`
+            )}
+          </span>
+          <ChevronDownIcon className="sbk-select__chevron" />
+        </button>
+        {menu}
+        {dialog}
+      </div>
+    );
+  }
+
   return (
     <div
       className={`sbk-select${multi ? " sbk-select--multi" : ""}${multi && items.length > 0 ? " sbk-select--chips" : ""}${sizeClass}`}
@@ -828,14 +992,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         type="button"
         className="sbk-select__control"
         onClick={combo.toggleFromTrigger}
-        // Tabbing into an input block's multi-select opens its list as a click does, with no row
+        // Tabbing into an input block's multi-select opens its list with no row
         // highlighted, as Slack's does (`catalog/input/multi-users-select@focus-field-1`); focus
         // coming back from the list, after a pick or Escape, leaves it closed.
         onFocus={(e) => {
           const from = e.relatedTarget as Element | null;
           if (!multi || !inInputBlock || open || !e.currentTarget.matches(":focus-visible")) return;
           if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover"))) return;
-          combo.openAsClicked();
+          combo.openUnhighlighted();
         }}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -851,7 +1015,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           items[0] && isUnresolved(items[0]) ? (
             unresolvedValue(items[0].id)
           ) : (
-            <span className="sbk-select__value">{closedLabel}</span>
+            <span className="sbk-select__value">
+              <span dir="auto">{closedLabel}</span>
+            </span>
           )
         ) : (
           <span className="sbk-select__placeholder">{placeholder}</span>
@@ -867,15 +1033,16 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 /** The small "z" a snoozed person's icon shows in its cut-away top-right quarter. */
 const SNOOZE_Z = (
   <g stroke="currentColor">
-    <path d="M10.7 4.55H15.35M10.7 8.25H15.35" strokeWidth="1.4" />
-    <path d="M14.35 5.25L11.7 7.55" strokeWidth="1.5" />
+    <path d="M11.25 4.25H14.75M11.25 8.25H14.75" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M14 5L11.6 8" strokeWidth="1.5" />
   </g>
 );
 
 /**
  * The presence icon after a person's name, in a 20-unit box: an active person's dot, an away
  * person's ring, either with a quarter cut away for a small "z" while notifications are snoozed, and
- * Slackbot's heart. Our own drawings, sized to cover the pixels of Slack's
+ * Slackbot's heart. Our own drawings at the size of Slack's: 9 units across, the ring 1.5 thick, the
+ * "z" 5 by 5.5 with 1.5 between it and the dot
  * (`contexts/users_select/accessory@open`, `contexts/conversations_select/accessory@open`,
  * `catalog/section/users-select@pick`, `extra/fidelity/users-select/long-content@pick`).
  */
@@ -883,17 +1050,20 @@ const PRESENCE: Record<
   NonNullable<Extract<DirectoryEntry, { type: "user" }>["presence"]>,
   { label: string; away?: boolean; shape: ReactNode }
 > = {
-  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.45" fill="currentColor" /> },
+  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.5" fill="currentColor" /> },
   away: {
     label: "Away",
     away: true,
-    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.4" />,
+    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.5" />,
   },
   snoozed: {
     label: "Active, notifications snoozed",
     shape: (
       <>
-        <path d="M9.85 5.55A4.45 4.45 0 1 0 14.3 10H9.85Z" fill="currentColor" />
+        <path
+          d="M10 5.5A4.5 4.5 0 1 0 14.47 10.5H10.5A1.5 1.5 0 0 1 9 9V8.5Q9 7.6 9.5 7T10 5.5Z"
+          fill="currentColor"
+        />
         {SNOOZE_Z}
       </>
     ),
@@ -903,7 +1073,7 @@ const PRESENCE: Record<
     away: true,
     shape: (
       <>
-        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.5" />
         {SNOOZE_Z}
       </>
     ),
@@ -911,11 +1081,10 @@ const PRESENCE: Record<
   slackbot: {
     label: "Active",
     shape: (
-      <g fill="currentColor">
-        <circle cx="7.67" cy="7.7" r="2.62" />
-        <circle cx="12.33" cy="7.7" r="2.62" />
-        <path d="M4.84 9.82L10 14.75L15.16 9.82L10 7.7Z" />
-      </g>
+      <path
+        d="M10 6.6A2.6 2.6 0 0 0 5 7.6Q5 11.3 10 14.4Q15 11.3 15 7.6A2.6 2.6 0 0 0 10 6.6Z"
+        fill="currentColor"
+      />
     ),
   },
 };
@@ -939,6 +1108,11 @@ function ChannelIcon({ className, locked }: { className: string; locked?: boolea
     </svg>
   );
 }
+
+/** Whether a person's name or full name, or a channel's name, matches what's typed. */
+const entryMatches = (entry: DirectoryEntry, query: string) =>
+  matchesQuery(entry.name, query) ||
+  (entry.type === "user" && entry.realName !== undefined && matchesQuery(entry.realName, query));
 
 /**
  * A person or channel in a directory-backed list, laid out as Slack's `c-member` and
@@ -989,7 +1163,7 @@ function DirectoryRow({ entry }: { entry: DirectoryEntry }) {
 
 /**
  * A chosen person or channel as Slack's `c-token` draws it: a person's 26px avatar flush with the
- * chip's left edge, 6px before the name in black (`c-token--member`), or a channel's 18px icon 2px
+ * chip's left edge, 6px before the name in bold (`c-token--member`), or a channel's 18px icon 2px
  * before its name (`c-token_channel`).
  */
 function ChipEntity({ entry }: { entry: DirectoryEntry }) {
@@ -1015,6 +1189,22 @@ function ChipEntity({ entry }: { entry: DirectoryEntry }) {
         </strong>
       </span>
     </span>
+  );
+}
+
+/** An option's text and description, as a list row and the button of a select without search show it. */
+function OptionLabel({ option }: { option: PlainTextOption }) {
+  return (
+    <>
+      <span className="sbk-select__option-text">
+        <TextKeepingEmoji text={option.text} />
+      </span>
+      {option.description && (
+        <span className="sbk-select__option-description">
+          <TextKeepingEmoji text={option.description} />
+        </span>
+      )}
+    </>
   );
 }
 
@@ -1057,14 +1247,7 @@ function SelectOption({
         ) : entry ? (
           <DirectoryRow entry={entry} />
         ) : (
-          <span className="sbk-select__option-text">
-            <Text text={option.text} />
-          </span>
-        )}
-        {option.description && (
-          <span className="sbk-select__option-description">
-            <Text text={option.description} />
-          </span>
+          <OptionLabel option={option} />
         )}
       </span>
       {typed && (

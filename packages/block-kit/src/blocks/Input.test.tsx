@@ -1,5 +1,5 @@
 import type { InputBlock } from "@slack/types";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Input } from "./Input";
@@ -44,7 +44,7 @@ describe("<Input> block", () => {
     ["plain_text_input", "textbox"],
     ["email_text_input", "textbox"],
     ["url_text_input", "textbox"],
-    ["number_input", "textbox"],
+    ["number_input", "spinbutton"],
     ["rich_text_input", "textbox"],
     ["timepicker", "combobox"],
   ] as const)("names its %s by the block's label", (type, role) => {
@@ -84,6 +84,146 @@ describe("<Input> block", () => {
     expect(screen.getByRole("textbox", { name: "Notes" })).toBeTruthy();
   });
 
+  describe("a required field", () => {
+    const options = [{ text: plain("Mint"), value: "mint" }];
+    function requiredIn(
+      element: Record<string, unknown>,
+      { optional, surface = "modal" }: { optional?: boolean; surface?: "modal" | "message" } = {},
+    ) {
+      const { container } = render(
+        <BlockKitProvider surface={surface}>
+          <Input
+            block={block({ optional, element: { action_id: "a1", ...element } })}
+            blockId="b1"
+            index={0}
+          />
+        </BlockKitProvider>,
+      );
+      return [...container.querySelectorAll("[aria-required]")].map((el) => [
+        el.getAttribute("role") ?? el.tagName.toLowerCase(),
+        el.getAttribute("aria-required"),
+      ]);
+    }
+
+    // contexts/*/modal-input, extra/modal/form (checkboxes).
+    it.each([
+      ["plain_text_input", {}, ["input"]],
+      ["plain_text_input", { multiline: true }, ["textarea"]],
+      ["email_text_input", {}, ["input"]],
+      ["url_text_input", {}, ["input"]],
+      ["number_input", { is_decimal_allowed: false }, ["input"]],
+      ["static_select", { options }, ["combobox"]],
+      ["users_select", {}, ["combobox"]],
+      ["datepicker", {}, ["input"]],
+      ["timepicker", {}, ["combobox"]],
+      ["datetimepicker", {}, ["input", "combobox"]],
+      ["checkboxes", { options }, ["input"]],
+      // Slack marks each radio, where ARIA has no such state; a radio group does.
+      ["radio_buttons", { options }, ["radiogroup"]],
+    ])("says so on its %s %j", (type, extra, marked) => {
+      expect(requiredIn({ type, ...extra })).toEqual(marked.map((name) => [name, "true"]));
+    });
+
+    // contexts/multi_static_select/modal-input
+    it("says nothing on a multi-select, as in Slack", () => {
+      expect(requiredIn({ type: "multi_static_select", options })).toEqual([]);
+    });
+
+    // extra/modal/optional-inputs; extra/input/text-inputs for the message.
+    it("is not one that may stay empty: an optional block, or any in a message", () => {
+      expect(requiredIn({ type: "plain_text_input" }, { optional: true })).toEqual([]);
+      expect(requiredIn({ type: "plain_text_input" }, { surface: "message" })).toEqual([]);
+    });
+  });
+
+  // Slack's label is the `legend` of these (contexts/{checkboxes,radio_buttons,file_input}/
+  // modal-input), and names the group around a date's field (contexts/datepicker/modal-input).
+  it.each([
+    ["checkboxes", "group", "checkbox"],
+    ["radio_buttons", "radiogroup", "radio"],
+    ["file_input", "group", "button"],
+    ["datepicker", "group", "textbox"],
+  ])("names the group around its %s by the block's label", (type, group, inside) => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({
+            label: plain("Delivery"),
+            element: { type, action_id: "a1", options: [{ text: plain("Mint"), value: "mint" }] },
+          })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(
+      within(screen.getByRole(group, { name: "Delivery" })).getAllByRole(inside)[0],
+    ).toBeTruthy();
+  });
+
+  // contexts/datetimepicker/modal-input: the block's label, then the same with "Date".
+  it("names the groups around its datetimepicker's fields by the block's label", () => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({
+            label: plain("Delivery"),
+            element: { type: "datetimepicker", action_id: "a1" },
+          })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    const both = within(screen.getByRole("group", { name: "Delivery" }));
+    expect(both.getByRole("combobox", { name: "Delivery Time" })).toBeTruthy();
+    expect(
+      within(both.getByRole("group", { name: "Delivery Date" })).getByRole("textbox"),
+    ).toBeTruthy();
+  });
+
+  // contexts/*/modal-input: Slack's `label` points at these fields. The click itself is in
+  // tools/visual/src/interaction/input.browser.ts, "input label".
+  it.each([
+    ["plain_text_input", "textbox", {}],
+    ["plain_text_input", "textbox", { multiline: true }],
+    ["email_text_input", "textbox", {}],
+    ["url_text_input", "textbox", {}],
+    ["number_input", "spinbutton", {}],
+    ["static_select", "combobox", { options: [{ text: plain("Mint"), value: "mint" }] }],
+    ["users_select", "combobox", {}],
+    ["datepicker", "textbox", {}],
+    ["timepicker", "combobox", {}],
+  ])("ties the label to its %s", (type, role, extra) => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({ label: plain("Arrival"), element: { type, action_id: "a1", ...extra } })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    const label = screen.getByText("Arrival").closest("label");
+    expect(label?.control).toBe(screen.getByRole(role));
+  });
+
+  it("has no label element where the label names a group or several fields", () => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({
+            label: plain("Arrival"),
+            element: { type: "datetimepicker", action_id: "a1" },
+          })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByText("Arrival").closest("label")).toBeNull();
+  });
+
   it("does not render '(optional)' when the block is required", () => {
     render(
       <BlockKitProvider surface="modal">
@@ -114,7 +254,7 @@ describe("<Input> block", () => {
         />
       </BlockKitProvider>,
     );
-    expect(screen.getByText("Some help text")).toBeTruthy();
+    expect(screen.getByText("Some help text.")).toBeTruthy();
   });
 
   it("synthesizes \"Press 'enter' to submit\" when dispatch_action defaults to on_enter_pressed", () => {
@@ -164,6 +304,41 @@ describe("<Input> block", () => {
     expect(hints[0]!.textContent?.replace(/\s+/g, " ").trim()).toBe(
       "Custom hint. Press 'enter' to submit",
     );
+  });
+
+  // extra/modal/typed-emoji
+  it("ends the hint with a period without the enter hint too", () => {
+    render(
+      <BlockKitProvider>
+        <Input
+          block={block({ hint: { type: "plain_text", text: "Pick one of these" } })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(document.querySelector(".sbk-input__hint")?.textContent).toBe("Pick one of these.");
+  });
+
+  // extra/modal/hint-endings
+  it.each([
+    ["Really?", "Really?"],
+    ["Done!", "Done!"],
+    ["Wait...", "Wait..."],
+    ["終わり。", "終わり。"],
+    ["Wait…", "Wait…."],
+    ["Pick one:", "Pick one:."],
+    ["(like this)", "(like this)."],
+    ["Ship it 🎉", "Ship it 🎉."],
+    ["Ship it :tada:", "Ship it :tada:."],
+  ])("shows the hint %s as %s", (text, shown) => {
+    const hint = { type: "plain_text", text, emoji: false };
+    render(
+      <BlockKitProvider>
+        <Input block={block({ hint })} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(shown);
   });
 
   it("keeps a hint that already ends in a period as it is", () => {

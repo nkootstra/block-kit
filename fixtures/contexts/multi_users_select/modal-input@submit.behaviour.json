@@ -19,6 +19,25 @@
   "observations": [
     {
       "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Label",
+        "where": "preview"
+      },
       "layers": [
         {
           "kind": "popover",
@@ -53,25 +72,6 @@
         "option-6": {
           "selected": "false"
         }
-      }
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Label",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "false",
-          "value": "",
-          "disabled": "false"
-        }
       },
       "action": null
     },
@@ -89,7 +89,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": "<member>",
+      "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {

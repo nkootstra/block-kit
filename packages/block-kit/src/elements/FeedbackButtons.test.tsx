@@ -88,9 +88,10 @@ describe("<FeedbackButtons>", () => {
         flip: path.closest("g[transform]")?.getAttribute("transform") ?? null,
       };
     };
-    const outline = { start: "M6.01 7.44", fill: "none" };
-    const filled = { start: "M4.88 7.24", fill: "currentColor" };
-    const down = "matrix(1 0 0 -1 0.5 19.5)";
+    const outline = { start: "M6.02 7.34", fill: "none" };
+    const filled = { start: "M5.15 7.66", fill: "currentColor" };
+    const down = "matrix(1 0 0 -1 0.5 19.6)";
+    const downFilled = "matrix(1 0 0 -1 0 20)";
     expect([thumb(positive), thumb(negative)]).toEqual([
       { ...outline, flip: null },
       { ...outline, flip: down },
@@ -98,7 +99,7 @@ describe("<FeedbackButtons>", () => {
     fireEvent.click(negative);
     expect([thumb(positive), thumb(negative)]).toEqual([
       { ...outline, flip: null },
-      { ...filled, flip: down },
+      { ...filled, flip: downFilled },
     ]);
     fireEvent.click(positive);
     expect([thumb(positive), thumb(negative)]).toEqual([

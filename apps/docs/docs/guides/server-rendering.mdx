@@ -57,7 +57,7 @@ none of this. Render it directly from a Server Component, as above.
 
 ## Hydration-stable timestamps
 
-`<Message>` shows a relative timestamp ("2:30 PM", "Yesterday at...") next to the sender's name. Pass
+`<Message>` shows the time ("2:30 PM") next to the sender's name. Pass
 `ts` explicitly whenever the message is rendered on the server:
 
 ```tsx
@@ -80,7 +80,11 @@ zone:
 </BlockKitProvider>
 ```
 
-The same applies to any `<!date^...>` mrkdwn token and to `formatSlackDate` calls. See
+Dates in a payload (a `<!date^...>` mrkdwn token or a rich text `date`) also depend on the zone and on
+the moment they are read: Slack leaves the year out of a date less than 182 days away, and writes
+"Yesterday". They don't cause a hydration mismatch. If the page was rendered in another zone or
+stored for a while, the date is corrected right after hydration; pass `timeZone` to avoid that short
+change. If you call `formatSlackDate` yourself, give both sides the same `timeZone` and `now`. See
 [mrkdwn](/guides/mrkdwn).
 
 ## Theme before hydration

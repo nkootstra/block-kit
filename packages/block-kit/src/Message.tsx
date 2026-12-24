@@ -11,8 +11,17 @@ import { imageUrl } from "./safeUrl";
 import type { AnyBlock } from "@slack/types";
 import { useMemo, useState } from "react";
 import { Blocks } from "./Blocks";
-import { actionTs, type MessageApi, type MessageUpdate, SurfaceScope } from "./context";
+import { ParentIdContext } from "./blocks/Block";
+import {
+  actionTs,
+  type MessageApi,
+  type MessageUpdate,
+  SurfaceBinding,
+  SurfaceState,
+  useBlockKitConfig,
+} from "./context";
 import { ordinal } from "./elements/dateFormat";
+import { emojiImage, splitShortcode } from "./emoji/Emoji";
 import { Mrkdwn } from "./Mrkdwn";
 import { Tooltip } from "./Tooltip";
 import { Link } from "./Link";
@@ -96,7 +105,7 @@ export interface MessageProps {
   app?: MessageApp;
   /** Message timestamp (Slack `ts`, seconds). Defaults to now. */
   ts?: string | number;
-  /** IANA zone for the displayed time. Defaults to the viewer's zone, like Slack. */
+  /** IANA zone for the displayed time. Defaults to the provider's, else the viewer's, like Slack. */
   timeZone?: string;
   /**
    * A Slack message object (e.g. from `conversations.history`, or as stored by
@@ -133,6 +142,8 @@ export function Message({
   const source = JSON.stringify([messageProp?.blocks, messageProp?.text, blocks, text]);
   const [replaced, setReplaced] = useState<{ source: string; update: MessageUpdate | null }>();
   const override = replaced?.source === source ? replaced.update : undefined;
+  // New content ends the update for good, also when the old content comes back later.
+  if (replaced && replaced.source !== source) setReplaced(undefined);
   const api = useMemo<MessageApi>(
     () => ({
       update: (update) => setReplaced({ source, update }),
@@ -144,7 +155,8 @@ export function Message({
   const message = inert(messageProp);
   // Props a host fills from a payload too, so they can be of any shape: a wrong one is ignored.
   const givenTs = tsText(message?.ts) ?? tsText(ts) ?? mountTs;
-  const timeZone = knownTimeZone(timeZoneProp);
+  const config = useBlockKitConfig();
+  const timeZone = knownTimeZone(timeZoneProp) ?? config.timeZone;
   const appObject = asObject<Record<string, unknown>>(appProp);
   const app: MessageApp = {
     name: asString(appObject?.name) ?? DEFAULT_APP.name,
@@ -156,97 +168,124 @@ export function Message({
 
   const resolvedBlocks = override ? override.blocks : (message?.blocks ?? blocks);
   const resolvedText = override ? override.text : (message?.text ?? text);
+  const attachments = objectsIn<SlackAttachment>(message?.attachments);
   const header = resolveHeader(message, app);
+  const { emoji } = useBlockKitConfig();
+  const iconEmoji = asString(message?.icon_emoji);
+  const icon = iconEmoji && splitShortcode(iconEmoji);
+  // As in chat.postMessage, `icon_emoji` overrides `icon_url`.
+  const avatar =
+    imageUrl(icon && emojiImage(icon.name, icon.skinTone, emoji)?.src) ?? imageUrl(header.iconUrl);
   const ephemeral = isEphemeral ?? false;
 
   if (override === null) return null;
 
   return (
-    <SurfaceScope
-      container={{
-        type: "message",
-        messageTs: resolvedTs,
-        channelId: message?.channel ?? channelId,
-        isEphemeral: ephemeral,
-        // Slack sends the message as it is now, so a replaced one carries its new content.
-        message: override
-          ? {
-              type: "message",
-              ...message,
-              ts: resolvedTs,
-              blocks: override.blocks,
-              text: override.text,
-            }
-          : (message as Record<string, unknown> | undefined),
-      }}
-      message={api}
-    >
-      <div className="sbk-root sbk-message">
-        {imageUrl(header.iconUrl) ? (
-          <img className="sbk-message__avatar" src={imageUrl(header.iconUrl)} alt="" />
-        ) : (
-          <span className="sbk-message__avatar sbk-message__avatar--placeholder" aria-hidden>
-            {header.name.charAt(0)}
-          </span>
-        )}
-        <div className="sbk-message__content">
-          <div className="sbk-message__header">
-            <span className="sbk-message__sender">{header.name}</span>
-            {header.isApp && <span className="sbk-message__badge">APP</span>}
-            <Tooltip label={fullTimestamp(time, timeZone)}>
-              <time className="sbk-message__time" dateTime={time.toISOString()}>
-                {time.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone })}
-              </time>
-            </Tooltip>
-            {message?.edited && <span className="sbk-message__edited">(edited)</span>}
-          </div>
-
-          {resolvedBlocks && resolvedBlocks.length > 0 ? (
-            <Blocks blocks={resolvedBlocks} />
+    <SurfaceState>
+      <SurfaceBinding
+        blocks={[
+          { blocks: resolvedBlocks },
+          ...attachments.map((a, i) => ({ blocks: a.blocks, parentId: attachmentId(i) })),
+        ]}
+        container={{
+          type: "message",
+          messageTs: resolvedTs,
+          channelId: message?.channel ?? channelId,
+          isEphemeral: ephemeral,
+          // Slack sends the message as it is now, so a replaced one carries its new content.
+          message: override
+            ? {
+                type: "message",
+                ...message,
+                ts: resolvedTs,
+                blocks: override.blocks,
+                text: override.text,
+              }
+            : (message as Record<string, unknown> | undefined),
+        }}
+        message={api}
+      >
+        <div className="sbk-root sbk-message">
+          {avatar ? (
+            <img className="sbk-message__avatar" src={avatar} alt="" />
           ) : (
-            resolvedText && <Mrkdwn text={resolvedText} />
+            <span className="sbk-message__avatar sbk-message__avatar--placeholder" aria-hidden>
+              {header.name.charAt(0)}
+            </span>
           )}
-
-          {objectsIn(message?.attachments).length > 0 && (
-            <div className="sbk-attachments">
-              {objectsIn<SlackAttachment>(message?.attachments).map((attachment, i) => (
-                <Attachment key={i} attachment={attachment} />
-              ))}
+          <div className="sbk-message__content">
+            <div className="sbk-message__header">
+              <span className="sbk-message__sender">{header.name}</span>
+              {header.isApp && <span className="sbk-message__badge">APP</span>}
+              <Tooltip label={fullTimestamp(time, timeZone)}>
+                <time className="sbk-message__time" dateTime={time.toISOString()}>
+                  {time.toLocaleTimeString("en-US", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    timeZone,
+                  })}
+                </time>
+              </Tooltip>
+              {message?.edited && <span className="sbk-message__edited">(edited)</span>}
             </div>
-          )}
 
-          {objectsIn(message?.reactions).length > 0 && (
-            <div className="sbk-reactions">
-              {objectsIn<SlackReaction>(message?.reactions).map((reaction, i) => (
-                <Tooltip
-                  key={asString(reaction.name) ?? i}
-                  label={`:${asString(reaction.name) ?? ""}:`}
-                >
-                  <span className="sbk-reactions__item">
-                    <span className="sbk-reactions__emoji">:{asString(reaction.name)}:</span>
-                    <span className="sbk-reactions__count">
-                      {typeof reaction.count === "number" ? reaction.count : null}
+            {resolvedBlocks && resolvedBlocks.length > 0 ? (
+              <Blocks blocks={resolvedBlocks} />
+            ) : (
+              resolvedText && <Mrkdwn text={resolvedText} />
+            )}
+
+            {attachments.length > 0 && (
+              <div className="sbk-attachments">
+                {attachments.map((attachment, i) => (
+                  <Attachment key={i} attachment={attachment} index={i} />
+                ))}
+              </div>
+            )}
+
+            {objectsIn(message?.reactions).length > 0 && (
+              <div className="sbk-reactions">
+                {objectsIn<SlackReaction>(message?.reactions).map((reaction, i) => (
+                  <Tooltip
+                    key={asString(reaction.name) ?? i}
+                    label={`:${asString(reaction.name) ?? ""}:`}
+                  >
+                    <span className="sbk-reactions__item">
+                      <ReactionEmoji shortcode={asString(reaction.name) ?? ""} />
+                      <span className="sbk-reactions__count">
+                        {typeof reaction.count === "number" ? reaction.count : null}
+                      </span>
                     </span>
-                  </span>
-                </Tooltip>
-              ))}
-            </div>
-          )}
+                  </Tooltip>
+                ))}
+              </div>
+            )}
 
-          {message && (message.reply_count ?? 0) > 0 && (
-            <button type="button" className="sbk-thread-summary">
-              <span className="sbk-thread-summary__count">
-                {Number(message.reply_count)} {message.reply_count === 1 ? "reply" : "replies"}
-              </span>
-              {message.subscribed && <span className="sbk-thread-summary__subscribed">●</span>}
-            </button>
-          )}
+            {message && (message.reply_count ?? 0) > 0 && (
+              <button type="button" className="sbk-thread-summary">
+                <span className="sbk-thread-summary__count">
+                  {Number(message.reply_count)} {message.reply_count === 1 ? "reply" : "replies"}
+                </span>
+                {message.subscribed && <span className="sbk-thread-summary__subscribed">●</span>}
+              </button>
+            )}
 
-          {ephemeral && <div className="sbk-message__ephemeral">Only visible to you</div>}
+            {ephemeral && <div className="sbk-message__ephemeral">Only visible to you</div>}
+          </div>
         </div>
-      </div>
-    </SurfaceScope>
+      </SurfaceBinding>
+    </SurfaceState>
   );
+}
+
+/** A reaction's emoji. Slack stores a toned one as `wave::skin-tone-4`. */
+function ReactionEmoji({ shortcode }: { shortcode: string }) {
+  const { emoji } = useBlockKitConfig();
+  const { name, skinTone } = splitShortcode(shortcode);
+  const image = emojiImage(name, skinTone, emoji);
+  const src = image && imageUrl(image.src);
+  if (!src) return <span className="sbk-reactions__emoji">:{shortcode}:</span>;
+  return <img className="sbk-reactions__img" src={src} alt={image.label} draggable={false} />;
 }
 
 interface ResolvedHeader {
@@ -265,11 +304,16 @@ function resolveHeader(message: SlackMessageLike | undefined, app: MessageApp): 
   return {
     name,
     iconUrl,
-    isApp: Boolean(message.username || message.bot_profile || message.icon_url),
+    isApp: Boolean(
+      message.username || message.bot_profile || message.icon_url || message.icon_emoji,
+    ),
   };
 }
 
-function Attachment({ attachment: raw }: { attachment: SlackAttachment }) {
+/** What the generated IDs of an attachment's blocks start with. */
+const attachmentId = (index: number) => `attachment-${index}`;
+
+function Attachment({ attachment: raw, index }: { attachment: SlackAttachment; index: number }) {
   // Only strings render as text or reach a `src`; anything else in their place is left out.
   const attachment = {
     ...raw,
@@ -352,7 +396,11 @@ function Attachment({ attachment: raw }: { attachment: SlackAttachment }) {
         {attachment.image_url && (
           <img className="sbk-attachment__image" src={imageUrl(attachment.image_url)} alt="" />
         )}
-        {blocks.length > 0 && <Blocks blocks={blocks as AnyBlock[]} />}
+        {blocks.length > 0 && (
+          <ParentIdContext.Provider value={attachmentId(index)}>
+            <Blocks blocks={blocks as AnyBlock[]} />
+          </ParentIdContext.Provider>
+        )}
         {attachment.footer && (
           <div className="sbk-attachment__footer">
             {attachment.footer_icon && (

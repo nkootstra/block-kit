@@ -106,10 +106,13 @@ export function HoverCard({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      // Before anything else sees it, so a modal it's in stays open.
+      e.preventDefault();
+      setOpen(false);
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
   }, [open]);
 
   function show(anchor?: Element) {
@@ -221,7 +224,7 @@ function LinkCard({ url, href }: { url: string; href: string }) {
               tabIndex={-1}
               onClick={() => copyText(url)}
             >
-              <CopyIcon width={16} height={16} />
+              <CopyIcon width={20} height={20} />
             </button>
           </Tooltip>
         </div>

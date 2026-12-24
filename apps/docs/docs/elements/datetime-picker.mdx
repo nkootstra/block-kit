@@ -38,12 +38,13 @@ The date field is the [date picker](/elements/date-picker)'s field: it opens the
 takes a typed date, and selects its date when tabbed into. The time field opens the same hourly
 list as the [time picker](/elements/time-picker), typeable for a time off the hour, and shows the
 same focus ring while it has focus (red while an input block shows an error, on both fields). As
-in Slack, tabbing into it shows no highlight over the chosen time. It opens with
-the chosen time scrolled into view but, as in Slack, nothing highlighted: the first ArrowDown starts
+in Slack, tabbing into it shows no highlight over the chosen time. It opens on
+the chosen time, scrolled into view and highlighted, as in Slack, so the first ArrowDown goes to the
+hour after it. With no time chosen, or one off the hour, nothing is highlighted and ArrowDown starts
 at the top row, "Clear selection" when that's offered. Reopened, the field holds the chosen time as
 selected text, so typing replaces it. As in Slack, screen readers call the time
 field "Date and time Time", or the input block's label followed by "Time" (for example "When to
-meet Time").
+meet Time"). The date field is "Date", in a group named the same way ("When to meet Date").
 
 In a message too narrow for both fields, such as on a phone, the time field moves under the date
 field and each takes the full width, as in Slack.
@@ -82,7 +83,7 @@ field and each takes the full width, as in Slack.
 
 :::note
 `datetimepicker` has no `placeholder` field: Slack always shows "Select a date" and "Time" in its
-two fields until a value is chosen.
+two fields until a value is chosen, both centered in their field.
 :::
 
 ## Examples

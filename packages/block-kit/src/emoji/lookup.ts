@@ -1,8 +1,5 @@
-import { LEGACY_ALIASES } from "./aliases";
-import { EMOJI_NAMES, EMOJI_SKIN_TONES } from "./data.generated";
-import { own } from "../payloadValues";
-
-const ALL_NAMES: Record<string, string> = { ...EMOJI_NAMES, ...LEGACY_ALIASES };
+import { SKIN_TONE_MODIFIERS, withSkinTone } from "./skinTone";
+import { emojiTable } from "./table";
 
 export type ResolvedEmoji = { kind: "unicode"; unified: string } | { kind: "custom"; url: string };
 
@@ -32,17 +29,16 @@ export function resolveEmoji(
     }
   }
 
-  const unified = own(ALL_NAMES, name.toLowerCase());
+  const { names, toned } = emojiTable();
+  const unified = names.get(name.toLowerCase());
   if (!unified) return null;
 
-  if (skinTone && skinTone >= 2 && skinTone <= 6) {
-    const variant = own(EMOJI_SKIN_TONES, unified)?.[skinTone - 2];
-    if (variant) return { kind: "unicode", unified: variant };
-  }
+  // A payload can ask for a tone that isn't one, such as 2.5.
+  const modifier = skinTone && SKIN_TONE_MODIFIERS[skinTone - 2];
+  if (modifier && toned.has(unified))
+    return { kind: "unicode", unified: withSkinTone(unified, modifier) };
   return { kind: "unicode", unified };
 }
-
-const SKIN_TONE_MODIFIERS = ["1f3fb", "1f3fc", "1f3fd", "1f3fe", "1f3ff"];
 
 /**
  * The `skin-tone-N` (2-6) a rich-text emoji's `unicode` carries, e.g. 4 for `1f44b-1f3fd`; Slack
@@ -54,7 +50,14 @@ export function skinToneOf(unicode: string | undefined): number | undefined {
   return at === -1 ? undefined : at + 2;
 }
 
+/**
+ * ♀, ♂ and ⚕ have no image in the Apple set. Slack draws Google's for them
+ * (extra/fidelity/text-object/bare-emoji-all).
+ */
+const NOT_IN_APPLE = new Set(["2640-fe0f", "2642-fe0f", "2695-fe0f"]);
+
 /** Apple emoji set served from jsDelivr, Slack's own image source for standard emoji. */
 export function defaultEmojiImageUrl(unified: string): string {
-  return `https://cdn.jsdelivr.net/npm/emoji-datasource-apple@16.0.0/img/apple/64/${unified}.png`;
+  const set = NOT_IN_APPLE.has(unified) ? "google" : "apple";
+  return `https://cdn.jsdelivr.net/npm/emoji-datasource-${set}@16.0.0/img/${set}/64/${unified}.png`;
 }

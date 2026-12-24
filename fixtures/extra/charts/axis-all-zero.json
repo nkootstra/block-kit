@@ -1,0 +1,35 @@
+{
+  "blocks": [
+    {
+      "type": "data_visualization",
+      "title": "Highest value 0",
+      "chart": {
+        "type": "bar",
+        "series": [
+          {
+            "name": "Count",
+            "data": [
+              {
+                "label": "A",
+                "value": 0
+              },
+              {
+                "label": "B",
+                "value": 0
+              },
+              {
+                "label": "C",
+                "value": 0
+              }
+            ]
+          }
+        ],
+        "axis_config": {
+          "categories": ["A", "B", "C"],
+          "x_label": "Group",
+          "y_label": "Count"
+        }
+      }
+    }
+  ]
+}

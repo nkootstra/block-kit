@@ -136,6 +136,15 @@ To watch every value change as it happens, for a live character count or to mirr
 into your own component, pass `onStateChange` to the provider. It's called with the full
 `state.values` object after each change, the same shape `onAction` receives as `state`.
 
+An action's `state`, like the payload Slack sends, holds only the values of the message or view it
+came from. `onStateChange` gets the values of every message and view you render under the provider in
+one object, so where two messages share it and use the same `block_id` and `action_id`, it shows the
+value that changed last.
+
+A modal opened through `views` is the exception. It calls the same `onStateChange`, but with its own
+values only, and its values aren't in the calls the rest of the page makes. If you mirror the state
+into your own component, don't take a call from the modal as the whole page's state.
+
 ```tsx
 <BlockKitProvider
   onStateChange={(state) => {

@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "hover": "option-3"
+    },
+    {
+      "wheel": 140
+    },
+    {
+      "key": "Enter"
+    }
+  ]
+}

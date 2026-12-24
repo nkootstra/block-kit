@@ -57,23 +57,19 @@ export function Video({ block }: BlockProps) {
       )}
       {title && (
         <div className="sbk-video__title">
-          {/* Slack's title sits in a `dir="auto"` span. Isolated, its last word can't be split
-              from the caret that follows: the two wrap together (extra/fidelity/video/long-content). */}
+          {/* `Text` isolates the title, as Slack does, so its last word can't be split from the caret
+              that follows: the two wrap together (extra/fidelity/video/long-content). */}
           {titleUrl ? (
             <Link href={titleUrl} target="_blank" rel="noreferrer">
-              <span dir="auto">
-                <Text text={title} />
-              </span>
+              <Text text={title} />
             </Link>
           ) : (
-            <span dir="auto">
-              <Text text={title} />
-            </span>
+            <Text text={title} />
           )}
           <span className="sbk-video__trigger" aria-hidden="true">
             {" "}
             <span className="sbk-video__expand">
-              <MediaCaret size={14} />
+              <MediaCaret size={16} />
             </span>
           </span>
         </div>

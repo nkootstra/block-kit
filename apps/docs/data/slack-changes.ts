@@ -49,6 +49,88 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-23-media-caret-16px",
+    date: "2026-12-23",
+    area: "image",
+    kind: "visual",
+    title: "The caret after an image's or a video's title grows to 16px",
+    description:
+      "The caret after an image's file size and after a video's title is 16px in the same 24px button, which makes an image's title row 1px taller.",
+    before: "A 14px caret on a 24.5px row",
+    after: "A 16px caret on a 25.5px row",
+    prs: [pr(743)],
+  },
+  {
+    id: "2026-12-23-list-border-continuation",
+    date: "2026-12-23",
+    area: "rich_text",
+    kind: "visual",
+    title: "A list with a border and one without no longer continue each other",
+    description:
+      "A `rich_text_list` without a border after one with `border: 1`, or the reverse, starts a list of its own that counts from its own `offset`, and only the one with a border stands beside the quote bar.",
+    before: "One list, numbered on, inside one quote bar",
+    after: "Two lists, each with its own numbers",
+    prs: [pr(714)],
+  },
+  {
+    id: "2026-12-23-feedback-icons-20px",
+    date: "2026-12-23",
+    area: "feedback_buttons",
+    kind: "visual",
+    title: "The icons of feedback buttons and icon buttons grow to 20px",
+    description:
+      "The thumbs of `feedback_buttons` and the trash can of an `icon_button` are 20px in the same 32px button.",
+    before: "18px icons",
+    after: "20px icons",
+    prs: [pr(745)],
+  },
+  {
+    id: "2026-12-23-plan-first-task",
+    date: "2026-12-23",
+    area: "plan",
+    kind: "visual",
+    title: "An expanded plan starts its first task 2px higher",
+    description:
+      "The first task of an expanded plan starts 4px below the title's row instead of 6px, which makes the plan 2px shorter, and each task's caret sits on the first line of its title: half a pixel higher, and no longer in the middle of a title that wraps.",
+    before: "6px above the first task's text",
+    after: "4px above the first task's text",
+    prs: [pr(712)],
+  },
+  {
+    id: "2026-12-23-data-table-icons-20px",
+    date: "2026-12-23",
+    area: "data_table",
+    kind: "visual",
+    title: "A data table's button icons grow to 20px",
+    description:
+      "The icons of a `data_table`'s Search, expand and More actions buttons, of a cell's expand button and of the previous page's button are 20px in the same buttons, while the next page's caret stays at 18px.",
+    before: "16px icons in the toolbar, 18px in a cell and on the previous page's button",
+    after: "20px icons",
+    prs: [pr(746)],
+  },
+  {
+    id: "2026-12-23-attachment-mention-underline",
+    date: "2026-12-23",
+    area: "rich_text",
+    kind: "visual",
+    title: "The link of an attachment mention is underlined",
+    description:
+      "The link of an `attachment_mention` is underlined like any other link, no longer only while it's hovered.",
+    prs: [pr(713)],
+  },
+  {
+    id: "2026-12-23-copy-icon-20px",
+    date: "2026-12-23",
+    area: "rich_text",
+    kind: "visual",
+    title: "The icons of a code block's copy button and the link card grow to 20px",
+    description:
+      "The copy button of a `rich_text_preformatted` and the copy and new tab buttons of the card over a hovered link hold 20px icons in the same 28px button.",
+    before: "16px icons",
+    after: "20px icons",
+    prs: [pr(748)],
+  },
+  {
     id: "2026-12-19-media-caret-icon-button",
     date: "2026-12-19",
     area: "image",
@@ -148,8 +230,8 @@ export const slackChanges: SlackChange[] = [
       "A multi-select's list opened by a click or by tabbing into it highlights no row and shows no Enter key, so Enter picks nothing until an arrow key highlights a row.",
     before: "First row greyed, with an Enter key",
     after: "No row highlighted until the first arrow key",
-    note: "This undoes the 2 December 2026 change: Block Kit Builder greyed the first row then and highlighted none on 13 and 14 December 2026. A section accessory's selection dialog is unchanged.",
-    prs: [pr(527)],
+    note: "Slack never undid the 2 December 2026 change for a person's click: our recordings of 13 and 14 December 2026 released the mouse button at once. Recorded again on 24 December 2026 with a click as long as a person's, a clicked list starts on its first row, grayed with an Enter key. Tabbing into the field still highlights no row.",
+    prs: [pr(527), pr(804)],
   },
   {
     id: "2026-12-13-confirm-line-height",

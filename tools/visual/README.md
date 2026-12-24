@@ -23,6 +23,23 @@ bun run --cwd apps/playground dev
 bun run compare
 ```
 
+CI compares against a built playground, which draws the same and loads much faster: a page of the
+dev server loads every module by itself, hundreds of requests per fixture. To do the same, build and
+serve it instead of starting the dev server, and build again after every change:
+
+```bash
+cd apps/playground
+bunx vite build --minify false
+bunx vite preview --port 5180 --strictPort
+```
+
+Stop it before you check references for drift or capture them (`drift --pixels`, `bun run capture`).
+Those need this checkout's dev server and refuse a built playground, which can't show that it's this
+checkout's current code.
+
+Leave out `--minify false` and a few state styles read differently, because minifying rewrites CSS
+values.
+
 - `bun run compare -- catalog/container` compares only fixtures under a prefix.
 - `--scale=2` renders both sides at twice the pixel density, for sharp images such as the landing
   page's comparison (`apps/site/src/assets/proof`, one set from `message/approval` and one from
@@ -31,6 +48,18 @@ bun run compare
 - `bun run compare:check` fails when a fixture regresses past its baseline (0.1 pp tolerance).
 - `--shard=2/4` compares one slice of the fixtures: every fourth one, starting from the second.
   CI checks a pull request in eight slices at once; a slice can't update the baseline.
+- `--workers=4` compares four references at a time, each in a browser of its own, with the same
+  result as one at a time. CI does this. A browser that crashes, or takes longer than two minutes
+  over a reference (`--timeout=<seconds>`), fails that reference with an error in the report. The
+  rest is still compared, and the run ends with exit code 1, also without `--check`.
+- Fonts, and images on another site such as Slack's app icon and emoji, are fetched once per run. One
+  that the network drops or cuts short is asked for up to three times, and the log shows each try. If
+  it still doesn't load, on either side, the reference fails with an error that names the side, the
+  file and what's wrong with it, because a comparison without it says nothing.
+- When Slack changes an image under the same URL, there is nothing to update: the check reads whether
+  a PNG is whole, not which picture it shows, and both sides get the same file. When Slack starts to
+  serve another kind of image, the error says so: add that kind to `imageProblem` in
+  `src/remoteImages.ts`. When Slack removes one (HTTP 404), recapture the references that show it.
 - `--update-baseline` records the current mismatch in `fixtures/visual-baseline.<platform>.json`
   and the flagged text runs in `fixtures/text-baseline.<platform>.json` ([Text runs](#text-runs));
   `--update-baseline=lower` only adds new fixtures and lowers improved ones.
@@ -39,6 +68,8 @@ bun run compare
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
   result for every reference, so a missing slice can't drop fixtures from the baselines.
   `--platform=linux` picks the baselines to write when the slices ran on another platform.
+  `--compared=<commit>` is for a main that moved while the slices ran: when references changed since
+  that commit, it writes nothing and exits with 3, and CI leaves the recording to the newer run.
 - `--references=<dir>` compares the references in another directory laid out like `fixtures/`
   (only those; payloads and probes still come from `fixtures/`), and `--out=<dir>` writes the
   images, `report.json` and `index.html` there instead of `test-results/visual/`, filtered or not.
@@ -73,6 +104,42 @@ grammar arrive. Both sides draw the same 15px scrollbar, except where Slack's ta
 references, which were captured with overlay scrollbars: a chart's, a table's and a code block's
 scroller get none on either side.
 
+Chromium redraws only the part of a page that changed, and a chart's curves and slanted
+lines come out slightly different where such a redraw cuts through them. The same commit could then
+measure a pixel or more apart from one run to the next. `launch.ts` turns that off
+(`--disable-partial-raster`), so both sides are always drawn whole.
+
+`snapshot.js` freezes a wrapping flex row 1/64px per item wider than Slack laid it out, so its last
+item can't drop to a second line on replay. That moves the items of a centered or right-aligned row,
+such as a chart's legend, by a fraction of a pixel. `compare.ts` takes the extra width back from
+those rows (`src/rowAllowance.ts`), and only where the row is wider than its parent by exactly that
+much and its items stay on their lines, so a legend that really is out of place still shows.
+
+The references were captured on a screen with two device pixels to a CSS pixel, where Chromium lays
+out in 1/128px. A width that ends on half a 1/64px can't be laid out on the comparison's screen, so
+it is frozen rounded up. Where two of them fill a row, the row comes out 1/64px too long and the
+button after a section's text starts that much late. `compare.ts` takes it back from the box that
+fills the row (`src/exactStarts.ts`), and only where the reference itself shows the rounding: the
+exact width, twice the `transform-origin` or the newer captures' `data-sbk-width`, ends on a half,
+and the row is too long by exactly those halves. A table's columns and a row of columns that shrank
+stay as they were frozen (`extra/fidelity/table/long-content`, `catalog/reference/fallback-canary`),
+as nothing in the reference tells which way each one was rounded.
+
+Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
+it. The references record the width Apple's has on the screen they were captured on: exactly the
+font size, from 12px up. Linux's Noto Color Emoji is 136/109 of it, so an emoji there was cut off in
+Slack's frozen boxes. On Linux `compare.ts` gives both sides a font rule that scales that font back
+to the font size (`src/emojiWidth.ts`). It reads the two numbers from the font file at the start and
+stops when it can't. The rule also gives the font the ascent and descent of Apple's, constants in
+that file, because they set how high a line is where the line height is `normal`: the label of a
+button with an emoji is 17px high in the references and was 16px on Linux. Only the system emoji's
+size changes: another character, font size or place of ours is still reported. Characters that are
+text unless U+FE0F follows (⚠️, ❤️) keep the width Linux gives them, also when joined with another
+emoji or a skin tone (👩‍⚕️, ☝🏽), as do emoji in code. A local run on a Mac gets no rule and draws as
+before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the
+references have it, so `extra/fidelity/data-table/typed-emoji` and
+`extra/fidelity/text-object/emoji-false` differ there.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
@@ -80,23 +147,67 @@ CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual
 ### Hinting on
 
 `launch.ts` turns Chromium's font hinting off (`--font-render-hinting=none`), so Linux lays text out
-with the fractional advances the references were captured with on macOS. Linux users' Chromium hints
-fonts, though, and a font file that loses its hinting draws differently for them while the
-comparison can't tell: the unhinted Lato files #591 replaced measured the same as Slack's there, but
-2.61% mean mismatch with hinting on, against 0.73% for Slack's files, on a quarter of the fixtures.
+with the fractional advances the references were captured with on macOS. A font file that loses its
+hinting measures the same there as one that has it, though, so the comparison can't tell. With
+hinting on it can. When #591 replaced the unhinted Lato files, they measured 2.61% mean mismatch on
+a quarter of the fixtures, against 0.73% for Slack's. #770 then let a reference's boxes follow their
+hinted text, which took Slack's files from 0.305% to 0.032% (December 2026, run 51569513041). The
+current figures per fixture are in `fixtures/visual-baseline.linux-hinted.json`.
+
+Hinting on means full hinting, what headless Chromium does when it isn't told otherwise: each letter
+is as wide as its hinted outline, a whole number of pixels. That isn't what most people on Linux see.
+Desktops usually ask for slight hinting, and with that, as on a high-density screen, Chromium gives
+text the widths it has on macOS. So this comparison is a check on the hinting in the font files, and
+the most Linux can do to a layout, not a picture of a typical Linux screen.
 
 `--hinting` compares with hinting on and reads and writes its own baselines,
-`fixtures/visual-baseline.<platform>-hinted.json` and `text-baseline.<platform>-hinted.json`. Even
-with matching fonts it scores about 0.7%, from the references' macOS widths, so it measures changes,
-not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
-quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
-(`src/sample.ts`), so adding or removing references never moves the others in or out of the sample,
-and `--shard=1/2` and `2/2` split it into two jobs of about 7 minutes, next to the required slices.
-The job `compare, hinting on` isn't required and never fails the workflow, on a regression or
-otherwise: its step summary lists the fixtures that moved beyond the tolerance against the base
-branch's hinted baseline (`changes.ts`). On main, `record` rewrites that baseline from the two
-slices (`merge-baseline.ts --hinting --sample=1/4`), increases included; when a slice is missing it
-leaves it as it was and still commits the main baseline.
+`fixtures/visual-baseline.<platform>-hinted.json` and `text-baseline.<platform>-hinted.json`. The
+references' boxes have the widths macOS gave them, and hinted text is a few pixels wider or
+narrower, so a label that filled its box could wrap. Each reference is therefore also laid out
+without hinting, and text that takes one line there is kept on one line (`src/hintedLines.ts`). A
+chart's rotated axis title turns around the middle of its box, so one that exactly fills its box
+there gets the width of its hinted text and turns around the middle of that, as ours does; one Slack
+sized or turned differently keeps its box.
+
+Other boxes that are only as wide as their text follow it too (`src/hintedSizes.ts`): the app's name
+and the APP badge, buttons, table columns, the Enter key in a list's highlighted row. Which ones is
+read from the reference alone. Without hinting, a box is let go of its frozen width, and it follows
+its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
+it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
+ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
+popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
+a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
+short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
+where macOS's label put Slack's.
+
+What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
+columns follow their text. Every container recorded at its end, a code block or a chart as well as a
+table, is scrolled to its end again, wherever that is now (`restoreScroll` in `src/scrollers.ts`);
+any other offset is replayed as recorded.
+
+A long text can take a line more or fewer than without hinting. The boxes around such a text get
+their height back from what they hold, so a field under a label that takes an eighth line moves down
+as ours does (`src/hintedHeights.ts`). The same proof applies: only a box whose frozen height can go
+without anything moving when there is no hinting. Everywhere else, and in popovers and dialogs,
+heights stay as recorded.
+
+A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
+the rule that placed it without hinting: its middle over its control's, or its right edge on its
+control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
+keeps its width and place. Captures from December 2026 on record where the window's edges were (the
+meta's `room`), so a tooltip that stands at one stays frozen even if it was hardly pushed.
+
+Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
+ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
+request that runs the comparison, except label changes, on a quarter of the fixtures: `--sample=1/4`
+keeps a reference when a hash of its name says so (`src/sample.ts`), so adding or removing
+references never moves the others in or out of the sample, and `--shard=1/2` and `2/2` split it into
+two jobs of about 2 minutes, next to the required slices. The job `compare, hinting on` isn't
+required and never fails the workflow, on a regression or otherwise: its step summary lists the
+fixtures that moved beyond the tolerance against the base branch's hinted baseline (`changes.ts`).
+On main, `record` rewrites that baseline from the two slices
+(`merge-baseline.ts --hinting --sample=1/4`), increases included; when a slice is missing it leaves
+it as it was and still commits the main baseline.
 
 ```bash
 bun run compare -- --hinting --sample=1/4
@@ -158,6 +269,11 @@ and a run only one side has is keyed `missing` or `extra`.
 - `--text-baseline=<file>` checks against another file, as `--baseline` does for pixels.
 
 ### Motion
+
+`capture.js` holds what loops, such as a running task's sparkle or a button's spinner, a quarter
+through its cycle while it takes a snapshot, so two captures of the same thing are equal. There a
+pulse is halfway between its two colors, where the package's own rests when its animations are off,
+as they are in the comparison.
 
 A frozen render shouldn't move, so `snapshot.js` keeps transitions, animations, `cursor` and
 `pointer-events` out of the inlined styles. It records them in the reference's meta instead, under
@@ -327,7 +443,10 @@ the input in its meta (`input`), its controls' `data-ref`s (`targets`) and, as e
 its motion. The meta also records which control had focus and whether it matched `:focus-visible`
 (`focus`). Chromium draws no `auto` outline on a control a click focused, but the frozen copy, which
 carries the control's `:focus` style inline without the focus, would draw one, so `compare.ts` takes
-it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`).
+it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`). Nor does it draw an
+"…" in a text field that has focus, while the frozen field, which has none, would end in one:
+`compare.ts` cuts off the text of the field the meta names instead (`focusedField.ts`; Slack's open
+select, `extra/fidelity/static-select/long-content@open`). A field without that record keeps its "…".
 
 ### Wide content
 
@@ -378,7 +497,10 @@ to the preview):
   fills in the time of day when a date is picked, so a reference with one gets the capture time (the
   meta's `capturedAt`) instead. Slack reads its clock at the pick, a few seconds before the
   snapshot, so when the time field shows the minute before the capture's, ours reads the last moment
-  of that minute (`clock.ts`). Ours shows it in Europe/Amsterdam, where the references were
+  of that minute (`clock.ts`). A payload with a date, a rich text `date` or mrkdwn's `<!date^…>`,
+  gets the capture time too: Slack leaves the year out of a day within 182 days and can write
+  "Yesterday" or "9 months ago". So its reference keeps comparing with the text it was captured with,
+  whatever day the comparison runs ([dates](#dates-in-a-payload)). Ours shows it in Europe/Amsterdam, where the references were
   captured. `normalize.ts` pins every unresolved mention's placeholder bar to 120px and keeps the
   width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
   against those widths is moved as far as pinning moved the mention, onto another line if need be
@@ -401,7 +523,10 @@ bun run capture message/approval
 
 `bun run capture <prefix...>` (or `--all`) captures every reference under the prefixes (each
 state, theme and width `references.lock.json` has), every fixture under them without a reference
-yet, and every probe, in Block Kit Builder, without a person at the keyboard:
+yet, and every probe, in Block Kit Builder, without a person at the keyboard. A new fixture's other
+states, themes and widths have no name in the lock yet, so give each one whole
+(`message/approval@open+dark`). A name no reference can have (`@dark+mobile`, `@hover-buton-1`) is
+refused before anything is captured:
 
 - It opens Playwright's Chromium on a persistent profile in `tools/visual/.auth/chromium` (ignored
   by git). The first run waits, 15 minutes by default (`--sign-in-timeout=<minutes>`), for the owner
@@ -419,8 +544,10 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   focus, so a covered or background window keeps rendering frames and reports focus: the window
   doesn't need to stay in front.
 - It follows every `window.sbkCaptureWaiting` instruction (`hover`, `move-away`, `click`, `key`,
-  `type`, and raising the window) with Playwright's trusted pointer and keyboard. A hover first
-  moves the pointer off the preview, so the page sees it arrive. A fixture-specific interaction
+  `type`, and raising the window) with Playwright's trusted pointer and keyboard. A click
+  holds the button for 100ms, as a person does: released at once, a select with option groups opens
+  with its first row highlighted or not by chance. A hover first moves the pointer off the preview,
+  so the page sees it arrive. A fixture-specific interaction
   listed in `src/interactions.ts` (`<fixture>@<interaction>` with a probe's steps, controls named
   by address) is performed the same way, in every theme and width. A step names a member or channel
   by the placeholder import.ts redacts it to (`User One`, `channel-one`), which `capture.js` finds
@@ -432,9 +559,13 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
   running the probe again in it, only taking its snapshots.
 - When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
-  state kept from an earlier payload, a keyboard focus an earlier item marked), the runner reloads
-  the Builder and resumes; after a slipped focus or held state it retries in place. One item may
-  stop `--retries=<n>` times (3). Anything else stops the run.
+  state kept from an earlier payload, a preview that never took the new one, a keyboard focus an
+  earlier item marked), the runner reloads the Builder and resumes; after a slipped focus or held state it retries in place. One item may
+  stop `--retries=<n>` times (3). Anything else stops the run, except a payload the Builder doesn't
+  draw or Slack's server doesn't check (below).
+- A snapshot that misses a weight of Slack's text font (400, 700 or 900) isn't saved; the runner reloads the Builder and
+  takes it again. `snapshot.js` reads the font files from the list of files the page loaded, which
+  Slack's telemetry clears on some loads, so the runner keeps a list of its own (`sbkResources`).
 - What was captured survives a stop, a crash or Ctrl-C in the page's IndexedDB. Running the same
   command again resumes where it stopped, and captures again any item whose fixture payload changed
   in between. A run of other prefixes, or `--fresh`, starts over. The item list of the unfinished
@@ -460,9 +591,10 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
   moves a comparison more than 0.1 point or gains a text-run finding;
   what differs only in generated ids or markup is counted as drifted in markup only. It needs this
-  checkout's playground (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for
-  it before it captures anything and stops if nothing answers there or the server is another
-  checkout's (it asks Vite for this checkout's `apps/playground/index.html` under `/@fs/`). It renders each drifted reference twice, both sides at
+  checkout's dev server (`bun run --cwd apps/playground dev`, or `--base=<url>`): a run checks for it
+  before it captures anything and stops if nothing answers there, the server is another checkout's
+  (the dev server says which one it serves, at `/__checkout`) or it's a built playground, which may
+  be of older code. It renders each drifted reference twice, both sides at
   once: on a 200-reference sample (188 drifted) it added about 15 minutes on a busy machine.
   `--markup-only` skips it and reports every markup difference, as before.
 - Read the drift report, then run the same command again with `--import`: it takes the kept
@@ -498,9 +630,24 @@ yet, and every probe, in Block Kit Builder, without a person at the keyboard:
   capture. At the end it prints, and writes to `test-results/capture/gave-up-<session>.txt`, the
   give-ups grouped by cause with a count each: needs a person at the Builder, needs a workspace
   file (below), missing arrow or scroller, timeout, previous payload (the Builder kept an earlier
-  payload), preview never settled, stalled, and other, so the counts add up. The session keeps them (`capture-gave-up.json` next to
+  payload), payload not drawn and server failure (next two points), preview never settled, stalled, and other, so the
+  counts add up. The session keeps them (`capture-gave-up.json` next to
   the profile) until an import, and a later run drops one once its item is captured. Everything
   else is checked as usual, and the run exits 1 when it gave up on anything.
+- A payload the Builder doesn't draw is never captured. The Builder checks each payload with
+  Slack's server and keeps the previous preview when it is refused, so `capture.js` stops on the
+  item with the Builder's own message ("the Builder rejected the payload: Invalid trigger url.
+  (line 7)"). A payload with blocks that leaves the preview empty stops with "the Builder drew none
+  of the payload's blocks"; one without blocks is meant to be empty and is captured. The runner
+  gives up on such an item at once and goes on with the next, also without `--unattended`, since a
+  rerun of the same payload ends the same way.
+- When Slack's server itself fails on that check (an error such as `ratelimited`, an error page, a
+  dropped request, a timeout), the Builder can keep the previous preview without a message. The
+  item stops with "Slack's server didn't check the payload" and the reason, and the runner reloads
+  the Builder and tries it again, `--retries` times, before it gives up on the item and goes on. When
+  that happens to three fixtures in a row, with no capture or other stop in between, the run stops: wait,
+  then run the same command again. With `--unattended` it goes on, trying each item once until one
+  is captured.
 - `tools/visual/capture.local.json` (ignored by git) maps placeholders in the payloads to what the
   Builder should see, and is passed as `substitute` (below). A fixture with a `slack_file` carries
   the placeholder file URL (`https://files.slack.com/files-pri/T0000001-F0000001/file`), which the
@@ -558,11 +705,14 @@ runner automates, and it still works where the runner can't go.
    options don't have it. It keeps some blocks' own state by block id too: a plan or task card
    expanded, a container collapsed, a data table sorted or paged, a carousel or chart scrolled, an
    image or video block hidden (`plan@mobile` was once captured expanded after `plan@expanded`). So
-   `capture.js` first loads a neutral payload of the item's surface (one divider), which unmounts
+   `capture.js` first loads a neutral payload of the item's surface (dividers only, and not a
+   payload any fixture has), which unmounts
    every element and block, before any payload with interactive elements or one of those blocks
    (an image element, a section's accessory or a context's, has no state and doesn't count), and
-   after loading checks what the preview shows against what the payload sets: multi-select chips,
-   text input values, checked boxes and radios. A difference is retried once through the neutral
+   before a run's first payload when the page already holds it, and
+   after loading waits for the item to replace the divider (the Builder updates its URL before its
+   preview, and has kept the divider for seconds) and checks what the preview shows against what
+   the payload sets: multi-select chips, text input values, checked boxes and radios. A difference is retried once through the neutral
    payload; then the run stops: reload the Builder and resume. A rest capture also starts from no
    hover: when the pointer rests on the preview (left there by the item before), it asks for the
    pointer to move away first, so the Builder's block chrome and a control's hover don't get in.
@@ -732,8 +882,10 @@ at the real name's width, so redaction also releases the width, `flex-basis`, `m
 `min-width` on a placeholder's own element and on a wrapper holding only it; the placeholder lays
 out at its own width, and whatever follows it (a presence dot) moves with it. In a select the
 measured sizes of every box around the name are released up to the box sized to fit it: a member's
-primary content, a channel's entity text, or the field's value showing a picked member or channel,
-which clips what overflows it.
+primary content, a channel's entity text, the field's value showing a picked member or channel,
+which clips what overflows it, or a multi-select's token, whose remove cross follows the name.
+`compare.ts` releases them on every reference it reads too, so a reference redacted before a box was
+added here is drawn right without a recapture.
 
 The Builder lists members and channels by the workspace's recent activity, so the order of an
 open list, and which of its channels are private, differ between capture sessions. Redaction
@@ -782,7 +934,9 @@ lays out like the live page:
 - **Widths are all frozen,** rounded up to the next 1/64px layout unit. A width serializes to six
   significant digits ("100.062px" for 100.0625), and a label sized to its text would wrap a hair
   short. Leaving content-sized widths to the replay is worse: it changes what the boxes beside them
-  shrink and grow to, so a checkbox label's text lost 4px and wrapped.
+  shrink and grow to, so a checkbox label's text lost 4px and wrapped. A width that ends on half a
+  layout unit, on a screen with two device pixels to a CSS pixel, is also kept exact in
+  `data-sbk-width`. References from before December 2026 don't have it and need no recapture.
 - **A flex item in a row is pinned** to its frozen width (`flex: 0 0 <width>`), so the rounded-up
   row can't squeeze a tight item and an item with its own `flex-basis` doesn't ignore its width.
 - **A wrapping flex row gets one more layout unit per item.** Chrome sizes such a row from its items'
@@ -804,6 +958,14 @@ lays out like the live page:
 - **Tag defaults are read at the element's font size.** A style equal to its tag's default is left
   out, but many defaults are em-based: an `<hr>`'s 8px margin matched the default at the probe's
   16px and replayed as 7.5px at Slack's 15px.
+- **Values the browser would change are written down.** Some defaults depend on what is around the
+  tag: a list in a list has no margin and another marker, and a table cell sits in the middle of its
+  row. The finished copy is built once more in an iframe, and an inherited value, a margin or a
+  `vertical-align` that computes differently there is written down.
+- **A `<b>` or `<strong>` without a weight is 700.** The browser's own rule is `bolder`, so Slack's
+  700 inside a 700 title replayed as 900. A snapshot only leaves the weight out at 700, so
+  `loadReference.ts` adds that rule to every reference it loads, from `REPLAY_RULES` in
+  `snapshot.js`, which checks its copy against the same rule. A weight that is written down wins.
 - **The root writes down what it inherits** (Slack's font), since it replays in a bare page.
 - **A field's placeholder keeps its color** in a `::placeholder` rule, which an inline style can't
   set. A reference captured without it draws every placeholder in Chrome's gray,
@@ -978,6 +1140,14 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
    points it at another playground. The capture runner's own drift check is this one: `bun run
    capture` runs it after every capture, and its `--import` takes only what it keeps as drifted.
 
+   <a id="dates-in-a-payload"></a>A payload with a date can have another text in every capture, so
+   its markup drifts by itself. `--pixels` draws ours at the time of each side's own capture, and
+   the two dates then differ from ours no more than before: such a reference is listed as drifted
+   in markup only, and never imported for its date alone. Anything else Slack changed in it still
+   moves a comparison, and so does a date Slack writes in a new way. A fixture needs no mark for
+   this: `readsClock` in `clock.ts` finds the dates in its payload. Without `--pixels`, and with the
+   runner's `--markup-only`, it does count as drifted.
+
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the
    comparison, and open a pull request.
@@ -991,7 +1161,15 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
 
 `src/render/` renders fixtures with a build of the library and compares two builds, so a pull
 request shows how it changes what users see. Unlike `compare`, it needs no playground: it bundles
-the library's source into a blank Chromium page.
+the library's source into a page it serves to its own Chromium. That page loads anew for every
+render, so nothing a fixture leaves behind (focus, an open menu, a timer, the theme, something in
+the browser's storage) reaches the next one, and in the same browser tab, where Chromium keeps the
+10 MB script compiled. If that page ever gets its script or stylesheet damaged, the run fails rather
+than report changes that aren't there.
+
+A fixture that crashes its page, or keeps it busy for a minute, is listed as failed and the next one
+gets a new page. That includes a page that breaks right after its screenshot; the fixture is then
+compared as well.
 
 ```bash
 git worktree add --detach ../block-kit-main origin/main
@@ -999,10 +1177,15 @@ git worktree add --detach ../block-kit-main origin/main
 bun run --cwd tools/visual render:diff --base=../block-kit-main/packages/block-kit [prefix...]
 ```
 
-Every fixture renders in light and dark with both builds. Only the renders that differ are written
-to `test-results/render-diff/` as `<fixture>.<theme>.{before,after,diff}.png`, listed in
-`manifest.json`. The diff aligns rows first, the way a text diff aligns lines, so content that only
-moved doesn't count as changed.
+Every fixture renders in light and dark with both builds, four at a time. When both bundle to the
+same page, as on a pull request that leaves the library and its dependencies alone, one build
+renders and nothing counts as changed; that still finds the fixtures that fail. Only the renders
+that differ are written to `test-results/render-diff/` as
+`<fixture>.<theme>.{before,after,diff}.png`, listed in `manifest.json`. The diff aligns rows first,
+the way a text diff aligns lines, so content that only moved doesn't count as changed.
+
+The fixtures, React and the fonts come from the checkout that runs the tool, for both builds, so a
+pull request that only changes a font file shows no changes here.
 
 Renders are deterministic: the message time, time zone and locale are pinned, the fonts are
 embedded, and a fixture's images are replaced by striped placeholders of the same size. The real
@@ -1011,20 +1194,30 @@ the library draws them from a fixed, version-pinned set, so a payload can't choo
 
 `bun run --cwd tools/visual test:browser` runs the tests that need a browser, including the
 interaction tests below (`bunx playwright install chromium firefox webkit`); `bun run test` runs the
-rest. In CI they run in the `Browser tests` jobs, one per engine, next to the `render-diff` job
-rather than before it; none of them is a required check.
+rest. It runs the test files in four processes at once (`bun test --parallel=4`, a process per
+core of a CI runner), each taking the next file when it's done with one. Every file gets fresh
+globals, modules and environment variables, so it can't count on another's leftovers, nor on a fixed
+port. Any `*.browser.ts` file in `src` or a folder in it is picked up; `browserTests.test.ts` fails
+when one sits deeper than that. In CI they run in the `Browser tests` jobs, one per engine, next to
+the `render-diff` job rather than before it; none of them is a required check.
 
 ## Interaction styles
 
 jsdom doesn't load the stylesheet, so the package's unit tests can't see how a control looks while
-it's hovered, pressed, focused or animating. `src/interaction/interaction.browser.ts` checks that in
-Chromium, Firefox and WebKit: `src/interaction/harness.ts` bundles the library's source like the
+it's hovered, pressed, focused or animating. The tests in `src/interaction/*.browser.ts`, a file per
+component, check that in Chromium, Firefox and WebKit: `src/interaction/harness.ts` bundles the library's source like the
 render diff does, draws a payload in a blank page, and drives it with a real pointer and keyboard.
 Each case asserts a computed style or a painted pixel against Slack's value, such as the gray of a
 pressed select, the red focus ring of an invalid input or the 80ms curve of a button. It also
 covers rendering no reference can show, such as a non-square card icon, which Slack's sample payloads
 don't have.
 
+- A new file wraps its tests in `inEachEngine` (`src/interaction/helpers.ts`), which gives each engine
+  a browser and closes its pages after every test. A new top-level group is also listed in
+  `src/fidelity/interactionTests.ts`; a check fails until it is.
+- `browserTests.test.ts` fails when two files hold a test with the same full name, or when
+  `interaction.browser.ts` is back, the one file these tests were split from: a merge can restore it,
+  and then every test runs twice. Move what the merge added to the component's file and delete it.
 - The chart menu test checks the arrow and line in Download chart data. The redrawn icon drawings
   tests check each of our drawings in `icons/index.tsx` where a component shows it: its size, its
   shapes in the 20-unit box, its edges and stroke widths, and that it paints in the text color.
@@ -1037,8 +1230,8 @@ don't have.
   than 2px to whole CSS pixels at any scale, so only WebKit on a 2x screen (Safari on a Retina
   display) paints a checkbox's 1.5px border; the declared width is checked in every engine.
 
-`SBK_ENGINES=firefox,webkit` runs only those engines (`bun run test:interaction` runs this file
-alone). CI runs each engine in its own `Browser tests (<engine>)` job, in the Playwright image that
+`SBK_ENGINES=firefox,webkit` runs only those engines (`bun run test:interaction` runs these
+files alone, or `bun test ./src/interaction/table.browser.ts` one of them). CI runs each engine in its own `Browser tests (<engine>)` job, in the Playwright image that
 has all three browsers: Chromium runs every browser test, Firefox and WebKit only these.
 
 ## Behaviour probes
@@ -1054,7 +1247,8 @@ next to its fixture, written like a fixture payload (`src/probes.ts`):
 A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "key": "Shift+Tab" }` (Playwright's
 key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
 (pixels or `"end"`, `left` and/or `top`, scripted on both sides since a scroll needs no trusted
-input) or `{ "snapshot": "<label>" }`; a target is a control address or
+input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests) or
+`{ "snapshot": "<label>" }`; a target is a control address or
 `{ "role": "option", "name": "Bravo" }` for something in an open layer. `"snapshot": true` also
 captures a reference after the last step, named after the probe, and a `snapshot` step captures
 one at that point, named `<fixture>@<label>` with the item's theme and width; a hover right before
@@ -1110,8 +1304,15 @@ last Actions Preview payload the probe produced to `<fixture>@<probe>.actions.js
 With the playground running, `bun tools/visual/src/probes.ts [prefix...] [--check]` replays every
 recording on our rendering with Playwright's real pointer and keyboard, observes it with the same
 `observe.js`, and lists each difference
-(`after step 2 (key ArrowDown): activeOption: Slack "Bravo", ours "Alpha"`). `--check` fails when
-any recording differs.
+(`after step 2 (key ArrowDown): activeOption: Slack "Bravo", ours "Alpha"`).
+
+CI's `Recorded behavior` job runs it with `--check` over all recordings. That leaves out the
+differences explained in `src/knownBehavior.ts`, each with its reason, and fails on:
+
+- any other difference: ours no longer does what Slack did, or never did. Fix ours, or explain the
+  difference with an entry that names its recordings.
+- an entry that nothing needs any more: remove it. One marked `until` a pull request is only
+  reported; remove it once that has merged, so the difference can't come back unnoticed.
 
 ## Action payloads
 

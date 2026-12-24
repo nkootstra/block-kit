@@ -83,7 +83,7 @@ Every interaction takes a target:
 A target that matches nothing, or more than one element, throws and lists what's on the surface.
 When the same `action_id` sits in several branches of a `condition` block, the branch that renders
 is the one used. An element past the fifth in an `actions` block is reached through its "+ N more"
-button, as a user would, and buttons on a `carousel`'s cards are reached like any other, including those on a card the carousel isn't showing (its cards are `inert`, which a real click can't get past, but the helpers don't use real clicks). To test what a person does, press `Next slide` first.
+button, as a user would, and buttons on a `carousel`'s cards are reached like any other, including those on a card the carousel isn't showing (its cards are `inert`, which a real click can't get past, but the helpers don't use real clicks). To test what a person does, press `Next slide` first. For a button in a `data_table`, the helpers turn to the page its row is on.
 
 ## Interact
 
@@ -99,13 +99,14 @@ Every interaction resolves once the handlers it started have settled, with the p
 | `pickTime(target, "HH:mm")`        | `timepicker`, and the time in a `datetimepicker`                                                                                                    |
 | `submit()`                         | the modal's Submit button                                                                                                                           |
 | `close()`                          | the modal's close (X) button, which closes every modal in a stack                                                                                   |
-| `back()`                           | the close button in the modal's footer (its `close` text), which goes back to the modal below                                                       |
+| `back()`                           | the close button in the modal's footer (its `close` text, or "Close"), which goes back to the modal below                                           |
 
 A few things behave the way they do in Slack:
 
 - `select` picks options by `value` or by their text. A users, conversations or channels select
-  takes an ID; with `resolvers.directory` it picks the row, without it the ID is typed and taken
-  with Enter. A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
+  takes an ID; with `resolvers.directory` it picks the row, and an ID the directory doesn't list, or
+  any without a directory, is typed and taken with Enter. A name the directory doesn't list throws.
+  A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
 - A multi-select that's a section accessory opens Slack's selection dialog: `select` picks every
   value in it and presses Confirm, so one action is sent.
 - An element with a `confirm` dialog gets it accepted. Pass `{ confirm: false }` to press its deny

@@ -1,10 +1,11 @@
 import type { Option, RadioButtons as RadioButtonsElement } from "@slack/types";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
-import { Text } from "../Text";
+import { TextKeepingEmoji } from "../Text";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
+import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 
 export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElement>) {
@@ -14,6 +15,12 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
     asObject<Option>(element.initial_option),
   );
   const actionId = element.action_id ?? "";
+  const labelId = useInputLabelId();
+  // On the group: ARIA has no required state for a single radio, though Slack sets it there.
+  const required = useRequiredProps();
+  // Generated per group, as Slack's is: two copies of a message carry the same IDs, and the browser
+  // makes one group of all radios that share a name.
+  const name = useId();
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
 
   useEffect(() => {
@@ -38,24 +45,24 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
   };
 
   return (
-    <div className="sbk-radio-buttons" role="radiogroup">
+    <div className="sbk-radio-buttons" role="radiogroup" aria-labelledby={labelId} {...required}>
       {objectsIn<Option>(element.options).map((option, i) => (
         <label className="sbk-radio-buttons__option" key={asString(option.value) ?? i}>
           <input
             ref={i === 0 ? focusRef : undefined}
             type="radio"
             className="sbk-radio-buttons__input"
-            name={`${blockId}-${actionId}`}
+            name={name}
             checked={option.value === selected?.value}
             onChange={() => select(option)}
           />
           <span className="sbk-radio-buttons__body">
             <span className="sbk-radio-buttons__text">
-              <Text text={option.text} />
+              <TextKeepingEmoji text={option.text} />
             </span>
             {option.description && (
               <span className="sbk-radio-buttons__description">
-                <Text text={option.description} />
+                <TextKeepingEmoji text={option.description} />
               </span>
             )}
           </span>

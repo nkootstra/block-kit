@@ -1,5 +1,5 @@
 import { WebClient } from "@slack/web-api";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebApiClient } from "./client";
 import { createWebApiResolvers } from "./resolvers";
 
@@ -147,6 +147,69 @@ describe("createWebApiResolvers", () => {
     expect(() => resolvers.usergroup?.("S1")).not.toThrow();
     await flushed();
     expect(resolvers.usergroup?.("S1")).toBeUndefined();
+  });
+
+  describe("after a lookup fails", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("asks for the name again, but not within 30 seconds", async () => {
+      vi.useFakeTimers();
+      const client = mockClient();
+      const info = client.users.info as ReturnType<typeof vi.fn>;
+      info.mockRejectedValueOnce(new Error("ratelimited"));
+      info.mockResolvedValue({ ok: true, user: { id: "U1", name: "ada" } });
+      const resolvers = createWebApiResolvers(client, { batchWindowMs: 0 });
+
+      resolvers.user?.("U1");
+      await vi.advanceTimersByTimeAsync(29_000);
+      expect(resolvers.user?.("U1")).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(500);
+      expect(info).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(1_000);
+      resolvers.user?.("U1");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(resolvers.user?.("U1")).toBe("ada");
+    });
+
+    it("asks for the user groups again, but not within 30 seconds", async () => {
+      vi.useFakeTimers();
+      const client = mockClient();
+      const list = client.usergroups.list as ReturnType<typeof vi.fn>;
+      list.mockRejectedValueOnce(new Error("ratelimited"));
+      list.mockResolvedValue({ ok: true, usergroups: [{ id: "S1", handle: "eng" }] });
+      const resolvers = createWebApiResolvers(client, { batchWindowMs: 0 });
+
+      resolvers.usergroup?.("S1");
+      await vi.advanceTimersByTimeAsync(29_000);
+      resolvers.usergroup?.("S1");
+      expect(list).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(1_500);
+      resolvers.usergroup?.("S1");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(resolvers.usergroup?.("S1")).toBe("eng");
+    });
+
+    it("doesn't ask again for an id Slack doesn't know", async () => {
+      vi.useFakeTimers();
+      const client = mockClient();
+      const info = client.users.info as ReturnType<typeof vi.fn>;
+      info.mockRejectedValue(
+        Object.assign(new Error("An API error occurred: user_not_found"), {
+          data: { ok: false, error: "user_not_found" },
+        }),
+      );
+      const resolvers = createWebApiResolvers(client, { batchWindowMs: 0 });
+
+      resolvers.user?.("U1");
+      await vi.advanceTimersByTimeAsync(60_000);
+      resolvers.user?.("U1");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(info).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("notifies subscribers once a lookup completes", async () => {

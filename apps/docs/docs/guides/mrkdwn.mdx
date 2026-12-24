@@ -42,7 +42,7 @@ import { Mrkdwn } from "@nkootstra/block-kit";
       description:
         "Slack's verbatim flag. When false, bare URLs (https://... or www...) are auto-linked.",
     },
-    emojiSize: { type: "number", default: "22", description: "Pixel size for :emoji: images." },
+    emojiSize: { type: "number", default: "22", description: "Pixel size for emoji images." },
   }}
 />
 
@@ -56,8 +56,9 @@ import { Text } from "@nkootstra/block-kit";
 <Text text={{ type: "plain_text", text: "Hello :wave:" }} />;
 ```
 
-A `plain_text` object has no formatting beyond emoji shortcodes: no bold, links or mentions, since
-that's what Slack itself restricts it to.
+A `plain_text` object has no formatting beyond emoji: no bold, links or mentions, since
+that's what Slack itself restricts it to. A word that is wider than its line breaks,
+in both kinds of text, except in buttons, open option lists and select values, which stay on one line.
 
 ## Supported syntax
 
@@ -117,8 +118,9 @@ than a user/channel mention:
 ## Dates
 
 `<!date^1392734382^{date_short} at {time}^https://example.com|Feb 18, 2014>` formats a Unix timestamp
-in the viewer's own locale and time zone, with an optional link and a `|fallback` shown only when the
-format can't be rendered:
+in American English, in the provider's `timeZone` or else the viewer's own. It takes an optional
+link, and a `|fallback` that is shown only when there is no date to format, such as a timestamp that
+isn't a number:
 
 <Preview
   payload={{
@@ -136,10 +138,17 @@ format can't be rendered:
 
 `{token}` placeholders inside the format string: `{date}`, `{date_short}`, `{date_long}`,
 `{date_long_full}`, `{date_num}`, `{date_slash}`, `{date_pretty}`, `{date_short_pretty}`,
-`{date_long_pretty}` (the `_pretty` variants show "Today"/"Yesterday"/"Tomorrow" when applicable),
-`{time}`, `{time_secs}`, and `{ago}` (a relative time like "in 3 hours"; past a month, it rounds to
-the nearest month as Slack does, so 11 months and 17 days ago reads "12 months ago").
-Unknown tokens are left as-is.
+`{date_long_pretty}`, `{day_divider_pretty}` (the `_pretty` variants show
+"Today"/"Yesterday"/"Tomorrow" when applicable), `{time}`, `{time_secs}`, and `{ago}` (a relative
+time like "in 3 hours"; past a month, it rounds to the nearest month as Slack does, so 11 months and
+17 days ago reads "12 months ago"). Unknown tokens are left as-is.
+
+As in Slack, a date less than 182 days away, before or after now, has no year: `{date_short}` is
+"Nov 30" when that was last month, and "Nov 30, 2026" half a year later. `{date_num}`,
+`{date_slash}` and `{date_long_full}` ("November 30th, 2026") always have it. `{day_divider_pretty}`
+goes by the calendar year instead: "Monday, November 30th" for a date in the current year and
+"January 20th, 2027" for any other. On a page that stays open for days, a date changes only when its
+component is drawn again.
 
 `formatSlackDate` does the same formatting outside of parsed mrkdwn, useful when you have a raw
 timestamp and format string from elsewhere:
@@ -149,6 +158,10 @@ import { formatSlackDate } from "@nkootstra/block-kit/mrkdwn";
 
 formatSlackDate(1392734382, "{date_short} at {time}");
 // → "Feb 18, 2014 at 6:39 AM"
+
+// Read a few days later: no year.
+formatSlackDate(1392734382, "{date_short}", { now: Date.parse("2014-02-25") });
+// → "Feb 18"
 
 formatSlackDate(1392734382, "{date_long_pretty}", {
   timeZone: "America/New_York",
@@ -163,7 +176,7 @@ formatSlackDate(1392734382, "{date_long_pretty}", {
     now: {
       type: "number",
       description:
-        "Reference time (ms) for {ago} and the _pretty variants. Defaults to Date.now().",
+        "The time (ms) the date is read at, for {ago}, the _pretty variants and whether to show the year. Defaults to Date.now().",
     },
   }}
 />
@@ -191,7 +204,7 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
     parsePlainTextEmoji: {
       type: "(input: string) => Array<Text | Emoji>",
       description:
-        "Splits a plain_text string into text and emoji nodes, with no other mrkdwn parsing. This is what `Text` uses for plain_text objects.",
+        "Splits a plain_text string into text and emoji nodes, with no other mrkdwn parsing. This is what `Text` uses for plain_text objects. Like `parse`, it finds `:shortcode:` emoji; one typed as a character stays in its text node.",
     },
   }}
 />

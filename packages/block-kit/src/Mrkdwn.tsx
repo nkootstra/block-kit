@@ -1,7 +1,9 @@
-import { formatSlackDate, type InlineNode, type MrkdwnNode, parse } from "./parser";
+import { type InlineNode, type MrkdwnNode, parse } from "./parser";
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "./context";
+import { DateText } from "./DateText";
 import { Emoji } from "./emoji";
+import { drawTypedEmoji, isOwnUrl } from "./emoji/EmojiText";
 import { LockFilledIcon } from "./icons";
 import { HoverCard, LinkHoverCard } from "./HoverCard";
 import { Link, MentionLink } from "./Link";
@@ -11,17 +13,39 @@ export interface MrkdwnProps {
   text: string;
   /** Slack's `verbatim` flag. When false (the default), bare URLs are linked. */
   verbatim?: boolean;
-  /** Pixel size for `:emoji:` images. Defaults to 22 (Slack's inline size at 15px text). */
+  /** Pixel size for emoji images. Defaults to 22 (Slack's inline size at 15px text). */
   emojiSize?: number;
 }
 
+/** How emoji are drawn: their size, and whether those typed as characters are images too. */
+interface EmojiStyle {
+  size: number;
+  typed: boolean;
+}
+
 /** Renders a Slack mrkdwn string. */
-export function Mrkdwn({ text, verbatim = false, emojiSize = 22 }: MrkdwnProps) {
+export function Mrkdwn(props: MrkdwnProps) {
+  return <MrkdwnSpan {...props} />;
+}
+
+/**
+ * {@link Mrkdwn} with what only `Text` sets: a `dir` for its span, and whether emoji typed as
+ * characters are images.
+ */
+export function MrkdwnSpan({
+  text,
+  verbatim = false,
+  emojiSize = 22,
+  typedEmoji = true,
+  dir,
+}: MrkdwnProps & { typedEmoji?: boolean; dir?: "auto" }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   if (typeof text !== "string") return null;
   const root = parse(text, { verbatim });
   return (
-    <span className="sbk-mrkdwn">{renderNodes(root.children, resolvers, timeZone, emojiSize)}</span>
+    <span className="sbk-mrkdwn" dir={dir}>
+      {renderNodes(root.children, resolvers, timeZone, { size: emojiSize, typed: typedEmoji })}
+    </span>
   );
 }
 
@@ -29,10 +53,10 @@ function renderNodes(
   nodes: MrkdwnNode[],
   resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
   timeZone: string | undefined,
-  emojiSize: number,
+  emoji: EmojiStyle,
 ): ReactNode[] {
   return nodes.map((node, i) => (
-    <Fragment key={i}>{renderNode(node, resolvers, timeZone, emojiSize)}</Fragment>
+    <Fragment key={i}>{renderNode(node, resolvers, timeZone, emoji)}</Fragment>
   ));
 }
 
@@ -40,35 +64,42 @@ function renderNode(
   node: MrkdwnNode,
   resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
   timeZone: string | undefined,
-  emojiSize: number,
+  emoji: EmojiStyle,
 ): ReactNode {
   switch (node.type) {
     case "text":
-      return renderText(node.value);
+      return renderText(node.value, emoji);
     case "bold":
-      return <b>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</b>;
+      return <b>{renderNodes(node.children, resolvers, timeZone, emoji)}</b>;
     case "italic":
-      return <i>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</i>;
+      return <i>{renderNodes(node.children, resolvers, timeZone, emoji)}</i>;
     case "strike":
-      return <s>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</s>;
+      return <s>{renderNodes(node.children, resolvers, timeZone, emoji)}</s>;
     case "code":
-      return <code className="sbk-mrkdwn__code">{node.value}</code>;
+      // The code keeps every space, so a line break has to become one.
+      return <code className="sbk-mrkdwn__code">{node.value.replace(/\r?\n/g, " ")}</code>;
     case "preformatted":
       return <pre className="sbk-mrkdwn__pre">{node.value}</pre>;
     case "quote":
       return (
         <blockquote className="sbk-mrkdwn__quote">
-          {renderNodes(node.children, resolvers, timeZone, emojiSize)}
+          {renderNodes(node.children, resolvers, timeZone, emoji)}
         </blockquote>
       );
-    case "link":
+    case "link": {
+      const label = node.children?.[0];
       return (
         <LinkHoverCard url={node.url}>
           <Link className="sbk-link" href={node.url} target="_blank" rel="noopener noreferrer">
-            {node.children ? renderNodes(node.children, resolvers, timeZone, emojiSize) : node.url}
+            {label?.type === "text" && isOwnUrl(label.value, node.url)
+              ? label.value
+              : node.children
+                ? renderNodes(node.children, resolvers, timeZone, emoji)
+                : node.url}
           </Link>
         </LinkHoverCard>
       );
+    }
     case "user": {
       const name = resolvers.user?.(node.id);
       // Unresolved, Slack draws "@U123" in a bare `c-member_slug` span that takes the surrounding
@@ -103,23 +134,18 @@ function renderNode(
     }
     case "broadcast":
       return <span className="sbk-mention--broadcast">{`@${node.range}`}</span>;
-    case "date": {
-      const text = formatSlackDate(node.timestamp, node.format, { timeZone });
-      return node.url ? (
-        <Link
-          className="sbk-link sbk-link--date"
-          href={node.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {text}
-        </Link>
-      ) : (
-        <span className="sbk-mrkdwn__date">{text}</span>
+    case "date":
+      return (
+        <DateText
+          timestamp={node.timestamp}
+          format={node.format}
+          fallback={node.fallback}
+          url={node.url}
+          timeZone={timeZone}
+        />
       );
-    }
     case "emoji":
-      return <Emoji name={node.name} skinTone={node.skinTone} size={emojiSize} />;
+      return <Emoji name={node.name} skinTone={node.skinTone} size={emoji.size} />;
   }
 }
 
@@ -128,15 +154,35 @@ function renderNode(
  * isn't a channel Slack could look up, so it shows the raw `#id` as text in a span of its own,
  * and only a real-looking id gets the locked pill (extra/fidelity/mrkdwn-channel/mixed).
  */
-export function UnresolvedChannel({ id }: { id: string }) {
-  return id.length >= 9 ? <PrivateChannel /> : <span className="sbk-mention--raw">{`#${id}`}</span>;
+export function UnresolvedChannel({
+  id,
+  label = unresolvedChannelText(id),
+}: {
+  id: string;
+  /** The same text, partly highlighted. */
+  label?: ReactNode;
+}) {
+  return looksLikeChannel(id) ? (
+    <PrivateChannel label={label} />
+  ) : (
+    <span className="sbk-mention--raw">{label}</span>
+  );
 }
+
+const looksLikeChannel = (id: string) => id.length >= 9;
+
+/** What {@link UnresolvedChannel} shows. */
+export function unresolvedChannelText(id: string): string {
+  return looksLikeChannel(id) ? PRIVATE_CHANNEL : `#${id}`;
+}
+
+const PRIVATE_CHANNEL = "Private channel";
 
 /**
  * A channel mention no resolver names: Slack's `c-missing_channel--private` pill, with a hover card
  * saying why its name isn't shown (extra/fidelity/rich-text-channel/mixed@hover-mention-1).
  */
-export function PrivateChannel() {
+export function PrivateChannel({ label = PRIVATE_CHANNEL }: { label?: ReactNode }) {
   return (
     <HoverCard
       className="sbk-hover-card--channel"
@@ -144,18 +190,18 @@ export function PrivateChannel() {
     >
       <span className="sbk-mention--private">
         <LockFilledIcon className="sbk-mention__lock-icon" focusable="false" />
-        Private channel
+        {label}
       </span>
     </HoverCard>
   );
 }
 
-function renderText(value: string): ReactNode {
+function renderText(value: string, emoji: EmojiStyle): ReactNode {
   const lines = value.split("\n");
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {line}
+      {emoji.typed ? drawTypedEmoji(line, emoji.size) : line}
     </Fragment>
   ));
 }

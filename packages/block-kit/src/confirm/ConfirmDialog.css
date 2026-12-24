@@ -42,6 +42,14 @@
   outline: none;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the dialog ends. */
+@media (forced-colors: active) {
+  .sbk-confirm,
+  .sbk-confirm:focus {
+    outline: 1px solid;
+  }
+}
+
 @keyframes sbk-confirm-dim-in {
   from {
     opacity: 0;
@@ -91,7 +99,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  margin-right: -8px;
+  margin-inline-end: -8px;
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -111,7 +119,7 @@
    stayed 22px when message text moved to 22.5px in November 2026, and followed in December 2026. */
 .sbk-confirm__text {
   padding: 0 24px;
-  border-right: 4px solid transparent;
+  border-inline-end: 4px solid transparent;
   font-size: 15px;
   line-height: 22.5px;
 }
@@ -150,13 +158,23 @@
 }
 
 .sbk-confirm__button--primary {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-primary);
   color: #fff;
 }
 
 .sbk-confirm__button--danger {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-danger);
   color: #fff;
+}
+
+/* Forced-colors mode repaints the fill, so these buttons get an edge there, drawn inside so that
+   their size stays the same. Under keyboard focus the 2px outline in base.css takes its place. */
+@media (forced-colors: active) {
+  .sbk-confirm__button--primary:not(:focus-visible),
+  .sbk-confirm__button--danger:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 }

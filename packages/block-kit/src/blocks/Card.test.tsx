@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { BlockKitProvider } from "../context";
 import { Card } from "./Card";
 
 afterEach(cleanup);
@@ -75,6 +76,28 @@ describe("<Card>", () => {
       hidden: svg.getAttribute("aria-hidden"),
     }).toEqual({ width: "24", height: "24", viewBox: "0 0 20 20", hidden: "true" });
     expect(container.querySelector(".sbk-card__icon--fallback")).toBeNull();
+  });
+
+  it("shows a Slack file as its icon and hero image, from resolvers.slackFile", () => {
+    const block = {
+      type: "card",
+      icon: { type: "image", slack_file: { id: "F0000001" }, alt_text: "icon" },
+      hero_image: { type: "image", slack_file: { id: "F0000002" }, alt_text: "hero" },
+      title: { type: "plain_text", text: "Title" },
+    };
+    render(
+      <BlockKitProvider
+        resolvers={{ slackFile: (file) => ({ url: `https://example.com/${file.id}.png` }) }}
+      >
+        <Card block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByAltText<HTMLImageElement>("icon").src).toBe(
+      "https://example.com/F0000001.png",
+    );
+    expect(screen.getByAltText<HTMLImageElement>("hero").src).toBe(
+      "https://example.com/F0000002.png",
+    );
   });
 
   it("renders a fallback badge for a slack_icon it has no glyph for", () => {

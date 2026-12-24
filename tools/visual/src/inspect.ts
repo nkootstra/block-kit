@@ -6,6 +6,7 @@
  */
 import { chromium } from "playwright";
 import { numberOption, option, PLAYGROUND, positional } from "./args";
+import { loadReference } from "./loadReference";
 import { FIXTURES } from "./paths";
 import { readReference } from "./referenceFile";
 
@@ -26,7 +27,7 @@ if (ours) {
   await page.goto(`${base}/?render=${encodeURIComponent(name)}&width=${width}`);
   await page.waitForSelector("#sbk-render > *");
 } else {
-  await page.setContent(html);
+  await loadReference(page, html);
 }
 
 const out = await page.evaluate(

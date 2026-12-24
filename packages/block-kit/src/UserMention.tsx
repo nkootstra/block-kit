@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "./context";
 import { Emoji } from "./emoji";
@@ -27,7 +27,16 @@ function localTime(timeZone: string): string | undefined {
  * Slack's `p-member_profile_card` popover: avatar, names, title, status and local time, filled from
  * `resolvers.userProfile` and falling back to the display name alone.
  */
-export function UserMention({ id, name }: UserMentionProps) {
+export function UserMention(props: UserMentionProps) {
+  return <LabeledUserMention {...props} />;
+}
+
+/** {@link UserMention}, whose `label` can stand in for `@name`: the same text, partly highlighted. */
+export function LabeledUserMention({
+  id,
+  name,
+  label = `@${name}`,
+}: UserMentionProps & { label?: ReactNode }) {
   const { resolvers, theme, mentionHref } = useBlockKitConfig();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -62,15 +71,17 @@ export function UserMention({ id, name }: UserMentionProps) {
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Before anything else sees it, so a modal it's in stays open.
+        e.preventDefault();
         setOpen(false);
         anchorRef.current?.focus();
       }
     };
     document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
 
@@ -98,7 +109,7 @@ export function UserMention({ id, name }: UserMentionProps) {
         onClick={() => setOpen((o) => !o)}
         onKeyDown={onKeyDown}
       >
-        {`@${name}`}
+        {label}
       </span>
       {profile &&
         typeof document !== "undefined" &&

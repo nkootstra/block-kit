@@ -74,9 +74,8 @@ theme, override the tokens under `[data-theme="dark"]`:
 ```
 
 :::note
-A modal opened through `views.open`/`views.push` renders in a nested provider that doesn't inherit
-`theme`. It follows the surrounding page instead, matching how a real Slack modal always uses the
-workspace's theme rather than something set per-message.
+A modal opened through `views.open`/`views.push` has the `theme` of the provider that opened it, menus
+and dialogs included.
 :::
 
 ## CSS custom properties
@@ -101,7 +100,7 @@ value (a hex color, say) before you write it into a `--sbk-*` property: a CSS va
     "--sbk-text": {
       type: "color",
       description:
-        "Primary text color: the sender name, the modal title, cards, charts, data tables, container titles, alerts and controls.",
+        "Primary text color: the sender name, the modal title, cards, charts, data tables, container titles, alerts and controls, including the chevron of a select or time field.",
     },
     "--sbk-text-body": {
       type: "color",
@@ -259,7 +258,7 @@ value (a hex color, say) before you write it into a `--sbk-*` property: a CSS va
 ## Fonts
 
 Slack sets body text in Lato 3 and code in Roboto Mono. The package ships Lato 3 (the build Slack
-serves, 3.100) as Latin and Latin Extended subsets under the SIL Open Font License, and Roboto Mono comes from
+serves, 3.100) in subsets for Latin, Latin Extended and symbols under the SIL Open Font License, and Roboto Mono comes from
 Fontsource:
 
 ```package-install
@@ -297,7 +296,8 @@ the stylesheet rolls everything under it back to the browser's defaults before a
 ```
 
 This means global resets in your app (Tailwind's preflight, a docs theme's heading font, a blanket
-`* { min-width: 0 }`) don't leak into how a block renders, and the reverse: block styles don't leak
+`* { min-width: 0 }`) don't leak into how a block renders, nor does a `text-indent` your app sets on
+an element around it, and the reverse: block styles don't leak
 into your app either, since everything is scoped under `.sbk-root`. You don't need to configure
 anything for this; it's automatic once you import `@nkootstra/block-kit/styles.css`.
 
@@ -313,8 +313,13 @@ desktop:
   and containers open at once, dialogs and modals appear without their entrance, and the carousel's
   cards change at once instead of sliding. The loading spinner keeps turning, more slowly.
 - **High contrast** (forced colors, such as Windows' contrast themes): focus rings drawn with a
-  shadow disappear there, so focused links, mentions, fields and buttons also carry a transparent
-  outline, which the system paints in its own color.
+  shadow disappear there, so focused links, mentions, fields and buttons get an outline in the
+  system's own color. The primary and danger buttons of messages, confirm dialogs and modals lose
+  their fill, as does a data table's current page, so they are outlined too. What is chosen or
+  highlighted keeps showing: the chosen day takes the system's selection colors, the chosen time a
+  check, a highlighted row and a pressed formatting button an outline, and the Home tab a line.
+  Menus, option lists, calendars, hover cards, dialogs and the hover actions on images and charts
+  lose their shadow, so a line shows where each ends.
 
 ## Related
 

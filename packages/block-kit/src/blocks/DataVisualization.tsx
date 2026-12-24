@@ -128,7 +128,9 @@ export function DataVisualization({ block }: BlockProps<DataVisualizationBlock>)
               className={isPie ? "sbk-dataviz__body sbk-dataviz__body--pie" : "sbk-dataviz__body"}
             >
               {!isPie && chart.axis_config?.y_label ? (
-                <div className="sbk-dataviz__y-label">{chart.axis_config.y_label}</div>
+                <div className="sbk-dataviz__y-label">
+                  <span className="sbk-dataviz__y-label-text">{chart.axis_config.y_label}</span>
+                </div>
               ) : null}
               {chart.type === "pie" ? (
                 <PieChart segments={chart.segments ?? []} />

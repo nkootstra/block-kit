@@ -15,6 +15,7 @@ import {
   useInInputBlock,
   useInputLabelId,
   useInvalidProps,
+  useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { useFocusOnLoad } from "./useFocusOnLoad";
@@ -68,6 +69,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   const inInputBlock = useInInputBlock();
   const clearableInput = useInClearableInput();
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const clearable = !inInputBlock || clearableInput;
   const zone = timeZone ?? "UTC";
   const initial = initialTimestamp(element.initial_date_time);
@@ -150,18 +152,22 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     query,
     onQueryChange: setQuery,
     count: rows.length,
-    // Slack opens the list with no row highlighted, as its timepicker does, so the first ArrowDown
-    // lands on the first row ("Clear selection", or 12:00 AM) (contexts/datetimepicker/
-    // actions@keyboard, 6 December 2026). The chosen time is still scrolled into view, below.
-    initialIndex: -1,
+    // Slack opens the list on the chosen time, so the first ArrowDown goes to the hour after it
+    // (contexts/datetimepicker/actions@keyboard and modal-input@submit, 14 December 2026). A time
+    // that isn't one of the rows highlights none, as in the timepicker. Both recordings open the list
+    // with a click; that it's the same when the keyboard opens it is inferred.
+    initialIndex: value ? rows.indexOf(value.time) : -1,
+    // Recorded in the time picker, whose list this is.
+    wheelClears: true,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
       else if (row) pickTime(row);
     },
-    onSubmitQuery: (typed) => {
+    onSubmitQuery: (typed, edited) => {
       const time = parseTime(typed);
-      if (time) pickTime(time);
+      // The chosen time as the list opened with it wasn't typed.
+      if (time && edited) pickTime(time);
     },
     listRef,
     highlightOnType: false,
@@ -198,19 +204,33 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   // timepicker's is, with the field's own "Time" after it.
   const labelId = useInputLabelId();
   const timeId = useId();
-  const named = combo.inputProps(timeDisplay, "Time", labelId ? "Time" : "Date and time Time");
-  const input = labelId
-    ? { ...named, id: timeId, "aria-labelledby": `${labelId} ${timeId}` }
+  const dateId = useId();
+  const timeName = labelId ? "Time" : "Date and time Time";
+  const timeLabelledBy = labelId ? `${labelId} ${timeId}` : undefined;
+  const named = combo.inputProps(timeDisplay, "Time", timeName);
+  const input = timeLabelledBy
+    ? { ...named, id: timeId, "aria-labelledby": timeLabelledBy }
     : named;
   // As in the timepicker, the chosen time is drawn in a layer over the field (Slack's
   // `c-select_input__content`) until the list opens for typing.
   const overlay = timeDisplay !== undefined && !combo.open;
 
   return (
-    <div className="sbk-datetimepicker">
+    <div
+      className="sbk-datetimepicker"
+      role="group"
+      {...(labelId ? { "aria-labelledby": labelId } : { "aria-label": "Date and time" })}
+    >
       <div className="sbk-datetimepicker__row">
         <div className="sbk-datetimepicker__column">
-          <div className="sbk-datepicker sbk-datepicker--medium" ref={dateFieldRef}>
+          <div
+            className="sbk-datepicker sbk-datepicker--medium"
+            ref={dateFieldRef}
+            role="group"
+            id={dateId}
+            aria-label={labelId ? "Date" : "Date and time Date"}
+            aria-labelledby={labelId && `${labelId} ${dateId}`}
+          >
             <DateField field={dateField} placeholder="Select a date" invalid={invalid} />
           </div>
         </div>
@@ -223,13 +243,16 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
             <ClockIcon className="sbk-datetimepicker__icon" />
             <input
               {...input}
+              {...required}
               {...invalid}
               className={`sbk-datetimepicker__input${overlay ? " sbk-datetimepicker__input--behind" : ""}`}
             />
             <ChevronDownIcon className="sbk-datetimepicker__chevron" />
             {overlay && (
               <span className="sbk-datetimepicker__content" aria-hidden="true">
-                <span className="sbk-datetimepicker__content-text">{timeDisplay}</span>
+                <span className="sbk-datetimepicker__content-text" dir="ltr">
+                  {timeDisplay}
+                </span>
               </span>
             )}
           </label>
@@ -240,6 +263,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
         <CalendarPopover
           anchorRef={dateFieldRef}
           value={value?.date}
+          today={now().date}
           onSelect={pickDate}
           onClear={clearable && value ? clear : undefined}
           {...dateField.popoverProps}
@@ -257,8 +281,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
         >
           <div
             className="sbk-timepicker__menu sbk-timepicker__menu--wide"
-            role="listbox"
-            id={combo.listId}
+            {...combo.listProps({ label: timeName, labelledBy: timeLabelledBy })}
             ref={listRef}
           >
             {rows.map((row, i) => (
@@ -271,7 +294,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
                 onClick={() => (row === CLEAR ? clear() : pickTime(row))}
                 {...combo.optionProps(i)}
               >
-                {row === CLEAR ? "Clear selection" : formatTime(row)}
+                {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
           </div>

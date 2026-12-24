@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { CaretIcon } from "../data/icons";
-import { RichTextMini } from "../data/richTextMini";
 import {
   aggregateStatus,
   isRunning,
@@ -13,6 +12,7 @@ import {
 import { asObject, asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
+import { TaskRichText } from "./RichText";
 
 interface PlanSource extends Json {
   type: "url";
@@ -107,12 +107,12 @@ function TaskRow({ task }: { task: PlanTask }) {
           <div className="sbk-plan__task-body">
             {details ? (
               <div className="sbk-plan__task-details" id={part("details", true)}>
-                <RichTextMini value={details} />
+                <TaskRichText value={details} />
               </div>
             ) : null}
             {output ? (
               <div className="sbk-plan__task-output" id={part("output", true)}>
-                <RichTextMini value={output} />
+                <TaskRichText value={output} />
               </div>
             ) : null}
             {sources.length > 0 ? (
