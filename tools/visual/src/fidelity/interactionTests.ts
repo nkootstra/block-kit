@@ -459,6 +459,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       themes: BOTH,
     },
   ],
+  "a modal's actions blocks": [
+    {
+      components: ["actions", "button", "static_select", "datepicker", "overflow"],
+      states: ["default"],
+      facts: ["styles"],
+      widths: ["desktop"],
+    },
+  ],
   "container spacing": [
     { components: ["container"], states: ["default"], facts: ["styles"], widths: ["desktop"] },
   ],
