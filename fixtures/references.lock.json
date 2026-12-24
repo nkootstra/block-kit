@@ -7934,6 +7934,41 @@
     "reference": "b0272630d185ed754811bc9e21a678795a0ebd4e254882ff986c6f697a4b49a0",
     "captured": "2026-12-23"
   },
+  "extra/fidelity/plan/rich-details": {
+    "payload": "d22df8b8c4cb342d5ee67324472843ba0ea14ec94e4d95583fcd4b2b3e039b7d",
+    "reference": "4521f993e3d38b06d28e817b42eeae42ec98ee623d2be235bc8f5ce186667a86",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/rich-details@dark": {
+    "payload": "d22df8b8c4cb342d5ee67324472843ba0ea14ec94e4d95583fcd4b2b3e039b7d",
+    "reference": "87d717befe3be88eb0cdd0111e8631a8e64ba108612cd1daf5897f3ea38d9bce",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/rich-details@details": {
+    "payload": "d22df8b8c4cb342d5ee67324472843ba0ea14ec94e4d95583fcd4b2b3e039b7d",
+    "reference": "73ac4e3fbc8fb286da55f679779eb1974026b6cbe5db85f8d10de5ae2bdb8f59",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/rich-details@details+dark": {
+    "payload": "d22df8b8c4cb342d5ee67324472843ba0ea14ec94e4d95583fcd4b2b3e039b7d",
+    "reference": "6021d3921092d73adb17f04cc6121b2971fed65b2749d2aa4e6bdaff026032c5",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/rich-details@details+mobile": {
+    "payload": "d22df8b8c4cb342d5ee67324472843ba0ea14ec94e4d95583fcd4b2b3e039b7d",
+    "reference": "1c6f3414631f446160984b939bcdde9425c37188c19302e8f7e69ca3cb748cfc",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/rich-details@mobile": {
+    "payload": "d22df8b8c4cb342d5ee67324472843ba0ea14ec94e4d95583fcd4b2b3e039b7d",
+    "reference": "1c5a97d15c23a94a21443cf6e65495e7de25e5b8ab570ab31bd06270c01fb551",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/rich-details@mobile+dark": {
+    "payload": "d22df8b8c4cb342d5ee67324472843ba0ea14ec94e4d95583fcd4b2b3e039b7d",
+    "reference": "bd9cb6a1b015234e8e853610cb4e2a7d177a4a1d9999900c03b2f40e5a771076",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/radio-buttons/long-content": {
     "payload": "de657c12380cb5c3d15a6dd59c61459b3ff8cfeebdc6fa16953c0fcf02a0938b",
     "reference": "2bb35942806418e9ada7ba0ff86830046effadaab9dd72ddac1ad3c8505d7e7c",
