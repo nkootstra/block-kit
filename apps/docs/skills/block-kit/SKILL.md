@@ -28,7 +28,7 @@ import "@fontsource/roboto-mono/400.css";
 ```
 
 The stylesheet resets and styles only elements inside the package's components, so global CSS
-such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin and Latin Extended subsets, under the SIL Open Font
+such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended and symbol subsets, under the SIL Open Font
 License). Skip it if the app already serves a font named `Slack-Lato` or `Lato`.
 
 ## Render a surface
