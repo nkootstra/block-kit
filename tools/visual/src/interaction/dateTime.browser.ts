@@ -986,6 +986,16 @@ inEachEngine((_engine, harness) => {
     afterAll(() => void delete process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY);
     const inked = async (page: Page, axis: "x" | "y", at: number, scale: number) => {
       const field = (await page.locator(".sbk-datepicker__input_wrap").first().boundingBox())!;
+      // On a right-to-left page the same drawing is as far from the right edge as it was from the
+      // left one, and is read as if it still were there.
+      const moved = await page
+        .locator(".sbk-datepicker__icon")
+        .first()
+        .evaluate((icon, width) => {
+          const { direction, fontSize, right } = getComputedStyle(icon);
+          return direction === "rtl" ? width - parseFloat(fontSize) - 2 * parseFloat(right) : 0;
+        }, field.width);
+      field.x += moved;
       const clip = { x: Math.floor(field.x), y: Math.floor(field.y), width: 32, height: 36 };
       const { PNG } = await import("pngjs");
       const png = PNG.sync.read(await page.screenshot({ clip }));
@@ -993,8 +1003,9 @@ inEachEngine((_engine, harness) => {
       const line = Math.round((at + field[across] - clip[across]) * scale);
       const offset = field[along] - clip[along];
       const ink: number[][] = [];
-      // Between the field's border and its text, or its foot.
-      for (let i = 4 * scale; i < 27 * scale; i++) {
+      // Between the field's border and its text, or its foot. To the left of a calendar at the right
+      // the text ends, 7px in at most.
+      for (let i = (moved ? 7.25 : 4) * scale; i < 27 * scale; i++) {
         const [x, y] = axis === "x" ? [i, line] : [line, i];
         if (png.data[(y * png.width + x) * 4]! > 160) continue;
         const last = ink.at(-1);

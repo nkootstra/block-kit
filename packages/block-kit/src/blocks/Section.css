@@ -47,6 +47,9 @@
   position: absolute;
   top: 2px;
   right: -30px;
+}
+
+[dir="rtl"] .sbk-section__spinner {
+  right: auto;
   left: -30px;
-  margin-inline-start: auto;
 }

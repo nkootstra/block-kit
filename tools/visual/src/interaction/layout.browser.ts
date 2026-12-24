@@ -849,10 +849,10 @@ inEachEngine((_engine, harness) => {
           return [box.right - inside.right, inside.left >= box.left].map(String);
         }),
       );
-      // Slack's 12px and 4px, inside a border of 1px.
+      // As from left to right: Slack's 12px, and 4px with a chip's own 4px, inside a border of 1px.
       expect(gaps).toEqual([
         ["13", "true"],
-        ["5", "true"],
+        ["9", "true"],
       ]);
     });
 
