@@ -6799,6 +6799,26 @@
     "reference": "a4827ddc7eaf7fa80a9e6cde6a2064c9ae3983ff2bf7b4f8177d145d1340d27d",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/font/russian": {
+    "payload": "fd582852eecbe6f1977a259cf3fdf1703d3835bb166d1fd6d9d0a1a3f63708b5",
+    "reference": "a06e77d129ba383197ae1ed57b88b8ea88d298304037b246e64bcd47f4b73c6e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/russian@dark": {
+    "payload": "fd582852eecbe6f1977a259cf3fdf1703d3835bb166d1fd6d9d0a1a3f63708b5",
+    "reference": "37cc3cc6b9e77bfc3692a70b5f82847b0ca712016f864da14f97c3102e6bbd92",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/russian@mobile": {
+    "payload": "fd582852eecbe6f1977a259cf3fdf1703d3835bb166d1fd6d9d0a1a3f63708b5",
+    "reference": "fc5397cc4abad290ebdd0cda2d52401f6357f8c5b60a7c6b472970eb8f04f274",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/russian@mobile+dark": {
+    "payload": "fd582852eecbe6f1977a259cf3fdf1703d3835bb166d1fd6d9d0a1a3f63708b5",
+    "reference": "4be9ebf0096c948a74171db11f1e6ab9012eef7ac4a7256363221a0e2d9c8773",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/font/symbols": {
     "payload": "3385c79c2328190997177e99e83e1e6635db6adc33a89176f57c52262e72a14d",
     "reference": "3c0bcd39d998d31143937b6f9f96c42d3e11aef9d64b04ae39dddeea322f7fd0",
