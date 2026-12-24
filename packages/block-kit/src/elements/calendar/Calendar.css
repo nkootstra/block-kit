@@ -93,7 +93,8 @@
 .sbk-calendar__cell {
   position: relative;
   min-height: 42px;
-  margin: 0 -1px -1px 0;
+  margin-block: 0 -1px;
+  margin-inline: 0 -1px;
   padding: 10px 0;
   font: inherit;
   /* Slack's 18.75px line, centered in the button's 20px content box
@@ -248,4 +249,9 @@
   .sbk-calendar__clear:hover {
     color: var(--sbk-link);
   }
+}
+
+/* On a right-to-left page it points the other way. */
+[dir="rtl"] .sbk-calendar__nav svg:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

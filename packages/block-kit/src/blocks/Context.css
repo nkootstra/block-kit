@@ -24,15 +24,15 @@
 /* Slack spaces context elements with a trailing spacer rather than a gap: 16px after text, 4px
    after an image, so consecutive images sit close together. Images hang from the top of the row. */
 .sbk-context__text {
-  margin-right: 16px;
+  margin-inline-end: 16px;
 }
 
 .sbk-context > :last-child {
-  margin-right: 0;
+  margin-inline-end: 0;
 }
 
 .sbk-context__image {
-  margin-right: 4px;
+  margin-inline-end: 4px;
   margin-bottom: 5.5px;
   width: 20px;
   height: 20px;

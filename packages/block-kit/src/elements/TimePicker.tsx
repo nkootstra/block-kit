@@ -125,6 +125,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     count: rows.length,
     // Slack opens its time list with nothing highlighted, even with a time chosen.
     initialIndex: -1,
+    wheelClears: true,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
@@ -132,7 +133,8 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     },
     onSubmitQuery: (typed) => {
       const t = parseTime(typed);
-      if (t) pick(t);
+      // The chosen time as the list opened with it wasn't typed (`contexts/timepicker/actions@wheel`).
+      if (t && !(time && typed === formatTime(time))) pick(t);
     },
     listRef,
     highlightOnType: false,
