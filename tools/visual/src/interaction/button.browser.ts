@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { type Mount, settle, tabTo } from "./harness";
+import { type Mount, paintedAt, settle, tabTo } from "./harness";
 import {
   CONTENT_SEC,
   fixture,
@@ -81,6 +81,51 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Forced colors repaint a filled button like the page around it. An outline button has a border to
+  // show where it is; a filled one has none, so there it draws an outline inside its own edge.
+  describe("the edge of a message's filled buttons in forced colors", () => {
+    for (const kind of ["primary", "danger"] as const) {
+      it(`outlines a ${kind} button without changing its size, and keeps the focus outline`, async () => {
+        const selector = `.sbk-button--${kind}`;
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "actions",
+              elements: [{ type: "button", text: plain("Approve"), action_id: "b", style: kind }],
+            },
+          ],
+        });
+        const outline = async () => {
+          const s = await style(page, selector);
+          return [s.outlineStyle, s.outlineWidth, s.outlineOffset];
+        };
+        const size = () =>
+          page.locator(selector).evaluate((el) => [el.clientWidth, el.clientHeight]);
+        const before = await size();
+        expect((await outline())[0]).toBe("none");
+
+        await page.emulateMedia({ forcedColors: "active" });
+        // Not every engine can emulate forced colors; where it can't, the media query never applies.
+        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+        await settle(page);
+        expect(await outline()).toEqual(["solid", "1px", "-1px"]);
+        expect(await size()).toEqual(before);
+        // Down the middle of the button: its edge, a row lower where it starts on half a pixel, then
+        // its fill.
+        const middle = before[0]! / 2;
+        const [top, next, fill] = [
+          await paintedAt(page, selector, middle, 0),
+          await paintedAt(page, selector, middle, 1),
+          await paintedAt(page, selector, middle, 4),
+        ].map(String);
+        expect([top, next].some((edge) => edge !== fill)).toBe(true);
+
+        await tabTo(page, selector);
+        expect(await outline()).toEqual(["solid", "2px", "0px"]);
+      });
+    }
+  });
+
   // Slack's `c-icon_button--outline` (catalog/card-and-carousel/carousel, its @dark and its
   // @focus-arrow-2 references). The first arrow is grayed at the first card, so the second is read.
   describe("carousel arrows", () => {
@@ -101,6 +146,184 @@ inEachEngine((engine, harness) => {
         const focused = await style(page, next);
         expect(focused.borderTopColor).toBe("rgba(0, 0, 0, 0)");
         expect(focused.boxShadow).not.toBe("none");
+      });
+    }
+  });
+
+  // Slack's filled `c-button--medium` has no border, only 12px on either side of its text; the
+  // outline button beside it adds a 1px border (extra/actions/more-elements@confirm,
+  // extra/modal/form). Up to 80px the least width hides the difference, so these labels are long.
+  describe("a long label on a dialog's buttons", () => {
+    const long = "Send the weekly report";
+    /** What a button adds to the width of its text. */
+    const around = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((button) => {
+          const text = document.createRange();
+          text.selectNodeContents(button);
+          const width = button.getBoundingClientRect().width;
+          return Math.round((width - text.getBoundingClientRect().width) * 10) / 10;
+        });
+    const openConfirm = async (style: "primary" | "danger") => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "button",
+                text: plain("Go"),
+                action_id: "b",
+                confirm: {
+                  title: plain("Are you sure?"),
+                  text: plain("Everyone gets it."),
+                  confirm: plain(long),
+                  deny: plain(long),
+                  style,
+                },
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-button");
+      await page.waitForSelector(".sbk-confirm");
+      await settle(page);
+      return page;
+    };
+
+    for (const kind of ["primary", "danger"] as const) {
+      it(`leaves 24px around a confirm dialog's ${kind} label, and 26px around Cancel's`, async () => {
+        const page = await openConfirm(kind);
+        expect({
+          confirm: await around(page, `.sbk-confirm__button--${kind}`),
+          cancel: await around(page, ".sbk-confirm__button--deny"),
+        }).toEqual({ confirm: 24, cancel: 26 });
+      });
+    }
+
+    it("leaves 24px around a modal's Submit label, and 26px around Cancel's", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Title"),
+          submit: plain(long),
+          close: plain(long),
+          blocks: [{ type: "section", text: plain("Body") }],
+        },
+      });
+      expect({
+        submit: await around(page, ".sbk-modal__button--primary"),
+        cancel: await around(page, ".sbk-modal__button--secondary"),
+      }).toEqual({ submit: 24, cancel: 26 });
+    });
+  });
+
+  // Forced colors repaint a filled button like the page around it. Cancel has a border to show where
+  // it is; a filled button has none, so there it draws an outline inside its own edge.
+  describe("the edge of a dialog's filled buttons in forced colors", () => {
+    const confirming = (style: "primary" | "danger"): Mount => ({
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "button",
+              text: plain("Go"),
+              action_id: "b",
+              confirm: {
+                title: plain("Are you sure?"),
+                text: plain("Everyone gets it."),
+                confirm: plain("Send it"),
+                deny: plain("Cancel"),
+                style,
+              },
+            },
+          ],
+        },
+      ],
+    });
+    for (const [what, selector, mount, opener] of [
+      [
+        "a confirm dialog's primary button",
+        ".sbk-confirm__button--primary",
+        confirming("primary"),
+        ".sbk-button",
+      ],
+      [
+        "a confirm dialog's danger button",
+        ".sbk-confirm__button--danger",
+        confirming("danger"),
+        ".sbk-button",
+      ],
+      [
+        "a modal's Submit",
+        ".sbk-modal__button--primary",
+        {
+          view: {
+            type: "modal",
+            title: plain("Title"),
+            submit: plain("Submit"),
+            close: plain("Cancel"),
+            blocks: [{ type: "section", text: plain("Body") }],
+          },
+        },
+        undefined,
+      ],
+      [
+        "the Confirm of a multi-select's dialog",
+        ".sbk-modal__button--primary",
+        {
+          blocks: [
+            {
+              type: "section",
+              text: plain("Pick some"),
+              accessory: {
+                type: "multi_static_select",
+                action_id: "s",
+                placeholder: plain("Select"),
+                options: [option("Alpha")],
+              },
+            },
+          ],
+        },
+        ".sbk-select__control",
+      ],
+    ] satisfies [string, string, Mount, string | undefined][]) {
+      it(`outlines ${what} without changing its size, and keeps the focus outline`, async () => {
+        const page = await harness.open(mount);
+        if (opener) await page.click(opener);
+        await page.waitForSelector(selector);
+        await settle(page);
+        const outline = async () => {
+          const s = await style(page, selector);
+          return [s.outlineStyle, s.outlineWidth, s.outlineOffset];
+        };
+        const size = () =>
+          page.locator(selector).evaluate((el) => [el.clientWidth, el.clientHeight]);
+        const before = await size();
+        expect((await outline())[0]).toBe("none");
+
+        await page.emulateMedia({ forcedColors: "active" });
+        // Not every engine can emulate forced colors; where it can't, the media query never applies.
+        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+        await settle(page);
+        expect(await outline()).toEqual(["solid", "1px", "-1px"]);
+        expect(await size()).toEqual(before);
+        // Down the middle of the button: its edge, a row lower where it starts on half a pixel, then
+        // its fill.
+        const middle = before[0]! / 2;
+        const [top, next, fill] = [
+          await paintedAt(page, selector, middle, 0),
+          await paintedAt(page, selector, middle, 1),
+          await paintedAt(page, selector, middle, 4),
+        ].map(String);
+        expect([top, next].some((edge) => edge !== fill)).toBe(true);
+
+        await tabTo(page, selector);
+        expect(await outline()).toEqual(["solid", "2px", "0px"]);
       });
     }
   });
