@@ -363,6 +363,12 @@
   container-type: inline-size;
 }
 
+/* In a container it runs on through the 12px beside the container's blocks, to its border
+   (extra/home/container-media). */
+.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view {
+  margin-inline-end: -12px;
+}
+
 /* The buttons stay at the edge of what shows of the image, 100cqi wide, so they can be reached where
    the rest is cut off. */
 .sbk-home .sbk-image--view .sbk-hover-actions--image {

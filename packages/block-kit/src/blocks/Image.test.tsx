@@ -164,6 +164,24 @@ describe("<Image>", () => {
     });
   });
 
+  // extra/home/container-media
+  it("shows the title below an image in a container on the Home tab too", () => {
+    const image = {
+      type: "image",
+      image_url: "https://example.com/a.png",
+      alt_text: "a cat",
+      title: { type: "plain_text", text: "Mascot" },
+    };
+    const blocks = [{ type: "container", child_blocks: [image] }] as never;
+    const { container } = render(
+      <BlockKitProvider>
+        <HomeTab view={{ type: "home", blocks }} />
+      </BlockKitProvider>,
+    );
+    expect(container.querySelector(".sbk-image")!.textContent).toBe("Mascot");
+    expect(screen.queryByRole("button", { name: "Image preview" })).toBeNull();
+  });
+
   describe("an image_url's size, through resolvers.imageSize", () => {
     // Block Kit Builder shows the size of the image it fetched: "(72 kB)" for a 71,861-byte
     // photo (catalog/image/title), whatever the payload's image_bytes says.
