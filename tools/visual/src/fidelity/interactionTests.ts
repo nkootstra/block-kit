@@ -36,6 +36,7 @@ export const OUTSIDE_AXES = [
   "double-tap zoom",
   "field text on touch screens",
   "in an app that indents its text",
+  "the edge of a dialog's filled buttons in forced colors",
 ];
 
 export const INTERACTION_TESTS: Record<string, TestFacts[]> = {

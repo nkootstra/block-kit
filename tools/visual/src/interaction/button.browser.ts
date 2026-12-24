@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { type Mount, settle, tabTo } from "./harness";
+import { type Mount, paintedAt, settle, tabTo } from "./harness";
 import {
   CONTENT_SEC,
   fixture,
@@ -174,6 +174,113 @@ inEachEngine((engine, harness) => {
         cancel: await around(page, ".sbk-modal__button--secondary"),
       }).toEqual({ submit: 24, cancel: 26 });
     });
+  });
+
+  // Forced colors repaint a filled button like the page around it. Cancel has a border to show where
+  // it is; a filled button has none, so there it draws an outline inside its own edge.
+  describe("the edge of a dialog's filled buttons in forced colors", () => {
+    const confirming = (style: "primary" | "danger"): Mount => ({
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "button",
+              text: plain("Go"),
+              action_id: "b",
+              confirm: {
+                title: plain("Are you sure?"),
+                text: plain("Everyone gets it."),
+                confirm: plain("Send it"),
+                deny: plain("Cancel"),
+                style,
+              },
+            },
+          ],
+        },
+      ],
+    });
+    for (const [what, selector, mount, opener] of [
+      [
+        "a confirm dialog's primary button",
+        ".sbk-confirm__button--primary",
+        confirming("primary"),
+        ".sbk-button",
+      ],
+      [
+        "a confirm dialog's danger button",
+        ".sbk-confirm__button--danger",
+        confirming("danger"),
+        ".sbk-button",
+      ],
+      [
+        "a modal's Submit",
+        ".sbk-modal__button--primary",
+        {
+          view: {
+            type: "modal",
+            title: plain("Title"),
+            submit: plain("Submit"),
+            close: plain("Cancel"),
+            blocks: [{ type: "section", text: plain("Body") }],
+          },
+        },
+        undefined,
+      ],
+      [
+        "the Confirm of a multi-select's dialog",
+        ".sbk-modal__button--primary",
+        {
+          blocks: [
+            {
+              type: "section",
+              text: plain("Pick some"),
+              accessory: {
+                type: "multi_static_select",
+                action_id: "s",
+                placeholder: plain("Select"),
+                options: [option("Alpha")],
+              },
+            },
+          ],
+        },
+        ".sbk-select__control",
+      ],
+    ] satisfies [string, string, Mount, string | undefined][]) {
+      it(`outlines ${what} without changing its size, and keeps the focus outline`, async () => {
+        const page = await harness.open(mount);
+        if (opener) await page.click(opener);
+        await page.waitForSelector(selector);
+        await settle(page);
+        const outline = async () => {
+          const s = await style(page, selector);
+          return [s.outlineStyle, s.outlineWidth, s.outlineOffset];
+        };
+        const size = () =>
+          page.locator(selector).evaluate((el) => [el.clientWidth, el.clientHeight]);
+        const before = await size();
+        expect((await outline())[0]).toBe("none");
+
+        await page.emulateMedia({ forcedColors: "active" });
+        // Not every engine can emulate forced colors; where it can't, the media query never applies.
+        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+        await settle(page);
+        expect(await outline()).toEqual(["solid", "1px", "-1px"]);
+        expect(await size()).toEqual(before);
+        // Down the middle of the button: its edge, a row lower where it starts on half a pixel, then
+        // its fill.
+        const middle = before[0]! / 2;
+        const [top, next, fill] = [
+          await paintedAt(page, selector, middle, 0),
+          await paintedAt(page, selector, middle, 1),
+          await paintedAt(page, selector, middle, 4),
+        ].map(String);
+        expect([top, next].some((edge) => edge !== fill)).toBe(true);
+
+        await tabTo(page, selector);
+        expect(await outline()).toEqual(["solid", "2px", "0px"]);
+      });
+    }
   });
 
   describe("transitions", () => {
