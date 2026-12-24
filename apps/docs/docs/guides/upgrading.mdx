@@ -12,6 +12,42 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### The package is bigger, because it ships Lato
+
+The package now contains the build of Lato that Slack serves, with the letters of Latin-script
+languages, Vietnamese included. Packed it is 1.1 MB instead of 0.2, and unpacked 1.8 MB instead of 0.8.
+
+Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
+a browser then fetches only the files whose characters a page uses. If you load Lato from
+`@fontsource/lato`, import `fonts.css` instead, so text is as wide as in Slack;
+[Installation](/installation) shows how. Without that change your page keeps the Lato it has.
+
+### `show_search_input: false` draws a select without search
+
+A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
+button that opens a plain list, as in Slack. Before, the field was ignored and you could type in the
+select. Nothing changes for a select that leaves the field out. If your tests type in such a select,
+click it and pick an option instead.
+
+### Layout blocks are drawn
+
+A [`layout`](/blocks/layout) block now shows its blocks beside each other. Before, it showed only
+the word "layout". Its buttons and menus send actions, and in a modal its inputs are part of the
+submission, so a required one left empty stops Submit.
+
+Its `fallback`, meant for Slack clients that don't know the block, is never drawn.
+
+### A container shows its `rich_text_title`
+
+A [`container`](/blocks/container) with a `rich_text_title` had no title before. It now shows one, and
+shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` subtitle is now as small
+and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
+check them again.
+
+A view with a [`markdown`](/blocks/markdown) block has less space between all its blocks, as Slack
+draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
+tab in between. Messages stay the same.
+
 ### Slack files in context blocks, cards and containers
 
 A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
@@ -31,6 +67,17 @@ Clicking a multi-select in an `input` block now highlights the first row of its 
 Slack, so Enter picks that row. Before, Enter did nothing until an arrow key highlighted a row. If
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
+
+### An image in a modal or on the Home tab has its title below it
+
+As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
+its title below the image, and no longer has the file size, the caret that hides the image or
+**Hide image** in its menu. On the Home tab the image can be up to 600px wide, and what doesn't fit
+is cut off at the edge of the tab. If your tests look for the "Image preview" button there, or
+compare screenshots, change them. Images in messages stay the same.
+
+A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
+Home tab an `input` block has 12px more space above and below it.
 
 ### An actions block in a modal has two columns
 
@@ -96,12 +143,25 @@ The pager is now one Tab stop, and the arrow keys move between its buttons. The 
 named "Compact view of" and its caption, its rows and columns are numbered, and it reads
 `row_header_column_index`.
 
+### Data tables draw their buttons
+
+An `action_cell` of a [`data_table`](/blocks/data-table) was an empty cell. It now shows its button, and
+a click calls `onAction` with the table's `block_id`. If your handler assumes that actions only come
+from other blocks, handle the buttons of your tables there too.
+
 ### Markdown blocks share Slack's 12,000 characters
 
 Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does
 the package's now. A block that takes the total past it, and every `markdown` block after that one,
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
+
+### Long words break, and options stay on one line
+
+A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields,
+titles and tasks it now breaks, which makes those blocks taller. In an open option list it's the other
+way around: a label too long for its row used to wrap, and is now cut off at the end of its one line,
+so that row is shorter. Check any height you set yourself around either.
 
 ### Markdown task lists have checkboxes
 
@@ -126,12 +186,27 @@ In an external select with an `onOptions` handler, Enter picks nothing while the
 the options for what was typed before. Until now it picked the first of those. If your tests type and
 press Enter at once, wait until the new options show.
 
+### Markdown quotes show all they hold
+
+A quote in a `markdown` block used to show only its paragraphs. As in Slack, it now also shows its
+lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<blockquote>` of its own,
+4px from the next, which can change a snapshot of the markup.
+
 ### Keys in a multi-select's dialog
 
 In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
 with the arrow keys, and never removes a pick. With nothing typed it picks nothing. Picking with
 Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
 then does nothing: type for the next option first.
+
+### Cards draw 23 more of Slack's icons
+
+A card's `slack_icon` now draws 29 of the 54 names Slack documents, listed under
+[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the other 23 showed a gray badge
+with the name in a tooltip. The remaining 25 names still show that badge.
+
+An image in a card's `icon` now has Slack's light gray square behind it. You see it around an image
+that isn't square and through a transparent one.
 
 ### A carousel shows one card at a time
 
@@ -250,13 +325,12 @@ period.
 In the list of a select, an option's `description` now follows its label on the same line, as in Slack,
 instead of standing below it. When the two don't fit, the line is cut off.
 
-### Rich text in tables, plans and task cards shows every element
+### Rich text in tables shows every element
 
-A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table), and the
-`details` and `output` of a [plan](/blocks/plan) or [task card](/blocks/task-card), left out emoji,
+A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table) left out emoji,
 channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
-when you search, sort, copy or download, and for the width of a column. If your tests read a
-cell's text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
+when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
+text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### A number input is a number field
 
@@ -328,6 +402,16 @@ text. In the same way, an English text there runs from left to right on a right-
 the marks of its lists to its left. Rich text in messages keeps the direction of the page.
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
+
+### Plans and task cards show all of a task's rich text
+
+The `details` and `output` of a task in a [plan](/blocks/plan) or a [task card](/blocks/task-card) are now
+drawn as a [`rich_text` block](/blocks/rich-text), as in Slack. Before, lists, emoji, channels, user
+groups, `@here` and dates were left out, a code block showed as plain text, and several sections ran
+together on one line. Each part now has its own line, so a task can be taller. Inline code is now
+red (`rgb(192, 19, 67)` in the light theme) instead of gray, and a link in a plan's task is underlined,
+as in a `rich_text` block. If your CSS styles
+links in a task by `.sbk-rtmini__link`, use `.sbk-link`.
 
 ### Nested lists in a rich text input are indented
 

@@ -70,6 +70,9 @@ The budget is per payload: a message, a modal, a Home tab and each attachment ha
 count in the order they render, nested ones included. A `condition` block counts the blocks it shows
 first, then those of its other branches, which don't render but still count.
 
+In a modal or on the Home tab, one `markdown` block changes the space between all the blocks of the
+view, as in Slack: they stand against each other, with only their own margins between them.
+
 ## Examples
 
 ### Inline styles
@@ -110,7 +113,8 @@ shows as plain text on lines of its own, and a divider doesn't show.
 
 Slack rearranges some of what a list item holds, and the preview shows that too: text after a nested
 list moves up to the item's other text, above that list. A list in a quote in a list item is left
-out with all its text, so Slack's readers won't see it:
+out with all its text, so Slack's readers won't see it. That was seen in Slack for a quote with nothing
+but a list in it; that the list also goes when the quote has text around it is inferred.
 
 <Preview
   payload={{
@@ -123,7 +127,9 @@ out with all its text, so Slack's readers won't see it:
   }}
 />
 
-A list, quote or code block gets the same paragraph gap as a paragraph before whatever follows it:
+A quote keeps its lists, checkboxes and code blocks; a heading in it is bold text, a table shows as
+typed, and a quote inside it joins the outer one. A list, quote or code block gets the same
+paragraph gap as a paragraph before whatever follows it:
 
 <Preview
   payload={{

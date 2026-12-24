@@ -1,0 +1,157 @@
+---
+title: Layout block
+sidebar:
+  label: Layout
+description: Puts blocks beside each other, in rows of up to three.
+seo:
+  description: "A block-kit layout block in React: Slack Block Kit blocks beside each other in up to 5 rows of 1 to 3 items, with widths, alignment and grid lines."
+  title: "Block Kit layout block"
+---
+
+`layout` arranges other blocks in a grid of up to five rows, each with one to three items beside each
+other. An item holds one block, and can set its width and alignment. Slack
+[documents it](https://docs.slack.dev/reference/block-kit/blocks/layout-block) for messages, modals and
+the Home tab.
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "layout",
+        label: "Release summary",
+        is_label_visible: true,
+        grid_lines: "rows",
+        rows: [
+          {
+            items: [
+              { block: { type: "section", text: { type: "mrkdwn", text: "*Stage*\nIn review" } } },
+              {
+                block: { type: "section", text: { type: "mrkdwn", text: "*Owner*\nAda Lovelace" } },
+              },
+            ],
+          },
+          {
+            items: [
+              {
+                width: "wide",
+                block: {
+                  type: "section",
+                  text: { type: "mrkdwn", text: "*Next step*\nWrite the notes and tell the team" },
+                },
+              },
+              {
+                width: "narrow",
+                horizontal_alignment: "end",
+                block: {
+                  type: "actions",
+                  elements: [
+                    {
+                      type: "button",
+                      action_id: "open",
+                      style: "primary",
+                      text: { type: "plain_text", text: "Open" },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  }}
+/>
+
+## Fields
+
+<TypeTable
+  type={{
+    type: {
+      type: "string",
+      description: "Always `layout`.",
+      required: true,
+    },
+    label: {
+      type: "string",
+      description:
+        "Describes the block. A screen reader gets it as the name of the group, shown or not.",
+      required: true,
+    },
+    rows: {
+      type: "{ items: LayoutItem[] }[]",
+      description: "One to five rows, each with one to three items.",
+      required: true,
+    },
+    is_label_visible: {
+      type: "boolean",
+      description: "Shows `label` in bold above the grid.",
+      default: "false",
+    },
+    grid_lines: {
+      type: '"none" | "rows" | "outer"',
+      description:
+        "`outer` draws a border around the grid, `rows` also a line between the rows. There are no lines between the items of a row.",
+      default: '"none"',
+    },
+    fallback: {
+      type: "Block[]",
+      description: "For Slack clients that don't know `layout`. Never rendered here.",
+    },
+  }}
+/>
+
+Each item:
+
+<TypeTable
+  type={{
+    block: {
+      type: "Block",
+      description: "The one block the item holds.",
+      required: true,
+    },
+    width: {
+      type: '"narrow" | "standard" | "wide"',
+      description:
+        "How wide the item is: at least 100, 160 or 200px, plus 1, 2 or 3 parts of the space left over in its line.",
+      default: '"standard"',
+    },
+    horizontal_alignment: {
+      type: '"start" | "center" | "end"',
+      description:
+        "Where the block stands in its item, and each line of its text. Without it, the block fills the item. `start` and `end` follow the text direction.",
+    },
+  }}
+/>
+
+An item holds one of these blocks: `actions`, `alert`, `card`, `carousel`, `container`, `context`,
+`data_table`, `data_visualization`, `divider`, `file`, `header`, `image`, `input`, `rich_text`,
+`section`, `table` or `video`. Slack refuses others, such as `markdown`; more than two levels of
+layouts and containers in each other; and two of `carousel`, `data_table` and `data_visualization` in
+one row. Those are drawn here anyway, so a preview that looks right can still be refused.
+
+An unknown `width`, `grid_lines` or `horizontal_alignment` counts as left out. An item without a block
+isn't drawn.
+
+:::note
+Each width has a smallest size. Where a row can't fit its items, as in a narrow message, they move to
+the next line in the same order. An item with a large image takes a line of its own. As in Slack, a row
+that takes more than one line drops the `horizontal_alignment` of all its items.
+:::
+
+## Interactivity
+
+The blocks in the items work as they do at the top level: an `actions` or `input` block sends the same
+`block_actions` payload, with its own `block_id`, and an input in a modal counts in its submission. A
+block without a `block_id` gets a generated one, numbered across the rows. See
+[Interactivity](/guides/interactivity) for the payloads.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Container" href="/blocks/container" icon="box">
+    Blocks under each other, with a border and a title.
+  </Card>
+  <Card title="Table" href="/blocks/table" icon="table">
+    For data with rows and columns, which a screen reader can read as a table.
+  </Card>
+</CardGroup>

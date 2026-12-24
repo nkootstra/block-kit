@@ -1,0 +1,180 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "header",
+      "block_id": "cov_hb_header",
+      "text": {
+        "type": "plain_text",
+        "text": "Release 4.2"
+      }
+    },
+    {
+      "type": "context",
+      "block_id": "cov_hb_context",
+      "elements": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+          "alt_text": "Warning"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "Owned by *Ada Lovelace*"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "block_id": "cov_hb_image",
+      "image_url": "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+      "alt_text": "A kitten in a tree",
+      "title": {
+        "type": "plain_text",
+        "text": "Mascot"
+      }
+    },
+    {
+      "type": "rich_text",
+      "block_id": "cov_hb_rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Read the "
+            },
+            {
+              "type": "text",
+              "text": "notes",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "rich_text_list",
+          "style": "bullet",
+          "indent": 0,
+          "elements": [
+            {
+              "type": "rich_text_section",
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "First check"
+                }
+              ]
+            },
+            {
+              "type": "rich_text_section",
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "Second check"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rich_text_quote",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Looks good"
+            }
+          ]
+        },
+        {
+          "type": "rich_text_preformatted",
+          "elements": [
+            {
+              "type": "text",
+              "text": "bun run check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "block_id": "cov_hb_table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Task"
+          },
+          {
+            "type": "raw_text",
+            "text": "State"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          },
+          {
+            "type": "raw_text",
+            "text": "Done"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "container",
+      "block_id": "cov_hb_container",
+      "title": {
+        "type": "plain_text",
+        "text": "Details"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "The notes are written."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "block_id": "cov_hb_card",
+      "title": {
+        "type": "mrkdwn",
+        "text": "A card"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "On the Home tab"
+      }
+    },
+    {
+      "type": "alert",
+      "block_id": "cov_hb_alert",
+      "level": "warning",
+      "text": {
+        "type": "mrkdwn",
+        "text": "One check is late"
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_hb",
+      "label": {
+        "type": "plain_text",
+        "text": "Note"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_hb_1"
+      },
+      "dispatch_action": true
+    }
+  ]
+}

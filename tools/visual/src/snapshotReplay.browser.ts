@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bu
 import { join } from "node:path";
 import type { Page } from "playwright";
 import { createHarness, type Harness, type Mount, settle } from "./interaction/harness";
+import { loadReference } from "./loadReference";
 import { readPayloads } from "./lock";
 
 setDefaultTimeout(30_000);
@@ -66,7 +67,7 @@ async function snapshotAndReplay(page: Page): Promise<void> {
   const html = await page.evaluate(() =>
     (window as unknown as { sbkSnapshot: (win: Window) => Promise<string> }).sbkSnapshot(window),
   );
-  await page.setContent(html);
+  await loadReference(page, html);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 

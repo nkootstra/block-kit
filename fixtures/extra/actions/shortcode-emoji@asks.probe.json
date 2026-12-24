@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "button-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "asks"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
