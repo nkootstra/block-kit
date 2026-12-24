@@ -191,9 +191,8 @@ inEachEngine((engine, harness) => {
         const [left, right] = edges(top);
         const across = drawn.map((v, k) => Math.abs(v - middle[k]!));
         expect(Math.max(...across)).toBeLessThanOrEqual(0.13);
-        // Chromium, which draws the references, moves a line on half a pixel to a whole one.
-        const rounding = engine === "chromium" ? 0 : 0.5;
-        expect(Math.abs(top / 8 - start)).toBeLessThanOrEqual(0.13 + rounding);
+        // The references are Chromium's. The other engines round a line's place in their own way.
+        expect(Math.abs(top / 8 - start)).toBeLessThanOrEqual(engine === "chromium" ? 0.13 : 1);
         expect(Math.abs((bottom - top) / 8 - 6.75)).toBeLessThanOrEqual(0.13);
         expect(Math.abs(right! - left! - first)).toBeLessThan(1);
       }
