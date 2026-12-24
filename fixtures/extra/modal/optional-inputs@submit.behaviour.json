@@ -126,13 +126,7 @@
         "name": "Channels(optional)",
         "where": "preview"
       },
-      "layers": [
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        }
-      ],
+      "layers": [],
       "activeOption": null,
       "tooltip": null,
       "busy": false,
@@ -145,8 +139,8 @@
           "disabled": "false"
         },
         "field-3": {
-          "expanded": "true",
-          "value": "",
+          "expanded": "false",
+          "value": "<channel>",
           "disabled": "false"
         },
         "field-4": {
@@ -154,30 +148,85 @@
           "value": "",
           "disabled": "false"
         },
-        "option-1": {
-          "selected": "false"
-        },
-        "option-2": {
-          "selected": "false"
-        },
-        "option-3": {
-          "selected": "false"
-        },
-        "option-4": {
-          "selected": "false"
-        },
-        "option-5": {
-          "selected": "false"
-        },
         "scroller-1": {
-          "expanded": "true",
+          "expanded": "false",
           "scrollLeft": 0,
           "scrollTop": 0,
           "scrollWidth": 508,
           "clientWidth": 508
         }
       },
-      "action": null
+      "action": {
+        "type": "block_actions",
+        "user": {
+          "id": "U00000000",
+          "username": "user",
+          "name": "user",
+          "team_id": "T00000000"
+        },
+        "api_app_id": "<api_app_id>",
+        "token": "<token>",
+        "container": {
+          "type": "message",
+          "text": "The contents of the original message where the action originated"
+        },
+        "trigger_id": "<trigger_id>",
+        "team": {
+          "id": "T00000000",
+          "domain": "workspace"
+        },
+        "enterprise": null,
+        "is_enterprise_install": false,
+        "state": {
+          "values": {
+            "<block_id>": {
+              "external": {
+                "type": "external_select",
+                "selected_option": null
+              }
+            },
+            "<block_id_2>": {
+              "external_multi": {
+                "type": "multi_external_select",
+                "selected_options": []
+              }
+            },
+            "<block_id_3>": {
+              "channels": {
+                "type": "multi_channels_select",
+                "selected_channels": ["C0000001"]
+              }
+            },
+            "<block_id_4>": {
+              "conversations": {
+                "type": "multi_conversations_select",
+                "selected_conversations": []
+              }
+            },
+            "<block_id_5>": {
+              "notes": {
+                "type": "rich_text_input"
+              }
+            },
+            "<block_id_6>": {
+              "file": {
+                "type": "file_input",
+                "files": []
+              }
+            }
+          }
+        },
+        "response_url": "<response_url>",
+        "actions": [
+          {
+            "type": "multi_channels_select",
+            "block_id": "<block_id_3>",
+            "action_id": "channels",
+            "selected_channels": ["C0000001"],
+            "action_ts": "<action_ts>"
+          }
+        ]
+      }
     },
     {
       "focus": {
@@ -200,7 +249,7 @@
         },
         "field-3": {
           "expanded": "false",
-          "value": "",
+          "value": "<channel>",
           "disabled": "false"
         },
         "field-4": {
@@ -245,7 +294,7 @@
         },
         "field-3": {
           "expanded": "false",
-          "value": "",
+          "value": "<channel>",
           "disabled": "false"
         },
         "field-4": {
@@ -322,7 +371,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": "<member>",
+      "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -335,7 +384,7 @@
         },
         "field-3": {
           "expanded": "false",
-          "value": "",
+          "value": "<channel>",
           "disabled": "false"
         },
         "field-4": {
@@ -377,7 +426,7 @@
         },
         "field-3": {
           "expanded": "false",
-          "value": "",
+          "value": "<channel>",
           "disabled": "false"
         },
         "field-4": {
@@ -431,7 +480,7 @@
             "<block_id_3>": {
               "channels": {
                 "type": "multi_channels_select",
-                "selected_channels": []
+                "selected_channels": ["C0000001"]
               }
             },
             "<block_id_4>": {
@@ -486,7 +535,7 @@
         },
         "field-3": {
           "expanded": "false",
-          "value": "",
+          "value": "<channel>",
           "disabled": "false"
         },
         "field-4": {
@@ -525,7 +574,7 @@
         },
         "field-3": {
           "expanded": "false",
-          "value": "",
+          "value": "<channel>",
           "disabled": "false"
         },
         "field-4": {

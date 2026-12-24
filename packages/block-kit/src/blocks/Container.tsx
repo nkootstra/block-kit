@@ -39,12 +39,12 @@ export function Container({ block }: BlockProps) {
       <div className="sbk-container__title-col">
         {title && (
           <span className="sbk-container__title">
-            <Text text={title} />
+            <Text text={title} ownDirection={false} />
           </span>
         )}
         {subtitle && (
           <span className="sbk-container__subtitle">
-            <Text text={subtitle} />
+            <Text text={subtitle} ownDirection={false} />
           </span>
         )}
       </div>

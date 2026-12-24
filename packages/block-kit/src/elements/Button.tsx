@@ -42,7 +42,9 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         aria-label={element.accessibility_label}
       >
         <span className="sbk-button__label">
-          {drawLabel(text, SMALL_EMOJI_SIZE, (label) => truncate(label, BUTTON_LABEL_MAX))}
+          <span dir="auto">
+            {drawLabel(text, SMALL_EMOJI_SIZE, (label) => truncate(label, BUTTON_LABEL_MAX))}
+          </span>
         </span>
       </button>
       {dialog}

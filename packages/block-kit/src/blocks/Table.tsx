@@ -1,6 +1,7 @@
 import { type CSSProperties, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
-import { RichTextMini } from "../data/richTextMini";
+import { NumberText } from "../data/NumberText";
+import { RichTextMini, richTextMiniToString } from "../data/richTextMini";
 import { asArray, asObject } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 
@@ -21,10 +22,14 @@ export interface TableBlock extends Json {
 /** Renders one cell's content: a `rich_text` object, or a plain-text `raw_text`/legacy string cell. */
 function Cell({ cell }: { cell: Json }) {
   if (cell && typeof cell === "object" && cell.type === "rich_text") {
-    return <RichTextMini value={cell} />;
+    return (
+      <NumberText text={richTextMiniToString(cell)}>
+        <RichTextMini value={cell} />
+      </NumberText>
+    );
   }
   if (cell && typeof cell === "object" && typeof cell.text === "string") {
-    return <>{cell.text}</>;
+    return <NumberText text={cell.text} />;
   }
   return null;
 }

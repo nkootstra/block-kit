@@ -23,7 +23,6 @@ export function useCombobox({
   onQueryChange,
   count,
   initialIndex,
-  clickedIndex = initialIndex,
   onChoose,
   onSubmitQuery,
   listRef,
@@ -48,15 +47,10 @@ export function useCombobox({
   /** The row highlighted when the list opens. */
   initialIndex: number;
   /**
-   * The row highlighted when a click opens the list, if not `initialIndex`. Slack's multi-select
-   * opens on a click with no row highlighted; the first arrow key highlights the first.
-   */
-  clickedIndex?: number;
-  /**
    * Whether a click that opens the list starts on the typed highlight (grey, with an Enter key)
-   * instead of the blue one. Slack's section accessory multi-select dialog does
-   * (`contexts/multi_static_select/accessory@open-hover-option-1`); its multi-select field no
-   * longer does (December 2026).
+   * instead of the blue one. Slack's multi-select field does
+   * (`contexts/multi_static_select/modal-input@open`), and so does its section accessory dialog
+   * (`contexts/multi_static_select/accessory@open-hover-option-1`).
    */
   clickedTyped?: boolean;
   onChoose: (index: number) => void;
@@ -128,9 +122,12 @@ export function useCombobox({
   const [typed, setTyped] = useState(true);
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
+  // Set by `openUnhighlighted` until the list has opened.
+  const unhighlighted = useRef(false);
   useEffect(() => {
     if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
     else pointerOpen.current = false;
+    unhighlighted.current = false;
   }, [open, clickedTyped, keyOpenTyped]);
 
   function setOpen(next: boolean) {
@@ -141,8 +138,7 @@ export function useCombobox({
   const nav = useMenuNavigation({
     open,
     count,
-    // Read as the list opens, after the click that opens it marks `pointerOpen`.
-    initialIndex: pointerOpen.current ? clickedIndex : initialIndex,
+    initialIndex: unhighlighted.current ? -1 : initialIndex,
     onChoose,
     // Escape.
     onClose: () => {
@@ -297,9 +293,14 @@ export function useCombobox({
   return {
     open,
     setOpen,
-    /** Opens the list as a click does, with no keyboard highlight: a multi-select tabbed into. */
+    /** Opens the list as a click on the input does: a press on the field around it. */
     openAsClicked() {
       pointerOpen.current = true;
+      setOpenState(true);
+    },
+    /** Opens the list with no row highlighted: a multi-select tabbed into. */
+    openUnhighlighted() {
+      unhighlighted.current = true;
       setOpenState(true);
     },
     /** Opens or closes the list from a button trigger; a click opens it as `inputProps` does. */
