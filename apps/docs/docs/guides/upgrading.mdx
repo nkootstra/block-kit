@@ -12,6 +12,13 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Radio buttons no longer have a name made from their IDs
+
+The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
+message on one page shared one group: picking in one cleared the other. Each group now has a
+generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
+label instead.
+
 ### A users, conversations or channels select no longer sends what you search for
 
 With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as

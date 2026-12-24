@@ -1,5 +1,5 @@
 import type { Option, RadioButtons as RadioButtonsElement } from "@slack/types";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
 import { Text } from "../Text";
@@ -17,6 +17,9 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
   const actionId = element.action_id ?? "";
   // On the group: ARIA has no required state for a single radio, though Slack sets it there.
   const required = useRequiredProps();
+  // Generated per group, as Slack's is: two copies of a message carry the same IDs, and the browser
+  // makes one group of all radios that share a name.
+  const name = useId();
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
             ref={i === 0 ? focusRef : undefined}
             type="radio"
             className="sbk-radio-buttons__input"
-            name={`${blockId}-${actionId}`}
+            name={name}
             checked={option.value === selected?.value}
             onChange={() => select(option)}
           />
