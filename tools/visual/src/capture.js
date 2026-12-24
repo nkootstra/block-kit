@@ -1407,6 +1407,8 @@ async ({
   const holdLoops = () => {
     const loops = doc
       .getAnimations()
+      // One whose cycle takes no time has ended already, and has no quarter to hold it at.
+      .filter((a) => a.effect?.getTiming().duration > 0)
       // One that follows the scroll position has no time to hold it at, and stands still by itself.
       .filter((a) => a.timeline === doc.timeline && a.effect?.getTiming().iterations === Infinity)
       .map((a) => ({ a, time: a.currentTime, running: a.playState === "running" }));

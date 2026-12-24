@@ -1519,6 +1519,42 @@ describe("capture.js while the preview animates", () => {
     expect(states).toEqual(Array(6).fill("running"));
   });
 
+  // Its cycle has no length, so it ends as it starts, however often it repeats: nothing to hold.
+  it("captures a page with a loop of no length and a negative delay, and leaves that loop as it was", async () => {
+    page = await browser.newPage();
+    await page.setContent(
+      `${ANIMATED}<style>#instant { animation: enter 0s linear -1s infinite both }</style><i id="instant"></i>`,
+    );
+    await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+    const { before, during, after } = await page.evaluate(async () => {
+      const w = window as unknown as { capture: (o: unknown) => Promise<unknown> };
+      const instant = () => {
+        const [a] = document.getElementById("instant")!.getAnimations();
+        return `${a!.playState} at ${a!.currentTime}`;
+      };
+      const before = instant();
+      let during = "";
+      await w.capture({
+        items: [{ name: "x/y", payload: {} }],
+        settle: 0,
+        adapter: {
+          load: async () => {},
+          theme: () => "light",
+          setTheme: async () => {},
+          previewSize: () => "desktop",
+          setPreviewSize: async () => {},
+        },
+        snap: async () => {
+          during = instant();
+          return "<html></html>";
+        },
+      });
+      return { before, during, after: instant() };
+    });
+    expect(before).toMatch(/^finished/);
+    expect([during, after]).toEqual([before, before]);
+  });
+
   it("leaves an animation that ends where it is", async () => {
     page = await browser.newPage();
     await page.setContent(ANIMATED);
