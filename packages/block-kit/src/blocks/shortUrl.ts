@@ -1,8 +1,12 @@
-/** The parts of a web address: its host, port, path, query and hash. */
-const URL_PARTS = /^https?:\/\/(?:www\.)?([^/?#:@]+)(?::\d+)?(\/[^?#]*)?(\?[^#]*)?(#.*)?$/i;
+/** The parts of a web address: its host without `www.`, port, path, query and hash. */
+const URL_PARTS =
+  /^https?:\/\/(?:www\.(?=[^/?#:@]+\.))?([^/?#:@]+)(?::\d+)?(\/[^?#]*)?(\?[^#]*)?(#.*)?$/i;
 
 /** A step of a path with a character past ASCII written in `%` codes, such as "caf%C3%A9". */
 const ENCODED = /%[89a-f][\da-f]/i;
+
+/** Invisible characters that change the direction text reads in, so a label could pass for another. */
+const DIRECTION = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 
 /**
  * An address as Slack writes it on a link's chip (extra/fidelity/markdown/links, short-links):
@@ -11,6 +15,10 @@ const ENCODED = /%[89a-f][\da-f]/i;
  * is doesn't matter to Slack. That the number of its steps does is inferred: four stay, five don't.
  */
 export function shortUrl(url: string): string {
+  return shorten(url).replace(DIRECTION, encodeURIComponent);
+}
+
+function shorten(url: string): string {
   const parts = URL_PARTS.exec(url);
   if (!parts) return url;
   const [, host, path = "", query = "", hash] = parts;
