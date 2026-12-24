@@ -309,7 +309,8 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   }
   const owned = !options.container;
   const container = options.container ?? document.body.appendChild(document.createElement("div"));
-  // Every click counts here, also on a button that was just pressed: elements/Button.tsx reads this.
+  // No second of rest after a press here, so a click right after another counts: elements/Button.tsx
+  // reads this.
   container.dataset.sbkPressRest = "off";
   const payloads: InteractionPayload[] = [];
   const actions: BlockAction[] = [];

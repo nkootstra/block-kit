@@ -112,7 +112,8 @@ A few things behave the way they do in Slack:
 - An element with a `confirm` dialog gets it accepted. Pass `{ confirm: false }` to press its deny
   button instead, and nothing is sent.
 - One thing doesn't: on a page, a `button` ignores presses for a second after one, as in Slack. Here
-  every `click` counts, so two in a row send two actions, also with fake timers.
+  that second is skipped, so two in a row send two actions, also with fake timers. Each
+  `await ui.click()` waits for your handler's promise, so the next one is never held up by it.
 - Elements in an `input` block send no action unless the block sets `dispatch_action`; their
   values reach `state.values`, which `ui.state` shows. A dispatching input sends on Enter
   (`{ enter: true }`) or, with `on_character_entered`, once typing pauses.

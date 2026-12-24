@@ -222,9 +222,12 @@ spinner until it settles ([Waiting on your app](/guides/interactivity#waiting-on
 (selects, inputs, date pickers, and so on).
 
 For a second after a press, the button ignores further presses, as Slack's does, so a double
-click sends one action. It has `aria-disabled="true"` meanwhile. After that it takes a press again,
-even while your promise is still pending: to allow only one request at a time, ignore the action in
-your handler until the first is done.
+click sends one action. It has `aria-disabled="true"` meanwhile. If your `onAction`
+returned a promise, a press on the same button also sends nothing until that promise settles, resolved
+or rejected; it only starts another second. Other buttons keep working. A promise that never settles
+keeps the button from sending again, so give your request a timeout.
+
+With a `confirm` dialog, the second counts from the press that opens the dialog.
 
 A pressed button keeps the focus, after a click as after Enter or Space, as Slack's does. The focus
 ring shows only when the keyboard moved the focus there. A button with a `confirm` dialog moves the focus

@@ -11,11 +11,11 @@ import { BUTTON_LABEL_MAX, truncate } from "./truncate";
 /**
  * How long a button ignores presses after one, in milliseconds. Slack's does for a second from the
  * click, whether or not the app has answered (70 presses in Block Kit Builder, 24 December 2026:
- * medians of 1007 to 1048ms), and then takes the next press
- * (contexts/button/accessory@press-twice, @click-button-1 and @enter-button-1).
+ * medians of 1007 to 1048ms; contexts/button/accessory@press-twice). With a `confirm` it counts from
+ * the press that opens the dialog, and the answer neither starts nor stops it.
  *
- * Inferred, not recorded: with a `confirm` the second counts from the press that opens the dialog,
- * and a button that takes this one's place with the same `action_id` takes over what is left of it.
+ * Inferred, not recorded: a button that takes this one's place with the same `action_id` takes over
+ * what is left of it.
  */
 const PRESS_REST_MS = 1000;
 
@@ -53,6 +53,9 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
   const { dispatch } = useBlockKitConfig();
   const { ask, dialog } = useConfirm(element.confirm);
   const { resting, press } = usePressRest();
+  // Slack sends nothing for a button whose last request is still open: a press, or Yes in its
+  // dialog, only starts another second of rest. Other buttons aren't held up by it.
+  const waiting = useRef(false);
   const text = asObject<PlainTextElement>(element.text);
   const className = ["sbk-button", classModifier(element.style) && `sbk-button--${element.style}`]
     .filter(Boolean)
@@ -60,18 +63,28 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
 
   const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     if (!press(event.currentTarget) || !(await ask())) return;
-    dispatch({
-      type: "button",
-      action_id: element.action_id ?? "",
-      block_id: blockId,
-      text: { type: "plain_text", text: text?.text, emoji: text?.emoji ?? true },
-      ...(element.value !== undefined ? { value: element.value } : {}),
-      ...(element.url !== undefined ? { url: element.url } : {}),
-      ...(element.style !== undefined ? { style: element.style } : {}),
-      // Slack echoes the button's confirm dialog back in the action.
-      ...(element.confirm ? { confirm: element.confirm } : {}),
-    });
-    // The action still carries the url, as Slack's does; only a safe one opens.
+    if (!waiting.current) {
+      const answer = dispatch({
+        type: "button",
+        action_id: element.action_id ?? "",
+        block_id: blockId,
+        text: { type: "plain_text", text: text?.text, emoji: text?.emoji ?? true },
+        ...(element.value !== undefined ? { value: element.value } : {}),
+        ...(element.url !== undefined ? { url: element.url } : {}),
+        ...(element.style !== undefined ? { style: element.style } : {}),
+        // Slack echoes the button's confirm dialog back in the action.
+        ...(element.confirm ? { confirm: element.confirm } : {}),
+      });
+      if (answer) {
+        waiting.current = true;
+        // It settles when the handler rejects, too.
+        void answer.then(() => {
+          waiting.current = false;
+        });
+      }
+    }
+    // The action still carries the url, as Slack's does; only a safe one opens. Inferred, not
+    // recorded: it also opens for a press that sends nothing because the app hasn't answered.
     const url = safeUrl(element.url);
     if (url) window.open(url, "_blank", "noopener,noreferrer");
   };
