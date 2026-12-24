@@ -284,6 +284,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "salesforce cloud drawing": [
     { components: ["rich_text.salesforce_data_field"], states: ["default"], facts: ["styles"] },
   ],
+  "an error in a collapsed container": [
+    { components: ["container"], states: ["default"], facts: ["behaviour"] },
+  ],
   "a layout's rows": [{ components: ["layout"], states: ["mixed"], facts: ["styles"] }],
   "context rows": [{ components: ["context"], states: ["long-content"], facts: ["styles"] }],
   "card subtitle": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],

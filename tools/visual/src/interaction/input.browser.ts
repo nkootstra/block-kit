@@ -1058,4 +1058,59 @@ inEachEngine((_engine, harness) => {
       expect([rest, await textInset(page)]).toEqual([33, 33]);
     });
   });
+
+  // Slack refuses a container in a modal; one drawn here still has to show the errors in it.
+  describe("an error in a collapsed container", () => {
+    const required = "Please complete this required field.";
+    const collapsed = (title: string, child: object) => ({
+      type: "container",
+      title: { type: "plain_text", text: title },
+      is_collapsible: true,
+      default_collapsed: true,
+      child_blocks: [child],
+    });
+    const view = {
+      type: "modal",
+      title: { type: "plain_text", text: "Errors" },
+      submit: { type: "plain_text", text: "Save" },
+      blocks: [
+        collapsed(
+          "Outer",
+          collapsed("Inner", {
+            type: "input",
+            block_id: "name",
+            label: { type: "plain_text", text: "Name" },
+            element: { type: "plain_text_input", action_id: "text" },
+          }),
+        ),
+      ],
+    };
+
+    it("shows when Submit opens the containers, also right after the person closes one", async () => {
+      const page = await harness.open({ view });
+      const field = page.getByRole("textbox", { name: "Name" });
+      const message = page.getByText(required);
+      const save = page.getByRole("button", { name: "Save" });
+      expect(await page.locator(".sbk-input").isVisible()).toBe(false);
+
+      await save.click();
+      await message.waitFor();
+      await settle(page);
+      await field.focus();
+      expect(await field.evaluate((el) => el === document.activeElement)).toBe(true);
+
+      // Submit while the container still slides shut.
+      await page.getByRole("button", { name: "Outer" }).click();
+      await save.click();
+      await settle(page);
+      expect(await message.isVisible()).toBe(true);
+      const height = (name: string) =>
+        page.locator(name).evaluateAll((els) => els.map((el) => (el as HTMLElement).style.height));
+      expect(await height(".sbk-collapse")).toEqual(["", ""]);
+
+      await page.getByRole("button", { name: "Outer" }).click();
+      await settle(page);
+      expect(await message.isVisible()).toBe(false);
+    });
+  });
 });
