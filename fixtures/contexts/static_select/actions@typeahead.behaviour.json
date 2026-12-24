@@ -72,7 +72,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": "Option 3",
+      "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {
