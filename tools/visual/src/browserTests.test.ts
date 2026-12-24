@@ -67,6 +67,7 @@ async function interactionTests(): Promise<Map<string, string[]>> {
         process.execPath,
         "test",
         ...files.map((file) => `./${file}`),
+        `--preload=${join(import.meta.dir, "withoutPlaywright.ts")}`,
         "--test-name-pattern=^$",
         "--reporter=junit",
         `--reporter-outfile=${report}`,
