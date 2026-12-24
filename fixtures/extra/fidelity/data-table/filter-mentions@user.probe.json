@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Search table"
+      }
+    },
+    {
+      "type": "slackbot"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "filter-user"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
