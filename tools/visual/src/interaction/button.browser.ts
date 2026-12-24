@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { type Mount, settle, tabTo } from "./harness";
+import { type Mount, paintedAt, settle, tabTo } from "./harness";
 import {
   CONTENT_SEC,
   fixture,
@@ -77,6 +77,51 @@ inEachEngine((engine, harness) => {
         if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
         const s = await style(page, selector);
         expect([s.outlineStyle, s.outlineWidth]).toEqual(["solid", "2px"]);
+      });
+    }
+  });
+
+  // Forced colors repaint a filled button like the page around it. An outline button has a border to
+  // show where it is; a filled one has none, so there it draws an outline inside its own edge.
+  describe("the edge of a message's filled buttons in forced colors", () => {
+    for (const kind of ["primary", "danger"] as const) {
+      it(`outlines a ${kind} button without changing its size, and keeps the focus outline`, async () => {
+        const selector = `.sbk-button--${kind}`;
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "actions",
+              elements: [{ type: "button", text: plain("Approve"), action_id: "b", style: kind }],
+            },
+          ],
+        });
+        const outline = async () => {
+          const s = await style(page, selector);
+          return [s.outlineStyle, s.outlineWidth, s.outlineOffset];
+        };
+        const size = () =>
+          page.locator(selector).evaluate((el) => [el.clientWidth, el.clientHeight]);
+        const before = await size();
+        expect((await outline())[0]).toBe("none");
+
+        await page.emulateMedia({ forcedColors: "active" });
+        // Not every engine can emulate forced colors; where it can't, the media query never applies.
+        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+        await settle(page);
+        expect(await outline()).toEqual(["solid", "1px", "-1px"]);
+        expect(await size()).toEqual(before);
+        // Down the middle of the button: its edge, a row lower where it starts on half a pixel, then
+        // its fill.
+        const middle = before[0]! / 2;
+        const [top, next, fill] = [
+          await paintedAt(page, selector, middle, 0),
+          await paintedAt(page, selector, middle, 1),
+          await paintedAt(page, selector, middle, 4),
+        ].map(String);
+        expect([top, next].some((edge) => edge !== fill)).toBe(true);
+
+        await tabTo(page, selector);
+        expect(await outline()).toEqual(["solid", "2px", "0px"]);
       });
     }
   });
