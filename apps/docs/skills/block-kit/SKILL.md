@@ -275,6 +275,7 @@ expect(payload.view.state.values).toMatchObject({
   `-12`).
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
   in Slack. A `confirm` dialog takes the focus and gives it back to its button.
+  `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.

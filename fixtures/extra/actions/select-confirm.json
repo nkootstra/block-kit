@@ -1,0 +1,119 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "cov_cf",
+      "elements": [
+        {
+          "type": "static_select",
+          "action_id": "cov_cf_1",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a stage"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Planning"
+              },
+              "value": "planning"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "In review"
+              },
+              "value": "in_review"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Released"
+              },
+              "value": "released"
+            }
+          ],
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Change the stage?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        },
+        {
+          "type": "datepicker",
+          "action_id": "cov_cf_2",
+          "initial_date": "2026-01-15",
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Move the date?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_cf2",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "action_id": "cov_cf_3",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Notify the team"
+              },
+              "value": "notify_the_team"
+            }
+          ],
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Notify everyone?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
