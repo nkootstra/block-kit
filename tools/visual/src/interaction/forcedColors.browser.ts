@@ -49,6 +49,8 @@ const openThen =
     await page.click(selector);
     await press(page, ...keys);
   };
+/** Well above the 16 pixels of a blinking caret, which can change on its own. */
+const MORE_THAN_A_CARET = 200;
 const SORT = ".sbk-data-table__col-header button";
 const search = async (page: Page) => {
   await page.getByRole("button", { name: "Search table" }).click();
@@ -72,6 +74,8 @@ interface State {
   /** The element that has it. */
   selector: string;
   leave: (el: Element) => void;
+  /** How many pixels have to change at least, 10 by default. */
+  least?: number;
   /**
    * The system palettes to try it in, only light by default. The dark one is for a state drawn with
    * a color of its own, not the text's.
@@ -265,6 +269,7 @@ const STATES: Record<string, State> = {
     enter: search,
     selector: ".sbk-data-table__filter",
     leave: notFocused,
+    least: MORE_THAN_A_CARET,
   },
   "the searched term in a data table": {
     mount: table,
@@ -288,6 +293,7 @@ const STATES: Record<string, State> = {
     },
     selector: ".sbk-select-dialog__field",
     leave: notFocused,
+    least: MORE_THAN_A_CARET,
   },
 };
 
@@ -317,7 +323,7 @@ inEachEngine((_engine, harness) => {
     const cases = Object.entries(STATES).flatMap(([what, state]) =>
       (state.palettes ?? ["light"]).map((colorScheme) => [what, state, colorScheme] as const),
     );
-    for (const [what, { mount, enter, selector, leave }, colorScheme] of cases) {
+    for (const [what, { mount, enter, selector, leave, least = 10 }, colorScheme] of cases) {
       it(`shows ${what} at the same size, with a ${colorScheme} palette`, async () => {
         const page = await harness.open(typeof mount === "function" ? await mount() : mount);
         await enter?.(page);
@@ -332,8 +338,28 @@ inEachEngine((_engine, harness) => {
         if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
         await settle(page);
         expect(await box()).toEqual(normal);
-        expect(await pixelsOf(page, selector, leave)).toBeGreaterThan(10);
+        expect(await pixelsOf(page, selector, leave)).toBeGreaterThan(least);
       });
     }
+
+    it("grays out a chart menu's disabled item and never highlights it", async () => {
+      const page = await harness.open(
+        await fixture("catalog/data-visualization/line-single-series"),
+      );
+      await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+      if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
+      await page.hover(".sbk-hover-actions-host");
+      await page.click(".sbk-hover-actions__button[aria-expanded]");
+      const DISABLED = ".sbk-hover-actions__item--disabled";
+      await page.waitForSelector(DISABLED);
+      for (let i = 0; i < 6 && !(await page.$(`${DISABLED}[data-active]`)); i++) {
+        await page.keyboard.press("ArrowDown");
+        await settle(page);
+      }
+      await page.waitForSelector(`${DISABLED}[data-active]`);
+      const color = (selector: string) => page.$eval(selector, (el) => getComputedStyle(el).color);
+      expect(await color(DISABLED)).not.toBe(await color(".sbk-hover-actions__item"));
+      expect(await pixelsOf(page, DISABLED, notHighlighted)).toBe(0);
+    });
   });
 });
