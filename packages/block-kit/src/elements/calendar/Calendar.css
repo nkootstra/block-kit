@@ -252,6 +252,6 @@
 }
 
 /* On a right-to-left page it points the other way. */
-[dir="rtl"] .sbk-calendar__nav svg {
+[dir="rtl"] .sbk-calendar__nav svg:not(:where([dir="rtl"] [dir="ltr"] *)) {
   scale: -1 1;
 }

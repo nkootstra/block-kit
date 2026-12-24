@@ -151,6 +151,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
         <div
           ref={ref}
           className="sbk-rich-text-input__editor"
+          dir="auto"
           contentEditable
           suppressContentEditableWarning
           role="textbox"

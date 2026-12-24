@@ -12,6 +12,13 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Enter right after a click picks a multi-select's first row
+
+Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
+Slack, so Enter picks that row. Before, Enter did nothing until an arrow key highlighted a row. If
+your tests click the field and press Enter, expect the pick, and its action if the block has
+`dispatch_action`.
+
 ### An actions block in a modal has two columns
 
 In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
@@ -188,8 +195,21 @@ to right. Nothing changes on a left-to-right page.
 
 If your own styles set a `margin-left`, `padding-right` or the like on our elements, they still work
 on a left-to-right page. On a right-to-left page ours now takes the other side, so use
-`margin-inline-start` or `padding-inline-end` there. The arrows turn by `[dir="rtl"]`, so set `dir` on
-the page or an element around ours; the CSS property `direction` alone doesn't turn them.
+`margin-inline-start` or `padding-inline-end` there. The arrows turn by the nearest `dir`, so set that
+on the page or an element around ours; the CSS property `direction` alone doesn't turn them.
+
+In a calendar and between the page buttons of a data table, the Left and Right keys now move the way
+they point there. If a test of yours presses them on such a page, swap them.
+
+### Rich text in fields and tasks takes its own direction
+
+What someone writes in a `rich_text_input`, and the details and output of a task in a `task_card` or
+`plan`, now run from right to left when they start in Hebrew or Arabic, as in Slack. The text stays at
+the same side of the page. The marks of a Hebrew or Arabic list in the field move to the right of its
+text. In the same way, an English text there runs from left to right on a right-to-left page, with
+the marks of its lists to its left. Rich text in messages keeps the direction of the page.
+
+A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
 
 ### Message times follow the provider's timeZone
 

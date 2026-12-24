@@ -476,22 +476,30 @@
 }
 
 /* On a right-to-left page the first cell is at the right. */
-[dir="rtl"] .sbk-data-table__row:first-child .sbk-data-table__cell:first-child:not(:only-child) {
+[dir="rtl"]
+  .sbk-data-table__row:first-child
+  .sbk-data-table__cell:first-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
   border-top-left-radius: 0;
   border-top-right-radius: 8px;
 }
 
-[dir="rtl"] .sbk-data-table__row:first-child .sbk-data-table__cell:last-child:not(:only-child) {
+[dir="rtl"]
+  .sbk-data-table__row:first-child
+  .sbk-data-table__cell:last-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
   border-top-left-radius: 8px;
   border-top-right-radius: 0;
 }
 
-[dir="rtl"] .sbk-data-table__row:last-child .sbk-data-table__cell:first-child:not(:only-child) {
+[dir="rtl"]
+  .sbk-data-table__row:last-child
+  .sbk-data-table__cell:first-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 8px;
 }
 
-[dir="rtl"] .sbk-data-table__row:last-child .sbk-data-table__cell:last-child:not(:only-child) {
+[dir="rtl"]
+  .sbk-data-table__row:last-child
+  .sbk-data-table__cell:last-child:not(:only-child):not(:where([dir="rtl"] [dir="ltr"] *)) {
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 0;
 }
@@ -721,6 +729,6 @@
 }
 
 /* On a right-to-left page it points the other way. */
-[dir="rtl"] .sbk-data-table__page-nav svg {
+[dir="rtl"] .sbk-data-table__page-nav svg:not(:where([dir="rtl"] [dir="ltr"] *)) {
   scale: -1 1;
 }

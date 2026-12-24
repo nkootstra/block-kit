@@ -59,6 +59,19 @@ const SPOTS: Record<string, Spot> = {
     part: ".sbk-section__accessory img",
     within: ".sbk-section",
   },
+  "the spinner past a section's button": {
+    mount: {
+      ...message({
+        type: "section",
+        text: text("Hi"),
+        accessory: { type: "button", action_id: "b", text: plain("Go") },
+      }),
+      unanswered: true,
+    } as Mount,
+    part: ".sbk-section__spinner",
+    within: ".sbk-section__accessory",
+    open: click(".sbk-button"),
+  },
   "the second column of a section's fields": {
     mount: message({ type: "section", fields: [text("One"), text("Two")] }),
     part: ".sbk-section__field:nth-child(2)",
@@ -152,9 +165,16 @@ const SPOTS: Record<string, Spot> = {
 inEachEngine((_engine, harness) => {
   // Left to right, these places are Slack's; no reference shows a right-to-left page.
   describe("on a right-to-left page", () => {
-    const open = async (mount: Mount, dir: string, act?: Spot["open"]) => {
+    /** `dir` is the page's; `inside`, a nearer one on an element around the blocks. */
+    const open = async (mount: Mount, dir: string, act?: Spot["open"], inside?: string) => {
       const page = await harness.open(mount, { viewport: { width: 700, height: 700 } });
-      await page.evaluate((dir) => document.documentElement.setAttribute("dir", dir), dir);
+      await page.evaluate(
+        ([dir, inside]) => {
+          document.documentElement.setAttribute("dir", dir!);
+          if (inside) document.body.setAttribute("dir", inside);
+        },
+        [dir, inside],
+      );
       await settle(page);
       await act?.(page);
       await settle(page);
@@ -247,8 +267,8 @@ inEachEngine((_engine, harness) => {
     ] as [string, Mount, string, Spot["open"]?][]) {
       it(`turns the arrows of ${name} around`, async () => {
         /** Which way each arrow points, -1 for left and 1 for right, as drawn on the page. */
-        const directions = async (dir: string) =>
-          (await open(mount, dir, act)).locator(arrows).evaluateAll((svgs) =>
+        const directions = async (dir: string, inside?: string) =>
+          (await open(mount, dir, act, inside)).locator(arrows).evaluateAll((svgs) =>
             svgs.map((svg) => {
               const shape = svg.querySelector<SVGPathElement>("path")!;
               const box = svg.getBoundingClientRect();
@@ -273,18 +293,115 @@ inEachEngine((_engine, harness) => {
         expect(ltr.length).toBeGreaterThan(0);
         expect(ltr).not.toContain(0);
         expect(rtl).toEqual(ltr.map((side) => -side));
+        // The nearest direction counts.
+        expect(await directions("rtl", "ltr")).toEqual(ltr);
       });
     }
 
-    it("brings a carousel's next card in from the left", async () => {
+    it("brings a carousel's next card in from the left, but not in a left-to-right part", async () => {
+      const mount = message({ type: "carousel", elements: [card("One"), card("Two")] });
+      const side = async (inside?: string) => {
+        const [first, next] = await (
+          await open(mount, "rtl", undefined, inside)
+        )
+          .locator(".sbk-carousel__item")
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
+        return Math.sign(next! - first!);
+      };
+      expect([await side(), await side("ltr")]).toEqual([-1, 1]);
+    });
+
+    it("rounds the corners of a table at its outside, also in a left-to-right part", async () => {
+      const cell = { type: "raw_text", text: "Cell" };
+      const table = message({
+        type: "table",
+        rows: [
+          [cell, cell],
+          [cell, cell],
+        ],
+      });
+      const corners = async (inside?: string) =>
+        (await open(table, "rtl", undefined, inside))
+          .locator(".sbk-table__thead th")
+          .evaluateAll((cells) =>
+            cells.map((el) => {
+              const { borderTopLeftRadius: left, borderTopRightRadius: right } =
+                getComputedStyle(el);
+              return [left !== "0px", right !== "0px"];
+            }),
+          );
+      expect(await corners()).toEqual([
+        [false, true],
+        [true, false],
+      ]);
+      expect(await corners("ltr")).toEqual([
+        [true, false],
+        [false, true],
+      ]);
+    });
+
+    it("leaves the caret of an open task as it is", async () => {
+      const page = await open(message(task), "rtl", click(".sbk-task-card__pill"));
+      const caret = page.locator(".sbk-task-card__pill-chevron");
+      expect(await caret.evaluate((el) => getComputedStyle(el).scale)).toBe("none");
+    });
+
+    /** The label of the button or day that has the focus after each key. */
+    const focused = async (page: Page, keys: string[]) => {
+      const names: (string | null)[] = [];
+      for (const key of keys) {
+        await page.keyboard.press(key);
+        await settle(page);
+        names.push(
+          await page.evaluate(
+            () =>
+              document.activeElement!.getAttribute("data-date") ??
+              document.activeElement!.getAttribute("aria-label"),
+          ),
+        );
+      }
+      return names;
+    };
+
+    it("moves to the day at the side the arrow key points to", async () => {
+      const mount = modal({ type: "datepicker", initial_date: "2026-12-16" });
+      const act = async (page: Page) => {
+        await click(".sbk-datepicker__toggle")(page);
+        await page.locator('[data-date="2026-12-16"]').focus();
+      };
+      const keys = ["ArrowLeft", "ArrowRight", "ArrowDown"];
+      expect(await focused(await open(mount, "rtl", act), keys)).toEqual([
+        "2026-12-17",
+        "2026-12-16",
+        "2026-12-23",
+      ]);
+      expect(await focused(await open(mount, "rtl", act, "ltr"), keys)).toEqual([
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-23",
+      ]);
+    });
+
+    it("moves to the calendar's button at the side the arrow key points to", async () => {
+      const page = await open(modal({ type: "datepicker" }), "rtl", async (page) => {
+        await click(".sbk-datepicker__toggle")(page);
+        await page.getByRole("button", { name: "Previous year" }).focus();
+      });
+      expect(await focused(page, ["ArrowLeft", "ArrowRight", "End"])).toEqual([
+        "Previous month",
+        "Previous year",
+        "Next year",
+      ]);
+    });
+
+    it("moves to the page button at the side the arrow key points to", async () => {
       const page = await open(
-        message({ type: "carousel", elements: [card("One"), card("Two")] }),
+        message({ type: "data_table", caption: "Rows", rows }),
         "rtl",
+        (page) => page.getByRole("button", { name: "Next page" }).focus(),
       );
-      const [first, next] = await page
-        .locator(".sbk-carousel__item")
-        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
-      expect(next!).toBeLessThan(first!);
+      // Eleven rows are three pages.
+      expect(await focused(page, ["ArrowRight", "ArrowLeft"])).toEqual(["3", "Next page"]);
     });
   });
 });

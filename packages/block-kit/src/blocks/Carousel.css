@@ -71,7 +71,7 @@
 }
 
 /* On a right-to-left page the next card is at the left. */
-[dir="rtl"] .sbk-carousel__item {
+[dir="rtl"] .sbk-carousel__item:not(:where([dir="rtl"] [dir="ltr"] *)) {
   transform: translateX(
     calc(
       var(--sbk-slide-offset, 0) * -1 * (100% + 16px) +
@@ -101,6 +101,6 @@
 }
 
 /* On a right-to-left page it points the other way. */
-[dir="rtl"] .sbk-carousel__arrow svg {
+[dir="rtl"] .sbk-carousel__arrow svg:not(:where([dir="rtl"] [dir="ltr"] *)) {
   scale: -1 1;
 }

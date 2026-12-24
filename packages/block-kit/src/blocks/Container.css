@@ -155,6 +155,6 @@
 }
 
 /* On a right-to-left page it points the other way. */
-[dir="rtl"] .sbk-container__chevron--collapsed {
+[dir="rtl"] .sbk-container__chevron--collapsed:not(:where([dir="rtl"] [dir="ltr"] *)) {
   scale: -1 1;
 }

@@ -49,7 +49,7 @@
   right: -30px;
 }
 
-[dir="rtl"] .sbk-section__spinner {
+[dir="rtl"] .sbk-section__spinner:not(:where([dir="rtl"] [dir="ltr"] *)) {
   right: auto;
   left: -30px;
 }

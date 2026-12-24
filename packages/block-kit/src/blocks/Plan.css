@@ -322,7 +322,9 @@ div.sbk-plan__task-header {
   }
 }
 
-/* On a right-to-left page it points the other way. */
-[dir="rtl"] :is(.sbk-plan__pill-chevron, .sbk-plan__task-caret) {
+/* Collapsed, on a right-to-left page it points the other way. */
+[dir="rtl"]
+  [aria-expanded="false"]
+  :is(.sbk-plan__pill-chevron, .sbk-plan__task-caret):not(:where([dir="rtl"] [dir="ltr"] *)) {
   scale: -1 1;
 }

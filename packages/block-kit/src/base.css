@@ -756,3 +756,8 @@ a.sbk-mention {
   position: fixed;
   z-index: 1000;
 }
+
+/* A rule for right-to-left pages starts with `[dir="rtl"]` and ends with
+   `:not(:where([dir="rtl"] [dir="ltr"] *))`, so it leaves a left-to-right part of such a page alone.
+   `:dir(rtl)` would say the same, but bundlers for older browsers (Lightning CSS, Bun) turn it into
+   a list of languages, which no `dir` changes. */

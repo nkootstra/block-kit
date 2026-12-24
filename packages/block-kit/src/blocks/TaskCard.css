@@ -114,6 +114,13 @@
   background-color: var(--sbk-surface-ter);
 }
 
+/* A task's rich text, in a plan too, has a direction of its own but stays at the page's side, as
+   Slack's does (left). */
+.sbk-task-rich-text {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 /* Slack underlines the links inside a task's rich text. */
 .sbk-task-card__details .sbk-rtmini__link,
 .sbk-task-card__output .sbk-rtmini__link {
@@ -176,7 +183,9 @@
   }
 }
 
-/* On a right-to-left page it points the other way. */
-[dir="rtl"] .sbk-task-card__pill-chevron {
+/* Collapsed, on a right-to-left page it points the other way. */
+[dir="rtl"]
+  [aria-expanded="false"]
+  .sbk-task-card__pill-chevron:not(:where([dir="rtl"] [dir="ltr"] *)) {
   scale: -1 1;
 }
