@@ -3,10 +3,13 @@
   --sbk-task-card-text: rgb(94, 93, 96);
 }
 
+/* A word wider than its line breaks in the title of a card or a plan only. In a task's details,
+   output and sources, and in its title in a plan, it stays on one line, cut off by the block
+   (extra/fidelity/text-object/long-words, extra/fidelity/plan/long-words). */
 .sbk-task-card {
   display: flex;
   flex-direction: column;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   margin: 8px 0;
 }
 
@@ -72,6 +75,7 @@
 }
 
 .sbk-task-card__pill-title {
+  overflow-wrap: anywhere;
   font-size: 13px;
   /* Slack's is 19.5px, but with our Lato metrics that overhangs the 22px line by half a pixel. */
   line-height: 19px;
@@ -127,6 +131,7 @@
   font-size: inherit;
   line-height: inherit;
   color: inherit;
+  overflow-wrap: inherit;
   text-align: -webkit-match-parent;
   text-align: match-parent;
 }
