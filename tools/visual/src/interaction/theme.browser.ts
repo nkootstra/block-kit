@@ -273,7 +273,7 @@ inEachEngine((_engine, harness) => {
         listBg: "rgb(26, 29, 33)",
         listShadow:
           "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
-        highlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
+        highlight: { "background-color": "rgb(10, 119, 167)", color: "rgb(255, 255, 255)" },
         buttonHover: "rgb(26, 29, 33)",
         iconButtonHover: "rgb(33, 36, 40)",
         calendarBg: "rgb(26, 29, 33)",
@@ -311,13 +311,18 @@ inEachEngine((_engine, harness) => {
           ).toEqual(want.highlight);
         });
 
-        it("opens the time list on the same surface and ring", async () => {
+        it("opens the time list on the same surface, ring and highlight", async () => {
           const page = await harness.open(controls(theme));
           await page.click(".sbk-timepicker__control");
           await settle(page);
           expect(
             await read(page, ".sbk-timepicker__menu", ["background-color", "box-shadow"]),
           ).toEqual({ "background-color": want.listBg, "box-shadow": want.listShadow });
+          await page.keyboard.press("ArrowDown");
+          await settle(page);
+          expect(
+            await read(page, ".sbk-timepicker__option[data-active]", ["background-color", "color"]),
+          ).toEqual(want.highlight);
         });
 
         it("fills a hovered default button", async () => {
