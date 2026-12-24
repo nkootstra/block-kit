@@ -192,6 +192,13 @@
   cursor: default;
 }
 
+.sbk-reactions__img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
 .sbk-reactions__count {
   color: var(--sbk-link);
   font-weight: 700;

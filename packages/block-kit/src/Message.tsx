@@ -21,6 +21,7 @@ import {
   useBlockKitConfig,
 } from "./context";
 import { ordinal } from "./elements/dateFormat";
+import { emojiImage, splitShortcode } from "./emoji/Emoji";
 import { Mrkdwn } from "./Mrkdwn";
 import { Tooltip } from "./Tooltip";
 import { Link } from "./Link";
@@ -167,6 +168,12 @@ export function Message({
   const resolvedText = override ? override.text : (message?.text ?? text);
   const attachments = objectsIn<SlackAttachment>(message?.attachments);
   const header = resolveHeader(message, app);
+  const { emoji } = useBlockKitConfig();
+  const iconEmoji = asString(message?.icon_emoji);
+  const icon = iconEmoji && splitShortcode(iconEmoji);
+  // As in chat.postMessage, `icon_emoji` overrides `icon_url`.
+  const avatar =
+    imageUrl(icon && emojiImage(icon.name, icon.skinTone, emoji)?.src) ?? imageUrl(header.iconUrl);
   const ephemeral = isEphemeral ?? false;
 
   if (override === null) return null;
@@ -197,8 +204,8 @@ export function Message({
         message={api}
       >
         <div className="sbk-root sbk-message">
-          {imageUrl(header.iconUrl) ? (
-            <img className="sbk-message__avatar" src={imageUrl(header.iconUrl)} alt="" />
+          {avatar ? (
+            <img className="sbk-message__avatar" src={avatar} alt="" />
           ) : (
             <span className="sbk-message__avatar sbk-message__avatar--placeholder" aria-hidden>
               {header.name.charAt(0)}
@@ -242,7 +249,7 @@ export function Message({
                     label={`:${asString(reaction.name) ?? ""}:`}
                   >
                     <span className="sbk-reactions__item">
-                      <span className="sbk-reactions__emoji">:{asString(reaction.name)}:</span>
+                      <ReactionEmoji shortcode={asString(reaction.name) ?? ""} />
                       <span className="sbk-reactions__count">
                         {typeof reaction.count === "number" ? reaction.count : null}
                       </span>
@@ -269,6 +276,16 @@ export function Message({
   );
 }
 
+/** A reaction's emoji. Slack stores a toned one as `wave::skin-tone-4`. */
+function ReactionEmoji({ shortcode }: { shortcode: string }) {
+  const { emoji } = useBlockKitConfig();
+  const { name, skinTone } = splitShortcode(shortcode);
+  const image = emojiImage(name, skinTone, emoji);
+  const src = image && imageUrl(image.src);
+  if (!src) return <span className="sbk-reactions__emoji">:{shortcode}:</span>;
+  return <img className="sbk-reactions__img" src={src} alt={image.label} draggable={false} />;
+}
+
 interface ResolvedHeader {
   name: string;
   iconUrl?: string;
@@ -285,7 +302,9 @@ function resolveHeader(message: SlackMessageLike | undefined, app: MessageApp): 
   return {
     name,
     iconUrl,
-    isApp: Boolean(message.username || message.bot_profile || message.icon_url),
+    isApp: Boolean(
+      message.username || message.bot_profile || message.icon_url || message.icon_emoji,
+    ),
   };
 }
 
