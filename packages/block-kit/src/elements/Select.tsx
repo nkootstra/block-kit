@@ -900,7 +900,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 /** The small "z" a snoozed person's icon shows in its cut-away top-right quarter. */
 const SNOOZE_Z = (
   <g stroke="currentColor">
-    <path d="M10.5 4.25H15.5M10.5 8.25H15.5" strokeWidth="1.5" />
+    <path d="M11.25 4.25H14.75M11.25 8.25H14.75" strokeWidth="1.5" strokeLinecap="round" />
     <path d="M14 5L11.6 8" strokeWidth="1.5" />
   </g>
 );

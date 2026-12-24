@@ -303,8 +303,8 @@ inEachEngine((_engine, harness) => {
       const EXPECTED: [string, number[]][] = [
         ["Active", [5.5, 5.5, 14.5, 14.5]],
         ["Away", [6.25, 6.25, 13.75, 13.75]],
-        ["Active, notifications snoozed", [5.5, 4.25, 15.5, 14.5]],
-        ["Away, notifications snoozed", [6.25, 4.25, 15.5, 13.75]],
+        ["Active, notifications snoozed", [5.5, 4.25, 14.75, 14.5]],
+        ["Away, notifications snoozed", [6.25, 4.25, 14.75, 13.75]],
         ["Active", [4.84, 5.08, 15.16, 14.75]],
         ["hash", [2.03, 1.8, 16.09, 16.21]],
         ["lock", [3.38, 2.09, 14.62, 15.59]],
@@ -373,8 +373,10 @@ inEachEngine((_engine, harness) => {
           [13, 9.07],
           [10.57, 8.25],
           [10.43, 8.25],
+          // The ends are round, so the bar's corners stay clear.
+          [10.6, 3.6],
         ]),
-      ).toEqual([true, false, true, false, true, false, true, false]);
+      ).toEqual([true, false, true, false, true, false, true, false, false]);
     });
 
     it("strokes the snoozed z's diagonal where it was tuned", async () => {
