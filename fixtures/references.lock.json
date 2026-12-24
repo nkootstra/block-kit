@@ -7044,6 +7044,46 @@
     "reference": "34c025eef1e8923a41d2a9255b0242bc9c710eb0ecb2731ae6e6950a13702d14",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/markdown/list-items": {
+    "payload": "80277ad445b951f93b208bad47b816c1025d10ddc840564e85deec0a5d15ab94",
+    "reference": "371f725cdec59f8fb63ce3fd6eb48dfb3b12baf64c3881853be8bc04be854db4",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/list-items@dark": {
+    "payload": "80277ad445b951f93b208bad47b816c1025d10ddc840564e85deec0a5d15ab94",
+    "reference": "aa638950f6c1eb6a4d87d26265ffdd4510861c8da05da678e72144560396821f",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/list-items@mobile": {
+    "payload": "80277ad445b951f93b208bad47b816c1025d10ddc840564e85deec0a5d15ab94",
+    "reference": "137be1c633bf958252aeae88b6da90726a87e8ea911722861c74e09a021249a3",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/list-items@mobile+dark": {
+    "payload": "80277ad445b951f93b208bad47b816c1025d10ddc840564e85deec0a5d15ab94",
+    "reference": "d21c9c74e2eaee7078d4c28a0fcb634539914cef2af6d6b92ae79eb501716a68",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/lists": {
+    "payload": "db1dc88e2aefea11f30b7cf26ee8546eea4f79c32ea792e0085c38f0bb908f71",
+    "reference": "42fbc53ff8862f5f243cabbe0990352f0f2b7d67e3301940117859373fc54b4d",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/lists@dark": {
+    "payload": "db1dc88e2aefea11f30b7cf26ee8546eea4f79c32ea792e0085c38f0bb908f71",
+    "reference": "ce6a3ebd53c6af78a97340f65d8f33cec637ee5c0434c1e659b2cce0a75291fc",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/lists@mobile": {
+    "payload": "db1dc88e2aefea11f30b7cf26ee8546eea4f79c32ea792e0085c38f0bb908f71",
+    "reference": "82f12354ae7019bacf24c5dbdb94f529a520e7041a6155d155f4a1e9298b58fb",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/lists@mobile+dark": {
+    "payload": "db1dc88e2aefea11f30b7cf26ee8546eea4f79c32ea792e0085c38f0bb908f71",
+    "reference": "d19f6e8b55820cc89255d64382a03aae1fbbf6adeeea35e2b4eb44c863ddba0c",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/markdown/long-content": {
     "payload": "d37d07bb7e150e2d8451585709ea56d08a4c2fef8f7b88a1338e753228bc23bf",
     "reference": "ec2007d4084faee3f836f4d228d97d2d1a357ecdd91f278658d34b9ae0da0a42",

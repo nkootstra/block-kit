@@ -3,7 +3,7 @@
  * font or copy its outlines: the icon is our own drawing, built from simple shapes and tuned by
  * comparing its pixels with the reference snapshots.
  */
-import type { SVGProps } from "react";
+import { type SVGProps, useId } from "react";
 
 /**
  * A chevron: one stroke through three points. Our own drawing; the points and the stroke's width were
@@ -380,6 +380,61 @@ export function LinkIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/**
+ * A task's checkbox in a Markdown list: a rounded frame, or a filled one with a check left out of it.
+ * Our own drawing, from two boxes and a stroke through three points measured from Slack's.
+ */
+export function CheckboxIcon({ checked }: { checked: boolean }) {
+  const check = useId();
+  return (
+    <svg
+      className="sbk-rich-list__checkbox"
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      role="img"
+      aria-label={checked ? "Done" : "To do"}
+    >
+      {checked ? (
+        <>
+          <mask id={check}>
+            <rect width="20" height="20" fill="white" />
+            <path
+              d="M6.75 10L8.75 12.75L13.25 7.25"
+              fill="none"
+              stroke="black"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </mask>
+          <rect
+            x="1.5"
+            y="1.5"
+            width="17"
+            height="17"
+            rx="3"
+            fill="currentColor"
+            mask={`url(#${check})`}
+          />
+        </>
+      ) : (
+        <rect
+          x="2.25"
+          y="2.25"
+          width="15.5"
+          height="15.5"
+          rx="3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      )}
+    </svg>
+  );
+}
+
 /** "Open in new tab": an open-cornered box with an arrow leaving it. Our own drawing, tuned against Slack's. */
 export function NewWindowIcon(props: SVGProps<SVGSVGElement>) {
   return (

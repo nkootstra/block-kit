@@ -280,6 +280,29 @@ describe("<DataTable> pagination", () => {
     );
   });
 
+  it("goes back a page at once after the payload changed to fewer pages", () => {
+    const table = (page_size: number) => (
+      <DataTable
+        block={asDataTableBlock({ ...paginatedBlock, page_size })}
+        blockId="b1"
+        index={0}
+      />
+    );
+    const { container, rerender } = render(table(3));
+    fireEvent.click(screen.getByRole("button", { name: "3" }));
+    expect(bodyRowsText(container)).toEqual([["Row 7"]]);
+    rerender(table(5));
+    expect(bodyRowsText(container)).toEqual([["Row 6"], ["Row 7"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    expect(bodyRowsText(container)).toEqual([
+      ["Row 1"],
+      ["Row 2"],
+      ["Row 3"],
+      ["Row 4"],
+      ["Row 5"],
+    ]);
+  });
+
   it("shows every row without a pager when they fit in page_size", () => {
     const { container } = render(
       <DataTable

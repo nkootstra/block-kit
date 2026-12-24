@@ -70,6 +70,12 @@
   gap: 4px;
 }
 
+/* Slack leaves no gap between markdown blocks in a row (extra/fidelity/markdown/list-items). A
+   container's blocks have none to begin with. */
+.sbk-blocks > .sbk-block--markdown + .sbk-block--markdown {
+  margin-top: -4px;
+}
+
 .sbk-message__edited {
   font-size: 12px;
   color: var(--sbk-muted);
