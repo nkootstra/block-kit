@@ -348,7 +348,7 @@ interface Look {
    * through inline code has the code's color.
    */
   struck: boolean;
-  /** In a heading a bare address stays plain text (extra/fidelity/markdown/links). */
+  /** In a heading a link is only its text (extra/fidelity/markdown/links and relative-in-blocks). */
   heading?: boolean;
 }
 const PLAIN: Look = { typed: true, struck: false };
@@ -395,9 +395,9 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       );
     case "link": {
       const link = node as Link;
+      if (look.heading) return renderInline(link.children, depth + 1, { ...look, typed: false });
       if (isBareUrl(link)) {
-        if (look.heading || URL_WITH_USER.test(link.url))
-          return strike(plainText(link), look.struck);
+        if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
         return (
           // The icon isn't part of the link, nor of what the hover card is centered on.
           <span className="sbk-rich-text__slug sbk-rich-text__slug--url">
