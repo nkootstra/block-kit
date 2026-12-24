@@ -38,7 +38,10 @@ export const OUTSIDE_AXES = [
   "double-tap zoom",
   "states in forced colors",
   "field text on touch screens",
+  "rich text with a direction of its own",
   "in an app that indents its text",
+  "right-to-left text on a left-to-right page",
+  "on a right-to-left page",
   "the edge of a dialog's filled buttons in forced colors",
 ];
 
@@ -47,6 +50,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["plan", "task_card"], states: ["hover", "focus-visible"], facts: ["styles"] },
   ],
   "plan tasks": [{ components: ["plan"], states: ["focus-visible"], facts: ["styles"] }],
+  "number input": [{ components: ["number_input"], states: ["default"], facts: ["behaviour"] }],
   "status icon colors": [
     { components: ["plan", "task_card"], states: ["default"], facts: ["styles"], themes: BOTH },
   ],
@@ -152,6 +156,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "numbered lists": [
     { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
   ],
+  bullets: [{ components: ["rich_text"], states: ["default"], facts: ["styles"] }],
   "inline code": [{ components: ["markdown", "section"], states: ["default"], facts: ["styles"] }],
   links: [
     { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
@@ -435,6 +440,12 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "button widths by surface": [{ components: ["button"], states: ["default"], facts: ["styles"] }],
   "tooltip placement": [{ components: ["tooltip"], states: ["hover"], facts: ["styles"] }],
   "rich text input footer divider": [
+    { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
+  ],
+  "rich text input lists": [
+    { components: ["rich_text_input"], states: ["mixed"], facts: ["styles", "behaviour"] },
+  ],
+  "rich text toolbar in a narrow field": [
     { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
   ],
   "rich text toolbar drawings": [

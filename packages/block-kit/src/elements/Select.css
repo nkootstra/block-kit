@@ -31,7 +31,8 @@
    As a section/actions accessory it stays a 28px button. */
 .sbk-input__element .sbk-select--multi .sbk-select__control {
   height: 36px;
-  padding: 4px 28px 4px 12px;
+  padding-block: 4px;
+  padding-inline: 12px 28px;
   font-size: 15px;
   line-height: 22.5px;
 }
@@ -62,7 +63,8 @@
   height: auto;
   min-height: 36px;
   align-items: flex-start;
-  padding: 0 28px 4px 4px;
+  padding-block: 0 4px;
+  padding-inline: 4px 28px;
 }
 
 /* Slack's multi-external select is typed into after its chips (`c-multi_select_input`): the query
@@ -95,7 +97,8 @@
 
 .sbk-select--field-typed.sbk-select--chips .sbk-select__typed {
   height: 28px;
-  margin: 4px 0 0 4px;
+  margin-block: 4px 0;
+  margin-inline: 4px 0;
   line-height: 22.5px;
 }
 
@@ -115,7 +118,7 @@
 /* With no chevron, Slack's placeholder runs to the field's right edge (`right: 0`), into the
    padding the chevron would have. */
 .sbk-input__element .sbk-select--multi .sbk-select__placeholder {
-  margin-right: -28px;
+  margin-inline-end: -28px;
 }
 
 /* Its closed input-block box is a text field, not a dropdown: no chevron, 15px placeholder. */
@@ -163,13 +166,13 @@
 /* Slack's single select is a full-width text input with the chevron laid over its right edge, so
    the text runs under the chevron and only truncates at the input's own 8px padding. */
 .sbk-select:not(.sbk-select--multi) :is(.sbk-select__value, .sbk-select__placeholder) {
-  margin-right: -28px;
+  margin-inline-end: -28px;
 }
 
 .sbk-select__value,
 .sbk-select__placeholder {
   flex: 1;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -183,18 +186,18 @@
    our border sits inside the control, so pull both 1px outwards. The placeholder keeps the
    border's inset, as Slack's lives in the bordered <input>. */
 .sbk-select__value {
-  margin-left: -1px;
+  margin-inline-start: -1px;
 }
 
 /* The typed field's overlay already sits 8px in, where Slack's `c-select_input__content` starts,
    and takes the body text's color. */
 .sbk-select__content .sbk-select__value {
-  margin-left: 0;
+  margin-inline-start: 0;
   color: var(--sbk-text-body);
 }
 
 .sbk-select__chevron {
-  margin-right: -1px;
+  margin-inline-end: -1px;
 }
 
 /* A single static select is typed into, as Slack's c-select_input is: the query sits in a text
@@ -219,8 +222,8 @@
    chevron, less the chevron's 1px pull outwards. Its 8px padding is the input's own, as Slack's
    is. */
 .sbk-select:not(.sbk-select--multi) .sbk-select__input {
-  margin-right: -35px;
-  padding-right: 8px;
+  margin-inline-end: -35px;
+  padding-inline-end: 8px;
 }
 
 /* Focused, Slack's small input pads 28px on the right, so its placeholder or query ends before the
@@ -229,7 +232,7 @@
    focused or not; our medium control already pads 12px rather than 8px, so its input needs 28px. */
 .sbk-select:not(.sbk-select--multi) .sbk-select__input:focus,
 .sbk-select--medium:not(.sbk-select--multi) .sbk-select__input {
-  padding-right: 28px;
+  padding-inline-end: 28px;
 }
 
 .sbk-select__input::placeholder {
@@ -263,12 +266,13 @@
   inset: 0;
   display: flex;
   align-items: center;
-  padding: 0 28px 0 7px;
+  padding-block: 0;
+  padding-inline: 7px 28px;
   pointer-events: none;
 }
 
 .sbk-select--medium .sbk-select__content {
-  padding: 0 32px 0 11px;
+  padding-inline: 11px 32px;
 }
 
 /* Slack's `c-select_input__content_text`: the chosen value in the softer body text, on a 19.5px
@@ -290,14 +294,14 @@
 /* Slack's `c-small_member_list_entity` in the field: the list row, 6px in from the content's edge. */
 .sbk-select__content-entity {
   display: flex;
-  padding-left: 6px;
+  padding-inline-start: 6px;
 }
 
 /* A channels select draws Slack's `c-small_channel_entity` at the content's edge, with no inset
    (catalog/actions/selects-with-initial-options@pick); a conversations select keeps the member
    row's inset for a channel too (catalog/actions/filtered-conversations-select@pick+mobile). */
 .sbk-select__content-entity--channel {
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 
 .sbk-select__entity {
@@ -309,7 +313,7 @@
 
 .sbk-select__channel-hash {
   flex: 0 0 auto;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 .sbk-select__entity-text {
@@ -319,7 +323,8 @@
 }
 
 .sbk-select__missing-channel {
-  padding: 0 2px 1px 0;
+  padding-block: 0 1px;
+  padding-inline: 0 2px;
   color: var(--sbk-mention-private-text);
   background: var(--sbk-mention-private-bg);
   border-radius: 3px;
@@ -343,7 +348,8 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  margin: 0 8px 0 6px;
+  margin-block: 0;
+  margin-inline: 6px 8px;
   background: var(--sbk-select-avatar-bg);
   border-radius: clamp(4px, min(22.222%, 12px), 12px);
 }
@@ -386,7 +392,8 @@
   align-items: center;
   /* Its own 4px margin and the chip never pass the field: a long name is cut off instead. */
   max-width: calc(100% - 4px);
-  margin: 4px 0 0 4px;
+  margin-block: 4px 0;
+  margin-inline: 4px 0;
   padding-block: 0;
   padding-inline: 0 4px;
   font-size: 18px;
@@ -550,10 +557,11 @@
   z-index: 10;
   top: 0;
   left: 0;
-  width: max(100%, 240px);
+  --sbk-list-width: max(var(--sbk-anchor-width, 100%), 240px);
+  width: var(--sbk-list-width);
   /* Slack's list stops at 264px (240px of rows inside its 12px padding) and scrolls the rest. */
   max-height: 264px;
-  overflow-y: auto;
+  overflow: hidden auto;
   /* Scrolling to the highlighted option keeps that padding in view: Slack starts scrolling at the
      ninth row, 12px before the row reaches the edge (static-select/many-items@scroll-field-1). */
   scroll-padding-block: 12px;
@@ -575,7 +583,7 @@
 /* The typed-into single static select's list is Slack's 322px, starting 12px left of the field
    (the offset is the Popover's). */
 .sbk-select__menu--typeable {
-  width: 322px;
+  --sbk-list-width: 322px;
 }
 
 .sbk-select__search {
@@ -610,7 +618,7 @@
 }
 
 .sbk-select__group .sbk-select__option {
-  padding-left: 32px;
+  padding-inline-start: 32px;
 }
 
 /* Slack's `c-select_options_list__divider`: a 16px row between groups holding a 1px rule. */
@@ -626,9 +634,12 @@
   border-top: 1px solid var(--sbk-menu-divider);
 }
 
-/* Slack's `c-select_options_list__option`: 15px rows, 24px side padding, 28px minimum height. */
+/* Slack's `c-select_options_list__option`: 15px rows, 24px side padding, 28px minimum height. A row is
+   as wide as the list, also where the list scrolls: the scrollbar lies over the row's padding and
+   the Enter key keeps its place (extra/fidelity/multi-static-select/many-items@open). */
 .sbk-select__option {
   position: relative;
+  width: var(--sbk-list-width);
   display: flex;
   align-items: center;
   min-height: 28px;
@@ -660,7 +671,7 @@
   flex: none;
   width: 20px;
   height: 20px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   overflow: hidden;
   border-radius: clamp(4px, min(22.222%, 12px), 12px);
   background: var(--sbk-select-avatar-bg);
@@ -677,7 +688,7 @@
   flex: none;
   width: 18px;
   height: 18px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 .sbk-select__member-text {
@@ -699,13 +710,13 @@
 }
 
 .sbk-select__member-you {
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 /* An app's bot user, e.g. "AGENT": the same small badge as a message's "APP". */
 .sbk-select__member-badge {
   display: inline-block;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   padding: 1px 3px;
   border-radius: 2px;
   font-size: 10px;
@@ -720,7 +731,7 @@
   flex: none;
   width: 20px;
   height: 20px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 /* Slack grays an away member's ring, on a highlighted row too (`contexts/users_select/accessory@open`). */
@@ -730,7 +741,7 @@
 
 .sbk-select__member-secondary {
   min-width: 0;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   overflow: hidden;
   font-weight: 400;
   text-overflow: ellipsis;
@@ -780,7 +791,7 @@
   flex: 0 0 auto;
   align-items: flex-end;
   height: 23.2031px;
-  margin-left: 16px;
+  margin-inline-start: 16px;
 }
 
 .sbk-select__keycap {
@@ -800,7 +811,10 @@
    a transform, ours snaps to whole pixels as that glyph does. */
 .sbk-select__check {
   position: absolute;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 6px;
   left: 6px;
+  margin-inline-end: auto;
   top: calc(50% - 7.5px);
   color: var(--sbk-menu-selected-text);
 }
@@ -808,6 +822,7 @@
 /* A group's options sit 8px further in, and the tick with them
    (`extra/fidelity/static-select/mixed@open`). */
 .sbk-select__group .sbk-select__check {
+  right: 14px;
   left: 14px;
 }
 
@@ -827,13 +842,13 @@
 /* In an input block, Slack's multi-select and typed-into single select lists are 22px wider than the field (the Popover starts it
    12px to the left). */
 .sbk-select__menu--wide {
-  width: calc(100% + 22px);
+  --sbk-list-width: calc(var(--sbk-anchor-width, 100%) + 22px);
 }
 
 /* A single select's list never gets narrower than its 322px outside an input block: a 294px field
    on a phone opens a 322px list, not 316px (catalog/container/data-entry-form@open+mobile). */
 .sbk-select__menu--typeable.sbk-select__menu--wide {
-  width: max(calc(100% + 22px), 322px);
+  --sbk-list-width: max(calc(var(--sbk-anchor-width, 100%) + 22px), 322px);
 }
 
 /* A row with nothing to pick: Slack's minimum-query hint or "Nothing could be found." */

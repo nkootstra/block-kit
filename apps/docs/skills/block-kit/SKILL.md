@@ -28,7 +28,7 @@ import "@fontsource/roboto-mono/400.css";
 ```
 
 The stylesheet resets and styles only elements inside the package's components, so global CSS
-such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin and Latin Extended subsets, under the SIL Open Font
+such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended and symbol subsets, under the SIL Open Font
 License). Skip it if the app already serves a font named `Slack-Lato` or `Lato`.
 
 ## Render a surface
@@ -56,6 +56,10 @@ export function Preview() {
   );
 }
 ```
+
+Emoji, as a `:shortcode:` or typed as a character (outside rich text and tables), are drawn as images from `cdn.jsdelivr.net`, so a
+Content Security Policy needs it in `img-src`, or point `emoji.imageUrl` on the provider at another
+host. In a test, find one by its alt text, the shortcode.
 
 ## Handle actions
 

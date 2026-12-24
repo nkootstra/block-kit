@@ -7,6 +7,7 @@ import { BlockKitProvider } from "../context";
 import { clickAsync } from "../elements/test-utils";
 import type { ModalView } from "./Modal";
 import { Modal } from "./Modal";
+import { VALIDATION_MESSAGES } from "../validation";
 
 afterEach(cleanup);
 
@@ -168,6 +169,44 @@ describe("<Modal>", () => {
     });
   });
 
+  // A browser gives a number field with text such as "1-2" an empty value; jsdom has no such field.
+  it("isn't submitted while an optional number field holds text that is no number", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <BlockKitProvider onSubmit={onSubmit}>
+        <Modal
+          view={
+            {
+              type: "modal",
+              title: { type: "plain_text", text: "Order" },
+              submit: { type: "plain_text", text: "Save" },
+              blocks: [
+                {
+                  type: "input",
+                  block_id: "quantity",
+                  optional: true,
+                  label: { type: "plain_text", text: "Quantity" },
+                  element: { type: "number_input", action_id: "a", is_decimal_allowed: false },
+                },
+              ],
+            } as never
+          }
+        />
+      </BlockKitProvider>,
+    );
+    const field = screen.getByRole("spinbutton");
+    Object.defineProperty(field, "validity", { value: { badInput: true }, configurable: true });
+    await clickAsync(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText(VALIDATION_MESSAGES.number)).toBeTruthy();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    Object.defineProperty(field, "validity", { value: { badInput: false } });
+    fireEvent.input(field, { target: { value: "" } });
+    expect(screen.queryByText(VALIDATION_MESSAGES.number)).toBeNull();
+    await clickAsync(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps an input's initial value in the modal's state", async () => {
     const onSubmit = vi.fn();
     render(
@@ -197,17 +236,30 @@ describe("<Modal>", () => {
     });
   });
 
-  it("omits the footer when a view has neither close nor submit", () => {
+  // extra/modal/no-buttons and submit-only.
+  it.each([
+    ["neither close nor submit", {}, ["Close"]],
+    ["only a submit", { submit: { type: "plain_text", text: "Save" } }, ["Close", "Save"]],
+    ["only a close", { close: { type: "plain_text", text: "Done" } }, ["Done"]],
+    ["an empty close", { close: { type: "plain_text", text: "" } }, ["Close"]],
+  ])("shows a footer with a close button for a view with %s", (_, buttons, expected) => {
+    const onClose = vi.fn();
     render(
-      <BlockKitProvider>
+      <BlockKitProvider onClose={onClose}>
         <Modal
-          view={{
-            type: "modal",
-            blocks: [{ type: "section", text: { type: "plain_text", text: "hi" } }],
-          }}
+          view={
+            {
+              type: "modal",
+              ...buttons,
+              blocks: [{ type: "section", text: { type: "plain_text", text: "hi" } }],
+            } as never
+          }
         />
       </BlockKitProvider>,
     );
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    const footer = [...document.querySelectorAll(".sbk-modal__footer button")];
+    expect(footer.map((button) => button.textContent)).toEqual(expected);
+    fireEvent.click(footer[0]!);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

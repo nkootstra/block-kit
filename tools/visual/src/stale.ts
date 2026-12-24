@@ -101,9 +101,12 @@ export function foreignText(html: string, sentences: Set<string>): string[] {
  */
 const HIDDEN = new Set(["confirm", "fallback", "details"]);
 
+/** A date in mrkdwn, markup and fallback together: Slack shows neither. */
+const MRKDWN_DATE = /<!date\^[^>]*>/g;
+
 /** The strings a payload shows before anything is clicked. */
 function shownStrings(value: unknown, out: string[] = []): string[] {
-  if (typeof value === "string") out.push(value);
+  if (typeof value === "string") out.push(value.replace(MRKDWN_DATE, ""));
   else if (value && typeof value === "object") {
     const overflow = (value as { type?: unknown }).type === "overflow";
     // A field holding a value hides its placeholder, at least once its list opens.
@@ -156,7 +159,9 @@ const words = (text: string) => text.toLowerCase().match(/[a-z]{4,}/g) ?? [];
  */
 export function missingText(html: string): string[] {
   const payload = JSON.parse(metaJson(html) ?? "{}").payload ?? null;
-  const sentences = [...fixtureSentences([shownStrings(payload)])];
+  const sentences = [...fixtureSentences([shownStrings(payload)])].filter(
+    (s) => words(s).length > 0,
+  );
   const shown = new Set(
     words([...textNodes(html), ...attributeText(html)].map(unescapeHtml).join(" ")),
   );

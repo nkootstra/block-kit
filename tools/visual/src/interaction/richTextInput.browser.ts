@@ -81,6 +81,126 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/modal/actions-rich-text: a 228px field has room for Bold to Link, and a "More options"
+  // button takes the place of the formats after them.
+  describe("rich text toolbar in a narrow field", () => {
+    const composer: Mount = {
+      view: {
+        type: "modal",
+        title: plain("New entry"),
+        blocks: [
+          {
+            type: "input",
+            block_id: "summary",
+            label: plain("Summary"),
+            element: { type: "rich_text_input", action_id: "a" },
+          },
+        ],
+      },
+    };
+    const TOOLBAR = ".sbk-rich-text-input__toolbar";
+    /** The buttons drawn in the bar: their names, and the last one's place and size. */
+    const drawn = (page: Page) =>
+      page.locator(TOOLBAR).evaluate((bar) => {
+        const tools = [...bar.querySelectorAll("button")].filter(
+          (tool) => tool.getClientRects().length > 0,
+        );
+        const last = tools.at(-1)!.getBoundingClientRect();
+        return {
+          labels: tools.map((tool) => tool.getAttribute("aria-label")),
+          last: [last.x - bar.getBoundingClientRect().x, last.width],
+        };
+      });
+    const labels = async (page: Page) => (await drawn(page)).labels;
+    const resize = async (page: Page, width: number) => {
+      await page.addStyleTag({ content: `.sbk-rich-text-input { width: ${width}px !important }` });
+      await settle(page);
+    };
+    const FOLDED = ["Bold", "Italic", "Underline", "Strikethrough", "Link", "More options"];
+    const ALL = [
+      ...FOLDED.slice(0, 5),
+      "Ordered list",
+      "Bulleted list",
+      "Blockquote",
+      "Code",
+      "Code block",
+    ];
+
+    it("folds the formats that don't fit, and brings them back when they do", async () => {
+      const page = await harness.open(composer);
+      expect(await labels(page)).toEqual(ALL);
+
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+      // Slack's "More options" starts 173px into the bar, 28px wide.
+      expect((await drawn(page)).last).toEqual([173, 28]);
+
+      await resize(page, 400);
+      expect(await labels(page)).toEqual(ALL);
+    });
+
+    // Each width is the narrowest that still has room for that many formats: the bar, its 8px of
+    // padding and the field's border.
+    it.each([
+      [346, 10],
+      [344, 9],
+      [312, 8],
+      [271, 7],
+      [239, 6],
+      [207, 5],
+      [166, 4],
+      [134, 3],
+    ])("shows as many formats as a %dpx field has room for: %d", async (width, count) => {
+      const page = await harness.open(composer);
+      const fits = async () =>
+        page.locator(TOOLBAR).evaluate((bar) => bar.scrollWidth <= bar.clientWidth);
+      await resize(page, width);
+      expect(await labels(page)).toEqual(
+        count === 10 ? ALL : [...ALL.slice(0, count), "More options"],
+      );
+      expect(await fits()).toBe(true);
+      await resize(page, width - 1);
+      expect(await labels(page)).toEqual([...ALL.slice(0, count - 1), "More options"]);
+      expect(await fits()).toBe(true);
+    });
+
+    // As a server sends it: the markup and the styles, with no script to measure anything.
+    it("folds before the page's script runs", async () => {
+      const page = await harness.open(composer);
+      await page.locator(".sbk-rich-text-input").evaluate((field) => {
+        field.replaceWith(field.cloneNode(true));
+      });
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+
+    // Tailwind 4 and other resets have this rule.
+    it("shows More options on a page that resets [hidden] with !important", async () => {
+      const page = await harness.open(composer);
+      await page.addStyleTag({ content: "[hidden] { display: none !important }" });
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+
+    it("has room for every format in a field sized to its content", async () => {
+      const page = await harness.open(composer);
+      await page.addStyleTag({
+        content: ".sbk-rich-text-input { width: fit-content !important }",
+      });
+      await settle(page);
+      expect(await labels(page)).toEqual(ALL);
+    });
+
+    it("stays folded when Aa hides the bar and shows it again", async () => {
+      const page = await harness.open(composer);
+      await resize(page, 228);
+      const aa = page.locator(".sbk-rich-text-input__action--formatting");
+      await aa.click();
+      await aa.click();
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+  });
+
   describe("rich text toolbar drawings", () => {
     // The formatting bar's and the composer row's glyphs: our own drawings, tuned against Slack's
     // pixels, in a 20-unit box drawn at 18px. Each shape lists points that must land on it and
@@ -460,6 +580,104 @@ inEachEngine((_engine, harness) => {
       await page.keyboard.press("End");
       for (let i = 0; i < 10; i++) await page.keyboard.press("Shift+Enter");
       expect(await footerShadow(page)).toBe(DIVIDER);
+    });
+  });
+
+  // extra/fidelity/rich-text-input/nested-lists, in Block Kit Builder.
+  describe("rich text input lists", () => {
+    const EDITOR = ".sbk-rich-text-input__editor";
+    const list = (style: string, indent: number, text: string) => ({
+      type: "rich_text_list",
+      style,
+      indent,
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+    });
+    const field = (elements?: object[]): Mount => ({
+      view: {
+        type: "modal",
+        title: plain("Notes"),
+        blocks: [
+          {
+            type: "input",
+            label: plain("Note"),
+            element: {
+              type: "rich_text_input",
+              action_id: "a",
+              ...(elements && { initial_value: { type: "rich_text", elements } }),
+            },
+          },
+        ],
+      },
+    });
+    const nested = (text: string) =>
+      field(["bullet", "ordered"].flatMap((s) => [0, 1, 2].map((i) => list(s, i, text))));
+    /** How far each item's own text starts from the editor's left, or its right. */
+    const starts = (page: Page, side: "left" | "right" = "left") =>
+      page.locator(EDITOR).evaluate((editor, side) => {
+        const box = editor.getBoundingClientRect();
+        return [...editor.querySelectorAll("li")].map((li) => {
+          const range = document.createRange();
+          range.selectNodeContents(li.firstChild!);
+          const gap = Math.abs(range.getBoundingClientRect()[side] - box[side]);
+          return Math.round(gap * 10) / 10;
+        });
+      }, side);
+    /** What stands before each item: its number, or the drawing of its bullet. */
+    const marks = (page: Page) =>
+      page.locator(`${EDITOR} li`).evaluateAll((items) =>
+        items.map((li) => {
+          const { content, maskImage } = getComputedStyle(li, "::before");
+          const shape = /<(circle|rect)[^>]*?(stroke)?=/.exec(decodeURIComponent(maskImage));
+          if (!shape) return /lower-\w+/.exec(content)?.[0] ?? "decimal";
+          return maskImage.includes("stroke") ? "ring" : shape[1];
+        }),
+      );
+    const LEVELS = ["circle", "ring", "rect", "decimal", "lower-alpha", "lower-roman"];
+
+    it("indents each level as Slack's editor does, with its own mark", async () => {
+      const page = await harness.open(nested("Item"));
+      expect(await starts(page)).toEqual([38, 68, 96, 38, 68, 96]);
+      expect(await marks(page)).toEqual(LEVELS);
+      const heights = await page.$$eval(`${EDITOR} li`, (items) =>
+        items.map((li) => li.getBoundingClientRect().height),
+      );
+      expect(heights).toEqual(Array(6).fill(22.5));
+    });
+
+    it("keeps Hebrew lists at the left, further in at each level", async () => {
+      const page = await harness.open(nested("פריט"));
+      expect(await starts(page)).toEqual([12, 79.5, 124.5, 12, 79.5, 124.5]);
+    });
+
+    it("mirrors both on a right-to-left page", async () => {
+      const at = async (text: string) => {
+        const page = await harness.open(nested(text));
+        await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+        return starts(page, "right");
+      };
+      expect((await at("פריט")).slice(0, 3)).toEqual([38, 68, 96]);
+      expect((await at("Item")).slice(0, 3)).toEqual([12, 79.5, 124.5]);
+    });
+
+    it("gives a pasted list the same places and marks", async () => {
+      const page = await harness.open(field());
+      await page.click(EDITOR);
+      await page.evaluate(() => {
+        const html = "<ul><li>A<ul><li>B<ol><li>C</li></ol></li></ul></li><li>D</li></ul>";
+        document.execCommand("insertHTML", false, html);
+      });
+      expect(await starts(page)).toEqual([38, 68, 96, 38]);
+      expect(await marks(page)).toEqual(["circle", "ring", "lower-roman", "circle"]);
+    });
+
+    it("keeps the level of an item when Enter starts the next one", async () => {
+      const page = await harness.open(field([list("ordered", 0, "A"), list("ordered", 1, "B")]));
+      await page.locator(`${EDITOR} li`).last().click();
+      await page.keyboard.press("End");
+      await page.keyboard.press("Enter");
+      await page.keyboard.type("C");
+      expect(await starts(page)).toEqual([38, 68, 68]);
+      expect(await marks(page)).toEqual(["decimal", "lower-alpha", "lower-alpha"]);
     });
   });
 });

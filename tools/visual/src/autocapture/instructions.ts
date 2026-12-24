@@ -23,6 +23,7 @@ export type Waiting =
       box?: Box;
       key?: string;
       text?: string;
+      by?: number;
       fallback?: string;
     };
 
@@ -32,6 +33,8 @@ export interface Input {
   click(x: number, y: number): Promise<void>;
   press(key: string): Promise<void>;
   type(text: string): Promise<void>;
+  /** Turns the wheel `by` pixels down where the pointer is. */
+  wheel(by: number): Promise<void>;
   /** Raises the window and gives the page focus. */
   front(): Promise<void>;
   wait(ms: number): Promise<void>;
@@ -50,7 +53,9 @@ const FOCUS = /bring the Builder's window to the front|click into the Builder pa
 /** `focus` for the waits on the window, `input` for real input, `manual` for a person. */
 export function kindOf(waiting: Waiting): "focus" | "input" | "manual" {
   if (typeof waiting === "string") return FOCUS.test(waiting) ? "focus" : "manual";
-  return ["hover", "move-away", "click", "key", "type"].includes(waiting.do) ? "input" : "manual";
+  return ["hover", "move-away", "click", "key", "type", "wheel"].includes(waiting.do)
+    ? "input"
+    : "manual";
 }
 
 /** What a person has to do for a `manual` wait, for the terminal. */
@@ -102,6 +107,10 @@ export async function perform(waiting: Waiting, input: Input): Promise<boolean> 
       if (waiting.text === undefined)
         throw new Error(`${waiting.name}: a type instruction without text`);
       await input.type(waiting.text);
+      break;
+    case "wheel":
+      if (!waiting.by) throw new Error(`${waiting.name}: a wheel instruction without a distance`);
+      await input.wheel(waiting.by);
       break;
   }
   return true;

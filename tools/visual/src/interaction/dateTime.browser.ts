@@ -167,6 +167,58 @@ inEachEngine((_engine, harness) => {
 
   // Measured in Block Kit Builder: a datetimepicker is a date field and a time field, each with its
   // own popover.
+  describe("on a right-to-left page", () => {
+    for (const [type, initial] of [
+      ["timepicker", { initial_time: "10:30" }],
+      // 10:30 AM on January 1, 2026, in UTC.
+      ["datetimepicker", { initial_date_time: 1767263400 }],
+    ] as const) {
+      it(`reads a ${type}'s time from left to right, at the right of its field`, async () => {
+        const page = await harness.open({
+          blocks: [
+            { type: "input", label: plain("When"), element: { type, action_id: "t", ...initial } },
+          ],
+        });
+        await page.evaluate(() => void (document.documentElement.dir = "rtl"));
+        /** Where the first and the last character of a text are, and the middle of its field. */
+        const ends = (selector: string, around: string) =>
+          page
+            .locator(selector, { hasText: "AM" })
+            .first()
+            .evaluate((el, around) => {
+              const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
+              const x = (i: number) => {
+                const range = document.createRange();
+                range.setStart(text, i);
+                range.setEnd(text, i + 1);
+                return range.getBoundingClientRect().x;
+              };
+              const box = el.closest(around)!.getBoundingClientRect();
+              return {
+                inOrder: x(0) < x(text.textContent!.length - 1),
+                atTheRight: x(0) > box.x + box.width / 2,
+              };
+            }, around);
+        const right = { inOrder: true, atTheRight: true };
+        expect(await ends(`.sbk-${type}__content-text`, "label")).toEqual(right);
+
+        const input = page.locator(`.sbk-${type}__input`);
+        await input.click();
+        await settle(page);
+        expect(await ends(".sbk-timepicker__option", ".sbk-timepicker__option")).toEqual(right);
+
+        // Beside the text, a click puts the caret at that end of it.
+        const field = (await input.boundingBox())!;
+        const carets: (number | null)[] = [];
+        for (const x of [field.x + field.width - 90, field.x + field.width - 1]) {
+          await page.mouse.click(x, field.y + field.height / 2);
+          carets.push(await input.evaluate((el: HTMLInputElement) => el.selectionStart));
+        }
+        expect(carets).toEqual([0, "10:30 AM".length]);
+      });
+    }
+  });
+
   describe("datetime picker", () => {
     const picker = (initial?: number): Mount => ({
       blocks: [
@@ -986,6 +1038,16 @@ inEachEngine((_engine, harness) => {
     afterAll(() => void delete process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY);
     const inked = async (page: Page, axis: "x" | "y", at: number, scale: number) => {
       const field = (await page.locator(".sbk-datepicker__input_wrap").first().boundingBox())!;
+      // On a right-to-left page the same drawing is as far from the right edge as it was from the
+      // left one, and is read as if it still were there.
+      const moved = await page
+        .locator(".sbk-datepicker__icon")
+        .first()
+        .evaluate((icon, width) => {
+          const { direction, fontSize, right } = getComputedStyle(icon);
+          return direction === "rtl" ? width - parseFloat(fontSize) - 2 * parseFloat(right) : 0;
+        }, field.width);
+      field.x += moved;
       const clip = { x: Math.floor(field.x), y: Math.floor(field.y), width: 32, height: 36 };
       const { PNG } = await import("pngjs");
       const png = PNG.sync.read(await page.screenshot({ clip }));
@@ -993,8 +1055,9 @@ inEachEngine((_engine, harness) => {
       const line = Math.round((at + field[across] - clip[across]) * scale);
       const offset = field[along] - clip[along];
       const ink: number[][] = [];
-      // Between the field's border and its text, or its foot.
-      for (let i = 4 * scale; i < 27 * scale; i++) {
+      // Between the field's border and its text, or its foot. To the left of a calendar at the right
+      // the text ends, 7px in at most.
+      for (let i = (moved ? 7.25 : 4) * scale; i < 27 * scale; i++) {
         const [x, y] = axis === "x" ? [i, line] : [line, i];
         if (png.data[(y * png.width + x) * 4]! > 160) continue;
         const last = ink.at(-1);

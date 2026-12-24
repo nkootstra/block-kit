@@ -13,11 +13,14 @@ export async function clickAsync(element: Element | Node) {
 }
 
 /** Same rationale as {@link clickAsync}, for a keydown-triggered async handler (e.g. Select's
- * "type an id and press Enter" fallback for directory-backed sources). */
-export async function keyDownAsync(element: Element | Node, key: string) {
+ * "type an id and press Enter" fallback for directory-backed sources). Resolves to false when the
+ * handler prevented the key's default, such as Tab moving the focus on. */
+export async function keyDownAsync(element: Element | Node, key: string): Promise<boolean> {
+  let allowed = true;
   await act(async () => {
-    fireEvent.keyDown(element, { key });
+    allowed = fireEvent.keyDown(element, { key });
   });
+  return allowed;
 }
 
 /** Same rationale as {@link clickAsync}, for a handler that runs as focus leaves an element. */

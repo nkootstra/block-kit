@@ -296,7 +296,7 @@ export async function selectOptions(
 
 async function pickOverflow(ctx: DriverContext, values: string[]): Promise<void> {
   if (values.length !== 1) throw new Error("An overflow menu takes one value.");
-  await click(within(ctx.node, 'button[aria-label="More options"]'));
+  await click(within(ctx.node, ".sbk-overflow__button"));
   const menu = lastInDocument('[role="menu"]');
   const labels = labelsFor(ctx, values[0]!);
   const item = menu && findRow(menu, '[role="menuitem"]', labels);

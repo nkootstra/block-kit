@@ -199,16 +199,19 @@ to see options." until the query reaches its `min_query_length`, and a `multi_ex
 list shows only the app's options or that hint. A hint too long for the list is cut off at the
 list's padding mid-word, with no ellipsis, as Slack cuts it.
 
-The highlight works as in Slack. A list opened with the keyboard, and the first match while you
-type, starts on a lighter highlight (gray) with an **Enter** key on the row; the first arrow key
-turns it into the keyboard highlight (blue). A long list scrolls to keep the highlighted row and
-the list's 12px padding below it in view, as Slack's does. In a typed-into select, either highlight
-makes the row the field's `aria-activedescendant`, so a screen reader announces it as it moves.
+The highlight works as in Slack. A list opened with the keyboard, a multi-select's list opened with
+a click, and the first match while you type start on a lighter highlight (gray) with an **Enter**
+key on the row; the first arrow key turns it into the keyboard highlight (blue). Tabbing into a
+multi-select in an input block opens its list with nothing highlighted. A long list scrolls to keep
+the highlighted row and the list's 12px padding below it in view, as Slack's does. In a typed-into
+select, either highlight makes the row the field's `aria-activedescendant`, so a screen reader
+announces it as it moves.
 
 A multi-select ticks the options it already has, in place; like Slack's, its list doesn't repeat
-them in a separate "Selected" group. A click pick closes a multi-select's list and leaves the field
-focused, with its focus ring. A single static select also stays focused after a click pick, as
-Slack's does; a users, conversations or channels select lets focus go.
+them in a separate "Selected" group. A pick, by click or with Enter, closes a multi-select's list
+and leaves the field focused, with its focus ring; Enter on an option it already has changes
+nothing. A single static select also stays focused after a click pick, as Slack's does; a users,
+conversations or channels select lets focus go.
 
 That minimum-query message, "Nothing could be found." and the rows themselves are list content,
 not a live region: a screen reader reads them when it moves into the list, not when they change.
@@ -694,18 +697,25 @@ screen readers, an open list has a name, says whether you can pick more than one
 each option its position ("2 of 5"), as Slack's does. The name is the select's placeholder, or
 "Options" for a single select in an `input` block.
 
-| Key                | Where                                               | What it does                                                                                                                     |
-| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Typing             | A typed-into field                                  | Narrows the list to the matches                                                                                                  |
-| ArrowDown, ArrowUp | The list                                            | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it |
-| Enter              | The list                                            | Picks the highlighted option and closes the list. ArrowDown opens it again for a multi-select's next pick                        |
-| Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                       |
-| Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                  |
-| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens. In a multi-select's field, Tab clears it                         |
-| Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                   |
-| Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                            |
-| Escape             | A section-accessory multi-select's dialog           | Closes it, keeping the picks without sending them                                                                                |
-| Tab                | A section-accessory multi-select's dialog           | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button     |
+| Key                | Where                                               | What it does                                                                                                                                        |
+| ------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typing             | A typed-into field                                  | Narrows the list to the matches                                                                                                                     |
+| ArrowDown, ArrowUp | The list                                            | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it                    |
+| ArrowDown          | An external select, once its first options are in   | Highlights the first option. Until then no option is highlighted, so Enter and Tab pick nothing                                                     |
+| Enter              | The list                                            | Picks the highlighted option and closes the list. ArrowDown opens it again for a multi-select's next pick                                           |
+| Enter, Tab         | An external select waiting for new options          | Picks nothing while the list still shows the options for what you typed before. Enter leaves the list open; Tab closes it and moves on              |
+| Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                                          |
+| Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                                     |
+| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens                                                                                      |
+| Tab                | A multi-select's list in an `input` block           | Picks the highlighted row and stays in the field: the first match, the row the arrow keys or the mouse reached, or the gray first row after a click |
+| Tab                | Out of a multi-select in an `input` block           | Clears what you typed                                                                                                                               |
+| Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                                      |
+| Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                                               |
+| Escape             | A section-accessory multi-select's dialog           | Closes it, keeping the picks without sending them                                                                                                   |
+| Tab                | A section-accessory multi-select's dialog           | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button                        |
+
+With Alt, Ctrl, Cmd or Shift held, the arrow keys, Home and End stay the browser's, for example to
+select what you typed. On a closed list, Alt+ArrowDown opens it.
 
 ## Interactivity
 

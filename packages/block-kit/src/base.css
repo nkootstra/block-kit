@@ -310,14 +310,19 @@
 
 .sbk-mrkdwn__quote {
   margin: 4px 0;
-  padding-left: 16px;
+  padding-inline-start: 16px;
   position: relative;
 }
 
+/* The bar has no left or right, so it stays at the quote's start, in right-to-left text too. Not
+   `inset-inline-start`: our bundler makes that depend on the page's language instead of its `dir`. */
 .sbk-mrkdwn__quote::before {
   content: "";
+  display: block;
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  bottom: 0;
+  margin-inline-start: -16px;
   width: 4px;
   border-radius: 8px;
   background: var(--sbk-quote-bar);
@@ -385,7 +390,8 @@ a.sbk-mention {
   color: var(--sbk-mention-private-text);
   background: var(--sbk-mention-private-bg);
   border-radius: 2px;
-  padding: 0 2px 1px 0;
+  padding-block: 0 1px;
+  padding-inline: 0 2px;
 }
 
 /* Slack butts the lock straight up against the channel name, dropped an eighth of an em. */
@@ -680,33 +686,42 @@ a.sbk-mention {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Slack's square-cornered arrow: a 9px box 6px past the bubble that turns about the corner that
+   becomes its tip, so the tip stays where that corner was. */
 .sbk-tooltip__arrow {
   position: absolute;
   left: 50%;
   width: 9px;
   height: 9px;
-  margin-left: -4.5px;
   background: var(--sbk-tooltip-bg);
-  transform: rotate(45deg);
 }
 
-/* Slack's square-cornered arrow points 6px past the bubble: our 9px box, rotated about its centre,
-   reaches 4.5px * sqrt(2) = 6.36px from it, so its edge sits 6 + 4.5 - 6.36 = 4.14px out. */
 .sbk-tooltip--top .sbk-tooltip__arrow {
-  bottom: -4.14px;
+  bottom: -6px;
+  transform: rotate(-45deg);
+  transform-origin: 0 100%;
 }
 
 .sbk-tooltip--bottom .sbk-tooltip__arrow {
-  top: -4.14px;
+  top: -6px;
+  transform: rotate(45deg);
+  transform-origin: 0 0;
 }
 
-/* Slack's `top-right` tooltip: its arrow sits off-centre. Slack's 9px box ends 16px from the right
-   edge and turns about its bottom-right corner, which puts the tip 16px in; our box turns about
-   its centre, so its right edge goes 16 - 4.5 = 11.5px in. */
+/* Slack's `top-right` tooltip: its arrow ends, and points, 16px from the right edge. */
 .sbk-tooltip--end .sbk-tooltip__arrow {
-  right: 11.5px;
+  right: 16px;
   left: auto;
-  margin-left: 0;
+}
+
+.sbk-tooltip--end.sbk-tooltip--top .sbk-tooltip__arrow {
+  transform: rotate(45deg);
+  transform-origin: 100% 100%;
+}
+
+.sbk-tooltip--end.sbk-tooltip--bottom .sbk-tooltip__arrow {
+  transform: rotate(-45deg);
+  transform-origin: 100% 0;
 }
 
 /* An emoji's tooltip previews it above the shortcode: Slack's `c-emoji__emoji-tooltip`, a 64px
@@ -741,3 +756,8 @@ a.sbk-mention {
   position: fixed;
   z-index: 1000;
 }
+
+/* A rule for right-to-left pages starts with `[dir="rtl"]` and ends with
+   `:not(:where([dir="rtl"] [dir="ltr"] *))`, so it leaves a left-to-right part of such a page alone.
+   `:dir(rtl)` would say the same, but bundlers for older browsers (Lightning CSS, Bun) turn it into
+   a list of languages, which no `dir` changes. */

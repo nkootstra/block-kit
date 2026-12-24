@@ -30,14 +30,18 @@
 
 .sbk-rich-text__quote {
   margin: 4px 0;
-  padding-left: 16px;
+  padding-inline-start: 16px;
   position: relative;
 }
 
+/* Placed by its margin, as the quote in base.css. */
 .sbk-rich-text__quote::before {
   content: "";
+  display: block;
   position: absolute;
-  inset: 0 auto 0 0;
+  top: 0;
+  bottom: 0;
+  margin-inline-start: -16px;
   width: 4px;
   border-radius: 8px;
   background: var(--sbk-quote-bar);
@@ -126,37 +130,40 @@
 /* Only an outermost list with a border, of either style, pads 11px before its items
    (extra/fidelity/rich-text-rich-text-list/borders, nested). */
 .sbk-rich-text__quote--group > .sbk-rich-list {
-  padding-left: 11px;
+  padding-inline-start: 11px;
 }
 
 .sbk-rich-list--bullet {
   list-style: none;
 }
 
-/* Slack's bullets are its icon font's presence glyphs, cycling dot, ring and square by indent,
-   each 15px glyph centred in a 22px slot that hangs 28px left of the text. */
+/* Slack's bullets cycle dot, ring and square by indent, each 6.75px across, in a 22px slot that
+   hangs 28px left of the text. Our own drawings, on the slot's pixels: the browser would snap a
+   smaller mask to whole ones, and Slack's bullets start on an eighth. */
 .sbk-rich-list--bullet > .sbk-rich-list__item::before {
   content: "";
   display: inline-block;
   width: 22px;
   height: 15px;
-  margin-left: -28px;
-  margin-right: 6px;
+  margin-inline: -28px 6px;
   vertical-align: -2px;
   background: currentColor;
-  mask: var(--sbk-bullet) center / 15px 15px no-repeat;
+  mask: var(--sbk-bullet) 0 0 / 22px 15px no-repeat;
 }
 
-.sbk-rich-list--bullet:is([data-indent="0"], [data-indent="3"], [data-indent="6"]) {
-  --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 2000 2000%22><path transform=%22matrix(1 0 0 -1 0 1700)%22 d=%22M1000 150C1249 150 1450 351 1450 600C1450 849 1249 1050 1000 1050C751 1050 550 849 550 600C550 351 751 150 1000 150Z%22/></svg>");
+.sbk-rich-list--bullet:is([data-indent="0"], [data-indent="3"], [data-indent="6"]),
+.sbk-rich-text-input__editor ul > li:is([data-level="0"], [data-level="3"], [data-level="6"]) {
+  --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 15%22><circle cx=%2211%22 cy=%228.5%22 r=%223.375%22/></svg>");
 }
 
-.sbk-rich-list--bullet:is([data-indent="1"], [data-indent="4"], [data-indent="7"]) {
-  --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 2000 2000%22><path transform=%22matrix(1 0 0 -1 0 1700)%22 d=%22M1000 150C1249 150 1450 351 1450 600C1450 849 1249 1050 1000 1050C751 1050 550 849 550 600C550 351 751 150 1000 150ZM1000 300C834 300 700 434 700 600C700 766 834 900 1000 900C1166 900 1300 766 1300 600C1300 434 1166 300 1000 300Z%22/></svg>");
+.sbk-rich-list--bullet:is([data-indent="1"], [data-indent="4"], [data-indent="7"]),
+.sbk-rich-text-input__editor ul > li:is([data-level="1"], [data-level="4"], [data-level="7"]) {
+  --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 15%22><circle cx=%2211%22 cy=%228.5%22 r=%222.8125%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.125%22/></svg>");
 }
 
-.sbk-rich-list--bullet:is([data-indent="2"], [data-indent="5"], [data-indent="8"]) {
-  --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 2000 2000%22><path transform=%22matrix(1 0 0 -1 0 1700)%22 d=%22M550 303C550 214 614 150 703 150H1297C1386 150 1450 214 1450 303V897C1450 986 1386 1050 1297 1050H703C614 1050 550 986 550 897Z%22/></svg>");
+.sbk-rich-list--bullet:is([data-indent="2"], [data-indent="5"], [data-indent="8"]),
+.sbk-rich-text-input__editor ul > li:is([data-level="2"], [data-level="5"], [data-level="8"]) {
+  --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 15%22><rect x=%227.625%22 y=%225.125%22 width=%226.75%22 height=%226.75%22 rx=%221.15%22/></svg>");
 }
 
 .sbk-rich-list__item {
@@ -164,29 +171,35 @@
 }
 
 .sbk-rich-list--ordered > .sbk-rich-list__item {
-  margin: 0 0 0 20px;
-  padding-left: 8px;
+  margin: 0;
+  margin-inline-start: 20px;
+  padding-inline-start: 8px;
 }
 
 .sbk-rich-list--bullet > .sbk-rich-list__item {
-  margin: 0 0 0 28px;
+  margin: 0;
+  margin-inline-start: 28px;
 }
 
 /* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes after it, under one
    bar. The list keeps its own indent; the quoted text inside the group indents like a quote. */
 .sbk-rich-text__quote--group {
-  padding-left: 0;
+  padding-inline-start: 0;
+}
+
+.sbk-rich-text__quote--group::before {
+  margin-inline-start: 0;
 }
 
 .sbk-rich-text__quote-text {
-  padding-left: 16px;
+  padding-inline-start: 16px;
 }
 
 /* A bordered preformatted block sits 13px into its quote, with 13px of padding on the left
    (extra/fidelity/rich-text-rich-text-preformatted/mixed). */
 .sbk-rich-text__quote--group > .sbk-rich-text__pre {
-  margin-left: 13px;
-  padding-left: 13px;
+  margin-inline-start: 13px;
+  padding-inline-start: 13px;
 }
 
 /* A link in a preformatted block keeps the block's text colour, underlined (same fixture). */
@@ -227,7 +240,7 @@
   display: inline-block;
   width: 15px;
   height: 15px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   vertical-align: -1.875px;
 }
 
@@ -312,5 +325,5 @@ span.sbk-rich-text__slug-app {
   flex: 0 0 15px;
   width: 15px;
   height: 15px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }

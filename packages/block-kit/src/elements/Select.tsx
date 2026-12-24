@@ -194,6 +194,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const minQueryLength = element.min_query_length ?? DEFAULT_MIN_QUERY_LENGTH;
   const [remoteGroups, setRemoteGroups] = useState<OptionGroupView[] | undefined>();
   const [loading, setLoading] = useState(false);
+  // The query `remoteGroups` answers. Until the next answer the list shows the rows of the last one,
+  // which a key doesn't pick from.
+  const [answered, setAnswered] = useState<string | undefined>();
+  const outdated = remote && (loading || answered !== query);
 
   useEffect(() => {
     if (!open || !remote || !loadOptions) return;
@@ -212,7 +216,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         } catch {
           if (!cancelled) setRemoteGroups([]);
         } finally {
-          if (!cancelled) setLoading(false);
+          if (!cancelled) {
+            setAnswered(query);
+            setLoading(false);
+          }
         }
       },
       query ? SUGGESTION_DEBOUNCE_MS : 0,
@@ -340,11 +347,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
+  const full = !!element.max_selected_items && items.length >= element.max_selected_items;
+
   async function selectItem(item: Item) {
     if (!(await ask())) return;
     if (multi) {
       if (items.some((i) => i.id === item.id)) return;
-      if (element.max_selected_items && items.length >= element.max_selected_items) return;
+      if (full) return;
       await commit([...items, item]);
       setQuery("");
     } else {
@@ -456,6 +465,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     asString(element.placeholder?.text) ??
     (source === "static" && !multi ? "Pick an option" : "Select an item");
 
+  /** Whether the focus a multi-select's field is about to get comes from a press on it. */
+  const pressed = useRef(false);
   const combo = useCombobox({
     open,
     onOpenChange: setOpen,
@@ -465,16 +476,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
     // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
     initialIndex: typeable ? 0 : Math.max(0, flatOptions.findIndex(isSelected)),
-    // Opened with a click, Slack's multi-select highlights no row and shows no Enter key
-    // (`catalog/input/multi-static-select@open`, Block Kit Builder since 13 December 2026); the
-    // first arrow key highlights the first row.
-    clickedIndex: multi ? -1 : undefined,
+    // Opened with a click, Slack's multi-select grays a row and shows its Enter key, as when the
+    // keyboard opens it (`catalog/input/multi-static-select@open`).
+    clickedTyped: multi,
     keyOpenTyped: !(multi && flatOptions.some(isSelected)),
-    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder).
+    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder). After
+    // a click on a multi-select that's inferred from the list a key opens.
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
       const option = flatOptions[i];
-      if (!option) return;
+      // Enter on an option the field already has leaves it picked, and the list open.
+      if (!option || outdated || (fieldTyped && isSelected(option))) return;
       await selectItem(optionToItem(option));
       // After Enter picks an option, Slack's multi-select list closes and its field keeps the
       // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
@@ -498,6 +510,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
     keepQuery: typeable,
     keepQueryOnEscape: fieldTyped,
+    // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
+    // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
+    // `@pointed-tab`), as in the selection dialog. Unlike there, it picks the gray first row of a
+    // clicked list too (`@clicked-tab`). A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
+    // item past that limit there, without sending an action (24 December 2026).
+    tabPicks: (i) =>
+      fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
     typedHighlight: true,
     chosenAsPlaceholder: !typeable,
   });
@@ -594,7 +613,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
               ) : (
                 <div className="sbk-select__group" key={gi}>
                   {gi > 0 && <div className="sbk-select__divider" role="separator" />}
-                  <div className="sbk-select__group-label">{group.label}</div>
+                  <div className="sbk-select__group-label">
+                    <span dir="auto">{group.label}</span>
+                  </div>
                   {rows}
                 </div>
               );
@@ -703,9 +724,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           {...invalid}
         >
           <span className="sbk-select__placeholder">
-            {items.length > 0
-              ? `${items.length} selected`
-              : truncate(placeholder, DIALOG_TRIGGER_MAX)}
+            <span dir="auto">
+              {items.length > 0
+                ? `${items.length} selected`
+                : truncate(placeholder, DIALOG_TRIGGER_MAX)}
+            </span>
           </span>
         </button>
         {dialogOpen && (
@@ -792,7 +815,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                   <DirectoryRow entry={chosenEntry} />
                 </span>
               ) : (
-                <span className="sbk-select__content-text">{display}</span>
+                <span className="sbk-select__content-text">
+                  <span dir="auto">{display}</span>
+                </span>
               )}
             </span>
           )}
@@ -820,10 +845,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         <div
           className="sbk-select__control"
           onMouseDown={(e) => {
-            if ((e.target as Element).closest(".sbk-select__chip-remove, .sbk-select__input"))
+            const at = e.target as Element;
+            const input = combo.inputRef.current;
+            if (!input || at.closest(".sbk-select__chip-remove")) return;
+            if (at === input) {
+              // The browser gives it the focus next, unless it has that already. A touch that turns
+              // into a scroll sends no `mousedown`.
+              pressed.current = !input.matches(":focus");
               return;
+            }
             e.preventDefault();
-            combo.inputRef.current?.focus();
+            pressed.current = true;
+            input.focus();
+            pressed.current = false;
             combo.openAsClicked();
           }}
         >
@@ -837,14 +871,24 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
                 aria-disabled={false}
                 className="sbk-select__input"
-                // Focus arriving from outside, by Tab or a press, opens the list as a click does
-                // (`extra/fidelity/multi-external-select/empty@focus-field-1+mobile`).
+                // Focus arriving from outside opens the list: by a press as a click does, by Tab with
+                // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
                 onFocus={(e) => {
+                  const byPress = pressed.current;
+                  pressed.current = false;
                   const from = e.relatedTarget as Element | null;
                   if (!inInputBlock || open) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
-                  combo.openAsClicked();
+                  if (byPress) combo.openAsClicked();
+                  else combo.openUnhighlighted();
+                }}
+                // What Escape left in the field goes once the focus does
+                // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
+                onBlur={(e) => {
+                  // Switching to another window leaves the field the document's active element.
+                  const input = e.currentTarget;
+                  if (!open && input.ownerDocument.activeElement !== input) setQuery("");
                 }}
               />
               {/* Slack draws the placeholder as text laid over the empty field, not the input's own. */}
@@ -875,14 +919,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         type="button"
         className="sbk-select__control"
         onClick={combo.toggleFromTrigger}
-        // Tabbing into an input block's multi-select opens its list as a click does, with no row
+        // Tabbing into an input block's multi-select opens its list with no row
         // highlighted, as Slack's does (`catalog/input/multi-users-select@focus-field-1`); focus
         // coming back from the list, after a pick or Escape, leaves it closed.
         onFocus={(e) => {
           const from = e.relatedTarget as Element | null;
           if (!multi || !inInputBlock || open || !e.currentTarget.matches(":focus-visible")) return;
           if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover"))) return;
-          combo.openAsClicked();
+          combo.openUnhighlighted();
         }}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -898,7 +942,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           items[0] && isUnresolved(items[0]) ? (
             unresolvedValue(items[0].id)
           ) : (
-            <span className="sbk-select__value">{closedLabel}</span>
+            <span className="sbk-select__value">
+              <span dir="auto">{closedLabel}</span>
+            </span>
           )
         ) : (
           <span className="sbk-select__placeholder">{placeholder}</span>

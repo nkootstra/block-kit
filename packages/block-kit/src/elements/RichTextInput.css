@@ -11,6 +11,10 @@
 }
 
 .sbk-rich-text-input__toolbar {
+  /* Which buttons show depends on the bar's width (below), so its content can't set that width. A
+     field sized to its content gets room for all of them. */
+  container-type: inline-size;
+  contain-intrinsic-inline-size: 336px;
   display: flex;
   align-items: center;
   height: 38px;
@@ -38,7 +42,84 @@
 }
 
 .sbk-rich-text-input__tool:first-child {
-  margin-left: 0;
+  margin-inline-start: 0;
+}
+
+.sbk-rich-text-input__tool:last-child {
+  margin-inline-end: 0;
+}
+
+.sbk-rich-text-input__tool--more {
+  display: none;
+}
+
+/* All ten formatting buttons take 336px. In a narrower bar, those that don't fit next to "More
+   options" make way for it, and a separator goes with the button after it: at Slack's 218px, five
+   stay (`extra/modal/actions-rich-text`). A button takes 32px with its margins, a separator 9px. */
+@container (max-width: 335.98px) {
+  .sbk-rich-text-input__tool--more {
+    display: inline-flex;
+  }
+
+  .sbk-rich-text-input__tool:nth-of-type(10) {
+    display: none;
+  }
+}
+
+@container (max-width: 333.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(9) {
+    display: none;
+  }
+}
+
+@container (max-width: 301.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(8),
+  .sbk-rich-text-input__separator:nth-of-type(2) {
+    display: none;
+  }
+}
+
+@container (max-width: 260.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(7) {
+    display: none;
+  }
+}
+
+@container (max-width: 228.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(6) {
+    display: none;
+  }
+}
+
+@container (max-width: 196.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(5),
+  .sbk-rich-text-input__separator:nth-of-type(1) {
+    display: none;
+  }
+}
+
+@container (max-width: 155.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(4) {
+    display: none;
+  }
+}
+
+@container (max-width: 123.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(3) {
+    display: none;
+  }
+}
+
+@container (max-width: 91.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(2) {
+    display: none;
+  }
+}
+
+@container (max-width: 59.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(1) {
+    display: none;
+  }
 }
 
 .sbk-rich-text-input:has(.sbk-rich-text-input__editor:focus) .sbk-rich-text-input__tool {
@@ -77,6 +158,9 @@
   padding: 8px 12px;
   font: 15px / 22.5px var(--sbk-font);
   color: var(--sbk-text-body);
+  /* Its text has a direction of its own, but stays at the page's side, as Slack's does (left). */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
   /* Slack's editor (`ql-editor`) draws no ligatures, such as the "ti" in "initial". */
   font-variant-ligatures: none;
   overflow-wrap: break-word;
@@ -85,27 +169,207 @@
 }
 
 /* The value's blocks as Slack's editor draws them (fixtures/extra/fidelity/rich-text-input/mixed):
-   no gaps between paragraphs and lists, and a list's text 26px in. The lists, quotes, code and
-   bullets are a rich_text block's otherwise. */
+   no gaps between paragraphs and lists. The quotes and code are a rich_text block's otherwise. */
 .sbk-rich-text-input__editor :is(p, ul, ol) {
   margin: 0;
 }
 
-/* No reference shows an ordered list in the editor. */
-.sbk-rich-text-input__editor .sbk-rich-list--ordered {
-  padding-left: 11px;
+/* Lists (extra/fidelity/rich-text-input/nested-lists). An item's text is 26px in, and 56px, 84px
+   and so on at the next levels. */
+.sbk-rich-text-input__editor :is(ul, ol) {
+  --sbk-list-mark: right;
+  --sbk-list-shift: -3px;
+  --sbk-list-left: 0;
+  --sbk-list-right: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.sbk-rich-text-input__editor .sbk-rich-list--bullet > .sbk-rich-list__item {
-  margin-left: 26px;
+.sbk-rich-text-input__editor li {
+  --sbk-list-room: calc(3em * var(--sbk-list-level) + 1.5em);
+  margin: 0;
+  margin-inline-start: calc(28px * var(--sbk-list-level) + 28px);
+  padding: 0;
+  /* Room at the page's side, for text that runs the other way. */
+  padding-left: calc(var(--sbk-list-left) * var(--sbk-list-room));
+  padding-right: calc(var(--sbk-list-right) * var(--sbk-list-room));
 }
 
-/* The editor's bullet is a little larger than a message's (about 8px across, not 7) and centred
-   15px left of the text. */
-.sbk-rich-text-input__editor .sbk-rich-list--bullet > .sbk-rich-list__item::before {
-  margin-left: -26px;
-  margin-right: 4px;
-  mask-size: 17px 17px;
+.sbk-rich-text-input__editor li:is([data-level="0"], :not([data-level])) {
+  --sbk-list-room: 0px;
+  --sbk-list-level: 0;
+  margin-inline-start: 26px;
+}
+
+/* An item of a pasted list stands in the one above it, so it adds only the difference. */
+.sbk-rich-text-input__editor li li {
+  --sbk-list-room: 3em;
+  margin-inline-start: 28px;
+}
+
+.sbk-rich-text-input__editor li li[data-level="1"] {
+  --sbk-list-room: 4.5em;
+  margin-inline-start: 30px;
+}
+
+/* Text that runs against the page keeps the page's side, and its lists with it: Hebrew stands at the
+   left of a left-to-right page, each level further in. */
+.sbk-rich-text-input__editor[data-runs="rtl"] :is(ul, ol) {
+  --sbk-list-left: 1;
+}
+
+[dir="rtl"] .sbk-rich-text-input__editor :is(ul, ol):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  --sbk-list-mark: left;
+  --sbk-list-shift: 3px;
+  --sbk-list-left: 0;
+}
+
+[dir="rtl"]
+  .sbk-rich-text-input__editor[data-runs="ltr"]
+  :is(ul, ol):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  --sbk-list-right: 1;
+}
+
+/* The mark, in a 24px box beside the text and 3px off it, to the left also where the box is at the
+   text's right. A bullet is a message's drawing (RichText.css). */
+.sbk-rich-text-input__editor li::before {
+  position: relative;
+  left: var(--sbk-list-shift);
+  display: inline-block;
+  min-width: 24px;
+  margin-inline-start: -24px;
+  line-height: normal;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sbk-rich-text-input__editor ul > li::before {
+  content: "";
+  height: 15px;
+  vertical-align: -2px;
+  background: currentColor;
+  mask: var(--sbk-bullet) 1px 0 / 22px 15px no-repeat;
+}
+
+/* Numbers count per level: 1. a. i. and again. An item starts the deeper levels over. */
+.sbk-rich-text-input__editor li[data-level="0"] {
+  --sbk-list-level: 0;
+  counter-reset: sbk-list-1 sbk-list-2 sbk-list-3 sbk-list-4 sbk-list-5 sbk-list-6 sbk-list-7
+    sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="1"] {
+  --sbk-list-level: 1;
+  counter-reset: sbk-list-2 sbk-list-3 sbk-list-4 sbk-list-5 sbk-list-6 sbk-list-7 sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="2"] {
+  --sbk-list-level: 2;
+  counter-reset: sbk-list-3 sbk-list-4 sbk-list-5 sbk-list-6 sbk-list-7 sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="3"] {
+  --sbk-list-level: 3;
+  counter-reset: sbk-list-4 sbk-list-5 sbk-list-6 sbk-list-7 sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="4"] {
+  --sbk-list-level: 4;
+  counter-reset: sbk-list-5 sbk-list-6 sbk-list-7 sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="5"] {
+  --sbk-list-level: 5;
+  counter-reset: sbk-list-6 sbk-list-7 sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="6"] {
+  --sbk-list-level: 6;
+  counter-reset: sbk-list-7 sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="7"] {
+  --sbk-list-level: 7;
+  counter-reset: sbk-list-8;
+}
+
+.sbk-rich-text-input__editor li[data-level="8"] {
+  --sbk-list-level: 8;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="0"] {
+  counter-increment: sbk-list-0;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="0"]::before {
+  content: counter(sbk-list-0) ". ";
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="1"] {
+  counter-increment: sbk-list-1;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="1"]::before {
+  content: counter(sbk-list-1, lower-alpha) ". ";
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="2"] {
+  counter-increment: sbk-list-2;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="2"]::before {
+  content: counter(sbk-list-2, lower-roman) ". ";
+  text-align: var(--sbk-list-mark);
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="3"] {
+  counter-increment: sbk-list-3;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="3"]::before {
+  content: counter(sbk-list-3) ". ";
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="4"] {
+  counter-increment: sbk-list-4;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="4"]::before {
+  content: counter(sbk-list-4, lower-alpha) ". ";
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="5"] {
+  counter-increment: sbk-list-5;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="5"]::before {
+  content: counter(sbk-list-5, lower-roman) ". ";
+  text-align: var(--sbk-list-mark);
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="6"] {
+  counter-increment: sbk-list-6;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="6"]::before {
+  content: counter(sbk-list-6) ". ";
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="7"] {
+  counter-increment: sbk-list-7;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="7"]::before {
+  content: counter(sbk-list-7, lower-alpha) ". ";
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="8"] {
+  counter-increment: sbk-list-8;
+}
+
+.sbk-rich-text-input__editor ol > li[data-level="8"]::before {
+  content: counter(sbk-list-8, lower-roman) ". ";
+  text-align: var(--sbk-list-mark);
 }
 
 .sbk-rich-text-input__editor .sbk-mrkdwn__code {
@@ -130,7 +394,8 @@
    outer margins dropped. */
 .sbk-rich-text-input__footer {
   display: flex;
-  padding: 4px 4px 4px 6px;
+  padding-block: 4px;
+  padding-inline: 6px 4px;
   border-radius: 0 0 4px 4px;
 }
 
@@ -157,11 +422,11 @@
 }
 
 .sbk-rich-text-input__action:first-child {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .sbk-rich-text-input__action:last-child {
-  margin-right: 0;
+  margin-inline-end: 0;
 }
 
 .sbk-rich-text-input__action[aria-disabled="true"] {

@@ -1,0 +1,116 @@
+{
+  "type": "modal",
+  "callback_id": "actions-pickers",
+  "title": {
+    "type": "plain_text",
+    "text": "Actions"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "timepicker",
+          "action_id": "timepicker_1",
+          "initial_time": "13:37"
+        },
+        {
+          "type": "button",
+          "action_id": "button_2",
+          "text": {
+            "type": "plain_text",
+            "text": "Save"
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "datetimepicker",
+          "action_id": "datetimepicker_3",
+          "initial_date_time": 1767261600
+        },
+        {
+          "type": "button",
+          "action_id": "button_4",
+          "text": {
+            "type": "plain_text",
+            "text": "Save"
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "action_id": "checkboxes_5",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Email"
+              },
+              "value": "email"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Text message"
+              },
+              "value": "text-message"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "action_id": "button_6",
+          "text": {
+            "type": "plain_text",
+            "text": "Save"
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "button_7",
+          "text": {
+            "type": "plain_text",
+            "text": "Save"
+          }
+        },
+        {
+          "type": "radio_buttons",
+          "action_id": "radio_buttons_8",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Low"
+              },
+              "value": "low"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "High"
+              },
+              "value": "high"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,11 @@
   position: absolute;
   z-index: 2;
   top: 12px;
+  /* At the end of the line, so left on a right-to-left page: the margin takes the room between. */
   right: 12px;
+  left: 12px;
+  width: fit-content;
+  margin-inline-start: auto;
   display: flex;
   padding: 4px;
   background: var(--sbk-menu-bg);
@@ -45,6 +49,7 @@
 .sbk-hover-actions--image {
   top: 10px;
   right: 10px;
+  left: 10px;
   --sbk-hover-actions-icon: var(--sbk-content-sec);
   /* Slack's image button turns an opaque grey under the pointer (catalog/image/slack-image). */
   --sbk-hover-actions-hover-bg: var(--sbk-image-action-hover-bg);
@@ -55,8 +60,18 @@
 .sbk-hover-actions--chart {
   top: 16px;
   right: 16px;
+  left: 16px;
   --sbk-hover-actions-hover-bg: var(--sbk-chart-action-hover-bg);
   --sbk-hover-actions-hover-icon: var(--sbk-text-body);
+}
+
+/* On a right-to-left page they are at the left, where the numbers of the vertical axis are. Past the
+   axis (87px in, 92px with turned labels) they cover no number, and under its first line no title. */
+[dir="rtl"]
+  .sbk-dataviz:has(.sbk-chart__axis)
+  + .sbk-hover-actions--chart:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  top: 38px;
+  left: 92px;
 }
 
 .sbk-hover-actions__button {

@@ -68,6 +68,8 @@ values.
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
   result for every reference, so a missing slice can't drop fixtures from the baselines.
   `--platform=linux` picks the baselines to write when the slices ran on another platform.
+  `--compared=<commit>` is for a main that moved while the slices ran: when references changed since
+  that commit, it writes nothing and exits with 3, and CI leaves the recording to the newer run.
 - `--references=<dir>` compares the references in another directory laid out like `fixtures/`
   (only those; payloads and probes still come from `fixtures/`), and `--out=<dir>` writes the
   images, `report.json` and `index.html` there instead of `test-results/visual/`, filtered or not.
@@ -113,6 +115,31 @@ such as a chart's legend, by a fraction of a pixel. `compare.ts` takes the extra
 those rows (`src/rowAllowance.ts`), and only where the row is wider than its parent by exactly that
 much and its items stay on their lines, so a legend that really is out of place still shows.
 
+The references were captured on a screen with two device pixels to a CSS pixel, where Chromium lays
+out in 1/128px. A width that ends on half a 1/64px can't be laid out on the comparison's screen, so
+it is frozen rounded up. Where two of them fill a row, the row comes out 1/64px too long and the
+button after a section's text starts that much late. `compare.ts` takes it back from the box that
+fills the row (`src/exactStarts.ts`), and only where the reference itself shows the rounding: the
+exact width, twice the `transform-origin` or the newer captures' `data-sbk-width`, ends on a half,
+and the row is too long by exactly those halves. A table's columns and a row of columns that shrank
+stay as they were frozen (`extra/fidelity/table/long-content`, `catalog/reference/fallback-canary`),
+as nothing in the reference tells which way each one was rounded.
+
+Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
+it. The references record the width Apple's has on the screen they were captured on: exactly the
+font size, from 12px up. Linux's Noto Color Emoji is 136/109 of it, so an emoji there was cut off in
+Slack's frozen boxes. On Linux `compare.ts` gives both sides a font rule that scales that font back
+to the font size (`src/emojiWidth.ts`). It reads the two numbers from the font file at the start and
+stops when it can't. The rule also gives the font the ascent and descent of Apple's, constants in
+that file, because they set how high a line is where the line height is `normal`: the label of a
+button with an emoji is 17px high in the references and was 16px on Linux. Only the system emoji's
+size changes: another character, font size or place of ours is still reported. Characters that are
+text unless U+FE0F follows (⚠️, ❤️) keep the width Linux gives them, also when joined with another
+emoji or a skin tone (👩‍⚕️, ☝🏽), as do emoji in code. A local run on a Mac gets no rule and draws as
+before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the
+references have it, so `extra/fidelity/data-table/typed-emoji` and
+`extra/fidelity/text-object/emoji-false` differ there.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
@@ -143,13 +170,32 @@ there gets the width of its hinted text and turns around the middle of that, as 
 sized or turned differently keeps its box.
 
 Other boxes that are only as wide as their text follow it too (`src/hintedSizes.ts`): the app's name
-and the APP badge, buttons, table columns. Which ones is read from the reference alone. Without
-hinting, a box is let go of its frozen width, and it follows its text from then on if nothing in it
-moved; a box Slack gave a width of its own moves, and keeps it. Paddings, borders, gaps, font sizes
-and least widths stay as recorded, so one that is wrong in ours still shows
-(`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a popover's or
-dialog's own width and place, heights, how far a list was scrolled, and the text in a chart's
-drawing.
+and the APP badge, buttons, table columns, the Enter key in a list's highlighted row. Which ones is
+read from the reference alone. Without hinting, a box is let go of its frozen width, and it follows
+its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
+it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
+ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
+popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
+a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
+short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
+where macOS's label put Slack's.
+
+What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
+columns follow their text. Every container recorded at its end, a code block or a chart as well as a
+table, is scrolled to its end again, wherever that is now (`restoreScroll` in `src/scrollers.ts`);
+any other offset is replayed as recorded.
+
+A long text can take a line more or fewer than without hinting. The boxes around such a text get
+their height back from what they hold, so a field under a label that takes an eighth line moves down
+as ours does (`src/hintedHeights.ts`). The same proof applies: only a box whose frozen height can go
+without anything moving when there is no hinting. Everywhere else, and in popovers and dialogs,
+heights stay as recorded.
+
+A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
+the rule that placed it without hinting: its middle over its control's, or its right edge on its
+control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
+keeps its width and place. Captures from December 2026 on record where the window's edges were (the
+meta's `room`), so a tooltip that stands at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
@@ -397,7 +443,10 @@ the input in its meta (`input`), its controls' `data-ref`s (`targets`) and, as e
 its motion. The meta also records which control had focus and whether it matched `:focus-visible`
 (`focus`). Chromium draws no `auto` outline on a control a click focused, but the frozen copy, which
 carries the control's `:focus` style inline without the focus, would draw one, so `compare.ts` takes
-it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`).
+it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`). Nor does it draw an
+"…" in a text field that has focus, while the frozen field, which has none, would end in one:
+`compare.ts` cuts off the text of the field the meta names instead (`focusedField.ts`; Slack's open
+select, `extra/fidelity/static-select/long-content@open`). A field without that record keeps its "…".
 
 ### Wide content
 
@@ -448,7 +497,10 @@ to the preview):
   fills in the time of day when a date is picked, so a reference with one gets the capture time (the
   meta's `capturedAt`) instead. Slack reads its clock at the pick, a few seconds before the
   snapshot, so when the time field shows the minute before the capture's, ours reads the last moment
-  of that minute (`clock.ts`). Ours shows it in Europe/Amsterdam, where the references were
+  of that minute (`clock.ts`). A payload with a date, a rich text `date` or mrkdwn's `<!date^…>`,
+  gets the capture time too: Slack leaves the year out of a day within 182 days and can write
+  "Yesterday" or "9 months ago". So its reference keeps comparing with the text it was captured with,
+  whatever day the comparison runs ([dates](#dates-in-a-payload)). Ours shows it in Europe/Amsterdam, where the references were
   captured. `normalize.ts` pins every unresolved mention's placeholder bar to 120px and keeps the
   width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
   against those widths is moved as far as pinning moved the mention, onto another line if need be
@@ -882,7 +934,9 @@ lays out like the live page:
 - **Widths are all frozen,** rounded up to the next 1/64px layout unit. A width serializes to six
   significant digits ("100.062px" for 100.0625), and a label sized to its text would wrap a hair
   short. Leaving content-sized widths to the replay is worse: it changes what the boxes beside them
-  shrink and grow to, so a checkbox label's text lost 4px and wrapped.
+  shrink and grow to, so a checkbox label's text lost 4px and wrapped. A width that ends on half a
+  layout unit, on a screen with two device pixels to a CSS pixel, is also kept exact in
+  `data-sbk-width`. References from before December 2026 don't have it and need no recapture.
 - **A flex item in a row is pinned** to its frozen width (`flex: 0 0 <width>`), so the rounded-up
   row can't squeeze a tight item and an item with its own `flex-basis` doesn't ignore its width.
 - **A wrapping flex row gets one more layout unit per item.** Chrome sizes such a row from its items'
@@ -904,6 +958,10 @@ lays out like the live page:
 - **Tag defaults are read at the element's font size.** A style equal to its tag's default is left
   out, but many defaults are em-based: an `<hr>`'s 8px margin matched the default at the probe's
   16px and replayed as 7.5px at Slack's 15px.
+- **Values the browser would change are written down.** Some defaults depend on what is around the
+  tag: a `<b>` is `bolder`, so Slack's 700 inside a 700 title was left out and replayed as 900. The
+  finished copy is built once more in an iframe, and an inherited value or a margin that computes
+  differently there is written down.
 - **The root writes down what it inherits** (Slack's font), since it replays in a bare page.
 - **A field's placeholder keeps its color** in a `::placeholder` rule, which an inline style can't
   set. A reference captured without it draws every placeholder in Chrome's gray,
@@ -1078,6 +1136,14 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
    points it at another playground. The capture runner's own drift check is this one: `bun run
    capture` runs it after every capture, and its `--import` takes only what it keeps as drifted.
 
+   <a id="dates-in-a-payload"></a>A payload with a date can have another text in every capture, so
+   its markup drifts by itself. `--pixels` draws ours at the time of each side's own capture, and
+   the two dates then differ from ours no more than before: such a reference is listed as drifted
+   in markup only, and never imported for its date alone. Anything else Slack changed in it still
+   moves a comparison, and so does a date Slack writes in a new way. A fixture needs no mark for
+   this: `readsClock` in `clock.ts` finds the dates in its payload. Without `--pixels`, and with the
+   runner's `--markup-only`, it does count as drifted.
+
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the
    comparison, and open a pull request.
@@ -1177,7 +1243,8 @@ next to its fixture, written like a fixture payload (`src/probes.ts`):
 A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "key": "Shift+Tab" }` (Playwright's
 key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
 (pixels or `"end"`, `left` and/or `top`, scripted on both sides since a scroll needs no trusted
-input) or `{ "snapshot": "<label>" }`; a target is a control address or
+input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests) or
+`{ "snapshot": "<label>" }`; a target is a control address or
 `{ "role": "option", "name": "Bravo" }` for something in an open layer. `"snapshot": true` also
 captures a reference after the last step, named after the probe, and a `snapshot` step captures
 one at that point, named `<fixture>@<label>` with the item's theme and width; a hover right before

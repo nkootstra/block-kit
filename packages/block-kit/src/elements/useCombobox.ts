@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
+import { isShortcut } from "./isShortcut";
 
 /**
  * The typeable trigger Slack's select and time pickers share (`c-select_input`): a text input with
@@ -22,7 +23,6 @@ export function useCombobox({
   onQueryChange,
   count,
   initialIndex,
-  clickedIndex = initialIndex,
   onChoose,
   onSubmitQuery,
   listRef,
@@ -38,6 +38,7 @@ export function useCombobox({
   keyOpenTyped = true,
   tabPicks,
   chosenAsPlaceholder = true,
+  wheelClears,
 }: {
   /** What's typed; the owner filters its rows by it, so it owns the state. */
   query: string;
@@ -47,20 +48,18 @@ export function useCombobox({
   /** The row highlighted when the list opens. */
   initialIndex: number;
   /**
-   * The row highlighted when a click opens the list, if not `initialIndex`. Slack's multi-select
-   * opens on a click with no row highlighted; the first arrow key highlights the first.
-   */
-  clickedIndex?: number;
-  /**
    * Whether a click that opens the list starts on the typed highlight (grey, with an Enter key)
-   * instead of the blue one. Slack's section accessory multi-select dialog does
-   * (`contexts/multi_static_select/accessory@open-hover-option-1`); its multi-select field no
-   * longer does (December 2026).
+   * instead of the blue one. Slack's multi-select field does
+   * (`contexts/multi_static_select/modal-input@open`), and so does its section accessory dialog
+   * (`contexts/multi_static_select/accessory@open-hover-option-1`).
    */
   clickedTyped?: boolean;
   onChoose: (index: number) => void;
-  /** Enter with no highlighted row, e.g. a typed value the list doesn't offer. */
-  onSubmitQuery?: (query: string) => void;
+  /**
+   * Enter with no highlighted row, e.g. a typed value the list doesn't offer. `edited` says whether
+   * the text was typed since the list opened, or is what the field opened with.
+   */
+  onSubmitQuery?: (query: string, edited: boolean) => void;
   listRef: RefObject<HTMLElement | null>;
   /**
    * Where focus goes back to when Escape closes the list; the input by default. A select whose
@@ -77,8 +76,8 @@ export function useCombobox({
   keepQuery?: boolean;
   /**
    * Keep it after Escape only, as Slack's multi-select field does
-   * (`contexts/multi_static_select/modal-input@typed-option`). What it does when the list closes
-   * another way isn't captured, and clears it.
+   * (`contexts/multi_static_select/modal-input@typed-option`), until the focus leaves the field,
+   * which its owner handles. Closing the list another way clears it.
    */
   keepQueryOnEscape?: boolean;
   /**
@@ -105,16 +104,22 @@ export function useCombobox({
   keyOpenTyped?: boolean;
   /**
    * Whether Tab on the highlighted row at an index picks it and closes the list, leaving the focus
-   * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's selection dialog does for the keyboard's blue highlight and for the match of what's
-   * typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not for the grey first
-   * row with nothing typed (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
+   * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's
+   * multi-select and its selection dialog do for the blue highlight, whether the keys or the mouse
+   * moved it there (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), and for
+   * the match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`).
+   * `untouched` says the row is the grey first one with nothing typed, which the multi-select's field
+   * picks (`contexts/multi_static_select/modal-input@clicked-tab`) and the dialog doesn't
+   * (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
-  tabPicks?: (index: number) => boolean;
+  tabPicks?: (index: number, untouched: boolean) => boolean;
   /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
    */
   chosenAsPlaceholder?: boolean;
+  /** Whether scrolling with the wheel leaves no row highlighted, as in Slack's time list. */
+  wheelClears?: boolean;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -127,9 +132,19 @@ export function useCombobox({
   const [typed, setTyped] = useState(true);
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
+  // Set by `openUnhighlighted` until the list has opened.
+  const unhighlighted = useRef(false);
+  // Set by typing until the list closes. Typing can also be what opens it.
+  const edited = useRef(false);
   useEffect(() => {
-    if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
-    else pointerOpen.current = false;
+    if (open) {
+      setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
+      // Not while still closed: a field can get the focus before this runs for the first time.
+      unhighlighted.current = false;
+    } else {
+      pointerOpen.current = false;
+      edited.current = false;
+    }
   }, [open, clickedTyped, keyOpenTyped]);
 
   function setOpen(next: boolean) {
@@ -140,8 +155,7 @@ export function useCombobox({
   const nav = useMenuNavigation({
     open,
     count,
-    // Read as the list opens, after the click that opens it marks `pointerOpen`.
-    initialIndex: pointerOpen.current ? clickedIndex : initialIndex,
+    initialIndex: unhighlighted.current ? -1 : initialIndex,
     onChoose,
     // Escape.
     onClose: () => {
@@ -152,15 +166,16 @@ export function useCombobox({
     onOpen: () => setOpenState(true),
     listRef,
     noneStop: true,
+    wheelClears,
   });
 
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
-    if (isComposing(e)) return;
+    if (isComposing(e) || (open && isShortcut(e))) return;
     if (e.key === "Tab") {
       const highlighted = nav.active >= 0 && nav.active < count;
       const untouched = typedHighlight && typed && query.trim() === "";
-      if (open && !e.shiftKey && highlighted && !untouched && tabPicks?.(nav.active)) {
+      if (open && !e.shiftKey && highlighted && tabPicks?.(nav.active, untouched)) {
         e.preventDefault();
         onChoose(nav.active);
         setOpen(false);
@@ -174,7 +189,7 @@ export function useCombobox({
     const noneHighlighted = nav.active < 0 || count === 0;
     if (open && e.key === "Enter" && noneHighlighted && query.trim()) {
       e.preventDefault();
-      onSubmitQuery?.(query.trim());
+      onSubmitQuery?.(query.trim(), edited.current);
       return;
     }
     // A list without the typed look still keeps its first match highlighted as you type, and the
@@ -236,6 +251,7 @@ export function useCombobox({
       },
       onChange: (e: ChangeEvent<HTMLInputElement>) => {
         pointerOpen.current = false;
+        edited.current = true;
         onQueryChange(e.target.value);
         setOpenState(true);
         setTyped(true);
@@ -276,29 +292,36 @@ export function useCombobox({
     "aria-setsize": number;
     "aria-posinset": number;
     "data-active": true | undefined;
-    onMouseEnter?: () => void;
-    onMouseMove?: () => void;
+    onMouseEnter: (e: MouseEvent) => void;
+    onMouseMove: (e: MouseEvent) => void;
   } {
     const item = nav.itemProps(index);
+    // Moving the pointer over the list hands the highlight to it.
+    const onPointer = (e: MouseEvent) => {
+      if (typedHighlight && nav.pointed(e)) setTyped(false);
+      item.onMouseMove(e);
+    };
     return {
       id: optionId(index),
       "aria-setsize": count,
       "aria-posinset": index + 1,
       ...item,
-      // Moving the pointer over the list hands the highlight to it.
-      onMouseMove: () => {
-        if (typedHighlight) setTyped(false);
-        item.onMouseMove();
-      },
+      onMouseEnter: onPointer,
+      onMouseMove: onPointer,
     };
   }
 
   return {
     open,
     setOpen,
-    /** Opens the list as a click does, with no keyboard highlight: a multi-select tabbed into. */
+    /** Opens the list as a click on the input does: a press on the field around it. */
     openAsClicked() {
       pointerOpen.current = true;
+      setOpenState(true);
+    },
+    /** Opens the list with no row highlighted: a multi-select tabbed into. */
+    openUnhighlighted() {
+      unhighlighted.current = true;
       setOpenState(true);
     },
     /** Opens or closes the list from a button trigger; a click opens it as `inputProps` does. */

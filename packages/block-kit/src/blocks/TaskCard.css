@@ -19,7 +19,7 @@
   cursor: pointer;
   font: inherit;
   color: inherit;
-  text-align: left;
+  text-align: start;
   max-width: 100%;
 }
 
@@ -27,7 +27,7 @@
    caret sit `vertical-align: middle` on the 13px title's line. */
 .sbk-task-card__pill-content {
   display: block;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   text-indent: -20px;
   font-size: 15px;
   line-height: 22.5px;
@@ -59,7 +59,8 @@
   width: 12px;
   height: 12px;
   vertical-align: middle;
-  margin: 0 8px 0 0;
+  margin: 0;
+  margin-inline-end: 8px;
   font-size: 13px;
   line-height: normal;
   text-indent: 0;
@@ -80,7 +81,7 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   width: 13px;
   height: 13px;
   text-indent: 0;
@@ -100,14 +101,30 @@
   padding: 0 20px;
 }
 
+/* A card with only details ends 4px lower: Slack still draws the empty output after them, and the
+   line runs on beside it (extra/fidelity/task-card/icon-hide-title@details). */
+.sbk-task-card__details:last-child {
+  padding-bottom: 4px;
+}
+
 .sbk-task-card__details::before {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 6px;
   left: 6px;
+  margin-inline-end: auto;
   width: 1px;
   background-color: var(--sbk-surface-ter);
+}
+
+/* A task's rich text, in a plan too, has a direction of its own but stays at the page's side, as
+   Slack's does (left). */
+.sbk-task-rich-text {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }
 
 /* Slack underlines the links inside a task's rich text. */
@@ -170,4 +187,11 @@
   .sbk-task-card__source-link:hover {
     text-decoration: underline;
   }
+}
+
+/* Collapsed, on a right-to-left page it points the other way. */
+[dir="rtl"]
+  [aria-expanded="false"]
+  .sbk-task-card__pill-chevron:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

@@ -163,7 +163,7 @@ export interface ResolvedApp {
 export interface EmojiOptions {
   /**
    * Builds the image URL for a unified code point sequence such as `1f44d-1f3fd`. Defaults to the
-   * Apple set from emoji-datasource-apple on jsDelivr.
+   * Apple set on jsDelivr, and to the Google set for ♀, ♂ and ⚕, which the Apple set lacks.
    */
   imageUrl?: (unified: string) => string;
   /** Workspace custom emoji: name → image URL, or `alias:<name>`. */
@@ -428,7 +428,10 @@ export interface BlockKitProviderProps {
    * load URL would. Without it, external selects accept a typed value on Enter instead.
    */
   onOptions?: (payload: BlockSuggestionPayload) => OptionsResponse | Promise<OptionsResponse>;
-  /** Called whenever an input value changes, with the full `state.values`. */
+  /**
+   * Called whenever an input value changes, with the values of every message and view rendered under
+   * the provider. A modal opened through `views` calls it with its own values only.
+   */
   onStateChange?: (state: StateValues) => void;
   resolvers?: Resolvers;
   /**

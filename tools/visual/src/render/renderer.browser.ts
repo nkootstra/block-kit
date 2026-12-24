@@ -139,6 +139,43 @@ describe("renderer", () => {
     });
   });
 
+  // On a busy machine two frames could pass before React ran a component's effects, and a font that
+  // one of them loads wasn't there yet to be checked. What such an effect changes in turn can still
+  // come later.
+  it("runs the effects of the first draw before it checks the fonts", async () => {
+    const failFont = (name: string) => `{
+      const font = new FontFace(${JSON.stringify(name)}, "url(data:,)");
+      document.fonts.add(font);
+      font.load().catch(() => {});
+    }`;
+    // React plans its work with `setImmediate` when there is one as it loads. This one is late, and
+    // leaves a font behind, so the test also fails when React plans its work some other way.
+    const watch = watchPages(`window.setImmediate = (work) => {
+      if (!window.planned) ${failFont("planned late")}
+      window.planned = true;
+      return setTimeout(work, 300);
+    };`);
+    // The state it sets is what React has to plan: the first draw itself may not need it.
+    const library = await stubLibrary(`
+      const [, setDrawn] = useState(false);
+      useEffect(() => {
+        ${failFont("from an effect")}
+        setDrawn(true);
+      }, []);
+      return h("p", null, "drawn");`);
+    const stub = await createRenderer(library).finally(watch.stop);
+    try {
+      const error = await stub.render(JSON.stringify([{ type: "any" }]), "light").then(
+        () => "",
+        (err: Error) => err.message,
+      );
+      expect(error).toContain("from an effect");
+      expect(error).toContain("planned late");
+    } finally {
+      await stub.close();
+    }
+  });
+
   // Its screenshot is taken by then, so the fixture itself is fine. The page isn't, and the payload
   // that gets it next has nothing to do with that.
   describe("after a render that broke its page", () => {

@@ -1,5 +1,7 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { ordinal } from "../dateFormat";
+import { isShortcut } from "../isShortcut";
+import { sidewaysKey } from "../sidewaysKey";
 
 export interface CalendarProps {
   /** `YYYY-MM-DD`, or undefined for no selection. */
@@ -114,13 +116,14 @@ function CalendarHeader({ month, go }: { month: string; go: (months: number) => 
   const [stop, setStop] = useState(0);
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (isShortcut(e)) return;
     const keys: Record<string, number> = {
       ArrowLeft: (stop + NAV.length - 1) % NAV.length,
       ArrowRight: (stop + 1) % NAV.length,
       Home: 0,
       End: NAV.length - 1,
     };
-    const next = keys[e.key];
+    const next = keys[sidewaysKey(e)];
     if (next === undefined) return;
     e.preventDefault();
     e.currentTarget.querySelectorAll("button")[next]?.focus();
@@ -175,7 +178,8 @@ export function Calendar({ value, onSelect, onClear, today = todayISO() }: Calen
   }, [focused, year, month]);
 
   function onGridKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const delta = ARROW_DAYS[e.key];
+    if (isShortcut(e)) return;
+    const delta = ARROW_DAYS[sidewaysKey(e)];
     if (delta === undefined) return;
     e.preventDefault();
     setKeyboard(true);

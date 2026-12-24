@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { BLUE, inEachEngine, option, plain, SLACK_CURVE, style } from "./helpers";
+import { BLUE, fixture, inEachEngine, option, plain, SLACK_CURVE, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -144,7 +144,7 @@ inEachEngine((_engine, harness) => {
       expect(await active(page)).toBe("Close");
     });
 
-    it("goes round from the last radio group, which Tab stops at once", async () => {
+    it("goes round through the footer's own Close, stopping once at a radio group", async () => {
       const radios = { type: "radio_buttons", action_id: "r", options: colors };
       const page = await open({
         type: "modal",
@@ -153,7 +153,11 @@ inEachEngine((_engine, harness) => {
       });
       await page.focus('input[type="radio"]');
       await press(page, "Tab");
+      expect(await active(page)).toContain("sbk-modal__button--secondary");
+      await press(page, "Tab");
       expect(await active(page)).toBe("Close");
+      await press(page, "Shift+Tab");
+      expect(await active(page)).toContain("sbk-modal__button--secondary");
       await press(page, "Shift+Tab");
       expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).checked)).toBe(
         true,
@@ -259,6 +263,24 @@ inEachEngine((_engine, harness) => {
       );
       await press(page, "Escape");
       expect([await page.locator(".sbk-confirm").count(), await modals(page)]).toEqual([0, 1]);
+    });
+
+    it("leaves a number input its own keys, and closes on Escape from it", async () => {
+      const element = { type: "number_input", action_id: "n", is_decimal_allowed: true };
+      const page = await open(modal(input("Guests", element)));
+      const guests = page.locator(".sbk-modal").getByRole("spinbutton", { name: "Guests" });
+      await press(page, "Tab", "Tab");
+      await page.keyboard.type("2");
+      await press(page, "ArrowUp");
+      expect(await guests.inputValue()).toBe("3");
+      await page.keyboard.type("e");
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-modal .sbk-input__error").innerText()).toBe(
+        "Please enter a number.",
+      );
+      await guests.focus();
+      await press(page, "Escape");
+      expect(await modals(page)).toBe(0);
     });
 
     it("keeps Tab in a calendar opened from it", async () => {
@@ -551,17 +573,50 @@ inEachEngine((_engine, harness) => {
       expect({ left: left % 1, top: top % 1 }).toEqual({ left: 0, top: 0 });
     });
 
-    it("points its square-cornered arrow 6px below the bubble", async () => {
-      const page = await open();
-      const arrow = await page.$eval(".sbk-tooltip", (tip) => {
+    // Where the arrow's tip is: from the bubble's edge, its left side and its right side.
+    const arrowOf = (page: Page) =>
+      page.$eval(".sbk-tooltip", (tip) => {
         const el = tip.querySelector<HTMLElement>(".sbk-tooltip__arrow")!;
+        const [bubble, arrow] = [tip.getBoundingClientRect(), el.getBoundingClientRect()];
+        const x = arrow.left + arrow.width / 2;
+        const round = (v: number) => Math.round(v * 1000) / 1000;
         return {
-          tip: el.getBoundingClientRect().bottom - tip.getBoundingClientRect().bottom,
+          above: round(bubble.top - arrow.top),
+          below: round(arrow.bottom - bubble.bottom),
+          fromCenter: round(x - bubble.left - bubble.width / 2),
+          fromRight: round(bubble.right - x),
           radius: getComputedStyle(el).borderTopLeftRadius,
         };
       });
-      expect(arrow.radius).toBe("0px");
-      expect(arrow.tip).toBeCloseTo(6, 1);
+
+    // Slack turns its 9px box about the corner that becomes the tip, 6px past the bubble
+    // (contexts/file_input/modal-input@focus-file-1).
+    it("points its square-cornered arrow exactly 6px below the bubble's middle", async () => {
+      const page = await open();
+      const { below, fromCenter, radius } = await arrowOf(page);
+      expect({ below, fromCenter, radius }).toEqual({ below: 6, fromCenter: 0, radius: "0px" });
+    });
+
+    it("points it 6px above the bubble's middle when there's no room over the control", async () => {
+      const page = await open();
+      await page.mouse.move(0, 0);
+      await page.addStyleTag({
+        content: ".sbk-file-input__button{position:fixed!important;top:0}",
+      });
+      await page.hover(".sbk-file-input__button");
+      await page.waitForSelector(".sbk-tooltip--bottom");
+      const { above, fromCenter } = await arrowOf(page);
+      expect({ above, fromCenter }).toEqual({ above: 6, fromCenter: 0 });
+    });
+
+    // catalog/callout/callout@hover-menu-1: Slack's `top-right` tooltip.
+    it("points it 6px below an image's tooltip, 16px from its right edge", async () => {
+      const page = await harness.open(await fixture("catalog/image/title"));
+      await page.hover(".sbk-image__frame");
+      await page.hover(".sbk-image .sbk-hover-actions__button[aria-haspopup]");
+      await page.waitForSelector(".sbk-tooltip--end.sbk-tooltip--top");
+      const { below, fromRight } = await arrowOf(page);
+      expect({ below, fromRight }).toEqual({ below: 6, fromRight: 16 });
     });
   });
 });

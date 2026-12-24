@@ -48,10 +48,14 @@ async (win = window, options = {}) => {
   // An <input>'s defaults depend on its type: a checkbox or radio gets a 3px 3px 3px 4px margin
   // where a text field has none. Probed as a plain <input>, Slack's zero margin on a checkbox
   // matched the text field's default and was left out, and the replay put the box 3px lower.
+  // Some defaults follow the text's direction: a list is indented by 40px on the left, or on the
+  // right when it's right to left. Probed left to right, the zero Slack gives the right of a Hebrew
+  // list matched the default and was left out, and the replay moved the list 40px. So a probe takes
+  // the element's direction too, except for `direction` itself, whose default is always `ltr`.
   const defaults = new Map();
-  const defaultsFor = (el, fontSize, parentFontSize) => {
+  const defaultsFor = (el, fontSize, parentFontSize, direction) => {
     const type = el.localName === "input" ? (el.getAttribute?.("type") ?? "") : "";
-    const key = `${el.namespaceURI}|${el.localName}|${type}|${fontSize}|${parentFontSize}`;
+    const key = `${el.namespaceURI}|${el.localName}|${type}|${fontSize}|${parentFontSize}|${direction}`;
     if (!defaults.has(key)) {
       const probeIn = (ownFontSize) => {
         const wrapper = fdoc.createElement("div");
@@ -60,6 +64,7 @@ async (win = window, options = {}) => {
         const probe = fdoc.createElementNS(el.namespaceURI, el.localName);
         if (type) probe.setAttribute("type", type);
         if (ownFontSize && probe.style) probe.style.fontSize = ownFontSize;
+        if (probe.style) probe.style.direction = direction;
         (el.namespaceURI === "http://www.w3.org/2000/svg" && el.localName !== "svg"
           ? wrapper.appendChild(fdoc.createElementNS(el.namespaceURI, "svg"))
           : wrapper
@@ -70,6 +75,7 @@ async (win = window, options = {}) => {
       const map = {};
       for (let i = 0; i < cs.length; i++) map[cs[i]] = cs.getPropertyValue(cs[i]);
       map["font-size"] = probeIn(undefined).getPropertyValue("font-size");
+      map.direction = "ltr";
       defaults.set(key, map);
     }
     return defaults.get(key);
@@ -280,6 +286,42 @@ async (win = window, options = {}) => {
     return out;
   };
 
+  // Some of a tag's defaults depend on what is around it, which a probe on its own can't show: a <b>
+  // is `bolder`, so 900 inside a 700 title; <code> in text of the browser's own size is 13px; a list
+  // in a list has no margin and another marker. A value equal to both the probe's default and the
+  // parent's was left out, and the replay drew the browser's instead (Slack's 700 "4.2" as 900). So
+  // the finished copy is built once more in the iframe, as it will replay, and each value that comes
+  // out different is written down. They aren't displayed and have no sources, so nothing loads.
+  const keepLostValues = (roots) => {
+    const holder = fdoc.createElement("div");
+    holder.style.display = "none";
+    fdoc.body.appendChild(holder);
+    const check = (el, into) => {
+      const copy = fdoc.createElementNS(el.namespaceURI, el.localName);
+      for (const { name, value } of el.attributes)
+        if (!/^(src|srcset|data|poster|href|xlink:href)$/.test(name))
+          copy.setAttribute(name, value);
+      if (el.localName === "a") copy.setAttribute("href", "#");
+      into.appendChild(copy);
+      const live = win.getComputedStyle(sourceOf.get(el));
+      const replayed = frame.contentWindow.getComputedStyle(copy);
+      for (let i = 0; copy.style && i < live.length; i++) {
+        const prop = live[i];
+        if (SKIP.test(prop) || !(INHERITED.test(prop) || prop.startsWith("margin-"))) continue;
+        const value = live.getPropertyValue(prop);
+        const other = replayed.getPropertyValue(prop);
+        // An automatic margin has no length until it is laid out.
+        if (value === other || other === "auto" || copy.style.getPropertyValue(prop)) continue;
+        const style = `${copy.getAttribute("style")};${prop}:${value}`;
+        copy.setAttribute("style", style);
+        el.setAttribute("style", style);
+      }
+      for (const child of el.children) check(child, copy);
+    };
+    for (const el of roots) check(el, holder);
+  };
+
+  const sourceOf = new Map();
   const pseudoRules = [];
   let refs = 0;
   const targetOf = new Map((options.targets ?? []).map(({ address, el }) => [el, address]));
@@ -345,12 +387,24 @@ async (win = window, options = {}) => {
     // can select it again (Slack selects a time picker's time when its list opens).
     if (src === doc.activeElement && src.selectionStart !== src.selectionEnd)
       el.setAttribute("data-sbk-selection", `${src.selectionStart} ${src.selectionEnd}`);
-    const base = defaultsFor(src, cs.fontSize, parent?.fontSize);
+    sourceOf.set(el, src);
+    const base = defaultsFor(src, cs.fontSize, parent?.fontSize, cs.direction);
     const overrides = sizeOverrides(src, cs, parent);
     // Chrome reports a line-clamped `display: -webkit-box` as `flow-root`, which doesn't clamp when
     // written back; keep the box the clamp needs.
     if (cs.getPropertyValue("-webkit-line-clamp") !== "none") overrides.display = "-webkit-box";
     el.setAttribute("style", diff(cs, base, parent, true, overrides));
+    // On a screen with two device pixels to a CSS pixel a width can end on half a layout unit,
+    // which the comparison's screen can't lay out: `style` holds it rounded up, and this keeps the
+    // exact one (exactStarts.ts). The transform origin, half the width, tells that no transform is
+    // in the measured one.
+    const exact = src.getBoundingClientRect().width;
+    if (
+      overrides.width &&
+      Math.abs(exact * UNIT - Math.round(exact * UNIT)) > 0.1 &&
+      Math.abs(exact - Number.parseFloat(cs.transformOrigin) * 2) < 0.02
+    )
+      el.setAttribute("data-sbk-width", String(exact));
     // The Builder's draggable block wrapper transitions its selection highlight; that's the
     // Builder's motion, not Slack's.
     const builderChrome = builderWrapper(src);
@@ -381,6 +435,7 @@ async (win = window, options = {}) => {
           { namespaceURI: "http://www.w3.org/1999/xhtml", localName: "span" },
           ps.fontSize,
           cs.fontSize,
+          ps.direction,
         );
         pseudoRules.push(
           cssAscii(
@@ -577,6 +632,7 @@ async (win = window, options = {}) => {
       el,
     });
   }
+  keepLostValues([frozen, ...layers.map(({ el }) => el)]);
   frame.remove();
 
   // Pin the message timestamp so references don't change between captures. Only the timestamp:
@@ -664,6 +720,11 @@ async (win = window, options = {}) => {
     // its height leaves; compare.ts draws ours in a window this size.
     ...(layers.some((l) => l.kind === "dialog") && {
       window: { width: win.innerWidth, height: win.innerHeight },
+    }),
+    // How far the window reaches to the left and right of the preview's left edge, so a tooltip at
+    // the window's edge can be told from one in its own place (hintedTooltip.ts).
+    ...(layers.some((l) => l.kind === "popover") && {
+      room: { left: -origin.x, right: win.innerWidth - origin.x },
     }),
     ...(Object.keys(targetRefs).length > 0 && { targets: targetRefs }),
     ...(scrollers.length > 0 && { scrollers }),

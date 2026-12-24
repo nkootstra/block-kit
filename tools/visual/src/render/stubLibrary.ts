@@ -17,7 +17,7 @@ export async function stubLibrary(draw: string): Promise<string> {
   await writeFile(join(root, "src/styles.css"), "");
   await writeFile(
     join(root, "src/index.ts"),
-    `import { createElement as h, useEffect } from "react";
+    `import { createElement as h, useEffect, useState } from "react";
 let kept;
 export const BlockKitProvider = ({ children }) => children;
 export const View = () => null;
@@ -36,8 +36,11 @@ export const BREAK_PAGE = {
   hang: `window.addEventListener("pagehide", () => { for (;;); });`,
 };
 
-/** Lists the pages opened by browsers launched until `stop`, and crashes those that ask for it. */
-export function watchPages(): { pages: Page[]; stop(): void } {
+/**
+ * Lists the pages opened by browsers launched until `stop`, and crashes those that ask for it.
+ * `initScript` runs in each document before any script of its own.
+ */
+export function watchPages(initScript?: string): { pages: Page[]; stop(): void } {
   const pages: Page[] = [];
   const launch = chromium.launch.bind(chromium);
   const spy = spyOn(chromium, "launch").mockImplementation(async (options) => {
@@ -45,6 +48,7 @@ export function watchPages(): { pages: Page[]; stop(): void } {
     const newContext = browser.newContext.bind(browser);
     browser.newContext = async (contextOptions) => {
       const context = await newContext(contextOptions);
+      if (initScript) await context.addInitScript(initScript);
       context.on("page", (page) => {
         pages.push(page);
         let crashing = false;
