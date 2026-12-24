@@ -1,5 +1,5 @@
 import type { Datepicker } from "@slack/types";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { Input } from "../blocks/Input";
@@ -240,6 +240,49 @@ describe("<DatePicker>", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
     fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
     expect(monthLabel()).toBe("April 1989");
+  });
+
+  // contexts/datepicker/actions@open.
+  describe("the header's buttons", () => {
+    const toolbar = () => screen.getByRole("toolbar", { name: "Navigation" });
+    const tabStops = () =>
+      within(toolbar())
+        .getAllByRole("button")
+        .filter((b) => b.tabIndex === 0)
+        .map((b) => b.getAttribute("aria-label"));
+    const press = (key: string) => {
+      fireEvent.keyDown(document.activeElement!, { key });
+      return document.activeElement?.getAttribute("aria-label");
+    };
+
+    it("are one toolbar around the month, with one tab stop on Previous year", () => {
+      open();
+      expect(toolbar().getAttribute("aria-orientation")).toBe("horizontal");
+      expect(toolbar().textContent).toBe("April 1990");
+      expect(tabStops()).toEqual(["Previous year"]);
+    });
+
+    it("are reached with the left and right arrow keys, Home and End", () => {
+      open();
+      screen.getByRole("button", { name: "Previous year" }).focus();
+      expect(press("ArrowRight")).toBe("Previous month");
+      expect(press("ArrowRight")).toBe("Next month");
+      expect(press("ArrowLeft")).toBe("Previous month");
+      expect(press("End")).toBe("Next year");
+      expect(press("ArrowRight")).toBe("Previous year");
+      expect(press("ArrowLeft")).toBe("Next year");
+      expect(press("Home")).toBe("Previous year");
+    });
+
+    it("keep the tab stop and the focus on the button that turned the calendar", () => {
+      open();
+      const next = screen.getByRole("button", { name: "Next month" });
+      next.focus();
+      fireEvent.click(next);
+      expect(monthLabel()).toBe("May 1990");
+      expect(tabStops()).toEqual(["Next month"]);
+      expect(document.activeElement).toBe(next);
+    });
   });
 
   it("heads the week with Slack's two-letter day names", () => {
