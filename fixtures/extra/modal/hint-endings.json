@@ -1,0 +1,204 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release note"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Letter",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-1"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in a letter",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Period",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-2"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in a period.",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Question mark",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-3"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in a question mark?",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Exclamation mark",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-4"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in an exclamation mark!",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Ellipsis",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-5"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in one ellipsis character…",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Three dots",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-6"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in three dots...",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Colon",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-7"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in a colon:",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Closing bracket",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-8"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in a closing bracket (like this)",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Emoji",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-9"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in an emoji 🎉",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Emoji shortcode",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-10"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in an emoji shortcode :tada:",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Japanese full stop",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-11"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "日本語の文です。",
+        "emoji": true
+      }
+    }
+  ]
+}

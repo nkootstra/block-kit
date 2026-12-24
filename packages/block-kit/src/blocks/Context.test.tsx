@@ -1,10 +1,28 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { BlockKitProvider } from "../context";
 import { Context } from "./Context";
 
 afterEach(cleanup);
 
 describe("<Context>", () => {
+  it("shows a Slack file, from resolvers.slackFile", () => {
+    const block = {
+      type: "context",
+      elements: [{ type: "image", slack_file: { id: "F0000001" }, alt_text: "A beagle" }],
+    };
+    render(
+      <BlockKitProvider
+        resolvers={{ slackFile: (file) => ({ url: `https://example.com/${file.id}.png` }) }}
+      >
+        <Context block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByAltText<HTMLImageElement>("A beagle").src).toBe(
+      "https://example.com/F0000001.png",
+    );
+  });
+
   it("renders images, mrkdwn and plain_text elements in order", () => {
     const block = {
       type: "context",

@@ -242,3 +242,218 @@ describe("emoji typed as characters", () => {
     expect(readText(draw(section("a👍🏽b :tada: ✅")))).toBe("a👍🏽b :tada: ✅");
   });
 });
+
+const plain = (text: string, extra = {}) => ({ type: "plain_text", text, ...extra });
+const actions = (...elements: unknown[]) => ({ type: "actions", elements });
+const input = (element: unknown, extra = {}) => ({
+  type: "input",
+  block_id: "b",
+  label: plain("Stage"),
+  element,
+  ...extra,
+});
+const container = (extra = {}) => ({ type: "container", child_blocks: [], ...extra });
+const OPTIONS = [
+  { text: plain("🌱 Planning"), value: "planning", description: plain("Still open 🌱") },
+];
+/** Each emoji image's shortcode and width. */
+const sizes = (root: ParentNode) =>
+  Array.from(root.querySelectorAll<HTMLImageElement>(".sbk-emoji__img"), (img) => [
+    img.alt,
+    img.style.width,
+  ]);
+
+describe("emoji typed in the other places a payload has text", () => {
+  // extra/modal/typed-emoji
+  it("are images in a modal's title and buttons, and in an input's label and hint", () => {
+    const view = {
+      type: "modal",
+      title: plain("🚀 Release"),
+      submit: plain("🎉 Ship"),
+      close: plain("❌ Cancel"),
+      blocks: [
+        input(
+          { type: "plain_text_input", action_id: "a" },
+          { label: plain("Stage 🌱"), hint: plain("Pick 👍") },
+        ),
+      ],
+    };
+    const { container: modal } = render(<Modal view={view as never} />);
+    expect(sizes(modal)).toEqual([
+      [":rocket:", "22px"],
+      [":seedling:", "22px"],
+      [":+1:", "22px"],
+      [":x:", "22px"],
+      [":tada:", "22px"],
+    ]);
+    expect(modal.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it("stay characters in a modal's title and buttons with emoji off", () => {
+    const off = { emoji: false };
+    const view = {
+      type: "modal",
+      title: plain("🚀 :eyes:", off),
+      submit: plain("🎉 Ship", off),
+      close: plain("❌ Cancel", off),
+      blocks: [],
+    };
+    const { container: modal } = render(<Modal view={view as never} />);
+    expect(sizes(modal)).toEqual([]);
+    expect(modal.textContent).toBe("🚀 :eyes:❌ Cancel🎉 Ship");
+  });
+
+  // extra/actions/typed-emoji@menu
+  it("are 22px images in an overflow menu", () => {
+    draw(
+      actions({
+        type: "overflow",
+        action_id: "a",
+        options: [{ text: plain("🔗 Share"), value: "s" }],
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    expect(sizes(screen.getByRole("menuitem", { name: "link emoji Share" }))).toEqual([
+      [":link:", "22px"],
+    ]);
+  });
+
+  // extra/fidelity/text-object/emoji-in-blocks
+  it("are images the size of the text in a card's title and subtitle, and 22px in its body", () => {
+    const card = draw({
+      type: "card",
+      title: plain("A 🚀"),
+      subtitle: plain("B 🎉"),
+      body: plain("C 🐱"),
+    });
+    expect(sizes(card)).toEqual([
+      [":rocket:", "15px"],
+      [":tada:", "13px"],
+      [":cat:", "22px"],
+    ]);
+  });
+
+  // extra/modal/typed-emoji
+  it.each(["checkboxes", "radio_buttons"])("stay characters in the options of %s", (type) => {
+    const root = draw(actions({ type, action_id: "a", options: OPTIONS }));
+    expect(emoji(root)).toEqual([]);
+    expect(root.textContent).toBe("🌱 PlanningStill open 🌱");
+  });
+
+  // extra/actions/typed-emoji@open; the multi-select's is inferred
+  it.each(["static_select", "multi_static_select"])(
+    "stay characters in the options of a %s",
+    (type) => {
+      draw(actions({ type, action_id: "a", options: OPTIONS }));
+      fireEvent.click(screen.getByRole("combobox"));
+      const option = screen.getByRole("option");
+      expect(emoji(option)).toEqual([]);
+      // The row a list opens on can have an "Enter" key after its text.
+      expect(option.textContent).toMatch(/^🌱 PlanningStill open 🌱(Enter)?$/u);
+    },
+  );
+
+  it("leave a shortcode in an option an image, as before", () => {
+    const options = [{ text: plain(":tada: 🌱"), value: "a" }];
+    const root = draw(actions({ type: "checkboxes", action_id: "a", options }));
+    expect(emoji(root)).toEqual([":tada:"]);
+    expect(root.textContent).toBe(" 🌱");
+  });
+
+  // extra/actions/typed-emoji@open
+  it("stay characters in a select's placeholder, whose field and list are named by the shortcode", () => {
+    draw(
+      actions({
+        type: "static_select",
+        action_id: "a",
+        placeholder: plain("Pick a stage 🌱"),
+        options: OPTIONS,
+      }),
+    );
+    const field = screen.getByRole("combobox", { name: "Pick a stage :seedling:" });
+    expect(field.getAttribute("placeholder")).toBe("Pick a stage 🌱");
+    fireEvent.click(field);
+    expect(screen.getByRole("listbox", { name: "Pick a stage :seedling:" })).toBeTruthy();
+  });
+
+  // extra/modal/typed-emoji
+  it("are shortcodes in the placeholder of a text field", () => {
+    draw(
+      input({ type: "plain_text_input", action_id: "a", placeholder: plain("Write a note 📝") }),
+    );
+    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe("Write a note :memo:");
+  });
+
+  // extra/actions/typed-emoji@asks
+  it("are shortcodes as text in a confirm dialog's title and buttons, and images in its text", () => {
+    draw(
+      actions({
+        type: "button",
+        action_id: "a",
+        text: plain("Delete"),
+        confirm: {
+          title: plain("⚠️ Delete it?"),
+          text: plain("For good ⚠️"),
+          confirm: plain("🗑️ Yes"),
+          deny: plain("👍🏽 Keep it"),
+        },
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = screen.getByRole("alertdialog", { name: ":warning: Delete it?" });
+    expect(screen.getByRole("heading", { name: ":warning: Delete it?" })).toBeTruthy();
+    // One text each, so a query by text finds it.
+    expect(screen.getByText(":warning: Delete it?")).toBeTruthy();
+    expect(screen.getByText(":wastebasket: Yes")).toBeTruthy();
+    expect(readText(dialog)).toContain("⚠️ Delete it?");
+    expect(screen.getByRole("button", { name: ":wastebasket: Yes" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: ":+1::skin-tone-4: Keep it" })).toBeTruthy();
+    expect(sizes(dialog)).toEqual([[":warning:", "22px"]]);
+  });
+
+  // extra/fidelity/text-object/emoji-in-blocks
+  it("are shortcodes in a container's title, which names it, and stay characters in its subtitle", () => {
+    const root = draw(
+      container({
+        title: plain("A 🚀 title"),
+        subtitle: { type: "mrkdwn", text: "*Its* subtitle 🚀" },
+      }),
+    );
+    expect(screen.getByRole("group", { name: "A :rocket: title" })).toBeTruthy();
+    expect(screen.getByText("A :rocket: title")).toBeTruthy();
+    expect(emoji(root)).toEqual([]);
+    expect(root.textContent).toBe("A :rocket: titleIts subtitle 🚀");
+  });
+
+  it("show a shortcode written in a container's title the same way", () => {
+    const root = draw(container({ title: plain(":rocket: title") }));
+    expect(emoji(root)).toEqual([]);
+    expect(root.textContent).toBe(":rocket: title");
+  });
+
+  // Inferred: no recording has one of these.
+  it("stay characters where shortcodes are shown, with emoji off or without a shortcode we know", () => {
+    const placeholderOf = (placeholder: unknown) => {
+      cleanup();
+      draw(input({ type: "plain_text_input", action_id: "a", placeholder }));
+      return screen.getByRole("textbox").getAttribute("placeholder");
+    };
+    expect(placeholderOf(plain("Note 📝", { emoji: false }))).toBe("Note 📝");
+    // U+1FAEA, new in Unicode 17.
+    expect(placeholderOf(plain("Note 🫪 ©"))).toBe("Note 🫪 ©");
+  });
+
+  it("show the shortcode, not the image, of a custom emoji with a standard one's name", () => {
+    const { container: root } = render(
+      <BlockKitProvider emoji={{ custom: { rocket: "https://example.com/r.png" } }}>
+        <Blocks blocks={[container({ title: plain("🚀 title") })] as unknown as AnyBlock[]} />
+      </BlockKitProvider>,
+    );
+    expect(emoji(root)).toEqual([]);
+    expect(root.textContent).toBe(":rocket: title");
+  });
+
+  it("read back as they were typed where their shortcode is shown", () => {
+    expect(readText(draw(container({ title: plain("A 🚀 title 👍🏽") })))).toBe("A 🚀 title 👍🏽");
+  });
+});
