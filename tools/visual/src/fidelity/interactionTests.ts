@@ -31,11 +31,14 @@ const TEXT_INPUTS = [
  * styles): they hold the package to platform conventions, not to a Builder state.
  */
 export const OUTSIDE_AXES = [
+  "the edge of a message's filled buttons in forced colors",
+  "the current page of a data table in forced colors",
   "focus in forced-colours mode",
   "hover on touch screens",
   "double-tap zoom",
   "field text on touch screens",
   "in an app that indents its text",
+  "the edge of a dialog's filled buttons in forced colors",
 ];
 
 export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
@@ -86,6 +89,10 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: DIRECTORY, states: ["open"], facts: ["styles"], themes: BOTH },
     { components: DIRECTORY, states: ["many-items"], facts: ["behaviour"] },
   ],
+  "a long label on a dialog's buttons": [
+    { components: ["confirm"], states: ["open"], facts: ["styles"] },
+    { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
+  ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "redrawn icon drawings": [
     {
@@ -112,6 +119,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["data_table", "data_visualization"], states: ["open"], facts: ["styles"] },
     { components: ["card"], states: ["hover"], facts: ["styles"] },
   ],
+  "color swatches": [
+    {
+      components: ["rich_text.color"],
+      states: ["default"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "quote bars": [
     {
       components: ["rich_text.rich_text_quote"],
@@ -136,6 +151,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "numbered lists": [
     { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
   ],
+  "inline code": [{ components: ["markdown", "section"], states: ["default"], facts: ["styles"] }],
   links: [
     { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
     {

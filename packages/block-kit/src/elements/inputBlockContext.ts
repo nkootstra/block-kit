@@ -28,6 +28,17 @@ export function useInClearableInput(): boolean {
 }
 
 /**
+ * Props for the control of an `input` block that has to be filled in, so a screen reader says so, as
+ * Slack's does. Not the browser's `required`, which would stop a form around it with a message of
+ * its own.
+ */
+export function useRequiredProps(): { "aria-required"?: true } {
+  const inInput = useContext(InputBlockContext);
+  const clearable = useInClearableInput();
+  return inInput && !clearable ? { "aria-required": true } : {};
+}
+
+/**
  * The id of the `input` block's label. Slack labels the block's text fields and time picker by
  * it (`aria-labelledby`), so a screen reader reads the label the user sees.
  */

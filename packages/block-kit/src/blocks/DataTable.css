@@ -598,6 +598,15 @@
   background-color: var(--sbk-data-table-active);
 }
 
+/* Forced-colors mode repaints the fill, so an outline marks the current page there. Keyboard focus
+   shows the browser's own. */
+@media (forced-colors: active) {
+  .sbk-data-table__page-btn--active:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
+
 .sbk-data-table__page-btn:not(.sbk-data-table__page-btn--active):focus-visible {
   color: var(--sbk-text);
   background-color: var(--sbk-button-hover-bg);

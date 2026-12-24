@@ -79,16 +79,7 @@ export function DataTableColumnHeader({
           // with no item highlighted after a click; the arrow keys then move through it.
           onPlaced={() => listRef.current?.focus()}
         >
-          <div
-            className="sbk-data-table__sort-menu"
-            role="menu"
-            ref={listRef}
-            tabIndex={-1}
-            // Tab stays in the open menu, as in Slack's (extra/fidelity/data-table/many-items@tab-column-1).
-            onKeyDown={(e) => {
-              if (e.key === "Tab") e.preventDefault();
-            }}
-          >
+          <div className="sbk-data-table__sort-menu" role="menu" ref={listRef} tabIndex={-1}>
             <div className="sbk-data-table__sort-heading" role="presentation">
               Sort
             </div>

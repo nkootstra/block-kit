@@ -316,15 +316,39 @@ describe("<Select> multi-select picks", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("keeps the list open after an Enter pick", async () => {
-    render(<Select element={element} blockId="b1" />);
-    const trigger = screen.getByRole("combobox");
-    fireEvent.click(trigger);
-    // Keys go to the field, which keeps focus while the list is open.
-    fireEvent.keyDown(trigger, { key: "ArrowDown" });
-    await keyDownAsync(trigger, "Enter");
-    expect(screen.getByRole("listbox")).toBeTruthy();
-    expect(screen.getByRole("option", { name: "A" }).getAttribute("aria-selected")).toBe("true");
+  // Block Kit Builder: `contexts/multi_static_select/modal-input@add-remove`.
+  it("closes the list after an Enter pick and leaves focus in the field", async () => {
+    const onAction = vi.fn();
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Select element={element} blockId="b1" />
+      </BlockKitProvider>,
+    );
+    const field = screen.getByRole("combobox");
+    field.focus();
+    fireEvent.click(field);
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    await keyDownAsync(field, "Enter");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(field.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(field);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onAction.mock.calls[0]![0].selected_options).toMatchObject([{ value: "a" }]);
+  });
+
+  it("closes the list after Enter takes a typed ID", async () => {
+    render(
+      <Select
+        element={{ type: "multi_users_select", action_id: "a1" } as unknown as SelectElement}
+        blockId="b1"
+      />,
+    );
+    const field = screen.getByRole("combobox");
+    fireEvent.click(field);
+    fireEvent.change(field, { target: { value: "U0123456789" } });
+    await keyDownAsync(field, "Enter");
+    expect(screen.getByRole("button", { name: "Remove U0123456789" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("marks the field as enabled with aria-disabled, as Slack's does", () => {
@@ -332,17 +356,18 @@ describe("<Select> multi-select picks", () => {
     expect(screen.getByRole("combobox").getAttribute("aria-disabled")).toBe("false");
   });
 
-  it("highlights no option after an Enter pick, and the next ArrowDown highlights the first", async () => {
+  it("reopens on ArrowDown after an Enter pick, to pick another", async () => {
     render(<Select element={element} blockId="b1" />);
-    const trigger = screen.getByRole("combobox");
-    fireEvent.click(trigger);
-    fireEvent.keyDown(trigger, { key: "ArrowDown" });
-    await keyDownAsync(trigger, "Enter");
-    expect(trigger.getAttribute("aria-activedescendant")).toBeNull();
-    fireEvent.keyDown(trigger, { key: "ArrowDown" });
-    expect(trigger.getAttribute("aria-activedescendant")).toBe(
-      screen.getByRole("option", { name: "A" }).id,
-    );
+    const field = screen.getByRole("combobox");
+    fireEvent.click(field);
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    await keyDownAsync(field, "Enter");
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(screen.getByRole("option", { name: "A" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.keyDown(field, { key: "End" });
+    await keyDownAsync(field, "Enter");
+    expect(screen.getByRole("button", { name: "Remove A" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove B" })).toBeTruthy();
   });
 
   // Block Kit Builder: `contexts/static_select/accessory@scroll-field-1` cycles Option 1, 2, 3,

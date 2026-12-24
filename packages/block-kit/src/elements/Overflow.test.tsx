@@ -199,6 +199,23 @@ describe("<Overflow>", () => {
       expect(document.activeElement).toBe(trigger);
     });
 
+    // As in Slack's table menu (extra/fidelity/data-table/many-items@tab-column-1). A press the page
+    // prevents moves no focus; button.browser.ts presses the real key.
+    it.each([
+      ["Tab", false],
+      ["Shift+Tab", true],
+    ])("stays in the open menu on %s", (_, shiftKey) => {
+      renderOverflow();
+      fireEvent.click(screen.getByRole("button", { name: "More options" }));
+      const moves = fireEvent.keyDown(screen.getByRole("menu"), { key: "Tab", shiftKey });
+      expect(moves).toBe(false);
+    });
+
+    it("leaves Tab alone while the menu is closed", () => {
+      const trigger = renderOverflow();
+      expect(fireEvent.keyDown(trigger, { key: "Tab" })).toBe(true);
+    });
+
     it("returns to the trigger after an item is chosen", async () => {
       const trigger = renderOverflow();
       fireEvent.click(trigger);

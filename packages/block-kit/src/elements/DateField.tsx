@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { CalendarIcon, ChevronDownIcon } from "../icons";
 import { focusCalendarDay } from "./calendar/CalendarPopover";
 import { parseTypedDate } from "./dateFormat";
-import type { useInvalidProps } from "./inputBlockContext";
+import { type useInvalidProps, useRequiredProps } from "./inputBlockContext";
 import type { useFocusOnLoad } from "./useFocusOnLoad";
 
 interface DateFieldOptions {
@@ -129,6 +129,7 @@ interface DateFieldProps {
 
 /** The field's calendar glyph, text input and chevron button, as Slack's `c-input_text_icon`. */
 export function DateField({ field, placeholder, invalid }: DateFieldProps) {
+  const required = useRequiredProps();
   return (
     <div className="sbk-datepicker__input_wrap">
       <span className="sbk-datepicker__icon" aria-hidden="true">
@@ -137,6 +138,7 @@ export function DateField({ field, placeholder, invalid }: DateFieldProps) {
       <input
         className="sbk-datepicker__input"
         placeholder={placeholder}
+        {...required}
         {...invalid}
         {...field.inputProps}
       />

@@ -52,7 +52,8 @@ function renderNode(
     case "strike":
       return <s>{renderNodes(node.children, resolvers, timeZone, emojiSize)}</s>;
     case "code":
-      return <code className="sbk-mrkdwn__code">{node.value}</code>;
+      // The code keeps every space, so a line break has to become one.
+      return <code className="sbk-mrkdwn__code">{node.value.replace(/\r?\n/g, " ")}</code>;
     case "preformatted":
       return <pre className="sbk-mrkdwn__pre">{node.value}</pre>;
     case "quote":

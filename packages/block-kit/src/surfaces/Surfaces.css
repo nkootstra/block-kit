@@ -172,9 +172,18 @@
 }
 
 .sbk-modal__button--primary {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-primary);
   color: #fff;
+}
+
+/* Forced-colors mode repaints the fill, so the button gets an edge there, drawn inside so that its
+   size stays the same. Under keyboard focus the 2px outline in base.css takes its place. */
+@media (forced-colors: active) {
+  .sbk-modal__button--primary:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 }
 
 .sbk-modal__button--primary:active {
@@ -249,6 +258,11 @@
   width: 31px;
   height: 36px;
   border-radius: 8px;
+}
+
+.sbk-home .sbk-overflow__button svg {
+  width: 15px;
+  height: 15px;
 }
 
 .sbk-home__content {

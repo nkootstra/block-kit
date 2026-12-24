@@ -1,6 +1,7 @@
 import { hasBearer, readCapped } from "../interactivity/guard";
 import type { WebApiChannel, WebApiClient, WebApiUser, WebApiUsergroup } from "./client";
 import { CHANNEL_ID, MAX_RESOLVE_IDS, type ResolveResponse, USER_ID } from "./protocol";
+import { isNotFound, slackError } from "./slackError";
 
 export interface ResolverRelayOptions {
   /** A `WebClient` (or anything with the same three methods). Its bot token stays on the server. */
@@ -23,12 +24,6 @@ export interface ResolverRelayOptions {
 }
 
 const MAX_BODY_BYTES = 16 * 1024;
-const NOT_FOUND = new Set([
-  "user_not_found",
-  "user_not_visible",
-  "users_not_found",
-  "channel_not_found",
-]);
 
 /** A request the relay turns down before asking Slack anything. */
 class Refusal {
@@ -93,14 +88,6 @@ function parse(text: string, maxIds: number): Query {
   return { users, channels, usergroups: record.usergroups === true };
 }
 
-/** Slack's error code, from a `WebClient` platform error or a client that throws `Error(code)`. */
-function slackError(error: unknown): string | undefined {
-  const data = (error as { data?: { error?: unknown } } | undefined)?.data;
-  if (typeof data?.error === "string") return data.error;
-  const message = error instanceof Error ? error.message : undefined;
-  return message && /^[a-z_]+$/.test(message) ? message : undefined;
-}
-
 function retryAfter(error: unknown): number | undefined {
   const value = (error as { retryAfter?: unknown } | undefined)?.retryAfter;
   if (typeof value === "number") return value;
@@ -150,7 +137,7 @@ async function orNull<T>(lookup: () => Promise<T | null>): Promise<T | null> {
   try {
     return await lookup();
   } catch (error) {
-    if (NOT_FOUND.has(slackError(error) ?? "")) return null;
+    if (isNotFound(error)) return null;
     throw error;
   }
 }

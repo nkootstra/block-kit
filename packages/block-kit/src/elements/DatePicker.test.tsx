@@ -1,5 +1,5 @@
 import type { Datepicker } from "@slack/types";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { Input } from "../blocks/Input";
@@ -240,6 +240,49 @@ describe("<DatePicker>", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
     fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
     expect(monthLabel()).toBe("April 1989");
+  });
+
+  // contexts/datepicker/actions@open.
+  describe("the header's buttons", () => {
+    const toolbar = () => screen.getByRole("toolbar", { name: "Navigation" });
+    const tabStops = () =>
+      within(toolbar())
+        .getAllByRole("button")
+        .filter((b) => b.tabIndex === 0)
+        .map((b) => b.getAttribute("aria-label"));
+    const press = (key: string) => {
+      fireEvent.keyDown(document.activeElement!, { key });
+      return document.activeElement?.getAttribute("aria-label");
+    };
+
+    it("are one toolbar around the month, with one tab stop on Previous year", () => {
+      open();
+      expect(toolbar().getAttribute("aria-orientation")).toBe("horizontal");
+      expect(toolbar().textContent).toBe("April 1990");
+      expect(tabStops()).toEqual(["Previous year"]);
+    });
+
+    it("are reached with the left and right arrow keys, Home and End", () => {
+      open();
+      screen.getByRole("button", { name: "Previous year" }).focus();
+      expect(press("ArrowRight")).toBe("Previous month");
+      expect(press("ArrowRight")).toBe("Next month");
+      expect(press("ArrowLeft")).toBe("Previous month");
+      expect(press("End")).toBe("Next year");
+      expect(press("ArrowRight")).toBe("Previous year");
+      expect(press("ArrowLeft")).toBe("Next year");
+      expect(press("Home")).toBe("Previous year");
+    });
+
+    it("keep the tab stop and the focus on the button that turned the calendar", () => {
+      open();
+      const next = screen.getByRole("button", { name: "Next month" });
+      next.focus();
+      fireEvent.click(next);
+      expect(monthLabel()).toBe("May 1990");
+      expect(tabStops()).toEqual(["Next month"]);
+      expect(document.activeElement).toBe(next);
+    });
   });
 
   it("heads the week with Slack's two-letter day names", () => {
@@ -547,4 +590,26 @@ describe("<DatePicker>", () => {
       expect(document.activeElement?.getAttribute("aria-label")).toBe("Saturday, April 28th, 1990");
     });
   });
+});
+
+describe("the calendar of an empty datepicker", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ["America/New_York", "2026-02-01T02:00:00Z", "January 2026", "2026-01-31"],
+    ["Asia/Tokyo", "2026-01-31T16:00:00Z", "February 2026", "2026-02-01"],
+  ])(
+    "opens on the viewer's own day in %s, where UTC is in another month",
+    (zone, now, month, day) => {
+      vi.stubEnv("TZ", zone);
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(now) });
+      render(<DatePicker element={{ type: "datepicker", action_id: "due" }} blockId="b" />);
+      fireEvent.click(screen.getByRole("textbox"));
+      expect(screen.getByRole("grid", { name: month })).toBeTruthy();
+      expect(document.querySelector("[aria-current=date]")?.getAttribute("data-date")).toBe(day);
+    },
+  );
 });
