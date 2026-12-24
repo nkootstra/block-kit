@@ -106,7 +106,10 @@
   position: absolute;
   top: 0;
   bottom: 0;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 6px;
   left: 6px;
+  margin-inline-end: auto;
   width: 1px;
   background-color: var(--sbk-surface-ter);
 }
@@ -185,4 +188,11 @@
   .sbk-task-card__source-link:hover {
     text-decoration: underline;
   }
+}
+
+/* Collapsed, on a right-to-left page it points the other way. */
+[dir="rtl"]
+  [aria-expanded="false"]
+  .sbk-task-card__pill-chevron:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

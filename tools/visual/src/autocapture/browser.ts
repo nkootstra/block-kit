@@ -237,6 +237,7 @@ export function pageInput(page: Page): Input {
     click: (x, y) => page.mouse.click(x, y, { delay: 100 }),
     press: (key) => page.keyboard.press(key),
     type: (text) => page.keyboard.type(text, { delay: 30 }),
+    wheel: (by) => page.mouse.wheel(0, by),
     front: () => page.bringToFront(),
     wait: (ms) => page.waitForTimeout(ms),
     waiting: (seq) =>

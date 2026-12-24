@@ -1228,7 +1228,8 @@ next to its fixture, written like a fixture payload (`src/probes.ts`):
 A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "key": "Shift+Tab" }` (Playwright's
 key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
 (pixels or `"end"`, `left` and/or `top`, scripted on both sides since a scroll needs no trusted
-input) or `{ "snapshot": "<label>" }`; a target is a control address or
+input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests) or
+`{ "snapshot": "<label>" }`; a target is a control address or
 `{ "role": "option", "name": "Bravo" }` for something in an open layer. `"snapshot": true` also
 captures a reference after the last step, named after the probe, and a `snapshot` step captures
 one at that point, named `<fixture>@<label>` with the item's theme and width; a hover right before

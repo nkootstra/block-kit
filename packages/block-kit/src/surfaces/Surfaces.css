@@ -45,7 +45,7 @@
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
-  margin-right: 16px;
+  margin-inline-end: 16px;
   border-radius: 4px;
   object-fit: cover;
 }
@@ -71,7 +71,7 @@
   place-items: center;
   width: 33.4375px;
   height: 36px;
-  margin-left: 16px;
+  margin-inline-start: 16px;
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -90,8 +90,9 @@
    whose thumb only shows on hover. The track takes its width whether or not the body overflows. */
 .sbk-modal__body {
   flex: 1 1 auto;
-  padding: 8px 20px 16px 24px;
-  border-right: 4px solid transparent;
+  padding-block: 8px 16px;
+  padding-inline: 24px 20px;
+  border-inline-end: 4px solid transparent;
   overflow: hidden auto;
 }
 
@@ -250,7 +251,7 @@
   align-items: center;
   gap: 4px;
   height: 32px;
-  margin-left: 25px;
+  margin-inline-start: 25px;
   /* Slack's tab title is body-sized (15px, 16px before November 2026), at the same 22.5px line. */
   font-size: 15px;
   line-height: 1.5;

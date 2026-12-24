@@ -38,6 +38,7 @@ export function useCombobox({
   keyOpenTyped = true,
   tabPicks,
   chosenAsPlaceholder = true,
+  wheelClears,
 }: {
   /** What's typed; the owner filters its rows by it, so it owns the state. */
   query: string;
@@ -72,8 +73,8 @@ export function useCombobox({
   keepQuery?: boolean;
   /**
    * Keep it after Escape only, as Slack's multi-select field does
-   * (`contexts/multi_static_select/modal-input@typed-option`). What it does when the list closes
-   * another way isn't captured, and clears it.
+   * (`contexts/multi_static_select/modal-input@typed-option`), until the focus leaves the field,
+   * which its owner handles. Closing the list another way clears it.
    */
   keepQueryOnEscape?: boolean;
   /**
@@ -100,9 +101,12 @@ export function useCombobox({
   keyOpenTyped?: boolean;
   /**
    * Whether Tab on the highlighted row at an index picks it and closes the list, leaving the focus
-   * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's selection dialog does for the keyboard's blue highlight and for the match of what's
-   * typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not for the grey first
-   * row with nothing typed (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
+   * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's
+   * multi-select and its selection dialog do for the blue highlight, whether the keys or the mouse
+   * moved it there (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), and for
+   * the match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not
+   * for the grey first row with nothing typed
+   * (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
   tabPicks?: (index: number) => boolean;
   /**
@@ -110,6 +114,8 @@ export function useCombobox({
    * single static select empties the field to its own placeholder instead.
    */
   chosenAsPlaceholder?: boolean;
+  /** Whether scrolling with the wheel leaves no row highlighted, as in Slack's time list. */
+  wheelClears?: boolean;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -149,6 +155,7 @@ export function useCombobox({
     onOpen: () => setOpenState(true),
     listRef,
     noneStop: true,
+    wheelClears,
   });
 
   /** Keys for the input, or for a container around a button trigger and its list. */
@@ -273,20 +280,22 @@ export function useCombobox({
     "aria-setsize": number;
     "aria-posinset": number;
     "data-active": true | undefined;
-    onMouseEnter?: () => void;
-    onMouseMove?: () => void;
+    onMouseEnter: (e: MouseEvent) => void;
+    onMouseMove: (e: MouseEvent) => void;
   } {
     const item = nav.itemProps(index);
+    // Moving the pointer over the list hands the highlight to it.
+    const onPointer = (e: MouseEvent) => {
+      if (typedHighlight && nav.pointed(e)) setTyped(false);
+      item.onMouseMove(e);
+    };
     return {
       id: optionId(index),
       "aria-setsize": count,
       "aria-posinset": index + 1,
       ...item,
-      // Moving the pointer over the list hands the highlight to it.
-      onMouseMove: () => {
-        if (typedHighlight) setTyped(false);
-        item.onMouseMove();
-      },
+      onMouseEnter: onPointer,
+      onMouseMove: onPointer,
     };
   }
 

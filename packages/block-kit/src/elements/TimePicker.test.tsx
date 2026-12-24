@@ -352,6 +352,15 @@ describe("<TimePicker>", () => {
       expect(screen.queryByRole("listbox")).toBeNull();
     });
 
+    // contexts/timepicker/actions@wheel, whose wheel leaves no row highlighted.
+    it("leaves the list open on Enter when nothing was typed or highlighted", async () => {
+      const { input, onAction } = renderPicker(vi.fn(), "13:37");
+      fireEvent.click(input);
+      await keyDownAsync(input, "Enter");
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
     it("moves through the list with the arrow keys and picks with Enter", async () => {
       const { input, onAction } = renderPicker();
       fireEvent.click(input);
