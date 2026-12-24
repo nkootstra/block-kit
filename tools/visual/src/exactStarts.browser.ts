@@ -179,6 +179,30 @@ describe("exactStarts", () => {
     expect((await reference(html(3200))).narrowed).toBe(0);
   });
 
+  /** A full row of a box that ends on a half and one its content sizes, frozen half a unit too wide. */
+  const fullRow = (box: string, exact: string, row = "") =>
+    `<body style="margin:0"><div style="display:flex;width:51px;${row}"><div style="width:50px;flex:0 0 50px;${box}" ${exact}></div>${FITS}</div></body>`;
+  const HALF = 3199.5 / 64;
+
+  it("leaves a row that is packed from its middle or its end", async () => {
+    const narrowed = async (justify: string) =>
+      (await reference(fullRow("", `data-sbk-width="${HALF}"`, `justify-content:${justify}`)))
+        .narrowed;
+    expect(await narrowed("flex-start")).toBe(1);
+    expect(await narrowed("center")).toBe(0);
+    expect(await narrowed("flex-end")).toBe(0);
+    expect(await narrowed("right")).toBe(0);
+  });
+
+  it("takes the exact width from data-sbk-width, also where the transform origin says otherwise", async () => {
+    const half = await reference(fullRow("transform-origin:25px 0", `data-sbk-width="${HALF}"`));
+    const whole = await reference(
+      fullRow(`transform-origin:${HALF / 2}px 0`, `data-sbk-width="50"`),
+    );
+    expect(half.narrowed).toBe(1);
+    expect(whole.narrowed).toBe(0);
+  });
+
   it("leaves a row whose text would wrap in a narrower box", async () => {
     const word = (units: number) =>
       `<i style="display:inline-block;height:9px;width:${units / 64}px"></i>`;
