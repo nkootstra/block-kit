@@ -508,6 +508,51 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    // A piece of text that runs past the block is cut off or sticks out of the message.
+    it("breaks a word wider than the block in every text, label and title", async () => {
+      const word = "Donaudampfschifffahrtsgesellschaft".repeat(4);
+      const text = plain(word);
+      const said = {
+        type: "rich_text",
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: word }] }],
+      };
+      const task = { task_id: "t", title: word, status: "complete", details: said, output: said };
+      const options = [{ text, description: text, value: "a" }];
+      const page = await harness.open(
+        {
+          blocks: [
+            { type: "header", text },
+            { type: "section", text, fields: [text, text] },
+            { type: "input", label: text, hint: text, element: { type: "plain_text_input" } },
+            { type: "actions", elements: [{ type: "checkboxes", options }] },
+            { type: "actions", elements: [{ type: "radio_buttons", options }] },
+            { type: "video", title: text, description: text, alt_text: "A video" },
+            { type: "plan", title: word, tasks: [task] },
+            { type: "task_card", ...task },
+          ],
+        },
+        { viewport: { width: 512, height: 2400 } },
+      );
+      await page.click(".sbk-plan__pill");
+      await page.click(".sbk-task-card__pill");
+      await settle(page);
+      const past = await page.evaluate((long) => {
+        const edge = document.querySelector(".sbk-blocks")!.getBoundingClientRect().right;
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const found = { words: 0, past: [] as string[] };
+        for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+          if (node.textContent !== long) continue;
+          found.words++;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          if (range.getBoundingClientRect().right > edge)
+            found.past.push(node.parentElement!.parentElement!.className);
+        }
+        return found;
+      }, word);
+      expect(past).toEqual({ words: 19, past: [] });
+    });
+
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
     // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
     // The last category ("Fri") starts out of view and scrolls into it; the plot inside is laid
