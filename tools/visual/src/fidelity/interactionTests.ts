@@ -39,6 +39,7 @@ export const OUTSIDE_AXES = [
   "states in forced colors",
   "field text on touch screens",
   "in an app that indents its text",
+  "on a right-to-left page",
   "the edge of a dialog's filled buttons in forced colors",
 ];
 

@@ -132,6 +132,13 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 `label`, those styles now reach it: its class is still `sbk-input__label`. The other elements keep a
 `<div>`.
 
+### Lists, quotes and selects follow a right-to-left page
+
+On a page with `dir="rtl"`, the bullets and numbers of a list, the bar of a quote, the text of a single
+select and the status icon of a task card or plan now sit on the right, where the text starts. Bullets
+used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
+changes on a left-to-right page.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
