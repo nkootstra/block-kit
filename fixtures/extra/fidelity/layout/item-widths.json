@@ -1,0 +1,168 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Two and three items",
+      "is_label_visible": true,
+      "grid_lines": "rows",
+      "rows": [
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            },
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "Wider items",
+      "is_label_visible": true,
+      "grid_lines": "rows",
+      "rows": [
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            },
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            },
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            },
+            {
+              "width": "standard",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "S" } }
+            },
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            },
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "N" } }
+            },
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            },
+            {
+              "width": "wide",
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "W" } }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

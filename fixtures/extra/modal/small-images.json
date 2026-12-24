@@ -1,0 +1,42 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Pets"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/app-icon.81155d10.png",
+      "alt_text": "An app's icon",
+      "title": {
+        "type": "plain_text",
+        "text": "36 pixels wide"
+      }
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/mountain-lake.d12ac6fc.jpg",
+      "alt_text": "A lake in the mountains",
+      "title": {
+        "type": "plain_text",
+        "text": "400 pixels wide"
+      }
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+      "alt_text": "A bot"
+    }
+  ]
+}

@@ -14,6 +14,22 @@ function richText(text: string) {
   };
 }
 
+/** extra/fidelity/container/rich-text-title */
+const RELEASE_TITLE = {
+  type: "rich_text",
+  elements: [
+    {
+      type: "rich_text_section",
+      elements: [
+        { type: "text", text: "Release " },
+        { type: "text", text: "4.2", style: { bold: true } },
+        { type: "text", text: " " },
+        { type: "emoji", name: "rocket" },
+      ],
+    },
+  ],
+};
+
 describe("<Container>", () => {
   it("renders title, subtitle and child blocks", () => {
     const block = {
@@ -26,6 +42,132 @@ describe("<Container>", () => {
     expect(screen.getByText("Getting Started")).toBeTruthy();
     expect(screen.getByText("A quick tour")).toBeTruthy();
     expect(screen.getByText("Body content")).toBeTruthy();
+  });
+
+  it("draws a rich text title with its bold text and emoji", () => {
+    const block = {
+      type: "container",
+      rich_text_title: RELEASE_TITLE,
+      child_blocks: [richText("Body content")],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByText("4.2").tagName).toBe("B");
+    expect(screen.getByRole("img", { name: "rocket emoji" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Release 4.2 :rocket:" })).toBeTruthy();
+  });
+
+  it("shows the rich text title when the block has both titles", () => {
+    const block = {
+      type: "container",
+      title: { type: "plain_text", text: "Plain title" },
+      rich_text_title: RELEASE_TITLE,
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByText("4.2")).toBeTruthy();
+    expect(screen.queryByText("Plain title")).toBeNull();
+  });
+
+  it("names a collapsible container's button by its rich text title", () => {
+    const block = {
+      type: "container",
+      rich_text_title: richText("Release notes"),
+      is_collapsible: true,
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByRole("button", { name: "Release notes" })).toBeTruthy();
+  });
+
+  it.each([
+    ["isn't an object", "Release"],
+    ["is empty", {}],
+    ["has no elements", { type: "rich_text", elements: [] }],
+    ["has only spaces", richText("  ")],
+    ["is a plain_text object", { type: "plain_text", text: "Release" }],
+  ])("falls back to the plain title when rich_text_title %s", (_, rich_text_title) => {
+    const block = {
+      type: "container",
+      title: { type: "plain_text", text: "Plain title" },
+      rich_text_title,
+      is_collapsible: true,
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByRole("button", { name: "Plain title" })).toBeTruthy();
+  });
+
+  const titled = (sections: object[][]) => ({
+    type: "container",
+    rich_text_title: {
+      type: "rich_text",
+      elements: sections.map((elements) => ({ type: "rich_text_section", elements })),
+    },
+    child_blocks: [],
+  });
+
+  it.each([
+    [{ type: "link", url: "https://example.com" }, "For https://example.com"],
+    [{ type: "link", url: "https://example.com", text: "the notes" }, "For the notes"],
+    [{ type: "broadcast", range: "here" }, "For @here"],
+    [{ type: "user", user_id: "U0123456789" }, "For @Ada"],
+    [{ type: "usergroup", usergroup_id: "S0123456789" }, "For @editors"],
+    [{ type: "channel", channel_id: "C0123456789" }, "For #general"],
+    [{ type: "channel", channel_id: "C0000000000" }, "For Private channel"],
+    [{ type: "channel", channel_id: "C1" }, "For #C1"],
+    [
+      { type: "date", timestamp: 1720710212, format: "{date_num}", fallback: "July" },
+      "For 2024-07-11",
+    ],
+    [{ type: "date", timestamp: "soon", format: "{date_num}", fallback: "July" }, "For July"],
+    [{ type: "color", value: "#1264a3" }, "For #1264a3"],
+    [{ type: "file", file_id: "F0123456789" }, "For Hidden file"],
+    [{ type: "emoji", name: "rocket" }, "For :rocket:"],
+    [{ type: "emoji" }, "For"],
+  ])("names the container by what a title shows for %j", (element, name) => {
+    render(
+      <BlockKitProvider
+        timeZone="UTC"
+        resolvers={{
+          user: (id) => (id === "U0123456789" ? "Ada" : undefined),
+          usergroup: () => "editors",
+          channel: (id) => (id === "C0123456789" ? "general" : undefined),
+        }}
+      >
+        <Container
+          block={titled([[{ type: "text", text: "For " }, element]]) as never}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("group").getAttribute("aria-label")).toBe(name);
+  });
+
+  it("names the container by the items of a list in its title", () => {
+    const item = (text: string) => ({
+      type: "rich_text_section",
+      elements: [{ type: "text", text }],
+    });
+    const block = {
+      type: "container",
+      rich_text_title: {
+        type: "rich_text",
+        elements: [
+          { type: "rich_text_list", style: "bullet", elements: [item("One"), item("Two")] },
+        ],
+      },
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByRole("group", { name: "One Two" })).toBeTruthy();
+  });
+
+  it("puts a space between the sections of a title, shown and in the name", () => {
+    const text = (value: string) => [{ type: "text", text: value }];
+    const block = titled([text("First"), text("Second")]);
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByRole("group", { name: "First Second" }).textContent).toBe("First Second");
   });
 
   it("shows no icon for a Slack file, also when the app can resolve it", () => {

@@ -104,7 +104,8 @@
 }
 
 /* A mrkdwn subtitle takes the subtitle's type, not the body text's
-   (extra/fidelity/text-object/emoji-in-blocks). */
+   (extra/fidelity/container/rich-text-title,
+   extra/fidelity/text-object/emoji-in-blocks). */
 .sbk-container__subtitle .sbk-mrkdwn {
   font-size: inherit;
   line-height: inherit;
@@ -140,7 +141,7 @@
 
 /* Builder omits the image title/caret row when an `image` block is a direct child of a
    container (Callout.css does the same for one nested in a callout there). */
-.sbk-container__body > .sbk-block--image .sbk-image__title {
+.sbk-container__body > .sbk-block--image .sbk-image:not(.sbk-image--view) .sbk-image__title {
   display: none;
 }
 
@@ -151,14 +152,18 @@
   margin-top: 0;
 }
 
-/* Builder drops the top margin of a leading section: its text starts right under the header
-   (catalog/container/icon-plus-subtitle), or 12px below a header divider (header-divider). */
-.sbk-container__header + .sbk-container__body > .sbk-block--section:first-child .sbk-section,
+/* Builder drops the top margin of a leading section or context block: its text starts right under the
+   header (catalog/container/icon-plus-subtitle, extra/home/container-media), or 12px below a header
+   divider (header-divider). */
+.sbk-container__header
+  + .sbk-container__body
+  > .sbk-block:first-child
+  > :is(.sbk-section, .sbk-context),
 .sbk-container__header
   + .sbk-container__collapse
   > .sbk-container__body
-  > .sbk-block--section:first-child
-  .sbk-section {
+  > .sbk-block:first-child
+  > :is(.sbk-section, .sbk-context) {
   margin-top: 0;
 }
 

@@ -65,6 +65,17 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
+ * The blocks a `layout` block holds, across its rows, as blocks/layoutItems.ts numbers them. This
+ * entry can't import the renderer's modules.
+ */
+function layoutBlocks(block: Json): Json[] {
+  if (block.type !== "layout") return [];
+  return objects(block.rows)
+    .flatMap((row) => objects(row.items))
+    .flatMap((item) => objects([item.block]));
+}
+
+/**
  * The button or menu an `auth_provider` block draws, which its payload doesn't hold. As
  * blocks/authProviderElement.ts decides; this entry can't import the renderer's modules.
  */
@@ -77,7 +88,9 @@ function authProviderElement(block: Json): Json {
     return { type: "button", action_id, text };
   }
   const value = "auth_provider_disconnect";
-  const own = objects(accessory.options).filter((option) => option.value !== value);
+  const own = objects(accessory.options).filter(
+    (option) => textOf(option.text) !== undefined && option.value !== value,
+  );
   return { ...accessory, type: "overflow", options: [{ text, value }, ...own.slice(0, 4)] };
 }
 
@@ -95,7 +108,7 @@ function caseMatches(branch: Json): boolean {
 
 /**
  * The lists of blocks a block holds, each numbered from 0 as it renders, and whether it renders: a
- * container's or callout's children, an unknown block's fallback, and each of a condition's
+ * container's or callout's children, a layout's items, an unknown block's fallback, and each of a condition's
  * branches, of which only the first matching case (else `default`) renders.
  */
 function childLists(block: Json): Array<{ blocks: Json[]; shown: boolean }> {
@@ -103,7 +116,9 @@ function childLists(block: Json): Array<{ blocks: Json[]; shown: boolean }> {
   const matched = cases.findIndex(caseMatches);
   return [
     { blocks: objects(block.child_blocks), shown: true },
-    { blocks: objects(block.fallback), shown: true },
+    { blocks: layoutBlocks(block), shown: true },
+    // A layout draws its rows, never its fallback.
+    { blocks: block.type === "layout" ? [] : objects(block.fallback), shown: true },
     ...cases.map((c, i) => ({ blocks: objects(c.blocks), shown: i === matched })),
     { blocks: objects(block.default), shown: matched < 0 },
   ].filter((list) => list.blocks.length > 0);
