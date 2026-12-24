@@ -6,6 +6,11 @@ export interface ParseOptions {
    * bare URLs are turned into links. When `true`, only explicit `<...>` markup is linked.
    */
   verbatim?: boolean;
+  /**
+   * Whether `*bold*`, `_italic_`, `~strike~`, code and quotes are formatted. A confirm dialog leaves
+   * them as typed, and still reads links, mentions, dates and emoji.
+   */
+  formatting?: boolean;
 }
 
 type Marker = "*" | "_" | "~";
@@ -29,7 +34,9 @@ function trimTrailingPunctuation(url: string): string {
 
 /** Parses Slack mrkdwn into an AST. Never throws: malformed markup is kept as text. */
 export function parse(input: string, options: ParseOptions = {}): Root {
-  return { type: "root", children: parseBlocks(input, options) };
+  const children =
+    options.formatting === false ? parseInline(input, options) : parseBlocks(input, options);
+  return { type: "root", children };
 }
 
 export function decodeEntities(text: string): string {
@@ -111,6 +118,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   const nodes: InlineNode[] = [];
   let buffer = "";
   let i = 0;
+  const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
   const closers = closerFinder(text);
 
@@ -123,7 +131,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
     const ch = text[i] as string;
     const prev = text[i - 1];
 
-    if (ch === "`") {
+    if (formatting && ch === "`") {
       const end = nextIndex("`", i + 1);
       if (end > i + 1) {
         flush();
@@ -146,7 +154,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
       }
     }
 
-    if (ch === "*" || ch === "_" || ch === "~") {
+    if (formatting && (ch === "*" || ch === "_" || ch === "~")) {
       if (isBoundary(prev)) {
         const end = closers(i, ch);
         if (end !== -1) {

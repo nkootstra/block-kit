@@ -21,16 +21,17 @@ export function Mrkdwn(props: MrkdwnProps) {
   return <MrkdwnSpan {...props} />;
 }
 
-/** {@link Mrkdwn} with a `dir` for its span, which only `Text` sets. */
+/** {@link Mrkdwn} with a `dir` for its span, and `formatting` off for a confirm dialog (ParseOptions). */
 export function MrkdwnSpan({
   text,
   verbatim = false,
   emojiSize = 22,
   dir,
-}: MrkdwnProps & { dir?: "auto" }) {
+  formatting,
+}: MrkdwnProps & { dir?: "auto"; formatting?: boolean }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   if (typeof text !== "string") return null;
-  const root = parse(text, { verbatim });
+  const root = parse(text, { verbatim, formatting });
   return (
     <span className="sbk-mrkdwn" dir={dir}>
       {renderNodes(root.children, resolvers, timeZone, emojiSize)}
