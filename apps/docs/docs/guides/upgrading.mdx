@@ -24,6 +24,14 @@ The [testing helpers](/guides/testing) follow: `select()` throws for a value the
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
 
+### Open option lists have a name
+
+The open list of a select, time picker or datetime picker is now named for screen readers, as in
+Slack: by its field's placeholder, or "Options" for a single select or time picker in an `input`
+block. You don't need to change your app. A test that finds a field by that name alone, such as
+`getByLabelText("Pick one")`, now finds the field and its list while the list is open; ask for the
+role too, with `getByRole("combobox", { name: "Pick one" })`.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It

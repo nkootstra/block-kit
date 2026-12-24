@@ -200,9 +200,11 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   // timepicker's is, with the field's own "Time" after it.
   const labelId = useInputLabelId();
   const timeId = useId();
-  const named = combo.inputProps(timeDisplay, "Time", labelId ? "Time" : "Date and time Time");
-  const input = labelId
-    ? { ...named, id: timeId, "aria-labelledby": `${labelId} ${timeId}` }
+  const timeName = labelId ? "Time" : "Date and time Time";
+  const timeLabelledBy = labelId ? `${labelId} ${timeId}` : undefined;
+  const named = combo.inputProps(timeDisplay, "Time", timeName);
+  const input = timeLabelledBy
+    ? { ...named, id: timeId, "aria-labelledby": timeLabelledBy }
     : named;
   // As in the timepicker, the chosen time is drawn in a layer over the field (Slack's
   // `c-select_input__content`) until the list opens for typing.
@@ -260,8 +262,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
         >
           <div
             className="sbk-timepicker__menu sbk-timepicker__menu--wide"
-            role="listbox"
-            id={combo.listId}
+            {...combo.listProps({ label: timeName, labelledBy: timeLabelledBy })}
             ref={listRef}
           >
             {rows.map((row, i) => (
