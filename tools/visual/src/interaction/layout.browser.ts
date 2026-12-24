@@ -553,6 +553,35 @@ inEachEngine((_engine, harness) => {
       expect(past).toEqual({ words: 19, past: [] });
     });
 
+    // extra/fidelity/static-select/long-content@open: Slack's option label is `overflow: hidden` and
+    // `nowrap`.
+    it("keeps an option and its description on one line each, however long", async () => {
+      const word = "Donaudampfschifffahrtsgesellschaft".repeat(2);
+      const sentence = "A sentence that is a good deal wider than the list it is an option in";
+      const options = ["Short", word, sentence].flatMap((label, i) => [
+        { text: plain(label), value: `${i}` },
+        { text: plain(label), description: plain(label), value: `${i}-described` },
+      ]);
+      const element = { type: "static_select", placeholder: plain("Choose"), options };
+      const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+      await page.click(".sbk-select");
+      const rows = await page.$$eval(".sbk-select__option", (all) =>
+        all.map((row) => ({
+          height: row.getBoundingClientRect().height,
+          past: [...row.querySelectorAll(".sbk-plain-text")].some((text) => {
+            const box = text.parentElement!;
+            const cut = getComputedStyle(box).overflowX === "hidden";
+            const end = (cut ? box : text).getBoundingClientRect().right;
+            return end > row.getBoundingClientRect().right - 24;
+          }),
+        })),
+      );
+      const [short, described] = rows;
+      expect(short!.height).toBe(28);
+      expect(rows).toEqual([short, described, short, described, short, described]);
+      expect(rows.some((row) => row.past)).toBe(false);
+    });
+
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
     // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
     // The last category ("Fri") starts out of view and scrolls into it; the plot inside is laid

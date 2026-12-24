@@ -657,6 +657,14 @@
   min-width: 0;
 }
 
+/* One line, cut off at the row's padding (extra/fidelity/static-select/long-content@open). */
+.sbk-select__option-text,
+.sbk-select__option-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A person or channel from `resolvers.directory`: Slack's `c-member` and `c-small_channel_entity`
    rows, 20px tall inside the 28px option row. */
 .sbk-select__member {

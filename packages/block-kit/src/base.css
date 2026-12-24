@@ -274,7 +274,7 @@
 }
 
 /* As in a mrkdwn text, a word that is wider than its line breaks (extra/section/unbroken-text).
-   Buttons, menus and select values keep to one line with their own `white-space: nowrap`. */
+   Buttons, options in a list and select values keep to one line with their own `white-space: nowrap`. */
 .sbk-plain-text {
   overflow-wrap: anywhere;
 }
