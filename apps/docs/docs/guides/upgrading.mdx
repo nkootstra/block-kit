@@ -155,6 +155,12 @@ A quote in a `markdown` block used to show only its paragraphs. As in Slack, it 
 lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<blockquote>` of its own,
 4px from the next, which can change a snapshot of the markup.
 
+### A quote before a bordered list shares its bar
+
+In a `rich_text` block, a `rich_text_quote` right before a list with `border: 1` is now part of the
+quote around that list, as one after it already was. The two were 4px apart, so such a block is a
+little less tall, and there is one `<blockquote>` where there were two.
+
 ### Keys in a multi-select's dialog
 
 In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
