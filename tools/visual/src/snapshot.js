@@ -35,10 +35,15 @@ async (win = window, options = {}) => {
   frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
   doc.body.appendChild(frame);
   const fdoc = frame.contentDocument;
+  // What every replay of a reference adds to the browser's own rules: loadReference.ts reads it from
+  // this line, so a capture is checked against the page it will replay in. A <b> is `bolder`, 900 in
+  // a 700 title. Slack's is always 700, and a snapshot has only ever left a weight out at 700, so a
+  // reference without one means 700. A weight that is written down is inline, and wins.
+  const REPLAY_RULES = "b,strong{font-weight:700}";
   // A fresh iframe is in quirks mode, where inputs default to border-box; the snapshot renders in
   // standards mode, so read defaults there or Slack's border-box inputs lose it.
   fdoc.open();
-  fdoc.write("<!doctype html><body></body>");
+  fdoc.write(`<!doctype html><style>${REPLAY_RULES}</style><body></body>`);
   fdoc.close();
   // A tag's defaults, as its replay will resolve them. Many are em-based (an <hr>'s 0.5em margin,
   // an <h2>'s 1.5em font size): measured at the iframe's 16px they'd match Slack's 8px margin and
@@ -48,10 +53,14 @@ async (win = window, options = {}) => {
   // An <input>'s defaults depend on its type: a checkbox or radio gets a 3px 3px 3px 4px margin
   // where a text field has none. Probed as a plain <input>, Slack's zero margin on a checkbox
   // matched the text field's default and was left out, and the replay put the box 3px lower.
+  // Some defaults follow the text's direction: a list is indented by 40px on the left, or on the
+  // right when it's right to left. Probed left to right, the zero Slack gives the right of a Hebrew
+  // list matched the default and was left out, and the replay moved the list 40px. So a probe takes
+  // the element's direction too, except for `direction` itself, whose default is always `ltr`.
   const defaults = new Map();
-  const defaultsFor = (el, fontSize, parentFontSize) => {
+  const defaultsFor = (el, fontSize, parentFontSize, direction) => {
     const type = el.localName === "input" ? (el.getAttribute?.("type") ?? "") : "";
-    const key = `${el.namespaceURI}|${el.localName}|${type}|${fontSize}|${parentFontSize}`;
+    const key = `${el.namespaceURI}|${el.localName}|${type}|${fontSize}|${parentFontSize}|${direction}`;
     if (!defaults.has(key)) {
       const probeIn = (ownFontSize) => {
         const wrapper = fdoc.createElement("div");
@@ -60,6 +69,7 @@ async (win = window, options = {}) => {
         const probe = fdoc.createElementNS(el.namespaceURI, el.localName);
         if (type) probe.setAttribute("type", type);
         if (ownFontSize && probe.style) probe.style.fontSize = ownFontSize;
+        if (probe.style) probe.style.direction = direction;
         (el.namespaceURI === "http://www.w3.org/2000/svg" && el.localName !== "svg"
           ? wrapper.appendChild(fdoc.createElementNS(el.namespaceURI, "svg"))
           : wrapper
@@ -70,6 +80,7 @@ async (win = window, options = {}) => {
       const map = {};
       for (let i = 0; i < cs.length; i++) map[cs[i]] = cs.getPropertyValue(cs[i]);
       map["font-size"] = probeIn(undefined).getPropertyValue("font-size");
+      map.direction = "ltr";
       defaults.set(key, map);
     }
     return defaults.get(key);
@@ -280,6 +291,42 @@ async (win = window, options = {}) => {
     return out;
   };
 
+  // Some of a tag's defaults depend on what is around it, which a probe on its own can't show:
+  // <code> in text of the browser's own size is 13px; a list in a list has no margin and another
+  // marker. A value equal to both the probe's default and the parent's was left out, and the replay
+  // drew the browser's instead. So the finished copy is built once more in the iframe, as it will
+  // replay (REPLAY_RULES), and each value that comes out different is written down. They aren't
+  // displayed and have no sources, so nothing loads.
+  const keepLostValues = (roots) => {
+    const holder = fdoc.createElement("div");
+    holder.style.display = "none";
+    fdoc.body.appendChild(holder);
+    const check = (el, into) => {
+      const copy = fdoc.createElementNS(el.namespaceURI, el.localName);
+      for (const { name, value } of el.attributes)
+        if (!/^(src|srcset|data|poster|href|xlink:href)$/.test(name))
+          copy.setAttribute(name, value);
+      if (el.localName === "a") copy.setAttribute("href", "#");
+      into.appendChild(copy);
+      const live = win.getComputedStyle(sourceOf.get(el));
+      const replayed = frame.contentWindow.getComputedStyle(copy);
+      for (let i = 0; copy.style && i < live.length; i++) {
+        const prop = live[i];
+        if (SKIP.test(prop) || !(INHERITED.test(prop) || prop.startsWith("margin-"))) continue;
+        const value = live.getPropertyValue(prop);
+        const other = replayed.getPropertyValue(prop);
+        // An automatic margin has no length until it is laid out.
+        if (value === other || other === "auto" || copy.style.getPropertyValue(prop)) continue;
+        const style = `${copy.getAttribute("style")};${prop}:${value}`;
+        copy.setAttribute("style", style);
+        el.setAttribute("style", style);
+      }
+      for (const child of el.children) check(child, copy);
+    };
+    for (const el of roots) check(el, holder);
+  };
+
+  const sourceOf = new Map();
   const pseudoRules = [];
   let refs = 0;
   const targetOf = new Map((options.targets ?? []).map(({ address, el }) => [el, address]));
@@ -345,7 +392,8 @@ async (win = window, options = {}) => {
     // can select it again (Slack selects a time picker's time when its list opens).
     if (src === doc.activeElement && src.selectionStart !== src.selectionEnd)
       el.setAttribute("data-sbk-selection", `${src.selectionStart} ${src.selectionEnd}`);
-    const base = defaultsFor(src, cs.fontSize, parent?.fontSize);
+    sourceOf.set(el, src);
+    const base = defaultsFor(src, cs.fontSize, parent?.fontSize, cs.direction);
     const overrides = sizeOverrides(src, cs, parent);
     // Chrome reports a line-clamped `display: -webkit-box` as `flow-root`, which doesn't clamp when
     // written back; keep the box the clamp needs.
@@ -392,6 +440,7 @@ async (win = window, options = {}) => {
           { namespaceURI: "http://www.w3.org/1999/xhtml", localName: "span" },
           ps.fontSize,
           cs.fontSize,
+          ps.direction,
         );
         pseudoRules.push(
           cssAscii(
@@ -588,6 +637,7 @@ async (win = window, options = {}) => {
       el,
     });
   }
+  keepLostValues([frozen, ...layers.map(({ el }) => el)]);
   frame.remove();
 
   // Pin the message timestamp so references don't change between captures. Only the timestamp:

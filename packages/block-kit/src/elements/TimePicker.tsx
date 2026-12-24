@@ -125,14 +125,16 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     count: rows.length,
     // Slack opens its time list with nothing highlighted, even with a time chosen.
     initialIndex: -1,
+    wheelClears: true,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
       else if (row) pick(row);
     },
-    onSubmitQuery: (typed) => {
+    onSubmitQuery: (typed, edited) => {
       const t = parseTime(typed);
-      if (t) pick(t);
+      // The chosen time as the list opened with it wasn't typed (`contexts/timepicker/actions@wheel`).
+      if (t && edited) pick(t);
     },
     listRef,
     highlightOnType: false,
@@ -181,7 +183,9 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
         <ChevronDownIcon className="sbk-timepicker__chevron" />
         {overlay && (
           <span className="sbk-timepicker__content" aria-hidden="true">
-            <span className="sbk-timepicker__content-text">{display}</span>
+            <span className="sbk-timepicker__content-text" dir="ltr">
+              {display}
+            </span>
           </span>
         )}
       </label>
@@ -213,7 +217,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
                 }}
                 {...combo.optionProps(i)}
               >
-                {row === CLEAR ? "Clear selection" : formatTime(row)}
+                {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
           </div>

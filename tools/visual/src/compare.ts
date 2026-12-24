@@ -76,7 +76,7 @@
  * reports the ones that disappeared; --update-baseline=lower only drops resolved findings (and adds
  * new fixtures), --update-baseline rewrites them. --text-baseline compares against another file.
  */
-import { referenceClock } from "./clock";
+import { readsClock, referenceClock } from "./clock";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -189,6 +189,7 @@ interface Meta {
   scrollers?: Scroller[];
   /** When the reference was captured (snapshot.js). */
   capturedAt?: string;
+  payload?: unknown;
   /** Each control address's `data-ref` in the snapshot (snapshot.js). */
   targets?: Record<string, string>;
   /** The real input the capture held on a control (capture.js). */
@@ -552,14 +553,14 @@ async function compareOne(
   // Slack's calendar marks the day the reference was captured as today, and ours marks the day the
   // comparison runs, so a calendar reference drifted a day each day. Ours gets a page whose clock
   // reads the capture day. A datetimepicker fills in the time of day when a date is picked, and a
-  // rich text `date` can read "9 months ago" or "Yesterday", so their pages read the capture time
+  // date can read "9 months ago" or leave out its year, so their pages read the capture time
   // (for a picked datetimepicker, the minute its time field shows: referenceClock).
   const today = html.match(
     /c-date_picker_calendar__date--is_today[^>]*?data-value="(\d{4}-\d{2}-\d{2})"/,
   )?.[1];
   const clock = today
     ? new Date(`${today}T12:00:00`)
-    : meta.capturedAt && /"type":"(datetimepicker|date)"/.test(html)
+    : meta.capturedAt && readsClock(meta.payload)
       ? referenceClock(html, new Date(meta.capturedAt))
       : undefined;
   // A dialog is drawn in a window the size of the Builder's (layout.ts windowFor).
@@ -626,7 +627,7 @@ async function compareOne(
   // A popover's crop needs both sides' boxes, so the reference is kept open on its own page.
   const refPage = popovers ? await context.newPage() : page;
   if (popovers) {
-    await refPage.setContent(html, { waitUntil: "load" });
+    await loadReference(refPage, html);
     // Slack draws popovers in a layer above the preview; frozen beside it with no z-index, one
     // would paint under a hovered block (`p-bkb_preview__rendered-block`, z-index 1).
     await refPage.addStyleTag({
@@ -682,7 +683,7 @@ async function compareOne(
     const openHtml = await readReference(REFERENCES, openSibling);
     if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
       const listPage = await context.newPage();
-      await listPage.setContent(openHtml);
+      await loadReference(listPage, openHtml);
       listed = directoryOrder(await listPage.evaluate(listedRows, undefined));
       await listPage.close();
     } else {

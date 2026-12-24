@@ -57,7 +57,8 @@ import { Text } from "@nkootstra/block-kit";
 ```
 
 A `plain_text` object has no formatting beyond emoji: no bold, links or mentions, since
-that's what Slack itself restricts it to.
+that's what Slack itself restricts it to. A word that is wider than its line breaks,
+in both kinds of text, except in buttons, open option lists and select values, which stay on one line.
 
 ## Supported syntax
 
@@ -137,10 +138,17 @@ isn't a number:
 
 `{token}` placeholders inside the format string: `{date}`, `{date_short}`, `{date_long}`,
 `{date_long_full}`, `{date_num}`, `{date_slash}`, `{date_pretty}`, `{date_short_pretty}`,
-`{date_long_pretty}` (the `_pretty` variants show "Today"/"Yesterday"/"Tomorrow" when applicable),
-`{time}`, `{time_secs}`, and `{ago}` (a relative time like "in 3 hours"; past a month, it rounds to
-the nearest month as Slack does, so 11 months and 17 days ago reads "12 months ago").
-Unknown tokens are left as-is.
+`{date_long_pretty}`, `{day_divider_pretty}` (the `_pretty` variants show
+"Today"/"Yesterday"/"Tomorrow" when applicable), `{time}`, `{time_secs}`, and `{ago}` (a relative
+time like "in 3 hours"; past a month, it rounds to the nearest month as Slack does, so 11 months and
+17 days ago reads "12 months ago"). Unknown tokens are left as-is.
+
+As in Slack, a date less than 182 days away, before or after now, has no year: `{date_short}` is
+"Nov 30" when that was last month, and "Nov 30, 2026" half a year later. `{date_num}`,
+`{date_slash}` and `{date_long_full}` ("November 30th, 2026") always have it. `{day_divider_pretty}`
+goes by the calendar year instead: "Monday, November 30th" for a date in the current year and
+"January 20th, 2027" for any other. On a page that stays open for days, a date changes only when its
+component is drawn again.
 
 `formatSlackDate` does the same formatting outside of parsed mrkdwn, useful when you have a raw
 timestamp and format string from elsewhere:
@@ -150,6 +158,10 @@ import { formatSlackDate } from "@nkootstra/block-kit/mrkdwn";
 
 formatSlackDate(1392734382, "{date_short} at {time}");
 // → "Feb 18, 2014 at 6:39 AM"
+
+// Read a few days later: no year.
+formatSlackDate(1392734382, "{date_short}", { now: Date.parse("2014-02-25") });
+// → "Feb 18"
 
 formatSlackDate(1392734382, "{date_long_pretty}", {
   timeZone: "America/New_York",
@@ -164,7 +176,7 @@ formatSlackDate(1392734382, "{date_long_pretty}", {
     now: {
       type: "number",
       description:
-        "Reference time (ms) for {ago} and the _pretty variants. Defaults to Date.now().",
+        "The time (ms) the date is read at, for {ago}, the _pretty variants and whether to show the year. Defaults to Date.now().",
     },
   }}
 />
