@@ -179,14 +179,15 @@ export function Card({ block, blockId }: BlockProps) {
               <CardIcon icon={icon} slackIcon={slackIcon} />
               {(title || subtitle) && (
                 <div className="sbk-card__titles">
+                  {/* Emoji here are as large as the text (extra/fidelity/text-object/emoji-in-blocks). */}
                   {title && (
                     <div className="sbk-card__title">
-                      <Text text={title} />
+                      <Text text={title} emojiSize={15} />
                     </div>
                   )}
                   {subtitle && (
                     <div className="sbk-card__subtitle">
-                      <Text text={subtitle} />
+                      <Text text={subtitle} emojiSize={13} />
                     </div>
                   )}
                 </div>

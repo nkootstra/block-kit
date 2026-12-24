@@ -17,6 +17,11 @@
   word-break: break-word;
 }
 
+/* Slack centers an emoji on the title's 16.25px line, which keeps its height. */
+.sbk-image__title-text .sbk-emoji {
+  margin-block: -2.875px;
+}
+
 .sbk-image__trigger {
   font-size: 13px;
   line-height: 19.5px;

@@ -1,0 +1,82 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "cov_at",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_at_1",
+          "text": {
+            "type": "plain_text",
+            "text": "🗑️ Delete"
+          },
+          "value": "cov_at_1",
+          "style": "danger",
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "⚠️ Delete it?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This can't be undone ⚠️ later."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "🗑️ Delete"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "👍 Keep it"
+            }
+          }
+        },
+        {
+          "type": "static_select",
+          "action_id": "cov_at_2",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a stage 🌱"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "🌱 Planning"
+              },
+              "value": "planning"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "🚀 Released"
+              },
+              "value": "released"
+            }
+          ]
+        },
+        {
+          "type": "overflow",
+          "action_id": "cov_at_3",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "✏️ Edit"
+              },
+              "value": "edit"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "🔗 Share"
+              },
+              "value": "share"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
