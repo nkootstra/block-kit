@@ -286,6 +286,42 @@ async (win = window, options = {}) => {
     return out;
   };
 
+  // Some of a tag's defaults depend on what is around it, which a probe on its own can't show: a <b>
+  // is `bolder`, so 900 inside a 700 title; <code> in text of the browser's own size is 13px; a list
+  // in a list has no margin and another marker. A value equal to both the probe's default and the
+  // parent's was left out, and the replay drew the browser's instead (Slack's 700 "4.2" as 900). So
+  // the finished copy is built once more in the iframe, as it will replay, and each value that comes
+  // out different is written down. They aren't displayed and have no sources, so nothing loads.
+  const keepLostValues = (roots) => {
+    const holder = fdoc.createElement("div");
+    holder.style.display = "none";
+    fdoc.body.appendChild(holder);
+    const check = (el, into) => {
+      const copy = fdoc.createElementNS(el.namespaceURI, el.localName);
+      for (const { name, value } of el.attributes)
+        if (!/^(src|srcset|data|poster|href|xlink:href)$/.test(name))
+          copy.setAttribute(name, value);
+      if (el.localName === "a") copy.setAttribute("href", "#");
+      into.appendChild(copy);
+      const live = win.getComputedStyle(sourceOf.get(el));
+      const replayed = frame.contentWindow.getComputedStyle(copy);
+      for (let i = 0; copy.style && i < live.length; i++) {
+        const prop = live[i];
+        if (SKIP.test(prop) || !(INHERITED.test(prop) || prop.startsWith("margin-"))) continue;
+        const value = live.getPropertyValue(prop);
+        const other = replayed.getPropertyValue(prop);
+        // An automatic margin has no length until it is laid out.
+        if (value === other || other === "auto" || copy.style.getPropertyValue(prop)) continue;
+        const style = `${copy.getAttribute("style")};${prop}:${value}`;
+        copy.setAttribute("style", style);
+        el.setAttribute("style", style);
+      }
+      for (const child of el.children) check(child, copy);
+    };
+    for (const el of roots) check(el, holder);
+  };
+
+  const sourceOf = new Map();
   const pseudoRules = [];
   let refs = 0;
   const targetOf = new Map((options.targets ?? []).map(({ address, el }) => [el, address]));
@@ -351,6 +387,7 @@ async (win = window, options = {}) => {
     // can select it again (Slack selects a time picker's time when its list opens).
     if (src === doc.activeElement && src.selectionStart !== src.selectionEnd)
       el.setAttribute("data-sbk-selection", `${src.selectionStart} ${src.selectionEnd}`);
+    sourceOf.set(el, src);
     const base = defaultsFor(src, cs.fontSize, parent?.fontSize, cs.direction);
     const overrides = sizeOverrides(src, cs, parent);
     // Chrome reports a line-clamped `display: -webkit-box` as `flow-root`, which doesn't clamp when
@@ -595,6 +632,7 @@ async (win = window, options = {}) => {
       el,
     });
   }
+  keepLostValues([frozen, ...layers.map(({ el }) => el)]);
   frame.remove();
 
   // Pin the message timestamp so references don't change between captures. Only the timestamp:
