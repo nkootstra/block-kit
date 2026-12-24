@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": "option-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "pick-asks"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
