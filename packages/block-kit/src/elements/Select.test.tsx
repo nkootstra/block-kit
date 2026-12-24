@@ -1111,10 +1111,29 @@ describe("<Select> list states", () => {
     ).toBeNull();
   });
 
-  // Block Kit Builder on 13 and 14 December 2026: a click opens the list with no row highlighted
-  // and no Enter key, so Enter picks nothing (`catalog/input/multi-static-select@open`,
-  // `extra/modal/required-multi-selects@fill-one-submit`). On 2 December it greyed the first row.
-  it("opens a clicked multi-select with no row highlighted, as Slack does", () => {
+  it("highlights no row on Tab after a touch on the multi-select that became a scroll", () => {
+    render(
+      <BlockKitProvider surface="modal">
+        <InputBlockContext.Provider value={true}>
+          <Select
+            element={{ ...static3, type: "multi_static_select" } as unknown as SelectElement}
+            blockId="b1"
+          />
+        </InputBlockContext.Provider>
+      </BlockKitProvider>,
+    );
+    const input = screen.getByRole("combobox");
+    fireEvent.pointerDown(input, { pointerType: "touch" });
+    fireEvent.pointerCancel(input, { pointerType: "touch" });
+    fireEvent.focus(input);
+    expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
+    expect(document.querySelector("[data-active]")).toBeNull();
+  });
+
+  // contexts/multi_static_select/modal-input@add-remove and @open: a click opens the list on a gray
+  // first row with an Enter key. Enter picks it and closes the list; the next arrow key opens it
+  // again, and Enter on an option already picked changes nothing.
+  it("picks a clicked multi-select's first row with Enter, and never takes a pick away with it", async () => {
     render(
       <BlockKitProvider>
         <Select
@@ -1130,19 +1149,28 @@ describe("<Select> list states", () => {
       </BlockKitProvider>,
     );
     const control = screen.getByRole("combobox");
-    // A pointer click (`detail` 1), not the button's Enter or Space.
+    const picked = () =>
+      screen
+        .queryAllByRole("option")
+        .map((o) => `${o.textContent} ${o.getAttribute("aria-selected")}`);
     fireEvent.click(control, { detail: 1 });
-    expect(document.querySelector("[data-active]")).toBeNull();
-    expect(screen.queryByText("Enter")).toBeNull();
-    fireEvent.keyDown(control, { key: "Enter" });
-    expect(screen.getAllByRole("option").map((o) => o.getAttribute("aria-selected"))).toEqual([
-      "false",
-      "false",
-    ]);
-    // The first arrow key highlights the first row in the keyboard (blue) highlight.
-    fireEvent.keyDown(control, { key: "ArrowDown" });
-    const alpha = screen.getByText("Alpha").closest("[data-active]");
-    expect([Boolean(alpha), alpha?.hasAttribute("data-typed")]).toEqual([true, false]);
+    const alpha = screen.getByRole("option", { name: /Alpha/ });
+    expect(alpha.hasAttribute("data-typed")).toBe(true);
+    expect(picked()).toEqual(["AlphaEnter false", "Bravo false"]);
+
+    await keyDownAsync(control, "Enter");
+    expect(picked()).toEqual([]);
+    expect(screen.getByRole("button", { name: /Remove Alpha/ })).toBeTruthy();
+
+    await keyDownAsync(control, "ArrowDown");
+    expect(picked()).toEqual(["Alpha true", "Bravo false"]);
+    await keyDownAsync(control, "Enter");
+    expect(picked()).toEqual(["Alpha true", "Bravo false"]);
+
+    await keyDownAsync(control, "ArrowDown");
+    await keyDownAsync(control, "Enter");
+    expect(picked()).toEqual([]);
+    expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(2);
   });
 
   // Block Kit Builder: the typed (grey) row is Slack's `--pseudo-active`, not its active option.

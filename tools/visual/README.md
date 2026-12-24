@@ -160,8 +160,21 @@ read from the reference alone. Without hinting, a box is let go of its frozen wi
 its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
 it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
 ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
-popover's or dialog's own width and place, except the tooltips and cards below, heights, how far a list was scrolled, and the text in a
-chart's drawing.
+popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
+a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
+short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
+where macOS's label put Slack's.
+
+What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
+columns follow their text. Every container recorded at its end, a code block or a chart as well as a
+table, is scrolled to its end again, wherever that is now (`restoreScroll` in `src/scrollers.ts`);
+any other offset is replayed as recorded.
+
+A long text can take a line more or fewer than without hinting. The boxes around such a text get
+their height back from what they hold, so a field under a label that takes an eighth line moves down
+as ours does (`src/hintedHeights.ts`). The same proof applies: only a box whose frozen height can go
+without anything moving when there is no hinting. Everywhere else, and in popovers and dialogs,
+heights stay as recorded.
 
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
 the rule that placed it without hinting: its middle over its control's, or its right edge on its

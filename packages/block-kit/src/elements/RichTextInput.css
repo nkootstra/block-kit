@@ -158,6 +158,9 @@
   padding: 8px 12px;
   font: 15px / 22.5px var(--sbk-font);
   color: var(--sbk-text-body);
+  /* Its text has a direction of its own, but stays at the page's side, as Slack's does (left). */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
   /* Slack's editor (`ql-editor`) draws no ligatures, such as the "ti" in "initial". */
   font-variant-ligatures: none;
   overflow-wrap: break-word;
