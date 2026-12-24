@@ -578,7 +578,7 @@ inEachEngine((_engine, harness) => {
       );
       const [short, described] = rows;
       expect(short!.height).toBe(28);
-      expect(rows).toEqual([short, described, short, described, short, described]);
+      expect(rows).toEqual([short!, described!, short!, described!, short!, described!]);
       expect(rows.some((row) => row.past)).toBe(false);
     });
 
