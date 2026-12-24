@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "type": "r"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

@@ -38,6 +38,11 @@ describe("a disabled element", () => {
     ["button", { type: "button", text: text("Deploy") }, "button"],
     ["overflow menu", { type: "overflow", options }, "button"],
     ["static select", { type: "static_select", placeholder: text("Stage"), options }, "combobox"],
+    [
+      "static select without search",
+      { type: "static_select", show_search_input: false, options },
+      "combobox",
+    ],
     ["external select", { type: "external_select" }, "combobox"],
     ["multi-select", { type: "multi_static_select", options }, "combobox"],
     ["time picker", { type: "timepicker" }, "combobox"],

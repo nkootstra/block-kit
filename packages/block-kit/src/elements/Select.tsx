@@ -27,6 +27,7 @@ import {
   useRequiredProps,
 } from "./inputBlockContext";
 import { useDisabled } from "./disabled";
+import { useButtonSelectKeys } from "./useButtonSelectKeys";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -52,6 +53,7 @@ export interface SelectElement extends Json {
   options?: PlainTextOption[];
   option_groups?: OptionGroup[];
   min_query_length?: number;
+  show_search_input?: boolean;
   max_selected_items?: number;
   filter?: {
     include?: string[];
@@ -430,7 +432,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // Slack's single users, conversations and channels selects are typed into the same way. Block
   // Kit Builder drew the single static select as a button (`c-select_button`) from 9 to 15 October
   // 2026, and as this typed-into field before and since.
-  const typeable = !multi;
+  // With `show_search_input: false` a static one is such a button after all
+  // (`extra/fidelity/static-select/no-search`).
+  const buttonSelect = !multi && source === "static" && element.show_search_input === false;
+  const typeable = !multi && !buttonSelect;
   // As a section accessory, Slack's multi-selects are a small button (the placeholder, then
   // "N selected") that opens a selection dialog and sends once, on Confirm. Measured for static,
   // users and conversations selects; channels follow conversations, and the external one keeps its
@@ -473,6 +478,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   /** Whether the focus a multi-select's field is about to get comes from a press on it. */
   const pressed = useRef(false);
+  /** The row a letter opens the list of a select without search on. */
+  const openedAt = useRef<number>(undefined);
   const combo = useCombobox({
     open,
     onOpenChange: setOpen,
@@ -481,7 +488,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     count: flatOptions.length,
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
     // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
-    initialIndex: typeable ? 0 : Math.max(0, flatOptions.findIndex(isSelected)),
+    initialIndex: typeable
+      ? 0
+      : (openedAt.current ?? Math.max(0, flatOptions.findIndex(isSelected))),
     // Opened with a click, Slack's multi-select grays a row and shows its Enter key, as when the
     // keyboard opens it (`catalog/input/multi-static-select@open`).
     clickedTyped: multi,
@@ -523,8 +532,23 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // item past that limit there, without sending an action (24 December 2026).
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
-    typedHighlight: true,
+    // The button's list opens on the blue highlight, however it's opened.
+    typedHighlight: !buttonSelect,
     chosenAsPlaceholder: !typeable,
+  });
+  const buttonKeys = useButtonSelectKeys({
+    open,
+    labels: flatOptions.map((option) => option.text.text),
+    combo,
+    asks: Boolean(element.confirm),
+    openAt: (index) => {
+      openedAt.current = index;
+      setOpen(true);
+    },
+    onPick: (index) => {
+      const option = flatOptions[index];
+      if (option) selectItem(optionToItem(option));
+    },
   });
   useFocusOnLoad<HTMLElement>(
     element as { focus_on_load?: boolean },
@@ -548,7 +572,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       : undefined;
   // In an input block, Slack's multi-select and typed-into single select lists are 22px wider than
   // the field and start 12px left.
-  const wideList = (multi || typeable) && inInputBlock;
+  const wideList = (multi || typeable || buttonSelect) && inInputBlock;
 
   const menu = open && (
     <Popover
@@ -558,20 +582,20 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       // (`extra/payloads/selects@outside-click`). Its calendar lets the press through
       // (`contexts/datetimepicker/actions@keyboard`); for other controls it isn't recorded.
       absorbs=".sbk-select__control"
-      offsetX={typeable || wideList ? -12 : 0}
+      offsetX={!multi || wideList ? -12 : 0}
       gap={MENU_GAP}
     >
       <div
-        className={`sbk-select__menu${typeable ? " sbk-select__menu--typeable" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
+        className={`sbk-select__menu${multi ? "" : " sbk-select__menu--typeable"}${buttonSelect ? " sbk-select__menu--button" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
         {...combo.listProps({
-          label: typeable && labelId ? "Options" : spokenPlaceholder,
+          label: !multi && labelId ? "Options" : spokenPlaceholder,
           multi,
         })}
         ref={listRef}
         // A press on a row leaves focus in the field that's typed into, so it doesn't reopen.
         onMouseDown={fieldTyped ? (e) => e.preventDefault() : undefined}
       >
-        {!typeable &&
+        {multi &&
           !fieldTyped &&
           ((showSearchOnly && entries.length === 0) ||
             (entries.length > 0 ? entries.length : allOptions(element).length) > 8) && (
@@ -607,7 +631,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                         : undefined
                     }
                     selected={isSelected(option)}
-                    check={(multi || typeable) && isSelected(option)}
+                    check={isSelected(option)}
                     typed={combo.typed && combo.active === i}
                     onSelect={() => clickItem(optionToItem(option))}
                     navProps={combo.optionProps(i)}
@@ -919,6 +943,51 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     );
   }
 
+  if (buttonSelect) {
+    const chosen = items[0]?.option;
+    return (
+      <div className={`sbk-select sbk-select--button${sizeClass}`} ref={rootRef}>
+        <button
+          ref={triggerRef}
+          id={fieldId}
+          type="button"
+          className="sbk-select__control"
+          onClick={(e) => {
+            // Safari doesn't focus a clicked button, and the arrow keys go to what has the focus.
+            e.currentTarget.focus();
+            openedAt.current = undefined;
+            combo.toggleFromTrigger(e);
+          }}
+          {...buttonKeys}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? combo.listId : undefined}
+          aria-activedescendant={
+            open && combo.active >= 0 ? combo.optionId(combo.active) : undefined
+          }
+          {...labelled({ "aria-label": spokenPlaceholder })}
+          {...required}
+          {...invalid}
+          {...disabled}
+        >
+          <span className="sbk-select__value">
+            {chosen ? (
+              <span className="sbk-select__chosen">
+                <OptionLabel option={chosen} />
+              </span>
+            ) : (
+              `--${placeholder}--`
+            )}
+          </span>
+          <ChevronDownIcon className="sbk-select__chevron" />
+        </button>
+        {menu}
+        {dialog}
+      </div>
+    );
+  }
+
   return (
     <div
       className={`sbk-select${multi ? " sbk-select--multi" : ""}${multi && items.length > 0 ? " sbk-select--chips" : ""}${sizeClass}`}
@@ -1103,7 +1172,7 @@ function DirectoryRow({ entry }: { entry: DirectoryEntry }) {
 
 /**
  * A chosen person or channel as Slack's `c-token` draws it: a person's 26px avatar flush with the
- * chip's left edge, 6px before the name in black (`c-token--member`), or a channel's 18px icon 2px
+ * chip's left edge, 6px before the name in bold (`c-token--member`), or a channel's 18px icon 2px
  * before its name (`c-token_channel`).
  */
 function ChipEntity({ entry }: { entry: DirectoryEntry }) {
@@ -1129,6 +1198,22 @@ function ChipEntity({ entry }: { entry: DirectoryEntry }) {
         </strong>
       </span>
     </span>
+  );
+}
+
+/** An option's text and description, as a list row and the button of a select without search show it. */
+function OptionLabel({ option }: { option: PlainTextOption }) {
+  return (
+    <>
+      <span className="sbk-select__option-text">
+        <TextKeepingEmoji text={option.text} />
+      </span>
+      {option.description && (
+        <span className="sbk-select__option-description">
+          <TextKeepingEmoji text={option.description} />
+        </span>
+      )}
+    </>
   );
 }
 
@@ -1171,14 +1256,7 @@ function SelectOption({
         ) : entry ? (
           <DirectoryRow entry={entry} />
         ) : (
-          <span className="sbk-select__option-text">
-            <TextKeepingEmoji text={option.text} />
-          </span>
-        )}
-        {option.description && (
-          <span className="sbk-select__option-description">
-            <TextKeepingEmoji text={option.description} />
-          </span>
+          <OptionLabel option={option} />
         )}
       </span>
       {typed && (

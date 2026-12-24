@@ -58,7 +58,12 @@
 
 .sbk-section__accessory .sbk-disabled .sbk-select--multi .sbk-select__placeholder,
 .sbk-disabled
-  :is(.sbk-select__content-text, .sbk-timepicker__content-text, .sbk-datetimepicker__content-text) {
+  :is(
+    .sbk-select__content-text,
+    .sbk-select--button .sbk-select__value,
+    .sbk-timepicker__content-text,
+    .sbk-datetimepicker__content-text
+  ) {
   color: var(--sbk-content-sec);
 }
 
