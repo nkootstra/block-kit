@@ -295,9 +295,9 @@ async (win = window, options = {}) => {
   // <code> in text of the browser's own size is 13px; a list in a list has no margin and another
   // marker. A value equal to both the probe's default and the parent's was left out, and the replay
   // drew the browser's instead. So the finished copy is built once more in the iframe, as it will
-  // replay (REPLAY_RULES), and each value that comes out different is written down. They aren't displayed and have no sources, so nothing loads.
-  // Beside what an element inherits, that is its margins, and where a cell sits in its row, which it
-  // takes from the table's body.
+  // replay (REPLAY_RULES), and each value that comes out different is written down. They aren't
+  // displayed and have no sources, so nothing loads. Beside what an element inherits, that is its
+  // margins, and where a cell sits in its row, which it takes from the table's body.
   const CHECKED = new RegExp(`${INHERITED.source}|^(margin-|vertical-align)`);
   const keepLostValues = (roots) => {
     const holder = fdoc.createElement("div");
