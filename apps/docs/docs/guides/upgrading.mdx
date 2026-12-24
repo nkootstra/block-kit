@@ -57,6 +57,13 @@ the second child of the first block is `block-0-1`, no longer `block-1`, which w
 ID too. IDs of top-level blocks stay as they are. If your code looks up a value by a generated ID,
 give the block a `block_id` of your own.
 
+### Values of blocks an update removed are no longer sent
+
+After `views.update`, `message.update` or a `response_action: "update"`, `state.values` holds only
+the elements the new view or message has, as in Slack. Values of blocks that were gone used to stay
+in every later payload. To carry an earlier step's answers through a modal, save them when that step
+is submitted, or put them in `private_metadata`. `onStateChange` is called when values are dropped.
+
 ## 0.10
 
 ### Actions show a spinner while your app answers
