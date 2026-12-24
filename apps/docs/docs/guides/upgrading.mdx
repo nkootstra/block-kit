@@ -12,6 +12,27 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Markdown blocks share Slack's 12,000 characters
+
+Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does
+the package's now. A block that takes the total past it, and every `markdown` block after that one,
+shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
+Markdown, shorten it or send it as more than one message.
+
+### Keys in a multi-select's dialog
+
+In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
+with the arrow keys, and never removes a pick. With nothing typed it picks nothing. Picking with
+Enter or Tab closes the list and clears what you typed; the dialog stays open. A test of yours that
+picks several options by pressing Enter again and again has to type or press ArrowDown before each
+one.
+
+### A carousel shows one card at a time
+
+A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
+a row that scrolls sideways. The other cards stay in the page but are hidden, so a test that looks
+for a button by its role finds only those on the card that shows. Press "Next slide" first.
+
 ### A users, conversations or channels select no longer sends what you search for
 
 With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
@@ -69,8 +90,8 @@ expect the leading `'`.
 Links, link buttons and overflow options now follow only `http`, `https`, `mailto`, `slack` and
 relative URLs ([#214](https://github.com/nkootstra/block-kit/pull/214)). Any other scheme
 (`javascript:`, `data:`, `vbscript:` and the rest) is dropped without an error: a link keeps its
-text and has no `href`, and a button still sends its action but opens nothing. Image URLs aren't
-checked. See [URL safety](/reference/block-kit-provider#url-safety).
+text and has no `href`, and a button still sends its action but opens nothing. Image URLs weren't
+checked in 0.6; they are now. See [URL safety](/reference/block-kit-provider#url-safety).
 
 You don't need to change anything. On React 18, which the package supports, earlier releases let a
 crafted `javascript:` link in a message run script in the page, so upgrade if you render messages

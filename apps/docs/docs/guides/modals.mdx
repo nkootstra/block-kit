@@ -219,9 +219,9 @@ the root view, is pressed.
 >
 ```
 
-Like Slack, a pushed view only reports `view_closed` for its own dismissal when its `notify_on_close`
-field is `true`. A root view (or a standalone `<Modal>`) always reports it, since something needs to
-know to stop showing it.
+Like Slack, a view opened through `views`, the root view included, only reports `view_closed` when
+its `notify_on_close` field is `true`. A standalone `<Modal>` always reports it, since your page needs
+to know to stop showing it.
 
 ## The 3-view stack limit
 
@@ -258,7 +258,7 @@ track that. If you're building a custom surface and want the same "the app's las
 the `view` prop changes by content" behavior, use it directly:
 
 ```tsx
-import { useLiveView } from "@nkootstra/block-kit";
+import { Modal, type ModalView, useLiveView } from "@nkootstra/block-kit";
 
 function CustomSurface({ view: viewProp }: { view: ModalView }) {
   const { view, update } = useLiveView(viewProp);
