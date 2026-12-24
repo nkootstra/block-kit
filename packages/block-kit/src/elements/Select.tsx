@@ -98,7 +98,9 @@ function fieldName(source: Source, plural: boolean): string {
 }
 
 function itemToPayload(source: Source, item: Item): unknown {
-  return source === "static" || source === "external" ? item.option : item.id;
+  if (source !== "static" && source !== "external") return item.id;
+  // A value typed into an external select without `onOptions` is an option with itself for a text.
+  return item.option ?? { text: { type: "plain_text", text: item.id }, value: item.id };
 }
 
 function initialItems(element: SelectElement, source: Source, multi: boolean): Item[] {

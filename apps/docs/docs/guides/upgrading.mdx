@@ -24,6 +24,12 @@ The [testing helpers](/guides/testing) follow: `select()` throws for a value the
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
 
+### A value typed into an external select is sent
+
+Without `onOptions`, an `external_select` or `multi_external_select` takes what is typed on Enter, but
+its action and `state.values` had no `selected_option`. They now carry an option with the typed text
+as its `text` and `value`.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
