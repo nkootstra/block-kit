@@ -4,6 +4,7 @@ import { type ActionContext, type BlockAction, BlockKitProvider } from "../conte
 import { clickAsync } from "../elements/test-utils";
 import { Message } from "../Message";
 import type { ViewLike } from "../payloads";
+import { Modal, type ModalView } from "./Modal";
 
 afterEach(cleanup);
 
@@ -229,5 +230,33 @@ describe("views (modals opened by an interaction)", () => {
       await clickAsync(screen.getByRole("button", { name: "Save" }));
       expect(onSubmit.mock.lastCall?.[0].view.state.values.b.two.value).toBe("new");
     });
+  });
+
+  describe("errors an app answers with", () => {
+    const taken = { response_action: "errors" as const, errors: { name: "That name is taken" } };
+    const shown = () => screen.queryByText("That name is taken") !== null;
+    const type = (value: string) =>
+      fireEvent.change(screen.getByRole("textbox"), { target: { value } });
+    const save = () => clickAsync(screen.getByRole("button", { name: "Save" }));
+
+    it.each(["opened through views", "rendered as <Modal>"])(
+      "hide in a modal %s once the field changes, and show again on the same answer",
+      async (how) => {
+        const opened = how === "opened through views";
+        render(
+          <BlockKitProvider onAction={app} onSubmit={() => taken}>
+            {opened ? <Message blocks={openButton} /> : <Modal view={formView() as ModalView} />}
+          </BlockKitProvider>,
+        );
+        if (opened) await clickAsync(screen.getByRole("button", { name: "Open form" }));
+        type("Bob");
+        await save();
+        expect(shown()).toBe(true);
+        type("Bo");
+        expect(shown()).toBe(false);
+        await save();
+        expect(shown()).toBe(true);
+      },
+    );
   });
 });
