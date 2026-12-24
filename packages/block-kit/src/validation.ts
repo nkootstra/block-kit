@@ -1,6 +1,6 @@
 import { layoutBlocks } from "./blocks/layoutItems";
 import type { ElementState, StateValues } from "./context";
-import { asObject, asString, blockIdOf, objectsIn, own } from "./payloadValues";
+import { asObject, asString, blockIdOf, MAX_BLOCK_DEPTH, objectsIn, own } from "./payloadValues";
 import type { Json } from "./types";
 
 /**
@@ -92,6 +92,13 @@ function checkValue(element: Json, value: string): string | undefined {
   }
 }
 
+/** The blocks a container, callout or layout draws, in the order their generated IDs count. */
+function heldBlocks(block: Json): Json[] {
+  return block.type === "container" || block.type === "callout"
+    ? objectsIn<Json>(block.child_blocks)
+    : layoutBlocks(block);
+}
+
 /**
  * Validates a view's `input` blocks against `state.values` the way Slack's client does before a
  * submission. Returns errors keyed by block_id (the shape of `response_action: "errors"`); empty
@@ -111,9 +118,10 @@ export function validateView(
       configurable: true,
     });
   // Own keys only: a block_id or action_id such as `constructor` would find Object.prototype's.
-  const validate = (block: Json, index: number, parentId?: string) => {
+  const validate = (block: Json, index: number, depth: number, parentId?: string) => {
+    if (depth >= MAX_BLOCK_DEPTH) return;
     const blockId = blockIdOf(block, index, parentId);
-    layoutBlocks(block).forEach((child, i) => validate(child, i, blockId));
+    heldBlocks(block).forEach((child, i) => validate(child, i, depth + 1, blockId));
     const element = asObject<Json>(block.element);
     if (block.type !== "input" || !element) return;
     const row = asObject<Record<string, ElementState>>(own(state, blockId));
@@ -129,6 +137,6 @@ export function validateView(
       if (error) setError(blockId, error);
     }
   };
-  objectsIn<Json>(blocks).forEach((block, index) => validate(block, index));
+  objectsIn<Json>(blocks).forEach((block, index) => validate(block, index, 0));
   return errors;
 }

@@ -752,6 +752,69 @@ inEachEngine((_engine, harness) => {
       await page.waitForFunction(() => document.querySelector(".sbk-layout__item--align-end"));
       expect((await items(page)).map((item) => item.atEnd)).toEqual([true, true]);
     });
+
+    it("stays without alignment when a wrapped row's blocks get new IDs", async () => {
+      const row = (ids: string[]) => ({
+        blocks: [
+          {
+            type: "layout",
+            label: "Buttons",
+            rows: [
+              {
+                items: ids.map((block_id) => ({
+                  width: "wide",
+                  horizontal_alignment: "end",
+                  block: { ...button("Open"), block_id },
+                })),
+              },
+            ],
+          },
+        ],
+      });
+      const page = await harness.open(row(["a1", "b1"]), {
+        viewport: { width: 400, height: 700 },
+      });
+      expect((await items(page)).map((item) => item.atEnd)).toEqual([false, false]);
+      await page.evaluate((mount) => window.mountBlockKit(mount), row(["a2", "b2"]));
+      await page.waitForSelector('[data-block-id="a2"]');
+      await settle(page);
+      expect((await items(page)).map((item) => item.atEnd)).toEqual([false, false]);
+      // It still follows its width.
+      await page.setViewportSize({ width: 800, height: 700 });
+      await page.waitForFunction(() => document.querySelector(".sbk-layout__item--align-end"));
+    });
+
+    it("aligns each line of a text, not only the text as a whole", async () => {
+      const item = (horizontal_alignment: string) => ({
+        horizontal_alignment,
+        block: { type: "section", text: { type: "mrkdwn", text: "A long first line here\nshort" } },
+      });
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "layout",
+            label: "Text",
+            rows: ["start", "center", "end"].map((alignment) => ({ items: [item(alignment)] })),
+          },
+        ],
+      });
+      const sides = await page.locator(".sbk-layout__item").evaluateAll((cells) =>
+        cells.map((cell) => {
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          const lines: DOMRect[] = [];
+          while (walker.nextNode()) {
+            const range = document.createRange();
+            range.selectNodeContents(walker.currentNode);
+            lines.push(range.getBoundingClientRect());
+          }
+          const [long, short] = lines as [DOMRect, DOMRect];
+          const before = short.left - long.left;
+          const after = long.right - short.right;
+          return before < 1 ? "start" : after < 1 ? "end" : "center";
+        }),
+      );
+      expect(sides).toEqual(["start", "center", "end"]);
+    });
   });
 
   describe("a modal's actions blocks", () => {

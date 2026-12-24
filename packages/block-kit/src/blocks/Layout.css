@@ -53,16 +53,19 @@
   flex: 3 1 200px;
 }
 
+/* The text follows too, each line of it (extra/fidelity/layout/item-alignment). */
 .sbk-layout__item--align-start {
   align-items: flex-start;
 }
 
 .sbk-layout__item--align-center {
   align-items: center;
+  text-align: center;
 }
 
 .sbk-layout__item--align-end {
   align-items: flex-end;
+  text-align: end;
 }
 
 /* Slack's image holds on to its width: an item with one isn't narrower than the image unless it has

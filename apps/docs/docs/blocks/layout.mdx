@@ -118,10 +118,16 @@ Each item:
     horizontal_alignment: {
       type: '"start" | "center" | "end"',
       description:
-        "Where the block stands in its item. Without it, the block fills the item. `start` and `end` follow the text direction.",
+        "Where the block stands in its item, and each line of its text. Without it, the block fills the item. `start` and `end` follow the text direction.",
     },
   }}
 />
+
+An item holds one of these blocks: `actions`, `alert`, `card`, `carousel`, `container`, `context`,
+`data_table`, `data_visualization`, `divider`, `file`, `header`, `image`, `input`, `rich_text`,
+`section`, `table` or `video`. Slack refuses others, such as `markdown`; more than two levels of
+layouts and containers in each other; and two of `carousel`, `data_table` and `data_visualization` in
+one row. Those are drawn here anyway, so a preview that looks right can still be refused.
 
 An unknown `width`, `grid_lines` or `horizontal_alignment` counts as left out. An item without a block
 isn't drawn.

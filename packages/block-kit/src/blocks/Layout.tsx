@@ -58,6 +58,9 @@ export function Layout({ block }: BlockProps) {
 function LayoutRow({ items }: { items: LayoutItem[] }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [wraps, setWraps] = useState(false);
+  const keys = items.map(({ block, index }) => asString(block.block_id) ?? index);
+  // An update can bring new block_ids, and with them new elements to measure.
+  const cellsKey = JSON.stringify(keys);
 
   useClientLayoutEffect(() => {
     const row = rowRef.current;
@@ -70,16 +73,16 @@ function LayoutRow({ items }: { items: LayoutItem[] }) {
     const observer = new ResizeObserver(measure);
     for (const el of [row, ...cells]) observer.observe(el);
     return () => observer.disconnect();
-  }, [items.length]);
+  }, [cellsKey]);
 
   return (
     <div ref={rowRef} className="sbk-layout__row">
-      {items.map(({ item, block, index }) => {
+      {items.map(({ item, block, index }, i) => {
         const width = oneOf(WIDTHS, item.width, "standard");
         const alignment = wraps ? "fill" : oneOf(ALIGNMENTS, item.horizontal_alignment, "fill");
         return (
           <div
-            key={asString(block.block_id) ?? index}
+            key={keys[i]}
             className={`sbk-layout__item sbk-layout__item--${width} sbk-layout__item--align-${alignment}`}
           >
             <Block block={block} index={index} />

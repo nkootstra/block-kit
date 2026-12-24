@@ -19,6 +19,15 @@ button that opens a plain list, as in Slack. Before, the field was ignored and y
 select. Nothing changes for a select that leaves the field out. If your tests type in such a select,
 click it and pick an option instead.
 
+### Layout blocks are drawn
+
+A [`layout`](/blocks/layout) block now shows its blocks beside each other. Before, it showed only
+the word "layout". Its buttons and menus send actions, and in a modal its inputs are part of the
+submission, so a required one left empty stops Submit.
+
+A required input in a [`container`](/blocks/container) or a [`callout`](/blocks/callout) now stops
+Submit too when it's empty.
+
 ### Slack files in context blocks, cards and containers
 
 A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
