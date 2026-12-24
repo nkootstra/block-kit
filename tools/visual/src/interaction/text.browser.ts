@@ -145,9 +145,8 @@ inEachEngine((engine, harness) => {
 
   // extra/fidelity/rich-text-rich-text-list/{nested,borders}: Slack's dot and square are 6.75px across
   // and start 7.625px into the 28px before the text, 9.125px down an item that starts on a whole
-  // pixel and 9.625px down one that starts on half a pixel. No reference shows a second level's
-  // bullet: its ring is as wide, with an away person's 1.125px stroke
-  // (contexts/users_select/accessory@open).
+  // pixel and 9.625px down one that starts on half a pixel.
+  // A second level's ring is as wide, with a 1.125px stroke (many-items, mentions-and-styles).
   describe("bullets", () => {
     it("draws a dot, a ring and a square where Slack does, then starts over", async () => {
       const list = (indent: number) => ({
