@@ -1,5 +1,4 @@
 import type { MarkdownBlock } from "@slack/types";
-import { parsePlainTextEmoji } from "../parser";
 import type {
   Blockquote,
   Code,
@@ -19,7 +18,7 @@ import type {
 } from "mdast";
 import { Fragment, type ReactNode, useContext, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
-import { Emoji } from "../emoji";
+import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
 import type { BlockProps } from "../types";
@@ -220,7 +219,7 @@ function MarkdownTable({ table }: { table: Table }) {
               <tr>
                 {headerRow.children.map((cell, i) => (
                   <th key={i} style={{ textAlign: align[i] ?? undefined }}>
-                    {renderInline(cell.children)}
+                    {renderInline(cell.children, 0, false)}
                   </th>
                 ))}
               </tr>
@@ -231,7 +230,7 @@ function MarkdownTable({ table }: { table: Table }) {
               <tr key={i}>
                 {row.children.map((cell: TableCell, j) => (
                   <td key={j} style={{ textAlign: align[j] ?? undefined }}>
-                    {renderInline(cell.children)}
+                    {renderInline(cell.children, 0, false)}
                   </td>
                 ))}
               </tr>
@@ -244,21 +243,27 @@ function MarkdownTable({ table }: { table: Table }) {
   );
 }
 
-function renderInline(nodes: PhrasingContent[], depth = 0): ReactNode {
+/**
+ * `typed` draws emoji typed as characters. Slack does in a heading, paragraph, list and quote, and
+ * leaves them in a link's text and a table (extra/fidelity/markdown/typed-emoji).
+ */
+function renderInline(nodes: PhrasingContent[], depth = 0, typed = true): ReactNode {
   if (depth >= MAX_DEPTH) return nodes.map(plainText).join("");
-  return nodes.map((node, i) => <Fragment key={i}>{renderInlineNode(node, depth)}</Fragment>);
+  return nodes.map((node, i) => (
+    <Fragment key={i}>{renderInlineNode(node, depth, typed)}</Fragment>
+  ));
 }
 
-function renderInlineNode(node: PhrasingContent, depth: number): ReactNode {
+function renderInlineNode(node: PhrasingContent, depth: number, typed: boolean): ReactNode {
   switch (node.type) {
     case "text":
-      return renderTextWithEmoji((node as Text).value);
+      return drawEmoji((node as Text).value, EMOJI_SIZE, (value) => renderSoftBreaks(value, typed));
     case "strong":
-      return <b>{renderInline(node.children, depth + 1)}</b>;
+      return <b>{renderInline(node.children, depth + 1, typed)}</b>;
     case "emphasis":
-      return <i>{renderInline(node.children, depth + 1)}</i>;
+      return <i>{renderInline(node.children, depth + 1, typed)}</i>;
     case "delete":
-      return <s>{renderInline(node.children, depth + 1)}</s>;
+      return <s>{renderInline(node.children, depth + 1, typed)}</s>;
     case "inlineCode":
       // The code keeps every space, so a line break has to become one.
       return (
@@ -270,7 +275,7 @@ function renderInlineNode(node: PhrasingContent, depth: number): ReactNode {
       const link = node as Link;
       return (
         <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-          {renderInline(link.children, depth + 1)}
+          {renderInline(link.children, depth + 1, false)}
         </TextLink>
       );
     }
@@ -281,25 +286,14 @@ function renderInlineNode(node: PhrasingContent, depth: number): ReactNode {
   }
 }
 
-function renderTextWithEmoji(value: string): ReactNode {
-  const nodes = parsePlainTextEmoji(value);
-  return nodes.map((node, i) =>
-    node.type === "emoji" ? (
-      <Emoji key={i} name={node.name} skinTone={node.skinTone} size={22} />
-    ) : (
-      <Fragment key={i}>{renderSoftBreaks(node.value)}</Fragment>
-    ),
-  );
-}
-
 /** A GFM "lazy continuation" line within a paragraph/blockquote is a literal `\n` in the text
  * node's value; render each as a visual line break rather than letting it collapse to a space. */
-function renderSoftBreaks(value: string): ReactNode {
+function renderSoftBreaks(value: string, typed: boolean): ReactNode {
   const lines = value.split("\n");
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {line}
+      {typed ? drawTypedEmoji(line) : line}
     </Fragment>
   ));
 }

@@ -436,6 +436,15 @@ describe("renderBlocks", () => {
     expect(ui.getText({ blockId: "second" })).toContain("Two");
   });
 
+  it("finds and reads text with emoji typed in it, which render as images", async () => {
+    const card = { ...openCard("first", "✅ Ready :tada:"), actions: [] as unknown[] };
+    card.actions = [{ type: "button", action_id: "go", text: text("🎉 Celebrate") }];
+    const ui = renderBlocks([card as unknown as AnyBlock]);
+    expect(ui.getText({ blockId: "first" })).toContain("✅ Ready :tada:");
+    await ui.click("🎉 Celebrate");
+    expect(ui.lastAction).toMatchObject({ action_id: "go", text: { text: "🎉 Celebrate" } });
+  });
+
   it("reaches elements in nested blocks", async () => {
     const ui = renderBlocks([
       {

@@ -132,6 +132,26 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 `label`, those styles now reach it: its class is still `sbk-input__label`. The other elements keep a
 `<div>`.
 
+### Emoji typed as characters are images
+
+An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`, in
+`mrkdwn` and `plain_text` objects and `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
+keep one as text, type U+FE0E after it. In rich text and tables it stays a character, as in Slack.
+Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
+keep the character as it was typed. Selecting text in the page and copying it now gives the
+`:shortcode:`, as in Slack. Three things to check:
+
+- The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
+  Content Security Policy, allow it in `img-src`, or set
+  [`emoji.imageUrl`](/guides/emoji#standard-emoji) to your own host.
+- Emoji images, those of shortcodes too, now have the name Slack gives screen readers: "tada emoji"
+  instead of ":tada:". The alt text is still the shortcode, so `getByAltText(":tada:")` works as before,
+  but `getByRole("img", { name: ":tada:" })` becomes `{ name: "tada emoji" }`.
+- A test that looks for a typed character finds an image instead:
+  `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
+  [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
+  the character. It now returns shortcodes too, which it used to leave out.
+
 ### A number input is a number field
 
 A `number_input` now renders `<input type="number">`, as Slack does, instead of `type="text"`. If your
