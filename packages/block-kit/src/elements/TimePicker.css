@@ -136,6 +136,13 @@
   box-shadow: var(--sbk-select-list-shadow);
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the list ends. */
+@media (forced-colors: active) {
+  .sbk-timepicker__menu {
+    outline: 1px solid;
+  }
+}
+
 /* Same `c-select_options_list__option` rows as Select.css. */
 .sbk-timepicker__option {
   display: flex;

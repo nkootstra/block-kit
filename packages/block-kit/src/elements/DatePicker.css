@@ -113,6 +113,13 @@
   box-shadow: var(--sbk-popover-shadow);
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the calendar ends. */
+@media (forced-colors: active) {
+  .sbk-datepicker__popup {
+    outline: 1px solid;
+  }
+}
+
 /* Slack's c-date_picker_input--medium, used in modals and on App Home (messages keep the small
    field above): a 227.5px, 36px-tall field with 15px text 32px in, the calendar glyph 12px in, and
    the chevron centred in a 36px button. */

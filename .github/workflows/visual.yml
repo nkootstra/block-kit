@@ -208,10 +208,11 @@ jobs:
   # two slices) with Chromium's full font hinting on (compare.ts --hinting), which makes every letter a
   # whole number of pixels wide. Most Linux desktops ask for slight hinting, which doesn't, so this
   # checks the font files, not what Linux users see. The required comparison turns hinting off, so
-  # Linux draws macOS's metrics, which hides a font file that loses its hinting: the unhinted
-  # Lato files #591 replaced measured 2.61% here against 0.73% for Slack's. It only reports: how each
-  # fixture moved against the base branch's fixtures/visual-baseline.linux-hinted.json goes to the
-  # step summary, and nothing fails on a regression. Not a required check. About 2 minutes a slice.
+  # Linux draws macOS's metrics, which hides a font file that loses its hinting: when #591 replaced
+  # the unhinted Lato files, they measured 2.61% here against 0.73% for Slack's. The current figures
+  # per fixture are in fixtures/visual-baseline.linux-hinted.json. It only reports: how each fixture
+  # moved against the base branch's copy of that file goes to the step summary, and nothing fails on
+  # a regression. Not a required check. About 2 minutes a slice.
   # It never fails the workflow either (continue-on-error): a timeout or a crash here mustn't turn a
   # run red that recorded the main baseline. Label changes don't change what renders, so a label's
   # run skips it.
@@ -453,6 +454,41 @@ jobs:
       - uses: ./.github/actions/install-bun
       - run: bun install --frozen-lockfile
       - run: bun run --cwd tools/visual ${{ matrix.engine == 'chromium' && 'test:browser' || 'test:interaction' }}
+
+  # Replays every behaviour recording on our rendering (probes.ts) and fails when ours does something
+  # else than Slack did, other than what knownBehavior.ts explains. About 2 minutes. Not a required
+  # check.
+  behavior:
+    name: Recorded behavior
+    needs: changes
+    if: >-
+      needs.changes.outputs.visual == 'true' &&
+      (github.event_name != 'pull_request' ||
+        !contains(fromJSON('["labeled","unlabeled"]'), github.event.action))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Playwright image has no unzip for setup-bun; see the action.
+      - uses: ./.github/actions/install-bun
+      - run: bun install --frozen-lockfile
+      - name: Start playground
+        run: |
+          cd apps/playground
+          bunx vite build --minify false
+          (bunx vite preview --host 0.0.0.0 --port 5180 --strictPort > /tmp/vite.log 2>&1 &)
+          for i in $(seq 1 60); do
+            bun -e 'await fetch("http://localhost:5180")' 2> /dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/vite.log
+          exit 1
+      - run: bun tools/visual/src/probes.ts --check --workers=4
 
   render-diff:
     name: Render changed fixtures

@@ -33,7 +33,11 @@
  * `<fixture>@<probe>.actions.json`. This file replays a recording's steps on our rendering with
  * Playwright's real pointer and keyboard and lists where our observations differ:
  *
- *   bun tools/visual/src/probes.ts [fixture-prefix...] [--base=http://localhost:5180] [--check]
+ *   bun tools/visual/src/probes.ts [fixture-prefix...] [--base=http://localhost:5180] [--workers=4]
+ *     [--check]
+ *
+ * With `--check`, which CI runs, it lists only the differences knownBehavior.ts doesn't explain, and
+ * fails on them and on an explanation that nothing needs any more.
  *
  * Probes sit next to their fixture, like the payload recordings, because they're as specific to a
  * payload as a recording is: bundle.ts ships them to the Builder with the payload, and the
@@ -41,10 +45,11 @@
  */
 import { join } from "node:path";
 import { Glob } from "bun";
-import type { ElementHandle, Page } from "playwright";
+import type { Browser, ElementHandle, Page } from "playwright";
 import { parseInputState } from "./names";
 import { findTarget, OURS, ourRoot, parseTarget } from "./targets";
-import { option, PLAYGROUND, positional } from "./args";
+import { numberOption, option, PLAYGROUND, positional } from "./args";
+import { type KnownDifference, staleDifferences, unknownDifferences } from "./knownBehavior";
 import { FIXTURES } from "./paths";
 
 export type TargetSpec = string | { role: string; name: string };
@@ -430,51 +435,74 @@ export function describeStep(step: Step | undefined): string {
   return `wait ${step.wait}`;
 }
 
-if (import.meta.main) {
-  const { chromium } = await import("playwright");
-  const args = process.argv.slice(2);
-  const base = option(args, "base") ?? PLAYGROUND;
-  const prefixes = positional(args);
-  const browser = await chromium.launch();
+/** Replays one recording in a page of its own and lists where ours differs from it. */
+async function compareRecording(browser: Browser, base: string, name: string): Promise<string[]> {
+  const read = (path: string) => Bun.file(join(FIXTURES, path)).json();
+  const recording = (await read(`${name}.behaviour.json`)) as Behaviour;
+  const fixture = name.split("@")[0]!;
+  // The Builder's preview widths: a modal is 520px, a message and App Home 512px.
+  const { type: surface } = (await read(`${fixture}.json`)) as { type?: string };
+  const url = new URL(base);
+  url.searchParams.set("render", fixture);
+  url.searchParams.set("width", surface === "modal" ? "520" : "512");
+  if (recording.holdActions) url.searchParams.set("hold", "");
   const page = await browser.newPage({
     viewport: { width: 1200, height: 900 },
     locale: "en-US",
     timezoneId: "UTC",
   });
-  let differing = 0;
-  let count = 0;
-  for await (const path of new Glob("**/*.behaviour.json").scan(FIXTURES)) {
-    const name = path.replace(/\.behaviour\.json$/, "");
-    if (prefixes.length > 0 && !prefixes.some((p) => name.startsWith(p))) continue;
-    const recording = (await Bun.file(join(FIXTURES, path)).json()) as Behaviour;
-    const url = new URL(base);
-    const fixture = name.split("@")[0]!;
-    // The Builder's preview widths: a modal is 520px, a message and App Home 512px.
-    const surface = (
-      (await Bun.file(join(FIXTURES, `${fixture}.json`)).json()) as { type?: string }
-    ).type;
-    url.searchParams.set("render", fixture);
-    url.searchParams.set("width", surface === "modal" ? "520" : "512");
-    if (recording.holdActions) url.searchParams.set("hold", "");
+  try {
     await page.goto(url.href, { waitUntil: "load" });
     await page.waitForSelector("#sbk-render > *");
     await page.mouse.move(1190, 890);
-    count++;
-    let lines: string[];
-    try {
-      lines = diffObservations(
-        recording.steps,
-        recording.observations,
-        await replay(page, recording.steps),
-      );
-    } catch (err) {
-      lines = [`replay failed: ${(err as Error).message.split("\n")[0]}`];
-    }
+    const ours = await replay(page, recording.steps);
+    return diffObservations(recording.steps, recording.observations, ours);
+  } catch (err) {
+    return [`replay failed: ${(err as Error).message.split("\n")[0]}`];
+  } finally {
+    await page.close();
+  }
+}
+
+if (import.meta.main) {
+  const { chromium } = await import("playwright");
+  const args = process.argv.slice(2);
+  const base = option(args, "base") ?? PLAYGROUND;
+  const prefixes = positional(args);
+  const names = [...new Glob("**/*.behaviour.json").scanSync(FIXTURES)]
+    .map((path) => path.replace(/\.behaviour\.json$/, ""))
+    .filter((name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)))
+    .sort();
+  const browser = await chromium.launch();
+  const found = new Map<string, string[]>();
+  const queue = [...names];
+  // Each recording has a page of its own, and most of a replay is waiting for it to settle.
+  await Promise.all(
+    Array.from({ length: numberOption(args, "workers", 4) }, async () => {
+      for (let name = queue.shift(); name; name = queue.shift())
+        found.set(name, await compareRecording(browser, base, name));
+    }),
+  );
+  await browser.close();
+  const check = args.includes("--check");
+  const used = new Set<KnownDifference>();
+  let differing = 0;
+  for (const name of names) {
+    const all = found.get(name)!;
+    const unknown = unknownDifferences(name, all, used);
+    const lines = check ? unknown : all;
     if (lines.length > 0) differing++;
+    else if (check) continue;
     console.log(`${lines.length === 0 ? "  same " : "  DIFF "} ${name}`);
     for (const line of lines) console.log(`         ${line}`);
   }
-  await browser.close();
-  console.log(`\n${count} behaviour recordings, ${differing} behave differently`);
-  if (args.includes("--check") && differing > 0) process.exit(1);
+  // Only a replay of every recording can tell that an entry has nothing left to explain.
+  const stale = check && prefixes.length === 0 ? staleDifferences(used) : [];
+  for (const { reason, until } of stale)
+    console.log(`  ${until ? "done " : "STALE"}  knownBehavior.ts: ${reason}`);
+  console.log(
+    `\n${names.length} behaviour recordings, ${differing} behave differently${check ? " in a way knownBehavior.ts doesn't explain" : ""}`,
+  );
+  if (names.length === 0) throw new Error("No behaviour recording has such a name");
+  if (check && (differing > 0 || stale.some((k) => !k.until))) process.exit(1);
 }
