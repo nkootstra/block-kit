@@ -1,5 +1,5 @@
 import type { Button } from "@slack/types";
-import { useContext, useId, useState } from "react";
+import { useContext, useId, useRef, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { Overflow } from "../elements/Overflow";
 import { PlugIcon } from "../icons";
@@ -7,7 +7,9 @@ import { asObject, asString } from "../payloadValues";
 import { imageUrl, safeUrl } from "../safeUrl";
 import { ViewIconContext } from "../surfaces/viewIcon";
 import { Text, type TextObject } from "../Text";
+import { Tooltip } from "../Tooltip";
 import type { BlockProps, Json } from "../types";
+import { useOverflows } from "../useOverflows";
 import { authProviderElement } from "./authProviderElement";
 
 /**
@@ -53,9 +55,7 @@ export function AuthProvider({ block, blockId }: BlockProps) {
       </div>
       <div className="sbk-auth-provider__text">
         <div className="sbk-auth-provider__title">
-          <span className="sbk-auth-provider__name">
-            <Text text={json.name as TextObject} />
-          </span>
+          <CutOffText className="sbk-auth-provider__name" text={json.name as TextObject} />
           {isConnected && <ConnectedIcon />}
         </div>
         {isConnected ? (
@@ -64,9 +64,11 @@ export function AuthProvider({ block, blockId }: BlockProps) {
           </span>
         ) : (
           description && (
-            <span id={`${id}-description`} className="sbk-auth-provider__description">
-              <Text text={description as unknown as TextObject} />
-            </span>
+            <CutOffText
+              id={`${id}-description`}
+              className="sbk-auth-provider__description"
+              text={description as unknown as TextObject}
+            />
           )
         )}
       </div>
@@ -94,6 +96,19 @@ export function AuthProvider({ block, blockId }: BlockProps) {
         </button>
       )}
     </div>
+  );
+}
+
+/** A text cut off where it doesn't fit, which then shows whole in a tooltip, as in Slack. */
+function CutOffText({ id, className, text }: { id?: string; className: string; text: TextObject }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isCutOff = useOverflows(ref, text);
+  return (
+    <Tooltip label={isCutOff ? <Text text={text} /> : undefined}>
+      <span ref={ref} id={id} className={className}>
+        <Text text={text} />
+      </span>
+    </Tooltip>
   );
 }
 

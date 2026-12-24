@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { settle, tabTo } from "./harness";
+import { type Mount, settle, tabTo } from "./harness";
 import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
@@ -834,6 +834,37 @@ inEachEngine((engine, harness) => {
       });
       expect(copied).toBe(HEBREW);
       expect(await page.getByRole("button", { name: HEBREW, exact: true }).count()).toBe(1);
+    });
+  });
+
+  // extra/fidelity/auth-provider/long-content
+  describe("an auth provider's cut-off texts", () => {
+    const tooltip = (page: Page) => page.getByRole("tooltip");
+
+    it("show whole in a tooltip, and only when they are cut off", async () => {
+      const view = (await fixture("extra/fidelity/auth-provider/long-content")) as Mount["view"];
+      const [long] = view!.blocks as Record<string, unknown>[];
+      const short = {
+        ...long,
+        value: "short",
+        name: plain("Tracker"),
+        description: plain("Tickets."),
+      };
+      const page = await harness.open({ view: { type: "home", blocks: [long, short] } });
+
+      await page.locator(".sbk-auth-provider__name").first().hover();
+      await tooltip(page).waitFor();
+      expect(await tooltip(page).textContent()).toBe(
+        "Example Tracker for the whole engineering organization and its partners",
+      );
+      await page.locator(".sbk-auth-provider__description").first().hover();
+      await page.waitForFunction(() =>
+        document.querySelector('[role="tooltip"]')?.textContent?.startsWith("See the tickets"),
+      );
+
+      await page.locator(".sbk-auth-provider__name").last().hover();
+      await page.waitForTimeout(600);
+      expect(await tooltip(page).count()).toBe(0);
     });
   });
 });
