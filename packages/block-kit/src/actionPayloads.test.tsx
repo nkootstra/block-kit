@@ -614,6 +614,32 @@ const KNOWN_UNSENT: Record<string, string> = {
     "an input block without dispatch_action sends nothing",
 };
 
+/**
+ * Recordings whose payload file is older than the behavior recording of the same probe, and says
+ * something else. Their payload is read from the behavior recording, the newer of the two, until a
+ * maintainer imports the payload file again; the test below then asks for the entry to go.
+ */
+const OUTDATED_PAYLOADS = [
+  // The payload file (6 December 2026) still sends null, from when Slack's list opened with nothing
+  // highlighted; the behavior recording (14 December) sends 12:00 PM.
+  "contexts/datetimepicker/actions@keyboard",
+];
+
+/** The last payload a probe's behavior recording saw, as import.ts takes it. */
+function behaviorPayload(name: string): Record<string, unknown> {
+  const { observations } = JSON.parse(
+    readFileSync(`${FIXTURES}${name}.behaviour.json`, "utf8"),
+  ) as {
+    observations: { action?: Record<string, unknown> | null }[];
+  };
+  const payload = observations.findLast((o) => o.action)?.action;
+  if (!payload) throw new Error(`${name}.behaviour.json holds no payload`);
+  return payload;
+}
+
+const payloadFile = (name: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(`${FIXTURES}${name}.actions.json`, "utf8"));
+
 interface Recording {
   name: string;
   slack: Record<string, unknown>;
@@ -623,9 +649,10 @@ function recordings(): Recording[] {
   const out: Recording[] = [];
   for (const path of readdirSync(FIXTURES, { recursive: true, encoding: "utf8" })) {
     if (!path.endsWith(".actions.json")) continue;
+    const name = path.replace(/\.actions\.json$/, "");
     out.push({
-      name: path.replace(/\.actions\.json$/, ""),
-      slack: JSON.parse(readFileSync(FIXTURES + path, "utf8")),
+      name,
+      slack: OUTDATED_PAYLOADS.includes(name) ? behaviorPayload(name) : payloadFile(name),
     });
   }
   return out.toSorted((a, b) => a.name.localeCompare(b.name));
@@ -705,6 +732,10 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
       [],
     );
     expect(Object.keys(KNOWN_UNSENT).filter((n) => !all.some((r) => r.name === n))).toEqual([]);
+  });
+
+  it.each(OUTDATED_PAYLOADS)("%s still has an outdated payload file", (name) => {
+    expect(payloadFile(name)).not.toEqual(behaviorPayload(name));
   });
 
   for (const name of Object.keys(KNOWN_UNSENT))
