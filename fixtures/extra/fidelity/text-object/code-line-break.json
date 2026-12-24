@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Run `the first line\nand the second line` before the release"
+      }
+    }
+  ]
+}
