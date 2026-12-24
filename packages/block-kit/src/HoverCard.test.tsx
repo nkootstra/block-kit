@@ -279,6 +279,40 @@ describe("<HoverCard>", () => {
     open.mockRestore();
   });
 
+  // catalog/agents/task-card@link-card and @source-card
+  it("shows the card on a link in a task card's details, but not on a source", () => {
+    const url = "https://example.com/steps";
+    render(
+      <Message
+        blocks={[
+          {
+            type: "task_card",
+            task_id: "t",
+            title: "Fetch",
+            details: {
+              type: "rich_text",
+              elements: [
+                { type: "rich_text_section", elements: [{ type: "link", url, text: "Steps" }] },
+              ],
+            },
+            sources: [{ type: "url", url, text: "Source" }],
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Fetch" }));
+    const rest = (name: string) => {
+      const link = screen.getByRole("link", { name });
+      fireEvent.mouseEnter(link.parentElement!);
+      fireEvent.mouseEnter(link);
+      act(() => vi.advanceTimersByTime(300));
+    };
+    rest("Source");
+    expect(card()).toBeNull();
+    rest("Steps");
+    expect(card()?.querySelector(".sbk-link-card__url")?.textContent).toBe(url);
+  });
+
   it("shows the card on a rich text link too", () => {
     render(
       <Message
