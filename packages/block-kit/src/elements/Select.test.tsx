@@ -1734,6 +1734,83 @@ describe("<Select> pressing another select while one is open", () => {
   });
 });
 
+// extra/fidelity/static-select/no-search and no-search-modal.
+describe("<Select> static_select with show_search_input: false", () => {
+  const options = [
+    { ...opt("a", "Planning"), description: { type: "plain_text", text: "Scope is open" } },
+    opt("b", "In review"),
+  ];
+  const renderSelect = (more: object = {}, onAction = vi.fn()) => {
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Select
+          element={
+            {
+              type: "static_select",
+              action_id: "a1",
+              placeholder: { type: "plain_text", text: "Pick a stage" },
+              options,
+              show_search_input: false,
+              ...more,
+            } as unknown as SelectElement
+          }
+          blockId="b1"
+        />
+      </BlockKitProvider>,
+    );
+    return onAction;
+  };
+
+  it("is a button with its placeholder between dashes, not a field to type in", () => {
+    renderSelect();
+    const field = screen.getByRole("combobox", { name: "Pick a stage" });
+    expect(field.tagName).toBe("BUTTON");
+    expect(field.textContent).toBe("--Pick a stage--");
+    expect(document.querySelector("input")).toBeNull();
+  });
+
+  it("stays a typed-into field when the field is true or left out", () => {
+    renderSelect({ show_search_input: true });
+    expect(screen.getByRole("combobox").tagName).toBe("INPUT");
+    cleanup();
+    renderSelect({ show_search_input: undefined });
+    expect(screen.getByRole("combobox").tagName).toBe("INPUT");
+  });
+
+  it("opens on its first row, names it the active option, and offers no search however long", async () => {
+    const many = Array.from({ length: 12 }, (_, i) => opt(`o${i}`, `Option ${i + 1}`));
+    renderSelect({ options: many });
+    const field = screen.getByRole("combobox");
+    await clickAsync(field);
+    const first = screen.getByRole("option", { name: "Option 1" });
+    expect(field.getAttribute("aria-activedescendant")).toBe(first.id);
+    expect(document.querySelector("input")).toBeNull();
+  });
+
+  it("opens on the chosen option, and shows it with its description when closed", async () => {
+    renderSelect({ initial_option: options[1] });
+    const field = screen.getByRole("combobox");
+    expect(field.textContent).toBe("In review");
+    await clickAsync(field);
+    expect(field.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: "In review" }).id,
+    );
+    await clickAsync(screen.getByRole("option", { name: /Planning/ }));
+    expect(field.textContent).toBe("PlanningScope is open");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("sends the same action as the field that searches", async () => {
+    const onAction = renderSelect();
+    await clickAsync(screen.getByRole("combobox"));
+    await clickAsync(screen.getByRole("option", { name: "In review" }));
+    expect(onAction.mock.calls[0]?.[0]).toMatchObject({
+      type: "static_select",
+      selected_option: sent("b", "In review"),
+    });
+  });
+});
+
 describe("<Select> option rows", () => {
   // `contexts/multi_static_select/accessory@open-focus-option-1` (recaptured December 2026): Slack's
   // rows sit on 22.5px lines, which puts their text 0.75px higher than 22.0002px ones.

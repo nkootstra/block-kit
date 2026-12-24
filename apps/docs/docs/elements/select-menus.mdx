@@ -170,12 +170,52 @@ options indented under it and a rule between groups.
       type: "PlainTextOption[]",
       description: "Preselected on load, one per chip. Multi-select only.",
     },
+    show_search_input: {
+      type: "boolean",
+      description:
+        "Whether you can type in the field to search the options. `false` draws a button with a plain list. `static_select` only. See [Without search](#without-search).",
+      default: "true",
+    },
   }}
 />
 
+#### Without search
+
+With `show_search_input: false`, a `static_select` is a button that opens a plain list, as in Slack.
+Until something is chosen, it shows the placeholder between dashes. An option's description stands
+on the same line as its text, in the list and in the button.
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "section",
+        text: { type: "mrkdwn", text: "*Release 2.4*" },
+        accessory: {
+          type: "static_select",
+          action_id: "stage",
+          placeholder: { type: "plain_text", text: "Pick a stage" },
+          show_search_input: false,
+          options: [
+            { text: { type: "plain_text", text: "Planning" }, value: "planning" },
+            { text: { type: "plain_text", text: "In review" }, value: "in_review" },
+            { text: { type: "plain_text", text: "Released" }, value: "released" },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
+Slack will change what happens when you leave the field out: from between January 13 and 20, 2027,
+its static selects open without search. This package keeps drawing the search field for them, before
+and after that date, until a later release says otherwise. Set `show_search_input` yourself to get
+the same select in both. Slack's mobile apps ignore the field.
+
 #### Typing and the list
 
-Like Slack's, a single `static_select` or `external_select` is typed into: its field is a text
+Like Slack's, a single `static_select` (unless it has `show_search_input: false`) or
+`external_select` is typed into: its field is a text
 input (`role="combobox"`) that shows the chosen option. The single users, conversations and
 channels selects are typed into the same way. Outside a section accessory, so are the
 multi-selects: as in Slack, you type into the field after the chosen options, and the list has no
