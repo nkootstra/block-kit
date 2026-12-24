@@ -66,16 +66,26 @@ const MIN_COLUMN_WIDTH = 120;
 const MIN_COLUMN_WEIGHT = 8;
 const MAX_COLUMN_WEIGHT = 40;
 
+let segmenter: Intl.Segmenter | undefined;
+
 /**
- * How many characters a reader sees. Slack counts an emoji as one, however many code points it has:
- * a joined emoji, a flag, a skin tone and ⚠️ (extra/fidelity/data-table/emoji-column-widths). A
- * browser without `Intl.Segmenter` counts code points.
+ * How many characters a reader sees, up to the most a column's weight can be. Slack counts an emoji
+ * as one, however many code points it has: a joined emoji, a flag, a skin tone and ⚠️
+ * (extra/fidelity/data-table/emoji-column-widths). A browser without `Intl.Segmenter` counts code
+ * points.
  */
 function visibleLength(text: string): number {
   // Splitting is slow for a large table, and Latin-1 text never needs it.
-  if (!/[\u0100-\uffff]/.test(text) || !("Segmenter" in Intl)) return [...text].length;
-  return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].length;
+  if (!/[\u0100-\uffff]/.test(text)) return Math.min(text.length, MAX_COLUMN_WEIGHT);
+  if ("Segmenter" in Intl) segmenter ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  let length = 0;
+  for (const _ of segmenter?.segment(text) ?? text) {
+    length += 1;
+    if (length === MAX_COLUMN_WEIGHT) break;
+  }
+  return length;
 }
+
 /** Height of the column header row, which an empty filter result takes the place of. */
 const HEADER_HEIGHT = 36;
 
@@ -114,6 +124,22 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
   const searchRef = useRef<HTMLButtonElement>(null);
   const backToSearch = useRef(false);
   const emptyId = useId();
+
+  // Slack's columns share the width by weight but never shrink below 120px; past that the frame
+  // scrolls. The weights come from every row, so filtering or paging doesn't resize the columns, and
+  // counting a large table again on every key typed in the filter would be slow.
+  const gridStyle = useMemo(
+    () => ({
+      gridTemplateColumns: Array.from({ length: columnCount }, (_, column) => {
+        let weight = MIN_COLUMN_WEIGHT;
+        for (const row of rows) {
+          weight = Math.max(weight, visibleLength(dataTableCellText(row[column])));
+        }
+        return `minmax(${MIN_COLUMN_WIDTH}px, ${weight}fr)`;
+      }).join(" "),
+    }),
+    [rows, columnCount],
+  );
 
   const filteredBody = useMemo(
     () => (term ? body.filter((row) => Array.isArray(row) && rowMatches(row, term)) : body),
@@ -194,19 +220,6 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
       onSelect: () => downloadText("table.csv", toCsv(textRows())),
     },
   ];
-
-  // Slack's columns share the width by weight but never shrink below 120px; past that the frame
-  // scrolls. The weights come from every row, so filtering or paging doesn't resize the columns.
-  const gridStyle = {
-    gridTemplateColumns: Array.from({ length: columnCount }, (_, column) => {
-      const longest = Math.max(
-        0,
-        ...rows.map((row) => visibleLength(dataTableCellText(row[column]))),
-      );
-      const weight = Math.min(MAX_COLUMN_WEIGHT, Math.max(MIN_COLUMN_WEIGHT, longest));
-      return `minmax(${MIN_COLUMN_WIDTH}px, ${weight}fr)`;
-    }).join(" "),
-  };
 
   return (
     <div

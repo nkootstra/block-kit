@@ -772,6 +772,41 @@ describe("<DataTable> column widths", () => {
     expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 11fr)");
   });
 
+  it("counts a cell once, however often the table draws, and only up to 40 characters", () => {
+    const segment = Intl.Segmenter.prototype.segment;
+    let texts = 0;
+    let characters = 0;
+    const spy = vi.spyOn(Intl.Segmenter.prototype, "segment").mockImplementation(function (
+      this: Intl.Segmenter,
+      text,
+    ) {
+      texts += 1;
+      const segments = segment.call(this, text);
+      const counted = function* () {
+        for (const character of segments) {
+          characters += 1;
+          yield character;
+        }
+      };
+      return { [Symbol.iterator]: counted } as unknown as Intl.Segments;
+    });
+    try {
+      const rows = [[rawText("Text")], [rawText("\u2705".repeat(500))], [rawText("\u2705 a")]];
+      const { container } = render(
+        <DataTable block={asDataTableBlock({ type: "data_table", rows })} blockId="b1" index={0} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "a" } });
+      expect(container.querySelector<HTMLElement>('[role="row"]')?.style.gridTemplateColumns).toBe(
+        "minmax(120px, 40fr)",
+      );
+      expect(texts).toBeLessThanOrEqual(2);
+      expect(characters).toBeLessThanOrEqual(43);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   // extra/fidelity/data-table/typed-emoji
   it("counts a header that is longer than its cells", () => {
     const rows = [[rawText("Service \u{1f680}")], [rawText("Billing")]];
