@@ -17,7 +17,12 @@ import { imageUrl } from "../safeUrl";
 import { Text } from "../Text";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
-import { useInInputBlock, useInputLabelId, useInvalidProps } from "./inputBlockContext";
+import {
+  useInInputBlock,
+  useInputLabelId,
+  useInvalidProps,
+  useRequiredProps,
+} from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -177,6 +182,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const listRef = useRef<HTMLDivElement>(null);
 
   // An `external_select` with an `onOptions` handler asks the app for options (a
@@ -756,6 +762,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.
             {...(unresolved && overlay && items[0] ? { value: items[0].id } : {})}
+            {...required}
             {...invalid}
             className={`sbk-select__input${overlay ? " sbk-select__input--behind" : ""}`}
           />

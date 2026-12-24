@@ -5,6 +5,7 @@ import { useBlockKitConfig } from "../context";
 import { Text } from "../Text";
 import { asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
+import { useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 
 /** Two options are "the same" option when their values match, as Slack compares them. */
@@ -19,6 +20,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
     objectsIn<Option>(element.initial_options),
   );
   const actionId = element.action_id ?? "";
+  const required = useRequiredProps();
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
               className="sbk-checkboxes__input"
               checked={checked}
               onChange={() => toggle(option)}
+              {...required}
             />
             {checked && <CheckboxMark />}
             <span className="sbk-checkboxes__body">

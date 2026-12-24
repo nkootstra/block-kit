@@ -15,6 +15,7 @@ import {
   useInInputBlock,
   useInputLabelId,
   useInvalidProps,
+  useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { useFocusOnLoad } from "./useFocusOnLoad";
@@ -68,6 +69,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   const inInputBlock = useInInputBlock();
   const clearableInput = useInClearableInput();
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const clearable = !inInputBlock || clearableInput;
   const zone = timeZone ?? "UTC";
   const initial = initialTimestamp(element.initial_date_time);
@@ -223,6 +225,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
             <ClockIcon className="sbk-datetimepicker__icon" />
             <input
               {...input}
+              {...required}
               {...invalid}
               className={`sbk-datetimepicker__input${overlay ? " sbk-datetimepicker__input--behind" : ""}`}
             />
