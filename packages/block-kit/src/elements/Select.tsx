@@ -531,8 +531,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     >
       <div
         className={`sbk-select__menu${typeable ? " sbk-select__menu--typeable" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
-        role="listbox"
-        id={combo.listId}
+        {...combo.listProps({
+          label: typeable && labelId ? "Options" : placeholder,
+          multi,
+        })}
         ref={listRef}
         // A press on a row leaves focus in the field that's typed into, so it doesn't reopen.
         onMouseDown={fieldTyped ? (e) => e.preventDefault() : undefined}
@@ -598,6 +600,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             role="option"
             aria-disabled="true"
             aria-selected="false"
+            aria-setsize={1}
+            aria-posinset={1}
           >
             {/* Slack's `no-results-message`, the same text for both. */}
             <span className="sbk-select__no-results">

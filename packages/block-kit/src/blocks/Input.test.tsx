@@ -1,5 +1,5 @@
 import type { InputBlock } from "@slack/types";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Input } from "./Input";
@@ -134,6 +134,52 @@ describe("<Input> block", () => {
       expect(requiredIn({ type: "plain_text_input" }, { optional: true })).toEqual([]);
       expect(requiredIn({ type: "plain_text_input" }, { surface: "message" })).toEqual([]);
     });
+  });
+
+  // Slack's label is the `legend` of these (contexts/{checkboxes,radio_buttons,file_input}/
+  // modal-input), and names the group around a date's field (contexts/datepicker/modal-input).
+  it.each([
+    ["checkboxes", "group", "checkbox"],
+    ["radio_buttons", "radiogroup", "radio"],
+    ["file_input", "group", "button"],
+    ["datepicker", "group", "textbox"],
+  ])("names the group around its %s by the block's label", (type, group, inside) => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({
+            label: plain("Delivery"),
+            element: { type, action_id: "a1", options: [{ text: plain("Mint"), value: "mint" }] },
+          })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(
+      within(screen.getByRole(group, { name: "Delivery" })).getAllByRole(inside)[0],
+    ).toBeTruthy();
+  });
+
+  // contexts/datetimepicker/modal-input: the block's label, then the same with "Date".
+  it("names the groups around its datetimepicker's fields by the block's label", () => {
+    render(
+      <BlockKitProvider surface="modal">
+        <Input
+          block={block({
+            label: plain("Delivery"),
+            element: { type: "datetimepicker", action_id: "a1" },
+          })}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    const both = within(screen.getByRole("group", { name: "Delivery" }));
+    expect(both.getByRole("combobox", { name: "Delivery Time" })).toBeTruthy();
+    expect(
+      within(both.getByRole("group", { name: "Delivery Date" })).getByRole("textbox"),
+    ).toBeTruthy();
   });
 
   it("does not render '(optional)' when the block is required", () => {
