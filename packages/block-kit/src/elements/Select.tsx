@@ -948,11 +948,10 @@ const PRESENCE: Record<
   slackbot: {
     label: "Active",
     shape: (
-      <g fill="currentColor">
-        <circle cx="7.67" cy="7.7" r="2.62" />
-        <circle cx="12.33" cy="7.7" r="2.62" />
-        <path d="M4.84 9.82L10 14.75L15.16 9.82L10 7.7Z" />
-      </g>
+      <path
+        d="M10 6.6A2.6 2.6 0 0 0 5 7.6Q5 11.3 10 14.4Q15 11.3 15 7.6A2.6 2.6 0 0 0 10 6.6Z"
+        fill="currentColor"
+      />
     ),
   },
 };

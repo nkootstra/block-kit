@@ -305,7 +305,7 @@ inEachEngine((_engine, harness) => {
         ["Away", [6.25, 6.25, 13.75, 13.75]],
         ["Active, notifications snoozed", [5.5, 4.25, 14.75, 14.5]],
         ["Away, notifications snoozed", [6.25, 4.25, 14.75, 13.75]],
-        ["Active", [4.84, 5.08, 15.16, 14.75]],
+        ["Active", [5, 5, 15, 14.4]],
         ["hash", [2.03, 1.8, 16.09, 16.21]],
         ["lock", [3.38, 2.09, 14.62, 15.59]],
       ];
@@ -410,29 +410,24 @@ inEachEngine((_engine, harness) => {
 
     it("draws Slackbot's heart where it was tuned", async () => {
       const page = await opened();
-      // Each lobe's outer edge and the left one's top.
+      // Either side of its left edge, its left lobe's top, its right edge, the dip between the
+      // lobes, the point at the bottom and the curve down to it.
       expect(
         await inside(page, 4, 0, "fill", [
-          [5.12, 7.7],
-          [4.98, 7.7],
-          [7.67, 5.15],
-          [7.67, 5.01],
+          [5.07, 7.6],
+          [4.93, 7.6],
+          [7.6, 5.07],
+          [7.6, 4.93],
+          [14.93, 7.6],
+          [15.07, 7.6],
+          [10, 6.75],
+          [10, 6.45],
+          [10, 14.25],
+          [10, 14.55],
+          [6.95, 11.7],
+          [6.65, 11.95],
         ]),
-      ).toEqual([true, false, true, false]);
-      expect(
-        await inside(page, 4, 1, "fill", [
-          [14.88, 7.7],
-          [15.02, 7.7],
-        ]),
-      ).toEqual([true, false]);
-      // Below the notch between the lobes, then either side of the point at the bottom.
-      expect(
-        await inside(page, 4, 2, "fill", [
-          [10, 9.4],
-          [10, 14.65],
-          [10, 14.85],
-        ]),
-      ).toEqual([true, true, false]);
+      ).toEqual([true, false, true, false, true, false, true, false, true, false, true, false]);
     });
 
     it("strokes the channel hash's slants where they were tuned", async () => {
