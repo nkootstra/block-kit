@@ -90,6 +90,17 @@ describe("buildViewSubmissionPayload", () => {
   });
 });
 
+it("sends the default for an identity field that is undefined, as one left out", () => {
+  // What `identity={{ user: session?.user }}` gives before the session has loaded.
+  const payload = buildViewSubmissionPayload({ view, state: {}, identity: { user: undefined } });
+  expect(payload.user.id).toBe("U00000000");
+});
+
+it("keeps a team of null, which Slack sends for an org-wide install", () => {
+  const payload = buildViewSubmissionPayload({ view, state: {}, identity: { team: null } });
+  expect(payload.team).toBeNull();
+});
+
 describe("buildViewClosedPayload", () => {
   it("builds a view_closed payload, defaulting is_cleared to false", () => {
     const payload = buildViewClosedPayload({ view, state: {} });
