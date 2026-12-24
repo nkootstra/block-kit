@@ -371,7 +371,7 @@ interface Look {
    * through inline code has the code's color.
    */
   struck: boolean;
-  /** In a heading an address stays plain text (extra/fidelity/markdown/links). */
+  /** In a heading a bare address stays plain text (extra/fidelity/markdown/links). */
   heading?: boolean;
 }
 const PLAIN: Look = { typed: true, struck: false };
@@ -387,6 +387,9 @@ function isBareUrl({ url, children }: Link): boolean {
   if (children.length !== 1 || text?.type !== "text" || !/^https?:/i.test(url)) return false;
   return text.value === url || `http://${text.value}` === url;
 }
+
+/** Slack leaves a bare address with a user name in it as text (extra/fidelity/markdown/short-links). */
+const URL_WITH_USER = /^https?:\/\/[^/?#]*@/i;
 
 function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactNode {
   if (depth >= MAX_DEPTH) return strike(nodes.map(plainText).join(""), look.struck);
@@ -416,7 +419,8 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     case "link": {
       const link = node as Link;
       if (isBareUrl(link)) {
-        if (look.heading) return plainText(link);
+        if (look.heading || URL_WITH_USER.test(link.url))
+          return strike(plainText(link), look.struck);
         return (
           // The icon isn't part of the link, nor of what the hover card is centered on.
           <span className="sbk-rich-text__slug sbk-rich-text__slug--url">

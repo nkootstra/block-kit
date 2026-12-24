@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { shortUrl } from "./shortUrl";
 
 describe("shortUrl", () => {
-  // As captured in Slack (extra/fidelity/markdown/links).
+  // As captured in Slack (extra/fidelity/markdown/links and short-links).
   it.each([
     ["https://example.com", "example.com"],
     ["https://example.com/", "example.com"],
@@ -16,6 +16,24 @@ describe("shortUrl", () => {
       "https://example.com/releases/2026/december/notes/a-very-long-page-name-that-goes-on-and-on?query=one&other=two#section-three",
       "example.com/releases/…/a-very-long-page-name-that-goes-on-and-on?query=one&other=two#…",
     ],
+    ["https://example.com/a/b/c/d", "example.com/a/b/c/d"],
+    [
+      "https://example.com/a-very-long-first-part-of-the-path/and-a-very-long-second-part-of-the-path",
+      "example.com/a-very-long-first-part-of-the-path/and-a-very-long-second-part-of-the-path",
+    ],
+    ["https://example.com/docs/guides/setup/", "example.com/docs/guides/setup"],
+    ["https://example.com/docs/?a=b", "example.com/docs?a=b"],
+    ["https://example.com?a=b", "example.com?a=b"],
+    ["https://example.com#part", "example.com#…"],
+    ["https://example.com/#part", "example.com/#…"],
+    [
+      "https://example.com/a?first=one-long-value&second=another-long-value&third=a-third-long-value&fourth=the-last-long-value",
+      "example.com/a?first=one-long-value&second=another-long-value&…",
+    ],
+    ["https://Example.com/Docs", "Example.com/Docs"],
+    ["https://www.example.com/docs/guides/setup", "example.com/docs/guides/setup"],
+    ["https://example.com/caf%C3%A9", "example.com/…"],
+    ["https://example.com/café", "example.com/café"],
   ])("shortens %s", (url, label) => {
     expect(shortUrl(url)).toBe(label);
   });

@@ -283,6 +283,14 @@ describe("<Markdown>", () => {
     expect(listItems(`- [x] ${url}`)[0]?.querySelector("s")?.textContent).toBe("example.com/docs");
   });
 
+  it("leaves an address with a user name in it as text", () => {
+    const { container } = render(
+      <Markdown block={block("See https://ada@example.com/docs now")} blockId="b1" index={0} />,
+    );
+    expect(container.innerHTML).toContain("See https://ada@example.com/docs now");
+    expect(container.querySelector("a")).toBeNull();
+  });
+
   it("keeps a link with its own text and a mail address as links, and an address in a heading as text", () => {
     expect(
       chips("[example.com/docs](https://example.com/docs) ada@example.com <ada@example.com>"),
