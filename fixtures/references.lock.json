@@ -9694,6 +9694,21 @@
     "reference": "494b50f23dea24080115e0eca1cff9df7d6f37c56bd5cffefb4f302c61bffd0e",
     "captured": "2026-12-23"
   },
+  "extra/home/auth-provider": {
+    "payload": "8373533acc7727e133a602884e2f580daa819e19a69216d66c96cb44ae548832",
+    "reference": "e49ec55006069ecfe9508086f3cf7b355d34f404a09ccbb0be3c18d34a09d12c",
+    "captured": "2026-12-24"
+  },
+  "extra/home/auth-provider@dark": {
+    "payload": "8373533acc7727e133a602884e2f580daa819e19a69216d66c96cb44ae548832",
+    "reference": "0c8557382a31b0ead3add27bfbd67d9d4573aa38013d94e9feacbeb686defe4e",
+    "captured": "2026-12-24"
+  },
+  "extra/home/auth-provider@hover-button-1": {
+    "payload": "8373533acc7727e133a602884e2f580daa819e19a69216d66c96cb44ae548832",
+    "reference": "d3dfdc0d655e25ce2d9750e37b7ce2041fdcc208a5294d91b8d4cdf512ec939c",
+    "captured": "2026-12-24"
+  },
   "extra/home/dashboard": {
     "payload": "78200e62c138bd03ac51c4a0f9845d3709e1b2485e289403d901cfb80fb8146c",
     "reference": "4dfc39eb3209f7288033165bfec2b3c7457eb9608c8719296787309b696e99df",
