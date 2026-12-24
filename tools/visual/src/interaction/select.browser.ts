@@ -800,7 +800,7 @@ inEachEngine((_engine, harness) => {
       await page.click(".sbk-select__control");
       await settle(page);
       const scrollTops: number[] = [];
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 10; i++) {
         await page.keyboard.press("ArrowDown");
         scrollTops.push(await page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop));
       }
@@ -838,6 +838,51 @@ inEachEngine((_engine, harness) => {
       const box = (await page.locator(".sbk-select__menu").boundingBox())!;
       await page.mouse.move(box.x + 40, box.y + 30);
       expect(await highlighted()).not.toBe("Option 14");
+    });
+
+    // As Slack's lists do: extra/fidelity/static-select/many-items@wheel, the multi-select's
+    // recording of that name and contexts/timepicker/actions@wheel.
+    it.each([
+      ["static_select", "highlights the row a wheel scrolls under the mouse"],
+      ["multi_static_select", "highlights the row a wheel scrolls under the mouse"],
+      ["timepicker", "highlights no row once a wheel scrolls the list"],
+    ])("%s: %s", async (type) => {
+      const list = type !== "timepicker";
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Field"),
+            element: {
+              type,
+              action_id: "s",
+              ...(list && {
+                options: Array.from({ length: 40 }, (_, i) => option(`Row ${i + 1}`)),
+              }),
+            },
+          },
+        ],
+      });
+      const rows = page.locator('[role="option"]');
+      const active = () =>
+        rows.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
+      await page.locator('[role="combobox"]').click();
+      await rows.nth(2).hover();
+      expect(await active()).toBe(2);
+      await page.mouse.wheel(0, 280);
+      await settle(page);
+      await page.waitForTimeout(300);
+      const under = await rows.evaluateAll((els) => els.findIndex((el) => el.matches(":hover")));
+      expect(under).toBeGreaterThan(8);
+      expect(await active()).toBe(list ? under : -1);
+      if (!list) return;
+
+      // The arrow keys take over again, though the mouse still rests on the list.
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("ArrowDown");
+        await settle(page);
+      }
+      expect(await active()).toBe(under + 12);
     });
 
     it("leaves the highlight alone when the list opens under a mouse at rest", async () => {

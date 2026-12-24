@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { hasMoved, useMenuNavigation } from "./useMenuNavigation";
+import { useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
 import { isShortcut } from "./isShortcut";
 
@@ -39,6 +39,7 @@ export function useCombobox({
   keyOpenTyped = true,
   tabPicks,
   chosenAsPlaceholder = true,
+  wheelClears,
 }: {
   /** What's typed; the owner filters its rows by it, so it owns the state. */
   query: string;
@@ -116,6 +117,8 @@ export function useCombobox({
    * single static select empties the field to its own placeholder instead.
    */
   chosenAsPlaceholder?: boolean;
+  /** Whether scrolling with the wheel leaves no row highlighted, as in Slack's time list. */
+  wheelClears?: boolean;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -153,6 +156,7 @@ export function useCombobox({
     onOpen: () => setOpenState(true),
     listRef,
     noneStop: true,
+    wheelClears,
   });
 
   /** Keys for the input, or for a container around a button trigger and its list. */
@@ -277,19 +281,22 @@ export function useCombobox({
     "aria-setsize": number;
     "aria-posinset": number;
     "data-active": true | undefined;
-    onMouseMove?: (e: MouseEvent) => void;
+    onMouseEnter: (e: MouseEvent) => void;
+    onMouseMove: (e: MouseEvent) => void;
   } {
     const item = nav.itemProps(index);
+    // Moving the pointer over the list hands the highlight to it.
+    const onPointer = (e: MouseEvent) => {
+      if (typedHighlight && nav.pointed(e)) setTyped(false);
+      item.onMouseMove(e);
+    };
     return {
       id: optionId(index),
       "aria-setsize": count,
       "aria-posinset": index + 1,
       ...item,
-      // Moving the pointer over the list hands the highlight to it.
-      onMouseMove: (e: MouseEvent) => {
-        if (typedHighlight && hasMoved(e)) setTyped(false);
-        item.onMouseMove(e);
-      },
+      onMouseEnter: onPointer,
+      onMouseMove: onPointer,
     };
   }
 

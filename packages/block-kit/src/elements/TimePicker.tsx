@@ -125,6 +125,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     count: rows.length,
     // Slack opens its time list with nothing highlighted, even with a time chosen.
     initialIndex: -1,
+    wheelClears: true,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
