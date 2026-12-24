@@ -134,22 +134,10 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   // What differs for a reader. Each waits for a decision, a capture or a fix.
   {
-    reason: "Slack keeps the focus on a pressed button.",
-    until: "#760",
-    in: /@(click|enter|poke|space|tab)-button-\d$/,
-    line: /focus\.\w+: Slack ("preview"|"button-\d"|"button"), ours missing$/,
-  },
-  {
     reason:
       "Slack marks a button disabled for a moment after a press. Needs a capture of two quick presses.",
     in: /@(click|enter|poke|space|tab)-button-\d$/,
     line: /button-\d\.disabled: Slack "true", ours missing$/,
-  },
-  {
-    reason: "Our pager's arrows were disabled natively, not with aria-disabled.",
-    until: "#766",
-    in: /data-table\/many-items/,
-    line: /page-\d\.disabled: Slack "(true|false)", ours missing$/,
   },
   {
     reason: "Slack focuses a clicked card, emoji or video overlay that has no role or name.",
@@ -186,12 +174,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason: "Slack announces the row it highlights while you type; ours only draws it.",
     in: /static_select\/actions@typeahead|external_select\/actions@type/,
     line: /activeOption: Slack "[^"]+", ours null$/,
-  },
-  {
-    reason:
-      "A click on another select only closes Slack's open list; ours opens the other (outside-click-only-closes).",
-    in: /selects@outside-click/,
-    line: /\(click field-2\): (focus\.\w+|layers|activeOption|field-2\.expanded|option-\d\.selected): /,
   },
   {
     reason:
