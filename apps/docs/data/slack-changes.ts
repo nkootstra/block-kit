@@ -231,7 +231,7 @@ export const slackChanges: SlackChange[] = [
     before: "First row greyed, with an Enter key",
     after: "No row highlighted until the first arrow key",
     note: "Slack never undid the 2 December 2026 change for a person's click: our recordings of 13 and 14 December 2026 released the mouse button at once. Recorded again on 24 December 2026 with a click as long as a person's, a clicked list starts on its first row, grayed with an Enter key. Tabbing into the field still highlights no row.",
-    prs: [pr(527), pr(804)]
+    prs: [pr(527), pr(804)],
   },
   {
     id: "2026-12-13-confirm-line-height",

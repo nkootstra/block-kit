@@ -1083,8 +1083,16 @@ inEachEngine((_engine, harness) => {
     // contexts/multi_static_select/modal-input@open and catalog/input/multi-users-select@focus-field-1:
     // a press opens the list on a gray first row with an Enter key, Tab opens it with none.
     it("grays an input block's multi-select's first row when pressed, and no row on Tab", async () => {
+      const element = {
+        type: "multi_static_select",
+        action_id: "m",
+        options: [option("Alpha"), option("Bravo")],
+      };
       const first = async (reach: (page: Page) => Promise<void>) => {
-        const page = await harness.open(multi);
+        // Nothing chosen: Tab would stop at a chip's "x" before the field.
+        const page = await harness.open({
+          blocks: [{ type: "input", label: plain("Multi"), element }],
+        });
         await reach(page);
         await page.locator(".sbk-select__menu").waitFor();
         await settle(page);
