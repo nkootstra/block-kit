@@ -124,7 +124,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason:
       'Our test directory has nobody named "slackbot", so there is nothing to highlight or pick.',
     // The recordings that type it.
-    in: /(users|conversations)_select\/.*@(pick|submit|dialog-)|conversations-select@dialog-find-user|@pick-confirm-(users|conversations)|optional-inputs@submit/,
+    in: /(users|conversations)_select\/.*@(pick|submit|dialog-|typed-user)|conversations-select@dialog-find-user|@pick-confirm-(users|conversations)|optional-inputs@submit/,
     line: /activeOption: Slack "<member>", ours null$|option-1\.(disabled: Slack missing, ours "true"|selected: Slack missing, ours "false")$|(\(key Enter\)|\(click submit-1\)): (layers: |field-\d\.(expanded|value): ).*|(field-1\.value|focus\.\w+|field-\d\.value): Slack ("1 selected"|null|"combobox"|"Select users"), ours /,
   },
   {
@@ -171,9 +171,10 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /(\(key ArrowDown\): focus\.\w+|\(key Enter\): layers): /,
   },
   {
-    reason: "Slack announces the row it highlights while you type; ours only draws it.",
-    in: /static_select\/actions@typeahead|external_select\/actions@type/,
-    line: /activeOption: Slack "[^"]+", ours null$/,
+    reason:
+      "Slack's multi-select keeps the text you typed when Escape closes its list; ours clears it.",
+    in: /multi_static_select\/modal-input@typed-option/,
+    line: /\(key Escape\): field-1\.value: Slack "3", ours ""$/,
   },
   {
     reason:
