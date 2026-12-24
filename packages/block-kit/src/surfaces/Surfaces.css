@@ -409,3 +409,14 @@
 .sbk-modal-layer__view[hidden] {
   display: none;
 }
+
+/* One markdown block among a view's blocks takes away the space between all of them, so only the
+   margins of the blocks themselves are left (extra/modal/common-blocks-markdown and
+   extra/home/common-blocks-markdown). */
+:is(.sbk-modal, .sbk-home) .sbk-blocks:has(> .sbk-block--markdown) {
+  gap: 0;
+}
+
+.sbk-modal .sbk-blocks:has(> .sbk-block--markdown) > .sbk-block--context {
+  margin-top: 0;
+}
