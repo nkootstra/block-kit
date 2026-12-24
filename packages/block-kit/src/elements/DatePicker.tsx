@@ -63,12 +63,13 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
   /**
    * A day picked with the keyboard hands focus back to the field. One picked with a press leaves
    * nothing focused, as Slack's calendar does, so the field doesn't keep its focus ring
-   * (`catalog/actions/datepickers@pick+mobile`).
+   * (`catalog/actions/datepickers@pick+mobile`). The calendar makes way for a confirm dialog
+   * (`extra/actions/date-confirm@day-asks`).
    */
   async function pick(next: string, pointer: boolean) {
-    if (!(await ask())) return;
     if (pointer) field.setOpen(false);
     else field.close();
+    if (!(await ask())) return;
     commit(next);
   }
 
@@ -87,9 +88,9 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
   }
 
   async function clear() {
+    field.close();
     if (!(await ask())) return;
     setDate(undefined);
-    field.close();
     setValue(blockId, actionId, { type: "datepicker", selected_date: null });
     dispatch({
       type: "datepicker",

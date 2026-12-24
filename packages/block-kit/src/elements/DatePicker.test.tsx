@@ -56,6 +56,37 @@ describe("calendar colors", () => {
 const calendarOpen = () => document.querySelector(".sbk-datepicker__popup") !== null;
 const monthLabel = () => document.querySelector(".sbk-calendar__label")?.textContent;
 
+describe("<DatePicker> with a confirm dialog", () => {
+  const confirm = {
+    title: { type: "plain_text", text: "Move the release?" },
+    text: { type: "plain_text", text: "Everyone sees the new date." },
+    confirm: { type: "plain_text", text: "Yes" },
+    deny: { type: "plain_text", text: "No" },
+  };
+
+  // extra/actions/date-confirm@day-asks
+  it("closes the calendar as the dialog opens, and keeps the date when the reader says no", async () => {
+    const onAction = vi.fn();
+    const element = { type: "datepicker", action_id: "a1", initial_date: "2026-10-16", confirm };
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <DatePicker element={element as unknown as Datepicker} blockId="b1" />
+      </BlockKitProvider>,
+    );
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    fireEvent.click(input);
+    await clickAsync(screen.getByRole("button", { name: "Saturday, October 17th, 2026" }));
+    expect(calendarOpen()).toBe(false);
+    expect(input.value).toBe("10/16/2026");
+
+    await keyDownAsync(screen.getByRole("alertdialog"), "Escape");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(calendarOpen()).toBe(false);
+    expect(input.value).toBe("10/16/2026");
+    expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
 describe("<DatePicker>", () => {
   // Slack centers the calendar glyph's 13px box in the 28px field, 7.5px down, and the glyph snaps
   // to the pixel grid from there; Chrome snaps our icon's `top` the same way, so a field at y 24.5
