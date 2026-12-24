@@ -64,7 +64,8 @@ export function Container({ block }: BlockProps) {
         )}
         {subtitle && (
           <span className="sbk-container__subtitle">
-            <Text text={subtitle} ownDirection={false} />
+            {/* Only a mrkdwn one takes its own direction (extra/fidelity/container/rich-text-title). */}
+            <Text text={subtitle} ownDirection={subtitle.type === "mrkdwn"} />
           </span>
         )}
       </div>
