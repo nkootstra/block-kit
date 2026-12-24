@@ -54,7 +54,9 @@ lightweight syntax (`*bold*`, `_italic_`) with no headings or tables. It also di
 plain GitHub-flavored markdown, parsed by Slack on render.
 :::
 
-Raw HTML is never rendered as HTML: its tags are dropped, and text between inline tags shows as plain text. Links keep only http, https, mailto, slack and
+Raw HTML is never rendered as HTML. Tags within a paragraph or a list item show as text, as they were
+typed; a block of HTML outside a list doesn't show. An image shows as its description, or as its
+address if it has none. Links keep only http, https, mailto, slack and
 relative URLs and open in a new tab with `rel="noopener noreferrer"`; any other scheme loses its
 `href`. See [Untrusted input](/guides/untrusted-input).
 

@@ -192,46 +192,80 @@ function renderList(list: List, key: number, depth: number): ReactNode {
 }
 
 function renderListItem(item: ListItem, key: number, depth: number, task: boolean): ReactNode {
-  const nestedLists = item.children.filter((c): c is List => c.type === "list");
   const look = { typed: true, struck: item.checked === true };
+  const parts: ReactNode[] = [];
+  let lines: ReactNode[] = [];
+  const closeLines = () => {
+    if (lines.length > 0) parts.push(withBreaks(lines));
+    lines = [];
+  };
+  for (const node of item.children) {
+    if (node.type === "list") {
+      closeLines();
+      parts.push(renderList(node, 0, depth + 1));
+    } else lines.push(...itemLines(node, look));
+  }
+  closeLines();
 
   return (
     <li key={key} className="sbk-rich-list__item">
       {task && <CheckboxIcon checked={item.checked === true} />}
-      {itemLines(item.children, look).map((line, i) => (
-        <Fragment key={i}>
-          {i > 0 && <br />}
-          {line}
-        </Fragment>
+      {parts.map((part, i) => (
+        <Fragment key={i}>{part}</Fragment>
       ))}
-      {nestedLists.map((nested, i) => renderList(nested, i, depth + 1))}
     </li>
   );
 }
+
+const withBreaks = (lines: ReactNode[]): ReactNode =>
+  lines.map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      {line}
+    </Fragment>
+  ));
 
 /**
  * What a list item holds besides its nested lists, a line each. Only the text is left of a heading,
  * quote, code block or table, and nothing of a divider (extra/fidelity/markdown/list-items).
  */
-function itemLines(children: RootContent[], look: Look, depth = 0): ReactNode[] {
-  return children.flatMap((node): ReactNode[] => {
-    switch (node.type) {
-      case "paragraph":
-      case "heading":
-        return [renderInline(node.children, 0, look)];
-      case "code":
-        return [renderCodeText(node.value, look.struck)];
-      case "table":
-        return tableSource(node).map((row) => strike(row, look.struck));
-      case "blockquote":
-        return depth >= MAX_DEPTH
-          ? [strike(plainText(node), look.struck)]
-          : itemLines(node.children, look, depth + 1);
-      default:
-        return [];
+function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
+  const inside = (nodes: RootContent[]) => nodes.flatMap((n) => itemLines(n, look, depth + 1));
+  if (depth >= MAX_DEPTH) return [strike(plainText(node), look.struck)];
+  switch (node.type) {
+    case "paragraph":
+    case "heading":
+      return [renderInline(node.children, 0, look)];
+    case "code":
+      return [renderCodeText(node.value, look.struck)];
+    case "table":
+      return tableSource(node).map((row) => strike(row, look.struck));
+    case "blockquote":
+      return inside(node.children);
+    case "list":
+      return node.children.flatMap((item) => inside(item.children));
+    case "footnoteDefinition": {
+      const [first, ...rest] = inside(node.children);
+      const note = (
+        <>
+          {strike(`[^${node.label ?? node.identifier}]: `, look.struck)}
+          {first}
+        </>
+      );
+      return [note, ...rest];
     }
-  });
+    case "html":
+      return htmlText(node.value)
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => strike(line, look.struck));
+    default:
+      return [];
+  }
 }
+
+/** HTML is text, as it was typed, but for a comment, which Slack leaves out. */
+const htmlText = (value: string): string => (value.startsWith("<!--") ? "" : value);
 
 /** Code as running text: its indent stays, and a blank line is a paragraph break. */
 function renderCodeText(value: string, struck: boolean): ReactNode {
@@ -342,8 +376,17 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     }
     case "break":
       return <br />;
+    // Nothing a payload writes disappears: what isn't drawn otherwise shows as text.
+    case "html":
+      return strike(htmlText(node.value), look.struck);
+    case "image":
+      return strike(node.alt || node.url, look.struck);
+    case "imageReference":
+      return strike(node.alt || node.label, look.struck);
+    case "footnoteReference":
+      return strike(`[^${node.label ?? node.identifier}]`, look.struck);
     default:
-      return null;
+      return strike(plainText(node), look.struck);
   }
 }
 

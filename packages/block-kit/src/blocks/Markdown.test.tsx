@@ -167,6 +167,31 @@ describe("<Markdown>", () => {
     ]);
   });
 
+  it.each([
+    ["a list in a quote", "- a\n\n  > - q1\n  > - q2", "a<br>q1<br>q2"],
+    ["a quote with a numbered item", "- > 1. one", "one"],
+    [
+      "an HTML block",
+      "- a\n\n  <div>\n  text\n  </div>",
+      "a<br>&lt;div&gt;<br>text<br>&lt;/div&gt;",
+    ],
+    ["HTML tags", "- a <kbd>Ctrl</kbd>", "a &lt;kbd&gt;Ctrl&lt;/kbd&gt;"],
+    ["an image", "- ![Alt](https://example.com/a.png)", "Alt"],
+    [
+      "an image without a description",
+      "- ![](https://example.com/a.png)",
+      "https://example.com/a.png",
+    ],
+    ["a footnote", "- a[^1]\n\n  [^1]: The note", "a[^1]<br>[^1]: The note"],
+  ])("keeps the text of %s in a list item", (_, text, html) => {
+    expect(listItems(text).map((item) => item.innerHTML)).toEqual([html]);
+  });
+
+  it("draws text after a nested list below that list", () => {
+    const [item] = listItems("- Before\n  - Nested\n\n  After\n\n  Last");
+    expect(item?.innerHTML.replace(/<ul.*<\/ul>/, "<ul>")).toBe("Before<ul>After<br>Last");
+  });
+
   it("renders a GFM table with header and body rows", () => {
     const { container } = render(
       <Markdown block={block("| A | B |\n| --- | --- |\n| 1 | 2 |")} blockId="b1" index={0} />,

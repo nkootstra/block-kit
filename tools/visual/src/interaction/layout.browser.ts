@@ -492,6 +492,25 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    // extra/fidelity/markdown/list-items: Slack leaves no gap between them. A container has no gap
+    // between its blocks either way.
+    it("stacks markdown blocks without a gap or an overlap, in a message and a container", async () => {
+      const two = [
+        { type: "markdown", text: "- One" },
+        { type: "markdown", text: "- Two" },
+      ];
+      const page = await harness.open({
+        blocks: [...two, { type: "container", title: plain("Title"), child_blocks: two }],
+      });
+      const gaps = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll(".sbk-markdown")].map((el) =>
+          el.getBoundingClientRect(),
+        );
+        return [boxes[1]!.top - boxes[0]!.bottom, boxes[3]!.top - boxes[2]!.bottom];
+      });
+      expect(gaps).toEqual([0, 0]);
+    });
+
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
     // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
     // The last category ("Fri") starts out of view and scrolls into it; the plot inside is laid
