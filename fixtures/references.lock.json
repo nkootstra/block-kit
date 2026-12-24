@@ -7559,6 +7559,11 @@
     "reference": "c5be229cdc58f00273ae73336a052f825677841aab299f5a77c750e8f993cb2c",
     "captured": "2026-12-23"
   },
+  "extra/fidelity/markdown/quotes": {
+    "payload": "aef6eda2e76d374a340243fe75b5ed651037a38396bc42a60860cba527fdaf6c",
+    "reference": "3e730e4ff97b6e0a94f89087fb219d05edfed42c5eaf9b01566f97e256279a12",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/markdown/quotes-images-html": {
     "payload": "7eb35d61ba24b84faaf660a4f9fda46ee4d2e5ce26884e34c138a65df6ecdc92",
     "reference": "932be10c134b6c6e4ab95ef928ad83e1eb5e418eaa7f847fa82b172cb7b96f5d",
@@ -7577,6 +7582,21 @@
   "extra/fidelity/markdown/quotes-images-html@mobile+dark": {
     "payload": "7eb35d61ba24b84faaf660a4f9fda46ee4d2e5ce26884e34c138a65df6ecdc92",
     "reference": "6fb24b8ecd45567c949766159095b6998412766b1c569886f727b19c43546515",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/quotes@dark": {
+    "payload": "aef6eda2e76d374a340243fe75b5ed651037a38396bc42a60860cba527fdaf6c",
+    "reference": "2cfca7677811e52277de5f8fb835ea8170080d2c7fa4cedfcfe695d9790eff46",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/quotes@mobile": {
+    "payload": "aef6eda2e76d374a340243fe75b5ed651037a38396bc42a60860cba527fdaf6c",
+    "reference": "8ded21a58b2ef9b7dcbff87ca345a71a98f84acc1d455fa3862c071e895414f3",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/quotes@mobile+dark": {
+    "payload": "aef6eda2e76d374a340243fe75b5ed651037a38396bc42a60860cba527fdaf6c",
+    "reference": "789fa8dd6c9a9a2ef5be61f1c73955030b466bb50c007ca4762a66410e5ace8b",
     "captured": "2026-12-24"
   },
   "extra/fidelity/markdown/typed-emoji": {
