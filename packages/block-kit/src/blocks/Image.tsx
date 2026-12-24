@@ -1,12 +1,13 @@
 import { asObject, asString } from "../payloadValues";
 import { safeUrl } from "../safeUrl";
 import type { ImageBlock } from "@slack/types";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { ImageActions } from "../data/HoverActions";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import type { BlockProps, Json } from "../types";
+import { NestedContext } from "./containerContext";
 import { MediaCaret } from "./MediaCaret";
 
 /**
@@ -35,7 +36,9 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const slackFile = asObject<{ url?: string; id?: string }>(json.slack_file);
   const altText = asString(block.alt_text);
   const { resolvers, surface } = useBlockKitConfig();
-  const inView = surface !== "message";
+  const isNested = useContext(NestedContext);
+  // Straight in a view: how Slack draws one in a container there isn't recorded.
+  const inView = surface !== "message" && !isNested;
   const resolved = slackFile ? resolvers.slackFile?.(slackFile) : undefined;
   // The URL goes into a CSS `url()` as well as `src`: only a string that is a safe URL does.
   const imageUrl = safeUrl(directUrl ?? resolved?.url, { image: true });
@@ -57,7 +60,9 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   );
 
   return (
-    <figure className={isFile ? "sbk-image sbk-image--file" : "sbk-image"}>
+    <figure
+      className={`sbk-image${isFile ? " sbk-image--file" : ""}${inView ? " sbk-image--view" : ""}`}
+    >
       {imageUrl && !inView && (
         <div className="sbk-image__title">
           {title}
