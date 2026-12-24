@@ -45,18 +45,20 @@ const NAV_ICONS = {
   },
 } as const;
 
-/** A header button that moves the calendar by `months`. */
+/** A header button that turns the calendar; the header's toolbar passes the rest of its props. */
 function NavButton({
   icon,
   label,
-  onClick,
+  ...props
 }: {
   icon: keyof typeof NAV_ICONS;
   label: string;
+  tabIndex: number;
   onClick: () => void;
+  onFocus: () => void;
 }) {
   return (
-    <button type="button" className="sbk-calendar__nav" onClick={onClick} aria-label={label}>
+    <button type="button" className="sbk-calendar__nav" aria-label={label} {...props}>
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
         <path
           d={NAV_ICONS[icon].d}
@@ -96,6 +98,61 @@ const ARROW_DAYS: Record<string, number> = {
   ArrowUp: -7,
   ArrowDown: 7,
 };
+
+/** The header's buttons in order, with the months each moves the calendar by. */
+const NAV = [
+  { icon: "previous-year", label: "Previous year", months: -12 },
+  { icon: "previous-month", label: "Previous month", months: -1 },
+  { icon: "next-month", label: "Next month", months: 1 },
+  { icon: "next-year", label: "Next year", months: 12 },
+] as const;
+
+/**
+ * The header: the month between its buttons, a toolbar with one tab stop, as Slack's is
+ * (contexts/datepicker/actions@open). Tab lands on the button used last, at first Previous year.
+ * Slack's keys inside it aren't recorded, so these are the WAI-ARIA toolbar's: Left and Right move
+ * between the buttons, round the ends, and Home and End go to the first and the last.
+ */
+function CalendarHeader({ month, go }: { month: string; go: (months: number) => void }) {
+  const [stop, setStop] = useState(0);
+
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const keys: Record<string, number> = {
+      ArrowLeft: (stop + NAV.length - 1) % NAV.length,
+      ArrowRight: (stop + 1) % NAV.length,
+      Home: 0,
+      End: NAV.length - 1,
+    };
+    const next = keys[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    e.currentTarget.querySelectorAll("button")[next]?.focus();
+  }
+
+  const buttons = NAV.map(({ icon, label, months }, i) => (
+    <NavButton
+      key={icon}
+      icon={icon}
+      label={label}
+      tabIndex={i === stop ? 0 : -1}
+      onClick={() => go(months)}
+      onFocus={() => setStop(i)}
+    />
+  ));
+  return (
+    <div
+      className="sbk-calendar__header"
+      role="toolbar"
+      aria-orientation="horizontal"
+      aria-label="Navigation"
+      onKeyDown={onKeyDown}
+    >
+      {buttons.slice(0, 2)}
+      <span className="sbk-calendar__label">{month}</span>
+      {buttons.slice(2)}
+    </div>
+  );
+}
 
 /** A month grid matching Slack's `c-date_picker_calendar`: a bordered 7-column grid of 44×42
  * day cells, a ring around today, and solid blue for the selected day. The grid is one tab stop:
@@ -184,13 +241,7 @@ export function Calendar({ value, onSelect, onClear }: CalendarProps) {
   return (
     <>
       <div className="sbk-calendar">
-        <div className="sbk-calendar__header">
-          <NavButton icon="previous-year" label="Previous year" onClick={() => go(-12)} />
-          <NavButton icon="previous-month" label="Previous month" onClick={() => go(-1)} />
-          <span className="sbk-calendar__label">{monthLabel}</span>
-          <NavButton icon="next-month" label="Next month" onClick={() => go(1)} />
-          <NavButton icon="next-year" label="Next year" onClick={() => go(12)} />
-        </div>
+        <CalendarHeader month={monthLabel} go={go} />
         {/* Slack's `c-calendar_month`: a read-only grid named after the month, a column header per
             weekday, and each day a gridcell around its button
             (contexts/datepicker/actions@open). Rows and cells are `display: contents`, so the
