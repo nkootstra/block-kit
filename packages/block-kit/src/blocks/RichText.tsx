@@ -142,10 +142,38 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
   const nodes: ReactNode[] = [];
   let i = 0;
   let key = 0;
+  /** What the quote around the next bordered list holds so far. */
+  let bordered: ReactNode[] = [];
+  /** Takes the quotes in a row from here on. */
+  const takeQuotes = (): RichTextQuote[] => {
+    const start = i;
+    while (elements[i]?.type === "rich_text_quote") i++;
+    return elements.slice(start, i) as RichTextQuote[];
+  };
+  const quoteText = (quote: RichTextQuote) => (
+    <div key={key++} className="sbk-rich-text__quote-text">
+      {renderSectionChildren(quote.elements, ctx)}
+    </div>
+  );
   while (i < elements.length) {
     const el = elements[i];
     if (!el) {
       i++;
+      continue;
+    }
+    if (el.type === "rich_text_quote") {
+      const quotes = takeQuotes();
+      const next = elements[i] as RichTextListExt | undefined;
+      if (next?.type === "rich_text_list" && next.border) {
+        bordered = quotes.map(quoteText);
+        continue;
+      }
+      for (const quote of quotes)
+        nodes.push(
+          <blockquote key={key++} className="sbk-rich-text__quote">
+            {renderSectionChildren(quote.elements, ctx)}
+          </blockquote>,
+        );
       continue;
     }
     if (el.type === "rich_text_list") {
@@ -155,9 +183,9 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         i++;
       }
       // Slack draws a list with `border: 1` inside a quote, and the bordered lists and the quotes
-      // right after it join that same quote: one bar down the side, one 4px margin above and below
-      // the group. A list without a border stands outside it.
-      let bordered: ReactNode[] = [];
+      // right before and after it join that same quote: one bar down the side, one 4px margin above
+      // and below the group (extra/fidelity/rich-text-rich-text-quote/in-a-row). A list without a
+      // border stands outside it.
       const closeQuote = (quoted: ReactNode[] = []) => {
         if (bordered.length === 0) return;
         nodes.push(
@@ -173,16 +201,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         (group.border ? bordered : nodes).push(renderListGroup(group, ctx, key++, 0));
       }
       if (bordered.length === 0) continue;
-      const quoted: ReactNode[] = [];
-      while (i < elements.length && elements[i]?.type === "rich_text_quote") {
-        quoted.push(
-          <div key={key++} className="sbk-rich-text__quote-text">
-            {renderSectionChildren((elements[i] as RichTextQuote).elements, ctx)}
-          </div>,
-        );
-        i++;
-      }
-      closeQuote(quoted);
+      closeQuote(takeQuotes().map(quoteText));
       continue;
     }
     switch (el.type) {
@@ -191,13 +210,6 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
           <div key={key++} className="sbk-rich-text__section">
             {renderSectionChildren(el.elements, ctx)}
           </div>,
-        );
-        break;
-      case "rich_text_quote":
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote">
-            {renderSectionChildren(el.elements, ctx)}
-          </blockquote>,
         );
         break;
       case "rich_text_preformatted": {

@@ -216,7 +216,7 @@
   vertical-align: -2px;
 }
 
-/* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes after it, under one
+/* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes around it, under one
    bar. The list keeps its own indent; the quoted text inside the group indents like a quote. */
 .sbk-rich-text__quote--group {
   padding-inline-start: 0;
