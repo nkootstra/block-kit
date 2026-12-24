@@ -209,6 +209,17 @@ the marks of its lists to its left. Rich text in messages keeps the direction of
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
 
+### Nested lists in a rich text input are indented
+
+Each level of a list in a `rich_text_input` now stands further in, with its own bullets or numbers
+(1. a. i.), as in Slack. They used to stand at one edge. A Hebrew or Arabic list keeps to the same side
+of the page as before, with its bullets and numbers right beside its text.
+
+The markup changed for this: lists of one style in a row are one `<ul>` or `<ol>`, and the level is on
+each `<li>`, in `data-level`. They no longer have the `sbk-rich-list` classes, so a style of your own
+for those doesn't reach the field anymore. When someone edits a pasted nested list, its value in
+`state.values` now has the items in the order they stand; the deeper ones used to come last.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
