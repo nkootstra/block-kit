@@ -110,7 +110,7 @@ so that row is shorter. Check any height you set yourself around either.
 In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
 or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
-draws its own checkboxes in the text, you can stop doing so. HTML tags, images and footnotes within
+draws its own checkboxes in the text, you can stop doing so. HTML tags and footnotes within
 text used to disappear and now show as text. Text after a nested list now stands above that list.
 The 4px gap between `markdown` blocks that follow each other is gone too.
 
@@ -134,6 +134,9 @@ In a `markdown` block, an address without a text of its own is now a chip with a
 label: `https://example.com/docs/` reads "example.com/docs". Tests that look for the whole address as
 text have to look at the link's `href` instead. For a plain link, give it a text:
 `[example.com/docs](https://example.com/docs)`.
+
+An image (`![Diagram](https://example.com/diagram.png)`) is now a link to the image, or a chip without a
+description, where it used to be left out. Links by reference (`[guide][1]`) are now links too.
 
 The last paragraph of a `markdown` block also no longer has an 8px space below it.
 

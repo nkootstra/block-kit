@@ -449,10 +449,6 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     // Nothing a payload writes disappears: what isn't drawn otherwise shows as text.
     case "html":
       return strike(htmlText(node.value), look.struck);
-    case "image":
-      return strike(node.alt || node.url, look.struck);
-    case "imageReference":
-      return strike(node.alt || node.label, look.struck);
     case "footnoteReference":
       return strike(`[^${node.label ?? node.identifier}]`, look.struck);
     default:
