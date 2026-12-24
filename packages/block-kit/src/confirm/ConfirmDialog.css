@@ -150,13 +150,13 @@
 }
 
 .sbk-confirm__button--primary {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-primary);
   color: #fff;
 }
 
 .sbk-confirm__button--danger {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-danger);
   color: #fff;
 }

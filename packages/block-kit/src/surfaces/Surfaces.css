@@ -172,7 +172,7 @@
 }
 
 .sbk-modal__button--primary {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-primary);
   color: #fff;
 }

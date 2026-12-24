@@ -105,6 +105,77 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Slack's filled `c-button--medium` has no border, only 12px on either side of its text; the
+  // outline button beside it adds a 1px border (extra/actions/more-elements@confirm,
+  // extra/modal/form). Up to 80px the least width hides the difference, so these labels are long.
+  describe("a long label on a dialog's buttons", () => {
+    const long = "Send the weekly report";
+    /** What a button adds to the width of its text. */
+    const around = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((button) => {
+          const text = document.createRange();
+          text.selectNodeContents(button);
+          const width = button.getBoundingClientRect().width;
+          return Math.round((width - text.getBoundingClientRect().width) * 10) / 10;
+        });
+    const openConfirm = async (style: "primary" | "danger") => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "button",
+                text: plain("Go"),
+                action_id: "b",
+                confirm: {
+                  title: plain("Are you sure?"),
+                  text: plain("Everyone gets it."),
+                  confirm: plain(long),
+                  deny: plain(long),
+                  style,
+                },
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-button");
+      await page.waitForSelector(".sbk-confirm");
+      await settle(page);
+      return page;
+    };
+
+    for (const kind of ["primary", "danger"] as const) {
+      it(`leaves 24px around a confirm dialog's ${kind} label, and 26px around Cancel's`, async () => {
+        const page = await openConfirm(kind);
+        expect({
+          confirm: await around(page, `.sbk-confirm__button--${kind}`),
+          cancel: await around(page, ".sbk-confirm__button--deny"),
+        }).toEqual({ confirm: 24, cancel: 26 });
+      });
+    }
+
+    it("leaves 24px around a modal's Submit label, and 26px around Cancel's", async () => {
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Title"),
+          submit: plain(long),
+          close: plain(long),
+          blocks: [{ type: "section", text: plain("Body") }],
+        },
+      });
+      expect({
+        submit: await around(page, ".sbk-modal__button--primary"),
+        cancel: await around(page, ".sbk-modal__button--secondary"),
+      }).toEqual({ submit: 24, cancel: 26 });
+    });
+  });
+
   describe("transitions", () => {
     it("eases every button colour change on Slack's curve", async () => {
       const page = await harness.open({
