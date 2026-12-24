@@ -151,7 +151,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
         <div className="sbk-modal__title-row">
           {icon && <img className="sbk-modal__icon" src={imageUrl(icon)} alt="" />}
           <h2 id={titleId} className="sbk-modal__title">
-            {title}
+            <span dir="auto">{title}</span>
           </h2>
         </div>
         <button type="button" className="sbk-modal__close" aria-label="Close" onClick={dismiss}>
@@ -171,7 +171,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
               className="sbk-modal__button sbk-modal__button--secondary"
               onClick={back}
             >
-              {textOf(view.close)}
+              <span dir="auto">{textOf(view.close)}</span>
             </button>
           )}
           {view.submit && (
@@ -180,7 +180,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
               className="sbk-modal__button sbk-modal__button--primary"
               onClick={submit}
             >
-              {textOf(view.submit)}
+              <span dir="auto">{textOf(view.submit)}</span>
             </button>
           )}
         </div>

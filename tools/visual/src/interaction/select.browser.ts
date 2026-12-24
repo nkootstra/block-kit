@@ -1227,6 +1227,33 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(menu.x - field.x)).toBe(-12);
     });
 
+    // contexts/multi_static_select/modal-input@open and catalog/input/multi-users-select@focus-field-1:
+    // a press opens the list on a gray first row with an Enter key, Tab opens it with none.
+    it("grays an input block's multi-select's first row when pressed, and no row on Tab", async () => {
+      const element = {
+        type: "multi_static_select",
+        action_id: "m",
+        options: [option("Alpha"), option("Bravo")],
+      };
+      const first = async (reach: (page: Page) => Promise<void>) => {
+        // Nothing chosen: Tab would stop at a chip's "x" before the field.
+        const page = await harness.open({
+          blocks: [{ type: "input", label: plain("Multi"), element }],
+        });
+        await reach(page);
+        await page.locator(".sbk-select__menu").waitFor();
+        await settle(page);
+        return page.locator(".sbk-select__option[data-active]").allTextContents();
+      };
+      const field = ".sbk-select__control";
+      expect(await first((page) => page.click(field))).toEqual(["AlphaEnter"]);
+      // Past the text, on the field's own padding.
+      expect(await first((page) => page.click(field, { position: { x: 3, y: 3 } }))).toEqual([
+        "AlphaEnter",
+      ]);
+      expect(await first((page) => page.keyboard.press("Tab"))).toEqual([]);
+    });
+
     // Slack's tick starts the same 18px before the label in a group, whose options sit 8px further
     // in (`extra/modal/form@open`, `extra/fidelity/static-select/mixed@open`). `tick` is the left,
     // top, right and bottom of the middle of its stroke, in pixels from the row's top left corner.

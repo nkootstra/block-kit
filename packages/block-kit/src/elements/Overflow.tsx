@@ -89,7 +89,9 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
                 onClick={() => choose(option)}
                 {...nav.itemProps(i)}
               >
-                <span className="sbk-overflow__label">{option.text.text}</span>
+                <span className="sbk-overflow__label">
+                  <span dir="auto">{option.text.text}</span>
+                </span>
               </div>
             ))}
           </div>
