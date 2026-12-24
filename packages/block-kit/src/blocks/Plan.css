@@ -12,6 +12,7 @@
   display: flex;
   flex-direction: column;
   margin: 8px 0;
+  overflow-wrap: anywhere;
 }
 
 .sbk-plan__pill {
@@ -246,7 +247,7 @@
 .sbk-plan__task-content {
   flex: 1 1 auto;
   min-width: 0;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 /* The first task starts 4px below the toggle (6px until December 2026; catalog/agents/plan@expanded). */
@@ -320,4 +321,11 @@ div.sbk-plan__task-header {
   .sbk-plan__task-source-link:hover {
     text-decoration: underline;
   }
+}
+
+/* Collapsed, on a right-to-left page it points the other way. */
+[dir="rtl"]
+  [aria-expanded="false"]
+  :is(.sbk-plan__pill-chevron, .sbk-plan__task-caret):not(:where([dir="rtl"] [dir="ltr"] *)) {
+  scale: -1 1;
 }

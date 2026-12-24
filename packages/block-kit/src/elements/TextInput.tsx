@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { CHARACTER_DISPATCH_DELAY } from "./characterDispatch";
 import { EmailIcon, LinkGlyphIcon } from "../icons";
+import { shortcodeText } from "../emoji/EmojiText";
 import { asString } from "../payloadValues";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
@@ -204,7 +205,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
 
   // Slack's Builder preview shows a default placeholder for any text-like input that doesn't
   // specify its own, rather than leaving the field visually empty.
-  const placeholder = asString(element.placeholder?.text) ?? DEFAULT_PLACEHOLDER[element.type];
+  const placeholder = shortcodeText(element.placeholder) ?? DEFAULT_PLACEHOLDER[element.type];
 
   const labelId = useInputLabelId();
   const fieldId = useInputFieldId();
@@ -224,7 +225,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     ...(remaining !== undefined
       ? {
           "aria-describedby": [invalidDescribed, countId].filter(Boolean).join(" "),
-          style: countWidth !== undefined ? { paddingRight: countWidth } : undefined,
+          style: countWidth !== undefined ? { paddingInlineEnd: countWidth } : undefined,
         }
       : {}),
   };

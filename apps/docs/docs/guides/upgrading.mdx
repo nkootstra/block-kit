@@ -12,6 +12,26 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### `show_search_input: false` draws a select without search
+
+A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
+button that opens a plain list, as in Slack. Before, the field was ignored and you could type in the
+select. Nothing changes for a select that leaves the field out. If your tests type in such a select,
+click it and pick an option instead.
+
+### Slack files in context blocks, cards and containers
+
+A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
+[`card`](/blocks/card)'s `icon` or `hero_image`, now shows the URL `resolvers.slackFile` returns, so
+your resolver can get calls it didn't get before. A
+[`container`](/blocks/container) whose `icon` is a `slack_file` now shows no icon, as in Slack,
+instead of a broken image.
+
+### Data tables read `page_size`
+
+A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
+showed 5. If a payload already has the field, its table changes height and its pager has other pages.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
@@ -28,6 +48,19 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+### Every modal has a footer
+
+A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
+`submit` either. Until now it had only the X, or a lone Submit. The modal is 77px taller if it had no
+footer. In your tests, "Close" can now find two buttons: the X and this one.
+
+### Enter keeps an untouched time list open
+
+In the time list of a `timepicker` or `datetimepicker`, Enter now does nothing when you haven't typed
+a time and no row is highlighted, as in Slack. Until now it sent the time the field already had and
+closed the list. Scrolling the list with the mouse wheel leaves no row highlighted. If your tests
+rely on that action, pick a row or type a time first.
 
 ### Radio buttons no longer have a name made from their IDs
 
@@ -58,6 +91,36 @@ Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload 
 the package's now. A block that takes the total past it, and every `markdown` block after that one,
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
+
+### Long words break, and options stay on one line
+
+A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields,
+titles and tasks it now breaks, which makes those blocks taller. In an open option list it's the other
+way around: a label too long for its row used to wrap, and is now cut off at the end of its one line,
+so that row is shorter. Check any height you set yourself around either.
+
+### Markdown task lists have checkboxes
+
+In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
+or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
+inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
+draws its own checkboxes in the text, you can stop doing so. HTML tags, images and footnotes within
+text used to disappear and now show as text. Text after a nested list now stands above that list.
+The 4px gap between `markdown` blocks that follow each other is gone too.
+
+### Tab picks in a multi-select
+
+In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed,
+the row you reached with the arrow keys or the mouse, or the gray first row after a click. It closes the list and stays in the field;
+the next Tab moves on. Until now it closed the list without a pick and moved on at once. If your
+tests press Tab there, expect the pick, and its action if the block has `dispatch_action`. Text that
+Escape left in the field is cleared when the focus leaves it.
+
+### Enter waits for an external select's new options
+
+In an external select with an `onOptions` handler, Enter picks nothing while the list still shows
+the options for what was typed before. Until now it picked the first of those. If your tests type and
+press Enter at once, wait until the new options show.
 
 ### Keys in a multi-select's dialog
 
@@ -144,11 +207,14 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 ### Emoji typed as characters are images
 
 An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`, in
-`mrkdwn` and `plain_text` objects and `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
-keep one as text, type U+FE0E after it. In rich text and tables it stays a character, as in Slack.
+most `mrkdwn` and `plain_text` objects and in `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
+keep one as text, type U+FE0E after it. In rich text, tables and the options of selects, checkboxes and radio buttons it stays a character, as
+in Slack. A confirm dialog's title and buttons, a container's title and a text field's placeholder show
+the shortcode as text: "⚠️ Delete it?" reads ":warning: Delete it?". A `:shortcode:` in a container's
+title is text now too. [Emoji](/guides/emoji#emoji-typed-as-characters) lists every place.
 Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
 keep the character as it was typed. Selecting text in the page and copying it now gives the
-`:shortcode:`, as in Slack. Three things to check:
+`:shortcode:`, as in Slack. Four things to check:
 
 - The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
   Content Security Policy, allow it in `img-src`, or set
@@ -160,6 +226,32 @@ keep the character as it was typed. Selecting text in the page and copying it no
   `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
   [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
   the character. It now returns shortcodes too, which it used to leave out.
+- A select, a confirm dialog or a container with an emoji in its placeholder or title is named by the
+  shortcode: `getByRole("combobox", { name: "Pick a stage 🌱" })` becomes
+  `{ name: "Pick a stage :seedling:" }`.
+
+### Containers are named groups
+
+A [`container`](/blocks/container) with a title now has `role="group"` and its title as its name, as in
+Slack. A test that finds a group by role alone may now find the container too; look for it by name.
+
+### A hint ends in a period
+
+An input's `hint` now gets a period, as in Slack, unless it ends in `.`, `?`, `!` or `。`. Before, that
+happened only beside the "Press 'enter' to submit" hint. A test that looks for the exact text of a hint needs the
+period.
+
+### An option's description is beside its label
+
+In the list of a select, an option's `description` now follows its label on the same line, as in Slack,
+instead of standing below it. When the two don't fit, the line is cut off.
+
+### Rich text in tables shows every element
+
+A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table) left out emoji,
+channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
+when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
+text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### A number input is a number field
 
@@ -199,6 +291,29 @@ select and the status icon of a task card or plan now sit on the right, where th
 used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
 changes on a left-to-right page.
 
+### Spacing and arrows follow a right-to-left page
+
+On a page with `dir="rtl"`, the space between parts, the icons in fields, the check of a chosen
+option, the close buttons of dialogs and the arrows of a calendar, a carousel, a data table's pages
+and anything collapsed are now the mirror image of a left-to-right page. Charts still run from left
+to right. Nothing changes on a left-to-right page.
+
+If your own styles set a `margin-left`, `padding-right` or the like on our elements, they still work
+on a left-to-right page. On a right-to-left page ours now takes the other side, so use
+`margin-inline-start` or `padding-inline-end` there. The arrows turn by the nearest `dir`, so set that
+on the page or an element around ours; the CSS property `direction` alone doesn't turn them.
+
+In a calendar and between the page buttons of a data table, the Left and Right keys now move the way
+they point there. If a test of yours presses them on such a page, swap them.
+
+### Numbers and times read in order on a right-to-left page
+
+On a page with `dir="rtl"`, a `number_input` now shows "-2.5" instead of "2.5-", and the time pickers
+"10:30 AM" instead of "AM 10:30". Both stay at the right of their field. In the pickers' lists, each
+time is now in a `<span dir="ltr">`, on any page, which can change a snapshot of the markup. In a
+test, `getByText("10:00 AM")` can return that `<span>` instead of the option around it. Prefer
+`getByRole("option", { name: "10:00 AM" })`.
+
 ### Rich text in fields and tasks takes its own direction
 
 What someone writes in a `rich_text_input`, and the details and output of a task in a `task_card` or
@@ -209,11 +324,45 @@ the marks of its lists to its left. Rich text in messages keeps the direction of
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
 
+### Plans and task cards show all of a task's rich text
+
+The `details` and `output` of a task in a [plan](/blocks/plan) or a [task card](/blocks/task-card) are now
+drawn as a [`rich_text` block](/blocks/rich-text), as in Slack. Before, lists, emoji, channels, user
+groups, `@here` and dates were left out, a code block showed as plain text, and several sections ran
+together on one line. Each part now has its own line, so a task can be taller. Inline code is now
+red (`rgb(192, 19, 67)` in the light theme) instead of gray, and a link in a plan's task is underlined,
+as in a `rich_text` block. If your CSS styles
+links in a task by `.sbk-rtmini__link`, use `.sbk-link`.
+
+### Nested lists in a rich text input are indented
+
+Each level of a list in a `rich_text_input` now stands further in, with its own bullets or numbers
+(1. a. i.), as in Slack. They used to stand at one edge. A Hebrew or Arabic list keeps to the same side
+of the page as before, with its bullets and numbers right beside its text.
+
+The markup changed for this: lists of one style in a row are one `<ul>` or `<ol>`, and the level is on
+each `<li>`, in `data-level`. They no longer have the `sbk-rich-list` classes, so a style of your own
+for those doesn't reach the field anymore. When someone edits a pasted nested list, its value in
+`state.values` now has the items in the order they stand; the deeper ones used to come last.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
 now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
 message time only, pass that zone to `<Message>`.
+
+### Dates less than 182 days away have no year
+
+`{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less
+than 182 days before or after now, as Slack does: "Nov 30" instead of "Nov 30, 2026". This holds for
+`<!date^…>` in mrkdwn, a rich text `date` and `formatSlackDate`. If your tests compare such a text,
+set the clock, or pass `now` to `formatSlackDate`. If you always need the year, use `{date_num}`,
+`{date_slash}` or `{date_long_full}`. That last one no longer starts with the weekday: it is "November
+30th, 2026", as in Slack.
+
+A date in a server-rendered page no longer causes a hydration mismatch when the browser reads it in
+another zone or at another moment. For that, a linked date now has a `<span>` inside its link, which
+can change a snapshot of the markup.
 
 ### A date with a fallback always parses as a date
 

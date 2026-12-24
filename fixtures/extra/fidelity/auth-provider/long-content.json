@@ -1,0 +1,33 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "auth_provider",
+      "value": "cov_a",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Tracker for the whole engineering organization and its partners"
+      },
+      "description": {
+        "type": "plain_text",
+        "text": "See the tickets assigned to you, get a message when one changes, and answer comments without leaving Slack, in every channel."
+      },
+      "is_connected": false,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png"
+    },
+    {
+      "type": "auth_provider",
+      "value": "cov_b",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Tracker for the whole engineering organization and its partners"
+      },
+      "description": {
+        "type": "plain_text",
+        "text": "See the tickets assigned to you, get a message when one changes, and answer comments without leaving Slack, in every channel."
+      },
+      "is_connected": true,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png"
+    }
+  ]
+}

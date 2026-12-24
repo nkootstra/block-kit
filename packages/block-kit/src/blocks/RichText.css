@@ -151,15 +151,18 @@
   mask: var(--sbk-bullet) 0 0 / 22px 15px no-repeat;
 }
 
-.sbk-rich-list--bullet:is([data-indent="0"], [data-indent="3"], [data-indent="6"]) {
+.sbk-rich-list--bullet:is([data-indent="0"], [data-indent="3"], [data-indent="6"]),
+.sbk-rich-text-input__editor ul > li:is([data-level="0"], [data-level="3"], [data-level="6"]) {
   --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 15%22><circle cx=%2211%22 cy=%228.5%22 r=%223.375%22/></svg>");
 }
 
-.sbk-rich-list--bullet:is([data-indent="1"], [data-indent="4"], [data-indent="7"]) {
+.sbk-rich-list--bullet:is([data-indent="1"], [data-indent="4"], [data-indent="7"]),
+.sbk-rich-text-input__editor ul > li:is([data-level="1"], [data-level="4"], [data-level="7"]) {
   --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 15%22><circle cx=%2211%22 cy=%228.5%22 r=%222.8125%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.125%22/></svg>");
 }
 
-.sbk-rich-list--bullet:is([data-indent="2"], [data-indent="5"], [data-indent="8"]) {
+.sbk-rich-list--bullet:is([data-indent="2"], [data-indent="5"], [data-indent="8"]),
+.sbk-rich-text-input__editor ul > li:is([data-level="2"], [data-level="5"], [data-level="8"]) {
   --sbk-bullet: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 15%22><rect x=%227.625%22 y=%225.125%22 width=%226.75%22 height=%226.75%22 rx=%221.15%22/></svg>");
 }
 
@@ -176,6 +179,34 @@
 .sbk-rich-list--bullet > .sbk-rich-list__item {
   margin: 0;
   margin-inline-start: 28px;
+}
+
+/* A list with tasks has a checkbox in each item's line, where the text of a bullet would start; an
+   outermost one 4px in (extra/fidelity/markdown/list-items). What is nested in that keeps the
+   indent it has in any other list. */
+.sbk-rich-list--check {
+  list-style: none;
+}
+
+.sbk-rich-list--check > .sbk-rich-list__item {
+  margin: 0;
+  margin-inline-start: 28px;
+}
+
+.sbk-rich-list--check[data-indent="0"] > .sbk-rich-list__item {
+  margin-inline-start: 4px;
+}
+
+.sbk-rich-list--check[data-indent="0"] > .sbk-rich-list__item > .sbk-rich-list {
+  margin-inline-start: 24px;
+}
+
+.sbk-rich-list__checkbox {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
+  vertical-align: -2px;
 }
 
 /* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes after it, under one
@@ -196,7 +227,7 @@
    (extra/fidelity/rich-text-rich-text-preformatted/mixed). */
 .sbk-rich-text__quote--group > .sbk-rich-text__pre {
   margin-inline-start: 13px;
-  padding-left: 13px;
+  padding-inline-start: 13px;
 }
 
 /* A link in a preformatted block keeps the block's text colour, underlined (same fixture). */
@@ -237,7 +268,7 @@
   display: inline-block;
   width: 15px;
   height: 15px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   vertical-align: -1.875px;
 }
 
@@ -322,5 +353,5 @@ span.sbk-rich-text__slug-app {
   flex: 0 0 15px;
   width: 15px;
   height: 15px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }

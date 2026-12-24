@@ -221,6 +221,25 @@ describe("renderBlocks", () => {
     expect(ui.state.choices?.notify).toMatchObject({ selected_options: [{ value: "sms" }] });
   });
 
+  it("picks from a static select without a search field", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "controls",
+        elements: [
+          {
+            type: "static_select",
+            action_id: "stage",
+            show_search_input: false,
+            options: [option("Planning", "planning"), option("Released", "released")],
+          },
+        ],
+      },
+    ]);
+    await ui.select("stage", "released");
+    expect(ui.lastAction).toMatchObject({ selected_option: { value: "released" } });
+  });
+
   it("names the options a select shows when the value isn't one", async () => {
     const ui = renderBlocks([
       {
@@ -868,6 +887,33 @@ describe("every element the docs list", () => {
     expect(ui.lastAction).toMatchObject({ action_id: "card_no", block_id: "card" });
     await ui.click("card_ok");
     expect(ui.lastAction).toMatchObject({ action_id: "card_ok" });
+  });
+
+  it("connects and disconnects an auth provider", async () => {
+    const provider = (value: string, fields: object) => ({
+      type: "auth_provider",
+      block_id: value,
+      value,
+      name: text(value),
+      ...fields,
+    });
+    const ui = renderBlocks([
+      provider("tracker", { is_connected: false }),
+      provider("calendar", { is_connected: true }),
+      provider("mail", {
+        is_connected: true,
+        accessory: { type: "overflow", action_id: "manage", options: [option("Switch", "switch")] },
+      }),
+    ] as unknown as AnyBlock[]);
+    await ui.click("auth_provider_connect");
+    expect(ui.lastAction).toMatchObject({ block_id: "tracker", value: "tracker" });
+    await ui.click("auth_provider_disconnect");
+    expect(ui.lastAction).toMatchObject({ block_id: "calendar", value: "calendar" });
+    await ui.select("manage", "auth_provider_disconnect");
+    expect(ui.lastAction).toMatchObject({
+      block_id: "mail",
+      selected_option: { value: "auth_provider_disconnect" },
+    });
   });
 
   it("picks in conversations, channels and the multi directory selects", async () => {

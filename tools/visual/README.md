@@ -130,11 +130,15 @@ it. The references record the width Apple's has on the screen they were captured
 font size, from 12px up. Linux's Noto Color Emoji is 136/109 of it, so an emoji there was cut off in
 Slack's frozen boxes. On Linux `compare.ts` gives both sides a font rule that scales that font back
 to the font size (`src/emojiWidth.ts`). It reads the two numbers from the font file at the start and
-stops when it can't. Only the system emoji's width changes: another character, font size or place of
-ours is still reported. Characters that are text unless U+FE0F follows (⚠️, ❤️) keep the width Linux
-gives them, as do emoji in code. A local run on a Mac gets no rule and draws as before: at one device
-pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the references have it, so
-`extra/fidelity/data-table/typed-emoji` and `extra/fidelity/text-object/emoji-false` differ there.
+stops when it can't. The rule also gives the font the ascent and descent of Apple's, constants in
+that file, because they set how high a line is where the line height is `normal`: the label of a
+button with an emoji is 17px high in the references and was 16px on Linux. Only the system emoji's
+size changes: another character, font size or place of ours is still reported. Characters that are
+text unless U+FE0F follows (⚠️, ❤️) keep the width Linux gives them, also when joined with another
+emoji or a skin tone (👩‍⚕️, ☝🏽), as do emoji in code. A local run on a Mac gets no rule and draws as
+before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the
+references have it, so `extra/fidelity/data-table/typed-emoji` and
+`extra/fidelity/text-object/emoji-false` differ there.
 
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
@@ -493,7 +497,10 @@ to the preview):
   fills in the time of day when a date is picked, so a reference with one gets the capture time (the
   meta's `capturedAt`) instead. Slack reads its clock at the pick, a few seconds before the
   snapshot, so when the time field shows the minute before the capture's, ours reads the last moment
-  of that minute (`clock.ts`). Ours shows it in Europe/Amsterdam, where the references were
+  of that minute (`clock.ts`). A payload with a date, a rich text `date` or mrkdwn's `<!date^…>`,
+  gets the capture time too: Slack leaves the year out of a day within 182 days and can write
+  "Yesterday" or "9 months ago". So its reference keeps comparing with the text it was captured with,
+  whatever day the comparison runs ([dates](#dates-in-a-payload)). Ours shows it in Europe/Amsterdam, where the references were
   captured. `normalize.ts` pins every unresolved mention's placeholder bar to 120px and keeps the
   width Slack drew it at in `data-sbk-live-width`; a tooltip Slack placed over the hovered mention
   against those widths is moved as far as pinning moved the mention, onto another line if need be
@@ -951,6 +958,13 @@ lays out like the live page:
 - **Tag defaults are read at the element's font size.** A style equal to its tag's default is left
   out, but many defaults are em-based: an `<hr>`'s 8px margin matched the default at the probe's
   16px and replayed as 7.5px at Slack's 15px.
+- **Values the browser would change are written down.** Some defaults depend on what is around the
+  tag: a list in a list has no margin and another marker. The finished copy is built once more in an
+  iframe, and an inherited value or a margin that computes differently there is written down.
+- **A `<b>` or `<strong>` without a weight is 700.** The browser's own rule is `bolder`, so Slack's
+  700 inside a 700 title replayed as 900. A snapshot only leaves the weight out at 700, so
+  `loadReference.ts` adds that rule to every reference it loads, from `REPLAY_RULES` in
+  `snapshot.js`, which checks its copy against the same rule. A weight that is written down wins.
 - **The root writes down what it inherits** (Slack's font), since it replays in a bare page.
 - **A field's placeholder keeps its color** in a `::placeholder` rule, which an inline style can't
   set. A reference captured without it draws every placeholder in Chrome's gray,
@@ -1125,6 +1139,14 @@ and its `--import` does step 4 for what moves pixels ([Capture automatically](#c
    points it at another playground. The capture runner's own drift check is this one: `bun run
    capture` runs it after every capture, and its `--import` takes only what it keeps as drifted.
 
+   <a id="dates-in-a-payload"></a>A payload with a date can have another text in every capture, so
+   its markup drifts by itself. `--pixels` draws ours at the time of each side's own capture, and
+   the two dates then differ from ours no more than before: such a reference is listed as drifted
+   in markup only, and never imported for its date alone. Anything else Slack changed in it still
+   moves a comparison, and so does a date Slack writes in a new way. A fixture needs no mark for
+   this: `readsClock` in `clock.ts` finds the dates in its payload. Without `--pixels`, and with the
+   runner's `--markup-only`, it does count as drifted.
+
 4. Recapture the drifted references through the normal flow (bundle and capture just those, then
    `import.ts`), so the unchanged ones keep their capture dates; review the diff and the
    comparison, and open a pull request.
@@ -1224,7 +1246,8 @@ next to its fixture, written like a fixture payload (`src/probes.ts`):
 A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "key": "Shift+Tab" }` (Playwright's
 key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
 (pixels or `"end"`, `left` and/or `top`, scripted on both sides since a scroll needs no trusted
-input) or `{ "snapshot": "<label>" }`; a target is a control address or
+input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests) or
+`{ "snapshot": "<label>" }`; a target is a control address or
 `{ "role": "option", "name": "Bravo" }` for something in an open layer. `"snapshot": true` also
 captures a reference after the last step, named after the probe, and a `snapshot` step captures
 one at that point, named `<fixture>@<label>` with the item's theme and width; a hover right before

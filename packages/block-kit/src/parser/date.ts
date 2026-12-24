@@ -3,12 +3,22 @@ export interface FormatDateOptions {
   locale?: string;
   /** IANA time zone. Defaults to the runtime's zone. */
   timeZone?: string;
-  /** Reference time for `{ago}` and the `_pretty` variants. Defaults to `Date.now()`. */
+  /**
+   * The moment the date is read, for `{ago}`, the `_pretty` variants and whether to show the year.
+   * Defaults to `Date.now()`.
+   */
   now?: number;
 }
 
 const TOKEN_RE =
-  /\{(date_num|date_slash|date_long_full|date_long_pretty|date_long|date_pretty|date_short_pretty|date_short|date|time_secs|time|ago)\}/g;
+  /\{(date_num|date_slash|date_long_full|date_long_pretty|date_long|date_pretty|date_short_pretty|date_short|date|day_divider_pretty|time_secs|time|ago)\}/g;
+
+/**
+ * How close a date is, in days before or after now, for Slack to leave its year out. Its docs say
+ * "less than six months"; dates every two hours, captured 24 December 2026, put the limit between
+ * 181 days and 23 hours and 182 days and 1 hour, counted from the moment itself in both directions.
+ */
+const NEAR_DAYS = 182;
 
 /**
  * Formats a `<!date^...>` token string the way Slack does, e.g.
@@ -44,9 +54,23 @@ export function formatSlackDate(
   const year = () => parts({ year: "numeric" }).year ?? "";
   const relativeDay = () => relativeDayName(date, now, locale, timeZone);
 
-  const date_ = () => `${monthName("long")} ${ordinalDay()}, ${year()}`;
-  const dateShort = () => fmt({ month: "short", day: "numeric", year: "numeric" });
-  const dateLong = () => `${parts({ weekday: "long" }).weekday}, ${date_()}`;
+  const near = Math.abs(date.getTime() - now) < NEAR_DAYS * 86_400_000;
+  const dayOfMonth = () => `${monthName("long")} ${ordinalDay()}`;
+  const date_ = () => (near ? dayOfMonth() : `${dayOfMonth()}, ${year()}`);
+  const dateShort = () =>
+    fmt({ month: "short", day: "numeric", year: near ? undefined : "numeric" });
+  const weekday = () => parts({ weekday: "long" }).weekday;
+  const dateLong = () => `${weekday()}, ${date_()}`;
+  const dateLongFull = () => `${dayOfMonth()}, ${year()}`;
+  // Not by how near the date is: on 24 December 2026 Slack left the year out of January 1st, 2026 and
+  // wrote it for January 20th, 2027 (extra/fidelity/rich-text-date/tokens, day-names).
+  // That it goes by the calendar year is inferred from those.
+  const dayDivider = () => {
+    const thisYear = new Intl.DateTimeFormat(locale, { timeZone, year: "numeric" });
+    return thisYear.format(date) === thisYear.format(now)
+      ? `${weekday()}, ${dayOfMonth()}`
+      : dateLongFull();
+  };
 
   const tokens: Record<string, () => string> = {
     date_num: () => {
@@ -59,8 +83,9 @@ export function formatSlackDate(
     date_short: dateShort,
     date_short_pretty: () => relativeDay() ?? dateShort(),
     date_long: dateLong,
-    date_long_full: dateLong,
+    date_long_full: dateLongFull,
     date_long_pretty: () => relativeDay() ?? dateLong(),
+    day_divider_pretty: () => relativeDay() ?? dayDivider(),
     time: () => fmt({ hour: "numeric", minute: "2-digit" }),
     time_secs: () => fmt({ hour: "numeric", minute: "2-digit", second: "2-digit" }),
     ago: () => ago(date.getTime(), now, locale),

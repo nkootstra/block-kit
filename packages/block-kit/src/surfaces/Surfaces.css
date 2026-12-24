@@ -45,7 +45,7 @@
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
-  margin-right: 16px;
+  margin-inline-end: 16px;
   border-radius: 4px;
   object-fit: cover;
 }
@@ -65,13 +65,18 @@
   white-space: nowrap;
 }
 
+/* Slack centers an emoji on its line, which is 30px high here. */
+.sbk-modal__title .sbk-emoji {
+  top: 4px;
+}
+
 .sbk-modal__close {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
   width: 33.4375px;
   height: 36px;
-  margin-left: 16px;
+  margin-inline-start: 16px;
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -90,8 +95,9 @@
    whose thumb only shows on hover. The track takes its width whether or not the body overflows. */
 .sbk-modal__body {
   flex: 1 1 auto;
-  padding: 8px 20px 16px 24px;
-  border-right: 4px solid transparent;
+  padding-block: 8px 16px;
+  padding-inline: 24px 20px;
+  border-inline-end: 4px solid transparent;
   overflow: hidden auto;
 }
 
@@ -174,6 +180,11 @@
   transition-timing-function: cubic-bezier(0.36, 0.19, 0.29, 1);
 }
 
+/* On an 18px line the emoji sticks out 2px on both sides, and leaves the line its height. */
+.sbk-modal__button .sbk-emoji {
+  margin-block: -2px;
+}
+
 /* Same `c-button` hover model as elements/Button.css. */
 @media (hover: hover) and (pointer: fine) {
   .sbk-modal__button:hover {
@@ -250,7 +261,7 @@
   align-items: center;
   gap: 4px;
   height: 32px;
-  margin-left: 25px;
+  margin-inline-start: 25px;
   /* Slack's tab title is body-sized (15px, 16px before November 2026), at the same 22.5px line. */
   font-size: 15px;
   line-height: 1.5;

@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "ArrowUp"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "End"
+    },
+    {
+      "key": "Home"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Tab"
+    }
+  ]
+}
