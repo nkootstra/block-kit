@@ -5789,6 +5789,66 @@
     "reference": "3dc8c4304f9b66b3c5d12b899ad17f6144791f868c7a756ed731246a34668b7f",
     "captured": "2026-12-18"
   },
+  "extra/confirm/long-danger-label": {
+    "payload": "579be66f0f35b866f321f0ebad29780840c19255f4186f7b06994d1c15b32c5d",
+    "reference": "3224583e99705de6cb4ebb29788719f39f9e67e8622c83ab8c049979a73aa901",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-danger-label@confirm": {
+    "payload": "579be66f0f35b866f321f0ebad29780840c19255f4186f7b06994d1c15b32c5d",
+    "reference": "b91124a01aaa4202554526d4cae47c95602e35eda58969a6600def7a3e2532e2",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-danger-label@confirm-hover-confirm-1": {
+    "payload": "579be66f0f35b866f321f0ebad29780840c19255f4186f7b06994d1c15b32c5d",
+    "reference": "79acb7b3db7152d8b6b7867239c750123cb9d62c6180977616e1dfa9826a54e0",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-danger-label@confirm-hover-confirm-1+dark": {
+    "payload": "579be66f0f35b866f321f0ebad29780840c19255f4186f7b06994d1c15b32c5d",
+    "reference": "61c6e5990630200e66ddeae6864c99623531d314eb4e0105ee85ded2537fb080",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-danger-label@confirm+dark": {
+    "payload": "579be66f0f35b866f321f0ebad29780840c19255f4186f7b06994d1c15b32c5d",
+    "reference": "b898d304f9b49110bd38acde83d7360e0d8f3487282b218252c8d7d942cc5104",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-danger-label@dark": {
+    "payload": "579be66f0f35b866f321f0ebad29780840c19255f4186f7b06994d1c15b32c5d",
+    "reference": "791fb3a95bdd4ac3f4e4c4358802755587339eebdb2d1f8ee45ab3046b176245",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-primary-label": {
+    "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
+    "reference": "6ae8a7b3b4eb03ef5dbffbd0d5bfe9d1431ac75021eeddcc7675c2d7192e9ca0",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-primary-label@confirm": {
+    "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
+    "reference": "af4efe6aa0e99f015e6a1a3f41cabe7feac4a07d138169ea6c34769ac06465f1",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-primary-label@confirm-hover-confirm-1": {
+    "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
+    "reference": "13ceadf735e1027df2cb0c981c1535edbb7180ed66ea8eaf7d727fc9ef61933e",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-primary-label@confirm-hover-confirm-1+dark": {
+    "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
+    "reference": "035bb8657f70db1cce8a38191834c3af4d031ea110c937aa2302464355b3e935",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-primary-label@confirm+dark": {
+    "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
+    "reference": "ac0faff40533efd970b3d878165e5230b426294f0297cdc3ab24b95fe9eacdd8",
+    "captured": "2026-12-24"
+  },
+  "extra/confirm/long-primary-label@dark": {
+    "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
+    "reference": "0b0ef8fed27dfbebbce8341dab9c377912f6b2a305dd9c291b373ca01efa8811",
+    "captured": "2026-12-24"
+  },
   "extra/context-actions/feedback-row": {
     "payload": "56b49e49f30ad7a650e9c58e5890593602d8d47b8772a2e3668a00074e5cd1a2",
     "reference": "6d6a223b02677937fd7263a58a494cceae09e94383d3fbad70f7ed45962d9f49",
