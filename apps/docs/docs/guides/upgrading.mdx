@@ -372,8 +372,15 @@ instead of standing below it. When the two don't fit, the line is cut off.
 
 A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table) left out emoji,
 channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
-when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
+when you sort, copy or download, and for the width of a column. If your tests read a cell's
 text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
+
+### Searching a data table skips the names of people and channels
+
+As in Slack, the search box of a [`data_table`](/blocks/data-table) no longer finds a user in a
+`rich_text` cell by name, and doesn't find a channel either. It does find dates, `@here`, user groups
+and emoji, but doesn't highlight a date. If your readers search for a person or a channel, put the
+name in a `raw_text` cell.
 
 ### A number input is a number field
 

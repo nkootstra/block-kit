@@ -483,7 +483,6 @@ export function renderLeaf(
           fallback={asString(el.fallback)}
           url={el.url}
           timeZone={ctx.timeZone}
-          mark={ctx.mark}
         />
       );
       break;
