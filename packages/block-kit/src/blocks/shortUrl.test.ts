@@ -37,4 +37,16 @@ describe("shortUrl", () => {
   ])("shortens %s", (url, label) => {
     expect(shortUrl(url)).toBe(label);
   });
+
+  // Inferred, not captured.
+  it("keeps the www of a host that is www.com itself", () => {
+    expect(shortUrl("https://www.com/x")).toBe("www.com/x");
+    expect(shortUrl("https://www.www.com/x")).toBe("www.com/x");
+  });
+
+  it("writes characters that would turn the label's reading order in % codes", () => {
+    expect(shortUrl("https://example.com/\u202Egpj.exe")).toBe("example.com/%E2%80%AEgpj.exe");
+    expect(shortUrl("https://example.com/a?b=\u2067c")).toBe("example.com/a?b=%E2%81%A7c");
+    expect(shortUrl("https://ex\u200Fample.com/#a")).toBe("ex%E2%80%8Fample.com/#…");
+  });
 });
