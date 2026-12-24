@@ -227,8 +227,11 @@ returned a promise, a press on the same button also sends nothing until that pro
 or rejected; it only starts another second. Other buttons keep working. A promise that never settles
 keeps the button from sending again, so give your request a timeout.
 
-An update that changes what the button sends, such as its text or `value`, makes it a new button: it
-takes a press at once, also with the same `action_id`, and the spinner of the old one goes.
+An update that only changes the button's text, `style` or `confirm`, such as "Save" to "Saving…",
+leaves it the same button. One with another `block_id`, `action_id`, `value` or `url` is a new button:
+it takes a press at once, and the spinner of the old one goes. So give a "Next page" button a `value`
+per page, or it waits for the first page's promise. Buttons with the same `action_id` in blocks that can
+take each other's place need a `block_id` or a `value` to be told apart.
 
 With a `confirm` dialog, the second counts from the press that opens the dialog.
 

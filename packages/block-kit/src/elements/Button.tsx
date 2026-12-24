@@ -1,5 +1,5 @@
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { buttonContent } from "../buttonContent";
+import { buttonIdentity } from "../buttonIdentity";
 import { asObject, classModifier } from "../payloadValues";
 import type { Button as ButtonElement, PlainTextElement } from "@slack/types";
 import { useConfirm } from "../confirm/useConfirm";
@@ -15,8 +15,8 @@ import { BUTTON_LABEL_MAX, truncate } from "./truncate";
  * medians of 1007 to 1048ms; contexts/button/accessory@press-twice). With a `confirm` it counts from
  * the press that opens the dialog, and the answer neither starts nor stops it.
  *
- * Inferred, not recorded: a button whose content changed is a new one, which takes a press at once,
- * also with the same `block_id` and `action_id`.
+ * Inferred, not recorded: a button whose `value` or `url` changed is a new one, which takes a press
+ * at once, also with the same `block_id` and `action_id`. One whose text changed is still the same.
  */
 const PRESS_REST_MS = 1000;
 
@@ -25,9 +25,9 @@ const NO_REST = '[data-sbk-press-rest="off"]';
 
 /**
  * `press()` tells whether a press counts; `resting` is true for {@link PRESS_REST_MS} after one, or
- * until the button's `content` changes.
+ * until the button's `identity` changes.
  */
-function usePressRest(content: string) {
+function usePressRest(identity: string) {
   const [resting, setResting] = useState(false);
   // Read by the second click of a pair, which can come before React has rendered `resting`.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -38,7 +38,7 @@ function usePressRest(content: string) {
       // Hidden in an <Activity>, a button keeps its state, and nothing would end the rest.
       setResting(false);
     },
-    [content],
+    [identity],
   );
   const press = (button: Element) => {
     if (button.closest(NO_REST)) return true;
@@ -56,15 +56,15 @@ function usePressRest(content: string) {
 export function Button({ element, blockId }: ElementProps<ButtonElement>) {
   const { dispatch } = useBlockKitConfig();
   const { ask, dialog } = useConfirm(element.confirm);
-  // The element keeps its place on the page, and with it the focus, when its content changes.
-  const content = buttonContent(element);
-  const { resting, press } = usePressRest(content);
+  // The element keeps its place on the page, and with it the focus, when another button takes it.
+  const identity = buttonIdentity(element);
+  const { resting, press } = usePressRest(identity);
   // Slack sends nothing for a button whose last request is still open: a press, or Yes in its
   // dialog, only starts another second of rest. Other buttons aren't held up by it.
-  const open = useRef<{ content: string }>(undefined);
+  const open = useRef<{ identity: string }>(undefined);
   useEffect(() => {
-    if (open.current?.content !== content) open.current = undefined;
-  }, [content]);
+    if (open.current?.identity !== identity) open.current = undefined;
+  }, [identity]);
   const text = asObject<PlainTextElement>(element.text);
   const className = ["sbk-button", classModifier(element.style) && `sbk-button--${element.style}`]
     .filter(Boolean)
@@ -72,8 +72,8 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
 
   const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     if (!press(event.currentTarget) || !(await ask())) return;
-    // A dialog can outlive the content it was opened for, so this compares, too.
-    if (open.current?.content !== content) {
+    // A dialog can outlive the button it was opened for, so this compares, too.
+    if (open.current?.identity !== identity) {
       const answer = dispatch({
         type: "button",
         action_id: element.action_id ?? "",
@@ -86,7 +86,7 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         ...(element.confirm ? { confirm: element.confirm } : {}),
       });
       if (answer) {
-        const request = { content };
+        const request = { identity };
         open.current = request;
         // It settles when the handler rejects, too.
         void answer.then(() => {

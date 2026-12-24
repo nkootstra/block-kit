@@ -24,7 +24,7 @@ import {
   type ViewResponseAction,
 } from "./payloads";
 import { withBlockIds, withSameBlockIds } from "./blockIds";
-import { buttonContent } from "./buttonContent";
+import { buttonIdentity } from "./buttonIdentity";
 import { type BlockList, isRemoved, payloadIds, type PayloadIds } from "./payloadIds";
 import { knownTimeZone } from "./payloadValues";
 import { Modal, type ModalView } from "./surfaces/Modal";
@@ -1024,8 +1024,7 @@ export function SurfaceBinding({
  * still being handled (`onAction` or `onPayload` returned a promise that hasn't settled). The
  * actions block and a section's accessory use it to show Slack's spinner while the app works.
  *
- * `elements` are the ones below it. An action of a button that is no longer among them, by content,
- * stops counting: another block can take the place of the one it was in.
+ * `elements` are the ones below it. An action of a button that is no longer among them stops counting: another block can take the place of the one it was in.
  */
 export function TrackActions({
   elements,
@@ -1035,10 +1034,10 @@ export function TrackActions({
   children: (pending: boolean) => ReactNode;
 }) {
   const context = useBlockKitConfig();
-  /** The actions being handled, each with the content of the button that sent it. */
+  /** The actions being handled, each with the identity of the button that sent it. */
   const [pending, setPending] = useState<{ button?: string }[]>([]);
   if (pending.length > 0) {
-    const buttons = new Set(elements.filter((e) => e.type === "button").map(buttonContent));
+    const buttons = new Set(elements.filter((e) => e.type === "button").map(buttonIdentity));
     const current = pending.filter(({ button }) => button === undefined || buttons.has(button));
     if (current.length < pending.length) setPending(current);
   }
@@ -1055,7 +1054,7 @@ export function TrackActions({
     (action, scope) => {
       const result = dispatch(action, scope);
       if (result) {
-        const entry = action.type === "button" ? { button: buttonContent(action) } : {};
+        const entry = action.type === "button" ? { button: buttonIdentity(action) } : {};
         setPending((entries) => [...entries, entry]);
         void result.then(() => {
           if (mounted.current) setPending((entries) => entries.filter((e) => e !== entry));

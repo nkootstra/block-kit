@@ -115,7 +115,7 @@ describe("pending actions", () => {
     expect(container.querySelector(".sbk-section__spinner")).toBeNull();
   });
 
-  // Inferred, not recorded: a button whose content changed is a new one.
+  // Inferred, not recorded: a button whose value or url changed is a new one.
   describe("when an update changes the button", () => {
     const never = () => new Promise<void>(() => {});
     const approve = (value: string, label = "Approve") => ({
@@ -129,10 +129,10 @@ describe("pending actions", () => {
       text: { type: "mrkdwn", text: `Request ${value}` },
       accessory: { ...approve(value), ...extra },
     });
-    const page = (label: string) => ({
+    const page = (number: string) => ({
       type: "actions",
       block_id: "pages",
-      elements: [approve("next", label)],
+      elements: [approve(number, `Page ${number}`)],
     });
     /** Renders `before`, whose first press updates the message to `after` and never settles. */
     function renderUpdating(before: unknown[], after: unknown[]) {
@@ -161,8 +161,8 @@ describe("pending actions", () => {
       expect(container.querySelectorAll(".sbk-section__spinner")).toHaveLength(1);
     });
 
-    it("starts a relabeled button with the same IDs fresh, and leaves it the focus", async () => {
-      const { container, getByRole, sent } = renderUpdating([page("Page 1")], [page("Page 2")]);
+    it("starts a button with the same IDs and another value fresh, and leaves it the focus", async () => {
+      const { container, getByRole, sent } = renderUpdating([page("1")], [page("2")]);
       const button = getByRole("button");
       button.focus();
       await clickAsync(button);
@@ -171,6 +171,40 @@ describe("pending actions", () => {
       expect(spinner(container)).toBeNull();
       await clickAsync(getByRole("button"));
       expect(sent).toHaveLength(2);
+    });
+
+    it.each([
+      ["label", { text: { type: "plain_text", text: "Save" } }],
+      ["text that can't be read, and no action_id", { text: 7, action_id: undefined }],
+    ])("sends one action for a double click on a button with a %s", async (_, extra) => {
+      const save = { ...approve("doc"), value: undefined, ...extra };
+      const saving = {
+        ...save,
+        text: { type: "plain_text", text: "Saving…" },
+        style: "primary",
+        confirm: { title: { type: "plain_text", text: "Again?" } },
+      };
+      const actions = (element: object) => ({ type: "actions", elements: [element] });
+      const { container, getByRole, sent } = renderUpdating([actions(save)], [actions(saving)]);
+      const press = () => clickAsync(getByRole("button"));
+      vi.useFakeTimers();
+      try {
+        await press();
+        expect(getByRole("button").textContent).toBe("Saving…");
+        expect(getByRole("button").getAttribute("aria-disabled")).toBe("true");
+        expect(spinner(container)).not.toBeNull();
+        await press();
+        expect(sent).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("shows the spinner for a button without a text or an action_id", async () => {
+      const bare = { type: "actions", elements: [{ type: "button", text: 7 }] };
+      const { container, getByRole } = renderUpdating([bare], [bare]);
+      await clickAsync(getByRole("button"));
+      expect(spinner(container)).not.toBeNull();
     });
 
     it("keeps the button waiting when the payload is equal, only built again", async () => {
@@ -202,10 +236,10 @@ describe("pending actions", () => {
           .fn((_: unknown, _context: unknown): Promise<void> => never())
           .mockImplementationOnce((_, context) => {
             const { message } = context as { message: { update: (m: object) => void } };
-            message.update({ blocks: [page("Page 2")] });
+            message.update({ blocks: [page("2")] });
             return first.promise;
           });
-        const { container, getByRole } = renderBlocks([page("Page 1")], { onAction });
+        const { container, getByRole } = renderBlocks([page("1")], { onAction });
         await clickAsync(getByRole("button"));
         await clickAsync(getByRole("button"));
         await act(async () => first.resolve());

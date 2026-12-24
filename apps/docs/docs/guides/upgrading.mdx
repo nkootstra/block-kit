@@ -83,8 +83,10 @@ presses, as in Slack, so a double click or a repeated Enter sends one action. Be
 If `onAction` or `onPayload` returns a promise, a press on the same button also sends nothing until it
 settles, resolved or rejected. Other buttons keep working. A promise that never settles keeps the button
 from sending again, so make sure yours always settles, for example with a timeout on the request. A
-handler that returns nothing only has the second. A button whose text, `value` or other content an
-update changed is a new button, which takes a press at once.
+handler that returns nothing only has the second. A button an update gave another `value` or
+`url` is a new button, which takes a press at once; another text leaves it the same one, so give a
+"Next page" button a `value` per page. Buttons with the same `action_id` in blocks without a `block_id`
+need a `value` to be told apart.
 
 If your tests press one button twice in a row, let the first promise settle and wait until
 `aria-disabled` is gone. A surface rendered with `@nkootstra/block-kit/testing` needs neither: it skips the
