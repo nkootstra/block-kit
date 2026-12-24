@@ -153,6 +153,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "numbered lists": [
     { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
   ],
+  bullets: [{ components: ["rich_text"], states: ["default"], facts: ["styles"] }],
   "inline code": [{ components: ["markdown", "section"], states: ["default"], facts: ["styles"] }],
   links: [
     { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
