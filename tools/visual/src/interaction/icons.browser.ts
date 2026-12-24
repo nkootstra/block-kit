@@ -174,6 +174,7 @@ inEachEngine((_engine, harness) => {
         mount: "extra/fidelity/rich-text-message-mention/default",
         svg: ".sbk-rich-text__slug svg",
       },
+      "Home tab": { mount: { view: { type: "home", blocks: [] } }, svg: ".sbk-home__tab svg" },
     };
     const SHAPES = "path, circle, rect";
     const svgOf = async (name: string) => {
@@ -263,6 +264,8 @@ inEachEngine((_engine, harness) => {
         ["stroke 1.7 round", "stroke 1.52 round"],
       ],
       "message bubble": [[2.19, 2.21, 17.55, 17.57], ["stroke 1.48 butt"]],
+      // Slack's house is 17 by 17 units, its window 3 by 3.
+      house: [[1.52, 1.5, 18.48, 18.5], ["fill"]],
     };
     // Where each drawing shows: the spot, the drawing, its size in CSS pixels and the color the
     // consumer gives it in the light theme. An icon that resizes, rescales its 20-unit box, takes
@@ -300,6 +303,7 @@ inEachEngine((_engine, harness) => {
       ["mrkdwn private channel", "padlock", 15, "rgba(29, 28, 29, 0.7)"],
       ["hidden file", "closed eye", 15, "rgb(29, 28, 29)"],
       ["private message", "message bubble", 15, "rgb(29, 28, 29)"],
+      ["Home tab", "house", 15, "rgb(29, 28, 29)"],
     ];
     for (const [spot, drawing, size, color] of SHOWN) {
       it(`draws the ${drawing} at ${size}px in the ${spot}'s color`, async () => {
@@ -1783,6 +1787,22 @@ inEachEngine((_engine, harness) => {
               [3.34, 6.7, 3.2, 6.7],
               [16.79, 13.72, 16.93, 13.72],
               [2.36, 13.72, 2.22, 13.72],
+            ],
+          ],
+        ],
+      ],
+      [
+        "house",
+        "Home tab",
+        [
+          [
+            0,
+            "fill",
+            [
+              [10.95, 11.5, 11.05, 11.5],
+              [14.05, 11.5, 13.95, 11.5],
+              [12.5, 9.95, 12.5, 10.05],
+              [12.5, 13.05, 12.5, 12.95],
             ],
           ],
         ],

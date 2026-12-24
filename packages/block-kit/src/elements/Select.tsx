@@ -17,7 +17,12 @@ import { imageUrl } from "../safeUrl";
 import { Text } from "../Text";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
-import { useInInputBlock, useInputLabelId, useInvalidProps } from "./inputBlockContext";
+import {
+  useInInputBlock,
+  useInputLabelId,
+  useInvalidProps,
+  useRequiredProps,
+} from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -177,6 +182,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const listRef = useRef<HTMLDivElement>(null);
 
   // An `external_select` with an `onOptions` handler asks the app for options (a
@@ -345,8 +351,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     }
   }
 
-  // A clicked option closes a multi-select's list and puts focus back on its field; Enter keeps it
-  // open for the next pick (Block Kit Builder: the multi-select `@pick` references, and
+  // A clicked option closes a multi-select's list and puts focus back on its field, as Enter does
+  // (Block Kit Builder: the multi-select `@pick` references, and
   // `contexts/multi_static_select/modal-input@add-remove`). A single static select also keeps
   // focus, with its ring, where a users, conversations or channels select lets it go
   // (`catalog/actions/all-selects@pick` against `catalog/section/users-select@pick+dark`).
@@ -466,12 +472,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       const option = flatOptions[i];
       if (!option) return;
       await selectItem(optionToItem(option));
-      // After Enter picks an option, Slack's multi-select list stays open with no row highlighted;
-      // the next arrow key starts again from the first (contexts/multi_static_select/modal-input).
-      // From the typed highlight, which a keyboard open still gives a typed field, its list closes
-      // instead, as Slack's did when a click gave it (Block Kit Builder, 2 December 2026).
+      // After Enter picks an option, Slack's multi-select list closes and its field keeps the
+      // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
+      // accessory's external select keeps its list open until Slack's is measured.
       if (multi) {
-        if (fieldTyped && combo.typed) combo.setOpen(false);
+        if (fieldTyped) combo.setOpen(false);
         else combo.clearHighlight();
       }
     },
@@ -479,9 +484,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // directly, our approximation for external/users/conversations/channels selects. While the
     // list has a match, what's typed is a search, though no row is highlighted (an arrow key went
     // past the last one).
-    onSubmitQuery: (typed) => {
+    onSubmitQuery: async (typed) => {
       if (showSearchOnly && !remote && flatOptions.length === 0 && isTypedId(typed)) {
-        selectItem({ id: typed, label: resolveLabel(typed) });
+        await selectItem({ id: typed, label: resolveLabel(typed) });
+        if (fieldTyped) combo.setOpen(false);
       }
     },
     listRef,
@@ -756,6 +762,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.
             {...(unresolved && overlay && items[0] ? { value: items[0].id } : {})}
+            {...required}
             {...invalid}
             className={`sbk-select__input${overlay ? " sbk-select__input--behind" : ""}`}
           />

@@ -20,9 +20,12 @@ export function useWebApiResolvers(
   // `opts` is a snapshot taken at creation time, like `client`: intentionally excluded below.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   const resolvers = useMemo(() => createWebApiResolvers(client, opts), [client]);
-  const [, forceUpdate] = useState(0);
+  const [lookups, setLookups] = useState(0);
 
-  useEffect(() => resolvers.subscribe(() => forceUpdate((v) => v + 1)), [resolvers]);
+  useEffect(() => resolvers.subscribe(() => setLookups((n) => n + 1)), [resolvers]);
 
-  return resolvers;
+  // A new object after each lookup, so the provider's context changes with it: a modal's body and
+  // anything else memoized under the provider re-renders only then.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => ({ ...resolvers }), [resolvers, lookups]);
 }

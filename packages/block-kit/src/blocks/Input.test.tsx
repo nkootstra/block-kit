@@ -84,6 +84,58 @@ describe("<Input> block", () => {
     expect(screen.getByRole("textbox", { name: "Notes" })).toBeTruthy();
   });
 
+  describe("a required field", () => {
+    const options = [{ text: plain("Mint"), value: "mint" }];
+    function requiredIn(
+      element: Record<string, unknown>,
+      { optional, surface = "modal" }: { optional?: boolean; surface?: "modal" | "message" } = {},
+    ) {
+      const { container } = render(
+        <BlockKitProvider surface={surface}>
+          <Input
+            block={block({ optional, element: { action_id: "a1", ...element } })}
+            blockId="b1"
+            index={0}
+          />
+        </BlockKitProvider>,
+      );
+      return [...container.querySelectorAll("[aria-required]")].map((el) => [
+        el.getAttribute("role") ?? el.tagName.toLowerCase(),
+        el.getAttribute("aria-required"),
+      ]);
+    }
+
+    // contexts/*/modal-input, extra/modal/form (checkboxes).
+    it.each([
+      ["plain_text_input", {}, ["input"]],
+      ["plain_text_input", { multiline: true }, ["textarea"]],
+      ["email_text_input", {}, ["input"]],
+      ["url_text_input", {}, ["input"]],
+      ["number_input", { is_decimal_allowed: false }, ["input"]],
+      ["static_select", { options }, ["combobox"]],
+      ["users_select", {}, ["combobox"]],
+      ["datepicker", {}, ["input"]],
+      ["timepicker", {}, ["combobox"]],
+      ["datetimepicker", {}, ["input", "combobox"]],
+      ["checkboxes", { options }, ["input"]],
+      // Slack marks each radio, where ARIA has no such state; a radio group does.
+      ["radio_buttons", { options }, ["radiogroup"]],
+    ])("says so on its %s %j", (type, extra, marked) => {
+      expect(requiredIn({ type, ...extra })).toEqual(marked.map((name) => [name, "true"]));
+    });
+
+    // contexts/multi_static_select/modal-input
+    it("says nothing on a multi-select, as in Slack", () => {
+      expect(requiredIn({ type: "multi_static_select", options })).toEqual([]);
+    });
+
+    // extra/modal/optional-inputs; extra/input/text-inputs for the message.
+    it("is not one that may stay empty: an optional block, or any in a message", () => {
+      expect(requiredIn({ type: "plain_text_input" }, { optional: true })).toEqual([]);
+      expect(requiredIn({ type: "plain_text_input" }, { surface: "message" })).toEqual([]);
+    });
+  });
+
   it("does not render '(optional)' when the block is required", () => {
     render(
       <BlockKitProvider surface="modal">

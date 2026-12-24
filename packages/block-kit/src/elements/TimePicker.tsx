@@ -13,6 +13,7 @@ import {
   useInInputBlock,
   useInputLabelId,
   useInvalidProps,
+  useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
@@ -71,6 +72,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const invalid = useInvalidProps();
+  const required = useRequiredProps();
   const inInputBlock = useInInputBlock();
   const clearable = useInClearableInput();
   const actionId = element.action_id ?? "";
@@ -168,6 +170,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
         <ClockIcon className="sbk-timepicker__icon" />
         <input
           {...input}
+          {...required}
           {...invalid}
           className={`sbk-timepicker__input${overlay ? " sbk-timepicker__input--behind" : ""}`}
         />

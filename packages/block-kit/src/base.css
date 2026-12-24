@@ -288,6 +288,8 @@
   border: 1px solid var(--sbk-code-border);
   border-radius: 3px;
   padding: 2px 3px 1px;
+  /* Every space shows, also the one a line wraps at (catalog/markdown/inline-styles@mobile). */
+  white-space-collapse: preserve;
 }
 
 .sbk-mrkdwn__pre {

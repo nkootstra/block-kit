@@ -43,6 +43,16 @@
   color: #fff;
 }
 
+/* Forced-colors mode repaints the fill, so these buttons get an edge there, drawn inside so that
+   their size stays the same. Under keyboard focus the 2px outline in base.css takes its place. */
+@media (forced-colors: active) {
+  .sbk-button--primary:not(:focus-visible),
+  .sbk-button--danger:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
+
 .sbk-button--primary {
   background: var(--sbk-primary);
 }

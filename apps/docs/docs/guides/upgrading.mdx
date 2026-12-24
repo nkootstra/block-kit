@@ -24,6 +24,19 @@ The [testing helpers](/guides/testing) follow: `select()` throws for a value the
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
 
+### Message times follow the provider's timeZone
+
+`<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
+now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
+message time only, pass that zone to `<Message>`.
+
+### An input with another action_id starts fresh
+
+When you update a view or message, an element now keeps what the user entered only while its
+`block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
+keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
+If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
+
 ## 0.10
 
 ### Actions show a spinner while your app answers

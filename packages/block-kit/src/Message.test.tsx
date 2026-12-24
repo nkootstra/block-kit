@@ -128,6 +128,21 @@ describe("<Message>", () => {
     expect(screen.getByText(/Approved/)).toBeTruthy();
   });
 
+  it("starts an accessory fresh when the app's update gives it another action_id", () => {
+    const due = (action_id: string, initial_date: string): AnyBlock[] => [
+      {
+        type: "section",
+        block_id: "due",
+        text: { type: "mrkdwn", text: "Due" },
+        accessory: { type: "datepicker", action_id, initial_date },
+      },
+    ];
+    const { rerender } = render(<Message ts="1" blocks={due("first", "2020-01-01")} />);
+    expect(screen.getByDisplayValue("01/01/2020")).toBeTruthy();
+    rerender(<Message ts="1" blocks={due("second", "2030-05-05")} />);
+    expect(screen.getByDisplayValue("05/05/2030")).toBeTruthy();
+  });
+
   it("shows new blocks again once the message prop itself changes", async () => {
     const blocks = (text: string) =>
       [
@@ -187,6 +202,27 @@ describe("<Message>", () => {
 });
 
 describe("the message header", () => {
+  // Noon UTC on 1 January 2026; zones far apart, so no machine's own zone matches both.
+  const ts = "1767268800.000100";
+
+  it("shows the time in the provider's zone", () => {
+    render(
+      <BlockKitProvider timeZone="Asia/Tokyo">
+        <Message ts={ts} text="Hi" />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("time").textContent).toBe("9:00 PM");
+  });
+
+  it("shows it in its own timeZone over the provider's", () => {
+    render(
+      <BlockKitProvider timeZone="Asia/Tokyo">
+        <Message ts={ts} text="Hi" timeZone="America/New_York" />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("time").textContent).toBe("7:00 AM");
+  });
+
   it("spaces the app name, APP badge and timestamp 4px apart, as Slack has since December 2026", () => {
     // jsdom doesn't lay out, so read the rules (message/approval: Slack's header went from 5px to
     // 4px between the captures of 6 and 13 December 2026).

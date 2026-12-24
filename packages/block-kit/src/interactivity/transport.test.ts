@@ -98,6 +98,16 @@ describe("createInteractionRelay", () => {
     expect(await res.json()).toEqual({ response_action: "clear" });
   });
 
+  it("passes on an answer without a body, such as a 204", async () => {
+    const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+    const relay = createInteractionRelay({ requestUrl: "http://app/slack", signingSecret, fetch });
+
+    const res = await relay(new Request("http://dev/relay", { method: "POST", body: form }));
+
+    expect(res.status).toBe(204);
+    expect(await res.text()).toBe("");
+  });
+
   it("rejects anything but a form-encoded POST, and reports an unreachable app", async () => {
     const down = vi.fn(async () => {
       throw new Error("ECONNREFUSED");
