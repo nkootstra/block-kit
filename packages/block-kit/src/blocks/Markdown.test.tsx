@@ -97,7 +97,7 @@ describe("<Markdown>", () => {
     const outer = container.querySelector("ul.sbk-rich-list--bullet");
     const nested = outer?.querySelector("ul.sbk-rich-list--bullet");
     expect(nested?.textContent).toBe("nested");
-    // The indent picks Slack's bullet glyph (dot, then ring) in RichText.css.
+    // The indent picks the bullet (dot, then ring) in RichText.css.
     expect(outer?.getAttribute("data-indent")).toBe("0");
     expect(nested?.getAttribute("data-indent")).toBe("1");
   });
