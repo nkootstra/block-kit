@@ -103,7 +103,7 @@ field list as the reference.
 
 ### Cell
 
-Each cell is one of four shapes, picked by `type`:
+Each cell is one of five shapes, picked by `type`:
 
 <TypeTable
   type={{
@@ -120,6 +120,11 @@ Each cell is one of four shapes, picked by `type`:
       type: '{ type: "url", url: string, text?: string }',
       description:
         "A link, opened in a new tab, underlined under the pointer. `text` defaults to the raw URL. The URL goes through the same check as every payload link ([URL safety](/reference/block-kit-provider#url-safety)): a `javascript:` or other unsafe URL shows its text with no link.",
+    },
+    action_cell: {
+      type: '{ type: "action_cell", element: Button, fallback?: Cell }',
+      description:
+        "A [button](/elements/button). A click calls `onAction` with the table's `block_id` and the button's `action_id`. The table sorts, filters, copies and downloads it by its label. In a header, the label shows as text. If `element` isn't a button, `fallback`, a `raw_text` or `raw_number` cell, shows instead.",
     },
     rich_text: {
       type: "RichTextBlock",
@@ -224,6 +229,57 @@ The preview above is `fixtures/catalog/table/basic-data-table.json`, a mix of `r
 
 `raw_number` cells sort by their numeric `value`, not by the formatted `text`, so `$8,500` sorts below
 `$42,000` even though `"$120,000"` would sort first alphabetically.
+
+### Buttons in cells
+
+An `action_cell` puts a button in a row. Give each button an `action_id` or a `value` that tells the
+rows apart:
+
+<Preview
+  code
+  payload={{
+    blocks: [
+      {
+        type: "data_table",
+        block_id: "approvals",
+        caption: "Approvals",
+        rows: [
+          [
+            { type: "raw_text", text: "Request" },
+            { type: "raw_text", text: "Action" },
+          ],
+          [
+            { type: "raw_text", text: "New laptop" },
+            {
+              type: "action_cell",
+              element: {
+                type: "button",
+                action_id: "approve_request",
+                text: { type: "plain_text", text: "Approve" },
+                value: "laptop",
+                style: "primary",
+              },
+              fallback: { type: "raw_text", text: "Approve" },
+            },
+          ],
+          [
+            { type: "raw_text", text: "Travel" },
+            {
+              type: "action_cell",
+              element: {
+                type: "button",
+                action_id: "approve_request",
+                text: { type: "plain_text", text: "Approve" },
+                value: "travel",
+              },
+              fallback: { type: "raw_text", text: "Approve" },
+            },
+          ],
+        ],
+      },
+    ],
+  }}
+/>
 
 ### Pagination
 

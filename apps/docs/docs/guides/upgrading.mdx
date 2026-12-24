@@ -12,6 +12,12 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Data tables draw their buttons
+
+An `action_cell` of a [`data_table`](/blocks/data-table) was an empty cell. It now shows its button, and
+a click calls `onAction` with the table's `block_id`. If your handler assumes that actions only come
+from other blocks, handle the buttons of your tables there too.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in

@@ -73,7 +73,7 @@ const HEADER_HEIGHT = 36;
  * rows to those with a cell that contains a term;
  * pagination kicks in above `PAGE_SIZE` data rows, matching Slack's Builder.
  */
-export function DataTable({ block }: BlockProps<DataTableBlock>) {
+export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
   // Payloads are untyped JSON: a row that isn't an array renders as an empty one, keeping its place.
   const rows = useMemo(
     () =>
@@ -332,6 +332,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
                   <DataTableBodyCell
                     key={i}
                     cell={cell}
+                    blockId={blockId}
                     columnIndex={i}
                     rowHeader={i === rowHeaderColumn}
                     mark={cellMatch(cell, term)}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { DataTableCell } from "../data/dataTableCells";
+import { cellButton, DataTableCell } from "../data/dataTableCells";
 import type { TextMark } from "../data/textMark";
 import { ExpandDiagonalIcon } from "../data/icons";
+import { Element } from "../elements/Element";
 import { Popover } from "../elements/Popover";
 import type { Json } from "../types";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
@@ -21,11 +22,14 @@ const CONTENT_HEIGHT = 48;
  */
 export function DataTableBodyCell({
   cell,
+  blockId,
   columnIndex,
   rowHeader,
   mark,
 }: {
   cell: Json;
+  /** The table's `block_id`, which a button in the cell reports. */
+  blockId: string;
   /** The column's place in the table, from 0. */
   columnIndex: number;
   rowHeader: boolean;
@@ -66,6 +70,23 @@ export function DataTableBodyCell({
     refocus.current = focusButton;
     setOpen(false);
   };
+
+  const button = cellButton(cell);
+  if (button) {
+    return (
+      <div
+        className="sbk-data-table__cell"
+        role={rowHeader ? "rowheader" : "cell"}
+        aria-colindex={columnIndex + 1}
+      >
+        <div className="sbk-data-table__cell-content">
+          <div className="sbk-data-table__cell-action">
+            <Element element={button} blockId={blockId} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
