@@ -81,7 +81,8 @@ errors and does not call `onSubmit`.
     },
     "number format": {
       type: "number_input",
-      description: "Must parse as a number; a whole number unless is_decimal_allowed is set.",
+      description:
+        "Must parse as a number; a whole number unless is_decimal_allowed is set. In a modal, a field with text such as 1-2 is refused too, though its value is empty.",
     },
     "min_value / max_value": { type: "number_input", description: "Numeric bounds." },
   }}

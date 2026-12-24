@@ -242,8 +242,8 @@ describe("views (modals opened by an interaction)", () => {
         ] as ViewLike["blocks"],
       };
     };
-    /** Opens `first`, types "Ada" in it, submits it, and gets `second` as the answer. */
-    async function typeThenUpdate(first: ViewLike, second: ViewLike) {
+    /** Opens `first`, types `text` in it, submits it, and gets `second` as the answer. */
+    async function typeThenUpdate(first: ViewLike, second: ViewLike, text = "Ada") {
       const onSubmit = vi
         .fn()
         .mockReturnValueOnce({ response_action: "update", view: second })
@@ -254,7 +254,7 @@ describe("views (modals opened by an interaction)", () => {
         </BlockKitProvider>,
       );
       await clickAsync(screen.getByRole("button", { name: "Open form" }));
-      fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ada" } });
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
       await clickAsync(screen.getByRole("button", { name: "Save" }));
       return onSubmit;
     }
@@ -273,6 +273,29 @@ describe("views (modals opened by an interaction)", () => {
       expect(input().value).toBe("new");
       await clickAsync(screen.getByRole("button", { name: "Save" }));
       expect(onSubmit.mock.lastCall?.[0].view.state.values.b.two.value).toBe("new");
+    });
+
+    it.each([
+      ["5.", ""],
+      ["5", "5"],
+    ])("shows and submits the same once its text %j is in a number input", async (text, value) => {
+      const optional = (type: string): ViewLike => {
+        const view = field("one", { block_id: "b" });
+        const element = { type, action_id: "one", is_decimal_allowed: true };
+        const blocks = [{ ...view.blocks?.[0], optional: true, element }] as ViewLike["blocks"];
+        return { ...view, blocks };
+      };
+      const onSubmit = await typeThenUpdate(
+        optional("plain_text_input"),
+        optional("number_input"),
+        text,
+      );
+      expect(screen.getByRole<HTMLInputElement>("spinbutton").value).toBe(value);
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      expect(onSubmit.mock.lastCall?.[0].view.state.values.b.one).toEqual({
+        type: "number_input",
+        value,
+      });
     });
   });
 

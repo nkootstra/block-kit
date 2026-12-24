@@ -404,7 +404,10 @@ the input in its meta (`input`), its controls' `data-ref`s (`targets`) and, as e
 its motion. The meta also records which control had focus and whether it matched `:focus-visible`
 (`focus`). Chromium draws no `auto` outline on a control a click focused, but the frozen copy, which
 carries the control's `:focus` style inline without the focus, would draw one, so `compare.ts` takes
-it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`).
+it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`). Nor does it draw an
+"…" in a text field that has focus, while the frozen field, which has none, would end in one:
+`compare.ts` cuts off the text of the field the meta names instead (`focusedField.ts`; Slack's open
+select, `extra/fidelity/static-select/long-content@open`). A field without that record keeps its "…".
 
 ### Wide content
 

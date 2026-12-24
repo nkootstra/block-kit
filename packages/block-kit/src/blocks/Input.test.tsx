@@ -44,7 +44,7 @@ describe("<Input> block", () => {
     ["plain_text_input", "textbox"],
     ["email_text_input", "textbox"],
     ["url_text_input", "textbox"],
-    ["number_input", "textbox"],
+    ["number_input", "spinbutton"],
     ["rich_text_input", "textbox"],
     ["timepicker", "combobox"],
   ] as const)("names its %s by the block's label", (type, role) => {
@@ -189,6 +189,7 @@ describe("<Input> block", () => {
     ["plain_text_input", "textbox", { multiline: true }],
     ["email_text_input", "textbox", {}],
     ["url_text_input", "textbox", {}],
+    ["number_input", "spinbutton", {}],
     ["static_select", "combobox", { options: [{ text: plain("Mint"), value: "mint" }] }],
     ["users_select", "combobox", {}],
     ["datepicker", "textbox", {}],
