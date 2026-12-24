@@ -100,9 +100,7 @@
                   "emoji": true
                 },
                 "dispatch_action_config": {
-                  "trigger_actions_on": [
-                    "on_enter_pressed"
-                  ]
+                  "trigger_actions_on": ["on_enter_pressed"]
                 }
               }
             },
@@ -173,9 +171,7 @@
                 "action_id": "cov_rd3a",
                 "initial_value": "Ready to go",
                 "dispatch_action_config": {
-                  "trigger_actions_on": [
-                    "on_enter_pressed"
-                  ]
+                  "trigger_actions_on": ["on_enter_pressed"]
                 }
               }
             }
