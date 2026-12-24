@@ -55,8 +55,11 @@ export function useCombobox({
    */
   clickedTyped?: boolean;
   onChoose: (index: number) => void;
-  /** Enter with no highlighted row, e.g. a typed value the list doesn't offer. */
-  onSubmitQuery?: (query: string) => void;
+  /**
+   * Enter with no highlighted row, e.g. a typed value the list doesn't offer. `edited` says whether
+   * the text was typed since the list opened, or is what the field opened with.
+   */
+  onSubmitQuery?: (query: string, edited: boolean) => void;
   listRef: RefObject<HTMLElement | null>;
   /**
    * Where focus goes back to when Escape closes the list; the input by default. A select whose
@@ -131,12 +134,17 @@ export function useCombobox({
   const pointerOpen = useRef(false);
   // Set by `openUnhighlighted` until the list has opened.
   const unhighlighted = useRef(false);
+  // Set by typing until the list closes. Typing can also be what opens it.
+  const edited = useRef(false);
   useEffect(() => {
     if (open) {
       setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
       // Not while still closed: a field can get the focus before this runs for the first time.
       unhighlighted.current = false;
-    } else pointerOpen.current = false;
+    } else {
+      pointerOpen.current = false;
+      edited.current = false;
+    }
   }, [open, clickedTyped, keyOpenTyped]);
 
   function setOpen(next: boolean) {
@@ -181,7 +189,7 @@ export function useCombobox({
     const noneHighlighted = nav.active < 0 || count === 0;
     if (open && e.key === "Enter" && noneHighlighted && query.trim()) {
       e.preventDefault();
-      onSubmitQuery?.(query.trim());
+      onSubmitQuery?.(query.trim(), edited.current);
       return;
     }
     // A list without the typed look still keeps its first match highlighted as you type, and the
@@ -243,6 +251,7 @@ export function useCombobox({
       },
       onChange: (e: ChangeEvent<HTMLInputElement>) => {
         pointerOpen.current = false;
+        edited.current = true;
         onQueryChange(e.target.value);
         setOpenState(true);
         setTyped(true);
