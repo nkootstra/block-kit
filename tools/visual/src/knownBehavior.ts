@@ -43,6 +43,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /option-1\.selected: Slack "false", ours "true"$/,
   },
   {
+    reason:
+      "The same, so the chosen time has a lower row number in Slack's scrolled list than in ours.",
+    in: /contexts\/datetimepicker/,
+    line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true")$/,
+  },
+  {
     reason: "The same, and Slack counts a group's heading as an option.",
     in: /option-group\/many-items/,
     line: /option-\d+\.selected: Slack ("false", ours missing|missing, ours "false")$/,
@@ -53,9 +59,10 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /(before the first step|after step \d+ .*): (tooltip: Slack "[^"]+", ours null|layers: Slack \["popover"\], ours \[\])$/,
   },
   {
-    reason: "An earlier capture left Slack's list open, so the first click closed it.",
+    reason:
+      "An earlier capture left Slack's list open, so the first click closed it and Enter opens nothing.",
     in: /multi_(static|users)_select\/modal-input@submit|multi-static-select\/many-items@scroll-field-1/,
-    line: /(before the first step|after step 1 \(click field-1\)): (layers|field-1\.expanded|option-\d+\.selected): /,
+    line: /(before the first step|after step 1 \(click field-1\)|after step 2 \(key Enter\)): (layers|field-1\.expanded|option-\d+\.selected): /,
   },
   {
     reason:
@@ -176,20 +183,9 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /(\(key ArrowDown\): focus\.\w+|\(key Enter\): layers): /,
   },
   {
-    reason:
-      "The arrow keys start from the chosen time in Slack's date and time picker, from the top in ours. The recording is also an hour ahead of UTC.",
-    in: /contexts\/datetimepicker/,
-    line: /(layers\.0\.scrollTop|activeOption|option-\d+\.selected|field-\d\.value): Slack /,
-  },
-  {
     reason: "Slack announces the row it highlights while you type; ours only draws it.",
     in: /static_select\/actions@typeahead|external_select\/actions@type/,
     line: /activeOption: Slack "[^"]+", ours null$/,
-  },
-  {
-    reason: "Enter closes the list of Slack's multi-select; ours stays open.",
-    in: /multi_static_select\/modal-input@(add-remove|submit)/,
-    line: /\(key Enter\): (layers|field-1\.expanded|option-\d\.selected): /,
   },
   {
     reason:
