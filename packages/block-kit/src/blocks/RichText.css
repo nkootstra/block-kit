@@ -199,7 +199,7 @@
    (extra/fidelity/rich-text-rich-text-preformatted/mixed). */
 .sbk-rich-text__quote--group > .sbk-rich-text__pre {
   margin-inline-start: 13px;
-  padding-left: 13px;
+  padding-inline-start: 13px;
 }
 
 /* A link in a preformatted block keeps the block's text colour, underlined (same fixture). */
@@ -240,7 +240,7 @@
   display: inline-block;
   width: 15px;
   height: 15px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   vertical-align: -1.875px;
 }
 
@@ -325,5 +325,5 @@ span.sbk-rich-text__slug-app {
   flex: 0 0 15px;
   width: 15px;
   height: 15px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }
