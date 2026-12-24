@@ -1,7 +1,7 @@
 # Fonts
 
 `fonts.css` declares Lato 3.100, the text font Slack serves to Block Kit Builder, as the family
-`Slack-Lato` that `--sbk-font` names first. Twenty-five files, five styles in five subsets, are subsets of Slack's own
+`Slack-Lato` that `--sbk-font` names first. Thirty-five files, five styles in seven subsets, are subsets of Slack's own
 `lato-3-lato-{regular,bold,black,italic,italic-bold}-<hash>.woff2` (Lato 3.100 by tyPoland Łukasz
 Dziedzic, SIL Open Font License 1.1, see `OFL.txt`).
 
@@ -26,9 +26,10 @@ match either way, but without the glyph names the same text draws other pixels. 
 draws pixel for pixel like Slack's on both platforms.
 
 Sizes: each Latin file is 45.2 to 48.7 KB (236.1 KB for the five), each Latin Extended file 86.0 to
-95.1 KB (460.2 KB for the five), each `symbols` file 7.6 to 7.8 KB (38.6 KB for the five) and each
-`symbols-ext` file 13.5 to 14.2 KB (69.2 KB for the five) and each `vietnamese` file 8.9 to 9.1 KB
-(44.7 KB for the five). A page downloads a file only when a character in its range is drawn, so
+95.1 KB (460.2 KB for the five), each `symbols` file 7.6 to 7.8 KB (38.6 KB for the five), each
+`symbols-ext` file 13.5 to 14.2 KB (69.2 KB for the five), each `vietnamese` file 8.9 to 9.1 KB
+(44.7 KB for the five), each `cyrillic` file 16.0 to 18.6 KB (85.7 KB for the five) and each `greek`
+file 18.3 to 19.1 KB (93.0 KB for the five). A page downloads a file only when a character in its range is drawn, so
 English text loads the Latin file of each style it uses and nothing else.
 
 ```sh
@@ -52,13 +53,20 @@ an emoji or a symbol Lato lacks downloads nothing.
 The `vietnamese` files are made the same way with U+1EA0-1EF1, the letters only Vietnamese uses. Its
 other letters (ă, đ, ê, ơ, ư and the like) are in the Latin and Latin Extended files.
 
+The `cyrillic` files have U+0400-045F and the letters Ukrainian and Kazakh add to it, which covers
+Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and Kazakh. The `greek` files have
+modern (monotonic) Greek. Rare Cyrillic letters (161 characters, 26 KB in the regular style) and the
+accented vowels of ancient Greek (233 characters, 11 KB) are left out.
+
 Text is kerned within a file, not between two. Slack's Lato kerns no symbol against the Latin files'
 characters except ∙ next to L or l and ℠ next to some letters (measured with HarfBuzz for each pair, in
 all five styles), so an arrow next to a letter or a ≤ next to a digit sits where Slack has it.
 Letters are another matter: Slack kerns a Latin Extended or Vietnamese letter against the plain letter
 beside it, and here that pair isn't kerned. Lines of Vietnamese can be about a pixel off Slack's.
+Cyrillic and Greek words are in one file, so they are kerned as in Slack; only a letter next to a
+space, a digit or punctuation isn't, which moved the lines measured by up to 2.4px at 15px.
 
-Still left out of the subsets: Greek, Cyrillic, combining accents and ligatures.
+Still left out of the subsets: ancient Greek, rare Cyrillic, combining accents and ligatures.
 
 The sources are `https://a.slack-edge.com/bv1-13-br/` plus these file
 names:
