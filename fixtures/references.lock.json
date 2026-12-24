@@ -6669,6 +6669,26 @@
     "reference": "10929e9b00cabf4eb25e294ba8dd9db4f6d5e5f9d94be9a3904b87625881c7fa",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/data-table/action-cells-emoji-label": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "a14061aef9582466107e928bc1c877805f5d74fc762fc02b2c8ae1b152c20b4c",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@dark": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "5d10d5563aaadadb1fd0ab2ffd9fd4c7d355d516c879575f23831b471fe9f6ce",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@mobile": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "b8302fcd1ee4c5002d99d38f82b79ef8e349f59eaa017f9cd2c286f62c7e2cfd",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@mobile+dark": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "584f0c5a83e91d2be70ef1d0fa0ae409c5ddccfe0ff0e0bdf81eebbf9f2dfe12",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/data-table/action-cells@dark": {
     "payload": "b6ef7974ec7634f8c956040725b36accecdf4868585484a7780482faf997b89d",
     "reference": "12f5e3acee12fa36aba2e5904256cc2dd0c2bf9eada54589dcec72a350194a05",
