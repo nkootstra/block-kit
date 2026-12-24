@@ -150,6 +150,13 @@ and its value in `state.values` empty. Send a plain number, such as `5` or `1.5`
 In some browsers, such as Chrome, scrolling over the field while it has the focus changes its number.
 We expect the same in Slack, whose field is of the same kind, but haven't seen it there.
 
+### Lists, quotes and selects follow a right-to-left page
+
+On a page with `dir="rtl"`, the bullets and numbers of a list, the bar of a quote, the text of a single
+select and the status icon of a task card or plan now sit on the right, where the text starts. Bullets
+used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
+changes on a left-to-right page.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It

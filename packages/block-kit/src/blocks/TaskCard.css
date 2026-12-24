@@ -19,7 +19,7 @@
   cursor: pointer;
   font: inherit;
   color: inherit;
-  text-align: left;
+  text-align: start;
   max-width: 100%;
 }
 
@@ -27,7 +27,7 @@
    caret sit `vertical-align: middle` on the 13px title's line. */
 .sbk-task-card__pill-content {
   display: block;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   text-indent: -20px;
   font-size: 15px;
   line-height: 22.5px;
@@ -59,7 +59,8 @@
   width: 12px;
   height: 12px;
   vertical-align: middle;
-  margin: 0 8px 0 0;
+  margin: 0;
+  margin-inline-end: 8px;
   font-size: 13px;
   line-height: normal;
   text-indent: 0;
@@ -80,7 +81,7 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   width: 13px;
   height: 13px;
   text-indent: 0;
