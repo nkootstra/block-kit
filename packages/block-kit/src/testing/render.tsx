@@ -157,7 +157,7 @@ export interface BlockKitTester {
    */
   close(): Promise<ViewClosedPayload | undefined>;
   /**
-   * Presses the button in the modal's footer that closes it (its `close` text, such as "Cancel"):
+   * Presses the button in the modal's footer that closes it (its `close` text, such as "Cancel", or "Close"):
    * a modal pushed on another goes back to that one. Resolves with the `view_closed` payload, if one
    * is sent (a stacked modal sends it only with `notify_on_close`).
    */

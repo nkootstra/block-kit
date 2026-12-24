@@ -170,6 +170,14 @@ describe("missingText", () => {
     expect(missingText(reference(payload, "<span>January 1st</span>"))).toEqual([]);
   });
 
+  it("ignores mrkdwn that is only dates, which Slack shows without a word of their markup", () => {
+    const text =
+      "2026-06-23: <!date^1782165600^{date_short} {time}|fallback> · <!date^1782172800^{date_short} {time}|fallback>";
+    const payload = { blocks: [{ type: "section", text: { type: "mrkdwn", text } }] };
+    const shown = "<p>2026-06-23: <span>Jun 23 12:00 AM</span> · <span>Jun 23 2:00 AM</span></p>";
+    expect(missingText(reference(payload, shown))).toEqual([]);
+  });
+
   it("ignores a payload without a sentence to look for", () => {
     const html = reference({ blocks: [{ type: "divider" }] }, "<hr>");
     expect(missingText(html)).toEqual([]);
