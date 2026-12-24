@@ -755,6 +755,23 @@ describe("<DataTable> column widths", () => {
     );
   });
 
+  // extra/fidelity/data-table/typed-emoji-selector
+  it("counts an emoji followed by U+FE0F as one character", () => {
+    const text = "Rich \u00a9 \u2764 \u26a0 then \u00a9\ufe0f \u2764\ufe0f \u26a0\ufe0f \u2705";
+    expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 23fr)");
+  });
+
+  // Inferred: no recording has one of these in a column's longest cell yet.
+  it.each([
+    ["a joined emoji", "\u{1f469}\u200d\u{1f4bb}"],
+    ["a flag", "\u{1f1f3}\u{1f1f1}"],
+    ["a skin tone", "\u{1f44d}\u{1f3fd}"],
+    ["an accent typed as its own character", "e\u0301"],
+  ])("counts %s as one character", (_, character) => {
+    const text = `Ten chars ${character}`;
+    expect(columnTemplates([[rawText("Text")], [rawText(text)]])[0]).toBe("minmax(120px, 11fr)");
+  });
+
   it("counts a rich text cell by the text it shows, not its markup", () => {
     const rich: Json = {
       type: "rich_text",

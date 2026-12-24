@@ -63,6 +63,17 @@ const MIN_COLUMN_WIDTH = 120;
  */
 const MIN_COLUMN_WEIGHT = 8;
 const MAX_COLUMN_WEIGHT = 40;
+
+/**
+ * How many characters a reader sees. Slack counts ❤️, which is ❤ and U+FE0F, as one
+ * (extra/fidelity/data-table/typed-emoji-selector); that it counts joined emoji, flags and skin
+ * tones as one too is inferred. A browser without `Intl.Segmenter` counts code points.
+ */
+function visibleLength(text: string): number {
+  // Splitting is slow for a large table, and Latin-1 text never needs it.
+  if (!/[\u0100-\uffff]/.test(text) || !("Segmenter" in Intl)) return [...text].length;
+  return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].length;
+}
 /** Height of the column header row, which an empty filter result takes the place of. */
 const HEADER_HEIGHT = 36;
 
@@ -186,7 +197,10 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
   // scrolls. The weights come from every row, so filtering or paging doesn't resize the columns.
   const gridStyle = {
     gridTemplateColumns: Array.from({ length: columnCount }, (_, column) => {
-      const longest = Math.max(0, ...rows.map((row) => [...dataTableCellText(row[column])].length));
+      const longest = Math.max(
+        0,
+        ...rows.map((row) => visibleLength(dataTableCellText(row[column]))),
+      );
       const weight = Math.min(MAX_COLUMN_WEIGHT, Math.max(MIN_COLUMN_WEIGHT, longest));
       return `minmax(${MIN_COLUMN_WIDTH}px, ${weight}fr)`;
     }).join(" "),
