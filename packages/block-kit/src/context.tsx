@@ -163,7 +163,7 @@ export interface ResolvedApp {
 export interface EmojiOptions {
   /**
    * Builds the image URL for a unified code point sequence such as `1f44d-1f3fd`. Defaults to the
-   * Apple set from emoji-datasource-apple on jsDelivr.
+   * Apple set on jsDelivr, and to the Google set for ♀, ♂ and ⚕, which the Apple set lacks.
    */
   imageUrl?: (unified: string) => string;
   /** Workspace custom emoji: name → image URL, or `alias:<name>`. */
