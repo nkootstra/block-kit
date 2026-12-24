@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Json } from "../types";
@@ -53,7 +53,34 @@ const block = {
   ],
 };
 
-/** The text of the header holding a task's title, hidden status text included. */
+/** The details of extra/fidelity/plan/rich-details, one part of each kind. */
+const richDetails: Json = {
+  type: "rich_text",
+  elements: [
+    { type: "rich_text_section", elements: [{ type: "text", text: "Checked two sources" }] },
+    {
+      type: "rich_text_list",
+      style: "bullet",
+      indent: 0,
+      elements: ["The changelog", "The migration guide"].map((text) => ({
+        type: "rich_text_section",
+        elements: [{ type: "text", text }],
+      })),
+    },
+    {
+      type: "rich_text_preformatted",
+      elements: [{ type: "text", text: "found 3 breaking changes" }],
+    },
+    {
+      type: "rich_text_section",
+      elements: [
+        { type: "emoji", name: "tada" },
+        { type: "text", text: " Done" },
+      ],
+    },
+  ],
+};
+
 afterEach(cleanup);
 
 describe("<Plan>", () => {
@@ -83,6 +110,33 @@ describe("<Plan>", () => {
     expect(screen.getByRole("link", { name: "Docs" }).getAttribute("href")).toBe(
       "https://api.slack.com/a",
     );
+  });
+
+  it.each(["details", "output"])("draws the list, code block and emoji of a task's %s", (part) => {
+    const task = { task_id: "t", title: "Read the notes", status: "complete", [part]: richDetails };
+    const { container } = render(
+      <Plan block={asPlanBlock({ ...block, tasks: [task] })} blockId="b1" index={0} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Demonstrating Plan/ }));
+    const content = within(container.querySelector<HTMLElement>(".sbk-plan__task-body")!);
+    expect(content.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "The changelog",
+      "The migration guide",
+    ]);
+    expect(content.getByText("found 3 breaking changes").tagName).toBe("PRE");
+    expect(content.getByRole("img", { name: "tada emoji" })).toBeTruthy();
+    expect(content.getByText("Checked two sources").textContent).toBe("Checked two sources");
+  });
+
+  it.each([undefined, "rich_text_table"])("keeps the text of a part with type %s", (type) => {
+    const details = {
+      type: "rich_text",
+      elements: [{ type, elements: [{ type: "text", text: "Kept" }] }],
+    };
+    const rich = { task_id: "t", title: "Read the notes", status: "complete", details };
+    render(<Plan block={asPlanBlock({ ...block, tasks: [rich] })} blockId="b1" index={0} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("Kept")).toBeTruthy();
   });
 
   it("draws the emoji, channel and date in a task's details and output", () => {

@@ -215,7 +215,11 @@ Press **Deploy** with the field empty: the modal validates it the way Slack does
       description: "The view, as you'd pass it to `views.open`. Slack allows up to 100 blocks.",
       required: true,
     },
-    icon: { type: "string", description: "URL of the app icon shown before the title." },
+    icon: {
+      type: "string",
+      description:
+        "URL of the app icon shown before the title, and by an [auth provider](/blocks/auth-provider) block without an `icon_url`.",
+    },
   }}
 />
 

@@ -4,44 +4,21 @@ import { isComposing } from "../elements/isComposing";
 const CONTROLS =
   'a[href], button, input, select, textarea, [tabindex], [contenteditable=""], [contenteditable="true"]';
 
-function isRadio(el: Element): el is HTMLInputElement {
-  return el instanceof HTMLInputElement && el.type === "radio";
-}
-
-/** Tab stops once at a radio group, on whichever of its options is chosen. */
-function sameStop(a: Element | null, b: Element | undefined): boolean {
-  if (!a || !b) return false;
-  return a === b || (isRadio(a) && isRadio(b) && a.name !== "" && a.name === b.name);
-}
-
 /** What Tab stops at inside `root`, in order. */
 function tabStops(root: Element): HTMLElement[] {
-  const controls = [...root.querySelectorAll<HTMLElement>(CONTROLS)].filter(
+  return [...root.querySelectorAll<HTMLElement>(CONTROLS)].filter(
     (el) =>
       el.tabIndex >= 0 &&
       !el.matches(":disabled") &&
       !el.closest("[hidden]") &&
       el.checkVisibility?.({ visibilityProperty: true }) !== false,
   );
-  const stops = controls.filter(
-    (el) => !isRadio(el) || el.checked || !controls.some((o) => sameStop(o, el) && isChecked(o)),
-  );
-  // Browsers also stop at a scrolling area with no controls of its own, so its text can be read.
-  const body = root.querySelector<HTMLElement>(".sbk-modal__body");
-  if (body && body.scrollHeight > body.clientHeight && !stops.some((el) => body.contains(el))) {
-    const after = stops.findIndex(
-      (el) => body.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    stops.splice(after === -1 ? stops.length : after, 0, body);
-  }
-  return stops;
 }
 
-function isChecked(el: Element): boolean {
-  return isRadio(el) && el.checked;
-}
-
-/** Moves on from the last Tab stop in `root` to the first, and back. The browser does the rest. */
+/**
+ * Moves on from the last Tab stop in `root` to the first, and back. The browser does the rest, such
+ * as stopping once at a radio group: a modal starts and ends with a button.
+ */
 function wrapTab(event: Pick<KeyboardEvent, "shiftKey" | "preventDefault">, root: Element) {
   const stops = tabStops(root);
   const active = document.activeElement;
@@ -49,11 +26,11 @@ function wrapTab(event: Pick<KeyboardEvent, "shiftKey" | "preventDefault">, root
   const last = stops.at(-1);
   const outside = !root.contains(active);
   if (event.shiftKey) {
-    if (!outside && active !== root && !sameStop(active, first)) return;
+    if (!outside && active !== root && active !== first) return;
     event.preventDefault();
     last?.focus();
   } else {
-    if (!outside && first && !sameStop(active, last)) return;
+    if (!outside && first && active !== last) return;
     event.preventDefault();
     first?.focus();
   }

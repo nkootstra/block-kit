@@ -78,6 +78,11 @@
   text-overflow: ellipsis;
 }
 
+/* Slack centers an emoji on its line; this one is 28px high, 6px more than the emoji. */
+.sbk-overflow__label .sbk-emoji {
+  top: 3px;
+}
+
 /* Highlighted (pointer or keyboard) `c-menu_item__button`: white on blue. */
 .sbk-overflow__option[data-active] {
   color: var(--sbk-menu-highlight-text);

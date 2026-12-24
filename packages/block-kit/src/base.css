@@ -60,6 +60,7 @@
   --sbk-citation-hover-text: rgb(11, 76, 140);
   --sbk-menu-highlight-bg: #1264a3;
   --sbk-menu-highlight-text: #fff;
+  --sbk-menu-highlight-description: #fff;
   --sbk-focus-ring: #1264a3;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #1264a3;
@@ -271,6 +272,12 @@
   color: var(--sbk-muted);
   border: 1px dashed var(--sbk-border);
   border-radius: 4px;
+}
+
+/* As in a mrkdwn text, a word that is wider than its line breaks (extra/section/unbroken-text).
+   Buttons, options in a list and select values keep to one line with their own `white-space: nowrap`. */
+.sbk-plain-text {
+  overflow-wrap: anywhere;
 }
 
 .sbk-mrkdwn {

@@ -1,4 +1,4 @@
-import type { InputBlock } from "@slack/types";
+import type { InputBlock, PlainTextElement } from "@slack/types";
 import { useEffect, useId } from "react";
 import { SuppressActions, useBlockKitConfig } from "../context";
 import { Element } from "../elements/Element";
@@ -14,6 +14,17 @@ import { ReturnIcon } from "../icons";
 import { asArray, asObject, asString, own } from "../payloadValues";
 import { Text } from "../Text";
 import type { BlockProps, Json } from "../types";
+
+/**
+ * Slack ends a hint with a period, which is part of its text, unless its last character is one of
+ * these. "…", ":", ")" and an emoji do get one (extra/modal/hint-endings).
+ */
+const ENDED = /[.?!。]$/;
+
+function withPeriod(hint: PlainTextElement): PlainTextElement {
+  const text = asString(hint.text)?.trimEnd();
+  return !text || ENDED.test(text) ? hint : { ...hint, text: `${text}.` };
+}
 
 /** Slack's Builder preview adds a "Press 'enter' to submit" hint below a single-line plain text
  * input whose owning `input` block dispatches on the (default) `on_enter_pressed` trigger; with
@@ -117,9 +128,7 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
         <div className="sbk-input__hint">
           {block.hint && (
             <span className="sbk-input__hint-text">
-              <Text text={block.hint} />
-              {/* Slack ends the hint with a period when the enter hint follows it. */}
-              {showDispatchHint && !asString(block.hint.text)?.trimEnd().endsWith(".") && "."}
+              <Text text={withPeriod(block.hint)} />
             </span>
           )}
           {showDispatchHint && (

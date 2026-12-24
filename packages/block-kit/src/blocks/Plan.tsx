@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { CaretIcon } from "../data/icons";
-import { TaskRichText } from "../data/richTextMini";
 import {
   aggregateStatus,
   isRunning,
@@ -13,6 +12,7 @@ import {
 import { asObject, asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
+import { TaskRichText } from "./RichText";
 
 interface PlanSource extends Json {
   type: "url";

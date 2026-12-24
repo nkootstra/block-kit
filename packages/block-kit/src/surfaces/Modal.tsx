@@ -11,10 +11,13 @@ import {
 } from "../context";
 import { OpenLayersContext } from "../openLayers";
 import { buildViewClosedPayload, buildViewSubmissionPayload, type ViewLike } from "../payloads";
+import type { PlainTextElement } from "@slack/types";
 import { asObject, asString, inert } from "../payloadValues";
+import { drawLabel, EMOJI_SIZE } from "../emoji/EmojiText";
 import { imageUrl } from "../safeUrl";
 import { VALIDATION_MESSAGES, validateView } from "../validation";
 import { useModalDialog } from "./useModalDialog";
+import { ViewIconContext } from "./viewIcon";
 
 /** A plain_text object's text, when it is one with a string text. */
 function textOf(value: unknown): string | undefined {
@@ -96,10 +99,12 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   const body = useMemo(
     () => (
       <OpenLayersContext.Provider value={openLayers}>
-        <Blocks blocks={view.blocks} />
+        <ViewIconContext.Provider value={icon}>
+          <Blocks blocks={view.blocks} />
+        </ViewIconContext.Provider>
       </OpenLayersContext.Provider>
     ),
-    [view.blocks, openLayers],
+    [view.blocks, openLayers, icon],
   );
 
   // Stacked modals are an app's own views, so they report `view_closed` only when it asked to
@@ -151,7 +156,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
         <div className="sbk-modal__title-row">
           {icon && <img className="sbk-modal__icon" src={imageUrl(icon)} alt="" />}
           <h2 id={titleId} className="sbk-modal__title">
-            <span dir="auto">{title}</span>
+            <span dir="auto">{drawLabel(asObject<PlainTextElement>(view.title), EMOJI_SIZE)}</span>
           </h2>
         </div>
         <button type="button" className="sbk-modal__close" aria-label="Close" onClick={dismiss}>
@@ -170,7 +175,11 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
           className="sbk-modal__button sbk-modal__button--secondary"
           onClick={back}
         >
-          <span dir="auto">{textOf(view.close) || "Close"}</span>
+          <span dir="auto">
+            {textOf(view.close)
+              ? drawLabel(asObject<PlainTextElement>(view.close), EMOJI_SIZE)
+              : "Close"}
+          </span>
         </button>
         {view.submit && (
           <button
@@ -178,7 +187,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
             className="sbk-modal__button sbk-modal__button--primary"
             onClick={submit}
           >
-            <span dir="auto">{textOf(view.submit)}</span>
+            <span dir="auto">{drawLabel(asObject<PlainTextElement>(view.submit), EMOJI_SIZE)}</span>
           </button>
         )}
       </div>
