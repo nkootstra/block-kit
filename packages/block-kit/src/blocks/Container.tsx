@@ -18,7 +18,9 @@ export function Container({ block }: BlockProps) {
   const json = block as Json;
   const title = json.title as TextObject | undefined;
   const subtitle = json.subtitle as TextObject | undefined;
-  const icon = asObject<Json>(json.icon);
+  // Slack draws no icon here for a `slack_file`, unlike a card (extra/context/slack-file).
+  const image = asObject<Json>(json.icon);
+  const icon = image?.slack_file ? undefined : image;
   const isCollapsible = json.is_collapsible === true;
   const width = WIDTHS.includes(json.width as string) ? (json.width as string) : "standard";
   const hasHeaderDivider = json.has_header_divider === true;

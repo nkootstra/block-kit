@@ -12,6 +12,14 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Slack files in context blocks, cards and containers
+
+A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
+[`card`](/blocks/card)'s `icon` or `hero_image`, now shows the URL `resolvers.slackFile` returns, so
+your resolver can get calls it didn't get before. A
+[`container`](/blocks/container) whose `icon` is a `slack_file` now shows no icon, as in Slack,
+instead of a broken image.
+
 ### Data tables read `page_size`
 
 A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always

@@ -143,7 +143,8 @@ placeholder square without it) and an `attachment_mention` show their `text` lin
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url`, and a
 `team` mention draws nothing, as in Slack.
 
-`slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element) to a
+`slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
+icon or hero image; a container's icon draws none, as in Slack) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
 draws a resolved file at most 400 x 400, as Slack does, and without a resolver shows its alt-text
 placeholder.
