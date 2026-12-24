@@ -1,0 +1,19 @@
+{
+  "blocks": [
+    {
+      "type": "card",
+      "title": {
+        "type": "mrkdwn",
+        "text": "Release *4.2* is out"
+      },
+      "subtitle": {
+        "type": "mrkdwn",
+        "text": "Ready for *review*"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "The notes are *written*."
+      }
+    }
+  ]
+}
