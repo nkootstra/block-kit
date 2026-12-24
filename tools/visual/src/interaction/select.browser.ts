@@ -1080,7 +1080,48 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(menu.x - field.x)).toBe(-12);
     });
 
-    it("ticks a multi-select's chosen option in Slack's blue, in the 16px before its label", async () => {
+    // Slack's tick starts the same 18px before the label in a group, whose options sit 8px further
+    // in (`extra/modal/form@open`, `extra/fidelity/static-select/mixed@open`). `tick` is the left,
+    // top, right and bottom of the middle of its stroke, in pixels from the row's top left corner.
+    // The browser paints it half a pixel lower, from the next whole pixel.
+    const alpha = { options: [option("Alpha"), option("Bravo")] };
+    for (const [where, options, tick] of [
+      ["a list", alpha, [10.35, 11.64, 16.65, 17.04]],
+      [
+        "a group",
+        { option_groups: [{ label: plain("Group one"), ...alpha }] },
+        [18.35, 11.64, 24.65, 17.04],
+      ],
+    ] as const) {
+      it(`draws the chosen option's tick at Slack's size and place, in ${where}`, async () => {
+        const element = {
+          type: "static_select",
+          action_id: "t",
+          placeholder: plain("Pick one"),
+          initial_option: option("Alpha"),
+          ...options,
+        };
+        const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+        await page.click(".sbk-select__control");
+        await settle(page);
+        const drawn = await page.evaluate(() => {
+          const path = document.querySelector<SVGPathElement>(".sbk-select__check path")!;
+          const row = path.closest("[role=option]")!.getBoundingClientRect();
+          const b = path.getBBox();
+          const m = path.getScreenCTM()!;
+          const from = new DOMPoint(b.x, b.y).matrixTransform(m);
+          const to = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
+          return {
+            tick: [from.x - row.x, from.y - row.y, to.x - row.x, to.y - row.y],
+            stroke: parseFloat(getComputedStyle(path).strokeWidth) * m.a,
+          };
+        });
+        drawn.tick.forEach((v, i) => expect(Math.abs(v - tick[i]!)).toBeLessThan(0.02));
+        expect(drawn.stroke).toBeCloseTo(1.125, 2);
+      });
+    }
+
+    it("ticks a multi-select's chosen option in Slack's blue, 18px before its label", async () => {
       const page = await harness.open(multi);
       await page.click(".sbk-select__control");
       await settle(page);
@@ -1090,7 +1131,7 @@ inEachEngine((_engine, harness) => {
           box(page, s),
         ),
       )) as [Box, Box, Box];
-      expect([Math.round(check.x - row.x), Math.round(check.width)]).toEqual([6, 16]);
+      expect([Math.round(check.x - row.x), Math.round(check.width)]).toEqual([6, 15]);
       expect(Math.round(label.x - row.x)).toBe(24);
       expect((await css(page, `${chosen} .sbk-select__check`, ["color"])).color).toBe(BLUE);
       expect(await page.locator(".sbk-select__check").count()).toBe(1);
