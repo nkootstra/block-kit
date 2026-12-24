@@ -55,10 +55,7 @@
   "catalog/card-and-carousel/card-content-only@dark": [],
   "catalog/card-and-carousel/card-header-only": [],
   "catalog/card-and-carousel/card-header-only@dark": [],
-  "catalog/card-and-carousel/card-image-and-text@hover-link-1+mobile+dark": [
-    "x|Link|0",
-    "x|http://google.com|0"
-  ],
+  "catalog/card-and-carousel/card-image-and-text@hover-link-1+mobile+dark": [],
   "catalog/card-and-carousel/card-image-only": [],
   "catalog/card-and-carousel/card-image-only@dark": [],
   "catalog/card-and-carousel/card-with-slack-icon@mobile+dark": [],
@@ -138,9 +135,7 @@
   "catalog/rich-text/basic@dark": [],
   "catalog/rich-text/emoji": [],
   "catalog/rich-text/emoji@dark": [],
-  "catalog/rich-text/emoji@hover-emoji-1+dark": [
-    "x|:basketball:|0"
-  ],
+  "catalog/rich-text/emoji@hover-emoji-1+dark": [],
   "catalog/rich-text/italic@mobile": [],
   "catalog/rich-text/kitchen-sink@hover-copy-1": [],
   "catalog/rich-text/kitchen-sink@hover-copy-1+mobile+dark": [],
@@ -155,9 +150,7 @@
   "catalog/section/link-button@dark": [],
   "catalog/section/markdown": [],
   "catalog/section/markdown@dark": [],
-  "catalog/section/multi-conversations-select@dialog-found-user+mobile": [
-    "x|Enter|0"
-  ],
+  "catalog/section/multi-conversations-select@dialog-found-user+mobile": [],
   "catalog/section/multi-conversations-select@focus-field-1+mobile": [],
   "catalog/section/multi-conversations-select@hover-field-1+dark": [],
   "catalog/section/multi-conversations-select@mobile": [],
@@ -239,11 +232,7 @@
   "contexts/external_select/modal-input@open+dark": [],
   "contexts/file_input/modal-input": [],
   "contexts/file_input/modal-input@dark": [],
-  "contexts/file_input/modal-input@focus-file-1+dark": [
-    "x|The people who can edit this|0",
-    "x|automation will also have|0",
-    "x|access to any files shared here|0"
-  ],
+  "contexts/file_input/modal-input@focus-file-1+dark": [],
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": [],
   "contexts/multi_static_select/accessory@mobile": [],
   "contexts/multi_static_select/accessory@open-focus-option-1+mobile": [],
@@ -256,9 +245,7 @@
   "contexts/multi_users_select/accessory": [],
   "contexts/multi_users_select/accessory@dark": [],
   "contexts/multi_users_select/accessory@dialog": [],
-  "contexts/multi_users_select/accessory@dialog-found-user+dark": [
-    "x|Enter|0"
-  ],
+  "contexts/multi_users_select/accessory@dialog-found-user+dark": [],
   "contexts/multi_users_select/accessory@dialog-picked-user+mobile": [],
   "contexts/multi_users_select/accessory@open": [],
   "contexts/multi_users_select/accessory@pick+mobile": [],

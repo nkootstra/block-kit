@@ -261,6 +261,24 @@ inEachEngine((_engine, harness) => {
       expect([await page.locator(".sbk-confirm").count(), await modals(page)]).toEqual([0, 1]);
     });
 
+    it("leaves a number input its own keys, and closes on Escape from it", async () => {
+      const element = { type: "number_input", action_id: "n", is_decimal_allowed: true };
+      const page = await open(modal(input("Guests", element)));
+      const guests = page.locator(".sbk-modal").getByRole("spinbutton", { name: "Guests" });
+      await press(page, "Tab", "Tab");
+      await page.keyboard.type("2");
+      await press(page, "ArrowUp");
+      expect(await guests.inputValue()).toBe("3");
+      await page.keyboard.type("e");
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-modal .sbk-input__error").innerText()).toBe(
+        "Please enter a number.",
+      );
+      await guests.focus();
+      await press(page, "Escape");
+      expect(await modals(page)).toBe(0);
+    });
+
     it("keeps Tab in a calendar opened from it", async () => {
       const page = await open(modal(input("Day", { type: "datepicker", action_id: "d" })));
       await page.click(".sbk-modal .sbk-datepicker__toggle");

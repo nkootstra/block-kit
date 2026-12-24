@@ -43,7 +43,7 @@ const HTML_TYPE: Record<TextInputElement["type"], string> = {
   plain_text_input: "text",
   email_text_input: "email",
   url_text_input: "url",
-  number_input: "text",
+  number_input: "number",
 };
 
 let measureContext: OffscreenCanvasRenderingContext2D | null | undefined;
@@ -60,13 +60,46 @@ function hiddenCountWidth(field: HTMLElement, remaining: number): number | undef
   return measureContext.measureText(String(remaining)).width + 24;
 }
 
+/**
+ * What only a number input has. Slack's is a browser number field between `min_value` and
+ * `max_value` (extra/input/text-inputs), so the browser decides what each key does in it, as in
+ * Slack. Its text can't be read by a script, and needn't be: a browser reports the number it shows,
+ * or no value at all with `validity.badInput` (Chrome, Firefox and Safari, measured).
+ */
+function numberProps(element: TextInputElement) {
+  const decimal = element.is_decimal_allowed === true;
+  return {
+    inputMode: decimal ? ("decimal" as const) : ("numeric" as const),
+    min: asString(element.min_value),
+    max: asString(element.max_value),
+    // Without it the browser counts a decimal as invalid, and a form around the field won't submit.
+    step: decimal ? "any" : undefined,
+  };
+}
+
+/**
+ * Whether a number field holds something no action should send: text that is no number, whose value
+ * is empty, or a decimal where only whole numbers are allowed. A modal's Submit says so instead.
+ */
+function notItsNumber(element: TextInputElement, field: HTMLInputElement): boolean {
+  if (element.type !== "number_input") return false;
+  if (field.validity.badInput) return true;
+  return element.is_decimal_allowed !== true && !Number.isInteger(Number(field.value));
+}
+
+/** The text a field starts with. A number input also takes a JSON number, as the number it is. */
+function initialText({ type, initial_value }: TextInputElement): string | undefined {
+  const given: unknown = initial_value;
+  return type === "number_input" && typeof given === "number" ? String(given) : asString(given);
+}
+
 export function TextInput({ element, blockId }: ElementProps<TextInputElement>) {
   const { setValue, dispatch, surface } = useBlockKitConfig();
   // Slack's Builder uses a taller "medium" control (36px, more horizontal padding) for a modal
   // or Home tab form; the message-surface preview uses a smaller 28px control.
   const medium = surface !== "message";
   const sizeClass = medium ? " sbk-text-input--medium" : "";
-  const [value, setLocalValue] = useState(asString(element.initial_value) ?? "");
+  const [value, setLocalValue] = useState(initialText(element) ?? "");
   // Slack counts only once the text has been edited: an untouched initial_value shows no count.
   const [edited, setEdited] = useState(false);
   const invalid = useInvalidProps();
@@ -79,12 +112,18 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   const configured = element.dispatch_action_config?.trigger_actions_on;
   const triggers = Array.isArray(configured) ? configured : ["on_enter_pressed"];
 
+  // When it mounts, and when `views.update` makes it another kind of text field, which keeps its text.
   useEffect(() => {
-    if (element.initial_value !== undefined) {
-      setValue(blockId, actionId, { type: element.type, value: element.initial_value });
+    if (value === "" && initialText(element) === undefined) return;
+    // A number field stays empty for text that is no number to the browser, such as "5." or "1,5".
+    const refused = element.type === "number_input" && focusRef.current?.value === "";
+    if (refused) {
+      clearTimeout(typing.current);
+      setLocalValue("");
     }
+    report(refused ? "" : value);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [element.type]);
 
   function report(next: string) {
     setValue(blockId, actionId, { type: element.type, value: next });
@@ -104,15 +143,12 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     typing.current = setTimeout(() => fire(next), CHARACTER_DISPATCH_DELAY);
   }
 
-  function onChange(next: string) {
-    if (element.type === "number_input") {
-      const pattern = element.is_decimal_allowed ? /^-?\d*(?:\.\d*)?$/ : /^-?\d*$/;
-      if (next !== "" && !pattern.test(next)) return;
-    }
+  function onChange(next: string, sendable = true) {
     setLocalValue(next);
     setEdited(true);
     report(next);
-    if (dispatchEnabled && triggers.includes("on_character_entered")) fireAfterPause(next);
+    if (!sendable) clearTimeout(typing.current);
+    else if (dispatchEnabled && triggers.includes("on_character_entered")) fireAfterPause(next);
   }
 
   // Slack doesn't cut typing off at max_length: it counts the characters left inside the field,
@@ -152,14 +188,15 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   }, [remaining, showCount]);
   const countId = useId();
 
-  function onKeyDown(e: React.KeyboardEvent) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
     if (
       e.key === "Enter" &&
       !isComposing(e) &&
       !element.multiline &&
       dispatchEnabled &&
       triggers.includes("on_enter_pressed") &&
-      !outOfBounds
+      !outOfBounds &&
+      !notItsNumber(element, e.currentTarget as HTMLInputElement)
     ) {
       fire(value);
     }
@@ -244,14 +281,14 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     <input
       {...commonProps}
       type={HTML_TYPE[element.type]}
-      inputMode={
-        element.type === "number_input"
-          ? element.is_decimal_allowed
-            ? "decimal"
-            : "numeric"
-          : undefined
-      }
-      onChange={(e) => onChange(e.target.value)}
+      {...(element.type === "number_input" ? numberProps(element) : {})}
+      onChange={(e) => onChange(e.target.value, !notItsNumber(element, e.target))}
+      onInput={(e) => {
+        // React calls no onChange while the value stays "", as between no text and a lone "-".
+        const field = e.currentTarget;
+        if (element.type === "number_input" && field.value === "" && value === "")
+          onChange("", !notItsNumber(element, field));
+      }}
     />
   );
 
