@@ -197,6 +197,47 @@ inEachEngine((engine, harness) => {
         expect(Math.abs(right! - left! - first)).toBeLessThan(1);
       }
     });
+
+    // extra/fidelity/rich-text-input/mixed
+    it("draws the editor's dot as wide as a message's, 18.375px left of the text", async () => {
+      const list = {
+        type: "rich_text_list",
+        style: "bullet",
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Item" }] }],
+      };
+      const page = await harness.open(
+        {
+          type: "modal",
+          title: { type: "plain_text", text: "Notes" },
+          blocks: [
+            {
+              type: "input",
+              label: { type: "plain_text", text: "Note" },
+              element: {
+                type: "rich_text_input",
+                action_id: "note",
+                initial_value: { type: "rich_text", elements: [list] },
+              },
+            },
+          ],
+        },
+        { scale: 8 },
+      );
+      const { PNG } = await import("pngjs");
+      const item = await page.$eval(".sbk-rich-list__item", (el) =>
+        el.getBoundingClientRect().toJSON(),
+      );
+      const clip = { x: item.x - 24, y: item.y, width: 20, height: item.height };
+      const png = PNG.sync.read(await page.screenshot({ clip }));
+      const inked = Array.from({ length: png.width }, (_, x) => x).filter((x) =>
+        Array.from({ length: png.height }, (_, y) => png.data[(y * png.width + x) * 4]!).some(
+          (red) => red < 150,
+        ),
+      );
+      const [left, right] = [inked[0]! / 8 - 24, (inked.at(-1)! + 1) / 8 - 24];
+      expect(Math.abs(left + 18.375)).toBeLessThanOrEqual(0.13);
+      expect(Math.abs(right + 11.625)).toBeLessThanOrEqual(0.13);
+    });
   });
 
   describe("inline code", () => {
