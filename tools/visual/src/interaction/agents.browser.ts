@@ -178,7 +178,7 @@ inEachEngine((engine, harness) => {
       });
     }
 
-    // The timeline's warning sits in a 12px slot, which narrows it to 12px.
+    // The timeline's warning keeps its 13px in a 12px slot, half a pixel over each side of it.
     it("draws the plan timeline's dots and warning at their tuned size", async () => {
       const page = await expanded();
       const dots = await extents(page, ".sbk-status-icon--dot");
@@ -187,7 +187,14 @@ inEachEngine((engine, harness) => {
         box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.01));
       expect(dots.length).toBe(2);
       for (const dot of dots) near(dot, [0.25, 0.25, 4.75, 4.75]);
-      near(warning!, [0.64, 1.76, 11.36, 11.21]);
+      near(warning!, [0.7, 1.37, 12.3, 11.6]);
+      const [left, width] = await page
+        .locator(".sbk-plan__task-icon .sbk-status-icon--error")
+        .evaluate((svg) => {
+          const [icon, slot] = [svg, svg.parentElement!].map((el) => el.getBoundingClientRect());
+          return [icon!.x - slot!.x, icon!.width];
+        });
+      near([left!, width!], [-0.5, 13]);
     });
 
     /** Whether each point `[x, y]`, in the icon's 20-unit grid, is inside the shape's fill or stroke. */
