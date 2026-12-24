@@ -146,11 +146,7 @@
 
 .sbk-video__play {
   position: absolute;
-  /* Pinned to the start of the line, left or right: the margin takes the rest. */
-  right: 16px;
   left: 16px;
-  width: fit-content;
-  margin-inline-end: auto;
   bottom: 16px;
   display: flex;
   align-items: center;
@@ -166,4 +162,9 @@
   transition:
     background 80ms cubic-bezier(0.36, 0.19, 0.29, 1),
     opacity 80ms cubic-bezier(0.36, 0.19, 0.29, 1);
+}
+
+[dir="rtl"] .sbk-video__play:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  right: 16px;
+  left: auto;
 }

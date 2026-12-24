@@ -72,6 +72,17 @@ const SPOTS: Record<string, Spot> = {
     within: ".sbk-section__accessory",
     open: click(".sbk-button"),
   },
+  "a video's play label": {
+    mount: message({
+      type: "video",
+      title: plain("Video"),
+      alt_text: "Video",
+      video_url: "https://example.com/video",
+      thumbnail_url: PICTURE,
+    }),
+    part: ".sbk-video__play",
+    within: ".sbk-video",
+  },
   "the second column of a section's fields": {
     mount: message({ type: "section", fields: [text("One"), text("Two")] }),
     part: ".sbk-section__field:nth-child(2)",
