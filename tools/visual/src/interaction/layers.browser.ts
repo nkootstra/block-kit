@@ -89,6 +89,209 @@ inEachEngine((_engine, harness) => {
     }
   });
 
+  // As in Slack's confirm and selection dialogs; no recording shows its modal.
+  describe("an opened modal's keys", () => {
+    const input = (label: string, element: object) => ({
+      type: "input",
+      optional: true,
+      label: plain(label),
+      element,
+    });
+    const colors = [option("Red"), option("Blue")];
+    const modal = (...blocks: object[]) => ({
+      type: "modal" as const,
+      title: plain("New entry"),
+      close: plain("Cancel"),
+      submit: plain("Save"),
+      blocks,
+    });
+    const open = async (opens: Mount["opens"]) => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              { type: "overflow", action_id: "open", options: [option("Edit")] },
+              { type: "button", action_id: "b", text: plain("Page") },
+            ],
+          },
+        ],
+        opens,
+      });
+      await page.click(".sbk-overflow__button");
+      await page.click(".sbk-overflow__option");
+      await page.waitForSelector(".sbk-modal-layer .sbk-modal");
+      return page;
+    };
+    const press = async (page: Page, ...keys: string[]) => {
+      for (const key of keys) await page.keyboard.press(key);
+    };
+    const modals = (page: Page) => page.locator('.sbk-modal[role="dialog"]').count();
+    const active = (page: Page) =>
+      page.evaluate(() => {
+        const el = document.activeElement!;
+        return el.getAttribute("aria-label") ?? el.className;
+      });
+
+    it("keeps Tab inside it, both ways", async () => {
+      const page = await open(modal(input("Name", { type: "plain_text_input", action_id: "n" })));
+      expect(await active(page)).toContain("sbk-modal");
+      await press(page, "Tab");
+      expect(await active(page)).toBe("Close");
+      await press(page, "Shift+Tab");
+      expect(await active(page)).toContain("sbk-modal__button--primary");
+      await press(page, "Tab");
+      expect(await active(page)).toBe("Close");
+    });
+
+    it("goes round from the last radio group, which Tab stops at once", async () => {
+      const radios = { type: "radio_buttons", action_id: "r", options: colors };
+      const page = await open({
+        type: "modal",
+        title: plain("New entry"),
+        blocks: [input("Color", { ...radios, initial_option: colors[0] })],
+      });
+      await page.focus('input[type="radio"]');
+      await press(page, "Tab");
+      expect(await active(page)).toBe("Close");
+      await press(page, "Shift+Tab");
+      expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).checked)).toBe(
+        true,
+      );
+    });
+
+    it("gives the focus back to what opened it on Escape", async () => {
+      const page = await open(modal());
+      await press(page, "Escape");
+      expect(await modals(page)).toBe(0);
+      expect(await active(page)).toBe("More options");
+    });
+
+    it("shows no ring around itself", async () => {
+      const page = await open(modal());
+      await press(page, "Shift");
+      expect((await style(page, '.sbk-modal[role="dialog"]')).outlineStyle).toBe("none");
+    });
+
+    // What is open in the modal takes the first Escape, the modal the next.
+    const layers = [
+      {
+        name: "a select's list",
+        element: { type: "static_select", action_id: "s", options: colors },
+        press: ".sbk-modal .sbk-select__control",
+        layer: ".sbk-select__menu",
+      },
+      {
+        name: "a calendar",
+        element: { type: "datepicker", action_id: "d" },
+        press: ".sbk-modal .sbk-datepicker__input",
+        layer: ".sbk-datepicker__popup",
+      },
+      {
+        name: "a calendar with the focus in it",
+        element: { type: "datepicker", action_id: "d" },
+        press: ".sbk-modal .sbk-datepicker__toggle",
+        layer: ".sbk-datepicker__popup",
+      },
+      {
+        name: "a list of times",
+        element: { type: "timepicker", action_id: "t" },
+        press: ".sbk-modal .sbk-timepicker__control",
+        layer: ".sbk-timepicker__menu",
+      },
+    ];
+    for (const { name, element, press: target, layer } of layers) {
+      it(`closes ${name} before the modal`, async () => {
+        const page = await open(modal(input("Pick", element)));
+        await page.click(target);
+        await page.waitForSelector(layer);
+        await press(page, "Escape");
+        expect([await page.locator(layer).count(), await modals(page)]).toEqual([0, 1]);
+        await press(page, "Escape");
+        expect(await modals(page)).toBe(0);
+      });
+    }
+
+    it("closes a calendar Tab has left before the modal, and keeps what was typed", async () => {
+      const page = await open(
+        modal(
+          input("Name", { type: "plain_text_input", action_id: "n" }),
+          input("Day", { type: "datepicker", action_id: "d" }),
+        ),
+      );
+      const calendar = page.locator(".sbk-datepicker__popup");
+      const name = page.locator(".sbk-modal").getByRole("textbox", { name: "Name" });
+      await name.fill("Ada Lovelace");
+      await page.click(".sbk-modal .sbk-datepicker__input");
+      await calendar.waitFor();
+      await press(page, "Tab");
+      expect([await active(page), await calendar.count()]).toEqual(["Open calendar", 1]);
+      await press(page, "Escape");
+      expect([await active(page), await calendar.count()]).toEqual(["Open calendar", 0]);
+      expect(await name.inputValue()).toBe("Ada Lovelace");
+      await press(page, "Escape");
+      expect(await modals(page)).toBe(0);
+    });
+
+    it("closes a menu, and the confirm dialog of a button, before the modal", async () => {
+      const confirm = { title: plain("Sure?"), text: plain("It goes."), deny: plain("Keep") };
+      const page = await open(
+        modal({
+          type: "actions",
+          elements: [
+            { type: "overflow", action_id: "o", options: colors },
+            { type: "button", action_id: "b", text: plain("Delete"), confirm },
+          ],
+        }),
+      );
+      await page.click(".sbk-modal .sbk-overflow__button");
+      await page.waitForSelector(".sbk-overflow__menu");
+      await press(page, "Escape");
+      expect([await page.locator(".sbk-overflow__menu").count(), await modals(page)]).toEqual([
+        0, 1,
+      ]);
+      await page.click(".sbk-modal .sbk-button");
+      await page.waitForSelector(".sbk-confirm");
+      await press(page, "Tab");
+      expect(await active(page)).toBe("Close");
+      expect(await page.evaluate(() => !!document.activeElement!.closest(".sbk-confirm"))).toBe(
+        true,
+      );
+      await press(page, "Escape");
+      expect([await page.locator(".sbk-confirm").count(), await modals(page)]).toEqual([0, 1]);
+    });
+
+    it("leaves a number input its own keys, and closes on Escape from it", async () => {
+      const element = { type: "number_input", action_id: "n", is_decimal_allowed: true };
+      const page = await open(modal(input("Guests", element)));
+      const guests = page.locator(".sbk-modal").getByRole("spinbutton", { name: "Guests" });
+      await press(page, "Tab", "Tab");
+      await page.keyboard.type("2");
+      await press(page, "ArrowUp");
+      expect(await guests.inputValue()).toBe("3");
+      await page.keyboard.type("e");
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-modal .sbk-input__error").innerText()).toBe(
+        "Please enter a number.",
+      );
+      await guests.focus();
+      await press(page, "Escape");
+      expect(await modals(page)).toBe(0);
+    });
+
+    it("keeps Tab in a calendar opened from it", async () => {
+      const page = await open(modal(input("Day", { type: "datepicker", action_id: "d" })));
+      await page.click(".sbk-modal .sbk-datepicker__toggle");
+      await page.waitForSelector(".sbk-datepicker__popup");
+      for (let i = 0; i < 6; i++) {
+        await press(page, "Tab");
+        expect(
+          await page.evaluate(() => !!document.activeElement!.closest(".sbk-datepicker__popup")),
+        ).toBe(true);
+      }
+    });
+  });
+
   describe("modal overlay", () => {
     // A button whose action opens a modal through `views.open`, as an app would.
     const opener = (): Mount => ({

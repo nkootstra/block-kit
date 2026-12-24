@@ -15,6 +15,20 @@
   width: 100%;
 }
 
+/* In a modal, Slack gives every element half the row, also one on its own, and stretches it to fill
+   that half (`extra/modal/actions-blocks`): 224px each in the 464px body. */
+.sbk-actions--columns > .sbk-actions__action:not(.sbk-actions__action--full-width) {
+  flex: 0 0 calc(50% - 8px);
+  min-width: 0;
+}
+
+.sbk-actions--columns
+  > .sbk-actions__action:not(.sbk-actions__action--full-width)
+  > :is(.sbk-button, .sbk-select, .sbk-datepicker, .sbk-timepicker, .sbk-overflow),
+.sbk-actions--columns .sbk-overflow__button {
+  width: 100%;
+}
+
 /* Slack's `bk_actions_block_truncation_button` is a plain small button with wider padding. It keeps
    the small button's 1px bottom padding, which lifts the label half a pixel
    (`extra/fidelity/actions/many-items`). */

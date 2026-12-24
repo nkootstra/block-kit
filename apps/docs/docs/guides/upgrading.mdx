@@ -12,6 +12,14 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### An actions block in a modal has two columns
+
+In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
+width, also when it's on its own, as in Slack. Select menus and date and time pickers there are 28px
+tall instead of 36px, and the block no longer adds 8px below itself, so the modal is less tall. You
+don't need to change your payloads. If your own CSS sizes these elements, or your tests compare
+screenshots of modals, check them again.
+
 ### Radio buttons no longer have a name made from their IDs
 
 The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
@@ -54,6 +62,20 @@ then does nothing: type for the next option first.
 A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
 a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
 clicks a button on one of them has to press "Next slide" first.
+
+### A modal opened through `views` is a dialog
+
+A modal your app opens with `views.open` or `views.push` now has `role="dialog"`, `aria-modal` and its
+title as its name. It takes the focus as it opens, keeps Tab inside, and gives the focus back when it
+closes. Three things to check:
+
+- Escape now closes it as the X does: the whole stack closes, and `onClose` runs under the same rules
+  as for the X. If your app closes modals on Escape itself, remove that.
+- An app that moves the focus after `views.open` no longer needs to.
+- A test that finds a dialog by role, such as `getByRole("dialog")` for a `confirm` or selection
+  dialog, may now find the modal too. Look for it by name.
+
+A `<Modal>` you render yourself is unchanged.
 
 ### A users, conversations or channels select no longer sends what you search for
 
@@ -140,6 +162,18 @@ A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If 
 `@nkootstra/block-kit/mrkdwn` yourself, a timestamp that isn't a number now gives a `date` node with
 `NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
 `formatSlackDate` returns an empty string.
+
+### Every block of a view has its block_id in the payload
+
+In `view_submission`, `view_closed`, `block_suggestion` and a view's `block_actions`, each block in
+`view.blocks` now carries a `block_id`, as Slack's do, also when your view sets none. It is the key
+of the block's values in `view.state.values`, so you can look one up from the other. A
+`plain_text_input` without a `dispatch_action_config` now shows Slack's default there. Both only
+add fields: you have something to change only if a test compares the whole payload, or the `view` of
+the [testing helpers](/guides/testing).
+
+You can send `view.blocks` back in `views.update`, with a row added or removed: the blocks you keep
+hold what was entered in them, and one without a `block_id` starts empty with an ID of its own.
 
 ### An input with another action_id starts fresh
 

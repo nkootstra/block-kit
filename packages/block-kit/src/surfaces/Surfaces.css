@@ -14,6 +14,8 @@
     0 0 0 1px var(--sbk-border),
     0 18px 48px rgba(0, 0, 0, 0.35);
   overflow: hidden;
+  /* An opened modal takes the focus itself, without a ring, as Slack's confirm dialog does. */
+  outline: none;
 }
 
 .sbk-modal__header {
@@ -119,6 +121,11 @@
 
 /* The modal's 16px block gap already spaces sections; Slack drops their message-surface margins. */
 .sbk-modal .sbk-section {
+  margin: 0;
+}
+
+/* And its actions block's 8px bottom margin (extra/modal/actions-blocks). */
+.sbk-modal .sbk-actions {
   margin: 0;
 }
 

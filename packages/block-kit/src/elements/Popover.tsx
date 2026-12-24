@@ -1,6 +1,7 @@
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
+import { OpenLayersContext } from "../openLayers";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /** Space between the anchor and the popover, as in Slack's menus. */
@@ -14,7 +15,10 @@ export const MENU_GAP = -4;
 export interface PopoverProps {
   /** The element the popover opens from; it's placed below it, or above when there's no room. */
   anchorRef: RefObject<HTMLElement | null>;
-  /** Called on a press outside both the anchor and the popover. */
+  /**
+   * Called on a press outside both the anchor and the popover, and on an Escape in the modal it's in
+   * that nothing else has taken.
+   */
   onDismiss: () => void;
   /**
    * Controls outside it, as a selector, whose plain left press only dismisses the popover: it neither
@@ -81,7 +85,7 @@ export function Popover({
   const [position, setPosition] = useState<{ top: number; left: number; width: number } | null>(
     null,
   );
-  // The latest onDismiss, for the document listener below without re-adding it on every render.
+  // The latest onDismiss, for the listeners below without re-adding them on every render.
   const dismiss = useRef(onDismiss);
   useClientLayoutEffect(() => {
     dismiss.current = onDismiss;
@@ -178,6 +182,16 @@ export function Popover({
       document.removeEventListener("mousedown", onAbsorbedDown, true);
     };
   }, [anchorRef, absorbs]);
+
+  const openLayers = useContext(OpenLayersContext);
+  useEffect(() => {
+    if (!openLayers) return;
+    const close = () => dismiss.current();
+    openLayers.add(close);
+    return () => {
+      openLayers.delete(close);
+    };
+  }, [openLayers]);
 
   if (typeof document === "undefined") return null;
   return createPortal(

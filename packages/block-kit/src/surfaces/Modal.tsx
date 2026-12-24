@@ -9,10 +9,12 @@ import {
   useBlockKit,
   useLiveView,
 } from "../context";
+import { OpenLayersContext } from "../openLayers";
 import { buildViewClosedPayload, buildViewSubmissionPayload, type ViewLike } from "../payloads";
 import { asObject, asString, inert } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import { VALIDATION_MESSAGES, validateView } from "../validation";
+import { useModalDialog } from "./useModalDialog";
 
 /** A plain_text object's text, when it is one with a string text. */
 function textOf(value: unknown): string | undefined {
@@ -90,7 +92,15 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   const errorsJson = JSON.stringify({ ...current(fromApp), ...current(checked) });
   const errors = useMemo<Record<string, string>>(() => JSON.parse(errorsJson), [errorsJson]);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const body = useMemo(() => <Blocks blocks={view.blocks} />, [view.blocks]);
+  const [openLayers] = useState(() => new Set<() => void>());
+  const body = useMemo(
+    () => (
+      <OpenLayersContext.Provider value={openLayers}>
+        <Blocks blocks={view.blocks} />
+      </OpenLayersContext.Provider>
+    ),
+    [view.blocks, openLayers],
+  );
 
   // Stacked modals are an app's own views, so they report `view_closed` only when it asked to
   // (`notify_on_close`), as Slack does. A standalone modal always reports it: its host needs to
@@ -132,12 +142,17 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
     else if (result.response_action === "clear") views.clear();
   };
 
+  const title = textOf(view.title);
+  const { ref, titleId, dialogProps } = useModalDialog(stacked, title, dismiss, openLayers);
+
   return (
-    <div className="sbk-root sbk-modal" data-surface="modal">
+    <div ref={ref} className="sbk-root sbk-modal" data-surface="modal" {...dialogProps}>
       <div className="sbk-modal__header">
         <div className="sbk-modal__title-row">
           {icon && <img className="sbk-modal__icon" src={imageUrl(icon)} alt="" />}
-          <h2 className="sbk-modal__title">{textOf(view.title)}</h2>
+          <h2 id={titleId} className="sbk-modal__title">
+            {title}
+          </h2>
         </div>
         <button type="button" className="sbk-modal__close" aria-label="Close" onClick={dismiss}>
           <CloseIcon width="20" height="20" />

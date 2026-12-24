@@ -92,4 +92,25 @@ describe("<Actions> block", () => {
     );
     expect(screen.getAllByRole("button")).toHaveLength(5);
   });
+
+  // extra/modal/actions-blocks has no rich text input: half a row would cut its toolbar off.
+  it("gives a rich text input the full row in a modal, and a button beside it half of one", () => {
+    const { container } = render(
+      <BlockKitProvider surface="modal">
+        <Actions
+          block={block([
+            { type: "rich_text_input", action_id: "rich" },
+            { type: "button", action_id: "btn", text: { type: "plain_text", text: "Go" } },
+          ])}
+          blockId="b1"
+          index={0}
+        />
+      </BlockKitProvider>,
+    );
+    expect(
+      [...container.querySelectorAll(".sbk-actions__action")].map((action) =>
+        action.classList.contains("sbk-actions__action--full-width"),
+      ),
+    ).toEqual([true, false]);
+  });
 });

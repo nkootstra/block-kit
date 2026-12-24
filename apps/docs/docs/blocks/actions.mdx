@@ -74,6 +74,10 @@ a time picker, a combined date-time picker, an overflow menu, a workflow button,
 input. Checkboxes, radio buttons, and the date-time picker each take their own full-width row
 instead of sitting side by side with the others, matching Slack's own layout.
 
+In a modal, every other element takes half the width, also when it's on its own, so the block has two
+columns, as Slack lays it out there. A rich text input keeps the full row, for its toolbar. Select
+menus and date and time pickers are 28px tall, as in a message.
+
 Like Slack, a row with more than five elements shows the first five and a "+ N more" button;
 clicking it shows the rest.
 

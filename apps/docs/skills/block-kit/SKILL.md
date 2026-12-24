@@ -90,6 +90,8 @@ async function handleAction(action: BlockAction, { message }: ActionContext) {
 </BlockKitProvider>;
 ```
 
+A modal opened through `views` is a dialog: it takes the focus, keeps Tab inside and closes on Escape
+as its X does. A `<Modal>` you render yourself is a still that does none of this.
 Modal submissions arrive through `onSubmit`. To send interactions to a real Slack app's request URL
 instead, see https://docs.block-kit.dev/guides/connecting-your-app.md: `httpTransport({ url, token? })`
 in the browser, `createInteractionRelay({ requestUrl, signingSecret, token? })` on the server. The

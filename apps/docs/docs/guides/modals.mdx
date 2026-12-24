@@ -13,6 +13,11 @@ close/submit footer. You rarely render one directly: instead a button's `onActio
 A modal opened through `views` sits centered on a dimmed overlay, with Slack's modal shadow. The dim
 fades in over 80ms, as Slack's does; with reduced motion turned on, it appears at once.
 
+It is a dialog named by its title. It takes the focus as it opens, unless an input has
+`focus_on_load`, and keeps Tab inside. Escape closes it as its X does, after anything open in it,
+such as a select's list or a `confirm` dialog. When it closes, the focus goes back to where it was.
+A `<Modal>` you [render yourself](#rendering-a-modal-directly) does none of this.
+
 <Preview
   actions
   opens={{
@@ -137,6 +142,17 @@ yourself for this flow.
   }}
 />
 
+To add or remove a row, send the payload's `view.blocks` back in `views.update` with the change made.
+Every block in it has a `block_id`, also those you gave none, so each keeps what was entered in it. A
+new block without one starts empty.
+
+Set a `block_id` yourself on blocks that come and go in two cases:
+
+- All other blocks already have one of yours. A new block without a `block_id` in the place of one you
+  removed then counts as the same block, and keeps what was entered there.
+- Your own IDs look like `block-1`, as the generated ones do. The blocks without a `block_id` next to
+  them then count as new in every update, and start empty.
+
 Pushing past the 3-view limit is a no-op (with a console warning), matching what Slack's API would
 reject.
 
@@ -210,7 +226,7 @@ outside the `views` flow, with the `errors` prop on `<BlockKitProvider>`:
 ## onClose
 
 Fires with a `view_closed` payload when the modal's close (X) button, or its `close` footer button on
-the root view, is pressed.
+the root view, is pressed. Escape in a modal opened through `views` counts as its X.
 
 ```tsx
 <BlockKitProvider
@@ -250,6 +266,9 @@ import { BlockKitProvider, Modal } from "@nkootstra/block-kit";
   />
 </BlockKitProvider>;
 ```
+
+Such a modal is part of your page: it has no dialog role, takes no focus and doesn't close on Escape.
+If you show it over your page, put it in a dialog of your own.
 
 ## useLiveView
 

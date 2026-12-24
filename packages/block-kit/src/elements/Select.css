@@ -789,14 +789,19 @@
   border-radius: 4px;
 }
 
-/* A multi-select ticks the options it has: Slack's check glyph sits in the 24px padding, in the
-   16px before the label. */
+/* A list ticks its chosen options: Slack's check glyph starts 18px before the label. Placed without
+   a transform, ours snaps to whole pixels as that glyph does. */
 .sbk-select__check {
   position: absolute;
   left: 6px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: calc(50% - 7.5px);
   color: var(--sbk-menu-selected-text);
+}
+
+/* A group's options sit 8px further in, and the tick with them
+   (`extra/fidelity/static-select/mixed@open`). */
+.sbk-select__group .sbk-select__check {
+  left: 14px;
 }
 
 /* On the blue highlight the check turns white with the row's text (Block Kit Builder,

@@ -355,6 +355,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["styles", "behaviour"],
     },
   ],
+  "an opened modal's keys": [
+    {
+      components: ["modal-frame"],
+      states: ["open", "focus-visible"],
+      facts: ["behaviour"],
+    },
+  ],
   "modal overlay": [
     { components: ["modal-frame"], states: ["default"], facts: ["styles", "motion"] },
   ],
@@ -475,6 +482,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       states: ["default", "focus-visible"],
       facts: ["styles"],
       themes: BOTH,
+    },
+  ],
+  "a modal's actions blocks": [
+    {
+      components: ["actions", "button", "static_select", "datepicker", "overflow"],
+      states: ["default"],
+      facts: ["styles"],
+      widths: ["desktop"],
     },
   ],
   "container spacing": [

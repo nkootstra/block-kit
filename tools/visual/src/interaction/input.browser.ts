@@ -864,28 +864,38 @@ inEachEngine((_engine, harness) => {
     // Slack centers its envelope and link icons in a 24px box 4px into the field: 13px in a
     // message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px one
     // (`contexts/email_text_input/modal-input`). Ours sits 1px and 0.5px lower than Slack's glyph
-    // box, where a snapped SVG paints the pixel rows Slack's glyph does. `INK` is the left, top,
-    // right and bottom of the drawing's shapes relative to the field, as tuned against Slack's
-    // pixels, so a shape that moves, shrinks, turns or flips inside the box fails too.
+    // box, where a snapped SVG paints the pixel rows Slack's glyph does. The link sits in the glyph's
+    // own box, the fraction of a pixel in its transform. `INK` is the left, top, right and bottom of
+    // the drawing's shapes relative to the field, without their strokes: the envelope's as tuned
+    // against Slack's pixels, the link's as measured in Slack's glyph. A shape that moves, shrinks,
+    // turns or flips inside the box fails too.
     const ICONS = {
-      "a message": { mount: inMessage, box: [9.5, 8.5, 13, 13] },
-      "a modal": { mount: inModal, box: [8.5, 11, 15, 15] },
+      "a message": {
+        mount: inMessage,
+        email_text_input: [9.5, 8.5, 13, 13],
+        url_text_input: [9.5, 7.45, 13, 13],
+      },
+      "a modal": {
+        mount: inModal,
+        email_text_input: [8.5, 11, 15, 15],
+        url_text_input: [8.5, 10.75, 15, 15],
+      },
     } as const;
     const INK = {
       "a message": {
         email_text_input: [10.17, 9.98, 20.92, 18.32],
-        url_text_input: [10.2, 8.81, 20.9, 19.5],
+        url_text_input: [11.29, 9.24, 20.71, 18.66],
       },
       "a modal": {
         email_text_input: [9.28, 12.71, 21.68, 22.33],
-        url_text_input: [9.31, 11.35, 21.65, 23.69],
+        url_text_input: [10.56, 12.81, 21.44, 23.69],
       },
     } as const;
     for (const where of ["a message", "a modal"] as const) {
-      const { mount, box } = ICONS[where];
       for (const type of ["email_text_input", "url_text_input"] as const) {
         it(`places a ${type}'s icon where Slack puts it, in ${where}`, async () => {
-          const page = await harness.open(mount({ type, action_id: "f" }));
+          const box = ICONS[where][type];
+          const page = await harness.open(ICONS[where].mount({ type, action_id: "f" }));
           const icon = await page.evaluate(() => {
             const field = document.querySelector(".sbk-text-input")!.getBoundingClientRect();
             const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
@@ -911,14 +921,14 @@ inEachEngine((_engine, harness) => {
               ink: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
             };
           });
-          expect(icon.box).toEqual([...box]);
+          icon.box.forEach((v, i) => expect(Math.abs(v - box[i]!)).toBeLessThan(0.01));
           icon.ink.forEach((v, i) => expect(Math.abs(v - INK[where][type][i]!)).toBeLessThan(0.01));
         });
       }
     }
 
     // The parts' strokes, corners and color, which the extents above don't see: the envelope's
-    // frame and flap, and the link's two loops, in Slack's secondary content color.
+    // frame and flap, and the link's two halves, in Slack's secondary content color.
     it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
       const parts = async (type: string) => {
         const page = await harness.open(inModal({ type, action_id: "f" }));
@@ -946,8 +956,8 @@ inEachEngine((_engine, harness) => {
       expect(await parts("url_text_input")).toEqual({
         color: "rgb(69, 68, 71)",
         shapes: [
-          ["rect", "1px", 2],
-          ["rect", "1px", 2],
+          ["path", "1.5px", null],
+          ["path", "1.5px", null],
         ],
       });
     });
@@ -975,17 +985,17 @@ inEachEngine((_engine, harness) => {
       expect([above, below].every((c) => c! > 250)).toBe(true);
     });
 
-    it("paints the link's two loops and leaves their middles clear, in a modal", async () => {
+    it("paints the link's two halves and leaves their middles clear, in a modal", async () => {
       const page = await harness.open(inModal({ type: "url_text_input", action_id: "f" }));
-      // Each loop's outer edge and where they cross, then the middle of each loop.
-      const [upper, lower, crossing, upperHole, lowerHole] = await iconPixels(page, [
+      // Each half's outer edge and the end of the upper one, then the middle of each half.
+      const [upper, lower, end, upperHole, lowerHole] = await iconPixels(page, [
         [13, 4],
         [2, 10],
-        [7, 8],
+        [6, 8],
         [10, 4],
         [4, 10],
       ]);
-      expect([upper, lower, crossing].every((c) => c! < 130)).toBe(true);
+      expect([upper, lower, end].every((c) => c! < 130)).toBe(true);
       expect([upperHole, lowerHole].every((c) => c! > 250)).toBe(true);
     });
 
