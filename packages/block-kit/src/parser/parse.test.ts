@@ -75,6 +75,22 @@ describe("parse", () => {
     ]);
   });
 
+  // A confirm dialog's text.
+  it.each([
+    ["*https://e.com/a*", ["https://e.com/a"]],
+    ["_https://e.com/a_", ["https://e.com/a"]],
+    ["~https://e.com/a~", ["https://e.com/a"]],
+    ["`https://e.com/a`", ["https://e.com/a"]],
+    ["*see https://e.com/a.*", ["https://e.com/a"]],
+    ["*_https://e.com/a_ or https://e.com/b*", ["https://e.com/a", "https://e.com/b"]],
+    ["*Now* https://e.com/a_b*c", ["https://e.com/a_b*c"]],
+  ])("links the URLs of %j without the marks around them, unformatted", (text, urls) => {
+    const { children } = parse(text, { formatting: false });
+    const links = children.filter((node) => node.type === "link");
+    expect(links.map((link) => link.url)).toEqual(urls);
+    expect(children.every((node) => node.type === "link" || node.type === "text")).toBe(true);
+  });
+
   it("auto-links bare URLs unless verbatim", () => {
     expect(inline("see https://slack.com.")).toEqual([
       { type: "text", value: "see " },
@@ -148,6 +164,7 @@ describe("parse on hostile input", () => {
 
   it.each(Object.entries(cases))("parses %s in linear time", (_, text) => {
     expectLinearTime((n) => parse(text(n)), 100_000);
+    expectLinearTime((n) => parse(text(n), { formatting: false }), 100_000);
     const root = parse(text(100_000));
     expect(root.children.length).toBeGreaterThan(0);
   });

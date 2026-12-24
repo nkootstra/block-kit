@@ -121,6 +121,9 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
   const closers = closerFinder(text);
+  // Unformatted, where the span each kind of mark opened last would end. A bare URL in it ends there
+  // at the latest, as it does formatted.
+  const spanEnds: Partial<Record<Marker | "`", number>> = {};
 
   const flush = () => {
     if (buffer) pushText(nodes, decodeEntities(buffer));
@@ -130,6 +133,13 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   while (i < text.length) {
     const ch = text[i] as string;
     const prev = text[i - 1];
+
+    if (!formatting && (ch === "*" || ch === "_" || ch === "~" || ch === "`")) {
+      if ((spanEnds[ch] ?? -1) < i) {
+        if (ch === "`") spanEnds[ch] = nextIndex(ch, i + 1);
+        else if (isBoundary(prev)) spanEnds[ch] = closers(i, ch);
+      }
+    }
 
     if (formatting && ch === "`") {
       const end = nextIndex("`", i + 1);
@@ -186,7 +196,8 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
 
     if (!options.verbatim && (ch === "h" || ch === "w" || ch === "H" || ch === "W")) {
       if (isBoundary(prev)) {
-        const match = BARE_URL_RE.exec(text.slice(i));
+        const spanEnd = Math.min(text.length, ...Object.values(spanEnds).filter((end) => end > i));
+        const match = BARE_URL_RE.exec(text.slice(i, spanEnd));
         if (match) {
           const raw = trimTrailingPunctuation(match[0]);
           if (raw.length > 0 && !/^www\.$/i.test(raw)) {
