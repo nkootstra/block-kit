@@ -1493,6 +1493,86 @@ describe("capture.js while the preview animates", () => {
     expect(after).toEqual(["running", "running", "running", "running", "running"]);
   });
 
+  // Slack pauses some of its loops, by a style or by a call. Once a script has called pause() or
+  // play() on a CSS animation, the page's own animation-play-state no longer reaches it.
+  it.each(["after the capture", "while the snapshot is taken"])(
+    "lets the page pause a loop %s, and run it again",
+    async (when) => {
+      page = await browser.newPage();
+      await page.setContent(
+        `${ANIMATED}<style>.still, .still::before { animation-play-state: paused !important }</style>`,
+      );
+      await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+      const states = await page.evaluate(async (during) => {
+        const w = window as unknown as { capture: (o: unknown) => Promise<unknown> };
+        const loops = ["sparkle", "spinner"].map((id) => document.getElementById(id)!);
+        const pause = (on: boolean) => loops.forEach((el) => el.classList.toggle("still", on));
+        const read = () =>
+          loops.map((el) =>
+            el
+              .getAnimations({ subtree: true })
+              .map((a) => a.playState)
+              .join(),
+          );
+        await w.capture({
+          items: [{ name: "x/y", payload: {} }],
+          settle: 0,
+          adapter: {
+            load: async () => {},
+            theme: () => "light",
+            setTheme: async () => {},
+            previewSize: () => "desktop",
+            setPreviewSize: async () => {},
+          },
+          snap: async () => {
+            if (during) pause(true);
+            return "<html></html>";
+          },
+        });
+        pause(true);
+        const paused = read();
+        pause(false);
+        return { paused, resumed: read() };
+      }, when === "while the snapshot is taken");
+      expect(states).toEqual({
+        paused: ["paused", "paused"],
+        resumed: ["running", "running"],
+      });
+    },
+  );
+
+  it("leaves a loop the page has paused where it was", async () => {
+    page = await browser.newPage();
+    await page.setContent(`${ANIMATED}<style>#late { animation-play-state: paused }</style>`);
+    await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+    const seen = await page.evaluate(async () => {
+      const w = window as unknown as { capture: (o: unknown) => Promise<unknown> };
+      const read = () => {
+        const [a] = document.getElementById("late")!.getAnimations();
+        return [a!.playState, a!.currentTime, a!.playbackRate];
+      };
+      const before = read();
+      let held = "";
+      await w.capture({
+        items: [{ name: "x/y", payload: {} }],
+        settle: 0,
+        adapter: {
+          load: async () => {},
+          theme: () => "light",
+          setTheme: async () => {},
+          previewSize: () => "desktop",
+          setPreviewSize: async () => {},
+        },
+        snap: async () => {
+          held = getComputedStyle(document.getElementById("late")!).opacity;
+          return "<html></html>";
+        },
+      });
+      return { before, held, after: read() };
+    });
+    expect(seen).toEqual({ before: ["paused", 0, 1], held: "0.25", after: ["paused", 0, 1] });
+  });
+
   it("captures a page with a loop that follows its scroll position, and leaves the others running", async () => {
     page = await browser.newPage();
     await page.setContent(
