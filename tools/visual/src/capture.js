@@ -1029,8 +1029,17 @@ async ({
         y: event.clientY,
       });
   };
-  const LISTENED = ["pointerdown", "mousedown", "click", "keydown", "pointermove", "pointerover"];
-  for (const type of LISTENED) win.addEventListener(type, listen, true);
+  const LISTENED = [
+    "pointerdown",
+    "mousedown",
+    "click",
+    "keydown",
+    "wheel",
+    "pointermove",
+    "pointerover",
+  ];
+  // Passive, so listening to the wheel doesn't hold up the scroll it causes.
+  for (const type of LISTENED) win.addEventListener(type, listen, { capture: true, passive: true });
   // A control and the wrappers that draw the same box: the pointer can rest on an overlay beside
   // the matched element (a time picker's value drawn over its input), so the control counts as
   // hovered when any of them is.
@@ -1339,6 +1348,13 @@ async ({
         behavior: "instant",
       });
       return;
+    }
+    if (step.wheel !== undefined) {
+      if (!real) throw new Error(`${name}: step ${i + 1} turns the wheel, which needs real input`);
+      const since = trusted.length;
+      return ask(name, { ...where, do: "wheel", by: step.wheel }, () =>
+        trusted.slice(since).some((e) => e.type === "wheel"),
+      );
     }
     if (step.key !== undefined) {
       const { key, ...modifiers } = keyOf(step.key);

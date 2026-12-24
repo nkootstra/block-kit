@@ -39,7 +39,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "The same, so once Slack's long list scrolls, its first rows are others than ours.",
-    in: /static-select\/many-items@scroll-field-1/,
+    in: /static-select\/many-items@(scroll-field-1|wheel)/,
     line: /option-1\.selected: Slack "false", ours "true"$/,
   },
   {
@@ -63,6 +63,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "An earlier capture left Slack's list open, so the first click closed it and Enter opens nothing.",
     in: /multi-static-select\/many-items@scroll-field-1/,
     line: /(before the first step|after step 1 \(click field-1\)|after step 2 \(key Enter\)): (layers|field-1\.expanded|option-\d+\.selected): /,
+  },
+  {
+    reason:
+      "Enter picks but leaves the list open in this message's field, which has dispatch_action; ours closes it, as in the modals recorded.",
+    in: /multi-static-select\/many-items@wheel/,
+    line: /after step 4 \(key Enter\): (layers|field-1\.expanded|option-\d+\.selected): /,
   },
   {
     reason:

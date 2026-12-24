@@ -29,6 +29,13 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### Enter keeps an untouched time list open
+
+In the time list of a `timepicker` or `datetimepicker`, Enter now does nothing when you haven't typed
+a time and no row is highlighted, as in Slack. Until now it sent the time the field already had and
+closed the list. Scrolling the list with the mouse wheel leaves no row highlighted. If your tests
+rely on that action, pick a row or type a time first.
+
 ### Radio buttons no longer have a name made from their IDs
 
 The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
