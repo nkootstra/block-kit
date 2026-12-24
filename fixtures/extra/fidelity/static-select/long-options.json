@@ -1,6 +1,13 @@
 {
   "blocks": [
     {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "A select with long options"
+      }
+    },
+    {
       "type": "actions",
       "block_id": "selects",
       "elements": [
