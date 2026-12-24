@@ -80,9 +80,29 @@ describe("<Card>", () => {
   // extra/fidelity/card/slack-icons
   it("draws each of Slack's other icons, and no two alike", () => {
     const names = [
-      ...["archive", "book", "bot", "check", "clipboard", "code", "email", "file", "flag"],
-      ...["folder", "gear", "globe", "heart", "info", "key", "link", "pin", "plus", "refresh"],
-      ...["sparkle", "star", "tag", "trash"],
+      "archive",
+      "book",
+      "bot",
+      "check",
+      "clipboard",
+      "code",
+      "email",
+      "file",
+      "flag",
+      "folder",
+      "gear",
+      "globe",
+      "heart",
+      "info",
+      "key",
+      "link",
+      "pin",
+      "plus",
+      "refresh",
+      "sparkle",
+      "star",
+      "tag",
+      "trash",
     ];
     const drawings = names.map((name) => {
       const block = { type: "card", slack_icon: { type: "icon", name } };
