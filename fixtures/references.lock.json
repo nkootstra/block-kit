@@ -7449,6 +7449,46 @@
     "reference": "949131a4b02569060c149cd1b9886810723027109b197663c8015237a4393f97",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/layout/item-alignment": {
+    "payload": "5948dd9b6b614101aa2528d730c5ae0a6dfa596bd16cd3c4aabe2328509cdce1",
+    "reference": "87a7118bbe3eb5736919d8f71ed7c21789e5c3988f3cb676d5fca4a49502681e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/item-alignment@dark": {
+    "payload": "5948dd9b6b614101aa2528d730c5ae0a6dfa596bd16cd3c4aabe2328509cdce1",
+    "reference": "8b66c22fe6c639f9f009e703bc9b9ecb86bc87418f318a625b54489f98e6933a",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/item-alignment@mobile": {
+    "payload": "5948dd9b6b614101aa2528d730c5ae0a6dfa596bd16cd3c4aabe2328509cdce1",
+    "reference": "46632a85c20db05832179b603959e0298da97988192e8e106f8dc52f33e1e5f7",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/item-alignment@mobile+dark": {
+    "payload": "5948dd9b6b614101aa2528d730c5ae0a6dfa596bd16cd3c4aabe2328509cdce1",
+    "reference": "5101653eaae7f6347da7b74a87573037d7dfb3660b6ac0804ec6ff69797be90b",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/item-widths": {
+    "payload": "afbcdf00bc5e2eace449e68439375362759baaf55b52bfede9fabad5a424c308",
+    "reference": "675962307e519f67621df335ed8b4aba4d998216e207e82bbc1ceb58fd9971f2",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/item-widths@dark": {
+    "payload": "afbcdf00bc5e2eace449e68439375362759baaf55b52bfede9fabad5a424c308",
+    "reference": "5bf975782b670500f5acfb96212572193a31bd8c33f53796a78ef96e61586606",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/item-widths@mobile": {
+    "payload": "afbcdf00bc5e2eace449e68439375362759baaf55b52bfede9fabad5a424c308",
+    "reference": "9134a47853bcf2a5421dd8795e43d7f614a2c0c54f66b6db6cff81714aba3eec",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/item-widths@mobile+dark": {
+    "payload": "afbcdf00bc5e2eace449e68439375362759baaf55b52bfede9fabad5a424c308",
+    "reference": "3714bc684977bd7f160310d5d187096a797b629cacdfed0f932fd622caf6a74a",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/layout/outer-lines": {
     "payload": "2e19b94e82a5eae9b849dc194ea76e73689229edd71e4f0bfbaba48b0c3ce7ff",
     "reference": "1fd35361b55f5d8cd2e471e7afcdaa1813a7fe417d71a8f10bba7a984cb3acab",
