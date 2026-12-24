@@ -8959,6 +8959,26 @@
     "reference": "dc9c469e51fe8af50986f6a644737b398f60b75e0ac9c44425bde23786cf8b47",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/text-object/symbols": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "268bf06eb23622a3949b8a01b3bbfa9c647841a3df2795ba0e08d5613a584361",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/symbols@dark": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "05c91bc1925b60543f251214fa952594d6f94bc5789ff9e1c5d34be0abf16b91",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/symbols@mobile": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "59ae5a20a6e688fb0b49e897b78e5aeeaeb897c045ec346c8c737d2c2ef2eb50",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/symbols@mobile+dark": {
+    "payload": "608c856626e5f5cc89063d9fea120a577005eedf8be447e005cae19d00b62150",
+    "reference": "079ae662cd7addb697a608c0ea71cf0e7fb78f2198567cad24d9a8084a85f811",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/timepicker/empty": {
     "payload": "d9cd4922bbdbb2875d581fd30bb5c8622fa3ec06bf92e5cea03bd6f24d1bbb8a",
     "reference": "0e15aa881932ebad9913c2d176702d025c7e28b7730b5159d31f8ea932edfb3f",
