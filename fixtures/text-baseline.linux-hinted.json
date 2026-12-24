@@ -520,6 +520,8 @@
   "extra/rich-text/typed-emoji": [],
   "extra/rich-text/typed-emoji-selector@mobile": [],
   "extra/rich-text/typed-emoji@dark": [],
+  "extra/section/unbroken-text": [],
+  "extra/section/unbroken-text@dark": [],
   "interactive/open-modal": [],
   "interactive/open-modal@dark": [],
   "interactive/open-modal@open": [],

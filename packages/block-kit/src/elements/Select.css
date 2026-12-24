@@ -97,7 +97,8 @@
 
 .sbk-select--field-typed.sbk-select--chips .sbk-select__typed {
   height: 28px;
-  margin: 4px 0 0 4px;
+  margin-block: 4px 0;
+  margin-inline: 4px 0;
   line-height: 22.5px;
 }
 
@@ -328,14 +329,14 @@
 /* Slack's `c-small_member_list_entity` in the field: the list row, 6px in from the content's edge. */
 .sbk-select__content-entity {
   display: flex;
-  padding-left: 6px;
+  padding-inline-start: 6px;
 }
 
 /* A channels select draws Slack's `c-small_channel_entity` at the content's edge, with no inset
    (catalog/actions/selects-with-initial-options@pick); a conversations select keeps the member
    row's inset for a channel too (catalog/actions/filtered-conversations-select@pick+mobile). */
 .sbk-select__content-entity--channel {
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 
 .sbk-select__entity {
@@ -347,7 +348,7 @@
 
 .sbk-select__channel-hash {
   flex: 0 0 auto;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 .sbk-select__entity-text {
@@ -357,7 +358,8 @@
 }
 
 .sbk-select__missing-channel {
-  padding: 0 2px 1px 0;
+  padding-block: 0 1px;
+  padding-inline: 0 2px;
   color: var(--sbk-mention-private-text);
   background: var(--sbk-mention-private-bg);
   border-radius: 3px;
@@ -381,7 +383,8 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  margin: 0 8px 0 6px;
+  margin-block: 0;
+  margin-inline: 6px 8px;
   background: var(--sbk-select-avatar-bg);
   border-radius: clamp(4px, min(22.222%, 12px), 12px);
 }
@@ -424,7 +427,8 @@
   align-items: center;
   /* Its own 4px margin and the chip never pass the field: a long name is cut off instead. */
   max-width: calc(100% - 4px);
-  margin: 4px 0 0 4px;
+  margin-block: 4px 0;
+  margin-inline: 4px 0;
   padding-block: 0;
   padding-inline: 0 4px;
   font-size: 18px;
@@ -649,7 +653,7 @@
 }
 
 .sbk-select__group .sbk-select__option {
-  padding-left: 32px;
+  padding-inline-start: 32px;
 }
 
 /* Slack's `c-select_options_list__divider`: a 16px row between groups holding a 1px rule. */
@@ -702,7 +706,7 @@
   flex: none;
   width: 20px;
   height: 20px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   overflow: hidden;
   border-radius: clamp(4px, min(22.222%, 12px), 12px);
   background: var(--sbk-select-avatar-bg);
@@ -719,7 +723,7 @@
   flex: none;
   width: 18px;
   height: 18px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 .sbk-select__member-text {
@@ -741,13 +745,13 @@
 }
 
 .sbk-select__member-you {
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 /* An app's bot user, e.g. "AGENT": the same small badge as a message's "APP". */
 .sbk-select__member-badge {
   display: inline-block;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   padding: 1px 3px;
   border-radius: 2px;
   font-size: 10px;
@@ -762,7 +766,7 @@
   flex: none;
   width: 20px;
   height: 20px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 /* Slack grays an away member's ring, on a highlighted row too (`contexts/users_select/accessory@open`). */
@@ -772,7 +776,7 @@
 
 .sbk-select__member-secondary {
   min-width: 0;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   overflow: hidden;
   font-weight: 400;
   text-overflow: ellipsis;
@@ -822,7 +826,7 @@
   flex: 0 0 auto;
   align-items: flex-end;
   height: 23.2031px;
-  margin-left: 16px;
+  margin-inline-start: 16px;
 }
 
 .sbk-select__keycap {
@@ -842,7 +846,10 @@
    a transform, ours snaps to whole pixels as that glyph does. */
 .sbk-select__check {
   position: absolute;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 6px;
   left: 6px;
+  margin-inline-end: auto;
   top: calc(50% - 7.5px);
   color: var(--sbk-menu-selected-text);
 }
@@ -850,6 +857,7 @@
 /* A group's options sit 8px further in, and the tick with them
    (`extra/fidelity/static-select/mixed@open`). */
 .sbk-select__group .sbk-select__check {
+  right: 14px;
   left: 14px;
 }
 

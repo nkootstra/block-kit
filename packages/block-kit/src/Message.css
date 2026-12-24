@@ -11,7 +11,7 @@
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   object-fit: cover;
 }
 
@@ -42,12 +42,12 @@
 .sbk-message__sender {
   /* Slack's dark theme sets the app name lighter (#f8f8f8) than the message text (#d1d2d3). */
   color: var(--sbk-text);
-  margin-right: 4px;
+  margin-inline-end: 4px;
   font-weight: 900;
 }
 
 .sbk-message__badge {
-  margin-right: 4px;
+  margin-inline-end: 4px;
   padding: 1px 3px;
   border-radius: 2px;
   font-size: 10px;
@@ -58,7 +58,7 @@
 }
 
 .sbk-message__time {
-  margin-right: 4px;
+  margin-inline-end: 4px;
   font-size: 12px;
   line-height: 12px;
   color: var(--sbk-text-sec);
@@ -93,7 +93,7 @@
 
 .sbk-attachment {
   display: flex;
-  border-left: 4px solid var(--sbk-border);
+  border-inline-start: 4px solid var(--sbk-border);
   border-radius: 4px;
 }
 
@@ -102,8 +102,12 @@
   min-width: 0;
   padding: 8px 12px;
   border: 1px solid var(--sbk-border);
-  border-left: none;
+  border-inline-start: none;
   border-radius: 0 4px 4px 0;
+}
+
+[dir="rtl"] .sbk-attachment__body:not(:where([dir="rtl"] [dir="ltr"] *)) {
+  border-radius: 4px 0 0 4px;
 }
 
 .sbk-attachment__pretext {

@@ -64,7 +64,7 @@
 /* After its icon, an email or URL field's text starts 28px in on every surface (Block Kit Builder,
    `contexts/url_text_input/modal-input`), though a medium field's other text sits 12px in. */
 .sbk-text-input__wrap--icon .sbk-text-input {
-  padding-left: 28px;
+  padding-inline-start: 28px;
 }
 
 /* Slack centers its envelope and link icons in a 24px box 4px into the field, in its secondary
@@ -75,7 +75,10 @@
    the drawing lands on the pixels Slack's covers. */
 .sbk-text-input__icon {
   position: absolute;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 9.5px;
   left: 9.5px;
+  margin-inline-end: auto;
   top: 8.5px;
   width: 13px;
   height: 13px;
@@ -84,6 +87,7 @@
 }
 
 .sbk-text-input__icon--medium {
+  right: 8.5px;
   left: 8.5px;
   top: 11px;
   width: 15px;
@@ -94,12 +98,14 @@
    and is painted a fraction of a pixel from there, which goes in a transform, as that isn't
    snapped (TimePicker.css has the same). */
 .sbk-text-input__icon--link {
+  right: 10px;
   left: 10px;
   top: 7.5px;
   transform: translate(-0.5px, -0.05px);
 }
 
 .sbk-text-input__icon--link.sbk-text-input__icon--medium {
+  right: 9px;
   left: 9px;
   top: 10.5px;
   transform: translate(-0.5px, 0.25px);
@@ -110,13 +116,16 @@
    and red past max_length. The field's right padding is set to the count's width inline, so text
    never runs under it, hidden count included; 40px holds the room until it's measured. */
 .sbk-text-input--counted {
-  padding-right: 40px;
+  padding-inline-end: 40px;
 }
 
 .sbk-text-input__count {
   position: absolute;
   top: 0;
   right: 0;
+  left: 0;
+  width: fit-content;
+  margin-inline-start: auto;
   padding: 8px 12px;
   font: 13px / 18px var(--sbk-font);
   color: var(--sbk-content-sec);

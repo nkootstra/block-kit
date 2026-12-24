@@ -48,10 +48,14 @@ async (win = window, options = {}) => {
   // An <input>'s defaults depend on its type: a checkbox or radio gets a 3px 3px 3px 4px margin
   // where a text field has none. Probed as a plain <input>, Slack's zero margin on a checkbox
   // matched the text field's default and was left out, and the replay put the box 3px lower.
+  // Some defaults follow the text's direction: a list is indented by 40px on the left, or on the
+  // right when it's right to left. Probed left to right, the zero Slack gives the right of a Hebrew
+  // list matched the default and was left out, and the replay moved the list 40px. So a probe takes
+  // the element's direction too, except for `direction` itself, whose default is always `ltr`.
   const defaults = new Map();
-  const defaultsFor = (el, fontSize, parentFontSize) => {
+  const defaultsFor = (el, fontSize, parentFontSize, direction) => {
     const type = el.localName === "input" ? (el.getAttribute?.("type") ?? "") : "";
-    const key = `${el.namespaceURI}|${el.localName}|${type}|${fontSize}|${parentFontSize}`;
+    const key = `${el.namespaceURI}|${el.localName}|${type}|${fontSize}|${parentFontSize}|${direction}`;
     if (!defaults.has(key)) {
       const probeIn = (ownFontSize) => {
         const wrapper = fdoc.createElement("div");
@@ -60,6 +64,7 @@ async (win = window, options = {}) => {
         const probe = fdoc.createElementNS(el.namespaceURI, el.localName);
         if (type) probe.setAttribute("type", type);
         if (ownFontSize && probe.style) probe.style.fontSize = ownFontSize;
+        if (probe.style) probe.style.direction = direction;
         (el.namespaceURI === "http://www.w3.org/2000/svg" && el.localName !== "svg"
           ? wrapper.appendChild(fdoc.createElementNS(el.namespaceURI, "svg"))
           : wrapper
@@ -70,6 +75,7 @@ async (win = window, options = {}) => {
       const map = {};
       for (let i = 0; i < cs.length; i++) map[cs[i]] = cs.getPropertyValue(cs[i]);
       map["font-size"] = probeIn(undefined).getPropertyValue("font-size");
+      map.direction = "ltr";
       defaults.set(key, map);
     }
     return defaults.get(key);
@@ -345,7 +351,7 @@ async (win = window, options = {}) => {
     // can select it again (Slack selects a time picker's time when its list opens).
     if (src === doc.activeElement && src.selectionStart !== src.selectionEnd)
       el.setAttribute("data-sbk-selection", `${src.selectionStart} ${src.selectionEnd}`);
-    const base = defaultsFor(src, cs.fontSize, parent?.fontSize);
+    const base = defaultsFor(src, cs.fontSize, parent?.fontSize, cs.direction);
     const overrides = sizeOverrides(src, cs, parent);
     // Chrome reports a line-clamped `display: -webkit-box` as `flow-root`, which doesn't clamp when
     // written back; keep the box the clamp needs.
@@ -392,6 +398,7 @@ async (win = window, options = {}) => {
           { namespaceURI: "http://www.w3.org/1999/xhtml", localName: "span" },
           ps.fontSize,
           cs.fontSize,
+          ps.direction,
         );
         pseudoRules.push(
           cssAscii(

@@ -1,0 +1,49 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Log: https://example.com/releases/2026/abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+      },
+      "accessory": {
+        "type": "button",
+        "action_id": "cov_ut_1",
+        "text": {
+          "type": "plain_text",
+          "text": "Open"
+        },
+        "value": "cov_ut_1"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Hash*\n0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Host*\nshort"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Release_candidate_candidate_candidate_candidate_candidate_candidate_candidate_candidate_candidate_candidate_candidate_candidate_"
+      }
+    }
+  ]
+}

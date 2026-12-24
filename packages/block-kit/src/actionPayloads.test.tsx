@@ -379,6 +379,7 @@ type ProbeStep =
   | { hover: ProbeTarget }
   | { key: string }
   | { type: string }
+  | { wheel: number }
   | { wait: number };
 
 function probeTarget(target: ProbeTarget): HTMLElement {
@@ -446,6 +447,12 @@ async function pressKey(el: HTMLElement, combo: string) {
   }
 }
 
+/** The option the recording has highlighted after the wheel step at `index`. */
+function wheeledTo(name: string, index: number) {
+  const recording = JSON.parse(readFileSync(`${FIXTURES}${name}.behaviour.json`, "utf8"));
+  return { role: "option", name: recording.observations[index + 1].activeOption as string };
+}
+
 /** Replays a probe's steps, as tools/visual/src/probes.ts does in a browser. */
 function probeInteraction(name: string): (() => Promise<void>) | undefined {
   let steps: ProbeStep[];
@@ -455,7 +462,7 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
     return undefined;
   }
   return async () => {
-    for (const step of steps) {
+    for (const [i, step] of steps.entries()) {
       const at = () => (document.activeElement as HTMLElement | null) ?? document.body;
       if ("click" in step) {
         const el = probeTarget(step.click);
@@ -467,6 +474,8 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
         focusable.focus();
         await clickAsync(el);
       } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));
+      // jsdom lays nothing out, so the pointer goes to the row the recording saw highlighted.
+      else if ("wheel" in step) fireEvent.mouseEnter(probeTarget(wheeledTo(name, i)));
       else if ("key" in step) await pressKey(at(), step.key);
       else if ("type" in step) {
         const field = at() as HTMLInputElement;
@@ -614,6 +623,16 @@ const KNOWN_UNSENT: Record<string, string> = {
   "extra/fidelity/multi-channels-select/empty@pick":
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@add-remove":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@clicked-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@arrow-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@typed-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@pointed-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@typed-pointed-tab":
     "an input block without dispatch_action sends nothing",
 };
 
