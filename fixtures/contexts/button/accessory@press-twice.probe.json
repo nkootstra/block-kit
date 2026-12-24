@@ -1,0 +1,14 @@
+{
+  "holdActions": true,
+  "steps": [
+    {
+      "click": "button-1"
+    },
+    {
+      "click": "button-1"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}
