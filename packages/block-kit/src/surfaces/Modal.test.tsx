@@ -201,6 +201,8 @@ describe("<Modal>", () => {
     expect(onSubmit).not.toHaveBeenCalled();
 
     Object.defineProperty(field, "validity", { value: { badInput: false } });
+    fireEvent.input(field, { target: { value: "" } });
+    expect(screen.queryByText(VALIDATION_MESSAGES.number)).toBeNull();
     await clickAsync(screen.getByRole("button", { name: "Save" }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });

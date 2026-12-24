@@ -343,6 +343,39 @@ inEachEngine((_engine, harness) => {
       await page.click(".sbk-modal__button--primary");
       expect(await page.locator(".sbk-input__error").innerText()).toBe("Please enter a number.");
       expect((await read(page)).shown).toBe("2e");
+      // Emptied again, the optional field has nothing left to refuse.
+      await press(page, "End", "Backspace", "Backspace");
+      expect(await page.locator(".sbk-input__error").count()).toBe(0);
+    });
+
+    it("starts empty, and is submitted as empty, for an initial_value that is no number", async () => {
+      const texts = ["5.", "+5", " 7 ", "0x10", "1,5", "1e999"];
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: plain("Form"),
+          submit: plain("Submit"),
+          blocks: texts.map((initial_value, i) => ({
+            type: "input",
+            block_id: `b${i}`,
+            label: plain("Quantity"),
+            element: {
+              type: "number_input",
+              action_id: "n",
+              is_decimal_allowed: true,
+              initial_value,
+            },
+          })),
+        },
+      });
+      const shown = await page
+        .locator(FIELD)
+        .evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
+      expect(shown).toEqual(texts.map(() => ""));
+      await page.click(".sbk-modal__button--primary");
+      expect(await page.locator(".sbk-input__error").allInnerTexts()).toEqual(
+        texts.map(() => "Please complete this required field."),
+      );
     });
   });
 

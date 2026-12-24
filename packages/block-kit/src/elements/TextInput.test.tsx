@@ -273,6 +273,76 @@ describe("<TextInput>", () => {
     expect(state.b1?.a1).toEqual({ type: "number_input", value: "12.5" });
   });
 
+  it.each([
+    ["5.", ""],
+    ["+5", ""],
+    [" 7 ", ""],
+    ["0x10", ""],
+    ["1,5", ""],
+    ["1e999", ""],
+    ["-1.50", "-1.50"],
+    [7, "7"],
+    [0, "0"],
+  ])("shows and reports the same for a number_input's initial_value %j", (initial_value, value) => {
+    let state: StateValues = {};
+    render(
+      <BlockKitProvider onStateChange={(s) => (state = s)}>
+        <TextInput
+          element={
+            {
+              type: "number_input",
+              action_id: "a1",
+              is_decimal_allowed: true,
+              initial_value,
+            } as never
+          }
+          blockId="b1"
+        />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole<HTMLInputElement>("spinbutton").value).toBe(value);
+    expect(state.b1?.a1).toEqual({ type: "number_input", value });
+  });
+
+  it("sends no empty action while a number_input shows a lone minus", () => {
+    vi.useFakeTimers();
+    try {
+      const onAction = vi.fn();
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <TextInput
+            element={
+              {
+                type: "number_input",
+                action_id: "a1",
+                __dispatchAction: true,
+                dispatch_action_config: { trigger_actions_on: ["on_character_entered"] },
+              } as TextInputElement
+            }
+            blockId="b1"
+          />
+        </BlockKitProvider>,
+      );
+      const field = screen.getByRole("spinbutton");
+      const show = (value: string, badInput: boolean) => {
+        Object.defineProperty(field, "validity", { value: { badInput }, configurable: true });
+        fireEvent.input(field, { target: { value } });
+      };
+      const sent = () => onAction.mock.calls.map(([action]) => action.value);
+      show("5", false);
+      vi.advanceTimersByTime(1000);
+      show("", false);
+      show("", true);
+      vi.advanceTimersByTime(1000);
+      expect(sent()).toEqual(["5"]);
+      show("", false);
+      vi.advanceTimersByTime(1000);
+      expect(sent()).toEqual(["5", ""]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // contexts/number_input/modal-input, extra/input/text-inputs. What its keys do needs a browser: tools/visual/src/interaction/input.browser.ts, "number input".
   it("is a number field between min_value and max_value", () => {
     render(
