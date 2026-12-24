@@ -12,6 +12,11 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Data tables read `page_size`
+
+A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
+showed 5. If a payload already has the field, its table changes height and its pager has other pages.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
@@ -40,6 +45,12 @@ and emoji are still drawn. If a dialog now shows such marks, take them out of it
 Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
 before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
 list behind the dialog, or pick again without opening it, need to open it first.
+
+### Every modal has a footer
+
+A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
+`submit` either. Until now it had only the X, or a lone Submit. The modal is 77px taller if it had no
+footer. In your tests, "Close" can now find two buttons: the X and this one.
 
 ### Enter keeps an untouched time list open
 
@@ -265,11 +276,35 @@ the marks of its lists to its left. Rich text in messages keeps the direction of
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
 
+### Nested lists in a rich text input are indented
+
+Each level of a list in a `rich_text_input` now stands further in, with its own bullets or numbers
+(1. a. i.), as in Slack. They used to stand at one edge. A Hebrew or Arabic list keeps to the same side
+of the page as before, with its bullets and numbers right beside its text.
+
+The markup changed for this: lists of one style in a row are one `<ul>` or `<ol>`, and the level is on
+each `<li>`, in `data-level`. They no longer have the `sbk-rich-list` classes, so a style of your own
+for those doesn't reach the field anymore. When someone edits a pasted nested list, its value in
+`state.values` now has the items in the order they stand; the deeper ones used to come last.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
 now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
 message time only, pass that zone to `<Message>`.
+
+### Dates less than 182 days away have no year
+
+`{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less
+than 182 days before or after now, as Slack does: "Nov 30" instead of "Nov 30, 2026". This holds for
+`<!date^…>` in mrkdwn, a rich text `date` and `formatSlackDate`. If your tests compare such a text,
+set the clock, or pass `now` to `formatSlackDate`. If you always need the year, use `{date_num}`,
+`{date_slash}` or `{date_long_full}`. That last one no longer starts with the weekday: it is "November
+30th, 2026", as in Slack.
+
+A date in a server-rendered page no longer causes a hydration mismatch when the browser reads it in
+another zone or at another moment. For that, a linked date now has a `<span>` inside its link, which
+can change a snapshot of the markup.
 
 ### A date with a fallback always parses as a date
 

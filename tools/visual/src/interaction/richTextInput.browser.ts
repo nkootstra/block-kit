@@ -582,4 +582,102 @@ inEachEngine((_engine, harness) => {
       expect(await footerShadow(page)).toBe(DIVIDER);
     });
   });
+
+  // extra/fidelity/rich-text-input/nested-lists, in Block Kit Builder.
+  describe("rich text input lists", () => {
+    const EDITOR = ".sbk-rich-text-input__editor";
+    const list = (style: string, indent: number, text: string) => ({
+      type: "rich_text_list",
+      style,
+      indent,
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+    });
+    const field = (elements?: object[]): Mount => ({
+      view: {
+        type: "modal",
+        title: plain("Notes"),
+        blocks: [
+          {
+            type: "input",
+            label: plain("Note"),
+            element: {
+              type: "rich_text_input",
+              action_id: "a",
+              ...(elements && { initial_value: { type: "rich_text", elements } }),
+            },
+          },
+        ],
+      },
+    });
+    const nested = (text: string) =>
+      field(["bullet", "ordered"].flatMap((s) => [0, 1, 2].map((i) => list(s, i, text))));
+    /** How far each item's own text starts from the editor's left, or its right. */
+    const starts = (page: Page, side: "left" | "right" = "left") =>
+      page.locator(EDITOR).evaluate((editor, side) => {
+        const box = editor.getBoundingClientRect();
+        return [...editor.querySelectorAll("li")].map((li) => {
+          const range = document.createRange();
+          range.selectNodeContents(li.firstChild!);
+          const gap = Math.abs(range.getBoundingClientRect()[side] - box[side]);
+          return Math.round(gap * 10) / 10;
+        });
+      }, side);
+    /** What stands before each item: its number, or the drawing of its bullet. */
+    const marks = (page: Page) =>
+      page.locator(`${EDITOR} li`).evaluateAll((items) =>
+        items.map((li) => {
+          const { content, maskImage } = getComputedStyle(li, "::before");
+          const shape = /<(circle|rect)[^>]*?(stroke)?=/.exec(decodeURIComponent(maskImage));
+          if (!shape) return /lower-\w+/.exec(content)?.[0] ?? "decimal";
+          return maskImage.includes("stroke") ? "ring" : shape[1];
+        }),
+      );
+    const LEVELS = ["circle", "ring", "rect", "decimal", "lower-alpha", "lower-roman"];
+
+    it("indents each level as Slack's editor does, with its own mark", async () => {
+      const page = await harness.open(nested("Item"));
+      expect(await starts(page)).toEqual([38, 68, 96, 38, 68, 96]);
+      expect(await marks(page)).toEqual(LEVELS);
+      const heights = await page.$$eval(`${EDITOR} li`, (items) =>
+        items.map((li) => li.getBoundingClientRect().height),
+      );
+      expect(heights).toEqual(Array(6).fill(22.5));
+    });
+
+    it("keeps Hebrew lists at the left, further in at each level", async () => {
+      const page = await harness.open(nested("פריט"));
+      expect(await starts(page)).toEqual([12, 79.5, 124.5, 12, 79.5, 124.5]);
+    });
+
+    it("mirrors both on a right-to-left page", async () => {
+      const at = async (text: string) => {
+        const page = await harness.open(nested(text));
+        await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+        return starts(page, "right");
+      };
+      expect((await at("פריט")).slice(0, 3)).toEqual([38, 68, 96]);
+      expect((await at("Item")).slice(0, 3)).toEqual([12, 79.5, 124.5]);
+    });
+
+    it("gives a pasted list the same places and marks", async () => {
+      const page = await harness.open(field());
+      await page.click(EDITOR);
+      await page.evaluate(() => {
+        const html = "<ul><li>A<ul><li>B<ol><li>C</li></ol></li></ul></li><li>D</li></ul>";
+        document.execCommand("insertHTML", false, html);
+      });
+      expect(await starts(page)).toEqual([38, 68, 96, 38]);
+      expect(await marks(page)).toEqual(["circle", "ring", "lower-roman", "circle"]);
+    });
+
+    it("keeps the level of an item when Enter starts the next one", async () => {
+      const page = await harness.open(field([list("ordered", 0, "A"), list("ordered", 1, "B")]));
+      await page.locator(`${EDITOR} li`).last().click();
+      await page.keyboard.press("End");
+      await page.keyboard.press("Enter");
+      await page.keyboard.type("C");
+      expect(await starts(page)).toEqual([38, 68, 68]);
+      expect(await marks(page)).toEqual(["decimal", "lower-alpha", "lower-alpha"]);
+    });
+  });
 });
