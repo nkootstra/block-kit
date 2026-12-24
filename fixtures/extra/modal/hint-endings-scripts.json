@@ -1,0 +1,136 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release note"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Arabic question mark",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-1"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "هل هذا صحيح؟",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Full-width question mark",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-2"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "これは正しいですか？",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Full-width exclamation mark",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-3"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "終わりました！",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Closing quote",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-4"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in a “closing quote”",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Straight quote after a mark",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-5"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in \"a question?\"",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Spaces after a letter",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-6"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in two spaces  ",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Spaces after a period",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "field-7"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Ends in a period and two spaces.  ",
+        "emoji": true
+      }
+    }
+  ]
+}

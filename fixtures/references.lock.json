@@ -11349,6 +11349,16 @@
     "reference": "0adbfe2ab7f60a8389f526156368e2d27ac5b60d10878f4512fe11fe28164359",
     "captured": "2026-12-24"
   },
+  "extra/modal/hint-endings-scripts": {
+    "payload": "e3d9b3b54bdd1c74453645b4ad38fe203744891f315fa15e9575d00766c9dc48",
+    "reference": "972edbb85543329b280acf3733805aea8865137f6478595456ae209f56442516",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/hint-endings-scripts@dark": {
+    "payload": "e3d9b3b54bdd1c74453645b4ad38fe203744891f315fa15e9575d00766c9dc48",
+    "reference": "e01c27a23dd60244de82c990458cf358a1c6796a6980b9b2e0b0485f258d833f",
+    "captured": "2026-12-24"
+  },
   "extra/modal/hint-endings@dark": {
     "payload": "38a12ee3e128a185462486c9ba725808f68d0de5013d490eec80191b962772bf",
     "reference": "55681e8891d5edc01276858a714f5b02e28b0c3afca61490c25c93307f715570",
