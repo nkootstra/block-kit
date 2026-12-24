@@ -612,6 +612,10 @@ const KNOWN_UNSENT: Record<string, string> = {
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@add-remove":
     "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@arrow-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@typed-tab":
+    "an input block without dispatch_action sends nothing",
 };
 
 /**
