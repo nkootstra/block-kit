@@ -346,7 +346,8 @@ jobs:
             last=$recorded
           fi
           if [ -n "$last" ] && git merge-base --is-ancestor "$last" "$GITHUB_SHA"; then
-            commits=$(git rev-list --first-parent --max-count=100 "$last..$GITHUB_SHA")
+            # All of them: a limit would drop the label of an older one without a word.
+            commits=$(git rev-list --first-parent "$last..$GITHUB_SHA")
           else
             commits=$GITHUB_SHA
           fi

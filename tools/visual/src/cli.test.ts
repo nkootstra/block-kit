@@ -1,4 +1,5 @@
-// Runs changes.ts and merge-baseline.ts as CI does, on files in a temporary directory.
+// Runs changes.ts and merge-baseline.ts as CI does, on files in a temporary directory, and checks the
+// names visual.yml looks a recording up by.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -148,5 +149,22 @@ describe("merge-baseline.ts", () => {
       expect(out.code).toBe(1);
       expect(out.err).toContain(`no result for 1: ${names[0]}`);
     });
+  });
+});
+
+describe("visual.yml", () => {
+  it("looks up the last recording by a job and a step it has", async () => {
+    const file = join(import.meta.dir, "../../../.github/workflows/visual.yml");
+    interface Workflow {
+      jobs: Record<string, { name?: string; steps: { name?: string; run?: string }[] }>;
+    }
+    const { jobs } = Bun.YAML.parse(await Bun.file(file).text()) as Workflow;
+    const lookup = jobs.record!.steps.find((step) => step.run?.includes("/jobs?per_page"))!.run!;
+    // The jq filter's names: a renamed job or step would make it find nothing, without an error.
+    const [job, step, ...others] = [...lookup.matchAll(/\.name == "([^"]+)"/g)].map((m) => m[1]);
+    expect(others).toEqual([]);
+    const named = Object.values(jobs).filter(({ name }) => name === job);
+    expect(named).toHaveLength(1);
+    expect(named[0]!.steps.filter(({ name }) => name === step)).toHaveLength(1);
   });
 });
