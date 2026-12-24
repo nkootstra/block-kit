@@ -1234,6 +1234,68 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(menu.x - field.x)).toBe(-12);
     });
 
+    // contexts/multi_static_select/modal-input@typed-tab, @arrow-tab and @typed-escape-tab.
+    it("picks in an input block's multi-select on Tab, and clears the text Escape left", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      const state = async () => ({
+        chips: (await page.locator(".sbk-select__chip").allInnerTexts()).map((chip) => chip.trim()),
+        text: await field.inputValue(),
+        focused: await field.evaluate((el) => el === document.activeElement),
+        lists: await page.locator(".sbk-select__menu").count(),
+      });
+      await field.click();
+      await page.keyboard.type("br");
+      await page.keyboard.press("Tab");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: true, lists: 0 });
+
+      await page.keyboard.type("ch");
+      await page.keyboard.press("Escape");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "ch", focused: true, lists: 0 });
+      await page.keyboard.press("Tab");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: false, lists: 0 });
+    });
+
+    // The list narrows under the mouse, which stays where it was.
+    it("picks the first match on Tab with the mouse at rest on the list", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: ["Bravo", "Alpha", "Alto", "Algae"].map((name) => option(name)),
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      await field.click();
+      const second = (await page.locator(".sbk-select__option").nth(1).boundingBox())!;
+      await page.keyboard.press("Escape");
+      await page.mouse.move(second.x + 20, second.y + 10);
+      await page.keyboard.type("al");
+      await page.waitForTimeout(300);
+      await page.keyboard.press("Tab");
+      expect(
+        (await page.locator(".sbk-select__chip").allInnerTexts()).map((chip) => chip.trim()),
+      ).toEqual(["Alpha"]);
+    });
+
     // contexts/multi_static_select/modal-input@open and catalog/input/multi-users-select@focus-field-1:
     // a press opens the list on a gray first row with an Enter key, Tab opens it with none.
     it("grays an input block's multi-select's first row when pressed, and no row on Tab", async () => {

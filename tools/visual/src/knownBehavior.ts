@@ -77,6 +77,11 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /\(key (Shift\+)?Tab\): (focus\.\w+|tooltip): /,
   },
   {
+    reason: "The same button, whose tooltip counts as a layer (builder-modal-block-options).",
+    in: /multi_static_select\/modal-input@typed-escape-tab/,
+    line: /\(key Tab\): (focus\.\w+|tooltip|layers): /,
+  },
+  {
     reason: "The sender's name is the Builder's: a click focuses the region around its preview.",
     in: /@poke-sender-1/,
     line: /focus\.\w+: Slack ("page"|null|"region"), ours missing$/,
