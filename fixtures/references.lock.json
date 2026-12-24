@@ -5459,6 +5459,16 @@
     "reference": "7b22ea3e3be01e8afaaf96505b72adfd7843c1b6c792e5d055fab296be540e47",
     "captured": "2026-12-18"
   },
+  "contexts/timepicker/actions@open-hover-option-2": {
+    "payload": "37537f689578d923ac3be990a84d21fdf91b53e2b9daaf87d975aa485e9506ff",
+    "reference": "33c12e313f5f42dde601eced1632a9497a37235d6ea7151e21e71acdb807116b",
+    "captured": "2026-12-24"
+  },
+  "contexts/timepicker/actions@open-hover-option-2+dark": {
+    "payload": "37537f689578d923ac3be990a84d21fdf91b53e2b9daaf87d975aa485e9506ff",
+    "reference": "91ab9bba10e4db5f3bbcb496f3b2b1930711eb30dd8f1dfa1379580df419e446",
+    "captured": "2026-12-24"
+  },
   "contexts/timepicker/actions@open+dark": {
     "payload": "37537f689578d923ac3be990a84d21fdf91b53e2b9daaf87d975aa485e9506ff",
     "reference": "a1b2dfd3eed5e61ecd55b2023a54060c6908a443092f858b08246e61c4eb6886",
