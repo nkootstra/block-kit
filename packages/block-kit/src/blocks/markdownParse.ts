@@ -201,8 +201,6 @@ export function parseMarkdown(text: string, plain = false): Root {
  * - HTML is text as it was typed, without its comments, and a `<summary>` is bold above the details
  *   (extra/fidelity/markdown/html). A block of it with nothing left stays, empty, as Slack keeps the
  *   break before it.
- * - A link or image without a whole address, such as `/docs`, is its text
- *   (extra/fidelity/markdown/quote-in-item).
  */
 function simplify(tree: Root): void {
   const definitions = new Map<string, Definition>();
@@ -215,7 +213,7 @@ function simplify(tree: Root): void {
     if (!("children" in parent)) return;
     const inBlocks = BLOCK_PARENTS.has(parent.type);
     const image = (url: string, label: string): PhrasingContent =>
-      inText || !WHOLE_URL.test(url) ? text(label) : { type: "link", url, children: [text(label)] };
+      inText ? text(label) : { type: "link", url, children: [text(label)] };
     const withImages = (html: string): PhrasingContent[] =>
       html.split(IMG_TAG).flatMap((part, i) => {
         const src = i % 2 === 1 && attribute(part, "src");
@@ -224,9 +222,7 @@ function simplify(tree: Root): void {
       });
 
     const children: Nodes[] = [];
-    const written = [...parent.children] as Nodes[];
-    // A link that is only its text adds that text behind it while this runs.
-    for (const [i, node] of written.entries()) {
+    for (const node of parent.children as Nodes[]) {
       switch (node.type) {
         case "image":
           children.push(image(node.url, node.alt || node.url));
@@ -236,13 +232,9 @@ function simplify(tree: Root): void {
           children.push(url === undefined ? node : image(url, node.alt || url));
           break;
         }
-        case "link":
         case "linkReference": {
-          const url = node.type === "link" ? node.url : definitions.get(node.identifier)?.url;
-          if (url === undefined) children.push(node);
-          else if (WHOLE_URL.test(url))
-            children.push({ type: "link", url, children: node.children });
-          else written.splice(i + 1, 0, ...node.children);
+          const url = definitions.get(node.identifier)?.url;
+          children.push(url === undefined ? node : { type: "link", url, children: node.children });
           break;
         }
         case "html": {
@@ -281,13 +273,12 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
   return joined;
 }
 
-const WHOLE_URL = /^[a-z][a-z\d+.-]*:/i;
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
-const COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
-const SUMMARY = /<summary\b[^<>]*>([\s\S]*?)<\/summary>/i;
-const DETAILS_TAG = /<\/?details\b[^<>]*>/gi;
+const COMMENT = /<!--(?:-?>|[\s\S]*?(?:-->|$))/g;
+const SUMMARY = /<summary(?=[\s>])[^<>]*>([\s\S]*?)<\/summary>/i;
+const DETAILS_TAG = /<\/?details(?=[\s>])[^<>]*>/gi;
 /** Splits HTML into what is around its `<img>` tags and, at the odd places, those tags. */
-const IMG_TAG = /(<img\b(?:"[^"]*"|'[^']*'|[^"'<>])*>)/i;
+const IMG_TAG = /(<img(?=[\s/>])(?:"[^"]*"|'[^']*'|[^"'<>])*>)/i;
 /** A name on its own matches too, so a long one is read once, not again from each character. */
 const ATTRIBUTE = /([^\s"'=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
 

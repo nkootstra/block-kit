@@ -184,7 +184,10 @@ describe("<Markdown>", () => {
   // extra/fidelity/markdown/quote-in-item: a note of one word is the address of a link.
   it("has no footnotes in a list item, as Slack doesn't", () => {
     const items = listItems("- Item[^1]\n\n  [^1]: Note\n\n      - In the note\n- Next");
-    expect(items.map((item) => item.innerHTML)).toEqual(["Item^1<br>- In the note", "Next"]);
+    expect(items.map((item) => item.innerHTML)).toEqual([
+      "Item<span>^1</span><br>- In the note",
+      "Next",
+    ]);
   });
 
   it("keeps the text around a list in a quote in a list item", () => {
@@ -384,6 +387,12 @@ describe("<Markdown>", () => {
         "<details open><summary>Sum</summary>\nHidden\n</details>",
         "<b>Sum</b>|Hidden",
       ],
+      [
+        "shows tags whose names only start like one with a meaning as typed",
+        '<img-x src="https://example.com/a.png">\n\n<details-menu>\nhello\n</details-menu>\n\n<div><summary-x>a</summary></div>',
+        '&lt;img-x src="https://example.com/a.png"&gt;|&lt;details-menu&gt;<br>hello<br>&lt;/details-menu&gt;|&lt;div&gt;&lt;summary-x&gt;a&lt;/summary&gt;&lt;/div&gt;',
+      ],
+      ["ends a comment without content at once", "<!--> kept? -->", "kept? --&gt;"],
       ["decodes entities", "&lt;tag&gt; &amp; &copy;", "&lt;tag&gt; &amp; ©"],
       [
         "has no footnotes, and shows them as typed",
