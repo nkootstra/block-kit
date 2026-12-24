@@ -28,7 +28,7 @@ import "@fontsource/roboto-mono/400.css";
 ```
 
 The stylesheet resets and styles only elements inside the package's components, so global CSS
-such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended, Vietnamese and symbol subsets, under the SIL Open Font
+such as Tailwind's preflight doesn't change how blocks render. `fonts.css` carries Lato 3, the text font Slack draws (Latin, Latin Extended, Vietnamese, Cyrillic, Greek and symbol subsets, under the SIL Open Font
 License). Skip it if the app already serves a font named `Slack-Lato` or `Lato`.
 
 ## Render a surface
@@ -71,7 +71,9 @@ buttons, container titles and text field placeholders show the shortcode as text
 pushes or updates modals, and `state` holds the current value of every input. Return a promise from
 `onAction` or `onPayload` while the app works and Slack's spinner shows after the `actions` block's
 elements, or beside the section accessory, that sent the action, with `aria-busy="true"`, until it
-settles, resolved or rejected. Handlers that return anything else show no spinner.
+settles, resolved or rejected. Handlers that return anything else show no spinner. A pressed `button`
+ignores presses for a second (`aria-disabled="true"`), and sends nothing while its own promise is
+pending, so make sure that promise always settles. Other buttons keep working.
 
 ```tsx
 import {

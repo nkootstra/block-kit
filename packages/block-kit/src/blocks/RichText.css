@@ -226,7 +226,7 @@
   vertical-align: -2px;
 }
 
-/* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes after it, under one
+/* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes around it, under one
    bar. The list keeps its own indent; the quoted text inside the group indents like a quote. */
 .sbk-rich-text__quote--group {
   padding-inline-start: 0;
@@ -273,6 +273,11 @@
   color: var(--sbk-link);
   background: var(--sbk-chip-bg);
   border-radius: 2px;
+}
+
+/* An address on a chip can break anywhere, as it has few spaces to break at. */
+.sbk-rich-text__slug--url {
+  word-break: break-all;
 }
 
 .sbk-rich-text__slug--disabled {

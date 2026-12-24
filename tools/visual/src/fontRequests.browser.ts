@@ -77,6 +77,13 @@ describe("the font files a page downloads", () => {
     ]);
   });
 
+  it.each([
+    ["Cyrillic", "Сборка готова, усі перевірки пройшли", "cyrillic-regular"],
+    ["Greek", "Η έκδοση είναι έτοιμη", "greek-regular"],
+  ])("add one file for %s", async (_script, text, file) => {
+    expect(await requested(text)).toEqual([file, "latin-regular"]);
+  });
+
   it("add one other file for a superscript, a fraction or a circled number", async () => {
     expect(await requested("x⁵ ⅓ №5 ①")).toEqual(["latin-regular", "symbols-ext-regular"]);
   });
