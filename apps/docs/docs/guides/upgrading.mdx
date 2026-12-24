@@ -86,6 +86,15 @@ the package's now. A block that takes the total past it, and every `markdown` bl
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
 
+### Markdown task lists have checkboxes
+
+In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
+or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
+inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
+draws its own checkboxes in the text, you can stop doing so. HTML tags, images and footnotes within
+text used to disappear and now show as text. Text after a nested list now stands above that list.
+The 4px gap between `markdown` blocks that follow each other is gone too.
+
 ### Tab picks in a multi-select
 
 In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed,
@@ -201,6 +210,14 @@ keep the character as it was typed. Selecting text in the page and copying it no
   `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
   [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
   the character. It now returns shortcodes too, which it used to leave out.
+
+### Rich text in tables, plans and task cards shows every element
+
+A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table), and the
+`details` and `output` of a [plan](/blocks/plan) or [task card](/blocks/task-card), left out emoji,
+channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
+when you search, sort, copy or download, and for the width of a column. If your tests read a
+cell's text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### A number input is a number field
 
