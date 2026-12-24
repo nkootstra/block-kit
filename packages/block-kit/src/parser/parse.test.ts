@@ -183,7 +183,7 @@ describe("parse", () => {
           ? child.children?.map((c) => "value" in c && c.value).join("")
           : "value" in child && child.value,
       );
-      expect(shown.join(""), text).toBe(code.value);
+      expect({ text, shown: shown.join("") }).toEqual({ text, shown: code.value });
     }
     expect(linked).toBeGreaterThan(1000);
   });
