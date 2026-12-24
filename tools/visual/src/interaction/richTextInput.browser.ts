@@ -99,10 +99,19 @@ inEachEngine((_engine, harness) => {
       },
     };
     const TOOLBAR = ".sbk-rich-text-input__toolbar";
-    const labels = (page: Page) =>
-      page
-        .locator(`${TOOLBAR} button`)
-        .evaluateAll((tools) => tools.map((tool) => tool.getAttribute("aria-label")));
+    /** The buttons drawn in the bar: their names, and the last one's place and size. */
+    const drawn = (page: Page) =>
+      page.locator(TOOLBAR).evaluate((bar) => {
+        const tools = [...bar.querySelectorAll("button")].filter(
+          (tool) => tool.getClientRects().length > 0,
+        );
+        const last = tools.at(-1)!.getBoundingClientRect();
+        return {
+          labels: tools.map((tool) => tool.getAttribute("aria-label")),
+          last: [last.x - bar.getBoundingClientRect().x, last.width],
+        };
+      });
+    const labels = async (page: Page) => (await drawn(page)).labels;
     const resize = async (page: Page, width: number) => {
       await page.addStyleTag({ content: `.sbk-rich-text-input { width: ${width}px !important }` });
       await settle(page);
@@ -123,12 +132,54 @@ inEachEngine((_engine, harness) => {
 
       await resize(page, 228);
       expect(await labels(page)).toEqual(FOLDED);
-      const bar = (await page.locator(TOOLBAR).boundingBox())!;
-      const last = (await page.locator(`${TOOLBAR} button`).last().boundingBox())!;
       // Slack's "More options" starts 173px into the bar, 28px wide.
-      expect([last.x - bar.x, last.width]).toEqual([173, 28]);
+      expect((await drawn(page)).last).toEqual([173, 28]);
 
       await resize(page, 400);
+      expect(await labels(page)).toEqual(ALL);
+    });
+
+    // Each width is the narrowest that still has room for that many formats: the bar, its 8px of
+    // padding and the field's border.
+    it.each([
+      [346, 10],
+      [344, 9],
+      [312, 8],
+      [271, 7],
+      [239, 6],
+      [207, 5],
+      [166, 4],
+      [134, 3],
+    ])("shows as many formats as a %dpx field has room for: %d", async (width, count) => {
+      const page = await harness.open(composer);
+      const fits = async () =>
+        page.locator(TOOLBAR).evaluate((bar) => bar.scrollWidth <= bar.clientWidth);
+      await resize(page, width);
+      expect(await labels(page)).toEqual(
+        count === 10 ? ALL : [...ALL.slice(0, count), "More options"],
+      );
+      expect(await fits()).toBe(true);
+      await resize(page, width - 1);
+      expect(await labels(page)).toEqual([...ALL.slice(0, count - 1), "More options"]);
+      expect(await fits()).toBe(true);
+    });
+
+    // As a server sends it: the markup and the styles, with no script to measure anything.
+    it("folds before the page's script runs", async () => {
+      const page = await harness.open(composer);
+      await page.locator(".sbk-rich-text-input").evaluate((field) => {
+        field.replaceWith(field.cloneNode(true));
+      });
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+
+    it("has room for every format in a field sized to its content", async () => {
+      const page = await harness.open(composer);
+      await page.addStyleTag({
+        content: ".sbk-rich-text-input { width: fit-content !important }",
+      });
+      await settle(page);
       expect(await labels(page)).toEqual(ALL);
     });
 

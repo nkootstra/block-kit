@@ -9,8 +9,8 @@ seo:
 ---
 
 `rich_text_input` collects text and hands it back as a `rich_text` block, the same structure Slack
-uses for a message composed in its own WYSIWYG editor. It's an `input`-block-only element: it
-doesn't appear in an `actions` block or as a section accessory, and, like `file_input`, Slack only
+uses for a message composed in its own WYSIWYG editor. It goes in an `input` block or an
+[`actions`](/blocks/actions) block, not in a section accessory, and, like `file_input`, Slack only
 supports it in modals, not Home tabs.
 
 <Preview

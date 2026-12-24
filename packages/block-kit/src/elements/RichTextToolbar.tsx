@@ -1,5 +1,4 @@
-import { Fragment, type ReactNode, useRef, useState } from "react";
-import { useClientLayoutEffect } from "../useClientLayoutEffect";
+import { Fragment, type ReactNode } from "react";
 
 /**
  * The formatting toolbar's glyphs, grouped as the separators split them. Our own drawings, tuned
@@ -119,62 +118,20 @@ const MORE_GLYPH = (
   </g>
 );
 
-/** The sizes in RichTextInput.css: a button with its 2px margins, a separator with its 4px ones, the
- * margin the first and last button go without, and the bar's padding on both sides. */
-const TOOL = 32;
-const SEPARATOR = 9;
-const EDGE_MARGIN = 2;
-const BAR_PADDING = 8;
-
-/** How many of the formatting buttons a bar this wide has room for, keeping room for "More options"
- * unless all of them fit. */
-function toolsThatFit(barWidth: number): number {
-  const room = barWidth - BAR_PADDING + 2 * EDGE_MARGIN;
-  // Where each button ends.
-  let end = 0;
-  const ends = FORMATTING_GROUPS.flatMap((group, i) => {
-    if (i > 0) end += SEPARATOR;
-    return group.map(() => (end += TOOL));
-  });
-  if (end <= room) return ends.length;
-  return ends.filter((x) => x + TOOL <= room).length;
-}
-
 /** The formatting bar Slack shows above a modal's rich-text editor. Its buttons can't format text
  * yet, so they're marked unavailable, but they show the formats at the caret as pressed; they dim
- * until the editor has focus, as Slack's do. In a narrow field, a "More options" button takes the
- * place of those that don't fit (fixtures/extra/modal/actions-rich-text). */
+ * until the editor has focus, as Slack's do. In a narrow field, RichTextInput.css hides the ones that
+ * don't fit and shows "More options" instead (fixtures/extra/modal/actions-rich-text). It does so
+ * without a script, so a server-rendered field looks the same before it hydrates. */
 export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [fitting, setFitting] = useState(Number.POSITIVE_INFINITY);
-  useClientLayoutEffect(() => {
-    const bar = ref.current;
-    if (!bar || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      // A bar that isn't drawn has no width, which says nothing about the room it will have.
-      if (bar.clientWidth > 0) setFitting(toolsThatFit(bar.clientWidth));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(bar);
-    return () => observer.disconnect();
-  }, []);
-
-  let before = 0;
-  const groups = FORMATTING_GROUPS.map((group) => {
-    const shown = group.slice(0, Math.max(0, fitting - before));
-    before += group.length;
-    return shown;
-  }).filter((group) => group.length > 0);
   return (
     <div
-      ref={ref}
       className="sbk-rich-text-input__toolbar"
       role="toolbar"
       aria-orientation="horizontal"
       aria-label="Formatting"
     >
-      {groups.map((group, i) => (
+      {FORMATTING_GROUPS.map((group, i) => (
         <Fragment key={group[0]?.label}>
           {i > 0 && <span className="sbk-rich-text-input__separator" />}
           {group.map((icon) => (
@@ -184,7 +141,9 @@ export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
           ))}
         </Fragment>
       ))}
-      {fitting < before && <Tool label="More options">{MORE_GLYPH}</Tool>}
+      <Tool label="More options" hidden>
+        {MORE_GLYPH}
+      </Tool>
     </div>
   );
 }
@@ -192,10 +151,12 @@ export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
 function Tool({
   label,
   pressed = false,
+  hidden,
   children,
 }: {
   label: string;
   pressed?: boolean;
+  hidden?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -206,6 +167,7 @@ function Tool({
       aria-disabled="true"
       aria-pressed={pressed}
       tabIndex={-1}
+      hidden={hidden}
     >
       <Glyph>{children}</Glyph>
     </button>
