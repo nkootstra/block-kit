@@ -543,7 +543,7 @@ inEachEngine((_engine, harness) => {
     }
 
     // A piece of text that runs past the block is cut off or sticks out of the message.
-    it("breaks a word wider than the block in every text, label and title", async () => {
+    it("breaks a word wider than the block in texts, labels and titles", async () => {
       const word = "Donaudampfschifffahrtsgesellschaft".repeat(4);
       const text = plain(word);
       const said = {
@@ -562,13 +562,12 @@ inEachEngine((_engine, harness) => {
             { type: "actions", elements: [{ type: "radio_buttons", options }] },
             { type: "video", title: text, description: text, alt_text: "A video" },
             { type: "plan", title: word, tasks: [task] },
-            { type: "task_card", ...task },
+            { type: "task_card", task_id: "t", title: word, status: "complete" },
           ],
         },
         { viewport: { width: 512, height: 2400 } },
       );
       await page.click(".sbk-plan__pill");
-      await page.click(".sbk-task-card__pill");
       await settle(page);
       const past = await page.evaluate((long) => {
         const edge = document.querySelector(".sbk-blocks")!.getBoundingClientRect().right;
@@ -585,7 +584,50 @@ inEachEngine((_engine, harness) => {
         }
         return found;
       }, word);
-      expect(past).toEqual({ words: 19, past: [] });
+      expect(past).toEqual({ words: 17, past: [] });
+    });
+
+    // extra/fidelity/text-object/long-words@expanded
+    it("cuts a word wider than the block off in a task card's details and output, not in its title", async () => {
+      const word = "unbreakable".repeat(9);
+      const said = {
+        type: "rich_text",
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: word }] }],
+      };
+      const page = await harness.open(
+        {
+          blocks: [
+            {
+              type: "task_card",
+              task_id: "t",
+              title: word,
+              status: "complete",
+              details: said,
+              output: said,
+            },
+          ],
+        },
+        { viewport: { width: 512, height: 600 } },
+      );
+      // The block cuts it off 8px past its edge, as Slack's does, and a message has more space than that.
+      await page.addStyleTag({ content: "body { padding: 0 20px; }" });
+      await page.click(".sbk-task-card__pill");
+      await settle(page);
+      const drawn = await page.evaluate(() => {
+        const lines = (selector: string) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(selector)!);
+          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+        };
+        return {
+          title: lines(".sbk-task-card__pill-title"),
+          details: lines(".sbk-task-card__details .sbk-rich-text__section"),
+          output: lines(".sbk-task-card__output .sbk-rich-text__section"),
+          // Nothing scrolls sideways for it.
+          scrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        };
+      });
+      expect(drawn).toEqual({ title: 2, details: 1, output: 1, scrolls: false });
     });
 
     // extra/fidelity/static-select/long-content@open and extra/modal/typed-emoji@open: Slack keeps a
