@@ -1,6 +1,8 @@
 .sbk-actions {
   display: flex;
   flex-wrap: wrap;
+  /* A button next to a taller field stands at its bottom (`extra/modal/actions-pickers`). */
+  align-items: flex-end;
   margin: 0 0 8px;
 }
 

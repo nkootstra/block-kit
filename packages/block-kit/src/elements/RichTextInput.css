@@ -41,6 +41,10 @@
   margin-left: 0;
 }
 
+.sbk-rich-text-input__tool:last-child {
+  margin-right: 0;
+}
+
 .sbk-rich-text-input:has(.sbk-rich-text-input__editor:focus) .sbk-rich-text-input__tool {
   opacity: 1;
 }
