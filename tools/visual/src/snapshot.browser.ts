@@ -293,6 +293,25 @@ describe("snapshot.js", () => {
     expect(replayed).toEqual(live);
   });
 
+  it("keeps a left-to-right list in place after a right-to-left one of the same size", async () => {
+    const { live, replayed } = await snapshotAndReplay(
+      `<ul dir="rtl" style="padding:0"><li id="hebrew">שלום</li></ul><ul dir="ltr" style="padding:0"><li id="english">Hello</li></ul>`,
+    );
+    expect(live.english).toMatchObject({ x: 0, width: 400 });
+    expect(replayed).toEqual(live);
+  });
+
+  it("keeps the direction a preview takes from the page around it", async () => {
+    await page.setContent(
+      `<!doctype html><body dir="rtl" style="margin:0;font:15px sans-serif"><div class="p-bkb_preview__message" style="width:400px"><div id="block" style="width:50px;height:10px"></div><ul><li id="item">שלום</li></ul></div></body>`,
+    );
+    const live = await boxes();
+    expect(live.block).toMatchObject({ x: 350, width: 50 });
+    expect(live.item).toMatchObject({ x: 0, width: 360 });
+    await page.setContent(await snapshot(page));
+    expect(await boxes()).toEqual(live);
+  });
+
   // Our own rendering stands in for the Builder: real flex and grid layouts, fonts, images that
   // fail to load. Every element of the replay must land where it did live.
   for (const name of [
