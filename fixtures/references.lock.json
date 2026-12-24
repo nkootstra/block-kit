@@ -8114,6 +8114,26 @@
     "reference": "789fa8dd6c9a9a2ef5be61f1c73955030b466bb50c007ca4762a66410e5ace8b",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/markdown/relative-in-blocks": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "2d0add2ec3754ff7c834777c30eaa2a93c9812e4044c15f8f3b8a60f97825781",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/relative-in-blocks@dark": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "abbd03a83f6da0a20c330bd62227b596a7fe1d99be689718ce85cb0538f5eb7a",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/relative-in-blocks@mobile": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "0c57cf61ddb1d284eddcaefddcf04837178a699dfab3bda089941362822faa8d",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/relative-in-blocks@mobile+dark": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "93f3eb637f3752fa457c69c2684840142aa7905beb0bb7d95e3d9068a4e97843",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/markdown/short-links": {
     "payload": "7cbdb2307ca0dc893abe1766eee6da982253fd6bfc6ceb1e794fae396db42b95",
     "reference": "7ca612eb6f3291122e5f0213fbbc06c89e94e4cb4e57fa98a81c7fc3cd0cef36",
