@@ -1,4 +1,4 @@
-import type { Definition, Nodes, PhrasingContent, Root, Table } from "mdast";
+import type { Definition, Nodes, Paragraph, PhrasingContent, Root, Table, Text } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -178,38 +178,125 @@ export function parseMarkdown(text: string, plain = false): Root {
   const tree = fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
   keepTableSources(tree, source, asWritten);
   if (pieces.length > 0) restore(tree, pieces);
-  linkImages(tree);
+  simplify(tree);
   return tree;
 }
 
 /**
- * Turns images into links to them, as Slack does (extra/fidelity/markdown/images): with the image's
- * description as text, or its address without one. In a link or a heading only that text is left.
- * Links and images by reference get the address of their definition, the first one with their name.
+ * Rewrites what Slack doesn't draw as such into plain paragraphs, links and text:
+ * - An image is a link to it (extra/fidelity/markdown/images), with its description as text, or its
+ *   address without one. In a link or a heading only that text is left. An `<img>` is one too, but
+ *   reads "image" without a description.
+ * - A link or image by reference gets the address of the first definition with its name.
+ * - HTML is text as it was typed, without its comments, and a `<summary>` is bold above the details
+ *   (extra/fidelity/markdown/html). A block of it with nothing left stays, empty, as Slack keeps the
+ *   break before it.
+ * - A footnote is text, where it was written.
  */
-function linkImages(tree: Root): void {
+function simplify(tree: Root): void {
   const definitions = new Map<string, Definition>();
   walk(tree, (node) => {
     if (node.type === "definition" && !definitions.has(node.identifier))
       definitions.set(node.identifier, node);
   });
-  walk(tree, (node, inText) => {
-    if (!("children" in node)) return;
-    const children = node.children as Nodes[];
-    children.forEach((child, i) => {
-      const url =
-        child.type === "imageReference" || child.type === "linkReference"
-          ? definitions.get(child.identifier)?.url
-          : child.type === "image" && child.url;
-      if (typeof url !== "string") return;
-      if (child.type === "linkReference") {
-        children[i] = { type: "link", url, children: child.children };
-        return;
+
+  walk(tree, (parent, inText) => {
+    if (!("children" in parent)) return;
+    const inBlocks = BLOCK_PARENTS.has(parent.type);
+    const image = (url: string, label: string): PhrasingContent =>
+      inText ? text(label) : { type: "link", url, children: [text(label)] };
+    const withImages = (html: string): PhrasingContent[] =>
+      html.split(IMG_TAG).flatMap((part, i) => {
+        const src = i % 2 === 1 && attribute(part, "src");
+        if (src) return [image(src, attribute(part, "alt") || "image")];
+        return part ? [text(part)] : [];
+      });
+
+    const children: Nodes[] = [];
+    const written = [...parent.children] as Nodes[];
+    // A footnote adds its blocks behind it while this runs.
+    for (const [i, node] of written.entries()) {
+      switch (node.type) {
+        case "image":
+          children.push(image(node.url, node.alt || node.url));
+          break;
+        case "imageReference":
+        case "linkReference": {
+          const url = definitions.get(node.identifier)?.url;
+          if (url === undefined) children.push(node);
+          else if (node.type === "linkReference")
+            children.push({ type: "link", url, children: node.children });
+          else children.push(image(url, node.alt || url));
+          break;
+        }
+        case "footnoteReference":
+          children.push(text(`[^${node.label ?? node.identifier}]`));
+          break;
+        case "footnoteDefinition": {
+          // Its blocks take its place, the first with the label in front.
+          const [first, ...rest] = node.children;
+          const label = `[^${node.label ?? node.identifier}]:`;
+          const blocks: Nodes[] =
+            first?.type === "paragraph"
+              ? [paragraph([text(`${label} `), ...first.children]), ...rest]
+              : [paragraph([text(label)]), ...node.children];
+          written.splice(i + 1, 0, ...blocks);
+          break;
+        }
+        case "html": {
+          const html = node.value.replace(COMMENT, "").trim();
+          if (!inBlocks) children.push(...withImages(html));
+          else {
+            const blocks = html.split(SUMMARY).flatMap((part, place) => {
+              const shown = part.replace(DETAILS_TAG, "").trim();
+              if (!shown) return [];
+              const summary = place % 2 === 1;
+              return paragraph(
+                summary ? [{ type: "strong", children: [text(shown)] }] : withImages(shown),
+              );
+            });
+            children.push(...(blocks.length > 0 ? blocks : [{ ...node, value: "" }]));
+          }
+          break;
+        }
+        default:
+          children.push(node);
       }
-      const text: PhrasingContent = { type: "text", value: (child as { alt?: string }).alt || url };
-      children[i] = inText ? text : { type: "link", url, children: [text] };
-    });
+    }
+    parent.children = joinTexts(children) as typeof parent.children;
   });
+}
+
+/** Makes one text of those next to each other: a browser rounds where each starts to a pixel. */
+function joinTexts(nodes: Nodes[]): Nodes[] {
+  const joined: Nodes[] = [];
+  for (const node of nodes) {
+    const before = joined.at(-1);
+    if (node.type === "text" && before?.type === "text")
+      joined[joined.length - 1] = text(before.value + node.value);
+    else joined.push(node);
+  }
+  return joined;
+}
+
+const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
+const COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
+const SUMMARY = /<summary\b[^<>]*>([\s\S]*?)<\/summary>/i;
+const DETAILS_TAG = /<\/?details\b[^<>]*>/gi;
+/** Splits HTML into what is around its `<img>` tags and, at the odd places, those tags. */
+const IMG_TAG = /(<img\b(?:"[^"]*"|'[^']*'|[^"'<>])*>)/i;
+/** A name on its own matches too, so a long one is read once, not again from each character. */
+const ATTRIBUTE = /([^\s"'=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+
+const text = (value: string): Text => ({ type: "text", value });
+const paragraph = (children: PhrasingContent[]): Paragraph => ({ type: "paragraph", children });
+
+/** The value of the attribute `name` of `tag`, as written but for `&amp;`. */
+function attribute(tag: string, name: string): string | undefined {
+  for (const [, key, double, single, bare] of tag.matchAll(ATTRIBUTE))
+    if (key?.toLowerCase() === name)
+      return (double ?? single ?? bare)?.replaceAll("&amp;", "&").trim();
+  return undefined;
 }
 
 /** Calls `visit` for every node, a parent before its children; `inText` is in a link or heading. */

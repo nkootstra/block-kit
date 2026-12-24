@@ -171,7 +171,7 @@ function renderQuote(quote: Blockquote, key: number): ReactNode {
   );
 }
 
-const HIDDEN_NODES = new Set<RootContent["type"]>(["thematicBreak", "definition"]);
+const HIDDEN_NODES = new Set<RootContent["type"]>(["thematicBreak", "definition", "html"]);
 
 /** The blocks of a quote, with those of a quote inside it in its place. */
 function quotedBlocks(children: RootContent[], depth = 0): RootContent[] {
@@ -236,7 +236,7 @@ function renderListItem(item: ListItem, key: number, depth: number, task: boolea
   const nested = item.children.filter((node): node is List => node.type === "list");
   // Slack draws all of an item's text above its nested lists, also what was written after them
   // (extra/fidelity/markdown/after-nested).
-  const lines = withoutLists(item.children).flatMap((node) => itemLines(node, look));
+  const lines = item.children.flatMap((node) => itemLines(node, look));
 
   return (
     <li key={key} className="sbk-rich-list__item">
@@ -246,8 +246,6 @@ function renderListItem(item: ListItem, key: number, depth: number, task: boolea
     </li>
   );
 }
-
-const withoutLists = (nodes: RootContent[]) => nodes.filter((node) => node.type !== "list");
 
 const withBreaks = (lines: ReactNode[]): ReactNode =>
   lines.map((line, i) => (
@@ -274,32 +272,11 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
     case "table":
       return tableSource(node).map((row) => strike(row, look.struck));
     case "blockquote":
-      return inside(withoutLists(node.children));
-    // Only a footnote's: Slack isn't recorded there, so its text stays.
-    case "list":
-      return node.children.flatMap((item) => inside(item.children));
-    case "footnoteDefinition": {
-      const [first, ...rest] = inside(node.children);
-      const note = (
-        <>
-          {strike(`[^${node.label ?? node.identifier}]: `, look.struck)}
-          {first}
-        </>
-      );
-      return [note, ...rest];
-    }
-    case "html":
-      return htmlText(node.value)
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => strike(line, look.struck));
+      return inside(node.children);
     default:
       return [];
   }
 }
-
-/** HTML is text, as it was typed, but for its comments, which Slack leaves out. */
-const htmlText = (value: string): string => value.replace(/<!--[\s\S]*?(?:-->|$)/g, "").trim();
 
 /** Code as running text: its indent stays, and a blank line is a paragraph break. */
 function renderCodeText(value: string, struck: boolean): ReactNode {
@@ -446,11 +423,6 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     }
     case "break":
       return <br />;
-    // Nothing a payload writes disappears: what isn't drawn otherwise shows as text.
-    case "html":
-      return strike(htmlText(node.value), look.struck);
-    case "footnoteReference":
-      return strike(`[^${node.label ?? node.identifier}]`, look.struck);
     default:
       return strike(plainText(node), look.struck);
   }

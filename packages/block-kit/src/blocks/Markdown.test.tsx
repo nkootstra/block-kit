@@ -177,13 +177,18 @@ describe("<Markdown>", () => {
     ["tags after a comment", "- <!-- c --><b>bold</b> tail", "&lt;b&gt;bold&lt;/b&gt; tail"],
     ["HTML tags", "- a <kbd>Ctrl</kbd>", "a &lt;kbd&gt;Ctrl&lt;/kbd&gt;"],
     ["a footnote", "- a[^1]\n\n  [^1]: The note", "a[^1]<br>[^1]: The note"],
-    [
-      "a list in a footnote",
-      "- a[^1]\n\n  [^1]: note\n\n      - in note\n        - deeper",
-      "a[^1]<br>[^1]: note<br>in note<br>deeper",
-    ],
   ])("keeps the text of %s in a list item", (_, text, html) => {
     expect(listItems(text).map((item) => item.innerHTML)).toEqual([html]);
+  });
+
+  it("shows a list in a footnote in a list item as a nested list", () => {
+    const items = listItems("- a[^1]\n\n  [^1]: note\n\n      - in note\n        - deeper");
+    expect(items.map((item) => item.firstChild?.textContent)).toEqual([
+      "a[^1]",
+      "in note",
+      "deeper",
+    ]);
+    expect(items[0]?.textContent).toBe("a[^1][^1]: notein notedeeper");
   });
 
   // extra/fidelity/markdown/after-nested, as are the lists in a quote below.
@@ -339,6 +344,88 @@ describe("<Markdown>", () => {
       <Markdown block={block("![Alt](javascript:alert(1))")} blockId="b1" index={0} />,
     );
     expect(container.querySelector("a")?.hasAttribute("href")).toBe(false);
+  });
+
+  // extra/fidelity/markdown/html
+  describe("HTML", () => {
+    const sections = (text: string) => {
+      const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      return [...container.querySelectorAll(".sbk-markdown__section")]
+        .map((section) => section.innerHTML)
+        .join("")
+        .replaceAll('<span class="sbk-rich-text__br"></span>', "|");
+    };
+
+    it.each([
+      ["shows tags as typed", "a <b>b</b><br>c", "a &lt;b&gt;b&lt;/b&gt;&lt;br&gt;c"],
+      ["leaves a comment out", "a<!-- comment -->b", "ab"],
+      [
+        "shows a block of HTML as typed, a line each",
+        "<div>\ntext\n</div>\n\nafter",
+        "&lt;div&gt;<br>text<br>&lt;/div&gt;|after",
+      ],
+      ["leaves a block with only a comment out", "<!-- comment -->\n\nafter", "after"],
+      [
+        "shows a summary in bold above its details, which are always open",
+        "<details>\n<summary>Sum</summary>\n\nHidden **text**\n\n</details>",
+        "<b>Sum</b>|Hidden <b>text</b>|",
+      ],
+      [
+        "shows details written without blank lines the same way",
+        "<details open><summary>Sum</summary>\nHidden\n</details>",
+        "<b>Sum</b>|Hidden",
+      ],
+      ["decodes entities", "&lt;tag&gt; &amp; &copy;", "&lt;tag&gt; &amp; ©"],
+      ["shows a footnote as typed", "a[^1]\n\n[^1]: The *note*", "a[^1]|[^1]: The <i>note</i>"],
+      [
+        "shows a footnote that starts with a block of HTML",
+        "a[^1]\n\n[^1]: <div>\n    text",
+        "a[^1]|[^1]:|&lt;div&gt;<br>text",
+      ],
+    ])("%s", (_, text, out) => {
+      expect(sections(text)).toBe(out);
+    });
+
+    it("draws an image tag as a link that reads its description, or else 'image'", () => {
+      const src = "https://example.com/a.png";
+      expect(links(`See <img src="${src}">`)).toEqual([`image ${src}`]);
+      expect(links(`<img data-src="no" width=10 src='${src}?a=1&amp;b=2' alt="A > B"/>`)).toEqual([
+        `A > B ${src}?a=1&b=2`,
+      ]);
+      expect(links(`[<img src="${src}">](https://example.com/build)`)).toEqual([
+        "image https://example.com/build",
+      ]);
+      expect(links(`# <img src="${src}">`)).toEqual([]);
+      expect(links(`<img alt="no src=x" hidden src="${src}">`)).toEqual([`no src=x ${src}`]);
+      expect(sections("an <img> tag")).toBe("an &lt;img&gt; tag");
+    });
+
+    it("draws tags and the words around them as one text, which a browser spaces as a whole", () => {
+      const { container } = render(
+        <Markdown block={block("a <b>b</b> c")} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector(".sbk-markdown__section")?.childNodes).toHaveLength(1);
+    });
+
+    it("gives an image tag no unsafe address", () => {
+      const { container } = render(
+        <Markdown block={block('<img src="javascript:alert(1)">')} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector("a")?.hasAttribute("href")).toBe(false);
+    });
+
+    it("shows tags as typed in a heading and a table cell", () => {
+      const { container } = render(
+        <Markdown
+          block={block("# A <Item>\n\n| List<Item> |\n| - |\n| a<br>b |")}
+          blockId="b1"
+          index={0}
+        />,
+      );
+      expect(
+        [...container.querySelectorAll("h1, th, td")].map((element) => element.textContent),
+      ).toEqual(["A <Item>", "List<Item>", "a<br>b"]);
+    });
   });
 
   it("renders a GFM table with header and body rows", () => {
