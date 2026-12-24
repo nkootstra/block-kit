@@ -1439,6 +1439,38 @@ inEachEngine((_engine, harness) => {
       expect((await css(page, `${chosen} .sbk-select__check`, ["color"])).color).toBe(BLUE);
       expect(await page.locator(".sbk-select__check").count()).toBe(1);
     });
+
+    // extra/fidelity/static-select/no-search@keys-open, @arrows-tab
+    it("opens and picks with Space, and picks with Tab on the way out, without search", async () => {
+      const select = (action_id: string) => ({
+        type: "static_select",
+        action_id,
+        show_search_input: false,
+        options: [option("Alpha"), option("Bravo")],
+      });
+      const page = await harness.open({
+        blocks: [{ type: "actions", elements: [select("one"), select("two")] }],
+      });
+      const [one, two] = [0, 1].map((n) => page.locator(".sbk-select__control").nth(n));
+      const lists = () => page.locator(".sbk-select__menu").count();
+      await one!.click();
+      await page.keyboard.press("Escape");
+      // The ring fades in.
+      await settle(page);
+      expect(await one!.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("5px");
+      await page.keyboard.press("Space");
+      expect(await lists()).toBe(1);
+      await page.keyboard.press("Space");
+      expect(await lists()).toBe(0);
+      expect(await one!.textContent()).toBe("Alpha");
+
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Tab");
+      expect(await lists()).toBe(0);
+      expect(await one!.textContent()).toBe("Bravo");
+      expect(await two!.evaluate((el) => el === document.activeElement)).toBe(true);
+    });
   });
 
   describe("multi-select chips", () => {

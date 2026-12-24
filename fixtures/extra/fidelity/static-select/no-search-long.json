@@ -1,0 +1,89 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "A placeholder with an emoji code"
+      },
+      "accessory": {
+        "type": "static_select",
+        "action_id": "cov_nsl_emoji",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Waiting for the security team to review the release candidate once more"
+            },
+            "value": "waiting"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "show_search_input": false,
+        "placeholder": {
+          "type": "plain_text",
+          "text": ":rocket: go"
+        }
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "A chosen label too long for the button"
+      },
+      "accessory": {
+        "type": "static_select",
+        "action_id": "cov_nsl_long",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Waiting for the security team to review the release candidate once more"
+            },
+            "value": "waiting"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "show_search_input": false,
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage"
+        },
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "Waiting for the security team to review the release candidate once more"
+          },
+          "value": "waiting"
+        }
+      }
+    }
+  ]
+}
