@@ -62,8 +62,9 @@ export function formatSlackDate(
   const weekday = () => parts({ weekday: "long" }).weekday;
   const dateLong = () => `${weekday()}, ${date_()}`;
   const dateLongFull = () => `${dayOfMonth()}, ${year()}`;
-  // Slack's message list writes its day dividers this way: by the calendar year, not by how near
-  // the date is (extra/fidelity/rich-text-date/tokens).
+  // Not by how near the date is: on 24 December 2026 Slack left the year out of January 1st, 2026 and
+  // wrote it for January 20th, 2027 (extra/fidelity/rich-text-date/tokens, day-names).
+  // That it goes by the calendar year is inferred from those.
   const dayDivider = () => {
     const thisYear = new Intl.DateTimeFormat(locale, { timeZone, year: "numeric" });
     return thisYear.format(date) === thisYear.format(now)
