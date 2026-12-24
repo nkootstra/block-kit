@@ -18,6 +18,7 @@ import { File } from "./File";
 import { Header } from "./Header";
 import { Image } from "./Image";
 import { Input } from "./Input";
+import { Layout } from "./Layout";
 import { Markdown } from "./Markdown";
 import { Plan } from "./Plan";
 import { RichText } from "./RichText";
@@ -46,6 +47,7 @@ export const blockComponents: Record<string, ComponentType<BlockProps<any>>> = {
   header: Header,
   image: Image,
   input: Input,
+  layout: Layout,
   markdown: Markdown,
   plan: Plan,
   rich_text: RichText,

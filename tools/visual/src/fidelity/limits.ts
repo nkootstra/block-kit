@@ -228,6 +228,20 @@ export const LIMITS: Limit[] = [
         : undefined,
   },
   {
+    id: "layout",
+    rule: "A layout's label is at most 150 characters, with 1 to 5 rows of 1 to 3 items",
+    docs: "blocks/layout-block",
+    check: (o) =>
+      o.type === "layout"
+        ? (longer(o.label, 150) ??
+          more(o.rows, 5) ??
+          fewer(o.rows, 1) ??
+          (Array.isArray(o.rows) ? (o.rows as Obj[]) : [])
+            .map((row) => more(row.items, 3) ?? fewer(row.items, 1))
+            .find(Boolean))
+        : undefined,
+  },
+  {
     id: "alert-text",
     rule: "An alert's text is at most 200 characters",
     docs: "blocks/alert-block",

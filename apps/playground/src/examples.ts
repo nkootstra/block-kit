@@ -49,6 +49,7 @@ const modules = import.meta.glob<{ default: unknown }>(
     "../../../fixtures/catalog/card-and-carousel/carousel.json",
     "../../../fixtures/catalog/card-and-carousel/card-with-three-actions.json",
     "../../../fixtures/catalog/container/media-preview.json",
+    "../../../fixtures/extra/fidelity/layout/columns.json",
     "../../../fixtures/catalog/callout/callout.json",
     "../../../fixtures/catalog/image/title.json",
     "../../../fixtures/extra/media/video.json",
@@ -166,6 +167,7 @@ const CURATED: { group: string; label: string; fixture: string }[] = [
   { group: "Layout", label: "Form in a container", fixture: "catalog/container/data-entry-form" },
   { group: "Layout", label: "Container with a callout", fixture: "catalog/container/with-callout" },
   { group: "Layout", label: "Header and divider", fixture: "catalog/container/header-divider" },
+  { group: "Layout", label: "Blocks in columns", fixture: "extra/fidelity/layout/columns" },
   { group: "Layout", label: "Card carousel", fixture: "catalog/card-and-carousel/carousel" },
   {
     group: "Layout",

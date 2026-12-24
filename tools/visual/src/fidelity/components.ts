@@ -117,8 +117,8 @@ const DIRECTORY_GAPS: Partial<Component> = {
 const NOT_IN_BUILDER =
   "Block Kit Builder's preview doesn't draw it; it needs a capture from a real Slack client";
 
-/** The keys a block sits under: a surface's `blocks` or a container's `child_blocks`. */
-export const BLOCK_KEYS = new Set([undefined, "blocks", "child_blocks"]);
+/** The keys a block sits under: a surface's `blocks`, a container's `child_blocks` or a layout item's `block`. */
+export const BLOCK_KEYS = new Set([undefined, "blocks", "child_blocks", "block"]);
 const block =
   (type: string): Matcher =>
   (o, key) =>
@@ -344,6 +344,7 @@ export const COMPONENTS: Component[] = [
     "many-items",
     "long-content",
   ]),
+  blk("layout", "layout-block", ALL, 2, ["default", "mixed", "many-items"]),
   blk("context_actions", "context-actions-block", ["message"], 2, ["default", "mixed"]),
   blk("data_table", "data-table-block", ["message", "home"], 2, [
     "default",

@@ -24,6 +24,7 @@
 @import "./blocks/Header.css";
 @import "./blocks/Image.css";
 @import "./blocks/Input.css";
+@import "./blocks/Layout.css";
 @import "./blocks/Markdown.css";
 @import "./blocks/Plan.css";
 @import "./blocks/RichText.css";

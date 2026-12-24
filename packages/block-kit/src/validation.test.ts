@@ -44,6 +44,25 @@ describe("validateView", () => {
     );
   });
 
+  it("checks inputs in a layout, numbered across its rows", () => {
+    const input = (action_id: string) => ({
+      type: "input",
+      label: { type: "plain_text", text: "Name" },
+      element: { type: "plain_text_input", action_id },
+    });
+    const layout = {
+      type: "layout",
+      block_id: "grid",
+      label: "Names",
+      rows: [{ items: [{ block: input("first") }] }, { items: [{ block: input("last") }] }],
+    };
+    expect(
+      validateView([layout], { "grid-0": { first: { type: "plain_text_input", value: "Ada" } } }),
+    ).toEqual({
+      "grid-1": "Please complete this required field.",
+    });
+  });
+
   it("treats a rich text value with only whitespace as empty", () => {
     const blocks = [input("body", { type: "rich_text_input", action_id: "a" })];
     const richText = (t: string) => ({

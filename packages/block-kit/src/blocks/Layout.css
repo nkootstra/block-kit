@@ -1,0 +1,82 @@
+/* extra/fidelity/layout/columns, outer-lines */
+.sbk-layout {
+  max-width: 716px;
+}
+
+.sbk-layout__label {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 22.5px;
+  color: var(--sbk-text);
+}
+
+.sbk-layout__grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.sbk-layout__grid--rows,
+.sbk-layout__grid--outer {
+  border: 1px solid var(--sbk-outline-ter);
+  border-radius: 4px;
+}
+
+.sbk-layout__grid--rows > .sbk-layout__row + .sbk-layout__row {
+  border-top: 1px solid var(--sbk-outline-ter);
+}
+
+.sbk-layout__row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* An item takes its share of what the smallest widths leave free in its line: 1, 2 or 3 parts. */
+.sbk-layout__item {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  padding: 8px;
+}
+
+.sbk-layout__item--narrow {
+  flex: 1 1 100px;
+}
+
+.sbk-layout__item--standard {
+  flex: 2 1 160px;
+}
+
+.sbk-layout__item--wide {
+  flex: 3 1 200px;
+}
+
+.sbk-layout__item--align-start {
+  align-items: flex-start;
+}
+
+.sbk-layout__item--align-center {
+  align-items: center;
+}
+
+.sbk-layout__item--align-end {
+  align-items: flex-end;
+}
+
+/* Slack's image holds on to its width: an item with one isn't narrower than the image unless it has
+   the line to itself, so a large one sends the next item to a line of its own (outer-lines). */
+.sbk-layout__item > .sbk-block--image {
+  width: max-content;
+  max-width: 100%;
+}
+
+/* Slack ends an actions block with an empty 4px, which shows once the item is aligned (columns). */
+.sbk-layout__item > .sbk-block--actions {
+  padding-inline-end: 4px;
+}
+
+/* The item's padding stands in for the space a block has above itself in a message. */
+.sbk-layout__item > .sbk-block > :first-child {
+  margin-top: 0;
+}
