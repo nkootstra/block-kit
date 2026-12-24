@@ -4,7 +4,8 @@ import { CloseIcon } from "../icons";
 import {
   type StateValues,
   type SubmitResult,
-  SurfaceScope,
+  SurfaceBinding,
+  SurfaceState,
   useBlockKit,
   useLiveView,
 } from "../context";
@@ -30,8 +31,23 @@ export interface ModalProps {
 
 const EMPTY_MODAL: ModalView = { type: "modal", blocks: [] };
 
+/** Errors by `block_id`, and the input state they are about. */
+interface ShownErrors {
+  errors: Record<string, string>;
+  state: StateValues;
+}
+
 /** A Slack modal: header (icon + title + close), a scrollable body of blocks, and a close/submit footer. */
-export function Modal({ view: viewGiven, icon }: ModalProps) {
+export function Modal(props: ModalProps) {
+  // Around the footer too: Submit checks and sends this modal's own state.
+  return (
+    <SurfaceState>
+      <ModalSurface {...props} />
+    </SurfaceState>
+  );
+}
+
+function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   // A host may pass a view straight from a payload: one that isn't an object shows an empty modal.
   const viewProp = asObject<ModalView>(viewGiven) ?? EMPTY_MODAL;
   const { state, identity, onSubmit, onClose, views, stackedView, respond } = useBlockKit();
@@ -42,14 +58,20 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
   const { view: liveView, update } = useLiveView(viewProp, !stacked);
   const view = inert(liveView);
   const [appErrors, setAppErrors] = useState<Record<string, string>>({});
-  // Slack's own pre-submit checks. An error hides once its field changes.
-  const [checked, setChecked] = useState<{ errors: Record<string, string>; state: StateValues }>();
-  const clientErrors = Object.fromEntries(
-    Object.entries(checked?.errors ?? {}).filter(([id]) => state[id] === checked?.state[id]),
-  );
+  // An error hides once its field changes.
+  const current = (shown: ShownErrors | undefined) =>
+    Object.fromEntries(
+      Object.entries(shown?.errors ?? {}).filter(([id]) => state[id] === shown?.state[id]),
+    );
+  // Slack's own pre-submit checks.
+  const [checked, setChecked] = useState<ShownErrors>();
+  // What the app answered with, and the values it was shown next to.
+  const answered = (stacked && stackedView?.errors) || appErrors;
+  const [fromApp, setFromApp] = useState<ShownErrors>({ errors: answered, state });
+  if (fromApp.errors !== answered) setFromApp({ errors: answered, state });
   // Compared by content: the modal re-renders on every input change, and a new errors object would
   // re-render every block in it.
-  const errorsJson = JSON.stringify(stacked ? clientErrors : { ...appErrors, ...clientErrors });
+  const errorsJson = JSON.stringify({ ...current(fromApp), ...current(checked) });
   const errors = useMemo<Record<string, string>>(() => JSON.parse(errorsJson), [errorsJson]);
   const body = useMemo(() => <Blocks blocks={view.blocks} />, [view.blocks]);
 
@@ -75,8 +97,10 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
     let result: SubmitResult;
     try {
       result = await onSubmit?.(buildViewSubmissionPayload({ view, state, identity }), { views });
-    } catch {
-      // The app couldn't be reached or failed: like Slack, leave the modal open to retry.
+    } catch (error) {
+      // The app couldn't be reached or failed: like Slack, leave the modal open to retry. Logged, as
+      // nothing on the page says so.
+      console.error("block-kit: onSubmit failed, so the modal stays open.", error);
       return;
     }
     if (stacked && view.id) {
@@ -84,7 +108,8 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
       return;
     }
     if (!result) return;
-    if (result.response_action === "errors") setAppErrors(result.errors);
+    // A copy, so the same object returned again counts as a new answer.
+    if (result.response_action === "errors") setAppErrors({ ...result.errors });
     else if (result.response_action === "update") update(result.view);
     else if (result.response_action === "push") views.push(result.view);
     else if (result.response_action === "clear") views.clear();
@@ -102,9 +127,9 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
         </button>
       </div>
       <div className="sbk-modal__body">
-        <SurfaceScope container={{ type: "view", view }} errors={errors}>
+        <SurfaceBinding container={{ type: "view", view }} errors={errors}>
           {body}
-        </SurfaceScope>
+        </SurfaceBinding>
       </div>
       {(view.close || view.submit) && (
         <div className="sbk-modal__footer">

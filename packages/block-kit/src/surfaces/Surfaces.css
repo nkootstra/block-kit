@@ -260,6 +260,11 @@
   border-radius: 8px;
 }
 
+.sbk-home .sbk-overflow__button svg {
+  width: 15px;
+  height: 15px;
+}
+
 .sbk-home__content {
   padding: 25px;
 }

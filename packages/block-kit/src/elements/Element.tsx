@@ -14,5 +14,13 @@ export function Element({ element: elementProp, blockId }: { element: Json; bloc
       ? elementComponents[element.type]
       : undefined;
   if (!Component) return <Unsupported type={element.type} />;
-  return <Component element={element} blockId={blockId} />;
+  // An element keeps what the user entered in itself, so one with other IDs has to start fresh: Slack
+  // keeps input across an update only where `block_id` and `action_id` stay the same.
+  return (
+    <Component
+      key={JSON.stringify([blockId, element.action_id])}
+      element={element}
+      blockId={blockId}
+    />
+  );
 }

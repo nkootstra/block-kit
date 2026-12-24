@@ -109,7 +109,7 @@ export function walk(blocks: unknown): Hit[] {
       list.blocks.forEach((child, i) =>
         visit(
           child,
-          [...steps, { id: str(child.block_id) ?? `block-${i}` }],
+          [...steps, { id: str(child.block_id) ?? `${steps.at(-1)!.id}-${i}` }],
           hidden || !list.shown,
         ),
       );

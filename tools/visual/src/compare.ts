@@ -33,9 +33,10 @@
  * landing page's comparison. Baselines are recorded at 1, so don't combine it with --check or
  * --update-baseline.
  *
- * --hinting leaves Chromium's font hinting on (launch.ts), as Linux users see text, and reads and
- * writes the `<platform>-hinted` baselines instead. Text a reference draws on one line without
- * hinting stays on one line, and a rotated title turns around its own middle (hintedLines.ts). CI
+ * --hinting leaves Chromium's full font hinting on (launch.ts), and reads and writes the
+ * `<platform>-hinted` baselines instead. Text a reference draws on one line without hinting stays on
+ * one line, a rotated title turns around its own middle (hintedLines.ts), and a box that is only as
+ * wide as its text follows it (hintedSizes.ts). CI
  * runs it on a sample and only reports changes.
  *
  * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
@@ -96,6 +97,7 @@ import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
 import { fitTitles, keepLines } from "./hintedLines";
+import { contentSizes, releaseSizes } from "./hintedSizes";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -395,7 +397,8 @@ interface Worker {
   sharedPage: Page;
   /**
    * With hinting on, each reference is also laid out without it, to see which of its text Slack drew
-   * on one line and which rotated titles fill their box (hintedLines.ts).
+   * on one line, which rotated titles fill their box (hintedLines.ts) and which boxes are only as
+   * wide as their text (hintedSizes.ts).
    */
   plainPage?: Page;
 }
@@ -582,6 +585,7 @@ async function compareOne(
   await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
   await markChartScrollers(page);
   await settle(page, "Slack's");
+  let sizes: Awaited<ReturnType<typeof contentSizes>> = [];
   if (plainPage) {
     await plainPage.setViewportSize(page.viewportSize()!);
     await loadReference(plainPage, html);
@@ -590,6 +594,8 @@ async function compareOne(
     await settle(plainPage, "Slack's");
     await keepLines(page, plainPage);
     await fitTitles(page, plainPage);
+    sizes = await plainPage.evaluate(contentSizes);
+    await releaseSizes(page, sizes);
   }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
@@ -614,6 +620,7 @@ async function compareOne(
     if (plainPage) {
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
+      await releaseSizes(refPage, sizes);
     }
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);

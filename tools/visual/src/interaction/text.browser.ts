@@ -143,6 +143,45 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  describe("inline code", () => {
+    // Every inline code in Slack's references preserves its spaces.
+    it("draws each space of a run of them in mrkdwn and in Markdown", async () => {
+      const page = await harness.open({
+        blocks: [
+          { type: "section", text: { type: "mrkdwn", text: "`a b` and `a   b`" } },
+          { type: "markdown", text: "`a b` and `a   b`" },
+        ],
+      });
+      const widths = await page
+        .locator("code")
+        .evaluateAll((codes) => codes.map((code) => code.getBoundingClientRect().width));
+      // Two spaces more, of 7.2px each in the 12px monospace font.
+      expect(widths.length).toBe(4);
+      expect(widths[1]! - widths[0]!).toBeGreaterThan(13);
+      expect(widths[3]! - widths[2]!).toBeGreaterThan(13);
+    });
+
+    // No Slack reference has one; a line break in a Markdown code span is a space (CommonMark 6.1).
+    it("turns a line break into a space and stays on one line", async () => {
+      const text = "x `aa\nbb` y";
+      const page = await harness.open({
+        blocks: [
+          { type: "section", text: { type: "mrkdwn", text } },
+          { type: "markdown", text },
+        ],
+      });
+      const drawn = await page
+        .locator("code")
+        .evaluateAll((codes) =>
+          codes.map((code) => [(code as HTMLElement).innerText, code.getClientRects().length]),
+        );
+      expect(drawn).toEqual([
+        ["aa bb", 1],
+        ["aa bb", 1],
+      ]);
+    });
+  });
+
   describe("links", () => {
     it("shows the shared focus ring, with 4px corners, and no underline for keyboard focus", async () => {
       const page = await harness.open({
@@ -542,6 +581,41 @@ inEachEngine((_engine, harness) => {
   // Slack's c-missing_text--non-existent, as extra/fidelity/rich-text-rich-text-list/many-items
   // (and its @dark) computes it once the Builder's lookup settles: an empty 120 x 8 outline sitting
   // on the baseline, in the quote bar's grey (#ddd, #35373b in dark).
+  // extra/fidelity/rich-text-rich-text-list/many-items and its @dark reference.
+  describe("color swatches", () => {
+    for (const [theme, border] of [
+      ["light", "rgb(97, 96, 97)"],
+      ["dark", "rgb(171, 171, 173)"],
+    ] as const) {
+      it(`stands on the text's baseline in Slack's gray border (${theme})`, async () => {
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                { type: "rich_text_section", elements: [{ type: "color", value: "#1264a3" }] },
+              ],
+            },
+          ],
+          theme,
+        });
+        const swatch = await page.locator(".sbk-rich-text__color-swatch").evaluate((el) => {
+          // An empty inline block stands with its bottom edge on the baseline.
+          const mark = document.createElement("span");
+          mark.style.display = "inline-block";
+          el.after(mark);
+          const below = el.getBoundingClientRect().bottom - mark.getBoundingClientRect().bottom;
+          mark.remove();
+          return {
+            below: Math.round(below * 100) / 100,
+            border: getComputedStyle(el).borderTopColor,
+          };
+        });
+        expect(swatch).toEqual({ below: 1, border });
+      });
+    }
+  });
+
   describe("unknown mentions in both themes", () => {
     const WANT = {
       light: { border: "rgb(221, 221, 221)" },

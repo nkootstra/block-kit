@@ -12,6 +12,49 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Radio buttons no longer have a name made from their IDs
+
+The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
+message on one page shared one group: picking in one cleared the other. Each group now has a
+generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
+label instead.
+
+### A pressed button keeps the focus again
+
+A click, Enter or Space on a `button` element now leaves the focus on the button, as Slack does.
+From 0.10 on, the press took it away. If your own tests press a button and then expect
+`document.body` to have the focus, expect the button instead.
+
+### A data table's page arrows are no longer `disabled`
+
+At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has
+`aria-disabled="true"` instead of `disabled`, as in Slack, so it can keep the focus. If your CSS or
+tests look for `:disabled` there, look for `[aria-disabled="true"]`.
+
+The pager is now one Tab stop, and the arrow keys move between its buttons. The table is a `group`
+named "Compact view of" and its caption, its rows and columns are numbered, and it reads
+`row_header_column_index`.
+
+### Markdown blocks share Slack's 12,000 characters
+
+Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does
+the package's now. A block that takes the total past it, and every `markdown` block after that one,
+shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
+Markdown, shorten it or send it as more than one message.
+
+### Keys in a multi-select's dialog
+
+In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
+with the arrow keys, and never removes a pick. With nothing typed it picks nothing. Picking with
+Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
+then does nothing: type for the next option first.
+
+### A carousel shows one card at a time
+
+A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
+a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
+clicks a button on one of them has to press "Next slide" first.
+
 ### A users, conversations or channels select no longer sends what you search for
 
 With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
@@ -23,6 +66,12 @@ and without a directory Enter still takes whatever is typed.
 The [testing helpers](/guides/testing) follow: `select()` throws for a value the directory doesn't
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
+
+### A value typed into an external select is sent
+
+Without `onOptions`, an `external_select` or `multi_external_select` takes what is typed on Enter, but
+its action and `state.values` had no `selected_option`. They now carry an option with the typed text
+as its `text` and `value`.
 
 ### Open option lists have a name
 
@@ -37,6 +86,40 @@ role too, with `getByRole("combobox", { name: "Pick one" })`.
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
 now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
 message time only, pass that zone to `<Message>`.
+
+### A date with a fallback always parses as a date
+
+A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If you call `parse` from
+`@nkootstra/block-kit/mrkdwn` yourself, a timestamp that isn't a number now gives a `date` node with
+`NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
+`formatSlackDate` returns an empty string.
+
+### An input with another action_id starts fresh
+
+When you update a view or message, an element now keeps what the user entered only while its
+`block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
+keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
+If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
+
+### An action's state holds only its own message or view
+
+With several messages under one provider, or a `<Modal>` beside a message, the `state` your handlers
+get used to hold the values of all of them, and one could overwrite another's. It now holds those of
+the message or view the action came from, as in Slack. `onStateChange`, and `useBlockKit().state`
+outside a message or view, still cover everything under the provider. A component inside one gets
+that surface's state.
+
+A block without a `block_id` inside another block or an attachment also gets another generated ID:
+the second child of the first block is `block-0-1`, no longer `block-1`, which was the second block's
+ID too. IDs of top-level blocks stay as they are. If your code looks up a value by a generated ID,
+give the block a `block_id` of your own.
+
+### Values of blocks an update removed are no longer sent
+
+After `views.update`, `message.update` or a `response_action: "update"`, `state.values` holds only
+the elements the new view or message has, as in Slack. Values of blocks that were gone used to stay
+in every later payload. To carry an earlier step's answers through a modal, save them when that step
+is submitted, or put them in `private_metadata`. `onStateChange` is called when values are dropped.
 
 ## 0.10
 
@@ -59,10 +142,9 @@ container clips its overflow, leave that much room on the right.
 
 ### A pressed button no longer keeps the focus
 
-After a click, or Enter or Space, a `button` element now leaves nothing focused, as Slack does; Tab
-still moves on to the next control. A button with a `confirm` dialog still gets the focus back when
-the dialog closes. If your own tests press a button and then expect it to have the focus, expect
-`document.body` instead, or focus the button again first.
+After a click, or Enter or Space, a `button` element left nothing focused from this release until
+0.13. Slack keeps the focus on the button, and since
+[0.13](#a-pressed-button-keeps-the-focus-again) the package does too.
 
 ## 0.6
 
@@ -83,8 +165,8 @@ expect the leading `'`.
 Links, link buttons and overflow options now follow only `http`, `https`, `mailto`, `slack` and
 relative URLs ([#214](https://github.com/nkootstra/block-kit/pull/214)). Any other scheme
 (`javascript:`, `data:`, `vbscript:` and the rest) is dropped without an error: a link keeps its
-text and has no `href`, and a button still sends its action but opens nothing. Image URLs aren't
-checked. See [URL safety](/reference/block-kit-provider#url-safety).
+text and has no `href`, and a button still sends its action but opens nothing. Image URLs weren't
+checked in 0.6; they are now. See [URL safety](/reference/block-kit-provider#url-safety).
 
 You don't need to change anything. On React 18, which the package supports, earlier releases let a
 crafted `javascript:` link in a message run script in the page, so upgrade if you render messages

@@ -18,10 +18,13 @@ const DIRECTIONS = [
  * appears on hover or focus.
  */
 export function DataTableColumnHeader({
+  columnIndex,
   label,
   sorted,
   onSort,
 }: {
+  /** The column's place in the table, from 0. */
+  columnIndex: number;
   label: ReactNode;
   /** This column's direction, or null when the table is unsorted or sorted by another column. */
   sorted: SortDirection | null;
@@ -52,6 +55,7 @@ export function DataTableColumnHeader({
   return (
     <div
       role="columnheader"
+      aria-colindex={columnIndex + 1}
       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
       className="sbk-data-table__col-header"
       onKeyDown={nav.onKeyDown}
@@ -79,16 +83,7 @@ export function DataTableColumnHeader({
           // with no item highlighted after a click; the arrow keys then move through it.
           onPlaced={() => listRef.current?.focus()}
         >
-          <div
-            className="sbk-data-table__sort-menu"
-            role="menu"
-            ref={listRef}
-            tabIndex={-1}
-            // Tab stays in the open menu, as in Slack's (extra/fidelity/data-table/many-items@tab-column-1).
-            onKeyDown={(e) => {
-              if (e.key === "Tab") e.preventDefault();
-            }}
-          >
+          <div className="sbk-data-table__sort-menu" role="menu" ref={listRef} tabIndex={-1}>
             <div className="sbk-data-table__sort-heading" role="presentation">
               Sort
             </div>

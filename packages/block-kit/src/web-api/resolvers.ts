@@ -1,5 +1,9 @@
 import type { Resolvers, UserProfile } from "../index";
 import type { WebApiClient, WebApiUser } from "./client";
+import { isNotFound } from "./slackError";
+
+/** How long a lookup that failed waits before a render may ask again, so a page can't hammer Slack. */
+const RETRY_AFTER_MS = 30_000;
 
 export interface WebApiResolversOptions {
   /**
@@ -40,8 +44,10 @@ export function createWebApiResolvers(
 ): WebApiResolvers {
   const batchWindowMs = opts.batchWindowMs ?? 20;
 
-  // `undefined` = not yet looked up, `null` = looked up and unknown/failed, `string` = resolved.
+  // `undefined` = not yet looked up or failed, `null` = looked up and unknown, `string` = resolved.
   const cache = new Map<string, string | null>();
+  // When a failed lookup (a rate limit, a lost connection) may be asked for again.
+  const retryAt = new Map<string, number>();
   // Filled by the same `users.info` call as the user's name.
   const profiles = new Map<string, UserProfile>();
   const inflight = new Set<string>();
@@ -53,6 +59,7 @@ export function createWebApiResolvers(
   const listeners = new Set<() => void>();
 
   let usergroupsLoaded = false;
+  let usergroupsRetryAt = 0;
   let usergroupsLoading: Promise<void> | undefined;
 
   function notify() {
@@ -66,7 +73,7 @@ export function createWebApiResolvers(
   function lookup(kind: "user" | "channel", id: string): string | undefined {
     const key = cacheKey(kind, id);
     if (cache.has(key)) return cache.get(key) ?? undefined;
-    schedule(kind, id);
+    if (Date.now() >= (retryAt.get(key) ?? 0)) schedule(kind, id);
     return undefined;
   }
 
@@ -101,10 +108,10 @@ export function createWebApiResolvers(
     try {
       const name = kind === "user" ? await fetchUser(id) : await fetchChannelName(id);
       cache.set(key, name ?? null);
-    } catch {
-      // Unknown id, revoked token, rate limit, or an emulator that doesn't implement the method:
-      // treat it the same as "unknown" rather than throwing out of a render-time resolver.
-      cache.set(key, null);
+    } catch (error) {
+      // Never thrown out of a render-time resolver. Only an id Slack doesn't know stays unknown.
+      if (isNotFound(error)) cache.set(key, null);
+      else retryAt.set(key, Date.now() + RETRY_AFTER_MS);
     } finally {
       inflight.delete(key);
       notify();
@@ -125,7 +132,7 @@ export function createWebApiResolvers(
   }
 
   function loadUsergroups(): void {
-    if (usergroupsLoaded || usergroupsLoading) return;
+    if (usergroupsLoaded || usergroupsLoading || Date.now() < usergroupsRetryAt) return;
     usergroupsLoading = (async () => {
       try {
         const res = await client.usergroups.list();
@@ -133,11 +140,12 @@ export function createWebApiResolvers(
           if (!group.id) continue;
           cache.set(cacheKey("usergroup", group.id), group.handle || group.name || null);
         }
+        usergroupsLoaded = true;
       } catch {
         // Several emulators (and workspaces without Enterprise Grid) don't implement
         // usergroups.list; leave usergroup ids unresolved rather than failing the whole surface.
+        usergroupsRetryAt = Date.now() + RETRY_AFTER_MS;
       } finally {
-        usergroupsLoaded = true;
         usergroupsLoading = undefined;
         notify();
       }

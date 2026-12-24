@@ -744,15 +744,15 @@
   padding-bottom: 4px;
 }
 
-/* `--active` (pointer or keyboard highlight) inverts to white on blue; the chosen option keeps its
-   row but turns blue. */
+/* `--active` (pointer or keyboard highlight) inverts to white on blue, teal in dark; the chosen
+   option keeps its row but turns blue. */
 .sbk-select__option--selected {
   color: var(--sbk-menu-selected-text);
 }
 
 .sbk-select__option[data-active] {
   color: var(--sbk-menu-highlight-text);
-  background: var(--sbk-menu-highlight-bg);
+  background: var(--sbk-highlight);
 }
 
 /* Slack's `--pseudo-active`: the row a list opens on, and the first match while you type, is a
