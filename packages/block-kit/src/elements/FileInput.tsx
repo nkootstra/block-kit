@@ -4,6 +4,7 @@ import { useBlockKitConfig } from "../context";
 import { FileUploadIcon } from "../icons";
 import { Tooltip } from "../Tooltip";
 import type { ElementProps } from "../types";
+import { useInputLabelId } from "./inputBlockContext";
 
 /** Slack's own copy, the same for every `file_input`: the tooltip on its Upload File button
  * (contexts/file_input/modal-input@hover-file-1 and @focus-file-1). */
@@ -23,6 +24,7 @@ export function FileInput({ element, blockId }: ElementProps<FileInputElement>) 
   const { setValue, dispatch } = useBlockKitConfig();
   const [files, setFiles] = useState<PickedFile[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const labelId = useInputLabelId();
   const actionId = element.action_id ?? "";
   const maxFiles = element.max_files ?? 10;
 
@@ -42,7 +44,7 @@ export function FileInput({ element, blockId }: ElementProps<FileInputElement>) 
   }
 
   return (
-    <div className="sbk-file-input">
+    <div className="sbk-file-input" role="group" aria-labelledby={labelId}>
       {/* A button, as Slack's is, so it takes keyboard focus; it opens the hidden file input.
           Hovering or keyboard-focusing it shows Slack's note on who can see the files. */}
       <Tooltip label={SHARING_NOTE}>

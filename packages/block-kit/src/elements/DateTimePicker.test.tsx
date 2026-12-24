@@ -346,6 +346,15 @@ describe("<DateTimePicker>", () => {
   // (contexts/datetimepicker/actions), the input block's label then "Time" in an input block
   // (contexts/datetimepicker/modal-input). The date half is "Date" in both.
   describe("names the time field as Slack does", () => {
+    // contexts/datetimepicker/actions
+    it('groups its fields as "Date and time", with the date in "Date and time Date"', () => {
+      renderPicker();
+      const both = screen.getByRole("group", { name: "Date and time" });
+      expect(both.contains(timeInput())).toBe(true);
+      const date = screen.getByRole("group", { name: "Date and time Date" });
+      expect(date.contains(screen.getByRole("textbox", { name: "Date" }))).toBe(true);
+    });
+
     it('reads "Date and time Time" outside an input block', () => {
       renderPicker();
       expect(screen.getByRole("combobox", { name: "Date and time Time" })).toBe(timeInput());

@@ -200,6 +200,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   // timepicker's is, with the field's own "Time" after it.
   const labelId = useInputLabelId();
   const timeId = useId();
+  const dateId = useId();
   const timeName = labelId ? "Time" : "Date and time Time";
   const timeLabelledBy = labelId ? `${labelId} ${timeId}` : undefined;
   const named = combo.inputProps(timeDisplay, "Time", timeName);
@@ -211,10 +212,21 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   const overlay = timeDisplay !== undefined && !combo.open;
 
   return (
-    <div className="sbk-datetimepicker">
+    <div
+      className="sbk-datetimepicker"
+      role="group"
+      {...(labelId ? { "aria-labelledby": labelId } : { "aria-label": "Date and time" })}
+    >
       <div className="sbk-datetimepicker__row">
         <div className="sbk-datetimepicker__column">
-          <div className="sbk-datepicker sbk-datepicker--medium" ref={dateFieldRef}>
+          <div
+            className="sbk-datepicker sbk-datepicker--medium"
+            ref={dateFieldRef}
+            role="group"
+            id={dateId}
+            aria-label={labelId ? "Date" : "Date and time Date"}
+            aria-labelledby={labelId && `${labelId} ${dateId}`}
+          >
             <DateField field={dateField} placeholder="Select a date" invalid={invalid} />
           </div>
         </div>

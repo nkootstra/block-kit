@@ -32,6 +32,15 @@ block. You don't need to change your app. A test that finds a field by that name
 `getByLabelText("Pick one")`, now finds the field and its list while the list is open; ask for the
 role too, with `getByRole("combobox", { name: "Pick one" })`.
 
+### Checkboxes, radio buttons, file inputs and date pickers are named groups
+
+In an input block, the element around these controls is now a group named by the block's label, as in
+Slack, so a screen reader reads the label with them. Outside one, a date picker's group is "Date" and
+a datetime picker's "Date and time".
+
+If your own tests look a date up with `getByLabelText`, they can now find the group as well as the
+field. Look up the field by role instead: `getByRole("textbox", { name: "Date" })`.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It

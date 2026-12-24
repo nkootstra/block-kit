@@ -67,6 +67,17 @@ describe("<DatePicker>", () => {
     expect(rule).toContain('font: 13px / 1 "sbk-calendar";');
   });
 
+  // contexts/datepicker/actions and accessory
+  it("is a group named Date outside an input block", () => {
+    render(
+      <BlockKitProvider>
+        <DatePicker element={{ type: "datepicker", action_id: "a1" }} blockId="b1" />
+      </BlockKitProvider>,
+    );
+    const group = screen.getByRole("group", { name: "Date" });
+    expect(group.contains(screen.getByRole("textbox", { name: "Date" }))).toBe(true);
+  });
+
   it("shows the placeholder when no date is selected", () => {
     render(
       <BlockKitProvider>
