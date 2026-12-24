@@ -147,7 +147,8 @@ value but no placeholder.
 
 A disabled field keeps its value, and a modal still sends it with the others on submit. When an update
 disables an element, or enables it again, what the user entered stays, as long as its `block_id` and
-`action_id` do. A list, calendar or confirm dialog it had open closes.
+`action_id` do. Only a date or time that is still being typed may be lost. A list, calendar or dialog
+the element had open closes.
 
 Disabling an element only changes what people can do on screen. Your server still has to check who
 may do what: see [Untrusted input](/guides/untrusted-input).

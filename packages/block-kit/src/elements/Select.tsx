@@ -464,7 +464,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       value: item.id,
     };
   const [dialogOpen, setDialogOpen] = useState(false);
-  useCloseWhenDisabled(() => setDialogOpen(false));
+  /** Closes the selection dialog and hands the focus back to its button. */
+  const closeDialog = () => {
+    setDialogOpen(false);
+    triggerRef.current?.focus();
+  };
+  useCloseWhenDisabled(() => {
+    if (dialogOpen) closeDialog();
+  });
   /** The picks the selection dialog opened with, which its Cancel goes back to. */
   const openedWith = useRef<Item[]>([]);
 
@@ -735,10 +742,6 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   ));
 
   if (dialogMode) {
-    const closeDialog = () => {
-      setDialogOpen(false);
-      triggerRef.current?.focus();
-    };
     // A directory item keeps no label, so it's resolved wherever it's shown.
     const toItem = (o: PlainTextOption): Item =>
       directory ? { id: o.value ?? o.text.text, label: "" } : optionToItem(o);

@@ -267,6 +267,34 @@ describe("an update that disables an element, or enables it again", () => {
     expect(await submitted()).toMatchObject({ value: "typed" });
   });
 
+  it.each([
+    ["overflow menu", { type: "overflow", options }],
+    ["selection dialog", { type: "multi_static_select", options }],
+  ])("gives the focus in an open %s back to its button", async (_, element) => {
+    const draw = (disabled: boolean) => (
+      <BlockKitProvider>
+        <Message
+          blocks={
+            [
+              {
+                type: "section",
+                text: text("Release"),
+                accessory: { action_id: "a1", ...element, disabled },
+              },
+            ] as never
+          }
+        />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(draw(false));
+    const button = screen.getByRole("button");
+    await clickAsync(button);
+    const layer = document.querySelector(".sbk-popover, .sbk-select-dialog");
+    expect(layer?.contains(document.activeElement)).toBe(true);
+    rerender(draw(true));
+    expect(document.activeElement).toBe(button);
+  });
+
   it("keeps a ticked checkbox ticked", async () => {
     const { update, submitted } = renderInModal({ type: "checkboxes", options });
     await clickAsync(screen.getByRole("checkbox", { name: "Released" }));

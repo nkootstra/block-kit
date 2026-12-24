@@ -88,7 +88,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "The same: the wait after that Tab, with the focus still on another control than Slack's.",
+      "The same: the wait after that Tab, with the focus still on another control than Slack's. Stays as long as the Builder has that button.",
     in: /disabled-inputs@press/,
     line: /after step (7|9) \(wait 300\): (focus\.\w+|tooltip): /,
   },
