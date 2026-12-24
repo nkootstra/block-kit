@@ -2,6 +2,8 @@
 .sbk-header {
   margin: 15px 0 4px;
   font-weight: 400;
+  /* A word that is wider than the block breaks (extra/section/unbroken-text). */
+  overflow-wrap: anywhere;
 }
 
 .sbk-header--level-1 {

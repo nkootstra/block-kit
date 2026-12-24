@@ -29,6 +29,13 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### Enter keeps an untouched time list open
+
+In the time list of a `timepicker` or `datetimepicker`, Enter now does nothing when you haven't typed
+a time and no row is highlighted, as in Slack. Until now it sent the time the field already had and
+closed the list. Scrolling the list with the mouse wheel leaves no row highlighted. If your tests
+rely on that action, pick a row or type a time first.
+
 ### Radio buttons no longer have a name made from their IDs
 
 The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
@@ -58,6 +65,20 @@ Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload 
 the package's now. A block that takes the total past it, and every `markdown` block after that one,
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
+
+### Tab picks in a multi-select
+
+In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed,
+or the row you reached with the arrow keys or the mouse. It closes the list and stays in the field;
+the next Tab moves on. Until now it closed the list without a pick and moved on at once. If your
+tests press Tab there, expect the pick, and its action if the block has `dispatch_action`. Text that
+Escape left in the field is cleared when the focus leaves it.
+
+### Enter waits for an external select's new options
+
+In an external select with an `onOptions` handler, Enter picks nothing while the list still shows
+the options for what was typed before. Until now it picked the first of those. If your tests type and
+press Enter at once, wait until the new options show.
 
 ### Keys in a multi-select's dialog
 
@@ -220,6 +241,29 @@ On a page with `dir="rtl"`, the bullets and numbers of a list, the bar of a quot
 select and the status icon of a task card or plan now sit on the right, where the text starts. Bullets
 used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
 changes on a left-to-right page.
+
+### Spacing and arrows follow a right-to-left page
+
+On a page with `dir="rtl"`, the space between parts, the icons in fields, the check of a chosen
+option, the close buttons of dialogs and the arrows of a calendar, a carousel, a data table's pages
+and anything collapsed are now the mirror image of a left-to-right page. Charts still run from left
+to right. Nothing changes on a left-to-right page.
+
+If your own styles set a `margin-left`, `padding-right` or the like on our elements, they still work
+on a left-to-right page. On a right-to-left page ours now takes the other side, so use
+`margin-inline-start` or `padding-inline-end` there. The arrows turn by the nearest `dir`, so set that
+on the page or an element around ours; the CSS property `direction` alone doesn't turn them.
+
+In a calendar and between the page buttons of a data table, the Left and Right keys now move the way
+they point there. If a test of yours presses them on such a page, swap them.
+
+### Numbers and times read in order on a right-to-left page
+
+On a page with `dir="rtl"`, a `number_input` now shows "-2.5" instead of "2.5-", and the time pickers
+"10:30 AM" instead of "AM 10:30". Both stay at the right of their field. In the pickers' lists, each
+time is now in a `<span dir="ltr">`, on any page, which can change a snapshot of the markup. In a
+test, `getByText("10:00 AM")` can return that `<span>` instead of the option around it. Prefer
+`getByRole("option", { name: "10:00 AM" })`.
 
 ### Rich text in fields and tasks takes its own direction
 

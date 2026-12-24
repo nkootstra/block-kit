@@ -806,6 +806,119 @@ inEachEngine((_engine, harness) => {
       }
       expect(scrollTops).toEqual([0, 0, 0, 0, 0, 0, 0, 12, 40, 68, 96, 124]);
     });
+
+    // The rows scroll under the pointer, which browsers report as the pointer entering them.
+    it("keeps the arrow keys' highlight with the mouse at rest on the list", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                placeholder: plain("Pick one"),
+                options: Array.from({ length: 20 }, (_, i) => option(`Option ${i + 1}`)),
+              },
+            ],
+          },
+        ],
+      });
+      const highlighted = () => page.locator(".sbk-select__option[data-active]").innerText();
+      await page.click(".sbk-select__control");
+      await page.locator(".sbk-select__option").nth(3).hover();
+      expect(await highlighted()).toBe("Option 4");
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press("ArrowDown");
+        // Long enough for the browser to report the row now under the pointer.
+        await settle(page);
+      }
+      expect(await highlighted()).toBe("Option 14");
+
+      const box = (await page.locator(".sbk-select__menu").boundingBox())!;
+      await page.mouse.move(box.x + 40, box.y + 30);
+      expect(await highlighted()).not.toBe("Option 14");
+    });
+
+    // As Slack's lists do: extra/fidelity/static-select/many-items@wheel, the multi-select's
+    // recording of that name and contexts/timepicker/actions@wheel.
+    it.each([
+      ["static_select", "highlights the row a wheel scrolls under the mouse"],
+      ["multi_static_select", "highlights the row a wheel scrolls under the mouse"],
+      ["timepicker", "highlights no row once a wheel scrolls the list"],
+    ])("%s: %s", async (type) => {
+      const list = type !== "timepicker";
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Field"),
+            element: {
+              type,
+              action_id: "s",
+              ...(list && {
+                options: Array.from({ length: 40 }, (_, i) => option(`Row ${i + 1}`)),
+              }),
+            },
+          },
+        ],
+      });
+      const rows = page.locator('[role="option"]');
+      const active = () =>
+        rows.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
+      await page.locator('[role="combobox"]').click();
+      await rows.nth(2).hover();
+      expect(await active()).toBe(2);
+      const hovered = () => rows.evaluateAll((els) => els.findIndex((el) => el.matches(":hover")));
+      await page.mouse.wheel(0, 280);
+      // WebKit scrolls smoothly, and its last word on the row under the mouse can come from before the
+      // end of the scroll. So wait until it stands still, and compare with the row it names.
+      let under = -1;
+      for (let still = 0, tries = 0; still < 10 && tries < 80; tries++) {
+        await page.waitForTimeout(50);
+        const now = await hovered();
+        still = now === under && now !== 2 ? still + 1 : 0;
+        under = now;
+      }
+      expect(under).toBeGreaterThan(2);
+      expect(await active()).toBe(list ? under : -1);
+      if (!list) return;
+
+      // The arrow keys take over again, though the mouse still rests on the list.
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("ArrowDown");
+        await settle(page);
+      }
+      expect(await active()).toBe(under + 12);
+    });
+
+    it("leaves the highlight alone when the list opens under a mouse at rest", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                placeholder: plain("Pick one"),
+                options: Array.from({ length: 5 }, (_, i) => option(`Option ${i + 1}`)),
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      const third = (await page.locator(".sbk-select__option").nth(2).boundingBox())!;
+      await page.keyboard.press("Escape");
+      await page.mouse.move(third.x + 20, third.y + 10);
+      await page.keyboard.press("ArrowDown");
+      await settle(page);
+      await page.waitForTimeout(300);
+      expect(await page.locator(".sbk-select__option[data-active]").innerText()).toStartWith(
+        "Option 1",
+      );
+    });
   });
 
   // Measured in Block Kit Builder (light theme): the states Slack's option lists show as you type.
@@ -1119,6 +1232,68 @@ inEachEngine((_engine, harness) => {
       )) as [Box, Box];
       expect(Math.round(menu.width - field.width)).toBe(22);
       expect(Math.round(menu.x - field.x)).toBe(-12);
+    });
+
+    // contexts/multi_static_select/modal-input@typed-tab, @arrow-tab and @typed-escape-tab.
+    it("picks in an input block's multi-select on Tab, and clears the text Escape left", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      const state = async () => ({
+        chips: (await page.locator(".sbk-select__chip").allInnerTexts()).map((chip) => chip.trim()),
+        text: await field.inputValue(),
+        focused: await field.evaluate((el) => el === document.activeElement),
+        lists: await page.locator(".sbk-select__menu").count(),
+      });
+      await field.click();
+      await page.keyboard.type("br");
+      await page.keyboard.press("Tab");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: true, lists: 0 });
+
+      await page.keyboard.type("ch");
+      await page.keyboard.press("Escape");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "ch", focused: true, lists: 0 });
+      await page.keyboard.press("Tab");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: false, lists: 0 });
+    });
+
+    // The list narrows under the mouse, which stays where it was.
+    it("picks the first match on Tab with the mouse at rest on the list", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: ["Bravo", "Alpha", "Alto", "Algae"].map((name) => option(name)),
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      await field.click();
+      const second = (await page.locator(".sbk-select__option").nth(1).boundingBox())!;
+      await page.keyboard.press("Escape");
+      await page.mouse.move(second.x + 20, second.y + 10);
+      await page.keyboard.type("al");
+      await page.waitForTimeout(300);
+      await page.keyboard.press("Tab");
+      expect(
+        (await page.locator(".sbk-select__chip").allInnerTexts()).map((chip) => chip.trim()),
+      ).toEqual(["Alpha"]);
     });
 
     // contexts/multi_static_select/modal-input@open and catalog/input/multi-users-select@focus-field-1:
