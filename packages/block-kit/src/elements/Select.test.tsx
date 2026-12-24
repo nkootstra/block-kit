@@ -897,6 +897,64 @@ describe("<Select> external_select with onOptions", () => {
     );
   });
 
+  // The rows of the last answer stay until the app sends the next one.
+  it.each([
+    ["external_select", "Enter"],
+    ["multi_external_select", "Enter"],
+    ["multi_external_select", "Tab"],
+  ])(
+    "picks nothing in an %s with %s while its options answer an older query",
+    async (type, key) => {
+      vi.useFakeTimers();
+      try {
+        const answers: ((names: string[]) => void)[] = [];
+        const onAction = vi.fn();
+        render(
+          <BlockKitProvider
+            onAction={onAction}
+            onOptions={() =>
+              new Promise((resolve) => {
+                answers.push((names) =>
+                  resolve({ options: names.map((name) => opt(name.toLowerCase(), name)) } as never),
+                );
+              })
+            }
+          >
+            <Message
+              blocks={
+                [
+                  { type: "actions", elements: [{ ...element, type, min_query_length: 0 }] },
+                ] as never
+              }
+            />
+          </BlockKitProvider>,
+        );
+        const names = () => screen.getAllByRole("option").map((o) => o.textContent);
+        const input = screen.getByRole("combobox");
+        fireEvent.click(input);
+        await act(() => vi.runAllTimersAsync());
+        await act(async () => answers.shift()!(["Alpha", "Bravo", "Charlie"]));
+        fireEvent.change(input, { target: { value: "br" } });
+        expect(names()[0]).toContain("Alpha");
+
+        // Right away, and once the app has been asked but hasn't answered. Enter leaves the list open.
+        if (key === "Enter") await keyDownAsync(input, key);
+        await act(() => vi.runAllTimersAsync());
+        expect(answers).toHaveLength(1);
+        await keyDownAsync(input, key);
+        expect(onAction).not.toHaveBeenCalled();
+        if (key === "Tab") return;
+
+        await act(async () => answers.shift()!(["Bravo"]));
+        await keyDownAsync(input, key);
+        expect(onAction).toHaveBeenCalledTimes(1);
+        expect(JSON.stringify(onAction.mock.calls[0]![0])).toContain('"bravo"');
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
   it("asks once per query even when an inline onOptions re-renders the parent", async () => {
     const calls: string[] = [];
     function Host() {
@@ -1106,21 +1164,31 @@ describe("<Select> list states", () => {
     expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
   });
 
-  it("picks on Tab after typing or an arrow key, also with the pointer over the list", async () => {
-    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+  it("picks what typing or the arrow keys reached on Tab, wherever the pointer is", async () => {
+    renderSelect({
+      ...static3,
+      type: "multi_static_select",
+      options: [opt("1", "Alpha"), opt("2", "Alto"), opt("3", "Algae"), opt("4", "Bravo")],
+    } as unknown as SelectElement);
     const input = screen.getByRole("combobox");
+    const point = (name: RegExp) => {
+      fireEvent.mouseEnter(screen.getByRole("option", { name }));
+      fireEvent.mouseMove(screen.getByRole("option", { name }));
+    };
     fireEvent.click(input);
-    fireEvent.change(input, { target: { value: "br" } });
-    // The list narrows under a pointer that doesn't move.
-    fireEvent.mouseEnter(screen.getByRole("option", { name: /Bravo/ }));
+    fireEvent.change(input, { target: { value: "al" } });
+    point(/Alto/);
+    point(/Algae/);
     expect(await keyDownAsync(input, "Tab")).toBe(false);
-    expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
 
     fireEvent.click(input);
-    fireEvent.mouseEnter(screen.getByRole("option", { name: /Bravo/ }));
+    point(/Alto/);
     fireEvent.keyDown(input, { key: "ArrowDown" });
+    point(/Bravo/);
     expect(await keyDownAsync(input, "Tab")).toBe(false);
-    expect(screen.getByRole("button", { name: "Remove Charlie" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove Algae" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(2);
   });
 
   it("leaves a multi-select on Tab once it has its maximum", async () => {

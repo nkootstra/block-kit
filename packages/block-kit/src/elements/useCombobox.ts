@@ -110,9 +110,10 @@ export function useCombobox({
    * multi-select and its selection dialog do for the keyboard's blue highlight and for the match of
    * what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not for the
    * grey first row with nothing typed (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
-   * `pointed` says the pointer put the highlight there, not typing or a key.
+   * The pointer doesn't count, moving or at rest: Tab then takes the row that typing or the keys
+   * highlighted before it, if any. No recording shows Slack's Tab after the pointer moved.
    */
-  tabPicks?: (index: number, pointed: boolean) => boolean;
+  tabPicks?: (index: number) => boolean;
   /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
@@ -130,10 +131,10 @@ export function useCombobox({
   const [typed, setTyped] = useState(true);
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
-  // Whether the pointer moved the highlight last.
-  const pointed = useRef(false);
+  // Once the pointer took the highlight: the row that typing or the keys had highlighted, or -1.
+  const keyed = useRef<number | undefined>(undefined);
   useEffect(() => {
-    pointed.current = false;
+    keyed.current = undefined;
     if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
     else pointerOpen.current = false;
   }, [open, clickedTyped, keyOpenTyped]);
@@ -160,28 +161,24 @@ export function useCombobox({
     noneStop: true,
   });
 
+  /** Whether the highlight is the grey row a list opens on, with nothing typed. */
+  const untouched = typedHighlight && typed && query.trim() === "";
+
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (isComposing(e) || (open && isShortcut(e))) return;
     if (e.key === "Tab") {
-      const highlighted = nav.active >= 0 && nav.active < count;
-      const untouched = typedHighlight && typed && query.trim() === "";
-      if (
-        open &&
-        !e.shiftKey &&
-        highlighted &&
-        !untouched &&
-        tabPicks?.(nav.active, pointed.current)
-      ) {
+      const index = keyed.current ?? (untouched ? -1 : nav.active);
+      if (open && !e.shiftKey && index >= 0 && index < count && tabPicks?.(index)) {
         e.preventDefault();
-        onChoose(nav.active);
+        onChoose(index);
         setOpen(false);
         return;
       }
       if (open) setOpen(false);
       return;
     }
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) pointed.current = false;
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) keyed.current = undefined;
     // Typing highlights the first row, and with no rows left an effect takes that back: Enter right
     // after a paste can come before it.
     const noneHighlighted = nav.active < 0 || count === 0;
@@ -249,7 +246,7 @@ export function useCombobox({
       },
       onChange: (e: ChangeEvent<HTMLInputElement>) => {
         pointerOpen.current = false;
-        pointed.current = false;
+        keyed.current = undefined;
         onQueryChange(e.target.value);
         setOpenState(true);
         setTyped(true);
@@ -301,11 +298,11 @@ export function useCombobox({
       ...item,
       // Moving the pointer over the list hands the highlight to it.
       onMouseEnter: () => {
-        pointed.current = true;
+        keyed.current ??= untouched ? -1 : nav.active;
         item.onMouseEnter();
       },
       onMouseMove: () => {
-        pointed.current = true;
+        keyed.current ??= untouched ? -1 : nav.active;
         if (typedHighlight) setTyped(false);
         item.onMouseMove();
       },

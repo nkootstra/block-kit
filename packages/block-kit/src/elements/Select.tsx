@@ -194,6 +194,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const minQueryLength = element.min_query_length ?? DEFAULT_MIN_QUERY_LENGTH;
   const [remoteGroups, setRemoteGroups] = useState<OptionGroupView[] | undefined>();
   const [loading, setLoading] = useState(false);
+  // The query `remoteGroups` answers. Until the next answer the list shows the rows of the last one,
+  // which a key doesn't pick from.
+  const [answered, setAnswered] = useState<string | undefined>();
+  const outdated = remote && (loading || answered !== query);
 
   useEffect(() => {
     if (!open || !remote || !loadOptions) return;
@@ -212,7 +216,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         } catch {
           if (!cancelled) setRemoteGroups([]);
         } finally {
-          if (!cancelled) setLoading(false);
+          if (!cancelled) {
+            setAnswered(query);
+            setLoading(false);
+          }
         }
       },
       query ? SUGGESTION_DEBOUNCE_MS : 0,
@@ -476,7 +483,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
       const option = flatOptions[i];
-      if (!option) return;
+      if (!option || outdated) return;
       await selectItem(optionToItem(option));
       // After Enter picks an option, Slack's multi-select list closes and its field keeps the
       // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
@@ -502,14 +509,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     keepQueryOnEscape: fieldTyped,
     // Tab picks the match of what's typed, or the row the arrow keys highlighted, and stays in the
     // field (`contexts/multi_static_select/modal-input@typed-tab` and `@arrow-tab`), as in the
-    // selection dialog. A row the pointer only passed over isn't picked, and a full field lets Tab
-    // move on.
-    tabPicks: (i, pointed) =>
-      fieldTyped &&
-      !full &&
-      !(pointed && query.trim() === "") &&
-      !!flatOptions[i] &&
-      !isSelected(flatOptions[i]),
+    // selection dialog. A full field lets Tab move on, and so does a list still waiting for its
+    // options.
+    tabPicks: (i) =>
+      fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
     typedHighlight: true,
     chosenAsPlaceholder: !typeable,
   });
