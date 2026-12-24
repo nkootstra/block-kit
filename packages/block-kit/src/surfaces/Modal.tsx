@@ -17,6 +17,7 @@ import { drawLabel, EMOJI_SIZE } from "../emoji/EmojiText";
 import { imageUrl } from "../safeUrl";
 import { VALIDATION_MESSAGES, validateView } from "../validation";
 import { useModalDialog } from "./useModalDialog";
+import { ViewIconContext } from "./viewIcon";
 
 /** A plain_text object's text, when it is one with a string text. */
 function textOf(value: unknown): string | undefined {
@@ -98,10 +99,12 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   const body = useMemo(
     () => (
       <OpenLayersContext.Provider value={openLayers}>
-        <Blocks blocks={view.blocks} />
+        <ViewIconContext.Provider value={icon}>
+          <Blocks blocks={view.blocks} />
+        </ViewIconContext.Provider>
       </OpenLayersContext.Provider>
     ),
-    [view.blocks, openLayers],
+    [view.blocks, openLayers, icon],
   );
 
   // Stacked modals are an app's own views, so they report `view_closed` only when it asked to

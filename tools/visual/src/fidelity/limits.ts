@@ -228,6 +228,22 @@ export const LIMITS: Limit[] = [
         : undefined,
   },
   {
+    id: "auth-provider",
+    rule: "An auth provider's name, identity and context are at most 75 characters, its value and description 150, its URLs 3,000",
+    docs: "blocks/auth-provider-block",
+    check: (o) =>
+      o.type === "auth_provider"
+        ? (longer(o.name, 75) ??
+          longer(o.connected_identity, 75) ??
+          longer(o.connected_context, 75) ??
+          longer(o.value, 150) ??
+          longer(o.description, 150) ??
+          longer(o.icon_url, 3000) ??
+          longer(o.auth_url, 3000) ??
+          longer(o.disconnect_url, 3000))
+        : undefined,
+  },
+  {
     id: "alert-text",
     rule: "An alert's text is at most 200 characters",
     docs: "blocks/alert-block",

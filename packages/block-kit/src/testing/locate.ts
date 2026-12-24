@@ -18,6 +18,7 @@ type Slot =
   | { kind: "actions"; index: number }
   | { kind: "context_actions"; index: number }
   | { kind: "accessory" }
+  | { kind: "auth_provider" }
   | { kind: "input" }
   | { kind: "card"; index: number };
 
@@ -55,6 +56,23 @@ function objects(value: unknown): Json[] {
 
 function textOf(value: unknown): string | undefined {
   return typeof value === "object" && value !== null ? str((value as Json).text) : undefined;
+}
+
+/**
+ * The button or menu an `auth_provider` block draws, which its payload doesn't hold. As
+ * blocks/authProviderElement.ts decides; this entry can't import the renderer's modules.
+ */
+function authProviderElement(block: Json): Json {
+  const isConnected = block.is_connected === true;
+  const text = { type: "plain_text", text: isConnected ? "Disconnect" : "Connect" };
+  const accessory = isConnected ? objects([block.accessory])[0] : undefined;
+  if (!accessory) {
+    const action_id = isConnected ? "auth_provider_disconnect" : "auth_provider_connect";
+    return { type: "button", action_id, text };
+  }
+  const value = "auth_provider_disconnect";
+  const own = objects(accessory.options).filter((option) => option.value !== value);
+  return { ...accessory, type: "overflow", options: [{ text, value }, ...own.slice(0, 4)] };
 }
 
 /**
@@ -100,6 +118,8 @@ export function walk(blocks: unknown): Hit[] {
       objects(block.elements).forEach((e, index) => add(e, { kind: "context_actions", index }));
     } else if (block.type === "section") {
       add(objects([block.accessory])[0], { kind: "accessory" });
+    } else if (block.type === "auth_provider") {
+      add(authProviderElement(block), { kind: "auth_provider" });
     } else if (block.type === "input") {
       add(objects([block.element])[0], { kind: "input" });
     } else if (block.type === "card") {
@@ -272,6 +292,8 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
       return own(block, ".sbk-context-actions__item")[slot.index];
     case "accessory":
       return own(block, ".sbk-section__accessory")[0];
+    case "auth_provider":
+      return own(block, ".sbk-auth-provider > .sbk-button, .sbk-auth-provider > .sbk-overflow")[0];
     case "input":
       return own(block, ".sbk-input__element")[0];
     case "card": {
