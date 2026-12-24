@@ -9189,6 +9189,46 @@
     "reference": "5689fd4d86f857259f4889f5e46d8a14f845a3dd11c3727313039644830db380",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/text-object/dates": {
+    "payload": "2f2f876656d16240a79bd130de361d52fed229bf1db133252a4a44b2293d2fb3",
+    "reference": "da06a504a141b746d377acd6f7edf59bfa1f90d572b2a7b5c6d1ec5b5b003400",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/dates-limit": {
+    "payload": "5e2dd38340e932c0fe42e125365109c7caeb555ff276bd8d73d31102ec65b9e2",
+    "reference": "baaebaf90d3f9ec0e32ca96e4cc33be699ac2f7fb6f315f3d0fd867d2578f270",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/dates-limit@dark": {
+    "payload": "5e2dd38340e932c0fe42e125365109c7caeb555ff276bd8d73d31102ec65b9e2",
+    "reference": "19e34536327a61e212094395f52cfccbf257cfbdae096443a617fb3dc6cc242e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/dates-limit@mobile": {
+    "payload": "5e2dd38340e932c0fe42e125365109c7caeb555ff276bd8d73d31102ec65b9e2",
+    "reference": "8e438da73249f92d8850c84dba66d07b2814dfe178d1fc9b04195becaf0fc7dc",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/dates-limit@mobile+dark": {
+    "payload": "5e2dd38340e932c0fe42e125365109c7caeb555ff276bd8d73d31102ec65b9e2",
+    "reference": "613c9715e12cc461f1b63e4be01fda9ba1bcef1e34441f4ced330f9e8413c45e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/dates@dark": {
+    "payload": "2f2f876656d16240a79bd130de361d52fed229bf1db133252a4a44b2293d2fb3",
+    "reference": "42a52659b596353da38e374619c61f6b3942abaaa9855b9fa3695f478dfca2c3",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/dates@mobile": {
+    "payload": "2f2f876656d16240a79bd130de361d52fed229bf1db133252a4a44b2293d2fb3",
+    "reference": "6eeb4599e68834599001cbd579c0b93c096abb2be25ff6b8e8ec067b7efaf41d",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/dates@mobile+dark": {
+    "payload": "2f2f876656d16240a79bd130de361d52fed229bf1db133252a4a44b2293d2fb3",
+    "reference": "218af24af6a9e34f4d205e5b79db7e577638f978ef3d570dcf670f14e7566992",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/text-object/emoji-false": {
     "payload": "4d9c5566c8211e3963f9c7ff31dc40e3c57b67180c56bd303cfc1b9ec0ce7cc3",
     "reference": "308700b22daa99e5bd27b567af6e552a3144f34cf3141ac30ce175b1223e131b",
