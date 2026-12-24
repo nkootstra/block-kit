@@ -10013,5 +10013,55 @@
     "payload": "11a206e02e8d9c0f065baec163da219ffd2cf7685e22e4480ebc79c363e69b5d",
     "reference": "c234cbad2065e3f53e7d86397f282cfa60c866740b9a433830dc2311db393fcc",
     "captured": "2026-12-23"
+  },
+  "extra/modal/actions-many": {
+    "payload": "dfff5f8905d1c15b5d2ca4f532122b5fc8335278a5b2d55f48dcf93a42f3999e",
+    "reference": "5482c107dd3ed02fdcc72ceb14ee40491fad387525de0632579ae392ebff263f",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-many@dark": {
+    "payload": "dfff5f8905d1c15b5d2ca4f532122b5fc8335278a5b2d55f48dcf93a42f3999e",
+    "reference": "19a3b0c9f99f69634850dde583bd47e2892c4347cf2d3357f5c074429f43e3ec",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-pickers": {
+    "payload": "32a89a1d85cac92c838dd1513058e9cf5a86896e7d66fbe8779dff140ca04921",
+    "reference": "53a6f28f6dfa89b0e1c4d3849898dcc28b0026c361ea01cfb6cf55c612d47611",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-pickers@dark": {
+    "payload": "32a89a1d85cac92c838dd1513058e9cf5a86896e7d66fbe8779dff140ca04921",
+    "reference": "7502d74eadd01f24dd10e2f94b8a353c717e8c9dc55b274b4e34a8fb8228d09d",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-rich-text": {
+    "payload": "c01591312604a40c99daf42edd6779baf72a4850969949322622d6a73a65fca6",
+    "reference": "5127b7a2d4c0da67645663caafadc1d49c84914962a3a029d05be8a4e33805b0",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-rich-text@dark": {
+    "payload": "c01591312604a40c99daf42edd6779baf72a4850969949322622d6a73a65fca6",
+    "reference": "ee25d3b169b2561703fdeeca085d98e36e543fbbcf0af0e7cef9105cca574888",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-selects": {
+    "payload": "679626c05a568cb83151a5f4b46a2a75708552d7ff8767273fe1d174ddea2e7e",
+    "reference": "2c6e3dc016416fbbfac8d449d4d0566574e03f2fcf64cdf25d8307661c829266",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-selects@dark": {
+    "payload": "679626c05a568cb83151a5f4b46a2a75708552d7ff8767273fe1d174ddea2e7e",
+    "reference": "f9975798e9455917f681fdefdebfa543acad73c36d4e9a54d5f3b75456cb2b52",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-selects@open": {
+    "payload": "679626c05a568cb83151a5f4b46a2a75708552d7ff8767273fe1d174ddea2e7e",
+    "reference": "af6ada2f9c1fe634e45e7328a7fccb38db661ffacb3867b7b3ed54c1a66db744",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/actions-selects@open+dark": {
+    "payload": "679626c05a568cb83151a5f4b46a2a75708552d7ff8767273fe1d174ddea2e7e",
+    "reference": "69af7d22d11d76fdde348e3e30acee293f8cee7b3612e6d2c52d6690797ef72d",
+    "captured": "2026-12-24"
   }
 }

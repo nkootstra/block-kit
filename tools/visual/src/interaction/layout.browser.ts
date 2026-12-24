@@ -626,6 +626,26 @@ inEachEngine((_engine, harness) => {
         ["24 472 224 28", "256 472 224 28"],
       ]);
     });
+
+    // extra/modal/actions-pickers and actions-rich-text: a date-time picker and a rich text input
+    // take half a row too, and a shorter button beside one stands at the bottom of the row.
+    it.each([
+      ["actions-pickers", 1, ".sbk-datetimepicker"],
+      ["actions-rich-text", 0, ".sbk-rich-text-input"],
+    ])(
+      "line up a button with the bottom of the field beside it (%s)",
+      async (name, index, field) => {
+        const view = (await fixture(`extra/modal/${name}`)) as Mount["view"];
+        const page = await harness.open({ view });
+        await page.addStyleTag({ content: ".sbk-modal .sbk-blocks { width: 464px }" });
+        const row = page.locator(".sbk-actions").nth(index);
+        const tall = (await row.locator(field).boundingBox())!;
+        const button = (await row.locator(".sbk-actions__action > .sbk-button").boundingBox())!;
+        expect([tall.width, button.width, button.height].map(Math.round)).toEqual([224, 224, 28]);
+        expect(Math.round(button.x - tall.x)).toBe(232);
+        expect(Math.round(tall.y + tall.height - (button.y + button.height))).toBe(0);
+      },
+    );
   });
 
   // Every container captured since 2026-10-07 (catalog/container/media-preview, with-image,

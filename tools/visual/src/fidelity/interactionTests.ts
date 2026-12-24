@@ -440,6 +440,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "rich text input footer divider": [
     { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
   ],
+  "rich text toolbar in a narrow field": [
+    { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
+  ],
   "rich text toolbar drawings": [
     { components: ["rich_text_input"], states: ["default"], facts: ["styles"] },
   ],
