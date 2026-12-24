@@ -143,6 +143,25 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  describe("inline code", () => {
+    // Every inline code in Slack's references preserves its spaces.
+    it("draws each space of a run of them in mrkdwn and in Markdown", async () => {
+      const page = await harness.open({
+        blocks: [
+          { type: "section", text: { type: "mrkdwn", text: "`a b` and `a   b`" } },
+          { type: "markdown", text: "`a b` and `a   b`" },
+        ],
+      });
+      const widths = await page
+        .locator("code")
+        .evaluateAll((codes) => codes.map((code) => code.getBoundingClientRect().width));
+      // Two spaces more, of 7.2px each in the 12px monospace font.
+      expect(widths.length).toBe(4);
+      expect(widths[1]! - widths[0]!).toBeGreaterThan(13);
+      expect(widths[3]! - widths[2]!).toBeGreaterThan(13);
+    });
+  });
+
   describe("links", () => {
     it("shows the shared focus ring, with 4px corners, and no underline for keyboard focus", async () => {
       const page = await harness.open({
