@@ -2,7 +2,7 @@ import { formatSlackDate, type InlineNode, type MrkdwnNode, parse } from "./pars
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "./context";
 import { Emoji } from "./emoji";
-import { drawTypedEmoji } from "./emoji/EmojiText";
+import { drawTypedEmoji, isOwnUrl } from "./emoji/EmojiText";
 import { LockFilledIcon } from "./icons";
 import { HoverCard, LinkHoverCard } from "./HoverCard";
 import { Link, MentionLink } from "./Link";
@@ -63,14 +63,20 @@ function renderNode(
           {renderNodes(node.children, resolvers, timeZone, emojiSize)}
         </blockquote>
       );
-    case "link":
+    case "link": {
+      const label = node.children?.[0];
       return (
         <LinkHoverCard url={node.url}>
           <Link className="sbk-link" href={node.url} target="_blank" rel="noopener noreferrer">
-            {node.children ? renderNodes(node.children, resolvers, timeZone, emojiSize) : node.url}
+            {label?.type === "text" && isOwnUrl(label.value, node.url)
+              ? label.value
+              : node.children
+                ? renderNodes(node.children, resolvers, timeZone, emojiSize)
+                : node.url}
           </Link>
         </LinkHoverCard>
       );
+    }
     case "user": {
       const name = resolvers.user?.(node.id);
       // Unresolved, Slack draws "@U123" in a bare `c-member_slug` span that takes the surrounding

@@ -32,6 +32,15 @@ export function emojiImage(
   return { src, label };
 }
 
+/** What Slack calls the tones, from skin-tone-2 to skin-tone-6; the last two follow Unicode's names. */
+const TONE_NAMES = ["light", "medium-light", "medium", "medium-dark", "dark"];
+
+/** An emoji's name for screen readers, e.g. "white check mark emoji". */
+function spokenName(name: string, skinTone = 0): string {
+  const tone = TONE_NAMES[skinTone - 2];
+  return `${name.replaceAll("_", " ")} emoji${tone ? ` with ${tone} skin tone` : ""}`;
+}
+
 /** `:wave::skin-tone-4:`, with or without the outer colons, as a name and a tone. */
 export function splitShortcode(shortcode: string): { name: string; skinTone?: number } {
   const [name = "", tone] = shortcode.replace(/^:|:$/g, "").split("::skin-tone-");
@@ -68,6 +77,7 @@ export function InlineEmoji({ name, skinTone, size = 22, text }: EmojiProps & { 
           className="sbk-emoji__img"
           src={imageUrl(src)}
           alt={label}
+          aria-label={spokenName(name, skinTone)}
           draggable={false}
           style={{ width: size, height: size, top: size / 2, marginTop: -size / 2 }}
         />

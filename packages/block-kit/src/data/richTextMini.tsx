@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
-import { drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
+import { EMOJI_SIZE, isOwnUrl } from "../emoji/EmojiText";
 import { objectsIn } from "../payloadValues";
 import type { Json } from "../types";
 import { markText, type TextMark } from "./textMark";
@@ -74,8 +74,8 @@ function RichTextMiniLeaf({
         rel="noreferrer noopener"
       >
         {typeof element.text === "string"
-          ? markText(text, from, mark, emojiSize)
-          : drawTypedEmoji(text, emojiSize)}
+          ? markText(text, from, mark, isOwnUrl(text, element.url) ? null : emojiSize)
+          : text}
       </Link>
     );
   }

@@ -82,6 +82,8 @@ describe("splitTypedEmoji", () => {
     ["digits and signs", "#1 * 42"],
     ["text characters without an emoji selector", "© 2026 Ada™ ❤ ☎ ↔"],
     ["an emoji with the text selector", "✅\ufe0e ⚠\ufe0e"],
+    ["a toned emoji with the text selector", "👍🏽\ufe0e"],
+    ["a joined emoji with the text selector", "👩‍💻\ufe0e"],
     ["a lone skin tone", "🏽"],
     ["an unpaired regional indicator", "🇳"],
     ["a flag that isn't one", "🇽🇽"],
@@ -92,6 +94,10 @@ describe("splitTypedEmoji", () => {
   ])("leaves %s as text", (_, text) => {
     expect(splitTypedEmoji(text).join("")).toBe(text);
     expect(splitTypedEmoji(text).every((piece) => typeof piece === "string")).toBe(true);
+  });
+
+  it("leaves ©, ™ and ❤ as text next to an emoji", () => {
+    expect(read("© 2026 Ada™ ❤ ✅")).toEqual(["© 2026 Ada™ ❤ ", [":white_check_mark:"]]);
   });
 
   it("converts © and ™ typed with the emoji selector", () => {

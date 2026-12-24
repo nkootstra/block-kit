@@ -102,13 +102,16 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`.
 Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
 keep the character as it was typed. Selecting text in the page and copying it now gives the
-`:shortcode:`, as in Slack. Two things to check:
+`:shortcode:`, as in Slack. Three things to check:
 
 - The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
   Content Security Policy, allow it in `img-src`, or set
   [`emoji.imageUrl`](/guides/emoji#standard-emoji) to your own host.
-- A test that looks for the character finds an image instead, with the shortcode as its alt text:
-  `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: ":tada: Celebrate" }`. In the
+- Emoji images, those of shortcodes too, now have the name Slack gives screen readers: "tada emoji"
+  instead of ":tada:". The alt text is still the shortcode, so `getByAltText(":tada:")` works as before,
+  but `getByRole("img", { name: ":tada:" })` becomes `{ name: "tada emoji" }`.
+- A test that looks for a typed character finds an image instead:
+  `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
   [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
   the character. It now returns shortcodes too, which it used to leave out.
 

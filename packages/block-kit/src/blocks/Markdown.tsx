@@ -18,7 +18,7 @@ import type {
 } from "mdast";
 import { Fragment, type ReactNode, useContext, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
-import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
+import { drawEmoji, drawTypedEmoji, EMOJI_SIZE, isOwnUrl } from "../emoji/EmojiText";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
 import type { BlockProps } from "../types";
@@ -267,9 +267,12 @@ function renderInlineNode(node: PhrasingContent, depth: number): ReactNode {
       );
     case "link": {
       const link = node as Link;
+      const label = link.children[0];
       return (
         <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-          {renderInline(link.children, depth + 1)}
+          {label?.type === "text" && isOwnUrl(label.value, link.url)
+            ? label.value
+            : renderInline(link.children, depth + 1)}
         </TextLink>
       );
     }

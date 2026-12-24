@@ -12,7 +12,7 @@ import { formatSlackDate } from "../parser";
 import { Fragment, type HTMLAttributes, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
-import { drawTypedEmoji } from "../emoji/EmojiText";
+import { drawTypedEmoji, isOwnUrl } from "../emoji/EmojiText";
 import { skinToneOf } from "../emoji/lookup";
 import { HoverCard, LinkHoverCard } from "../HoverCard";
 import { Link, MentionLink } from "../Link";
@@ -284,15 +284,17 @@ export function renderLeaf(
       if (typeof el.text !== "string") return null;
       content = renderTextWithBreaks(el.text, isFirst, draw);
       break;
-    case "link":
+    case "link": {
+      const label = asString(el.text) || asString(el.url) || "";
       content = (
         <LinkHoverCard url={el.url}>
           <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
-            {draw(asString(el.text) || asString(el.url) || "")}
+            {isOwnUrl(label, el.url) ? label : draw(label)}
           </Link>
         </LinkHoverCard>
       );
       break;
+    }
     case "emoji": {
       const emoji = el as RichTextEmojiExt;
       if (typeof emoji.name !== "string") return null;

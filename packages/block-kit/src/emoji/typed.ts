@@ -1,4 +1,4 @@
-import { SKIN_TONE_MODIFIERS, withSkinTone } from "./skinTone";
+import { SKIN_TONE_MODIFIERS } from "./skinTone";
 import { emojiTable } from "./table";
 
 /** An emoji typed as a character, by its shortcode's name. */
@@ -10,14 +10,19 @@ export interface TypedEmoji {
   text: string;
 }
 
-/** Every emoji has one of these in it, so text without them skips the search and the table. */
-const MAYBE_EMOJI = /[\p{Emoji_Presentation}\ufe0f\u20e3\u200d]/u;
+/**
+ * Every emoji has one of these in it, so text without them skips the search and the table. The range
+ * is where Unicode adds emoji: an engine older than one doesn't count it as Emoji_Presentation yet,
+ * though it does as Extended_Pictographic.
+ */
+const MAYBE_EMOJI = /[\ufe0f\u20e3\u200d\p{Emoji_Presentation}\u{1fa70}-\u{1faff}]/u;
 
 // A flag, a keycap, or a picture with its skin tone or selector, tags (England's flag) and the
-// pictures joined to it; not one that ends in U+FE0E, which asks for the text form.
+// pictures joined to it. U+FE0E after it asks for the text form: it's matched too, so that no shorter
+// emoji is found in its place, and no emoji in the table has it.
 const PICTURE = String.raw`(?:\p{Emoji_Modifier_Base}\p{Emoji_Modifier}|\p{Extended_Pictographic}\ufe0f?)`;
 const EMOJI = new RegExp(
-  String.raw`(?:\p{Regional_Indicator}{2}|[#*0-9]\ufe0f?\u20e3|${PICTURE}(?:[\u{e0020}-\u{e007f}]+|(?:\u200d${PICTURE})*))(?!\ufe0e)`,
+  String.raw`(?:\p{Regional_Indicator}{2}|[#*0-9]\ufe0f?\u20e3|${PICTURE}(?:[\u{e0020}-\u{e007f}]+|(?:\u200d${PICTURE})*))\ufe0e?`,
   "gu",
 );
 
@@ -41,13 +46,13 @@ function typedEmoji(text: string): TypedEmoji | null {
   }
   // Only an emoji in one tone has a shortcode: two people can each have their own.
   if (!toned.has(unified)) return null;
-  if (withoutSelectors(withSkinTone(unified, modifier)) !== typed) return null;
   return { name, skinTone: SKIN_TONE_MODIFIERS.indexOf(modifier) + 2, text };
 }
 
 /**
  * Splits text at the emoji typed in it as characters, which Slack shows as its own images
- * (extra/fidelity/text-object/unicode-emoji). The pieces' texts joined are the text as it was.
+ * (extra/fidelity/text-object/unicode-emoji; flags, keycaps and joined emoji aren't in it and follow
+ * from the image set). The pieces' texts joined are the text as it was.
  */
 export function splitTypedEmoji(text: string): Array<string | TypedEmoji> {
   if (!MAYBE_EMOJI.test(text)) return text ? [text] : [];

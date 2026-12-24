@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { asString } from "../payloadValues";
 import { parsePlainTextEmoji } from "../parser";
 import { Emoji, InlineEmoji } from "./Emoji";
-import { splitTypedEmoji } from "./typed";
+import { splitTypedEmoji, type TypedEmoji } from "./typed";
 
 /** Slack's emoji sizes: 22px in 15px text, 16px in 13px text (a context block, a button). */
 export const EMOJI_SIZE = 22;
@@ -14,13 +14,25 @@ export const SMALL_EMOJI_SIZE = 16;
  * shortcodes included, as it is. Text without emoji comes back as the same string.
  */
 export function drawTypedEmoji(text: string, size = EMOJI_SIZE): ReactNode {
-  const pieces = splitTypedEmoji(text);
-  if (pieces.length === 1 && typeof pieces[0] === "string") return text;
+  return drawPieces(splitTypedEmoji(text), size);
+}
+
+/** What {@link splitTypedEmoji} made of a text, drawn; a string when no piece is an emoji. */
+export function drawPieces(pieces: Array<string | TypedEmoji>, size: number): ReactNode {
+  if (pieces.every((piece) => typeof piece === "string")) return pieces.join("");
   return pieces.map((piece, i) => (
     <Fragment key={i}>
       {typeof piece === "string" ? piece : <InlineEmoji {...piece} size={size} />}
     </Fragment>
   ));
+}
+
+/**
+ * Whether a link's label is its own URL, which stays as it's written: `https://example.com/✅` keeps
+ * its character. A bare `www.` address links to itself with `http://` in front.
+ */
+export function isOwnUrl(label: string, url: unknown): boolean {
+  return label === url || `http://${label}` === url;
 }
 
 /**

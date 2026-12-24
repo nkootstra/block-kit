@@ -22,4 +22,15 @@ describe("markText", () => {
     expect(marked("a👍🏽b", 1, 3)).toEqual(["a👍🏽b", "👍🏽"]);
     expect(marked("a👍🏽b", 3, 6)).toEqual(["a👍🏽b", "👍🏽b"]);
   });
+
+  it.each([
+    ["with the text selector", "a ✅\ufe0e b", "✅"],
+    ["of a pair in two skin tones", "a 👩🏽‍🤝‍👨🏿 b", "👩"],
+  ])("draws no image for a character %s because the match cuts it", (_, text, match) => {
+    const start = text.indexOf(match);
+    const { container } = render(<>{markText(text, 0, { start, end: start + match.length })}</>);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toBe(text);
+    expect(container.querySelector(".sbk-data-table__match")?.textContent).toBe(match);
+  });
 });

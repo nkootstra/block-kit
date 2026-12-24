@@ -1,4 +1,4 @@
-import { EMOJI_SIZE } from "../emoji/EmojiText";
+import { EMOJI_SIZE, isOwnUrl } from "../emoji/EmojiText";
 import type { Json } from "../types";
 import { RichTextMini, richTextMiniToString } from "./richTextMini";
 import { Link } from "../Link";
@@ -21,7 +21,8 @@ export function DataTableCell({
   switch (cell.type) {
     case "rich_text":
       return <RichTextMini value={cell} mark={mark} emojiSize={emojiSize} />;
-    case "url":
+    case "url": {
+      const label = typeof cell.text === "string" ? cell.text : String(cell.url ?? "");
       return (
         <Link
           className="sbk-rtmini__link sbk-data-table__url-link"
@@ -29,14 +30,10 @@ export function DataTableCell({
           target="_blank"
           rel="noreferrer noopener"
         >
-          {markText(
-            typeof cell.text === "string" ? cell.text : String(cell.url ?? ""),
-            0,
-            mark,
-            emojiSize,
-          )}
+          {markText(label, 0, mark, isOwnUrl(label, cell.url) ? null : emojiSize)}
         </Link>
       );
+    }
     case "raw_number":
       return (
         <>

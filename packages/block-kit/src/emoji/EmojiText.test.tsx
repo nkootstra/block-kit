@@ -11,6 +11,7 @@ afterEach(cleanup);
 const draw = (...blocks: unknown[]) => render(<Blocks blocks={blocks as AnyBlock[]} />).container;
 const emoji = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLImageElement>(".sbk-emoji__img"), (img) => img.alt);
+const URL_WITH_EMOJI = "https://example.com/✅?q=🇳🇱";
 const section = (text: string) => ({ type: "section", text: { type: "mrkdwn", text } });
 const richText = (...elements: unknown[]) => ({
   type: "rich_text",
@@ -55,6 +56,7 @@ describe("emoji typed as characters", () => {
     ["a markdown block", { type: "markdown", text: "# 🎉 done" }],
     ["a markdown table", { type: "markdown", text: "| a |\n| - |\n| 🎉 done |" }],
     ["rich text", richText({ type: "text", text: "🎉 done", style: { bold: true } })],
+    ["a markdown link's label", { type: "markdown", text: "[🎉 done](https://example.com)" }],
     ["a rich text link", richText({ type: "link", url: "https://example.com", text: "🎉 done" })],
     ["a table cell", { type: "table", rows: [[{ type: "raw_text", text: "🎉 done" }]] }],
     ["a rich table cell", { type: "table", rows: [[richText({ type: "text", text: "🎉 done" })]] }],
@@ -81,9 +83,69 @@ describe("emoji typed as characters", () => {
     ).toEqual(["16px", "16px", "16px"]);
   });
 
+  // A URL shown as it is, not as a label someone wrote for it.
+  it.each([
+    ["a bare URL", section(URL_WITH_EMOJI)],
+    ["a URL in angle brackets", section(`<${URL_WITH_EMOJI}>`)],
+    ["a rich text link", richText({ type: "link", url: URL_WITH_EMOJI })],
+    ["a markdown URL", { type: "markdown", text: URL_WITH_EMOJI }],
+    ["a markdown URL in angle brackets", { type: "markdown", text: `<${URL_WITH_EMOJI}>` }],
+    [
+      "a table's rich text link",
+      { type: "table", rows: [[richText({ type: "link", url: URL_WITH_EMOJI })]] },
+    ],
+    [
+      "a data table's URL",
+      {
+        type: "data_table",
+        caption: "Links",
+        rows: [[{ type: "raw_text", text: "Link" }], [{ type: "url", url: URL_WITH_EMOJI }]],
+      },
+    ],
+  ])("stay characters in %s without a label", (_, block) => {
+    const container = draw(block);
+    expect(emoji(container)).toEqual([]);
+    const link = container.querySelector("a");
+    expect(link?.textContent).toBe(URL_WITH_EMOJI);
+    expect(link?.getAttribute("href")).toBe(URL_WITH_EMOJI);
+  });
+
+  it("stay characters in a bare www address, whose link adds http://", () => {
+    for (const block of [
+      section("www.example.com/✅"),
+      { type: "markdown", text: "www.example.com/✅" },
+    ]) {
+      const container = draw(block);
+      expect(emoji(container)).toEqual([]);
+      expect(container.querySelector("a")?.textContent).toBe("www.example.com/✅");
+    }
+  });
+
+  it("are images in the label of a data table's URL", () => {
+    const container = draw({
+      type: "data_table",
+      caption: "Links",
+      rows: [
+        [{ type: "raw_text", text: "Link" }],
+        [{ type: "url", url: URL_WITH_EMOJI, text: "🎉 done" }],
+      ],
+    });
+    expect(emoji(container)).toEqual([":tada:"]);
+  });
+
   it.each([
     ["inline code", section("`🎉 done`")],
     ["a code block", section("```🎉 done```")],
+    [
+      "a rich text code block",
+      {
+        type: "rich_text",
+        elements: [
+          { type: "rich_text_preformatted", elements: [{ type: "text", text: "🎉 done" }] },
+        ],
+      },
+    ],
+    ["a markdown code block", { type: "markdown", text: "```\n🎉 done\n```" }],
     ["markdown code", { type: "markdown", text: "`🎉 done`" }],
     ["rich text code", richText({ type: "text", text: "🎉 done", style: { code: true } })],
     [
