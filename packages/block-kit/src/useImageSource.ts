@@ -10,7 +10,7 @@ import type { Json } from "./types";
 export function useImageSource(): (image: Json) => string | undefined {
   const { resolvers } = useBlockKitConfig();
   return (image) => {
-    if ("image_url" in image) return asString(image.image_url);
+    if (image.image_url != null) return asString(image.image_url);
     const file = asObject<{ url?: string; id?: string }>(image.slack_file);
     return file && resolvers.slackFile?.(file)?.url;
   };
