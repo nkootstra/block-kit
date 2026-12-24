@@ -6799,6 +6799,26 @@
     "reference": "a4827ddc7eaf7fa80a9e6cde6a2064c9ae3983ff2bf7b4f8177d145d1340d27d",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/font/combining-accents": {
+    "payload": "a38e1139b096d4d5a410ded7fe36e13a821b059a0bb4263fe16b5edb026dd971",
+    "reference": "f22e7d8764247d36db87c85e784b1ed9dcce84e95aba359ee7146bf3b93b08dd",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/combining-accents@dark": {
+    "payload": "a38e1139b096d4d5a410ded7fe36e13a821b059a0bb4263fe16b5edb026dd971",
+    "reference": "a70f28ffd775e1c31e77132e8c9f770c103fa081f5dcbd69707fa8a6fabc0624",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/combining-accents@mobile": {
+    "payload": "a38e1139b096d4d5a410ded7fe36e13a821b059a0bb4263fe16b5edb026dd971",
+    "reference": "f94578a5e0a487a25e5df76d9861501cfa91ad199fd51bf26abcae7b87fd5eff",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/combining-accents@mobile+dark": {
+    "payload": "a38e1139b096d4d5a410ded7fe36e13a821b059a0bb4263fe16b5edb026dd971",
+    "reference": "9fdbf15c78dafe2ce60879dcbc6654e2a61a14bd8c99b6adf45e946e865351f3",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/font/cyrillic-languages": {
     "payload": "ba94bd75eea72a7a36542af883b8e6eb0c772849565e1309e3310b8a27d2d2a2",
     "reference": "4273f8784a5249b8c925d27a634667e0fa329a078996f3ff9cdf084641bbe429",
