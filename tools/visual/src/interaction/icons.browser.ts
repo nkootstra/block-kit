@@ -220,7 +220,7 @@ inEachEngine((_engine, harness) => {
         [2.79, 2.44, 16.73, 17.7],
         ["stroke 1.45 round", "stroke 1.45 round", "stroke 1.45 round"],
       ],
-      "close cross": [[4, 4, 15.92, 15.92], ["stroke 1.5 butt"]],
+      "close cross": [[4, 4, 16, 16], ["stroke 1.5 round"]],
       "download arrow": [[6, 4, 14, 16], ["stroke 1.5 round"]],
       "copy squares": [
         [2.24, 2.25, 17.75, 17.72],
@@ -370,11 +370,10 @@ inEachEngine((_engine, harness) => {
     // approximation needs it). Each entry is a shape's index, whether its fill or stroke is probed,
     // and pairs of [x, y inside, x, y outside]. The chain link's second link is its first turned
     // half a turn about the center, and the cross's second stroke is its first mirrored across the
-    // cross's own center line, x 9.96, so their points are derived.
+    // center line, x 10, so their points are derived.
     type Edges = [number, "fill" | "stroke", number[][]][];
     const halfTurn = (pairs: number[][]) => pairs.map((p) => p.map((v) => 20 - v));
-    const mirrored = (pairs: number[][]) =>
-      pairs.map(([a, b, c, e]) => [19.92 - a!, b!, 19.92 - c!, e!]);
+    const mirrored = (pairs: number[][]) => pairs.map(([a, b, c, e]) => [20 - a!, b!, 20 - c!, e!]);
     const CHAIN: number[][] = [
       [10.68, 5.29, 10.83, 5.41],
       [9.6, 4.41, 9.44, 4.28],
@@ -428,8 +427,8 @@ inEachEngine((_engine, harness) => {
       [13.63, 12.67, 13.73, 12.57],
       [15.23, 16.19, 15.13, 16.29],
       [16.19, 15.23, 16.29, 15.13],
-      [15.87, 15.87, 15.96, 15.96],
-      [4.05, 4.05, 3.95, 3.95],
+      [16.5, 16.5, 16.56, 16.56],
+      [3.5, 3.5, 3.44, 3.44],
     ];
     const EDGES: [string, string, Edges][] = [
       [
