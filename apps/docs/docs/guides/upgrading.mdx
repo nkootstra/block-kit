@@ -223,6 +223,18 @@ A task's details and output have a new `<div>` around them, which can change a s
 now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
 message time only, pass that zone to `<Message>`.
 
+### Dates less than 182 days away have no year
+
+`{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less
+than 182 days before or after now, as Slack does: "Nov 30" instead of "Nov 30, 2026". This holds for
+`<!date^…>` in mrkdwn, a rich text `date` and `formatSlackDate`. If your tests compare such a text,
+set the clock, or pass `now` to `formatSlackDate`. If you always need the year, use `{date_num}`,
+`{date_slash}` or `{date_long_full}`.
+
+A date in a server-rendered page no longer causes a hydration mismatch when the browser reads it in
+another zone or at another moment. For that, a linked date now has a `<span>` inside its link, which
+can change a snapshot of the markup.
+
 ### A date with a fallback always parses as a date
 
 A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If you call `parse` from
