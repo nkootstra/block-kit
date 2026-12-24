@@ -25,13 +25,17 @@ import { MediaCaret } from "./MediaCaret";
  *
  * The caret is a toggle, as in Slack: pressing it hides the image (instantly, no animation) and
  * leaves only the title row, and pressing it again brings the image back.
+ *
+ * In a modal and on the Home tab Slack has none of that row: the title stands below the image,
+ * without a size or a caret (extra/modal/common-blocks, extra/home/common-blocks).
  */
 export function Image({ block }: BlockProps<ImageBlock>) {
   const json = block as unknown as Json;
   const directUrl = "image_url" in block ? block.image_url : undefined;
   const slackFile = asObject<{ url?: string; id?: string }>(json.slack_file);
   const altText = asString(block.alt_text);
-  const { resolvers } = useBlockKitConfig();
+  const { resolvers, surface } = useBlockKitConfig();
+  const inView = surface !== "message";
   const resolved = slackFile ? resolvers.slackFile?.(slackFile) : undefined;
   // The URL goes into a CSS `url()` as well as `src`: only a string that is a safe URL does.
   const imageUrl = safeUrl(directUrl ?? resolved?.url, { image: true });
@@ -46,15 +50,17 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const isFile = directUrl === undefined && imageUrl !== undefined;
   const size = directUrl !== undefined ? resolvers.imageSize?.(directUrl) : resolved?.size;
 
+  const title = block.title && (
+    <span className="sbk-image__title-text">
+      <Text text={block.title} />
+    </span>
+  );
+
   return (
     <figure className={isFile ? "sbk-image sbk-image--file" : "sbk-image"}>
-      {imageUrl && (
+      {imageUrl && !inView && (
         <div className="sbk-image__title">
-          {block.title && (
-            <span className="sbk-image__title-text">
-              <Text text={block.title} />
-            </span>
-          )}
+          {title}
           <span className="sbk-image__trigger">
             {/* Slack's caret follows the caption with no space; without a caption, a space keeps
                 it off the title. */}
@@ -93,9 +99,10 @@ export function Image({ block }: BlockProps<ImageBlock>) {
               </span>
             </div>
           )}
-          {imageUrl && <ImageActions url={imageUrl} onHide={hide} />}
+          {imageUrl && <ImageActions url={imageUrl} onHide={inView ? undefined : hide} />}
         </div>
       )}
+      {inView && title && <div className="sbk-image__title">{title}</div>}
     </figure>
   );
 }
