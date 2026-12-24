@@ -224,7 +224,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     ...(remaining !== undefined
       ? {
           "aria-describedby": [invalidDescribed, countId].filter(Boolean).join(" "),
-          style: countWidth !== undefined ? { paddingRight: countWidth } : undefined,
+          style: countWidth !== undefined ? { paddingInlineEnd: countWidth } : undefined,
         }
       : {}),
   };
