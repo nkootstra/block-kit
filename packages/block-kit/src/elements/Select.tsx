@@ -22,6 +22,7 @@ import {
   useInputFieldId,
   useInputLabelId,
   useInvalidProps,
+  useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
@@ -171,10 +172,9 @@ const DEFAULT_MIN_QUERY_LENGTH = 3;
 const SUGGESTION_DEBOUNCE_MS = 250;
 
 export function Select({ element, blockId }: ElementProps<SelectElement>) {
-  const { setValue, dispatch, resolvers, surface, loadOptions } = useBlockKitConfig();
-  // Slack's Builder uses a taller "medium" control (36px) for a modal/Home tab surface than the
-  // message-surface preview's 28px "small" control (independent of the multi-select bump below).
-  const sizeClass = surface === "message" ? "" : " sbk-select--medium";
+  const { setValue, dispatch, resolvers, loadOptions } = useBlockKitConfig();
+  // Independent of the multi-select bump below.
+  const sizeClass = useMediumField() ? " sbk-select--medium" : "";
   const { ask, dialog } = useConfirm(element.confirm);
   const { source, multi } = parseType(element.type);
   const actionId = element.action_id ?? "";

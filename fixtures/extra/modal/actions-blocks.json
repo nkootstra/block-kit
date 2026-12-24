@@ -1,0 +1,237 @@
+{
+  "type": "modal",
+  "callback_id": "actions",
+  "title": {
+    "type": "plain_text",
+    "text": "Actions"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "button_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Approve"
+          },
+          "style": "primary"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "button_2",
+          "text": {
+            "type": "plain_text",
+            "text": "Approve"
+          },
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "action_id": "button_3",
+          "text": {
+            "type": "plain_text",
+            "text": "Deny"
+          },
+          "style": "danger"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "button_4",
+          "text": {
+            "type": "plain_text",
+            "text": "One"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_5",
+          "text": {
+            "type": "plain_text",
+            "text": "Two"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_6",
+          "text": {
+            "type": "plain_text",
+            "text": "Three"
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "button_7",
+          "text": {
+            "type": "plain_text",
+            "text": "One"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_8",
+          "text": {
+            "type": "plain_text",
+            "text": "Two"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_9",
+          "text": {
+            "type": "plain_text",
+            "text": "Three"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_10",
+          "text": {
+            "type": "plain_text",
+            "text": "Four"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_11",
+          "text": {
+            "type": "plain_text",
+            "text": "Five"
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "static_select",
+          "action_id": "select_1",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Priority"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "High"
+              },
+              "value": "high"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Low"
+              },
+              "value": "low"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "action_id": "button_12",
+          "text": {
+            "type": "plain_text",
+            "text": "Assign"
+          }
+        },
+        {
+          "type": "datepicker",
+          "action_id": "date",
+          "initial_date": "2026-01-01"
+        },
+        {
+          "type": "overflow",
+          "action_id": "more",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Archive"
+              },
+              "value": "archive"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Delete"
+              },
+              "value": "delete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "static_select",
+          "action_id": "select_2",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Priority"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "High"
+              },
+              "value": "high"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Low"
+              },
+              "value": "low"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "button_13",
+          "text": {
+            "type": "plain_text",
+            "text": "Send the monthly report to everyone in the channel and to all guests now"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "button_14",
+          "text": {
+            "type": "plain_text",
+            "text": "Skip"
+          }
+        }
+      ]
+    }
+  ]
+}

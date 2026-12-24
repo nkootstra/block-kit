@@ -271,15 +271,17 @@ export function EmailIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 /**
- * A chain link: two overlapping rounded links on a diagonal. Our own drawing, sized like
- * `EmailIcon` to cover the same pixels as Slack's link.
+ * A chain link: two open links hooked into each other on a diagonal, the second the first turned
+ * half around. Our own drawing at the size of Slack's: 16 of its 20 units both ways, with a 1.5
+ * stroke, round ends and bends of radius 3.25.
  */
 export function LinkGlyphIcon(props: SVGProps<SVGSVGElement>) {
+  const link = "M10.6 4.8L11.7 3.7A3.25 3.25 0 0 1 16.3 8.3L12.97 11.63A3.25 3.25 0 0 1 8.05 11.15";
   return (
-    <svg viewBox="0 0 15 15" width="15" height="15" fill="none" aria-hidden="true" {...props}>
-      <g transform="rotate(-45 7 7)" stroke="currentColor">
-        <rect x="0.95" y="4.3" width="7.2" height="4.7" rx="2" />
-        <rect x="6.5" y="4.3" width="7.2" height="4.7" rx="2" />
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <path d={link} />
+        <path d={link} transform="rotate(180 10 10)" />
       </g>
     </svg>
   );
