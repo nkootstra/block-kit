@@ -186,6 +186,16 @@ select and the status icon of a task card or plan now sit on the right, where th
 used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
 changes on a left-to-right page.
 
+### Rich text in fields and tasks takes its own direction
+
+What someone writes in a `rich_text_input`, and the details and output of a task in a `task_card` or
+`plan`, now run from right to left when they start in Hebrew or Arabic, as in Slack. The text stays at
+the same side of the page. The marks of a Hebrew or Arabic list in the field move to the right of its
+text. In the same way, an English text there runs from left to right on a right-to-left page, with
+the marks of its lists to its left. Rich text in messages keeps the direction of the page.
+
+A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
