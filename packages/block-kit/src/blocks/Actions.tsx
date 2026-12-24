@@ -32,7 +32,10 @@ export function Actions({ block, blockId }: BlockProps<ActionsBlock>) {
           aria-busy={pending || undefined}
         >
           {elements.slice(0, elements.length - hidden).map((element, i) => {
-            const fullWidth = FULL_WIDTH_TYPES.has(element.type as string);
+            const fullWidth =
+              FULL_WIDTH_TYPES.has(element.type as string) ||
+              // Half a modal's row is too narrow for its toolbar. Not captured in Slack yet.
+              (columns && element.type === "rich_text_input");
             return (
               <div
                 key={asString(element.action_id) ?? i}
