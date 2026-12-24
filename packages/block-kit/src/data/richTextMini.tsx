@@ -7,7 +7,7 @@ import { Link } from "../Link";
 import { PrivateUser, UserMention } from "../UserMention";
 
 /**
- * Minimal renderer for the `rich_text` objects embedded as table/plan/task_card cell values
+ * Minimal renderer for the `rich_text` objects embedded as table cells
  * (`{type:"rich_text", elements:[{type:"rich_text_section", elements:[...]}]}`): `text` and `link`
  * leaf elements with basic styling, and user mentions, drawn as the `rich_text` block draws them.
  * It stays self-contained rather than depending on the full `rich_text` block (owned separately).
@@ -32,15 +32,6 @@ export function RichTextMini({ value, mark }: { value: Json; mark?: TextMark }) 
         );
       })}
     </>
-  );
-}
-
-/** A task's details or output, in a plan or a task card: Slack gives each its own direction. */
-export function TaskRichText({ value }: { value: Json }) {
-  return (
-    <div className="sbk-task-rich-text" dir="auto">
-      <RichTextMini value={value} />
-    </div>
   );
 }
 

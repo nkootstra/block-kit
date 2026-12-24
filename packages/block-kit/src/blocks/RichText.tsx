@@ -1,4 +1,4 @@
-import { asArray, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
+import { asArray, asObject, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import type {
   RichTextBlock,
@@ -100,6 +100,20 @@ export function RichText({ block }: BlockProps<RichTextBlock>) {
   return (
     <div className="sbk-rich-text">
       {renderTopLevel(asArray(block.elements) as RichTextBlockElement[], ctx)}
+    </div>
+  );
+}
+
+/**
+ * A task's details or output, in a plan or a task card: a rich text block in the task's own text
+ * size and color, with a direction of its own, as in Slack.
+ */
+export function TaskRichText({ value }: { value: unknown }) {
+  const { resolvers, timeZone } = useBlockKitConfig();
+  const elements = asObject<RichTextBlock>(value)?.elements;
+  return (
+    <div className="sbk-rich-text sbk-task-rich-text" dir="auto">
+      {renderTopLevel(asArray(elements) as RichTextBlockElement[], { resolvers, timeZone })}
     </div>
   );
 }

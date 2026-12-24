@@ -12,6 +12,14 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Plans and task cards show all of a task's rich text
+
+The `details` and `output` of a task in a [plan](/blocks/plan) or a [task card](/blocks/task-card) are now
+drawn as a [`rich_text` block](/blocks/rich-text), as in Slack. Before, lists, emoji, channels, user
+groups, `@here` and dates were left out, a code block showed as plain text, and several sections ran
+together on one line. Each part now has its own line, so a task can be taller. If your CSS styles
+links in a task by `.sbk-rtmini__link`, use `.sbk-link`.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
