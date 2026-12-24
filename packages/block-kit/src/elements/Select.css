@@ -748,12 +748,19 @@
   white-space: nowrap;
 }
 
-/* Slack's `p-block-kit-select_options`: the description beside its label, in the same 28px row
-   (extra/modal/typed-emoji@open). */
+/* Slack's `p-block-kit-select_options`: the description beside its label, in the same 28px row. Both
+   keep their width, and what doesn't fit is cut off (extra/modal/typed-emoji@open). */
 .sbk-select__option-label:has(.sbk-select__option-description) {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbk-select__option-label:has(.sbk-select__option-description) > * {
+  flex-shrink: 0;
 }
 
 /* `--active` (pointer or keyboard highlight) inverts to white on blue, teal in dark; the chosen

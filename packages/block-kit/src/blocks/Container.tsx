@@ -4,7 +4,7 @@ import { Collapse } from "../data/Collapse";
 import { SortCaretIcon } from "../data/icons";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import { drawShortcodes, shortcodeText } from "../emoji/EmojiText";
+import { shortcodeText, typedText } from "../emoji/EmojiText";
 import { Text, TextKeepingEmoji, type TextObject } from "../Text";
 import type { BlockProps, Json } from "../types";
 import { Block } from "./Block";
@@ -45,7 +45,9 @@ export function Container({ block }: BlockProps) {
             {title.type === "mrkdwn" ? (
               <Text text={title} ownDirection={false} />
             ) : (
-              <span className="sbk-plain-text">{drawShortcodes(title)}</span>
+              <span className="sbk-plain-text" data-text={typedText(title as PlainTextElement)}>
+                {name}
+              </span>
             )}
           </span>
         )}

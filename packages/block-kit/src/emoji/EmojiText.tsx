@@ -99,18 +99,12 @@ export function shortcodeText(text: PlainTextElement | undefined): string | unde
 }
 
 /**
- * {@link shortcodeText} to show on the page, in a confirm dialog's title and buttons
+ * The text as it was typed, for the `data-text` of an element that shows {@link shortcodeText}, so
+ * what reads the text back gets the characters: a confirm dialog's title and buttons
  * (extra/actions/typed-emoji@asks) and a container's title
- * (extra/fidelity/text-object/emoji-in-blocks). What reads the text back gets the characters.
+ * (extra/fidelity/text-object/emoji-in-blocks). Undefined when nothing was replaced.
  */
-export function drawShortcodes(text: PlainTextElement | undefined): ReactNode {
-  return shortcodePieces(text).map((piece, i) =>
-    typeof piece === "string" ? (
-      <Fragment key={i}>{piece}</Fragment>
-    ) : (
-      <span key={i} data-text={piece.text}>
-        {shortcodeOf(piece)}
-      </span>
-    ),
-  );
+export function typedText(text: PlainTextElement | undefined): string | undefined {
+  const value = asString(text?.text);
+  return value === shortcodeText(text) ? undefined : value;
 }

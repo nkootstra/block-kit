@@ -3,7 +3,7 @@ import type { ConfirmationDialog } from "@slack/types";
 import { type KeyboardEvent, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
-import { drawShortcodes, shortcodeText } from "../emoji/EmojiText";
+import { shortcodeText, typedText } from "../emoji/EmojiText";
 import { CloseIcon } from "../icons";
 import { Text } from "../Text";
 
@@ -79,8 +79,8 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
       >
         <div className="sbk-confirm__header">
           {confirm.title && (
-            <h2 id={titleId} className="sbk-confirm__title">
-              {drawShortcodes(confirm.title)}
+            <h2 id={titleId} className="sbk-confirm__title" data-text={typedText(confirm.title)}>
+              {shortcodeText(confirm.title)}
             </h2>
           )}
           <button type="button" className="sbk-confirm__close" aria-label="Close" onClick={onDeny}>
@@ -94,16 +94,18 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
           <button
             type="button"
             className="sbk-confirm__button sbk-confirm__button--deny"
+            data-text={typedText(confirm.deny)}
             onClick={onDeny}
           >
-            {confirm.deny?.text == null ? "Cancel" : drawShortcodes(confirm.deny)}
+            {shortcodeText(confirm.deny) ?? "Cancel"}
           </button>
           <button
             type="button"
             className={`sbk-confirm__button sbk-confirm__button--${confirmStyle}`}
+            data-text={typedText(confirm.confirm)}
             onClick={onConfirm}
           >
-            {confirm.confirm?.text == null ? "Confirm" : drawShortcodes(confirm.confirm)}
+            {shortcodeText(confirm.confirm) ?? "Confirm"}
           </button>
         </div>
       </div>

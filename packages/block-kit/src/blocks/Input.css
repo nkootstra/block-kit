@@ -49,8 +49,10 @@
   color: var(--sbk-content-ter);
 }
 
-/* Slack centers an emoji on the hint's 18px line, so it sticks out 2px on both sides. */
+/* Slack centers an emoji on the hint's 18px line, which starts 3px into the line around it, so it
+   sticks out 2px on both sides (extra/modal/typed-emoji). */
 .sbk-input__hint-text .sbk-emoji {
+  top: 3px;
   margin-block: -2px;
 }
 

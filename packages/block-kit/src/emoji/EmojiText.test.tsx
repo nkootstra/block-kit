@@ -401,6 +401,10 @@ describe("emoji typed in the other places a payload has text", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = screen.getByRole("alertdialog", { name: ":warning: Delete it?" });
     expect(screen.getByRole("heading", { name: ":warning: Delete it?" })).toBeTruthy();
+    // One text each, so a query by text finds it.
+    expect(screen.getByText(":warning: Delete it?")).toBeTruthy();
+    expect(screen.getByText(":wastebasket: Yes")).toBeTruthy();
+    expect(readText(dialog)).toContain("⚠️ Delete it?");
     expect(screen.getByRole("button", { name: ":wastebasket: Yes" })).toBeTruthy();
     expect(screen.getByRole("button", { name: ":+1::skin-tone-4: Keep it" })).toBeTruthy();
     expect(sizes(dialog)).toEqual([[":warning:", "22px"]]);
@@ -415,6 +419,7 @@ describe("emoji typed in the other places a payload has text", () => {
       }),
     );
     expect(screen.getByRole("group", { name: "A :rocket: title" })).toBeTruthy();
+    expect(screen.getByText("A :rocket: title")).toBeTruthy();
     expect(emoji(root)).toEqual([]);
     expect(root.textContent).toBe("A :rocket: titleIts subtitle 🚀");
   });

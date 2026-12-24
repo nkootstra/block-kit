@@ -195,14 +195,15 @@ Slack. A test that finds a group by role alone may now find the container too; l
 
 ### A hint ends in a period
 
-An input's `hint` that doesn't end in a period now gets one, as in Slack. Before, that happened only
-beside the "Press 'enter' to submit" hint. A test that looks for the exact text of a hint needs the
+An input's `hint` that has no end mark now gets a period, as in Slack. Before, that happened only
+beside the "Press 'enter' to submit" hint. A hint that ends in another mark, such as `?`, `!` or `。`,
+stays as it is; no recording of Slack shows one yet. A test that looks for the exact text of a hint needs the
 period.
 
 ### An option's description is beside its label
 
 In the list of a select, an option's `description` now follows its label on the same line, as in Slack,
-instead of standing below it.
+instead of standing below it. When the two don't fit, the line is cut off.
 
 ### A number input is a number field
 

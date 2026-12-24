@@ -320,6 +320,19 @@ describe("<Input> block", () => {
     expect(document.querySelector(".sbk-input__hint")?.textContent).toBe("Pick one of these.");
   });
 
+  // Inferred: no recording has a hint with another end mark.
+  it.each(["Really?", "Done!", "Wait…", "終わり。", "Pick one:", "(See the docs.)", 'Say "hi!"'])(
+    "adds no period to the hint %s",
+    (text) => {
+      render(
+        <BlockKitProvider>
+          <Input block={block({ hint: { type: "plain_text", text } })} blockId="b1" index={0} />
+        </BlockKitProvider>,
+      );
+      expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(text);
+    },
+  );
+
   it("keeps a hint that already ends in a period as it is", () => {
     render(
       <BlockKitProvider>
