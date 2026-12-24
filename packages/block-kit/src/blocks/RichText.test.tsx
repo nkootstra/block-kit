@@ -539,6 +539,27 @@ describe("<RichText>", () => {
       expect(screen.getByText("First").closest("blockquote")).toBe(quote);
     });
 
+    // extra/fidelity/rich-text-rich-text-quote/in-a-row
+    it("shares one quote with the quotes before and after it, and not with one before a plain list", () => {
+      const quote = (value: string) => ({ type: "rich_text_quote", elements: [text(value)] });
+      const block = {
+        type: "rich_text",
+        elements: [
+          quote("One"),
+          quote("Two"),
+          bordered,
+          quote("Three"),
+          { type: "rich_text_section", elements: [text("Between")] },
+          quote("Four"),
+          { ...bordered, border: 0 },
+        ],
+      };
+      const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
+      expect(
+        [...container.querySelectorAll("blockquote")].map((element) => element.textContent),
+      ).toEqual(["OneTwoFirstSecondThree", "Four"]);
+    });
+
     it("sits in a quote of its own when nothing quoted follows", () => {
       const block = { type: "rich_text", elements: [bordered, section("After")] };
       render(<RichText block={block as never} blockId="b1" index={0} />);
