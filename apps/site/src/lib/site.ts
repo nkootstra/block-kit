@@ -70,6 +70,7 @@ export const BLOCKS = [
   "header",
   "image",
   "input",
+  "layout",
   "markdown",
   "plan",
   "rich_text",

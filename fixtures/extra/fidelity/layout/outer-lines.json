@@ -1,0 +1,48 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Hidden label",
+      "grid_lines": "outer",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "image",
+                "image_url": "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+                "alt_text": "A kitten in a tree"
+              },
+              "width": "narrow"
+            },
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "A picture beside *text*."
+                }
+              },
+              "horizontal_alignment": "center"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "context",
+                "elements": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "Updated today"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
