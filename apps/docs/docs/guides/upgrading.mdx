@@ -100,8 +100,9 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 ### Emoji typed as characters are images
 
 An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`.
-Button labels also draw shortcodes now. Payloads and `state.values` keep the text as you wrote it. Two
-things to check:
+Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
+keep the character as it was typed. Selecting text in the page and copying it now gives the
+`:shortcode:`, as in Slack. Two things to check:
 
 - The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
   Content Security Policy, allow it in `img-src`, or set
