@@ -241,6 +241,7 @@ describe("<Modal>", () => {
     ["neither close nor submit", {}, ["Close"]],
     ["only a submit", { submit: { type: "plain_text", text: "Save" } }, ["Close", "Save"]],
     ["only a close", { close: { type: "plain_text", text: "Done" } }, ["Done"]],
+    ["an empty close", { close: { type: "plain_text", text: "" } }, ["Close"]],
   ])("shows a footer with a close button for a view with %s", (_, buttons, expected) => {
     const onClose = vi.fn();
     render(
