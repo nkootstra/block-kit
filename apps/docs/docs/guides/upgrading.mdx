@@ -25,6 +25,16 @@ A click, Enter or Space on a `button` element now leaves the focus on the button
 From 0.10 on, the press took it away. If your own tests press a button and then expect
 `document.body` to have the focus, expect the button instead.
 
+### A data table's page arrows are no longer `disabled`
+
+At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has
+`aria-disabled="true"` instead of `disabled`, as in Slack, so it can keep the focus. If your CSS or
+tests look for `:disabled` there, look for `[aria-disabled="true"]`.
+
+The pager is now one Tab stop, and the arrow keys move between its buttons. The table is a `group`
+named "Compact view of" and its caption, its rows and columns are numbered, and it reads
+`row_header_column_index`.
+
 ### Markdown blocks share Slack's 12,000 characters
 
 Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does

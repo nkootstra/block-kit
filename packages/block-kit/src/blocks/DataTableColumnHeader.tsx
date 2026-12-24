@@ -18,10 +18,13 @@ const DIRECTIONS = [
  * appears on hover or focus.
  */
 export function DataTableColumnHeader({
+  columnIndex,
   label,
   sorted,
   onSort,
 }: {
+  /** The column's place in the table, from 0. */
+  columnIndex: number;
   label: ReactNode;
   /** This column's direction, or null when the table is unsorted or sorted by another column. */
   sorted: SortDirection | null;
@@ -52,6 +55,7 @@ export function DataTableColumnHeader({
   return (
     <div
       role="columnheader"
+      aria-colindex={columnIndex + 1}
       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
       className="sbk-data-table__col-header"
       onKeyDown={nav.onKeyDown}
