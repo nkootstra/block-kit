@@ -10794,6 +10794,16 @@
     "reference": "747bbe0a76a8869042b3af10581fe508e9abcb2920a9af9e5a8465de915b6ed2",
     "captured": "2026-12-18"
   },
+  "extra/modal/hint-endings": {
+    "payload": "38a12ee3e128a185462486c9ba725808f68d0de5013d490eec80191b962772bf",
+    "reference": "0adbfe2ab7f60a8389f526156368e2d27ac5b60d10878f4512fe11fe28164359",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/hint-endings@dark": {
+    "payload": "38a12ee3e128a185462486c9ba725808f68d0de5013d490eec80191b962772bf",
+    "reference": "55681e8891d5edc01276858a714f5b02e28b0c3afca61490c25c93307f715570",
+    "captured": "2026-12-24"
+  },
   "extra/modal/long-button-labels": {
     "payload": "111224bcd2c818d17e1a8d2129c226395e3ceaecfbdfa2e986da2775325534a7",
     "reference": "bc5c0c40bc5e40f01ccb7f64fe21cbf3a70c4365b33a05b872df841633cde595",
