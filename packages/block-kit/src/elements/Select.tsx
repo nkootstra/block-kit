@@ -900,15 +900,16 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 /** The small "z" a snoozed person's icon shows in its cut-away top-right quarter. */
 const SNOOZE_Z = (
   <g stroke="currentColor">
-    <path d="M10.7 4.55H15.35M10.7 8.25H15.35" strokeWidth="1.4" />
-    <path d="M14.35 5.25L11.7 7.55" strokeWidth="1.5" />
+    <path d="M10.5 4.25H15.5M10.5 8.25H15.5" strokeWidth="1.5" />
+    <path d="M14 5L11.6 8" strokeWidth="1.5" />
   </g>
 );
 
 /**
  * The presence icon after a person's name, in a 20-unit box: an active person's dot, an away
  * person's ring, either with a quarter cut away for a small "z" while notifications are snoozed, and
- * Slackbot's heart. Our own drawings, sized to cover the pixels of Slack's
+ * Slackbot's heart. Our own drawings at the size of Slack's: 9 units across, the ring 1.5 thick, the
+ * "z" 5 by 5.5 with 1.5 between it and the dot
  * (`contexts/users_select/accessory@open`, `contexts/conversations_select/accessory@open`,
  * `catalog/section/users-select@pick`, `extra/fidelity/users-select/long-content@pick`).
  */
@@ -916,17 +917,20 @@ const PRESENCE: Record<
   NonNullable<Extract<DirectoryEntry, { type: "user" }>["presence"]>,
   { label: string; away?: boolean; shape: ReactNode }
 > = {
-  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.45" fill="currentColor" /> },
+  active: { label: "Active", shape: <circle cx="10" cy="10" r="4.5" fill="currentColor" /> },
   away: {
     label: "Away",
     away: true,
-    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.4" />,
+    shape: <circle cx="10" cy="10" r="3.75" stroke="currentColor" strokeWidth="1.5" />,
   },
   snoozed: {
     label: "Active, notifications snoozed",
     shape: (
       <>
-        <path d="M9.85 5.55A4.45 4.45 0 1 0 14.3 10H9.85Z" fill="currentColor" />
+        <path
+          d="M10 5.5A4.5 4.5 0 1 0 14.5 10.5H10.5A1.5 1.5 0 0 1 9 9V8.5Q9 7.6 9.5 7T10 5.5Z"
+          fill="currentColor"
+        />
         {SNOOZE_Z}
       </>
     ),
@@ -936,7 +940,7 @@ const PRESENCE: Record<
     away: true,
     shape: (
       <>
-        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M10 6.25A3.75 3.75 0 1 0 13.75 10" stroke="currentColor" strokeWidth="1.5" />
         {SNOOZE_Z}
       </>
     ),

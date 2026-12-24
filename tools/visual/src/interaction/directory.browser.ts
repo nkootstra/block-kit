@@ -92,6 +92,43 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    // Slack's dot and ring are 9 units across, the ring 1.5 thick, and the "z" reaches from 10.5, 3.5
+    // to 15.5, 9 (contexts/users_select/accessory@open, catalog/section/users-select@open).
+    it("draws the presence icons at the size of Slack's", async () => {
+      const page = await harness.open({
+        ...mount("light"),
+        directory: [
+          { type: "user", id: "U01", name: "Ada", presence: "active" },
+          { type: "user", id: "U02", name: "Alan", presence: "away" },
+          { type: "user", id: "U03", name: "Grace", presence: "snoozed" },
+          { type: "user", id: "U04", name: "Joan", presence: "away_snoozed" },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await settle(page);
+      // Each shape's left, top, right and bottom without its stroke, then the stroke's width.
+      const drawn = await page.locator(".sbk-select__presence").evaluateAll((icons) =>
+        icons.map((icon) =>
+          [...icon.querySelectorAll<SVGGraphicsElement>("path, circle")].map((shape) => {
+            const { x, y, width, height } = shape.getBBox();
+            const css = getComputedStyle(shape);
+            const stroke = css.stroke === "none" ? 0 : Number.parseFloat(css.strokeWidth);
+            return [x, y, x + width, y + height, stroke].map((v) => Math.round(v * 10) / 10);
+          }),
+        ),
+      );
+      const z = [
+        [10.5, 4.3, 15.5, 8.3, 1.5],
+        [11.6, 5, 14, 8, 1.5],
+      ];
+      expect(drawn).toEqual([
+        [[5.5, 5.5, 14.5, 14.5, 0]],
+        [[6.3, 6.3, 13.8, 13.8, 1.5]],
+        [[5.5, 5.5, 14.5, 14.5, 0], ...z],
+        [[6.3, 6.3, 13.8, 13.8, 1.5], ...z],
+      ]);
+    });
+
     it("puts a 20px avatar 24px in and the bold name 8px after it", async () => {
       const page = await harness.open(mount("light"));
       await page.click(".sbk-select__control");
