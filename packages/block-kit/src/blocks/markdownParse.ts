@@ -180,16 +180,49 @@ export function parseMarkdown(text: string, plain = false): Root {
     lines.push(capped.slice(0, cut) + setAside(asWritten(capped.slice(cut))));
     rest = pieces.length - 1;
   }
-  const source = lines.join("\n");
-
-  const tree = fromMarkdown(source, {
-    extensions: [gfm(), NO_FOOTNOTES],
-    mdastExtensions: [gfmFromMarkdown()],
-  });
+  let source = lines.join("\n");
+  let tree = parse(source);
+  for (let i = 0; i < MAX_OPEN_COMMENTS; i++) {
+    const closed = closeComment(tree, source, setAside);
+    if (closed === undefined) break;
+    source = closed;
+    tree = parse(source);
+  }
   keepTableSources(tree, source, asWritten);
   if (pieces.length > 0) restore(tree, pieces);
   simplify(tree);
   return tree;
+}
+
+const parse = (source: string): Root =>
+  fromMarkdown(source, {
+    extensions: [gfm(), NO_FOOTNOTES],
+    mdastExtensions: [gfmFromMarkdown()],
+  });
+
+/** Each open comment costs a parse of its own; past this many, the rest of the text is left out. */
+const MAX_OPEN_COMMENTS = 2;
+const BLANK_LINE = /\n[ \t>]*(?=\n)/;
+
+/**
+ * A comment that never closes runs to the end of the text, while Slack ends it at its first blank
+ * line and leaves an empty paragraph (extra/fidelity/markdown/html-edges). Returns `source` with
+ * the first such comment replaced by one, or nothing when there is none.
+ */
+function closeComment(
+  tree: Root,
+  source: string,
+  setAside: (piece: string) => string,
+): string | undefined {
+  let closed: string | undefined;
+  walk(tree, (node) => {
+    if (closed !== undefined || node.type !== "html") return;
+    if (!node.value.startsWith("<!--") || node.value.includes("-->")) return;
+    const start = node.position?.start.offset ?? 0;
+    const blank = BLANK_LINE.exec(source.slice(start, node.position?.end.offset));
+    if (blank) closed = source.slice(0, start) + setAside("") + source.slice(start + blank.index);
+  });
+  return closed;
 }
 
 /**
@@ -198,9 +231,11 @@ export function parseMarkdown(text: string, plain = false): Root {
  *   address without one. In a link or a heading only that text is left. An `<img>` is one too, but
  *   reads "image" without a description.
  * - A link or image by reference gets the address of the first definition with its name.
- * - HTML is text as it was typed, without its comments, and a `<summary>` is bold above the details
- *   (extra/fidelity/markdown/html). A block of it with nothing left stays, empty, as Slack keeps the
- *   break before it.
+ * - HTML is text as it was typed, without its comments and with its entities decoded, and a
+ *   `<summary>` is bold above the details (extra/fidelity/markdown/html). A block of it with nothing
+ *   left stays, empty, as Slack keeps the break before it.
+ * - Slack turns the tags of a `<summary>` into `**` before it parses the text, so with blank lines
+ *   between them those show as typed (extra/fidelity/markdown/html-edges).
  */
 function simplify(tree: Root): void {
   const definitions = new Map<string, Definition>();
@@ -218,7 +253,7 @@ function simplify(tree: Root): void {
       html.split(IMG_TAG).flatMap((part, i) => {
         const src = i % 2 === 1 && attribute(part, "src");
         if (src) return [image(src, attribute(part, "alt") || "image")];
-        return part ? [text(part)] : [];
+        return part ? [text(decode(part))] : [];
       });
 
     const children: Nodes[] = [];
@@ -241,15 +276,13 @@ function simplify(tree: Root): void {
           const html = node.value.replace(COMMENT, "").trim();
           if (!inBlocks) children.push(...withImages(html));
           else {
-            const blocks = html.split(SUMMARY).flatMap((part, place) => {
-              const shown = part.replace(DETAILS_TAG, "").trim();
-              if (!shown) return [];
-              const summary = place % 2 === 1;
-              return paragraph(
-                summary ? [{ type: "strong", children: [text(shown)] }] : withImages(shown),
-              );
+            const shown = html.replace(DETAILS_TAG, "").trim();
+            const inline = shown.split(SUMMARY).flatMap((part, place): PhrasingContent[] => {
+              if (place % 2 === 0) return withImages(part.replace(SUMMARY_TAG, "**"));
+              const summary = withImages(part.trim());
+              return summary.length > 0 ? [{ type: "strong", children: summary }] : [];
             });
-            children.push(...(blocks.length > 0 ? blocks : [{ ...node, value: "" }]));
+            children.push(inline.length > 0 ? paragraph(inline) : { ...node, value: "" });
           }
           break;
         }
@@ -274,8 +307,10 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
 }
 
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
-const COMMENT = /<!--(?:-?>|[\s\S]*?(?:-->|$))/g;
+const COMMENT = /<!--(?:[\s\S]*?-->|-?>|[\s\S]*$)/g;
 const SUMMARY = /<summary(?=[\s>])[^<>]*>([\s\S]*?)<\/summary>/i;
+/** One without the other, which a blank line between them leaves. */
+const SUMMARY_TAG = /<summary(?=[\s>])[^<>]*>|<\/summary>/gi;
 const DETAILS_TAG = /<\/?details(?=[\s>])[^<>]*>/gi;
 /** Splits HTML into what is around its `<img>` tags and, at the odd places, those tags. */
 const IMG_TAG = /(<img(?=[\s/>])(?:"[^"]*"|'[^']*'|[^"'<>])*>)/i;
@@ -285,11 +320,25 @@ const ATTRIBUTE = /([^\s"'=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g
 const text = (value: string): Text => ({ type: "text", value });
 const paragraph = (children: PhrasingContent[]): Paragraph => ({ type: "paragraph", children });
 
-/** The value of the attribute `name` of `tag`, as written but for `&amp;`. */
+const ENTITY = /&(?:#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]{1,31});/gi;
+/** Longer than any entity's character, so it can't be part of one. */
+const BETWEEN = "a;b";
+
+/** Decodes the entities in `html`, each of them once and all in one parse. */
+function decode(html: string): string {
+  const entities = [...new Set(html.match(ENTITY))];
+  if (entities.length === 0) return html;
+  const [line] = fromMarkdown(entities.join(BETWEEN)).children;
+  const [decoded] = line?.type === "paragraph" ? line.children : [];
+  const characters = decoded?.type === "text" ? decoded.value.split(BETWEEN) : [];
+  const byEntity = new Map(entities.map((entity, i) => [entity, characters[i] ?? entity]));
+  return html.replace(ENTITY, (entity) => byEntity.get(entity) ?? entity);
+}
+
+/** The value of the attribute `name` of `tag`, with its entities decoded. */
 function attribute(tag: string, name: string): string | undefined {
   for (const [, key, double, single, bare] of tag.matchAll(ATTRIBUTE))
-    if (key?.toLowerCase() === name)
-      return (double ?? single ?? bare)?.replaceAll("&amp;", "&").trim();
+    if (key?.toLowerCase() === name) return decode(double ?? single ?? bare ?? "").trim();
   return undefined;
 }
 
