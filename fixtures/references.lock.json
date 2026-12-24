@@ -8784,6 +8784,46 @@
     "reference": "dc4eb3a1998c5d01c5ab2f572f10e3621ca6663ba0429ddd90e82097bf1dd3c5",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/plan/long-words": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "22a9a34b180fd84d3b0d00bc56bd35d91c4d058bf74d214f939db746d9b63148",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@dark": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "231974c2fc0658aaa13ddd4e789ec0ad34541c5fd643e423ec7a72fddf2ef911",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "b65f476acc4150e67fff3972833bb58ff38952f4c5b48b70a714da4691bc4d11",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded+dark": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "5d7c7ea7d806672cd674eb991ea39516694aaf763d6123ebb16cbdff98b14899",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded+mobile": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "a1ef1b137250cb4ec856d3687a8f9256e8173200ff9bdaa1e5acb292196c7424",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@expanded+mobile+dark": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "cc2499f9677af91f2871f399a7d57e8eba0c9ed69a713122175ee271743a3800",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@mobile": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "0f836d685bfb69c18e3fee40bab840ca65a81aaa792975dfcdc37d5cb545f614",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/plan/long-words@mobile+dark": {
+    "payload": "ddf7584ca9e16262379fde426eec059bed721c2ff5dc278a6fe6be3cd36316fe",
+    "reference": "dd24ea3bd7bf6e114b7354a418dedc8e8cc5d89deb9b4d9d50145462e6579c09",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/plan/mixed": {
     "payload": "7e655d22fcd27d28721a0fef8a4abaac6cbf0a3374890d6a601397baca746ba2",
     "reference": "8280128676248f4e3af5b96c6d2c791e46689f9e7346371e9c67571dc536f9ca",
