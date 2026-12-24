@@ -104,7 +104,7 @@ reaches `state` once the user sets one (see [State](#state-in-a-modal-or-home-ta
     optional: {
       type: "boolean",
       description:
-        "Lets the modal submit with this field empty. Not shown on a message-surface preview, only in a modal or Home tab form.",
+        "Lets the modal submit with this field empty. Without it, a screen reader announces the field as required, except a multi-select, `rich_text_input` or `file_input`, as in Slack. Not shown on a message-surface preview, only in a modal or Home tab form.",
       default: "false",
     },
     dispatch_action: {
@@ -342,6 +342,10 @@ user hasn't touched is reported with its empty value, `null` for a single value 
 `selected_option`, `selected_date`, `selected_user`, …) and `[]` for a multi-value element
 (`selected_options`, `selected_users`, …). A `rich_text_input` is reported as just its `type`, and
 an initial value is reported as set. In a message, only elements with a value are reported.
+
+When the app updates the view or message, an element keeps what the user entered only while its
+`block_id` and `action_id` stay the same, as in Slack. Give it another `action_id` to clear it, or to
+show a new initial value.
 
 <Preview
   actions

@@ -188,7 +188,8 @@ Return a `response_action` to react like an app would; return nothing to just cl
 />
 
 If `onSubmit` throws or its promise rejects, the same as an app's request timing out or answering
-with an error, the modal stays open, matching Slack's behavior when it can't reach your app.
+with an error, the modal stays open, matching Slack's behavior when it can't reach your app. The error
+is logged to the console.
 
 ## Validation errors
 

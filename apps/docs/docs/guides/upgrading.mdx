@@ -12,6 +12,13 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Radio buttons no longer have a name made from their IDs
+
+The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
+message on one page shared one group: picking in one cleared the other. Each group now has a
+generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
+label instead.
+
 ### Markdown blocks share Slack's 12,000 characters
 
 Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does
@@ -43,6 +50,19 @@ and without a directory Enter still takes whatever is typed.
 The [testing helpers](/guides/testing) follow: `select()` throws for a value the directory doesn't
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
+
+### Message times follow the provider's timeZone
+
+`<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
+now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
+message time only, pass that zone to `<Message>`.
+
+### An input with another action_id starts fresh
+
+When you update a view or message, an element now keeps what the user entered only while its
+`block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
+keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
+If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
 
 ## 0.10
 

@@ -190,9 +190,11 @@
   margin-left: -1px;
 }
 
-/* The typed field's overlay already sits 8px in, where Slack's `c-select_input__content` starts. */
+/* The typed field's overlay already sits 8px in, where Slack's `c-select_input__content` starts,
+   and takes the body text's color. */
 .sbk-select__content .sbk-select__value {
   margin-left: 0;
+  color: var(--sbk-text-body);
 }
 
 .sbk-select__chevron {
@@ -446,8 +448,8 @@
   line-height: 26px;
 }
 
-/* Slack's `c-token--member`: the avatar sits flush with the chip's left edge, its left corners
-   rounded (22.222% of 26px), 6px before the name, which is black (900). The member keeps 4px after
+/* Slack's `c-token--member`: the avatar sits flush with the chip's left edge, its corners rounded
+   (22.222% of 26px), 6px before the name, which is black (900). The member keeps 4px after
    it, and its name (`c-member__member-name`) 4px more, so the remove button starts 8px after the
    name (catalog/input/multi-users-select@pick). */
 .sbk-select__chip-label--member {
@@ -467,8 +469,7 @@
   margin-inline-end: 6px;
   overflow: hidden;
   background: var(--sbk-select-avatar-bg);
-  border-start-start-radius: 5.778px;
-  border-end-start-radius: 5.778px;
+  border-radius: 5.778px;
 }
 
 .sbk-select__chip-avatar img {
@@ -743,15 +744,15 @@
   padding-bottom: 4px;
 }
 
-/* `--active` (pointer or keyboard highlight) inverts to white on blue; the chosen option keeps its
-   row but turns blue. */
+/* `--active` (pointer or keyboard highlight) inverts to white on blue, teal in dark; the chosen
+   option keeps its row but turns blue. */
 .sbk-select__option--selected {
   color: var(--sbk-menu-selected-text);
 }
 
 .sbk-select__option[data-active] {
   color: var(--sbk-menu-highlight-text);
-  background: var(--sbk-menu-highlight-bg);
+  background: var(--sbk-highlight);
 }
 
 /* Slack's `--pseudo-active`: the row a list opens on, and the first match while you type, is a

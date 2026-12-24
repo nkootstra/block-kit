@@ -68,6 +68,7 @@ export function createInteractionRelay(
     const headers = new Headers();
     const type = res.headers.get("content-type");
     if (type) headers.set("content-type", type);
-    return new Response(await res.text(), { status: res.status, headers });
+    // A 204 may have no body, and Response refuses one, even "".
+    return new Response((await res.text()) || null, { status: res.status, headers });
   };
 }

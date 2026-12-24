@@ -189,6 +189,29 @@ inEachEngine((_engine, harness) => {
       }
     }
 
+    // catalog/callout/callout@menu and catalog/data-visualization/area-multi-series@menu: an open
+    // menu leaves its button as it is at rest once the pointer is off it.
+    const AT_REST = {
+      chart: { light: "rgb(97, 96, 97)", dark: "rgb(171, 171, 173)" },
+      image: { light: "rgb(69, 68, 71)", dark: "rgb(185, 186, 189)" },
+    } as const;
+    for (const host of ["chart", "image"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        it(`leaves a ${theme} ${host}'s button plain while its menu is open`, async () => {
+          const page = await hovered(host, theme);
+          await page.click(button(host));
+          await page.mouse.move(0, 0);
+          await settle(page);
+          expect(await page.locator(button(host)).getAttribute("aria-expanded")).toBe("true");
+          const s = await style(page, button(host));
+          expect({ background: s.backgroundColor, color: s.color }).toEqual({
+            background: "rgba(0, 0, 0, 0)",
+            color: AT_REST[host][theme],
+          });
+        });
+      }
+    }
+
     const PRESSED = {
       light: "linear-gradient(rgba(69, 68, 71, 0.13), rgba(69, 68, 71, 0.13))",
       dark: "linear-gradient(rgba(248, 248, 248, 0.18), rgba(248, 248, 248, 0.18))",
@@ -524,17 +547,26 @@ inEachEngine((_engine, harness) => {
     });
 
     // extra/fidelity/chart-table-modal/many-items@table-hover-close-1 and its @dark reference.
-    for (const [theme, color] of [
-      ["light", "rgb(29, 28, 29)"],
-      ["dark", "rgb(248, 248, 248)"],
+    for (const [theme, color, gray, tint, blend] of [
+      ["light", "rgb(29, 28, 29)", "rgb(234, 234, 234)", "rgba(69, 68, 71, 0.06)", "multiply"],
+      ["dark", "rgb(248, 248, 248)", "rgb(33, 36, 40)", "rgba(248, 248, 248, 0.08)", "lighten"],
     ] as const) {
-      it(`draws the table modal's close icon in the text color under the pointer in ${theme}`, async () => {
+      it(`tints the table modal's close button under the pointer in ${theme}`, async () => {
         const page = await harness.open(await chart("bar-multi-series", theme));
         await openMenu(page, CHART_TRIGGER);
         await choose(page, "View as table");
         await page.hover(`${DIALOG} [aria-label="Close"]`);
         await settle(page);
-        expect((await style(page, `${DIALOG} [aria-label="Close"]`)).color).toBe(color);
+        const drawn = await page.locator(`${DIALOG} [aria-label="Close"]`).evaluate((el) => {
+          const css = getComputedStyle(el);
+          return [
+            css.color,
+            css.backgroundColor,
+            css.backgroundImage,
+            css.backgroundBlendMode.split(",")[0],
+          ];
+        });
+        expect(drawn).toEqual([color, gray, `linear-gradient(${tint}, ${tint})`, blend]);
       });
     }
 

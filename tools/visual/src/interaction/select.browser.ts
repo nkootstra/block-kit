@@ -128,6 +128,31 @@ inEachEngine((_engine, harness) => {
         });
       });
     }
+
+    // catalog/actions/selects-with-initial-options and its @dark reference.
+    it("draws a chosen channel's # in the body text's color", async () => {
+      const colors = [];
+      for (const theme of ["light", "dark"] as const) {
+        const page = await harness.open({
+          theme,
+          blocks: [
+            {
+              type: "actions",
+              elements: [
+                { type: "channels_select", action_id: "c", initial_channel: "C0123456789" },
+              ],
+            },
+          ],
+        });
+        colors.push(
+          await page
+            .locator(".sbk-select__content svg")
+            .first()
+            .evaluate((svg) => getComputedStyle(svg).color),
+        );
+      }
+      expect(colors).toEqual(["rgb(29, 28, 29)", "rgb(209, 210, 211)"]);
+    });
   });
 
   describe("multi-select section accessory", () => {
@@ -1254,9 +1279,17 @@ inEachEngine((_engine, harness) => {
             photo: [photo.left - box.left, photo.top - box.top, photo.width, photo.height],
             name: Math.round(name.getBoundingClientRect().left - box.left),
             weight: getComputedStyle(name).fontWeight,
+            // Slack's `clamp(4px, min(22.222%, 12px), 12px)` of 26px, on all four corners.
+            corners: getComputedStyle(el.querySelector("img")!.parentElement!).borderRadius,
           };
         });
-      expect(chip).toEqual({ height: 28, photo: [1, 1, 26, 26], name: 33, weight: "900" });
+      expect(chip).toEqual({
+        height: 28,
+        photo: [1, 1, 26, 26],
+        name: 33,
+        weight: "900",
+        corners: "5.778px",
+      });
     });
 
     // Every picked token in the references records `max-width: calc(100% - 4px)` and one clamped line

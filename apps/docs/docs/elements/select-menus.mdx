@@ -690,18 +690,18 @@ content-sized outline button rather than the full-width dropdown a single-select
 
 Every select works with the keyboard as Slack's does, except where the table says otherwise.
 
-| Key                | Where                                               | What it does                                                                                                                        |
-| ------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Typing             | A typed-into field                                  | Narrows the list to the matches                                                                                                     |
-| ArrowDown, ArrowUp | The list                                            | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it    |
-| Enter              | The list                                            | Picks the highlighted option. A multi-select's list stays open for the next pick, with nothing highlighted until the next arrow key |
-| Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                          |
-| Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                     |
-| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens                                                                      |
-| Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                      |
-| Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                               |
-| Escape             | A section-accessory multi-select's dialog           | Closes it, keeping the picks without sending them                                                                                   |
-| Tab                | A section-accessory multi-select's dialog           | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button        |
+| Key                | Where                                               | What it does                                                                                                                     |
+| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Typing             | A typed-into field                                  | Narrows the list to the matches                                                                                                  |
+| ArrowDown, ArrowUp | The list                                            | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it |
+| Enter              | The list                                            | Picks the highlighted option and closes the list. ArrowDown opens it again for a multi-select's next pick                        |
+| Enter              | An `external_select` without an `onOptions` handler | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                       |
+| Enter              | A directory select where nothing matches            | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                  |
+| Escape, Tab        | An open list                                        | Closes it and keeps what you typed, for the next time it opens                                                                   |
+| Tab                | Into a multi-select in an `input` block             | Opens its list                                                                                                                   |
+| Enter, Space       | A focused chip's "x"                                | Removes the chip and fires the action                                                                                            |
+| Escape             | A section-accessory multi-select's dialog           | Closes it, keeping the picks without sending them                                                                                |
+| Tab                | A section-accessory multi-select's dialog           | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button     |
 
 ## Interactivity
 

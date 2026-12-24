@@ -339,7 +339,7 @@
     --sbk-calendar-day: #d1d2d3;
     --sbk-calendar-today: #2ba5ce;
     --sbk-avatar-placeholder: #35373b;
-    --sbk-hover-actions-icon: #b9babd;
+    --sbk-hover-actions-icon: #ababad;
     --sbk-hover-actions-shadow: 0 0 0 1px #797c814d, 0 1px 3px 0 rgba(0, 0, 0, 0.3);
     --sbk-table-border: #797c814d;
     --sbk-dataviz-border: #797c814d;
@@ -530,7 +530,7 @@
   --sbk-calendar-day: #d1d2d3;
   --sbk-calendar-today: #2ba5ce;
   --sbk-avatar-placeholder: #35373b;
-  --sbk-hover-actions-icon: #b9babd;
+  --sbk-hover-actions-icon: #ababad;
   --sbk-hover-actions-shadow: 0 0 0 1px #797c814d, 0 1px 3px 0 rgba(0, 0, 0, 0.3);
   --sbk-table-border: #797c814d;
   --sbk-dataviz-border: #797c814d;

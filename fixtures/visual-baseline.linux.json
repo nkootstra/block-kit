@@ -495,7 +495,7 @@
   "catalog/input/multi-users-select@open+dark": 0.05,
   "catalog/input/multi-users-select@open+mobile": 0.06,
   "catalog/input/multi-users-select@open+mobile+dark": 0.06,
-  "catalog/input/multi-users-select@pick": 0.11,
+  "catalog/input/multi-users-select@pick": 0,
   "catalog/input/multi-users-select@pick+dark": 0.1,
   "catalog/input/multiline-plain-text-input": 0,
   "catalog/input/multiline-plain-text-input@dark": 0,

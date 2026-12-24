@@ -603,7 +603,6 @@
     "x|12:00 PM|0"
   ],
   "catalog/section/multi-conversations-select@dialog-found-user+mobile": [
-    "x|Cancel|0",
     "x|Enter|0"
   ],
   "catalog/section/multi-conversations-select@focus-field-1+mobile": [
@@ -876,25 +875,15 @@
     "x|automation will also have|0",
     "x|access to any files shared here|0"
   ],
-  "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": [
-    "x|Cancel|0"
-  ],
+  "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": [],
   "contexts/multi_static_select/accessory@mobile": [
     "x|APP|0",
     "x|12:00 PM|0"
   ],
-  "contexts/multi_static_select/accessory@open-focus-option-1+mobile": [
-    "x|Cancel|0"
-  ],
-  "contexts/multi_static_select/accessory@open-hover-option-1+dark": [
-    "x|Cancel|0"
-  ],
-  "contexts/multi_static_select/accessory@open-pick-option-1": [
-    "x|Cancel|0"
-  ],
-  "contexts/multi_static_select/accessory@open-pick-option-1+mobile+dark": [
-    "x|Cancel|0"
-  ],
+  "contexts/multi_static_select/accessory@open-focus-option-1+mobile": [],
+  "contexts/multi_static_select/accessory@open-hover-option-1+dark": [],
+  "contexts/multi_static_select/accessory@open-pick-option-1": [],
+  "contexts/multi_static_select/accessory@open-pick-option-1+mobile+dark": [],
   "contexts/multi_static_select/modal-input": [],
   "contexts/multi_static_select/modal-input@dark": [],
   "contexts/multi_static_select/modal-input@open": [],
@@ -906,19 +895,12 @@
     "x|APP|0",
     "x|12:00 PM|0"
   ],
-  "contexts/multi_users_select/accessory@dialog": [
-    "x|Cancel|0"
-  ],
+  "contexts/multi_users_select/accessory@dialog": [],
   "contexts/multi_users_select/accessory@dialog-found-user+dark": [
-    "x|Cancel|0",
     "x|Enter|0"
   ],
-  "contexts/multi_users_select/accessory@dialog-picked-user+mobile": [
-    "x|Cancel|0"
-  ],
-  "contexts/multi_users_select/accessory@open": [
-    "x|Cancel|0"
-  ],
+  "contexts/multi_users_select/accessory@dialog-picked-user+mobile": [],
+  "contexts/multi_users_select/accessory@open": [],
   "contexts/multi_users_select/accessory@pick+mobile": [
     "x|APP|0",
     "x|12:00 PM|0"
@@ -1313,9 +1295,7 @@
     "x|APP|0",
     "x|12:00 PM|0"
   ],
-  "extra/fidelity/icon-button/mixed@confirm+dark": [
-    "x|Keep|0"
-  ],
+  "extra/fidelity/icon-button/mixed@confirm+dark": [],
   "extra/fidelity/icon-button/mixed@mobile+dark": [
     "x|APP|0",
     "x|12:00 PM|0"
@@ -1394,18 +1374,10 @@
     "x|APP|0",
     "x|12:00 PM|0"
   ],
-  "extra/fidelity/multi-conversations-select/initial-value@dialog+dark": [
-    "x|Cancel|0"
-  ],
-  "extra/fidelity/multi-conversations-select/initial-value@open+dark": [
-    "x|Cancel|0"
-  ],
-  "extra/fidelity/multi-conversations-select/long-content@dialog+dark": [
-    "x|Cancel|0"
-  ],
-  "extra/fidelity/multi-conversations-select/long-content@open+dark": [
-    "x|Cancel|0"
-  ],
+  "extra/fidelity/multi-conversations-select/initial-value@dialog+dark": [],
+  "extra/fidelity/multi-conversations-select/initial-value@open+dark": [],
+  "extra/fidelity/multi-conversations-select/long-content@dialog+dark": [],
+  "extra/fidelity/multi-conversations-select/long-content@open+dark": [],
   "extra/fidelity/multi-external-select/empty@focus-field-1+mobile+dark": [
     "x|APP|0",
     "x|12:00 PM|0"
@@ -1438,9 +1410,7 @@
     "x|APP|0",
     "x|12:00 PM|0"
   ],
-  "extra/fidelity/multi-static-select/long-picked-accessory@dialog+mobile": [
-    "x|Cancel|0"
-  ],
+  "extra/fidelity/multi-static-select/long-picked-accessory@dialog+mobile": [],
   "extra/fidelity/multi-static-select/long-picked-accessory@mobile+dark": [
     "x|APP|0",
     "x|12:00 PM|0"
@@ -1836,12 +1806,8 @@
     "x|12:00 PM|0",
     "x|Select channels|0"
   ],
-  "extra/payloads/accessory-multi-selects@dialog": [
-    "x|Cancel|0"
-  ],
-  "extra/payloads/accessory-multi-selects@open": [
-    "x|Cancel|0"
-  ],
+  "extra/payloads/accessory-multi-selects@dialog": [],
+  "extra/payloads/accessory-multi-selects@open": [],
   "extra/payloads/accessory-multi-selects@pick+mobile": [
     "x|APP|0",
     "x|12:00 PM|0"

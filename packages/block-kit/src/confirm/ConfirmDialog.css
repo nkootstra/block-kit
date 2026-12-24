@@ -150,13 +150,23 @@
 }
 
 .sbk-confirm__button--primary {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-primary);
   color: #fff;
 }
 
 .sbk-confirm__button--danger {
-  border-color: transparent;
+  border: 0;
   background: var(--sbk-danger);
   color: #fff;
+}
+
+/* Forced-colors mode repaints the fill, so these buttons get an edge there, drawn inside so that
+   their size stays the same. Under keyboard focus the 2px outline in base.css takes its place. */
+@media (forced-colors: active) {
+  .sbk-confirm__button--primary:not(:focus-visible),
+  .sbk-confirm__button--danger:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 }
