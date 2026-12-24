@@ -1,6 +1,7 @@
-import { formatSlackDate, type InlineNode, type MrkdwnNode, parse } from "./parser";
+import { type InlineNode, type MrkdwnNode, parse } from "./parser";
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "./context";
+import { DateText } from "./DateText";
 import { Emoji } from "./emoji";
 import { drawTypedEmoji, isOwnUrl } from "./emoji/EmojiText";
 import { LockFilledIcon } from "./icons";
@@ -123,22 +124,16 @@ function renderNode(
     }
     case "broadcast":
       return <span className="sbk-mention--broadcast">{`@${node.range}`}</span>;
-    case "date": {
-      // A date that can't be shown formats as "".
-      const text = formatSlackDate(node.timestamp, node.format, { timeZone }) || node.fallback;
-      return node.url ? (
-        <Link
-          className="sbk-link sbk-link--date"
-          href={node.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {text}
-        </Link>
-      ) : (
-        <span className="sbk-mrkdwn__date">{text}</span>
+    case "date":
+      return (
+        <DateText
+          timestamp={node.timestamp}
+          format={node.format}
+          fallback={node.fallback}
+          url={node.url}
+          timeZone={timeZone}
+        />
       );
-    }
     case "emoji":
       return <Emoji name={node.name} skinTone={node.skinTone} size={emojiSize} />;
   }
