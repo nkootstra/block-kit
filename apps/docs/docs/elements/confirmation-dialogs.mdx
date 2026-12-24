@@ -201,6 +201,9 @@ happens when the user chooses confirm or deny:
   closes and nothing else happens. `onAction` doesn't fire, `state.values` doesn't change, and (for a `url` button) no new
   tab opens. The element is left exactly as it was before the interaction.
 
+An open dialog keeps asking about the element that was pressed. If an update puts another element in
+its place meanwhile, the dialog doesn't change, and confirming sends the pressed element's action.
+
 There's no separate action payload for the confirm/deny choice itself. Slack doesn't report it,
 and neither does this library.
 
