@@ -22,14 +22,58 @@ inEachEngine((_engine, harness) => {
       });
       expect(await greenExtent(page, ".sbk-card__icon")).toEqual({ width: 36, height: 18 });
     });
+
+    it("shows Slack's gray slot behind an image icon", async () => {
+      const page = await harness.open(await fixture("catalog/card-and-carousel/card"));
+      // Slack's rgba(29, 28, 29, 0.25), as the browser writes a mixed color.
+      const [r, g, b, alpha] = (
+        await page
+          .locator("img.sbk-card__icon")
+          .first()
+          .evaluate((el) => getComputedStyle(el).backgroundColor)
+      )
+        .match(/[\d.]+/g)!
+        .map(Number);
+      expect([r! * 255, g! * 255, b! * 255].map(Math.round)).toEqual([29, 28, 29]);
+      expect(alpha).toBeCloseTo(0.25, 2);
+    });
   });
 
   describe("card slack icon drawings", () => {
     // extra/fidelity/slack-icon/mixed shows each icon once, in this order.
     const ORDER = ["rocket", "calendar", "bug", "lightbulb", "star-filled", "warning"];
+    // extra/fidelity/card/slack-icons shows these, in this order: each icon's shapes inside its 24px
+    // box, as EXTENTS below.
+    const OTHERS: [string, number[]][] = [
+      ["archive", [2.7, 2.7, 21.3, 21.3]],
+      ["book", [3.896, 2.7, 20.1, 21.3]],
+      ["bot", [3.9, 1.2, 20.1, 21.3]],
+      ["check", [3.9, 5.1, 20.1, 18.9]],
+      ["clipboard", [2.7, 2.7, 21.3, 21.3]],
+      ["code", [2.1, 4.68, 21.9, 19.32]],
+      ["email", [2.7, 3.9, 21.3, 20.1]],
+      ["file", [3.9, 2.7, 20.1, 21.3]],
+      ["flag", [3.9, 2.712, 20.1, 21.3]],
+      ["folder", [2.7, 2.7, 21.3, 21.3]],
+      ["gear", [2.099, 2.099, 21.901, 21.901]],
+      ["globe", [2.1, 2.1, 21.9, 21.9]],
+      ["heart", [2.7, 3.3, 21.3, 20.7]],
+      ["info", [2.1, 2.1, 21.9, 21.9]],
+      ["key", [0.336, -0.576, 24.6, 23.688]],
+      ["link", [0.926, 0.866, 23.074, 23.134]],
+      ["pin", [1.083, 1.083, 26.284, 26.284]],
+      ["plus", [3.9, 3.9, 20.1, 20.1]],
+      ["refresh", [2.7, 2.7, 21.3, 21.3]],
+      ["sparkle", [2.4, 2.64, 21.9, 21.36]],
+      ["star", [2.814, 2.76, 21.186, 21.042]],
+      ["tag", [5.1, 2.58, 18.9, 21.3]],
+      ["trash", [3.3, 2.1, 20.7, 21.3]],
+    ];
     const opened = async () => harness.open(await fixture("extra/fidelity/slack-icon/mixed"));
     const icon = (page: Page, name: string) =>
-      page.locator(".sbk-card__icon--slack svg").nth(ORDER.indexOf(name));
+      page
+        .locator(".sbk-card__icon--slack svg")
+        .nth(ORDER.includes(name) ? ORDER.indexOf(name) : OTHERS.findIndex(([n]) => n === name));
     /** An icon's shapes, without strokes: their left, top, right and bottom inside its box. */
     const extents = (page: Page, name: string) =>
       icon(page, name).evaluate((svg) => {
@@ -89,6 +133,15 @@ inEachEngine((_engine, harness) => {
         box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.02));
       });
     }
+
+    it("draws Slack's other icons at their tuned sizes", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/card/slack-icons"));
+      for (const [name, expected] of OTHERS) {
+        const box = await extents(page, name);
+        const moved = box.some((v, i) => Math.abs(v - expected[i]!) >= 0.02);
+        expect({ name, box: moved ? box : expected }).toEqual({ name, box: expected });
+      }
+    });
 
     // Geometry can't see paint: a star with no fill or a bulb filled in keeps its edges and box. At
     // a pixel of each icon's own ink, the 24px icon paints the text color, and at a pixel inside

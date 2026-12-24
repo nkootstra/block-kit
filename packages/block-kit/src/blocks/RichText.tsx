@@ -1,4 +1,4 @@
-import { asArray, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
+import { asArray, asObject, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import type {
   RichTextBlock,
@@ -105,6 +105,58 @@ export function RichText({ block }: BlockProps<RichTextBlock>) {
       {renderTopLevel(asArray(block.elements) as RichTextBlockElement[], ctx)}
     </div>
   );
+}
+
+/**
+ * A `rich_text` object in a heading, a container's title: its elements in the heading's own type.
+ * Its sections stand after each other, a space between them, instead of each on its own line.
+ */
+export function InlineRichText({ value }: { value: RichTextBlock }) {
+  const { resolvers, timeZone } = useBlockKitConfig();
+  return (
+    <span className="sbk-rich-text--inline">
+      {renderTopLevel(asArray(value.elements) as RichTextBlockElement[], {
+        resolvers,
+        timeZone,
+      }).map((node, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          {node}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A task's details or output, in a plan or a task card: a rich text block in the task's own text
+ * size and color, with a direction of its own, as in Slack.
+ */
+export function TaskRichText({ value }: { value: unknown }) {
+  const { resolvers, timeZone } = useBlockKitConfig();
+  const elements = asObject<RichTextBlock>(value)?.elements;
+  return (
+    <div className="sbk-rich-text sbk-task-rich-text" dir="auto">
+      {renderTopLevel(objectsIn<RichTextBlockElement>(elements).map(knownPart), {
+        resolvers,
+        timeZone,
+      })}
+    </div>
+  );
+}
+
+const PART_TYPES = new Set<unknown>([
+  "rich_text_section",
+  "rich_text_list",
+  "rich_text_quote",
+  "rich_text_preformatted",
+]);
+
+/** A part of a task's text without a type we know is drawn as a section, so its text isn't lost. */
+function knownPart(part: RichTextBlockElement): RichTextBlockElement {
+  return PART_TYPES.has(part.type)
+    ? part
+    : { type: "rich_text_section", elements: part.elements as RichTextElement[] };
 }
 
 function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): ReactNode[] {

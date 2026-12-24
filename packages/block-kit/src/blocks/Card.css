@@ -51,6 +51,12 @@
   object-fit: contain;
 }
 
+/* Slack's slot behind an image icon is a quarter of the text color. It shows around an icon that
+   isn't square and through a transparent one (catalog/card-and-carousel/card). */
+img.sbk-card__icon {
+  background: color-mix(in srgb, var(--sbk-text) 25%, transparent);
+}
+
 /* Slack centres its 24px icon in the 36px slot, in the text colour and with no badge behind it. */
 .sbk-card__icon--slack {
   display: flex;

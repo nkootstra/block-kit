@@ -1,15 +1,9 @@
 import { createContext, useContext } from "react";
-import { blockIdOf, classModifier, inert } from "../payloadValues";
+import { blockIdOf, classModifier, inert, MAX_BLOCK_DEPTH } from "../payloadValues";
 import { Unsupported } from "../elements/Unsupported";
 import type { Json } from "../types";
 import { blockComponents } from ".";
 
-/**
- * How many blocks deep the nesting goes before the rest is left out. Callouts, containers and
- * conditions hold blocks of their own, and a payload nesting them thousands deep would overflow the
- * stack; Slack's own nesting is a few levels.
- */
-const MAX_DEPTH = 32;
 const DepthContext = createContext(0);
 
 /**
@@ -23,7 +17,7 @@ export const ParentIdContext = createContext<string | undefined>(undefined);
 export function Block({ block: blockProp, index }: { block: Json; index: number }) {
   const depth = useContext(DepthContext);
   const parentId = useContext(ParentIdContext);
-  if (depth >= MAX_DEPTH) return null;
+  if (depth >= MAX_BLOCK_DEPTH) return null;
   // `Block` is exported, so a block can arrive without passing through `Blocks`.
   const block = inert(blockProp);
   const blockId = blockIdOf(block, index, parentId);
