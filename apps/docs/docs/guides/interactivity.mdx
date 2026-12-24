@@ -270,7 +270,7 @@ overflow. A handler that returns nothing, or any value that
 isn't a promise, shows no spinner, as before. [`httpTransport`](/guides/connecting-your-app) returns
 its request, so actions sent to an app show the spinner until the app replies.
 
-The spinner doesn't block the button. As in Slack, a pressed button ignores presses for half a
+The spinner doesn't block the button. As in Slack, a pressed button ignores presses for a
 second, so a double click sends one action, and then takes the next press, also while the promise is
 pending.
 

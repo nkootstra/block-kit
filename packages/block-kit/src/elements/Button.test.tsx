@@ -1,5 +1,6 @@
 import type { Button as ButtonElement } from "@slack/types";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "./Button";
@@ -189,12 +190,12 @@ describe("<Button>", () => {
       return { button: screen.getByRole("button", { name: "Approve" }), unmount };
     }
 
-    it("does nothing half a second long, also when the handler returns nothing", async () => {
+    it("does nothing for a second, also when the handler returns nothing", async () => {
       const onAction = vi.fn();
       const { button } = renderButton(onAction);
       await clickAsync(button);
       expect(button.getAttribute("aria-disabled")).toBe("true");
-      await later(499);
+      await later(999);
       await clickAsync(button);
       expect(onAction).toHaveBeenCalledTimes(1);
     });
@@ -213,7 +214,7 @@ describe("<Button>", () => {
       const onAction = vi.fn(never);
       const { button } = renderButton(onAction);
       await clickAsync(button);
-      await later(500);
+      await later(1000);
       expect(button.hasAttribute("aria-disabled")).toBe(false);
       await clickAsync(button);
       expect(onAction).toHaveBeenCalledTimes(2);
@@ -225,6 +226,29 @@ describe("<Button>", () => {
       expect(vi.getTimerCount()).toBe(1);
       unmount();
       expect(vi.getTimerCount()).toBe(0);
+    });
+
+    // <Activity> came with React 19.2.
+    const { Activity } = React as { Activity?: typeof React.Activity };
+    it.skipIf(!Activity)("counts again once a hidden button is shown", async () => {
+      const onAction = vi.fn();
+      const tree = (mode: "visible" | "hidden") => (
+        <BlockKitProvider onAction={onAction}>
+          {Activity && (
+            <Activity mode={mode}>
+              <Button element={textElement("Approve", { action_id: "a1" })} blockId="b1" />
+            </Activity>
+          )}
+        </BlockKitProvider>
+      );
+      const { rerender } = render(tree("visible"));
+      await clickAsync(screen.getByRole("button", { name: "Approve" }));
+      rerender(tree("hidden"));
+      rerender(tree("visible"));
+      const button = screen.getByRole("button", { name: "Approve" });
+      expect(button.hasAttribute("aria-disabled")).toBe(false);
+      await clickAsync(button);
+      expect(onAction).toHaveBeenCalledTimes(2);
     });
 
     it("opens the button's url once", async () => {

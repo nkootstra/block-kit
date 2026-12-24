@@ -4,13 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ViewLike } from "../index";
 import { readFileSync } from "node:fs";
 import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
-import {
-  CHARACTER_DELAY,
-  DEFAULT_MIN_QUERY_LENGTH,
-  PRESS_REST,
-  SLACK_ID,
-  SUGGESTION_DELAY,
-} from "./drivers";
+import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -103,6 +97,18 @@ describe("renderBlocks", () => {
     await ui.click("approve");
     await ui.click("approve");
     expect(ui.actions).toHaveLength(2);
+  });
+
+  it("sends an action for each click on the same button with fake timers", async () => {
+    vi.useFakeTimers();
+    try {
+      const ui = renderBlocks(approval);
+      await ui.click("approve");
+      await ui.click("approve");
+      expect(ui.actions).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("clicks by label, and stamps the identity it's given", async () => {
@@ -1214,9 +1220,6 @@ it("keeps the copied delays and limits equal to the renderer's", () => {
   const debounce = constant("../elements/Select.tsx", "SUGGESTION_DEBOUNCE_MS");
   expect(SUGGESTION_DELAY).toBeGreaterThan(debounce);
   expect(SUGGESTION_DELAY - debounce).toBeLessThanOrEqual(100);
-  const rest = constant("../elements/Button.tsx", "PRESS_REST_MS");
-  expect(PRESS_REST).toBeGreaterThan(rest);
-  expect(PRESS_REST - rest).toBeLessThanOrEqual(100);
   expect(source("../elements/Select.tsx")).toContain(`const SLACK_ID = ${String(SLACK_ID)};`);
   expect(DEFAULT_MIN_QUERY_LENGTH).toBe(
     constant("../elements/Select.tsx", "DEFAULT_MIN_QUERY_LENGTH"),

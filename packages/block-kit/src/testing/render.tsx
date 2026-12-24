@@ -309,6 +309,8 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   }
   const owned = !options.container;
   const container = options.container ?? document.body.appendChild(document.createElement("div"));
+  // Every click counts here, also on a button that was just pressed: elements/Button.tsx reads this.
+  container.dataset.sbkPressRest = "off";
   const payloads: InteractionPayload[] = [];
   const actions: BlockAction[] = [];
   const suggestions = new Map<string, OptionsResponse>();
@@ -717,6 +719,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
       root = undefined;
       settleNow(() => current.unmount());
       if (owned) container.remove();
+      else delete container.dataset.sbkPressRest;
       mounted.delete(tester);
     },
   };

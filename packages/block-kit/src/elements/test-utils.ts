@@ -14,11 +14,11 @@ export async function clickAsync(element: Element | Node) {
 }
 
 /**
- * Presses a `button` element that was just pressed: it ignores presses for half a second, so this
+ * Presses a `button` element that was just pressed: it ignores presses for a second, so this
  * waits until it takes one again.
  */
 export async function clickAgainAsync(button: Element) {
-  await waitFor(() => expect(button.hasAttribute("aria-disabled")).toBe(false), { timeout: 2000 });
+  await waitFor(() => expect(button.hasAttribute("aria-disabled")).toBe(false), { timeout: 3000 });
   await clickAsync(button);
 }
 

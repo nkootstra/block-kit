@@ -146,6 +146,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   // What differs for a reader. Each waits for a decision, a capture or a fix.
   {
     reason:
+      "A pressed button is disabled for a second. The replay steps faster than the capture did, so ours can still be in that second when Slack's is past it.",
+    in: /@(press-twice|(click|enter|poke|space|tab)-button-\d)$/,
+    line: /button-\d\.disabled: Slack missing, ours "true"$/,
+  },
+  {
+    reason:
       "A press on the disabled button focuses the Builder's draggable wrapper; ours has none, and the button keeps the focus.",
     in: /@press-twice/,
     line: /focus\.(target|role|name): Slack (null|"A section with an accessoryClick me"), ours /,

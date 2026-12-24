@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { asObject, classModifier } from "../payloadValues";
 import type { Button as ButtonElement, PlainTextElement } from "@slack/types";
 import { useConfirm } from "../confirm/useConfirm";
@@ -9,11 +9,18 @@ import type { ElementProps } from "../types";
 import { BUTTON_LABEL_MAX, truncate } from "./truncate";
 
 /**
- * How long a button ignores presses after one, in milliseconds. Slack disables a pressed button for
- * a moment, whether or not the app has answered, and then takes the next press
+ * How long a button ignores presses after one, in milliseconds. Slack's does for a second from the
+ * click, whether or not the app has answered (70 presses in Block Kit Builder, 24 December 2026:
+ * medians of 1007 to 1048ms), and then takes the next press
  * (contexts/button/accessory@press-twice, @click-button-1 and @enter-button-1).
+ *
+ * Inferred, not recorded: with a `confirm` the second counts from the press that opens the dialog,
+ * and a button that takes this one's place with the same `action_id` takes over what is left of it.
  */
-const PRESS_REST_MS = 500;
+const PRESS_REST_MS = 1000;
+
+/** On the surface `@nkootstra/block-kit/testing` renders, where each click counts (testing/render.tsx). */
+const NO_REST = '[data-sbk-press-rest="off"]';
 
 /** `press()` tells whether a press counts; `resting` is true for {@link PRESS_REST_MS} after one. */
 function usePressRest() {
@@ -24,10 +31,13 @@ function usePressRest() {
     () => () => {
       clearTimeout(timer.current);
       timer.current = undefined;
+      // Hidden in an <Activity>, a button keeps its state, and nothing would end the rest.
+      setResting(false);
     },
     [],
   );
-  const press = () => {
+  const press = (button: Element) => {
+    if (button.closest(NO_REST)) return true;
     if (timer.current !== undefined) return false;
     setResting(true);
     timer.current = setTimeout(() => {
@@ -48,8 +58,8 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
     .filter(Boolean)
     .join(" ");
 
-  const handleClick = async () => {
-    if (!press() || !(await ask())) return;
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    if (!press(event.currentTarget) || !(await ask())) return;
     dispatch({
       type: "button",
       action_id: element.action_id ?? "",
