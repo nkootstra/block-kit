@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useMenuNavigation } from "./useMenuNavigation";
+import { hasMoved, useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
 import { isShortcut } from "./isShortcut";
 
@@ -277,8 +277,7 @@ export function useCombobox({
     "aria-setsize": number;
     "aria-posinset": number;
     "data-active": true | undefined;
-    onMouseEnter?: () => void;
-    onMouseMove?: () => void;
+    onMouseMove?: (e: MouseEvent) => void;
   } {
     const item = nav.itemProps(index);
     return {
@@ -287,9 +286,9 @@ export function useCombobox({
       "aria-posinset": index + 1,
       ...item,
       // Moving the pointer over the list hands the highlight to it.
-      onMouseMove: () => {
-        if (typedHighlight) setTyped(false);
-        item.onMouseMove();
+      onMouseMove: (e: MouseEvent) => {
+        if (typedHighlight && hasMoved(e)) setTyped(false);
+        item.onMouseMove(e);
       },
     };
   }

@@ -231,7 +231,7 @@ describe("<Overflow>", () => {
       </BlockKitProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "More options" }));
-    fireEvent.mouseEnter(screen.getByText("Delete"));
+    fireEvent.mouseMove(screen.getByText("Delete"));
     expect(screen.getByText("Delete").closest("[data-active]")).toBeTruthy();
     expect(screen.getByText("Edit").closest("[data-active]")).toBeNull();
   });

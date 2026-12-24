@@ -1,5 +1,14 @@
-import { type KeyboardEvent, type RefObject, useEffect, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type RefObject, useEffect, useState } from "react";
 import { isShortcut } from "./isShortcut";
+
+/**
+ * Whether the pointer itself moved. When a row comes to lie under a pointer at rest, browsers send
+ * `mouseenter`, and WebKit `mousemove` too, without any movement. An event from a script, such as a
+ * test's, has no movement either, and counts.
+ */
+export function hasMoved({ nativeEvent }: MouseEvent): boolean {
+  return !nativeEvent.isTrusted || nativeEvent.movementX !== 0 || nativeEvent.movementY !== 0;
+}
 
 /**
  * Slack's menus and option lists keep one "active" row that follows both the pointer and the
@@ -99,12 +108,14 @@ export function useMenuNavigation({
     }
   }
 
-  /** Props for the row at `index`: pointer movement moves the highlight, like Slack's lists. */
+  /**
+   * Props for the row at `index`: pointer movement moves the highlight, like Slack's lists. A pointer
+   * at rest doesn't, though the rows move under it as the arrow keys scroll the list.
+   */
   function itemProps(index: number) {
     return {
-      onMouseEnter: () => setActive(index),
-      onMouseMove: () => {
-        if (active !== index) setActive(index);
+      onMouseMove: (e: MouseEvent) => {
+        if (hasMoved(e) && active !== index) setActive(index);
       },
       "data-active": active === index || undefined,
     };
