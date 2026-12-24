@@ -77,6 +77,11 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /\(key (Shift\+)?Tab\): (focus\.\w+|tooltip): /,
   },
   {
+    reason: "Tab goes on to the Builder's block options button, which shows its tooltip.",
+    in: /no-search@(arrows-tab|ends|tab-chosen)/,
+    line: /\((key Tab|wait 300)\): (focus\.\w+: Slack ("preview"|"button"|null), ours missing|tooltip: Slack "Click for options", ours null)$/,
+  },
+  {
     reason: "The same button, whose tooltip counts as a layer (builder-modal-block-options).",
     in: /multi_static_select\/modal-input@typed-escape-tab/,
     line: /\(key Tab\): (focus\.\w+|tooltip|layers): /,
@@ -154,11 +159,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason: "Slack focuses a clicked card, emoji or video overlay that has no role or name.",
     in: /@poke-(card|emoji|video)-1/,
     line: /focus\.\w+: Slack ("preview"|null|""), ours /,
-  },
-  {
-    reason: "Slack shows a card over a hovered link in a task card; ours has none there.",
-    in: /task-card@poke-link-1/,
-    line: /layers: Slack \["popover"\], ours \[\]$/,
   },
   {
     reason: "Our chart menu shows Copy as image disabled.",

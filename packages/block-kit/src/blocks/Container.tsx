@@ -8,7 +8,7 @@ import { shortcodeText, typedText } from "../emoji/EmojiText";
 import { Text, TextKeepingEmoji, type TextObject } from "../Text";
 import type { BlockProps, Json } from "../types";
 import { Block } from "./Block";
-import { InContainerContext } from "./containerContext";
+import { InContainerContext, NestedContext } from "./containerContext";
 
 const WIDTHS = ["narrow", "standard", "wide", "full"];
 
@@ -73,9 +73,11 @@ export function Container({ block }: BlockProps) {
   const body = (
     <div className="sbk-container__body">
       <InContainerContext.Provider value={true}>
-        {children.map((child, i) => (
-          <Block key={asString(child.block_id) ?? i} block={child} index={i} />
-        ))}
+        <NestedContext.Provider value={true}>
+          {children.map((child, i) => (
+            <Block key={asString(child.block_id) ?? i} block={child} index={i} />
+          ))}
+        </NestedContext.Provider>
       </InContainerContext.Provider>
     </div>
   );
