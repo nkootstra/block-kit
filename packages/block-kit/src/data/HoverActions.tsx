@@ -122,9 +122,20 @@ export function MenuAction({
   tooltip?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const offset =
+    side === "below" ? BORDER : side === "right" ? BUTTON_SIZE : -(MENU_WIDTH + MENU_SIDE_GAP);
+  const [offsetX, setOffsetX] = useState(offset);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const idPrefix = useId();
+
+  function show() {
+    // On a right-to-left page it opens to the other side, as its button is at the other end.
+    const button = triggerRef.current;
+    const mirrored = button !== null && getComputedStyle(button).direction === "rtl";
+    setOffsetX(mirrored ? button.offsetWidth - MENU_WIDTH - offset : offset);
+    setOpen(true);
+  }
 
   function choose(i: number) {
     const item = items[i];
@@ -156,7 +167,7 @@ export function MenuAction({
       setOpen(false);
       refocus.current = true;
     },
-    onOpen: () => setOpen(true),
+    onOpen: show,
     listRef,
   });
 
@@ -170,7 +181,7 @@ export function MenuAction({
           aria-label={action.label}
           aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => (open ? setOpen(false) : show())}
         >
           {action.icon}
         </button>
@@ -186,13 +197,7 @@ export function MenuAction({
           anchorRef={triggerRef}
           onDismiss={() => setOpen(false)}
           gap={side === "below" ? -BORDER : -BUTTON_SIZE}
-          offsetX={
-            side === "below"
-              ? BORDER
-              : side === "right"
-                ? BUTTON_SIZE
-                : -(MENU_WIDTH + MENU_SIDE_GAP)
-          }
+          offsetX={offsetX}
           onPlaced={() => listRef.current?.focus()}
         >
           <div

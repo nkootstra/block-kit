@@ -134,6 +134,8 @@
 }
 
 .sbk-chart__svg {
+  /* A chart runs from left to right on any page, and so do the numbers on its axis. */
+  direction: ltr;
   display: block;
   width: 100%;
   height: auto;

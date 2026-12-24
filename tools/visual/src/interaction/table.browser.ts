@@ -1,11 +1,14 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { settle, tabTo } from "./harness";
+import { type Mount, settle, tabTo } from "./harness";
 import { fixture, inEachEngine, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
+
+type Box = { x: number; y: number; width: number; height: number };
+type Boxes = { button: Box; menu: Box };
 
 inEachEngine((engine, harness) => {
   describe("data table and caret icon drawings", () => {
@@ -1092,5 +1095,195 @@ inEachEngine((engine, harness) => {
         });
       }
     }
+  });
+
+  // No reference shows a right-to-left page: these hold ours to what a reader needs there.
+  describe("on a right-to-left page", () => {
+    const raw = (text: string) => ({ type: "raw_text", text });
+    const rich = (text: string) => ({
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+    });
+    const data = [-2, 3, -1].map((value, i) => ({ label: ["Jan", "Feb", "Mar"][i], value }));
+    const chart = {
+      type: "data_visualization",
+      title: "Profit and loss per month",
+      chart: {
+        type: "line",
+        series: [{ name: "Profit", data }],
+        axis_config: { categories: data.map((d) => d.label) },
+      },
+    };
+    const table = {
+      type: "table",
+      rows: [
+        [raw("Name of the month"), raw("Change")],
+        [raw("Jan"), raw("-2")],
+        [raw("Feb"), rich("-2")],
+      ],
+    };
+    const markdown = {
+      type: "markdown",
+      text: "| Name of the month | Change |\n|---|---|\n| Jan | **-2** |",
+    };
+    const dataTable = {
+      type: "data_table",
+      caption: "Changes",
+      rows: [
+        [raw("Name"), raw("Change"), raw("Remark")],
+        [raw("Jan"), { type: "raw_number", value: -2, text: "-2" }, raw("long ".repeat(30))],
+        [raw("Feb"), rich("-2"), raw("-2")],
+      ],
+    };
+    const image = {
+      type: "image",
+      alt_text: "A gray square",
+      image_url: `data:image/svg+xml,${encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="gray"/></svg>',
+      )}`,
+    };
+    /** The block at the right of a wide page, with room for a menu on either side of its buttons. */
+    const rtl = async (block: object) => {
+      const page = await harness.open({ blocks: [block] } as Mount, {
+        viewport: { width: 1300, height: 700 },
+      });
+      await page.evaluate(() => {
+        document.documentElement.setAttribute("dir", "rtl");
+        document.body.style.padding = "0 330px";
+      });
+      await settle(page);
+      return page;
+    };
+    const box = async (page: Page, selector: string) =>
+      (await page.locator(selector).first().boundingBox())!;
+
+    /** The pieces of text in `host` that `cover` overlaps. */
+    const covered = (page: Page, host: string, cover: string) =>
+      page
+        .locator(host)
+        .first()
+        .evaluate((host, cover) => {
+          const over = host.querySelector(cover)!;
+          const a = over.getBoundingClientRect();
+          const texts = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+          const hit: string[] = [];
+          for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+            if (over.contains(text)) continue;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            for (const b of range.getClientRects()) {
+              const across = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (across > 0 && down > 0) hit.push(text.textContent!);
+            }
+          }
+          return hit;
+        }, cover);
+
+    for (const [name, block, inset] of [
+      ["chart", chart, 16],
+      ["table", table, 12],
+      ["image", image, 10],
+    ] as const) {
+      it(`floats the buttons of ${name === "image" ? "an" : "a"} ${name} at the left, off its text`, async () => {
+        const page = await rtl(block);
+        const [host, buttons] = [".sbk-hover-actions-host", ".sbk-hover-actions"];
+        expect(await covered(page, host, buttons)).toEqual([]);
+        const [outer, inner] = [await box(page, host), await box(page, buttons)];
+        expect(inner.x - outer.x).toBeCloseTo(inset, 0);
+      });
+    }
+
+    it("expands a cut-off cell from its left end, not over the start of its text", async () => {
+      const page = await rtl(dataTable);
+      const cell = await box(page, ".sbk-data-table__cell:has(.sbk-data-table__expand-wrap)");
+      const button = await box(page, ".sbk-data-table__expand-wrap");
+      expect(button.x - cell.x).toBeCloseTo(4, 0);
+    });
+
+    it("clears a data table's filter from the other end than its text", async () => {
+      const page = await rtl(dataTable);
+      await page.getByRole("button", { name: "Search table" }).click();
+      await page.keyboard.type("Jan");
+      const field = await box(page, ".sbk-data-table__filter-wrap");
+      const clear = await box(page, ".sbk-data-table__filter-clear");
+      expect(clear.x - field.x).toBeCloseTo(8, 0);
+      expect(clear.x + clear.width).toBeLessThan(field.x + field.width / 2);
+    });
+
+    // Left to right, a chart's menu opens to the right of its button, an image's 4px to the left and
+    // a data table's below it, 1px in from its left edge.
+    for (const [name, block, gap] of [
+      ["chart", chart, ({ button, menu }: Boxes) => button.x - (menu.x + menu.width)],
+      ["image", image, ({ button, menu }: Boxes) => menu.x - (button.x + button.width) - 4],
+      [
+        "data table",
+        dataTable,
+        ({ button, menu }: Boxes) => button.x + button.width - (menu.x + menu.width) - 1,
+      ],
+    ] as const) {
+      it(`opens the menu of the ${name} on the other side`, async () => {
+        const page = await rtl(block);
+        const more = page.getByRole("button", { name: "More actions" });
+        await page
+          .locator(name === "data table" ? ".sbk-data-table" : ".sbk-hover-actions-host")
+          .hover();
+        await more.click();
+        await settle(page);
+        const button = (await more.boundingBox())!;
+        expect(gap({ button, menu: await box(page, ".sbk-hover-actions__menu") })).toBeCloseTo(
+          0,
+          0,
+        );
+      });
+    }
+
+    /** How often "-2" is drawn in the page, and how often with its sign at the left. */
+    const minusTwo = (page: Page) =>
+      page.evaluate(() => {
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const signsAtLeft: boolean[] = [];
+        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+          if (text.textContent !== "-2" || !text.parentElement!.checkVisibility()) continue;
+          const [sign, digit] = [0, 1].map((i) => {
+            const range = document.createRange();
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            return range.getBoundingClientRect().x;
+          });
+          signsAtLeft.push(sign! < digit!);
+        }
+        return signsAtLeft;
+      });
+
+    it("draws -2 as such in the cells of every table", async () => {
+      expect(await minusTwo(await rtl(table))).toEqual([true, true]);
+      expect(await minusTwo(await rtl(markdown))).toEqual([true]);
+      expect(await minusTwo(await rtl(dataTable))).toEqual([true, true, true]);
+    });
+
+    it("draws -2 as such on a chart's axis, in its tooltip and in its table", async () => {
+      const page = await rtl(chart);
+      expect(await minusTwo(page)).toEqual([true]);
+      const { x, y } = await box(page, ".sbk-chart__line");
+      await page.mouse.move(x + 5, y + 20);
+      await page.locator(".sbk-chart-tooltip--open").waitFor();
+      expect(await minusTwo(page)).toEqual([true, true]);
+      await page.getByRole("button", { name: "More actions" }).click();
+      await page.getByRole("menuitem", { name: "View as table" }).click();
+      await page.locator(".sbk-chart-table").waitFor();
+      expect((await minusTwo(page)).slice(-1)).toEqual([true]);
+    });
+
+    it("keeps the numbers of a chart's axis left of its lines", async () => {
+      const page = await rtl(chart);
+      const axis = await box(page, ".sbk-chart__axis");
+      const ticks = await page
+        .locator(".sbk-chart__tick")
+        .filter({ hasText: /^-?\d+$/ })
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
+      expect(ticks.length).toBeGreaterThan(3);
+      for (const right of ticks) expect(axis.x - right).toBeGreaterThan(0);
+    });
   });
 });
