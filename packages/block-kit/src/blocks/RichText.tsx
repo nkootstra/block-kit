@@ -8,7 +8,7 @@ import type {
   RichTextQuote,
   RichTextSection,
 } from "@slack/types";
-import { formatSlackDate } from "../parser";
+import { DateText } from "../DateText";
 import { Fragment, type HTMLAttributes, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
@@ -356,25 +356,17 @@ export function renderLeaf(
     case "broadcast":
       content = <span className="sbk-mention--broadcast">{`@${el.range}`}</span>;
       break;
-    case "date": {
-      // An invalid timestamp formats as "", and Slack shows the fallback instead.
-      const text =
-        formatSlackDate(el.timestamp, el.format, { timeZone: ctx.timeZone }) ||
-        asString(el.fallback);
-      content = el.url ? (
-        <Link
-          className="sbk-link sbk-link--date"
-          href={el.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {text}
-        </Link>
-      ) : (
-        <span className="sbk-mrkdwn__date">{text}</span>
+    case "date":
+      content = (
+        <DateText
+          timestamp={el.timestamp}
+          format={el.format}
+          fallback={asString(el.fallback)}
+          url={el.url}
+          timeZone={ctx.timeZone}
+        />
       );
       break;
-    }
     case "color":
       // Payloads are untyped JSON: a value that isn't a string has nothing to print.
       if (typeof el.value !== "string") return null;

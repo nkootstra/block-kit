@@ -18,6 +18,8 @@
  * - `{ "scroll": "scroller-1", "left": "end" }`: scrolls a block that scrolls itself (a carousel, a
  *   data table, a wide table) to `left` and/or `top`, in pixels or `"end"`. Scripted on both sides:
  *   a scroll needs no trusted input. Observations record each scroller's offsets.
+ * - `{ "wheel": 280 }`: turns the wheel that many pixels down (up when negative) wherever the pointer
+ *   rests, without moving it: over an option after a hover, the list scrolls under the pointer.
  * - `{ "snapshot": "open-hover-option-2" }`: captures a reference at that point, named
  *   `<fixture>@<label>` (with the item's theme and width). compare.ts replays the steps before it;
  *   a hover right before it is held through it. This is how a state that takes more than one
@@ -60,6 +62,7 @@ export type Step =
   | { type: string }
   | { wait: number }
   | { scroll: TargetSpec; left?: number | "end"; top?: number | "end" }
+  | { wheel: number }
   | { snapshot: string };
 
 export interface Probe {
@@ -146,7 +149,7 @@ export function parseProbe(value: unknown): Probe {
       };
     }
     if (keys.length !== 1)
-      throw new Error(`${where}: one of click, hover, key, type, wait, scroll or snapshot`);
+      throw new Error(`${where}: one of click, hover, key, type, wait, scroll, wheel or snapshot`);
     const [kind] = keys as [string];
     const v = step[kind];
     if (kind === "click") return { click: parseTargetSpec(v, where) };
@@ -154,6 +157,8 @@ export function parseProbe(value: unknown): Probe {
     if (kind === "key" && typeof v === "string" && v !== "") return { key: v };
     if (kind === "type" && typeof v === "string") return { type: v };
     if (kind === "wait" && typeof v === "number" && v >= 0 && v <= 10_000) return { wait: v };
+    if (kind === "wheel" && typeof v === "number" && Number.isFinite(v) && v !== 0)
+      return { wheel: v };
     if (kind === "snapshot" && typeof v === "string" && LABEL.test(v)) {
       if (parseInputState(v) || RESERVED.has(v))
         throw new Error(
@@ -280,6 +285,7 @@ export async function runSteps(page: Page, steps: Step[]): Promise<void> {
 export async function runStep(page: Page, step: Step): Promise<void> {
   if ("snapshot" in step) return;
   if ("wait" in step) await page.waitForTimeout(step.wait);
+  else if ("wheel" in step) await page.mouse.wheel(0, step.wheel);
   else if ("scroll" in step) {
     const { left, top } = step;
     await (
@@ -431,6 +437,7 @@ export function describeStep(step: Step | undefined): string {
   if ("type" in step) return `type ${JSON.stringify(step.type)}`;
   if ("scroll" in step)
     return `scroll ${target(step.scroll)}${step.left !== undefined ? ` left ${step.left}` : ""}${step.top !== undefined ? ` top ${step.top}` : ""}`;
+  if ("wheel" in step) return `wheel ${step.wheel}`;
   if ("snapshot" in step) return `snapshot ${step.snapshot}`;
   return `wait ${step.wait}`;
 }

@@ -1,0 +1,16 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release plan"
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "This view only shows text."
+      }
+    }
+  ]
+}

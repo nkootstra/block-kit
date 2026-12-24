@@ -1,0 +1,49 @@
+{
+  "blocks": [
+    {
+      "type": "task_card",
+      "task_id": "cov_ti_1",
+      "title": "Search the docs",
+      "status": "complete",
+      "icon": {
+        "type": "icon",
+        "name": "globe"
+      },
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Found the page"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "cov_ti_2",
+      "title": "Hidden title",
+      "status": "in_progress",
+      "hide_title": true,
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Only these details show"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

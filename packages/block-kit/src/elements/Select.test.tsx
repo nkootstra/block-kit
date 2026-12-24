@@ -1,6 +1,6 @@
 import type { AnyBlock, PlainTextOption } from "@slack/types";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type DirectoryEntry, type StateValues } from "../context";
 import { Message } from "../Message";
@@ -897,6 +897,108 @@ describe("<Select> external_select with onOptions", () => {
     );
   });
 
+  // The rows of the last answer stay until the app sends the next one.
+  it.each([
+    ["external_select", "Enter"],
+    ["multi_external_select", "Enter"],
+  ])(
+    "picks nothing in an %s with %s while its options answer an older query",
+    async (type, key) => {
+      vi.useFakeTimers();
+      try {
+        const answers: ((names: string[]) => void)[] = [];
+        const onAction = vi.fn();
+        render(
+          <BlockKitProvider
+            onAction={onAction}
+            onOptions={() =>
+              new Promise((resolve) => {
+                answers.push((names) =>
+                  resolve({ options: names.map((name) => opt(name.toLowerCase(), name)) } as never),
+                );
+              })
+            }
+          >
+            <Message
+              blocks={
+                [
+                  { type: "actions", elements: [{ ...element, type, min_query_length: 0 }] },
+                ] as never
+              }
+            />
+          </BlockKitProvider>,
+        );
+        const names = () => screen.getAllByRole("option").map((o) => o.textContent);
+        const input = screen.getByRole("combobox");
+        fireEvent.click(input);
+        await act(() => vi.runAllTimersAsync());
+        await act(async () => answers.shift()!(["Alpha", "Bravo", "Charlie"]));
+        fireEvent.change(input, { target: { value: "br" } });
+        expect(names()[0]).toContain("Alpha");
+
+        // Right away, and once the app has been asked but hasn't answered. The list stays open.
+        await keyDownAsync(input, key);
+        await act(() => vi.runAllTimersAsync());
+        expect(answers).toHaveLength(1);
+        await keyDownAsync(input, key);
+        expect(onAction).not.toHaveBeenCalled();
+
+        await act(async () => answers.shift()!(["Bravo"]));
+        await keyDownAsync(input, key);
+        expect(onAction).toHaveBeenCalledTimes(1);
+        expect(JSON.stringify(onAction.mock.calls[0]![0])).toContain('"bravo"');
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("lets Tab leave a multi-select whose options answer an older query", async () => {
+    vi.useFakeTimers();
+    try {
+      const answers: ((names: string[]) => void)[] = [];
+      const onAction = vi.fn();
+      render(
+        <BlockKitProvider
+          onAction={onAction}
+          onOptions={() =>
+            new Promise((resolve) => {
+              answers.push((names) =>
+                resolve({ options: names.map((name) => opt(name.toLowerCase(), name)) } as never),
+              );
+            })
+          }
+        >
+          <Message
+            blocks={
+              [
+                {
+                  type: "input",
+                  dispatch_action: true,
+                  label: { type: "plain_text", text: "Fruit" },
+                  element: { ...element, type: "multi_external_select", min_query_length: 0 },
+                },
+              ] as never
+            }
+          />
+        </BlockKitProvider>,
+      );
+      const input = screen.getByRole("combobox");
+      fireEvent.click(input);
+      await act(() => vi.runAllTimersAsync());
+      await act(async () => answers.shift()!(["Alpha", "Bravo", "Charlie"]));
+      fireEvent.change(input, { target: { value: "br" } });
+      expect(screen.getAllByRole("option")[0]!.textContent).toContain("Alpha");
+
+      // Held back, Tab would keep the focus in the field though it picked nothing.
+      expect(await keyDownAsync(input, "Tab")).toBe(true);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(onAction).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("asks once per query even when an inline onOptions re-renders the parent", async () => {
     const calls: string[] = [];
     function Host() {
@@ -1063,14 +1165,99 @@ describe("<Select> list states", () => {
     expect(input.value).toBe("");
   });
 
-  it("clears what was typed in a multi-select when Tab closes its list", () => {
+  // contexts/multi_static_select/modal-input@typed-tab.
+  it("picks a multi-select's match on Tab, and keeps the focus in the field", async () => {
+    const onAction = vi.fn();
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement, {
+      onAction,
+    });
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    input.focus();
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "br" } });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(input.value).toBe("");
+    expect(document.activeElement).toBe(input);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  // contexts/multi_static_select/modal-input@arrow-tab.
+  it("picks the row the arrow keys reached in a multi-select on Tab", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  // contexts/multi_static_select/modal-input@pointed-tab and @typed-pointed-tab.
+  it.each(["", "a"])("picks the row the mouse moved to on Tab, with %j typed", async (typed) => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    if (typed) fireEvent.change(input, { target: { value: typed } });
+    const last = screen.getAllByRole("option").at(-1)!;
+    const name = last.textContent!.replace("Enter", "");
+    fireEvent.mouseMove(last);
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: `Remove ${name}` })).toBeTruthy();
+  });
+
+  it("leaves a multi-select on Tab once it has its maximum", async () => {
+    renderSelect({
+      ...static3,
+      type: "multi_static_select",
+      max_selected_items: 1,
+    } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "br" } });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    fireEvent.change(input, { target: { value: "ch" } });
+    expect(await keyDownAsync(input, "Tab")).toBe(true);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
+  });
+
+  // contexts/multi_static_select/modal-input@typed-escape-tab.
+  it("clears what Escape left in a multi-select once the focus leaves it", async () => {
     renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
     const input = screen.getByRole("combobox") as HTMLInputElement;
     fireEvent.click(input);
     fireEvent.change(input, { target: { value: "br" } });
-    fireEvent.keyDown(input, { key: "Tab" });
-    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(await keyDownAsync(input, "Tab")).toBe(true);
+    act(() => input.blur());
     expect(input.value).toBe("");
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
+  it("keeps what Escape left in a multi-select while another window has the focus", () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    input.focus();
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "br" } });
+    fireEvent.keyDown(input, { key: "Escape" });
+    // The window's blur reaches the field too, which stays the document's active element.
+    fireEvent.blur(input);
+    expect(input.value).toBe("br");
+    act(() => input.blur());
+    expect(input.value).toBe("");
+  });
+
+  it("leaves a multi-select on Tab when nothing matches", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(await keyDownAsync(input, "Tab")).toBe(true);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
   });
 
   it("asks for the minimum number of characters before an external select searches", () => {
@@ -1126,6 +1313,44 @@ describe("<Select> list states", () => {
     fireEvent.pointerDown(input, { pointerType: "touch" });
     fireEvent.pointerCancel(input, { pointerType: "touch" });
     fireEvent.focus(input);
+    expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
+    expect(document.querySelector("[data-active]")).toBeNull();
+  });
+
+  // contexts/multi_static_select/modal-input@clicked-tab.
+  it("picks a clicked multi-select's gray first row on Tab, and moves on from one tabbed into", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    expect(await keyDownAsync(input, "Tab")).toBe(true);
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+
+    fireEvent.click(input, { detail: 1 });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("highlights no row in a multi-select focused the moment it appears", () => {
+    function Focused() {
+      const ref = useRef<HTMLDivElement>(null);
+      useLayoutEffect(() => ref.current!.querySelector("input")!.focus(), []);
+      return (
+        <div ref={ref}>
+          <InputBlockContext.Provider value={true}>
+            <Select
+              element={{ ...static3, type: "multi_static_select" } as unknown as SelectElement}
+              blockId="b1"
+            />
+          </InputBlockContext.Provider>
+        </div>
+      );
+    }
+    render(
+      <BlockKitProvider surface="modal">
+        <Focused />
+      </BlockKitProvider>,
+    );
     expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
     expect(document.querySelector("[data-active]")).toBeNull();
   });
