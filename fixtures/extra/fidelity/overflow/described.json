@@ -1,0 +1,46 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Release 4.2"
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "cov_od_1",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Edit"
+            },
+            "value": "edit",
+            "description": {
+              "type": "plain_text",
+              "text": "Change the plan"
+            }
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Share"
+            },
+            "value": "share"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Delete"
+            },
+            "value": "delete",
+            "description": {
+              "type": "plain_text",
+              "text": "This can't be undone"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
