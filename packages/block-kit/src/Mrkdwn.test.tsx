@@ -15,6 +15,13 @@ describe("<Mrkdwn>", () => {
     );
   });
 
+  // extra/fidelity/confirm/bare-links
+  it("links a bare URL in code", () => {
+    render(<Mrkdwn text={"`see\nhttps://e.com/a`"} />);
+    const link = screen.getByRole("link", { name: "https://e.com/a" });
+    expect(link.closest("code")?.textContent).toBe("see https://e.com/a");
+  });
+
   it("shows the locked pill only for a channel id long enough to be one", () => {
     const { container } = render(
       <Mrkdwn text="<#C0123456789> <#C12345678> <#C1234567> <#G0123456789>" />,

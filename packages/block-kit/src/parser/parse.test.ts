@@ -75,6 +75,52 @@ describe("parse", () => {
     ]);
   });
 
+  // extra/fidelity/confirm/bare-links: the mark after a bare URL is part of the link, so nothing
+  // closes the span.
+  it.each([
+    ["*https://e.com/a*", ["*", "https://e.com/a*"]],
+    ["_https://e.com/a_", ["_", "https://e.com/a_"]],
+    ["*see https://e.com/a.*", ["*see ", "https://e.com/a.*"]],
+  ])("doesn't format %j, whose URL takes the closing mark", (text, [before, url]) => {
+    expect(inline(text)).toEqual([
+      { type: "text", value: before },
+      { type: "link", url, children: [{ type: "text", value: url }] },
+    ]);
+  });
+
+  it("closes a span after a URL that ends before the mark", () => {
+    expect(inline("*https://e.com/a now*")).toMatchObject([
+      { type: "bold", children: [{ type: "link", url: "https://e.com/a" }, { value: " now" }] },
+    ]);
+    expect(inline("*<https://e.com/a>*")).toMatchObject([
+      { type: "bold", children: [{ type: "link", url: "https://e.com/a" }] },
+    ]);
+    // A verbatim text has no bare links to take the mark.
+    expect(inline("*https://e.com/a*", true)).toEqual([
+      { type: "bold", children: [{ type: "text", value: "https://e.com/a" }] },
+    ]);
+  });
+
+  it("links a bare URL in code unless verbatim", () => {
+    const value = "GET https://e.com/a_b?x=1&amp;y=2 now";
+    expect(inline(`\`${value}\``)).toEqual([
+      {
+        type: "code",
+        value: "GET https://e.com/a_b?x=1&y=2 now",
+        children: [
+          { type: "text", value: "GET " },
+          {
+            type: "link",
+            url: "https://e.com/a_b?x=1&y=2",
+            children: [{ type: "text", value: "https://e.com/a_b?x=1&y=2" }],
+          },
+          { type: "text", value: " now" },
+        ],
+      },
+    ]);
+    expect(inline("`https://e.com/a`", true)).toEqual([{ type: "code", value: "https://e.com/a" }]);
+  });
+
   // A confirm dialog's text (extra/fidelity/confirm/bare-links@confirm): the mark after a bare URL is
   // part of the link, and a backtick ends it.
   it.each([
@@ -161,6 +207,9 @@ describe("parse on hostile input", () => {
     "italics before unclosed <": (n) => "_a <".repeat(n / 4),
     "markers before an unclosed backtick": (n) => "*a `".repeat(n / 4),
     "markers with no closer": (n) => "*a ".repeat(Math.floor(n / 3)),
+    "bare URLs after unclosed markers": (n) => "*a http://b ".repeat(Math.floor(n / 12)),
+    "a long bare URL after a marker": (n) => `*http://${"a*".repeat(n / 2)}`,
+    "bare URLs in code": (n) => `\`${"http://b ".repeat(Math.floor(n / 9))}\``,
     "unclosed <": (n) => "<".repeat(n),
     "a bare URL with punctuation before its end": (n) => `http://a${"!".repeat(n)}a`,
   };

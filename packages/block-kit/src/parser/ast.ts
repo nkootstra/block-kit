@@ -58,6 +58,8 @@ export interface Strike {
 export interface Code {
   type: "code";
   value: string;
+  /** The same text with its bare URLs as links. Absent when it has none. */
+  children?: InlineNode[];
 }
 
 /** `<https://example.com|label>` or an auto-linked bare URL. */

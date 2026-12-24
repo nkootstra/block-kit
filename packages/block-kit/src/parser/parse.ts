@@ -122,7 +122,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   let i = 0;
   const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
-  const closers = closerFinder(text);
+  const closers = closerFinder(text, !options.verbatim);
 
   const flush = () => {
     if (buffer) pushText(nodes, decodeEntities(buffer));
@@ -137,7 +137,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
       const end = nextIndex("`", i + 1);
       if (end > i + 1) {
         flush();
-        nodes.push({ type: "code", value: decodeEntities(text.slice(i + 1, end)) });
+        nodes.push(parseCode(text.slice(i + 1, end), options));
         i = end + 1;
         continue;
       }
@@ -186,24 +186,12 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
       }
     }
 
-    if (!options.verbatim && (ch === "h" || ch === "w" || ch === "H" || ch === "W")) {
-      if (isBoundary(prev)) {
-        const match = (formatting ? BARE_URL_RE : UNFORMATTED_URL_RE).exec(text.slice(i));
-        if (match) {
-          const raw = trimTrailingPunctuation(match[0]);
-          if (raw.length > 0 && !/^www\.$/i.test(raw)) {
-            flush();
-            const url = decodeEntities(raw);
-            nodes.push({
-              type: "link",
-              url: /^www\./i.test(url) ? `http://${url}` : url,
-              children: [{ type: "text", value: url }],
-            });
-            i += raw.length;
-            continue;
-          }
-        }
-      }
+    const url = options.verbatim ? "" : bareUrlAt(text, i, formatting);
+    if (url) {
+      flush();
+      nodes.push(bareLink(url));
+      i += url.length;
+      continue;
     }
 
     buffer += ch;
@@ -212,6 +200,45 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
 
   flush();
   return nodes;
+}
+
+/** The bare URL that starts at `text[i]`, as typed, or an empty string. */
+function bareUrlAt(text: string, i: number, formatting = true): string {
+  const ch = text[i];
+  if (ch !== "h" && ch !== "w" && ch !== "H" && ch !== "W") return "";
+  if (!isBoundary(text[i - 1])) return "";
+  const match = (formatting ? BARE_URL_RE : UNFORMATTED_URL_RE).exec(text.slice(i));
+  const url = trimTrailingPunctuation(match?.[0] ?? "");
+  return /^www$/i.test(url) ? "" : url;
+}
+
+function bareLink(typed: string): InlineNode {
+  const url = decodeEntities(typed);
+  return {
+    type: "link",
+    url: /^www\./i.test(url) ? `http://${url}` : url,
+    children: [{ type: "text", value: url }],
+  };
+}
+
+/** Code keeps everything in it as typed, but its bare URLs are links (extra/fidelity/confirm/bare-links). */
+function parseCode(text: string, options: ParseOptions): InlineNode {
+  const value = decodeEntities(text);
+  if (options.verbatim) return { type: "code", value };
+  const children: InlineNode[] = [];
+  let from = 0;
+  for (let i = 0; i < text.length; i++) {
+    // `<https://example.com|label>` stays as typed.
+    const url = text[i - 1] === "<" ? "" : bareUrlAt(text, i);
+    if (!url) continue;
+    if (i > from) pushText(children, decodeEntities(text.slice(from, i)));
+    children.push(bareLink(url));
+    from = i + url.length;
+    i = from - 1;
+  }
+  if (children.length === 0) return { type: "code", value };
+  if (from < text.length) pushText(children, decodeEntities(text.slice(from)));
+  return { type: "code", value, children };
 }
 
 /** Parses the inside of `<...>`. Returns null when it isn't recognized markup. */
@@ -294,14 +321,15 @@ function indexFinder(text: string): (char: string, from: number) => number {
 /**
  * Finds the closing marker for a `*`, `_` or `~` span opening at a given index. The span must stay
  * on one line, have non-empty content that doesn't start or end with whitespace, and be followed by
- * a word boundary. Code spans and `<...>` markup are skipped so markers inside them don't count.
+ * a word boundary. Code spans, `<...>` markup and bare URLs (with `links`) are skipped so markers inside
+ * them don't count.
  *
  * A scan's path from any index it visits doesn't depend on where it started, so a scan that
  * reaches the end of its line without a closer marks every index it visited as a dead end for that
  * marker, and later scans stop there. Each index is then scanned at most once per marker, where
  * scanning every opener to the end of its line took quadratic time.
  */
-function closerFinder(text: string): (start: number, marker: Marker) => number {
+function closerFinder(text: string, links: boolean): (start: number, marker: Marker) => number {
   const nextIndex = indexFinder(text);
   const dead: Partial<Record<Marker, Uint8Array>> = {};
 
@@ -326,6 +354,11 @@ function closerFinder(text: string): (start: number, marker: Marker) => number {
       if (ch === "<") {
         const end = nextIndex(">", j + 1);
         if (end !== -1) j = end;
+        continue;
+      }
+      const url = links ? bareUrlAt(text, j) : "";
+      if (url) {
+        j += url.length - 1;
         continue;
       }
       if (ch === marker && !/\s/.test(text[j - 1] as string) && isBoundary(text[j + 1])) {

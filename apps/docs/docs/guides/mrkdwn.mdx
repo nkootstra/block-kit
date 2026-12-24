@@ -84,7 +84,8 @@ that's what Slack itself restricts it to.
     },
     "bare url": {
       type: "Auto-link",
-      description: "Linked automatically unless verbatim is true, with the same hover card.",
+      description:
+        "Linked automatically unless verbatim is true, also in inline code, with the same hover card. A mark right after it is part of the link, so *https://example.com* isn't bold; *<https://example.com>* is.",
     },
     "<@U123>": { type: "User mention" },
     "<#C123>": {
