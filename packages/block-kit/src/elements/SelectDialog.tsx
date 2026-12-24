@@ -89,7 +89,7 @@ export function SelectDialog({
     clickedTyped: true,
     typedHighlight: true,
     // Tab adds a pick and never takes one away.
-    tabPicks: (i) => !!rows[i] && !chosen(rows[i]),
+    tabPicks: (i, untouched) => !untouched && !!rows[i] && !chosen(rows[i]),
     // A key that picks also closes the list and clears what's typed, as in Slack
     // (`contexts/multi_users_select/accessory@dialog-pick-user`); a click leaves both.
     onChoose: (i) => {
