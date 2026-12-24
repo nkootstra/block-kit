@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 
 // Bun's `expect(promise).rejects` and `.resolves` wait for the promise in a way its test timeout
 // can't end. Under load a Playwright call they wait for can stall for good: a realInput.browser.ts
@@ -90,6 +90,11 @@ async function interactionTests(): Promise<Map<string, string[]>> {
       const full = [...groups!.split(" &gt; ").toReversed(), name!].map(unescapeXml).join(" > ");
       names.set(full, [...(names.get(full) ?? []), file!]);
     }
+    // Bun goes on without a file it can't load, such as one that imports something the stand-in for
+    // Playwright doesn't have.
+    const listed = new Set([...names.values()].flat().map((file) => normalize(file)));
+    const missing = files.filter((file) => !listed.has(file));
+    if (missing.length > 0) throw new Error(`No tests found in ${missing.join(", ")}:\n${log}`);
     return names;
   } finally {
     await rm(out, { recursive: true, force: true });
