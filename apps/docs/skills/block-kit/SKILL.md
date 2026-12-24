@@ -297,8 +297,8 @@ expect(payload.view.state.values).toMatchObject({
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
   colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
-  highlighted rows and pressed formatting buttons get an outline, and a chosen day or time stays
-  marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
+  highlighted rows, pressed formatting buttons, menus, calendars, hover cards and dialogs get an
+  outline, and a chosen day or time stays marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
 - **Unknown block types** render the block's `fallback` array in their place when it has one.
 
 ## Entry points

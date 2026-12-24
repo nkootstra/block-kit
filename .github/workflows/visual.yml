@@ -454,6 +454,41 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run --cwd tools/visual ${{ matrix.engine == 'chromium' && 'test:browser' || 'test:interaction' }}
 
+  # Replays every behaviour recording on our rendering (probes.ts) and fails when ours does something
+  # else than Slack did, other than what knownBehavior.ts explains. About 2 minutes. Not a required
+  # check.
+  behavior:
+    name: Recorded behavior
+    needs: changes
+    if: >-
+      needs.changes.outputs.visual == 'true' &&
+      (github.event_name != 'pull_request' ||
+        !contains(fromJSON('["labeled","unlabeled"]'), github.event.action))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Playwright image has no unzip for setup-bun; see the action.
+      - uses: ./.github/actions/install-bun
+      - run: bun install --frozen-lockfile
+      - name: Start playground
+        run: |
+          cd apps/playground
+          bunx vite build --minify false
+          (bunx vite preview --host 0.0.0.0 --port 5180 --strictPort > /tmp/vite.log 2>&1 &)
+          for i in $(seq 1 60); do
+            bun -e 'await fetch("http://localhost:5180")' 2> /dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/vite.log
+          exit 1
+      - run: bun tools/visual/src/probes.ts --check --workers=4
+
   render-diff:
     name: Render changed fixtures
     needs: changes
