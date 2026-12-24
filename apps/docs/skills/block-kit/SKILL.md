@@ -274,7 +274,8 @@ expect(payload.view.state.values).toMatchObject({
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
   a data table's Search filters its rows in the page. A data table's columns share its width by
-  their longest cell (8 to 40 characters' weight, never under 120px), not equally.
+  their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
+  Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. A video's caret looks the same but is decoration: there is no player to expand.

@@ -83,13 +83,20 @@ field list as the reference.
     },
     caption: {
       type: "string",
-      description: "Shown above the table and used to label the expand control.",
+      description:
+        'Shown above the table. It also names the block ("Compact view of <caption>") and its view button for screen readers.',
     },
     rows: {
       type: "Cell[][]",
       description:
         "The grid, header row first. `rows[0]` is the header and sets the column count (`rows[0].length`); every subsequent row is a data row.",
       required: true,
+    },
+    row_header_column_index: {
+      type: "number",
+      description:
+        "The column, counted from 0, whose cells name their row to a screen reader. An index outside the table counts as 0.",
+      default: "0",
     },
   }}
 />
@@ -139,8 +146,10 @@ With only a header row, the table shows the header and no data rows. With an emp
 the caption and toolbar and no columns.
 
 Every control is a button, so the keyboard works as it does for any button: Tab moves between the
-toolbar, the column headers, a cell's **Expand cell** button and the page controls, and Enter or
-Space activates the focused one. A header activated this way opens its Sort menu like a click.
+toolbar, the column headers, a cell's **Expand cell** button and the pager, and Enter or
+Space activates the focused one. The pager is one Tab stop, as in Slack: Tab goes to the current
+page, or to the page control used last, and Left, Right, Home and End move between its buttons. The arrow at
+either end of the pages can take the focus but does nothing. A header activated this way opens its Sort menu like a click.
 
 The toolbar's **More actions** button opens Slack's menu with **Copy table**, which copies the
 whole table as tab-separated text that pastes into a spreadsheet, and **Download table**, which
@@ -156,6 +165,9 @@ table keeps the height of its first page. When no row matches, it shows **No res
 a **Clear filter** button. **Clear** in the box empties it. Escape clears the term, closes the box
 and puts focus back on the Search button. An empty box closes when focus leaves it, while a box
 with a term stays open. Filtering starts again from page 1, and sorting applies to the rows left.
+
+Screen readers hear the position of each row and column. As in Slack, the count covers the header
+and the rows on the page shown, not the whole table.
 
 In the light theme a hovered row is tinted; in the dark theme it isn't, as in Slack.
 
