@@ -60,9 +60,8 @@ without one, and `<details>` shows its `<summary>` in bold with the rest below i
 has no footnotes: `[^1]` and its note show as typed, unless the note is a single word. Then the note
 goes, and `[^1]` reads "^1".
 
-Links keep only http, https, mailto and slack URLs and open in a new tab with
-`rel="noopener noreferrer"`; any other scheme loses its `href`. A link or image with a relative
-address, such as `/docs`, is plain text, as in Slack. See [Untrusted input](/guides/untrusted-input).
+Links keep only http, https, mailto, slack and relative URLs and open in a new tab with
+`rel="noopener noreferrer"`; any other scheme loses its `href`. See [Untrusted input](/guides/untrusted-input).
 
 A paragraph keeps its first 500 runs of `*`, `_` or `~` and brackets (a `**` is one run: 250 bold
 words) as markdown; from the next one on, the rest of the paragraph shows as written. Text built to
