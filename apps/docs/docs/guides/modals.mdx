@@ -13,6 +13,11 @@ close/submit footer. You rarely render one directly: instead a button's `onActio
 A modal opened through `views` sits centered on a dimmed overlay, with Slack's modal shadow. The dim
 fades in over 80ms, as Slack's does; with reduced motion turned on, it appears at once.
 
+It is a dialog named by its title. It takes the focus as it opens, unless an input has
+`focus_on_load`, and keeps Tab inside. Escape closes it as its X does, after anything open in it,
+such as a select's list or a `confirm` dialog. When it closes, the focus goes back to where it was.
+A `<Modal>` you [render yourself](#rendering-a-modal-directly) does none of this.
+
 <Preview
   actions
   opens={{
@@ -210,7 +215,7 @@ outside the `views` flow, with the `errors` prop on `<BlockKitProvider>`:
 ## onClose
 
 Fires with a `view_closed` payload when the modal's close (X) button, or its `close` footer button on
-the root view, is pressed.
+the root view, is pressed. Escape in a modal opened through `views` counts as its X.
 
 ```tsx
 <BlockKitProvider
@@ -250,6 +255,9 @@ import { BlockKitProvider, Modal } from "@nkootstra/block-kit";
   />
 </BlockKitProvider>;
 ```
+
+Such a modal is part of your page: it has no dialog role, takes no focus and doesn't close on Escape.
+If you show it over your page, put it in a dialog of your own.
 
 ## useLiveView
 
