@@ -24,6 +24,13 @@ The [testing helpers](/guides/testing) follow: `select()` throws for a value the
 list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
 entry to the directory or use an ID such as `U0123456789`.
 
+### A date with a fallback always parses as a date
+
+A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If you call `parse` from
+`@nkootstra/block-kit/mrkdwn` yourself, a timestamp that isn't a number now gives a `date` node with
+`NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
+`formatSlackDate` returns an empty string.
+
 ## 0.10
 
 ### Actions show a spinner while your app answers
