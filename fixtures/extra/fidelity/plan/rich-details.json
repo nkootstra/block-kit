@@ -1,0 +1,116 @@
+{
+  "blocks": [
+    {
+      "type": "plan",
+      "title": "Prepare the release",
+      "tasks": [
+        {
+          "task_id": "cov_pl_1",
+          "title": "Read the release notes",
+          "status": "complete",
+          "details": {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Checked two sources"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_list",
+                "style": "bullet",
+                "indent": 0,
+                "elements": [
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "The changelog"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "The migration guide"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "output": {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_preformatted",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "found 3 breaking changes"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "emoji",
+                    "name": "tada"
+                  },
+                  {
+                    "type": "text",
+                    "text": " Done"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "task_id": "cov_pl_2",
+          "title": "Write the summary",
+          "status": "in_progress",
+          "details": {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_list",
+                "style": "ordered",
+                "indent": 0,
+                "elements": [
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "Draft"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "Review"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
