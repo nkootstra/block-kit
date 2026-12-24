@@ -206,7 +206,10 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
 
   // Slack's Builder preview shows a default placeholder for any text-like input that doesn't
   // specify its own, rather than leaving the field visually empty.
-  const placeholder = asString(element.placeholder?.text) ?? DEFAULT_PLACEHOLDER[element.type];
+  // Slack leaves a disabled field's out, its own too (extra/modal/disabled-more-inputs).
+  const placeholder = disabled
+    ? ""
+    : (asString(element.placeholder?.text) ?? DEFAULT_PLACEHOLDER[element.type]);
 
   const labelId = useInputLabelId();
   const fieldId = useInputFieldId();

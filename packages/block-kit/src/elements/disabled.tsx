@@ -55,11 +55,22 @@ export function DisabledElement({ element, children }: { element: Json; children
   };
   return (
     <DisabledContext.Provider value={props}>
-      <Tooltip label={<span dir="auto">{reason}</span>} gap={REASON_GAP}>
+      <Tooltip
+        label={<span dir="auto">{reason}</span>}
+        gap={REASON_GAP}
+        // A checkbox shows its reason on hover only (disabled-inputs@focus-checkbox-1).
+        focus={element.type !== "checkboxes"}
+      >
         <span
           className={`sbk-disabled${inInput ? " sbk-disabled--input" : ""}`}
-          // A press doesn't give the control the focus (extra/actions/disabled@press).
-          onMouseDownCapture={(e) => e.preventDefault()}
+          onMouseDownCapture={(e) => {
+            // As a press beside it would, one on a button or select takes the focus away. A text
+            // field or checkbox gets it (extra/actions/disabled@keys, disabled-inputs@press).
+            const target = e.target as Element;
+            if (!target.closest("button, .sbk-select, [role=combobox]")) return;
+            e.preventDefault();
+            (document.activeElement as HTMLElement | null)?.blur();
+          }}
           onClickCapture={stop}
           onChangeCapture={stop}
           onKeyDownCapture={(e: KeyboardEvent) => {

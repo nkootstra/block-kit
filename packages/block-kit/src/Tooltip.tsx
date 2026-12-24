@@ -41,6 +41,8 @@ export interface TooltipProps {
   align?: Align;
   /** Pixels between the anchor and the bubble. Defaults to 8. */
   gap?: number;
+  /** Whether keyboard focus shows it too. Defaults to true. */
+  focus?: boolean;
 }
 
 /**
@@ -54,6 +56,7 @@ export function Tooltip({
   placement = "top",
   align = "center",
   gap = 8,
+  focus = true,
 }: TooltipProps) {
   const { theme } = useBlockKitConfig();
   const id = useId();
@@ -143,7 +146,7 @@ export function Tooltip({
     onFocus: (e: FocusEvent) => {
       props.onFocus?.(e);
       // The control in a disabled element's wrapper gets the focus, not the wrapper itself.
-      if ((e.target as Element).matches?.(":focus-visible")) show(e, true);
+      if (focus && (e.target as Element).matches?.(":focus-visible")) show(e, true);
     },
     onBlur: (e: FocusEvent) => {
       props.onBlur?.(e);

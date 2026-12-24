@@ -680,26 +680,28 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const chips = items.map((item) => (
     <span className="sbk-select__chip" key={item.id}>
       {chipLabel(item)}
-      <span
-        className="sbk-select__chip-remove"
-        role="button"
-        tabIndex={0}
-        aria-label={`Remove ${item.label || resolveLabel(item.id)}`}
-        onClick={(e) => {
-          e.stopPropagation();
-          removeItem(item.id);
-        }}
-        // A role="button" span only gets clicks from the pointer; Enter and Space
-        // remove the chip too, and stop there so the select doesn't open.
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          e.stopPropagation();
-          removeItem(item.id);
-        }}
-      >
-        <CloseIcon />
-      </span>
+      {!disabled && (
+        <span
+          className="sbk-select__chip-remove"
+          role="button"
+          tabIndex={0}
+          aria-label={`Remove ${item.label || resolveLabel(item.id)}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            removeItem(item.id);
+          }}
+          // A role="button" span only gets clicks from the pointer; Enter and Space
+          // remove the chip too, and stop there so the select doesn't open.
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            e.stopPropagation();
+            removeItem(item.id);
+          }}
+        >
+          <CloseIcon />
+        </span>
+      )}
     </span>
   ));
 

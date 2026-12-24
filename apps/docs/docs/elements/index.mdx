@@ -140,8 +140,11 @@ stays in its place, grayed out, and does nothing: no press, key or typed text ge
 
 As in Slack, most disabled controls have `aria-disabled` instead of the `disabled` attribute, so they
 stay in the tab order and a keyboard user can reach the reason. A date field and radio buttons are
-the exceptions: they have `disabled`, and Tab skips them. Without a reason, the
-tooltip says "This action isn’t available".
+the exceptions: they have `disabled`, and Tab skips them. Checkboxes show the reason on hover only.
+Without a reason, the tooltip says "This action isn’t available". A disabled text field shows its
+value but no placeholder.
+
+A disabled field keeps its initial value, and a modal still sends it with the others on submit.
 
 Disabling an element only changes what people can do on screen. Your server still has to check who
 may do what: see [Untrusted input](/guides/untrusted-input).

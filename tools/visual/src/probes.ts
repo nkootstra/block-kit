@@ -307,7 +307,10 @@ export async function runStep(page: Page, step: Step): Promise<void> {
   else {
     const el = await locate(page, "hover" in step ? step.hover : step.click);
     await reveal(el);
-    await ("hover" in step ? el.hover() : el.click());
+    if ("hover" in step) return el.hover();
+    // Playwright waits for a disabled control to be enabled, where a person just clicks it.
+    const force = await el.evaluate((node) => node.closest('[aria-disabled="true"]') !== null);
+    await el.click({ force });
   }
 }
 

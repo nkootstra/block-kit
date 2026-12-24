@@ -55,7 +55,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "A tooltip or card left over from the capture before this one.",
-    in: /scroll-menu-1|poke-emoji-1|file_input|user-mention\/default|list\/many-items|context\/many-items|citation|message-mention/,
+    in: /scroll-menu-1|poke-emoji-1|file_input|user-mention\/default|list\/many-items|context\/many-items|citation|message-mention|disabled-inputs@save/,
     line: /(before the first step|after step \d+ .*): (tooltip: Slack "[^"]+", ours null|layers: Slack \["popover"\], ours \[\])$/,
   },
   {
@@ -73,13 +73,37 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The Builder puts its own block options buttons in the Tab order (builder-modal-block-options).",
-    in: /accessory@enter-button-1|many-items@tab-link-1|modal\/form@tab/,
+    in: /accessory@enter-button-1|many-items@tab-link-1|modal\/form@tab|disabled-inputs@press/,
     line: /\(key (Shift\+)?Tab\): (focus\.\w+|tooltip): /,
   },
   {
     reason: "The same button, whose tooltip counts as a layer (builder-modal-block-options).",
     in: /multi_static_select\/modal-input@typed-escape-tab/,
     line: /\(key Tab\): (focus\.\w+|tooltip|layers): /,
+  },
+  {
+    reason:
+      "The same: the wait after that Tab, with the focus still on another control than Slack's.",
+    in: /disabled-inputs@press/,
+    line: /after step (7|9) \(wait 300\): (focus\.\w+|tooltip): /,
+  },
+  {
+    reason:
+      "A click on a disabled button focuses the Builder's region around the block, so the next Tab reaches that button. Without such a region, Tab goes on from the button.",
+    in: /actions\/disabled@(keys|why)/,
+    line: /after step \d+ .*: (focus\.\w+|tooltip): /,
+  },
+  {
+    reason:
+      "Slack empties a disabled select's input under the chosen text; ours keeps it readable.",
+    in: /disabled-inputs/,
+    line: /field-1\.value: Slack "", ours "Planning"$/,
+  },
+  {
+    reason:
+      "Slack's disabled rich text input isn't editable but doesn't say it's disabled; ours does.",
+    in: /disabled-inputs/,
+    line: /richtext-1\.disabled: Slack missing, ours "true"$/,
   },
   {
     reason: "The sender's name is the Builder's: a click focuses the region around its preview.",
@@ -93,7 +117,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "The Builder's modal and Slack's table keep 8px for a scrollbar.",
-    in: /optional-inputs@submit|table\/long-content/,
+    in: /optional-inputs@submit|table\/long-content|disabled-inputs/,
     line: /scroller-1\.(clientWidth|scrollWidth|scrollLeft): Slack \d+, ours \d+$/,
   },
   {

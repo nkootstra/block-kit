@@ -4,13 +4,32 @@
   display: inline-block;
   vertical-align: top;
   cursor: default;
-  /* Fields have a lighter border, until they get the focus. */
+}
+
+/* Fields have a lighter border, but a multi-select keeps its own (extra/modal/disabled-more-inputs). */
+.sbk-disabled:not(:has(> .sbk-select--multi)) {
   --sbk-select-border: var(--sbk-button-border);
 }
 
-/* On a line of its own, Slack's select leaves 1.5px under it, so a button beside it stands lower. */
-.sbk-disabled:not(.sbk-disabled--input):has(> .sbk-select) {
+/* In an actions block, Slack's selects and time pickers leave 1.5px under them and its date pickers
+   1.5px above, so what stands beside them moves too (extra/actions/disabled-pickers). */
+.sbk-actions .sbk-disabled:has(> :is(.sbk-select, .sbk-timepicker)) {
   margin-bottom: 1.5px;
+}
+
+.sbk-actions .sbk-disabled:has(> .sbk-datepicker) {
+  margin-top: 1.5px;
+}
+
+/* In a modal's actions block an element fills its half of the row, disabled or not. */
+.sbk-actions--columns .sbk-disabled {
+  display: block;
+}
+
+.sbk-actions--columns
+  .sbk-disabled
+  > :is(.sbk-button, .sbk-select, .sbk-datepicker, .sbk-timepicker, .sbk-overflow) {
+  width: 100%;
 }
 
 .sbk-disabled--input {
@@ -22,7 +41,12 @@
 }
 
 /* Every style of button is the same gray, hovered and pressed too. */
-.sbk-disabled :is(.sbk-button, .sbk-overflow__button) {
+.sbk-disabled
+  :is(
+    .sbk-button,
+    .sbk-overflow__button,
+    .sbk-section__accessory .sbk-select--multi .sbk-select__control
+  ) {
   color: var(--sbk-content-sec);
   background: var(--sbk-disabled-bg);
   border-color: transparent;
@@ -32,8 +56,22 @@
   box-shadow: none;
 }
 
-.sbk-disabled .sbk-select__content-text {
+.sbk-section__accessory .sbk-disabled .sbk-select--multi .sbk-select__placeholder,
+.sbk-disabled
+  :is(.sbk-select__content-text, .sbk-timepicker__content-text, .sbk-datetimepicker__content-text) {
   color: var(--sbk-content-sec);
+}
+
+.sbk-disabled .sbk-icon-button {
+  color: var(--sbk-content-sec);
+  background: none;
+  opacity: 0.5;
+}
+
+/* A multi-select's chosen options are gray, and lose their "x". */
+.sbk-disabled .sbk-select__chip {
+  color: var(--sbk-content-sec);
+  background: var(--sbk-hover-overlay);
 }
 
 .sbk-disabled
@@ -45,6 +83,11 @@
     .sbk-datetimepicker__control--time
   ) {
   background: var(--sbk-disabled-field-bg);
+}
+
+/* A select keeps its border inside the focus ring (extra/actions/disabled@focus-field-1). */
+.sbk-disabled .sbk-select--typeable .sbk-select__control:focus-within {
+  border-color: var(--sbk-select-border);
 }
 
 .sbk-disabled .sbk-datetimepicker__control--time:not(:focus-within) {

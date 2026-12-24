@@ -137,6 +137,28 @@ describe("a disabled element", () => {
     expect(screen.getByRole("tooltip").textContent).toBe(shown);
   });
 
+  // extra/modal/disabled-inputs@focus-checkbox-1
+  it("shows a checkbox's reason on hover only", () => {
+    renderElement({ type: "checkboxes", options, disabled: true });
+    act(() => screen.getAllByRole("checkbox")[0]!.focus());
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  // extra/modal/disabled-more-inputs
+  it("has no placeholder in a text field, and no way to remove a multi-select's options", () => {
+    renderElement({ type: "email_text_input", placeholder: text("Email"), disabled: true });
+    expect(screen.getByRole<HTMLInputElement>("textbox").placeholder).toBe("");
+    cleanup();
+    renderElement({
+      type: "multi_static_select",
+      options,
+      initial_options: options,
+      disabled: true,
+    });
+    expect(screen.getByText("Planning")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
+  });
+
   it("shows only its reason, not the tooltip it has when it works", async () => {
     for (const element of [
       { type: "icon_button", icon: "trash", text: text("Delete") },
@@ -147,6 +169,27 @@ describe("a disabled element", () => {
       expect(screen.getAllByRole("tooltip").map((tip) => tip.textContent)).toEqual([reason]);
       cleanup();
     }
+  });
+
+  // extra/actions/disabled@keys and extra/modal/disabled-inputs@press
+  it("takes the focus away when a button or select is pressed, and gives it to a field", () => {
+    const press = (control: HTMLElement) => fireEvent.mouseDown(control);
+    for (const element of [
+      { type: "button", text: text("Deploy") },
+      { type: "static_select", options },
+    ]) {
+      renderElement({ ...element, disabled: true });
+      const control = screen.getByRole(element.type === "button" ? "button" : "combobox");
+      act(() => control.focus());
+      expect(press(control)).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+      cleanup();
+    }
+    renderElement({ type: "plain_text_input", disabled: true });
+    expect(press(screen.getByRole("textbox"))).toBe(true);
+    cleanup();
+    renderElement({ type: "checkboxes", options, disabled: true });
+    expect(press(screen.getAllByRole("checkbox")[0]!)).toBe(true);
   });
 
   it("leaves an element alone unless disabled is true", async () => {
