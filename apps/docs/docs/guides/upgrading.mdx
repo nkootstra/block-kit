@@ -35,6 +35,12 @@ In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_ital
 code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
 and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
 
+### A select closes its list when its confirm dialog opens
+
+Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
+before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
+list behind the dialog, or pick again without opening it, need to open it first.
+
 ### Radio buttons no longer have a name made from their IDs
 
 The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a

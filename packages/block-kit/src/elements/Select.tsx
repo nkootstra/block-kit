@@ -341,6 +341,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   }
 
   async function selectItem(item: Item) {
+    if (element.confirm) {
+      // The list makes way for the dialog (extra/actions/select-confirm@pick-asks).
+      setOpen(false);
+      setQuery("");
+    }
     if (!(await ask())) return;
     if (multi) {
       if (items.some((i) => i.id === item.id)) return;
