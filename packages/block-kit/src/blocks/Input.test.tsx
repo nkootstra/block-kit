@@ -341,6 +341,25 @@ describe("<Input> block", () => {
     expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(shown);
   });
 
+  // extra/modal/hint-endings-scripts
+  it.each([
+    ["هل هذا صحيح؟", "هل هذا صحيح؟."],
+    ["これは正しいですか？", "これは正しいですか？."],
+    ["終わりました！", "終わりました！."],
+    ["Ends in a “closing quote”", "Ends in a “closing quote”."],
+    ['Ends in "a question?"', 'Ends in "a question?".'],
+    ["Ends in two spaces  ", "Ends in two spaces."],
+    ["Ends in a period and two spaces.  ", "Ends in a period and two spaces."],
+  ])("shows the hint '%s' as '%s'", (text, shown) => {
+    const hint = { type: "plain_text", text, emoji: true };
+    render(
+      <BlockKitProvider>
+        <Input block={block({ hint })} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(document.querySelector(".sbk-input__hint")?.textContent).toBe(shown);
+  });
+
   it("keeps a hint that already ends in a period as it is", () => {
     render(
       <BlockKitProvider>

@@ -5,7 +5,7 @@ import { ExpandDiagonalIcon } from "../data/icons";
 import { Element } from "../elements/Element";
 import { Popover } from "../elements/Popover";
 import type { Json } from "../types";
-import { useClientLayoutEffect } from "../useClientLayoutEffect";
+import { useOverflows } from "../useOverflows";
 
 /**
  * Height of a cell's content box. The expanded content opens over it, from its top edge: inside
@@ -40,24 +40,11 @@ export function DataTableBodyCell({
   const textRef = useRef<HTMLSpanElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [overflows, setOverflows] = useState(false);
   const [open, setOpen] = useState(false);
 
   // The clamp hides the lines past the first, and a word too long for the cell breaks onto them. A
   // mention doesn't break: it runs past the cell's side instead.
-  useClientLayoutEffect(() => {
-    const text = textRef.current;
-    if (!text) return;
-    const measure = () =>
-      setOverflows(
-        text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1,
-      );
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(text);
-    return () => observer.disconnect();
-  }, [cell]);
+  const overflows = useOverflows(textRef, cell);
 
   // Slack takes the button away while the content is open; Escape brings it back, focused.
   const refocus = useRef(false);
