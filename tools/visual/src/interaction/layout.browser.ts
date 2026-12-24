@@ -560,7 +560,8 @@ inEachEngine((_engine, harness) => {
         const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         const found = { words: 0, past: [] as string[] };
         for (let node = texts.nextNode(); node; node = texts.nextNode()) {
-          if (node.textContent !== long) continue;
+          // A hint ends in a period of its own.
+          if (node.textContent?.replace(/\.$/, "") !== long) continue;
           found.words++;
           const range = document.createRange();
           range.selectNodeContents(node);
@@ -572,9 +573,9 @@ inEachEngine((_engine, harness) => {
       expect(past).toEqual({ words: 19, past: [] });
     });
 
-    // extra/fidelity/static-select/long-content@open: Slack's option label is `overflow: hidden` and
-    // `nowrap`.
-    it("keeps an option and its description on one line each, however long", async () => {
+    // extra/fidelity/static-select/long-content@open and extra/modal/typed-emoji@open: Slack keeps a
+    // label and its description on one 28px line, and hides what doesn't fit.
+    it("keeps an option and its description on one line, however long", async () => {
       const word = "Donaudampfschifffahrtsgesellschaft".repeat(2);
       const sentence = "A sentence that is a good deal wider than the list it is an option in";
       const options = ["Short", word, sentence].flatMap((label, i) => [
@@ -585,20 +586,18 @@ inEachEngine((_engine, harness) => {
       const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
       await page.click(".sbk-select");
       const rows = await page.$$eval(".sbk-select__option", (all) =>
-        all.map((row) => ({
-          height: row.getBoundingClientRect().height,
-          past: [...row.querySelectorAll(".sbk-plain-text")].some((text) => {
-            const box = text.parentElement!;
-            const cut = getComputedStyle(box).overflowX === "hidden";
-            const end = (cut ? box : text).getBoundingClientRect().right;
-            return end > row.getBoundingClientRect().right - 24;
-          }),
-        })),
+        all.map((row) => {
+          const label = row.querySelector(".sbk-select__option-label")!;
+          const cut = [label, ...label.children].some(
+            (box) =>
+              getComputedStyle(box).overflowX === "hidden" && box.scrollWidth > box.clientWidth,
+          );
+          return { height: row.getBoundingClientRect().height, cut };
+        }),
       );
-      const [short, described] = rows;
-      expect(short!.height).toBe(28);
-      expect(rows).toEqual([short!, described!, short!, described!, short!, described!]);
-      expect(rows.some((row) => row.past)).toBe(false);
+      const short = { height: 28, cut: false };
+      const long = { height: 28, cut: true };
+      expect(rows).toEqual([short, short, long, long, long, long]);
     });
 
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,

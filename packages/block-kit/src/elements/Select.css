@@ -657,11 +657,10 @@
   min-width: 0;
 }
 
-/* One line, cut off at the row's padding (extra/fidelity/static-select/long-content@open). */
-.sbk-select__option-text,
-.sbk-select__option-description {
+/* One line, cut off at the row's padding, as one with a description below is
+   (extra/fidelity/static-select/long-content@open). */
+.sbk-select__option-text {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
