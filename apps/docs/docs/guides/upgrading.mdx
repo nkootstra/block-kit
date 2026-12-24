@@ -12,13 +12,10 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
-### Rich text in tables, plans and task cards shows every element
+### Data tables read `page_size`
 
-A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table), and the
-`details` and `output` of a [plan](/blocks/plan) or [task card](/blocks/task-card), left out emoji,
-channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
-when you search, sort, copy or download, and for the width of a column. If your tests read a
-cell's text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
+A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
+showed 5. If a payload already has the field, its table changes height and its pager has other pages.
 
 ### Enter right after a click picks a multi-select's first row
 
@@ -36,6 +33,12 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+### Every modal has a footer
+
+A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
+`submit` either. Until now it had only the X, or a lone Submit. The modal is 77px taller if it had no
+footer. In your tests, "Close" can now find two buttons: the X and this one.
 
 ### Enter keeps an untouched time list open
 
@@ -189,6 +192,14 @@ keep the character as it was typed. Selecting text in the page and copying it no
   `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
   [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
   the character. It now returns shortcodes too, which it used to leave out.
+
+### Rich text in tables, plans and task cards shows every element
+
+A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table), and the
+`details` and `output` of a [plan](/blocks/plan) or [task card](/blocks/task-card), left out emoji,
+channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
+when you search, sort, copy or download, and for the width of a column. If your tests read a
+cell's text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### A number input is a number field
 

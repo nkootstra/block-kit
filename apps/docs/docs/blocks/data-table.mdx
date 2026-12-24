@@ -92,6 +92,12 @@ field list as the reference.
         "The grid, header row first. `rows[0]` is the header and sets the column count (`rows[0].length`); every subsequent row is a data row.",
       required: true,
     },
+    page_size: {
+      type: "number",
+      description:
+        "How many data rows a page shows, a whole number from 1 to 100. Slack refuses any other value; the table then shows 5.",
+      default: "5",
+    },
     row_header_column_index: {
       type: "number",
       description:
@@ -135,10 +141,8 @@ Ascending and Descending, and **Clear Sort** once that column is sorted. The sor
 arrow after its label, up for ascending and down for descending. The menu takes the focus as
 it opens, the arrow keys move through it and Escape closes it and returns to the header. With
 keyboard focus, a header shows its sort caret and Slack's button focus ring (`--sbk-focus-ring`).
-Pagination controls appear automatically once a table has more than 5 data rows, five rows to a
-page. As in Slack, the pager shows five page buttons at a time, centered on the current page where
-it can, and marks the current one for screen readers (`aria-current="page"`). Slack's `page_size` field (1 to 100,
-default 5) isn't read, so a table always pages by 5. See [Limits](/reference/limits) for the
+Pagination controls appear automatically once a table has more data rows than `page_size`, which is 5 by default. As in Slack, the pager shows five page buttons at a time, centered on the current page where
+it can, and marks the current one for screen readers (`aria-current="page"`). See [Limits](/reference/limits) for the
 row, column and character limits.
 :::
 
@@ -229,7 +233,7 @@ year first, or put a number that sorts in a `raw_number` cell, when the order ma
 
 ### Pagination
 
-Add more than 5 data rows and page controls appear automatically:
+Add more data rows than `page_size` (5 when unset) and page controls appear automatically:
 
 <Preview
   code
