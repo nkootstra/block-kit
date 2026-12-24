@@ -155,7 +155,9 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   // Slack doesn't cut typing off at max_length: it counts the characters left inside the field,
   // below zero past the limit, and marks the field invalid there or under min_length (once
   // something is typed). Enter sends nothing while the text is out of bounds.
-  const length = [...value].length;
+  // The length is JavaScript's own, as in the check on Submit (validation.ts): a plain emoji takes 2,
+  // one with a skin tone and a flag 4, a joined one more (extra/modal/emoji-length@count-*).
+  const length = value.length;
   const tooLong = element.max_length !== undefined && length > element.max_length;
   const tooShort = element.min_length !== undefined && length > 0 && length < element.min_length;
   const outOfBounds = tooLong || tooShort;

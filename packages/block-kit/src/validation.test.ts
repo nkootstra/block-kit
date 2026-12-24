@@ -103,6 +103,26 @@ describe("validateView", () => {
     expect(check("abcd")).toEqual({});
   });
 
+  // extra/modal/emoji-length@count-*: an emoji takes 2 or more, as the field's own count has it.
+  it.each([
+    ["🎉", 2],
+    ["👍🏽", 4],
+    ["🇳🇱", 4],
+    ["👩‍⚕️", 5],
+  ])("counts %s as %i characters", (emoji, length) => {
+    const check = (limit: object) =>
+      validateView([input("note", { type: "plain_text_input", action_id: "a", ...limit })], {
+        note: { a: text("plain_text_input", emoji) },
+      });
+    expect(check({ min_length: length, max_length: length })).toEqual({});
+    expect(check({ min_length: length + 1 })).toEqual({
+      note: VALIDATION_MESSAGES.minLength(length + 1),
+    });
+    expect(check({ max_length: length - 1 })).toEqual({
+      note: VALIDATION_MESSAGES.maxLength(length - 1),
+    });
+  });
+
   it("checks number format, whole numbers and range", () => {
     const blocks = [
       input("count", { type: "number_input", action_id: "a", min_value: "1", max_value: "10" }),

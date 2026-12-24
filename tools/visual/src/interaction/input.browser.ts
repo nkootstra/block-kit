@@ -527,6 +527,18 @@ inEachEngine((_engine, harness) => {
       expect(await page.locator(FIELD).inputValue()).toBe("abcdefg");
     });
 
+    // extra/modal/emoji-length@count-* has the lengths. `limited` allows 5.
+    for (const multiline of [false, true])
+      it(`keeps an emoji whole at the limit of ${multiline ? "a text area" : "a field"}`, async () => {
+        const page = await harness.open(limited(multiline));
+        await page.click(FIELD);
+        await page.keyboard.type("abcd");
+        // As a key press on an emoji keyboard or a paste inserts it: at once.
+        await page.keyboard.insertText("👍🏽");
+        expect(await page.locator(FIELD).inputValue()).toBe("abcd👍🏽");
+        expect((await count(page)).text).toBe("-3");
+      });
+
     // In Slack's dark theme the count is #b9babd, and past the limit it keeps the light theme's
     // #e01e5a rather than the dark danger red.
     it("keeps Slack's count colours in dark mode", async () => {
