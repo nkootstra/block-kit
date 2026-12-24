@@ -693,12 +693,12 @@ inEachEngine((_engine, harness) => {
       expect(text![0]).toBeGreaterThanOrEqual(start - 1);
       expect(text![0]).toBeLessThanOrEqual(start + 3);
     };
-    const list = (style: string, indent: number, border?: number) => ({
+    const list = (style: string, indent: number, border?: number, text = "Item") => ({
       type: "rich_text_list",
       style,
       indent,
       border,
-      elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Item" }] }],
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
     });
     const ITEM = ".sbk-rich-list__item";
 
@@ -724,6 +724,8 @@ inEachEngine((_engine, harness) => {
       });
 
       it(`keeps the marks of ${style} lists right of their text in a rich text input`, async () => {
+        // The editor takes the direction of its text, and its lists with it.
+        const elements = [list(style, 0, undefined, "פריט")];
         const page = await rtl({
           view: {
             type: "modal",
@@ -735,7 +737,7 @@ inEachEngine((_engine, harness) => {
                 element: {
                   type: "rich_text_input",
                   action_id: "note",
-                  initial_value: { type: "rich_text", elements: [list(style, 0)] },
+                  initial_value: { type: "rich_text", elements },
                 },
               },
             ],
