@@ -6009,6 +6009,26 @@
     "reference": "f1f34ac57b34be37cf7dfd04aa516ca0a5f84f86b0334def5b15106e3fdf1f3a",
     "captured": "2026-12-18"
   },
+  "extra/context/slack-file": {
+    "payload": "394622b35d29ca67b4ac20d85caa180dbd187e307a80495f6dd6015649062526",
+    "reference": "7f3f5a5e57af4e059e0c58090fc93b86292b4873061b031aec2135c7b3ad19ef",
+    "captured": "2026-12-24"
+  },
+  "extra/context/slack-file@dark": {
+    "payload": "394622b35d29ca67b4ac20d85caa180dbd187e307a80495f6dd6015649062526",
+    "reference": "e3dcb867088e19d12426b4bf09ba49989dc9a47c93b8fc1d73cb30fe91ef7948",
+    "captured": "2026-12-24"
+  },
+  "extra/context/slack-file@mobile": {
+    "payload": "394622b35d29ca67b4ac20d85caa180dbd187e307a80495f6dd6015649062526",
+    "reference": "0d65792ddf985559904640ae8b727be9fa2ea730e758a7fc04b06b5568b596e4",
+    "captured": "2026-12-24"
+  },
+  "extra/context/slack-file@mobile+dark": {
+    "payload": "394622b35d29ca67b4ac20d85caa180dbd187e307a80495f6dd6015649062526",
+    "reference": "ca7197ea44c514ad150bf313327c3ad5a5ea0378c20d84e96caedbc081b84c04",
+    "captured": "2026-12-24"
+  },
   "extra/data-table/right-to-left-headers": {
     "payload": "c8158e3d0d645d3bbfd1129bab468923e3f72e7805497635aa1a07f3ac06afac",
     "reference": "a566f758a09e25bac8b4dee666f15df2c39ab6908f62fd485b2f38c568f34aa9",
