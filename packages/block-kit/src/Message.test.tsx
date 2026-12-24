@@ -256,7 +256,7 @@ describe("the message header", () => {
     const css = readFileSync(join(__dirname, "Message.css"), "utf8");
     for (const part of ["sender", "badge", "time"]) {
       const rule = css.match(new RegExp(`\\.sbk-message__${part}\\s*\\{([^}]*)\\}`))?.[1];
-      expect([part, rule?.match(/margin-right:\s*([^;]+);/)?.[1]]).toEqual([part, "4px"]);
+      expect([part, rule?.match(/margin-inline-end:\s*([^;]+);/)?.[1]]).toEqual([part, "4px"]);
     }
   });
 });

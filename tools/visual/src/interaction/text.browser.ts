@@ -225,7 +225,7 @@ inEachEngine((engine, harness) => {
         { scale: 8 },
       );
       const { PNG } = await import("pngjs");
-      const item = await page.$eval(".sbk-rich-list__item", (el) =>
+      const item = await page.$eval(".sbk-rich-text-input__editor li", (el) =>
         el.getBoundingClientRect().toJSON(),
       );
       const clip = { x: item.x - 24, y: item.y, width: 20, height: item.height };

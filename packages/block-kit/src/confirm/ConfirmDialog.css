@@ -99,7 +99,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  margin-right: -8px;
+  margin-inline-end: -8px;
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -119,7 +119,7 @@
    stayed 22px when message text moved to 22.5px in November 2026, and followed in December 2026. */
 .sbk-confirm__text {
   padding: 0 24px;
-  border-right: 4px solid transparent;
+  border-inline-end: 4px solid transparent;
   font-size: 15px;
   line-height: 22.5px;
 }

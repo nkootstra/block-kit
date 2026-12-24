@@ -69,7 +69,7 @@
 }
 
 .sbk-profile-card__pronouns {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   color: var(--sbk-content-sec);
   font-size: 15px;
   font-weight: 400;

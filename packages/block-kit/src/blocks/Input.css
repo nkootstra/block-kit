@@ -50,7 +50,7 @@
 }
 
 .sbk-input__hint-text--dispatch {
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 .sbk-input__hint-icon {

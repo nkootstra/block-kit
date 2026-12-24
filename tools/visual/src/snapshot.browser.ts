@@ -269,6 +269,49 @@ describe("snapshot.js", () => {
     expect(replayed.grid).toEqual(live.grid);
   });
 
+  // The browser indents these on the side their text starts, so right to left the default space is
+  // on the right, and a page that takes it away has to have its zero written down. Slack's rich text
+  // input lost it, and its Hebrew lists replayed 40px too far left.
+  for (const [what, open, close] of [
+    ["bulleted list", '<ul style="padding:0">', "</ul>"],
+    ["numbered list", '<ol style="padding:0">', "</ol>"],
+    ["description", '<dl><dd style="margin:0">', "</dd></dl>"],
+  ] as const)
+    it(`keeps the space a page took away from a right-to-left ${what}`, async () => {
+      const { live, replayed } = await snapshotAndReplay(
+        `<div dir="rtl">${open}<div id="content">שלום</div>${close}</div>`,
+      );
+      expect(live.content).toMatchObject({ x: 0, width: 400 });
+      expect(replayed.content).toEqual(live.content);
+    });
+
+  it("keeps a right-to-left list's direction and the browser's own indent", async () => {
+    const { live, replayed } = await snapshotAndReplay(
+      `<ul dir="rtl"><li id="item"><span id="text">שלום</span></li></ul>`,
+    );
+    expect(live.item).toMatchObject({ x: 0, width: 360 });
+    expect(replayed).toEqual(live);
+  });
+
+  it("keeps a left-to-right list in place after a right-to-left one of the same size", async () => {
+    const { live, replayed } = await snapshotAndReplay(
+      `<ul dir="rtl" style="padding:0"><li id="hebrew">שלום</li></ul><ul dir="ltr" style="padding:0"><li id="english">Hello</li></ul>`,
+    );
+    expect(live.english).toMatchObject({ x: 0, width: 400 });
+    expect(replayed).toEqual(live);
+  });
+
+  it("keeps the direction a preview takes from the page around it", async () => {
+    await page.setContent(
+      `<!doctype html><body dir="rtl" style="margin:0;font:15px sans-serif"><div class="p-bkb_preview__message" style="width:400px"><div id="block" style="width:50px;height:10px"></div><ul><li id="item">שלום</li></ul></div></body>`,
+    );
+    const live = await boxes();
+    expect(live.block).toMatchObject({ x: 350, width: 50 });
+    expect(live.item).toMatchObject({ x: 0, width: 360 });
+    await page.setContent(await snapshot(page));
+    expect(await boxes()).toEqual(live);
+  });
+
   // Our own rendering stands in for the Builder: real flex and grid layouts, fonts, images that
   // fail to load. Every element of the replay must land where it did live.
   for (const name of [

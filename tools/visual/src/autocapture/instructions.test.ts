@@ -8,6 +8,7 @@ function recorder(stillWaiting = false) {
     click: async (x, y) => void calls.push(`click ${x},${y}`),
     press: async (key) => void calls.push(`press ${key}`),
     type: async (text) => void calls.push(`type ${text}`),
+    wheel: async (by) => void calls.push(`wheel ${by}`),
     front: async () => void calls.push("front"),
     wait: async (ms) => void calls.push(`wait ${ms}`),
     waiting: async () => stillWaiting,
@@ -36,16 +37,23 @@ describe("perform", () => {
     expect(calls).toEqual([`move ${AWAY.x},${AWAY.y}`, "move 600,300"]);
   });
 
-  it("clicks, presses, types and moves away with real input", async () => {
+  it("clicks, presses, types, turns the wheel and moves away with real input", async () => {
     const { calls, input } = recorder();
     const steps: Waiting[] = [
       { name: "a", do: "click", x: 5, y: 6, box },
       { name: "a", do: "key", key: "Tab" },
       { name: "a", do: "type", text: "Option 3" },
+      { name: "a", do: "wheel", by: 280 },
       { name: "a", do: "move-away" },
     ];
     for (const step of steps) await perform(step, input);
-    expect(calls).toEqual(["click 5,6", "press Tab", "type Option 3", `move ${AWAY.x},${AWAY.y}`]);
+    expect(calls).toEqual([
+      "click 5,6",
+      "press Tab",
+      "type Option 3",
+      "wheel 280",
+      `move ${AWAY.x},${AWAY.y}`,
+    ]);
   });
 
   it("types a letter after a chip field's click only if the list didn't open", async () => {
