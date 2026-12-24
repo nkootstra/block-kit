@@ -154,6 +154,23 @@
   text-align: center;
 }
 
+/* A context block has no margin either and sits 8px under the block above it, not 16px. Its images are
+   16px, level with its text (extra/modal/common-blocks). */
+.sbk-modal .sbk-context {
+  margin: 0;
+}
+
+.sbk-modal .sbk-block--context:not(:first-child) {
+  margin-top: -8px;
+}
+
+.sbk-modal .sbk-context__image {
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  margin-bottom: 0;
+}
+
 /* So does a divider block: in a modal it sits 16px from the blocks on either side, not 16px plus
    its 8px message margins (extra/fidelity/divider/mixed). */
 .sbk-modal .sbk-block--divider > .sbk-divider {
@@ -319,6 +336,11 @@
 .sbk-home__blocks {
   box-sizing: border-box;
   width: 100%;
+}
+
+/* Slack keeps 12px above and below an input block here (extra/home/common-blocks). */
+.sbk-home .sbk-block--input {
+  margin-block: 12px;
 }
 
 /* On the Home tab Slack draws an image up to 600px wide, also where the column is narrower: it runs
