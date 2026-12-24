@@ -19,6 +19,12 @@ message on one page shared one group: picking in one cleared the other. Each gro
 generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
 label instead.
 
+### A pressed button keeps the focus again
+
+A click, Enter or Space on a `button` element now leaves the focus on the button, as Slack does.
+From 0.10 on, the press took it away. If your own tests press a button and then expect
+`document.body` to have the focus, expect the button instead.
+
 ### A users, conversations or channels select no longer sends what you search for
 
 With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
@@ -65,10 +71,9 @@ container clips its overflow, leave that much room on the right.
 
 ### A pressed button no longer keeps the focus
 
-After a click, or Enter or Space, a `button` element now leaves nothing focused, as Slack does; Tab
-still moves on to the next control. A button with a `confirm` dialog still gets the focus back when
-the dialog closes. If your own tests press a button and then expect it to have the focus, expect
-`document.body` instead, or focus the button again first.
+After a click, or Enter or Space, a `button` element left nothing focused from this release until
+0.13. Slack keeps the focus on the button, and since
+[0.13](#a-pressed-button-keeps-the-focus-again) the package does too.
 
 ## 0.6
 

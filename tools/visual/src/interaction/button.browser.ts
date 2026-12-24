@@ -129,6 +129,38 @@ inEachEngine((engine, harness) => {
 
   // Slack's `c-icon_button--outline` (catalog/card-and-carousel/carousel, its @dark and its
   // @focus-arrow-2 references). The first arrow is grayed at the first card, so the second is read.
+  // interactive/update-message@click-button-1 and @enter-button-2: Slack's button keeps the focus.
+  // The reference of the click shows no focus ring.
+  describe("a pressed button", () => {
+    const unringed = { boxShadow: "none", outlineStyle: "none" };
+    const ring = async (page: Page) => {
+      await page.mouse.move(790, 690);
+      await settle(page);
+      const { boxShadow, outlineStyle } = await style(page, ".sbk-button");
+      return { boxShadow, outlineStyle };
+    };
+
+    it("shows no focus ring after a mouse click, and Tab moves on from it", async () => {
+      const page = await harness.open(await fixture("interactive/update-message"));
+      await page.locator(".sbk-button").first().click();
+      expect(await ring(page)).toEqual(unringed);
+      // WebKit, like Safari, doesn't focus a clicked button; Tab still starts from it.
+      if (engine !== "webkit") expect(await focused(page)).toBe("Approve");
+      await page.keyboard.press("Tab");
+      expect(await focused(page)).toBe("Deny");
+    });
+
+    it("keeps the focus and its ring after Enter", async () => {
+      const page = await harness.open(await fixture("interactive/update-message"));
+      await tabTo(page, ".sbk-button");
+      const before = await ring(page);
+      await page.keyboard.press("Enter");
+      expect(await focused(page)).toBe("Approve");
+      expect(before).not.toEqual(unringed);
+      expect(await ring(page)).toEqual(before);
+    });
+  });
+
   describe("carousel arrows", () => {
     for (const [theme, icon, border] of [
       ["light", "rgb(69, 68, 71)", "rgba(94, 93, 96, 0.45)"],
