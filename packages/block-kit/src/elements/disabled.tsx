@@ -44,7 +44,9 @@ const PASSES = new Set(["Tab", "Escape", "Shift", "Control", "Alt", "Meta"]);
 export function DisabledElement({ element, children }: { element: Json; children: ReactNode }) {
   const inInput = useInInputBlock();
   const reasonId = useId();
-  const reason = asString(asObject(element.disabled_reason)?.text) || NO_REASON;
+  const own = asString(asObject(element.disabled_reason)?.text);
+  // The app's words take their own direction; ours are in the page's (extra/actions/disabled).
+  const reason = own ? <span dir="auto">{own}</span> : NO_REASON;
   const props = useMemo<DisabledProps>(
     () => ({ "aria-disabled": true, "aria-describedby": reasonId }),
     [reasonId],
@@ -56,7 +58,7 @@ export function DisabledElement({ element, children }: { element: Json; children
   return (
     <DisabledContext.Provider value={props}>
       <Tooltip
-        label={<span dir="auto">{reason}</span>}
+        label={reason}
         gap={REASON_GAP}
         // A checkbox shows its reason on hover only (disabled-inputs@focus-checkbox-1).
         focus={element.type !== "checkboxes"}
