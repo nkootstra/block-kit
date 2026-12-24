@@ -9069,6 +9069,31 @@
     "reference": "0a14e5f126b80a664a4d0229d1d53df044cfc0223ff25aa79009f09dba85e8e3",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/table/rich-cells": {
+    "payload": "21e6a8410339259a54c9e28156f0af020155077d20d631630a4993874ee808c5",
+    "reference": "c0fd2b7796501add26ece3161b3d94dd19dad1bb64bb1a0aa7a5411377bbeab4",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/table/rich-cells@dark": {
+    "payload": "21e6a8410339259a54c9e28156f0af020155077d20d631630a4993874ee808c5",
+    "reference": "c8546804043d5c3c85cfa189e3cbb6d4ba25cd7265340aa91a906da5497f272b",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/table/rich-cells@mobile": {
+    "payload": "21e6a8410339259a54c9e28156f0af020155077d20d631630a4993874ee808c5",
+    "reference": "72dcee70a08ead636a4ff72eca2d349c20efb8c1e1ea5ca21f2cd607ba2b7750",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/table/rich-cells@mobile+dark": {
+    "payload": "21e6a8410339259a54c9e28156f0af020155077d20d631630a4993874ee808c5",
+    "reference": "d28167aa498e9718ea7bbe7951102c8676268a68a49b49e08ab3d8d23ebf5c25",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/table/rich-cells@mobile+full": {
+    "payload": "21e6a8410339259a54c9e28156f0af020155077d20d631630a4993874ee808c5",
+    "reference": "ad72cea637ed40254b9c9c5d78248d3eb48257cccd14e98da323254d8240c739",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/table/typed-emoji": {
     "payload": "b08a1dd23cae848d9c7a56f2f0e8fffd8083fd9d498fe6bc71f7d3d0e55eaf43",
     "reference": "4ca2ad70c26a0add771e59de86246c67d6f421df3dd77c012abdef9fd0aef1d9",
