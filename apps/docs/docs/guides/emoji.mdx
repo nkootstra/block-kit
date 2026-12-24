@@ -64,9 +64,12 @@ with medium skin tone".
   }}
 />
 
-This covers `markdown` blocks, and every `mrkdwn` and `plain_text` object that draws shortcodes: headers,
-sections, options, labels, hints and buttons. A character stays a character:
+This covers `markdown` blocks, and `mrkdwn` and `plain_text` objects: headers, sections, cards, image
+titles, an input's label and hint, buttons, overflow menus, a confirm dialog's text, and a modal's title
+and buttons. A character stays a character:
 
+- in the options of selects, checkboxes and radio buttons, their descriptions included, in a select's
+  placeholder, and in a container's subtitle;
 - in rich text, where only `emoji` elements are images, in tables and data tables, and in plan and task
   titles;
 - in inline code and code blocks, in a link's text in a `markdown` block, and in plain text with
@@ -75,8 +78,25 @@ sections, options, labels, hints and buttons. A character stays a character:
   draws the image;
 - when it is ©, ®, ™ or a digit without U+FE0F after it, or when U+FE0E, which asks for the text form,
   follows it. Other symbols, such as ❤, ⚠ and ↔, are images without U+FE0F too;
-- in overflow menus, a confirm dialog's title and buttons, a modal's title and buttons, option group
-  labels, a select's chosen value, form fields, charts and the title, author and footer of an attachment.
+- in option group labels, a select's chosen value, what is typed in a form field, charts and the title,
+  author and footer of an attachment.
+
+In a few places Slack shows the shortcode as text, so a confirm dialog titled "⚠️ Delete it?" reads
+":warning: Delete it?":
+
+- a confirm dialog's title and both its buttons;
+- a container's title;
+- the placeholder of a text field;
+- the names screen readers get for a select, a confirm dialog and a container.
+
+A `:shortcode:` written there stays text too. These cases aren't in our recordings of Slack, so what
+happens is our best guess:
+
+- An emoji without a shortcode in the package's list, such as one from a newer Unicode version, stays a
+  character everywhere.
+- With `emoji: false`, a character stays a character in these places too.
+- A custom emoji with a standard emoji's name shows as that name: with a custom `tada`, 🎉 is `:tada:`.
+- Workflow buttons draw emoji like any other button, and multi-selects treat theirs like a single select.
 
 Two people who each have a skin tone, such as 👩🏽‍🤝‍👨🏿, look as they do in Slack: the pair without skin tones,
 followed by the text `:skin-tone-4-6:`.
@@ -86,7 +106,7 @@ and tables keep the character as it was typed. Selecting text in the page and co
 `:shortcode:` instead, as in Slack.
 
 A custom emoji with a standard emoji's name replaces the typed character too: with a custom `tada`, 🎉
-is drawn as yours.
+is drawn as yours wherever a typed character is drawn as an image.
 
 ## Custom emoji
 
@@ -149,8 +169,8 @@ shortcode. Escape hides it.
 
 ## Sizing
 
-An emoji renders at Slack's inline size: 22px in most text, and 16px in a context block and on a
-button. Plan and task titles and a data table's header show emoji as the characters that were typed. Components that take an `emojiSize` prop, such as `<Mrkdwn>` and `<Text>`, pass it straight through, useful for a larger emoji in
+An emoji renders at Slack's inline size: 22px in most text, 16px in a context block and on a button,
+15px in a card's title and 13px in its subtitle. Plan and task titles and a data table's header show emoji as the characters that were typed. Components that take an `emojiSize` prop, such as `<Mrkdwn>` and `<Text>`, pass it straight through, useful for a larger emoji in
 a header or a smaller one in dense UI:
 
 ```tsx

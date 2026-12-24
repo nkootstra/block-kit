@@ -447,7 +447,7 @@
 }
 
 /* Slack's `c-token--member`: the avatar sits flush with the chip's left edge, its corners rounded
-   (22.222% of 26px), 6px before the name, which is black (900). The member keeps 4px after
+   (22.222% of 26px), 6px before the name, which is bold (700). The member keeps 4px after
    it, and its name (`c-member__member-name`) 4px more, so the remove button starts 8px after the
    name (catalog/input/multi-users-select@pick). */
 .sbk-select__chip-label--member {
@@ -478,11 +478,6 @@
 }
 
 .sbk-select__chip-text > strong {
-  font-weight: 900;
-}
-
-/* Slack's chip keeps its name at 900 but its "(you)" at 700. */
-.sbk-select__chip-text .sbk-select__member-you {
   font-weight: 700;
 }
 
@@ -748,9 +743,19 @@
   white-space: nowrap;
 }
 
-.sbk-select__option:has(.sbk-select__option-description) {
-  padding-top: 4px;
-  padding-bottom: 4px;
+/* Slack's `p-block-kit-select_options`: the description beside its label, in the same 28px row. Both
+   keep their width, and what doesn't fit is cut off (extra/modal/typed-emoji@open). */
+.sbk-select__option-label:has(.sbk-select__option-description) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbk-select__option-label:has(.sbk-select__option-description) > * {
+  flex-shrink: 0;
 }
 
 /* `--active` (pointer or keyboard highlight) inverts to white on blue, teal in dark; the chosen
@@ -870,11 +875,11 @@
 }
 
 .sbk-select__option[data-active] .sbk-select__option-description {
-  color: inherit;
+  color: var(--sbk-menu-highlight-description);
 }
 
 .sbk-select__option-description {
-  margin-top: -2px;
+  margin-inline-start: 4px;
   font-size: 13px;
   line-height: 1.25;
   color: var(--sbk-menu-secondary-text);
