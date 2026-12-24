@@ -282,15 +282,19 @@ expect(payload.view.state.values).toMatchObject({
   Download chart data and Download table show the same down arrow above a line.
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
-  a data table's Search filters its rows in the page. A data table's columns share its width by
+  a data table's Search filters its rows in the page. A button in a data table (an `action_cell`) does
+  call `onAction`, with the table's `block_id`. A data table's columns share its width by
   their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
   Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. A video's caret looks the same but is decoration: there is no player to expand.
-- **A card's `slack_icon`** draws `rocket`, `calendar`, `bug`, `lightbulb`, `star-filled` and
-  `warning` with the package's own drawings at Slack's size; any other name shows a neutral badge
-  with the name in a tooltip. An `icon` image takes precedence over `slack_icon`.
+- **A card's `slack_icon`** draws 29 of the 54 icons Slack documents (`archive`, `book`, `bot`, `bug`,
+  `calendar`, `check`, `clipboard`, `code`, `email`, `file`, `flag`, `folder`, `gear`, `globe`,
+  `heart`, `info`, `key`, `lightbulb`, `link`, `pin`, `plus`, `refresh`, `rocket`, `sparkle`, `star`,
+  `star-filled`, `tag`, `trash`, `warning`) with the package's own drawings at Slack's size; any
+  other name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over
+  `slack_icon`.
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
