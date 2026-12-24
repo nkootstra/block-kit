@@ -497,6 +497,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     listRef,
     returnFocusRef: typeable || fieldTyped ? undefined : triggerRef,
     keepQuery: typeable,
+    keepQueryOnEscape: fieldTyped,
     typedHighlight: true,
     chosenAsPlaceholder: !typeable,
   });
