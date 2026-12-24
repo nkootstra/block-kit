@@ -180,9 +180,10 @@ so that row is shorter. Check any height you set yourself around either.
 In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
 or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
-draws its own checkboxes in the text, you can stop doing so. HTML tags and footnotes within
-text used to disappear and now show as text. Text after a nested list now stands above that list.
-The 4px gap between `markdown` blocks that follow each other is gone too.
+draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
+and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
+note of a single word disappears, and its `[^1]` becomes "^1". Text after a nested list now stands
+above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
 
@@ -207,6 +208,10 @@ text have to look at the link's `href` instead. For a plain link, give it a text
 
 An image (`![Diagram](https://example.com/diagram.png)`) is now a link to the image, or a chip without a
 description, where it used to be left out. Links by reference (`[guide][1]`) are now links too.
+
+A block of HTML used to be left out, and now shows as text, except for its comments. An `<img>` is a
+link to the image, and the `<summary>` of `<details>` is bold text. If your app sends HTML that people
+shouldn't see, take it out of the text first; Slack shows it too.
 
 The last paragraph of a `markdown` block also no longer has an 8px space below it.
 
