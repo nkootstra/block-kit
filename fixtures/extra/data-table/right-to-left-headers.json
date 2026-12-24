@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "A table with right-to-left column names",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "שם"
+          },
+          {
+            "type": "raw_text",
+            "text": "סכום"
+          },
+          {
+            "type": "raw_text",
+            "text": "Name"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "אדה"
+          },
+          {
+            "type": "raw_text",
+            "text": "12"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ada Lovelace"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "גרייס"
+          },
+          {
+            "type": "raw_text",
+            "text": "34"
+          },
+          {
+            "type": "raw_text",
+            "text": "Grace Hopper"
+          }
+        ]
+      ]
+    }
+  ]
+}
