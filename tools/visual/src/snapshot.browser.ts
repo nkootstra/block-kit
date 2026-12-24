@@ -352,6 +352,18 @@ describe("snapshot.js", () => {
       "16px",
       `<ul><li>One<ul id="own" style="margin:16px 0"><li>Two</li></ul></li></ul>`,
     ],
+    [
+      "a table cell on the baseline",
+      "vertical-align",
+      "baseline",
+      `<table><tbody><tr><td id="own" style="vertical-align:baseline">1</td></tr></tbody></table>`,
+    ],
+    [
+      "a narrow <hr> at the left",
+      "margin-left",
+      "0px",
+      `<hr id="own" style="width:100px;margin-left:0;margin-right:0">`,
+    ],
   ] as const)
     it(`keeps the ${property} of ${what}`, async () => {
       const read = () =>
