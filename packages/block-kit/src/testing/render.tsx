@@ -19,9 +19,11 @@ import {
   type ViewLike,
   type ViewsApi,
   type buildViewClosedPayload,
-  type buildViewSubmissionPayload,
+  buildViewSubmissionPayload,
+  useLiveView,
 } from "@nkootstra/block-kit";
 import type { AnyBlock } from "@slack/types";
+import { useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { click, settle, settleNow, textOf } from "./dom";
 import {
@@ -268,6 +270,37 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof (value as PromiseLike<unknown> | undefined)?.then === "function";
 }
 
+/**
+ * `view` with the `block_id`s the provider generates, as an app's payloads carry them. The model and
+ * the provider then hold the same ones: the random ones can't be worked out twice.
+ */
+function numbered<V extends ViewLike>(view: V): V {
+  const { blocks } = buildViewSubmissionPayload({ view, state: {} }).view;
+  const ids = blocks as { block_id?: string }[];
+  return {
+    ...view,
+    blocks: view.blocks.map((block, i) => ({ ...block, block_id: ids[i]?.block_id })) as AnyBlock[],
+  };
+}
+
+/** The rendered modal or Home tab. `onLive` gets the view as shown, with every `block_id`. */
+function LiveView({
+  view,
+  onLive,
+}: {
+  view: ViewLike;
+  onLive: (live: ViewLike, update: (view: ViewLike) => void) => void;
+}) {
+  // Not enabled: the surface below is the one `views.update` reaches, and the tester passes it on.
+  const { view: live, update } = useLiveView(view, false);
+  useLayoutEffect(() => onLive(live, update));
+  return live.type === "home" ? (
+    <HomeTab view={live as HomeTabView} />
+  ) : (
+    <Modal view={live as ModalView} />
+  );
+}
+
 function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   if (typeof document === "undefined") {
     throw new Error(
@@ -324,18 +357,21 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
 
   // The handlers get these in place of the provider's, so what they change is followed here.
   const followViews = (views: ViewsApi): ViewsApi => ({
-    open: (view) => {
+    open: (given) => {
+      const view = numbered(given);
       const id = views.open(view);
       model.stack = [{ ...view, id }];
       stackStates = [{}];
       return id;
     },
-    push: (view) => {
+    push: (given) => {
+      const view = numbered(given);
       const id = views.push(view);
       if (id) pushed({ ...view, id });
       return id;
     },
-    update: (view, target) => {
+    update: (given, target) => {
+      const view = numbered(given);
       views.update(view, target);
       followUpdate(view, target);
     },
@@ -347,9 +383,10 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
       views.clear();
       model.stack = [];
     },
-    publish: (view) => {
+    publish: (given) => {
+      const view = numbered(given);
       views.publish(view);
-      if (model.view?.type === "home") setBase({ ...view, type: "home" });
+      if (model.view?.type === "home") updateBase({ ...view, type: "home" });
     },
   });
   const followMessage = (message: MessageApi | undefined): MessageApi | undefined =>
@@ -363,9 +400,21 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
         model.blocks = [];
       },
     };
+  /** Changes the view {@link LiveView} shows. */
+  let updateLive: ((view: ViewLike) => void) | undefined;
   const setBase = (view: ViewLike) => {
     model.view = { ...view, type: model.view?.type ?? view.type };
     model.blocks = view.blocks;
+  };
+  /** `views.update` or `views.publish` on the rendered view, which numbers its own copy alike. */
+  const updateBase = (view: ViewLike) => {
+    setBase(view);
+    updateLive?.(view);
+  };
+  const followLive = (live: ViewLike, update: (view: ViewLike) => void) => {
+    updateLive = update;
+    model.blocks = live.blocks;
+    if (model.view) model.view = { ...model.view, blocks: live.blocks };
   };
   const followUpdate = (view: ViewLike, target?: { viewId?: string; externalId?: string }) => {
     const index = target?.viewId
@@ -375,7 +424,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
         : model.stack.length - 1;
     const current = model.stack[index];
     if (current) model.stack[index] = { ...view, id: current.id };
-    else if (model.view) setBase(view);
+    else if (model.view) updateBase(view);
   };
   /** Applies a submission's answer the way the provider does, for the modal that was on top. */
   const followSubmit = (stacked: boolean, result: SubmitResult) => {
@@ -383,7 +432,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
       if (stacked) model.stack.pop();
     } else if (result.response_action === "update") {
       if (stacked) model.stack[model.stack.length - 1] = { ...result.view, id: top()?.id };
-      else setBase(result.view);
+      else updateBase(result.view);
     } else if (result.response_action === "push") {
       if (model.stack.length < MAX_STACK) pushed({ ...result.view });
     } else if (result.response_action === "clear") {
@@ -428,7 +477,9 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     // that throws, at once or later, fails it.
     const answer = settled(() => user.onSubmit?.(payload, { views: followViews(context.views) }));
     track(answer);
-    const result = await answer;
+    const answered = await answer;
+    const result =
+      answered && "view" in answered ? { ...answered, view: numbered(answered.view) } : answered;
     followSubmit(stacked, result);
     return result;
   };
@@ -473,10 +524,8 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
           channelId={channelId}
           isEphemeral={options.isEphemeral}
         />
-      ) : content.view?.type === "home" ? (
-        <HomeTab view={content.view as HomeTabView} />
       ) : (
-        <Modal view={content.view as ModalView} />
+        <LiveView view={content.view as ViewLike} onLive={followLive} />
       )}
     </BlockKitProvider>
   );
@@ -655,9 +704,11 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     },
     rerender: (content) => {
       // New blocks for a view keep the rest of it, as a new view with those blocks.
-      if (!Array.isArray(content)) setBase(content);
-      else if (model.view) setBase({ ...model.view, blocks: content });
-      else model.blocks = content;
+      const view = Array.isArray(content)
+        ? model.view && { ...model.view, blocks: content }
+        : content;
+      if (view) setBase(view);
+      else if (Array.isArray(content)) model.blocks = content;
       render(model);
     },
     unmount: () => {

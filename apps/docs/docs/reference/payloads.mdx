@@ -57,7 +57,7 @@ const payload = buildViewSubmissionPayload({
 });
 ```
 
-`view.state.values` in the payload is the `state` you pass, with its text objects normalized like the action's. The view itself comes back the way Slack echoes a stored view: `title`, `submit`, `close` and every text object in `blocks` get `emoji: true` or `verbatim: false`, and each input block gets `optional: false` and `dispatch_action: false` unless set. The same applies to the `view` in `view_closed`, `block_suggestion` and a view's `block_actions`. Add `responseUrls` for modals with a `response_url_enabled` conversation select: an array of `{ block_id, action_id, channel_id, response_url }`, which becomes the payload's `response_urls` (`[]` without it).
+`view.state.values` in the payload is the `state` you pass, with its text objects normalized like the action's. The view itself comes back the way Slack echoes a stored view: `title`, `submit`, `close` and every text object in `blocks` get `emoji: true` or `verbatim: false`, each input block gets `optional: false` and `dispatch_action: false` unless set, and each `plain_text_input` a `dispatch_action_config` of `{ trigger_actions_on: ["on_enter_pressed"] }`. Every block in `blocks` has a `block_id`, the one its values are under in `view.state.values`: a block without one gets `block-0`, `block-1` and so on, by its position, or a random ID when other blocks in the list carry generated ones. The same applies to the `view` in `view_closed`, `block_suggestion` and a view's `block_actions`. Add `responseUrls` for modals with a `response_url_enabled` conversation select: an array of `{ block_id, action_id, channel_id, response_url }`, which becomes the payload's `response_urls` (`[]` without it).
 
 ## buildViewClosedPayload
 

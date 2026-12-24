@@ -23,6 +23,7 @@ import {
   type ViewLike,
   type ViewResponseAction,
 } from "./payloads";
+import { withBlockIds, withSameBlockIds } from "./blockIds";
 import { type BlockList, isRemoved, payloadIds, type PayloadIds } from "./payloadIds";
 import { knownTimeZone } from "./payloadValues";
 import { Modal, type ModalView } from "./surfaces/Modal";
@@ -517,6 +518,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
       const id = newViewId();
       return {
         ...view,
+        blocks: withBlockIds(view.blocks),
         id,
         hash: newHash(),
         root_view_id: below?.view.root_view_id ?? id,
@@ -564,6 +566,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
         next[i] = {
           view: {
             ...view,
+            blocks: withBlockIds(view.blocks),
             id: current.view.id,
             hash: newHash(),
             root_view_id: current.view.root_view_id,
@@ -1068,20 +1071,33 @@ export function useLiveView<V extends ViewLike>(
 ): { view: V; update: (next: ViewLike) => void } {
   const shared = useContext(StackContext);
   const source = JSON.stringify(view);
-  const [override, setOverride] = useState<{ source: string; view: V }>();
-  const live = override?.source === source ? override.view : view;
-  // A new view ends the update for good, also when the old view comes back later.
-  if (override && override.source !== source) setOverride(undefined);
+  // Every block has its ID here, so what draws, checks and sends the view all read the same one.
+  // `given` is the blocks as they came.
+  const [held, setHeld] = useState(() => ({
+    source,
+    given: view.blocks as unknown,
+    view: { ...view, blocks: withBlockIds(view.blocks) },
+  }));
+  // A new view ends an update for good, also when the old view comes back later.
+  let current = held;
+  if (held.source !== source) {
+    const blocks = withSameBlockIds(view.blocks, held.given, held.view.blocks);
+    current = { source, given: view.blocks, view: { ...view, blocks } };
+    setHeld(current);
+  }
+  const live = current.view;
   const liveRef = useRef(live);
   liveRef.current = live;
 
   const update = useCallback(
     (next: ViewLike) => {
       const current = liveRef.current;
-      setOverride({
+      setHeld({
         source,
+        given: next.blocks,
         view: {
           ...next,
+          blocks: withBlockIds(next.blocks),
           type: current.type,
           id: current.id,
           hash: newHash(),
