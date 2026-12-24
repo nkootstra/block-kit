@@ -36,7 +36,8 @@ describe('dir="auto"', () => {
     const name = path.replace(/(@dark)?\.reference\.html\.br$/, ".json");
     const payload = JSON.parse(readFileSync(join(FIXTURES, name), "utf8"));
     const ours = renderToStaticMarkup(
-      <BlockKitProvider>
+      // The references' dates are in the time zone of whoever recorded them.
+      <BlockKitProvider timeZone="Europe/Amsterdam">
         {payload.type ? <View view={payload as AnyView} /> : <Message blocks={payload.blocks} />}
       </BlockKitProvider>,
     );
