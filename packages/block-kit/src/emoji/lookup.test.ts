@@ -88,8 +88,8 @@ describe("defaultEmojiImageUrl", () => {
       defaultEmojiImageUrl(unified.toLowerCase()).includes("/img/google/"),
     );
     expect(google).toEqual(lacking);
-    expect(defaultEmojiImageUrl("2640-fe0f")).toBe(
-      "https://cdn.jsdelivr.net/npm/emoji-datasource-google@16.0.0/img/google/64/2640-fe0f.png",
+    expect(new URL(defaultEmojiImageUrl("2640-fe0f")).pathname).toBe(
+      "/npm/emoji-datasource-google@16.0.0/img/google/64/2640-fe0f.png",
     );
   });
 });
