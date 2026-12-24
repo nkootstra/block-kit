@@ -111,8 +111,8 @@ describe("<Tooltip>", () => {
       fireEvent.mouseEnter(screen.getByRole("button"));
       rerender(ui());
       fireEvent.mouseLeave(screen.getByRole("button"));
-      wait();
       rerender(ui("The whole name"));
+      wait();
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
 
