@@ -900,6 +900,8 @@ export function useLiveView<V extends ViewLike>(
   const source = JSON.stringify(view);
   const [override, setOverride] = useState<{ source: string; view: V }>();
   const live = override?.source === source ? override.view : view;
+  // A new view ends the update for good, also when the old view comes back later.
+  if (override && override.source !== source) setOverride(undefined);
   const liveRef = useRef(live);
   liveRef.current = live;
 

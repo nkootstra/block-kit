@@ -133,6 +133,8 @@ export function Message({
   const source = JSON.stringify([messageProp?.blocks, messageProp?.text, blocks, text]);
   const [replaced, setReplaced] = useState<{ source: string; update: MessageUpdate | null }>();
   const override = replaced?.source === source ? replaced.update : undefined;
+  // New content ends the update for good, also when the old content comes back later.
+  if (replaced && replaced.source !== source) setReplaced(undefined);
   const api = useMemo<MessageApi>(
     () => ({
       update: (update) => setReplaced({ source, update }),

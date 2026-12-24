@@ -155,6 +155,33 @@ describe("<Message>", () => {
     expect(screen.getByText("Edited in the editor")).toBeTruthy();
   });
 
+  it("shows the original again, not the app's old update, when the content changes and back", async () => {
+    const button = (label: string) =>
+      [
+        {
+          type: "actions",
+          elements: [
+            { type: "button", action_id: "go", text: { type: "plain_text", text: label } },
+          ],
+        },
+      ] as AnyBlock[];
+    const onAction = (_: BlockAction, { message }: ActionContext) =>
+      message?.update({ text: "Updated by the app" });
+    const tree = (label: string) => (
+      <BlockKitProvider onAction={onAction}>
+        <Message blocks={button(label)} />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(tree("First"));
+    await clickAsync(screen.getByRole("button", { name: "First" }));
+    expect(screen.getByText("Updated by the app")).toBeTruthy();
+
+    rerender(tree("Second"));
+    rerender(tree("First"));
+    expect(screen.getByRole("button", { name: "First" })).toBeTruthy();
+    expect(screen.queryByText("Updated by the app")).toBeNull();
+  });
+
   it("gives each message's actions its own container when several share a provider", async () => {
     const onPayload = vi.fn();
     const button = (label: string) =>

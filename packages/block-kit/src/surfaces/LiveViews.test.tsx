@@ -85,6 +85,23 @@ describe("views.publish / views.update on a <HomeTab>", () => {
     expect(screen.getByText("Edited in the editor")).toBeTruthy();
   });
 
+  it("shows the original again, not the app's old view, when the view changes and back", async () => {
+    const onAction = (_: BlockAction, { views }: ActionContext) => views.publish(home("Published"));
+    const tree = (greeting: string) => (
+      <BlockKitProvider surface="home" onAction={onAction}>
+        <HomeTab view={home(greeting)} />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(tree("First"));
+    await clickAsync(screen.getByRole("button", { name: "Refresh" }));
+    expect(screen.getByText("Published")).toBeTruthy();
+
+    rerender(tree("Second"));
+    rerender(tree("First"));
+    expect(screen.getByText("First")).toBeTruthy();
+    expect(screen.queryByText("Published")).toBeNull();
+  });
+
   it("carries the updated view's hash in later payloads", async () => {
     const onPayload = vi.fn();
     const onAction = (_: BlockAction, { views }: ActionContext) => views.update(home("Updated"));
