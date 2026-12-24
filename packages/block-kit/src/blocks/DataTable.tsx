@@ -401,7 +401,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
               className="sbk-data-table__page-nav"
               aria-label="Previous page"
               aria-disabled={currentPage === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              onClick={() => setPage(Math.max(0, currentPage - 1))}
             >
               <PageCaretIcon direction="left" />
             </button>
@@ -423,7 +423,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
               className="sbk-data-table__page-nav"
               aria-label="Next page"
               aria-disabled={currentPage === totalPages - 1}
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              onClick={() => setPage(Math.min(totalPages - 1, currentPage + 1))}
             >
               <PageCaretIcon direction="right" />
             </button>
