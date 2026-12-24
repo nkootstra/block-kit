@@ -904,6 +904,16 @@
     "reference": "20d94371cbeb168e99a043fc3d7e343dc33caeea1be0db5cb2b4250543d96ae4",
     "captured": "2026-12-23"
   },
+  "catalog/agents/task-card@link-card": {
+    "payload": "abef04b953550c0f623193b220a06ad4b21f884fabd3a966d2b84a958fc7cea4",
+    "reference": "7dcd4ef0d1fd5c8bfe97000cbe7a1b3f195657dfb81cd81cc48a3c73d96c0672",
+    "captured": "2026-12-24"
+  },
+  "catalog/agents/task-card@link-card+dark": {
+    "payload": "abef04b953550c0f623193b220a06ad4b21f884fabd3a966d2b84a958fc7cea4",
+    "reference": "6994886c313c24ce4365448d73cac335639efbaa4bb3de8930c309856ca934f4",
+    "captured": "2026-12-24"
+  },
   "catalog/agents/task-card@mobile": {
     "payload": "abef04b953550c0f623193b220a06ad4b21f884fabd3a966d2b84a958fc7cea4",
     "reference": "4718b6c62126f13680980ab42eefdc41674004c2abe364b4f5702db4f86a08d3",
