@@ -73,11 +73,8 @@ a.sbk-hover-actions__button {
   color: var(--sbk-content-sec);
 }
 
-.sbk-hover-actions__button[aria-expanded="true"] {
-  background: var(--sbk-hover-actions-hover-bg, var(--sbk-row-hover-bg));
-  color: var(--sbk-hover-actions-hover-icon, var(--sbk-text));
-}
-
+/* With its menu open and the pointer off it, Slack's button looks as it does at rest
+   (catalog/callout/callout@menu, catalog/data-visualization/area-multi-series@menu). */
 @media (hover: hover) and (pointer: fine) {
   .sbk-hover-actions__button:hover {
     background: var(--sbk-hover-actions-hover-bg, var(--sbk-row-hover-bg));
