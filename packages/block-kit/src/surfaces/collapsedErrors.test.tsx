@@ -95,6 +95,35 @@ describe("an error in a collapsed container", () => {
     });
   });
 
+  it.each([
+    ["a section", (element: object) => ({ type: "section", accessory: element })],
+    ["an actions block", (element: object) => ({ type: "actions", elements: [element] })],
+  ])("submits the option a select in %s of a collapsed container starts with", async (_, hold) => {
+    const high = { text: { type: "plain_text", text: "High" }, value: "high" };
+    const select = {
+      type: "static_select",
+      action_id: "level",
+      options: [high],
+      initial_option: high,
+    };
+    const block = {
+      block_id: "priority",
+      text: { type: "mrkdwn", text: "Priority" },
+      ...hold(select),
+    };
+    const onSubmit = vi.fn();
+    render(
+      <BlockKitProvider onSubmit={onSubmit}>
+        <Modal view={modal(collapsed("Details", block))} />
+      </BlockKitProvider>,
+    );
+    expect(isOpen("Details")).toBe(false);
+    await save();
+    expect(onSubmit.mock.calls[0]?.[0].view.state.values).toMatchObject({
+      priority: { level: { type: "static_select", selected_option: { value: "high" } } },
+    });
+  });
+
   it("lets the person close the container again, until the next Submit", async () => {
     render(
       <BlockKitProvider>

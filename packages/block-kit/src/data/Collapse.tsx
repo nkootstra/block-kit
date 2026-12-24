@@ -44,6 +44,13 @@ export function Collapse({
     const from = el.style.height ? el.offsetHeight : open ? 0 : el.offsetHeight;
     el.style.height = `${from}px`;
     void el.offsetHeight;
+    // One inside that opens at the same time has started its own slide, from 0 (its effect runs
+    // first). It's open at once instead, so this one slides to the height it keeps.
+    if (open) {
+      for (const inner of el.querySelectorAll<HTMLElement>(".sbk-collapse:not([inert])")) {
+        inner.style.height = "";
+      }
+    }
     el.style.height = open ? `${el.scrollHeight}px` : "0px";
   }, [open]);
 

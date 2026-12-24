@@ -126,8 +126,8 @@ export function Container({ block, blockId }: BlockProps) {
         <Collapse
           open={!collapsed}
           className="sbk-container__collapse"
-          // A view's state lists every input, those in a collapsed container too.
-          keepMounted={config.surface !== "message" && inputIds.length > 0}
+          // A view's state lists every element with a value, those in a collapsed container too.
+          keepMounted={config.surface !== "message"}
         >
           {body}
         </Collapse>

@@ -1112,5 +1112,29 @@ inEachEngine((_engine, harness) => {
       await settle(page);
       expect(await message.isVisible()).toBe(false);
     });
+
+    it("slides the outer container to the height it keeps, the inner one open in it", async () => {
+      const page = await harness.open({ view });
+      const outer = page.locator(".sbk-collapse").first();
+      // Before React takes the height off again at the end of the slide.
+      const slid = outer.evaluate(
+        (el) =>
+          new Promise<number>((resolve) => {
+            document.addEventListener(
+              "transitionend",
+              (e) => {
+                if (e.target === el) resolve(el.getBoundingClientRect().height);
+              },
+              true,
+            );
+          }),
+      );
+      await page.getByRole("button", { name: "Save" }).click();
+      const atTheEnd = await slid;
+      await settle(page);
+      const kept = await outer.evaluate((el) => el.getBoundingClientRect().height);
+      expect(atTheEnd).toBeGreaterThan(50);
+      expect(Math.abs(atTheEnd - kept)).toBeLessThan(1);
+    });
   });
 });

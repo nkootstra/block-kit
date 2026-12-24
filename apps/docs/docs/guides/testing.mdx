@@ -85,6 +85,10 @@ When the same `action_id` sits in several branches of a `condition` block, the b
 is the one used. An element past the fifth in an `actions` block is reached through its "+ N more"
 button, as a user would, and buttons on a `carousel`'s cards are reached like any other, including those on a card the carousel isn't showing (its cards are `inert`, which a real click can't get past, but the helpers don't use real clicks). To test what a person does, press `Next slide` first. For a button in a `data_table`, the helpers turn to the page its row is on.
 
+An element in a collapsed [`container`](/blocks/container) is reached by pressing the container's
+header first, so the container is open afterwards. Until then `findElement` returns `null` for it, and
+`getText` and `errors` leave it out, as nobody can see it.
+
 ## Interact
 
 Every interaction resolves once the handlers it started have settled, with the payloads it sent.
