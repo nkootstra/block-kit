@@ -200,6 +200,50 @@
   margin-inline-end: -1px;
 }
 
+/* A static select with `show_search_input: false` is Slack's `c-select_button`: the chosen option
+   and its description, or the placeholder between dashes, then a 13px chevron 8px after it (20px
+   and 12px on the medium field). Its text stops at the chevron
+   (`extra/fidelity/static-select/no-search`, `no-search-modal`). */
+.sbk-select--button .sbk-select__control {
+  gap: 0;
+  padding-block: 0;
+  line-height: 16.25px;
+}
+
+/* Its focus ring fades in, and goes at once. */
+.sbk-select--button .sbk-select__control:not(:focus, [aria-expanded="true"]) {
+  transition: none;
+}
+
+.sbk-select--medium.sbk-select--button .sbk-select__control {
+  line-height: 22.5px;
+}
+
+.sbk-select--button .sbk-select__control > .sbk-select__value {
+  margin: 0;
+  color: var(--sbk-text-body);
+}
+
+/* A long placeholder ends in an ellipsis; a chosen option, a row of its own, is cut off. */
+.sbk-select__chosen {
+  display: flex;
+  align-items: center;
+}
+
+.sbk-select--button .sbk-select__chevron {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-inline: 8px 0;
+  color: var(--sbk-text);
+}
+
+.sbk-select--medium.sbk-select--button .sbk-select__chevron {
+  width: 20px;
+  height: 20px;
+  margin-inline-start: 12px;
+}
+
 /* A single static select is typed into, as Slack's c-select_input is: the query sits in a text
    input that fills the box up to the chevron. Slack's is the bordered box itself, so the query and
    the placeholder keep the border's 1px inset (`contexts/static_select/actions@typed-option`);
@@ -890,6 +934,21 @@
   font-size: 13px;
   line-height: 1.25;
   color: var(--sbk-menu-secondary-text);
+}
+
+/* Without search, Slack keeps the description on the option's own line, in the button and in the list
+   (`extra/fidelity/static-select/no-search-modal@open`). */
+.sbk-select__menu--button .sbk-select__option-label {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  overflow: hidden;
+}
+
+:is(.sbk-select__menu--button, .sbk-select--button)
+  :is(.sbk-select__option-text, .sbk-select__option-description) {
+  flex: none;
+  white-space: nowrap;
 }
 
 /* An external select's "Loading…" row while it waits on the app's options. */
