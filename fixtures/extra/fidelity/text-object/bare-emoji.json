@@ -1,0 +1,47 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Bare in a header © ® ™ ❤ ⚠ ☎"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Bare characters in a section: © ® ™ ❤ ⚠ ☎ ✔ ☀ ℹ ▶ ↔ ♻ ‼\nWith the emoji selector: ©️ ®️ ™️ ❤️ ⚠️ ☎️ ✔️ ☀️ ℹ️ ▶️ ↔️ ♻️ ‼️\nWith the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎"
+      }
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Bare characters in rich text: © ® ™ ❤ ⚠ ☎ ✔ ☀ ℹ ▶ ↔ ♻ ‼"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_be",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_be_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Bare © ® ™ ❤ ⚠"
+          },
+          "value": "cov_be_1"
+        }
+      ]
+    }
+  ]
+}

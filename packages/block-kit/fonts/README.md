@@ -26,9 +26,9 @@ match either way, but without the glyph names the same text draws other pixels. 
 draws pixel for pixel like Slack's on both platforms.
 
 Sizes: each Latin file is 45.2 to 48.7 KB (236.1 KB for the five), each Latin Extended file 86.0 to
-95.1 KB (460.2 KB for the five), each `symbols` file 7.6 to 7.8 KB (38.6 KB for the five) and each
-`symbols-ext` file 13.5 to 14.2 KB (69.2 KB for the five) and each `vietnamese` file 8.9 to 9.1 KB
-(44.7 KB for the five). A page downloads a file only when a character in its range is drawn, so
+95.1 KB (460.2 KB for the five), each `symbols` file 8.0 to 8.3 KB (40.9 KB for the five), each
+`symbols-ext` file 13.9 to 14.6 KB (71.1 KB for the five) and each `vietnamese` file 9.2 to 9.4 KB
+(46.5 KB for the five). A page downloads a file only when a character in its range is drawn, so
 English text loads the Latin file of each style it uses and nothing else.
 
 ```sh
@@ -52,11 +52,25 @@ an emoji or a symbol Lato lacks downloads nothing.
 The `vietnamese` files are made the same way with U+1EA0-1EF1, the letters only Vietnamese uses. Its
 other letters (ă, đ, ê, ơ, ư and the like) are in the Latin and Latin Extended files.
 
+The symbol and Vietnamese files also take `--glyphs=X,o`. macOS adjusts how it draws every glyph of a font by its X and its o, so
+without those two the same characters came out in slightly different pixels than from Slack's file; with
+them they are identical in all five styles. Their `unicode-range` leaves the two letters out, so no
+page draws text from them.
+
 Text is kerned within a file, not between two. Slack's Lato kerns no symbol against the Latin files'
 characters except ∙ next to L or l and ℠ next to some letters (measured with HarfBuzz for each pair, in
 all five styles), so an arrow next to a letter or a ≤ next to a digit sits where Slack has it.
 Letters are another matter: Slack kerns a Latin Extended or Vietnamese letter against the plain letter
-beside it, and here that pair isn't kerned. Lines of Vietnamese can be about a pixel off Slack's.
+beside it, and here that pair isn't kerned. Eight ordinary lines of Vietnamese came out 0 to 1.8px wider
+than Slack's at 15px, and a line listing nearly all the letters 3.2 to 3.6px (HarfBuzz, all five styles).
+
+Two other ways to split the files were measured:
+
+- One file per style with every character kerns as Slack does, but is 211 to 239 KB, which every page
+  would download for each style it uses. A Latin file is 45 to 49 KB.
+- The 82 Vietnamese letters in the Latin Extended file leave the same eight lines exactly as wide: the
+  pairs that aren't kerned are the ones with plain letters, which are in the Latin file. They would add
+  3.3 to 4.2 KB per style to every Polish or Czech page.
 
 Still left out of the subsets: Greek, Cyrillic, combining accents and ligatures.
 
