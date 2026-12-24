@@ -1,6 +1,7 @@
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Block } from "./Block";
+import { NestedContext } from "./containerContext";
 
 /** Callout colours; each has a token per theme (Callout.css, and Message.css for dark). */
 const BACKGROUND_COLORS = new Set(["green", "blue", "red", "yellow", "purple", "gray"]);
@@ -14,9 +15,11 @@ export function Callout({ block }: BlockProps) {
 
   return (
     <div className="sbk-callout" style={{ backgroundColor: background }}>
-      {children.map((child, i) => (
-        <Block key={asString(child.block_id) ?? i} block={child} index={i} />
-      ))}
+      <NestedContext.Provider value={true}>
+        {children.map((child, i) => (
+          <Block key={asString(child.block_id) ?? i} block={child} index={i} />
+        ))}
+      </NestedContext.Provider>
     </div>
   );
 }
