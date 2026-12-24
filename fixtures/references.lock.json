@@ -8314,6 +8314,26 @@
     "reference": "cbc05f1ea57d107496d5f3763b122ef6d6d621b2ac8a97a289a893f596c214e8",
     "captured": "2026-12-19"
   },
+  "extra/fidelity/rich-text-date/tokens": {
+    "payload": "452d3b4eaf19d689102ad1baeed8bb18760a992f80f78d79b5101bf7b02cadd2",
+    "reference": "5275ae1c0201dfac5475ca714f32cec31d552bf5a0740f29f7d71b29704fec33",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/rich-text-date/tokens@dark": {
+    "payload": "452d3b4eaf19d689102ad1baeed8bb18760a992f80f78d79b5101bf7b02cadd2",
+    "reference": "a7fbea53ff9368038c3977f71a574d5699360c30b1b527c3e2e31a1d474de390",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/rich-text-date/tokens@mobile": {
+    "payload": "452d3b4eaf19d689102ad1baeed8bb18760a992f80f78d79b5101bf7b02cadd2",
+    "reference": "82ce7672183f91509bdcb5e84cafb26330ca4bc2d41702b582df83bbe3f2bf52",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/rich-text-date/tokens@mobile+dark": {
+    "payload": "452d3b4eaf19d689102ad1baeed8bb18760a992f80f78d79b5101bf7b02cadd2",
+    "reference": "0550e0d7d3944732a87487ea94106c97f5d6fdd8de9d4afa617e0e90934d050c",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/rich-text-emoji/mixed": {
     "payload": "434f6656d5d9da105343a3006a44442d935d3ddb8dbc654d6c86f85c00c1c648",
     "reference": "aca774f054476fb4873fc70fd7f8a15c7ac5b18daa61dc31177eb86952c6ed4a",
