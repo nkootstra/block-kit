@@ -724,6 +724,29 @@ inEachEngine((_engine, harness) => {
       );
     });
 
+    // extra/payloads/selects@outside-click.
+    it("only closes the open list on a click on another select, and opens that on the next", async () => {
+      const page = await harness.open(await fixture("extra/payloads/selects"));
+      const fields = page.locator(".sbk-select__control");
+      const state = async () => {
+        await settle(page);
+        return page.evaluate(() => {
+          const inputs = [...document.querySelectorAll('.sbk-select [role="combobox"]')];
+          return {
+            focused: inputs.indexOf(document.activeElement!),
+            open: inputs.findIndex((i) => i.getAttribute("aria-expanded") === "true"),
+          };
+        });
+      };
+      await fields.nth(0).click();
+      expect(await state()).toEqual({ focused: 0, open: 0 });
+      // At its left edge, clear of the first one's list.
+      await fields.nth(1).click();
+      expect(await state()).toEqual({ focused: 0, open: -1 });
+      await fields.nth(1).click();
+      expect(await state()).toEqual({ focused: 1, open: 1 });
+    });
+
     it("highlights the first option on open and narrows the list to what's typed", async () => {
       const page = await harness.open(select);
       await page.click(".sbk-select__control");

@@ -16,6 +16,11 @@ export interface PopoverProps {
   anchorRef: RefObject<HTMLElement | null>;
   /** Called on a press outside both the anchor and the popover. */
   onDismiss: () => void;
+  /**
+   * Controls outside it, as a selector, whose press only dismisses the popover: the press neither
+   * reaches the control nor moves the focus. Any other press outside does both.
+   */
+  absorbs?: string;
   /** Space between the anchor and the popover; Slack's table sort menu sits flush below its header. */
   gap?: number;
   /** Horizontal shift from the anchor's left edge; Slack's select menus start 12px to its left. */
@@ -26,6 +31,21 @@ export interface PopoverProps {
    */
   onPlaced?: () => void;
   children: ReactNode;
+}
+
+/** Keeps the click that ends the press under way from reaching anything. */
+function absorbClick() {
+  const absorb = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  document.addEventListener("click", absorb, { capture: true, once: true });
+  // The click, if one comes, follows the release at once; a later one isn't this press's.
+  document.addEventListener(
+    "mouseup",
+    () => setTimeout(() => document.removeEventListener("click", absorb, true)),
+    { capture: true, once: true },
+  );
 }
 
 /**
@@ -41,6 +61,7 @@ export interface PopoverProps {
 export function Popover({
   anchorRef,
   onDismiss,
+  absorbs,
   gap = DEFAULT_GAP,
   offsetX = 0,
   onPlaced,
@@ -125,14 +146,27 @@ export function Popover({
   }, [placed]);
 
   useEffect(() => {
+    const outside = (target: Node) =>
+      !anchorRef.current?.contains(target) && !layerRef.current?.contains(target);
     function onDocDown(e: MouseEvent) {
-      const target = e.target as Node;
-      if (anchorRef.current?.contains(target) || layerRef.current?.contains(target)) return;
+      if (outside(e.target as Node)) dismiss.current();
+    }
+    // On the way down, before the control's own handlers and the focus the press would give it.
+    function onAbsorbedDown(e: MouseEvent) {
+      const target = e.target as Element;
+      if (!absorbs || !outside(target) || !target.closest?.(absorbs)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      absorbClick();
       dismiss.current();
     }
     document.addEventListener("mousedown", onDocDown);
-    return () => document.removeEventListener("mousedown", onDocDown);
-  }, [anchorRef]);
+    document.addEventListener("mousedown", onAbsorbedDown, true);
+    return () => {
+      document.removeEventListener("mousedown", onDocDown);
+      document.removeEventListener("mousedown", onAbsorbedDown, true);
+    };
+  }, [anchorRef, absorbs]);
 
   if (typeof document === "undefined") return null;
   return createPortal(
