@@ -69,7 +69,8 @@ function absorbClick() {
  * Where keeping its alignment would run it past the window's left or right edge (a narrow phone
  * screen), it shifts just enough to stay inside.
  * The layer is as wide as the anchor, so a child sized `width: 100%` matches the control it opened
- * from.
+ * from. `--sbk-anchor-width` has the same width for a list's rows, whose own 100% leaves out the
+ * list's scrollbar.
  */
 export function Popover({
   anchorRef,
@@ -111,6 +112,7 @@ export function Popover({
       // The content is positioned inside a layer as wide as the anchor (a calendar right-aligned to
       // it, a menu left-aligned), so size the layer first and measure where the content lands.
       layer.style.width = `${a.width}px`;
+      layer.style.setProperty("--sbk-anchor-width", `${a.width}px`);
       const content = layer.firstElementChild?.getBoundingClientRect();
       const layerLeft = layer.getBoundingClientRect().left;
       let left = a.left + offsetX;

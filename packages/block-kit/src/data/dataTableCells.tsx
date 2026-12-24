@@ -1,6 +1,7 @@
 import type { Json } from "../types";
 import { RichTextMini, richTextMiniToString } from "./richTextMini";
 import { Link } from "../Link";
+import { NumberText } from "./NumberText";
 import { markText, type TextMark } from "./textMark";
 
 /**
@@ -11,7 +12,11 @@ export function DataTableCell({ cell, mark }: { cell: Json; mark?: TextMark }) {
   if (!cell || typeof cell !== "object") return null;
   switch (cell.type) {
     case "rich_text":
-      return <RichTextMini value={cell} mark={mark} />;
+      return (
+        <NumberText text={richTextMiniToString(cell)}>
+          <RichTextMini value={cell} mark={mark} />
+        </NumberText>
+      );
     case "url":
       return (
         <Link
@@ -23,14 +28,10 @@ export function DataTableCell({ cell, mark }: { cell: Json; mark?: TextMark }) {
           {markText(typeof cell.text === "string" ? cell.text : String(cell.url ?? ""), 0, mark)}
         </Link>
       );
-    case "raw_number":
-      return (
-        <>
-          {markText(typeof cell.text === "string" ? cell.text : String(cell.value ?? ""), 0, mark)}
-        </>
-      );
-    default:
-      return <>{markText(typeof cell.text === "string" ? cell.text : "", 0, mark)}</>;
+    default: {
+      const text = dataTableCellText(cell);
+      return <NumberText text={text}>{markText(text, 0, mark)}</NumberText>;
+    }
   }
 }
 

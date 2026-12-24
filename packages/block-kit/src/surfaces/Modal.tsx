@@ -153,7 +153,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
         <div className="sbk-modal__title-row">
           {icon && <img className="sbk-modal__icon" src={imageUrl(icon)} alt="" />}
           <h2 id={titleId} className="sbk-modal__title">
-            {drawLabel(asObject<PlainTextElement>(view.title), EMOJI_SIZE)}
+            <span dir="auto">{drawLabel(asObject<PlainTextElement>(view.title), EMOJI_SIZE)}</span>
           </h2>
         </div>
         <button type="button" className="sbk-modal__close" aria-label="Close" onClick={dismiss}>
@@ -173,7 +173,9 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
               className="sbk-modal__button sbk-modal__button--secondary"
               onClick={back}
             >
-              {drawLabel(asObject<PlainTextElement>(view.close), EMOJI_SIZE)}
+              <span dir="auto">
+                {drawLabel(asObject<PlainTextElement>(view.close), EMOJI_SIZE)}
+              </span>
             </button>
           )}
           {view.submit && (
@@ -182,7 +184,9 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
               className="sbk-modal__button sbk-modal__button--primary"
               onClick={submit}
             >
-              {drawLabel(asObject<PlainTextElement>(view.submit), EMOJI_SIZE)}
+              <span dir="auto">
+                {drawLabel(asObject<PlainTextElement>(view.submit), EMOJI_SIZE)}
+              </span>
             </button>
           )}
         </div>

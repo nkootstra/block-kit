@@ -18,6 +18,8 @@
  *   in document order, so one element more or less renumbers every later one. A ref becomes its
  *   target's name (`target:field-1`) or, without one, its element and occurrence
  *   (`input.c-input_text#2`), and a ref nothing names is dropped;
+ * - the exact widths (`data-sbk-width`) and the window's edges (the meta's `room`), which references
+ *   captured before December 2026 don't have;
  * - the meta's capture time.
  */
 import { META_SCRIPT } from "./meta";
@@ -60,7 +62,7 @@ function tag(open: string, ref: (number: string) => string | undefined): string 
   const name = /^<([^\s/>]+)/.exec(open)![1]!;
   const attributes: string[] = [];
   for (const [, key, raw] of open.slice(name.length + 1).matchAll(ATTRIBUTE)) {
-    if (key === "_echarts_instance_") continue;
+    if (key === "_echarts_instance_" || key === "data-sbk-width") continue;
     if (MARKER.test(key!) && raw === "true" && key !== "data-ref") continue;
     if (raw === undefined) {
       attributes.push(key!);
@@ -109,6 +111,7 @@ export function rendering(html: string): Rendering {
     meta = { unreadable: json };
   }
   delete meta.capturedAt;
+  delete meta.room;
   const body = html.replace(META_SCRIPT, "");
   const tokens = body.match(/<[^>]*>|[^<]+/g) ?? [];
 

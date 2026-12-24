@@ -553,10 +553,11 @@
   z-index: 10;
   top: 0;
   left: 0;
-  width: max(100%, 240px);
+  --sbk-list-width: max(var(--sbk-anchor-width, 100%), 240px);
+  width: var(--sbk-list-width);
   /* Slack's list stops at 264px (240px of rows inside its 12px padding) and scrolls the rest. */
   max-height: 264px;
-  overflow-y: auto;
+  overflow: hidden auto;
   /* Scrolling to the highlighted option keeps that padding in view: Slack starts scrolling at the
      ninth row, 12px before the row reaches the edge (static-select/many-items@scroll-field-1). */
   scroll-padding-block: 12px;
@@ -578,7 +579,7 @@
 /* The typed-into single static select's list is Slack's 322px, starting 12px left of the field
    (the offset is the Popover's). */
 .sbk-select__menu--typeable {
-  width: 322px;
+  --sbk-list-width: 322px;
 }
 
 .sbk-select__search {
@@ -629,9 +630,12 @@
   border-top: 1px solid var(--sbk-menu-divider);
 }
 
-/* Slack's `c-select_options_list__option`: 15px rows, 24px side padding, 28px minimum height. */
+/* Slack's `c-select_options_list__option`: 15px rows, 24px side padding, 28px minimum height. A row is
+   as wide as the list, also where the list scrolls: the scrollbar lies over the row's padding and
+   the Enter key keeps its place (extra/fidelity/multi-static-select/many-items@open). */
 .sbk-select__option {
   position: relative;
+  width: var(--sbk-list-width);
   display: flex;
   align-items: center;
   min-height: 28px;
@@ -833,13 +837,13 @@
 /* In an input block, Slack's multi-select and typed-into single select lists are 22px wider than the field (the Popover starts it
    12px to the left). */
 .sbk-select__menu--wide {
-  width: calc(100% + 22px);
+  --sbk-list-width: calc(var(--sbk-anchor-width, 100%) + 22px);
 }
 
 /* A single select's list never gets narrower than its 322px outside an input block: a 294px field
    on a phone opens a 322px list, not 316px (catalog/container/data-entry-form@open+mobile). */
 .sbk-select__menu--typeable.sbk-select__menu--wide {
-  width: max(calc(100% + 22px), 322px);
+  --sbk-list-width: max(calc(var(--sbk-anchor-width, 100%) + 22px), 322px);
 }
 
 /* A row with nothing to pick: Slack's minimum-query hint or "Nothing could be found." */

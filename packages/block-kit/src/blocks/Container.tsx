@@ -43,7 +43,7 @@ export function Container({ block }: BlockProps) {
         {title && (
           <span className="sbk-container__title">
             {title.type === "mrkdwn" ? (
-              <Text text={title} />
+              <Text text={title} ownDirection={false} />
             ) : (
               <span className="sbk-plain-text">{drawShortcodes(title)}</span>
             )}
@@ -51,7 +51,7 @@ export function Container({ block }: BlockProps) {
         )}
         {subtitle && (
           <span className="sbk-container__subtitle">
-            <TextKeepingEmoji text={subtitle} />
+            <TextKeepingEmoji text={subtitle} ownDirection={false} />
           </span>
         )}
       </div>

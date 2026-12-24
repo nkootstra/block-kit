@@ -12,6 +12,13 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Enter right after a click picks a multi-select's first row
+
+Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
+Slack, so Enter picks that row. Before, Enter did nothing until an arrow key highlighted a row. If
+your tests click the field and press Enter, expect the pick, and its action if the block has
+`dispatch_action`.
+
 ### An actions block in a modal has two columns
 
 In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
@@ -194,12 +201,35 @@ and its value in `state.values` empty. Send a plain number, such as `5` or `1.5`
 In some browsers, such as Chrome, scrolling over the field while it has the focus changes its number.
 We expect the same in Slack, whose field is of the same kind, but haven't seen it there.
 
+### Charts and tables stay readable on a right-to-left page
+
+On a page with `dir="rtl"`, the buttons that show over a chart, a table or an image are now at the left,
+off the title and the first column, and their menus open to the other side. A chart with axes has its
+button past the numbers of the vertical axis and under the first line of the title, so only a title
+of nearly two full lines can reach it. The same goes for the button that expands a cut-off cell and
+for the "Clear" in a data table's search field. If your own styles move one with `right`, set `left`
+for such a page.
+
+Numbers keep their sign at the left: "-2" used to be drawn as "2-" on such a page. A table cell or a
+value in a chart's tooltip that starts with a number has a `<span dir="ltr">` around it for this, on
+any page, which can change a snapshot of the markup.
+
 ### Lists, quotes and selects follow a right-to-left page
 
 On a page with `dir="rtl"`, the bullets and numbers of a list, the bar of a quote, the text of a single
 select and the status icon of a task card or plan now sit on the right, where the text starts. Bullets
 used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
 changes on a left-to-right page.
+
+### Rich text in fields and tasks takes its own direction
+
+What someone writes in a `rich_text_input`, and the details and output of a task in a `task_card` or
+`plan`, now run from right to left when they start in Hebrew or Arabic, as in Slack. The text stays at
+the same side of the page. The marks of a Hebrew or Arabic list in the field move to the right of its
+text. In the same way, an English text there runs from left to right on a right-to-left page, with
+the marks of its lists to its left. Rich text in messages keeps the direction of the page.
+
+A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
 
 ### Message times follow the provider's timeZone
 
@@ -213,6 +243,21 @@ A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If 
 `@nkootstra/block-kit/mrkdwn` yourself, a timestamp that isn't a number now gives a `date` node with
 `NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
 `formatSlackDate` returns an empty string.
+
+### Text takes its own direction
+
+As in Slack, a Hebrew or Arabic text now runs from right to left on any page, so its period or
+question mark stands at its left end, and names or numbers inside it are in the right order. It
+still starts at the same edge as before, except for quotes and code blocks inside such a `mrkdwn`
+text, which now start at the right. English texts look the same on a left-to-right page. On a
+right-to-left page, the period or exclamation mark that ends one moves from its left end to its
+right, where it belongs. A quote in an English `mrkdwn` text has its bar at the left there.
+
+The texts of blocks, buttons, options and labels carry `dir="auto"` for this, some on a new `<span>`
+inside the element that held the text. A style of your own for every `span` in a button or a title
+now reaches the new one too. Snapshots of the markup change. In a test, a query such as
+`getByText("Save")` can return that `<span>` instead of the element around it. Prefer
+`getByRole("button", { name: "Save" })`.
 
 ### Every block of a view has its block_id in the payload
 

@@ -347,7 +347,8 @@ describe("emoji typed in the other places a payload has text", () => {
       fireEvent.click(screen.getByRole("combobox"));
       const option = screen.getByRole("option");
       expect(emoji(option)).toEqual([]);
-      expect(option.textContent).toBe("🌱 PlanningStill open 🌱");
+      // The row a list opens on can have an "Enter" key after its text.
+      expect(option.textContent).toMatch(/^🌱 PlanningStill open 🌱(Enter)?$/u);
     },
   );
 

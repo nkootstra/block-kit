@@ -24,21 +24,25 @@ interface EmojiStyle {
 
 /** Renders a Slack mrkdwn string. */
 export function Mrkdwn(props: MrkdwnProps) {
-  return <MrkdwnText {...props} />;
+  return <MrkdwnSpan {...props} />;
 }
 
-/** {@link Mrkdwn}, which can leave the emoji typed as characters as they are. */
-export function MrkdwnText({
+/**
+ * {@link Mrkdwn} with what only `Text` sets: a `dir` for its span, and whether emoji typed as
+ * characters are images.
+ */
+export function MrkdwnSpan({
   text,
   verbatim = false,
   emojiSize = 22,
   typedEmoji = true,
-}: MrkdwnProps & { typedEmoji?: boolean }) {
+  dir,
+}: MrkdwnProps & { typedEmoji?: boolean; dir?: "auto" }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   if (typeof text !== "string") return null;
   const root = parse(text, { verbatim });
   return (
-    <span className="sbk-mrkdwn">
+    <span className="sbk-mrkdwn" dir={dir}>
       {renderNodes(root.children, resolvers, timeZone, { size: emojiSize, typed: typedEmoji })}
     </span>
   );

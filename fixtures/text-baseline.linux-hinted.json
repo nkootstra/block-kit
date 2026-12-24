@@ -330,6 +330,18 @@
     "extra|✅ Healthy|0",
     "extra|⚠️ Slow since Monday today|0"
   ],
+  "extra/fidelity/data-table/typed-emoji-selector@mobile": [
+    "x|Characters|1",
+    "x|© ❤ ⚠|0",
+    "missing|Kind of text ⚠ her|0",
+    "missing|With the selector h|0",
+    "missing|©️ ❤️|0",
+    "missing|Rich © ❤ ⚠ then|0",
+    "extra|Kind of text ⚠ here|0",
+    "extra|With the selecto|0",
+    "extra|©️ ❤️ ⚠️|0",
+    "extra|Rich © ❤ ⚠ then ©️|0"
+  ],
   "extra/fidelity/data-table/typed-emoji@dark": [
     "missing|Service|0",
     "missing|✅ Health|0",
@@ -357,40 +369,13 @@
   "extra/fidelity/header/long-content@mobile+dark": [],
   "extra/fidelity/icon-button/mixed@confirm+dark": [],
   "extra/fidelity/icon-button/mixed@mobile+dark": [],
-  "extra/fidelity/input/long-content@mobile": [
-    "y|Pick some|0"
-  ],
+  "extra/fidelity/input/long-content@mobile": [],
   "extra/fidelity/markdown/long-content@mobile+dark": [],
-  "extra/fidelity/markdown/long-content@scrolled-end+mobile": [
-    "x|Q3|0",
-    "x|Q4|0",
-    "x|Total|0",
-    "x|Change|0",
-    "x|Owner|0",
-    "x|103|0",
-    "x|104|0",
-    "x|400|0",
-    "x|+2%|0",
-    "x|Team A|0",
-    "x|113|0",
-    "x|114|0",
-    "x|440|0",
-    "x|+3%|0",
-    "x|Team B|0",
-    "x|123|0",
-    "x|124|0",
-    "x|480|0",
-    "x|+4%|0",
-    "x|Team C|0",
-    "x|133|0",
-    "x|134|0",
-    "x|520|0",
-    "x|+5%|0",
-    "x|Team D|0"
-  ],
+  "extra/fidelity/markdown/long-content@scrolled-end+mobile": [],
   "extra/fidelity/markdown/mixed": [],
   "extra/fidelity/markdown/mixed@dark": [],
   "extra/fidelity/markdown/typed-emoji": [],
+  "extra/fidelity/markdown/typed-emoji-selector@mobile": [],
   "extra/fidelity/markdown/typed-emoji@dark": [],
   "extra/fidelity/message-attachments/long-content@mobile": [],
   "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": [],
@@ -432,6 +417,12 @@
   "extra/fidelity/overflow/many-items@mobile": [],
   "extra/fidelity/plain-text-input/long-content@mobile+dark": [],
   "extra/fidelity/plan/mixed@mobile": [],
+  "extra/fidelity/plan/typed-emoji@details": [
+    "missing|Read the release notes|0",
+    "missing|✅|0",
+    "extra|Read the release notes ✅|0"
+  ],
+  "extra/fidelity/plan/typed-emoji@mobile": [],
   "extra/fidelity/radio-buttons/long-content@mobile+dark": [],
   "extra/fidelity/radio-buttons/many-items@mobile+dark": [],
   "extra/fidelity/radio-buttons/mixed": [],
@@ -492,10 +483,13 @@
   "extra/fidelity/table/many-items@mobile": [],
   "extra/fidelity/table/many-items@mobile+full": [],
   "extra/fidelity/table/mixed@mobile+dark": [],
+  "extra/fidelity/table/typed-emoji-selector@mobile+dark": [],
   "extra/fidelity/table/typed-emoji@mobile+dark": [],
+  "extra/fidelity/task-card/typed-emoji@details+dark": [],
   "extra/fidelity/text-object/bare-emoji": [
     "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
   ],
+  "extra/fidelity/text-object/bare-emoji-all@mobile": [],
   "extra/fidelity/text-object/bare-emoji@dark": [
     "width|With the text selector: ©︎ ®︎ ™︎ ❤︎ ⚠︎ ☎︎ ✔︎ ☀︎ ℹ︎ ▶︎ ↔︎ ♻︎ ‼︎|0"
   ],
@@ -537,6 +531,7 @@
   "extra/payloads/selects@mobile+dark": [],
   "extra/rich-text/mentions-and-styles@mobile+dark": [],
   "extra/rich-text/typed-emoji": [],
+  "extra/rich-text/typed-emoji-selector@mobile": [],
   "extra/rich-text/typed-emoji@dark": [],
   "interactive/open-modal": [],
   "interactive/open-modal@dark": [],
