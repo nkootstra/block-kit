@@ -1,0 +1,126 @@
+{
+  "steps": [
+    {
+      "click": "column-1"
+    },
+    {
+      "click": {
+        "role": "menuitemradio",
+        "name": "Descending"
+      }
+    },
+    {
+      "snapshot": "sort-desc"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "menu",
+        "name": "AscendingDescending",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "menu",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "column-1",
+        "role": "button",
+        "name": "Name",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "descending"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-4": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "column-1",
+        "role": "button",
+        "name": "Name",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "descending"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "cell-4": {
+          "expanded": "false"
+        },
+        "cellexpand-1": {
+          "expanded": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}
