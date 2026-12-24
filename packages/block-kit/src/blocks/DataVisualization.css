@@ -125,7 +125,8 @@
 }
 
 /* An English axis title keeps its order there: "Change (%)", not "(%) Change". */
-[dir="rtl"] :is(.sbk-dataviz__y-label-text, .sbk-dataviz__x-label) {
+[dir="rtl"]
+  :is(.sbk-dataviz__y-label-text, .sbk-dataviz__x-label):not(:where([dir="rtl"] [dir="ltr"] *)) {
   unicode-bidi: plaintext;
 }
 
