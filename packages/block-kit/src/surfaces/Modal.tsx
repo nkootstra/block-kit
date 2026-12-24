@@ -4,7 +4,8 @@ import { CloseIcon } from "../icons";
 import {
   type StateValues,
   type SubmitResult,
-  SurfaceScope,
+  SurfaceBinding,
+  SurfaceState,
   useBlockKit,
   useLiveView,
 } from "../context";
@@ -31,7 +32,16 @@ export interface ModalProps {
 const EMPTY_MODAL: ModalView = { type: "modal", blocks: [] };
 
 /** A Slack modal: header (icon + title + close), a scrollable body of blocks, and a close/submit footer. */
-export function Modal({ view: viewGiven, icon }: ModalProps) {
+export function Modal(props: ModalProps) {
+  // Around the footer too: Submit checks and sends this modal's own state.
+  return (
+    <SurfaceState>
+      <ModalSurface {...props} />
+    </SurfaceState>
+  );
+}
+
+function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   // A host may pass a view straight from a payload: one that isn't an object shows an empty modal.
   const viewProp = asObject<ModalView>(viewGiven) ?? EMPTY_MODAL;
   const { state, identity, onSubmit, onClose, views, stackedView, respond } = useBlockKit();
@@ -104,9 +114,9 @@ export function Modal({ view: viewGiven, icon }: ModalProps) {
         </button>
       </div>
       <div className="sbk-modal__body">
-        <SurfaceScope container={{ type: "view", view }} errors={errors}>
+        <SurfaceBinding container={{ type: "view", view }} errors={errors}>
           {body}
-        </SurfaceScope>
+        </SurfaceBinding>
       </div>
       {(view.close || view.submit) && (
         <div className="sbk-modal__footer">

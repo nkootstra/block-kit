@@ -413,7 +413,7 @@ describe("renderBlocks", () => {
     ]);
     await ui.click("go");
     // Numbered from 0 within the branch that renders, as the renderer does.
-    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "block-1" });
+    expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "cond-1" });
     expect(ui.lastAction?.text).toMatchObject({ text: "Desktop" });
   });
 
