@@ -16,8 +16,8 @@ const typed = (unified: string) =>
   String.fromCodePoint(...unified.split("-").map((code) => Number.parseInt(code, 16)));
 
 /** What the text becomes: its strings, and each emoji as its shortcode. */
-const read = (text: string) =>
-  splitTypedEmoji(text).map((piece) =>
+const read = (text: string, bare?: boolean) =>
+  splitTypedEmoji(text, bare).map((piece) =>
     typeof piece === "string"
       ? piece
       : [`:${piece.name}:${piece.skinTone ? `:skin-tone-${piece.skinTone}:` : ""}`],
@@ -96,8 +96,43 @@ describe("splitTypedEmoji", () => {
     expect(splitTypedEmoji(text).every((piece) => typeof piece === "string")).toBe(true);
   });
 
-  it("leaves ©, ™ and ❤ as text next to an emoji", () => {
-    expect(read("© 2026 Ada™ ❤ ✅")).toEqual(["© 2026 Ada™ ❤ ", [":white_check_mark:"]]);
+  // extra/fidelity/text-object/bare-emoji: the section's three lines, and its rich text.
+  describe("characters that are text unless U+FE0F follows", () => {
+    const characters = [..."©®™❤⚠☎✔☀ℹ▶↔♻‼"];
+    const drawn = (selector: string, bare: boolean) =>
+      characters.filter((char) => typeof splitTypedEmoji(char + selector, bare)[0] !== "string");
+
+    it("are emoji in a text object, except ©, ® and ™", () => {
+      expect(drawn("", true)).toEqual([..."❤⚠☎✔☀ℹ▶↔♻‼"]);
+    });
+
+    it("are text elsewhere, next to an emoji too", () => {
+      expect(drawn("", false)).toEqual([]);
+      expect(read("© ❤ ✅")).toEqual(["© ❤ ", [":white_check_mark:"]]);
+    });
+
+    it("are all emoji with U+FE0F and all text with U+FE0E", () => {
+      for (const bare of [true, false]) {
+        expect(drawn("\ufe0f", bare)).toEqual(characters);
+        expect(drawn("\ufe0e", bare)).toEqual([]);
+      }
+    });
+
+    it("are every such character of the emoji set, except ©, ® and ™", () => {
+      const bare = source
+        .filter(({ unified }) => /^[^-]+-FE0F$/.test(unified))
+        .map(({ unified }) => typed(unified.replace("-FE0F", "")));
+      expect(bare.length).toBeGreaterThan(200);
+      expect(bare.filter((char) => typeof splitTypedEmoji(char, true)[0] === "string")).toEqual([
+        "©",
+        "®",
+        "™",
+      ]);
+    });
+
+    it("leave digits, # and * alone", () => {
+      expect(read("#1 * 42", true)).toEqual(["#1 * 42"]);
+    });
   });
 
   it("converts © and ™ typed with the emoji selector", () => {

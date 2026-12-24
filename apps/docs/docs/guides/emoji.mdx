@@ -69,8 +69,10 @@ labels, hints), rich text and `markdown` blocks, table cells, plan and task titl
 - in inline code and code blocks, and in plain text with `emoji: false`;
 - in a URL shown as it is: `https://example.com/✅` keeps its character, but a link's label draws the
   image;
-- when it is text unless told otherwise, such as ©, ™, ❤ or a digit, and U+FE0F doesn't follow it; or
-  when U+FE0E, which asks for the text form, does;
+- when it is ©, ®, ™ or a digit without U+FE0F after it. Other characters that Unicode counts as text
+  until U+FE0F follows, such as ❤, ⚠ and ↔, are images without it in `mrkdwn` and `plain_text` objects,
+  and stay text in rich text, `markdown` blocks, table cells and plan and task titles;
+- when U+FE0E, which asks for the text form, follows it;
 - when the emoji set has no image under one shortcode for it, such as two people who
   each have a skin tone;
 - in overflow menus, a confirm dialog's title and buttons, a modal's title and buttons, option group labels, a select's

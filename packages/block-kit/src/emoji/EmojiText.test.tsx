@@ -49,6 +49,19 @@ describe("emoji typed as characters", () => {
     expect(container.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
+  // extra/fidelity/text-object/bare-emoji
+  it("are images without U+FE0F in a header, a section and a button, but not in rich text", () => {
+    const text = "© ® ™ ❤ ⚠";
+    const label = { type: "plain_text", text };
+    const drawn = [":heart:", ":warning:"];
+    expect(emoji(draw({ type: "header", text: label }))).toEqual(drawn);
+    expect(emoji(draw(section(text)))).toEqual(drawn);
+    expect(
+      emoji(draw({ type: "actions", elements: [{ type: "button", action_id: "a", text: label }] })),
+    ).toEqual(drawn);
+    expect(emoji(draw(richText({ type: "text", text })))).toEqual([]);
+  });
+
   it.each([
     ["a bold word", section("*🎉 done*")],
     ["a link's label", section("<https://example.com|🎉 done>")],
