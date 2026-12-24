@@ -10684,6 +10684,11 @@
     "reference": "29bda826ad7a5465098a917d79dd95d268326fb836c617a23ef7a8d1b8d8114a",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/text-object/long-words@expanded": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "22f40893a1961ab3a121a1132ca267439fb273fe748ecfb0d8bd78f069d3bbbb",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/text-object/long-words@expanded+dark": {
     "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
     "reference": "1d305f68f8a9a1363e4832df8d3fac33729c5077d9d6899d802ff271c2017d74",
