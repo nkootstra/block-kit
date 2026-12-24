@@ -1631,7 +1631,7 @@ inEachEngine((_engine, harness) => {
         height: 28,
         photo: [1, 1, 26, 26],
         name: 33,
-        weight: "900",
+        weight: "700",
         corners: "5.778px",
       });
     });

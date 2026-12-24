@@ -49,6 +49,25 @@ describe("formatSlackDate", () => {
     expect(on("2025-01-20")).toBe("January 20th, 2025");
   });
 
+  it("writes {day_divider_pretty} by the calendar year it is read in, in the reader's zone", () => {
+    const at = (moment: string, now = "2026-12-24T18:00:00Z", timeZone = "UTC") =>
+      formatSlackDate(Date.parse(moment) / 1000, "{day_divider_pretty}", {
+        ...opts,
+        timeZone,
+        now: Date.parse(now),
+      });
+    expect(at("2026-12-23T12:00:00Z")).toBe("Yesterday");
+    expect(at("2026-12-25T12:00:00Z")).toBe("Tomorrow");
+    // This year has a weekday, however far away; any other year has the year instead, however near.
+    expect(at("2026-01-01T12:00:00Z")).toBe("Thursday, January 1st");
+    expect(at("2027-01-20T12:00:00Z")).toBe("January 20th, 2027");
+    // 11 PM on New Year's Eve in New York is already the next year in UTC.
+    expect(at("2027-01-01T04:00:00Z")).toBe("January 1st, 2027");
+    expect(at("2027-01-01T04:00:00Z", undefined, "America/New_York")).toBe(
+      "Thursday, December 31st",
+    );
+  });
+
   it("uses relative day names for _pretty tokens", () => {
     const now = (TS + 86_400) * 1000;
     expect(formatSlackDate(TS, "{date_pretty}", { ...opts, now })).toBe("Yesterday");

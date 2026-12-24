@@ -56,9 +56,9 @@ text, and buttons) inside a bordered box. It's a library-invented block, not par
       required: true,
     },
     icon: {
-      type: '{ type: "image"; image_url: string; alt_text?: string }',
+      type: "ImageElement",
       description:
-        "A 36×36 rounded icon, left of the title and subtitle, on a light gray square that shows around an image that isn't square and through a transparent one. Takes precedence over `slack_icon`.",
+        "A 36×36 rounded icon, left of the title and subtitle: an [image element](/elements/image-element) with an `image_url` or a `slack_file`. A light gray square behind it shows around an image that isn't square and through a transparent one. Takes precedence over `slack_icon`.",
     },
     slack_icon: {
       type: '{ type: "icon"; name: string }',
@@ -75,8 +75,8 @@ text, and buttons) inside a bordered box. It's a library-invented block, not par
         "Muted text under the title, cut to one line after its last whole word that fits.",
     },
     hero_image: {
-      type: '{ type: "image"; image_url: string; alt_text?: string }',
-      description: "A full-width image above the header.",
+      type: "ImageElement",
+      description: "A full-width image above the header, with an `image_url` or a `slack_file`.",
     },
     body: {
       type: "PlainTextElement | MrkdwnElement",

@@ -1,0 +1,18 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Links with escaped characters in their text or address:\n<https://example.com/docs|Terms &amp; conditions>\n<https://example.com/docs|The &lt;Button&gt; element>\n<https://example.com/docs|&lt;&lt; Back>\n<https://example.com/docs|a &gt; b and more>\n<https://example.com/search?a=1&amp;b=2|Search with two values>\n<https://example.com/search?a=1&b=2|Search with a bare ampersand>\n<https://example.com/?q=&lt;tag&gt;|Brackets in the address>\n<https://example.com/?q=%3Ctag%3E|Encoded brackets>"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "The same addresses without a text of their own:\n<https://example.com/search?a=1&amp;b=2>\n<https://example.com/?q=&lt;tag&gt;>\nhttps://example.com/search?a=1&amp;b=2\n<https://example.com/docs|&amp;lt;escaped twice&amp;gt;>"
+      }
+    }
+  ]
+}

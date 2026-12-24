@@ -5,14 +5,16 @@ import type { BlockProps, Json } from "../types";
 import { asObject, asString, objectsIn, own } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import { SLACK_ICONS } from "./slackIcons";
+import { useImageSource } from "../useImageSource";
 
 /** A card's `icon` (an image element) or `slack_icon` (one of Slack's inline icons, by name). */
 function CardIcon({ icon, slackIcon }: { icon?: Json; slackIcon?: Json }) {
+  const source = useImageSource();
   if (icon && icon.type === "image") {
     return (
       <img
         className="sbk-card__icon"
-        src={imageUrl(icon.image_url)}
+        src={imageUrl(source(icon))}
         alt={asString(icon.alt_text) ?? ""}
       />
     );
@@ -48,6 +50,7 @@ function CardIcon({ icon, slackIcon }: { icon?: Json; slackIcon?: Json }) {
  * horizontally-scrolling row of the same card content.
  */
 export function Card({ block, blockId }: BlockProps) {
+  const source = useImageSource();
   const json = block as Json;
   const icon = asObject<Json>(json.icon);
   const slackIcon = asObject<Json>(json.slack_icon);
@@ -71,7 +74,7 @@ export function Card({ block, blockId }: BlockProps) {
           {heroImage && (
             <img
               className="sbk-card__hero"
-              src={imageUrl(heroImage.image_url)}
+              src={imageUrl(source(heroImage))}
               alt={asString(heroImage.alt_text) ?? ""}
             />
           )}
@@ -80,14 +83,15 @@ export function Card({ block, blockId }: BlockProps) {
               <CardIcon icon={icon} slackIcon={slackIcon} />
               {(title || subtitle) && (
                 <div className="sbk-card__titles">
+                  {/* Emoji here are as large as the text (extra/fidelity/text-object/emoji-in-blocks). */}
                   {title && (
                     <div className="sbk-card__title">
-                      <Text text={title} />
+                      <Text text={title} emojiSize={15} />
                     </div>
                   )}
                   {subtitle && (
                     <div className="sbk-card__subtitle">
-                      <Text text={subtitle} />
+                      <Text text={subtitle} emojiSize={13} />
                     </div>
                   )}
                 </div>

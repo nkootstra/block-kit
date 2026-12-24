@@ -126,6 +126,19 @@ img.sbk-card__icon {
   line-height: 22.5px;
 }
 
+/* Slack centers an emoji on its line: 15px on 22.5px, 13px on 16.25px and 22px on 22.5px. */
+.sbk-card__title .sbk-emoji {
+  top: 3.75px;
+}
+
+.sbk-card__subtitle .sbk-emoji {
+  top: 1.625px;
+}
+
+.sbk-card__body .sbk-emoji {
+  top: 0.25px;
+}
+
 .sbk-card__subtext {
   font-size: 13px;
   line-height: 16.25px;
