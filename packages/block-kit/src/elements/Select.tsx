@@ -534,6 +534,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     open,
     labels: flatOptions.map((option) => option.text.text),
     combo,
+    asks: Boolean(element.confirm),
     openAt: (index) => {
       openedAt.current = index;
       setOpen(true);

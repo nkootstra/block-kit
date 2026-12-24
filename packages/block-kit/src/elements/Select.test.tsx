@@ -2093,6 +2093,21 @@ describe("<Select> static_select with show_search_input: false", () => {
     });
   });
 
+  // The browser's own Tab would run after the dialog took the focus, and reach its close button.
+  it("lets Tab move the focus on after a pick, unless a confirm dialog opens for it", async () => {
+    renderSelect();
+    await clickAsync(screen.getByRole("combobox"));
+    expect(await keyDownAsync(screen.getByRole("combobox"), "Tab")).toBe(true);
+    cleanup();
+
+    const confirm = { title: { type: "plain_text", text: "Move the release?" } };
+    const onAction = renderSelect({ confirm });
+    await clickAsync(screen.getByRole("combobox"));
+    expect(await keyDownAsync(screen.getByRole("combobox"), "Tab")).toBe(false);
+    expect(screen.getByRole("alertdialog", { name: "Move the release?" })).toBeTruthy();
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
   it("sends the same action as the field that searches", async () => {
     const onAction = renderSelect();
     await clickAsync(screen.getByRole("combobox"));

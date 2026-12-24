@@ -16,6 +16,7 @@ export function useButtonSelectKeys({
   open,
   labels,
   combo,
+  asks,
   openAt,
   onPick,
 }: {
@@ -23,6 +24,8 @@ export function useButtonSelectKeys({
   /** The options' texts, in the list's order. */
   labels: string[];
   combo: Pick<ReturnType<typeof useCombobox>, "active" | "highlight" | "onKeyDown">;
+  /** Whether a confirm dialog opens for a pick, and takes the focus. */
+  asks: boolean;
   /** Opens the list with the option at `index` highlighted, else the chosen or first one. */
   openAt: (index?: number) => void;
   onPick: (index: number) => void;
@@ -69,7 +72,8 @@ export function useButtonSelectKeys({
       if (!open) openAt(index < 0 ? undefined : index);
       else if (index >= 0) combo.highlight(index);
     } else if (open && e.key === "Tab" && !e.shiftKey && active >= 0) {
-      // The focus moves on by itself.
+      // The focus moves on by itself, but not past the dialog that opens.
+      if (asks) e.preventDefault();
       onPick(active);
     } else if (
       open &&
