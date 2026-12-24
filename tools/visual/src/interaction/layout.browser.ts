@@ -511,6 +511,22 @@ inEachEngine((_engine, harness) => {
       expect(gaps).toEqual([0, 0]);
     });
 
+    // extra/section/unbroken-text: Slack breaks a header inside a word wider than the block, into
+    // three lines in messages of both widths.
+    for (const width of [512, 400]) {
+      it(`breaks a header inside a word that doesn't fit in a message ${width}px wide`, async () => {
+        const page = await harness.open(await fixture("extra/section/unbroken-text"), {
+          viewport: { width, height: 900 },
+        });
+        const { lines, overflow } = await page.locator(".sbk-header").evaluate((el) => ({
+          lines:
+            el.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(el).lineHeight),
+          overflow: el.scrollWidth - el.clientWidth,
+        }));
+        expect({ lines, overflow }).toEqual({ lines: 3, overflow: 0 });
+      });
+    }
+
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
     // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
     // The last category ("Fri") starts out of view and scrolls into it; the plot inside is laid
@@ -684,6 +700,30 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/fidelity/task-card/icon-hide-title@details: the card after an open one starts 4px lower.
+  it("keeps 4px, crossed by its line, under the details an open task card ends with", async () => {
+    const details = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Found it" }] }],
+    };
+    const page = await harness.open({
+      blocks: [{ type: "task_card", task_id: "t", title: "Search", status: "complete", details }],
+    });
+    await page.click(".sbk-task-card__pill");
+    await settle(page);
+    const { card, text, line } = await page.evaluate(() => {
+      const box = document.querySelector(".sbk-task-card__details")!;
+      return {
+        card: document.querySelector(".sbk-task-card")!.getBoundingClientRect().bottom,
+        text: box.firstElementChild!.getBoundingClientRect().bottom,
+        line:
+          box.getBoundingClientRect().top + parseFloat(getComputedStyle(box, "::before").height),
+      };
+    });
+    expect(card - text).toBeCloseTo(4, 1);
+    expect(card - line).toBeCloseTo(0, 1);
+  });
+
   // No reference shows a right-to-left page: the distances are Slack's left-to-right ones, mirrored.
   // Only `dir` is set, as a page can be right-to-left without its language saying so.
   describe("on a right-to-left page", () => {
@@ -782,9 +822,9 @@ inEachEngine((_engine, harness) => {
             ],
           },
         });
-        const [line] = await painted(page, ".sbk-rich-text-input__editor", ITEM);
-        // The editor pads 12px. Its bullets hang in 26px, and its numbers 11px further in.
-        expectMark(line!, style === "bullet" ? 38 : 51);
+        const [line] = await painted(page, ".sbk-rich-text-input__editor", "li");
+        // The editor pads 12px, and its lists 26px.
+        expectMark(line!, 38);
       });
     }
 
@@ -870,10 +910,10 @@ inEachEngine((_engine, harness) => {
           return [box.right - inside.right, inside.left >= box.left].map(String);
         }),
       );
-      // Slack's 12px and 4px, inside a border of 1px.
+      // As from left to right: Slack's 12px, and 4px with a chip's own 4px, inside a border of 1px.
       expect(gaps).toEqual([
         ["13", "true"],
-        ["5", "true"],
+        ["9", "true"],
       ]);
     });
 

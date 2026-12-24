@@ -1,4 +1,4 @@
-import { classModifier, objectsIn } from "../payloadValues";
+import { objectsIn } from "../payloadValues";
 import type {
   RichTextBlock,
   RichTextBlockElement,
@@ -55,29 +55,54 @@ function renderLines(elements: unknown, ctx: RenderCtx): ReactNode {
   return splitLines(elements).map((line, i) => <p key={i}>{renderLine(line, ctx)}</p>);
 }
 
+/** The deepest level Slack's editor has a style for, counted from 0. */
+const MAX_LEVEL = 8;
+
+/** A list's `indent`, 0 when it isn't a level. */
+function indentOf(block: RichTextList): number {
+  const { indent } = block as RichTextListExt;
+  return typeof indent === "number" && indent > 0 ? Math.floor(indent) : 0;
+}
+
 /**
  * The initial value as Slack's editor draws it (fixtures/extra/fidelity/rich-text-input/mixed): a
  * paragraph per line with its bold, italic, inline code and links, and lists, quotes and code
  * blocks as blocks of their own. Each leaf renders as it does in a rich_text block.
+ *
+ * Slack's editor nests no lists: lists of one style in a row are one list, whose items each have
+ * their own indent, so a level's numbers run on past the deeper items between them.
  */
 export function renderRichTextValue(value: RichTextBlock | undefined, ctx: RenderCtx): ReactNode {
-  return objectsIn<RichTextBlockElement>(value?.elements).map((block, i) => {
+  const blocks = objectsIn<RichTextBlockElement>(value?.elements);
+  return blocks.map((block, i) => {
     switch (block.type) {
       case "rich_text_section":
         return <Fragment key={i}>{renderLines(block.elements, ctx)}</Fragment>;
       case "rich_text_list": {
+        const continues = (at: number) => {
+          const other = blocks[at];
+          return (
+            other?.type === "rich_text_list" &&
+            (other.style === "ordered") === (block.style === "ordered")
+          );
+        };
+        if (continues(i - 1)) return null;
+        let end = i + 1;
+        while (continues(end)) end++;
         const List = block.style === "ordered" ? "ol" : "ul";
         return (
-          <List
-            key={i}
-            className={`sbk-rich-list sbk-rich-list--${classModifier(block.style) ?? "bullet"}`}
-            data-indent={(block as RichTextListExt).indent ?? 0}
-          >
-            {objectsIn<RichTextSection>(block.elements).map((item, j) => (
-              <li key={j} className="sbk-rich-list__item">
-                {renderLine(objectsIn<Leaf>(item.elements), ctx)}
-              </li>
-            ))}
+          <List key={i}>
+            {(blocks.slice(i, end) as RichTextList[]).flatMap((list, at) =>
+              objectsIn<RichTextSection>(list.elements).map((item, j) => (
+                <li
+                  key={`${at}-${j}`}
+                  data-indent={indentOf(list)}
+                  data-level={Math.min(indentOf(list), MAX_LEVEL)}
+                >
+                  {renderLine(objectsIn<Leaf>(item.elements), ctx)}
+                </li>
+              )),
+            )}
           </List>
         );
       }
@@ -172,6 +197,49 @@ function joinLines(lines: Leaf[][]): Leaf[] {
   return tidy(lines.flatMap((line, i) => (i > 0 ? [NEWLINE, ...line] : line)));
 }
 
+interface ListItem {
+  item: Element;
+  style: "ordered" | "bullet";
+  indent: number;
+}
+
+/**
+ * A list's items in the order they stand on the page, those of the lists nested in it included. An
+ * item of the list itself has the indent it was drawn with. A pasted list nests in the list or item
+ * around it, and its items are one deeper than that.
+ */
+function listItems(list: Element, nestedIn?: number): ListItem[] {
+  let indent = nestedIn === undefined ? 0 : nestedIn + 1;
+  return [...list.children].flatMap((item) => {
+    if (LIST_TAGS.has(item.tagName)) return listItems(item, indent);
+    if (nestedIn === undefined) indent = Number(item.getAttribute("data-indent")) || 0;
+    const own = indent;
+    return [
+      { item, style: list.tagName === "OL" ? "ordered" : "bullet", indent } as ListItem,
+      ...[...item.children]
+        .filter((child) => LIST_TAGS.has(child.tagName))
+        .flatMap((child) => listItems(child, own)),
+    ];
+  });
+}
+
+/**
+ * Marks what RichTextInput.css draws lists by, after each change: every item's level, also of a
+ * list that was pasted, and the direction the editor's text gives it, which no selector that every
+ * bundler keeps can tell.
+ */
+export function markLists(editor: HTMLElement) {
+  const lists = [...editor.querySelectorAll("ul, ol")];
+  for (const list of lists) {
+    if (list.parentElement!.closest("ul, ol")) continue;
+    for (const { item, indent } of listItems(list)) {
+      const level = String(Math.min(indent, MAX_LEVEL));
+      if (item.getAttribute("data-level") !== level) item.setAttribute("data-level", level);
+    }
+  }
+  if (lists.length > 0) editor.setAttribute("data-runs", getComputedStyle(editor).direction);
+}
+
 /** The lines of a block (a paragraph, a list item, a quote), joined with `\n`. Lists inside it are
  * left to the caller. */
 function readLines(el: Element): Leaf[] {
@@ -212,21 +280,15 @@ export function readRichTextValue(editor: HTMLElement): RichTextBlock {
     lines = [];
   };
 
-  const readList = (list: HTMLElement, indent: number) => {
-    const elements: RichTextSection[] = [];
-    const nested: HTMLElement[] = [];
-    for (const li of list.children) {
-      elements.push({ type: "rich_text_section", elements: readLines(li) });
-      for (const child of li.children)
-        if (LIST_TAGS.has(child.tagName)) nested.push(child as HTMLElement);
+  const readList = (list: Element) => {
+    let last: { style: string; indent: number; elements: RichTextSection[] } | undefined;
+    for (const { item, style, indent } of listItems(list)) {
+      if (last?.style !== style || last.indent !== indent) {
+        last = { style, indent, elements: [] };
+        blocks.push({ type: "rich_text_list", ...last } as RichTextList);
+      }
+      last.elements.push({ type: "rich_text_section", elements: readLines(item) });
     }
-    blocks.push({
-      type: "rich_text_list",
-      style: list.tagName === "OL" ? "ordered" : "bullet",
-      indent,
-      elements,
-    } as RichTextList);
-    for (const child of nested) readList(child, indent + 1);
   };
 
   const walk = (container: Element) => {
@@ -239,7 +301,7 @@ export function readRichTextValue(editor: HTMLElement): RichTextBlock {
       endLine();
       if (LIST_TAGS.has(child.tagName)) {
         endSection();
-        readList(child, Number(child.getAttribute("data-indent") ?? 0));
+        readList(child);
       } else if (child.tagName === "BLOCKQUOTE") {
         endSection();
         blocks.push({ type: "rich_text_quote", elements: readLines(child) });

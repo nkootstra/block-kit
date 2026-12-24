@@ -67,7 +67,9 @@
 
 /* On a right-to-left page they are at the left, where the numbers of the vertical axis are. Past the
    axis (87px in, 92px with turned labels) they cover no number, and under its first line no title. */
-[dir="rtl"] .sbk-dataviz:has(.sbk-chart__axis) + .sbk-hover-actions--chart {
+[dir="rtl"]
+  .sbk-dataviz:has(.sbk-chart__axis)
+  + .sbk-hover-actions--chart:not(:where([dir="rtl"] [dir="ltr"] *)) {
   top: 38px;
   left: 92px;
 }
