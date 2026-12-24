@@ -453,6 +453,8 @@ export interface BlockKitProviderProps {
   theme?: "light" | "dark";
 }
 
+const NO_ERRORS: Record<string, string> = {};
+
 /** Slack allows at most 3 views in a modal stack. */
 const MAX_STACK = 3;
 
@@ -591,7 +593,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
         commitStack(stackRef.current.filter((v) => v.view.id !== viewId));
       } else if (result.response_action === "errors") {
         const next = [...stackRef.current];
-        next[i] = { ...(next[i] as StackedView), errors: result.errors };
+        next[i] = { ...(next[i] as StackedView), errors: { ...result.errors } };
         commitStack(next);
       } else if (result.response_action === "update") {
         ownViews.update(result.view, { viewId });
@@ -717,7 +719,8 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
       linkComponent,
       mentionHref,
       emoji: emoji ?? {},
-      errors: stackedView?.errors ?? errors ?? {},
+      // A modal opened through `views` shows the errors its app returned itself (surfaces/Modal.tsx).
+      errors: (!stackedView && errors) || NO_ERRORS,
       timeZone: knownTimeZone(timeZone),
       setValue,
       seedValue,
