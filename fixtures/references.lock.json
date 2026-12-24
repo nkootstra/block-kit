@@ -10664,6 +10664,16 @@
     "reference": "1b3e1f356ffaff3a490248138203dddf93f9342827b94f45d4bc947b76c0789d",
     "captured": "2026-12-24"
   },
+  "extra/modal/small-images": {
+    "payload": "247b979dacf768754600f5f4f7e100d4bf90afa9e8f5fd10bc6d722a8b02a861",
+    "reference": "6be9046456be3395510db142a24ba6457c620def4e995265a918cdbc4ec8f605",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/small-images@dark": {
+    "payload": "247b979dacf768754600f5f4f7e100d4bf90afa9e8f5fd10bc6d722a8b02a861",
+    "reference": "6de1b20db0ad413248880fb222276377552ed2ffbbeecca12615bce1a783d496",
+    "captured": "2026-12-24"
+  },
   "extra/modal/submit-only": {
     "payload": "52352aa9a101f1230aabe80a31558f36dd32eae2a1d4489464d3999facf46b2b",
     "reference": "f1a97c4a8299845e984a14abe9deb30bdb0adc80d02b8cb77a62e21ace4043f0",
