@@ -55,7 +55,8 @@ One provider can hold several surfaces. Each action still carries the message or
     },
     onStateChange: {
       type: "(state: StateValues) => void",
-      description: "Called whenever an input value changes, with the full `state.values`.",
+      description:
+        "Called whenever an input value changes, with the values of every message and view under the provider.",
     },
   }}
 />

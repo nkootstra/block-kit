@@ -40,8 +40,8 @@ export function wrappedBoxes(): number[] {
  * Keeps text on one line in `hinted` where the same reference draws it on one line in `plain`, a
  * page without font hinting, and returns how many boxes needed it.
  *
- * A reference's boxes have the widths macOS gave them. Linux's hinting makes text a fraction of a
- * pixel wider, so a label that filled its box wraps: "Your / App", and with it a tag's colored
+ * A reference's boxes have the widths macOS gave them. Full hinting can make text up to a few pixels
+ * wider, so a label that filled its box wraps: "Your / App", and with it a tag's colored
  * background (extra/fidelity/rich-text-tag/default@mobile). Text that has several lines without
  * hinting too is Slack's own wrapping and is left alone, as is our rendering.
  */

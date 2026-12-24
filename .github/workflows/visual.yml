@@ -10,9 +10,9 @@ name: Visual
 #   and the `record` job merges their reports, commits and pushes, with the VISUAL_DEPLOY_KEY deploy
 #   key, the one actor the main ruleset lets push without a pull request.
 # - Run manually with `update_baseline` to regenerate the whole file as an artifact.
-# - A sample of the fixtures is also compared with Chromium's font hinting on, as Linux users see
-#   text (`compare-hinted`). It only reports, in its step summary, and keeps its own baseline,
-#   fixtures/visual-baseline.linux-hinted.json, which `record` rewrites on main.
+# - A sample of the fixtures is also compared with Chromium's full font hinting on, to check the
+#   hinting in the font files (`compare-hinted`). It only reports, in its step summary, and keeps
+#   its own baseline, fixtures/visual-baseline.linux-hinted.json, which `record` rewrites on main.
 # - Pull requests also render every fixture with the base branch's build and their own, in light
 #   and dark, and upload the renders that differ as the `render-diff` artifact. The Visual preview
 #   workflow (visual-preview.yml) publishes them to the pull request. This job has no secrets, also
@@ -205,9 +205,10 @@ jobs:
           if-no-files-found: ignore
 
   # Compares a quarter of the fixtures (--sample=1/4, a stable sample keyed on each name's hash, run in
-  # two slices) with Chromium's font
-  # hinting on, as Linux users see text (compare.ts --hinting). The required comparison turns hinting
-  # off so Linux draws macOS's metrics, which hides a font file that loses its hinting: the unhinted
+  # two slices) with Chromium's full font hinting on (compare.ts --hinting), which makes every letter a
+  # whole number of pixels wide. Most Linux desktops ask for slight hinting, which doesn't, so this
+  # checks the font files, not what Linux users see. The required comparison turns hinting off, so
+  # Linux draws macOS's metrics, which hides a font file that loses its hinting: the unhinted
   # Lato files #591 replaced measured 2.61% here against 0.73% for Slack's. It only reports: how each
   # fixture moved against the base branch's fixtures/visual-baseline.linux-hinted.json goes to the
   # step summary, and nothing fails on a regression. Not a required check. About 2 minutes a slice.

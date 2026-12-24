@@ -164,3 +164,16 @@ describe("the block-kit dev page when things fail", () => {
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 });
+
+it("keeps a message being composed with an input method until Enter is pressed again", async () => {
+  const { client } = setup(() => refused);
+  render(<App client={client} />);
+  const field = (await screen.findByRole("textbox", { name: "Message" })) as HTMLTextAreaElement;
+  fireEvent.change(field, { target: { value: "日本" } });
+
+  fireEvent.keyDown(field, { key: "Enter", isComposing: true, keyCode: 229 });
+  expect(field.value).toBe("日本");
+
+  fireEvent.keyDown(field, { key: "Enter", keyCode: 13 });
+  expect(field.value).toBe("");
+});

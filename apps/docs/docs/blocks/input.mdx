@@ -345,7 +345,7 @@ an initial value is reported as set. In a message, only elements with a value ar
 
 When the app updates the view or message, an element keeps what the user entered only while its
 `block_id` and `action_id` stay the same, as in Slack. Give it another `action_id` to clear it, or to
-show a new initial value.
+show a new initial value. The value of an element the update leaves out is dropped from `state.values`.
 
 <Preview
   actions

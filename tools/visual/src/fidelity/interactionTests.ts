@@ -459,6 +459,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       widths: ["mobile"],
     },
   ],
+  "a pressed button": [{ components: ["button"], states: ["focus-visible"], facts: ["behaviour"] }],
   "carousel arrows": [
     {
       components: ["carousel"],
