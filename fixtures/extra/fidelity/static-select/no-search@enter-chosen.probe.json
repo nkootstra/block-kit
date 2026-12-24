@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": "option-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 .sbk-task-card {
   display: flex;
   flex-direction: column;
+  overflow-wrap: anywhere;
   margin: 8px 0;
 }
 

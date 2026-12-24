@@ -240,6 +240,25 @@ describe("renderBlocks", () => {
     expect(ui.state.choices?.notify).toMatchObject({ selected_options: [{ value: "sms" }] });
   });
 
+  it("picks from a static select without a search field", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "controls",
+        elements: [
+          {
+            type: "static_select",
+            action_id: "stage",
+            show_search_input: false,
+            options: [option("Planning", "planning"), option("Released", "released")],
+          },
+        ],
+      },
+    ]);
+    await ui.select("stage", "released");
+    expect(ui.lastAction).toMatchObject({ selected_option: { value: "released" } });
+  });
+
   it("names the options a select shows when the value isn't one", async () => {
     const ui = renderBlocks([
       {
