@@ -60,6 +60,14 @@ A click, Enter or Space on a `button` element now leaves the focus on the button
 From 0.10 on, the press took it away. If your own tests press a button and then expect
 `document.body` to have the focus, expect the button instead.
 
+### A second quick press on a button sends nothing
+
+For half a second after a press, a `button` element now has `aria-disabled="true"` and ignores
+presses, as in Slack, so a double click or a repeated Enter sends one action. Before, it sent two.
+This doesn't depend on your handler: after that half second the button takes the next press, also
+while a promise from `onAction` is still pending. If your tests press one button twice in a row, wait
+until `aria-disabled` is gone. `ui.click` from `@nkootstra/block-kit/testing` waits for you.
+
 ### A data table's page arrows are no longer `disabled`
 
 At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has

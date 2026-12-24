@@ -14,6 +14,8 @@ import type { Hit, Json } from "./locate";
 export const CHARACTER_DELAY = 300 + 50;
 /** The external select's search debounce (`SUGGESTION_DEBOUNCE_MS` in elements/Select.tsx, which a test reads), plus room. */
 export const SUGGESTION_DELAY = 250 + 50;
+/** How long a pressed button ignores presses (`PRESS_REST_MS` in elements/Button.tsx, which a test reads), plus room. */
+export const PRESS_REST = 500 + 50;
 /** Slack's default `min_query_length` (`DEFAULT_MIN_QUERY_LENGTH` in elements/Select.tsx). */
 export const DEFAULT_MIN_QUERY_LENGTH = 3;
 
@@ -90,6 +92,8 @@ const CLICKABLE = ["button", "workflow_button", "icon_button"];
 export async function clickElement(ctx: DriverContext): Promise<void> {
   if (!CLICKABLE.includes(typeOf(ctx))) throw unsupported(ctx, "click", CLICKABLE);
   const button = ctx.node.matches("button") ? ctx.node : within(ctx.node, "button");
+  // A button ignores presses for a moment after one, so the next press waits, as a person's would.
+  if (button.getAttribute("aria-disabled") === "true") await wait(PRESS_REST);
   await click(button);
   await answerConfirm(ctx);
 }

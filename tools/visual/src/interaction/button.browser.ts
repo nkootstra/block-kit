@@ -159,6 +159,31 @@ inEachEngine((engine, harness) => {
       expect(before).not.toEqual(unringed);
       expect(await ring(page)).toEqual(before);
     });
+
+    // contexts/button/accessory@press-twice.
+    const actionCount = (page: Page) => page.evaluate(() => Number(document.body.dataset.actions));
+    const SECTION = [
+      {
+        type: "section",
+        text: { type: "mrkdwn", text: "Deploy" },
+        accessory: { type: "button", action_id: "go", text: { type: "plain_text", text: "Go" } },
+      },
+    ];
+
+    it("sends one action for a double click", async () => {
+      const page = await harness.open({ blocks: SECTION });
+      await page.locator(".sbk-button").dblclick();
+      expect(await actionCount(page)).toBe(1);
+    });
+
+    it("sends one action for Enter twice, and keeps the focus", async () => {
+      const page = await harness.open({ blocks: SECTION });
+      await tabTo(page, ".sbk-button");
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      expect(await actionCount(page)).toBe(1);
+      expect(await focused(page)).toBe("Go");
+    });
   });
 
   describe("carousel arrows", () => {

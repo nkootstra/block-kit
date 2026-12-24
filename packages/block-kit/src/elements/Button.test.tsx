@@ -1,6 +1,6 @@
 import type { Button as ButtonElement } from "@slack/types";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "./Button";
 import { clickAsync } from "./test-utils";
@@ -168,6 +168,89 @@ describe("<Button>", () => {
       await clickAsync(screen.getByRole("button", { name: "Cancel" }));
       expect(document.activeElement).toBe(button);
       expect(onAction).not.toHaveBeenCalled();
+    });
+  });
+
+  // contexts/button/accessory@press-twice: a second quick press does nothing. @enter-button-1: a
+  // later one counts, though the app hasn't answered the first.
+  describe("a second press", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const never = () => new Promise<void>(() => {});
+    const later = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
+
+    function renderButton(onAction: () => unknown, extra: Record<string, unknown> = {}) {
+      const { unmount } = render(
+        <BlockKitProvider onAction={onAction as () => void}>
+          <Button element={textElement("Approve", { action_id: "a1", ...extra })} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      return { button: screen.getByRole("button", { name: "Approve" }), unmount };
+    }
+
+    it("does nothing half a second long, also when the handler returns nothing", async () => {
+      const onAction = vi.fn();
+      const { button } = renderButton(onAction);
+      await clickAsync(button);
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      await later(499);
+      await clickAsync(button);
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("does nothing when both come before React renders", async () => {
+      const onAction = vi.fn();
+      const { button } = renderButton(onAction);
+      await act(async () => {
+        button.click();
+        button.click();
+      });
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends a second action after that, while the first is still pending", async () => {
+      const onAction = vi.fn(never);
+      const { button } = renderButton(onAction);
+      await clickAsync(button);
+      await later(500);
+      expect(button.hasAttribute("aria-disabled")).toBe(false);
+      await clickAsync(button);
+      expect(onAction).toHaveBeenCalledTimes(2);
+    });
+
+    it("leaves no timer behind when the button is gone", async () => {
+      const { button, unmount } = renderButton(vi.fn());
+      await clickAsync(button);
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("opens the button's url once", async () => {
+      const open = vi.spyOn(window, "open").mockImplementation(() => null);
+      const { button } = renderButton(vi.fn(), { url: "https://example.com" });
+      await clickAsync(button);
+      await clickAsync(button);
+      expect(open).toHaveBeenCalledTimes(1);
+      open.mockRestore();
+    });
+
+    it("opens one confirm dialog, whose answer sends one action", async () => {
+      const onAction = vi.fn();
+      const { button } = renderButton(onAction, {
+        confirm: {
+          title: { type: "plain_text", text: "Are you sure?" },
+          text: { type: "plain_text", text: "This cannot be undone." },
+          confirm: { type: "plain_text", text: "Do it" },
+          deny: { type: "plain_text", text: "Cancel" },
+        },
+      });
+      await clickAsync(button);
+      await clickAsync(button);
+      expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+      await clickAsync(screen.getByRole("button", { name: "Do it" }));
+      expect(onAction).toHaveBeenCalledTimes(1);
     });
   });
 });

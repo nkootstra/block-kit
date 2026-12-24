@@ -1,4 +1,5 @@
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, waitFor } from "@testing-library/react";
+import { expect } from "vitest";
 
 /**
  * Every interactive element here funnels clicks through `useConfirm().ask()`, which always
@@ -10,6 +11,15 @@ export async function clickAsync(element: Element | Node) {
   await act(async () => {
     fireEvent.click(element);
   });
+}
+
+/**
+ * Presses a `button` element that was just pressed: it ignores presses for half a second, so this
+ * waits until it takes one again.
+ */
+export async function clickAgainAsync(button: Element) {
+  await waitFor(() => expect(button.hasAttribute("aria-disabled")).toBe(false), { timeout: 2000 });
+  await clickAsync(button);
 }
 
 /** Same rationale as {@link clickAsync}, for a keydown-triggered async handler (e.g. Select's

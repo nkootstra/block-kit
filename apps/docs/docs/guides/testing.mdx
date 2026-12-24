@@ -111,6 +111,8 @@ A few things behave the way they do in Slack:
   value in it and presses Confirm, so one action is sent.
 - An element with a `confirm` dialog gets it accepted. Pass `{ confirm: false }` to press its deny
   button instead, and nothing is sent.
+- `click` on a `button` that was just pressed first waits, on the real clock, for the half second in
+  which it ignores presses, as in Slack. So two clicks in a row send two actions.
 - Elements in an `input` block send no action unless the block sets `dispatch_action`; their
   values reach `state.values`, which `ui.state` shows. A dispatching input sends on Enter
   (`{ enter: true }`) or, with `on_character_entered`, once typing pauses.

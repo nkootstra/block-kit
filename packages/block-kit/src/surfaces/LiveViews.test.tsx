@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ActionContext, type BlockAction, BlockKitProvider } from "../context";
-import { clickAsync } from "../elements/test-utils";
+import { clickAgainAsync, clickAsync } from "../elements/test-utils";
 import { Message } from "../Message";
 import type { ViewLike } from "../payloads";
 import { VALIDATION_MESSAGES } from "../validation";
@@ -63,7 +63,7 @@ describe("views.publish / views.update on a <HomeTab>", () => {
 
     await clickAsync(screen.getByRole("button", { name: "Refresh" }));
     expect(screen.getByText("Refreshed 1x")).toBeTruthy();
-    await clickAsync(screen.getByRole("button", { name: "Refresh" }));
+    await clickAgainAsync(screen.getByRole("button", { name: "Refresh" }));
     expect(screen.getByText("Refreshed 2x")).toBeTruthy();
   });
 
@@ -113,7 +113,7 @@ describe("views.publish / views.update on a <HomeTab>", () => {
 
     await clickAsync(screen.getByRole("button", { name: "Refresh" }));
     expect(onPayload.mock.calls[0]?.[0].view).toMatchObject({ id: "VHOME", hash: "1.first" });
-    await clickAsync(screen.getByRole("button", { name: "Refresh" }));
+    await clickAgainAsync(screen.getByRole("button", { name: "Refresh" }));
     const after = onPayload.mock.calls[1]?.[0].view;
     expect(after).toMatchObject({ id: "VHOME" });
     expect(after.hash).not.toBe("1.first");

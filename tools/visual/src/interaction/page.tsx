@@ -51,6 +51,8 @@ window.mountBlockKit = ({
         }),
       }}
       onAction={(_action, { views }) => {
+        // How many actions the page sent, for a test to read.
+        document.body.dataset.actions = String(Number(document.body.dataset.actions ?? 0) + 1);
         if (opens) views.open(opens as unknown as Parameters<typeof views.open>[0]);
         if (unanswered) return new Promise<void>(() => {});
       }}

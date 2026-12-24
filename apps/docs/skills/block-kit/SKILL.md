@@ -70,7 +70,9 @@ host. In a test, find one by its alt text, the shortcode.
 pushes or updates modals, and `state` holds the current value of every input. Return a promise from
 `onAction` or `onPayload` while the app works and Slack's spinner shows after the `actions` block's
 elements, or beside the section accessory, that sent the action, with `aria-busy="true"`, until it
-settles, resolved or rejected. Handlers that return anything else show no spinner.
+settles, resolved or rejected. Handlers that return anything else show no spinner. A pressed `button`
+ignores presses for half a second (`aria-disabled="true"`), then takes the next one, also while a
+promise is pending.
 
 ```tsx
 import {
