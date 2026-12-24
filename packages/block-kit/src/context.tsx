@@ -85,6 +85,7 @@ export interface Resolvers {
   /**
    * A `slack_file` image's URL, and its size in bytes for Slack's "(N kB)" caption, e.g. from
    * `files.info`. Slack files aren't public, so without this an image block shows a placeholder.
+   * A card's icon and hero image use it too; a container's icon never shows a file, as in Slack.
    */
   slackFile?: (file: { id?: string; url?: string }) => ResolvedSlackFile | undefined;
   /**

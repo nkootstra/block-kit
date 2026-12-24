@@ -26,6 +26,7 @@ export default defineMeta({
     "alert",
     "callout",
     "contact-card",
+    "auth-provider",
     "data-table",
     "data-visualization",
     "plan",

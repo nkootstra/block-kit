@@ -70,6 +70,12 @@
   gap: 4px;
 }
 
+/* Slack leaves no gap between markdown blocks in a row (extra/fidelity/markdown/list-items). A
+   container's blocks have none to begin with. */
+.sbk-blocks > .sbk-block--markdown + .sbk-block--markdown {
+  margin-top: -4px;
+}
+
 .sbk-message__edited {
   font-size: 12px;
   color: var(--sbk-muted);
@@ -288,6 +294,7 @@
     --sbk-citation-hover-text: rgb(64, 179, 228);
     --sbk-menu-highlight-bg: #1264a3;
     --sbk-menu-highlight-text: #fff;
+    --sbk-menu-highlight-description: #f8f8f8;
     --sbk-focus-ring: #2ba5ce;
     --sbk-focus-ring-invalid: #e01e5a;
     --sbk-checkbox-checked: #0a77a7;
@@ -482,6 +489,7 @@
   --sbk-citation-hover-text: rgb(64, 179, 228);
   --sbk-menu-highlight-bg: #1264a3;
   --sbk-menu-highlight-text: #fff;
+  --sbk-menu-highlight-description: #f8f8f8;
   --sbk-focus-ring: #2ba5ce;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #0a77a7;

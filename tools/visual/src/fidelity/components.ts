@@ -303,6 +303,7 @@ export const COMPONENTS: Component[] = [
     },
   ),
   blk("alert", "alert-block", ["modal"], 2, ["default", "mixed", "long-content"]),
+  blk("auth_provider", "auth-provider-block", ["modal", "home"], 2, ["default", "hover", "mixed"]),
   blk(
     "card",
     "card-block",

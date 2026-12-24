@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { BlockProps } from "../types";
 import { Actions } from "./Actions";
 import { Alert } from "./Alert";
+import { AuthProvider } from "./AuthProvider";
 import { Callout } from "./Callout";
 import { Card } from "./Card";
 import { Carousel } from "./Carousel";
@@ -31,6 +32,7 @@ import { Video } from "./Video";
 export const blockComponents: Record<string, ComponentType<BlockProps<any>>> = {
   actions: Actions,
   alert: Alert,
+  auth_provider: AuthProvider,
   callout: Callout,
   card: Card,
   carousel: Carousel,

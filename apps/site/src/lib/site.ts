@@ -54,6 +54,7 @@ export const AGENT_DOCS = `${DOCS}/installation#give-your-coding-agent-the-docs`
 export const BLOCKS = [
   "actions",
   "alert",
+  "auth_provider",
   "callout",
   "card",
   "carousel",

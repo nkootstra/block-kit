@@ -181,6 +181,34 @@
   margin-inline-start: 28px;
 }
 
+/* A list with tasks has a checkbox in each item's line, where the text of a bullet would start; an
+   outermost one 4px in (extra/fidelity/markdown/list-items). What is nested in that keeps the
+   indent it has in any other list. */
+.sbk-rich-list--check {
+  list-style: none;
+}
+
+.sbk-rich-list--check > .sbk-rich-list__item {
+  margin: 0;
+  margin-inline-start: 28px;
+}
+
+.sbk-rich-list--check[data-indent="0"] > .sbk-rich-list__item {
+  margin-inline-start: 4px;
+}
+
+.sbk-rich-list--check[data-indent="0"] > .sbk-rich-list__item > .sbk-rich-list {
+  margin-inline-start: 24px;
+}
+
+.sbk-rich-list__checkbox {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
+  vertical-align: -2px;
+}
+
 /* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes after it, under one
    bar. The list keeps its own indent; the quoted text inside the group indents like a quote. */
 .sbk-rich-text__quote--group {

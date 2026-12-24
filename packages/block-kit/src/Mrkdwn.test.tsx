@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { BlockKitProvider } from "./context";
 import { RichText } from "./blocks/RichText";
 import { Mrkdwn } from "./Mrkdwn";
@@ -166,4 +166,68 @@ describe("mention text nodes", () => {
     const nodes = textNodes(container);
     for (const text of ["@here", "@U123", "@eng", "#general"]) expect(nodes).toContain(text);
   });
+});
+
+// extra/fidelity/text-object/escaped-links. A verbatim text differs only in its bare addresses.
+describe.each([false, true])("links with escaped characters, verbatim %s", (verbatim) => {
+  const link = (text: string) => {
+    render(<Mrkdwn text={text} verbatim={verbatim} />);
+    return document.querySelector("a")!;
+  };
+  afterEach(cleanup);
+
+  it.each([
+    ["Terms &amp; conditions", "Terms & conditions"],
+    ["The &lt;Button&gt; element", "The <Button> element"],
+    ["&lt;&lt; Back", "<< Back"],
+    ["a &gt; b and more", "a > b and more"],
+    ["&amp;lt;escaped twice&amp;gt;", "&lt;escaped twice&gt;"],
+  ])("shows the text %s as %s", (text, shown) => {
+    const a = link(`<https://example.com/docs|${text}>`);
+    expect(a.textContent).toBe(shown);
+    expect(a.href).toBe("https://example.com/docs");
+    // The text ends with the link: nothing of the markup is left over.
+    expect(document.body.textContent).toBe(shown);
+  });
+
+  it.each([
+    ["https://example.com/search?a=1&amp;b=2", "https://example.com/search?a=1&b=2"],
+    ["https://example.com/search?a=1&b=2", "https://example.com/search?a=1&b=2"],
+    ["https://example.com/?q=&lt;tag&gt;", "https://example.com/?q=%3Ctag%3E"],
+    ["https://example.com/?q=%3Ctag%3E", "https://example.com/?q=%3Ctag%3E"],
+  ])("goes from %s to %s", (address, href) => {
+    expect(link(`<${address}|Search>`).href).toBe(href);
+  });
+
+  it("shows an address without a text of its own unescaped", () => {
+    expect(link("<https://example.com/?q=&lt;tag&gt;>").textContent).toBe(
+      "https://example.com/?q=<tag>",
+    );
+  });
+
+  it.each([
+    "javascript:alert(1)",
+    "javascript:alert(&lt;1&gt;)",
+    "java&#115;cript:alert(1)",
+    "java&amp;#115;cript:alert(1)",
+    "&#106;avascript:alert(1)",
+    "&lt;javascript:alert(1)",
+    "javascript&colon;alert(1)",
+    "javascript&amp;colon;alert(1)",
+    "java&#x09;script:alert(1)",
+    "data:text/html,&lt;script&gt;alert(1)&lt;/script&gt;",
+  ])("has no address to follow for %s", (address) => {
+    render(<Mrkdwn text={`<${address}|Open> <${address}>`} verbatim={verbatim} />);
+    expect(document.querySelectorAll("a[href]")).toHaveLength(0);
+  });
+});
+
+// extra/fidelity/text-object/escaped-links
+it("links a bare address with an escaped ampersand", () => {
+  render(<Mrkdwn text={"https://example.com/search?a=1&amp;b=2"} />);
+  const a = screen.getByRole<HTMLAnchorElement>("link");
+  expect([a.href, a.textContent]).toEqual([
+    "https://example.com/search?a=1&b=2",
+    "https://example.com/search?a=1&b=2",
+  ]);
 });
