@@ -39,7 +39,10 @@ export function HomeTab({ view: viewGiven }: HomeTabProps) {
   );
 }
 
-/** Our own drawing of a filled house: a roof line past the walls, over a body with a window. */
+/**
+ * Our own drawing of a filled house: a roof line past the walls, over a body with a window. The
+ * window is what a rounded frame leaves open, over a smaller hole in the body.
+ */
 function HomeIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden>
@@ -54,8 +57,9 @@ function HomeIcon() {
       <path
         fill="currentColor"
         fillRule="evenodd"
-        d="M3 6.75 10 2l7 4.75v7.95a3.8 3.8 0 0 1-3.8 3.8H6.8A3.8 3.8 0 0 1 3 14.7zM12 10h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1z"
+        d="M3 6.75 10 2l7 4.75v7.95a3.8 3.8 0 0 1-3.8 3.8H6.8A3.8 3.8 0 0 1 3 14.7zM10.75 9.75h3.5v3.5h-3.5z"
       />
+      <rect x="10.5" y="9.5" width="4" height="4" rx="1.5" fill="none" stroke="currentColor" />
     </svg>
   );
 }
