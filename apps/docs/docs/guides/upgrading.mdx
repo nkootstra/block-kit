@@ -96,6 +96,10 @@ A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends wh
 in `` `code` `` is a link too. To format a URL, or to keep a mark out of its address, write it as
 `<https://example.com/a>`.
 
+A link in inline code has the code's color instead of blue, also in a `rich_text` block. If you call
+`parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` node with a URL in it now has `children`,
+the text and links it's made of. Its `value` stays the whole text.
+
 ### A confirm dialog shows its text without formatting
 
 In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,

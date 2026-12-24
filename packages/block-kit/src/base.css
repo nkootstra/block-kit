@@ -301,7 +301,8 @@
   white-space-collapse: preserve;
 }
 
-/* A link in code keeps the code's color, underlined (extra/fidelity/confirm/bare-links). */
+/* A link in code keeps the code's color, underlined (extra/fidelity/confirm/bare-links). Inferred for
+   a rich_text block, from links in the cells of Slack's tables. */
 .sbk-mrkdwn__code .sbk-link {
   color: inherit;
 }

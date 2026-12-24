@@ -18,19 +18,31 @@ type Marker = "*" | "_" | "~";
 const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
-const BARE_URL_RE = /^(?:https?:\/\/|www\.)[^\s<>]+/i;
+/**
+ * A URL typed without `<` and `>`. Its host starts with a letter, a digit or an IPv6 address, so
+ * `*www.*` is no link. Slack wants a `<` or `>` in a text as `&lt;` or `&gt;`, and those end it too.
+ */
+const BARE_URL_RE = /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>])+/iu;
 /** The same where code isn't formatted: a backtick still ends the URL, a `*` or `_` doesn't. */
-const UNFORMATTED_URL_RE = /^(?:https?:\/\/|www\.)[^\s<>`]+/i;
+const UNFORMATTED_URL_RE =
+  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>`])+/iu;
 /** Punctuation a bare URL doesn't end with: `see https://slack.com.` links without the period. */
 const TRAILING_PUNCTUATION = new Set([".", ",", ";", ":", "!", "?", "'", '"', ")", "]"]);
 
 /**
  * `url` without its trailing punctuation. A loop from the end rather than a regex, which would
- * retry from every punctuation character and take time quadratic in a run of them.
+ * retry from every punctuation character and take time quadratic in a run of them. The `;` of an
+ * `&amp;` isn't punctuation.
  */
 function trimTrailingPunctuation(url: string): string {
   let end = url.length;
-  while (end > 0 && TRAILING_PUNCTUATION.has(url[end - 1] as string)) end--;
+  while (
+    end > 0 &&
+    TRAILING_PUNCTUATION.has(url[end - 1] as string) &&
+    !url.startsWith("&amp;", end - 5)
+  ) {
+    end--;
+  }
   return url.slice(0, end);
 }
 
@@ -208,8 +220,7 @@ function bareUrlAt(text: string, i: number, formatting = true): string {
   if (ch !== "h" && ch !== "w" && ch !== "H" && ch !== "W") return "";
   if (!isBoundary(text[i - 1])) return "";
   const match = (formatting ? BARE_URL_RE : UNFORMATTED_URL_RE).exec(text.slice(i));
-  const url = trimTrailingPunctuation(match?.[0] ?? "");
-  return /^www$/i.test(url) ? "" : url;
+  return trimTrailingPunctuation(match?.[0] ?? "");
 }
 
 function bareLink(typed: string): InlineNode {
@@ -221,15 +232,23 @@ function bareLink(typed: string): InlineNode {
   };
 }
 
-/** Code keeps everything in it as typed, but its bare URLs are links (extra/fidelity/confirm/bare-links). */
+/**
+ * Code keeps everything in it as typed, `<...>` too, but its bare URLs are links
+ * (extra/fidelity/confirm/bare-links).
+ */
 function parseCode(text: string, options: ParseOptions): InlineNode {
   const value = decodeEntities(text);
   if (options.verbatim) return { type: "code", value };
   const children: InlineNode[] = [];
+  const nextIndex = indexFinder(text);
   let from = 0;
   for (let i = 0; i < text.length; i++) {
-    // `<https://example.com|label>` stays as typed.
-    const url = text[i - 1] === "<" ? "" : bareUrlAt(text, i);
+    if (text[i] === "<") {
+      const end = nextIndex(">", i + 1);
+      if (end !== -1) i = end;
+      continue;
+    }
+    const url = bareUrlAt(text, i);
     if (!url) continue;
     if (i > from) pushText(children, decodeEntities(text.slice(from, i)));
     children.push(bareLink(url));
