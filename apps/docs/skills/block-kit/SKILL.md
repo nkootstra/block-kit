@@ -71,7 +71,9 @@ buttons, container titles and text field placeholders show the shortcode as text
 pushes or updates modals, and `state` holds the current value of every input. Return a promise from
 `onAction` or `onPayload` while the app works and Slack's spinner shows after the `actions` block's
 elements, or beside the section accessory, that sent the action, with `aria-busy="true"`, until it
-settles, resolved or rejected. Handlers that return anything else show no spinner.
+settles, resolved or rejected. Handlers that return anything else show no spinner. A pressed `button`
+ignores presses for a second (`aria-disabled="true"`), and sends nothing while its own promise is
+pending, so make sure that promise always settles. Other buttons keep working.
 
 ```tsx
 import {

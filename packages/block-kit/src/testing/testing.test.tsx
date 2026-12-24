@@ -93,6 +93,25 @@ describe("renderBlocks", () => {
     });
   });
 
+  it("sends an action for each click on the same button", async () => {
+    const ui = renderBlocks(approval);
+    await ui.click("approve");
+    await ui.click("approve");
+    expect(ui.actions).toHaveLength(2);
+  });
+
+  it("sends an action for each click on the same button with fake timers", async () => {
+    vi.useFakeTimers();
+    try {
+      const ui = renderBlocks(approval);
+      await ui.click("approve");
+      await ui.click("approve");
+      expect(ui.actions).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("clicks by label, and stamps the identity it's given", async () => {
     const ui = renderBlocks(approval, {
       identity: { user: { id: "U0123456789", username: "ada" } },
