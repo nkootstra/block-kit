@@ -156,11 +156,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /focus\.\w+: Slack ("preview"|null|""), ours /,
   },
   {
-    reason: "Slack shows a card over a hovered link in a task card; ours has none there.",
-    in: /task-card@poke-link-1/,
-    line: /layers: Slack \["popover"\], ours \[\]$/,
-  },
-  {
     reason: "Our chart menu shows Copy as image disabled.",
     in: /area-multi-series|chart-table-modal/,
     line: /menuitem-3\.disabled: Slack missing, ours "true"$/,
