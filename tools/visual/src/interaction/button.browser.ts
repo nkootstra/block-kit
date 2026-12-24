@@ -5,6 +5,7 @@ import { type Mount, settle, tabTo } from "./harness";
 import {
   CONTENT_SEC,
   fixture,
+  focused,
   inEachEngine,
   list,
   option,
@@ -428,6 +429,30 @@ inEachEngine((engine, harness) => {
         expect(await page.locator('[role="menu"]').count()).toBe(0);
       });
     }
+
+    // The menu stays open behind the dialog, and React hands it the keys pressed there.
+    it("leaves the keys to the confirm dialog an option opens", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "overflow",
+                action_id: "o",
+                options: [option("Edit"), option("Delete")],
+                confirm: { title: plain("Sure?"), text: plain("It goes."), deny: plain("Keep") },
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-overflow__button");
+      for (const key of ["ArrowDown", "Enter", "Tab", "Tab"]) await page.keyboard.press(key);
+      expect(await focused(page)).toBe("Keep");
+      await page.keyboard.press("Enter");
+      expect(await page.locator('[role="alertdialog"]').count()).toBe(0);
+    });
 
     it("returns focus to the trigger when Escape closes it", async () => {
       const page = await harness.open(overflow);
