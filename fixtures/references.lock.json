@@ -7059,6 +7059,26 @@
     "reference": "a4827ddc7eaf7fa80a9e6cde6a2064c9ae3983ff2bf7b4f8177d145d1340d27d",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/font/greek": {
+    "payload": "f53b543c648c278a9fcb4ceff5569f3f39b20e7356e75f11bc9c13791a6f0624",
+    "reference": "ef2083c5674a3282e76a8eec0a324f78f5be7b1d005a7ac800d2f982faec57ff",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/greek@dark": {
+    "payload": "f53b543c648c278a9fcb4ceff5569f3f39b20e7356e75f11bc9c13791a6f0624",
+    "reference": "12743d4f16b3b4494341407eb9c298d936dfc0b8f101497ee9163c19621f1328",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/greek@mobile": {
+    "payload": "f53b543c648c278a9fcb4ceff5569f3f39b20e7356e75f11bc9c13791a6f0624",
+    "reference": "d03a9a568e5ae73f17e28c52434bdd3edab23d827f5581da82fc2777590d738c",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/greek@mobile+dark": {
+    "payload": "f53b543c648c278a9fcb4ceff5569f3f39b20e7356e75f11bc9c13791a6f0624",
+    "reference": "ad8dffb7b1e78e4c6bd4cb8e933a4fb0259483e702c95392cad2895fc84cd35a",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/font/russian": {
     "payload": "fd582852eecbe6f1977a259cf3fdf1703d3835bb166d1fd6d9d0a1a3f63708b5",
     "reference": "a06e77d129ba383197ae1ed57b88b8ea88d298304037b246e64bcd47f4b73c6e",
