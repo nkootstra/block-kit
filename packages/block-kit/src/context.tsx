@@ -23,9 +23,11 @@ import {
   type ViewLike,
   type ViewResponseAction,
 } from "./payloads";
+import { type BlockList, isRemoved, payloadIds, type PayloadIds } from "./payloadIds";
 import { knownTimeZone } from "./payloadValues";
 import { Modal, type ModalView } from "./surfaces/Modal";
 import { ModalLayer } from "./surfaces/ModalLayer";
+import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
 /**
  * The action object Slack puts in `block_actions.actions[]`. The extra fields depend on the
@@ -217,6 +219,8 @@ export interface MessageApi {
 export interface SurfaceScopeValue {
   container: Container;
   message?: MessageApi;
+  /** The surface's own `state.values`. The provider's, of every surface under it, when left out. */
+  state?: StateValues;
 }
 
 export interface ActionContext {
@@ -369,6 +373,23 @@ const BlockKitContext = createContext<BlockKitConfig>({
   views: noopViews,
 });
 const StateContext = createContext<StateValues>({});
+/** Tells the provider a surface's state, or that the surface is gone. */
+const ReportStateContext =
+  createContext<(surface: object, state: StateValues | undefined) => void>(noop);
+
+/** `state` with one element's value recorded, or taken out when `value` is undefined. */
+function withValue(
+  state: StateValues,
+  blockId: string,
+  actionId: string,
+  value: ElementState | undefined,
+): StateValues {
+  const block = { ...state[blockId] };
+  if (value === undefined) delete block[actionId];
+  // Kept as Slack reports it in state.values: option and placeholder text with `emoji: true`.
+  else block[actionId] = normalizeEchoes(value);
+  return { ...state, [blockId]: block };
+}
 
 export interface BlockKitProviderProps {
   children: ReactNode;
@@ -431,6 +452,8 @@ export interface BlockKitProviderProps {
   /** Sets `data-theme` on a wrapper div so Slack's dark-mode CSS variables (Message.css) apply. */
   theme?: "light" | "dark";
 }
+
+const NO_ERRORS: Record<string, string> = {};
 
 /** Slack allows at most 3 views in a modal stack. */
 const MAX_STACK = 3;
@@ -570,7 +593,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
         commitStack(stackRef.current.filter((v) => v.view.id !== viewId));
       } else if (result.response_action === "errors") {
         const next = [...stackRef.current];
-        next[i] = { ...(next[i] as StackedView), errors: result.errors };
+        next[i] = { ...(next[i] as StackedView), errors: { ...result.errors } };
         commitStack(next);
       } else if (result.response_action === "update") {
         ownViews.update(result.view, { viewId });
@@ -585,18 +608,36 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
 
   const respond = parent?.respond ?? ownRespond;
 
+  // The state of each surface under this provider, the last one changed last, and under this ref
+  // itself what elements outside any surface reported. `state` is all of them in one object.
+  const surfacesRef = useRef(new Map<object, StateValues>());
+  const onStateChangeRef = useRef(onStateChange);
+  onStateChangeRef.current = onStateChange;
+  const reportState = useCallback((surface: object, surfaceState: StateValues | undefined) => {
+    const surfaces = surfacesRef.current;
+    if (surfaces.get(surface) === surfaceState) return;
+    surfaces.delete(surface);
+    if (surfaceState) surfaces.set(surface, surfaceState);
+    const blocks = new Map<string, StateValues[string]>();
+    for (const values of surfaces.values()) {
+      for (const [blockId, block] of Object.entries(values)) {
+        blocks.set(blockId, { ...blocks.get(blockId), ...block });
+      }
+    }
+    // Defines each ID as an own key, also one such as `__proto__`.
+    const next: StateValues = Object.fromEntries(blocks);
+    stateRef.current = next;
+    setState(next);
+    // A surface that leaves the page isn't a change the user made.
+    if (surfaceState) onStateChangeRef.current?.(next);
+  }, []);
+
   const setValue = useCallback(
     (blockId: string, actionId: string, value: ElementState | undefined) => {
-      const block = { ...stateRef.current[blockId] };
-      if (value === undefined) delete block[actionId];
-      // Kept as Slack reports it in state.values: option and placeholder text with `emoji: true`.
-      else block[actionId] = normalizeEchoes(value);
-      const next = { ...stateRef.current, [blockId]: block };
-      stateRef.current = next;
-      setState(next);
-      onStateChange?.(next);
+      const own = surfacesRef.current.get(surfacesRef) ?? {};
+      reportState(surfacesRef, withValue(own, blockId, actionId, value));
     },
-    [onStateChange],
+    [reportState],
   );
 
   const seedValue = useCallback(
@@ -619,7 +660,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
       } as BlockAction);
       const message = scope?.message;
       const results: ActionResult[] = [
-        onAction?.(full, { state: stateRef.current, views, message }),
+        onAction?.(full, { state: scope?.state ?? stateRef.current, views, message }),
       ];
       const container = scope?.container ?? containerRef.current;
       if (onPayload && container) {
@@ -627,7 +668,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
           onPayload(
             buildBlockActionsPayload({
               action: full,
-              state: stateRef.current,
+              state: scope?.state ?? stateRef.current,
               container,
               identity,
             }),
@@ -655,7 +696,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
           blockId,
           value,
           container,
-          state: stateRef.current,
+          state: scope?.state ?? stateRef.current,
           identity,
         }),
       );
@@ -664,6 +705,8 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
   );
 
   const stackedView = useContext(StackEntryContext);
+  // A modal opened through `views` is inside the wrapper of the provider that opened it.
+  const wrapped = useBlockKitConfig().theme === theme && stackedView !== undefined;
   const value = useMemo<BlockKitConfig>(
     () => ({
       surface,
@@ -676,7 +719,8 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
       linkComponent,
       mentionHref,
       emoji: emoji ?? {},
-      errors: stackedView?.errors ?? errors ?? {},
+      // A modal opened through `views` shows the errors its app returned itself (surfaces/Modal.tsx).
+      errors: (!stackedView && errors) || NO_ERRORS,
       timeZone: knownTimeZone(timeZone),
       setValue,
       seedValue,
@@ -727,7 +771,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
           stack={stack}
           renderEntry={(entry) => (
             <StackEntryContext.Provider value={entry}>
-              <BlockKitProvider {...props} surface="modal" theme={undefined}>
+              <BlockKitProvider {...props} surface="modal">
                 <Modal view={entry.view as ModalView} />
               </BlockKitProvider>
             </StackEntryContext.Provider>
@@ -740,9 +784,11 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
   return (
     <BlockKitContext.Provider value={value}>
       <StateContext.Provider value={state}>
-        <StackContext.Provider value={stackValue}>
-          {theme ? <div data-theme={theme}>{content}</div> : content}
-        </StackContext.Provider>
+        <ReportStateContext.Provider value={reportState}>
+          <StackContext.Provider value={stackValue}>
+            {theme && !wrapped ? <div data-theme={theme}>{content}</div> : content}
+          </StackContext.Provider>
+        </ReportStateContext.Provider>
       </StateContext.Provider>
     </BlockKitContext.Provider>
   );
@@ -792,7 +838,106 @@ export function useContainer(container: Container | undefined): void {
   });
 }
 
-export interface SurfaceScopeProps extends SurfaceScopeValue {
+/**
+ * Gives one surface a state of its own: two messages, or a message and a modal, can use the same
+ * `block_id` and `action_id`, and each one's payloads carry only its own values. The provider gets
+ * every change too, for `onStateChange` and for components outside the surface.
+ */
+export function SurfaceState({ children }: { children: ReactNode }) {
+  const context = useBlockKitConfig();
+  const reportState = useContext(ReportStateContext);
+  const [state, setState] = useState<StateValues>({});
+  // Read when an action is sent, which can be in the same tick as a change.
+  const stateRef = useRef(state);
+
+  useEffect(() => {
+    // Strict mode runs this twice, and an <Activity> each time it's shown again.
+    if (Object.keys(stateRef.current).length > 0) reportState(stateRef, stateRef.current);
+    return () => reportState(stateRef, undefined);
+  }, [reportState]);
+
+  const setValue = useCallback<BlockKitContextValue["setValue"]>(
+    (blockId, actionId, value) => {
+      const next = withValue(stateRef.current, blockId, actionId, value);
+      stateRef.current = next;
+      setState(next);
+      reportState(stateRef, next);
+    },
+    [reportState],
+  );
+  const seedValue = useCallback<BlockKitContextValue["seedValue"]>(
+    (blockId, actionId, value) => {
+      if (stateRef.current[blockId]?.[actionId] === undefined) setValue(blockId, actionId, value);
+    },
+    [setValue],
+  );
+  const value = useMemo<BlockKitConfig>(
+    () => ({ ...context, setValue, seedValue }),
+    [context, setValue, seedValue],
+  );
+  const store = useMemo<SurfaceStore>(
+    () => ({
+      get: () => stateRef.current,
+      dropRemoved: (before, after) => {
+        const kept = Object.entries(stateRef.current).flatMap(([blockId, block]) => {
+          const values = Object.entries(block);
+          const left = values.filter(
+            ([actionId, { type }]) => !isRemoved(before, after, blockId, actionId, type),
+          );
+          if (left.length === values.length) return [[blockId, block] as const];
+          return left.length > 0 ? [[blockId, Object.fromEntries(left)] as const] : [];
+        });
+        const next: StateValues = Object.fromEntries(kept);
+        const same = Object.keys(next).every((id) => next[id] === stateRef.current[id]);
+        if (same && kept.length === Object.keys(stateRef.current).length) return;
+        stateRef.current = next;
+        setState(next);
+        reportState(stateRef, next);
+      },
+    }),
+    [reportState],
+  );
+  return (
+    <BlockKitContext.Provider value={value}>
+      <SurfaceStoreContext.Provider value={store}>
+        <StateContext.Provider value={state}>{children}</StateContext.Provider>
+      </SurfaceStoreContext.Provider>
+    </BlockKitContext.Provider>
+  );
+}
+
+interface SurfaceStore {
+  get: () => StateValues;
+  /** Drops the values of elements that `before` had and `after` doesn't. */
+  dropRemoved: (before: PayloadIds, after: PayloadIds) => void;
+}
+
+const SurfaceStoreContext = createContext<SurfaceStore | undefined>(undefined);
+
+/**
+ * Drops an element's value from the surface's state once the app's update leaves the element out,
+ * as Slack's `state` holds only what is on the surface. Read from the payload, not from what is
+ * mounted: a collapsed container's inputs aren't, and still hold what the user entered.
+ */
+function useDropRemovedValues(lists: readonly BlockList[]) {
+  const store = useContext(SurfaceStoreContext);
+  const seen = useRef<{ lists: readonly BlockList[]; ids: PayloadIds } | undefined>(undefined);
+  // A layout effect: a new input reports its empty value in an effect, only if there is none yet.
+  useClientLayoutEffect(() => {
+    const before = seen.current;
+    if (
+      before?.lists.length === lists.length &&
+      before.lists.every((list, i) => list.blocks === lists[i]?.blocks)
+    ) {
+      return;
+    }
+    const ids = payloadIds(lists);
+    seen.current = { lists, ids };
+    if (before) store?.dropRemoved(before.ids, ids);
+  });
+}
+
+export interface SurfaceScopeProps extends Omit<SurfaceScopeValue, "state"> {
   /** Extra validation errors (by block_id) shown on top of the provider's. */
   errors?: Record<string, string>;
   children: ReactNode;
@@ -803,8 +948,28 @@ export interface SurfaceScopeProps extends SurfaceScopeValue {
  * container (and message handle), even when several surfaces share a provider. `<Message>`,
  * `<Modal>` and `<HomeTab>` render one; custom surfaces can too.
  */
-export function SurfaceScope({ container, message, errors, children }: SurfaceScopeProps) {
+export function SurfaceScope(props: SurfaceScopeProps) {
+  return (
+    <SurfaceState>
+      <SurfaceBinding {...props} />
+    </SurfaceState>
+  );
+}
+
+/** {@link SurfaceScope} for a surface that already has its {@link SurfaceState}. */
+export function SurfaceBinding({
+  container,
+  message,
+  errors,
+  children,
+  blocks = container.type === "view" ? [{ blocks: container.view.blocks }] : [],
+}: SurfaceScopeProps & {
+  /** What the surface shows, for a message: a view's container has its blocks. */
+  blocks?: readonly BlockList[];
+}) {
   const context = useBlockKitConfig();
+  const store = useContext(SurfaceStoreContext);
+  useDropRemovedValues(blocks);
   const scopeRef = useRef<SurfaceScopeValue>({ container, message });
   scopeRef.current = { container, message };
   // Keeps the old container registration working for code that reads it (e.g. custom elements
@@ -814,15 +979,20 @@ export function SurfaceScope({ container, message, errors, children }: SurfaceSc
   // A standalone <Modal>/<HomeTab> is that surface even under a provider set up for messages.
   const surface: Surface = container.type === "view" ? container.view.type : "message";
   const scopedDispatch = useCallback<BlockKitContextValue["dispatch"]>(
-    (action, scope) => dispatch(action, scope ?? scopeRef.current),
-    [dispatch],
+    (action, scope) => dispatch(action, scope ?? { ...scopeRef.current, state: store?.get() }),
+    [dispatch, store],
   );
   const scopedLoadOptions = useMemo<BlockKitContextValue["loadOptions"]>(
     () =>
       loadOptions &&
       ((actionId, blockId, value, scope) =>
-        loadOptions(actionId, blockId, value, scope ?? scopeRef.current)),
-    [loadOptions],
+        loadOptions(
+          actionId,
+          blockId,
+          value,
+          scope ?? { ...scopeRef.current, state: store?.get() },
+        )),
+    [loadOptions, store],
   );
   const value = useMemo<BlockKitConfig>(
     () => ({
@@ -900,6 +1070,8 @@ export function useLiveView<V extends ViewLike>(
   const source = JSON.stringify(view);
   const [override, setOverride] = useState<{ source: string; view: V }>();
   const live = override?.source === source ? override.view : view;
+  // A new view ends the update for good, also when the old view comes back later.
+  if (override && override.source !== source) setOverride(undefined);
   const liveRef = useRef(live);
   liveRef.current = live;
 

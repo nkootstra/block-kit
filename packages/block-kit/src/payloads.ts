@@ -56,7 +56,9 @@ const DEFAULT_IDENTITY = {
 type ResolvedIdentity = typeof DEFAULT_IDENTITY;
 
 function resolveIdentity(identity?: PayloadIdentity): ResolvedIdentity {
-  return { ...DEFAULT_IDENTITY, ...identity };
+  // A field an app has no value for yet (`user: session?.user`) gets the default, as one left out does.
+  const given = Object.entries(identity ?? {}).filter(([, value]) => value !== undefined);
+  return { ...DEFAULT_IDENTITY, ...Object.fromEntries(given) };
 }
 
 /** The `message` surface's container: the message the block_actions/actions came from. */

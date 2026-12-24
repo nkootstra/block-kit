@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AnyBlock } from "@slack/types";
+import { Blocks } from "../Blocks";
 import { BlockKitProvider, type StateValues } from "../context";
 import { expectLinearTime } from "../test-utils";
 import { TextInput, type TextInputElement } from "./TextInput";
@@ -136,6 +138,38 @@ describe("<TextInput>", () => {
       await vi.advanceTimersByTimeAsync(300);
       expect(onAction).toHaveBeenCalledTimes(1);
       expect(onAction.mock.calls[0]![0]).toMatchObject({ value: "hi" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("sends nothing for an input that is gone before typing paused", async () => {
+    vi.useFakeTimers();
+    try {
+      const onAction = vi.fn();
+      const tree = (blocks: unknown[]) => (
+        <BlockKitProvider onAction={onAction}>
+          <Blocks blocks={blocks as AnyBlock[]} />
+        </BlockKitProvider>
+      );
+      const { rerender } = render(
+        tree([
+          {
+            type: "input",
+            label: { type: "plain_text", text: "Name" },
+            dispatch_action: true,
+            element: {
+              type: "plain_text_input",
+              action_id: "a1",
+              dispatch_action_config: { trigger_actions_on: ["on_character_entered"] },
+            },
+          },
+        ]),
+      );
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "hi" } });
+      rerender(tree([]));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(onAction).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }

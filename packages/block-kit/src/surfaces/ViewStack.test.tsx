@@ -4,6 +4,7 @@ import { type ActionContext, type BlockAction, BlockKitProvider } from "../conte
 import { clickAsync } from "../elements/test-utils";
 import { Message } from "../Message";
 import type { ViewLike } from "../payloads";
+import { Modal, type ModalView } from "./Modal";
 
 afterEach(cleanup);
 
@@ -141,6 +142,50 @@ describe("views (modals opened by an interaction)", () => {
     expect(screen.queryByRole("heading", { name: "Form" })).toBeNull();
   });
 
+  it("updates the view an externalId names, also when it isn't on top", async () => {
+    const onAction = (action: BlockAction, { views }: ActionContext) => {
+      if (action.action_id === "open") views.open({ ...formView(), external_id: "form-1" });
+      if (action.action_id === "push") {
+        views.push(detailsView);
+        views.update({ ...formView(), title: plain("Renamed form") }, { externalId: "form-1" });
+      }
+    };
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Message blocks={openButton} />
+      </BlockKitProvider>,
+    );
+    await clickAsync(screen.getByRole("button", { name: "Open form" }));
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "More" }));
+    expect(dialog("Details")).toBeTruthy();
+
+    await clickAsync(within(dialog("Details")).getByRole("button", { name: "Back" }));
+    expect(dialog("Renamed form")).toBeTruthy();
+  });
+
+  it("drops the errors an app answered with once it updates the view", async () => {
+    const onAction = (action: BlockAction, { views }: ActionContext) => {
+      if (action.action_id === "open") views.open(formView());
+      if (action.action_id === "push") views.update(formView());
+    };
+    render(
+      <BlockKitProvider
+        onAction={onAction}
+        onSubmit={() => ({ response_action: "errors", errors: { name: "That name is taken" } })}
+      >
+        <Message blocks={openButton} />
+      </BlockKitProvider>,
+    );
+    await clickAsync(screen.getByRole("button", { name: "Open form" }));
+    fireEvent.change(within(dialog("Form")).getByRole("textbox"), { target: { value: "Ada" } });
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "Save" }));
+    expect(screen.getByText("That name is taken")).toBeTruthy();
+
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "More" }));
+    expect(screen.queryByText("That name is taken")).toBeNull();
+    expect((within(dialog("Form")).getByRole("textbox") as HTMLInputElement).value).toBe("Ada");
+  });
+
   it("updates a view in place from a dispatch_action input, keeping unchanged inputs", async () => {
     const dispatchingForm = (echo?: string): ViewLike => ({
       ...formView(),
@@ -176,5 +221,86 @@ describe("views (modals opened by an interaction)", () => {
     expect(within(dialog("Form")).getByText("You typed: hello")).toBeTruthy();
     const [nameAfter] = within(dialog("Form")).getAllByRole("textbox") as HTMLInputElement[];
     expect(nameAfter?.value).toBe("Ada");
+  });
+
+  describe("an input after views.update", () => {
+    /** A one-field form; the block's ID is left to the renderer unless given. */
+    const field = (
+      action_id: string,
+      extra: { block_id?: string; initial_value?: string } = {},
+    ) => {
+      const { block_id, ...element } = extra;
+      return {
+        ...formView(),
+        blocks: [
+          {
+            type: "input",
+            ...(block_id && { block_id }),
+            label: plain("Field"),
+            element: { type: "plain_text_input", action_id, ...element },
+          },
+        ] as ViewLike["blocks"],
+      };
+    };
+    /** Opens `first`, types "Ada" in it, submits it, and gets `second` as the answer. */
+    async function typeThenUpdate(first: ViewLike, second: ViewLike) {
+      const onSubmit = vi
+        .fn()
+        .mockReturnValueOnce({ response_action: "update", view: second })
+        .mockReturnValue(undefined);
+      render(
+        <BlockKitProvider onAction={(_, { views }) => views.open(first)} onSubmit={onSubmit}>
+          <Message blocks={openButton} />
+        </BlockKitProvider>,
+      );
+      await clickAsync(screen.getByRole("button", { name: "Open form" }));
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ada" } });
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      return onSubmit;
+    }
+    const input = () => screen.getByRole<HTMLInputElement>("textbox");
+
+    it("starts empty when its action_id is another", async () => {
+      await typeThenUpdate(field("name"), field("email"));
+      expect(input().value).toBe("");
+    });
+
+    it("shows and submits its initial_value when only its action_id changed", async () => {
+      const onSubmit = await typeThenUpdate(
+        field("one", { block_id: "b" }),
+        field("two", { block_id: "b", initial_value: "new" }),
+      );
+      expect(input().value).toBe("new");
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      expect(onSubmit.mock.lastCall?.[0].view.state.values.b.two.value).toBe("new");
+    });
+  });
+
+  describe("errors an app answers with", () => {
+    const taken = { response_action: "errors" as const, errors: { name: "That name is taken" } };
+    const shown = () => screen.queryByText("That name is taken") !== null;
+    const type = (value: string) =>
+      fireEvent.change(screen.getByRole("textbox"), { target: { value } });
+    const save = () => clickAsync(screen.getByRole("button", { name: "Save" }));
+
+    it.each(["opened through views", "rendered as <Modal>"])(
+      "hide in a modal %s once the field changes, and show again on the same answer",
+      async (how) => {
+        const opened = how === "opened through views";
+        render(
+          <BlockKitProvider onAction={app} onSubmit={() => taken}>
+            {opened ? <Message blocks={openButton} /> : <Modal view={formView() as ModalView} />}
+          </BlockKitProvider>,
+        );
+        if (opened) await clickAsync(screen.getByRole("button", { name: "Open form" }));
+        type("Bob");
+        await save();
+        expect(shown()).toBe(true);
+        type("Bo");
+        expect(shown()).toBe(false);
+        await save();
+        expect(shown()).toBe(true);
+      },
+    );
   });
 });

@@ -1,9 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { DataTableCell, dataTableCellText, dataTableSortValue } from "../data/dataTableCells";
 import { copyText, downloadText, MenuAction, toCsv, toTsv } from "../data/HoverActions";
 import { ExpandIcon, KebabIcon, PageCaretIcon, SearchIcon, SearchSmallIcon } from "../data/icons";
 import { CopyIcon, DownloadIcon } from "../icons";
-import { asString } from "../payloadValues";
+import { asString, own } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { DataTableBodyCell } from "./DataTableBodyCell";
 import { DataTableColumnHeader, type SortDirection } from "./DataTableColumnHeader";
@@ -28,6 +28,24 @@ function pageWindow(current: number, total: number): number[] {
   const count = Math.min(PAGE_BUTTONS, total);
   const start = Math.max(0, Math.min(current - Math.floor(PAGE_BUTTONS / 2), total - count));
   return Array.from({ length: count }, (_, i) => start + i);
+}
+
+/** The keys that move the focus along the pager, to the button at the index they give. */
+const PAGER_KEYS: Record<string, (from: number, count: number) => number> = {
+  ArrowLeft: (from, count) => (from - 1 + count) % count,
+  ArrowRight: (from, count) => (from + 1) % count,
+  Home: () => 0,
+  End: (_, count) => count - 1,
+};
+
+function onPagerKeyDown(e: KeyboardEvent<HTMLElement>) {
+  const move = own(PAGER_KEYS, e.key);
+  if (!move) return;
+  // The frame scrolls sideways with the same keys.
+  e.preventDefault();
+  const buttons = [...e.currentTarget.querySelectorAll("button")];
+  const from = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  buttons[move(from, buttons.length)]?.focus();
 }
 
 /** Height of a body row, which Slack uses to pad a short last page up to a full one. */
@@ -63,9 +81,16 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
   const [header, ...body] = rows;
   const caption = asString(block.caption);
   const columnCount = header?.length ?? 0;
+  // An index that names no column of the table leaves Slack's default, the first one.
+  const rowHeaderColumn = Math.max(
+    0,
+    [...(header ?? []).keys()].indexOf(block.row_header_column_index as number),
+  );
 
   const [sort, setSort] = useState<{ column: number; direction: SortDirection } | null>(null);
   const [page, setPage] = useState(0);
+  // The pager's control that had the focus last: the toolbar's one Tab stop, as in Slack.
+  const [pagerFocus, setPagerFocus] = useState<"previous" | "next" | number>();
   // Slack's Search button turns into a filter box: rows stay while a cell of theirs contains the
   // term, ignoring case.
   const [filtering, setFiltering] = useState(false);
@@ -102,6 +127,15 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
     sortedBody.length > PAGE_SIZE
       ? sortedBody.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE)
       : sortedBody;
+
+  const pages = pageWindow(currentPage, totalPages);
+  const pagerStop =
+    typeof pagerFocus === "string" || pages.includes(pagerFocus ?? -1) ? pagerFocus : currentPage;
+  const pagerItem = (item: "previous" | "next" | number) => ({
+    type: "button" as const,
+    tabIndex: item === pagerStop ? 0 : -1,
+    onFocus: () => setPagerFocus(item),
+  });
 
   const sortColumn = (column: number, direction: SortDirection | null) => {
     setPage(0);
@@ -157,7 +191,10 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
   };
 
   return (
-    <div className="sbk-data-table">
+    <div
+      className="sbk-data-table"
+      {...(caption && { role: "group", "aria-label": `Compact view of ${caption}` })}
+    >
       <div className="sbk-data-table__header">
         {caption ? <span className="sbk-data-table__caption">{caption}</span> : null}
         {filtering ? (
@@ -229,12 +266,25 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
       </div>
 
       <div className="sbk-data-table__frame">
-        <div className="sbk-data-table__rows" role="table" aria-label={caption}>
+        <div
+          className="sbk-data-table__rows"
+          role="table"
+          aria-label={caption}
+          // Slack counts what it draws, the header and this page, and numbers the rows the same way.
+          aria-rowcount={1 + visibleRows.length}
+          aria-colcount={columnCount}
+        >
           {noResults ? null : (
-            <div className="sbk-data-table__grid-header" role="row" style={gridStyle}>
+            <div
+              className="sbk-data-table__grid-header"
+              role="row"
+              aria-rowindex={1}
+              style={gridStyle}
+            >
               {header?.map((cell, i) => (
                 <DataTableColumnHeader
                   key={i}
+                  columnIndex={i}
                   label={<DataTableCell cell={cell} />}
                   sorted={sort?.column === i ? sort.direction : null}
                   onSort={(direction) => sortColumn(i, direction)}
@@ -269,12 +319,19 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
               </div>
             ) : null}
             {visibleRows.map((row, r) => (
-              <div key={r} className="sbk-data-table__row" role="row" style={gridStyle}>
+              <div
+                key={r}
+                className="sbk-data-table__row"
+                role="row"
+                aria-rowindex={r + 2}
+                style={gridStyle}
+              >
                 {row.map((cell, i) => (
                   <DataTableBodyCell
                     key={i}
                     cell={cell}
-                    rowHeader={i === 0}
+                    columnIndex={i}
+                    rowHeader={i === rowHeaderColumn}
                     mark={cellMatch(cell, term)}
                   />
                 ))}
@@ -290,20 +347,26 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
           />
         ) : null}
         {sortedBody.length > PAGE_SIZE ? (
-          <div className="sbk-data-table__pagination" aria-label="Pagination">
+          <div
+            className="sbk-data-table__pagination"
+            role="toolbar"
+            aria-orientation="horizontal"
+            aria-label="Pagination"
+            onKeyDown={onPagerKeyDown}
+          >
             <button
-              type="button"
+              {...pagerItem("previous")}
               className="sbk-data-table__page-nav"
               aria-label="Previous page"
-              disabled={currentPage === 0}
+              aria-disabled={currentPage === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
             >
               <PageCaretIcon direction="left" />
             </button>
-            {pageWindow(currentPage, totalPages).map((i) => (
+            {pages.map((i) => (
               <button
                 key={i}
-                type="button"
+                {...pagerItem(i)}
                 className={`sbk-data-table__page-btn${i === currentPage ? " sbk-data-table__page-btn--active" : ""}`}
                 aria-label={String(i + 1)}
                 // Slack marks the current page's button "page" and the others "false".
@@ -314,10 +377,10 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
               </button>
             ))}
             <button
-              type="button"
+              {...pagerItem("next")}
               className="sbk-data-table__page-nav"
               aria-label="Next page"
-              disabled={currentPage === totalPages - 1}
+              aria-disabled={currentPage === totalPages - 1}
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
             >
               <PageCaretIcon direction="right" />

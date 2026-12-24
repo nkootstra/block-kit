@@ -120,29 +120,46 @@ CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual
 ### Hinting on
 
 `launch.ts` turns Chromium's font hinting off (`--font-render-hinting=none`), so Linux lays text out
-with the fractional advances the references were captured with on macOS. Linux users' Chromium hints
-fonts, though, and a font file that loses its hinting draws differently for them while the
-comparison can't tell: the unhinted Lato files #591 replaced measured the same as Slack's there, but
-2.61% mean mismatch with hinting on, against 0.73% for Slack's files, on a quarter of the fixtures.
+with the fractional advances the references were captured with on macOS. A font file that loses its
+hinting measures the same there as one that has it, though, so the comparison can't tell. With
+hinting on it can: the unhinted Lato files #591 replaced measured 2.61% mean mismatch, against 0.73%
+for Slack's files, on a quarter of the fixtures.
+
+Hinting on means full hinting, what headless Chromium does when it isn't told otherwise: each letter
+is as wide as its hinted outline, a whole number of pixels. That isn't what most people on Linux see.
+Desktops usually ask for slight hinting, and with that, as on a high-density screen, Chromium gives
+text the widths it has on macOS. So this comparison is a check on the hinting in the font files, and
+the most Linux can do to a layout, not a picture of a typical Linux screen.
 
 `--hinting` compares with hinting on and reads and writes its own baselines,
 `fixtures/visual-baseline.<platform>-hinted.json` and `text-baseline.<platform>-hinted.json`. The
-references' boxes have the widths macOS gave them, and hinted text is a little wider, so a label that
-filled its box would wrap. Each reference is therefore also laid out without hinting, and text that
-takes one line there is kept on one line (`src/hintedLines.ts`). A chart's rotated axis title turns
-around the middle of its box, so one that exactly fills its box there gets the width of its hinted
-text and turns around the middle of that, as ours does; one Slack sized or turned differently keeps
-its box. Text that Slack wrapped can still
-break at another word, and hinted glyphs land elsewhere than in ours by a fraction of a pixel, so
-the score measures changes, not fidelity. CI runs it on every pull request that runs the comparison, except label changes, on a
-quarter of the fixtures: `--sample=1/4` keeps a reference when a hash of its name says so
-(`src/sample.ts`), so adding or removing references never moves the others in or out of the sample,
-and `--shard=1/2` and `2/2` split it into two jobs of about 2 minutes, next to the required slices.
-The job `compare, hinting on` isn't required and never fails the workflow, on a regression or
-otherwise: its step summary lists the fixtures that moved beyond the tolerance against the base
-branch's hinted baseline (`changes.ts`). On main, `record` rewrites that baseline from the two
-slices (`merge-baseline.ts --hinting --sample=1/4`), increases included; when a slice is missing it
-leaves it as it was and still commits the main baseline.
+references' boxes have the widths macOS gave them, and hinted text is a few pixels wider or
+narrower, so a label that filled its box could wrap. Each reference is therefore also laid out
+without hinting, and text that takes one line there is kept on one line (`src/hintedLines.ts`). A
+chart's rotated axis title turns around the middle of its box, so one that exactly fills its box
+there gets the width of its hinted text and turns around the middle of that, as ours does; one Slack
+sized or turned differently keeps its box.
+
+Other boxes that are only as wide as their text follow it too (`src/hintedSizes.ts`): the app's name
+and the APP badge, buttons, table columns. Which ones is read from the reference alone. Without
+hinting, a box is let go of its frozen width, and it follows its text from then on if nothing in it
+moved; a box Slack gave a width of its own moves, and keeps it. Paddings, borders, gaps, font sizes
+and least widths stay as recorded, so one that is wrong in ours still shows
+(`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a popover's or
+dialog's own width and place, heights, how far a list was scrolled, and the text in a chart's
+drawing.
+
+Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
+ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
+request that runs the comparison, except label changes, on a quarter of the fixtures: `--sample=1/4`
+keeps a reference when a hash of its name says so (`src/sample.ts`), so adding or removing
+references never moves the others in or out of the sample, and `--shard=1/2` and `2/2` split it into
+two jobs of about 2 minutes, next to the required slices. The job `compare, hinting on` isn't
+required and never fails the workflow, on a regression or otherwise: its step summary lists the
+fixtures that moved beyond the tolerance against the base branch's hinted baseline (`changes.ts`).
+On main, `record` rewrites that baseline from the two slices
+(`merge-baseline.ts --hinting --sample=1/4`), increases included; when a slice is missing it leaves
+it as it was and still commits the main baseline.
 
 ```bash
 bun run compare -- --hinting --sample=1/4

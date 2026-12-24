@@ -85,6 +85,23 @@ describe("views.publish / views.update on a <HomeTab>", () => {
     expect(screen.getByText("Edited in the editor")).toBeTruthy();
   });
 
+  it("shows the original again, not the app's old view, when the view changes and back", async () => {
+    const onAction = (_: BlockAction, { views }: ActionContext) => views.publish(home("Published"));
+    const tree = (greeting: string) => (
+      <BlockKitProvider surface="home" onAction={onAction}>
+        <HomeTab view={home(greeting)} />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(tree("First"));
+    await clickAsync(screen.getByRole("button", { name: "Refresh" }));
+    expect(screen.getByText("Published")).toBeTruthy();
+
+    rerender(tree("Second"));
+    rerender(tree("First"));
+    expect(screen.getByText("First")).toBeTruthy();
+    expect(screen.queryByText("Published")).toBeNull();
+  });
+
   it("carries the updated view's hash in later payloads", async () => {
     const onPayload = vi.fn();
     const onAction = (_: BlockAction, { views }: ActionContext) => views.update(home("Updated"));
@@ -194,7 +211,9 @@ describe("a standalone <Modal>", () => {
 
 describe("a failed submission", () => {
   it("keeps the modal open when onSubmit rejects, so the user can retry", async () => {
-    const onSubmit = vi.fn().mockRejectedValueOnce(new Error("app unreachable"));
+    const unreachable = new Error("app unreachable");
+    const onSubmit = vi.fn().mockRejectedValueOnce(unreachable);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const onAction = (_: BlockAction, { views }: ActionContext) => views.open(nameModal());
     render(
       <BlockKitProvider onAction={onAction} onSubmit={onSubmit}>
@@ -206,6 +225,9 @@ describe("a failed submission", () => {
 
     await clickAsync(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("heading", { name: "Rename" })).toBeTruthy();
+    // Nothing on the page says why, so the developer has to find it in the console.
+    expect(logged.mock.calls).toEqual([[expect.stringContaining("onSubmit"), unreachable]]);
+    logged.mockRestore();
 
     await clickAsync(screen.getByRole("button", { name: "Save" }));
     expect(onSubmit).toHaveBeenCalledTimes(2);

@@ -108,12 +108,12 @@
 }
 
 .sbk-rich-text__color-swatch {
+  /* Stands on the text's baseline, 1px down, as Slack's `c-mrkdwn__hex` does. */
   display: inline-block;
-  vertical-align: middle;
   margin: 0 0 -1px 2px;
   width: 13px;
   height: 13px;
-  border: 1px solid var(--sbk-muted);
+  border: 1px solid var(--sbk-text-sec);
   border-radius: 2px;
 }
 
