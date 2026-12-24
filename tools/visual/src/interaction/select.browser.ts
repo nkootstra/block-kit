@@ -800,7 +800,7 @@ inEachEngine((_engine, harness) => {
       await page.click(".sbk-select__control");
       await settle(page);
       const scrollTops: number[] = [];
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 12; i++) {
         await page.keyboard.press("ArrowDown");
         scrollTops.push(await page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop));
       }
@@ -869,12 +869,13 @@ inEachEngine((_engine, harness) => {
       await page.locator('[role="combobox"]').click();
       await rows.nth(2).hover();
       expect(await active()).toBe(2);
+      const hovered = () => rows.evaluateAll((els) => els.findIndex((el) => el.matches(":hover")));
       await page.mouse.wheel(0, 280);
+      // WebKit takes a while to scroll, and to tell the rows which one is under the mouse.
+      for (let i = 0; i < 40 && (await hovered()) !== 12; i++) await page.waitForTimeout(50);
+      expect(await hovered()).toBe(12);
       await settle(page);
-      await page.waitForTimeout(300);
-      const under = await rows.evaluateAll((els) => els.findIndex((el) => el.matches(":hover")));
-      expect(under).toBeGreaterThan(8);
-      expect(await active()).toBe(list ? under : -1);
+      expect(await active()).toBe(list ? 12 : -1);
       if (!list) return;
 
       // The arrow keys take over again, though the mouse still rests on the list.
@@ -882,7 +883,7 @@ inEachEngine((_engine, harness) => {
         await page.keyboard.press("ArrowDown");
         await settle(page);
       }
-      expect(await active()).toBe(under + 12);
+      expect(await active()).toBe(24);
     });
 
     it("leaves the highlight alone when the list opens under a mouse at rest", async () => {
