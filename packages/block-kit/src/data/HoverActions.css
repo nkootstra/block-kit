@@ -145,3 +145,12 @@ a.sbk-hover-actions__button {
   background: none;
   cursor: default;
 }
+
+/* Forced-colors mode paints it like the others; the system's own gray tells it apart. */
+@media (forced-colors: active) {
+  .sbk-overflow__option.sbk-hover-actions__item--disabled,
+  .sbk-overflow__option.sbk-hover-actions__item--disabled[data-active] {
+    color: GrayText;
+    outline: none;
+  }
+}

@@ -51,6 +51,14 @@
   background: var(--sbk-composer-tool-pressed-bg);
 }
 
+/* Forced-colors mode repaints that fill; an outline inside the button shows the format there. */
+@media (forced-colors: active) {
+  .sbk-rich-text-input__tool[aria-pressed="true"] {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
+
 .sbk-rich-text-input__separator {
   width: 1px;
   height: 20px;
@@ -170,6 +178,13 @@
   height: 1.5px;
   border-radius: 9999px;
   background: currentColor;
+}
+
+/* Forced-colors mode paints a background like the page's, unless it is a system color. */
+@media (forced-colors: active) {
+  .sbk-rich-text-input__action--formatting[aria-pressed="true"]::after {
+    background: ButtonText;
+  }
 }
 
 .sbk-rich-text-input__action:focus-visible {
