@@ -57,9 +57,10 @@ export function Preview() {
 }
 ```
 
-Emoji, as a `:shortcode:` or typed as a character (outside rich text and tables), are drawn as images from `cdn.jsdelivr.net`, so a
+Emoji, as a `:shortcode:` or typed as a character (outside rich text, tables and options), are drawn as images from `cdn.jsdelivr.net`, so a
 Content Security Policy needs it in `img-src`, or point `emoji.imageUrl` on the provider at another
-host. In a test, find one by its alt text, the shortcode.
+host. In a test, find one by its alt text, the shortcode. Confirm dialog titles and
+buttons, container titles and text field placeholders show the shortcode as text instead.
 
 ## Handle actions
 
@@ -143,7 +144,8 @@ placeholder square without it) and an `attachment_mention` show their `text` lin
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url`, and a
 `team` mention draws nothing, as in Slack.
 
-`slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element) to a
+`slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
+icon or hero image; a container's icon draws none, as in Slack) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
 draws a resolved file at most 400 x 400, as Slack does, and without a resolver shows its alt-text
 placeholder.
@@ -280,7 +282,8 @@ expect(payload.view.state.values).toMatchObject({
   Download chart data and Download table show the same down arrow above a line.
   Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
   cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
-  a data table's Search filters its rows in the page. A data table's columns share its width by
+  a data table's Search filters its rows in the page. A button in a data table (an `action_cell`) does
+  call `onAction`, with the table's `block_id`. A data table's columns share its width by
   their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
   Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to

@@ -200,6 +200,50 @@
   margin-inline-end: -1px;
 }
 
+/* A static select with `show_search_input: false` is Slack's `c-select_button`: the chosen option
+   and its description, or the placeholder between dashes, then a 13px chevron 8px after it (20px
+   and 12px on the medium field). Its text stops at the chevron
+   (`extra/fidelity/static-select/no-search`, `no-search-modal`). */
+.sbk-select--button .sbk-select__control {
+  gap: 0;
+  padding-block: 0;
+  line-height: 16.25px;
+}
+
+/* Its focus ring fades in, and goes at once. */
+.sbk-select--button .sbk-select__control:not(:focus, [aria-expanded="true"]) {
+  transition: none;
+}
+
+.sbk-select--medium.sbk-select--button .sbk-select__control {
+  line-height: 22.5px;
+}
+
+.sbk-select--button .sbk-select__control > .sbk-select__value {
+  margin: 0;
+  color: var(--sbk-text-body);
+}
+
+/* A long placeholder ends in an ellipsis; a chosen option, a row of its own, is cut off. */
+.sbk-select__chosen {
+  display: flex;
+  align-items: center;
+}
+
+.sbk-select--button .sbk-select__chevron {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-inline: 8px 0;
+  color: var(--sbk-text);
+}
+
+.sbk-select--medium.sbk-select--button .sbk-select__chevron {
+  width: 20px;
+  height: 20px;
+  margin-inline-start: 12px;
+}
+
 /* A single static select is typed into, as Slack's c-select_input is: the query sits in a text
    input that fills the box up to the chevron. Slack's is the bordered box itself, so the query and
    the placeholder keep the border's 1px inset (`contexts/static_select/actions@typed-option`);
@@ -447,7 +491,7 @@
 }
 
 /* Slack's `c-token--member`: the avatar sits flush with the chip's left edge, its corners rounded
-   (22.222% of 26px), 6px before the name, which is black (900). The member keeps 4px after
+   (22.222% of 26px), 6px before the name, which is bold (700). The member keeps 4px after
    it, and its name (`c-member__member-name`) 4px more, so the remove button starts 8px after the
    name (catalog/input/multi-users-select@pick). */
 .sbk-select__chip-label--member {
@@ -478,11 +522,6 @@
 }
 
 .sbk-select__chip-text > strong {
-  font-weight: 900;
-}
-
-/* Slack's chip keeps its name at 900 but its "(you)" at 700. */
-.sbk-select__chip-text .sbk-select__member-you {
   font-weight: 700;
 }
 
@@ -657,6 +696,13 @@
   min-width: 0;
 }
 
+/* One line, cut off at the row's padding, as one with a description below is
+   (extra/fidelity/static-select/long-content@open). */
+.sbk-select__option-text {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 /* A person or channel from `resolvers.directory`: Slack's `c-member` and `c-small_channel_entity`
    rows, 20px tall inside the 28px option row. */
 .sbk-select__member {
@@ -748,9 +794,19 @@
   white-space: nowrap;
 }
 
-.sbk-select__option:has(.sbk-select__option-description) {
-  padding-top: 4px;
-  padding-bottom: 4px;
+/* Slack's `p-block-kit-select_options`: the description beside its label, in the same 28px row. Both
+   keep their width, and what doesn't fit is cut off (extra/modal/typed-emoji@open). */
+.sbk-select__option-label:has(.sbk-select__option-description) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbk-select__option-label:has(.sbk-select__option-description) > * {
+  flex-shrink: 0;
 }
 
 /* `--active` (pointer or keyboard highlight) inverts to white on blue, teal in dark; the chosen
@@ -870,14 +926,29 @@
 }
 
 .sbk-select__option[data-active] .sbk-select__option-description {
-  color: inherit;
+  color: var(--sbk-menu-highlight-description);
 }
 
 .sbk-select__option-description {
-  margin-top: -2px;
+  margin-inline-start: 4px;
   font-size: 13px;
   line-height: 1.25;
   color: var(--sbk-menu-secondary-text);
+}
+
+/* Without search, Slack keeps the description on the option's own line, in the button and in the list
+   (`extra/fidelity/static-select/no-search-modal@open`). */
+.sbk-select__menu--button .sbk-select__option-label {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  overflow: hidden;
+}
+
+:is(.sbk-select__menu--button, .sbk-select--button)
+  :is(.sbk-select__option-text, .sbk-select__option-description) {
+  flex: none;
+  white-space: nowrap;
 }
 
 /* An external select's "Loading…" row while it waits on the app's options. */

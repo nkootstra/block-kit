@@ -627,7 +627,7 @@ async function compareOne(
   // A popover's crop needs both sides' boxes, so the reference is kept open on its own page.
   const refPage = popovers ? await context.newPage() : page;
   if (popovers) {
-    await refPage.setContent(html, { waitUntil: "load" });
+    await loadReference(refPage, html);
     // Slack draws popovers in a layer above the preview; frozen beside it with no z-index, one
     // would paint under a hovered block (`p-bkb_preview__rendered-block`, z-index 1).
     await refPage.addStyleTag({
@@ -683,7 +683,7 @@ async function compareOne(
     const openHtml = await readReference(REFERENCES, openSibling);
     if (sameCaptureRun(meta.capturedAt, readMeta<Meta>(openHtml)?.capturedAt)) {
       const listPage = await context.newPage();
-      await listPage.setContent(openHtml);
+      await loadReference(listPage, openHtml);
       listed = directoryOrder(await listPage.evaluate(listedRows, undefined));
       await listPage.close();
     } else {

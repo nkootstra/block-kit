@@ -103,6 +103,14 @@
   white-space: nowrap;
 }
 
+/* A mrkdwn subtitle takes the subtitle's type, not the body text's
+   (extra/fidelity/text-object/emoji-in-blocks). */
+.sbk-container__subtitle .sbk-mrkdwn {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
 .sbk-container__chevron {
   display: flex;
   flex: 0 0 auto;

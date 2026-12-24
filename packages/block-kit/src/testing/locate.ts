@@ -20,7 +20,9 @@ type Slot =
   | { kind: "accessory" }
   | { kind: "auth_provider" }
   | { kind: "input" }
-  | { kind: "card"; index: number };
+  | { kind: "card"; index: number }
+  /** A button in a data table: its row in the payload, the header being 0, and its column. */
+  | { kind: "cell"; row: number; column: number };
 
 /**
  * One step from a block down to a block it holds: by `block_id`, as blocks render with
@@ -46,6 +48,10 @@ export interface Hit {
 
 function str(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
+}
+
+function list(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
 }
 
 function objects(value: unknown): Json[] {
@@ -126,6 +132,16 @@ export function walk(blocks: unknown): Hit[] {
       add(objects([block.element])[0], { kind: "input" });
     } else if (block.type === "card") {
       objects(block.actions).forEach((e, index) => add(e, { kind: "card", index }));
+    } else if (block.type === "data_table") {
+      // The header, row 0, shows a button's label as text.
+      list(block.rows).forEach((cells, row) => {
+        if (row === 0) return;
+        list(cells).forEach((cell, column) => {
+          const { type, element } = objects([cell])[0] ?? {};
+          const button = type === "action_cell" ? objects([element])[0] : undefined;
+          if (button?.type === "button") add(button, { kind: "cell", row, column });
+        });
+      });
     }
     for (const list of childLists(block)) {
       list.blocks.forEach((child, i) =>
@@ -303,19 +319,39 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
       const text = textOf(hit.element?.text)?.replace(/\s+/g, " ").trim();
       return own(block, ".sbk-card__actions button").find((b) => shownText(b) === text);
     }
+    case "cell":
+      return own(
+        block,
+        `[data-row="${slot.row}"] > [aria-colindex="${slot.column + 1}"] .sbk-data-table__cell-action`,
+      )[0];
   }
 }
 
 /**
  * {@link nodeOf}, first pressing an actions block's "+ N more" button when the element is one it
- * hides, as a user would. Throws when the hit isn't rendered.
+ * hides, or going through a data table's pages to the one its row is on, as a user would. Throws when
+ * the hit isn't rendered.
  */
 export async function expand(root: HTMLElement, hit: Hit): Promise<HTMLElement> {
   const block = blockNode(root, hit);
   if (!block) throw new Error(`Block ${hit.path.join(" > ")} isn't rendered.`);
   const more = hit.slot?.kind === "actions" ? own(block, ".sbk-actions__more")[0] : undefined;
   if (more && !nodeOf(root, hit)) await click(more);
+  if (hit.slot?.kind === "cell") await turnToPageOf(root, block, hit);
   const found = nodeOf(root, hit);
   if (!found) throw new Error(`${describe(hit)} isn't rendered.`);
   return found;
+}
+
+/** Goes through a data table's pages, from the first one, until the hit's row shows. */
+async function turnToPageOf(root: HTMLElement, table: HTMLElement, hit: Hit): Promise<void> {
+  const press = async (name: string) => {
+    const button = own(table, `.sbk-data-table__page-nav[aria-label="${name}"]`)[0];
+    if (!button || button.getAttribute("aria-disabled") === "true") return false;
+    await click(button);
+    return true;
+  };
+  if (nodeOf(root, hit)) return;
+  while (await press("Previous page"));
+  while (!nodeOf(root, hit) && (await press("Next page")));
 }
