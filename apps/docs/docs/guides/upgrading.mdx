@@ -12,6 +12,11 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Data tables read `page_size`
+
+A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
+showed 5. If a payload already has the field, its table changes height and its pager has other pages.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in

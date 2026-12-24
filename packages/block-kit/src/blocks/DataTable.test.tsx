@@ -286,7 +286,7 @@ describe("<DataTable> pagination", () => {
     expect(bodyRowsText(container)).toHaveLength(5);
   });
 
-  it("shows exactly PAGE_SIZE (5) rows per page and paginates the rest", () => {
+  it("shows 5 rows per page without a page_size and paginates the rest", () => {
     const { container } = render(
       <DataTable block={asDataTableBlock(paginatedBlock)} blockId="b1" index={0} />,
     );
