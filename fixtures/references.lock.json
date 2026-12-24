@@ -6549,6 +6549,26 @@
     "reference": "a2abdb36deb30295945175f2ee5599469198aa387abb4788f3b1c01360200b77",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/confirm/bare-links": {
+    "payload": "f5732e46f70529ec88718ee640e09e9e98ef832e6211f25fe49e8b69f057ecf5",
+    "reference": "9366aba0c9f1c70a4b65a7f6d8f64af67d5fdb675ebbe646dd146ca2ea819e17",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/confirm/bare-links@confirm": {
+    "payload": "f5732e46f70529ec88718ee640e09e9e98ef832e6211f25fe49e8b69f057ecf5",
+    "reference": "b79f291cdacaf9395a702049f3ea9d73f3734585f4d635277c95a742bd6a8077",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/confirm/bare-links@confirm+dark": {
+    "payload": "f5732e46f70529ec88718ee640e09e9e98ef832e6211f25fe49e8b69f057ecf5",
+    "reference": "5c99de96ce6bc2e028113f7d8dd4fc2440979901506482168aeca90c4d7dfd3d",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/confirm/bare-links@dark": {
+    "payload": "f5732e46f70529ec88718ee640e09e9e98ef832e6211f25fe49e8b69f057ecf5",
+    "reference": "1a84f5dd433d95a721e83a4efbb81548f762d23ec9a8745393a9ac63e6fe376e",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/confirm/long-content": {
     "payload": "bd02dab02a5e22678e7187b5c79dfdc6cdb48cbcb7f2aa9fb8aa658a3e8b0d21",
     "reference": "9441922e2fc202d69672f6cdee06fc356c1bc5d66231577fcbfc630c24969120",
