@@ -1080,6 +1080,34 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(menu.x - field.x)).toBe(-12);
     });
 
+    // contexts/static_select/actions@typed-option: Slack's query starts 9px in, where its placeholder
+    // does.
+    it("keeps the text you type in a single select where its placeholder was", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                options: [option("Alpha"), option("Bravo")],
+              },
+            ],
+          },
+        ],
+      });
+      const inset = () =>
+        page.locator(".sbk-select__input").evaluate((input) => {
+          const field = input.closest(".sbk-select__control")!;
+          return input.getBoundingClientRect().x - field.getBoundingClientRect().x;
+        });
+      const placeholder = await inset();
+      await page.click(".sbk-select__control");
+      await page.keyboard.type("Br");
+      expect([placeholder, await inset()]).toEqual([9, 9]);
+    });
+
     it("ticks a multi-select's chosen option in Slack's blue, in the 16px before its label", async () => {
       const page = await harness.open(multi);
       await page.click(".sbk-select__control");
