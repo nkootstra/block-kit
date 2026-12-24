@@ -149,6 +149,11 @@ and least widths stay as recorded, so one that is wrong in ours still shows
 dialog's own width and place, heights, how far a list was scrolled, and the text in a chart's
 drawing.
 
+A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
+the rule that placed it without hinting: its middle over its control's, or its right edge on its
+control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
+keeps its width and place.
+
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
 request that runs the comparison, except label changes, on a quarter of the fixtures: `--sample=1/4`
