@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "submit-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "submit"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}
