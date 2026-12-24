@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "./context";
 import { Element } from "./elements/Element";
+import { clickAsync } from "./elements/test-utils";
 import { Mrkdwn } from "./Mrkdwn";
 import { Tooltip } from "./Tooltip";
 
@@ -52,6 +53,25 @@ describe("the provider's theme reaches what it renders outside its wrapper", () 
         <Element element={{ type: "static_select", action_id: "a", options }} blockId="b" />
       </BlockKitProvider>,
     );
+    fireEvent.click(screen.getByRole("combobox"));
+    expect(themeOf(document.body.querySelector(".sbk-popover"))).toBe("dark");
+  });
+
+  it("menus of a modal opened through views", async () => {
+    const view = {
+      type: "modal" as const,
+      title: { type: "plain_text" as const, text: "Form" },
+      blocks: [{ type: "actions", elements: [{ type: "timepicker", action_id: "at" }] }] as never,
+    };
+    render(
+      <BlockKitProvider theme="dark" onAction={(_, { views }) => void views.open(view)}>
+        <Element
+          element={{ type: "button", action_id: "a", text: { type: "plain_text", text: "Open" } }}
+          blockId="b"
+        />
+      </BlockKitProvider>,
+    );
+    await clickAsync(screen.getByRole("button", { name: "Open" }));
     fireEvent.click(screen.getByRole("combobox"));
     expect(themeOf(document.body.querySelector(".sbk-popover"))).toBe("dark");
   });

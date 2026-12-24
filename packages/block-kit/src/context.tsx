@@ -703,6 +703,8 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
   );
 
   const stackedView = useContext(StackEntryContext);
+  // A modal opened through `views` is inside the wrapper of the provider that opened it.
+  const wrapped = useBlockKitConfig().theme === theme && stackedView !== undefined;
   const value = useMemo<BlockKitConfig>(
     () => ({
       surface,
@@ -766,7 +768,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
           stack={stack}
           renderEntry={(entry) => (
             <StackEntryContext.Provider value={entry}>
-              <BlockKitProvider {...props} surface="modal" theme={undefined}>
+              <BlockKitProvider {...props} surface="modal">
                 <Modal view={entry.view as ModalView} />
               </BlockKitProvider>
             </StackEntryContext.Provider>
@@ -781,7 +783,7 @@ export function BlockKitProvider(props: BlockKitProviderProps) {
       <StateContext.Provider value={state}>
         <ReportStateContext.Provider value={reportState}>
           <StackContext.Provider value={stackValue}>
-            {theme ? <div data-theme={theme}>{content}</div> : content}
+            {theme && !wrapped ? <div data-theme={theme}>{content}</div> : content}
           </StackContext.Provider>
         </ReportStateContext.Provider>
       </StateContext.Provider>
