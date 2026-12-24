@@ -9639,6 +9639,26 @@
     "reference": "db75ac80386033afbb1cfbbdee057c3b30846ca3f59bf653bbb97d8e44c00b5c",
     "captured": "2026-12-23"
   },
+  "extra/fidelity/rich-text-rich-text-quote/in-a-row": {
+    "payload": "837a0d7eee1c917abb644382253d340952b2c94022c2483a03b54bf263fc1663",
+    "reference": "b76dd9c4f7e5d153d13a91fe353dfa24643982429a8926dd31d3ed1cfa00ae44",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/rich-text-rich-text-quote/in-a-row@dark": {
+    "payload": "837a0d7eee1c917abb644382253d340952b2c94022c2483a03b54bf263fc1663",
+    "reference": "e893c265ea50620ca95bc22c68642a1d34d5cec74481e6526f91dc1c9e981f34",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/rich-text-rich-text-quote/in-a-row@mobile": {
+    "payload": "837a0d7eee1c917abb644382253d340952b2c94022c2483a03b54bf263fc1663",
+    "reference": "bb48c785a8571e1bdd1a0e716783084a6839bbfa4f7ce35a6327cda9ddfe4059",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/rich-text-rich-text-quote/in-a-row@mobile+dark": {
+    "payload": "837a0d7eee1c917abb644382253d340952b2c94022c2483a03b54bf263fc1663",
+    "reference": "2c47181c4007eef32cbabed1d63482249afe5ca89034cafaea7fc20a693ee7b8",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/rich-text-rich-text-quote/long-content": {
     "payload": "d309e5d43ca5446a3f0876427cd4cab362373128fa515690d3cf0e9afab38ff5",
     "reference": "4c2e42710e2db2b549c5b3fe845fc530e6116b9ea6921c9641feb473c1e6667d",
