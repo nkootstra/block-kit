@@ -1254,9 +1254,17 @@ inEachEngine((_engine, harness) => {
             photo: [photo.left - box.left, photo.top - box.top, photo.width, photo.height],
             name: Math.round(name.getBoundingClientRect().left - box.left),
             weight: getComputedStyle(name).fontWeight,
+            // Slack's `clamp(4px, min(22.222%, 12px), 12px)` of 26px, on all four corners.
+            corners: getComputedStyle(el.querySelector("img")!.parentElement!).borderRadius,
           };
         });
-      expect(chip).toEqual({ height: 28, photo: [1, 1, 26, 26], name: 33, weight: "900" });
+      expect(chip).toEqual({
+        height: 28,
+        photo: [1, 1, 26, 26],
+        name: 33,
+        weight: "900",
+        corners: "5.778px",
+      });
     });
 
     // Every picked token in the references records `max-width: calc(100% - 4px)` and one clamped line
