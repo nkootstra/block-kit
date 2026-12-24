@@ -19,6 +19,10 @@ pressed, as in Slack. Until now the field was ignored, so the element worked and
 your tests press such an element, they now have to expect no action; the
 [testing helpers](/guides/testing) throw on one.
 
+Every element also has a `<span class="sbk-element">` around it now. It takes no space, but CSS of
+yours that selects an element as a direct child, such as `.sbk-actions__action > .sbk-button`, no
+longer matches: leave out the `>`.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
