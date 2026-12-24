@@ -790,7 +790,8 @@ import { BlockKitProvider, Message } from "@nkootstra/block-kit";
 <BlockKitProvider
   onAction={(action) => {
     if (action.action_id === "priority") {
-      console.log(action.selected_option.value); // "high"
+      const option = action.selected_option as { value: string };
+      console.log(option.value); // "high"
     }
     // The single users_select from the code review example.
     if (action.action_id === "reviewer") {
