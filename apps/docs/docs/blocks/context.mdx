@@ -68,8 +68,12 @@ Each image element is a small `image` object:
     },
     image_url: {
       type: "string",
-      description: "A public URL to the image.",
-      required: true,
+      description: "A public URL to the image. Either this or `slack_file` is required.",
+    },
+    slack_file: {
+      type: "{ id?: string; url?: string }",
+      description:
+        "A file in the workspace, by `id` or internal `url`, shown through [`resolvers.slackFile`](/blocks/image#slack-files). Mutually exclusive with `image_url`.",
     },
     alt_text: {
       type: "string",

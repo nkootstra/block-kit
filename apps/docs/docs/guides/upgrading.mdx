@@ -12,6 +12,14 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Slack files in context blocks, cards and containers
+
+A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
+[`card`](/blocks/card)'s `icon` or `hero_image`, now shows the URL `resolvers.slackFile` returns, so
+your resolver can get calls it didn't get before. A
+[`container`](/blocks/container) whose `icon` is a `slack_file` now shows no icon, as in Slack,
+instead of a broken image.
+
 ### Data tables read `page_size`
 
 A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
@@ -88,6 +96,15 @@ Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload 
 the package's now. A block that takes the total past it, and every `markdown` block after that one,
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
+
+### Markdown task lists have checkboxes
+
+In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
+or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
+inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
+draws its own checkboxes in the text, you can stop doing so. HTML tags, images and footnotes within
+text used to disappear and now show as text. Text after a nested list now stands above that list.
+The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
 
@@ -188,11 +205,14 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 ### Emoji typed as characters are images
 
 An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`, in
-`mrkdwn` and `plain_text` objects and `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
-keep one as text, type U+FE0E after it. In rich text and tables it stays a character, as in Slack.
+most `mrkdwn` and `plain_text` objects and in `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
+keep one as text, type U+FE0E after it. In rich text, tables and the options of selects, checkboxes and radio buttons it stays a character, as
+in Slack. A confirm dialog's title and buttons, a container's title and a text field's placeholder show
+the shortcode as text: "⚠️ Delete it?" reads ":warning: Delete it?". A `:shortcode:` in a container's
+title is text now too. [Emoji](/guides/emoji#emoji-typed-as-characters) lists every place.
 Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
 keep the character as it was typed. Selecting text in the page and copying it now gives the
-`:shortcode:`, as in Slack. Three things to check:
+`:shortcode:`, as in Slack. Four things to check:
 
 - The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
   Content Security Policy, allow it in `img-src`, or set
@@ -204,6 +224,33 @@ keep the character as it was typed. Selecting text in the page and copying it no
   `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
   [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
   the character. It now returns shortcodes too, which it used to leave out.
+- A select, a confirm dialog or a container with an emoji in its placeholder or title is named by the
+  shortcode: `getByRole("combobox", { name: "Pick a stage 🌱" })` becomes
+  `{ name: "Pick a stage :seedling:" }`.
+
+### Containers are named groups
+
+A [`container`](/blocks/container) with a title now has `role="group"` and its title as its name, as in
+Slack. A test that finds a group by role alone may now find the container too; look for it by name.
+
+### A hint ends in a period
+
+An input's `hint` now gets a period, as in Slack, unless it ends in `.`, `?`, `!` or `。`. Before, that
+happened only beside the "Press 'enter' to submit" hint. A test that looks for the exact text of a hint needs the
+period.
+
+### An option's description is beside its label
+
+In the list of a select, an option's `description` now follows its label on the same line, as in Slack,
+instead of standing below it. When the two don't fit, the line is cut off.
+
+### Rich text in tables, plans and task cards shows every element
+
+A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table), and the
+`details` and `output` of a [plan](/blocks/plan) or [task card](/blocks/task-card), left out emoji,
+channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
+when you search, sort, copy or download, and for the width of a column. If your tests read a
+cell's text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### A number input is a number field
 

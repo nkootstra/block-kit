@@ -11,6 +11,7 @@ const modules = import.meta.glob<{ default: unknown }>(
     "../../../fixtures/interactive/open-modal.json",
     "../../../fixtures/extra/modal/form.json",
     "../../../fixtures/extra/home/dashboard.json",
+    "../../../fixtures/extra/home/auth-provider.json",
     "../../../fixtures/extra/context-actions/feedback-row.json",
     "../../../fixtures/catalog/rich-text/kitchen-sink.json",
     "../../../fixtures/catalog/rich-text/list.json",
@@ -193,6 +194,11 @@ const CURATED: { group: string; label: string; fixture: string }[] = [
     fixture: "extra/actions/more-elements",
   },
   { group: "Buttons and menus", label: "Alerts (modal)", fixture: "extra/modal/alert" },
+  {
+    group: "Buttons and menus",
+    label: "Connected accounts (Home tab)",
+    fixture: "extra/home/auth-provider",
+  },
 ];
 
 export interface Example {

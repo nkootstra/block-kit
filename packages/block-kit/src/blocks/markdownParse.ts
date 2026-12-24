@@ -1,4 +1,4 @@
-import type { Nodes, Root } from "mdast";
+import type { Nodes, Root, Table } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -176,8 +176,29 @@ export function parseMarkdown(text: string, plain = false): Root {
   const source = lines.join("\n");
 
   const tree = fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  keepTableSources(tree, source, asWritten);
   if (pieces.length > 0) restore(tree, pieces);
   return tree;
+}
+
+const tableSources = new WeakMap<Table, string[]>();
+
+/** The rows of a table inside another block, such as a list item, as they were written. */
+export const tableSource = (table: Table): string[] => tableSources.get(table) ?? [];
+
+/** Remembers how the tables below the top level of `tree` were written, for `tableSource`. */
+function keepTableSources(tree: Root, source: string, asWritten: (text: string) => string): void {
+  const stack: Nodes[] = tree.children.filter((node) => node.type !== "table");
+  for (let node = stack.pop(); node; node = stack.pop()) {
+    if (node.type === "table") {
+      const rows = source.slice(node.position?.start.offset, node.position?.end.offset).split("\n");
+      // The rows after the first still have the item's indent or the quote's marks in front.
+      tableSources.set(
+        node,
+        rows.map((row) => asWritten(row.replace(/^[\s>]+/, "")).trimEnd()),
+      );
+    } else if ("children" in node) stack.push(...node.children);
+  }
 }
 
 /** Sets aside the list and block quote markers past the `MAX_MARKERS`th at the start of `line`. */

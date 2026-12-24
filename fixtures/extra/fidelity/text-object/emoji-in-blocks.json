@@ -1,0 +1,61 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Stage 🌱*\nIn review 🚀 since Monday"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Owner 👤*\nAda Lovelace"
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "title": {
+        "type": "mrkdwn",
+        "text": "A card 🚀 title"
+      },
+      "subtitle": {
+        "type": "mrkdwn",
+        "text": "Its subtitle 🚀"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "Its body 🚀 text"
+      }
+    },
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "A container 🚀 title"
+      },
+      "subtitle": {
+        "type": "mrkdwn",
+        "text": "Its subtitle 🚀"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "The notes ✅ are written."
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+      "alt_text": "A kitten in a tree",
+      "title": {
+        "type": "plain_text",
+        "text": "Mascot 🐱"
+      }
+    }
+  ]
+}
