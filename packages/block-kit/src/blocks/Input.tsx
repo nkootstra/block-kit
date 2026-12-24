@@ -16,14 +16,16 @@ import { Text } from "../Text";
 import type { BlockProps, Json } from "../types";
 
 /**
- * Slack ends a hint with a period, which is part of its text, unless its last character is one of
- * these. "…", ":", ")" and an emoji do get one (extra/modal/hint-endings).
+ * Slack trims the end of a hint and adds a period, which is part of its text, unless its last
+ * character is one of these. "…", ":", ")", an emoji (extra/modal/hint-endings), a closing quote and
+ * "؟", "？" and "！" do get one (extra/modal/hint-endings-scripts).
  */
 const ENDED = /[.?!。]$/;
 
 function withPeriod(hint: PlainTextElement): PlainTextElement {
   const text = asString(hint.text)?.trimEnd();
-  return !text || ENDED.test(text) ? hint : { ...hint, text: `${text}.` };
+  if (!text) return hint;
+  return { ...hint, text: ENDED.test(text) ? text : `${text}.` };
 }
 
 /** Slack's Builder preview adds a "Press 'enter' to submit" hint below a single-line plain text
