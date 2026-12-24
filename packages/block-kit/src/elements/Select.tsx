@@ -340,11 +340,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
+  const full = !!element.max_selected_items && items.length >= element.max_selected_items;
+
   async function selectItem(item: Item) {
     if (!(await ask())) return;
     if (multi) {
       if (items.some((i) => i.id === item.id)) return;
-      if (element.max_selected_items && items.length >= element.max_selected_items) return;
+      if (full) return;
       await commit([...items, item]);
       setQuery("");
     } else {
@@ -500,8 +502,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     keepQueryOnEscape: fieldTyped,
     // Tab picks the match of what's typed, or the row the arrow keys highlighted, and stays in the
     // field (`contexts/multi_static_select/modal-input@typed-tab` and `@arrow-tab`), as in the
-    // selection dialog.
-    tabPicks: (i) => fieldTyped && !!flatOptions[i] && !isSelected(flatOptions[i]),
+    // selection dialog. A row the pointer only passed over isn't picked, and a full field lets Tab
+    // move on.
+    tabPicks: (i, pointed) =>
+      fieldTyped &&
+      !full &&
+      !(pointed && query.trim() === "") &&
+      !!flatOptions[i] &&
+      !isSelected(flatOptions[i]),
     typedHighlight: true,
     chosenAsPlaceholder: !typeable,
   });
@@ -852,8 +860,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 }}
                 // What Escape left in the field goes once the focus does
                 // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
-                onBlur={() => {
-                  if (!open) setQuery("");
+                onBlur={(e) => {
+                  // Switching to another window leaves the field the document's active element.
+                  const input = e.currentTarget;
+                  if (!open && input.ownerDocument.activeElement !== input) setQuery("");
                 }}
               />
               {/* Slack draws the placeholder as text laid over the empty field, not the input's own. */}

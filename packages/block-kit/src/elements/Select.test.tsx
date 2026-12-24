@@ -7,7 +7,7 @@ import { Message } from "../Message";
 import { cssRule } from "../cssRule";
 import { InputBlockContext } from "./inputBlockContext";
 import { Select, type SelectElement } from "./Select";
-import { blurAsync, clickAsync, keyDownAsync } from "./test-utils";
+import { clickAsync, keyDownAsync } from "./test-utils";
 
 afterEach(cleanup);
 
@@ -1093,6 +1093,51 @@ describe("<Select> list states", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  it("leaves a multi-select on Tab when the pointer only passed over a row", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    const bravo = screen.getByRole("option", { name: /Bravo/ });
+    fireEvent.mouseEnter(bravo);
+    fireEvent.mouseMove(bravo);
+    expect(bravo.hasAttribute("data-active")).toBe(true);
+    expect(await keyDownAsync(input, "Tab")).toBe(true);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
+  it("picks on Tab after typing or an arrow key, also with the pointer over the list", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "br" } });
+    // The list narrows under a pointer that doesn't move.
+    fireEvent.mouseEnter(screen.getByRole("option", { name: /Bravo/ }));
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+
+    fireEvent.click(input);
+    fireEvent.mouseEnter(screen.getByRole("option", { name: /Bravo/ }));
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove Charlie" })).toBeTruthy();
+  });
+
+  it("leaves a multi-select on Tab once it has its maximum", async () => {
+    renderSelect({
+      ...static3,
+      type: "multi_static_select",
+      max_selected_items: 1,
+    } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "br" } });
+    expect(await keyDownAsync(input, "Tab")).toBe(false);
+    fireEvent.change(input, { target: { value: "ch" } });
+    expect(await keyDownAsync(input, "Tab")).toBe(true);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
+  });
+
   // contexts/multi_static_select/modal-input@typed-escape-tab.
   it("clears what Escape left in a multi-select once the focus leaves it", async () => {
     renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
@@ -1101,9 +1146,23 @@ describe("<Select> list states", () => {
     fireEvent.change(input, { target: { value: "br" } });
     fireEvent.keyDown(input, { key: "Escape" });
     expect(await keyDownAsync(input, "Tab")).toBe(true);
-    await blurAsync(input);
+    act(() => input.blur());
     expect(input.value).toBe("");
     expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
+  it("keeps what Escape left in a multi-select while another window has the focus", () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    input.focus();
+    fireEvent.click(input);
+    fireEvent.change(input, { target: { value: "br" } });
+    fireEvent.keyDown(input, { key: "Escape" });
+    // The window's blur reaches the field too, which stays the document's active element.
+    fireEvent.blur(input);
+    expect(input.value).toBe("br");
+    act(() => input.blur());
+    expect(input.value).toBe("");
   });
 
   it("leaves a multi-select on Tab when nothing was typed or nothing matches", async () => {

@@ -1121,6 +1121,40 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(menu.x - field.x)).toBe(-12);
     });
 
+    // contexts/multi_static_select/modal-input@typed-tab, @arrow-tab and @typed-escape-tab.
+    it("picks in an input block's multi-select on Tab, and clears the text Escape left", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      const state = async () => ({
+        chips: (await page.locator(".sbk-select__chip").allInnerTexts()).map((chip) => chip.trim()),
+        text: await field.inputValue(),
+        focused: await field.evaluate((el) => el === document.activeElement),
+        lists: await page.locator(".sbk-select__menu").count(),
+      });
+      await field.click();
+      await page.keyboard.type("br");
+      await page.keyboard.press("Tab");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: true, lists: 0 });
+
+      await page.keyboard.type("ch");
+      await page.keyboard.press("Escape");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "ch", focused: true, lists: 0 });
+      await page.keyboard.press("Tab");
+      expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: false, lists: 0 });
+    });
+
     // Slack's tick starts the same 18px before the label in a group, whose options sit 8px further
     // in (`extra/modal/form@open`, `extra/fidelity/static-select/mixed@open`). `tick` is the left,
     // top, right and bottom of the middle of its stroke, in pixels from the row's top left corner.

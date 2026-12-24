@@ -67,8 +67,13 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The Builder puts its own block options buttons in the Tab order (builder-modal-block-options).",
-    in: /accessory@enter-button-1|many-items@tab-link-1|modal\/form@tab|modal-input@typed-escape-tab/,
-    line: /\(key (Shift\+)?Tab\): (focus\.\w+|tooltip|layers): /,
+    in: /accessory@enter-button-1|many-items@tab-link-1|modal\/form@tab/,
+    line: /\(key (Shift\+)?Tab\): (focus\.\w+|tooltip): /,
+  },
+  {
+    reason: "The same button, whose tooltip counts as a layer (builder-modal-block-options).",
+    in: /multi_static_select\/modal-input@typed-escape-tab/,
+    line: /\(key Tab\): (focus\.\w+|tooltip|layers): /,
   },
   {
     reason: "The sender's name is the Builder's: a click focuses the region around its preview.",
