@@ -36,6 +36,7 @@ export const OUTSIDE_AXES = [
   "double-tap zoom",
   "field text on touch screens",
   "in an app that indents its text",
+  "the edge of a dialog's filled buttons in forced colors",
 ];
 
 export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
@@ -85,6 +86,10 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "directory select rows": [
     { components: DIRECTORY, states: ["open"], facts: ["styles"], themes: BOTH },
     { components: DIRECTORY, states: ["many-items"], facts: ["behaviour"] },
+  ],
+  "a long label on a dialog's buttons": [
+    { components: ["confirm"], states: ["open"], facts: ["styles"] },
+    { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
   ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "redrawn icon drawings": [

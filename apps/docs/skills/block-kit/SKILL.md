@@ -293,7 +293,8 @@ expect(payload.view.state.values).toMatchObject({
   and out.
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
-  colors (high contrast), focused controls get an outline the system paints. A desktop message
+  colors (high contrast), focused controls and the filled buttons of dialogs and modals get an
+  outline the system paints. A desktop message
   looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
 - **Unknown block types** render the block's `fallback` array in their place when it has one.
 
