@@ -275,6 +275,11 @@
   border-radius: 2px;
 }
 
+/* An address on a chip can break anywhere, as it has few spaces to break at. */
+.sbk-rich-text__slug--url {
+  word-break: break-all;
+}
+
 .sbk-rich-text__slug--disabled {
   color: var(--sbk-text);
   background: var(--sbk-slug-disabled-bg);

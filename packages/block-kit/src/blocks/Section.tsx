@@ -37,7 +37,7 @@ export function Section({ block, blockId }: BlockProps<SectionBlock>) {
         )}
       </div>
       {accessory && (
-        <TrackActions>
+        <TrackActions elements={[accessory]}>
           {(pending) => (
             <div
               className={`sbk-section__accessory sbk-section__accessory--${classModifier(accessory.type) ?? "unsupported"}`}

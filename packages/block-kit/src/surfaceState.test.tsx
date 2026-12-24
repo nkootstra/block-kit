@@ -8,7 +8,7 @@ import {
   type StateValues,
   useBlockKit,
 } from "./context";
-import { clickAsync } from "./elements/test-utils";
+import { clickAgainAsync, clickAsync } from "./elements/test-utils";
 import { Message } from "./Message";
 import type { ViewLike } from "./payloads";
 import { Modal, type ModalView } from "./surfaces/Modal";
@@ -222,7 +222,7 @@ describe("the state of a surface", () => {
       );
       await clickAsync(screen.getByRole("button", { name: "Send" }));
       expect(onStateChange).toHaveBeenLastCalledWith({});
-      await clickAsync(screen.getByRole("button", { name: "Again" }));
+      await clickAgainAsync(screen.getByRole("button", { name: "Again" }));
       expect(onAction.mock.lastCall?.[1].state).toEqual({});
     });
 
