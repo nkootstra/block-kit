@@ -124,7 +124,7 @@ Each cell is one of four shapes, picked by `type`:
     rich_text: {
       type: "RichTextBlock",
       description:
-        "A Slack rich text node: bold, italic, and other inline styles, links (underlined in a body cell and when the cell is expanded, as in Slack), emoji, channels, `@here`, dates and user mentions (named by `resolvers.user`, else a loading pill, or the outline of a missing user when `resolvers.user` doesn't know them, with Slack's \"Private user info\" tooltip).",
+        "A Slack rich text node: bold, italic, and other inline styles, links (underlined in a body cell and when the cell is expanded, as in Slack), emoji, channels, `@here`, dates and user mentions (named by `resolvers.user`, else a loading pill, or the outline of a missing user when `resolvers.user` doesn't know them, with Slack's \"Private user info\" tooltip). Several sections stay on one line with nothing between them, as in Slack. Slack refuses a payload with a list in a cell, so a list there isn't drawn.",
     },
   }}
 />
@@ -221,6 +221,9 @@ The preview above is `fixtures/catalog/table/basic-data-table.json`, a mix of `r
     ],
   }}
 />
+
+A date in rich text sorts as the text it shows, so "Dec 1, 2025" comes before "Jan 1, 2025". Write dates
+year first, or put a number that sorts in a `raw_number` cell, when the order matters.
 
 `raw_number` cells sort by their numeric `value`, not by the formatted `text`, so `$8,500` sorts below
 `$42,000` even though `"$120,000"` would sort first alphabetically.

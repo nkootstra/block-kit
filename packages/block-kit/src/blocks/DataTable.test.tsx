@@ -588,6 +588,78 @@ describe("<DataTable> text of rich cells", () => {
     expect(marks()).toEqual(["Second"]);
   });
 
+  const single = (...elements: Json[]) => ({
+    type: "data_table",
+    rows: [[rawText("Item")], ...elements.map((element) => [richCell([element])])],
+  });
+  /** What each element shows, which is also what it counts as when a reader copies the table. */
+  const SHOWN: [string, Json, string][] = [
+    ["a link without text", { type: "link", url: "https://example.com" }, "https://example.com"],
+    ["a private channel", { type: "channel", channel_id: "C0999999999" }, "Private channel"],
+    ["an ID too short for a channel", { type: "channel", channel_id: "C012" }, "#C012"],
+    ["a color", { type: "color", value: "#1264a3" }, "#1264a3"],
+    [
+      "a canvas user mention",
+      { type: "canvas_user_mention", user_id: "U0123456789" },
+      "@Ada Lovelace",
+    ],
+    ["a private canvas", { type: "canvas", file_id: "F0123456789" }, "Private canvas"],
+    ["a deleted workflow", { type: "workflow_mention", workflow_id: "Wf012" }, "Deleted workflow"],
+    [
+      "a citation",
+      { type: "citation", url: "https://example.com", text: "example.com", index: 1 },
+      "1·example.com",
+    ],
+    ["an unknown element, which draws nothing", { type: "future", text: "hidden" }, ""],
+  ];
+  const someChannels = (block: object) =>
+    render(
+      <BlockKitProvider
+        timeZone="UTC"
+        resolvers={{
+          ...resolvers,
+          channel: (id) => (id === "C0123456789" ? "general" : undefined),
+        }}
+      >
+        <DataTable block={asDataTableBlock(block)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    ).container;
+
+  it.each(SHOWN)("copies %s as the text it shows", async (_, element, text) => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    const container = someChannels(single(element));
+    expect(bodyRowsText(container)).toEqual([[text]]);
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Copy table" }));
+    });
+    // A leading "@" gets a quote, so a spreadsheet can't read it as a formula.
+    expect(writeText).toHaveBeenCalledWith(`Item\n${text.startsWith("@") ? "'" : ""}${text}`);
+  });
+
+  it.each([
+    ["a link without text", { type: "link", url: "https://example.com" }, "example"],
+    ["a user", { type: "user", user_id: "U0123456789" }, "Ada"],
+    ["a channel", { type: "channel", channel_id: "C0123456789" }, "gen"],
+    ["a private channel", { type: "channel", channel_id: "C0999999999" }, "Private"],
+    ["@here", { type: "broadcast", range: "here" }, "her"],
+    ["a date", { type: "date", timestamp: 1767261600, format: "{date_short}" }, "Jan 1"],
+    ["a private canvas", { type: "canvas", file_id: "F0123456789" }, "canvas"],
+  ] as [string, Json, string][])("highlights the term in %s", (_, element, term) => {
+    const container = someChannels(single({ type: "text", text: "none" }, element));
+    filterBy(term);
+    expect(bodyRowsText(container)).toHaveLength(1);
+    expect(container.querySelector(".sbk-data-table__match")?.textContent).toBe(term);
+  });
+
+  it("highlights an emoji found by its shortcode", () => {
+    const container = someChannels(single({ type: "emoji", name: "tada" }));
+    filterBy("tada");
+    const match = container.querySelector<HTMLElement>(".sbk-data-table__match");
+    expect(within(match!).getByRole("img", { name: "tada emoji" })).toBeTruthy();
+  });
+
   it("counts an emoji as one character and a section break as one in a column's weight", () => {
     // Slack's own columns are 22fr and 21fr wide here: "First line", a break and "Second line", and
     // "@here due Jan 1, 2026". A shortcode would make the first 26 (extra/fidelity/data-table/rich-cells).
