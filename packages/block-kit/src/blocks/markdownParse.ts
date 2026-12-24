@@ -1,4 +1,4 @@
-import type { Nodes, Root, Table } from "mdast";
+import type { Definition, Nodes, PhrasingContent, Root, Table } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -178,7 +178,51 @@ export function parseMarkdown(text: string, plain = false): Root {
   const tree = fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
   keepTableSources(tree, source, asWritten);
   if (pieces.length > 0) restore(tree, pieces);
+  linkImages(tree);
   return tree;
+}
+
+/**
+ * Turns images into links to them, as Slack does (extra/fidelity/markdown/images): with the image's
+ * description as text, or its address without one. In a link or a heading only that text is left.
+ * Links and images by reference get the address of their definition, the first one with their name.
+ */
+function linkImages(tree: Root): void {
+  const definitions = new Map<string, Definition>();
+  walk(tree, (node) => {
+    if (node.type === "definition" && !definitions.has(node.identifier))
+      definitions.set(node.identifier, node);
+  });
+  walk(tree, (node, inText) => {
+    if (!("children" in node)) return;
+    const children = node.children as Nodes[];
+    children.forEach((child, i) => {
+      const url =
+        child.type === "imageReference" || child.type === "linkReference"
+          ? definitions.get(child.identifier)?.url
+          : child.type === "image" && child.url;
+      if (typeof url !== "string") return;
+      if (child.type === "linkReference") {
+        children[i] = { type: "link", url, children: child.children };
+        return;
+      }
+      const text: PhrasingContent = { type: "text", value: (child as { alt?: string }).alt || url };
+      children[i] = inText ? text : { type: "link", url, children: [text] };
+    });
+  });
+}
+
+/** Calls `visit` for every node, a parent before its children; `inText` is in a link or heading. */
+function walk(tree: Root, visit: (node: Nodes, inText: boolean) => void): void {
+  const stack: [Nodes, boolean][] = [[tree, false]];
+  for (let next = stack.pop(); next; next = stack.pop()) {
+    const [node, within] = next;
+    const inText = within || node.type === "link" || node.type === "heading";
+    visit(node, inText);
+    if ("children" in node)
+      for (let i = node.children.length - 1; i >= 0; i--)
+        stack.push([node.children[i] as Nodes, inText]);
+  }
 }
 
 const tableSources = new WeakMap<Table, string[]>();

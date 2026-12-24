@@ -176,12 +176,6 @@ describe("<Markdown>", () => {
     ["words after a comment", "- a\n\n  <!-- c --> after comment", "a<br>after comment"],
     ["tags after a comment", "- <!-- c --><b>bold</b> tail", "&lt;b&gt;bold&lt;/b&gt; tail"],
     ["HTML tags", "- a <kbd>Ctrl</kbd>", "a &lt;kbd&gt;Ctrl&lt;/kbd&gt;"],
-    ["an image", "- ![Alt](https://example.com/a.png)", "Alt"],
-    [
-      "an image without a description",
-      "- ![](https://example.com/a.png)",
-      "https://example.com/a.png",
-    ],
     ["a footnote", "- a[^1]\n\n  [^1]: The note", "a[^1]<br>[^1]: The note"],
     [
       "a list in a footnote",
@@ -300,6 +294,51 @@ describe("<Markdown>", () => {
     );
     expect(container.querySelector("h1")?.textContent).toBe("See https://example.com/docs");
     expect(container.querySelector("h1 a")).toBeNull();
+  });
+
+  const links = (text: string) => {
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    return [...container.querySelectorAll("a")].map(
+      (link) => `${link.textContent} ${link.getAttribute("href")}`,
+    );
+  };
+
+  it("draws an image as a link with its description, and one without as a chip", () => {
+    const image = "https://example.com/a.png";
+    expect(links(`![Alt](${image} "Title")`)).toEqual([`Alt ${image}`]);
+    expect(
+      links(`- ![Alt](${image})\n\n> ![Alt](${image})\n\n| ![Alt](${image}) |\n| - |`),
+    ).toEqual([`Alt ${image}`, `Alt ${image}`, `Alt ${image}`]);
+    expect(chips(`![](${image})`)).toEqual([`example.com/a.png ${image}`]);
+  });
+
+  it("keeps the link around an image, and an image in a heading as text", () => {
+    expect(links("[![Badge](https://example.com/badge.png)](https://example.com/build)")).toEqual([
+      "Badge https://example.com/build",
+    ]);
+    const { container } = render(
+      <Markdown block={block("# ![Alt](https://example.com/a.png)")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("h1")?.innerHTML).toBe('<span dir="auto">Alt</span>');
+  });
+
+  it("finds the address of a link or image by reference, wherever it is defined", () => {
+    expect(
+      links(
+        "![Ref][img], [text][IMG], [img] and [none][missing]\n\n> [img]: https://example.com/a.png\n> [img]: https://example.com/second.png",
+      ),
+    ).toEqual([
+      "Ref https://example.com/a.png",
+      "text https://example.com/a.png",
+      "img https://example.com/a.png",
+    ]);
+  });
+
+  it("gives an image no unsafe address", () => {
+    const { container } = render(
+      <Markdown block={block("![Alt](javascript:alert(1))")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("a")?.hasAttribute("href")).toBe(false);
   });
 
   it("renders a GFM table with header and body rows", () => {

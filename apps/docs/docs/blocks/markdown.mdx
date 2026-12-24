@@ -55,8 +55,7 @@ plain GitHub-flavored markdown, parsed by Slack on render.
 :::
 
 Raw HTML is never rendered as HTML. Tags within a paragraph or a list item show as text, as they were
-typed; a block of HTML outside a list doesn't show. An image shows as its description, or as its
-address if it has none. Links keep only http, https, mailto, slack and
+typed; a block of HTML outside a list doesn't show. Links keep only http, https, mailto, slack and
 relative URLs and open in a new tab with `rel="noopener noreferrer"`; any other scheme loses its
 `href`. See [Untrusted input](/guides/untrusted-input).
 
@@ -149,6 +148,11 @@ as a chip with a link icon, as in Slack. The chip shortens the address: no `http
 last slash, and "…" for what follows a `#`, the middle of a path of five steps or more and the values
 of a query after the second. Pointing at it shows the whole address. A link
 with a text of its own and a mail address are plain links, and in a heading an address stays text.
+
+An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
+with its description as the text, or a chip if it has no description. The image's title is left out.
+An image inside a link shows its description and keeps that link's address, and one in a heading is
+plain text. To show the picture itself, use an [`image` block](/blocks/image).
 
 <Preview
   payload={{

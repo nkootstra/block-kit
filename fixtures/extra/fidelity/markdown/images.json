@@ -1,0 +1,20 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "| Link | Text |\n| - | - |\n| https://example.com/docs | ![Alt](https://example.com/a.png) |"
+    },
+    {
+      "type": "markdown",
+      "text": "Image without alt: ![](https://example.com/diagram.png) and with a title ![Alt text](https://example.com/diagram.png \"The title\") and linked [![Badge](https://example.com/badge.png)](https://example.com/build) and by reference ![Ref][img] and [link ref][img]\n\n[img]: https://example.com/ref.png"
+    },
+    {
+      "type": "markdown",
+      "text": "- ![Image in an item](https://example.com/diagram.png)\n\n# ![Image in a heading](https://example.com/diagram.png)"
+    },
+    {
+      "type": "markdown",
+      "text": "> ![Diagram in a quote](https://example.com/diagram.png)\n\nThe end"
+    }
+  ]
+}
