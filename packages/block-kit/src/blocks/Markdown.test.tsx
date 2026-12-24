@@ -9,6 +9,13 @@ function block(text: string) {
   return { type: "markdown", text } as never;
 }
 
+const listItems = (text: string) => {
+  const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+  return [...container.querySelectorAll("li")];
+};
+const boxes = (item: Element | undefined) =>
+  [...(item?.querySelectorAll(":scope > svg") ?? [])].map((box) => box.getAttribute("aria-label"));
+
 describe("<Markdown>", () => {
   it("renders headings using the shared header levels (h3+ share level 3)", () => {
     const { container } = render(
@@ -100,6 +107,64 @@ describe("<Markdown>", () => {
     // The indent picks the bullet (dot, then ring) in RichText.css.
     expect(outer?.getAttribute("data-indent")).toBe("0");
     expect(nested?.getAttribute("data-indent")).toBe("1");
+  });
+
+  it("draws a checkbox for every item of a list with a task, and strikes a done one through", () => {
+    const items = listItems("- [x] Run the tests\n- [ ] Write the notes\n- Plain");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Run the tests",
+      "Write the notes",
+      "Plain",
+    ]);
+    expect(items.map((item) => item.querySelector("s")?.textContent)).toEqual([
+      "Run the tests",
+      undefined,
+      undefined,
+    ]);
+    expect(items.map(boxes)).toEqual([["Done"], ["To do"], ["To do"]]);
+  });
+
+  it("draws checkboxes instead of the numbers of a numbered list with a task", () => {
+    const [item] = listItems("1. [x] Run the tests\n2. Tell the team");
+    expect(item?.parentElement?.tagName).toBe("UL");
+    expect(boxes(item)).toEqual(["Done"]);
+  });
+
+  it("leaves the bullets of a list without tasks inside one with them, and the other way round", () => {
+    const items = listItems("- [x] Task\n  - Bullet\n    - [ ] Inner task");
+    expect(items.map(boxes)).toEqual([["Done"], [], ["To do"]]);
+    // Only the task's own text is struck through.
+    expect(items[0]?.querySelectorAll("s")).toHaveLength(1);
+  });
+
+  it("strikes the bold text and the code of a done task through piece by piece", () => {
+    const [item] = listItems("- [x] With **bold** and `code`");
+    item?.querySelector("svg")?.remove();
+    expect(item?.innerHTML).toBe(
+      '<s>With </s><b><s>bold</s></b><s> and </s><code class="sbk-mrkdwn__code"><s>code</s></code>',
+    );
+  });
+
+  it("shows a code block in a list item as plain text, with its indent and blank line", () => {
+    const [publish, tell] = listItems(
+      "1. Publish it:\n\n   ```\n   npm test\n     --all\n\n   npm publish\n   ```\n\n   Then wait\n2. Tell the team",
+    );
+    expect(publish?.innerHTML).toBe(
+      'Publish it:<br>npm test<br>&nbsp;&nbsp;--all<span class="sbk-rich-text__br"></span>npm publish<br>Then wait',
+    );
+    expect(tell?.innerHTML).toBe("Tell the team");
+  });
+
+  it("shows only the text of a quote, heading, divider or table in a list item", () => {
+    const items = listItems(
+      "- Quote\n\n  > Quoted\n- ## Heading\n- Divider\n\n  ---\n- Table\n\n  | A | *B* |\n  | - | - |\n  | 1 | 2 |",
+    );
+    expect(items.map((item) => item.innerHTML)).toEqual([
+      "Quote<br>Quoted",
+      "Heading",
+      "Divider",
+      "Table<br>| A | *B* |<br>| - | - |<br>| 1 | 2 |",
+    ]);
   });
 
   it("renders a GFM table with header and body rows", () => {

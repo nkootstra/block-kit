@@ -19,6 +19,7 @@ import type {
 import { Fragment, type ReactNode, useContext, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
 import { NumberText } from "../data/NumberText";
+import { CheckboxIcon } from "../icons";
 import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
@@ -26,7 +27,7 @@ import type { BlockProps } from "../types";
 import { asString } from "../payloadValues";
 import { CodeBlock } from "./CodeBlock";
 import { MarkdownBudget } from "./markdownBudget";
-import { parseMarkdown } from "./markdownParse";
+import { parseMarkdown, tableSource } from "./markdownParse";
 
 /**
  * Renders the (Builder-only) `markdown` block: a GitHub-flavored-markdown string that the Builder
@@ -165,42 +166,84 @@ function plainText(node: Nodes): string {
   return text;
 }
 
-/** Bullets are our own drawings, picked in CSS from the list's `data-indent` (RichText.css). */
+/**
+ * Bullets are our own drawings, picked in CSS from the list's `data-indent` (RichText.css). One task
+ * (`- [x]`) makes a checkbox of every bullet or number of its list, but not of a list inside it
+ * (extra/fidelity/markdown/list-items).
+ */
 function renderList(list: List, key: number, depth: number): ReactNode {
   if (depth >= MAX_DEPTH) return <Fragment key={key}>{plainText(list)}</Fragment>;
-  const Tag = list.ordered ? "ol" : "ul";
-  const style = list.ordered ? "ordered" : "bullet";
-  const start = list.ordered ? (list.start ?? 1) : undefined;
+  const tasks = list.children.some((item) => typeof item.checked === "boolean");
+  const ordered = list.ordered && !tasks;
+  const Tag = ordered ? "ol" : "ul";
+  const style = tasks ? "check" : ordered ? "ordered" : "bullet";
 
   return (
     <Tag
       key={key}
       className={`sbk-rich-list sbk-rich-list--${style}`}
-      start={start}
-      data-indent={list.ordered ? undefined : depth}
-      style={list.ordered ? { listStyleType: "decimal" } : undefined}
+      start={ordered ? (list.start ?? 1) : undefined}
+      data-indent={ordered ? undefined : depth}
+      style={ordered ? { listStyleType: "decimal" } : undefined}
     >
-      {list.children.map((item, i) => renderListItem(item, i, depth))}
+      {list.children.map((item, i) => renderListItem(item, i, depth, tasks))}
     </Tag>
   );
 }
 
-function renderListItem(item: ListItem, key: number, depth: number): ReactNode {
-  const paragraphs = item.children.filter((c): c is Paragraph => c.type === "paragraph");
+function renderListItem(item: ListItem, key: number, depth: number, task: boolean): ReactNode {
   const nestedLists = item.children.filter((c): c is List => c.type === "list");
+  const look = { typed: true, struck: item.checked === true };
 
   return (
     <li key={key} className="sbk-rich-list__item">
-      {paragraphs.map((p, i) => (
+      {task && <CheckboxIcon checked={item.checked === true} />}
+      {itemLines(item.children, look).map((line, i) => (
         <Fragment key={i}>
           {i > 0 && <br />}
-          {renderInline(p.children)}
+          {line}
         </Fragment>
       ))}
       {nestedLists.map((nested, i) => renderList(nested, i, depth + 1))}
     </li>
   );
 }
+
+/**
+ * What a list item holds besides its nested lists, a line each. Only the text is left of a heading,
+ * quote, code block or table, and nothing of a divider (extra/fidelity/markdown/list-items).
+ */
+function itemLines(children: RootContent[], look: Look, depth = 0): ReactNode[] {
+  return children.flatMap((node): ReactNode[] => {
+    switch (node.type) {
+      case "paragraph":
+      case "heading":
+        return [renderInline(node.children, 0, look)];
+      case "code":
+        return [renderCodeText(node.value, look.struck)];
+      case "table":
+        return tableSource(node).map((row) => strike(row, look.struck));
+      case "blockquote":
+        return depth >= MAX_DEPTH
+          ? [strike(plainText(node), look.struck)]
+          : itemLines(node.children, look, depth + 1);
+      default:
+        return [];
+    }
+  });
+}
+
+/** Code as running text: its indent stays, and a blank line is a paragraph break. */
+function renderCodeText(value: string, struck: boolean): ReactNode {
+  return value.split(/(\n+)/).map((part, i) => {
+    if (part === "\n") return <br key={i} />;
+    if (part.startsWith("\n")) return <span key={i} className="sbk-rich-text__br" />;
+    const indented = part.replace(/^ +/, (spaces) => "\u00a0".repeat(spaces.length));
+    return <Fragment key={i}>{strike(indented, struck)}</Fragment>;
+  });
+}
+
+const strike = (text: ReactNode, struck: boolean): ReactNode => (struck ? <s>{text}</s> : text);
 
 function renderTable(table: Table, key: number): ReactNode {
   return <MarkdownTable key={key} table={table} />;
@@ -221,7 +264,7 @@ function MarkdownTable({ table }: { table: Table }) {
                 {headerRow.children.map((cell, i) => (
                   <th key={i} style={{ textAlign: align[i] ?? undefined }}>
                     <NumberText text={plainText(cell)}>
-                      {renderInline(cell.children, 0, false)}
+                      {renderInline(cell.children, 0, IN_TABLE)}
                     </NumberText>
                   </th>
                 ))}
@@ -234,7 +277,7 @@ function MarkdownTable({ table }: { table: Table }) {
                 {row.children.map((cell: TableCell, j) => (
                   <td key={j} style={{ textAlign: align[j] ?? undefined }}>
                     <NumberText text={plainText(cell)}>
-                      {renderInline(cell.children, 0, false)}
+                      {renderInline(cell.children, 0, IN_TABLE)}
                     </NumberText>
                   </td>
                 ))}
@@ -248,39 +291,52 @@ function MarkdownTable({ table }: { table: Table }) {
   );
 }
 
-/**
- * `typed` draws emoji typed as characters. Slack does in a heading, paragraph, list and quote, and
- * leaves them in a link's text and a table (extra/fidelity/markdown/typed-emoji).
- */
-function renderInline(nodes: PhrasingContent[], depth = 0, typed = true): ReactNode {
-  if (depth >= MAX_DEPTH) return nodes.map(plainText).join("");
-  return nodes.map((node, i) => (
-    <Fragment key={i}>{renderInlineNode(node, depth, typed)}</Fragment>
-  ));
+/** How inline text is drawn, besides its own markdown. */
+interface Look {
+  /**
+   * Draw emoji typed as characters. Slack does in a heading, paragraph, list and quote, and leaves
+   * them in a link's text and a table (extra/fidelity/markdown/typed-emoji).
+   */
+  typed: boolean;
+  /**
+   * Strike the text through, as a done task's is. Slack strikes each piece on its own, so the line
+   * through inline code has the code's color.
+   */
+  struck: boolean;
+}
+const PLAIN: Look = { typed: true, struck: false };
+const IN_TABLE: Look = { typed: false, struck: false };
+
+function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactNode {
+  if (depth >= MAX_DEPTH) return strike(nodes.map(plainText).join(""), look.struck);
+  return nodes.map((node, i) => <Fragment key={i}>{renderInlineNode(node, depth, look)}</Fragment>);
 }
 
-function renderInlineNode(node: PhrasingContent, depth: number, typed: boolean): ReactNode {
+function renderInlineNode(node: PhrasingContent, depth: number, look: Look): ReactNode {
   switch (node.type) {
     case "text":
-      return drawEmoji((node as Text).value, EMOJI_SIZE, (value) => renderSoftBreaks(value, typed));
+      return strike(
+        drawEmoji((node as Text).value, EMOJI_SIZE, (value) => renderSoftBreaks(value, look.typed)),
+        look.struck,
+      );
     case "strong":
-      return <b>{renderInline(node.children, depth + 1, typed)}</b>;
+      return <b>{renderInline(node.children, depth + 1, look)}</b>;
     case "emphasis":
-      return <i>{renderInline(node.children, depth + 1, typed)}</i>;
+      return <i>{renderInline(node.children, depth + 1, look)}</i>;
     case "delete":
-      return <s>{renderInline(node.children, depth + 1, typed)}</s>;
+      return <s>{renderInline(node.children, depth + 1, look)}</s>;
     case "inlineCode":
       // The code keeps every space, so a line break has to become one.
       return (
         <code className="sbk-mrkdwn__code">
-          {(node as InlineCode).value.replace(/\r?\n/g, " ")}
+          {strike((node as InlineCode).value.replace(/\r?\n/g, " "), look.struck)}
         </code>
       );
     case "link": {
       const link = node as Link;
       return (
         <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-          {renderInline(link.children, depth + 1, false)}
+          {renderInline(link.children, depth + 1, { ...look, typed: false })}
         </TextLink>
       );
     }

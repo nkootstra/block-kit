@@ -59,6 +59,14 @@ the package's now. A block that takes the total past it, and every `markdown` bl
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
 
+### Markdown task lists have checkboxes
+
+In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
+or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
+inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
+draws its own checkboxes in the text, you can stop doing so. The 4px gap between `markdown` blocks that
+follow each other is gone too.
+
 ### Keys in a multi-select's dialog
 
 In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
