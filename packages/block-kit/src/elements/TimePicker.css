@@ -99,7 +99,7 @@
 .sbk-timepicker__value,
 .sbk-timepicker__placeholder {
   flex: 1;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

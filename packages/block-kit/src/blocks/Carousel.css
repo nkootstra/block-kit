@@ -70,6 +70,16 @@
   );
 }
 
+/* On a right-to-left page the next card is at the left. */
+[dir="rtl"] .sbk-carousel__item {
+  transform: translateX(
+    calc(
+      var(--sbk-slide-offset, 0) * -1 * (100% + 16px) +
+        clamp(-17px, var(--sbk-slide-offset, 0) * -1 * 100px, 17px)
+    )
+  );
+}
+
 .sbk-carousel__item[inert] {
   visibility: hidden;
 }
@@ -88,4 +98,9 @@
 
 .sbk-carousel__item .sbk-card__box {
   height: 100%;
+}
+
+/* On a right-to-left page it points the other way. */
+[dir="rtl"] .sbk-carousel__arrow svg {
+  scale: -1 1;
 }

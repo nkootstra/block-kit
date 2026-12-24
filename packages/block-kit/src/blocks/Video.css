@@ -14,7 +14,8 @@
 .sbk-video__provider-icon {
   width: 16px;
   height: 16px;
-  margin: 0 8px 3px 0;
+  margin-block: 0 3px;
+  margin-inline: 0 8px;
   border-radius: 2px;
   vertical-align: middle;
 }
@@ -145,13 +146,18 @@
 
 .sbk-video__play {
   position: absolute;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 16px;
   left: 16px;
+  width: fit-content;
+  margin-inline-end: auto;
   bottom: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
   height: 30px;
-  padding: 4px 8px 4px 6px;
+  padding-block: 4px;
+  padding-inline: 6px 8px;
   font-weight: 700;
   color: #fff;
   background: rgba(29, 28, 29, 0.8);

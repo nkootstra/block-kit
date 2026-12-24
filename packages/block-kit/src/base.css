@@ -390,7 +390,8 @@ a.sbk-mention {
   color: var(--sbk-mention-private-text);
   background: var(--sbk-mention-private-bg);
   border-radius: 2px;
-  padding: 0 2px 1px 0;
+  padding-block: 0 1px;
+  padding-inline: 0 2px;
 }
 
 /* Slack butts the lock straight up against the channel name, dropped an eighth of an em. */

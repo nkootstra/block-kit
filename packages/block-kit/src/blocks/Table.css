@@ -32,10 +32,10 @@
   box-sizing: border-box;
   height: 28px;
   padding: 2px 12px 0;
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   white-space: nowrap;
-  border-right: 1px solid var(--sbk-table-border);
+  border-inline-end: 1px solid var(--sbk-table-border);
   border-bottom: 1px solid var(--sbk-table-border);
 }
 
@@ -44,7 +44,7 @@
 }
 
 .sbk-table__table tr > :first-child {
-  border-left: 1px solid var(--sbk-table-border);
+  border-inline-start: 1px solid var(--sbk-table-border);
 }
 
 .sbk-table__th {
@@ -65,4 +65,25 @@
 
 .sbk-table__tbody tr:last-child td:last-child {
   border-bottom-right-radius: 4px;
+}
+
+/* On a right-to-left page the first cell is at the right. */
+[dir="rtl"] .sbk-table__thead tr:first-child th:first-child:not(:only-child) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 4px;
+}
+
+[dir="rtl"] .sbk-table__thead tr:first-child th:last-child:not(:only-child) {
+  border-top-left-radius: 4px;
+  border-top-right-radius: 0;
+}
+
+[dir="rtl"] .sbk-table__tbody tr:last-child td:first-child:not(:only-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 4px;
+}
+
+[dir="rtl"] .sbk-table__tbody tr:last-child td:last-child:not(:only-child) {
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 0;
 }

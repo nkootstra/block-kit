@@ -246,7 +246,7 @@
 .sbk-plan__task-content {
   flex: 1 1 auto;
   min-width: 0;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 /* The first task starts 4px below the toggle (6px until December 2026; catalog/agents/plan@expanded). */
@@ -320,4 +320,9 @@ div.sbk-plan__task-header {
   .sbk-plan__task-source-link:hover {
     text-decoration: underline;
   }
+}
+
+/* On a right-to-left page it points the other way. */
+[dir="rtl"] :is(.sbk-plan__pill-chevron, .sbk-plan__task-caret) {
+  scale: -1 1;
 }

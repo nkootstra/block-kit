@@ -18,7 +18,11 @@
    recaptured December 2026), and across as it rounds text. */
 .sbk-datepicker__icon {
   position: absolute;
+  /* Pinned to the start of the line, left or right: the margin takes the rest. */
+  right: 8px;
   left: 8px;
+  width: fit-content;
+  margin-inline-end: auto;
   top: 7.5px;
   height: 13px;
   font: 13px / 1 "sbk-calendar";
@@ -63,6 +67,8 @@
   position: absolute;
   top: 0;
   right: 0;
+  left: 0;
+  margin-inline-start: auto;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -128,6 +134,7 @@
 }
 
 .sbk-datepicker--medium .sbk-datepicker__icon {
+  right: 12px;
   left: 12px;
   top: 10.5px;
   height: 15px;
@@ -136,7 +143,8 @@
 
 .sbk-datepicker--medium .sbk-datepicker__input {
   height: 36px;
-  padding: 4px 36px 4px 32px;
+  padding-block: 4px;
+  padding-inline: 32px 36px;
   font: 15px / normal var(--sbk-font);
 }
 

@@ -18,7 +18,7 @@
 }
 
 .sbk-section__field:nth-child(even) {
-  margin-left: 16px;
+  margin-inline-start: 16px;
 }
 
 .sbk-section__text + .sbk-section__fields {
@@ -28,7 +28,8 @@
 .sbk-section__accessory {
   display: flex;
   position: relative;
-  margin: 0 0 4px 8px;
+  margin-block: 0 4px;
+  margin-inline: 8px 0;
 }
 
 .sbk-section--stacked {
@@ -46,4 +47,6 @@
   position: absolute;
   top: 2px;
   right: -30px;
+  left: -30px;
+  margin-inline-start: auto;
 }
