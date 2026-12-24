@@ -25,6 +25,7 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
+import { useButtonSelectKeys } from "./useButtonSelectKeys";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -462,6 +463,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   /** Whether the focus a multi-select's field is about to get comes from a press on it. */
   const pressed = useRef(false);
+  /** The row a letter opens the list of a select without search on. */
+  const openedAt = useRef<number>(undefined);
   const combo = useCombobox({
     open,
     onOpenChange: setOpen,
@@ -470,7 +473,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     count: flatOptions.length,
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
     // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
-    initialIndex: typeable ? 0 : Math.max(0, flatOptions.findIndex(isSelected)),
+    initialIndex: typeable
+      ? 0
+      : (openedAt.current ?? Math.max(0, flatOptions.findIndex(isSelected))),
     // Opened with a click, Slack's multi-select grays a row and shows its Enter key, as when the
     // keyboard opens it (`catalog/input/multi-static-select@open`).
     clickedTyped: multi,
@@ -508,6 +513,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // The button's list opens on the blue highlight, however it's opened.
     typedHighlight: !buttonSelect,
     chosenAsPlaceholder: !typeable,
+  });
+  const buttonKeys = useButtonSelectKeys({
+    open,
+    labels: flatOptions.map((option) => option.text.text),
+    combo,
+    openAt: (index) => {
+      openedAt.current = index;
+      setOpen(true);
+    },
+    onPick: (index) => {
+      const option = flatOptions[index];
+      if (option) selectItem(optionToItem(option));
+    },
   });
   useFocusOnLoad<HTMLElement>(
     element as { focus_on_load?: boolean },
@@ -895,11 +913,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   if (buttonSelect) {
     const chosen = items[0]?.option;
     return (
-      <div
-        className={`sbk-select sbk-select--button${sizeClass}`}
-        ref={rootRef}
-        onKeyDown={combo.onKeyDown}
-      >
+      <div className={`sbk-select sbk-select--button${sizeClass}`} ref={rootRef}>
         <button
           ref={triggerRef}
           id={fieldId}
@@ -908,8 +922,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           onClick={(e) => {
             // Safari doesn't focus a clicked button, and the arrow keys go to what has the focus.
             e.currentTarget.focus();
+            openedAt.current = undefined;
             combo.toggleFromTrigger(e);
           }}
+          {...buttonKeys}
           role="combobox"
           aria-haspopup="listbox"
           aria-expanded={open}

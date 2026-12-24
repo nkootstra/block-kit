@@ -317,6 +317,8 @@ export function useCombobox({
     listProps,
     optionProps,
     active: nav.active,
+    /** Highlights the row at an index. */
+    highlight: nav.setActive,
     /** Leaves no row highlighted, as Slack's selection dialog does after a click picks one. */
     clearHighlight: () => nav.setActive(-1),
     /** Whether the highlighted row is the typed highlight (with `typedHighlight`). */

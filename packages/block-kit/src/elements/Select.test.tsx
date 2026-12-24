@@ -1800,6 +1800,74 @@ describe("<Select> static_select with show_search_input: false", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  describe("with the keyboard", () => {
+    const stages = [opt("p", "Planning"), opt("i", "In review"), opt("r", "Released")];
+    /** The highlighted option's text, by what the field names as active, or undefined. */
+    const active = () => {
+      const id = screen.getByRole("combobox").getAttribute("aria-activedescendant");
+      return id ? document.getElementById(id)?.textContent : undefined;
+    };
+    const press = (key: string) => keyDownAsync(screen.getByRole("combobox"), key);
+
+    // no-search@ends
+    it("stops at the first and the last option", async () => {
+      renderSelect({ options: stages });
+      await press("ArrowDown");
+      expect(active()).toBe("Planning");
+      await press("ArrowUp");
+      expect(active()).toBe("Planning");
+      await press("End");
+      await press("ArrowDown");
+      expect(active()).toBe("Released");
+      await press("Escape");
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    // no-search@arrows-enter, @keys-open, @arrows-tab
+    it.each(["Enter", " ", "Tab"])("picks the highlighted option with %j", async (key) => {
+      const onAction = renderSelect({ options: stages });
+      await press(" ");
+      expect(active()).toBe("Planning");
+      await press("ArrowDown");
+      await press(key);
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("combobox").textContent).toBe("In review");
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    // no-search@closed-letter, @letter
+    it("goes to the option that starts with a letter, opening the list if it's closed", async () => {
+      renderSelect({ options: stages });
+      await press("r");
+      expect(active()).toBe("Released");
+      await press("Escape");
+      await press("ArrowDown");
+      expect(active()).toBe("Planning");
+    });
+
+    // no-search@letters
+    it("looks letters typed right after each other up together", async () => {
+      renderSelect({ options: [...stages, opt("v", "Reverted")] });
+      await press("ArrowDown");
+      await press("i");
+      expect(active()).toBe("In review");
+      await press("r");
+      expect(active()).toBe("Planning");
+      await press("Escape");
+      await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+      for (const letter of "rev") await press(letter);
+      expect(active()).toBe("Reverted");
+    });
+
+    it("leaves a letter pressed with Ctrl or Cmd to the browser", () => {
+      renderSelect({ options: stages });
+      const field = screen.getByRole("combobox");
+      expect(fireEvent.keyDown(field, { key: "r", metaKey: true })).toBe(true);
+      expect(fireEvent.keyDown(field, { key: "r", ctrlKey: true })).toBe(true);
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+  });
+
   it("sends the same action as the field that searches", async () => {
     const onAction = renderSelect();
     await clickAsync(screen.getByRole("combobox"));

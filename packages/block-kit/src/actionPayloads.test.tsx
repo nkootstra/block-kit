@@ -470,7 +470,10 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
       else if ("key" in step) await pressKey(at(), step.key);
       else if ("type" in step) {
         const field = at() as HTMLInputElement;
-        fireEvent.change(field, { target: { value: `${field.value ?? ""}${step.type}` } });
+        // A select without search is a button: its letters are keys, not text.
+        if (field.tagName === "BUTTON")
+          for (const letter of step.type) await keyDownAsync(field, letter);
+        else fireEvent.change(field, { target: { value: `${field.value ?? ""}${step.type}` } });
       } else
         await act(async () => {
           await new Promise((resolve) => setTimeout(resolve, step.wait));
