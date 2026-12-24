@@ -773,4 +773,67 @@ inEachEngine((engine, harness) => {
       });
     }
   });
+
+  // Slack's texts sit in `dir="auto"` spans (packages/block-kit/src/textDirection.test.tsx holds
+  // ours to its list). What that draws is the browser's; no reference has right-to-left text in one.
+  describe("right-to-left text on a left-to-right page", () => {
+    const HEBREW = "שלום Ada, מה שלומך?";
+    /** Where one character of the text in `selector` is drawn, and the box it is in. */
+    const drawn = (page: Page, selector: string, character: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el, character) => {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode()!;
+          while (!node.textContent!.includes(character)) node = walker.nextNode()!;
+          const range = document.createRange();
+          const at = node.textContent!.indexOf(character);
+          range.setStart(node, at);
+          range.setEnd(node, at + 1);
+          return { x: range.getBoundingClientRect().x, box: el.getBoundingClientRect().x };
+        }, character);
+
+    for (const type of ["plain_text", "mrkdwn"]) {
+      it(`ends a ${type} sentence at the left, where the text still starts`, async () => {
+        const page = await harness.open({
+          blocks: [{ type: "section", text: { type, text: HEBREW } }],
+        });
+        const [end, name, start] = await Promise.all(
+          ["?", "A", "ש"].map((c) => drawn(page, ".sbk-section__text", c)),
+        );
+        // The line stays at the left edge, its last character first, and its parts run leftwards.
+        expect(end!.x - end!.box).toBeLessThan(3);
+        expect(name!.x).toBeGreaterThan(end!.x);
+        expect(start!.x).toBeGreaterThan(name!.x);
+      });
+    }
+
+    it("keeps an English sentence next to a Hebrew one as it is", async () => {
+      const page = await harness.open({
+        blocks: [{ type: "context", elements: [plain(HEBREW), plain("Hi Ada!")] }],
+      });
+      const second = ".sbk-context > :nth-child(2)";
+      const [first, last] = [await drawn(page, second, "H"), await drawn(page, second, "!")];
+      expect(last.x).toBeGreaterThan(first.x);
+    });
+
+    it("copies the text without marks, and names a button by it alone", async () => {
+      const page = await harness.open({
+        blocks: [
+          { type: "section", text: plain(HEBREW) },
+          {
+            type: "actions",
+            elements: [{ type: "button", action_id: "a", text: plain(HEBREW) }],
+          },
+        ],
+      });
+      const copied = await page.locator(".sbk-section__text").evaluate((el) => {
+        getSelection()!.selectAllChildren(el);
+        return String(getSelection()).trim();
+      });
+      expect(copied).toBe(HEBREW);
+      expect(await page.getByRole("button", { name: HEBREW, exact: true }).count()).toBe(1);
+    });
+  });
 });
