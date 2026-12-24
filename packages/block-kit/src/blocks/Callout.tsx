@@ -15,7 +15,7 @@ export function Callout({ block }: BlockProps) {
 
   return (
     <div className="sbk-callout" style={{ backgroundColor: background }}>
-      <NestedContext.Provider value={true}>
+      <NestedContext.Provider value="callout">
         {children.map((child, i) => (
           <Block key={asString(child.block_id) ?? i} block={child} index={i} />
         ))}

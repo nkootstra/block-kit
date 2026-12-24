@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { settle, tabTo } from "./harness";
+import { type Mount, settle, tabTo } from "./harness";
 import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
@@ -864,6 +864,68 @@ inEachEngine((engine, harness) => {
       });
       expect(copied).toBe(HEBREW);
       expect(await page.getByRole("button", { name: HEBREW, exact: true }).count()).toBe(1);
+    });
+  });
+
+  // extra/fidelity/auth-provider/long-content
+  describe("an auth provider's cut-off texts", () => {
+    const tooltip = (page: Page) => page.getByRole("tooltip");
+
+    it("show whole in a tooltip, and only when they are cut off", async () => {
+      const view = (await fixture("extra/fidelity/auth-provider/long-content")) as Mount["view"];
+      const [long] = view!.blocks as Record<string, unknown>[];
+      const short = {
+        ...long,
+        value: "short",
+        name: plain("Tracker"),
+        description: plain("Tickets."),
+      };
+      const page = await harness.open({ view: { type: "home", blocks: [long, short] } });
+
+      await page.locator(".sbk-auth-provider__name").first().hover();
+      await tooltip(page).waitFor();
+      expect(await tooltip(page).textContent()).toBe(
+        "Example Tracker for the whole engineering organization and its partners",
+      );
+      await page.locator(".sbk-auth-provider__description").first().hover();
+      await page.waitForFunction(() =>
+        document.querySelector('[role="tooltip"]')?.textContent?.startsWith("See the tickets"),
+      );
+
+      await page.locator(".sbk-auth-provider__name").last().hover();
+      await page.waitForTimeout(600);
+      expect(await tooltip(page).count()).toBe(0);
+    });
+
+    it("follow the size and the text of a name while the pointer is on it", async () => {
+      const show = (name: string) => ({
+        view: { type: "home", blocks: [{ type: "auth_provider", value: "a", name: plain(name) }] },
+      });
+      const long = "Example Tracker for the whole company";
+      const page = await harness.open(show(long), { viewport: { width: 400, height: 700 } });
+      const name = page.locator(".sbk-auth-provider__name");
+      await name.hover();
+      await tooltip(page).waitFor();
+
+      // It fits, and is cut off again after the pointer left.
+      await page.setViewportSize({ width: 800, height: 700 });
+      await tooltip(page).waitFor({ state: "detached" });
+      await page.mouse.move(5, 600);
+      await page.setViewportSize({ width: 400, height: 700 });
+      await page.waitForTimeout(600);
+      expect(await tooltip(page).count()).toBe(0);
+
+      // A longer name in the open tooltip leaves the name itself in sight.
+      await name.hover();
+      await tooltip(page).waitFor();
+      await page.evaluate((mount) => window.mountBlockKit(mount), show(`${long}, `.repeat(6)));
+      await page.waitForFunction(
+        () => (document.querySelector('[role="tooltip"]')?.textContent?.length ?? 0) > 200,
+      );
+      await settle(page);
+      const tip = (await tooltip(page).boundingBox())!;
+      const box = (await name.boundingBox())!;
+      expect(tip.y + tip.height <= box.y || tip.y >= box.y + box.height).toBe(true);
     });
   });
 });
