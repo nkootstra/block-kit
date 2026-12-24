@@ -63,6 +63,12 @@ describe("emojiFace", () => {
   it("scales the emoji to one font size wide, by the font's own numbers", () => {
     expect(emojiFace({ width: 125, size: 100 })).toContain("size-adjust: 80%;");
   });
+
+  it("gives the emoji's line Apple's height at that size", () => {
+    const face = emojiFace({ width: 125, size: 100 });
+    // 1em above the baseline and 0.3125em below it, each times 1.25 to undo the 80%.
+    expect(face).toContain("ascent-override: 125%; descent-override: 39.0625%;");
+  });
 });
 
 describe("emojiWidth", () => {

@@ -1,5 +1,5 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
-// The system emoji's width on Linux, in a page and in the whole of compare.ts. A Mac has another
+// The system emoji's width and height on Linux, in a page and in the whole of compare.ts. A Mac has another
 // emoji font and gets no rule, so these run on Linux only, in the Playwright image.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -9,7 +9,9 @@ import { type Browser, chromium } from "playwright";
 import type { Result } from "./baseline";
 import { emojiWidth } from "./emojiWidth";
 import { launchOptions } from "./launch";
-import { writeReference } from "./referenceFile";
+import { loadReference } from "./loadReference";
+import { FIXTURES, ROOT } from "./paths";
+import { readReference, writeReference } from "./referenceFile";
 
 setDefaultTimeout(60_000);
 
@@ -57,10 +59,40 @@ onLinux("emojiWidth", () => {
     const { without, adjusted } = await widths(["Healthy 100%", "⚠️", "⚠", "❤", "©", "1️⃣", "→"]);
     expect(adjusted).toEqual(without);
   });
+
+  // The only references with a system emoji in a line of normal height. When a later macOS has
+  // another emoji font, a new capture of them fails here: update APPLE in emojiWidth.ts.
+  it.each(["", "@dark", "@mobile", "@mobile+dark"])(
+    "makes a line with an emoji as high as Slack's reference records it: emoji-false%s",
+    async (variant) => {
+      const page = await browser.newPage();
+      await page.route(/^https?:/, (route) => route.abort());
+      await loadReference(
+        page,
+        await readReference(FIXTURES, `extra/fidelity/text-object/emoji-false${variant}`),
+      );
+      const lato = await Bun.file(
+        join(ROOT, "packages/block-kit/fonts/block-kit-text-latin-bold.woff2"),
+      ).arrayBuffer();
+      await page.addStyleTag({
+        content: `@font-face { font-family: Slack-Lato; font-weight: 700; src: url(data:font/woff2;base64,${Buffer.from(lato).toString("base64")}); }${await emojiWidth("linux")}`,
+      });
+      await page.evaluate(() => document.fonts.ready.then(() => {}));
+      const label = await page.locator("button .p-plain_text_element").evaluate((el) => {
+        const recorded = el.getBoundingClientRect().height;
+        const lineHeight = getComputedStyle(el).lineHeight;
+        (el as HTMLElement).style.height = "auto";
+        return { recorded, lineHeight, drawn: el.getBoundingClientRect().height };
+      });
+      await page.close();
+      expect(label.lineHeight).toBe("normal");
+      expect(label.drawn).toBe(label.recorded);
+    },
+  );
 });
 
 /** Each fixture's HTML, the emoji's size and place written out. */
-type Draw = (emoji: string, change?: { size?: number; left?: number }) => string;
+type Draw = (emoji: string, change?: { size?: number; left?: number; top?: number }) => string;
 const box = (content: string) =>
   `<div style="width: 200px; height: 40px; font: 15px/22px appleLogo, sans-serif">${content}</div>`;
 const PLACES: Record<string, { slack: string; ours: Draw }> = {
@@ -69,25 +101,26 @@ const PLACES: Record<string, { slack: string; ours: Draw }> = {
     slack: box(
       `<span style="display: inline-block; width: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">✅🚀</span>`,
     ),
-    ours: (emoji, { size = 15, left = 0 } = {}) =>
+    ours: (emoji, { size = 15, left = 0, top = 0 } = {}) =>
       box(
-        `<span style="display: inline-block; white-space: nowrap; font-size: ${size}px; margin-left: ${left}px">${emoji}</span>`,
+        `<span style="display: inline-block; white-space: nowrap; font-size: ${size}px; margin-left: ${left}px; position: relative; top: ${top}px">${emoji}</span>`,
       ),
   },
   section: {
     slack: box(`<span style="display: inline-block; width: 30px">✅🚀</span><span>up</span>`),
-    ours: (emoji, { size = 15, left = 0 } = {}) =>
+    ours: (emoji, { size = 15, left = 0, top = 0 } = {}) =>
       box(
-        `<span style="font-size: ${size}px; margin-left: ${left}px">${emoji}</span><span style="margin-left: ${-left}px">up</span>`,
+        `<span style="font-size: ${size}px; margin-left: ${left}px; position: relative; top: ${top}px">${emoji}</span><span style="margin-left: ${-left}px">up</span>`,
       ),
   },
+  // A label in a line of normal height, 15px above its baseline and 5px below it.
   button: {
     slack: box(
-      `<span style="display: inline-block; box-sizing: border-box; width: 48px; padding: 0 8px; border: 1px solid #888; text-align: center">✅🚀</span>`,
+      `<span style="display: flex; align-items: center; box-sizing: border-box; width: 48px; height: 32px; padding: 0 8px; border: 1px solid #888; line-height: normal"><span style="height: 20px">✅🚀</span></span>`,
     ),
-    ours: (emoji, { size = 15, left = 0 } = {}) =>
+    ours: (emoji, { size = 15, left = 0, top = 0 } = {}) =>
       box(
-        `<span style="display: inline-block; padding: 0 8px; border: 1px solid #888"><span style="font-size: ${size}px; position: relative; left: ${left}px">${emoji}</span></span>`,
+        `<span style="display: inline-flex; align-items: center; box-sizing: border-box; height: 32px; padding: 0 8px; border: 1px solid #888; line-height: normal"><span style="font-size: ${size}px; position: relative; left: ${left}px; top: ${top}px">${emoji}</span></span>`,
       ),
   },
 };
@@ -98,6 +131,7 @@ const ERRORS: Record<string, (draw: Draw) => string> = {
   "extra-character": (draw) => draw("✅🚀🚀"),
   "font-size": (draw) => draw("✅🚀", { size: 16 }),
   place: (draw) => draw("✅🚀", { left: 1 }),
+  "half-a-pixel-low": (draw) => draw("✅🚀", { top: 0.5 }),
 };
 
 onLinux("compare.ts and a system emoji", () => {
@@ -157,6 +191,8 @@ onLinux("compare.ts and a system emoji", () => {
       ["extra-character", ["missing|✅🚀|0", "extra|✅🚀🚀|0"]],
       ["font-size", ["width|✅🚀|0", "font-size|✅🚀|0"]],
       ["place", ["x|✅🚀|0"]],
+      // Within the half pixel the text check allows, so only the pixels tell.
+      ["half-a-pixel-low", []],
     ])(`reports a planted error in a ${place}: %s`, (error, findings) => {
       const { mismatch, text } = results.get(`${place}/${error}`)!;
       expect(mismatch).toBeGreaterThan(0);
