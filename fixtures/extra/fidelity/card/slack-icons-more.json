@@ -1,0 +1,279 @@
+{
+  "blocks": [
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "bookmark"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "bookmark"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "call"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "call"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "caret-left"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "caret-left"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "caret-right"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "caret-right"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "comment"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "comment"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "compass"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "compass"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "copy"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "copy"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "cube"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "cube"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "download"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "download"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "edit"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "edit"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "eye-closed"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "eye-closed"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "eye-open"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "eye-open"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "help"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "help"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "image"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "image"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "map"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "map"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "mobile"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "mobile"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "new-window"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "new-window"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "refine"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "refine"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "save"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "save"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "screen"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "screen"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "share"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "share"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "thumbs-down"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "thumbs-down"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "thumbs-up"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "thumbs-up"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "upload"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "upload"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "user"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "user"
+      }
+    }
+  ]
+}

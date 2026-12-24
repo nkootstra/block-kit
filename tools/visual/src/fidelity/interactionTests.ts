@@ -176,6 +176,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
   "video icon drawings": [{ components: ["video"], states: ["default"], facts: ["styles"] }],
   "calendar arrow drawings": [{ components: ["datepicker"], states: ["open"], facts: ["styles"] }],
+  "images in a view": [
+    { components: ["image", "context"], states: ["default"], facts: ["styles"] },
+  ],
   "image outline": [
     { components: ["image"], states: ["default"], facts: ["styles"], themes: BOTH },
   ],
@@ -281,6 +284,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "salesforce cloud drawing": [
     { components: ["rich_text.salesforce_data_field"], states: ["default"], facts: ["styles"] },
   ],
+  "a layout's rows": [{ components: ["layout"], states: ["mixed"], facts: ["styles"] }],
   "context rows": [{ components: ["context"], states: ["long-content"], facts: ["styles"] }],
   "card subtitle": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
   "overflow menu": [{ components: ["overflow"], states: ["open"], facts: ["styles", "behaviour"] }],

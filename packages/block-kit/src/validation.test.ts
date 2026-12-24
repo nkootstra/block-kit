@@ -44,6 +44,51 @@ describe("validateView", () => {
     );
   });
 
+  it("checks inputs in a layout, numbered across its rows", () => {
+    const input = (action_id: string) => ({
+      type: "input",
+      label: { type: "plain_text", text: "Name" },
+      element: { type: "plain_text_input", action_id },
+    });
+    const layout = {
+      type: "layout",
+      block_id: "grid",
+      label: "Names",
+      rows: [{ items: [{ block: input("first") }] }, { items: [{ block: input("last") }] }],
+    };
+    expect(
+      validateView([layout], { "grid-0": { first: { type: "plain_text_input", value: "Ada" } } }),
+    ).toEqual({
+      "grid-1": "Please complete this required field.",
+    });
+  });
+
+  it.each(["container", "callout"])("checks inputs in a %s, also inside a layout", (type) => {
+    const name = {
+      type: "input",
+      label: { type: "plain_text", text: "Name" },
+      element: { type: "plain_text_input", action_id: "name" },
+    };
+    const box = { type, block_id: "box", child_blocks: [name, { ...name, block_id: "last" }] };
+    const layout = { type: "layout", label: "Names", rows: [{ items: [{ block: box }] }] };
+    const expected = {
+      "box-0": "Please complete this required field.",
+      last: "Please complete this required field.",
+    };
+    expect(validateView([box], {})).toEqual(expected);
+    expect(validateView([layout], {})).toEqual(expected);
+  });
+
+  it("leaves out inputs nested too deep to be drawn", () => {
+    let deep: unknown = {
+      type: "input",
+      block_id: "deep",
+      element: { type: "plain_text_input", action_id: "name" },
+    };
+    for (let i = 0; i < 20_000; i++) deep = { type: "container", child_blocks: [deep] };
+    expect(validateView([deep], {})).toEqual({});
+  });
+
   it("treats a rich text value with only whitespace as empty", () => {
     const blocks = [input("body", { type: "rich_text_input", action_id: "a" })];
     const richText = (t: string) => ({
