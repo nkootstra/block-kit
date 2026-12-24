@@ -1319,6 +1319,8 @@ inEachEngine((_engine, harness) => {
       await page.mouse.down();
       await page.mouse.move(box.x + 5, box.y + 300);
       await page.mouse.up();
+      // Firefox sends the field a click all the same, which opens its list.
+      if (await page.locator(".sbk-select__menu").count()) await page.keyboard.press("Escape");
       await page.keyboard.press("Tab");
       await page.keyboard.press("Shift+Tab");
       await page.locator(".sbk-select__menu").waitFor();
