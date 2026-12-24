@@ -62,18 +62,19 @@ image's alt text.
   }}
 />
 
-This covers mrkdwn, plain text, rich text and `markdown` blocks, table cells, plan and task titles, and
-button labels. A character stays a character:
+This covers every `mrkdwn` and `plain_text` object that draws shortcodes (headers, sections, options,
+labels, hints), rich text and `markdown` blocks, table cells, plan and task titles, and button labels. A character stays a character:
 
 - in inline code and code blocks, and in plain text with `emoji: false`;
 - when it is text unless told otherwise, such as ©, ™, ❤ or a digit, and U+FE0F doesn't follow it; or
   when U+FE0E, which asks for the text form, does;
 - when the emoji set has no image under one shortcode for it, such as a couple in two skin tones;
-- in overflow menus, confirm dialogs, a modal's title and buttons, option group labels, a select's
+- in overflow menus, a confirm dialog's title and buttons, a modal's title and buttons, option group labels, a select's
   chosen value, form fields, charts and the title, author and footer of an attachment.
 
 Only the drawing changes. Actions, `state.values`, a table's copy and download, and searches in selects
-and tables keep the character as it was typed.
+and tables keep the character as it was typed. Selecting an emoji in the page and copying it gives its
+alt text, the shortcode.
 
 ## Custom emoji
 
@@ -136,9 +137,8 @@ shortcode. Escape hides it.
 
 ## Sizing
 
-An emoji renders at Slack's inline size: 22px in 15px body text, and 16px in the 13px text of a context
-block, a button or a task. Components that
-take an `emojiSize` prop, such as `<Mrkdwn>` and `<Text>`, pass it straight through, useful for a larger emoji in
+An emoji renders at Slack's inline size: 22px in most text, and 16px in a context block, on a button,
+in a plan's or task's own text and in a data table's header. Components that take an `emojiSize` prop, such as `<Mrkdwn>` and `<Text>`, pass it straight through, useful for a larger emoji in
 a header or a smaller one in dense UI:
 
 ```tsx
