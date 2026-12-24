@@ -296,7 +296,9 @@ async (win = window, options = {}) => {
   // marker. A value equal to both the probe's default and the parent's was left out, and the replay
   // drew the browser's instead. So the finished copy is built once more in the iframe, as it will
   // replay (REPLAY_RULES), and each value that comes out different is written down. They aren't
-  // displayed and have no sources, so nothing loads.
+  // displayed and have no sources, so nothing loads. Beside what an element inherits, that is its
+  // margins, and where a cell sits in its row, which it takes from the table's body.
+  const CHECKED = new RegExp(`${INHERITED.source}|^(margin-|vertical-align)`);
   const keepLostValues = (roots) => {
     const holder = fdoc.createElement("div");
     holder.style.display = "none";
@@ -308,15 +310,17 @@ async (win = window, options = {}) => {
           copy.setAttribute(name, value);
       if (el.localName === "a") copy.setAttribute("href", "#");
       into.appendChild(copy);
-      const live = win.getComputedStyle(sourceOf.get(el));
+      const source = sourceOf.get(el);
+      const live = win.getComputedStyle(source);
       const replayed = frame.contentWindow.getComputedStyle(copy);
       for (let i = 0; copy.style && i < live.length; i++) {
         const prop = live[i];
-        if (SKIP.test(prop) || !(INHERITED.test(prop) || prop.startsWith("margin-"))) continue;
+        if (SKIP.test(prop) || !CHECKED.test(prop)) continue;
         const value = live.getPropertyValue(prop);
         const other = replayed.getPropertyValue(prop);
-        // An automatic margin has no length until it is laid out.
-        if (value === other || other === "auto" || copy.style.getPropertyValue(prop)) continue;
+        if (value === other || copy.style.getPropertyValue(prop)) continue;
+        // An automatic margin has no length until it is laid out: only one the page set is lost.
+        if (other === "auto" && String(source.computedStyleMap().get(prop)) === "auto") continue;
         const style = `${copy.getAttribute("style")};${prop}:${value}`;
         copy.setAttribute("style", style);
         el.setAttribute("style", style);
