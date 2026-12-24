@@ -206,19 +206,21 @@ inEachEngine((engine, harness) => {
       };
       const page = await harness.open(
         {
-          type: "modal",
-          title: { type: "plain_text", text: "Notes" },
-          blocks: [
-            {
-              type: "input",
-              label: { type: "plain_text", text: "Note" },
-              element: {
-                type: "rich_text_input",
-                action_id: "note",
-                initial_value: { type: "rich_text", elements: [list] },
+          view: {
+            type: "modal",
+            title: { type: "plain_text", text: "Notes" },
+            blocks: [
+              {
+                type: "input",
+                label: { type: "plain_text", text: "Note" },
+                element: {
+                  type: "rich_text_input",
+                  action_id: "note",
+                  initial_value: { type: "rich_text", elements: [list] },
+                },
               },
-            },
-          ],
+            ],
+          },
         },
         { scale: 8 },
       );
