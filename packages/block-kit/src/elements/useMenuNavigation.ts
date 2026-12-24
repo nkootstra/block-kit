@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type RefObject, useEffect, useState } from "react";
+import { isShortcut } from "./isShortcut";
 
 /**
  * Slack's menus and option lists keep one "active" row that follows both the pointer and the
@@ -52,6 +53,7 @@ export function useMenuNavigation({
     // are the dialog's own.
     const target = e.target as Node;
     if (!e.currentTarget.contains(target) && !listRef?.current?.contains(target)) return;
+    if (isShortcut(e, { opens: !open })) return;
     if (!open) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
