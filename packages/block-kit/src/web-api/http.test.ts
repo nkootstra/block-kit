@@ -77,7 +77,7 @@ describe("httpResolverClient", () => {
     expect(headers.get("x-session")).toBe("placeholder-session");
   });
 
-  it("rejects when the relay refuses, which the resolvers treat as unknown", async () => {
+  it("rejects when the relay refuses", async () => {
     const relay = createResolverRelay({ client: setup().client, token: "placeholder-relay-token" });
     const client = httpResolverClient({
       url: "https://app.example.com/api/slack/resolve",

@@ -309,6 +309,10 @@ unresolved shows its name once it arrives. `createWebApiResolvers` is the same w
 lookup that hasn't finished returns `undefined` and schedules a background fetch; lookups made within
 `batchWindowMs` (default 20ms) are sent together.
 
+An id Slack doesn't know stays unresolved. A lookup that fails for another reason, such as a rate
+limit or a lost connection, is made again by the first render that needs the name at least 30 seconds
+later.
+
 They implement `user`, `channel`, `usergroup` and `userProfile`: the profile card's name, title,
 pronouns, avatar, status and local time come from the same `users.info` call as the name.
 
