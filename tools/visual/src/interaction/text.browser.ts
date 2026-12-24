@@ -542,6 +542,41 @@ inEachEngine((_engine, harness) => {
   // Slack's c-missing_text--non-existent, as extra/fidelity/rich-text-rich-text-list/many-items
   // (and its @dark) computes it once the Builder's lookup settles: an empty 120 x 8 outline sitting
   // on the baseline, in the quote bar's grey (#ddd, #35373b in dark).
+  // extra/fidelity/rich-text-rich-text-list/many-items and its @dark reference.
+  describe("color swatches", () => {
+    for (const [theme, border] of [
+      ["light", "rgb(97, 96, 97)"],
+      ["dark", "rgb(171, 171, 173)"],
+    ] as const) {
+      it(`stands on the text's baseline in Slack's gray border (${theme})`, async () => {
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                { type: "rich_text_section", elements: [{ type: "color", value: "#1264a3" }] },
+              ],
+            },
+          ],
+          theme,
+        });
+        const swatch = await page.locator(".sbk-rich-text__color-swatch").evaluate((el) => {
+          // An empty inline block stands with its bottom edge on the baseline.
+          const mark = document.createElement("span");
+          mark.style.display = "inline-block";
+          el.after(mark);
+          const below = el.getBoundingClientRect().bottom - mark.getBoundingClientRect().bottom;
+          mark.remove();
+          return {
+            below: Math.round(below * 100) / 100,
+            border: getComputedStyle(el).borderTopColor,
+          };
+        });
+        expect(swatch).toEqual({ below: 1, border });
+      });
+    }
+  });
+
   describe("unknown mentions in both themes", () => {
     const WANT = {
       light: { border: "rgb(221, 221, 221)" },
