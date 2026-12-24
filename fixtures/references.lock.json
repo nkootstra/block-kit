@@ -6109,6 +6109,26 @@
     "reference": "56e5a42b618ad583eab84696194977fadc38b1afddafc2806d5f844444f1ebaf",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/card/slack-icons": {
+    "payload": "b9d8c162ba595a47ace7742efe3c041103f877308160ee528d297b638bb18407",
+    "reference": "9f3f96f52bb3cd8970ff306ab57e9c2e9e38606a0b8bfc1a1eaa78553ae6df4c",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/card/slack-icons@dark": {
+    "payload": "b9d8c162ba595a47ace7742efe3c041103f877308160ee528d297b638bb18407",
+    "reference": "a946e1b3f8a6320816d1e6135f3ec424c11691725513fc6a8f5109bbca5dd190",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/card/slack-icons@mobile": {
+    "payload": "b9d8c162ba595a47ace7742efe3c041103f877308160ee528d297b638bb18407",
+    "reference": "17afe28af91586c4ff6613fc5ef748b2d618f4f763ca87f70d918856691e37b6",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/card/slack-icons@mobile+dark": {
+    "payload": "b9d8c162ba595a47ace7742efe3c041103f877308160ee528d297b638bb18407",
+    "reference": "554f3cfabbb430177f38debc61694efc827030aa14ef68e99c24ad1dff133dab",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/carousel/many-items": {
     "payload": "54baeb700e46c060e4d1a2e2523450ff4041b93fd9c4184546a5c0a695e4d317",
     "reference": "bf22797b83b36ad2c93be6666ed42be50f9842c08cdce150aff0c6a207298b3c",
