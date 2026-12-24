@@ -1,0 +1,78 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Slack → app ← user"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Arrows a→b, A ← B, x→y and 1→2\n*Math 5≤10, 10≥5, 3≠4, a≈b, √16, ∞, ∑x, ∆t, 7−2*\n_Shapes ● ○ □ ◊ ◦ and lines ┌─┐ │ └─┘_\n*_Arrows a→b, A ← B, x→y and 1→2_*\nMore: x⁵ H₂O ⅓ ⅔ ⅛ №5 ℠ ฿100 ① ② ❶ ⓫"
+      }
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Text symbols a↔b ↕ ↖ ↗ ↘ ↙ ▪ ▫ ☀ → ← ≤5 "
+            },
+            {
+              "type": "text",
+              "text": "Text symbols a↔b ↕ ↖ ↗ ↘ ↙ ▪ ▫ ☀ → ← ≤5 ",
+              "style": {
+                "bold": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "Text symbols a↔b ↕ ↖ ↗ ↘ ↙ ▪ ▫ ☀ → ← ≤5 ",
+              "style": {
+                "italic": true
+              }
+            },
+            {
+              "type": "text",
+              "text": "Text symbols a↔b ↕ ↖ ↗ ↘ ↙ ▪ ▫ ☀ → ← ≤5 ",
+              "style": {
+                "bold": true,
+                "italic": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Arrows a→b, A ← B, x→y and 1→2 *Math 5≤10, 10≥5, 3≠4, a≈b, √16, ∞, ∑x, ∆t, 7−2* _Shapes ● ○ □ ◊ ◦ and lines ┌─┐ │ └─┘_"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_font",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_font_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Next → ≤5"
+          },
+          "value": "cov_font_1"
+        }
+      ]
+    }
+  ]
+}
