@@ -104,6 +104,19 @@ export function RichText({ block }: BlockProps<RichTextBlock>) {
   );
 }
 
+/**
+ * A `rich_text` object on the one line of a heading, a container's title: its elements in the
+ * heading's own type, without the block's paragraphs.
+ */
+export function InlineRichText({ value }: { value: RichTextBlock }) {
+  const { resolvers, timeZone } = useBlockKitConfig();
+  return (
+    <span className="sbk-rich-text--inline">
+      {renderTopLevel(asArray(value.elements) as RichTextBlockElement[], { resolvers, timeZone })}
+    </span>
+  );
+}
+
 function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): ReactNode[] {
   const nodes: ReactNode[] = [];
   let i = 0;

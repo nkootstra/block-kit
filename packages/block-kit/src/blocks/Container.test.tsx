@@ -13,6 +13,22 @@ function richText(text: string) {
   };
 }
 
+/** extra/fidelity/container/rich-text-title */
+const RELEASE_TITLE = {
+  type: "rich_text",
+  elements: [
+    {
+      type: "rich_text_section",
+      elements: [
+        { type: "text", text: "Release " },
+        { type: "text", text: "4.2", style: { bold: true } },
+        { type: "text", text: " " },
+        { type: "emoji", name: "rocket" },
+      ],
+    },
+  ],
+};
+
 describe("<Container>", () => {
   it("renders title, subtitle and child blocks", () => {
     const block = {
@@ -25,6 +41,52 @@ describe("<Container>", () => {
     expect(screen.getByText("Getting Started")).toBeTruthy();
     expect(screen.getByText("A quick tour")).toBeTruthy();
     expect(screen.getByText("Body content")).toBeTruthy();
+  });
+
+  it("draws a rich text title with its bold text and emoji", () => {
+    const block = {
+      type: "container",
+      rich_text_title: RELEASE_TITLE,
+      child_blocks: [richText("Body content")],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByText("4.2").tagName).toBe("B");
+    expect(screen.getByRole("img", { name: "rocket emoji" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Release 4.2 :rocket:" })).toBeTruthy();
+  });
+
+  it("shows the rich text title when the block has both titles", () => {
+    const block = {
+      type: "container",
+      title: { type: "plain_text", text: "Plain title" },
+      rich_text_title: RELEASE_TITLE,
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByText("4.2")).toBeTruthy();
+    expect(screen.queryByText("Plain title")).toBeNull();
+  });
+
+  it("names a collapsible container's button by its rich text title", () => {
+    const block = {
+      type: "container",
+      rich_text_title: richText("Release notes"),
+      is_collapsible: true,
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByRole("button", { name: "Release notes" })).toBeTruthy();
+  });
+
+  it("falls back to the plain title when rich_text_title isn't an object", () => {
+    const block = {
+      type: "container",
+      title: { type: "plain_text", text: "Plain title" },
+      rich_text_title: "Release",
+      child_blocks: [],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByText("Plain title")).toBeTruthy();
   });
 
   it("defaults to the standard width modifier", () => {

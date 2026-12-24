@@ -1,3 +1,4 @@
+import type { RichTextBlock } from "@slack/types";
 import { useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { SortCaretIcon } from "../data/icons";
@@ -7,8 +8,20 @@ import { Text, type TextObject } from "../Text";
 import type { BlockProps, Json } from "../types";
 import { Block } from "./Block";
 import { InContainerContext } from "./containerContext";
+import { InlineRichText } from "./RichText";
 
 const WIDTHS = ["narrow", "standard", "wide", "full"];
+
+/**
+ * The name Slack gives a container with a rich text title: its text, with an emoji as its shortcode
+ * (extra/fidelity/container/rich-text-title). What it writes for a mention or a date isn't recorded.
+ */
+function richTextName(title: Json): string {
+  return objectsIn<Json>(title.elements)
+    .flatMap((section) => objectsIn<Json>(section.elements))
+    .map((el) => (el.type === "emoji" ? `:${asString(el.name) ?? ""}:` : (asString(el.text) ?? "")))
+    .join("");
+}
 
 /**
  * A bordered, optionally-collapsible group of child blocks with a header (icon/title/subtitle).
@@ -17,6 +30,9 @@ const WIDTHS = ["narrow", "standard", "wide", "full"];
 export function Container({ block }: BlockProps) {
   const json = block as Json;
   const title = json.title as TextObject | undefined;
+  // Slack shows the rich text title when a container has both.
+  const richTitle = asObject<Json>(json.rich_text_title);
+  const name = richTitle && richTextName(richTitle);
   const subtitle = json.subtitle as TextObject | undefined;
   const icon = asObject<Json>(json.icon);
   const isCollapsible = json.is_collapsible === true;
@@ -25,7 +41,7 @@ export function Container({ block }: BlockProps) {
   const children = objectsIn<Json>(json.child_blocks);
   const [collapsed, setCollapsed] = useState(isCollapsible && json.default_collapsed === true);
 
-  const hasHeader = Boolean(title || subtitle || icon || isCollapsible);
+  const hasHeader = Boolean(title || richTitle || subtitle || icon || isCollapsible);
 
   const header = hasHeader && (
     <div className="sbk-container__titles">
@@ -37,9 +53,13 @@ export function Container({ block }: BlockProps) {
         />
       )}
       <div className="sbk-container__title-col">
-        {title && (
+        {(richTitle || title) && (
           <span className="sbk-container__title">
-            <Text text={title} ownDirection={false} />
+            {richTitle ? (
+              <InlineRichText value={richTitle as unknown as RichTextBlock} />
+            ) : (
+              title && <Text text={title} ownDirection={false} />
+            )}
           </span>
         )}
         {subtitle && (
@@ -69,7 +89,10 @@ export function Container({ block }: BlockProps) {
   );
 
   return (
-    <div className={`sbk-container sbk-container--${width}`}>
+    <div
+      className={`sbk-container sbk-container--${width}`}
+      {...(name ? { role: "group", "aria-label": name } : {})}
+    >
       {isCollapsible ? (
         <button
           type="button"

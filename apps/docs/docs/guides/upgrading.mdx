@@ -12,6 +12,13 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### A container shows its `rich_text_title`
+
+A [`container`](/blocks/container) with a `rich_text_title` had no title before. It now shows one, and
+shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` subtitle is now as small
+and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
+check them again.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in

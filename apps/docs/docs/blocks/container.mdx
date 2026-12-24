@@ -4,13 +4,14 @@ sidebar:
   label: Container
 description: Groups blocks together with a shared border, an optional header, and a width limit.
 seo:
-  description: "A block-kit container block in React: Block Kit blocks grouped with a shared border, an optional header with icon and subtitle, and a width. Not in @slack/types."
+  description: "A block-kit container block in React: Block Kit blocks grouped with a shared border, an optional header with icon and subtitle, a rich text title and a width."
   title: "Block Kit container block"
 ---
 
 `container` wraps a list of child blocks with a border and background, an optional header with an
-icon, title, and subtitle, and a width variant. It can also be made collapsible. It's a library-invented
-block, not part of the public `@slack/types` package.
+icon, title, and subtitle, and a width variant. It can also be made collapsible. Slack
+[documents it](https://docs.slack.dev/reference/block-kit/blocks/container-block) for messages and the
+Home tab.
 
 <Preview
   payload={{
@@ -54,7 +55,12 @@ block, not part of the public `@slack/types` package.
     },
     title: {
       type: "PlainTextElement | MrkdwnElement",
-      description: "Bold text in the header.",
+      description: "Bold text in the header, on one line.",
+    },
+    rich_text_title: {
+      type: "RichTextBlock",
+      description:
+        "The title as a `rich_text` block, with emoji, links and styled text. Shown instead of `title` when a container has both.",
     },
     subtitle: {
       type: "PlainTextElement | MrkdwnElement",
@@ -258,6 +264,43 @@ Set `default_collapsed: true` to start it collapsed instead.
 The header is a button, so Tab reaches it and Enter or Space toggles the container. With keyboard
 focus it shows the same focus ring as Slack's buttons (`--sbk-focus-ring`), with rounded corners,
 clipped at the card's edges.
+
+### Rich text title
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "container",
+        rich_text_title: {
+          type: "rich_text",
+          elements: [
+            {
+              type: "rich_text_section",
+              elements: [
+                { type: "text", text: "Release " },
+                { type: "text", text: "4.2", style: { italic: true } },
+                { type: "text", text: " " },
+                { type: "emoji", name: "rocket" },
+              ],
+            },
+          ],
+        },
+        subtitle: { type: "mrkdwn", text: "Ready for *review*" },
+        child_blocks: [
+          {
+            type: "section",
+            text: { type: "mrkdwn", text: "The notes are written." },
+          },
+        ],
+      },
+    ],
+  }}
+/>
+
+The whole title is bold, so text with the `bold` style looks the same as the text around it. The
+container is a `group` named by the title's text, with an emoji as its shortcode: "Release 4.2
+:rocket:".
 
 ### Header divider
 
