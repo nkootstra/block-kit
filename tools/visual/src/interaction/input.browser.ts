@@ -253,6 +253,22 @@ inEachEngine((_engine, harness) => {
       return page.locator(FIELD).inputValue();
     };
 
+    // A click beside the text puts the caret at that end of it, so the edit shows which end is there.
+    it("keeps the minus before a number, at the right, on a right-to-left page", async () => {
+      const edited: string[] = [];
+      for (const [fromRight, key] of [
+        [3, "1"],
+        [60, "Delete"],
+      ] as const) {
+        const page = await open({ is_decimal_allowed: true, initial_value: "-2.5" });
+        await page.evaluate(() => void (document.documentElement.dir = "rtl"));
+        const field = (await page.locator(FIELD).boundingBox())!;
+        await page.mouse.click(field.x + field.width - fromRight, field.y + field.height / 2);
+        edited.push(await press(page, key));
+      }
+      expect(edited).toEqual(["-2.51", "2.5"]);
+    });
+
     it("steps by one with the arrow keys, and stops at min_value and max_value", async () => {
       const page = await open({ min_value: "1", max_value: "4", initial_value: "3" });
       expect(await press(page, "ArrowUp")).toBe("4");

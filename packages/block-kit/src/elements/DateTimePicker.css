@@ -64,6 +64,16 @@
   cursor: inherit;
 }
 
+/* As the timepicker's (TimePicker.css). */
+.sbk-datetimepicker__input:not(:placeholder-shown) {
+  direction: ltr;
+}
+
+[dir="rtl"] .sbk-datetimepicker__input:not(:placeholder-shown) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 .sbk-datetimepicker__input::placeholder {
   color: var(--sbk-content-ter);
   opacity: 1;

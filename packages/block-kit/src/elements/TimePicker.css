@@ -80,6 +80,16 @@
   text-overflow: ellipsis;
 }
 
+/* A time reads from left to right on any page ("10:30 AM"), at the page's side. */
+.sbk-timepicker__input:not(:placeholder-shown) {
+  direction: ltr;
+}
+
+[dir="rtl"] .sbk-timepicker__input:not(:placeholder-shown) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 .sbk-timepicker__input::placeholder {
   color: var(--sbk-content-ter);
   opacity: 1;

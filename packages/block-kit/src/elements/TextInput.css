@@ -20,6 +20,17 @@
   appearance: textfield;
 }
 
+/* A number reads from left to right on any page, so its minus stays before it. The text keeps the
+   page's side, and a placeholder the page's direction. */
+.sbk-text-input[type="number"]:not(:placeholder-shown) {
+  direction: ltr;
+}
+
+[dir="rtl"] .sbk-text-input[type="number"]:not(:placeholder-shown) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 .sbk-text-input::-webkit-inner-spin-button,
 .sbk-text-input::-webkit-outer-spin-button {
   appearance: none;

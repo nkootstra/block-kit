@@ -214,6 +214,14 @@ on the page or an element around ours; the CSS property `direction` alone doesn'
 In a calendar and between the page buttons of a data table, the Left and Right keys now move the way
 they point there. If a test of yours presses them on such a page, swap them.
 
+### Numbers and times read in order on a right-to-left page
+
+On a page with `dir="rtl"`, a `number_input` now shows "-2.5" instead of "2.5-", and the time pickers
+"10:30 AM" instead of "AM 10:30". Both stay at the right of their field. In the pickers' lists, each
+time is now in a `<span dir="ltr">`, on any page, which can change a snapshot of the markup. In a
+test, `getByText("10:00 AM")` can return that `<span>` instead of the option around it. Prefer
+`getByRole("option", { name: "10:00 AM" })`.
+
 ### Rich text in fields and tasks takes its own direction
 
 What someone writes in a `rich_text_input`, and the details and output of a task in a `task_card` or
