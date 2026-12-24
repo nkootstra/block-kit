@@ -7469,6 +7469,26 @@
     "reference": "7db19c5b1e832887b2bb58ac27b898976731f3900917bb19b68973092e45a4d9",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/markdown/html": {
+    "payload": "cfea3dd44fe88291a636b155c050a757d20997ab19f64dde6fe7a22f58677192",
+    "reference": "1c41a6f73d9aebfd434bb171acf66450b5a85a96825614572e0e9a6b4a03b339",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/html@dark": {
+    "payload": "cfea3dd44fe88291a636b155c050a757d20997ab19f64dde6fe7a22f58677192",
+    "reference": "8eab5a33de326d45cb1fe0a704637973bc414167b1a2d414a1975b8644bdaa58",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/html@mobile": {
+    "payload": "cfea3dd44fe88291a636b155c050a757d20997ab19f64dde6fe7a22f58677192",
+    "reference": "e3af544f86c8f8a94c96c4239bda8be67ebfee21e3e6f4dbc955720e3ec2db23",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/html@mobile+dark": {
+    "payload": "cfea3dd44fe88291a636b155c050a757d20997ab19f64dde6fe7a22f58677192",
+    "reference": "7c8e9fe4b48c6dda01a34d30e40cb9d47ba9cb755c1c95a28f353db3337d8016",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/markdown/images": {
     "payload": "585689b4da2a9cdf5685dcc0181c82b8640adf03468bfc4b2e0083d54fb97cec",
     "reference": "fb0a9d70774ca2f200e4781a4477f04f49b709221b1643f608ccceaf9305bb31",
