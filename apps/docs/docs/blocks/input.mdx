@@ -282,6 +282,13 @@ for `multi_static_select`, `users_select`, `external_select`, and the rest.
   }}
 />
 
+Screen readers read the block's label with its field. Checkboxes, radio buttons, a file input and the
+date pickers are a group with that name, as in Slack, so the label is read on entering the group.
+
+A click on the label goes to the field, as in Slack: it focuses a text field, and opens a single
+select, date picker or time picker as a click on it does. The label of any other element, such as
+checkboxes, a multi-select or a datetime picker, only names it.
+
 ### Optional field
 
 An optional field shows an "(optional)" suffix after its label, spaced as in Slack, in a modal or Home tab form. It's

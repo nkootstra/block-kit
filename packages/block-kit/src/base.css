@@ -1,7 +1,7 @@
 /* Values measured from Slack's Block Kit Builder (light theme, desktop). */
 :root,
 [data-theme="light"] {
-  --sbk-hover-actions-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 1px 3px 0 #00000014;
+  --sbk-hover-actions-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 1px 2px 0 rgba(0, 0, 0, 0.047);
   --sbk-font: "Slack-Lato", Lato, appleLogo, sans-serif;
   --sbk-font-mono:
     "Slack-Roboto-Mono", "Roboto Mono", Monaco, Menlo, Consolas, "Courier New", monospace;
@@ -85,7 +85,9 @@
   --sbk-code-diff-range-bg: #dce3fa;
   --sbk-code-deleted-bg: #ffd6d5;
   --sbk-code-inserted-bg: #d7f5c8;
-  --sbk-menu-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.12);
+  --sbk-menu-shadow:
+    0 0 0 1px rgba(29, 28, 29, 0.13), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+    0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-menu-selected-text: #1264a3;
   --sbk-menu-separator: rgba(29, 28, 29, 0.13);
   /* A disabled `c-menu` item ("Copy as image"), and the hover actions menu's `c-menu_separator`. */

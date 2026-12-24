@@ -573,7 +573,7 @@
 }
 
 /* Slack fades the arrow at either end of the pages to half. */
-.sbk-data-table__page-nav:disabled {
+.sbk-data-table__page-nav[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
 }

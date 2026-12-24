@@ -121,6 +121,15 @@ describe("<Mrkdwn>", () => {
     expect(screen.getByText("Feb 18, 2014 at 3:39 PM")).toBeTruthy();
   });
 
+  it.each([
+    ["isn't a number", "<!date^soon^{date_short}|Feb 18, 2014>"],
+    ["is missing", "<!date^^{date_short}|Feb 18, 2014>"],
+    ["is out of range", "<!date^99999999999999^{date_short}|Feb 18, 2014>"],
+  ])("shows a <!date>'s fallback when its timestamp %s", (_why, text) => {
+    const { container } = render(<Mrkdwn text={`Deployed ${text}.`} />);
+    expect(container.textContent).toBe("Deployed Feb 18, 2014.");
+  });
+
   it("links a <!date> with a url as Slack's plain date link", () => {
     render(
       <BlockKitProvider timeZone="UTC">
