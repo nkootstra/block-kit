@@ -928,7 +928,7 @@ const PRESENCE: Record<
     shape: (
       <>
         <path
-          d="M10 5.5A4.5 4.5 0 1 0 14.5 10.5H10.5A1.5 1.5 0 0 1 9 9V8.5Q9 7.6 9.5 7T10 5.5Z"
+          d="M10 5.5A4.5 4.5 0 1 0 14.47 10.5H10.5A1.5 1.5 0 0 1 9 9V8.5Q9 7.6 9.5 7T10 5.5Z"
           fill="currentColor"
         />
         {SNOOZE_Z}

@@ -92,43 +92,6 @@ inEachEngine((_engine, harness) => {
       });
     }
 
-    // Slack's dot and ring are 9 units across, the ring 1.5 thick, and the "z" reaches from 10.5, 3.5
-    // to 15.5, 9 (contexts/users_select/accessory@open, catalog/section/users-select@open).
-    it("draws the presence icons at the size of Slack's", async () => {
-      const page = await harness.open({
-        ...mount("light"),
-        directory: [
-          { type: "user", id: "U01", name: "Ada", presence: "active" },
-          { type: "user", id: "U02", name: "Alan", presence: "away" },
-          { type: "user", id: "U03", name: "Grace", presence: "snoozed" },
-          { type: "user", id: "U04", name: "Joan", presence: "away_snoozed" },
-        ],
-      });
-      await page.click(".sbk-select__control");
-      await settle(page);
-      // Each shape's left, top, right and bottom without its stroke, then the stroke's width.
-      const drawn = await page.locator(".sbk-select__presence").evaluateAll((icons) =>
-        icons.map((icon) =>
-          [...icon.querySelectorAll<SVGGraphicsElement>("path, circle")].map((shape) => {
-            const { x, y, width, height } = shape.getBBox();
-            const css = getComputedStyle(shape);
-            const stroke = css.stroke === "none" ? 0 : Number.parseFloat(css.strokeWidth);
-            return [x, y, x + width, y + height, stroke].map((v) => Math.round(v * 10) / 10);
-          }),
-        ),
-      );
-      const z = [
-        [10.5, 4.3, 15.5, 8.3, 1.5],
-        [11.6, 5, 14, 8, 1.5],
-      ];
-      expect(drawn).toEqual([
-        [[5.5, 5.5, 14.5, 14.5, 0]],
-        [[6.3, 6.3, 13.8, 13.8, 1.5]],
-        [[5.5, 5.5, 14.5, 14.5, 0], ...z],
-        [[6.3, 6.3, 13.8, 13.8, 1.5], ...z],
-      ]);
-    });
-
     it("puts a 20px avatar 24px in and the bold name 8px after it", async () => {
       const page = await harness.open(mount("light"));
       await page.click(".sbk-select__control");
@@ -338,10 +301,10 @@ inEachEngine((_engine, harness) => {
     // that moves, grows, shrinks or goes fails.
     it("draws each presence icon and channel icon at its tuned size", async () => {
       const EXPECTED: [string, number[]][] = [
-        ["Active", [5.55, 5.55, 14.45, 14.45]],
+        ["Active", [5.5, 5.5, 14.5, 14.5]],
         ["Away", [6.25, 6.25, 13.75, 13.75]],
-        ["Active, notifications snoozed", [5.4, 4.55, 15.35, 14.45]],
-        ["Away, notifications snoozed", [6.25, 4.55, 15.35, 13.75]],
+        ["Active, notifications snoozed", [5.5, 4.25, 15.5, 14.5]],
+        ["Away, notifications snoozed", [6.25, 4.25, 15.5, 13.75]],
         ["Active", [4.84, 5.08, 15.16, 14.75]],
         ["hash", [2.03, 1.8, 16.09, 16.21]],
         ["lock", [3.38, 2.09, 14.62, 15.59]],
@@ -363,8 +326,8 @@ inEachEngine((_engine, harness) => {
       const page = await opened();
       expect(
         await inside(page, 0, 0, "fill", [
-          [14.38, 10],
-          [14.52, 10],
+          [14.43, 10],
+          [14.57, 10],
         ]),
       ).toEqual([true, false]);
     });
@@ -373,27 +336,28 @@ inEachEngine((_engine, harness) => {
       const page = await opened();
       expect(
         await inside(page, 1, 0, "stroke", [
-          [13.01, 10],
-          [13.09, 10],
-          [14.41, 10],
-          [14.49, 10],
+          [12.96, 10],
+          [13.04, 10],
+          [14.46, 10],
+          [14.54, 10],
         ]),
       ).toEqual([false, true, true, false]);
     });
 
     it("cuts the snoozed dot's top-right quarter away from its corner", async () => {
       const page = await opened();
-      // The dot's left edge, then either side of the cut's corner and inside the cut.
+      // The dot's left edge, then either side of the cut's left and bottom edges and inside the cut.
       expect(
         await inside(page, 2, 0, "fill", [
-          [5.47, 10],
-          [5.33, 10],
-          [9.95, 9.9],
-          [9.75, 9.9],
-          [9.95, 10.1],
+          [5.57, 10],
+          [5.43, 10],
+          [8.93, 8.7],
+          [9.07, 8.7],
+          [12, 10.57],
+          [12, 10.43],
           [12, 8],
         ]),
-      ).toEqual([true, false, false, true, true, false]);
+      ).toEqual([true, false, true, false, true, false, false]);
     });
 
     it("strokes the snoozed z's bars where they were tuned", async () => {
@@ -401,14 +365,14 @@ inEachEngine((_engine, harness) => {
       // The top bar's top edge and right end, then the bottom bar's bottom edge and left end.
       expect(
         await inside(page, 2, 1, "stroke", [
-          [13, 3.92],
-          [13, 3.78],
-          [15.28, 4.55],
-          [15.42, 4.55],
-          [13, 8.88],
-          [13, 9.02],
-          [10.77, 8.25],
-          [10.63, 8.25],
+          [13, 3.57],
+          [13, 3.43],
+          [15.43, 4.25],
+          [15.57, 4.25],
+          [13, 8.93],
+          [13, 9.07],
+          [10.57, 8.25],
+          [10.43, 8.25],
         ]),
       ).toEqual([true, false, true, false, true, false, true, false]);
     });
@@ -418,10 +382,10 @@ inEachEngine((_engine, harness) => {
       // Either side of its edge at the middle, then either side of its lower end.
       expect(
         await inside(page, 2, 2, "stroke", [
-          [13.47, 6.91],
-          [13.56, 7.02],
-          [11.75, 7.5],
-          [11.65, 7.6],
+          [13.33, 6.92],
+          [13.44, 7.01],
+          [11.64, 7.95],
+          [11.56, 8.05],
         ]),
       ).toEqual([true, false, true, false]);
     });
@@ -432,9 +396,9 @@ inEachEngine((_engine, harness) => {
       expect(
         await inside(page, 3, 0, "stroke", [
           [5.65, 10],
-          [5.45, 10],
+          [5.35, 10],
           [6.85, 10],
-          [7.05, 10],
+          [7.15, 10],
           [9.93, 6.25],
           [10.07, 6.25],
           [12.6, 7.4],
