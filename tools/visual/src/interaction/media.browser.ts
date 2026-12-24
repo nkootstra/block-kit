@@ -474,6 +474,23 @@ inEachEngine((engine, harness) => {
       expect(await measure({ view })).toEqual(message);
     });
 
+    // extra/modal/small-images
+    it("centers an image smaller than the modal, at its own size", async () => {
+      const lake = "https://cdn.block-kit.dev/samples/mountain-lake.d12ac6fc.jpg";
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: { type: "plain_text", text: "Pets" },
+          blocks: [{ ...picture, image_url: lake }],
+        },
+      });
+      const blocks = await box(page, ".sbk-modal .sbk-image");
+      const image = await box(page, ".sbk-image__frame");
+      expect(Math.round(image.right - image.left)).toBe(400);
+      expect(image.left - blocks.left).toBeGreaterThan(1);
+      expect(image.left - blocks.left).toBeCloseTo(blocks.right - image.right, 1);
+    });
+
     // extra/home/container-media
     it("cuts an image off at the edge of its container on the Home tab, its buttons in sight", async () => {
       const page = await harness.open(

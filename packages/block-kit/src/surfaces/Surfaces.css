@@ -142,14 +142,14 @@
   margin: 0;
 }
 
-/* And its image block's, with the 5px above the image itself. The title is centered under the image
-   (extra/modal/common-blocks). */
+/* And its image block's, with the 5px above the image itself. The image and the title under it are
+   centered (extra/modal/common-blocks, extra/modal/small-images). */
 .sbk-modal .sbk-image--view {
   margin: 0;
 }
 
 .sbk-modal .sbk-image--view .sbk-image__frame {
-  margin-top: 0;
+  margin: 0 auto;
   /* Slack rounds the height down to whole pixels: 309px for a 464px wide 3:2 image. A browser
      without calc-size() keeps the fraction. */
   height: calc-size(auto, round(down, size, 1px));
