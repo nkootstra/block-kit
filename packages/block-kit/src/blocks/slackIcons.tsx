@@ -9,10 +9,26 @@ function Outline({ children }: { children: ReactNode }) {
   );
 }
 
+/** Two sheets, the front one whole. Slack draws `clipboard` and `copy` the same. */
+const SHEETS = (
+  <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+    <rect x="6.25" y="2.25" width="11.5" height="11.5" rx="1.5" />
+    <path d="M4 6.25A1.75 1.75 0 0 0 2.25 8V16A1.75 1.75 0 0 0 4 17.75H12A1.75 1.75 0 0 0 13.75 16" />
+  </g>
+);
+
+/** A hand with its thumb down; turned over, it's the thumb up. */
+const THUMB_DOWN = (
+  <Outline>
+    <path d="M6.5 2.25H4.25A2 2 0 0 0 2.25 4.25V12.25H6.5ZM6.7 2.85L9.4 2.4Q11.4 2.1 13.8 2.5C15.6 2.8 16.6 4 17 5.6L17.9 9.6C18.2 11.2 17 12.3 15.6 12.1L12 11.55L13.3 15.4C13.7 16.7 12.9 17.85 11.8 17.85Q10.7 17.85 10.25 16.8Q9 13.9 6.7 12.3" />
+  </Outline>
+);
+
 /**
  * Icons for the `slack_icon` names Slack's card can show, in a 20-unit box. Our own drawings, built
  * from simple shapes and tuned by comparing their pixels with Slack's in the reference snapshots
- * (`extra/fidelity/slack-icon/mixed`, `extra/fidelity/card/slack-icons`); none copies Slack's.
+ * (`extra/fidelity/slack-icon/mixed`, `extra/fidelity/card/slack-icons`,
+ * `extra/fidelity/card/slack-icons-more`); none copies Slack's.
  */
 export const SLACK_ICONS: Record<string, ReactNode> = {
   calendar: (
@@ -129,12 +145,7 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
       <path d="M3.25 10.35L7.05 15.75L16.75 4.25" />
     </Outline>
   ),
-  clipboard: (
-    <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-      <rect x="6.25" y="2.25" width="11.5" height="11.5" rx="1.5" />
-      <path d="M4 6.25A1.75 1.75 0 0 0 2.25 8V16A1.75 1.75 0 0 0 4 17.75H12A1.75 1.75 0 0 0 13.75 16" />
-    </g>
-  ),
+  clipboard: SHEETS,
   code: (
     <Outline>
       <path d="M4.95 6.75L1.75 10L4.95 13.25M15.05 6.75L18.25 10L15.05 13.25M11.85 3.9L8.15 16.1" />
@@ -254,6 +265,137 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   trash: (
     <Outline>
       <path d="M7.3 4.25V3.25A1.5 1.5 0 0 1 8.8 1.75H11.2A1.5 1.5 0 0 1 12.7 3.25V4.25M2.75 7.25V5.75A1.5 1.5 0 0 1 4.25 4.25H15.75A1.5 1.5 0 0 1 17.25 5.75V7.25ZM4.25 7.25V16.25A1.5 1.5 0 0 0 5.75 17.75H14.25A1.5 1.5 0 0 0 15.75 16.25V7.25M8.25 10.25V14.75M11.75 10.25V14.75" />
+    </Outline>
+  ),
+  bookmark: (
+    <Outline>
+      <path d="M10 13.3L5.95 17.3Q5 18 5 17V4.25A2 2 0 0 1 7 2.25H13A2 2 0 0 1 15 4.25V17Q15 18 14.05 17.3Z" />
+    </Outline>
+  ),
+  call: (
+    <Outline>
+      <path d="M4.85 3.1Q5.5 2.55 6.25 3.1Q8 4.4 8.95 5.95Q9.3 6.6 8.9 7.1L7.65 8.35Q7.4 8.6 7.65 8.95Q9.1 10.95 11.15 12.3Q11.4 12.5 11.65 12.25L12.8 11.15Q13.45 10.6 14.1 11Q15.8 12.1 16.9 13.65Q17.3 14.3 16.85 14.95Q15.8 16.3 14.3 17.1Q13.6 17.4 12.8 17.2C8.12 16.15 3.65 10.45 2.83 7Q2.65 6.2 2.97 5.5Q3.6 4.25 4.85 3.1Z" />
+    </Outline>
+  ),
+  "caret-left": (
+    <Outline>
+      <path d="M11.5 6.25L7.75 10L11.5 13.75" />
+    </Outline>
+  ),
+  "caret-right": (
+    <Outline>
+      <path d="M8.25 6.25L12 10L8.25 13.75" />
+    </Outline>
+  ),
+  comment: (
+    <Outline>
+      <path d="M13.75 16.78A7.75 7.75 0 1 1 16.78 13.75L17.75 17.75Z" />
+    </Outline>
+  ),
+  compass: (
+    <Outline>
+      <circle cx="10" cy="10" r="8.25" />
+      <path d="M12.8 7.1L8.95 8.95L7.2 12.8L11.05 11.05Z" strokeWidth="1.1" />
+      <path d="M12.8 7.1L8.95 8.95L11.05 11.05Z" fill="currentColor" stroke="none" />
+      <circle cx="10" cy="4.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="10" cy="15.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="10" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none" />
+    </Outline>
+  ),
+  copy: SHEETS,
+  cube: (
+    <Outline>
+      <path
+        d="M7.75 5V3.65Q7.75 3.25 8.15 3.25H10.35Q10.75 3.25 10.75 3.65V5H13.25V3.65Q13.25 3.25 13.65 3.25H15.85Q16.25 3.25 16.25 3.65V5H17A1.25 1.25 0 0 1 18.25 6.25V11.25A1.25 1.25 0 0 1 17 12.5H7A1.25 1.25 0 0 1 5.75 11.25V6.25A1.25 1.25 0 0 1 7 5Z"
+        strokeLinejoin="miter"
+      />
+      <path d="M2.85 8.5Q2.25 8.5 2.25 9.1V15.2A1.55 1.55 0 0 0 3.8 16.75H14A1.5 1.3 0 0 0 15.5 15.45" />
+    </Outline>
+  ),
+  download: (
+    <Outline>
+      <path d="M10 4V13M6 9L10 13L14 9M6 16H14" />
+    </Outline>
+  ),
+  edit: (
+    <Outline>
+      <path d="M2.25 17.75L3.7 12.25L13 2.95Q14.45 1.6 15.9 2.95L17.05 4.1Q18.4 5.5 17.05 6.95L7.8 16.3ZM11.5 4.45L15.55 8.5" />
+    </Outline>
+  ),
+  "eye-closed": (
+    <Outline>
+      <path d="M2.25 7.75C3.9 11.2 6.7 13 10 13S16.1 11.2 17.75 7.75M10 13V15.25M7.1 12.8L6.45 14.45M13 12.8L13.68 14.45M4.6 11.2L3.3 12.8M15.4 11.15L16.78 12.75" />
+    </Outline>
+  ),
+  "eye-open": (
+    <Outline>
+      <path d="M1.9 9.2C3.4 5.9 6.6 3.75 10 3.75S16.6 5.9 18.1 9.2Q18.4 10 18.1 10.8C16.6 14.1 13.4 16.25 10 16.25S3.4 14.1 1.9 10.8Q1.6 10 1.9 9.2Z" />
+      <circle cx="10" cy="10" r="3.25" />
+    </Outline>
+  ),
+  help: (
+    <Outline>
+      <circle cx="10" cy="10" r="8.25" />
+      <path d="M7.75 8.25C7.75 7 8.7 6.25 10 6.25S12.5 7.1 12.5 8.5C12.5 9.9 11.4 10.4 10.4 10.45Q10 10.5 10 10.9V11.25" />
+      <path d="M10 11V12" strokeLinecap="butt" />
+      <circle cx="10" cy="14" r="1" fill="currentColor" stroke="none" />
+    </Outline>
+  ),
+  image: (
+    <Outline>
+      <rect x="1.75" y="2.75" width="16.5" height="14.5" rx="2.25" />
+      <circle cx="8" cy="7" r="1.75" />
+      <path d="M2 13.65L4.5 11.35Q5 10.95 5.5 11.35L8 13.52Q8.5 13.92 8.97 13.47L12.97 9.5Q13.5 9 14.05 9.52L18 13.65" />
+    </Outline>
+  ),
+  map: (
+    <Outline>
+      <path d="M2.25 3.75Q2.25 3 2.9 3.4L6.9 5.4Q7.35 5.65 7.8 5.4L12.2 3.35Q12.65 3.15 13.1 3.35L17.3 5.3Q17.75 5.5 17.75 6V16.2Q17.75 16.95 17.1 16.6L13 14.5Q12.6 14.35 12.2 14.5L7.8 16.6Q7.35 16.85 6.9 16.6L2.7 14.7Q2.25 14.5 2.25 14ZM7.4 5.7V16.7M12.6 3.4V14.4" />
+    </Outline>
+  ),
+  mobile: (
+    <Outline>
+      <rect x="4.75" y="1.75" width="10.5" height="16.5" rx="2" />
+      <path d="M5 4.25H15M5 15.25H15" />
+    </Outline>
+  ),
+  "new-window": (
+    <Outline>
+      <path d="M8.25 4.75H5.75A3 3 0 0 0 2.75 7.75V14.25A3 3 0 0 0 5.75 17.25H12.25A3 3 0 0 0 15.25 14.25V11.75M8.75 11.25L17.25 2.75M12.75 2.75H17.25V7.2" />
+    </Outline>
+  ),
+  refine: (
+    <Outline>
+      <path d="M3.75 6.25H16.25M5.75 10.25H14.25M7.75 14.25H12.25" />
+    </Outline>
+  ),
+  save: (
+    <Outline>
+      <path d="M6.5 6H5.25A2 2 0 0 0 3.25 8V15.75A2 2 0 0 0 5.25 17.75H14.75A2 2 0 0 0 16.75 15.75V8A2 2 0 0 0 14.75 6H13.4M10 2.25V13.75M7.05 10.8L10 13.75L12.95 10.8" />
+    </Outline>
+  ),
+  screen: (
+    <Outline>
+      <rect x="2.25" y="3" width="15.5" height="10.5" rx="1" />
+      <path d="M10 13.5V17M5 17H15" />
+    </Outline>
+  ),
+  share: (
+    <Outline>
+      <path d="M6.5 8.75H5.25A2 2 0 0 0 3.25 10.75V15.75A2 2 0 0 0 5.25 17.75H14.75A2 2 0 0 0 16.75 15.75V10.75A2 2 0 0 0 14.75 8.75H13.35M9.93 13.5V2.25M6.6 5.55L9.93 2.25L13.05 5.55" />
+    </Outline>
+  ),
+  "thumbs-down": THUMB_DOWN,
+  "thumbs-up": <g transform="translate(-0.5 19.6) scale(1 -1)">{THUMB_DOWN}</g>,
+  upload: (
+    <Outline>
+      <path d="M3.25 10.25V5.2A2.95 2.95 0 0 1 6.2 2.25H12.7Q13.75 2.25 14.4 3.1L16.3 5.65Q16.75 6.2 16.75 6.9V14.8A2.95 2.95 0 0 1 13.8 17.75H9.75M11.75 4.75V7.25H14.25M5.25 17.75V12.75M2.7 15.25L5.25 12.75L7.8 15.25" />
+    </Outline>
+  ),
+  user: (
+    <Outline>
+      <path d="M10 2.75C12.4 2.75 13.75 4.5 13.75 6.7C13.75 9 12.2 11.1 10 11.1S6.25 9 6.25 6.7C6.25 4.5 7.6 2.75 10 2.75ZM4.4 17.25H15.6A1.7 1.7 0 0 0 17.15 15C16 12.6 13.2 11.22 10 11.22S4 12.6 2.85 15A1.7 1.7 0 0 0 4.4 17.25Z" />
     </Outline>
   ),
 };
