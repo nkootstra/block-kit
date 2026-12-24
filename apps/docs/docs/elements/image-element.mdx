@@ -54,7 +54,11 @@ see the [`image` block](/blocks/image) instead.
 :::note
 A `slack_file` image element shows the URL `resolvers.slackFile` returns for it, as the image block
 does: a route on your own server that downloads the file with the bot token, as described under
-[Slack files](/blocks/image#slack-files). When there's no URL (no `image_url`, and no resolved file), the rendered `<img>` has no `src`
+[Slack files](/blocks/image#slack-files). That also holds in a [context](/blocks/context) block and
+for a card's `icon` and `hero_image`. A container's `icon` shows nothing for a `slack_file`, as in
+Slack.
+
+When there's no URL (no `image_url`, and no resolved file), the rendered `<img>` has no `src`
 attribute rather than a broken-image placeholder. There's no fallback image.
 :::
 

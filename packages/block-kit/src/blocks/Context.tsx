@@ -2,9 +2,11 @@ import type { ContextBlock } from "@slack/types";
 import { Text, type TextObject } from "../Text";
 import { asString, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import type { BlockProps } from "../types";
+import type { BlockProps, Json } from "../types";
+import { useImageSource } from "../useImageSource";
 
 export function Context({ block }: BlockProps<ContextBlock>) {
+  const source = useImageSource();
   return (
     <div className="sbk-context">
       {objectsIn<ContextBlock["elements"][number]>(block.elements).map((el, i) =>
@@ -12,7 +14,7 @@ export function Context({ block }: BlockProps<ContextBlock>) {
           <img
             key={i}
             className="sbk-context__image"
-            src={"image_url" in el ? imageUrl(el.image_url) : undefined}
+            src={imageUrl(source(el as unknown as Json))}
             alt={asString(el.alt_text)}
           />
         ) : (
