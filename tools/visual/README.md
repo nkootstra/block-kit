@@ -68,6 +68,8 @@ values.
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
   result for every reference, so a missing slice can't drop fixtures from the baselines.
   `--platform=linux` picks the baselines to write when the slices ran on another platform.
+  `--compared=<commit>` is for a main that moved while the slices ran: when references changed since
+  that commit, it writes nothing and exits with 3, and CI leaves the recording to the newer run.
 - `--references=<dir>` compares the references in another directory laid out like `fixtures/`
   (only those; payloads and probes still come from `fixtures/`), and `--out=<dir>` writes the
   images, `report.json` and `index.html` there instead of `test-results/visual/`, filtered or not.

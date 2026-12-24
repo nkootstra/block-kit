@@ -94,4 +94,59 @@ describe("merge-baseline.ts", () => {
     expect(out.code).not.toBe(0);
     expect(() => readFileSync(join(dir, "fixtures/visual-baseline.linux-hinted.json"))).toThrow();
   });
+
+  describe("on a main that moved while the slices ran", () => {
+    const git = (...args: string[]) => {
+      const proc = Bun.spawnSync(["git", "-C", dir, ...args]);
+      if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
+      return proc.stdout.toString().trim();
+    };
+    const commit = () => {
+      git("add", "fixtures");
+      git("commit", "--quiet", "--no-verify", "-m", "main");
+      return git("rev-parse", "HEAD");
+    };
+    const reference = (name: string, html = "") =>
+      writeFileSync(join(dir, `fixtures/${name}.reference.html.br`), html);
+    const baseline = () => join(dir, "fixtures/visual-baseline.linux.json");
+    const all = () => [names.map((n) => result(n, 1))];
+    let compared: string;
+    beforeEach(() => {
+      git("init", "--quiet");
+      git("config", "user.name", "Ada Lovelace");
+      git("config", "user.email", "name@example.com");
+      git("config", "commit.gpgsign", "false");
+      compared = commit();
+    });
+
+    it("records when the references are still the ones that were compared", () => {
+      writeFileSync(join(dir, "fixtures/other.json"), "{}");
+      commit();
+      expect(merge([`--compared=${compared}`], all()).code).toBe(0);
+      expect(Object.keys(JSON.parse(readFileSync(baseline(), "utf8")))).toHaveLength(names.length);
+    });
+
+    for (const [what, move] of [
+      ["added", () => reference("catalog/new")],
+      ["recaptured", () => reference(names[0]!, "again")],
+      ["removed", () => rmSync(join(dir, `fixtures/${names[0]}.reference.html.br`))],
+    ] as const) {
+      it(`leaves it to the newer run when a reference was ${what}`, () => {
+        move();
+        commit();
+        const out = merge([`--compared=${compared}`], all());
+        expect(out.code).toBe(3);
+        expect(out.out).toContain("1 reference");
+        expect(() => readFileSync(baseline())).toThrow();
+      });
+    }
+
+    it("still fails when the reports miss a reference of the commit they compared", () => {
+      reference("catalog/new");
+      commit();
+      const out = merge([`--compared=${compared}`], [all()[0]!.slice(1)]);
+      expect(out.code).toBe(1);
+      expect(out.err).toContain(`no result for 1: ${names[0]}`);
+    });
+  });
 });
