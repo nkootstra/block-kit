@@ -91,7 +91,7 @@ type Resolvers = ReturnType<typeof useBlockKitConfig>["resolvers"];
 
 export interface RenderCtx {
   resolvers: Resolvers;
-  timeZone: string | undefined;
+  timeZone?: string | undefined;
 }
 
 export function RichText({ block }: BlockProps<RichTextBlock>) {

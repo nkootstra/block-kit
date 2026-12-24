@@ -37,6 +37,33 @@ const numericBlock = {
   ],
 };
 
+const richCell = (...sections: Json[][]): Json => ({
+  type: "rich_text",
+  elements: sections.map((elements) => ({ type: "rich_text_section", elements })),
+});
+/** The cells of extra/fidelity/data-table/rich-cells. */
+const richCells = {
+  type: "data_table",
+  rows: [
+    [rawText("Status"), rawText("Notes")],
+    [
+      richCell([
+        { type: "emoji", name: "white_check_mark" },
+        { type: "text", text: " Healthy" },
+      ]),
+      richCell([
+        { type: "broadcast", range: "here" },
+        { type: "text", text: " due " },
+        { type: "date", timestamp: 1767261600, format: "{date_short}", fallback: "no date" },
+      ]),
+    ],
+    [
+      richCell([{ type: "text", text: "First line" }], [{ type: "text", text: "Second line" }]),
+      richCell([{ type: "channel", channel_id: "C0123456789" }]),
+    ],
+  ],
+};
+
 afterEach(cleanup);
 
 /** Opens a column's sort menu and picks one of its items, as a user would. */
@@ -451,6 +478,19 @@ describe("<DataTable> cells", () => {
     ).toBe("@U0123456789");
   });
 
+  it("draws the emoji, @here, date and channel of a rich text cell", () => {
+    const { container } = render(
+      <BlockKitProvider timeZone="UTC">
+        <DataTable block={asDataTableBlock(richCells)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("img", { name: "white check mark emoji" })).toBeTruthy();
+    expect(bodyRowsText(container)).toEqual([
+      [" Healthy", "@here due Jan 1, 2026"],
+      ["First lineSecond line", "Private channel"],
+    ]);
+  });
+
   it("exposes toolbar buttons with accessible labels including the caption", () => {
     render(<DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />);
     expect(screen.getByLabelText("Search table")).toBeTruthy();
@@ -482,6 +522,77 @@ describe("<DataTable> More actions", () => {
       "Name\tAmount\nAlpha\t10\nBravo\t2\nCharlie\t100\nDelta\t5",
     );
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("<DataTable> text of rich cells", () => {
+  const resolvers = {
+    user: () => "Ada Lovelace",
+    channel: () => "general",
+    usergroup: () => "platform",
+  };
+  function renderRich(block: object) {
+    return render(
+      <BlockKitProvider timeZone="UTC" resolvers={resolvers}>
+        <DataTable block={asDataTableBlock(block)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    ).container;
+  }
+  const filterBy = (value: string) => {
+    fireEvent.click(screen.getByRole("button", { name: "Search table" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+  };
+
+  it("copies emoji as shortcodes, names and dates as shown, and sections apart", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    renderRich({
+      ...richCells,
+      rows: [
+        ...richCells.rows,
+        [
+          richCell([{ type: "user", user_id: "U0123456789" }]),
+          richCell([{ type: "usergroup", usergroup_id: "S0123456789" }]),
+        ],
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Copy table" }));
+    });
+    expect(writeText).toHaveBeenCalledWith(
+      [
+        "Status\tNotes",
+        ":white_check_mark: Healthy\t'@here due Jan 1, 2026",
+        "First line Second line\t#general",
+        "'@Ada Lovelace\t'@platform",
+      ].join("\n"),
+    );
+  });
+
+  it("filters by a date or a channel's name", () => {
+    const container = renderRich(richCells);
+    filterBy("jan 1");
+    expect(bodyRowsText(container)).toEqual([[" Healthy", "@here due Jan 1, 2026"]]);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "#gen" } });
+    expect(bodyRowsText(container)).toEqual([["First lineSecond line", "#general"]]);
+  });
+
+  it("highlights the term where it stands, after an emoji and in a second section", () => {
+    const container = renderRich(richCells);
+    const marks = () =>
+      Array.from(container.querySelectorAll(".sbk-data-table__match"), (m) => m.textContent);
+    filterBy("healthy");
+    expect(marks()).toEqual(["Healthy"]);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "second" } });
+    expect(marks()).toEqual(["Second"]);
+  });
+
+  it("counts an emoji as one character and a section break as one in a column's weight", () => {
+    // Slack's own columns are 22fr and 21fr wide here: "First line", a break and "Second line", and
+    // "@here due Jan 1, 2026". A shortcode would make the first 26 (extra/fidelity/data-table/rich-cells).
+    const row = renderRich(richCells).querySelector<HTMLElement>(".sbk-data-table__row");
+    expect(row?.style.gridTemplateColumns).toBe("minmax(120px, 22fr) minmax(120px, 21fr)");
   });
 });
 

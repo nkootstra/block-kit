@@ -1,5 +1,11 @@
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
-import { DataTableCell, dataTableCellText, dataTableSortValue } from "../data/dataTableCells";
+import { useBlockKitConfig } from "../context";
+import {
+  DataTableCell,
+  dataTableCellText,
+  dataTableSortValue,
+  ONE_CHARACTER,
+} from "../data/dataTableCells";
 import { copyText, downloadText, MenuAction, toCsv, toTsv } from "../data/HoverActions";
 import { ExpandIcon, KebabIcon, PageCaretIcon, SearchIcon, SearchSmallIcon } from "../data/icons";
 import { CopyIcon, DownloadIcon } from "../icons";
@@ -74,6 +80,7 @@ const HEADER_HEIGHT = 36;
  * pagination kicks in above `PAGE_SIZE` data rows, matching Slack's Builder.
  */
 export function DataTable({ block }: BlockProps<DataTableBlock>) {
+  const config = useBlockKitConfig();
   // Payloads are untyped JSON: a row that isn't an array renders as an empty one, keeping its place.
   const rows = useMemo(
     () =>
@@ -103,8 +110,8 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
   const emptyId = useId();
 
   const filteredBody = useMemo(
-    () => (term ? body.filter((row) => Array.isArray(row) && rowMatches(row, term)) : body),
-    [body, term],
+    () => (term ? body.filter((row) => Array.isArray(row) && rowMatches(row, term, config)) : body),
+    [body, term, config],
   );
 
   const sortedBody = useMemo(() => {
@@ -112,8 +119,8 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
     const { column, direction } = sort;
     const withIndex = filteredBody.map((row, i) => ({ row, i }));
     withIndex.sort((a, b) => {
-      const va = dataTableSortValue(a.row[column]);
-      const vb = dataTableSortValue(b.row[column]);
+      const va = dataTableSortValue(a.row[column], config);
+      const vb = dataTableSortValue(b.row[column], config);
       let cmp: number;
       if (typeof va === "number" && typeof vb === "number") cmp = va - vb;
       else cmp = String(va).localeCompare(String(vb));
@@ -121,7 +128,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
       return direction === "asc" ? cmp : -cmp;
     });
     return withIndex.map((entry) => entry.row);
-  }, [filteredBody, sort]);
+  }, [filteredBody, sort, config]);
 
   const totalPages = Math.max(1, Math.ceil(sortedBody.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
@@ -168,7 +175,10 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
 
   // Slack's "More actions" menu: the whole table, header first and in the payload's order, copied
   // tab-separated (it pastes into spreadsheets) or downloaded as CSV, as the table block's actions.
-  const textRows = () => rows.map((row) => (Array.isArray(row) ? row.map(dataTableCellText) : []));
+  const textRows = () =>
+    rows.map((row) =>
+      Array.isArray(row) ? row.map((cell) => dataTableCellText(cell, config)) : [],
+    );
   const menuItems = [
     {
       label: "Copy table",
@@ -186,7 +196,10 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
   // scrolls. The weights come from every row, so filtering or paging doesn't resize the columns.
   const gridStyle = {
     gridTemplateColumns: Array.from({ length: columnCount }, (_, column) => {
-      const longest = Math.max(0, ...rows.map((row) => [...dataTableCellText(row[column])].length));
+      const longest = Math.max(
+        0,
+        ...rows.map((row) => [...dataTableCellText(row[column], config, ONE_CHARACTER)].length),
+      );
       const weight = Math.min(MAX_COLUMN_WEIGHT, Math.max(MIN_COLUMN_WEIGHT, longest));
       return `minmax(${MIN_COLUMN_WIDTH}px, ${weight}fr)`;
     }).join(" "),
@@ -334,7 +347,7 @@ export function DataTable({ block }: BlockProps<DataTableBlock>) {
                     cell={cell}
                     columnIndex={i}
                     rowHeader={i === rowHeaderColumn}
-                    mark={cellMatch(cell, term)}
+                    mark={cellMatch(cell, term, config)}
                   />
                 ))}
               </div>

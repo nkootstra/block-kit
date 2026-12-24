@@ -124,7 +124,7 @@ Each cell is one of four shapes, picked by `type`:
     rich_text: {
       type: "RichTextBlock",
       description:
-        "A Slack rich text node: bold, italic, and other inline styles, links (underlined in a body cell and when the cell is expanded, as in Slack), and user mentions (named by `resolvers.user`, else a loading pill, or the outline of a missing user when `resolvers.user` doesn't know them, with Slack's \"Private user info\" tooltip).",
+        "A Slack rich text node: bold, italic, and other inline styles, links (underlined in a body cell and when the cell is expanded, as in Slack), emoji, channels, `@here`, dates and user mentions (named by `resolvers.user`, else a loading pill, or the outline of a missing user when `resolvers.user` doesn't know them, with Slack's \"Private user info\" tooltip).",
     },
   }}
 />
@@ -156,12 +156,12 @@ The toolbar's **More actions** button opens Slack's menu with **Copy table**, wh
 whole table as tab-separated text that pastes into a spreadsheet, and **Download table**, which
 saves it as `table.csv`. Both take every row, header first, in the payload's order, whatever the
 sort or page. In both, a cell a spreadsheet would read as a formula gets a leading `'`, as in the
-[table block](/blocks/table). The toolbar's view button is drawn but doesn't do anything
+[table block](/blocks/table). An emoji in rich text is copied as its shortcode, such as `:tada:`. The toolbar's view button is drawn but doesn't do anything
 yet.
 
 The toolbar's **Search table** button turns into a **Filter table…** box, as in Slack. As you
 type, the table keeps only the rows with a cell that contains the term, ignoring case. Rich text
-cells count too. The first occurrence of the term in each matching cell is highlighted. A filtered
+cells count too, with their dates, channels and names, and emoji by their shortcode. The first occurrence of the term in each matching cell is highlighted. A filtered
 table keeps the height of its first page. When no row matches, it shows **No results found.** and
 a **Clear filter** button. **Clear** in the box empties it. Escape clears the term, closes the box
 and puts focus back on the Search button. An empty box closes when focus leaves it, while a box
@@ -173,7 +173,7 @@ and the rows on the page shown, not the whole table.
 In the light theme a hovered row is tinted; in the dark theme it isn't, as in Slack.
 
 Columns don't share the width equally. As in Slack, each column's share follows its longest cell
-(rich text counted by the text it shows), at least the weight of 8 characters and at most 40, and no
+(rich text counted by the text it shows, an emoji as one character), at least the weight of 8 characters and at most 40, and no
 column narrows below 120px: a table of short cells splits evenly, a column of long text takes more,
 and once the columns need more than the frame is wide, it scrolls sideways. Filtering or paging
 doesn't change the shares, since they come from every row. The header row counts too here, which no

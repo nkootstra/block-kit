@@ -12,6 +12,14 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Rich text in tables, plans and task cards shows every element
+
+A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table), and the
+`details` and `output` of a [plan](/blocks/plan) or [task card](/blocks/task-card), left out emoji,
+channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
+when you search, sort, copy or download, and for the width of a column. If your tests read a
+cell's text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
