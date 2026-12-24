@@ -41,6 +41,13 @@ a datetime picker's "Date and time".
 If your own tests look a date up with `getByLabelText`, they can now find the group as well as the
 field. Look up the field by role instead: `getByRole("textbox", { name: "Date" })`.
 
+### An input block's label is a label element
+
+The label of a text field, single select, date picker or time picker is now a `<label>` for its field
+instead of a `<div>`, as in Slack, so a click on it goes to the field. If your page styles every
+`label`, those styles now reach it: its class is still `sbk-input__label`. The other elements keep a
+`<div>`.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It

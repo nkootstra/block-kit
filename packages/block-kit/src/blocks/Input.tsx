@@ -7,6 +7,7 @@ import {
   InputBlockContext,
   InputLabelContext,
   InputErrorContext,
+  InputFieldIdContext,
   InputOptionalContext,
 } from "../elements/inputBlockContext";
 import { ReturnIcon } from "../icons";
@@ -28,6 +29,24 @@ function dispatchHint(block: InputBlock): boolean {
   const triggers = config?.trigger_actions_on ?? ["on_enter_pressed"];
   return asArray(triggers).includes("on_enter_pressed");
 }
+
+/**
+ * The elements with one field, which Slack's `label` points at. The others are a group or several
+ * fields that take the label as their name (the `modal-input` references).
+ */
+const ONE_FIELD = new Set([
+  "plain_text_input",
+  "email_text_input",
+  "url_text_input",
+  "number_input",
+  "static_select",
+  "external_select",
+  "users_select",
+  "conversations_select",
+  "channels_select",
+  "datepicker",
+  "timepicker",
+]);
 
 /**
  * Slack's form field wrapper: label (+"(optional)" suffix), the element itself, an optional hint
@@ -52,6 +71,9 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
   const error = own(errors, blockId);
   const errorId = useId();
   const labelId = useId();
+  const id = useId();
+  const fieldId = ONE_FIELD.has(elementType) ? id : undefined;
+  const Label = fieldId ? "label" : "div";
   const showDispatchHint = dispatchHint(block);
   // Slack's Builder preview never shows the "(optional)" suffix on the message-surface preview
   // (an `input` block there only ever appears inside a workflow step, where it's implied); it
@@ -63,7 +85,7 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
 
   return (
     <div className={`sbk-input${error ? " sbk-input--error" : ""}`}>
-      <div className="sbk-input__label" id={labelId}>
+      <Label className="sbk-input__label" id={labelId} htmlFor={fieldId}>
         <Text text={block.label} />
         {showOptional && (
           <>
@@ -71,21 +93,23 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
             <span className="sbk-input__optional">(optional)</span>
           </>
         )}
-      </div>
+      </Label>
       <div className="sbk-input__element">
         <InputBlockContext.Provider value={true}>
           <InputLabelContext.Provider value={labelId}>
-            <InputOptionalContext.Provider value={block.optional === true}>
-              <InputErrorContext.Provider value={error ? errorId : undefined}>
-                {block.dispatch_action === true ? (
-                  <Element element={element} blockId={blockId} />
-                ) : (
-                  <SuppressActions>
+            <InputFieldIdContext.Provider value={fieldId}>
+              <InputOptionalContext.Provider value={block.optional === true}>
+                <InputErrorContext.Provider value={error ? errorId : undefined}>
+                  {block.dispatch_action === true ? (
                     <Element element={element} blockId={blockId} />
-                  </SuppressActions>
-                )}
-              </InputErrorContext.Provider>
-            </InputOptionalContext.Provider>
+                  ) : (
+                    <SuppressActions>
+                      <Element element={element} blockId={blockId} />
+                    </SuppressActions>
+                  )}
+                </InputErrorContext.Provider>
+              </InputOptionalContext.Provider>
+            </InputFieldIdContext.Provider>
           </InputLabelContext.Provider>
         </InputBlockContext.Provider>
       </div>

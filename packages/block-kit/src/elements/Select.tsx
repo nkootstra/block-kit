@@ -19,6 +19,7 @@ import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInInputBlock,
+  useInputFieldId,
   useInputLabelId,
   useInvalidProps,
   useRequiredProps,
@@ -425,6 +426,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // In an input block Slack names the field by the block's label, not its placeholder
   // (contexts/*_select/modal-input@submit); the chosen option stays the field's value.
   const labelId = useInputLabelId();
+  const fieldId = useInputFieldId();
   const labelled = <T extends object>(props: T) =>
     labelId ? { ...props, "aria-label": undefined, "aria-labelledby": labelId } : props;
   const dialogMode = inAccessory && multi && source !== "external";
@@ -762,6 +764,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {/* A label, so a press on the chevron or padding lands in the input as on Slack's field. */}
         <label className="sbk-select__control">
           <input
+            id={fieldId}
             {...labelled(combo.inputProps(display, placeholder))}
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.

@@ -11,6 +11,7 @@ import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInClearableInput,
   useInInputBlock,
+  useInputFieldId,
   useInputLabelId,
   useInvalidProps,
   useRequiredProps,
@@ -157,6 +158,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   // Slack names the field by its placeholder ("Time" without one), and in an input block by the
   // block's label.
   const labelId = useInputLabelId();
+  const fieldId = useInputFieldId();
   const name = asString(element.placeholder?.text) ?? "Time";
   const named = combo.inputProps(display, name);
   const input = labelId ? { ...named, "aria-label": undefined, "aria-labelledby": labelId } : named;
@@ -170,6 +172,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
       <label className="sbk-timepicker__control">
         <ClockIcon className="sbk-timepicker__icon" />
         <input
+          id={fieldId}
           {...input}
           {...required}
           {...invalid}
