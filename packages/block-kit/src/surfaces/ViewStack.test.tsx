@@ -177,4 +177,57 @@ describe("views (modals opened by an interaction)", () => {
     const [nameAfter] = within(dialog("Form")).getAllByRole("textbox") as HTMLInputElement[];
     expect(nameAfter?.value).toBe("Ada");
   });
+
+  describe("an input after views.update", () => {
+    /** A one-field form; the block's ID is left to the renderer unless given. */
+    const field = (
+      action_id: string,
+      extra: { block_id?: string; initial_value?: string } = {},
+    ) => {
+      const { block_id, ...element } = extra;
+      return {
+        ...formView(),
+        blocks: [
+          {
+            type: "input",
+            ...(block_id && { block_id }),
+            label: plain("Field"),
+            element: { type: "plain_text_input", action_id, ...element },
+          },
+        ] as ViewLike["blocks"],
+      };
+    };
+    /** Opens `first`, types "Ada" in it, submits it, and gets `second` as the answer. */
+    async function typeThenUpdate(first: ViewLike, second: ViewLike) {
+      const onSubmit = vi
+        .fn()
+        .mockReturnValueOnce({ response_action: "update", view: second })
+        .mockReturnValue(undefined);
+      render(
+        <BlockKitProvider onAction={(_, { views }) => views.open(first)} onSubmit={onSubmit}>
+          <Message blocks={openButton} />
+        </BlockKitProvider>,
+      );
+      await clickAsync(screen.getByRole("button", { name: "Open form" }));
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ada" } });
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      return onSubmit;
+    }
+    const input = () => screen.getByRole<HTMLInputElement>("textbox");
+
+    it("starts empty when its action_id is another", async () => {
+      await typeThenUpdate(field("name"), field("email"));
+      expect(input().value).toBe("");
+    });
+
+    it("shows and submits its initial_value when only its action_id changed", async () => {
+      const onSubmit = await typeThenUpdate(
+        field("one", { block_id: "b" }),
+        field("two", { block_id: "b", initial_value: "new" }),
+      );
+      expect(input().value).toBe("new");
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      expect(onSubmit.mock.lastCall?.[0].view.state.values.b.two.value).toBe("new");
+    });
+  });
 });
