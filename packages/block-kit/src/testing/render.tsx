@@ -568,6 +568,11 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     const shown = surface();
     const hit = find(shownBlocks(), target, (h) => blockNode(shown, h) !== undefined);
     if (!hit.element) throw new Error(`${describeTarget(target)} names a block, not an element.`);
+    if (hit.element.disabled === true) {
+      throw new Error(
+        `The ${String(hit.element.type)} "${String(hit.element.action_id)}" is disabled, so nobody can use it.`,
+      );
+    }
     const node = await expand(shown, hit);
     let error: unknown;
     try {

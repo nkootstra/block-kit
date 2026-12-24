@@ -325,6 +325,8 @@
     --sbk-surface-sec: #1a1d21;
     --sbk-surface-ter: #212428;
     --sbk-content-sec: #b9babd;
+    --sbk-disabled-bg: #212428;
+    --sbk-disabled-field-bg: #212428;
     --sbk-content-ter: #9a9b9e;
     --sbk-outline-pry: #797c81;
     --sbk-outline-ter: #797c814d;
@@ -519,6 +521,8 @@
   --sbk-surface-sec: #1a1d21;
   --sbk-surface-ter: #212428;
   --sbk-content-sec: #b9babd;
+  --sbk-disabled-bg: #212428;
+  --sbk-disabled-field-bg: #212428;
   --sbk-content-ter: #9a9b9e;
   --sbk-outline-pry: #797c81;
   --sbk-outline-ter: #797c814d;

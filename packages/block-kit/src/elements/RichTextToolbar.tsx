@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { useDisabled } from "./disabled";
 
 /**
  * The formatting toolbar's glyphs, grouped as the separators split them. Our own drawings, tuned
@@ -227,6 +228,7 @@ export function RichTextComposerActions({
   divided?: boolean;
   onToggleFormatting: () => void;
 }) {
+  const disabled = useDisabled();
   return (
     <div
       className={
@@ -244,6 +246,7 @@ export function RichTextComposerActions({
         aria-label="Show formatting"
         aria-pressed={formatting}
         onClick={onToggleFormatting}
+        {...disabled}
       >
         <Glyph>{FORMATTING_GLYPH}</Glyph>
       </button>

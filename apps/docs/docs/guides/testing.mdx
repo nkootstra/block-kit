@@ -122,6 +122,7 @@ A few things behave the way they do in Slack:
   pause in typing on the real clock (about 300 ms), so don't fake timers around those calls.
 - `feedback_buttons` takes `"positive"` or `"negative"`, or a button's `value` or text.
 - `rich_text_input` and `file_input` aren't supported yet; using one throws.
+- Using an element with [`disabled: true`](/elements#disabled) throws, since nobody can press it.
 
 ## Read what's on the surface
 

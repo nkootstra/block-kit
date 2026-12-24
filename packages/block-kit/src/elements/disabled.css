@@ -1,0 +1,75 @@
+/* An element with `disabled: true`, in Slack's `tooltip_parent` (extra/actions/disabled,
+   extra/modal/disabled-inputs). */
+.sbk-disabled {
+  display: inline-block;
+  vertical-align: top;
+  cursor: default;
+  /* Fields have a lighter border, until they get the focus. */
+  --sbk-select-border: var(--sbk-button-border);
+}
+
+/* On a line of its own, Slack's select leaves 1.5px under it, so a button beside it stands lower. */
+.sbk-disabled:not(.sbk-disabled--input):has(> .sbk-select) {
+  margin-bottom: 1.5px;
+}
+
+.sbk-disabled--input {
+  display: block;
+}
+
+.sbk-disabled :is(button, input, label, .sbk-select__control) {
+  cursor: default;
+}
+
+/* Every style of button is the same gray, hovered and pressed too. */
+.sbk-disabled :is(.sbk-button, .sbk-overflow__button) {
+  color: var(--sbk-content-sec);
+  background: var(--sbk-disabled-bg);
+  border-color: transparent;
+}
+
+.sbk-disabled :is(.sbk-button, .sbk-overflow__button):not(:focus-visible) {
+  box-shadow: none;
+}
+
+.sbk-disabled .sbk-select__content-text {
+  color: var(--sbk-content-sec);
+}
+
+.sbk-disabled
+  :is(
+    .sbk-select__control,
+    .sbk-text-input,
+    .sbk-datepicker__input,
+    .sbk-timepicker__control,
+    .sbk-datetimepicker__control--time
+  ) {
+  background: var(--sbk-disabled-field-bg);
+}
+
+.sbk-disabled .sbk-datetimepicker__control--time:not(:focus-within) {
+  border-color: var(--sbk-button-border);
+}
+
+/* The box fades, checked or not, and a checkbox's text is lighter than a radio button's. */
+.sbk-disabled .sbk-checkboxes__option {
+  color: var(--sbk-content-ter);
+}
+
+.sbk-disabled .sbk-radio-buttons__option {
+  color: var(--sbk-content-sec);
+}
+
+.sbk-disabled .sbk-checkboxes__input {
+  opacity: 0.38;
+}
+
+/* Slack fades the whole composer, and the buttons under the text once more. */
+.sbk-disabled .sbk-rich-text-input {
+  background: var(--sbk-disabled-field-bg);
+  opacity: 0.6;
+}
+
+.sbk-disabled .sbk-rich-text-input__action {
+  opacity: 0.5;
+}

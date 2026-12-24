@@ -144,6 +144,29 @@ describe("renderBlocks", () => {
     await expect(ui.type("approve", "hi")).rejects.toThrow(/Can't type into the button "approve"/);
   });
 
+  it("refuses a disabled element, whose press would send nothing", async () => {
+    const disabled = { action_id: "go", disabled: true };
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        block_id: "a",
+        elements: [{ type: "button", text: text("Go"), ...disabled }],
+      },
+      {
+        type: "actions",
+        block_id: "b",
+        elements: [{ type: "overflow", options: [option("Edit", "edit")], ...disabled }],
+      },
+    ] as AnyBlock[]);
+    await expect(ui.click({ actionId: "go", blockId: "a" })).rejects.toThrow(
+      'The button "go" is disabled',
+    );
+    await expect(ui.select({ actionId: "go", blockId: "b" }, "edit")).rejects.toThrow(
+      'The overflow "go" is disabled',
+    );
+    expect(ui.payloads).toEqual([]);
+  });
+
   it("picks from static selects, overflow menus, radio buttons and checkboxes", async () => {
     const ui = renderBlocks([
       {

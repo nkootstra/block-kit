@@ -15,6 +15,7 @@ import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useInputLabelId, useInvalidProps } from "./inputBlockContext";
 import { firstText, formatsAt, readRichTextValue, renderRichTextValue } from "./richTextValue";
 import { isComposing } from "./isComposing";
+import { useDisabled } from "./disabled";
 
 /** Slack's placeholder when the payload sets none (fixtures/contexts/rich_text_input/modal-input). */
 const DEFAULT_PLACEHOLDER = "Write something";
@@ -142,6 +143,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
     fire();
   }
 
+  const disabled = useDisabled();
   const placeholderText = asString(asObject(element.placeholder)?.text);
   const placeholder = placeholderText ?? DEFAULT_PLACEHOLDER;
   return (
@@ -152,11 +154,12 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
           ref={ref}
           className="sbk-rich-text-input__editor"
           dir="auto"
-          contentEditable
+          contentEditable={!disabled}
           suppressContentEditableWarning
           role="textbox"
           aria-multiline="true"
           {...invalid}
+          {...disabled}
           // In an input block Slack labels the field by the block's label.
           {...(labelId
             ? { "aria-labelledby": labelId }

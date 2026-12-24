@@ -5,11 +5,13 @@ import { useBlockKitConfig } from "../context";
 import { drawLabel, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { safeUrl } from "../safeUrl";
 import type { ElementProps } from "../types";
+import { useDisabled } from "./disabled";
 import { BUTTON_LABEL_MAX, truncate } from "./truncate";
 
 export function Button({ element, blockId }: ElementProps<ButtonElement>) {
   const { dispatch } = useBlockKitConfig();
   const { ask, dialog } = useConfirm(element.confirm);
+  const disabled = useDisabled();
   const text = asObject<PlainTextElement>(element.text);
   const className = ["sbk-button", classModifier(element.style) && `sbk-button--${element.style}`]
     .filter(Boolean)
@@ -40,6 +42,7 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         className={className}
         onClick={handleClick}
         aria-label={element.accessibility_label}
+        {...disabled}
       >
         <span className="sbk-button__label">
           <span dir="auto">

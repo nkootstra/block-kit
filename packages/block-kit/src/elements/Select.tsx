@@ -25,6 +25,7 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
+import { useDisabled } from "./disabled";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -185,6 +186,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const invalid = useInvalidProps();
+  const disabled = useDisabled();
   const required = useRequiredProps();
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -722,6 +724,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           aria-haspopup="dialog"
           aria-expanded={dialogOpen}
           {...invalid}
+          {...disabled}
         >
           <span className="sbk-select__placeholder">
             <span dir="auto">
@@ -801,6 +804,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             {...(unresolved && overlay && items[0] ? { value: items[0].id } : {})}
             {...required}
             {...invalid}
+            {...disabled}
             className={`sbk-select__input${overlay ? " sbk-select__input--behind" : ""}`}
           />
           <ChevronDownIcon className="sbk-select__chevron" />
@@ -870,6 +874,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // Slack's multi-select field says it's enabled (`aria-disabled="false"`), in every
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
                 aria-disabled={false}
+                {...disabled}
                 className="sbk-select__input"
                 // Focus arriving from outside opens the list: by a press as a click does, by Tab with
                 // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
@@ -931,6 +936,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         aria-haspopup="listbox"
         aria-expanded={open}
         {...invalid}
+        {...disabled}
       >
         {multi ? (
           items.length > 0 ? (

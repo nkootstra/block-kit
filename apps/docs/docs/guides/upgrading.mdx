@@ -12,6 +12,13 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Elements with `disabled: true` are disabled
+
+An element with [`disabled: true`](/elements#disabled) is now grayed out and does nothing when
+pressed, as in Slack. Until now the field was ignored, so the element worked and sent its action. If
+your tests press such an element, they now have to expect no action; the
+[testing helpers](/guides/testing) throw on one.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in

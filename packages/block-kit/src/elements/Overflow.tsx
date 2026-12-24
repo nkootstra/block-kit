@@ -6,6 +6,7 @@ import { KebabIcon } from "../icons";
 import { safeUrl } from "../safeUrl";
 import { asString, optionsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
+import { useDisabled } from "./disabled";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { Popover } from "./Popover";
 
@@ -18,6 +19,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
   const listRef = useRef<HTMLDivElement>(null);
   const actionId = element.action_id ?? "";
   const idPrefix = useId();
+  const disabled = useDisabled();
   const options = optionsIn(element.options);
 
   async function choose(option: PlainTextOption) {
@@ -63,6 +65,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="More options"
+        {...disabled}
       >
         <KebabIcon />
       </button>

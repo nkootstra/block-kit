@@ -19,6 +19,7 @@ import {
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
+import { useDisabled } from "./disabled";
 
 /** Formats `HH:mm` the way Slack's timepicker shows it, e.g. "1:37 PM". */
 export function formatTime(time: string): string {
@@ -73,6 +74,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const invalid = useInvalidProps();
+  const disabled = useDisabled();
   const required = useRequiredProps();
   const inInputBlock = useInInputBlock();
   const clearable = useInClearableInput();
@@ -178,6 +180,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
           {...input}
           {...required}
           {...invalid}
+          {...disabled}
           className={`sbk-timepicker__input${overlay ? " sbk-timepicker__input--behind" : ""}`}
         />
         <ChevronDownIcon className="sbk-timepicker__chevron" />
