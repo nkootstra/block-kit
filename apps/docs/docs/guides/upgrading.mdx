@@ -27,6 +27,19 @@ A view with a [`markdown`](/blocks/markdown) block has less space between all it
 draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
 tab in between. Messages stay the same.
 
+### Slack files in context blocks, cards and containers
+
+A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
+[`card`](/blocks/card)'s `icon` or `hero_image`, now shows the URL `resolvers.slackFile` returns, so
+your resolver can get calls it didn't get before. A
+[`container`](/blocks/container) whose `icon` is a `slack_file` now shows no icon, as in Slack,
+instead of a broken image.
+
+### Data tables read `page_size`
+
+A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
+showed 5. If a payload already has the field, its table changes height and its pager has other pages.
+
 ### Enter right after a click picks a multi-select's first row
 
 Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
@@ -43,6 +56,12 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+### Every modal has a footer
+
+A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
+`submit` either. Until now it had only the X, or a lone Submit. The modal is 77px taller if it had no
+footer. In your tests, "Close" can now find two buttons: the X and this one.
 
 ### Enter keeps an untouched time list open
 
@@ -81,10 +100,19 @@ the package's now. A block that takes the total past it, and every `markdown` bl
 shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
 Markdown, shorten it or send it as more than one message.
 
+### Markdown task lists have checkboxes
+
+In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
+or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
+inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
+draws its own checkboxes in the text, you can stop doing so. HTML tags, images and footnotes within
+text used to disappear and now show as text. Text after a nested list now stands above that list.
+The 4px gap between `markdown` blocks that follow each other is gone too.
+
 ### Tab picks in a multi-select
 
 In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed,
-or the row you reached with the arrow keys or the mouse. It closes the list and stays in the field;
+the row you reached with the arrow keys or the mouse, or the gray first row after a click. It closes the list and stays in the field;
 the next Tab moves on. Until now it closed the list without a pick and moved on at once. If your
 tests press Tab there, expect the pick, and its action if the block has `dispatch_action`. Text that
 Escape left in the field is cleared when the focus leaves it.
@@ -180,11 +208,14 @@ instead of a `<div>`, as in Slack, so a click on it goes to the field. If your p
 ### Emoji typed as characters are images
 
 An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`, in
-`mrkdwn` and `plain_text` objects and `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
-keep one as text, type U+FE0E after it. In rich text and tables it stays a character, as in Slack.
+most `mrkdwn` and `plain_text` objects and in `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
+keep one as text, type U+FE0E after it. In rich text, tables and the options of selects, checkboxes and radio buttons it stays a character, as
+in Slack. A confirm dialog's title and buttons, a container's title and a text field's placeholder show
+the shortcode as text: "⚠️ Delete it?" reads ":warning: Delete it?". A `:shortcode:` in a container's
+title is text now too. [Emoji](/guides/emoji#emoji-typed-as-characters) lists every place.
 Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
 keep the character as it was typed. Selecting text in the page and copying it now gives the
-`:shortcode:`, as in Slack. Three things to check:
+`:shortcode:`, as in Slack. Four things to check:
 
 - The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
   Content Security Policy, allow it in `img-src`, or set
@@ -196,6 +227,33 @@ keep the character as it was typed. Selecting text in the page and copying it no
   `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
   [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
   the character. It now returns shortcodes too, which it used to leave out.
+- A select, a confirm dialog or a container with an emoji in its placeholder or title is named by the
+  shortcode: `getByRole("combobox", { name: "Pick a stage 🌱" })` becomes
+  `{ name: "Pick a stage :seedling:" }`.
+
+### Containers are named groups
+
+A [`container`](/blocks/container) with a title now has `role="group"` and its title as its name, as in
+Slack. A test that finds a group by role alone may now find the container too; look for it by name.
+
+### A hint ends in a period
+
+An input's `hint` now gets a period, as in Slack, unless it ends in `.`, `?`, `!` or `。`. Before, that
+happened only beside the "Press 'enter' to submit" hint. A test that looks for the exact text of a hint needs the
+period.
+
+### An option's description is beside its label
+
+In the list of a select, an option's `description` now follows its label on the same line, as in Slack,
+instead of standing below it. When the two don't fit, the line is cut off.
+
+### Rich text in tables, plans and task cards shows every element
+
+A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table), and the
+`details` and `output` of a [plan](/blocks/plan) or [task card](/blocks/task-card), left out emoji,
+channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
+when you search, sort, copy or download, and for the width of a column. If your tests read a
+cell's text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### A number input is a number field
 
@@ -268,11 +326,35 @@ the marks of its lists to its left. Rich text in messages keeps the direction of
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
 
+### Nested lists in a rich text input are indented
+
+Each level of a list in a `rich_text_input` now stands further in, with its own bullets or numbers
+(1. a. i.), as in Slack. They used to stand at one edge. A Hebrew or Arabic list keeps to the same side
+of the page as before, with its bullets and numbers right beside its text.
+
+The markup changed for this: lists of one style in a row are one `<ul>` or `<ol>`, and the level is on
+each `<li>`, in `data-level`. They no longer have the `sbk-rich-list` classes, so a style of your own
+for those doesn't reach the field anymore. When someone edits a pasted nested list, its value in
+`state.values` now has the items in the order they stand; the deeper ones used to come last.
+
 ### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
 now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
 message time only, pass that zone to `<Message>`.
+
+### Dates less than 182 days away have no year
+
+`{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less
+than 182 days before or after now, as Slack does: "Nov 30" instead of "Nov 30, 2026". This holds for
+`<!date^…>` in mrkdwn, a rich text `date` and `formatSlackDate`. If your tests compare such a text,
+set the clock, or pass `now` to `formatSlackDate`. If you always need the year, use `{date_num}`,
+`{date_slash}` or `{date_long_full}`. That last one no longer starts with the weekday: it is "November
+30th, 2026", as in Slack.
+
+A date in a server-rendered page no longer causes a hydration mismatch when the browser reads it in
+another zone or at another moment. For that, a linked date now has a `<span>` inside its link, which
+can change a snapshot of the markup.
 
 ### A date with a fallback always parses as a date
 

@@ -54,7 +54,9 @@ lightweight syntax (`*bold*`, `_italic_`) with no headings or tables. It also di
 plain GitHub-flavored markdown, parsed by Slack on render.
 :::
 
-Raw HTML is never rendered as HTML: its tags are dropped, and text between inline tags shows as plain text. Links keep only http, https, mailto, slack and
+Raw HTML is never rendered as HTML. Tags within a paragraph or a list item show as text, as they were
+typed; a block of HTML outside a list doesn't show. An image shows as its description, or as its
+address if it has none. Links keep only http, https, mailto, slack and
 relative URLs and open in a new tab with `rel="noopener noreferrer"`; any other scheme loses its
 `href`. See [Untrusted input](/guides/untrusted-input).
 
@@ -104,15 +106,34 @@ Headings past `###` still render at the same size as `###`. A line of `---` rend
 ### Lists and quotes
 
 Bulleted and numbered lists render like `rich_text` lists, with our own bullets at Slack's size and
-place and the numbers lined up under them. A list, quote or code block gets the same paragraph gap
-as a paragraph before whatever follows it:
+place and the numbers lined up under them. One task (`- [ ]`) in a list gives every item of that
+list a checkbox instead of its bullet or number, and a done one (`- [x]`) is struck through; the
+checkboxes can't be clicked, as in Slack. Inside a list item, a heading, quote, code block or table
+shows as plain text on lines of its own, and a divider doesn't show.
+
+Slack rearranges some of what a list item holds, and the preview shows that too: text after a nested
+list moves up to the item's other text, above that list. A list in a quote in a list item is left
+out with all its text, so Slack's readers won't see it:
 
 <Preview
   payload={{
     blocks: [
       {
         type: "markdown",
-        text: "- A bullet\n- Another bullet\n  - A nested bullet\n\n1. A numbered item\n2. Another one\n\n> A quote\n\nA closing paragraph.",
+        text: "- The item\n  - A nested bullet\n\n  This text moves up\n- A quote with a list:\n\n  > - Slack leaves this out",
+      },
+    ],
+  }}
+/>
+
+A list, quote or code block gets the same paragraph gap as a paragraph before whatever follows it:
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "markdown",
+        text: "- A bullet\n- Another bullet\n  - A nested bullet\n\n1. A numbered item\n2. Another one\n\n- [x] A done task\n- [ ] An open task\n\n> A quote\n\nA closing paragraph.",
       },
     ],
   }}

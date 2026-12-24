@@ -33,6 +33,22 @@
     "blocks": [null]
   },
   {
+    "blocks": [{ "type": "auth_provider" }]
+  },
+  {
+    "blocks": [
+      {
+        "type": "auth_provider",
+        "is_connected": true,
+        "name": "x",
+        "value": {},
+        "icon_url": 0,
+        "disconnect_url": {},
+        "accessory": { "options": [null, {}] }
+      }
+    ]
+  },
+  {
     "blocks": [
       {
         "dispatch_action": true,

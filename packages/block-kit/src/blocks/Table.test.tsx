@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { BlockKitProvider } from "../context";
 import type { Json } from "../types";
 import { Table } from "./Table";
 
@@ -50,6 +51,46 @@ describe("<Table>", () => {
     const second = screen.getByText("Header 2").closest("th");
     expect(first?.style.textAlign).toBe("right");
     expect(second?.style.whiteSpace).toBe("normal");
+  });
+
+  it("draws the emoji, @here, date and channel of a rich text cell, its sections on one line", () => {
+    const cell = (...sections: Json[][]): Json => ({
+      type: "rich_text",
+      elements: sections.map((elements) => ({ type: "rich_text_section", elements })),
+    });
+    const block = {
+      type: "table",
+      rows: [
+        [{ type: "raw_text", text: "Notes" }],
+        [
+          cell([
+            { type: "emoji", name: "warning" },
+            { type: "text", text: " Slow" },
+          ]),
+        ],
+        [
+          cell([
+            { type: "broadcast", range: "here" },
+            { type: "text", text: " due " },
+            { type: "date", timestamp: 1767261600, format: "{date_short}", fallback: "no date" },
+          ]),
+        ],
+        [cell([{ type: "channel", channel_id: "C0123456789" }])],
+        [cell([{ type: "text", text: "First line" }], [{ type: "text", text: "Second line" }])],
+      ],
+    };
+    const { container } = render(
+      <BlockKitProvider timeZone="UTC">
+        <Table block={asTableBlock(block)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("img", { name: "warning emoji" })).toBeTruthy();
+    expect(Array.from(container.querySelectorAll("td"), (td) => td.textContent)).toEqual([
+      " Slow",
+      "@here due Jan 1, 2026",
+      "Private channel",
+      "First lineSecond line",
+    ]);
   });
 
   it("renders nothing when there are no rows", () => {

@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "hover": "source-1"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "snapshot": "source-card"
+    }
+  ]
+}

@@ -6,8 +6,9 @@ seo:
   title: "Preview and handle Slack modals in React"
 ---
 
-A modal is a `<Modal>` rendering a `view`: a title, a scrollable body of blocks, and an optional
-close/submit footer. You rarely render one directly: instead a button's `onAction` opens it through
+A modal is a `<Modal>` rendering a `view`: a title, a scrollable body of blocks, and a footer. The
+footer has a Submit button when the view has `submit`, and always a close button, which reads
+"Close" when the view has no `close`, as in Slack. You rarely render one directly: instead a button's `onAction` opens it through
 `views`, the same `views.open` / `views.push` / `views.update` an app would call.
 
 A modal opened through `views` sits centered on a dimmed overlay, with Slack's modal shadow. The dim
@@ -225,7 +226,7 @@ outside the `views` flow, with the `errors` prop on `<BlockKitProvider>`:
 
 ## onClose
 
-Fires with a `view_closed` payload when the modal's close (X) button, or its `close` footer button on
+Fires with a `view_closed` payload when the modal's close (X) button, or its footer's close button on
 the root view, is pressed. Escape in a modal opened through `views` counts as its X.
 
 ```tsx

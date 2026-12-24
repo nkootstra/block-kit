@@ -11,10 +11,11 @@ import {
   PADLOCK,
   SearchIcon,
 } from "../icons";
+import { shortcodeText } from "../emoji/EmojiText";
 import type { OptionsResponse } from "../payloads";
 import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import { Text } from "../Text";
+import { TextKeepingEmoji } from "../Text";
 import type { ElementProps, Json } from "../types";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
@@ -464,6 +465,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const placeholder =
     asString(element.placeholder?.text) ??
     (source === "static" && !multi ? "Pick an option" : "Select an item");
+  // Slack shows an emoji typed in it as the character, and names the field and its list by the
+  // shortcode (extra/actions/typed-emoji@open).
+  const spokenPlaceholder = shortcodeText(element.placeholder) ?? placeholder;
 
   /** Whether the focus a multi-select's field is about to get comes from a press on it. */
   const pressed = useRef(false);
@@ -512,8 +516,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     keepQueryOnEscape: fieldTyped,
     // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
     // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
-    // `@pointed-tab`), as in the selection dialog. A list still waiting for its options lets Tab move
-    // on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
+    // `@pointed-tab`), as in the selection dialog. Unlike there, it picks the gray first row of a
+    // clicked list too (`@clicked-tab`). A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
     // item past that limit there, without sending an action (24 December 2026).
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
@@ -558,7 +562,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       <div
         className={`sbk-select__menu${typeable ? " sbk-select__menu--typeable" : ""}${wideList ? " sbk-select__menu--wide" : ""}`}
         {...combo.listProps({
-          label: typeable && labelId ? "Options" : placeholder,
+          label: typeable && labelId ? "Options" : spokenPlaceholder,
           multi,
         })}
         ref={listRef}
@@ -740,6 +744,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             }
             initial={items.map(itemToOption)}
             placeholder={placeholder}
+            spokenPlaceholder={spokenPlaceholder}
             matches={(option, typed) => {
               const entry = option.value === undefined ? undefined : entryById.get(option.value);
               return entry ? entryMatches(entry, typed) : matchesQuery(option.text.text, typed);
@@ -795,7 +800,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         <label className="sbk-select__control">
           <input
             id={fieldId}
-            {...labelled(combo.inputProps(display, placeholder))}
+            {...labelled(combo.inputProps(display, placeholder, spokenPlaceholder))}
             // Behind the skeleton or pill, the input holds the ID, so a screen reader hears that a
             // value is chosen and which; its text is transparent, and it's never the placeholder.
             {...(unresolved && overlay && items[0] ? { value: items[0].id } : {})}
@@ -844,22 +849,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div
           className="sbk-select__control"
-          onPointerDown={() => {
-            pressed.current = true;
-          }}
-          onPointerCancel={() => {
-            // A touch that turned into a scroll presses nothing.
-            pressed.current = false;
-          }}
-          onClick={() => {
-            // A press on the field while it has the focus gives it none.
-            pressed.current = false;
-          }}
           onMouseDown={(e) => {
-            if ((e.target as Element).closest(".sbk-select__chip-remove, .sbk-select__input"))
+            const at = e.target as Element;
+            const input = combo.inputRef.current;
+            if (!input || at.closest(".sbk-select__chip-remove")) return;
+            if (at === input) {
+              // The browser gives it the focus next, unless it has that already. A touch that turns
+              // into a scroll sends no `mousedown`.
+              pressed.current = !input.matches(":focus");
               return;
+            }
             e.preventDefault();
-            combo.inputRef.current?.focus();
+            pressed.current = true;
+            input.focus();
             pressed.current = false;
             combo.openAsClicked();
           }}
@@ -868,7 +870,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             {chips}
             <span className="sbk-select__typed">
               <input
-                {...labelled(combo.inputProps(undefined, "", placeholder))}
+                {...labelled(combo.inputProps(undefined, "", spokenPlaceholder))}
                 {...invalid}
                 // Slack's multi-select field says it's enabled (`aria-disabled="false"`), in every
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
@@ -1093,7 +1095,7 @@ function DirectoryRow({ entry }: { entry: DirectoryEntry }) {
 
 /**
  * A chosen person or channel as Slack's `c-token` draws it: a person's 26px avatar flush with the
- * chip's left edge, 6px before the name in black (`c-token--member`), or a channel's 18px icon 2px
+ * chip's left edge, 6px before the name in bold (`c-token--member`), or a channel's 18px icon 2px
  * before its name (`c-token_channel`).
  */
 function ChipEntity({ entry }: { entry: DirectoryEntry }) {
@@ -1162,12 +1164,12 @@ function SelectOption({
           <DirectoryRow entry={entry} />
         ) : (
           <span className="sbk-select__option-text">
-            <Text text={option.text} />
+            <TextKeepingEmoji text={option.text} />
           </span>
         )}
         {option.description && (
           <span className="sbk-select__option-description">
-            <Text text={option.description} />
+            <TextKeepingEmoji text={option.description} />
           </span>
         )}
       </span>

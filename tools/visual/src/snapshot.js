@@ -35,10 +35,15 @@ async (win = window, options = {}) => {
   frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
   doc.body.appendChild(frame);
   const fdoc = frame.contentDocument;
+  // What every replay of a reference adds to the browser's own rules: loadReference.ts reads it from
+  // this line, so a capture is checked against the page it will replay in. A <b> is `bolder`, 900 in
+  // a 700 title. Slack's is always 700, and a snapshot has only ever left a weight out at 700, so a
+  // reference without one means 700. A weight that is written down is inline, and wins.
+  const REPLAY_RULES = "b,strong{font-weight:700}";
   // A fresh iframe is in quirks mode, where inputs default to border-box; the snapshot renders in
   // standards mode, so read defaults there or Slack's border-box inputs lose it.
   fdoc.open();
-  fdoc.write("<!doctype html><body></body>");
+  fdoc.write(`<!doctype html><style>${REPLAY_RULES}</style><body></body>`);
   fdoc.close();
   // A tag's defaults, as its replay will resolve them. Many are em-based (an <hr>'s 0.5em margin,
   // an <h2>'s 1.5em font size): measured at the iframe's 16px they'd match Slack's 8px margin and
@@ -286,6 +291,42 @@ async (win = window, options = {}) => {
     return out;
   };
 
+  // Some of a tag's defaults depend on what is around it, which a probe on its own can't show:
+  // <code> in text of the browser's own size is 13px; a list in a list has no margin and another
+  // marker. A value equal to both the probe's default and the parent's was left out, and the replay
+  // drew the browser's instead. So the finished copy is built once more in the iframe, as it will
+  // replay (REPLAY_RULES), and each value that comes out different is written down. They aren't
+  // displayed and have no sources, so nothing loads.
+  const keepLostValues = (roots) => {
+    const holder = fdoc.createElement("div");
+    holder.style.display = "none";
+    fdoc.body.appendChild(holder);
+    const check = (el, into) => {
+      const copy = fdoc.createElementNS(el.namespaceURI, el.localName);
+      for (const { name, value } of el.attributes)
+        if (!/^(src|srcset|data|poster|href|xlink:href)$/.test(name))
+          copy.setAttribute(name, value);
+      if (el.localName === "a") copy.setAttribute("href", "#");
+      into.appendChild(copy);
+      const live = win.getComputedStyle(sourceOf.get(el));
+      const replayed = frame.contentWindow.getComputedStyle(copy);
+      for (let i = 0; copy.style && i < live.length; i++) {
+        const prop = live[i];
+        if (SKIP.test(prop) || !(INHERITED.test(prop) || prop.startsWith("margin-"))) continue;
+        const value = live.getPropertyValue(prop);
+        const other = replayed.getPropertyValue(prop);
+        // An automatic margin has no length until it is laid out.
+        if (value === other || other === "auto" || copy.style.getPropertyValue(prop)) continue;
+        const style = `${copy.getAttribute("style")};${prop}:${value}`;
+        copy.setAttribute("style", style);
+        el.setAttribute("style", style);
+      }
+      for (const child of el.children) check(child, copy);
+    };
+    for (const el of roots) check(el, holder);
+  };
+
+  const sourceOf = new Map();
   const pseudoRules = [];
   let refs = 0;
   const targetOf = new Map((options.targets ?? []).map(({ address, el }) => [el, address]));
@@ -351,6 +392,7 @@ async (win = window, options = {}) => {
     // can select it again (Slack selects a time picker's time when its list opens).
     if (src === doc.activeElement && src.selectionStart !== src.selectionEnd)
       el.setAttribute("data-sbk-selection", `${src.selectionStart} ${src.selectionEnd}`);
+    sourceOf.set(el, src);
     const base = defaultsFor(src, cs.fontSize, parent?.fontSize, cs.direction);
     const overrides = sizeOverrides(src, cs, parent);
     // Chrome reports a line-clamped `display: -webkit-box` as `flow-root`, which doesn't clamp when
@@ -595,6 +637,7 @@ async (win = window, options = {}) => {
       el,
     });
   }
+  keepLostValues([frozen, ...layers.map(({ el }) => el)]);
   frame.remove();
 
   // Pin the message timestamp so references don't change between captures. Only the timestamp:
