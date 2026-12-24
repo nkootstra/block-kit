@@ -12,6 +12,14 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### An actions block in a modal has two columns
+
+In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
+width, also when it's on its own, as in Slack. Select menus and date and time pickers there are 28px
+tall instead of 36px, and the block no longer adds 8px below itself, so the modal is less tall. You
+don't need to change your payloads. If your own CSS sizes these elements, or your tests compare
+screenshots of modals, check them again.
+
 ### Radio buttons no longer have a name made from their IDs
 
 The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
