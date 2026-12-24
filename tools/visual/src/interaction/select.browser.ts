@@ -1080,6 +1080,25 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(menu.x - field.x)).toBe(-12);
     });
 
+    // contexts/multi_static_select/modal-input@open and catalog/input/multi-users-select@focus-field-1:
+    // a press opens the list on a gray first row with an Enter key, Tab opens it with none.
+    it("grays an input block's multi-select's first row when pressed, and no row on Tab", async () => {
+      const first = async (reach: (page: Page) => Promise<void>) => {
+        const page = await harness.open(multi);
+        await reach(page);
+        await page.locator(".sbk-select__menu").waitFor();
+        await settle(page);
+        return page.locator(".sbk-select__option[data-active]").allTextContents();
+      };
+      const field = ".sbk-select__control";
+      expect(await first((page) => page.click(field))).toEqual(["AlphaEnter"]);
+      // Past the text, on the field's own padding.
+      expect(await first((page) => page.click(field, { position: { x: 3, y: 3 } }))).toEqual([
+        "AlphaEnter",
+      ]);
+      expect(await first((page) => page.keyboard.press("Tab"))).toEqual([]);
+    });
+
     it("ticks a multi-select's chosen option in Slack's blue, in the 16px before its label", async () => {
       const page = await harness.open(multi);
       await page.click(".sbk-select__control");

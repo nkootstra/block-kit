@@ -19,6 +19,25 @@
   "observations": [
     {
       "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Label",
+        "where": "preview"
+      },
       "layers": [
         {
           "kind": "popover",
@@ -53,25 +72,6 @@
         "option-6": {
           "selected": "false"
         }
-      }
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "combobox",
-        "name": "Label",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "false",
-          "value": "",
-          "disabled": "false"
-        }
       },
       "action": null
     },
@@ -89,7 +89,7 @@
           "scrollTop": 0
         }
       ],
-      "activeOption": "<member>",
+      "activeOption": null,
       "tooltip": null,
       "busy": false,
       "controls": {
@@ -148,7 +148,9 @@
             "<block_id>": {
               "multi_users": {
                 "type": "multi_users_select",
-                "selected_users": ["U0000001"]
+                "selected_users": [
+                  "U0000001"
+                ]
               }
             }
           }
@@ -159,7 +161,9 @@
             "type": "multi_users_select",
             "block_id": "<block_id>",
             "action_id": "multi_users",
-            "selected_users": ["U0000001"],
+            "selected_users": [
+              "U0000001"
+            ],
             "action_ts": "<action_ts>"
           }
         ]
@@ -251,7 +255,9 @@
               "<block_id>": {
                 "multi_users": {
                   "type": "multi_users_select",
-                  "selected_users": ["U0000001"]
+                  "selected_users": [
+                    "U0000001"
+                  ]
                 }
               }
             }

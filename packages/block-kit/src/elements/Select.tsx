@@ -446,6 +446,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     asString(element.placeholder?.text) ??
     (source === "static" && !multi ? "Pick an option" : "Select an item");
 
+  /** Whether the focus a multi-select's field is about to get comes from a press on it. */
+  const pressed = useRef(false);
   const combo = useCombobox({
     open,
     onOpenChange: setOpen,
@@ -455,25 +457,22 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
     // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
     initialIndex: typeable ? 0 : Math.max(0, flatOptions.findIndex(isSelected)),
-    // Opened with a click, Slack's multi-select highlights no row and shows no Enter key
-    // (`catalog/input/multi-static-select@open`, Block Kit Builder since 13 December 2026); the
-    // first arrow key highlights the first row.
-    clickedIndex: multi ? -1 : undefined,
+    // Opened with a click, Slack's multi-select grays a row and shows its Enter key, as when the
+    // keyboard opens it (`catalog/input/multi-static-select@open`).
+    clickedTyped: multi,
     keyOpenTyped: !(multi && flatOptions.some(isSelected)),
     // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder).
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
       const option = flatOptions[i];
-      if (!option) return;
+      // Enter on an option the field already has leaves it picked, and the list open.
+      if (!option || (fieldTyped && isSelected(option))) return;
       await selectItem(optionToItem(option));
-      // After Enter picks an option, Slack's multi-select list stays open with no row highlighted;
-      // the next arrow key starts again from the first (contexts/multi_static_select/modal-input).
-      // From the typed highlight, which a keyboard open still gives a typed field, its list closes
-      // instead, as Slack's did when a click gave it (Block Kit Builder, 2 December 2026).
-      if (multi) {
-        if (fieldTyped && combo.typed) combo.setOpen(false);
-        else combo.clearHighlight();
-      }
+      // Slack's list closes after Enter picks an option, from the gray row and the blue one alike
+      // (contexts/multi_static_select/modal-input@add-remove). The button's list stays open with no
+      // row highlighted.
+      if (fieldTyped) combo.setOpen(false);
+      else if (multi) combo.clearHighlight();
     },
     // No live directory to search against: typing an id/value and pressing Enter selects it
     // directly, our approximation for external/users/conversations/channels selects. While the
@@ -798,11 +797,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div
           className="sbk-select__control"
+          onPointerDown={() => {
+            pressed.current = true;
+          }}
+          onClick={() => {
+            // A press on the field while it has the focus gives it none.
+            pressed.current = false;
+          }}
           onMouseDown={(e) => {
             if ((e.target as Element).closest(".sbk-select__chip-remove, .sbk-select__input"))
               return;
             e.preventDefault();
             combo.inputRef.current?.focus();
+            pressed.current = false;
             combo.openAsClicked();
           }}
         >
@@ -816,14 +823,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
                 aria-disabled={false}
                 className="sbk-select__input"
-                // Focus arriving from outside, by Tab or a press, opens the list as a click does
-                // (`extra/fidelity/multi-external-select/empty@focus-field-1+mobile`).
+                // Focus arriving from outside opens the list: by a press as a click does, by Tab with
+                // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
                 onFocus={(e) => {
+                  const byPress = pressed.current;
+                  pressed.current = false;
                   const from = e.relatedTarget as Element | null;
                   if (!inInputBlock || open) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
-                  combo.openAsClicked();
+                  if (byPress) combo.openAsClicked();
+                  else combo.openUnhighlighted();
                 }}
               />
               {/* Slack draws the placeholder as text laid over the empty field, not the input's own. */}
@@ -854,14 +864,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         type="button"
         className="sbk-select__control"
         onClick={combo.toggleFromTrigger}
-        // Tabbing into an input block's multi-select opens its list as a click does, with no row
+        // Tabbing into an input block's multi-select opens its list with no row
         // highlighted, as Slack's does (`catalog/input/multi-users-select@focus-field-1`); focus
         // coming back from the list, after a pick or Escape, leaves it closed.
         onFocus={(e) => {
           const from = e.relatedTarget as Element | null;
           if (!multi || !inInputBlock || open || !e.currentTarget.matches(":focus-visible")) return;
           if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover"))) return;
-          combo.openAsClicked();
+          combo.openUnhighlighted();
         }}
         aria-haspopup="listbox"
         aria-expanded={open}
