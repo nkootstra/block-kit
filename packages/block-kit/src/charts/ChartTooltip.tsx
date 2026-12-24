@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
+import { NumberText } from "../data/NumberText";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /** Space between the pointer and the tooltip, on both axes (ECharts' default). */
@@ -107,7 +108,9 @@ export function ChartTooltip({ open, pointer, box, title, rows }: ChartTooltipPr
           <div key={row.name} className="sbk-chart-tooltip__row">
             <span className="sbk-chart-tooltip__dot" style={{ backgroundColor: row.color }} />
             <span className="sbk-chart-tooltip__name">{row.name}</span>
-            <span className="sbk-chart-tooltip__value">{row.value?.toLocaleString("en-US")}</span>
+            <span className="sbk-chart-tooltip__value">
+              <NumberText text={row.value?.toLocaleString("en-US") ?? ""} />
+            </span>
           </div>
         ))}
       </div>
