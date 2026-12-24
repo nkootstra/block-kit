@@ -1,0 +1,51 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🚀 Release 4.2 is live"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "✅ Build passed\n⚠️ Two warnings\n👍🏽 Approved by the team"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🕒 Finished in 4 minutes"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_ue",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_ue_a",
+          "text": {
+            "type": "plain_text",
+            "text": "🎉 Celebrate"
+          },
+          "value": "cov_ue_a"
+        },
+        {
+          "type": "button",
+          "action_id": "cov_ue_b",
+          "text": {
+            "type": "plain_text",
+            "text": ":eyes: Take a look"
+          },
+          "value": "cov_ue_b"
+        }
+      ]
+    }
+  ]
+}

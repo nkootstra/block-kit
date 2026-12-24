@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Table, type TableBlock } from "../blocks/Table";
-import { neutralizeFormula, toCsv, toTsv } from "./HoverActions";
+import { Blocks } from "../Blocks";
+import { neutralizeFormula, tableRows, toCsv, toTsv } from "./HoverActions";
 
 afterEach(cleanup);
 
@@ -61,5 +62,14 @@ describe("hover action groups", () => {
     expect(toTsv([['=HYPERLINK("https://x.example")', "-12", "x\t=1+1"]])).toBe(
       '\'=HYPERLINK("https://x.example")\t-12\tx =1+1',
     );
+  });
+});
+
+describe("tableRows", () => {
+  it("keeps the emoji of a cell, as typed or as a shortcode", () => {
+    const { container } = render(
+      <Blocks blocks={[{ type: "markdown", text: "| State |\n| - |\n| ✅ Built :tada: |" }]} />,
+    );
+    expect(tableRows(container.querySelector("table"))).toEqual([["State"], ["✅ Built :tada:"]]);
   });
 });

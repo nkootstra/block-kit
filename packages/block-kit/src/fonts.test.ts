@@ -247,12 +247,18 @@ describe("fonts.css", () => {
     expect(twice).toEqual([]);
   });
 
-  // A page would download the file for a character it doesn't have, or never draw one it has.
-  it("lists exactly the characters the files past Latin have", () => {
+  // A page would download the file for a character it doesn't have, or never draw one it has. The X
+  // and the o are only in the files for macOS, which draws the other glyphs differently from Slack's
+  // file without them (fonts/README.md).
+  it("lists exactly the characters the files past Latin have, but for the X and the o", () => {
     const others = faces.filter(({ file }) => !file?.includes("-latin-"));
     expect(others).toHaveLength(25);
     for (const { file, range } of others) {
-      expect([...range]).toEqual([...characters(join(fonts, file!))].toSorted((a, b) => a - b));
+      const extra = [..."Xo"].map((c) => c.codePointAt(0)!);
+      expect([...characters(join(fonts, file!))].toSorted((a, b) => a - b)).toEqual([
+        ...extra,
+        ...range,
+      ]);
     }
   });
 
