@@ -1,9 +1,11 @@
+import type { PlainTextElement } from "@slack/types";
 import { useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { SortCaretIcon } from "../data/icons";
 import { asObject, asString, objectsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
-import { Text, type TextObject } from "../Text";
+import { shortcodeText, typedText } from "../emoji/EmojiText";
+import { Text, TextKeepingEmoji, type TextObject } from "../Text";
 import type { BlockProps, Json } from "../types";
 import { Block } from "./Block";
 import { InContainerContext, NestedContext } from "./containerContext";
@@ -17,8 +19,11 @@ const WIDTHS = ["narrow", "standard", "wide", "full"];
 export function Container({ block }: BlockProps) {
   const json = block as Json;
   const title = json.title as TextObject | undefined;
+  const name = shortcodeText(title as PlainTextElement | undefined);
   const subtitle = json.subtitle as TextObject | undefined;
-  const icon = asObject<Json>(json.icon);
+  // Slack draws no icon here for a `slack_file`, unlike a card (extra/context/slack-file).
+  const image = asObject<Json>(json.icon);
+  const icon = image?.slack_file ? undefined : image;
   const isCollapsible = json.is_collapsible === true;
   const width = WIDTHS.includes(json.width as string) ? (json.width as string) : "standard";
   const hasHeaderDivider = json.has_header_divider === true;
@@ -39,12 +44,19 @@ export function Container({ block }: BlockProps) {
       <div className="sbk-container__title-col">
         {title && (
           <span className="sbk-container__title">
-            <Text text={title} ownDirection={false} />
+            {title.type === "mrkdwn" ? (
+              <Text text={title} ownDirection={false} />
+            ) : (
+              <span className="sbk-plain-text" data-text={typedText(title as PlainTextElement)}>
+                {name}
+              </span>
+            )}
           </span>
         )}
         {subtitle && (
           <span className="sbk-container__subtitle">
-            <Text text={subtitle} ownDirection={false} />
+            {/* Only a mrkdwn one takes its own direction (extra/fidelity/text-object/emoji-in-blocks). */}
+            <TextKeepingEmoji text={subtitle} ownDirection={subtitle.type === "mrkdwn"} />
           </span>
         )}
       </div>
@@ -71,7 +83,11 @@ export function Container({ block }: BlockProps) {
   );
 
   return (
-    <div className={`sbk-container sbk-container--${width}`}>
+    <div
+      className={`sbk-container sbk-container--${width}`}
+      // Slack names a container by its title, in every recording of one.
+      {...(name ? { role: "group", "aria-label": name } : {})}
+    >
       {isCollapsible ? (
         <button
           type="button"

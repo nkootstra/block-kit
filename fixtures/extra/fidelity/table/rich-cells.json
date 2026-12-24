@@ -1,0 +1,142 @@
+{
+  "blocks": [
+    {
+      "type": "table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Service"
+          },
+          {
+            "type": "raw_text",
+            "text": "Status"
+          },
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Search"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "emoji",
+                    "name": "white_check_mark"
+                  },
+                  {
+                    "type": "text",
+                    "text": " Healthy"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "broadcast",
+                    "range": "here"
+                  },
+                  {
+                    "type": "text",
+                    "text": " due "
+                  },
+                  {
+                    "type": "date",
+                    "timestamp": 1767261600,
+                    "format": "{date_short}",
+                    "fallback": "Jan 1, 2026"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Billing"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "emoji",
+                    "name": "warning"
+                  },
+                  {
+                    "type": "text",
+                    "text": " Slow"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "channel",
+                    "channel_id": "C0123456789"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Export"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "First line"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Second line"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "Retry and report"
+          }
+        ]
+      ]
+    }
+  ]
+}

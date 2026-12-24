@@ -79,6 +79,17 @@ describe("normalize", () => {
     );
   });
 
+  it("hides the Builder's frame around a block captured with the pointer on it", () => {
+    const frame = (style: string) =>
+      `<div class="p-bkb_preview__highlight RXTGoG" style="${style}" data-ref="49"><div class="p-bkb_preview__block_name bSzx_A">Markdown</div></div>`;
+    expect(normalize(frame("left:-8px;top:0px"))).toBe(frame("opacity:0;left:-8px;top:0px"));
+    expect(normalize(frame("left:-8px;opacity:0.4;top:0px"))).toBe(
+      frame("opacity:0;left:-8px;top:0px"),
+    );
+    const idle = frame("left:-8px;opacity:0;top:0px");
+    expect(normalize(idle)).toBe(idle);
+  });
+
   it("lets the pinned 12:00 PM lay out at its own width instead of the captured time's", () => {
     // From catalog/section/button, captured when the preview showed 7:37 PM: the snapshot pinned
     // the timestamp to that time's 50.3125px flex basis, and the wider "12:00 PM" wrapped.

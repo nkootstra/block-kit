@@ -492,6 +492,25 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    // extra/fidelity/markdown/list-items: Slack leaves no gap between them. A container has no gap
+    // between its blocks either way.
+    it("stacks markdown blocks without a gap or an overlap, in a message and a container", async () => {
+      const two = [
+        { type: "markdown", text: "- One" },
+        { type: "markdown", text: "- Two" },
+      ];
+      const page = await harness.open({
+        blocks: [...two, { type: "container", title: plain("Title"), child_blocks: two }],
+      });
+      const gaps = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll(".sbk-markdown")].map((el) =>
+          el.getBoundingClientRect(),
+        );
+        return [boxes[1]!.top - boxes[0]!.bottom, boxes[3]!.top - boxes[2]!.bottom];
+      });
+      expect(gaps).toEqual([0, 0]);
+    });
+
     // extra/section/unbroken-text: Slack breaks a header inside a word wider than the block, into
     // three lines in messages of both widths.
     for (const width of [512, 400]) {

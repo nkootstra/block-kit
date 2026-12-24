@@ -32,7 +32,7 @@ import { MediaCaret } from "./MediaCaret";
  */
 export function Image({ block }: BlockProps<ImageBlock>) {
   const json = block as unknown as Json;
-  const directUrl = "image_url" in block ? block.image_url : undefined;
+  const directUrl = "image_url" in block ? (block.image_url ?? undefined) : undefined;
   const slackFile = asObject<{ url?: string; id?: string }>(json.slack_file);
   const altText = asString(block.alt_text);
   const { resolvers, surface } = useBlockKitConfig();
