@@ -130,14 +130,15 @@ it. The references record the width Apple's has on the screen they were captured
 font size, from 12px up. Linux's Noto Color Emoji is 136/109 of it, so an emoji there was cut off in
 Slack's frozen boxes. On Linux `compare.ts` gives both sides a font rule that scales that font back
 to the font size (`src/emojiWidth.ts`). It reads the two numbers from the font file at the start and
-stops when it can't. The rule also gives the font the
-ascent and descent of Apple's, constants in that file, because they set how high a line is where the
-line height is `normal`: the label of a button with an emoji is 17px high in the references and was
-16px on Linux. Only the system emoji's size changes: another character, font size or place of
-ours is still reported. Characters that are text unless U+FE0F follows (⚠️, ❤️) keep the width Linux
-gives them, as do emoji in code. A local run on a Mac gets no rule and draws as before: at one device
-pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the references have it, so
-`extra/fidelity/data-table/typed-emoji` and `extra/fidelity/text-object/emoji-false` differ there.
+stops when it can't. The rule also gives the font the ascent and descent of Apple's, constants in
+that file, because they set how high a line is where the line height is `normal`: the label of a
+button with an emoji is 17px high in the references and was 16px on Linux. Only the system emoji's
+size changes: another character, font size or place of ours is still reported. Characters that are
+text unless U+FE0F follows (⚠️, ❤️) keep the width Linux gives them, also when joined with another
+emoji or a skin tone (👩‍⚕️, ☝🏽), as do emoji in code. A local run on a Mac gets no rule and draws as
+before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the
+references have it, so `extra/fidelity/data-table/typed-emoji` and
+`extra/fidelity/text-object/emoji-false` differ there.
 
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with

@@ -23,9 +23,8 @@ const RECORDED_EM = 1;
 
 /**
  * How far an emoji's line reaches above and below its baseline, in the font's units: the `hhea`
- * table of Apple Color Emoji 22.0d3e2 (macOS 27.0.1). The container can't read that font. That the
- * references were drawn with these numbers shows in the label of emoji-false, which
- * emojiWidth.browser.ts measures again.
+ * table of Apple Color Emoji 22.0d3e2 (macOS 27.0.1). The container can't read that font. The label
+ * of emoji-false is as high as these numbers make it, which emojiWidth.browser.ts measures again.
  */
 const APPLE = { ascent: 800, descent: 250, unitsPerEm: 800 };
 
@@ -73,7 +72,8 @@ export function emojiPictures(font: Uint8Array): { width: number; size: number }
 
 /**
  * The characters that are emoji by themselves. One that is text until U+FE0F follows it (⚠, ❤) keeps
- * its own width: a font rule can't tell its two forms apart, and as text it isn't an emoji's width.
+ * the width Linux gives it, also when joined with another emoji or a skin tone (👩‍⚕️, ☝🏽): a font rule
+ * can't tell its two forms apart, and as text it isn't an emoji's width.
  */
 function emojiRanges(): string {
   const ranges: string[] = [];

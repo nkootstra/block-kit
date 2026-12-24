@@ -56,7 +56,18 @@ onLinux("emojiWidth", () => {
   });
 
   it("leaves text and the characters that are text by default as wide as they were", async () => {
-    const { without, adjusted } = await widths(["Healthy 100%", "⚠️", "⚠", "❤", "©", "1️⃣", "→"]);
+    // The last two are joined with another emoji and with a skin tone.
+    const { without, adjusted } = await widths([
+      "Healthy 100%",
+      "⚠️",
+      "⚠",
+      "❤",
+      "©",
+      "1️⃣",
+      "→",
+      "👩‍⚕️",
+      "☝🏽",
+    ]);
     expect(adjusted).toEqual(without);
   });
 
