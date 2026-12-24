@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { collectTextRuns } from "./collectTextRuns";
 import { createHarness, type Harness, settle } from "./interaction/harness";
+import { loadReference } from "./loadReference";
 import { metaJson } from "./meta";
 import { FIXTURES } from "./paths";
 
@@ -328,6 +329,12 @@ describe("snapshot.js", () => {
       `<div style="font-weight:700">Release <strong id="own" style="font-weight:700">4.2</strong></div>`,
     ],
     [
+      "a <b> at 900 in a bold title",
+      "font-weight",
+      "900",
+      `<div style="font-weight:700">Release <b id="own">4.2</b></div>`,
+    ],
+    [
       "<code> as large as the text around it",
       "font-size",
       "16px",
@@ -345,6 +352,18 @@ describe("snapshot.js", () => {
       "16px",
       `<ul><li>One<ul id="own" style="margin:16px 0"><li>Two</li></ul></li></ul>`,
     ],
+    [
+      "a table cell on the baseline",
+      "vertical-align",
+      "baseline",
+      `<table><tbody><tr><td id="own" style="vertical-align:baseline">1</td></tr></tbody></table>`,
+    ],
+    [
+      "a narrow <hr> at the left",
+      "margin-left",
+      "0px",
+      `<hr id="own" style="width:100px;margin-left:0;margin-right:0">`,
+    ],
   ] as const)
     it(`keeps the ${property} of ${what}`, async () => {
       const read = () =>
@@ -356,7 +375,7 @@ describe("snapshot.js", () => {
         `<!doctype html><body style="margin:0;font-family:sans-serif"><div class="p-bkb_preview__message">${html}</div></body>`,
       );
       expect(await read()).toBe(value);
-      await page.setContent(await snapshot(page));
+      await loadReference(page, await snapshot(page));
       expect(await read()).toBe(value);
     });
 

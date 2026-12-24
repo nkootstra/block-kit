@@ -31,6 +31,34 @@ const block = {
   ],
 };
 
+/** The details of extra/fidelity/task-card/rich-details, one part of each kind. */
+const richDetails: Json = {
+  type: "rich_text",
+  elements: [
+    { type: "rich_text_section", elements: [{ type: "text", text: "Checked two sources" }] },
+    {
+      type: "rich_text_list",
+      style: "bullet",
+      indent: 0,
+      elements: ["The changelog", "The migration guide"].map((text) => ({
+        type: "rich_text_section",
+        elements: [{ type: "text", text }],
+      })),
+    },
+    {
+      type: "rich_text_preformatted",
+      elements: [{ type: "text", text: "found 3 breaking changes" }],
+    },
+    {
+      type: "rich_text_section",
+      elements: [
+        { type: "emoji", name: "tada" },
+        { type: "text", text: " Done" },
+      ],
+    },
+  ],
+};
+
 afterEach(cleanup);
 
 describe("<TaskCard>", () => {
@@ -145,6 +173,36 @@ describe("<TaskCard>", () => {
       <TaskCard block={asTaskCardBlock(failed)} blockId="b1" index={0} />,
     );
     expect(container.querySelector(".sbk-status-icon--error")).toBeTruthy();
+  });
+
+  it.each(["details", "output"])("draws the list, code block and emoji of its %s", (part) => {
+    const rich = {
+      ...block,
+      details: undefined,
+      output: undefined,
+      sources: [],
+      [part]: richDetails,
+    };
+    render(<TaskCard block={asTaskCardBlock(rich)} blockId="b1" index={0} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "The changelog",
+      "The migration guide",
+    ]);
+    expect(screen.getByText("found 3 breaking changes").tagName).toBe("PRE");
+    expect(screen.getByRole("img", { name: "tada emoji" })).toBeTruthy();
+    expect(screen.getByText("Checked two sources").textContent).toBe("Checked two sources");
+  });
+
+  it.each([undefined, "rich_text_table"])("keeps the text of a part with type %s", (type) => {
+    const details = {
+      type: "rich_text",
+      elements: [{ type, elements: [{ type: "text", text: "Kept" }] }],
+    };
+    const rich = { ...block, sources: [], details };
+    render(<TaskCard block={asTaskCardBlock(rich)} blockId="b1" index={0} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("Kept")).toBeTruthy();
   });
 
   it("draws the emoji, channel and date in a card's details and output", () => {

@@ -1,0 +1,76 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "cov_nsm",
+      "label": {
+        "type": "plain_text",
+        "text": "Stage of the release"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "cov_nsm_stage",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning",
+            "description": {
+              "type": "plain_text",
+              "text": "Scope is still open"
+            }
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review",
+            "description": {
+              "type": "plain_text",
+              "text": "Waiting for approval"
+            }
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "show_search_input": false,
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "In review"
+          },
+          "value": "in_review",
+          "description": {
+            "type": "plain_text",
+            "text": "Waiting for approval"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Pick a stage"
+      },
+      "accessory": {
+        "type": "static_select",
+        "action_id": "cov_ns_stage",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "show_search_input": false
+      }
+    }
+  ]
+}

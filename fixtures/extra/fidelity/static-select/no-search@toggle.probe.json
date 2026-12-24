@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": "field-1"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

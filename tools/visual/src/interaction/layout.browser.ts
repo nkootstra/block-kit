@@ -511,6 +511,21 @@ inEachEngine((_engine, harness) => {
       expect(gaps).toEqual([0, 0]);
     });
 
+    // The gap in the bar is too light for the visual comparison to count.
+    it("draws one bar beside quotes in a row", async () => {
+      const page = await harness.open({
+        blocks: [{ type: "markdown", text: "> First\n>\n> Second\n>\n> Third" }],
+      });
+      const gaps = await page.evaluate(() => {
+        const bars = [...document.querySelectorAll("blockquote")].map((quote) => {
+          const { top, bottom } = quote.getBoundingClientRect();
+          return { top: top + Number.parseFloat(getComputedStyle(quote, "::before").top), bottom };
+        });
+        return bars.slice(1).map((bar, i) => Math.max(0, bar.top - bars[i]!.bottom));
+      });
+      expect(gaps).toEqual([0, 0]);
+    });
+
     // extra/section/unbroken-text: Slack breaks a header inside a word wider than the block, into
     // three lines in messages of both widths.
     for (const width of [512, 400]) {
@@ -526,6 +541,79 @@ inEachEngine((_engine, harness) => {
         expect({ lines, overflow }).toEqual({ lines: 3, overflow: 0 });
       });
     }
+
+    // A piece of text that runs past the block is cut off or sticks out of the message.
+    it("breaks a word wider than the block in every text, label and title", async () => {
+      const word = "Donaudampfschifffahrtsgesellschaft".repeat(4);
+      const text = plain(word);
+      const said = {
+        type: "rich_text",
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: word }] }],
+      };
+      const task = { task_id: "t", title: word, status: "complete", details: said, output: said };
+      const options = [{ text, description: text, value: "a" }];
+      const page = await harness.open(
+        {
+          blocks: [
+            { type: "header", text },
+            { type: "section", text, fields: [text, text] },
+            { type: "input", label: text, hint: text, element: { type: "plain_text_input" } },
+            { type: "actions", elements: [{ type: "checkboxes", options }] },
+            { type: "actions", elements: [{ type: "radio_buttons", options }] },
+            { type: "video", title: text, description: text, alt_text: "A video" },
+            { type: "plan", title: word, tasks: [task] },
+            { type: "task_card", ...task },
+          ],
+        },
+        { viewport: { width: 512, height: 2400 } },
+      );
+      await page.click(".sbk-plan__pill");
+      await page.click(".sbk-task-card__pill");
+      await settle(page);
+      const past = await page.evaluate((long) => {
+        const edge = document.querySelector(".sbk-blocks")!.getBoundingClientRect().right;
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const found = { words: 0, past: [] as string[] };
+        for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+          // A hint ends in a period of its own.
+          if (node.textContent?.replace(/\.$/, "") !== long) continue;
+          found.words++;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          if (range.getBoundingClientRect().right > edge)
+            found.past.push(node.parentElement!.parentElement!.className);
+        }
+        return found;
+      }, word);
+      expect(past).toEqual({ words: 19, past: [] });
+    });
+
+    // extra/fidelity/static-select/long-content@open and extra/modal/typed-emoji@open: Slack keeps a
+    // label and its description on one 28px line, and hides what doesn't fit.
+    it("keeps an option and its description on one line, however long", async () => {
+      const word = "Donaudampfschifffahrtsgesellschaft".repeat(2);
+      const sentence = "A sentence that is a good deal wider than the list it is an option in";
+      const options = ["Short", word, sentence].flatMap((label, i) => [
+        { text: plain(label), value: `${i}` },
+        { text: plain(label), description: plain(label), value: `${i}-described` },
+      ]);
+      const element = { type: "static_select", placeholder: plain("Choose"), options };
+      const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+      await page.click(".sbk-select");
+      const rows = await page.$$eval(".sbk-select__option", (all) =>
+        all.map((row) => {
+          const label = row.querySelector(".sbk-select__option-label")!;
+          const cut = [label, ...label.children].some(
+            (box) =>
+              getComputedStyle(box).overflowX === "hidden" && box.scrollWidth > box.clientWidth,
+          );
+          return { height: row.getBoundingClientRect().height, cut };
+        }),
+      );
+      const short = { height: 28, cut: false };
+      const long = { height: 28, cut: true };
+      expect(rows).toEqual([short, short, long, long, long, long]);
+    });
 
     // catalog/data-visualization/*@mobile: Slack keeps a chart card 400px wide in a 320px block,
     // inside a scroller as wide as the block (its scrollContainer: overflow auto, max-width 100%).
