@@ -11,6 +11,10 @@
 }
 
 .sbk-rich-text-input__toolbar {
+  /* Which buttons show depends on the bar's width (below), so its content can't set that width. A
+     field sized to its content gets room for all of them. */
+  container-type: inline-size;
+  contain-intrinsic-inline-size: 336px;
   display: flex;
   align-items: center;
   height: 38px;
@@ -39,6 +43,83 @@
 
 .sbk-rich-text-input__tool:first-child {
   margin-left: 0;
+}
+
+.sbk-rich-text-input__tool:last-child {
+  margin-right: 0;
+}
+
+.sbk-rich-text-input__tool--more {
+  display: none;
+}
+
+/* All ten formatting buttons take 336px. In a narrower bar, those that don't fit next to "More
+   options" make way for it, and a separator goes with the button after it: at Slack's 218px, five
+   stay (`extra/modal/actions-rich-text`). A button takes 32px with its margins, a separator 9px. */
+@container (max-width: 335.98px) {
+  .sbk-rich-text-input__tool--more {
+    display: inline-flex;
+  }
+
+  .sbk-rich-text-input__tool:nth-of-type(10) {
+    display: none;
+  }
+}
+
+@container (max-width: 333.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(9) {
+    display: none;
+  }
+}
+
+@container (max-width: 301.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(8),
+  .sbk-rich-text-input__separator:nth-of-type(2) {
+    display: none;
+  }
+}
+
+@container (max-width: 260.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(7) {
+    display: none;
+  }
+}
+
+@container (max-width: 228.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(6) {
+    display: none;
+  }
+}
+
+@container (max-width: 196.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(5),
+  .sbk-rich-text-input__separator:nth-of-type(1) {
+    display: none;
+  }
+}
+
+@container (max-width: 155.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(4) {
+    display: none;
+  }
+}
+
+@container (max-width: 123.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(3) {
+    display: none;
+  }
+}
+
+@container (max-width: 91.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(2) {
+    display: none;
+  }
+}
+
+@container (max-width: 59.98px) {
+  .sbk-rich-text-input__tool:nth-of-type(1) {
+    display: none;
+  }
 }
 
 .sbk-rich-text-input:has(.sbk-rich-text-input__editor:focus) .sbk-rich-text-input__tool {
@@ -77,6 +158,9 @@
   padding: 8px 12px;
   font: 15px / 22.5px var(--sbk-font);
   color: var(--sbk-text-body);
+  /* Its text has a direction of its own, but stays at the page's side, as Slack's does (left). */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
   /* Slack's editor (`ql-editor`) draws no ligatures, such as the "ti" in "initial". */
   font-variant-ligatures: none;
   overflow-wrap: break-word;

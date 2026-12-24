@@ -1,0 +1,39 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Bare characters, part 1 of 5:\n© ® ‼ ⁉ ™ ℹ ↔ ↕ ↖ ↗ ↘ ↙ ↩ ↪ ⌨ ⏏ ⏭ ⏮ ⏯ ⏱ ⏲ ⏸ ⏹ ⏺ Ⓜ ▪ ▫ ▶ ◀ ◻ ◼ ☀ ☁ ☂ ☃ ☄ ☎ ☑ ☘ ☝ ☠ ☢"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Bare characters, part 2 of 5:\n☣ ☦ ☪ ☮ ☯ ☸ ☹ ☺ ♀ ♂ ♟ ♠ ♣ ♥ ♦ ♨ ♻ ♾ ⚒ ⚔ ⚕ ⚖ ⚗ ⚙ ⚛ ⚜ ⚠ ⚧ ⚰ ⚱ ⛈ ⛏ ⛑ ⛓ ⛩ ⛰ ⛱ ⛴ ⛷ ⛸ ⛹ ✂"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Bare characters, part 3 of 5:\n✈ ✉ ✌ ✍ ✏ ✒ ✔ ✖ ✝ ✡ ✳ ✴ ❄ ❇ ❣ ❤ ➡ ⤴ ⤵ ⬅ ⬆ ⬇ 〰 〽 ㊗ ㊙ 🅰 🅱 🅾 🅿 🈂 🈷 🌡 🌤 🌥 🌦 🌧 🌨 🌩 🌪 🌫 🌬"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Bare characters, part 4 of 5:\n🌶 🍽 🎖 🎗 🎙 🎚 🎛 🎞 🎟 🏋 🏌 🏍 🏎 🏔 🏕 🏖 🏗 🏘 🏙 🏚 🏛 🏜 🏝 🏞 🏟 🏳 🏵 🏷 🐿 👁 📽 🕉 🕊 🕯 🕰 🕳 🕴 🕵 🕶 🕷 🕸 🕹"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Bare characters, part 5 of 5:\n🖇 🖊 🖋 🖌 🖍 🖐 🖥 🖨 🖱 🖲 🖼 🗂 🗃 🗄 🗑 🗒 🗓 🗜 🗝 🗞 🗡 🗣 🗨 🗯 🗳 🗺 🛋 🛍 🛎 🛏 🛠 🛡 🛢 🛣 🛤 🛥 🛩 🛰 🛳"
+      }
+    }
+  ]
+}
