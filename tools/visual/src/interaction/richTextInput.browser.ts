@@ -174,6 +174,14 @@ inEachEngine((_engine, harness) => {
       expect(await labels(page)).toEqual(FOLDED);
     });
 
+    // Tailwind 4 and other resets have this rule.
+    it("shows More options on a page that resets [hidden] with !important", async () => {
+      const page = await harness.open(composer);
+      await page.addStyleTag({ content: "[hidden] { display: none !important }" });
+      await resize(page, 228);
+      expect(await labels(page)).toEqual(FOLDED);
+    });
+
     it("has room for every format in a field sized to its content", async () => {
       const page = await harness.open(composer);
       await page.addStyleTag({

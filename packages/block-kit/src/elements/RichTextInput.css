@@ -49,7 +49,7 @@
   margin-right: 0;
 }
 
-.sbk-rich-text-input__tool[hidden] {
+.sbk-rich-text-input__tool--more {
   display: none;
 }
 
@@ -57,7 +57,7 @@
    options" make way for it, and a separator goes with the button after it: at Slack's 218px, five
    stay (`extra/modal/actions-rich-text`). A button takes 32px with its margins, a separator 9px. */
 @container (max-width: 335.98px) {
-  .sbk-rich-text-input__tool[hidden] {
+  .sbk-rich-text-input__tool--more {
     display: inline-flex;
   }
 

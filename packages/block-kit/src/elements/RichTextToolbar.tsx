@@ -141,7 +141,7 @@ export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
           ))}
         </Fragment>
       ))}
-      <Tool label="More options" hidden>
+      <Tool label="More options" more>
         {MORE_GLYPH}
       </Tool>
     </div>
@@ -151,23 +151,24 @@ export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
 function Tool({
   label,
   pressed = false,
-  hidden,
+  more = false,
   children,
 }: {
   label: string;
   pressed?: boolean;
-  hidden?: boolean;
+  /** Shown only while others don't fit. Not by the `hidden` attribute, whose `display: none` some
+   * CSS resets make `!important`. */
+  more?: boolean;
   children: ReactNode;
 }) {
   return (
     <button
       type="button"
-      className="sbk-rich-text-input__tool"
+      className={`sbk-rich-text-input__tool${more ? " sbk-rich-text-input__tool--more" : ""}`}
       aria-label={label}
       aria-disabled="true"
       aria-pressed={pressed}
       tabIndex={-1}
-      hidden={hidden}
     >
       <Glyph>{children}</Glyph>
     </button>

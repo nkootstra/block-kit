@@ -38,9 +38,12 @@ interface Box {
 function allBoxes(): Box[] {
   const root = document.querySelector(".p-bkb_preview__message")!;
   const origin = root.getBoundingClientRect();
+  // An element inside a hidden one keeps its own display.
+  const hidden = (el: Element | null): boolean =>
+    !!el && el !== root && (getComputedStyle(el).display === "none" || hidden(el.parentElement));
   return [...root.querySelectorAll("*")]
     .filter((el) => !(el instanceof HTMLScriptElement || el instanceof HTMLStyleElement))
-    .filter((el) => getComputedStyle(el).display !== "none")
+    .filter((el) => !hidden(el))
     .map((el) => {
       const r = el.getBoundingClientRect();
       return {
