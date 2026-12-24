@@ -1,0 +1,142 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "Open tickets",
+      "page_size": 10,
+      "row_header_column_index": 1,
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Ticket"
+          },
+          {
+            "type": "raw_text",
+            "text": "Title"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-1"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 1"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-2"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 2"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-3"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 3"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-4"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 4"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-5"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 5"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-6"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 6"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-7"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 7"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-8"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 8"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-9"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 9"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-10"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 10"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-11"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 11"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "T-12"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ticket number 12"
+          }
+        ]
+      ]
+    }
+  ]
+}

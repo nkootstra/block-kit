@@ -164,10 +164,10 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
       if (row === CLEAR) clear();
       else if (row) pickTime(row);
     },
-    onSubmitQuery: (typed) => {
+    onSubmitQuery: (typed, edited) => {
       const time = parseTime(typed);
       // The chosen time as the list opened with it wasn't typed.
-      if (time && !(value && typed === formatTime(value.time))) pickTime(time);
+      if (time && edited) pickTime(time);
     },
     listRef,
     highlightOnType: false,
