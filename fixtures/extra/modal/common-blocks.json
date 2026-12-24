@@ -1,0 +1,166 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "header",
+      "block_id": "cov_mb_header",
+      "text": {
+        "type": "plain_text",
+        "text": "Release 4.2"
+      }
+    },
+    {
+      "type": "context",
+      "block_id": "cov_mb_context",
+      "elements": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+          "alt_text": "Warning"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "Owned by *Ada Lovelace*"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "block_id": "cov_mb_image",
+      "image_url": "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+      "alt_text": "A kitten in a tree",
+      "title": {
+        "type": "plain_text",
+        "text": "Mascot"
+      }
+    },
+    {
+      "type": "rich_text",
+      "block_id": "cov_mb_rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Read the "
+            },
+            {
+              "type": "text",
+              "text": "notes",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "rich_text_list",
+          "style": "bullet",
+          "indent": 0,
+          "elements": [
+            {
+              "type": "rich_text_section",
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "First check"
+                }
+              ]
+            },
+            {
+              "type": "rich_text_section",
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "Second check"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rich_text_quote",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Looks good"
+            }
+          ]
+        },
+        {
+          "type": "rich_text_preformatted",
+          "elements": [
+            {
+              "type": "text",
+              "text": "bun run check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "block_id": "cov_mb_table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Task"
+          },
+          {
+            "type": "raw_text",
+            "text": "State"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          },
+          {
+            "type": "raw_text",
+            "text": "Done"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_mb",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_mb_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Approve"
+          },
+          "value": "cov_mb_1",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "action_id": "cov_mb_2",
+          "text": {
+            "type": "plain_text",
+            "text": "Decline"
+          },
+          "value": "cov_mb_2"
+        }
+      ]
+    }
+  ]
+}
