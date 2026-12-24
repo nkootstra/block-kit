@@ -40,11 +40,11 @@ beforeEach(async () => {
   await loadReference(plain, body("sbk-reference", table()));
   const { html, scroller } = await plain.evaluate(() => {
     const el = document.querySelector("[data-ref]")!;
-    const scroller = { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
+    const measured = { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
     const parts = [...el.querySelectorAll<HTMLElement>("*")];
     const sizes = parts.map((part) => part.getBoundingClientRect().width);
     parts.forEach((part, i) => (part.style.width = `${sizes[i]}px`));
-    return { html: document.documentElement.outerHTML, scroller };
+    return { html: document.documentElement.outerHTML, scroller: measured };
   });
   reference = `<!doctype html>${html}`;
   const end = scroller.scrollWidth - scroller.clientWidth;
