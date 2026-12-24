@@ -2046,6 +2046,21 @@ describe("<Select> static_select with show_search_input: false", () => {
     expect(document.querySelector("input")).toBeNull();
   });
 
+  // extra/fidelity/static-select/no-search-long
+  it("shows an emoji code in its placeholder as the character, and is named by the code", () => {
+    const shown = (placeholder: object) => {
+      renderSelect({ placeholder: { type: "plain_text", ...placeholder } });
+      const field = screen.getByRole("combobox");
+      const seen = [field.textContent, field.getAttribute("aria-label")];
+      cleanup();
+      return seen;
+    };
+    expect(shown({ text: ":rocket: go" })).toEqual(["--🚀 go--", ":rocket: go"]);
+    expect(shown({ text: ":wave::skin-tone-4: hi" })[0]).toBe("--👋🏽 hi--");
+    expect(shown({ text: ":no-such-emoji: go" })[0]).toBe("--:no-such-emoji: go--");
+    expect(shown({ text: ":rocket: go", emoji: false })[0]).toBe("--:rocket: go--");
+  });
+
   it("stays a typed-into field when the field is true or left out", () => {
     renderSelect({ show_search_input: true });
     expect(screen.getByRole("combobox").tagName).toBe("INPUT");

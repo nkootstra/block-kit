@@ -116,6 +116,30 @@ describe("confirm dialog", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  // Inferred, not recorded: the person answers the question they were asked.
+  it.each([
+    ["another question", { ...deleteButton.confirm!, title: { type: "plain_text", text: "B?" } }],
+    ["no dialog", undefined],
+  ])("keeps asking about the pressed button when one with %s takes its place", async (_, next) => {
+    const onAction = vi.fn();
+    const tree = (value: string, confirm: unknown) => (
+      <BlockKitProvider onAction={onAction}>
+        <Button element={{ ...deleteButton, value, confirm } as ButtonElement} blockId="b1" />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(tree("A", deleteButton.confirm));
+    await openDialog();
+    rerender(tree("B", next));
+    expect(screen.getByRole("alertdialog", { name: "Are you sure?" })).toBeTruthy();
+    await clickAsync(screen.getByRole("button", { name: "Delete it" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onAction.mock.calls[0]?.[0]).toMatchObject({
+      value: "A",
+      confirm: { title: { text: "Are you sure?" } },
+    });
+  });
+
   it("keeps Tab inside the dialog", async () => {
     renderButton();
     const { dialog } = await openDialog();
