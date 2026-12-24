@@ -764,7 +764,8 @@ inEachEngine((_engine, harness) => {
       const page = await rtl({
         blocks: [
           { type: "rich_text", elements: [quote] },
-          { type: "section", text: { type: "mrkdwn", text: "&gt; Item" } },
+          // A mrkdwn text takes its own direction, so its quote is one in Hebrew.
+          { type: "section", text: { type: "mrkdwn", text: "&gt; פריט" } },
           { type: "markdown", text: "> Item" },
         ],
       });
