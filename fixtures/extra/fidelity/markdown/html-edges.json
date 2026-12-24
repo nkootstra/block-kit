@@ -1,0 +1,48 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "<img src=\"https://example.com/a.png\" alt=\"A &quot;quoted&quot; &copy; name\">"
+    },
+    {
+      "type": "markdown",
+      "text": "<div>\nEntities &lt;in&gt; a &copy; block\n</div>"
+    },
+    {
+      "type": "markdown",
+      "text": "Before\n\n<!-- a comment that never ends\n\nAfter it"
+    },
+    {
+      "type": "markdown",
+      "text": "A tag <kbd title=\"<!-- not a comment -->\">Ctrl</kbd> in text"
+    },
+    {
+      "type": "markdown",
+      "text": "<details>\n<summary>With <img src=\"https://example.com/a.png\" alt=\"an image\"> in it</summary>\n\nHidden\n\n</details>"
+    },
+    {
+      "type": "markdown",
+      "text": "<details>\n<summary>\n\nOn a line of its own\n\n</summary>\n\nHidden\n\n</details>"
+    },
+    {
+      "type": "markdown",
+      "text": "<img-x src=\"https://example.com/a.png\">"
+    },
+    {
+      "type": "markdown",
+      "text": "<details-menu>\nhello\n</details-menu>"
+    },
+    {
+      "type": "markdown",
+      "text": "<!--> kept? -->"
+    },
+    {
+      "type": "markdown",
+      "text": "<img src=\"https://example.com/a.png\" alt=\"On a line of its own\">"
+    },
+    {
+      "type": "markdown",
+      "text": "<details><summary>Without blank lines</summary>\nHidden\n</details>"
+    }
+  ]
+}
