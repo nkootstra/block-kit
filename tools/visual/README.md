@@ -125,6 +125,17 @@ and the row is too long by exactly those halves. A table's columns and a row of 
 stay as they were frozen (`extra/fidelity/table/long-content`, `catalog/reference/fallback-canary`),
 as nothing in the reference tells which way each one was rounded.
 
+Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
+it. The references record the width Apple's has on the screen they were captured on: exactly the
+font size, from 12px up. Linux's Noto Color Emoji is 136/109 of it, so an emoji there was cut off in
+Slack's frozen boxes. On Linux `compare.ts` gives both sides a font rule that scales that font back
+to the font size (`src/emojiWidth.ts`). It reads the two numbers from the font file at the start and
+stops when it can't. Only the system emoji's width changes: another character, font size or place of
+ours is still reported. Characters that are text unless U+FE0F follows (⚠️, ❤️) keep the width Linux
+gives them, as do emoji in code. A local run on a Mac gets no rule and draws as before: at one device
+pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the references have it, so
+`extra/fidelity/data-table/typed-emoji` and `extra/fidelity/text-object/emoji-false` differ there.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.

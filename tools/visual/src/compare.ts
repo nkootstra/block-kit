@@ -96,6 +96,7 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
+import { emojiWidth } from "./emojiWidth";
 import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
@@ -247,6 +248,9 @@ const SCROLLBAR_CSS = `
 ::-webkit-scrollbar-thumb { background: rgba(29, 28, 29, 0.35); border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
 [class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
 `;
+
+/** What every page gets, on both sides: the scrollbars above and the system emoji's width. */
+const BOTH_SIDES_CSS = `${await emojiWidth(process.platform)}${SCROLLBAR_CSS}`;
 
 /** Selects again the text snapshot.js recorded as selected in the reference's focused field. */
 const restoreSelection = (p: Page) =>
@@ -585,7 +589,7 @@ async function compareOne(
   const pointerFocused = meta.focus?.visible === false ? focused : undefined;
 
   await loadReference(page, html);
-  await page.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
+  await page.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
   await markChartScrollers(page);
   await settle(page, "Slack's");
   // The control a tooltip or a card opened over.
@@ -595,7 +599,7 @@ async function compareOne(
   if (plainPage) {
     await plainPage.setViewportSize(page.viewportSize()!);
     await loadReference(plainPage, html);
-    await plainPage.addStyleTag({ content: fontPools.faces() + SCROLLBAR_CSS });
+    await plainPage.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
     await markChartScrollers(plainPage);
     await settle(plainPage, "Slack's");
     await keepLines(page, plainPage);
@@ -623,7 +627,7 @@ async function compareOne(
     // Slack draws popovers in a layer above the preview; frozen beside it with no z-index, one
     // would paint under a hovered block (`p-bkb_preview__rendered-block`, z-index 1).
     await refPage.addStyleTag({
-      content: `${fontPools.faces()}${SCROLLBAR_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
+      content: `${fontPools.faces()}${BOTH_SIDES_CSS}[data-sbk-layer="popover"]{z-index:${POPOVER_LAYER_Z}}`,
     });
     await markChartScrollers(refPage);
     await settle(refPage, "Slack's");
@@ -694,7 +698,7 @@ async function compareOne(
   let scrollers: string[] | undefined;
   try {
     await page.goto(url.href, { waitUntil: "load" });
-    await page.addStyleTag({ content: fontPools.ourFaces() + SCROLLBAR_CSS });
+    await page.addStyleTag({ content: fontPools.ourFaces() + BOTH_SIDES_CSS });
     await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)
