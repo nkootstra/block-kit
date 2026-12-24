@@ -183,6 +183,11 @@ describe("<Markdown>", () => {
       "https://example.com/a.png",
     ],
     ["a footnote", "- a[^1]\n\n  [^1]: The note", "a[^1]<br>[^1]: The note"],
+    [
+      "a list in a footnote",
+      "- a[^1]\n\n  [^1]: note\n\n      - in note\n        - deeper",
+      "a[^1]<br>[^1]: note<br>in note<br>deeper",
+    ],
   ])("keeps the text of %s in a list item", (_, text, html) => {
     expect(listItems(text).map((item) => item.innerHTML)).toEqual([html]);
   });

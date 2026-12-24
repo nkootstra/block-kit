@@ -232,7 +232,7 @@ function renderListItem(item: ListItem, key: number, depth: number, task: boolea
   const nested = item.children.filter((node): node is List => node.type === "list");
   // Slack draws all of an item's text above its nested lists, also what was written after them
   // (extra/fidelity/markdown/after-nested).
-  const lines = item.children.flatMap((node) => itemLines(node, look));
+  const lines = withoutLists(item.children).flatMap((node) => itemLines(node, look));
 
   return (
     <li key={key} className="sbk-rich-list__item">
@@ -242,6 +242,8 @@ function renderListItem(item: ListItem, key: number, depth: number, task: boolea
     </li>
   );
 }
+
+const withoutLists = (nodes: RootContent[]) => nodes.filter((node) => node.type !== "list");
 
 const withBreaks = (lines: ReactNode[]): ReactNode =>
   lines.map((line, i) => (
@@ -268,7 +270,10 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
     case "table":
       return tableSource(node).map((row) => strike(row, look.struck));
     case "blockquote":
-      return inside(node.children);
+      return inside(withoutLists(node.children));
+    // Only a footnote's: Slack isn't recorded there, so its text stays.
+    case "list":
+      return node.children.flatMap((item) => inside(item.children));
     case "footnoteDefinition": {
       const [first, ...rest] = inside(node.children);
       const note = (
