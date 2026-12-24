@@ -181,14 +181,15 @@ describe("<Markdown>", () => {
     expect(listItems(text).map((item) => item.innerHTML)).toEqual([html]);
   });
 
-  it("shows a list in a footnote in a list item as a nested list", () => {
-    const items = listItems("- a[^1]\n\n  [^1]: note\n\n      - in note\n        - deeper");
-    expect(items.map((item) => item.firstChild?.textContent)).toEqual([
-      "a[^1]",
-      "in note",
-      "deeper",
-    ]);
-    expect(items[0]?.textContent).toBe("a[^1][^1]: notein notedeeper");
+  // extra/fidelity/markdown/quote-in-item: a note of one word is the address of a link.
+  it("has no footnotes in a list item, as Slack doesn't", () => {
+    const items = listItems("- Item[^1]\n\n  [^1]: Note\n\n      - In the note\n- Next");
+    expect(items.map((item) => item.innerHTML)).toEqual(["Item^1<br>- In the note", "Next"]);
+  });
+
+  it("keeps the text around a list in a quote in a list item", () => {
+    const [item] = listItems("- Item\n\n  > Before\n  >\n  > - Dropped\n  >\n  > After");
+    expect(item?.innerHTML).toBe("Item<br>Before<br>After");
   });
 
   // extra/fidelity/markdown/after-nested, as are the lists in a quote below.
@@ -339,6 +340,14 @@ describe("<Markdown>", () => {
     ]);
   });
 
+  it("shows a link or image without a whole address as text", () => {
+    const text =
+      "[a](/docs), [b](#c), [d][1], ![e](f.png) and [g](mailto:ada@example.com)\n\n[1]: h";
+    expect(links(text)).toEqual(["g mailto:ada@example.com"]);
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    expect(container.textContent).toBe("a, b, d, e and g");
+  });
+
   it("gives an image no unsafe address", () => {
     const { container } = render(
       <Markdown block={block("![Alt](javascript:alert(1))")} blockId="b1" index={0} />,
@@ -376,11 +385,10 @@ describe("<Markdown>", () => {
         "<b>Sum</b>|Hidden",
       ],
       ["decodes entities", "&lt;tag&gt; &amp; &copy;", "&lt;tag&gt; &amp; ©"],
-      ["shows a footnote as typed", "a[^1]\n\n[^1]: The *note*", "a[^1]|[^1]: The <i>note</i>"],
       [
-        "shows a footnote that starts with a block of HTML",
-        "a[^1]\n\n[^1]: <div>\n    text",
-        "a[^1]|[^1]:|&lt;div&gt;<br>text",
+        "has no footnotes, and shows them as typed",
+        "a[^1]\n\n[^1]: The *note*",
+        "a[^1]|[^1]: The <i>note</i>",
       ],
     ])("%s", (_, text, out) => {
       expect(sections(text)).toBe(out);

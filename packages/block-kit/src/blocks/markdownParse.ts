@@ -74,6 +74,13 @@ const BLOCK_PREFIX =
 /** A code fence, after any indentation or quote markers: its marker, and what follows it. */
 const FENCE = /^[ \t>]*(`{3,}|~{3,})(.*)$/;
 
+/** Slack doesn't know footnotes: `[^1]` is text, or a link (extra/fidelity/markdown/quote-in-item). */
+const NO_FOOTNOTES = {
+  disable: {
+    null: ["gfmFootnoteDefinition", "gfmFootnoteCall", "gfmPotentialFootnoteCall"],
+  },
+};
+
 /** The string fields of mdast nodes that carry text from the source. */
 const TEXT_FIELDS = ["value", "url", "title", "alt", "lang", "meta", "label"] as const;
 
@@ -175,7 +182,10 @@ export function parseMarkdown(text: string, plain = false): Root {
   }
   const source = lines.join("\n");
 
-  const tree = fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  const tree = fromMarkdown(source, {
+    extensions: [gfm(), NO_FOOTNOTES],
+    mdastExtensions: [gfmFromMarkdown()],
+  });
   keepTableSources(tree, source, asWritten);
   if (pieces.length > 0) restore(tree, pieces);
   simplify(tree);
@@ -191,7 +201,8 @@ export function parseMarkdown(text: string, plain = false): Root {
  * - HTML is text as it was typed, without its comments, and a `<summary>` is bold above the details
  *   (extra/fidelity/markdown/html). A block of it with nothing left stays, empty, as Slack keeps the
  *   break before it.
- * - A footnote is text, where it was written.
+ * - A link or image without a whole address, such as `/docs`, is its text
+ *   (extra/fidelity/markdown/quote-in-item).
  */
 function simplify(tree: Root): void {
   const definitions = new Map<string, Definition>();
@@ -204,7 +215,7 @@ function simplify(tree: Root): void {
     if (!("children" in parent)) return;
     const inBlocks = BLOCK_PARENTS.has(parent.type);
     const image = (url: string, label: string): PhrasingContent =>
-      inText ? text(label) : { type: "link", url, children: [text(label)] };
+      inText || !WHOLE_URL.test(url) ? text(label) : { type: "link", url, children: [text(label)] };
     const withImages = (html: string): PhrasingContent[] =>
       html.split(IMG_TAG).flatMap((part, i) => {
         const src = i % 2 === 1 && attribute(part, "src");
@@ -214,33 +225,24 @@ function simplify(tree: Root): void {
 
     const children: Nodes[] = [];
     const written = [...parent.children] as Nodes[];
-    // A footnote adds its blocks behind it while this runs.
+    // A link that is only its text adds that text behind it while this runs.
     for (const [i, node] of written.entries()) {
       switch (node.type) {
         case "image":
           children.push(image(node.url, node.alt || node.url));
           break;
-        case "imageReference":
-        case "linkReference": {
+        case "imageReference": {
           const url = definitions.get(node.identifier)?.url;
-          if (url === undefined) children.push(node);
-          else if (node.type === "linkReference")
-            children.push({ type: "link", url, children: node.children });
-          else children.push(image(url, node.alt || url));
+          children.push(url === undefined ? node : image(url, node.alt || url));
           break;
         }
-        case "footnoteReference":
-          children.push(text(`[^${node.label ?? node.identifier}]`));
-          break;
-        case "footnoteDefinition": {
-          // Its blocks take its place, the first with the label in front.
-          const [first, ...rest] = node.children;
-          const label = `[^${node.label ?? node.identifier}]:`;
-          const blocks: Nodes[] =
-            first?.type === "paragraph"
-              ? [paragraph([text(`${label} `), ...first.children]), ...rest]
-              : [paragraph([text(label)]), ...node.children];
-          written.splice(i + 1, 0, ...blocks);
+        case "link":
+        case "linkReference": {
+          const url = node.type === "link" ? node.url : definitions.get(node.identifier)?.url;
+          if (url === undefined) children.push(node);
+          else if (WHOLE_URL.test(url))
+            children.push({ type: "link", url, children: node.children });
+          else written.splice(i + 1, 0, ...node.children);
           break;
         }
         case "html": {
@@ -279,6 +281,7 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
   return joined;
 }
 
+const WHOLE_URL = /^[a-z][a-z\d+.-]*:/i;
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
 const COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 const SUMMARY = /<summary\b[^<>]*>([\s\S]*?)<\/summary>/i;

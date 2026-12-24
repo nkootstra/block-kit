@@ -138,6 +138,9 @@ text have to look at the link's `href` instead. For a plain link, give it a text
 An image (`![Diagram](https://example.com/diagram.png)`) is now a link to the image, or a chip without a
 description, where it used to be left out. Links by reference (`[guide][1]`) are now links too.
 
+A link with a relative address (`[guide](/docs)`) is now plain text, as in Slack. Write the whole
+address to keep the link.
+
 A block of HTML used to be left out, and now shows as text, except for its comments. An `<img>` is a
 link to the image, and the `<summary>` of `<details>` is bold text. If your app sends HTML that people
 shouldn't see, take it out of the text first; Slack shows it too.
