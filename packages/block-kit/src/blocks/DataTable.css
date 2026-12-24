@@ -707,6 +707,18 @@
   background-color: rgb(0, 110, 81);
 }
 
+/* A section of rich text in a cell, on one line with the next. Slack's is an inline `div`, which
+   browsers isolate: its direction is its own, and its last letter isn't kerned with the next
+   section's first (extra/fidelity/table/rich-cells). */
+.sbk-rtmini__section {
+  unicode-bidi: isolate;
+}
+
+/* Slack centers the 22px emoji in the 22.5px line. */
+.sbk-rtmini__section .sbk-emoji {
+  margin-top: 0.25px;
+}
+
 .sbk-rtmini__link {
   color: var(--sbk-link);
   text-decoration: none;
