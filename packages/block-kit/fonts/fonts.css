@@ -1,8 +1,9 @@
 /*
  * The text font Slack's Block Kit Builder draws, Lato 3.100, as the family "Slack-Lato" that
  * --sbk-font names first. Subsets for Latin, Latin Extended, arrows with math signs and shapes
- * (symbols), and superscripts, fractions and other signs (symbols-ext), each fetched only when a page
- * uses a character in its range; other scripts fall through to the next family in the stack.
+ * (symbols), superscripts, fractions and other signs (symbols-ext), and Vietnamese, each fetched only
+ * when a page uses a character in its range; other scripts fall through to the next family in the
+ * stack.
  * The files are under the SIL Open Font License (OFL.txt); fonts/README.md says where they come from.
  */
 @font-face {
@@ -219,4 +220,44 @@
     U+0E3F, U+2070-2071, U+2075-208E, U+2090-2094, U+2099, U+2105, U+2116-2117, U+2120, U+2126,
     U+212E, U+2132, U+214D-214E, U+2153-215F, U+2183-2184, U+2302, U+2310, U+2320-2321, U+2460-2473,
     U+24EA-24F4, U+24FF, U+2776-277F, U+2E17;
+}
+@font-face {
+  font-family: "Slack-Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./block-kit-text-vietnamese-regular.woff2") format("woff2");
+  unicode-range: U+1EA0-1EF1;
+}
+@font-face {
+  font-family: "Slack-Lato";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./block-kit-text-vietnamese-bold.woff2") format("woff2");
+  unicode-range: U+1EA0-1EF1;
+}
+@font-face {
+  font-family: "Slack-Lato";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("./block-kit-text-vietnamese-black.woff2") format("woff2");
+  unicode-range: U+1EA0-1EF1;
+}
+@font-face {
+  font-family: "Slack-Lato";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./block-kit-text-vietnamese-italic.woff2") format("woff2");
+  unicode-range: U+1EA0-1EF1;
+}
+@font-face {
+  font-family: "Slack-Lato";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./block-kit-text-vietnamese-italic-bold.woff2") format("woff2");
+  unicode-range: U+1EA0-1EF1;
 }

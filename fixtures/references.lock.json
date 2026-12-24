@@ -7074,6 +7074,26 @@
     "reference": "f9494671cab80d20403404e8d30b9d6767d4da8cf3e5e4dfd996e9d4aa422ace",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/font/vietnamese": {
+    "payload": "5a9a6ea9028d02841764ed18b29b96f460807ca3fd0dcdde58a10ca5e45f0fae",
+    "reference": "644d917d750f8c2d0095e4b6685891a73384ef100a083edaf2a381f7b35c28fc",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/vietnamese@dark": {
+    "payload": "5a9a6ea9028d02841764ed18b29b96f460807ca3fd0dcdde58a10ca5e45f0fae",
+    "reference": "7e7eb7d0faa7cecd458b55db189faf5ff6c4dc9a2dce25173199ea9822a3fb9a",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/vietnamese@mobile": {
+    "payload": "5a9a6ea9028d02841764ed18b29b96f460807ca3fd0dcdde58a10ca5e45f0fae",
+    "reference": "7e07ccf9b3cb1288f2696690697a205e595e2d6fa99e6c9dd4c8fda0216bd18a",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/font/vietnamese@mobile+dark": {
+    "payload": "5a9a6ea9028d02841764ed18b29b96f460807ca3fd0dcdde58a10ca5e45f0fae",
+    "reference": "0323f3bc1b01cb13f1778623b5ee6bcce1e5b85aac7070cca055787e225666a4",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/header/long-content": {
     "payload": "37d6ca5fd5faa29fe502fd256508507859d7f629ad3fefd5f01dc08d68a862c6",
     "reference": "038057e88979142aabaa157a9a4bb8a63cca9bc776a91b9b31d62fd07512c553",
