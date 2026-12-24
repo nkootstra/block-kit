@@ -312,6 +312,54 @@ describe("snapshot.js", () => {
     expect(await boxes()).toEqual(live);
   });
 
+  // Some of the browser's own rules depend on what is around the element, so a value that equals the
+  // tag's default on its own can still be lost. Each case sets the value such a rule would change.
+  for (const [what, property, value, html] of [
+    [
+      "a bold <b> in a bold title",
+      "font-weight",
+      "700",
+      `<div style="font-weight:700">Release <b id="own" style="font-weight:700">4.2</b></div>`,
+    ],
+    [
+      "a bold <strong> in a bold title",
+      "font-weight",
+      "700",
+      `<div style="font-weight:700">Release <strong id="own" style="font-weight:700">4.2</strong></div>`,
+    ],
+    [
+      "<code> as large as the text around it",
+      "font-size",
+      "16px",
+      `Run <code id="own" style="font-size:16px">deploy</code>`,
+    ],
+    [
+      "a list in a list with the outer one's marker",
+      "list-style-type",
+      "disc",
+      `<ul><li>One<ul id="own" style="list-style-type:disc"><li>Two</li></ul></li></ul>`,
+    ],
+    [
+      "a list in a list with a margin of its own",
+      "margin-top",
+      "16px",
+      `<ul><li>One<ul id="own" style="margin:16px 0"><li>Two</li></ul></li></ul>`,
+    ],
+  ] as const)
+    it(`keeps the ${property} of ${what}`, async () => {
+      const read = () =>
+        page.evaluate(
+          (name) => getComputedStyle(document.getElementById("own")!).getPropertyValue(name),
+          property,
+        );
+      await page.setContent(
+        `<!doctype html><body style="margin:0;font-family:sans-serif"><div class="p-bkb_preview__message">${html}</div></body>`,
+      );
+      expect(await read()).toBe(value);
+      await page.setContent(await snapshot(page));
+      expect(await read()).toBe(value);
+    });
+
   // Our own rendering stands in for the Builder: real flex and grid layouts, fonts, images that
   // fail to load. Every element of the replay must land where it did live.
   for (const name of [
