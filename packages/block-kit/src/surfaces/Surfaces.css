@@ -142,14 +142,14 @@
   margin: 0;
 }
 
-/* And its image block's, with the 5px above the image itself. The title is centered under the image
-   (extra/modal/common-blocks). */
+/* And its image block's, with the 5px above the image itself. The image and the title under it are
+   centered (extra/modal/common-blocks, extra/modal/small-images). */
 .sbk-modal .sbk-image--view {
   margin: 0;
 }
 
 .sbk-modal .sbk-image--view .sbk-image__frame {
-  margin-top: 0;
+  margin: 0 auto;
   /* Slack rounds the height down to whole pixels: 309px for a 464px wide 3:2 image. A browser
      without calc-size() keeps the fraction. */
   height: calc-size(auto, round(down, size, 1px));
@@ -361,6 +361,12 @@
   padding-top: 5px;
   overflow-x: clip;
   container-type: inline-size;
+}
+
+/* In a container it runs on through the 12px beside the container's blocks, to its border
+   (extra/home/container-media). */
+.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view {
+  margin-inline-end: -12px;
 }
 
 /* The buttons stay at the edge of what shows of the image, 100cqi wide, so they can be reached where

@@ -88,7 +88,9 @@ function authProviderElement(block: Json): Json {
     return { type: "button", action_id, text };
   }
   const value = "auth_provider_disconnect";
-  const own = objects(accessory.options).filter((option) => option.value !== value);
+  const own = objects(accessory.options).filter(
+    (option) => textOf(option.text) !== undefined && option.value !== value,
+  );
   return { ...accessory, type: "overflow", options: [{ text, value }, ...own.slice(0, 4)] };
 }
 

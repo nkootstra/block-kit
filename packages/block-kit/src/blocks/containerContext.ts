@@ -7,5 +7,7 @@ export function useInContainer(): boolean {
   return useContext(InContainerContext);
 }
 
-/** True for blocks inside another one, a `container`, `callout` or `layout`, at any depth. */
-export const NestedContext = createContext(false);
+/** The type of the block that holds this one: undefined for a block straight in its surface. */
+export const NestedContext = createContext<"container" | "callout" | "layout" | undefined>(
+  undefined,
+);
