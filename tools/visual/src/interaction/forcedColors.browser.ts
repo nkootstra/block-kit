@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { type Mount, settle, tabTo } from "./harness";
+import { type Harness, type Mount, settle, tabTo } from "./harness";
 import { fixture, inEachEngine, option, plain } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
@@ -39,6 +39,17 @@ const boldText = input({
   },
 });
 const table = () => fixture("catalog/table/basic-data-table");
+const chart = () => fixture("catalog/data-visualization/line-single-series");
+/** A multi-select that opens a dialog. */
+const pickSome: Mount = {
+  blocks: [
+    {
+      type: "section",
+      text: plain("Pick some"),
+      accessory: { type: "multi_static_select", action_id: "m", options: OPTIONS },
+    },
+  ],
+};
 
 const press = async (page: Page, ...keys: string[]) => {
   for (const key of keys) await page.keyboard.press(key);
@@ -51,6 +62,10 @@ const openThen =
   };
 /** Well above the 16 pixels of a blinking caret, which can change on its own. */
 const MORE_THAN_A_CARET = 200;
+const moreActions = async (page: Page) => {
+  await page.hover(".sbk-hover-actions-host");
+  await page.click(".sbk-hover-actions__button[aria-expanded]");
+};
 const SORT = ".sbk-data-table__col-header button";
 const search = async (page: Page) => {
   await page.getByRole("button", { name: "Search table" }).click();
@@ -175,10 +190,10 @@ const STATES: Record<string, State> = {
     leave: notHighlighted,
   },
   "the highlighted item of a More actions menu": {
-    mount: () => fixture("catalog/data-visualization/line-single-series"),
+    mount: chart,
     enter: async (page) => {
-      await page.hover(".sbk-hover-actions-host");
-      await openThen(".sbk-hover-actions__button[aria-expanded]", "ArrowDown")(page);
+      await moreActions(page);
+      await press(page, "ArrowDown");
     },
     selector: ".sbk-hover-actions__item[data-active]",
     leave: notHighlighted,
@@ -278,15 +293,7 @@ const STATES: Record<string, State> = {
     leave: (el) => el.classList.remove("sbk-data-table__match"),
   },
   "focus in the field of a multi-select's dialog": {
-    mount: {
-      blocks: [
-        {
-          type: "section",
-          text: plain("Pick some"),
-          accessory: { type: "multi_static_select", action_id: "m", options: OPTIONS },
-        },
-      ],
-    },
+    mount: pickSome,
     enter: async (page) => {
       await page.click(".sbk-select__control");
       await page.click(".sbk-select-dialog__input");
@@ -296,6 +303,114 @@ const STATES: Record<string, State> = {
     least: MORE_THAN_A_CARET,
   },
 };
+
+const text = (elements: object[]): Mount => ({
+  blocks: [{ type: "rich_text", elements: [{ type: "rich_text_section", elements }] }],
+});
+const button = (extra: object) =>
+  actions({ type: "button", action_id: "b", text: plain("Open"), ...extra });
+
+// Popups stand out from the page by their shadow alone. Each needs a line around it instead.
+const POPUPS: Record<string, Pick<State, "mount" | "enter" | "selector">> = {
+  "a select's list": {
+    mount: select,
+    enter: openThen(".sbk-select__control"),
+    selector: ".sbk-select__menu",
+  },
+  "a time list": {
+    mount: time,
+    enter: openThen(".sbk-timepicker__control"),
+    selector: ".sbk-timepicker__menu",
+  },
+  "a calendar": {
+    mount: calendar("2026-05-14"),
+    enter: openThen(".sbk-datepicker__input"),
+    selector: ".sbk-datepicker__popup",
+  },
+  "an overflow menu": {
+    mount: actions({ type: "overflow", action_id: "o", options: OPTIONS }),
+    enter: openThen(".sbk-overflow__button"),
+    selector: ".sbk-overflow__menu",
+  },
+  "a More actions menu": {
+    mount: chart,
+    enter: moreActions,
+    selector: ".sbk-hover-actions__menu",
+  },
+  "a chart's table": {
+    mount: chart,
+    enter: async (page) => {
+      await moreActions(page);
+      await page.getByRole("menuitem", { name: "View as table" }).click();
+    },
+    selector: ".sbk-chart-table",
+  },
+  "a sort menu": {
+    mount: table,
+    enter: openThen(SORT),
+    selector: ".sbk-data-table__sort-menu",
+  },
+  "a channel's hover card": {
+    mount: text([{ type: "channel", channel_id: "C0123456789" }]),
+    enter: (page) => page.hover(".sbk-mention--private"),
+    selector: ".sbk-hover-card",
+  },
+  "a person's profile card": {
+    mount: { ...text([{ type: "user", user_id: "U0123456789" }]), users: { U0123456789: "Ada" } },
+    enter: openThen(".sbk-mention--user"),
+    selector: ".sbk-profile-card",
+  },
+  "a confirm dialog": {
+    mount: button({
+      confirm: {
+        title: plain("Sure?"),
+        text: plain("Body"),
+        confirm: plain("Yes"),
+        deny: plain("No"),
+      },
+    }),
+    enter: openThen(".sbk-button"),
+    selector: ".sbk-confirm",
+  },
+  "a multi-select's dialog": {
+    mount: pickSome,
+    enter: openThen(".sbk-select__control"),
+    selector: ".sbk-select-dialog",
+  },
+  "a modal": {
+    mount: { ...button({}), opens: { type: "modal", title: plain("New entry"), blocks: [] } },
+    enter: openThen(".sbk-button"),
+    selector: ".sbk-modal-layer .sbk-modal",
+  },
+};
+
+/** How much of the middle half of each side has a line within 2px of the element's edge, 0 to 1. */
+async function linedSides(page: Page, selector: string) {
+  const { PNG } = await import("pngjs");
+  const el = page.locator(selector).first();
+  const box = (await el.boundingBox())!;
+  const fill = (await el.evaluate((e) => getComputedStyle(e).backgroundColor))
+    .match(/[\d.]+/g)!
+    .map(Number);
+  const png = PNG.sync.read(await page.screenshot({ animations: "disabled" }));
+  const line = (x: number, y: number) => {
+    const i = (y * png.width + x) * 4;
+    return [0, 1, 2].some((c) => Math.abs(png.data[i + c]! - fill[c]!) > 60);
+  };
+  const lined = (from: number, length: number, edge: number, at: typeof line) => {
+    const start = Math.round(from + length / 4);
+    const along = Array.from({ length: Math.floor(length / 2) }, (_, i) => start + i);
+    const across = [-2, -1, 0, 1].map((d) => Math.round(edge) + d);
+    return along.filter((a) => across.some((b) => at(a, b))).length / along.length;
+  };
+  const down: typeof line = (y, x) => line(x, y);
+  return {
+    top: lined(box.x, box.width, box.y, line),
+    bottom: lined(box.x, box.width, box.y + box.height, line),
+    left: lined(box.y, box.height, box.x, down),
+    right: lined(box.y, box.height, box.x + box.width, down),
+  };
+}
 
 /** How many pixels in and around the element clearly change color when `leave` runs. */
 async function pixelsOf(page: Page, selector: string, leave: State["leave"]): Promise<number> {
@@ -318,6 +433,30 @@ async function pixelsOf(page: Page, selector: string, leave: State["leave"]): Pr
   return changed;
 }
 
+/**
+ * The page in its state with forced colors on, once the element is seen to keep its size. Undefined
+ * in an engine that can't emulate forced colors, where the media query never applies.
+ */
+async function forced(
+  harness: Pick<Harness, "open">,
+  { mount, enter, selector }: Pick<State, "mount" | "enter" | "selector">,
+  colorScheme: "light" | "dark",
+): Promise<Page | undefined> {
+  const page = await harness.open(typeof mount === "function" ? await mount() : mount);
+  await enter?.(page);
+  await page.waitForSelector(selector);
+  await page.locator(selector).first().scrollIntoViewIfNeeded();
+  await settle(page);
+  const box = () => page.locator(selector).first().boundingBox();
+  const normal = await box();
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme });
+  if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return undefined;
+  await settle(page);
+  expect(await box()).toEqual(normal);
+  return page;
+}
+
 inEachEngine((_engine, harness) => {
   describe("states in forced colors", () => {
     const cases = Object.entries(STATES).flatMap(([what, state]) =>
@@ -325,38 +464,32 @@ inEachEngine((_engine, harness) => {
     );
     for (const [what, { mount, enter, selector, leave, least = 10 }, colorScheme] of cases) {
       it(`shows ${what} at the same size, with a ${colorScheme} palette`, async () => {
-        const page = await harness.open(typeof mount === "function" ? await mount() : mount);
-        await enter?.(page);
-        await page.waitForSelector(selector);
-        await page.locator(selector).first().scrollIntoViewIfNeeded();
-        await settle(page);
-        const box = () => page.locator(selector).first().boundingBox();
-        const normal = await box();
-
-        await page.emulateMedia({ forcedColors: "active", colorScheme });
-        // Not every engine can emulate forced colors; where it can't, the media query never applies.
-        if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
-        await settle(page);
-        expect(await box()).toEqual(normal);
-        expect(await pixelsOf(page, selector, leave)).toBeGreaterThan(least);
+        const page = await forced(harness, { mount, enter, selector }, colorScheme);
+        if (page) expect(await pixelsOf(page, selector, leave)).toBeGreaterThan(least);
+      });
+    }
+    for (const [what, popup] of Object.entries(POPUPS)) {
+      it(`draws a line around ${what} at the same size`, async () => {
+        const page = await forced(harness, popup, "light");
+        if (!page) return;
+        const sides = await linedSides(page, popup.selector);
+        expect(Object.entries(sides).filter(([, lined]) => lined < 0.9)).toEqual([]);
       });
     }
 
     it("grays out a chart menu's disabled item and never highlights it", async () => {
-      const page = await harness.open(
-        await fixture("catalog/data-visualization/line-single-series"),
-      );
-      await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
-      if (!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches))) return;
-      await page.hover(".sbk-hover-actions-host");
-      await page.click(".sbk-hover-actions__button[aria-expanded]");
       const DISABLED = ".sbk-hover-actions__item--disabled";
-      await page.waitForSelector(DISABLED);
-      for (let i = 0; i < 6 && !(await page.$(`${DISABLED}[data-active]`)); i++) {
-        await page.keyboard.press("ArrowDown");
-        await settle(page);
-      }
-      await page.waitForSelector(`${DISABLED}[data-active]`);
+      const enter = async (page: Page) => {
+        await moreActions(page);
+        await page.waitForSelector(DISABLED);
+        for (let i = 0; i < 6 && !(await page.$(`${DISABLED}[data-active]`)); i++) {
+          await press(page, "ArrowDown");
+          await settle(page);
+        }
+      };
+      const selector = `${DISABLED}[data-active]`;
+      const page = await forced(harness, { mount: chart, enter, selector }, "light");
+      if (!page) return;
       const color = (selector: string) => page.$eval(selector, (el) => getComputedStyle(el).color);
       expect(await color(DISABLED)).not.toBe(await color(".sbk-hover-actions__item"));
       expect(await pixelsOf(page, DISABLED, notHighlighted)).toBe(0);

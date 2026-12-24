@@ -16,6 +16,13 @@
   overflow: hidden;
 }
 
+/* Forced-colors mode drops the shadow; a line in the system color shows where the modal ends. */
+@media (forced-colors: active) {
+  .sbk-modal {
+    outline: 1px solid;
+  }
+}
+
 .sbk-modal__header {
   position: relative;
   display: flex;
