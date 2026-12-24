@@ -1,0 +1,76 @@
+{
+  "type": "modal",
+  "callback_id": "actions-selects",
+  "title": {
+    "type": "plain_text",
+    "text": "Actions"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "users_select",
+          "action_id": "users_select",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a person"
+          }
+        },
+        {
+          "type": "conversations_select",
+          "action_id": "conversations_select",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a conversation"
+          }
+        },
+        {
+          "type": "channels_select",
+          "action_id": "channels_select",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a channel"
+          }
+        },
+        {
+          "type": "external_select",
+          "action_id": "external_select",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Search tickets"
+          },
+          "min_query_length": 2
+        },
+        {
+          "type": "static_select",
+          "action_id": "static_select",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Priority"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "High"
+              },
+              "value": "high"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Low"
+              },
+              "value": "low"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

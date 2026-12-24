@@ -96,6 +96,7 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
+import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
@@ -177,6 +178,8 @@ interface Meta {
   layers?: Layer[];
   /** The Builder's window, recorded with a fullscreen modal (snapshot.js). */
   window?: { width: number; height: number };
+  /** The window's edges, from the preview's left (snapshot.js); absent in older captures. */
+  room?: { left: number; right: number };
   /** What each control's state rules change (snapshot.js); absent in older captures. */
   stateStyles?: StateStyles;
   /** The preview's horizontal scroll containers (snapshot.js); absent in older captures. */
@@ -600,13 +603,14 @@ async function compareOne(
     sizes = await plainPage.evaluate(contentSizes);
     await releaseSizes(page, sizes);
     if (popovers && !dialog)
-      tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes] as const);
+      tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes, meta.room] as const);
   }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
   await page.evaluate(cutFocusedField, focused);
   await page.evaluate(undoRowAllowance);
-  await restoreScroll(page, meta.scrollers ?? []);
+  await page.evaluate(exactStarts);
+  await restoreScroll(page, meta.scrollers ?? [], options.hinting);
   if (dialog) await snapDialog(page);
   const state = stateFor(name, probes);
   if (parsed.interaction && !state)
@@ -632,7 +636,8 @@ async function compareOne(
     await refPage.evaluate(unringPointerFocus, pointerFocused);
     await refPage.evaluate(cutFocusedField, focused);
     await refPage.evaluate(undoRowAllowance);
-    await restoreScroll(refPage, meta.scrollers ?? []);
+    await refPage.evaluate(exactStarts);
+    await restoreScroll(refPage, meta.scrollers ?? [], options.hinting);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);

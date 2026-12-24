@@ -110,9 +110,19 @@ const FORMATTING_GROUPS: { label: string; glyph: ReactNode }[][] = [
   ],
 ];
 
+const MORE_GLYPH = (
+  <g fill="currentColor" stroke="none">
+    <circle cx="3.75" cy="10" r="1.75" />
+    <circle cx="10" cy="10" r="1.75" />
+    <circle cx="16.25" cy="10" r="1.75" />
+  </g>
+);
+
 /** The formatting bar Slack shows above a modal's rich-text editor. Its buttons can't format text
  * yet, so they're marked unavailable, but they show the formats at the caret as pressed; they dim
- * until the editor has focus, as Slack's do. */
+ * until the editor has focus, as Slack's do. In a narrow field, RichTextInput.css hides the ones that
+ * don't fit and shows "More options" instead (fixtures/extra/modal/actions-rich-text). It does so
+ * without a script, so a server-rendered field looks the same before it hydrates. */
 export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
   return (
     <div
@@ -125,21 +135,43 @@ export function RichTextToolbar({ pressed }: { pressed: ReadonlySet<string> }) {
         <Fragment key={group[0]?.label}>
           {i > 0 && <span className="sbk-rich-text-input__separator" />}
           {group.map((icon) => (
-            <button
-              key={icon.label}
-              type="button"
-              className="sbk-rich-text-input__tool"
-              aria-label={icon.label}
-              aria-disabled="true"
-              aria-pressed={pressed.has(icon.label)}
-              tabIndex={-1}
-            >
-              <Glyph>{icon.glyph}</Glyph>
-            </button>
+            <Tool key={icon.label} label={icon.label} pressed={pressed.has(icon.label)}>
+              {icon.glyph}
+            </Tool>
           ))}
         </Fragment>
       ))}
+      <Tool label="More options" more>
+        {MORE_GLYPH}
+      </Tool>
     </div>
+  );
+}
+
+function Tool({
+  label,
+  pressed = false,
+  more = false,
+  children,
+}: {
+  label: string;
+  pressed?: boolean;
+  /** Shown only while others don't fit. Not by the `hidden` attribute, whose `display: none` some
+   * CSS resets make `!important`. */
+  more?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`sbk-rich-text-input__tool${more ? " sbk-rich-text-input__tool--more" : ""}`}
+      aria-label={label}
+      aria-disabled="true"
+      aria-pressed={pressed}
+      tabIndex={-1}
+    >
+      <Glyph>{children}</Glyph>
+    </button>
   );
 }
 

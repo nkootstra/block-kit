@@ -9,8 +9,8 @@ seo:
 ---
 
 `rich_text_input` collects text and hands it back as a `rich_text` block, the same structure Slack
-uses for a message composed in its own WYSIWYG editor. It's an `input`-block-only element: it
-doesn't appear in an `actions` block or as a section accessory, and, like `file_input`, Slack only
+uses for a message composed in its own WYSIWYG editor. It goes in an `input` block or an
+[`actions`](/blocks/actions) block, not in a section accessory, and, like `file_input`, Slack only
 supports it in modals, not Home tabs.
 
 <Preview
@@ -41,7 +41,8 @@ bar. The field shows an `initial_value` with its formatting, as Slack's editor d
 shows the formats at the caret as pressed, but its buttons can't format new text yet, so they're
 marked unavailable (they dim until the field has focus, as Slack's do). The emoji button is
 unavailable until block-kit has an emoji picker. Typing into the field works normally. With focus,
-its border darkens, as Slack's composer does, instead of showing the blue ring other fields get.
+its border darkens, as Slack's composer does, instead of showing the blue ring other fields get. In a
+narrow field, the formats that don't fit fold into a "More options" button, unavailable too.
 :::
 
 ## Fields
