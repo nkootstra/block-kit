@@ -1,11 +1,11 @@
 import { useId, useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { CaretIcon } from "../data/icons";
-import { TaskRichText } from "../data/richTextMini";
 import { DotIcon, isRunning, StatusIcon, StatusText, type TaskStatus } from "../data/statusIcon";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Link } from "../Link";
+import { TaskRichText } from "./RichText";
 
 interface TaskCardSource extends Json {
   type: "url";
