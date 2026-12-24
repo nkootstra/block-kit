@@ -82,6 +82,8 @@ export function useDateField({ inputRef, focusOnLoad, display, onType }: DateFie
     onClick: () => setOpen(true),
     onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Escape") {
+        // The calendar or the typed text takes this Escape; the next one closes the modal it's in.
+        if (open || text !== null) e.preventDefault();
         setText(null);
         setOpen(false);
       }

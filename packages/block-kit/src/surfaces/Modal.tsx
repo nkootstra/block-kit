@@ -13,6 +13,7 @@ import { buildViewClosedPayload, buildViewSubmissionPayload, type ViewLike } fro
 import { asObject, asString, inert } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import { validateView } from "../validation";
+import { useModalDialog } from "./useModalDialog";
 
 /** A plain_text object's text, when it is one with a string text. */
 function textOf(value: unknown): string | undefined {
@@ -115,12 +116,17 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
     else if (result.response_action === "clear") views.clear();
   };
 
+  const title = textOf(view.title);
+  const { ref, titleId, dialogProps } = useModalDialog(stacked, title, dismiss);
+
   return (
-    <div className="sbk-root sbk-modal" data-surface="modal">
+    <div ref={ref} className="sbk-root sbk-modal" data-surface="modal" {...dialogProps}>
       <div className="sbk-modal__header">
         <div className="sbk-modal__title-row">
           {icon && <img className="sbk-modal__icon" src={imageUrl(icon)} alt="" />}
-          <h2 className="sbk-modal__title">{textOf(view.title)}</h2>
+          <h2 id={titleId} className="sbk-modal__title">
+            {title}
+          </h2>
         </div>
         <button type="button" className="sbk-modal__close" aria-label="Close" onClick={dismiss}>
           <CloseIcon width="20" height="20" />

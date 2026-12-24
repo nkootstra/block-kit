@@ -55,6 +55,20 @@ A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons 
 a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
 clicks a button on one of them has to press "Next slide" first.
 
+### A modal opened through `views` is a dialog
+
+A modal your app opens with `views.open` or `views.push` now has `role="dialog"`, `aria-modal` and its
+title as its name. It takes the focus as it opens, keeps Tab inside, and gives the focus back when it
+closes. Three things to check:
+
+- Escape now closes it as the X does: the whole stack closes, and `onClose` runs under the same rules
+  as for the X. If your app closes modals on Escape itself, remove that.
+- An app that moves the focus after `views.open` no longer needs to.
+- A test that finds a dialog by role, such as `getByRole("dialog")` for a `confirm` or selection
+  dialog, may now find the modal too. Look for it by name.
+
+A `<Modal>` you render yourself is unchanged.
+
 ### A users, conversations or channels select no longer sends what you search for
 
 With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as

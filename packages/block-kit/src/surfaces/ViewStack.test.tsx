@@ -304,3 +304,138 @@ describe("views (modals opened by an interaction)", () => {
     );
   });
 });
+
+// As Slack's confirm dialog does (extra/actions/more-elements@confirm-focus-tab-1 and
+// @confirm-escape). No recording shows Slack's own modal.
+describe("an opened modal as a dialog", () => {
+  /** A page with a field to open the modal from: it keeps the focus while the app answers. */
+  function renderPage(
+    view: ViewLike,
+    props: { onClose?: () => void; resolvers?: { user: () => string } } = {},
+  ) {
+    let api: ActionContext["views"] | undefined;
+    const page = render(
+      <BlockKitProvider
+        onAction={(action, context) => {
+          api = context.views;
+          if (action.action_id === "open") context.views.open(view);
+          if (action.action_id === "push") context.views.push(detailsView);
+        }}
+        {...props}
+      >
+        <button type="button">Page control</button>
+        <Message blocks={openButton} />
+      </BlockKitProvider>,
+    );
+    return { ...page, views: () => api! };
+  }
+
+  async function openFrom(opener: HTMLElement) {
+    // The opener has the focus when the app's answer opens the modal.
+    const button = screen.getByRole("button", { name: "Open form" });
+    button.addEventListener("click", () => queueMicrotask(() => opener.focus()), { once: true });
+    await clickAsync(button);
+  }
+
+  const pageControl = () => screen.getByRole("button", { name: "Page control" });
+
+  it("is a modal dialog named by its title", async () => {
+    renderPage(formView());
+    await openFrom(pageControl());
+    const modal = screen.getByRole("dialog", { name: "Form" });
+    expect(modal.getAttribute("aria-modal")).toBe("true");
+    expect(modal.className).toContain("sbk-modal");
+  });
+
+  it("takes the focus as it opens and gives it back to what opened it", async () => {
+    renderPage(formView());
+    await openFrom(pageControl());
+    expect(document.activeElement).toBe(dialog("Form"));
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "Cancel" }));
+    expect(document.activeElement).toBe(pageControl());
+  });
+
+  it("leaves the focus on the field with focus_on_load", async () => {
+    const view = formView();
+    (view.blocks as { element?: object }[])[0]!.element = {
+      type: "plain_text_input",
+      action_id: "name_input",
+      focus_on_load: true,
+    };
+    renderPage(view);
+    await openFrom(pageControl());
+    expect(document.activeElement).toBe(within(dialog("Form")).getByRole("textbox"));
+  });
+
+  it("moves the focus to a pushed view and back to where it was", async () => {
+    renderPage(formView());
+    await openFrom(pageControl());
+    const field = within(dialog("Form")).getByRole("textbox");
+    act(() => field.focus());
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "More" }));
+    expect(document.activeElement).toBe(dialog("Details"));
+    await clickAsync(screen.getByRole("button", { name: "Back" }));
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("closes on Escape as its X does", async () => {
+    const onClose = vi.fn();
+    renderPage(formView(), { onClose });
+    await openFrom(pageControl());
+    await clickAsync(within(dialog("Form")).getByRole("button", { name: "More" }));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ is_cleared: true }));
+  });
+
+  it("closes a profile card on the first Escape and itself on the next", async () => {
+    const blocks = [{ type: "section", text: { type: "mrkdwn", text: "Ask <@U0123456789>" } }];
+    renderPage(
+      { ...formView(), blocks: blocks as ViewLike["blocks"] },
+      {
+        resolvers: { user: () => "ada" },
+      },
+    );
+    await openFrom(pageControl());
+    const mention = within(dialog("Form")).getByRole("button", { name: "@ada" });
+    fireEvent.click(mention);
+    expect(screen.getAllByRole("dialog")).toHaveLength(2);
+    fireEvent.keyDown(mention, { key: "Escape" });
+    expect(screen.getAllByRole("dialog")).toEqual([dialog("Form")]);
+    fireEvent.keyDown(mention, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("closes on Escape after a click beside it", async () => {
+    renderPage(formView());
+    await openFrom(pageControl());
+    act(() => (document.activeElement as HTMLElement).blur());
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("leaves Escape to an input method that is composing", async () => {
+    renderPage(formView());
+    await openFrom(pageControl());
+    const field = within(dialog("Form")).getByRole("textbox");
+    fireEvent.keyDown(field, { key: "Escape", isComposing: true });
+    expect(screen.getByRole("dialog", { name: "Form" })).toBeTruthy();
+  });
+
+  it("leaves a modal rendered on its own a still", () => {
+    const onClose = vi.fn();
+    render(
+      <BlockKitProvider onClose={onClose}>
+        <Modal view={formView() as ModalView} />
+      </BlockKitProvider>,
+    );
+    const modal = dialog("Form");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(modal.hasAttribute("tabindex")).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(within(modal).getByRole("textbox"), { key: "Escape" });
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});

@@ -353,6 +353,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["styles", "behaviour"],
     },
   ],
+  "an opened modal's keys": [
+    {
+      components: ["modal-frame"],
+      states: ["open", "focus-visible"],
+      facts: ["behaviour"],
+    },
+  ],
   "modal overlay": [
     { components: ["modal-frame"], states: ["default"], facts: ["styles", "motion"] },
   ],
