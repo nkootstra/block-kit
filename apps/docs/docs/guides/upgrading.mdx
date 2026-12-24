@@ -25,8 +25,7 @@ A [`layout`](/blocks/layout) block now shows its blocks beside each other. Befor
 the word "layout". Its buttons and menus send actions, and in a modal its inputs are part of the
 submission, so a required one left empty stops Submit.
 
-A required input in a [`container`](/blocks/container) or a [`callout`](/blocks/callout) now stops
-Submit too when it's empty. (Slack itself refuses a container in a modal.)
+Its `fallback`, meant for Slack clients that don't know the block, is never drawn.
 
 ### Slack files in context blocks, cards and containers
 
