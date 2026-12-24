@@ -99,6 +99,7 @@ import { compareOptions } from "./compareOptions";
 import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
+import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { launchOptions } from "./launch";
@@ -602,6 +603,7 @@ async function compareOne(
     await fitTitles(page, plainPage);
     sizes = await plainPage.evaluate(contentSizes);
     await releaseSizes(page, sizes);
+    await fitHeights(page, plainPage);
     if (popovers && !dialog)
       tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes, meta.room] as const);
   }
@@ -631,6 +633,7 @@ async function compareOne(
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
       await releaseSizes(refPage, [...sizes, ...(tooltip?.sizes ?? [])]);
+      await fitHeights(refPage, plainPage);
     }
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
