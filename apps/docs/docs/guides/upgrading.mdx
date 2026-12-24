@@ -194,10 +194,14 @@ A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If 
 
 As in Slack, a Hebrew or Arabic text now runs from right to left on any page, so its period or
 question mark stands at its left end, and names or numbers inside it are in the right order. It
-still starts at the same edge as before. English texts look the same.
+still starts at the same edge as before, except for quotes and code blocks inside such a `mrkdwn`
+text, which now start at the right. English texts look the same on a left-to-right page. On a
+right-to-left page, the period or exclamation mark that ends one moves from its left end to its
+right, where it belongs.
 
 The texts of blocks, buttons, options and labels carry `dir="auto"` for this, some on a new `<span>`
-inside the element that held the text. Snapshots of the markup change. In a test, a query such as
+inside the element that held the text. A style of your own for every `span` in a button or a title
+now reaches the new one too. Snapshots of the markup change. In a test, a query such as
 `getByText("Save")` can return that `<span>` instead of the element around it. Prefer
 `getByRole("button", { name: "Save" })`.
 
