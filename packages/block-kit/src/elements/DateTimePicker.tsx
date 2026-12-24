@@ -150,10 +150,10 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     query,
     onQueryChange: setQuery,
     count: rows.length,
-    // Slack opens the list with no row highlighted, as its timepicker does, so the first ArrowDown
-    // lands on the first row ("Clear selection", or 12:00 AM) (contexts/datetimepicker/
-    // actions@keyboard, 6 December 2026). The chosen time is still scrolled into view, below.
-    initialIndex: -1,
+    // Slack opens the list on the chosen time, so the first ArrowDown goes to the hour after it
+    // (contexts/datetimepicker/actions@keyboard and modal-input@submit, 14 December 2026). A time
+    // that isn't one of the rows highlights none, as in the timepicker.
+    initialIndex: value ? rows.indexOf(value.time) : -1,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
