@@ -1,0 +1,146 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Beside each other",
+      "is_label_visible": true,
+      "grid_lines": "rows",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "Start" } },
+              "horizontal_alignment": "start"
+            },
+            {
+              "block": {
+                "type": "actions",
+                "block_id": "cov_al1",
+                "elements": [
+                  {
+                    "type": "button",
+                    "action_id": "cov_al1_1",
+                    "text": { "type": "plain_text", "text": "Open" },
+                    "value": "cov_al1_1"
+                  }
+                ]
+              },
+              "horizontal_alignment": "start"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "Center" } },
+              "horizontal_alignment": "center"
+            },
+            {
+              "block": {
+                "type": "actions",
+                "block_id": "cov_al2",
+                "elements": [
+                  {
+                    "type": "button",
+                    "action_id": "cov_al2_1",
+                    "text": { "type": "plain_text", "text": "Open" },
+                    "value": "cov_al2_1"
+                  }
+                ]
+              },
+              "horizontal_alignment": "center"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "End" } },
+              "horizontal_alignment": "end"
+            },
+            {
+              "block": {
+                "type": "actions",
+                "block_id": "cov_al3",
+                "elements": [
+                  {
+                    "type": "button",
+                    "action_id": "cov_al3_1",
+                    "text": { "type": "plain_text", "text": "Open" },
+                    "value": "cov_al3_1"
+                  }
+                ]
+              },
+              "horizontal_alignment": "end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "Alone or wrapped",
+      "is_label_visible": true,
+      "grid_lines": "rows",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "Center alone" } },
+              "horizontal_alignment": "center"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "actions",
+                "block_id": "cov_al4",
+                "elements": [
+                  {
+                    "type": "button",
+                    "action_id": "cov_al4_1",
+                    "text": { "type": "plain_text", "text": "Open" },
+                    "value": "cov_al4_1"
+                  }
+                ]
+              },
+              "horizontal_alignment": "end"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": { "type": "section", "text": { "type": "mrkdwn", "text": "One" } },
+              "horizontal_alignment": "center",
+              "width": "wide"
+            },
+            {
+              "block": { "type": "context", "elements": [{ "type": "mrkdwn", "text": "Two" }] },
+              "horizontal_alignment": "end",
+              "width": "wide"
+            },
+            {
+              "block": {
+                "type": "actions",
+                "block_id": "cov_al5",
+                "elements": [
+                  {
+                    "type": "button",
+                    "action_id": "cov_al5_1",
+                    "text": { "type": "plain_text", "text": "Open" },
+                    "value": "cov_al5_1"
+                  }
+                ]
+              },
+              "horizontal_alignment": "center",
+              "width": "wide"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

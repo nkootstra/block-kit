@@ -33,7 +33,7 @@ The stylesheet carries the date field's calendar icon as a small font in a `data
 </Step>
 <Step title="Load the fonts">
 
-Slack sets text in Lato 3 and code in Roboto Mono. The package ships Lato 3, the build Slack serves, in subsets for Latin, Latin Extended (Polish, Czech, Turkish and the like) and symbols (arrows, math signs, fractions and the like) under the SIL Open Font License; a browser fetches only the files whose characters a page uses. If your bundler inlines font files into the CSS, turn that off for these: a page would then download all of them, about 0.8 MB before encoding. Roboto Mono comes from Fontsource:
+Slack sets text in Lato 3 and code in Roboto Mono. The package ships Lato 3, the build Slack serves, in subsets for Latin, Latin Extended (Polish, Czech, Turkish and the like), Vietnamese and symbols (arrows, math signs, fractions and the like) under the SIL Open Font License; a browser fetches only the files whose characters a page uses. If your bundler inlines font files into the CSS, turn that off for these: a page would then download all of them, about 0.8 MB before encoding. Roboto Mono comes from Fontsource:
 
 ```package-install
 @fontsource/roboto-mono

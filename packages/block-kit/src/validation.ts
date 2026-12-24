@@ -1,5 +1,6 @@
+import { layoutBlocks } from "./blocks/layoutItems";
 import type { ElementState, StateValues } from "./context";
-import { asObject, asString, blockIdOf, objectsIn, own } from "./payloadValues";
+import { asObject, asString, blockIdOf, MAX_BLOCK_DEPTH, objectsIn, own } from "./payloadValues";
 import type { Json } from "./types";
 
 /**
@@ -110,10 +111,12 @@ export function validateView(
       configurable: true,
     });
   // Own keys only: a block_id or action_id such as `constructor` would find Object.prototype's.
-  objectsIn<Json>(blocks).forEach((block, index) => {
+  const validate = (block: Json, index: number, depth: number, parentId?: string) => {
+    if (depth >= MAX_BLOCK_DEPTH) return;
+    const blockId = blockIdOf(block, index, parentId);
+    layoutBlocks(block).forEach((child, i) => validate(child, i, depth + 1, blockId));
     const element = asObject<Json>(block.element);
     if (block.type !== "input" || !element) return;
-    const blockId = blockIdOf(block, index);
     const row = asObject<Record<string, ElementState>>(own(state, blockId));
     const entry = row && own(row, asString(element.action_id) ?? "");
 
@@ -126,6 +129,7 @@ export function validateView(
       const error = checkValue(element, value);
       if (error) setError(blockId, error);
     }
-  });
+  };
+  objectsIn<Json>(blocks).forEach((block, index) => validate(block, index, 0));
   return errors;
 }

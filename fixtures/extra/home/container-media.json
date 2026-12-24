@@ -1,0 +1,81 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Pets"
+      },
+      "child_blocks": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+          "alt_text": "A kitten in a tree",
+          "title": {
+            "type": "plain_text",
+            "text": "Mascot"
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "image",
+              "image_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+              "alt_text": "Warning"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "Seen by *Ada Lovelace*"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Notes"
+      },
+      "child_blocks": [
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "image",
+              "image_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+              "alt_text": "Warning"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "First in its container"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "The notes are written."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "image",
+              "image_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+              "alt_text": "Warning"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "Under a section"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

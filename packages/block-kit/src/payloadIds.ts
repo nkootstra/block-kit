@@ -1,3 +1,4 @@
+import { layoutBlocks } from "./blocks/layoutItems";
 import { asString, blockIdOf, objectsIn } from "./payloadValues";
 import type { Json } from "./types";
 
@@ -32,7 +33,10 @@ export function payloadIds(lists: readonly BlockList[]): PayloadIds {
   };
   const readFields = (object: Json, blockId: string, depth: number) => {
     if (depth > MAX_DEPTH) return;
+    // Numbered across its rows, as Layout.tsx draws them.
+    readBlocks(layoutBlocks(object), blockId, depth + 1);
     for (const [field, value] of Object.entries(object)) {
+      if (field === "rows" && object.type === "layout") continue;
       if (BLOCK_LISTS.has(field) && Array.isArray(value)) {
         readBlocks(value, blockId, depth + 1);
         continue;

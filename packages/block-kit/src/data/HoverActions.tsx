@@ -312,7 +312,7 @@ export function TableActions({ tableRef }: { tableRef: RefObject<HTMLTableElemen
  * Slack's `p-attachment_image_actions`: open the full image in a new window, plus a menu to copy
  * its link or hide it (as the caret beside its title does).
  */
-export function ImageActions({ url, onHide }: { url: string; onHide: () => void }) {
+export function ImageActions({ url, onHide }: { url: string; onHide?: () => void }) {
   return (
     <HoverActions
       className="sbk-hover-actions--image"
@@ -326,7 +326,7 @@ export function ImageActions({ url, onHide }: { url: string; onHide: () => void 
           tooltipAlign: "end",
           menu: [
             { label: "Copy link", onSelect: () => copyText(url) },
-            { label: "Hide image", onSelect: onHide },
+            ...(onHide ? [{ label: "Hide image", onSelect: onHide }] : []),
           ],
         },
       ]}
