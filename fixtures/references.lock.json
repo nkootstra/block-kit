@@ -7319,6 +7319,26 @@
     "reference": "c5be229cdc58f00273ae73336a052f825677841aab299f5a77c750e8f993cb2c",
     "captured": "2026-12-23"
   },
+  "extra/fidelity/markdown/quote-in-item": {
+    "payload": "a5d78a54b90860772523e0c3f5bfa2d0ae4e99ccf38887d2e2fd7484a50cd636",
+    "reference": "b1a7ec57a25c403eccb0a70e86cd8e8e12d24c55d291a695e4b71321982539de",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/quote-in-item@dark": {
+    "payload": "a5d78a54b90860772523e0c3f5bfa2d0ae4e99ccf38887d2e2fd7484a50cd636",
+    "reference": "940faf5768f223e03e32b2606e3b9aca5215351a3a42d1d3d1e98418c60bef5f",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/quote-in-item@mobile": {
+    "payload": "a5d78a54b90860772523e0c3f5bfa2d0ae4e99ccf38887d2e2fd7484a50cd636",
+    "reference": "f30871ebe3bb01e972c0e5aa3f68b0b39cbbe69994d8cff6902c20c26c0ecc73",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/quote-in-item@mobile+dark": {
+    "payload": "a5d78a54b90860772523e0c3f5bfa2d0ae4e99ccf38887d2e2fd7484a50cd636",
+    "reference": "40f9b8a365523b29986ccd73f93c1799632ca9853fe6625bfb6b8d3bf93319ad",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/markdown/quotes": {
     "payload": "aef6eda2e76d374a340243fe75b5ed651037a38396bc42a60860cba527fdaf6c",
     "reference": "3e730e4ff97b6e0a94f89087fb219d05edfed42c5eaf9b01566f97e256279a12",
