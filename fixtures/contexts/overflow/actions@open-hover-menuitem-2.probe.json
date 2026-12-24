@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "overflow-1"
+    },
+    {
+      "hover": "menuitem-2"
+    },
+    {
+      "snapshot": "open-hover-menuitem-2"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
