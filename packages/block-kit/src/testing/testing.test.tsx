@@ -5,6 +5,7 @@ import type { ViewLike } from "../index";
 import { readFileSync } from "node:fs";
 import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
 import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
+import { click as press } from "./dom";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -440,6 +441,76 @@ describe("renderBlocks", () => {
     // Numbered from 0 within the branch that renders, as the renderer does.
     expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "cond-1" });
     expect(ui.lastAction?.text).toMatchObject({ text: "Desktop" });
+  });
+
+  describe("buttons in a data table", () => {
+    const row = (name: string) => [
+      { type: "raw_text", text: name },
+      {
+        type: "action_cell",
+        element: {
+          type: "button",
+          action_id: `open_${name}`,
+          text: text(`Open ${name}`),
+          value: name,
+        },
+      },
+    ];
+    /** Two pages of rows: "a" to "e", and "f" and "g". */
+    const table = {
+      type: "data_table",
+      block_id: "requests",
+      rows: [row("header"), ...["a", "b", "c", "d", "e", "f", "g"].map(row)],
+    };
+
+    it.each([
+      ["its action_id", "open_b"],
+      ["its label", "Open b"],
+      ["its action_id and block_id", { actionId: "open_b", blockId: "requests" }],
+    ])("presses one named by %s", async (_, target) => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await ui.click(target);
+      expect(ui.lastAction).toMatchObject({
+        type: "button",
+        action_id: "open_b",
+        block_id: "requests",
+        value: "b",
+      });
+    });
+
+    it("turns to the page a button is on, forward and back", async () => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await ui.click("open_g");
+      expect(ui.lastAction).toMatchObject({ value: "g" });
+      await ui.click("open_a");
+      expect(ui.lastAction).toMatchObject({ value: "a" });
+    });
+
+    it("tells rows with the same button apart after the table is sorted", async () => {
+      const same = (name: string, id: string) => [
+        { type: "raw_text", text: name },
+        {
+          type: "action_cell",
+          element: { type: "button", action_id: id, text: text("Open"), value: name },
+        },
+      ];
+      const rows = [row("header"), same("Zoe", "open_1"), same("Ada", "open_2")];
+      const ui = renderBlocks([{ ...table, rows }] as unknown as AnyBlock[]);
+      const { container } = ui;
+      await press(container.querySelector('[role="columnheader"] button')!);
+      const items = [...document.querySelectorAll('[role^="menuitem"]')];
+      await press(items.find((item) => item.textContent?.includes("Ascending"))!);
+      expect(container.querySelector('[role="row"][aria-rowindex="2"]')?.textContent).toContain(
+        "Ada",
+      );
+      await ui.click("open_1");
+      expect(ui.lastAction).toMatchObject({ value: "Zoe" });
+    });
+
+    it("doesn't find the header's button, which shows as text", async () => {
+      const ui = renderBlocks([table] as unknown as AnyBlock[]);
+      await expect(ui.click("open_header")).rejects.toThrow('No element matches "open_header"');
+    });
   });
 
   it("presses a button on a carousel's card", async () => {
