@@ -958,7 +958,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           {...invalid}
         >
           <span className="sbk-select__value">
-            {chosen ? <OptionLabel option={chosen} /> : `--${placeholder}--`}
+            {chosen ? (
+              <span className="sbk-select__chosen">
+                <OptionLabel option={chosen} />
+              </span>
+            ) : (
+              `--${placeholder}--`
+            )}
           </span>
           <ChevronDownIcon className="sbk-select__chevron" />
         </button>

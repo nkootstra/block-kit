@@ -210,15 +210,24 @@
   line-height: 16.25px;
 }
 
+/* Its focus ring fades in, and goes at once. */
+.sbk-select--button .sbk-select__control:not(:focus, [aria-expanded="true"]) {
+  transition: none;
+}
+
 .sbk-select--medium.sbk-select--button .sbk-select__control {
   line-height: 22.5px;
 }
 
 .sbk-select--button .sbk-select__control > .sbk-select__value {
-  display: flex;
-  align-items: center;
   margin: 0;
   color: var(--sbk-text-body);
+}
+
+/* A long placeholder ends in an ellipsis; a chosen option, a row of its own, is cut off. */
+.sbk-select__chosen {
+  display: flex;
+  align-items: center;
 }
 
 .sbk-select--button .sbk-select__chevron {
@@ -937,6 +946,10 @@
 :is(.sbk-select__menu--button, .sbk-select--button) .sbk-select__option-description {
   margin-block-start: 0;
   margin-inline-start: 4px;
+}
+
+.sbk-select__menu--button .sbk-select__option[data-active] .sbk-select__option-description {
+  color: var(--sbk-menu-highlight-secondary-text);
 }
 
 /* An external select's "Loading…" row while it waits on the app's options. */

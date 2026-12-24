@@ -288,6 +288,7 @@
     --sbk-citation-hover-text: rgb(64, 179, 228);
     --sbk-menu-highlight-bg: #1264a3;
     --sbk-menu-highlight-text: #fff;
+    --sbk-menu-highlight-secondary-text: #f8f8f8;
     --sbk-focus-ring: #2ba5ce;
     --sbk-focus-ring-invalid: #e01e5a;
     --sbk-checkbox-checked: #0a77a7;
@@ -482,6 +483,7 @@
   --sbk-citation-hover-text: rgb(64, 179, 228);
   --sbk-menu-highlight-bg: #1264a3;
   --sbk-menu-highlight-text: #fff;
+  --sbk-menu-highlight-secondary-text: #f8f8f8;
   --sbk-focus-ring: #2ba5ce;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #0a77a7;

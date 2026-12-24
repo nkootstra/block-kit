@@ -77,6 +77,11 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /\(key (Shift\+)?Tab\): (focus\.\w+|tooltip): /,
   },
   {
+    reason: "Tab goes on to the Builder's block options button, which shows its tooltip.",
+    in: /no-search@(arrows-tab|ends|tab-chosen)/,
+    line: /\((key Tab|wait 300)\): (focus\.\w+: Slack ("preview"|"button"|null), ours missing|tooltip: Slack "Click for options", ours null)$/,
+  },
+  {
     reason: "The same button, whose tooltip counts as a layer (builder-modal-block-options).",
     in: /multi_static_select\/modal-input@typed-escape-tab/,
     line: /\(key Tab\): (focus\.\w+|tooltip|layers): /,
