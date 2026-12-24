@@ -41,7 +41,8 @@ pyftsubset lato-3-lato-regular-e68cf62.woff2 \
 The same command, with the output name to match, makes the other Latin files from the other four
 sources, and the same with `--unicodes="U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"` for `block-kit-text-latin-ext-*`.
 
-Then the name records 1, 2, 3, 4 and 6 are set to "Block Kit Text" (fontTools). The Latin ranges are the ones `@fontsource/lato` splits Lato into, which the files replaced, so no character it covered was lost:
+Then the name records 1, 2, 3, 4 and 6 are set to "Block Kit Text". `pyftsubset` and
+that step are from fontTools 4.69.1. The Latin ranges are the ones `@fontsource/lato` splits Lato into, which the files replaced, so no character it covered was lost:
 Fontsource's `latin` and `latin-ext` ones (the Latin range also keeps U+2074, and `fonts.css` leaves U+0131, U+0152-0153 and U+2020 out of the Latin Extended faces, which Fontsource lists in both).
 
 The symbol files are made the same way, with the characters their `unicode-range` in `fonts.css` lists:
@@ -69,9 +70,11 @@ all five styles), so an arrow next to a letter or a ≤ next to a digit sits whe
 Letters are another matter: Slack kerns a Latin Extended or Vietnamese letter against the plain letter
 beside it, and here that pair isn't kerned. Eight ordinary lines of Vietnamese came out 0 to 1.8px wider
 than Slack's at 15px, and a line listing nearly all the letters 3.2 to 3.6px (HarfBuzz, all five styles).
-Cyrillic and Greek words are in one file, so they are kerned as in Slack. Lines of Russian, Ukrainian,
-Belarusian, Bulgarian, Serbian, Macedonian and Kazakh draw the same pixels as in Slack; a line of Greek
-with much punctuation came out 0.2 to 0.9px narrower.
+Cyrillic and Greek letters are kerned against each other as in Slack. Next to an apostrophe, a digit,
+punctuation or a space a pair can be up to about 1px off at 15px: "об'єкт" is 0.31px wider than in Slack
+and "г. Тула" 0.83px. The recorded lines of Russian, Ukrainian, Belarusian, Bulgarian, Serbian,
+Macedonian and Kazakh have no such pair and draw the same pixels. Greek can be narrower or wider: a line
+with much punctuation came out 0.2 to 0.9px narrower, "Άλφα Έψιλον" 1.16px wider.
 
 Two other ways to split the files were measured:
 
