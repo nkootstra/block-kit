@@ -128,6 +128,21 @@ describe("<Message>", () => {
     expect(screen.getByText(/Approved/)).toBeTruthy();
   });
 
+  it("starts an accessory fresh when the app's update gives it another action_id", () => {
+    const due = (action_id: string, initial_date: string): AnyBlock[] => [
+      {
+        type: "section",
+        block_id: "due",
+        text: { type: "mrkdwn", text: "Due" },
+        accessory: { type: "datepicker", action_id, initial_date },
+      },
+    ];
+    const { rerender } = render(<Message ts="1" blocks={due("first", "2020-01-01")} />);
+    expect(screen.getByDisplayValue("01/01/2020")).toBeTruthy();
+    rerender(<Message ts="1" blocks={due("second", "2030-05-05")} />);
+    expect(screen.getByDisplayValue("05/05/2030")).toBeTruthy();
+  });
+
   it("shows new blocks again once the message prop itself changes", async () => {
     const blocks = (text: string) =>
       [
