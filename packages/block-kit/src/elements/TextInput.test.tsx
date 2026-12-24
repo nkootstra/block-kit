@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnyBlock } from "@slack/types";
 import { Blocks } from "../Blocks";
 import { BlockKitProvider, type StateValues } from "../context";
-import { expectLinearTime } from "../test-utils";
 import { TextInput, type TextInputElement } from "./TextInput";
 
 afterEach(cleanup);
@@ -204,7 +203,7 @@ describe("<TextInput>", () => {
           />
         </BlockKitProvider>,
       );
-      const field = screen.getByRole("textbox");
+      const field = screen.getByRole(type === "number_input" ? "spinbutton" : "textbox");
       fireEvent.change(field, { target: { value: type === "number_input" ? "42" : "x@y.z" } });
       fireEvent.keyDown(field, { key: "Enter" });
       await Promise.resolve();
@@ -212,7 +211,53 @@ describe("<TextInput>", () => {
     });
   }
 
-  it("restricts number_input to numeric characters, respecting is_decimal_allowed", () => {
+  /** A field with text that is no number, which only a browser makes: its value is empty. */
+  function holdText(field: HTMLElement) {
+    Object.defineProperty(field, "validity", { value: { badInput: true } });
+    fireEvent.change(field, { target: { value: "" } });
+  }
+
+  it.each([
+    ["text that is no number", false, holdText],
+    [
+      "a decimal where only whole numbers are allowed",
+      false,
+      (field: HTMLElement) => fireEvent.change(field, { target: { value: "12.5" } }),
+    ],
+  ])("sends no number_input action for %s", (_what, decimal, fill) => {
+    vi.useFakeTimers();
+    try {
+      const onAction = vi.fn();
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <TextInput
+            element={
+              {
+                type: "number_input",
+                action_id: "a1",
+                is_decimal_allowed: decimal,
+                __dispatchAction: true,
+                dispatch_action_config: {
+                  trigger_actions_on: ["on_enter_pressed", "on_character_entered"],
+                },
+              } as TextInputElement
+            }
+            blockId="b1"
+          />
+        </BlockKitProvider>,
+      );
+      const field = screen.getByRole("spinbutton");
+      fireEvent.change(field, { target: { value: "12" } });
+      fill(field);
+      vi.advanceTimersByTime(1000);
+      fireEvent.keyDown(field, { key: "Enter" });
+      expect(onAction.mock.calls.filter(([action]) => action.value !== "12")).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("reports the number a number_input shows, for the modal to check", () => {
     let state: StateValues = {};
     render(
       <BlockKitProvider onStateChange={(s) => (state = s)}>
@@ -224,32 +269,37 @@ describe("<TextInput>", () => {
         />
       </BlockKitProvider>,
     );
-    const input = screen.getByRole("textbox");
-    fireEvent.change(input, { target: { value: "12.5" } });
-    // Rejected: not a valid integer, so no state update happens for this change.
-    expect(state.b1?.a1).toBeUndefined();
-    fireEvent.change(input, { target: { value: "12" } });
-    expect(state.b1?.a1).toEqual({ type: "number_input", value: "12" });
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "12.5" } });
+    expect(state.b1?.a1).toEqual({ type: "number_input", value: "12.5" });
   });
 
-  it("checks a long decimal number_input value in linear time", () => {
+  // contexts/number_input/modal-input, extra/input/text-inputs. What its keys do needs a browser: tools/visual/src/interaction/input.browser.ts, "number input".
+  it("is a number field between min_value and max_value", () => {
     render(
-      <BlockKitProvider>
+      <TextInput
+        element={{ type: "number_input", action_id: "a1", min_value: "1", max_value: "99" }}
+        blockId="b1"
+      />,
+    );
+    const input = screen.getByRole("spinbutton") as HTMLInputElement;
+    expect([input.type, input.min, input.max]).toEqual(["number", "1", "99"]);
+  });
+
+  it("takes a decimal as valid where they are allowed, so a form around it can submit", () => {
+    render(
+      <form>
         <TextInput
-          element={
-            { type: "number_input", action_id: "a1", is_decimal_allowed: true } as TextInputElement
-          }
+          element={{
+            type: "number_input",
+            action_id: "a1",
+            is_decimal_allowed: true,
+            initial_value: "2.75",
+          }}
           blockId="b1"
         />
-      </BlockKitProvider>,
+      </form>,
     );
-    // A pasted run of digits that ends in a letter: rejected, in time that grows with its length
-    // and no faster.
-    const box = screen.getByRole("textbox") as HTMLInputElement;
-    expectLinearTime((n) => {
-      fireEvent.change(box, { target: { value: `${"1".repeat(n)}x` } });
-    }, 50_000);
-    expect(box.value).toBe("");
+    expect((screen.getByRole("spinbutton") as HTMLInputElement).checkValidity()).toBe(true);
   });
 
   it("renders a textarea for multiline plain_text_input", () => {

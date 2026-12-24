@@ -43,7 +43,7 @@ const HTML_TYPE: Record<TextInputElement["type"], string> = {
   plain_text_input: "text",
   email_text_input: "email",
   url_text_input: "url",
-  number_input: "text",
+  number_input: "number",
 };
 
 let measureContext: OffscreenCanvasRenderingContext2D | null | undefined;
@@ -58,6 +58,33 @@ function hiddenCountWidth(field: HTMLElement, remaining: number): number | undef
   const style = getComputedStyle(field);
   measureContext.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   return measureContext.measureText(String(remaining)).width + 24;
+}
+
+/**
+ * What only a number input has. Slack's is a browser number field between `min_value` and
+ * `max_value` (extra/input/text-inputs), so the browser decides what each key does in it, as in
+ * Slack. Its text can't be read by a script, and needn't be: a browser reports the number it shows,
+ * or no value at all with `validity.badInput` (Chrome, Firefox and Safari, measured).
+ */
+function numberProps(element: TextInputElement) {
+  const decimal = element.is_decimal_allowed === true;
+  return {
+    inputMode: decimal ? ("decimal" as const) : ("numeric" as const),
+    min: asString(element.min_value),
+    max: asString(element.max_value),
+    // Without it the browser counts a decimal as invalid, and a form around the field won't submit.
+    step: decimal ? "any" : undefined,
+  };
+}
+
+/**
+ * Whether a number field holds something no action should send: text that is no number, whose value
+ * is empty, or a decimal where only whole numbers are allowed. A modal's Submit says so instead.
+ */
+function notItsNumber(element: TextInputElement, field: HTMLInputElement): boolean {
+  if (element.type !== "number_input") return false;
+  if (field.validity.badInput) return true;
+  return element.is_decimal_allowed !== true && !Number.isInteger(Number(field.value));
 }
 
 export function TextInput({ element, blockId }: ElementProps<TextInputElement>) {
@@ -104,15 +131,12 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     typing.current = setTimeout(() => fire(next), CHARACTER_DISPATCH_DELAY);
   }
 
-  function onChange(next: string) {
-    if (element.type === "number_input") {
-      const pattern = element.is_decimal_allowed ? /^-?\d*(?:\.\d*)?$/ : /^-?\d*$/;
-      if (next !== "" && !pattern.test(next)) return;
-    }
+  function onChange(next: string, sendable = true) {
     setLocalValue(next);
     setEdited(true);
     report(next);
-    if (dispatchEnabled && triggers.includes("on_character_entered")) fireAfterPause(next);
+    if (!sendable) clearTimeout(typing.current);
+    else if (dispatchEnabled && triggers.includes("on_character_entered")) fireAfterPause(next);
   }
 
   // Slack doesn't cut typing off at max_length: it counts the characters left inside the field,
@@ -152,14 +176,15 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   }, [remaining, showCount]);
   const countId = useId();
 
-  function onKeyDown(e: React.KeyboardEvent) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
     if (
       e.key === "Enter" &&
       !isComposing(e) &&
       !element.multiline &&
       dispatchEnabled &&
       triggers.includes("on_enter_pressed") &&
-      !outOfBounds
+      !outOfBounds &&
+      !notItsNumber(element, e.currentTarget as HTMLInputElement)
     ) {
       fire(value);
     }
@@ -244,14 +269,8 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     <input
       {...commonProps}
       type={HTML_TYPE[element.type]}
-      inputMode={
-        element.type === "number_input"
-          ? element.is_decimal_allowed
-            ? "decimal"
-            : "numeric"
-          : undefined
-      }
-      onChange={(e) => onChange(e.target.value)}
+      {...(element.type === "number_input" ? numberProps(element) : {})}
+      onChange={(e) => onChange(e.target.value, !notItsNumber(element, e.target))}
     />
   );
 

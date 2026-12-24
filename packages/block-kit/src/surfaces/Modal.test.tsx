@@ -7,6 +7,7 @@ import { BlockKitProvider } from "../context";
 import { clickAsync } from "../elements/test-utils";
 import type { ModalView } from "./Modal";
 import { Modal } from "./Modal";
+import { VALIDATION_MESSAGES } from "../validation";
 
 afterEach(cleanup);
 
@@ -166,6 +167,42 @@ describe("<Modal>", () => {
       radio: { a: { type: "radio_buttons", selected_option: null } },
       rich: { a: { type: "rich_text_input" } },
     });
+  });
+
+  // A browser gives a number field with text such as "1-2" an empty value; jsdom has no such field.
+  it("isn't submitted while an optional number field holds text that is no number", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <BlockKitProvider onSubmit={onSubmit}>
+        <Modal
+          view={
+            {
+              type: "modal",
+              title: { type: "plain_text", text: "Order" },
+              submit: { type: "plain_text", text: "Save" },
+              blocks: [
+                {
+                  type: "input",
+                  block_id: "quantity",
+                  optional: true,
+                  label: { type: "plain_text", text: "Quantity" },
+                  element: { type: "number_input", action_id: "a", is_decimal_allowed: false },
+                },
+              ],
+            } as never
+          }
+        />
+      </BlockKitProvider>,
+    );
+    const field = screen.getByRole("spinbutton");
+    Object.defineProperty(field, "validity", { value: { badInput: true }, configurable: true });
+    await clickAsync(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText(VALIDATION_MESSAGES.number)).toBeTruthy();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    Object.defineProperty(field, "validity", { value: { badInput: false } });
+    await clickAsync(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it("keeps an input's initial value in the modal's state", async () => {
