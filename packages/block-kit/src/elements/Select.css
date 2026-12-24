@@ -190,9 +190,11 @@
   margin-left: -1px;
 }
 
-/* The typed field's overlay already sits 8px in, where Slack's `c-select_input__content` starts. */
+/* The typed field's overlay already sits 8px in, where Slack's `c-select_input__content` starts,
+   and takes the body text's color. */
 .sbk-select__content .sbk-select__value {
   margin-left: 0;
+  color: var(--sbk-text-body);
 }
 
 .sbk-select__chevron {
