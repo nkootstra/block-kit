@@ -10299,6 +10299,46 @@
     "reference": "2aa7d2004064d463325a2281512dae6aa91dc1ecef29744e2038221d3ba095f5",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/text-object/long-words": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "76ea00d51fba647a9fbf0185809493f907ca751d351467c2c8f6d0837096e7f7",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/long-words@dark": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "29bda826ad7a5465098a917d79dd95d268326fb836c617a23ef7a8d1b8d8114a",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/long-words@expanded": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "22f40893a1961ab3a121a1132ca267439fb273fe748ecfb0d8bd78f069d3bbbb",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/long-words@expanded+dark": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "1d305f68f8a9a1363e4832df8d3fac33729c5077d9d6899d802ff271c2017d74",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/long-words@expanded+mobile": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "589477c39b657e4187465b9644740bb538480e643273985c758067aa00e05b6e",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/long-words@expanded+mobile+dark": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "cd4065d145f22ef5e774944670d79c0f4d8e9f1109f32cb348167a3ab82a89dc",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/long-words@mobile": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "40248b8e1e4b7bd2a6c3b85a9d9055c5260a40862227b5a802d1c108faf02a04",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/text-object/long-words@mobile+dark": {
+    "payload": "92a8220b26977a760802057abc5194fd2130a457c354836ab1c2814c8aeda9e2",
+    "reference": "ae01d2fc074afb21836f7003bbae00d3501e2621c30bdc5afe5cfe5081789369",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/text-object/mixed": {
     "payload": "5d09b941b58d6bae11f1dadc2330b051a20d28b327903fef8d9080ab06e9f227",
     "reference": "d9e943874a141164cc3e6f09dfaada58708f5a761275f8eeea4f81d27f0299bd",

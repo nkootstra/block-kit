@@ -1,0 +1,110 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "plain_text",
+        "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableletter"
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_lw",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "action_id": "cov_lw_1",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakablelettering"
+              },
+              "value": "long"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Short"
+              },
+              "value": "short"
+            }
+          ]
+        },
+        {
+          "type": "radio_buttons",
+          "action_id": "cov_lw_2",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakablelettering"
+              },
+              "value": "long"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Short"
+              },
+              "value": "short"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableletter"
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "description": {
+        "type": "plain_text",
+        "text": "Slack is a new way to communicate with your team.",
+        "emoji": true
+      },
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "How to use Slack?",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+      "author_name": "Arcado Buendia",
+      "provider_name": "YouTube",
+      "provider_icon_url": "https://cdn.block-kit.dev/samples/play-icon.24cf386c.png"
+    },
+    {
+      "type": "task_card",
+      "task_id": "cov_lw_t2",
+      "title": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableletter",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableletter"
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableletter"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
