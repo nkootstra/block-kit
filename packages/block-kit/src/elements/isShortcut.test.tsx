@@ -31,13 +31,11 @@ const press = (key: string, modifier?: (typeof MODIFIERS)[number]) =>
   fireEvent.keyDown(focused(), { key, ...(modifier && { [modifier]: true }) });
 
 describe.each(MODIFIERS)("an arrow key, Home or End with %s", (modifier) => {
-  function expectLeftAlone(keys: string[]) {
+  /** The `keys` that move no focus and that the browser may still act on. */
+  const leftAlone = (keys: string[]) => {
     const before = focused();
-    for (const key of keys) {
-      expect(press(key, modifier)).toBe(true);
-      expect(focused()).toBe(before);
-    }
-  }
+    return keys.filter((key) => press(key, modifier) && focused() === before);
+  };
 
   it("is the browser's in a data table's pager", () => {
     show({
@@ -46,7 +44,12 @@ describe.each(MODIFIERS)("an arrow key, Home or End with %s", (modifier) => {
       rows: ["Number", "1", "2", "3", "4", "5", "6"].map((text) => [{ type: "raw_text", text }]),
     });
     act(() => screen.getByRole("button", { name: "2" }).focus());
-    expectLeftAlone(["ArrowLeft", "ArrowRight", "Home", "End"]);
+    expect(leftAlone(["ArrowLeft", "ArrowRight", "Home", "End"])).toEqual([
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+    ]);
   });
 
   it("is the browser's on feedback buttons, and sends nothing", () => {
@@ -62,7 +65,12 @@ describe.each(MODIFIERS)("an arrow key, Home or End with %s", (modifier) => {
       ],
     });
     act(() => screen.getAllByRole("radio")[0]!.focus());
-    expectLeftAlone(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+    expect(leftAlone(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"])).toEqual([
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+    ]);
     expect(onAction).not.toHaveBeenCalled();
   });
 
@@ -70,9 +78,19 @@ describe.each(MODIFIERS)("an arrow key, Home or End with %s", (modifier) => {
     show(actions({ type: "datepicker", initial_date: "2026-03-10" }));
     await clickAsync(screen.getByRole("button", { name: "Open calendar" }));
     act(() => document.querySelector<HTMLElement>('[data-date="2026-03-10"]')!.focus());
-    expectLeftAlone(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+    expect(leftAlone(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"])).toEqual([
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+    ]);
     act(() => screen.getByRole("button", { name: "Next month" }).focus());
-    expectLeftAlone(["ArrowLeft", "ArrowRight", "Home", "End"]);
+    expect(leftAlone(["ArrowLeft", "ArrowRight", "Home", "End"])).toEqual([
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+    ]);
   });
 
   it("is the browser's in an open menu", async () => {
@@ -81,7 +99,12 @@ describe.each(MODIFIERS)("an arrow key, Home or End with %s", (modifier) => {
     press("ArrowDown");
     const active = () => document.querySelector("[data-active]")?.textContent;
     expect(active()).toBe("Red");
-    expectLeftAlone(["ArrowDown", "ArrowUp", "Home", "End"]);
+    expect(leftAlone(["ArrowDown", "ArrowUp", "Home", "End"])).toEqual([
+      "ArrowDown",
+      "ArrowUp",
+      "Home",
+      "End",
+    ]);
     expect(active()).toBe("Red");
   });
 
@@ -93,7 +116,12 @@ describe.each(MODIFIERS)("an arrow key, Home or End with %s", (modifier) => {
     press("ArrowDown");
     const active = () => document.querySelector("[data-active]")?.textContent;
     const before = active();
-    expectLeftAlone(["ArrowDown", "ArrowUp", "Home", "End"]);
+    expect(leftAlone(["ArrowDown", "ArrowUp", "Home", "End"])).toEqual([
+      "ArrowDown",
+      "ArrowUp",
+      "Home",
+      "End",
+    ]);
     expect(active()).toBe(before);
   });
 });
