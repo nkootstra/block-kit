@@ -1,0 +1,155 @@
+{
+  "steps": [
+    {
+      "click": "checkbox-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "check-asks"
+    },
+    {
+      "key": "Escape"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Notify everyone?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Notify everyone?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Notify everyone?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "checkbox-1",
+        "role": "checkbox",
+        "name": "Notify the team",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    }
+  ]
+}

@@ -5769,6 +5769,41 @@
     "reference": "4ffbf62ab850c794e807e75e0d1a330eaa9c41bb4c3a1bf16061fba994267216",
     "captured": "2026-12-18"
   },
+  "extra/actions/select-confirm": {
+    "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
+    "reference": "bc869d122a98e8f9f678848c242a48e18b4c19bf288b9290d157e7f5469ed16b",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/select-confirm@check-asks": {
+    "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
+    "reference": "d0e445a9cba4634e42ab35affd27ce8c053490dc29831fe3fbc679a3b8f638f5",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/select-confirm@dark": {
+    "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
+    "reference": "ca5cbe5ce1ca6d77bb92d4534e244f8dc6e28faea9636e6a93aae9fbd45c3a59",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/select-confirm@mobile": {
+    "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
+    "reference": "2fa8e0a514fe7ea876963914631df6b1e440106d61b90a9e73282ec061599f14",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/select-confirm@mobile+dark": {
+    "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
+    "reference": "fb7ce0a1ddae7ee138fb1cffbf6069a1f33fc0c44823d80132785728ff3f46ec",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/select-confirm@pick-asks": {
+    "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
+    "reference": "c9fd4b8c857731cfa2b6e19e8756c2f7fbdfa562323b876fca4841cb7b4dc730",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/select-confirm@pick-asks+dark": {
+    "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
+    "reference": "5275b4e99166d40bf9e4afcc897fb67e692c90bab27407b32e95a991cd927165",
+    "captured": "2026-12-24"
+  },
   "extra/actions/shortcode-emoji": {
     "payload": "71fd58b6a7c7dfd64bb9a5cba69047feb93f865ed1d425c5e79aaa6cb8067f1a",
     "reference": "aeac14b637285e00158859eda0673f47f13ba2f9cb2c7bdb9eeab090a3d14913",
