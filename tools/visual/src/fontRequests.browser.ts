@@ -69,6 +69,14 @@ describe("the font files a page downloads", () => {
     ]);
   });
 
+  it("add the Vietnamese file for Vietnamese, beside the Latin ones its other letters are in", async () => {
+    expect(await requested("Việc kiểm tra đã kết thúc")).toEqual([
+      "latin-ext-regular",
+      "latin-regular",
+      "vietnamese-regular",
+    ]);
+  });
+
   it("add one other file for a superscript, a fraction or a circled number", async () => {
     expect(await requested("x⁵ ⅓ №5 ①")).toEqual(["latin-regular", "symbols-ext-regular"]);
   });

@@ -9,8 +9,9 @@ seo:
 ---
 
 `container` wraps a list of child blocks with a border and background, an optional header with an
-icon, title, and subtitle, and a width variant. It can also be made collapsible. It's a library-invented
-block, not part of the public `@slack/types` package.
+icon, title, and subtitle, and a width variant. It can also be made collapsible. Slack
+[takes it](https://docs.slack.dev/reference/block-kit/blocks/container-block) in messages and on the
+Home tab, and refuses one in a modal. It's drawn in a modal here anyway, so a preview doesn't break.
 
 <Preview
   payload={{

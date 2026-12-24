@@ -58,12 +58,12 @@ text, and buttons) inside a bordered box. It's a library-invented block, not par
     icon: {
       type: "ImageElement",
       description:
-        "A 36×36 rounded icon, left of the title and subtitle: an [image element](/elements/image-element) with an `image_url` or a `slack_file`. Takes precedence over `slack_icon`.",
+        "A 36×36 rounded icon, left of the title and subtitle: an [image element](/elements/image-element) with an `image_url` or a `slack_file`. A light gray square behind it shows around an image that isn't square and through a transparent one. Takes precedence over `slack_icon`.",
     },
     slack_icon: {
       type: '{ type: "icon"; name: string }',
       description:
-        "One of Slack's icons, by name. For `rocket`, `calendar`, `bug`, `lightbulb`, `star-filled` and `warning` it uses our own drawings, at Slack's size and place; any other name shows a neutral badge with the icon's name in a tooltip.",
+        "One of Slack's icons, by name. A name that isn't [drawn yet](#slack-icons) shows a neutral badge with the name in a tooltip.",
     },
     title: {
       type: "PlainTextElement | MrkdwnElement",
@@ -219,6 +219,33 @@ An entirely empty card renders just its `hero_image`.
 
 </Tab>
 </Tabs>
+
+### Slack icons
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "card",
+        slack_icon: { type: "icon", name: "folder" },
+        title: { type: "mrkdwn", text: "Release notes" },
+        subtitle: { type: "mrkdwn", text: "4 files" },
+      },
+      {
+        type: "card",
+        slack_icon: { type: "icon", name: "gear" },
+        title: { type: "mrkdwn", text: "Settings" },
+        subtitle: { type: "mrkdwn", text: "Changed yesterday" },
+      },
+    ],
+  }}
+/>
+
+Slack documents 54 icon names. These 29 have their icon: `archive`, `book`, `bot`, `bug`, `calendar`, `check`,
+`clipboard`, `code`, `email`, `file`, `flag`, `folder`, `gear`, `globe`, `heart`, `info`, `key`,
+`lightbulb`, `link`, `pin`, `plus`, `refresh`, `rocket`, `sparkle`, `star`, `star-filled`, `tag`,
+`trash` and `warning`. They're our own drawings, at Slack's size and place. The other 25, such as
+`bookmark`, `comment` and `user`, show the neutral badge until they're drawn too.
 
 ### With and without a subtitle
 

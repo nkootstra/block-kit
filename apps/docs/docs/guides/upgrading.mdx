@@ -23,6 +23,16 @@ Every element also has a `<span class="sbk-element">` around it now. It takes no
 yours that selects an element as a direct child, such as `.sbk-actions__action > .sbk-button`, no
 longer matches: leave out the `>`.
 
+### The package is bigger, because it ships Lato
+
+The package now contains the build of Lato that Slack serves, with the letters of Latin-script
+languages, Vietnamese included. Packed it is 1.1 MB instead of 0.2, and unpacked 1.8 MB instead of 0.8.
+
+Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
+a browser then fetches only the files whose characters a page uses. If you load Lato from
+`@fontsource/lato`, import `fonts.css` instead, so text is as wide as in Slack;
+[Installation](/installation) shows how. Without that change your page keeps the Lato it has.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
@@ -49,6 +59,17 @@ Clicking a multi-select in an `input` block now highlights the first row of its 
 Slack, so Enter picks that row. Before, Enter did nothing until an arrow key highlighted a row. If
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
+
+### An image in a modal or on the Home tab has its title below it
+
+As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
+its title below the image, and no longer has the file size, the caret that hides the image or
+**Hide image** in its menu. On the Home tab the image can be up to 600px wide, and what doesn't fit
+is cut off at the edge of the tab. If your tests look for the "Image preview" button there, or
+compare screenshots, change them. Images in messages stay the same.
+
+A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
+Home tab an `input` block has 12px more space above and below it.
 
 ### An actions block in a modal has two columns
 
@@ -151,6 +172,15 @@ In the dialog a multi-select opens from a section, Tab now picks the row you typ
 with the arrow keys, and never removes a pick. With nothing typed it picks nothing. Picking with
 Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
 then does nothing: type for the next option first.
+
+### Cards draw 23 more of Slack's icons
+
+A card's `slack_icon` now draws 29 of the 54 names Slack documents, listed under
+[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the other 23 showed a gray badge
+with the name in a tooltip. The remaining 25 names still show that badge.
+
+An image in a card's `icon` now has Slack's light gray square behind it. You see it around an image
+that isn't square and through a transparent one.
 
 ### A carousel shows one card at a time
 
