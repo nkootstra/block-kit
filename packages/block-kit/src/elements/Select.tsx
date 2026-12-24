@@ -594,7 +594,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
               ) : (
                 <div className="sbk-select__group" key={gi}>
                   {gi > 0 && <div className="sbk-select__divider" role="separator" />}
-                  <div className="sbk-select__group-label">{group.label}</div>
+                  <div className="sbk-select__group-label">
+                    <span dir="auto">{group.label}</span>
+                  </div>
                   {rows}
                 </div>
               );
@@ -703,9 +705,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           {...invalid}
         >
           <span className="sbk-select__placeholder">
-            {items.length > 0
-              ? `${items.length} selected`
-              : truncate(placeholder, DIALOG_TRIGGER_MAX)}
+            <span dir="auto">
+              {items.length > 0
+                ? `${items.length} selected`
+                : truncate(placeholder, DIALOG_TRIGGER_MAX)}
+            </span>
           </span>
         </button>
         {dialogOpen && (
@@ -792,7 +796,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                   <DirectoryRow entry={chosenEntry} />
                 </span>
               ) : (
-                <span className="sbk-select__content-text">{display}</span>
+                <span className="sbk-select__content-text">
+                  <span dir="auto">{display}</span>
+                </span>
               )}
             </span>
           )}
@@ -898,7 +904,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           items[0] && isUnresolved(items[0]) ? (
             unresolvedValue(items[0].id)
           ) : (
-            <span className="sbk-select__value">{closedLabel}</span>
+            <span className="sbk-select__value">
+              <span dir="auto">{closedLabel}</span>
+            </span>
           )
         ) : (
           <span className="sbk-select__placeholder">{placeholder}</span>

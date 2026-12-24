@@ -16,12 +16,24 @@ export interface MrkdwnProps {
 }
 
 /** Renders a Slack mrkdwn string. */
-export function Mrkdwn({ text, verbatim = false, emojiSize = 22 }: MrkdwnProps) {
+export function Mrkdwn(props: MrkdwnProps) {
+  return <MrkdwnSpan {...props} />;
+}
+
+/** {@link Mrkdwn} with a `dir` for its span, which only `Text` sets. */
+export function MrkdwnSpan({
+  text,
+  verbatim = false,
+  emojiSize = 22,
+  dir,
+}: MrkdwnProps & { dir?: "auto" }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   if (typeof text !== "string") return null;
   const root = parse(text, { verbatim });
   return (
-    <span className="sbk-mrkdwn">{renderNodes(root.children, resolvers, timeZone, emojiSize)}</span>
+    <span className="sbk-mrkdwn" dir={dir}>
+      {renderNodes(root.children, resolvers, timeZone, emojiSize)}
+    </span>
   );
 }
 

@@ -44,7 +44,9 @@ export function WorkflowButton({ element, blockId }: ElementProps<WorkflowButton
         aria-label={element.accessibility_label}
       >
         <WorkflowIcon className="sbk-workflow-button__icon" />
-        <span className="sbk-button__label">{asString(text?.text)}</span>
+        <span className="sbk-button__label">
+          <span dir="auto">{asString(text?.text)}</span>
+        </span>
       </button>
       {dialog}
     </>

@@ -163,6 +163,17 @@ A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If 
 `NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
 `formatSlackDate` returns an empty string.
 
+### Text takes its own direction
+
+As in Slack, a Hebrew or Arabic text now runs from right to left on any page, so its period or
+question mark stands at its left end, and names or numbers inside it are in the right order. It
+still starts at the same edge as before. English texts look the same.
+
+The texts of blocks, buttons, options and labels carry `dir="auto"` for this, some on a new `<span>`
+inside the element that held the text. Snapshots of the markup change. In a test, a query such as
+`getByText("Save")` can return that `<span>` instead of the element around it. Prefer
+`getByRole("button", { name: "Save" })`.
+
 ### Every block of a view has its block_id in the payload
 
 In `view_submission`, `view_closed`, `block_suggestion` and a view's `block_actions`, each block in

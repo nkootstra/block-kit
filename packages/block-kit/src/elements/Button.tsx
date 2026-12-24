@@ -41,7 +41,7 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         aria-label={element.accessibility_label}
       >
         <span className="sbk-button__label">
-          {truncate(asString(text?.text) ?? "", BUTTON_LABEL_MAX)}
+          <span dir="auto">{truncate(asString(text?.text) ?? "", BUTTON_LABEL_MAX)}</span>
         </span>
       </button>
       {dialog}
