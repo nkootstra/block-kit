@@ -9364,6 +9364,36 @@
     "reference": "ad72cea637ed40254b9c9c5d78248d3eb48257cccd14e98da323254d8240c739",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/task-card/icon-hide-title": {
+    "payload": "cda47fc2783d2fcdb77452867a68024357451cf8cfa16d5eb15076bf4d3b6931",
+    "reference": "38e9425e38350319012163ecf10e3b399827d97328468777c7d11509318f4522",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/task-card/icon-hide-title@dark": {
+    "payload": "cda47fc2783d2fcdb77452867a68024357451cf8cfa16d5eb15076bf4d3b6931",
+    "reference": "ebb31c4a5aa5e0abf43263a27fc0a7f27609116b1ba4f6469a1ef19d13e3bd06",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/task-card/icon-hide-title@details": {
+    "payload": "cda47fc2783d2fcdb77452867a68024357451cf8cfa16d5eb15076bf4d3b6931",
+    "reference": "ce2f5e259566d769e5a007dc6f57787f57e571ec99218c748a8fcdd892bdd8d6",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/task-card/icon-hide-title@details+dark": {
+    "payload": "cda47fc2783d2fcdb77452867a68024357451cf8cfa16d5eb15076bf4d3b6931",
+    "reference": "c8c0e11930ae42bd4129e99ecc9aa20adbb02ad7d436102895de4048f02648c6",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/task-card/icon-hide-title@mobile": {
+    "payload": "cda47fc2783d2fcdb77452867a68024357451cf8cfa16d5eb15076bf4d3b6931",
+    "reference": "ebee5da2160668d2df10a87bd5fda8dbf59d48d186178c564111b912e2911469",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/task-card/icon-hide-title@mobile+dark": {
+    "payload": "cda47fc2783d2fcdb77452867a68024357451cf8cfa16d5eb15076bf4d3b6931",
+    "reference": "d94e405b914e59d427b7bae5f62df4dd98defcbc9002d58dbe378e4ab2b046ad",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/task-card/rich-details": {
     "payload": "b97b49e297918ed55d14cedec0b53f20a5b7f999097a27620f79742eec155ec4",
     "reference": "ded792594f91177a804a1e253abd34f831dd3479de72c27da769591e589c19fb",
