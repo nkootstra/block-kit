@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Збірка готова до випуску"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Усі перевірки пройшли успішно\n*Щастя: її ґанок, єдність і подяка*\n_Реліз №5 → сьогодні о 10:00, Slack_\n*_Усі перевірки пройшли успішно_*\nЖебракують філософи при ґанку церкви"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Усі перевірки пройшли успішно *Щастя: її ґанок, єдність і подяка* _Реліз №5 → сьогодні о 10:00, Slack_"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_font",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_font_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Схвалити"
+          },
+          "value": "cov_font_1"
+        }
+      ]
+    }
+  ]
+}

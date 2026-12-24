@@ -1,0 +1,8 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "> Two things to check:\n>\n> - The build\n> - The notes\n\n![Release diagram](https://example.com/diagram.png)\n\nReturns a `List` of List<Item> values, escaped \\*stars\\* and a bare link https://example.com/docs"
+    }
+  ]
+}

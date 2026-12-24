@@ -518,7 +518,7 @@
 /* A button in a cell. As in Slack, the box is as tall as the button and starts at its edge, and cuts
    off the focus ring except on the right (extra/fidelity/data-table/action-cells-long-label@focus-button-1).
    That it also cuts off a button wider than the column is inferred: Slack shortens a label to 40
-   characters, which fit there. */
+   characters, which fit in that table. */
 .sbk-data-table__cell-action {
   flex: 1 1 0;
   min-width: 0;

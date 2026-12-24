@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { asString } from "../payloadValues";
 import { parsePlainTextEmoji } from "../parser";
 import { Emoji, InlineEmoji } from "./Emoji";
+import { resolveEmoji } from "./lookup";
 import { splitTypedEmoji, type TypedEmoji } from "./typed";
 
 /** Slack's emoji sizes: 22px in 15px text, 16px in 13px text (a context block, a button). */
@@ -107,4 +108,26 @@ export function shortcodeText(text: PlainTextElement | undefined): string | unde
 export function typedText(text: PlainTextElement | undefined): string | undefined {
   const value = asString(text?.text);
   return value === shortcodeText(text) ? undefined : value;
+}
+
+/**
+ * A `plain_text` object's text with its `:name:` shortcodes as characters, for where Slack draws no
+ * images: the placeholder on the button of a select without search
+ * (extra/fidelity/static-select/no-search-long). A name that isn't a standard emoji stays as typed.
+ */
+export function characterText(
+  text: PlainTextElement | undefined,
+  custom: Record<string, string> | undefined,
+): string | undefined {
+  const value = asString(text?.text);
+  if (value === undefined || text?.emoji === false) return value;
+  return parsePlainTextEmoji(value)
+    .map((node) => {
+      if (node.type !== "emoji") return node.value;
+      const emoji = resolveEmoji(node.name, node.skinTone, custom);
+      if (emoji?.kind === "unicode")
+        return String.fromCodePoint(...emoji.unified.split("-").map((hex) => parseInt(hex, 16)));
+      return `:${node.name}:${node.skinTone ? `:skin-tone-${node.skinTone}:` : ""}`;
+    })
+    .join("");
 }
