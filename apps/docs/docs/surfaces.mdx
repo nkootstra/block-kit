@@ -60,7 +60,7 @@ import { Message } from "@nkootstra/block-kit";
     timeZone: {
       type: "string",
       description: "IANA zone for the displayed time.",
-      default: "The viewer's zone",
+      default: "The provider's `timeZone`, else the viewer's zone",
     },
     message: {
       type: "SlackMessageLike",
