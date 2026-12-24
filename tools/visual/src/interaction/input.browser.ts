@@ -294,10 +294,9 @@ inEachEngine((_engine, harness) => {
 
     // What a key does differs by browser: Safari refuses the second "-" of "1-2", Chrome shows it.
     // In each, the value is the number shown, or empty and marked as no number.
-    for (const keys of [
-      ...["5.-5", "23.-2", "5..5", "1-2", "--1", "5--", "1.2.3", "-.5", "-..5", "1,5", "+5"],
-      ...["5.", "-", "1e5", "2e", "abc", "5abc", "5.LL-", "-5<7", "5.5<-7"],
-    ]) {
+    const typed =
+      "5.-5 23.-2 5..5 1-2 --1 5-- 1.2.3 -.5 -..5 1,5 +5 5. - 1e5 2e abc 5abc 5.LL- -5<7 5.5<-7";
+    for (const keys of typed.split(" ")) {{
       it(`never reports another number than it shows, for the keys "${keys}"`, async () => {
         const page = await open({ is_decimal_allowed: true });
         await enter(page, keys);
