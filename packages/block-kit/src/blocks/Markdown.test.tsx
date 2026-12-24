@@ -175,6 +175,8 @@ describe("<Markdown>", () => {
       "- a\n\n  <div>\n  text\n  </div>",
       "a<br>&lt;div&gt;<br>text<br>&lt;/div&gt;",
     ],
+    ["words after a comment", "- a\n\n  <!-- c --> after comment", "a<br>after comment"],
+    ["tags after a comment", "- <!-- c --><b>bold</b> tail", "&lt;b&gt;bold&lt;/b&gt; tail"],
     ["HTML tags", "- a <kbd>Ctrl</kbd>", "a &lt;kbd&gt;Ctrl&lt;/kbd&gt;"],
     ["an image", "- ![Alt](https://example.com/a.png)", "Alt"],
     [

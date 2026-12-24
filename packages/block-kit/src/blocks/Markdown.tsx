@@ -264,8 +264,8 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
   }
 }
 
-/** HTML is text, as it was typed, but for a comment, which Slack leaves out. */
-const htmlText = (value: string): string => (value.startsWith("<!--") ? "" : value);
+/** HTML is text, as it was typed, but for its comments, which Slack leaves out. */
+const htmlText = (value: string): string => value.replace(/<!--[\s\S]*?(?:-->|$)/g, "").trim();
 
 /** Code as running text: its indent stays, and a blank line is a paragraph break. */
 function renderCodeText(value: string, struck: boolean): ReactNode {
