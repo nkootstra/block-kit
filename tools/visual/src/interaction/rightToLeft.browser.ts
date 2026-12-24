@@ -49,9 +49,9 @@ interface Spot {
 }
 
 const SPOTS: Record<string, Spot> = {
-  "a message's text beside its avatar": {
+  "a message's avatar": {
     mount: message({ type: "section", text: text("Hi") }),
-    part: ".sbk-section",
+    part: ".sbk-message__avatar",
     within: ".sbk-message",
   },
   "a section's image": {
@@ -64,14 +64,14 @@ const SPOTS: Record<string, Spot> = {
     part: ".sbk-section__field:nth-child(2)",
     within: ".sbk-section",
   },
-  "a context block's text after its image": {
+  "a context block's image, before its text": {
     mount: message({ type: "context", elements: [image, text("Hi")] }),
-    part: ".sbk-context .sbk-mrkdwn",
+    part: ".sbk-context img",
     within: ".sbk-context",
   },
-  "a radio button's label": {
+  "a radio button, before its label": {
     mount: modal({ type: "radio_buttons", options }),
-    part: ".sbk-radio-buttons__body",
+    part: ".sbk-radio-buttons__input",
     within: ".sbk-radio-buttons",
   },
   "an email field's icon": {
@@ -104,7 +104,7 @@ const SPOTS: Record<string, Spot> = {
     within: ".sbk-select__menu",
     open: click(".sbk-select__control"),
   },
-  "a name after its picture in a list of people": {
+  "a picture before its name in a list of people": {
     mount: {
       ...message({
         type: "actions",
@@ -112,7 +112,7 @@ const SPOTS: Record<string, Spot> = {
       }),
       directory: [{ type: "user", id: "U0123456789", name: "Ada Lovelace" }],
     } as Mount,
-    part: ".sbk-select__avatar + *",
+    part: ".sbk-select__avatar",
     within: ".sbk-select__menu",
     open: click(".sbk-select__control"),
   },
