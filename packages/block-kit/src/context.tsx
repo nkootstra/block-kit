@@ -23,9 +23,11 @@ import {
   type ViewLike,
   type ViewResponseAction,
 } from "./payloads";
+import { type BlockList, isRemoved, payloadIds, type PayloadIds } from "./payloadIds";
 import { knownTimeZone } from "./payloadValues";
 import { Modal, type ModalView } from "./surfaces/Modal";
 import { ModalLayer } from "./surfaces/ModalLayer";
+import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
 /**
  * The action object Slack puts in `block_actions.actions[]`. The extra fields depend on the
@@ -868,16 +870,67 @@ export function SurfaceState({ children }: { children: ReactNode }) {
     () => ({ ...context, setValue, seedValue }),
     [context, setValue, seedValue],
   );
+  const store = useMemo<SurfaceStore>(
+    () => ({
+      get: () => stateRef.current,
+      dropRemoved: (before, after) => {
+        const kept = Object.entries(stateRef.current).flatMap(([blockId, block]) => {
+          const values = Object.entries(block);
+          const left = values.filter(
+            ([actionId, { type }]) => !isRemoved(before, after, blockId, actionId, type),
+          );
+          if (left.length === values.length) return [[blockId, block] as const];
+          return left.length > 0 ? [[blockId, Object.fromEntries(left)] as const] : [];
+        });
+        const next: StateValues = Object.fromEntries(kept);
+        const same = Object.keys(next).every((id) => next[id] === stateRef.current[id]);
+        if (same && kept.length === Object.keys(stateRef.current).length) return;
+        stateRef.current = next;
+        setState(next);
+        reportState(stateRef, next);
+      },
+    }),
+    [reportState],
+  );
   return (
     <BlockKitContext.Provider value={value}>
-      <SurfaceStateRef.Provider value={stateRef}>
+      <SurfaceStoreContext.Provider value={store}>
         <StateContext.Provider value={state}>{children}</StateContext.Provider>
-      </SurfaceStateRef.Provider>
+      </SurfaceStoreContext.Provider>
     </BlockKitContext.Provider>
   );
 }
 
-const SurfaceStateRef = createContext<{ readonly current: StateValues } | undefined>(undefined);
+interface SurfaceStore {
+  get: () => StateValues;
+  /** Drops the values of elements that `before` had and `after` doesn't. */
+  dropRemoved: (before: PayloadIds, after: PayloadIds) => void;
+}
+
+const SurfaceStoreContext = createContext<SurfaceStore | undefined>(undefined);
+
+/**
+ * Drops an element's value from the surface's state once the app's update leaves the element out,
+ * as Slack's `state` holds only what is on the surface. Read from the payload, not from what is
+ * mounted: a collapsed container's inputs aren't, and still hold what the user entered.
+ */
+function useDropRemovedValues(lists: readonly BlockList[]) {
+  const store = useContext(SurfaceStoreContext);
+  const seen = useRef<{ lists: readonly BlockList[]; ids: PayloadIds } | undefined>(undefined);
+  // A layout effect: a new input reports its empty value in an effect, only if there is none yet.
+  useClientLayoutEffect(() => {
+    const before = seen.current;
+    if (
+      before?.lists.length === lists.length &&
+      before.lists.every((list, i) => list.blocks === lists[i]?.blocks)
+    ) {
+      return;
+    }
+    const ids = payloadIds(lists);
+    seen.current = { lists, ids };
+    if (before) store?.dropRemoved(before.ids, ids);
+  });
+}
 
 export interface SurfaceScopeProps extends Omit<SurfaceScopeValue, "state"> {
   /** Extra validation errors (by block_id) shown on top of the provider's. */
@@ -899,9 +952,19 @@ export function SurfaceScope(props: SurfaceScopeProps) {
 }
 
 /** {@link SurfaceScope} for a surface that already has its {@link SurfaceState}. */
-export function SurfaceBinding({ container, message, errors, children }: SurfaceScopeProps) {
+export function SurfaceBinding({
+  container,
+  message,
+  errors,
+  children,
+  blocks = container.type === "view" ? [{ blocks: container.view.blocks }] : [],
+}: SurfaceScopeProps & {
+  /** What the surface shows, for a message: a view's container has its blocks. */
+  blocks?: readonly BlockList[];
+}) {
   const context = useBlockKitConfig();
-  const stateRef = useContext(SurfaceStateRef);
+  const store = useContext(SurfaceStoreContext);
+  useDropRemovedValues(blocks);
   const scopeRef = useRef<SurfaceScopeValue>({ container, message });
   scopeRef.current = { container, message };
   // Keeps the old container registration working for code that reads it (e.g. custom elements
@@ -911,8 +974,8 @@ export function SurfaceBinding({ container, message, errors, children }: Surface
   // A standalone <Modal>/<HomeTab> is that surface even under a provider set up for messages.
   const surface: Surface = container.type === "view" ? container.view.type : "message";
   const scopedDispatch = useCallback<BlockKitContextValue["dispatch"]>(
-    (action, scope) => dispatch(action, scope ?? { ...scopeRef.current, state: stateRef?.current }),
-    [dispatch, stateRef],
+    (action, scope) => dispatch(action, scope ?? { ...scopeRef.current, state: store?.get() }),
+    [dispatch, store],
   );
   const scopedLoadOptions = useMemo<BlockKitContextValue["loadOptions"]>(
     () =>
@@ -922,9 +985,9 @@ export function SurfaceBinding({ container, message, errors, children }: Surface
           actionId,
           blockId,
           value,
-          scope ?? { ...scopeRef.current, state: stateRef?.current },
+          scope ?? { ...scopeRef.current, state: store?.get() },
         )),
-    [loadOptions, stateRef],
+    [loadOptions, store],
   );
   const value = useMemo<BlockKitConfig>(
     () => ({

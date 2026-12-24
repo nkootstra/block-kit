@@ -1,10 +1,17 @@
 import type { AnyBlock } from "@slack/types";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BlockKitProvider, type StateValues, useBlockKit } from "./context";
+import {
+  type ActionContext,
+  type BlockAction,
+  BlockKitProvider,
+  type StateValues,
+  useBlockKit,
+} from "./context";
 import { clickAsync } from "./elements/test-utils";
 import { Message } from "./Message";
-import { Modal } from "./surfaces/Modal";
+import type { ViewLike } from "./payloads";
+import { Modal, type ModalView } from "./surfaces/Modal";
 
 afterEach(cleanup);
 
@@ -129,5 +136,95 @@ describe("the state of a surface", () => {
     expect(Object.values(onSubmit.mock.lastCall?.[0].view.state.values)).toEqual([
       { name: { type: "plain_text_input", value: "Ada" } },
     ]);
+  });
+
+  describe("after an update", () => {
+    const input = (block_id: string, element: object) => ({
+      type: "input",
+      block_id,
+      label: plain(block_id),
+      element: { action_id: "value", ...element },
+    });
+    const form = (...blocks: object[]): ViewLike => ({
+      type: "modal",
+      title: plain("Form"),
+      submit: plain("Save"),
+      blocks: blocks as ViewLike["blocks"],
+    });
+    const text = { type: "plain_text_input" };
+
+    /** Submits `first` once it's filled in, gets `second` for an answer, and submits that too. */
+    async function submitTwice(first: ViewLike, second: ViewLike) {
+      const onSubmit = vi
+        .fn()
+        .mockReturnValueOnce({ response_action: "update", view: second })
+        .mockReturnValue(undefined);
+      render(
+        <BlockKitProvider onSubmit={onSubmit}>
+          <Modal view={first as ModalView} />
+        </BlockKitProvider>,
+      );
+      for (const box of screen.getAllByRole("textbox")) {
+        fireEvent.change(box, { target: { value: "Ada" } });
+      }
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      await clickAsync(screen.getByRole("button", { name: "Save" }));
+      return onSubmit.mock.lastCall?.[0].view.state.values as StateValues;
+    }
+
+    it("submits nothing for an input the view no longer has", async () => {
+      const values = await submitTwice(
+        form(input("name", text), input("team", text)),
+        form(input("team", text)),
+      );
+      expect(values).toEqual({ team: { value: { type: "plain_text_input", value: "Ada" } } });
+    });
+
+    it("submits an input's empty value when it took the place of another type", async () => {
+      const values = await submitTwice(
+        form(input("due", text)),
+        form({ ...input("due", { type: "datepicker" }), optional: true }),
+      );
+      expect(values).toEqual({ due: { value: { type: "datepicker", selected_date: null } } });
+    });
+
+    it("drops a value of the blocks a message's update replaced, and says so", async () => {
+      const onAction = vi.fn((_: BlockAction, { message }: ActionContext) =>
+        message?.update({ blocks: [send("Again")] }),
+      );
+      const onStateChange = vi.fn();
+      render(
+        <BlockKitProvider onAction={onAction} onStateChange={onStateChange}>
+          <Message blocks={[due("2026-01-01"), send("Send")]} />
+        </BlockKitProvider>,
+      );
+      await clickAsync(screen.getByRole("button", { name: "Send" }));
+      expect(onStateChange).toHaveBeenLastCalledWith({});
+      await clickAsync(screen.getByRole("button", { name: "Again" }));
+      expect(onAction.mock.lastCall?.[1].state).toEqual({});
+    });
+
+    it("keeps the value of an input in a container that is collapsed", async () => {
+      const onAction = vi.fn();
+      const blocks = (label: string) => [
+        {
+          type: "container",
+          title: plain("More"),
+          is_collapsible: true,
+          child_blocks: [due("2026-01-01")],
+        } as never,
+        send(label),
+      ];
+      const tree = (label: string) => (
+        <BlockKitProvider onAction={onAction}>
+          <Message blocks={blocks(label)} />
+        </BlockKitProvider>
+      );
+      const { rerender } = render(tree("Send"));
+      await clickAsync(screen.getByRole("button", { name: "More" }));
+      rerender(tree("Again"));
+      await clickAsync(screen.getByRole("button", { name: "Again" }));
+      expect(dates(onAction.mock.lastCall?.[1].state)).toEqual(["2026-01-01"]);
+    });
   });
 });
