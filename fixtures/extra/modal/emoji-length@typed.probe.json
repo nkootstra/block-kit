@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "click": "input-1"
+    },
+    {
+      "type": "🎉"
+    },
+    {
+      "click": "input-2"
+    },
+    {
+      "type": "👩‍⚕️"
+    },
+    {
+      "click": "input-3"
+    },
+    {
+      "type": "🇳🇱"
+    },
+    {
+      "click": "input-4"
+    },
+    {
+      "type": "abc"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "typed"
+    }
+  ]
+}
