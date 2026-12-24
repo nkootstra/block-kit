@@ -495,12 +495,10 @@ async function dialogPick(placeholder: string | RegExp, option: RegExp) {
 /** Picks options from the "Colours" multi-select in its input block. */
 async function pickColours(...names: string[]) {
   for (const name of names) {
-    // The list stays open after a pick, as Slack's does; open it only when it isn't.
-    if (!screen.queryByRole("option", { name: new RegExp(name) })) {
-      fireEvent.click(
-        within(document.querySelector<HTMLElement>(".sbk-input")!).getByRole("combobox"),
-      );
-    }
+    // The list closes after a pick, as Slack's does, so each pick opens it again.
+    fireEvent.click(
+      within(document.querySelector<HTMLElement>(".sbk-input")!).getByRole("combobox"),
+    );
     await clickAsync(screen.getByRole("option", { name: new RegExp(name) }));
   }
 }
