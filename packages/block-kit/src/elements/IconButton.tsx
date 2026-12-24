@@ -55,7 +55,7 @@ export function IconButton({ element, blockId }: ElementProps<IconButtonElement>
 
   return (
     <>
-      <Tooltip label={label}>
+      <Tooltip label={label && <span dir="auto">{label}</span>}>
         <button
           type="button"
           className="sbk-icon-button"
