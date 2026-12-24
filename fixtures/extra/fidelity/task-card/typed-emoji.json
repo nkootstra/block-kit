@@ -1,0 +1,38 @@
+{
+  "blocks": [
+    {
+      "type": "task_card",
+      "task_id": "cov_te_1",
+      "title": "Read the release notes ✅",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Checked two sources 🚀 today"
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Found three changes 🎉 there"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
