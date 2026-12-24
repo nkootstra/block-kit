@@ -92,6 +92,12 @@ The pager is now one Tab stop, and the arrow keys move between its buttons. The 
 named "Compact view of" and its caption, its rows and columns are numbered, and it reads
 `row_header_column_index`.
 
+### Data tables draw their buttons
+
+An `action_cell` of a [`data_table`](/blocks/data-table) was an empty cell. It now shows its button, and
+a click calls `onAction` with the table's `block_id`. If your handler assumes that actions only come
+from other blocks, handle the buttons of your tables there too.
+
 ### Markdown blocks share Slack's 12,000 characters
 
 Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does
@@ -128,6 +134,12 @@ Escape left in the field is cleared when the focus leaves it.
 In an external select with an `onOptions` handler, Enter picks nothing while the list still shows
 the options for what was typed before. Until now it picked the first of those. If your tests type and
 press Enter at once, wait until the new options show.
+
+### Markdown quotes show all they hold
+
+A quote in a `markdown` block used to show only its paragraphs. As in Slack, it now also shows its
+lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<blockquote>` of its own,
+4px from the next, which can change a snapshot of the markup.
 
 ### Keys in a multi-select's dialog
 

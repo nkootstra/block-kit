@@ -511,6 +511,21 @@ inEachEngine((_engine, harness) => {
       expect(gaps).toEqual([0, 0]);
     });
 
+    // The gap in the bar is too light for the visual comparison to count.
+    it("draws one bar beside quotes in a row", async () => {
+      const page = await harness.open({
+        blocks: [{ type: "markdown", text: "> First\n>\n> Second\n>\n> Third" }],
+      });
+      const gaps = await page.evaluate(() => {
+        const bars = [...document.querySelectorAll("blockquote")].map((quote) => {
+          const { top, bottom } = quote.getBoundingClientRect();
+          return { top: top + Number.parseFloat(getComputedStyle(quote, "::before").top), bottom };
+        });
+        return bars.slice(1).map((bar, i) => Math.max(0, bar.top - bars[i]!.bottom));
+      });
+      expect(gaps).toEqual([0, 0]);
+    });
+
     // extra/section/unbroken-text: Slack breaks a header inside a word wider than the block, into
     // three lines in messages of both widths.
     for (const width of [512, 400]) {

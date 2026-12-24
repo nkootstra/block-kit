@@ -959,8 +959,9 @@ lays out like the live page:
   out, but many defaults are em-based: an `<hr>`'s 8px margin matched the default at the probe's
   16px and replayed as 7.5px at Slack's 15px.
 - **Values the browser would change are written down.** Some defaults depend on what is around the
-  tag: a list in a list has no margin and another marker. The finished copy is built once more in an
-  iframe, and an inherited value or a margin that computes differently there is written down.
+  tag: a list in a list has no margin and another marker, and a table cell sits in the middle of its
+  row. The finished copy is built once more in an iframe, and an inherited value, a margin or a
+  `vertical-align` that computes differently there is written down.
 - **A `<b>` or `<strong>` without a weight is 700.** The browser's own rule is `bolder`, so Slack's
   700 inside a 700 title replayed as 900. A snapshot only leaves the weight out at 700, so
   `loadReference.ts` adds that rule to every reference it loads, from `REPLAY_RULES` in
