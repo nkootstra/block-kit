@@ -165,7 +165,7 @@ function plainText(node: Nodes): string {
   return text;
 }
 
-/** Bullets are Slack's icon glyphs, drawn in CSS from the list's `data-indent` (RichText.css). */
+/** Bullets are our own drawings, picked in CSS from the list's `data-indent` (RichText.css). */
 function renderList(list: List, key: number, depth: number): ReactNode {
   if (depth >= MAX_DEPTH) return <Fragment key={key}>{plainText(list)}</Fragment>;
   const Tag = list.ordered ? "ol" : "ul";
