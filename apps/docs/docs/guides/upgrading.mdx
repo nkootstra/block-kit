@@ -73,6 +73,19 @@ Without `onOptions`, an `external_select` or `multi_external_select` takes what 
 its action and `state.values` had no `selected_option`. They now carry an option with the typed text
 as its `text` and `value`.
 
+### Clicking another select first closes the open one
+
+While a select's list is open, a click on another select now only closes that list, as in Slack; the
+next click opens the other one. You don't need to change your app. A browser test that clicks
+straight from one open select to another needs a second click, or Escape first.
+
+### Enter closes a multi-select's list
+
+Picking an option in a multi-select with Enter now closes its list and leaves the focus in the field,
+as in Slack. A test that picks two options with the keyboard needs an extra ArrowDown after the first
+Enter, to open the list again. The selection dialog of a multi-select beside a section stays open, as
+before.
+
 ### Open option lists have a name
 
 The open list of a select, time picker or datetime picker is now named for screen readers, as in
