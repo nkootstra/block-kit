@@ -35,10 +35,15 @@ async (win = window, options = {}) => {
   frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
   doc.body.appendChild(frame);
   const fdoc = frame.contentDocument;
+  // What every replay of a reference adds to the browser's own rules: loadReference.ts reads it from
+  // this line, so a capture is checked against the page it will replay in. A <b> is `bolder`, 900 in
+  // a 700 title. Slack's is always 700, and a snapshot has only ever left a weight out at 700, so a
+  // reference without one means 700. A weight that is written down is inline, and wins.
+  const REPLAY_RULES = "b,strong{font-weight:700}";
   // A fresh iframe is in quirks mode, where inputs default to border-box; the snapshot renders in
   // standards mode, so read defaults there or Slack's border-box inputs lose it.
   fdoc.open();
-  fdoc.write("<!doctype html><body></body>");
+  fdoc.write(`<!doctype html><style>${REPLAY_RULES}</style><body></body>`);
   fdoc.close();
   // A tag's defaults, as its replay will resolve them. Many are em-based (an <hr>'s 0.5em margin,
   // an <h2>'s 1.5em font size): measured at the iframe's 16px they'd match Slack's 8px margin and
@@ -286,12 +291,14 @@ async (win = window, options = {}) => {
     return out;
   };
 
-  // Some of a tag's defaults depend on what is around it, which a probe on its own can't show: a <b>
-  // is `bolder`, so 900 inside a 700 title; <code> in text of the browser's own size is 13px; a list
-  // in a list has no margin and another marker. A value equal to both the probe's default and the
-  // parent's was left out, and the replay drew the browser's instead (Slack's 700 "4.2" as 900). So
-  // the finished copy is built once more in the iframe, as it will replay, and each value that comes
-  // out different is written down. They aren't displayed and have no sources, so nothing loads.
+  // Some of a tag's defaults depend on what is around it, which a probe on its own can't show:
+  // <code> in text of the browser's own size is 13px; a list in a list has no margin and another
+  // marker. A value equal to both the probe's default and the parent's was left out, and the replay
+  // drew the browser's instead. So the finished copy is built once more in the iframe, as it will
+  // replay (REPLAY_RULES), and each value that comes out different is written down. They aren't
+  // displayed and have no sources, so nothing loads. Beside what an element inherits, that is its
+  // margins, and where a cell sits in its row, which it takes from the table's body.
+  const CHECKED = new RegExp(`${INHERITED.source}|^(margin-|vertical-align)`);
   const keepLostValues = (roots) => {
     const holder = fdoc.createElement("div");
     holder.style.display = "none";
@@ -303,15 +310,17 @@ async (win = window, options = {}) => {
           copy.setAttribute(name, value);
       if (el.localName === "a") copy.setAttribute("href", "#");
       into.appendChild(copy);
-      const live = win.getComputedStyle(sourceOf.get(el));
+      const source = sourceOf.get(el);
+      const live = win.getComputedStyle(source);
       const replayed = frame.contentWindow.getComputedStyle(copy);
       for (let i = 0; copy.style && i < live.length; i++) {
         const prop = live[i];
-        if (SKIP.test(prop) || !(INHERITED.test(prop) || prop.startsWith("margin-"))) continue;
+        if (SKIP.test(prop) || !CHECKED.test(prop)) continue;
         const value = live.getPropertyValue(prop);
         const other = replayed.getPropertyValue(prop);
-        // An automatic margin has no length until it is laid out.
-        if (value === other || other === "auto" || copy.style.getPropertyValue(prop)) continue;
+        if (value === other || copy.style.getPropertyValue(prop)) continue;
+        // An automatic margin has no length until it is laid out: only one the page set is lost.
+        if (other === "auto" && String(source.computedStyleMap().get(prop)) === "auto") continue;
         const style = `${copy.getAttribute("style")};${prop}:${value}`;
         copy.setAttribute("style", style);
         el.setAttribute("style", style);

@@ -1,0 +1,49 @@
+{
+  "blocks": [
+    {
+      "type": "container",
+      "rich_text_title": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Release "
+              },
+              {
+                "type": "text",
+                "text": "4.2",
+                "style": {
+                  "bold": true
+                }
+              },
+              {
+                "type": "text",
+                "text": " "
+              },
+              {
+                "type": "emoji",
+                "name": "rocket"
+              }
+            ]
+          }
+        ]
+      },
+      "subtitle": {
+        "type": "mrkdwn",
+        "text": "Ready for *review*"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "The notes are written."
+          }
+        }
+      ]
+    }
+  ]
+}

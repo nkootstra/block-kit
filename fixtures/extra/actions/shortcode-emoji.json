@@ -1,0 +1,91 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "cov_se",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_se_1",
+          "text": {
+            "type": "plain_text",
+            "text": ":eyes: Take a look"
+          },
+          "value": "cov_se_1"
+        },
+        {
+          "type": "button",
+          "action_id": "cov_se_2",
+          "text": {
+            "type": "plain_text",
+            "text": ":wastebasket: Delete"
+          },
+          "value": "cov_se_2",
+          "style": "danger",
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": ":warning: Delete it?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This can't be undone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": ":wastebasket: Delete"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        },
+        {
+          "type": "static_select",
+          "action_id": "cov_se_3",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a stage"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": ":seedling: Planning"
+              },
+              "value": ":seedling:_planning"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": ":rocket: Released"
+              },
+              "value": ":rocket:_released"
+            }
+          ]
+        },
+        {
+          "type": "overflow",
+          "action_id": "cov_se_4",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": ":pencil2: Edit"
+              },
+              "value": ":pencil2:_edit"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": ":link: Share"
+              },
+              "value": ":link:_share"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

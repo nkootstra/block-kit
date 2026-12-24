@@ -1,7 +1,7 @@
 # Fonts
 
 `fonts.css` declares Lato 3.100, the text font Slack serves to Block Kit Builder, as the family
-`Slack-Lato` that `--sbk-font` names first. Twenty files, five styles in four subsets, are subsets of Slack's own
+`Slack-Lato` that `--sbk-font` names first. Twenty-five files, five styles in five subsets, are subsets of Slack's own
 `lato-3-lato-{regular,bold,black,italic,italic-bold}-<hash>.woff2` (Lato 3.100 by tyPoland Łukasz
 Dziedzic, SIL Open Font License 1.1, see `OFL.txt`).
 
@@ -26,8 +26,9 @@ match either way, but without the glyph names the same text draws other pixels. 
 draws pixel for pixel like Slack's on both platforms.
 
 Sizes: each Latin file is 45.2 to 48.7 KB (236.1 KB for the five), each Latin Extended file 86.0 to
-95.1 KB (460.2 KB for the five), each `symbols` file 8.0 to 8.3 KB (40.9 KB for the five) and each
-`symbols-ext` file 13.9 to 14.6 KB (71.1 KB for the five). A page downloads a file only when a character in its range is drawn, so
+95.1 KB (460.2 KB for the five), each `symbols` file 8.0 to 8.3 KB (40.9 KB for the five), each
+`symbols-ext` file 13.9 to 14.6 KB (71.1 KB for the five) and each `vietnamese` file 9.2 to 9.4 KB
+(46.5 KB for the five). A page downloads a file only when a character in its range is drawn, so
 English text loads the Latin file of each style it uses and nothing else.
 
 ```sh
@@ -48,16 +49,30 @@ subscripts, fractions, circled numbers, №, ℠, ฿ and other signs in `symbol
 a page with only an arrow downloads the small one. Each range lists only characters the files have, so
 an emoji or a symbol Lato lacks downloads nothing.
 
-They also take `--glyphs=X,o`. macOS adjusts how it draws every glyph of a font by its X and its o, so
-without those two the same symbols came out in slightly different pixels than from Slack's file; with
+The `vietnamese` files are made the same way with U+1EA0-1EF1, the letters only Vietnamese uses. Its
+other letters (ă, đ, ê, ơ, ư and the like) are in the Latin and Latin Extended files.
+
+The symbol and Vietnamese files also take `--glyphs=X,o`. macOS adjusts how it draws every glyph of a font by its X and its o, so
+without those two the same characters came out in slightly different pixels than from Slack's file; with
 them they are identical in all five styles. Their `unicode-range` leaves the two letters out, so no
 page draws text from them.
 
 Text is kerned within a file, not between two. Slack's Lato kerns no symbol against the Latin files'
 characters except ∙ next to L or l and ℠ next to some letters (measured with HarfBuzz for each pair, in
 all five styles), so an arrow next to a letter or a ≤ next to a digit sits where Slack has it.
+Letters are another matter: Slack kerns a Latin Extended or Vietnamese letter against the plain letter
+beside it, and here that pair isn't kerned. Eight ordinary lines of Vietnamese came out 0 to 1.8px wider
+than Slack's at 15px, and a line listing nearly all the letters 3.2 to 3.6px (HarfBuzz, all five styles).
 
-Still left out of the subsets: Vietnamese, Greek, Cyrillic, combining accents and ligatures.
+Two other ways to split the files were measured:
+
+- One file per style with every character kerns as Slack does, but is 211 to 239 KB, which every page
+  would download for each style it uses. A Latin file is 45 to 49 KB.
+- The 82 Vietnamese letters in the Latin Extended file leave the same eight lines exactly as wide: the
+  pairs that aren't kerned are the ones with plain letters, which are in the Latin file. They would add
+  3.3 to 4.2 KB per style to every Polish or Czech page.
+
+Still left out of the subsets: Greek, Cyrillic, combining accents and ligatures.
 
 The sources are `https://a.slack-edge.com/bv1-13-br/` plus these file
 names:

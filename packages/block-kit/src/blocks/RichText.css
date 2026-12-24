@@ -17,6 +17,16 @@
   display: block;
 }
 
+/* A container's title, which cuts one line off with an ellipsis. Slack's bold is 700 there too, not
+   the browser's step up from the title's own 700 (extra/fidelity/container/rich-text-title). */
+.sbk-rich-text--inline .sbk-rich-text__section {
+  display: inline;
+}
+
+.sbk-rich-text--inline b {
+  font-weight: 700;
+}
+
 .sbk-rich-text__br {
   display: block;
   height: 8px;
@@ -45,6 +55,13 @@
   width: 4px;
   border-radius: 8px;
   background: var(--sbk-quote-bar);
+}
+
+/* Quotes in a row have one bar: each reaches over the 4px between them, and 4px further to cover the
+   round end of the one before (extra/fidelity/markdown/quotes). */
+.sbk-rich-text__quote:not(.sbk-rich-text__quote--group)
+  + .sbk-rich-text__quote:not(.sbk-rich-text__quote--group)::before {
+  top: -8px;
 }
 
 .sbk-rich-text__pre {

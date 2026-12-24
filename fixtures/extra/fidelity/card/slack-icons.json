@@ -1,0 +1,257 @@
+{
+  "blocks": [
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "archive"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "archive"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "book"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "book"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "bot"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "bot"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "check"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "check"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "clipboard"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "clipboard"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "code"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "code"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "email"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "email"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "file"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "file"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "flag"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "flag"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "folder"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "folder"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "gear"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "gear"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "globe"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "globe"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "heart"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "heart"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "info"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "info"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "key"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "key"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "link"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "link"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "pin"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "pin"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "plus"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "plus"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "refresh"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "refresh"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "sparkle"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "sparkle"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "star"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "star"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "tag"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "tag"
+      }
+    },
+    {
+      "type": "card",
+      "slack_icon": {
+        "type": "icon",
+        "name": "trash"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "trash"
+      }
+    }
+  ]
+}

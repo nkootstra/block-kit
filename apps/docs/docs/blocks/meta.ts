@@ -22,6 +22,7 @@ export default defineMeta({
     "card",
     "carousel",
     "container",
+    "layout",
     "alert",
     "callout",
     "contact-card",
