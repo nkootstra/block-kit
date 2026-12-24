@@ -6,6 +6,8 @@ import { color } from "../theme/tokens.stylex";
 import type { ThemeChoice } from "../theme/useTheme";
 import { focusRing } from "./ui";
 
+// The icons are Lucide's `sun`, `moon` and `monitor`, with a thinner stroke (ISC License,
+// https://github.com/lucide-icons/lucide/blob/main/LICENSE).
 const OPTIONS: { value: ThemeChoice; label: string; icon: ReactNode }[] = [
   {
     value: "light",

@@ -7,20 +7,24 @@ export interface EmojiTable {
   names: Map<string, string>;
   /** The codepoints of the emoji that have a variant for every skin tone. */
   toned: Set<string>;
+  /** Codepoints without variation selectors to the emoji's first name, e.g. "26a0" to "warning". */
+  codes: Map<string, string>;
 }
 
 /** Reads the generated table: a line per emoji, `<codepoints>[*] <name> [<name>...]`, `*` for skin tones. */
 export function unpackEmoji(packed: string): EmojiTable {
   const names = new Map<string, string>();
   const toned = new Set<string>();
+  const codes = new Map<string, string>();
   for (const line of packed.split("\n")) {
     const [code, ...own] = line.split(" ") as [string, ...string[]];
     const hasTones = code.endsWith("*");
     const unified = hasTones ? code.slice(0, -1) : code;
     if (hasTones) toned.add(unified);
     for (const name of own) names.set(name, unified);
+    codes.set(unified.replaceAll("-fe0f", ""), own[0] as string);
   }
-  return { names, toned };
+  return { names, toned, codes };
 }
 
 let table: EmojiTable | undefined;

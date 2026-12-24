@@ -270,7 +270,7 @@ inEachEngine((_engine, harness) => {
       // With its roof line's width, 17 by 17 units like Slack's. The window is 3 by 3.
       house: [
         [2.25, 2, 17.75, 18.5],
-        ["stroke 1.5 round", "fill"],
+        ["stroke 1.5 round", "fill", "stroke 1 butt"],
       ],
     };
     // Where each drawing shows: the spot, the drawing, its size in CSS pixels and the color the
@@ -1810,8 +1810,8 @@ inEachEngine((_engine, harness) => {
             ],
           ],
           [
-            1,
-            "fill",
+            2,
+            "stroke",
             [
               [10.95, 11.5, 11.05, 11.5],
               [14.05, 11.5, 13.95, 11.5],

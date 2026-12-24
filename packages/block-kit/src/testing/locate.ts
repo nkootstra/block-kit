@@ -1,4 +1,4 @@
-import { click } from "./dom";
+import { click, textOf as shownText } from "./dom";
 
 /** A block or element in a payload: any JSON object. */
 export type Json = Record<string, unknown>;
@@ -276,8 +276,8 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
       return own(block, ".sbk-input__element")[0];
     case "card": {
       // A card reorders its buttons by style, so they're told apart by their text.
-      const text = textOf(hit.element?.text);
-      return own(block, ".sbk-card__actions button").find((b) => b.textContent?.trim() === text);
+      const text = textOf(hit.element?.text)?.replace(/\s+/g, " ").trim();
+      return own(block, ".sbk-card__actions button").find((b) => shownText(b) === text);
     }
   }
 }

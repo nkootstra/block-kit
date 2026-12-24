@@ -5,6 +5,10 @@
  */
 import type { SVGProps } from "react";
 
+/**
+ * A chevron: one stroke through three points. Our own drawing; the points and the stroke's width were
+ * measured from Slack's caret (e117bbf4).
+ */
 export function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
@@ -63,6 +67,7 @@ export function ClockIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** A magnifying glass, in a select's list. Here since the first version (956df4b2); origin not known. */
 export function SearchIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
@@ -174,6 +179,7 @@ export function FileUploadIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** An arrow leaving a box, for an icon button. Here since the first version (956df4b2); origin not known. */
 export function ExternalLinkIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="13" height="13" fill="none" aria-hidden="true" {...props}>
@@ -303,6 +309,7 @@ export function ReturnIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Two boxes and a circle, joined, for an icon button. Here since the first version (956df4b2); origin not known. */
 export function WorkflowIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true" {...props}>
