@@ -254,7 +254,7 @@ describe("<Input> block", () => {
         />
       </BlockKitProvider>,
     );
-    expect(screen.getByText("Some help text")).toBeTruthy();
+    expect(screen.getByText("Some help text.")).toBeTruthy();
   });
 
   it("synthesizes \"Press 'enter' to submit\" when dispatch_action defaults to on_enter_pressed", () => {
