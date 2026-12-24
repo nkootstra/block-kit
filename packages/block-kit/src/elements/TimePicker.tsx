@@ -181,7 +181,9 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
         <ChevronDownIcon className="sbk-timepicker__chevron" />
         {overlay && (
           <span className="sbk-timepicker__content" aria-hidden="true">
-            <span className="sbk-timepicker__content-text">{display}</span>
+            <span className="sbk-timepicker__content-text" dir="ltr">
+              {display}
+            </span>
           </span>
         )}
       </label>
@@ -213,7 +215,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
                 }}
                 {...combo.optionProps(i)}
               >
-                {row === CLEAR ? "Clear selection" : formatTime(row)}
+                {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
           </div>

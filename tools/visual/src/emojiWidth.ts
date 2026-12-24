@@ -1,5 +1,5 @@
 /**
- * Gives a system emoji the width it has in the references when compare.ts runs on Linux.
+ * Gives a system emoji the width and height it has in the references when compare.ts runs on Linux.
  *
  * Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's emoji
  * font draws it. The references were captured on a Mac with two device pixels to a CSS pixel, where
@@ -8,13 +8,25 @@
  * an emoji there took 18.7px: it was cut off in the frozen boxes and ours weren't
  * (extra/fidelity/data-table/typed-emoji).
  *
- * The rule below scales the font by the inverse of its own numbers, on both sides alike. Only the
- * emoji gets another width, so a wrong character, font size or place of ours still shows. It joins
+ * The font also says how high a line with an emoji is where the line height is `normal`, as on a
+ * button. Slack's label is frozen 17px high there, and ours came out 16px, half a pixel too low in
+ * the button (extra/fidelity/text-object/emoji-false).
+ *
+ * The rule below scales the font by the inverse of its own numbers and gives it the height of
+ * Apple's, on both sides alike. Only the emoji changes, so a wrong character, font size or place of
+ * ours still shows. It joins
  * the family `appleLogo`, which both Slack's font stack and ours name right before the system's.
  */
 
 /** What the references record: an emoji is one font size wide. */
 const RECORDED_EM = 1;
+
+/**
+ * How far an emoji's line reaches above and below its baseline, in the font's units: the `hhea`
+ * table of Apple Color Emoji 22.0d3e2 (macOS 27.0.1). The container can't read that font. The label
+ * of emoji-false is as high as these numbers make it, which emojiWidth.browser.ts measures again.
+ */
+const APPLE = { ascent: 800, descent: 250, unitsPerEm: 800 };
 
 const FAMILY = "Noto Color Emoji";
 
@@ -60,7 +72,8 @@ export function emojiPictures(font: Uint8Array): { width: number; size: number }
 
 /**
  * The characters that are emoji by themselves. One that is text until U+FE0F follows it (⚠, ❤) keeps
- * its own width: a font rule can't tell its two forms apart, and as text it isn't an emoji's width.
+ * the width Linux gives it, also when joined with another emoji or a skin tone (👩‍⚕️, ☝🏽): a font rule
+ * can't tell its two forms apart, and as text it isn't an emoji's width.
  */
 function emojiRanges(): string {
   const ranges: string[] = [];
@@ -80,8 +93,12 @@ function emojiRanges(): string {
 /** The rule for an emoji font with these pictures. */
 export function emojiFace({ width, size }: { width: number; size: number }): string {
   const adjust = ((RECORDED_EM * size) / width) * 100;
+  // `size-adjust` scales these two as well, so they are given for the font as it was.
+  const [ascent, descent] = [APPLE.ascent, APPLE.descent].map(
+    (units) => ((units / APPLE.unitsPerEm) * 100 * width) / size,
+  );
   // No weight of its own, like Slack's `appleLogo`: one for all weights would lose to that one.
-  return `@font-face { font-family: appleLogo; src: local("${FAMILY}"); size-adjust: ${adjust}%; unicode-range: ${emojiRanges()}; }`;
+  return `@font-face { font-family: appleLogo; src: local("${FAMILY}"); size-adjust: ${adjust}%; ascent-override: ${ascent}%; descent-override: ${descent}%; line-gap-override: 0%; unicode-range: ${emojiRanges()}; }`;
 }
 
 /** The file of the system's emoji font. */
