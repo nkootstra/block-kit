@@ -104,11 +104,12 @@ export function useCombobox({
    * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's
    * multi-select and its selection dialog do for the blue highlight, whether the keys or the mouse
    * moved it there (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), and for
-   * the match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`), but not
-   * for the grey first row with nothing typed
+   * the match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`).
+   * `untouched` says the row is the grey first one with nothing typed, which the multi-select's field
+   * picks (`contexts/multi_static_select/modal-input@clicked-tab`) and the dialog doesn't
    * (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
-  tabPicks?: (index: number) => boolean;
+  tabPicks?: (index: number, untouched: boolean) => boolean;
   /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
@@ -131,9 +132,11 @@ export function useCombobox({
   // Set by `openUnhighlighted` until the list has opened.
   const unhighlighted = useRef(false);
   useEffect(() => {
-    if (open) setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
-    else pointerOpen.current = false;
-    unhighlighted.current = false;
+    if (open) {
+      setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
+      // Not while still closed: a field can get the focus before this runs for the first time.
+      unhighlighted.current = false;
+    } else pointerOpen.current = false;
   }, [open, clickedTyped, keyOpenTyped]);
 
   function setOpen(next: boolean) {
@@ -164,7 +167,7 @@ export function useCombobox({
     if (e.key === "Tab") {
       const highlighted = nav.active >= 0 && nav.active < count;
       const untouched = typedHighlight && typed && query.trim() === "";
-      if (open && !e.shiftKey && highlighted && !untouched && tabPicks?.(nav.active)) {
+      if (open && !e.shiftKey && highlighted && tabPicks?.(nav.active, untouched)) {
         e.preventDefault();
         onChoose(nav.active);
         setOpen(false);
