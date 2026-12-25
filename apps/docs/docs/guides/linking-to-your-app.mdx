@@ -77,22 +77,23 @@ already passed the renderer's [URL safety](/reference/block-kit-provider#url-saf
 is a link to another site, not a path in your app. A link in mrkdwn or rich text sits in a `<span>`
 that opens Slack's link hover card, so your component doesn't have to forward pointer events; the
 card's Open in new tab button opens the URL in a new tab with `window.open`, not through your
-component. Route your own paths and leave everything else a plain `<a>`:
+component. A citation's link also gets an `aria-describedby` while its card is open: pass it on, so that a
+screen reader can read the card. Route your own paths and leave everything else a plain `<a>`:
 
 ```tsx
 import { Link } from "react-router";
 import type { LinkProps } from "@nkootstra/block-kit";
 
-export function AppLink({ href, className, target, rel, children }: LinkProps) {
+export function AppLink({ href, children, ...props }: LinkProps) {
   if (href.startsWith("/") && !href.startsWith("//")) {
     return (
-      <Link to={href} className={className} target={target} rel={rel}>
+      <Link to={href} {...props}>
         {children}
       </Link>
     );
   }
   return (
-    <a href={href} className={className} target={target} rel={rel}>
+    <a href={href} {...props}>
       {children}
     </a>
   );
@@ -127,16 +128,16 @@ import Link from "next/link";
 import { BlockKitProvider, type LinkProps, type Resolvers } from "@nkootstra/block-kit";
 import type { ReactNode } from "react";
 
-function AppLink({ href, className, target, rel, children }: LinkProps) {
+function AppLink({ href, children, ...props }: LinkProps) {
   if (href.startsWith("/") && !href.startsWith("//")) {
     return (
-      <Link href={href} className={className} target={target} rel={rel}>
+      <Link href={href} {...props}>
         {children}
       </Link>
     );
   }
   return (
-    <a href={href} className={className} target={target} rel={rel}>
+    <a href={href} {...props}>
       {children}
     </a>
   );
@@ -194,16 +195,16 @@ React Router's `Link` takes `to`.
 import { Link } from "react-router";
 import type { LinkProps } from "@nkootstra/block-kit";
 
-export function AppLink({ href, className, target, rel, children }: LinkProps) {
+export function AppLink({ href, children, ...props }: LinkProps) {
   if (href.startsWith("/") && !href.startsWith("//")) {
     return (
-      <Link to={href} className={className} target={target} rel={rel}>
+      <Link to={href} {...props}>
         {children}
       </Link>
     );
   }
   return (
-    <a href={href} className={className} target={target} rel={rel}>
+    <a href={href} {...props}>
       {children}
     </a>
   );
@@ -241,16 +242,16 @@ Pass the props to the provider in your route component. TanStack Router's `Link`
 import { Link } from "@tanstack/react-router";
 import type { LinkProps } from "@nkootstra/block-kit";
 
-export function AppLink({ href, className, target, rel, children }: LinkProps) {
+export function AppLink({ href, children, ...props }: LinkProps) {
   if (href.startsWith("/") && !href.startsWith("//")) {
     return (
-      <Link to={href} className={className} target={target} rel={rel}>
+      <Link to={href} {...props}>
         {children}
       </Link>
     );
   }
   return (
-    <a href={href} className={className} target={target} rel={rel}>
+    <a href={href} {...props}>
       {children}
     </a>
   );
@@ -298,9 +299,9 @@ import {
 } from "@nkootstra/block-kit";
 import "@nkootstra/block-kit/styles.css";
 
-function AppLink({ href, className, target, rel, children }: LinkProps) {
+function AppLink({ href, children, ...props }: LinkProps) {
   return (
-    <a href={href} className={className} target={target} rel={rel}>
+    <a href={href} {...props}>
       {children}
     </a>
   );
@@ -383,11 +384,11 @@ the browser; see [Server rendering](/guides/server-rendering#hydration-stable-ti
 leave your app through a redirect page:
 
 ```tsx
-function AppLink({ href, className, target, rel, children }: LinkProps) {
+function AppLink({ href, children, ...props }: LinkProps) {
   const internal = href.startsWith("/") && !href.startsWith("//");
   const url = internal ? href : `/out?to=${encodeURIComponent(href)}`;
   return (
-    <a href={url} className={className} target={target} rel={rel}>
+    <a href={url} {...props}>
       {children}
     </a>
   );

@@ -242,6 +242,28 @@ describe("<DateTimePicker>", () => {
       expect(sent(onAction).selected_date_time).toBeNull();
     });
 
+    // contexts/datetimepicker/actions@enter-opens.
+    it("opens on Enter with nothing highlighted, keeping the chosen time in the field", async () => {
+      const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
+      timeInput().focus();
+      expect(fireEvent.keyDown(timeInput(), { key: "Enter" })).toBe(false);
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      expect([timeInput().value, activeRow()]).toEqual(["11:00 AM", undefined]);
+      await keyDownAsync(timeInput(), "Enter");
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    // A space replaces the chosen time in contexts/datetimepicker/actions@space-opens, and
+    // "Clear selection" stays.
+    it.each(["3", " ", ""])("keeps %j typed over the chosen time of a closed list", (typed) => {
+      renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
+      fireEvent.change(timeInput(), { target: { value: typed } });
+      expect(timeInput().value).toBe(typed);
+      expect(screen.getAllByRole("option")[0]!.textContent).toBe(
+        typed === "3" ? "12:00 AM" : "Clear selection",
+      );
+    });
+
     // As in the timepicker (contexts/timepicker/actions@wheel).
     it("leaves the time list open on Enter when nothing was typed or highlighted", async () => {
       const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:37:00Z") });
