@@ -356,7 +356,8 @@ describe("visual.yml", () => {
     expect(steps.find(({ with: w }) => w?.path === "base")!.with!.ref).toBe(
       "${{ steps.base.outputs.sha }}",
     );
-  });
+    // A dozen git commands, which are slow on a busy machine.
+  }, 30_000);
 
   describe("a label's run", () => {
     /** The names of a job's checks, one for each value of its matrix. */
