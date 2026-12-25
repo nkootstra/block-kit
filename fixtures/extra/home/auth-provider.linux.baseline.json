@@ -1,11 +1,14 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-button-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

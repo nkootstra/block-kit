@@ -1,32 +1,42 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@asks": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@asks+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@menu": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@menu+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

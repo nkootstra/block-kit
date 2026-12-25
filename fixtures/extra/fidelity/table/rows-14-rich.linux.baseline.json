@@ -1,14 +1,18 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@full-table": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@full-table+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

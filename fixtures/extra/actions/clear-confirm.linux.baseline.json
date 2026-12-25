@@ -1,14 +1,18 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@date-open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@time-open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

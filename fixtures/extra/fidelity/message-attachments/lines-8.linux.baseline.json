@@ -1,20 +1,26 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@show-more-hover": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@show-more-hover+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@show-more-open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@show-more-open+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

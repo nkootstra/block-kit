@@ -8,7 +8,8 @@
       "#fff5d1>#e5f7fd",
       "#fff5d1>#ffffff",
       "#ffffff>#e5f7fd"
-    ]
+    ],
+    "sizes": []
   },
   "@dark": {
     "colors": [
@@ -19,6 +20,7 @@
       "#322c1b>#142f3e",
       "#322c1b>#1a1d21",
       "#d1d2d3>#1a1d21"
-    ]
+    ],
+    "sizes": []
   }
 }

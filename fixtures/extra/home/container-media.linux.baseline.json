@@ -1,14 +1,18 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-menu-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-menu-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

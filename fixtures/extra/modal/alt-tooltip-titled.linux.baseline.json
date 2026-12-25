@@ -1,14 +1,18 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@tooltip-over-image": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@tooltip-over-image+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }
