@@ -97,6 +97,16 @@ is the one used. An element past the fifth in an `actions` block is reached thro
 button, as a user would, and buttons on a `carousel`'s cards are reached like any other, including those on a card the carousel isn't showing (its cards are `inert`, which a real click can't get past, but the helpers don't use real clicks). To test what a person does, press `Next slide` first. For a button in a `data_table`, the helpers turn to the page its row is on.
 They can't tell two buttons in one table apart when both the `action_id` and the label are the same, even if their `value` differs, so give those a different `action_id` or label in your test.
 
+With a `user` in `identity`, a button, icon button, feedback buttons or group of checkboxes whose `visible_to_user_ids` don't
+name that user isn't rendered, except [where everyone sees it](/elements/button#buttons-for-some-people-only),
+as in Slack. `findElement` returns `null` for it, and pressing it throws an
+error that says so. To test what each person sees, render the blocks once for each of them:
+
+```ts
+const ui = renderBlocks(blocks, { identity: { user: { id: "U0EVE" } } });
+expect(ui.findElement("approve")).toBeNull();
+```
+
 An element in a collapsed [`container`](/blocks/container) is reached by pressing the container's
 header first, so the container is open afterwards. Until then `findElement` returns `null` for it, and
 `getText` and `errors` leave it out, as nobody can see it.

@@ -1,0 +1,39 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "A section with checkboxes for someone else"
+      },
+      "accessory": {
+        "type": "checkboxes",
+        "action_id": "a",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "First"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Second"
+            },
+            "value": "2"
+          }
+        ],
+        "visible_to_user_ids": ["USLACKBOT"]
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "The end"
+      }
+    }
+  ]
+}

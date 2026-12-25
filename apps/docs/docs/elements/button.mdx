@@ -83,6 +83,11 @@ also carry a `url` to open a link, or a `confirm` object to ask before it fires.
       description:
         "Shows a confirmation dialog before the click is dispatched. See Confirmation dialogs.",
     },
+    visible_to_user_ids: {
+      type: "string[]",
+      description:
+        "The IDs of the users who see the button. It's left out for anyone else, once the provider's `identity.user` says who is looking.",
+    },
   }}
 />
 
@@ -90,10 +95,37 @@ Like Slack, buttons come in two sizes: the compact 28px button, at least 56px wi
 and on App Home a 36px button with 15px text that is at least 80px wide.
 
 :::note
-Three more fields of Slack's `button` do nothing here: a button with `visible_to_user_ids` shows for
-everyone, and `agent_prompt` and `agent_prompt_display` send nothing to Slackbot. A press still sends its
-action to your app.
+Two more fields of Slack's `button` do nothing here: `agent_prompt` and `agent_prompt_display` send
+nothing to Slackbot. A press still sends its action to your app.
 :::
+
+### Buttons for some people only
+
+Like Slack, the library leaves out a button, icon button, feedback buttons or group of checkboxes whose
+`visible_to_user_ids` don't name the person looking. It knows who that is only from the provider's
+[`identity.user`](/reference/block-kit-provider); without it, everyone sees every element:
+
+```tsx
+<BlockKitProvider identity={{ user: { id: session.slackUserId } }}>
+```
+
+Where the element is decides whether it's left out, as in Slack:
+
+| Element            | Left out for others in                                                                       | Shown to everyone in                    |
+| ------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `button`           | [`actions`](/blocks/actions), beside a [section](/blocks/section), on a [card](/blocks/card) | a [data table](/blocks/data-table) cell |
+| `icon_button`      | [`context_actions`](/blocks/context-actions)                                                 |                                         |
+| `feedback_buttons` | [`context_actions`](/blocks/context-actions)                                                 |                                         |
+| `checkboxes`       | [`actions`](/blocks/actions), beside a [section](/blocks/section)                            | an [`input`](/blocks/input) block       |
+
+Slack refuses a payload with `visible_to_user_ids` on a select, date picker, radio buttons, a text input or an
+overflow menu, also the menu of an [`auth_provider`](/blocks/auth-provider). An empty list hides nothing.
+
+The [playground](https://play.block-kit.dev) looks as `U0ADA`, and
+[`block-kit dev`](/guides/local-development) as `U0123456789`.
+
+This hides a button, it doesn't protect it: the message with the button in it is still in the page. Check
+on your server that the person may do what an action asks.
 
 ## Examples
 

@@ -1,4 +1,5 @@
 import { Element } from "../elements/Element";
+import { useVisibleTo } from "../elements/useVisibleTo";
 import { Text, type TextObject } from "../Text";
 import { Tooltip } from "../Tooltip";
 import type { BlockProps, Json } from "../types";
@@ -59,7 +60,7 @@ export function Card({ block, blockId }: BlockProps) {
   const heroImage = asObject<Json>(json.hero_image);
   const body = json.body as TextObject | undefined;
   const subtext = json.subtext as TextObject | undefined;
-  const actions = objectsIn<Json>(json.actions);
+  const actions = objectsIn<Json>(json.actions).filter(useVisibleTo());
   const danger = actions.filter((action) => action.style === "danger");
   const rest = [
     ...actions.filter((action) => action.style !== "danger" && action.style !== "primary"),

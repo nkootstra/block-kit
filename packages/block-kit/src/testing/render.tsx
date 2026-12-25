@@ -37,7 +37,6 @@ import {
   typeText,
 } from "./drivers";
 import {
-  blockNode,
   describeTarget,
   expand,
   find,
@@ -45,6 +44,7 @@ import {
   isCollapsed,
   nodeOf,
   type Target,
+  whyNotRendered,
 } from "./locate";
 
 /** Slack's `view_submission` payload, as `submit()` returns it. */
@@ -584,6 +584,8 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     return base;
   };
   const shownBlocks = () => top()?.blocks ?? model.blocks;
+  const findShown = (target: Target, shown: HTMLElement): Hit =>
+    find(shownBlocks(), target, shown, options.identity?.user?.id);
 
   /**
    * Waits for every handler the interaction started, then rethrows what one threw. Unmounting ends
@@ -604,9 +606,9 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     const before = payloads.length;
     failures.length = 0;
     const shown = surface();
-    const hit = find(shownBlocks(), target, shown);
+    const hit = findShown(target, shown);
     if (!hit.element) throw new Error(`${describeTarget(target)} names a block, not an element.`);
-    if (hit.element.disabled === true) {
+    if (hit.element.disabled === true && hit.leftOutFor === undefined) {
       throw new Error(
         `The ${String(hit.element.type)} "${String(hit.element.action_id)}" is disabled, so nobody can use it.`,
       );
@@ -638,7 +640,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
 
   const locate = (target: Target): { hit: Hit; node?: HTMLElement } => {
     const shown = surface();
-    const hit = find(shownBlocks(), target, shown);
+    const hit = findShown(target, shown);
     return { hit, node: nodeOf(shown, hit) };
   };
 
@@ -698,8 +700,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     pickTime: (target, time, opts) => interact(target, (ctx) => pickTime(ctx, time), opts?.confirm),
     openTable: async (target) => {
       const shown = surface();
-      const where =
-        target === undefined ? shown : await expand(shown, find(shownBlocks(), target, shown));
+      const where = target === undefined ? shown : await expand(shown, findShown(target, shown));
       const buttons = [...where.querySelectorAll<HTMLElement>(".sbk-table__open")].filter(
         (button) => !isCollapsed(button),
       );
@@ -761,9 +762,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     getElement: (target) => {
       const { hit, node } = locate(target);
       if (node) return node;
-      throw new Error(
-        `${describeTarget(target)} isn't rendered${blockNode(surface(), hit) ? "" : ": its block isn't"}.`,
-      );
+      throw new Error(`${describeTarget(target)} isn't rendered${whyNotRendered(surface(), hit)}`);
     },
     getText: (target) => {
       if (target !== undefined) return textOf(tester.getElement(target));

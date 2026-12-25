@@ -1,0 +1,20 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "for_nobody",
+          "text": { "type": "plain_text", "text": "For nobody" },
+          "visible_to_user_ids": []
+        },
+        {
+          "type": "button",
+          "action_id": "for_everyone",
+          "text": { "type": "plain_text", "text": "For everyone" }
+        }
+      ]
+    }
+  ]
+}

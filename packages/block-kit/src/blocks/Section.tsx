@@ -6,6 +6,7 @@ import { TrackActions } from "../context";
 import { CutText } from "../CutText";
 import { SectionAccessoryContext } from "../elements/accessoryContext";
 import { Element } from "../elements/Element";
+import { useVisibleTo } from "../elements/useVisibleTo";
 import { Text, type TextObject } from "../Text";
 import { PendingSpinner } from "./Actions";
 import type { BlockProps, Json } from "../types";
@@ -18,7 +19,9 @@ export function Section({ block, blockId }: BlockProps<SectionBlock>) {
   // (message-attachments/expand). Elsewhere Block Kit Builder draws all of it, however long
   // (section/long-content, show-more), and `expand` changes nothing.
   const SectionText = useContext(AttachmentContext) && block.expand !== true ? CutText : Text;
-  const accessory = asObject<Json>(block.accessory);
+  const given = asObject<Json>(block.accessory);
+  const visible = useVisibleTo();
+  const accessory = given && visible(given) ? given : undefined;
   const stacked = accessory !== undefined && STACKED_ACCESSORIES.has(accessory.type as string);
 
   return (

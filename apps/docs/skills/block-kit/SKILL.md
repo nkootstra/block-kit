@@ -215,6 +215,10 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
 - `linkComponent` renders every link from the payload (and linked mentions). It receives
   `LinkProps` (`href`, `className`, `children`, `target`, `rel`, and `aria-describedby` while a citation's card
   is open); pass them on.
+- `identity={{ user: { id } }}` says who is looking: buttons, icon buttons, feedback buttons and checkboxes whose
+  `visible_to_user_ids` don't name that user are left out, as in Slack. Without it everyone sees them.
+  A button in a data table's cell and checkboxes in an `input` block show for everyone, as in Slack.
+  They stay in the page's payload either way, so authorize the action on the server.
 - Payload URLs are filtered: links, link buttons and overflow options only follow `http`, `https`,
   `mailto`, `tel`, `slack` or relative URLs; `javascript:`, `data:` and other schemes render without an
   `href` and open nothing. `linkComponent` only gets URLs that passed, so don't re-add a check there,
