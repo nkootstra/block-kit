@@ -67,6 +67,9 @@
 .sbk-checkboxes__input:checked {
   border-color: transparent;
   background-color: var(--sbk-checkbox-checked);
+  /* Printed too: the white mark would be on white paper. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .sbk-checkboxes__input:checked:focus {

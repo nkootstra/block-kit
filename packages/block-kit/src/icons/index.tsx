@@ -250,8 +250,9 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 /**
- * An envelope: a rounded frame with a flap. Our own drawing, sized so that at 13px (a message's
- * field) or 15px (a modal's) it covers the same pixels as Slack's envelope.
+ * An envelope: a rounded frame with a flap. Our own drawing, sized so that at 15px (a modal's
+ * field) it covers the same pixels as Slack's envelope. `TextInput.css` corrects its height and
+ * place at 13px (a message's field).
  */
 export function EmailIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -279,7 +280,8 @@ export function EmailIcon(props: SVGProps<SVGSVGElement>) {
 /**
  * A chain link: two open links hooked into each other on a diagonal, the second the first turned
  * half around. Our own drawing at the size of Slack's: 16 of its 20 units both ways, with a 1.5
- * stroke, round ends and bends of radius 3.25.
+ * stroke, round ends and bends of radius 3.25. `TextInput.css` makes the stroke 1.55 at 13px (a
+ * message's field).
  */
 export function LinkGlyphIcon(props: SVGProps<SVGSVGElement>) {
   const link = "M10.6 4.8L11.7 3.7A3.25 3.25 0 0 1 16.3 8.3L12.97 11.63A3.25 3.25 0 0 1 8.05 11.15";
