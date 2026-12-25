@@ -11,14 +11,19 @@ export interface TooltipRule {
 /**
  * A selector for the control the reference's tooltip belongs to: the one that had the recorded input
  * (its `data-ref`), or else the only one Slack marked with its tooltip's id, as after recorded steps.
- * Undefined when neither says. Runs in the page through `page.evaluate`, so it must stay
+ * When Slack marked none, as for a link's card, or several, it is the one those steps left the pointer
+ * on (`hoveredRef`). Undefined when nothing says. Runs in the page through `page.evaluate`, so it must stay
  * self-contained.
  */
-export function tooltipControl(inputRef: string | undefined): string | undefined {
+export function tooltipControl([inputRef, hoveredRef]: readonly [
+  inputRef?: string,
+  hoveredRef?: string,
+]): string | undefined {
   if (inputRef) return `[data-ref="${inputRef}"]`;
   const marked = '[aria-describedby^="sk-tooltip-"]';
   const controls = document.getElementById("sbk-reference")?.querySelectorAll(marked);
-  return controls?.length === 1 ? marked : undefined;
+  if (controls?.length === 1) return marked;
+  return hoveredRef && `[data-ref="${hoveredRef}"]`;
 }
 
 /**

@@ -229,19 +229,25 @@ describe("<RichText>", () => {
     expect(container.querySelector(".sbk-rich-text__quote")?.textContent).toBe("A quote");
   });
 
-  it("collapses any run of newlines (single or multiple) into one spacer", () => {
-    const block = {
-      type: "rich_text",
-      elements: [
-        {
-          type: "rich_text_section",
-          elements: [{ type: "text", text: "\nfirst\n\nsecond\n\n" }],
-        },
-      ],
+  // extra/fidelity/rich-text/line-breaks
+  it("draws a gap for each line break after the first in a row", () => {
+    const drawn = (...texts: string[]) => {
+      const elements = texts.map((text) => ({
+        type: "rich_text_section",
+        elements: [{ type: "text", text }],
+      }));
+      const block = { type: "rich_text", elements };
+      const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
+      for (const br of container.querySelectorAll("br")) br.replaceWith("/");
+      for (const gap of container.querySelectorAll(".sbk-rich-text__br")) gap.replaceWith("_");
+      return container.textContent;
     };
-    const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
-    const spacers = container.querySelectorAll(".sbk-rich-text__br");
-    expect(spacers).toHaveLength(3);
+    expect(drawn("a\nb")).toBe("a/b");
+    expect(drawn("a\n\nb")).toBe("a_b");
+    expect(drawn("a\n\n\n\nb")).toBe("a___b");
+    // At the start of the block none is drawn; at the start of a later section one leaves a gap.
+    expect(drawn("\n\na\n\n\n")).toBe("a__");
+    expect(drawn("a", "\nb")).toBe("a_b");
   });
 
   it("nests rich_text_list runs into a single tree by indent", () => {

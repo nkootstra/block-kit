@@ -196,6 +196,18 @@ describe("snapshot.js", () => {
     expect(replayed.label).toEqual(live.label);
   });
 
+  it("keeps a block's bottom margin that goes through inline elements around it", async () => {
+    // Slack wraps a section's text, and the code block or quote in it, in spans. The 4px margin
+    // below that block ends up outside the text's box and pushes the Show more button down;
+    // frozen at its height, the text kept the margin inside and the button stood 4px higher.
+    const { live, replayed } = await snapshotAndReplay(
+      `<div><span><div id="text"><span><pre id="pre" style="margin:0 0 4px">One\nTwo</pre></span></div></span><div id="button" style="height:20px">Show more</div></div>`,
+    );
+    expect(replayed.pre).toEqual(live.pre);
+    expect(replayed.text).toEqual(live.text);
+    expect(replayed.button).toEqual(live.button);
+  });
+
   it("keeps a wrapping row's items on the row they were laid out on", async () => {
     // Slack's actions block (interactive/update-message) is a wrapping row sized to its buttons.
     // Live, the row came to 207.71875px while its buttons and margins snap to 207.734375px, a

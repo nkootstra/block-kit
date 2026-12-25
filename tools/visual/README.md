@@ -213,8 +213,8 @@ an automatic margin pushed to the end of a row, such as a column header's caret,
 sizes stay frozen and count as differences: a
 popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
 a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
-short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
-where macOS's label put Slack's.
+short of the edge, so ours measures that label without hinting, as wide as macOS drew it when Slack's
+chart was recorded (`src/hintedCanvas.ts`).
 
 What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
 columns follow their text. Every container recorded at its end, a code block or a chart as well as a
@@ -230,8 +230,8 @@ heights stay as recorded.
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
 by the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
-recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`), or the one
-those steps left the pointer on: Slack doesn't mark the link of a card. One no rule
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). If Slack
+marked none, as for a link's card, or several, it is the one those steps left the pointer on. One no rule
 explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
 December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
 at one stays frozen even if it was hardly pushed.
