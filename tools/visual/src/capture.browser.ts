@@ -87,9 +87,27 @@ const REAL_BUILDER = `<!doctype html><html><body>
   <div role="combobox" tabindex="0" data-qa="bkb-surface-select-button">Message Preview</div>
   <div role="combobox" tabindex="0" data-qa="bkb-preview-select-button">Desktop</div>
   <div class="CodeMirror"></div>
-  <div id="stage"><div class="p-bkb_preview__message" style="width:512px"></div></div>
+  <input type="range" aria-label="Resize preview and code editor" aria-valuenow="50">
+  <div id="card" style="box-sizing:border-box;padding:0 20px;max-width:700px;width:552px"><div id="stage"><div class="p-bkb_preview__message" style="width:512px"></div></div></div>
   <script>
     window.log = [];
+    // Like the Builder's, as measured on 25 December 2026 in a 1440px window: the divider is a hidden
+    // slider that follows the arrow keys in steps of 2% and End to 70% for the preview, whose card is
+    // at most 700px wide. \`window.pane\` is the width both panes share.
+    const slider = document.querySelector("input[type=range]");
+    const split = (percent) => {
+      slider.setAttribute("aria-valuenow", percent);
+      const widest = parseFloat(getComputedStyle(document.getElementById("card")).maxWidth) || Infinity;
+      const card = Math.min(widest, Math.round(((window.pane ?? 1212) * percent) / 100) - 54);
+      document.getElementById("card").style.width = card + "px";
+      const p = document.querySelector("#stage > .p-bkb_preview__message");
+      if (p && !window.mobile) p.style.width = card - 40 + "px";
+    };
+    slider.addEventListener("keydown", (e) => {
+      if (window.stuck === e.key) return;
+      const now = Number(slider.getAttribute("aria-valuenow"));
+      split({ ArrowRight: Math.min(70, now + 2), ArrowLeft: Math.max(30, now - 2), End: 70 }[e.key] ?? now);
+    });
     const cm = document.querySelector(".CodeMirror");
     cm.CodeMirror = {
       value: "",
@@ -102,7 +120,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
           const cls = { modal: "p-bkb_preview_modal", home: "p-bkb_app_home" }[payload.type] ?? "p-bkb_preview__message";
           const mobile = window.mobile && cls === "p-bkb_preview__message";
           document.getElementById("stage").innerHTML =
-            '<div class="' + cls + '" style="width:' + (mobile ? 400 : 512) + 'px">' + v + "</div>";
+            '<div class="' + cls + '" style="width:' + (mobile ? 400 : cls === "p-bkb_preview__message" ? parseInt(document.getElementById("card").style.width) - 40 : cls === "p-bkb_preview_modal" ? 520 : 512) + 'px">' + v + "</div>";
           // Like Slack, a contact card shows a placeholder for its member while it looks them up,
           // here for longer than the runner's settle time, then shows what it found.
           // Like the Builder, an image's hidden state outlives the payload: its toggle keeps
@@ -180,6 +198,10 @@ const REAL_BUILDER = `<!doctype html><html><body>
             for (const b of list().children) b.classList.remove("p-bkb_preview__block--is_loading");
           if (again && window.unmarks) list().setAttribute("aria-label", "tried " + left);
           if (again) return setTimeout(ask, 150, left - 1);
+          if (answer.ok && payload.type === "modal") {
+            preview.className = "p-bkb_preview_modal";
+            preview.style.width = "520px";
+          }
           if (answer.ok)
             list().innerHTML = (payload.blocks ?? payload.attachments[0].blocks)
               .filter((b) => b.type !== "ghost")
@@ -464,7 +486,7 @@ describe("capture.js against the real Builder's controls", () => {
       "snap p-bkb_preview__message 400px",
       "theme light",
       "surface Modal Preview",
-      "snap p-bkb_preview_modal 512px",
+      "snap p-bkb_preview_modal 520px",
     ]);
   });
 
@@ -481,6 +503,169 @@ describe("capture.js against the real Builder's controls", () => {
       "surface Message Preview",
       "snap p-bkb_preview__message 512px",
     ]);
+  });
+
+  it("captures an attachment at the preview's full width, and a message after it at 512px", async () => {
+    const attachments = [{ blocks: [{ type: "divider" }] }];
+    const { error, log } = await runReal([
+      { name: "extra/a/attachment", payload: { attachments } },
+      { name: "extra/section/a", payload: { blocks: [{ type: "divider" }] } },
+      { name: "extra/a/attachment@mobile", payload: { attachments } },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log.filter((l) => l.startsWith("snap"))).toEqual([
+      "snap p-bkb_preview__message 660px",
+      "snap p-bkb_preview__message 512px",
+      "snap p-bkb_preview__message 400px",
+    ]);
+  });
+
+  it("refuses an attachment when the window is too narrow for the preview's full width", async () => {
+    const attachments = [{ blocks: [{ type: "divider" }] }];
+    const { error, log } = await runReal(
+      [{ name: "extra/a/attachment", payload: { attachments } }],
+      () => {
+        (window as unknown as { pane: number }).pane = 1000;
+      },
+    );
+    expect(error).toMatch(
+      /extra\/a\/attachment: the Builder's preview is 606px wide, not 660px\. .*make the window wider/,
+    );
+    expect(log.some((l) => l.startsWith("snap"))).toBe(false);
+  });
+
+  const ATTACHMENT = { attachments: [{ blocks: [{ type: "divider" }] }] };
+  const MESSAGE = { blocks: [{ type: "divider" }] };
+
+  it.each(["640px", "none"])(
+    "refuses an attachment when Slack gives the preview's card a widest size of %s",
+    async (maxWidth) => {
+      const { error, log } = await runReal(
+        [{ name: "extra/a/attachment", payload: ATTACHMENT }],
+        `document.getElementById("card").style.maxWidth = "${maxWidth}";`,
+      );
+      expect(error).toMatch(
+        /extra\/a\/attachment: the Builder's preview is \d+px wide, not 660px\. .*Slack changed the card/,
+      );
+      expect(log.some((l) => l.startsWith("snap"))).toBe(false);
+    },
+  );
+
+  it("refuses an attachment when the divider doesn't move, or is gone", async () => {
+    const item = { name: "extra/a/attachment", payload: ATTACHMENT };
+    const stuck = await runReal([item], `window.stuck = "End";`);
+    expect(stuck.error).toMatch(/the divider between the Builder's panes stays at 50%/);
+    const gone = await runReal(
+      [item],
+      `document.querySelector("input[type=range]").setAttribute("aria-label", "Split");`,
+    );
+    expect(gone.error).toMatch(/the Builder has no divider between its panes/);
+  });
+
+  it.each(["extra/section/a", "extra/section/a@full", "extra/section/a@open"])(
+    "refuses %s when the divider doesn't go back after an attachment",
+    async (name) => {
+      const { error, log } = await runReal(
+        [
+          { name: "extra/a/attachment", payload: ATTACHMENT },
+          { name, payload: MESSAGE },
+        ],
+        `window.stuck = "ArrowLeft";`,
+      );
+      expect(error).toMatch(/the divider between the Builder's panes stays at 70%, not 50%/);
+      expect(log.filter((l) => l.startsWith("snap"))).toHaveLength(1);
+    },
+  );
+
+  it.each(["extra/section/a@full", "extra/section/a@open"])(
+    "refuses %s in a preview of another width",
+    async (name) => {
+      const { error } = await runReal(
+        [{ name, payload: MESSAGE }],
+        `window.pane = 1000; split(50);`,
+      );
+      expect(error).toMatch(
+        /extra\/section\/a@\w+: the Builder's preview is 406px wide, not 512px/,
+      );
+    },
+  );
+
+  // The Builder's pane loses 8px to its scrollbar under a tall message, until the capture hides it.
+  const SCROLLING_PANE = () => {
+    const pane = document.createElement("div");
+    const card = document.getElementById("card")!;
+    card.before(pane);
+    pane.append(card);
+    pane.id = "pane";
+    const style = document.createElement("style");
+    style.textContent = `
+      #pane { box-sizing: border-box; width: 552px; height: 100px; overflow-y: auto; }
+      #pane:not([data-sbk-noscrollbar]) { padding-right: 8px; }
+      #card { width: auto !important; }
+      #stage > div { width: auto !important; height: 900px; }`;
+    document.head.append(style);
+  };
+
+  it("captures a tall message, whose scrollbar makes the preview narrower at first", async () => {
+    const { error, results } = await runReal(
+      [{ name: "extra/section/tall", payload: MESSAGE }],
+      SCROLLING_PANE,
+    );
+    expect(error).toBeUndefined();
+    expect(Object.keys(results)).toEqual(["extra/section/tall"]);
+  });
+
+  it("loads a message again when the Builder kept showing the modal before it", async () => {
+    const modal = { type: "modal", title: { type: "plain_text", text: "Hi" }, blocks: [] };
+    const { error, log } = await runReal(
+      [
+        { name: "extra/modal/alert", payload: modal },
+        { name: "extra/section/a", payload: MESSAGE },
+      ],
+      () => {
+        // Draws the modal again, with other markup, the first time it is given the message.
+        const cm = (document.querySelector(".CodeMirror") as any).CodeMirror;
+        const set = cm.setValue;
+        let kept = false;
+        cm.setValue = function (v: string) {
+          if (kept || !v.includes("divider")) return set.call(this, v);
+          kept = true;
+          document.querySelector("#stage > div")!.append("Again");
+        };
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(log.filter((l) => l.startsWith("snap"))).toEqual([
+      "snap p-bkb_preview_modal 520px",
+      "snap p-bkb_preview__message 512px",
+    ]);
+  });
+
+  it("stops when the divider passes half from both sides", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/section/a", payload: MESSAGE }],
+      `split(52.5);`,
+    );
+    expect(error).toMatch(/the divider between the Builder's panes stays at [\d.]+%, not 50%/);
+  });
+
+  it("puts the divider at half from an odd value", async () => {
+    const { error, log } = await runReal(
+      [{ name: "extra/section/a", payload: MESSAGE }],
+      `split(53);`,
+    );
+    expect(error).toBeUndefined();
+    expect(log).toEqual(["snap p-bkb_preview__message 512px"]);
+  });
+
+  it("refuses an attachment whose preview gets another width before the snapshot", async () => {
+    const { error } = await runReal([{ name: "extra/a/attachment", payload: ATTACHMENT }], () => {
+      const w = window as unknown as { snap: () => Promise<string> };
+      const { snap } = w;
+      w.snap = async () =>
+        `${await snap()}<script type="application/json" id="sbk-reference-meta">{"surface":"message","width":600}</script>`;
+    });
+    expect(error).toMatch(/extra\/a\/attachment: the Builder's preview is 600px wide, not 660px/);
   });
 
   it("clears the preview before each attachment, so none keeps the bar of an earlier one", async () => {
@@ -542,7 +727,7 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
     expect(error).toBeUndefined();
     expect(log.filter((l) => l.startsWith("snap"))).toEqual([
-      "snap p-bkb_preview_modal 512px",
+      "snap p-bkb_preview_modal 520px",
       "snap p-bkb_preview__message 400px",
     ]);
   });
