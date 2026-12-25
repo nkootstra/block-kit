@@ -19,5 +19,10 @@ export function drawBreaks(run: string, opens = false): ReactNode {
 
 /** Plain text without the line breaks at its start and end, which Slack leaves out. */
 export function trimBreaks(text: string): string {
-  return text.replace(/^(?:\r?\n)+/, "").replace(/(?:\r?\n)+$/, "");
+  let start = 0;
+  let end = text.length;
+  while (text[start] === "\n" || text.startsWith("\r\n", start))
+    start += text[start] === "\n" ? 1 : 2;
+  while (end > start && text[end - 1] === "\n") end -= text[end - 2] === "\r" ? 2 : 1;
+  return text.slice(start, end);
 }
