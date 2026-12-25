@@ -1,0 +1,26 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Region*\n\nEurope"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Status*\nDone"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Context 1\n\nContext 2"
+        }
+      ]
+    }
+  ]
+}

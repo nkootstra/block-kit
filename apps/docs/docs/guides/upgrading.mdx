@@ -256,6 +256,15 @@ and buttons. Until now it was a space. If your texts have line breaks that shoul
 with spaces.
 A test that looks up such a text by its content has to expect the two lines.
 
+#### A blank line in mrkdwn is a small gap
+
+A blank line in a [`mrkdwn` text](/guides/mrkdwn) now draws a gap of 8px, as in Slack. It used to be as
+high as a line of text, so messages with blank lines get shorter. Blank lines at the start and the end of
+a text no longer show. In a quote or a code block a blank line is still a whole line, and so is a line
+with only a space in it.
+If you use `parse` from `@nkootstra/block-kit/mrkdwn`: the text next to a quote or a code block now has
+all line breaks between the two when there is a blank line there. Until now one was missing.
+
 #### A bare URL takes in the mark right after it
 
 A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends where Slack ends it. In

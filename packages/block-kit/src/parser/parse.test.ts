@@ -52,6 +52,16 @@ describe("parse", () => {
     ]);
   });
 
+  it("keeps every line break where a blank line stands next to a quote or a code block", () => {
+    expect(inline("a\n\n> q\n\n```c```\n\nb")).toEqual([
+      { type: "text", value: "a\n\n" },
+      { type: "quote", children: [{ type: "text", value: "q" }] },
+      { type: "text", value: "\n\n" },
+      { type: "preformatted", value: "c" },
+      { type: "text", value: "\n\nb" },
+    ]);
+  });
+
   it("groups quote lines and supports >>>", () => {
     expect(inline("&gt; one\n> two\nthree")).toEqual([
       { type: "quote", children: [{ type: "text", value: "one\ntwo" }] },

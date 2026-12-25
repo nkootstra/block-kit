@@ -146,10 +146,16 @@ function parseBlocks(input: string, options: ParseOptions): MrkdwnNode[] {
     const open = rest.indexOf("```");
     const close = open === -1 ? -1 : rest.indexOf("```", open + 3);
     if (open === -1 || close === -1) {
-      nodes.push(...parseQuotes(rest, options));
+      nodes.push(...parseQuotes(rest, options, { afterBlock: nodes.length > 0 }));
       break;
     }
-    if (open > 0) nodes.push(...parseQuotes(stripTrailingNewline(rest.slice(0, open)), options));
+    if (open > 0)
+      nodes.push(
+        ...parseQuotes(stripTrailingNewline(rest.slice(0, open)), options, {
+          afterBlock: nodes.length > 0,
+          beforeBlock: true,
+        }),
+      );
     const value = rest.slice(open + 3, close);
     // Slack drops a single newline directly after the opening and before the closing fence.
     const code = trimFenceNewlines(value);
@@ -165,8 +171,16 @@ function parseBlocks(input: string, options: ParseOptions): MrkdwnNode[] {
   return nodes;
 }
 
-/** Splits text into runs of quoted and unquoted lines. */
-function parseQuotes(text: string, options: ParseOptions): MrkdwnNode[] {
+/**
+ * Splits text into runs of quoted and unquoted lines. The break between a line and a quote or a code
+ * block isn't in the text, unless there is an empty line between the two: then all of them are.
+ * `afterBlock` and `beforeBlock`: whether the text stands next to a code block.
+ */
+function parseQuotes(
+  text: string,
+  options: ParseOptions,
+  { afterBlock = false, beforeBlock = false }: { afterBlock?: boolean; beforeBlock?: boolean } = {},
+): MrkdwnNode[] {
   const nodes: MrkdwnNode[] = [];
   const lines = text.split("\n");
   let plain: string[] = [];
@@ -180,9 +194,11 @@ function parseQuotes(text: string, options: ParseOptions): MrkdwnNode[] {
     quotedLength += rest.length + 1;
   };
 
-  const flushPlain = () => {
+  const flushPlain = (blockFollows: boolean) => {
     if (plain.length === 0) return;
-    nodes.push(...parseInline(plain.join("\n"), options));
+    const above = plain[0] === "" && (afterBlock || nodes.length > 0) ? "\n" : "";
+    const below = plain.at(-1) === "" && blockFollows ? "\n" : "";
+    nodes.push(...parseInline(above + plain.join("\n") + below, options));
     plain = [];
   };
   const flushQuoted = () => {
@@ -197,21 +213,21 @@ function parseQuotes(text: string, options: ParseOptions): MrkdwnNode[] {
     const line = lines[i] as string;
     const multi = matchQuotePrefix(line, true);
     if (multi !== null) {
-      flushPlain();
+      flushPlain(true);
       addQuoted(line, multi);
       quoted.push(...lines.slice(i + 1));
       break;
     }
     const single = matchQuotePrefix(line, false);
     if (single !== null) {
-      flushPlain();
+      flushPlain(true);
       addQuoted(line, single);
     } else {
       flushQuoted();
       plain.push(line);
     }
   }
-  flushPlain();
+  flushPlain(beforeBlock);
   flushQuoted();
   return nodes;
 }
