@@ -212,6 +212,49 @@ const meta = (html: string) => JSON.parse(metaJson(html) ?? "{}");
 const frozenStyle = (html: string, ref: string) =>
   new RegExp(`<[a-z]+ [^>]*data-ref="${ref}"[^>]*>`).exec(html)?.[0] ?? "";
 
+/**
+ * A preview whose container hides what overflows it, 300 of 600px wide, as Slack's Home container
+ * does: a button in view (240 to 280px) and one out of view (540 to 580px).
+ */
+const SCROLLED = `<!doctype html><html><body style="margin:0">
+  <div class="p-bkb_preview__message" style="width:320px">
+    <div id="scroller" style="position:relative;width:300px;height:60px;overflow:hidden">
+      <div style="width:600px;height:40px"></div>
+      <button class="c-button" type="button" style="position:absolute;top:0;left:240px;width:40px">In</button>
+      <button class="c-button" type="button" style="position:absolute;top:0;left:540px;width:40px">Out</button>
+    </div>
+  </div>
+  <script>
+    let theme = "light";
+    window.adapter = {
+      load: async () => {}, theme: () => theme, setTheme: async (t) => { theme = t; },
+      previewSize: () => "desktop", setPreviewSize: async () => {},
+    };
+  </script>
+</body></html>`;
+
+/** Captures `names` on SCROLLED and returns how far its container was scrolled at each snapshot. */
+async function scrollsAtSnapshot(names: string[]): Promise<number[]> {
+  const { page } = await capture(
+    SCROLLED,
+    names.map((name) => ({ name, payload: {} })),
+    {},
+    (p) =>
+      p.evaluate(() => {
+        const w = window as unknown as Record<string, any>;
+        const snap = w.snap;
+        w.scrolls = [];
+        w.snap = (...args: unknown[]) => {
+          w.scrolls.push(document.getElementById("scroller")!.scrollLeft);
+          return snap(...args);
+        };
+      }),
+  );
+  const scrolls = await page.evaluate(() => (window as unknown as Record<string, any>).scrolls);
+  await page.close();
+  return scrolls;
+}
+
 describe("capture.js holding real input", () => {
   it("closes a list an earlier item left open before a rest capture", async () => {
     // Fidelity multi-selects were captured at rest with the list still open.
@@ -320,6 +363,29 @@ describe("capture.js holding real input", () => {
     expect(seen.map((s) => s.do)).toEqual(["key"]);
     expect(seen[0]).toMatchObject({ key: "Tab", target: "button-2" });
     await page.close();
+  });
+
+  it("scrolls to a focused control as the browser does, the same in light and dark", async () => {
+    expect(
+      await scrollsAtSnapshot([
+        "catalog/actions/button@focus-button-2",
+        "catalog/actions/button@focus-button-2+dark",
+      ]),
+    ).toEqual([300, 300]);
+  });
+
+  it("leaves the container unscrolled when the focused control is in view", async () => {
+    // The Tab goes on to the button out of view, which scrolls the container.
+    expect(await scrollsAtSnapshot(["catalog/actions/button@focus-button-1"])).toEqual([0]);
+  });
+
+  it("starts an item unscrolled after a focus that scrolled", async () => {
+    expect(
+      await scrollsAtSnapshot([
+        "catalog/actions/button@focus-button-2",
+        "catalog/actions/button+dark",
+      ]),
+    ).toEqual([300, 0]);
   });
 
   it("records what each control's state rules change, as the cascade resolves them", async () => {
