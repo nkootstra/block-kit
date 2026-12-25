@@ -175,9 +175,10 @@ address with a `/`, `#`, `?` or `:` of its own always is one.
 The address of a link can stand apart from it, as in `[docs][1]` with `[1]: https://example.com` below.
 Such a line doesn't show, but the blank lines around it do.
 
-As in Slack, every blank line draws a gap of 8px, so three in a row draw three, also below the last text.
-There is no gap at the start, or after a heading, divider or table. A line with only a `<details>` or
-`</details>` tag is a blank line too.
+As in Slack, every blank line between blocks draws a gap of 8px, so three in a row draw three, also below
+the last text. There is no gap at the start, or after a heading, divider or table. Blank lines between the
+items of a list or inside a quote draw none. A line with only a `<details>` or `</details>` tag is a blank
+line too.
 
 A line with only an HTML comment is an empty line of text, as in Slack, so it changes what is right next to
 it. Text below it goes on with the list item or quote above it, and `---` below it makes the text above it a

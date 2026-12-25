@@ -580,6 +580,38 @@ describe("<Markdown>", () => {
         expect(drawn("- a\n<!-- c -->\n- b")).toBe("a/b");
       });
 
+      it.each([
+        ["above it", "<!-- c -->\nA\n---"],
+        ["above it, below a paragraph", "B\n\n<!-- c -->\nA\n==="],
+        ["two on a line above it", "<!-- c --> <!-- d -->\nA\n---"],
+        ["below it", "A\n<!-- c -->\n---"],
+        ["two below it", "A\n<!-- c -->\n<!-- d -->\n---"],
+        ["in a quote", "> <!-- c -->\n> A\n> <!-- d -->\n> <!-- e -->\n> ---"],
+      ])("but adds no line to an underlined title: %s", (_, text) => {
+        const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+        const title = container.querySelector("h1, h2") ?? container.querySelector("blockquote");
+        expect(title?.textContent).toBe("A");
+        expect(title?.querySelector("br, .sbk-rich-text__br")).toBeNull();
+      });
+
+      // Not recorded in Slack.
+      it.each(["- a", "> a", "- a\n- b", "> - a"])("but it keeps a table below it: %s", (above) => {
+        for (const comments of ["<!-- c -->", "<!-- c -->\n<!-- d -->"]) {
+          const text = `${above}\n${comments}\n| e |\n| - |\n| f |`;
+          expect(drawnHtml(text).querySelectorAll("tr")).toHaveLength(2);
+        }
+      });
+
+      it("also below a table with a blank line between them", () => {
+        const table = "| a |\n| - |\n| b |\n\n<!-- c -->\n";
+        expect(drawnHtml(`${table}---\n\nd`).querySelector("hr")).toBeNull();
+        expect(drawnHtml(`${table}2. d`).querySelector("li")).toBeNull();
+      });
+
+      it("while a heading with only a no-break space draws nothing", () => {
+        expect(drawn("A\n\n# &nbsp;\n\nB")).toBe("A~B");
+      });
+
       // Not recorded in Slack.
       it("but it is no row of a table above it", () => {
         const { container } = render(
