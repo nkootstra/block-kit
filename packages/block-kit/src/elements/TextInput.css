@@ -104,12 +104,13 @@
   right: 10px;
   left: 10px;
   top: 7.5px;
-  transform: translate(-0.5px, -0.05px);
+  transform: translate(-0.4px, -0.05px);
 }
 
-/* Slack's line is as thick at 13px as at 15px. */
+/* The drawing's own 1.5 is 0.975px on the screen at 13px, and a browser paints a line under 1px much
+   lighter. Slack's is as dark as one of 1px. */
 .sbk-text-input__icon--link:not(.sbk-text-input__icon--medium) > g {
-  stroke-width: 1.7;
+  stroke-width: 1.55;
 }
 
 .sbk-text-input__icon--link.sbk-text-input__icon--medium {

@@ -934,7 +934,7 @@ inEachEngine((_engine, harness) => {
         mount: inMessage,
         // At 13px Slack's envelope is a little flatter and higher.
         email_text_input: [9.5, 8.525, 13, 12.61],
-        url_text_input: [9.5, 7.45, 13, 13],
+        url_text_input: [9.6, 7.45, 13, 13],
       },
       "a modal": {
         mount: inModal,
@@ -945,7 +945,7 @@ inEachEngine((_engine, harness) => {
     const INK = {
       "a message": {
         email_text_input: [10.17, 9.96, 20.92, 18.05],
-        url_text_input: [11.29, 9.24, 20.71, 18.66],
+        url_text_input: [11.39, 9.24, 20.81, 18.66],
       },
       "a modal": {
         email_text_input: [9.28, 12.71, 21.68, 22.33],
@@ -1021,10 +1021,10 @@ inEachEngine((_engine, harness) => {
           ["path", "1.5px", null],
         ],
       });
-      // As thick on the screen in the 13px of a message, which draws the same 20 units smaller.
+      // At least 1px on the screen in the 13px of a message, as a thinner line is painted lighter.
       expect((await parts("url_text_input", inMessage)).shapes).toEqual([
-        ["path", "1.7px", null],
-        ["path", "1.7px", null],
+        ["path", "1.55px", null],
+        ["path", "1.55px", null],
       ]);
     });
 
