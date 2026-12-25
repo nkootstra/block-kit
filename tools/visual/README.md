@@ -82,7 +82,8 @@ values.
   `src/remoteImages.ts`. When Slack removes one (HTTP 404), recapture the references that show it.
 - `--update-baseline` records the current mismatch in `fixtures/visual-baseline.<platform>.json`
   and the flagged text runs in `fixtures/text-baseline.<platform>.json` ([Text runs](#text-runs));
-  `--update-baseline=lower` only adds new fixtures and lowers improved ones.
+  `--update-baseline=lower` only adds new fixtures and lowers improved ones. Both also update each
+  fixture's own baseline ([Color pairs](#color-pairs)).
 - `bun tools/visual/src/merge-baseline.ts --update-baseline[=lower] <report.json>...` records the
   baselines from the `test-results/visual/report.json` of every slice of a sharded run, as one full
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
@@ -345,6 +346,50 @@ compared.
 
 `bun tools/visual/src/inspect.ts <fixture> [--ours]` prints a box-model tree, which is the quickest
 way to read the exact paddings, line heights and colors Slack uses.
+
+## Color pairs
+
+The pixel diff counts two grays as equal up to about 26 of 255 steps apart, and a line of one pixel is
+less than the tolerance of a whole picture. A border in the wrong gray, a missing line or a button
+without its hover tint therefore scored 0. So every picture is also searched for runs of 12 or more
+pixels, in a row or a column, that have one color in Slack and one other color in ours, at least 4
+steps apart in a channel (`src/colorPairs.ts`). Lines, borders and fills make such runs. Text, photos
+and smoothed edges change color from pixel to pixel and hardly ever do. A control too small for such
+a run, like the hover tint of a checkbox, isn't found.
+
+Pixels inside an emoji or image on both sides are left out (`src/pictureBoxes.ts`), because the sides
+draw those from other files. An emoji or image only one side has is still found, and so are icons
+drawn as SVG. Of what lies over an image, such as a menu, only the part beside the image is searched.
+
+A filtered run lists each pair once, with its longest run, and its place in the picture:
+
+```text
+  0.00%  catalog/agents/plan@expanded  ref 512x420  ours 512x420  text 19/19 matched, 0 flagged, 2 color pairs
+         colors #eaeaea>#ffffff: 111px down from 50,293
+         colors #ffffff>#f2f2f2: 21px across from 112,16
+```
+
+`<fixture>.<platform>.baseline.json`, next to each fixture, records the pairs of its references, by
+what follows the fixture in the reference's name, as the lock files do. One file per fixture, so
+repairs of two fixtures don't change the same file.
+
+- `--check` fails on a pair the reference's baseline doesn't list, and reports the ones that
+  disappeared. A pair is only its two colors: a second line in the same two colors isn't new. A
+  reference without an entry is reported, not failed.
+- `--update-baseline=lower` drops pairs that disappeared and adds new references, but never adds a
+  pair to a reference it already lists; `--update-baseline` rewrites them. What a Mac records stays
+  out of git.
+- CI records these files on main, so a pull request doesn't change them. There it also records a new
+  pair that landed without the check stopping it, and lists it in the step summary of the
+  `Record the baseline` job: left out, it would fail every pull request after it.
+- `--fixture-baselines=<dir>` checks against the files in another directory. CI passes the
+  `fixtures/` of the main the pull request was merged into for its run, so a repair that lands
+  meanwhile doesn't fail it. Running it again compares with that same main; a new commit, or updating
+  the branch, takes the newest. A pull request whose run was created between the merge of an accepted
+  increase and its recording needs that too.
+- On a pull request, each slice of the comparison writes the new pairs, the ones that disappeared and
+  those of references without an entry to its step summary (`src/fixtureChanges.ts`).
+- `@submit-errors` references, `--hinting` and `--scale` runs aren't searched.
 
 ## Reference names: states, themes and widths
 
@@ -653,8 +698,8 @@ refused before anything is captured:
   `--sign-in-timeout=` and nothing else.
 - **A capture doesn't change the committed references.** The runner checks the result with
   `drift.ts --pixels` (printed, and written as `test-results/capture/drift-<session>.md`) and
-  stops there: `fixtures/**/*.reference.html.br`, `*.lock.json`, `*.actions.json` and
-  `*.behaviour.json` are as they were. The check renders ours against the committed and the
+  stops there: `fixtures/**/*.reference.html.br`, `*.lock.json`, `*.baseline.json`,
+  `*.actions.json` and `*.behaviour.json` are as they were. The check renders ours against the committed and the
   captured side of every reference that drifted in markup ([Checking references against today's
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
   moves a comparison more than 0.1 point or gains a text-run finding;

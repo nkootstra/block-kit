@@ -264,6 +264,10 @@ describe("isFixturePayload", () => {
   it("rejects a lock file", () => {
     expect(isFixturePayload("catalog/actions/button.lock.json")).toBe(false);
   });
+
+  it("rejects a fixture's baseline", () => {
+    expect(isFixturePayload("catalog/actions/button.linux.baseline.json")).toBe(false);
+  });
 });
 
 describe("readPayloads", () => {
