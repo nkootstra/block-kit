@@ -117,6 +117,7 @@ import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
+import { giveSizesOwnImages, withoutSize } from "./imageSizes";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -404,8 +405,9 @@ const routeImages = (context: BrowserContext) =>
     const url = route.request().url();
     if (route.request().resourceType() !== "image" || new URL(url).origin === new URL(base).origin)
       return route.fallback();
-    const proxied = new URL(url).hostname === "slack-imgs.com";
-    const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
+    const asked = withoutSize(url);
+    const proxied = new URL(asked).hostname === "slack-imgs.com";
+    const key = proxied ? (new URL(asked).searchParams.get("url") ?? asked) : asked;
     let file = imageCache.get(key);
     if (!file) {
       file = fetchImage(key, { timeout: FETCH_TIMEOUT });
@@ -434,11 +436,13 @@ const slackFiles = await Promise.all(
 );
 const routeSlackFile = async (context: BrowserContext) => {
   for (const [url, file] of slackFiles)
-    await context.route(url, (route) =>
-      route.fulfill({
-        body: Buffer.from(file),
-        headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
-      }),
+    await context.route(
+      (asked) => withoutSize(asked.href) === url,
+      (route) =>
+        route.fulfill({
+          body: Buffer.from(file),
+          headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
+        }),
     );
 };
 
@@ -500,6 +504,7 @@ async function settle(page: Page, side: "Slack's" | "our") {
 
 async function filesLoaded(page: Page, side: "Slack's" | "our") {
   await fonts.wait(page, side);
+  await giveSizesOwnImages(page, IMAGES_TIMEOUT);
   await waitForImages(page, side, IMAGES_TIMEOUT, imageProblems);
 }
 
