@@ -117,6 +117,7 @@ import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
+import { giveSizesOwnImages, withoutSize } from "./imageSizes";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -265,6 +266,9 @@ const names = options.select(
 // hashes its class names (December 2026) the chart's is marked by markChartScrollers and the
 // table's found by its role; our
 // .sbk-dataviz-scroll, .sbk-table__scroll and .sbk-markdown__table-wrap) get the overlay's footprint instead: none.
+// So does the wide table in our full table's dialog (.sbk-chart-table__scroll): a 15px track made the
+// dialog's content taller than Slack's and its own thumb 13px shorter
+// (extra/fidelity/table/rows-30-columns-20@full-table).
 // So do code blocks' (Slack's bk_code_element_html, our .sbk-code-block__scroll) since their
 // references were captured again with overlay scrollbars (December 2026): Slack's frozen box ends
 // at its last line, and a 15px track made ours 15px taller (catalog/rich-text/preformatted).
@@ -288,7 +292,7 @@ const markChartScrollers = (page: Page) =>
 const SCROLLBAR_CSS = `
 ::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(29, 28, 29, 0.35); border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
-[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
+[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-chart-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
 `;
 
 /** What every page gets, on both sides: the scrollbars above and the system emoji's width. */
@@ -401,8 +405,9 @@ const routeImages = (context: BrowserContext) =>
     const url = route.request().url();
     if (route.request().resourceType() !== "image" || new URL(url).origin === new URL(base).origin)
       return route.fallback();
-    const proxied = new URL(url).hostname === "slack-imgs.com";
-    const key = proxied ? (new URL(url).searchParams.get("url") ?? url) : url;
+    const asked = withoutSize(url);
+    const proxied = new URL(asked).hostname === "slack-imgs.com";
+    const key = proxied ? (new URL(asked).searchParams.get("url") ?? asked) : asked;
     let file = imageCache.get(key);
     if (!file) {
       file = fetchImage(key, { timeout: FETCH_TIMEOUT });
@@ -431,11 +436,13 @@ const slackFiles = await Promise.all(
 );
 const routeSlackFile = async (context: BrowserContext) => {
   for (const [url, file] of slackFiles)
-    await context.route(url, (route) =>
-      route.fulfill({
-        body: Buffer.from(file),
-        headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
-      }),
+    await context.route(
+      (asked) => withoutSize(asked.href) === url,
+      (route) =>
+        route.fulfill({
+          body: Buffer.from(file),
+          headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
+        }),
     );
 };
 
@@ -497,6 +504,7 @@ async function settle(page: Page, side: "Slack's" | "our") {
 
 async function filesLoaded(page: Page, side: "Slack's" | "our") {
   await fonts.wait(page, side);
+  await giveSizesOwnImages(page, IMAGES_TIMEOUT);
   await waitForImages(page, side, IMAGES_TIMEOUT, imageProblems);
 }
 

@@ -130,6 +130,12 @@ lines come out slightly different where such a redraw cuts through them. The sam
 measure a pixel or more apart from one run to the next. `launch.ts` turns that off
 (`--disable-partial-raster`), so both sides are always drawn whole.
 
+Chromium also makes a small copy of an image from a larger one it already has, if there is one, and
+otherwise from the file, and the two differ in color. Where a page shows one file at two sizes, such as
+the photo in `extra/context/slack-file`, the order in which its threads drew them then decided how
+the small one looked. `imageSizes.ts` gives each size a URL of its own (`?sbk-size=…`) on both
+sides, so every size is made from the file.
+
 `snapshot.js` freezes a wrapping flex row 1/64px per item wider than Slack laid it out, so its last
 item can't drop to a second line on replay. That moves the items of a centered or right-aligned row,
 such as a chart's legend, by a fraction of a pixel. `compare.ts` takes the extra width back from

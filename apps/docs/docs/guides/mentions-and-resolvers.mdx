@@ -90,7 +90,7 @@ const resolvers: Resolvers = {
     app: {
       type: "(id: string) => { iconUrl?: string } | undefined",
       description:
-        "An app's icon, e.g. from bots.info, shown at 16px in a rich text work_object_mention with that app_id. Without it the mention shows a placeholder square where Slack shows the icon.",
+        "An app's icon, e.g. from bots.info, shown at 16px in a rich text work_object_mention with that app_id and no icon_url. Without either the mention shows a placeholder square where Slack shows the icon.",
     },
   }}
 />

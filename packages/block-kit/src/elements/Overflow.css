@@ -6,6 +6,12 @@
   align-self: flex-start;
 }
 
+/* The menu of a connected `auth_provider` stands in the middle, as the buttons do
+   (extra/home/auth-provider-details). */
+:where(.sbk-auth-provider) .sbk-overflow {
+  align-self: center;
+}
+
 .sbk-overflow__button {
   display: flex;
   align-items: center;

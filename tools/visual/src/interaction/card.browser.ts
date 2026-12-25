@@ -204,7 +204,7 @@ inEachEngine((_engine, harness) => {
     // shape that moves, grows, shrinks or goes fails.
     const EXTENTS: [string, number[]][] = [
       ["rocket", [0.516, -1.096, 25, 23.444]],
-      ["calendar", [3.84, 3.78, 20.16, 20.04]],
+      ["calendar", [3.9, 3.78, 20.1, 20.04]],
       ["bug", [2.16, 2.376, 21.84, 21.096]],
       ["lightbulb", [5.628, 2.136, 18.372, 21.96]],
       ["star-filled", [3.6, 3.6, 20.4, 20.268]],

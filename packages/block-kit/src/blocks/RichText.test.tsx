@@ -1074,6 +1074,40 @@ describe("<RichText>", () => {
       });
       const link = screen.getByRole("link", { name: "An attachment" });
       expect(link.getAttribute("href")).toBe("https://example.com/attachment");
+      expect(link.querySelector(".sbk-rich-text__slug")).toBeNull();
+    });
+
+    // extra/rich-text/mention-details
+    it("shows the icon a work object or an attachment brings, before that of its app", () => {
+      const mention = { url: "https://example.com/item", app_id: "A0123456789", text: "An item" };
+      const icons = (type: string, icon_url: unknown) => {
+        const block = {
+          type: "rich_text",
+          elements: [
+            {
+              type: "rich_text_section",
+              elements: [{ type, ...mention, entity_id: "E", icon_url }],
+            },
+          ],
+        };
+        const { container } = render(
+          <BlockKitProvider resolvers={{ app: () => ({ iconUrl: "https://example.com/app.png" }) }}>
+            <RichText block={block as never} blockId="b1" index={0} />
+          </BlockKitProvider>,
+        );
+        expect(container.querySelector("a")!.textContent).toBe("An item");
+        return [...container.querySelectorAll("a > .sbk-rich-text__slug > img")].map((img) =>
+          img.getAttribute("src"),
+        );
+      };
+      const own = "https://example.com/own.png";
+      const app = "https://example.com/app.png";
+      expect(icons("work_object_mention", own)).toEqual([own]);
+      expect(icons("attachment_mention", own)).toEqual([own]);
+      for (const unsafe of ["javascript:alert(1)", "", 5]) {
+        expect(icons("work_object_mention", unsafe)).toEqual([app]);
+        expect(icons("attachment_mention", unsafe)).toEqual([]);
+      }
     });
   });
 });

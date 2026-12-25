@@ -541,17 +541,17 @@ record's ID is on the pill as `data-id`.
 These elements point at something only Slack can look up. The renderer shows each the way Slack
 shows it to someone who can't open it, whatever `text` the payload gives:
 
-| Element               | Shows                                                                     |
-| --------------------- | ------------------------------------------------------------------------- |
-| `workflow_mention`    | A grayed pill with a trash can and "Deleted workflow"                     |
-| `message_mention`     | A grayed pill with a speech bubble and "Private message"                  |
-| `file`                | A grayed pill with a closed eye and "Hidden file"                         |
-| `canvas`              | A blue pill with a lock and "Private canvas"                              |
-| `list_record`         | A blue pill with a lock and "Private list"                                |
-| `work_object_mention` | A blue pill with the app's icon and the element's `text`, linked to `url` |
-| `attachment_mention`  | The element's `text` as an underlined link to `url`                       |
-| `citation`            | A small blue chip, "1 · 🔗 example.com", linked to `url`                  |
-| `team`                | Nothing: Slack draws no mention for a workspace it can't look up          |
+| Element               | Shows                                                              |
+| --------------------- | ------------------------------------------------------------------ |
+| `workflow_mention`    | A grayed pill with a trash can and "Deleted workflow"              |
+| `message_mention`     | A grayed pill with a speech bubble and "Private message"           |
+| `file`                | A grayed pill with a closed eye and "Hidden file"                  |
+| `canvas`              | A blue pill with a lock and "Private canvas"                       |
+| `list_record`         | A blue pill with a lock and "Private list"                         |
+| `work_object_mention` | A blue pill with an icon and the element's `text`, linked to `url` |
+| `attachment_mention`  | The same with an `icon_url`, or else an underlined link to `url`   |
+| `citation`            | A small blue chip, "1 · 🔗 example.com", linked to `url`           |
+| `team`                | Nothing: Slack draws no mention for a workspace it can't look up   |
 
 The blue pills darken under the pointer (lighten in the dark theme), as a citation does; the grayed
 ones don't change.
@@ -565,8 +565,8 @@ host of its `url` and `details.snippet`, as typed; a long title stops after two 
 after three. Without a title or a snippet there is no card. Like the card of a link, it opens under the
 pointer only, not on keyboard focus. Clicking the citation or pressing Escape closes it.
 
-A work object shows its app's icon from `resolvers.app`, as Slack does (see
-[Mentions and resolvers](/guides/mentions-and-resolvers)). Without it the icon is a square in the
+A work object shows the image at its `icon_url`, or else its app's icon from `resolvers.app`, as Slack does
+(see [Mentions and resolvers](/guides/mentions-and-resolvers)). Without either, the icon is a square in the
 color of a message's placeholder avatar.
 
 <Preview

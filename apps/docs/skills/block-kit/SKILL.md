@@ -152,8 +152,9 @@ Rich text elements that point at something only Slack can look up have no resolv
 `workflow_mention`, `message_mention`, `file`, `canvas` or `list_record` shows Slack's pill for
 something the viewer can't open ("Deleted workflow", "Private message", "Hidden file", "Private
 canvas", "Private list"), whatever
-its `text`; a `work_object_mention` (behind its app's icon from `app: (id) => ({ iconUrl })`, a
-placeholder square without it) and an `attachment_mention` show their `text` linked to `url`,
+its `text`; a `work_object_mention` (behind its `icon_url`, or its app's icon from
+`app: (id) => ({ iconUrl })`, or a placeholder square) and an `attachment_mention` (a pill behind its
+`icon_url`, or a plain link) show their `text` linked to `url`,
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url` (and, with both
 `details.title` and `details.snippet`, a card with them and the host under the pointer; its
 `details.citation_type` can also be `external`, with the app's icon, `message`, with only the number, or
@@ -302,7 +303,8 @@ expect(payload.view.state.values).toMatchObject({
   (`--sbk-chart-1` to `-12`, and `-lift` for hover) and area chart fills (`--sbk-chart-area-1` to
   `-12`).
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
-  in Slack. A `confirm` dialog takes the focus and gives it back to its button.
+  in Slack. A `confirm` dialog takes the focus and gives it back to its button. It starts on the
+  dialog itself, but on the deny button after Confirm in a multi-select's selection dialog.
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
 - **Line breaks in `mrkdwn`, `plain_text`**, `rich_text` and table cells start a new line, as in Slack,
   and each blank line leaves a gap of 8px (in a mrkdwn quote or code block it is a whole line).

@@ -358,13 +358,14 @@
   border-radius: 8px;
 }
 
-.sbk-home .sbk-overflow__button {
+/* The menu of a connected `auth_provider` keeps the small size (extra/home/auth-provider-details). */
+.sbk-home .sbk-overflow__button:not(:where(.sbk-auth-provider *)) {
   width: 31px;
   height: 36px;
   border-radius: 8px;
 }
 
-.sbk-home .sbk-overflow__button svg {
+.sbk-home .sbk-overflow__button:not(:where(.sbk-auth-provider *)) svg {
   width: 15px;
   height: 15px;
 }
