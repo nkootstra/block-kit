@@ -230,16 +230,16 @@ describe("<DateTimePicker>", () => {
       expect(screen.getAllByRole("option")[0]!.textContent).toBe("Clear selection");
     });
 
-    // contexts/datetimepicker/actions@keyboard and modal-input@submit (14 December 2026): the list
-    // opens on the chosen time, ArrowDown goes to the hour after it and Enter takes that.
-    it("opens on the chosen time, so ArrowDown and Enter take the next hour", async () => {
+    // contexts/datetimepicker/actions@keyboard (25 December 2026): the list opens with nothing
+    // highlighted, though a time from it is chosen, so ArrowDown goes to the top row.
+    it("opens with nothing highlighted on a chosen time, so ArrowDown and Enter clear it", async () => {
       const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
       fireEvent.click(timeInput());
-      expect(activeRow()).toBe("11:00 AM");
+      expect(activeRow()).toBeUndefined();
       await keyDownAsync(timeInput(), "ArrowDown");
-      expect(activeRow()).toBe("12:00 PM");
+      expect(activeRow()).toBe("Clear selection");
       await keyDownAsync(timeInput(), "Enter");
-      expect(sent(onAction).selected_date_time).toBe(ts("2026-01-01T11:00:00Z"));
+      expect(sent(onAction).selected_date_time).toBeNull();
     });
 
     // As in the timepicker (contexts/timepicker/actions@wheel).
@@ -262,10 +262,11 @@ describe("<DateTimePicker>", () => {
       expect(onAction).toHaveBeenCalledTimes(1);
     });
 
-    it("opens on the chosen time from the keyboard too", async () => {
+    it("opens with nothing highlighted from the keyboard too", async () => {
       renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
       await keyDownAsync(timeInput(), "ArrowDown");
-      expect(activeRow()).toBe("11:00 AM");
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      expect(activeRow()).toBeUndefined();
     });
 
     it("opens with nothing highlighted while no time is chosen", async () => {
@@ -276,7 +277,7 @@ describe("<DateTimePicker>", () => {
       expect(activeRow()).toBe("12:00 AM");
     });
 
-    it("takes the typed time, not the row the list opened on", async () => {
+    it("takes the typed time, not the chosen one", async () => {
       const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
       await typeTime("3 PM");
       expect(sent(onAction).selected_date_time).toBe(ts("2026-01-01T14:00:00Z"));

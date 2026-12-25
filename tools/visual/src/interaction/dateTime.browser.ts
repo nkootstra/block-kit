@@ -335,9 +335,6 @@ inEachEngine((_engine, harness) => {
       ]).toEqual(["Clear selection", "rgb(69, 68, 71)"]);
     });
 
-    // contexts/datetimepicker/modal-input@submit: Slack opens the time list scrolled so the chosen
-    // time, highlighted, sits above the list's 12px bottom padding (scrollTop 96 for 11:00 AM,
-    // where flush with the edge would be 84), and keeps that gap as ArrowDown moves on.
     // Slack scrolls the chosen time into view with the list's bottom padding below it, without
     // highlighting it (contexts/datetimepicker/modal-input@submit, scrollTop 96).
     it("keeps the list's bottom padding below the chosen time", async () => {
@@ -356,9 +353,14 @@ inEachEngine((_engine, harness) => {
           const row = document.querySelector('.sbk-timepicker__option[aria-selected="true"]')!;
           return Math.round(list.bottom - row.getBoundingClientRect().bottom);
         });
+      const scrolled = () =>
+        page.evaluate(() => document.querySelector(".sbk-timepicker__menu")?.scrollTop);
       await page.click(TIME);
       await settle(page);
-      expect(await gap()).toBe(12);
+      expect([await gap(), await scrolled()]).toEqual([12, 96]);
+      // Nothing is highlighted, so ArrowDown starts at the top.
+      await page.keyboard.press("ArrowDown");
+      await becomes(scrolled, 0);
     });
 
     // extra/actions/timepicker-on-the-hour@keyboard: a time picker's list opens on the chosen time as

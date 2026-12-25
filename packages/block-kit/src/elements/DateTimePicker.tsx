@@ -159,11 +159,11 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     query,
     onQueryChange: setQuery,
     count: rows.length,
-    // Slack opens the list on the chosen time, so the first ArrowDown goes to the hour after it
-    // (contexts/datetimepicker/actions@keyboard and modal-input@submit, 14 December 2026). A time
-    // that isn't one of the rows highlights none, as in the timepicker. Both recordings open the list
-    // with a click; that it's the same when the keyboard opens it is inferred.
-    initialIndex: value ? rows.indexOf(value.time) : -1,
+    // As in the time picker, Slack opens the list with nothing highlighted, even with a time from it
+    // chosen, so the first ArrowDown goes to the top: "Clear selection" in a message, 12:00 AM in a
+    // modal (contexts/datetimepicker/actions@keyboard and modal-input@submit, 25 December 2026). Both
+    // open it with a click; that it's the same when the keyboard opens it is inferred.
+    initialIndex: -1,
     // Recorded in the time picker, whose list this is.
     wheelClears: true,
     onChoose: (i) => {

@@ -867,8 +867,6 @@ These matter only to a test on exactly that:
 
 - The buttons above a calendar are one toolbar with one Tab stop. The left and right arrow keys, Home and
   End move between them.
-- ArrowDown in the time list of a `datetimepicker` starts from the chosen time when that is on the
-  hour, instead of at the top.
 - Tab keeps the focus in an open menu, and Escape closes the menu.
 - Arrow keys, Home and End are left to the browser while Alt, Ctrl, Cmd or Shift is held. Alt+ArrowDown
   still opens a closed list or calendar.
@@ -1016,10 +1014,11 @@ Without `onOptions`, an `external_select` or `multi_external_select` takes what 
 its action and `state.values` had no `selected_option`. They now carry an option with the typed text
 as its `text` and `value`.
 
-#### A time picker's list opens on the chosen time
+#### A time list opens on the chosen time
 
-A [`timepicker`](/elements/time-picker) with a time from its list, such as 11:00 AM, now opens the list
-scrolled to that time, as in Slack. Before, it opened at the top. The arrow keys still start at the top.
+A [`timepicker`](/elements/time-picker) or [`datetimepicker`](/elements/datetime-picker) with a time from its
+list, such as 11:00 AM, now opens the list scrolled to that time, as in Slack. Before, it opened at the top.
+No row is highlighted, so ArrowDown still starts at the top: at "Clear selection" where that is offered.
 
 #### An open list closes when your app opens a modal
 
