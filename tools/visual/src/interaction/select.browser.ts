@@ -166,6 +166,67 @@ inEachEngine((_engine, harness) => {
   });
 
   describe("multi-select section accessory", () => {
+    // Slack's `c-button--outline` (catalog/section/multi-conversations-select@dark and
+    // @hover-field-1, +dark).
+    for (const [theme, border, rest, hovered] of [
+      ["light", "rgba(94, 93, 96, 0.45)", "rgb(255, 255, 255)", SURFACE_SEC],
+      ["dark", "rgba(121, 124, 129, 0.5)", "rgb(26, 29, 33)", "rgb(26, 29, 33)"],
+    ] as const) {
+      const lifted = "rgba(0, 0, 0, 0.098) 0px 1px 3px 0px, rgba(0, 0, 0, 0.098) 0px 1px 2px -1px";
+      const button = ".sbk-section__accessory .sbk-select__control";
+      const open = (disabled: boolean) =>
+        harness.open({
+          theme,
+          blocks: [
+            {
+              type: "section",
+              text: plain("Pick"),
+              accessory: {
+                type: "multi_static_select",
+                action_id: "m",
+                placeholder: plain("Pick options"),
+                options: [option("Alpha")],
+                ...(disabled && { disabled }),
+              },
+            },
+          ],
+        });
+      const drawn = (page: Page) =>
+        page.$eval(button, (el) => {
+          const s = getComputedStyle(el);
+          return [s.borderTopColor, s.backgroundColor, s.boxShadow];
+        });
+
+      it(`draws its border and hover as Slack's button in ${theme}`, async () => {
+        const page = await open(false);
+        expect(await drawn(page)).toEqual([border, rest, "none"]);
+        await page.hover(button);
+        await settle(page);
+        expect(await drawn(page)).toEqual([border, hovered, lifted]);
+        await page.mouse.down();
+        await settle(page);
+        expect((await drawn(page))[2]).toBe("none");
+      });
+
+      it(`keeps its focus ring while hovered in ${theme}`, async () => {
+        const page = await open(false);
+        await tabTo(page, button);
+        await settle(page);
+        const focused = await drawn(page);
+        await page.hover(button);
+        await settle(page);
+        expect((await drawn(page))[2]).toBe(focused[2]);
+      });
+
+      it(`doesn't change when hovered while disabled in ${theme}`, async () => {
+        const page = await open(true);
+        const before = await drawn(page);
+        await page.hover(button, { force: true });
+        await settle(page);
+        expect(await drawn(page)).toEqual(before);
+      });
+    }
+
     // `catalog/section/multi-conversations-select@focus-field-1`, captured 14 December 2026: the
     // keyboard-focused button keeps its 4px corners under the ring, its border transparent (8px
     // until December 2026, as Slack's other buttons).
