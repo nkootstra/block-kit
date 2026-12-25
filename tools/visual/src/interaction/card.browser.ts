@@ -103,26 +103,32 @@ inEachEngine((_engine, harness) => {
       page
         .locator(".sbk-card__icon--slack svg")
         .nth([ORDER, namesOf(OTHERS), namesOf(MORE)].find((l) => l.includes(name))!.indexOf(name));
-    /** An icon's shapes, without strokes: their left, top, right and bottom inside its box. */
-    const extents = (page: Page, name: string) =>
-      icon(page, name).evaluate((svg) => {
-        const box = svg.getBoundingClientRect();
-        const corners = [
-          ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, ellipse, rect, polygon"),
-        ].flatMap((shape) => {
-          const b = shape.getBBox();
-          const m = shape.getScreenCTM()!;
-          return [
-            [b.x, b.y],
-            [b.x + b.width, b.y],
-            [b.x, b.y + b.height],
-            [b.x + b.width, b.y + b.height],
-          ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
-        });
-        const xs = corners.map((p) => p.x - box.x);
-        const ys = corners.map((p) => p.y - box.y);
-        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-      });
+    /**
+     * For every icon on the page, in page order, its shapes without strokes: their left, top, right
+     * and bottom inside its box. One read for all of them, since a read per icon takes too long for
+     * one test on a busy computer.
+     */
+    const extents = (page: Page) =>
+      page.locator(".sbk-card__icon--slack svg").evaluateAll((svgs) =>
+        svgs.map((svg) => {
+          const box = svg.getBoundingClientRect();
+          const corners = [
+            ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, ellipse, rect, polygon"),
+          ].flatMap((shape) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            return [
+              [b.x, b.y],
+              [b.x + b.width, b.y],
+              [b.x, b.y + b.height],
+              [b.x + b.width, b.y + b.height],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+          });
+          const xs = corners.map((p) => p.x - box.x);
+          const ys = corners.map((p) => p.y - box.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        }),
+      );
     /** Whether each point `[x, y]`, in the shape's own units, is inside the fill or stroke of an icon's `index`th shape. */
     const inside = (
       page: Page,
@@ -156,26 +162,21 @@ inEachEngine((_engine, harness) => {
       ["star-filled", [3.6, 3.6, 20.4, 20.268]],
       ["warning", [2.312, 3.396, 21.689, 20.46]],
     ];
-    for (const [name, expected] of EXTENTS) {
-      it(`draws the ${name} icon at its tuned size`, async () => {
-        const box = await extents(await opened(), name);
-        box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.02));
-      });
-    }
-
     for (const [payload, icons] of [
+      ["extra/fidelity/slack-icon/mixed", EXTENTS],
       ["extra/fidelity/card/slack-icons", OTHERS],
       ["extra/fidelity/card/slack-icons-more", MORE],
     ] as const) {
       it(`draws the icons of ${payload} at their tuned sizes`, async () => {
-        const page = await harness.open(await fixture(payload));
-        const boxes: [string, number[]][] = [];
-        for (const [name, expected] of icons) {
-          const box = await extents(page, name);
-          const moved = box.some((v, i) => Math.abs(v - expected[i]!) >= 0.02);
-          boxes.push([name, moved ? box : expected]);
-        }
-        expect(boxes).toEqual([...icons]);
+        const boxes = await extents(await harness.open(await fixture(payload)));
+        // Within 0.02px of the tuned size counts as that size.
+        const drawn = boxes.map((box, i) => {
+          const [name, tuned] = icons[i] ?? ["an icon more than expected", []];
+          const same = box.every((v, k) => Math.abs(v - tuned[k]!) < 0.02);
+          return [name, same ? tuned : box];
+        });
+        // By name, so a failure says which icon it is.
+        expect(Object.fromEntries(drawn)).toEqual(Object.fromEntries(icons));
       });
     }
 

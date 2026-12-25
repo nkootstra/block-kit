@@ -1,15 +1,16 @@
 /**
- * Checks every reference snapshot against fixtures/references.lock.json (see lock.ts):
+ * Checks every reference snapshot against its fixture's lock file (see lock.ts):
  *
  *   bun tools/visual/src/references.ts [--check]
  *
- * --check exits non-zero when a reference is stale, edited by hand, or untracked, when a payload or
- * behaviour recording or a probe is misnamed, has no fixture or shows the Builder's workspace
- * (recordings.ts), or when a fixture, doc, site or playground source or package test shows an image
- * that isn't one of our samples on cdn.block-kit.dev with a committed copy (samples.ts). A reference
- * on a Lato other than Lato 3, the one the package ships, counts as stale (lock.ts).
+ * --check exits non-zero when a reference is stale, edited by hand, or untracked, when the old
+ * references.lock.json is there (lock.ts), when a payload or behaviour recording or a probe is
+ * misnamed, has no fixture or shows the Builder's workspace (recordings.ts), or when a fixture,
+ * doc, site or playground source or package test shows an image that isn't one of our samples on
+ * cdn.block-kit.dev with a committed copy (samples.ts). A reference on a Lato other than Lato 3,
+ * the one the package ships, counts as stale (lock.ts).
  */
-import { readLock, readPayloads, readReferences, verify } from "./lock";
+import { leftOver, readLock, readPayloads, readReferences, verify } from "./lock";
 import { checkRecordings } from "./recordings";
 import { checkSampleImages, readSampleSources } from "./samples";
 import { FIXTURES } from "./paths";
@@ -22,6 +23,7 @@ const [lock, references, payloads, sources] = await Promise.all([
   readSampleSources(),
 ]);
 const { problems, uncaptured } = verify(lock, references, payloads);
+const old = await leftOver();
 const recordings = await checkRecordings(FIXTURES, payloads);
 
 console.log(`${references.size} reference snapshots, ${payloads.size} fixtures`);
@@ -38,6 +40,8 @@ if (problems.length > 0) {
 } else {
   console.log("\nEvery reference matches its fixture.");
 }
+
+for (const { name, message } of old) console.error(`\nfixtures/${name}: ${message}`);
 
 if (recordings.length > 0) {
   console.error(
@@ -59,4 +63,5 @@ if (images.length > 0) {
   console.log(`Every image in ${sources.size} sources is a committed sample or a placeholder.`);
 }
 
-if (check && (problems.length > 0 || recordings.length > 0 || images.length > 0)) process.exit(1);
+if (check && (old.length > 0 || problems.length > 0 || recordings.length > 0 || images.length > 0))
+  process.exit(1);

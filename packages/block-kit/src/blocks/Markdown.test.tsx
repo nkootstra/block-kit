@@ -365,6 +365,60 @@ describe("<Markdown>", () => {
     expect(container.querySelector("h1 a")).toBeNull();
   });
 
+  // extra/fidelity/markdown/html-edges
+  it("decodes entities in the description and address of an image, and keeps one in a summary", () => {
+    const image = 'src="https://example.com/a.png?b&amp;c"';
+    expect(links(`<img ${image} alt="A &quot;b&quot; &copy;">`)).toEqual([
+      'A "b" © https://example.com/a.png?b&c',
+    ]);
+    const { container } = render(
+      <Markdown
+        block={block(`<details>\n<summary>a <img ${image} alt="b"> c</summary>\n</details>`)}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(container.querySelector("b")?.textContent).toBe("a b c");
+    expect(container.querySelector("b a")?.textContent).toBe("b");
+  });
+
+  it("finds an address defined after an open comment, and leaves one in code alone", () => {
+    expect(links("[a][1]\n\n<!-- b\n\n[1]: https://example.com/a")).toEqual([
+      "a https://example.com/a",
+    ]);
+    const { container } = render(
+      <Markdown block={block("```\n<!-- a\n\nb\n```")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("pre")?.textContent).toContain("<!-- a\n\nb");
+  });
+
+  it("ends an open comment at a blank line with Windows line endings, also in a quote", () => {
+    const shown = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container.textContent;
+    expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Beforeafterlast");
+    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
+  });
+
+  it("shows what follows the last open comment it ends as typed", () => {
+    const text = Array.from({ length: 11 }, (_, i) => `<!-- c${i}\n\ntext *${i}*`).join("\n\n");
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    expect(container.textContent).toBe(
+      `${Array.from({ length: 10 }, (_, i) => `text ${i}`).join("")}<!-- c10text *10*`,
+    );
+  });
+
+  it.each([
+    ["quotes", (i: number) => `> <!-- c${i}.\n>\n> text ${i}.\n\nBetween.`],
+    ["list items", (i: number) => `- <!-- c${i}.\n\n  text ${i}.`],
+  ])("keeps the text after every open comment in more than ten %s", (_, part) => {
+    const all = Array.from({ length: 13 }, (__, i) => i);
+    const { container } = render(
+      <Markdown block={block(all.map(part).join("\n\n"))} blockId="b1" index={0} />,
+    );
+    expect(all.filter((i) => !container.textContent?.includes(`text ${i}.`))).toEqual([]);
+    expect(all.filter((i) => container.textContent?.includes(`<!-- c${i}.`))).toEqual([10, 11, 12]);
+  });
+
   it("gives an image no unsafe address", () => {
     const { container } = render(
       <Markdown block={block("![Alt](javascript:alert(1))")} blockId="b1" index={0} />,
@@ -397,16 +451,37 @@ describe("<Markdown>", () => {
         "<b>Sum</b>|Hidden <b>text</b>|",
       ],
       [
-        "shows details written without blank lines the same way",
+        "keeps details written without blank lines in one paragraph",
         "<details open><summary>Sum</summary>\nHidden\n</details>",
-        "<b>Sum</b>|Hidden",
+        "<b>Sum</b><br>Hidden",
       ],
       [
         "shows tags whose names only start like one with a meaning as typed",
-        '<img-x src="https://example.com/a.png">\n\n<details-menu>\nhello\n</details-menu>\n\n<div><summary-x>a</summary></div>',
-        '&lt;img-x src="https://example.com/a.png"&gt;|&lt;details-menu&gt;<br>hello<br>&lt;/details-menu&gt;|&lt;div&gt;&lt;summary-x&gt;a&lt;/summary&gt;&lt;/div&gt;',
+        '<img-x src="https://example.com/a.png">\n\n<details-menu>\nhello\n</details-menu>\n\n<div><summary-x>a</summary-x></div>',
+        '&lt;img-x src="https://example.com/a.png"&gt;|&lt;details-menu&gt;<br>hello<br>&lt;/details-menu&gt;|&lt;div&gt;&lt;summary-x&gt;a&lt;/summary-x&gt;&lt;/div&gt;',
       ],
-      ["ends a comment without content at once", "<!--> kept? -->", "kept? --&gt;"],
+      ["ends a comment at its first `-->`", "<!--> kept? -->\n\nafter", "after"],
+      ["ends an open comment at a blank line", "a\n\n<!-- b\nc\n\n*d*", "a||<i>d</i>"],
+      [
+        "ends each open comment at its own blank line",
+        "a\n\n<!-- b\n\nc\n\n<!-- d\n\ne",
+        "a||c||e",
+      ],
+      [
+        "decodes entities in a block of HTML",
+        "<div>\n&lt;in&gt; a &copy; &#x26; &nope;\n</div>",
+        "&lt;div&gt;<br>&lt;in&gt; a © &amp; &amp;nope;<br>&lt;/div&gt;",
+      ],
+      [
+        "leaves a comment in an attribute out",
+        '<kbd title="<!-- a -->">b</kbd>',
+        '&lt;kbd title=""&gt;b&lt;/kbd&gt;',
+      ],
+      [
+        "shows a summary with blank lines in it between asterisks",
+        "<details>\n<summary>\n\nSum\n\n</summary>\n\nHidden\n\n</details>",
+        "**|Sum|**|Hidden|",
+      ],
       ["decodes entities", "&lt;tag&gt; &amp; &copy;", "&lt;tag&gt; &amp; ©"],
       [
         "has no footnotes, and shows them as typed",

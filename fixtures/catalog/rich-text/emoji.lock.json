@@ -1,0 +1,42 @@
+{
+  "": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "47d2920b6e23bdad92d079ab39216b1e0b58acfec1b98e5fde37ca045aaa8a0f",
+    "captured": "2026-12-18"
+  },
+  "@dark": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "f1586646b8b517b481b1b2a80f92bc1cb6560cbdf682285d63c5ab5ff3a2728f",
+    "captured": "2026-12-18"
+  },
+  "@hover-emoji-1": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "5076970caf5e2f06e27b7aa5076c7fdadfa392ea95c1d2a40886d186bc055461",
+    "captured": "2026-12-18"
+  },
+  "@hover-emoji-1+dark": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "ab30e0ce28189f5fa64ddf49300fc9ba4160441e47a4286c08b622d9a90f9511",
+    "captured": "2026-12-18"
+  },
+  "@hover-emoji-1+mobile": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "dc57d63961639ad744a775e1178f9d92b2dbe6f25017b29308db0581bca61d9f",
+    "captured": "2026-12-18"
+  },
+  "@hover-emoji-1+mobile+dark": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "a885b7a8b3df694ebc885698b5dbcad2dc397fe48b2c6c3e92e911932bb4c544",
+    "captured": "2026-12-18"
+  },
+  "@mobile": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "4df97e9f5bb271de59d204e3d6119f78aeadb54a84274dc0d7dd4ab458096984",
+    "captured": "2026-12-18"
+  },
+  "@mobile+dark": {
+    "payload": "146cfef2dc87a368a09887501f5026315ab58a838293f2c0d3a3a9f7d23d7c6c",
+    "reference": "d72e9674619947b8cee141f068075e77cbcddfae5c2a23970c22b4f85a7468ef",
+    "captured": "2026-12-18"
+  }
+}

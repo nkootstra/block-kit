@@ -743,9 +743,9 @@
 
 /* Slack underlines a link in the rich text cell of a table (`c-link--underline`,
    extra/fidelity/table/styled-links) and of a data table (extra/fidelity/data-table/styled-links),
-   and the expanded cell shows the same rich text. No reference shows a link in a header or a
-   `url` cell: a table's header underlines it like its cells, and a data table's header and `url` cells
-   keep the hover underline. */
+   and the expanded cell shows the same rich text. A table's header underlines it like its cells
+   (extra/fidelity/table/header-links); Slack refuses rich text in the header of a data table. No
+   reference shows a `url` cell, so it keeps the hover underline. */
 .sbk-table .sbk-rtmini__link,
 .sbk-data-table__body .sbk-rtmini__link:not(.sbk-data-table__url-link),
 .sbk-data-table__cell-popover .sbk-rtmini__link:not(.sbk-data-table__url-link) {
