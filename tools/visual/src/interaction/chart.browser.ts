@@ -76,6 +76,70 @@ inEachEngine((_engine, harness) => {
       },
     );
 
+    /**
+     * The width each chart is drawn for next to the width it has, in every frame that `act` changes
+     * one: an observer added after the chart's own runs after it, right before the paint.
+     */
+    const drawnFor = (page: Page, act: () => Promise<void>) =>
+      page
+        .evaluate(() => {
+          const seen: [number, number][] = [];
+          Object.assign(window, { seen });
+          const observer = new ResizeObserver((entries) => {
+            for (const { target, contentRect } of entries) {
+              const drawing = target.querySelector("svg[viewBox]")!;
+              if (contentRect.width > 0)
+                seen.push([Number(drawing.getAttribute("width")), contentRect.width]);
+            }
+          });
+          for (const svg of document.querySelectorAll(".sbk-chart > svg[viewBox]")) {
+            observer.observe(svg.parentElement!);
+          }
+          return new Promise(requestAnimationFrame);
+        })
+        .then(async () => {
+          await page.evaluate(
+            () => void ((window as unknown as { seen: unknown[] }).seen.length = 0),
+          );
+          await act();
+          await settle(page);
+          return page.evaluate(() => (window as unknown as { seen: [number, number][] }).seen);
+        });
+
+    it("draws a chart for its new width in the frame that has it", async () => {
+      const page = await harness.open({ view: { type: "home", blocks } });
+      const seen = await drawnFor(page, () =>
+        page.evaluate(async () => {
+          for (const width of [440, 520, 600]) {
+            document.getElementById("sbk-render")!.style.width = `${width}px`;
+            await new Promise(requestAnimationFrame);
+          }
+        }),
+      );
+      await page.close();
+      expect(seen.length).toBeGreaterThanOrEqual(3);
+      expect(seen.filter(([drawn, width]) => drawn !== width)).toEqual([]);
+    });
+
+    it("draws a chart for its width in the frame its container opens in", async () => {
+      const container = {
+        type: "container",
+        title: { type: "plain_text", text: "Numbers" },
+        is_collapsible: true,
+        default_collapsed: true,
+        child_blocks: [blocks[0]],
+      };
+      const page = await harness.open({
+        view: { type: "home", blocks: [container] },
+      } as unknown as Mount);
+      const seen = await drawnFor(page, () =>
+        page.locator(".sbk-container button").first().click(),
+      );
+      await page.close();
+      expect(seen.length).toBeGreaterThanOrEqual(1);
+      expect(seen.filter(([drawn, width]) => drawn !== width)).toEqual([]);
+    });
+
     it("keeps a chart's height in every frame while its room changes", async () => {
       const page = await harness.open({ view: { type: "home", blocks } });
       const heights = await page.evaluate(async () => {
@@ -94,6 +158,17 @@ inEachEngine((_engine, harness) => {
       });
       await page.close();
       expect(heights).toEqual([360]);
+    });
+  });
+
+  // What a screen reader is offered, and what a snapshot of the accessibility tree holds.
+  describe("chart in the accessibility tree", () => {
+    it("has one image for a pie", async () => {
+      const page = await harness.open(
+        await fixture("catalog/data-visualization/pie-multi-segment"),
+      );
+      const tree = await page.locator(".sbk-chart").ariaSnapshot();
+      expect(tree.match(/\bimg\b.*/g)).toEqual(['img "Pie chart"']);
     });
   });
 

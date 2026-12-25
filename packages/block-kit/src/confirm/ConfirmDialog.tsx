@@ -7,6 +7,7 @@ import { shortcodeText, typedText } from "../emoji/EmojiText";
 import { CloseIcon } from "../icons";
 import { MrkdwnSpan } from "../Mrkdwn";
 import { Text } from "../Text";
+import { useOverlayClose } from "../useOverlayClose";
 
 export interface ConfirmDialogProps {
   confirm: ConfirmationDialog;
@@ -33,6 +34,8 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny, focusDeny }: Confirm
   const dialogRef = useRef<HTMLDivElement>(null);
   const denyRef = useRef<HTMLButtonElement>(null);
   const startRef = useRef(focusDeny ? denyRef : dialogRef);
+
+  const overlay = useOverlayClose(onDeny);
 
   // Slack focuses the dialog itself, so the first Tab reaches the close button
   // (extra/actions/more-elements@confirm-focus-tab-1).
@@ -66,7 +69,7 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny, focusDeny }: Confirm
   }
 
   const node = (
-    <div className="sbk-confirm__overlay" role="presentation" data-theme={theme} onClick={onDeny}>
+    <div className="sbk-confirm__overlay" role="presentation" data-theme={theme} {...overlay}>
       {/* A modal dialog handles its own keys: Escape denies and Tab stays inside it. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
@@ -79,8 +82,6 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny, focusDeny }: Confirm
         aria-describedby={textId}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        // Stop the overlay's onClick (dismiss) from firing for clicks inside the dialog.
-        onClick={(event) => event.stopPropagation()}
       >
         <div className="sbk-confirm__header">
           {confirm.title && (

@@ -42,13 +42,18 @@ function segmentPath(startAngle: number, endAngle: number, radius = RADIUS): str
   return `M0 ${CENTER_Y}L${start.x} ${start.y}A${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}Z`;
 }
 
-/** Slack separates slices in the page colour: white, or #1a1d21 in dark. */
+/** The line around a slice. It takes the pointer too, 1px over the neighbor. */
+const EDGE = { strokeWidth: 2, strokeLinejoin: "round" } as const;
+
+/** Slack separates slices in the page color: white, or #1a1d21 in dark. */
 const slicePaint = (color: string) => ({
   className: "sbk-chart__slice",
   ...inlineStyle({ fill: color, stroke: "var(--sbk-bg)" }),
-  strokeWidth: 2,
-  strokeLinejoin: "round" as const,
+  ...EDGE,
 });
+
+/** The hovered slice's own element, which only takes the pointer. */
+const SLICE_TARGET = { className: "sbk-chart__slice-target", fill: "none", stroke: "none" };
 
 interface Hover {
   index: number;
@@ -107,15 +112,14 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHover(null)}
       >
-        <svg x="50%" overflow="visible">
+        {/* Only a place to draw from: without aria-hidden it reads as a second, nameless image. */}
+        <svg x="50%" overflow="visible" aria-hidden="true">
           {arcs.map((arc) => (
             <path
               key={arc.key}
               data-index={arc.key}
               d={arc.d}
-              {...(arc.hovered
-                ? { className: "sbk-chart__slice-target", fill: "none", stroke: "none" }
-                : slicePaint(arc.color))}
+              {...(arc.hovered ? SLICE_TARGET : slicePaint(arc.color))}
             />
           ))}
           {/* The hovered slice is painted last, over its neighbours' separators, while its own

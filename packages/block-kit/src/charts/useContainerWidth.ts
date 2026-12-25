@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
@@ -20,7 +21,9 @@ export function useContainerWidth(fallback: number) {
     if (shown.endsWith("px") && parseFloat(shown) > 0) setWidth(parseFloat(shown));
     const observer = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width;
-      if (w) setWidth(w);
+      // Observers run right before the paint: drawn at once, a chart that is resized, or shown in a
+      // container that opens, is never painted at its previous width.
+      if (w) flushSync(() => setWidth(w));
     });
     observer.observe(el);
     return () => observer.disconnect();
