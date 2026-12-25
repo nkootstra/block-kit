@@ -691,6 +691,7 @@
   "extra/media/video@mobile": [],
   "extra/modal/actions-blocks": [],
   "extra/modal/actions-blocks@dark": [],
+  "extra/modal/actions-pickers@open+dark": [],
   "extra/modal/actions-rich-text": [],
   "extra/modal/actions-rich-text@dark": [],
   "extra/modal/alt-tooltip@tooltip-over-image+dark": [],

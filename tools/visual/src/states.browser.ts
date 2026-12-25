@@ -20,16 +20,22 @@ const OURS = `<!doctype html><body>
 </body>`;
 
 /** A reference with the field Slack captured, its focus ring on its input or not. */
-const reference = (ring: boolean) => `<!doctype html><body><div id="sbk-reference">
+const reference = (
+  ring: boolean,
+  before = "",
+) => `<!doctype html><body><div id="sbk-reference">${before}
   <input value="1:37 PM" style="box-shadow:${ring ? "rgb(18, 100, 163) 0px 0px 0px 1px" : "none"}">
   <div data-sbk-layer="popover"><input style="box-shadow:rgb(0, 0, 0) 0px 0px 0px 1px"></div>
 </div></body>`;
 
-async function openWith(ring: boolean): Promise<[string | undefined, string | undefined]> {
+async function openWith(
+  ring: boolean,
+  before?: string,
+): Promise<[string | undefined, string | undefined]> {
   const ours: Page = await browser.newPage();
   const ref: Page = await browser.newPage();
   await ours.setContent(OURS);
-  await ref.setContent(reference(ring));
+  await ref.setContent(reference(ring, before));
   await OPEN_STATES.open.ours(ours, ref);
   const state = await ours.evaluate(
     () => [document.body.dataset.open, document.activeElement?.localName] as [string, string],
@@ -48,6 +54,11 @@ describe("the open state on a time picker", () => {
 
   it("keeps the field focused when the reference's field has Slack's focus ring", async () => {
     expect(await openWith(true)).toEqual(["true", "input"]);
+  });
+
+  // extra/modal/optional-groups@open: its date field comes after checkboxes and radio buttons.
+  it.each(["checkbox", "radio"])("reads the ring from the field, not from a %s", async (type) => {
+    expect(await openWith(true, `<input type="${type}">`)).toEqual(["true", "input"]);
   });
 });
 

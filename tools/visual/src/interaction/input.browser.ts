@@ -974,23 +974,23 @@ inEachEngine((_engine, harness) => {
     const ICONS = {
       "a message": {
         mount: inMessage,
-        // At 13px Slack's envelope is a little flatter and higher.
-        email_text_input: [9.5, 8.525, 13, 12.61],
+        // Slack's envelope is a little flatter than our drawing.
+        email_text_input: [9.5, 8.495, 13, 12.61],
         url_text_input: [9.6, 7.45, 13, 13],
       },
       "a modal": {
         mount: inModal,
-        email_text_input: [8.5, 11, 15, 15],
+        email_text_input: [8.5, 11.37, 15, 14.7],
         url_text_input: [8.5, 10.75, 15, 15],
       },
     } as const;
     const INK = {
       "a message": {
-        email_text_input: [10.17, 9.96, 20.92, 18.05],
+        email_text_input: [10.17, 9.93, 20.92, 18.02],
         url_text_input: [11.39, 9.24, 20.81, 18.66],
       },
       "a modal": {
-        email_text_input: [9.28, 12.71, 21.68, 22.33],
+        email_text_input: [9.28, 13.04, 21.68, 22.47],
         url_text_input: [10.56, 12.81, 21.44, 23.69],
       },
     } as const;
@@ -1030,6 +1030,29 @@ inEachEngine((_engine, harness) => {
       }
     }
 
+    // Slack's envelope has the same ink on a screen with one device pixel per CSS pixel and one with
+    // two (`extra/input/text-inputs`: 32.2 and 32.1 pixels full of it, `contexts/email_text_input/
+    // modal-input`: 42.7 and 42.5). A browser paints a line under 1px much lighter on the first.
+    for (const [where, mount, slack] of [
+      ["a message", inMessage, 32.1],
+      ["a modal", inModal, 42.6],
+    ] as const) {
+      it(`paints the envelope as dark as Slack's on every screen, in ${where}`, async () => {
+        const { PNG } = await import("pngjs");
+        for (const scale of [1, 2]) {
+          const page = await harness.open(mount({ type: "email_text_input", action_id: "f" }), {
+            scale,
+          });
+          const { data } = PNG.sync.read(await page.locator(".sbk-text-input__icon").screenshot());
+          let ink = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            ink += 1 - (data[i]! * 0.3 + data[i + 1]! * 0.59 + data[i + 2]! * 0.11) / 255;
+          }
+          expect(Math.abs(ink / scale ** 2 / slack - 1)).toBeLessThan(0.08);
+        }
+      });
+    }
+
     // The parts' strokes, corners and color, which the extents above don't see: the envelope's
     // frame and flap, and the link's two halves, in Slack's secondary content color.
     it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
@@ -1052,8 +1075,8 @@ inEachEngine((_engine, harness) => {
       expect(await parts("email_text_input")).toEqual({
         color: "rgb(69, 68, 71)",
         shapes: [
-          ["rect", "1.1px", 1.95],
-          ["path", "1.065px", null],
+          ["rect", "1.2px", 1.95],
+          ["path", "1.17px", null],
         ],
       });
       expect(await parts("url_text_input")).toEqual({
