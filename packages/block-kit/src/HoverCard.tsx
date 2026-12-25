@@ -199,10 +199,22 @@ export function HoverCard({
 }
 
 /**
+ * Addresses `safeUrl` drops that keep Slack's card, on a link that opens nothing. Slack draws it on
+ * every link in mrkdwn and markdown, also one a browser doesn't follow. Two kinds are recorded:
+ * - a host with a port (extra/fidelity/markdown/link-addresses@hover-link-8), where a name before the
+ *   `:` reads as a scheme. A host without a dot is only `localhost`, so `javascript:1` and `data:80`
+ *   aren't taken for one. An IP address matches too, but `safeUrl` keeps it as a relative URL.
+ * - `//` after any other scheme (extra/section/link-schemes), except one that can run script.
+ */
+const CARD_WHEN_DROPPED =
+  /^(?:(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+):\d{1,5}(?:[/?#]|$)|(?!(?:javascript|data|vbscript):)[a-z][a-z0-9+.-]*:\/\/)/i;
+
+/**
  * A link in mrkdwn or rich text, in Slack's link hover card: resting the pointer on it shows the
- * URL card (message/mrkdwn@hover-link-1). A URL `safeUrl` drops gets no card, unless
- * `whenDropped`: then the card's "Open in new tab" opens nothing. The link sits in a span that
- * takes the pointer handlers, so an app's `linkComponent` doesn't have to forward them.
+ * URL card (message/mrkdwn@hover-link-1). A URL `safeUrl` drops gets no card, unless `whenDropped`
+ * and it's one of `CARD_WHEN_DROPPED`: then the card's "Open in new tab" opens nothing. The link
+ * sits in a span that takes the pointer handlers, so an app's `linkComponent` doesn't have to
+ * forward them.
  */
 export function LinkHoverCard({
   url,
@@ -214,7 +226,8 @@ export function LinkHoverCard({
   children: ReactNode;
 }) {
   const href = safeUrl(url);
-  if (url === undefined || (href === undefined && !whenDropped)) return children;
+  if (url === undefined) return children;
+  if (href === undefined && !(whenDropped && CARD_WHEN_DROPPED.test(url))) return children;
   return (
     <HoverCard content={<LinkCard url={url.trim()} href={href} />} describes={false}>
       <span className="sbk-link-hover">{children}</span>

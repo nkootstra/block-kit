@@ -69,9 +69,9 @@ shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` s
 and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
 check them again.
 
-A view with a [`markdown`](/blocks/markdown) block has less space between all its blocks, as Slack
-draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
-tab in between. Messages stay the same.
+A message or view with a [`markdown`](/blocks/markdown) block has less space between all its blocks,
+as Slack draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of a
+message and the Home tab in between.
 
 ### Submit checks inputs inside other blocks
 
@@ -118,6 +118,12 @@ when it has an `author_name`. Add one if your message should name the provider.
 ### An image smaller than 1 kB shows its size in bytes
 
 The caption of an [`image`](/blocks/image) in a message now reads "(598 B)" where it read "(1 kB)".
+
+### An image is at most 600px wide and 400px high
+
+As in Slack, an [`image`](/blocks/image) with an `image_url` now fits 600 x 400 in a message and on the
+Home tab, and 464 x 464 in a modal, so a tall or square one no longer fills the width. Its height can also differ
+from before by less than a pixel. If you compare screenshots, update them.
 
 ### Hide image leaves an image in a container
 

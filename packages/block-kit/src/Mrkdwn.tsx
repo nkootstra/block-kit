@@ -115,7 +115,7 @@ function renderNode(
     case "link": {
       const label = node.children?.[0];
       return (
-        <LinkHoverCard url={node.url}>
+        <LinkHoverCard url={node.url} whenDropped>
           <Link className="sbk-link" href={node.url} target="_blank" rel="noopener noreferrer">
             {label?.type === "text" && isOwnUrl(label.value, node.url)
               ? label.value
