@@ -36,6 +36,36 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Read in Block Kit Builder, 24 December 2026. The browser's own `bolder` makes bold text 900 inside
+  // bold text.
+  describe("the weight of bold text", () => {
+    /** Each bold word with the weight it draws at. */
+    const weights = (page: Page) =>
+      page.$$eval(".sbk-root b", (els) =>
+        els.map((el) => `${el.textContent} ${getComputedStyle(el).fontWeight}`),
+      );
+
+    it("is 700 in a markdown table and in bold text, and the heading's own in a heading", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/markdown/bold-in-bold"));
+      expect(await weights(page)).toEqual([
+        "bold 900",
+        "bold 700",
+        "Bold with more bold in it 700",
+        "more bold 700",
+        "Name 700",
+        "due 700",
+        "10 700",
+      ]);
+    });
+
+    it("is 700 in a card's title, as in its other texts", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/card/bold-in-title"));
+      const drawn = await weights(page);
+      expect(drawn).toHaveLength(3);
+      expect(drawn.filter((word) => !word.endsWith(" 700"))).toEqual([]);
+    });
+  });
+
   // extra/fidelity/rich-text-{attachment,work-object}-mention/default.
   describe("mentions that link to a URL", () => {
     for (const [type, line] of [

@@ -189,6 +189,15 @@
   all: revert;
 }
 
+/* Slack's bold is 700 wherever it stands, also inside bold text, where the browser's `bolder` makes it
+   900 (extra/fidelity/markdown/bold-in-bold, extra/fidelity/card/bold-in-title). Header.css has the
+   one exception. Not `:is(b, strong)`: bundlers also write that as `:-webkit-any()`, which counts as a
+   class in Chrome and would beat that exception. */
+:is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) b,
+:is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) strong {
+  font-weight: 700;
+}
+
 /* The rollback leaves what an element inherits. An app's `text-indent` would move the first line of
    every text, and every field and button that sits on a line. */
 :is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) {
