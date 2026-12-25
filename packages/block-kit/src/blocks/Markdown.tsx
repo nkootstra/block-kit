@@ -265,6 +265,8 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
   if (depth >= MAX_DEPTH) return [strike(plainText(node), look.struck)];
   switch (node.type) {
     case "paragraph":
+      // Outside a list a comment leaves an empty paragraph (extra/fidelity/markdown/comments).
+      return plainText(node) ? [renderInline(node.children, 0, look)] : [];
     case "heading":
       return [renderInline(node.children, 0, look)];
     case "code":
@@ -300,7 +302,7 @@ function MarkdownTable({ table }: { table: Table }) {
   const tableRef = useRef<HTMLTableElement>(null);
 
   return (
-    <div className="sbk-hover-actions-host sbk-hover-actions-host--fit">
+    <div className="sbk-hover-actions-host">
       <div className="sbk-markdown__table-wrap">
         <table className="sbk-markdown__table" ref={tableRef}>
           {headerRow && (
@@ -418,9 +420,11 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
         );
       }
       return (
-        <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-          {renderInline(link.children, depth + 1, { ...look, typed: false })}
-        </TextLink>
+        <LinkHoverCard url={link.url}>
+          <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
+            {renderInline(link.children, depth + 1, { ...look, typed: false })}
+          </TextLink>
+        </LinkHoverCard>
       );
     }
     case "break":

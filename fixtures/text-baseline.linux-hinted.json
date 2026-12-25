@@ -428,12 +428,15 @@
     "extra|bold|1",
     "extra|word in a smaller heading|0"
   ],
+  "extra/fidelity/markdown/comments@mobile+dark": [],
   "extra/fidelity/markdown/html": [],
   "extra/fidelity/markdown/html-edges@mobile+dark": [],
   "extra/fidelity/markdown/html@dark": [],
   "extra/fidelity/markdown/images@mobile+dark": [],
   "extra/fidelity/markdown/link-addresses": [],
   "extra/fidelity/markdown/link-addresses@dark": [],
+  "extra/fidelity/markdown/link-cards@hover-link-3": [],
+  "extra/fidelity/markdown/link-cards@hover-link-7": [],
   "extra/fidelity/markdown/links@mobile": [],
   "extra/fidelity/markdown/list-items": [],
   "extra/fidelity/markdown/list-items@dark": [],
@@ -617,9 +620,7 @@
   "extra/modal/common-blocks-markdown@dark": [],
   "extra/modal/disabled-more-inputs": [],
   "extra/modal/disabled-more-inputs@dark": [],
-  "extra/modal/emoji-length@count-joined": [
-    "y|🎉|0"
-  ],
+  "extra/modal/emoji-length@count-joined": [],
   "extra/modal/hint-endings": [],
   "extra/modal/hint-endings@dark": [],
   "extra/modal/long-button-labels@hover-button-2+dark": [],
