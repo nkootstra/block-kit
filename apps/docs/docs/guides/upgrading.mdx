@@ -832,7 +832,9 @@ so a landscape one is now larger in a message wider than 400px. If you compare s
 As in Slack, an [attachment](/surfaces#attachments) of a message now has a rounded color bar, as tall
 as its content, and no longer a border around it. The content starts 12px beside the bar, and an
 attachment without text or blocks above it stands right under the sender. If your CSS styled the bar
-as the border of `.sbk-attachment`, style the background of `.sbk-attachment__bar` instead.
+as the border of `.sbk-attachment`, style the background of `.sbk-attachment__bar` instead. The space between attachments is now a margin
+of 8px below each `.sbk-attachment`, the last one too, and no longer a `gap` of 4px on
+`.sbk-attachments`.
 
 #### An attachment shows five blocks
 
