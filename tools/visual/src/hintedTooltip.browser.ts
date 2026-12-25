@@ -46,9 +46,11 @@ interface Tooltip {
   at?: number;
   /**
    * The recording doesn't say which control has the input, as after recorded steps. Slack's own mark
-   * is then on the control, or on two of them.
+   * is then on the control, on two of them, or on none, as for a link's card.
    */
-  marked?: 1 | 2;
+  marked?: 0 | 1 | 2;
+  /** The recorded steps left the pointer on the control. */
+  hovered?: true;
   /** The window's edge that pushed it aside by a twentieth of a pixel. */
   nudged?: "left" | "right";
 }
@@ -103,7 +105,10 @@ async function reference(slack: Tooltip) {
     room: { left: number; right: number };
   }>(html)!;
   await loadReference(plain, html);
-  const anchor = await plain.evaluate(tooltipControl, slack.marked ? undefined : targets.control);
+  const anchor = await plain.evaluate(tooltipControl, [
+    slack.marked === undefined ? targets.control : undefined,
+    slack.hovered && targets.control,
+  ] as const);
   await loadReference(hinted, wider(html));
   const frozen = await hinted.screenshot();
   const sizes = await plain.evaluate(contentSizes);
@@ -143,6 +148,8 @@ describe("a reference's tooltip with font hinting on", () => {
     ["with an emoji's picture", { label: `${PICTURE}:basketball:` }, "center"],
     ["along its control's right edge", { label: "More actions", align: "end" }, "end"],
     ["over the control Slack marked, when no input was recorded", { marked: 1 }, "center"],
+    ["over the hovered control, when Slack marked none", { marked: 0, hovered: true }, "center"],
+    ["over the hovered control, when Slack marked two", { marked: 2, hovered: true }, "center"],
   ] as const satisfies [string, Tooltip, string][]) {
     it(`matches the same tooltip ${what}`, async () => {
       const { align: rule, frozen, followed } = await reference(slack);
@@ -197,7 +204,9 @@ describe("a popover no rule explains", () => {
     ["one the window's right edge pushed aside by less than half a pixel", { nudged: "right" }],
     ["a tooltip that stands beside its place", { off: 2 }],
     ["one that stands beside its place over the control Slack marked", { marked: 1, off: 2 }],
+    ["one when Slack marked no control", { marked: 0 }],
     ["one when Slack marked two controls", { marked: 2 }],
+    ["one beside its place over the hovered control", { marked: 0, hovered: true, off: 2 }],
     ["a tooltip whose arrow points elsewhere", { arrow: "left:30%" }],
     ["a card along its control's left edge", { align: "start", arrow: "display:none" }],
     ["one with a width of its own", { tip: "width:120px" }],

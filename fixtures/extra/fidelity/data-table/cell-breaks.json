@@ -1,0 +1,107 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "Notes",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Case"
+          },
+          {
+            "type": "raw_text",
+            "text": "Text"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Raw, one"
+          },
+          {
+            "type": "raw_text",
+            "text": "First line\nSecond line"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Raw, two"
+          },
+          {
+            "type": "raw_text",
+            "text": "First line\n\nSecond line"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Rich, one"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "First line\nSecond line"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Rich, two"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "First line\n\nSecond line"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Rich, bold"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "First line\n"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Second line",
+                    "style": {
+                      "bold": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}
