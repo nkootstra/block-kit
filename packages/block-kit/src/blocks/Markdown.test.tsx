@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Markdown } from "./Markdown";
 
 afterEach(cleanup);
@@ -747,5 +747,47 @@ describe("<Markdown> card on a link", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // Slack draws the card on every link, also one a browser doesn't follow
+  // (extra/fidelity/markdown/link-addresses@hover-link-8).
+  describe("whose address is a host with a port", () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    const pointAt = (address: string) => {
+      render(<Markdown block={block(`[Link text](${address})`)} blockId="b1" index={0} />);
+      fireEvent.mouseEnter(screen.getByText("Link text"));
+      act(() => void vi.advanceTimersByTime(1000));
+      return document.querySelector(".sbk-link-card__url")?.textContent;
+    };
+
+    it.each(["localhost:3000", "localhost:3000/x", "example.com:80/x", "127.0.0.1:8080?a=b"])(
+      "shows %s",
+      (address) => {
+        expect(pointAt(address)).toBe(address);
+      },
+    );
+
+    it("opens nothing, from the link or the card", () => {
+      const open = vi.spyOn(window, "open").mockImplementation(() => null);
+      pointAt("localhost:3000/x");
+      expect(screen.getByText("Link text").hasAttribute("href")).toBe(false);
+      fireEvent.click(screen.getByRole("button", { name: "Open in new tab" }));
+      expect(open).not.toHaveBeenCalled();
+      open.mockRestore();
+    });
+
+    it.each(["javascript:1", "javascript:alert(1)", "data:80", "data:text/html,x", "a:b", "a:80"])(
+      "shows no card for %s, which only looks like one",
+      (address) => {
+        expect(pointAt(address)).toBeUndefined();
+      },
+    );
+
+    it.each(["tel:123", "mailto:name@example.com"])("still follows %s", (address) => {
+      expect(pointAt(address)).toBe(address);
+      expect(screen.getByText("Link text").getAttribute("href")).toBe(address);
+    });
   });
 });

@@ -200,12 +200,21 @@ export function HoverCard({
 
 /**
  * A link in mrkdwn or rich text, in Slack's link hover card: resting the pointer on it shows the
- * URL card (message/mrkdwn@hover-link-1). A URL `safeUrl` drops gets no card. The link sits in a
- * span that takes the pointer handlers, so an app's `linkComponent` doesn't have to forward them.
+ * URL card (message/mrkdwn@hover-link-1). A URL `safeUrl` drops gets no card, unless
+ * `whenDropped`: then the card's "Open in new tab" opens nothing. The link sits in a span that
+ * takes the pointer handlers, so an app's `linkComponent` doesn't have to forward them.
  */
-export function LinkHoverCard({ url, children }: { url: string | undefined; children: ReactNode }) {
+export function LinkHoverCard({
+  url,
+  whenDropped = false,
+  children,
+}: {
+  url: string | undefined;
+  whenDropped?: boolean;
+  children: ReactNode;
+}) {
   const href = safeUrl(url);
-  if (url === undefined || href === undefined) return children;
+  if (url === undefined || (href === undefined && !whenDropped)) return children;
   return (
     <HoverCard content={<LinkCard url={url.trim()} href={href} />} describes={false}>
       <span className="sbk-link-hover">{children}</span>
@@ -217,7 +226,7 @@ export function LinkHoverCard({ url, children }: { url: string | undefined; chil
  * Slack's link hover card (`urlHoverCardContainer`): a bold "Link" heading beside buttons to open
  * the URL in a new tab or copy it, over the URL as the payload wrote it.
  */
-function LinkCard({ url, href }: { url: string; href: string }) {
+function LinkCard({ url, href }: { url: string; href: string | undefined }) {
   return (
     <div className="sbk-link-card">
       <div className="sbk-link-card__header">
@@ -240,7 +249,9 @@ function LinkCard({ url, href }: { url: string; href: string }) {
               aria-label="Open in new tab"
               // The card is for the pointer and never takes focus, so Tab passes its buttons by.
               tabIndex={-1}
-              onClick={() => window.open(href, "_blank", "noopener,noreferrer")}
+              onClick={() => {
+                if (href !== undefined) window.open(href, "_blank", "noopener,noreferrer");
+              }}
             >
               <NewWindowIcon />
             </button>
