@@ -828,6 +828,29 @@ inEachEngine((_engine, harness) => {
       expect(Math.round((menu?.x ?? 0) - (field?.x ?? 0))).toBe(-12);
     });
 
+    // The list is 322px wide with 8px kept free on both sides, so it needs a window of 338px. 305px is
+    // a 320px window with a scrollbar.
+    for (const [width, list] of [
+      [338, 322],
+      [320, 304],
+      [305, 289],
+    ] as const) {
+      it(`keeps the list and its options in a window ${width}px wide`, async () => {
+        const page = await harness.open(select, { viewport: { width, height: 568 } });
+        await page.click(".sbk-select__control");
+        await settle(page);
+        const boxes = await Promise.all(
+          [".sbk-select__menu", ".sbk-select__option"].map((s) =>
+            page.locator(s).first().boundingBox(),
+          ),
+        );
+        expect(boxes.map((box) => [box!.x, box!.width])).toEqual([
+          [8, list],
+          [8, list],
+        ]);
+      });
+    }
+
     // Measured in Block Kit Builder: Slack's menus cover the field's bottom 4px.
     it("opens over the field's bottom 4px", async () => {
       const page = await harness.open(select);
