@@ -376,8 +376,6 @@
 
 .sbk-rich-text-input__editor .sbk-mrkdwn__code {
   color: var(--sbk-composer-code-text);
-  background: var(--sbk-surface-sec);
-  border-color: var(--sbk-outline-ter);
 }
 
 /* Slack's `ql-placeholder`: a line of text over the empty editor, cut off with an ellipsis. */

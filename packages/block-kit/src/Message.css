@@ -429,7 +429,7 @@
     --sbk-composer-border-focus: #797c81;
     --sbk-composer-toolbar-bg: #212428;
     --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-    --sbk-composer-tool-pressed-bg: #212428;
+    --sbk-composer-tool-pressed-bg: var(--sbk-composer-toolbar-bg);
     --sbk-composer-code-text: rgb(204, 119, 31);
     --sbk-calendar-day: #d1d2d3;
     --sbk-calendar-today: #2ba5ce;
@@ -631,7 +631,7 @@
   --sbk-composer-border-focus: #797c81;
   --sbk-composer-toolbar-bg: #212428;
   --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-  --sbk-composer-tool-pressed-bg: #212428;
+  --sbk-composer-tool-pressed-bg: var(--sbk-composer-toolbar-bg);
   --sbk-composer-code-text: rgb(204, 119, 31);
   --sbk-calendar-day: #d1d2d3;
   --sbk-calendar-today: #2ba5ce;
