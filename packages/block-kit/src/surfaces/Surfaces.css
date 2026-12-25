@@ -150,6 +150,9 @@
 
 .sbk-modal .sbk-image--view .sbk-image__frame {
   margin: 0 auto;
+  /* The blocks are 8px wider in a modal that doesn't scroll, an image isn't
+     (extra/modal/untitled-images). */
+  max-width: min(100%, 464px);
   /* Slack rounds the height down to whole pixels: 309px for a 464px wide 3:2 image. A browser
      without calc-size() keeps the fraction. */
   height: calc-size(auto, round(down, size, 1px));

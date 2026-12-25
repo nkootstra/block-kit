@@ -492,6 +492,25 @@ inEachEngine((engine, harness) => {
     });
 
     // extra/home/container-media
+    // extra/modal/untitled-images
+    it("draws an image 464px wide in the 472px of a modal that doesn't scroll", async () => {
+      const page = await harness.open(
+        {
+          view: {
+            type: "modal",
+            title: { type: "plain_text", text: "Pets" },
+            blocks: [picture],
+          },
+        },
+        { viewport: { width: 520, height: 700 } },
+      );
+      const all = await box(page, ".sbk-modal .sbk-image");
+      const image = await box(page, ".sbk-image__frame");
+      expect(Math.round(all.right - all.left)).toBe(472);
+      expect(Math.round(image.right - image.left)).toBe(464);
+      expect(Math.round(image.left - all.left)).toBe(4);
+    });
+
     describe("buttons on an image narrower than they are", () => {
       const bot = {
         ...picture,
