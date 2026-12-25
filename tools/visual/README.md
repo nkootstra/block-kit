@@ -284,7 +284,12 @@ text-run check (`src/textRuns.ts`):
    background behind it. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same color.
    Whether the run is in a link that shows a card with its address on hover is compared too
    (`link-card`): Slack marks those links in its markup, also at rest. What the card says and where
-   it opens only shows in a reference with the card open.
+   it opens only shows in a reference with the card open. A link without visible text, such as only
+   an emoji or an image, has no run, so its card isn't seen. One link may differ, by its address in
+   `src/collectTextRuns.ts`: `[h](example.com:80/x)` in `extra/fidelity/markdown/link-addresses`,
+   where Slack has a card. To a browser that address has the scheme `example.com:`, which we don't
+   follow, so ours has none. Once both sides agree, the check fails with `known-link-card` until the
+   exception is removed.
 
 Each line of the output ends with `text <matched>/<reference runs> matched, <n> flagged`, where every
 differing property and every run only one side has counts once. A filtered run lists the flagged runs:

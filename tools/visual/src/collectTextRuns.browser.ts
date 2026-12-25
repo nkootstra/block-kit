@@ -49,13 +49,17 @@ describe("collectTextRuns", () => {
     ]);
   });
 
-  it("leaves open whether a link with a known difference shows a card", async () => {
-    const card = (href: string) =>
-      `<p><span data-qa="mrkdwn-link-url-hover-card"><a href="${href}">${href}</a></span></p>`;
-    const found = await runs(card("example.com:80/x") + card("example.com:80/y"));
-    expect(found.map((r) => [r.text, r.linkCard])).toEqual([
-      ["example.com:80/x", undefined],
-      ["example.com:80/y", true],
+  it("marks the link whose card is a known difference, and still reads its card", async () => {
+    const link = (href: string) => `<a href="${href}">${href}</a>`;
+    const found = await runs(
+      `<p><span data-qa="mrkdwn-link-url-hover-card">${link("example.com:80/x")}</span></p>
+       <p>${link("example.com:80/x")}</p>
+       <p><span data-qa="mrkdwn-link-url-hover-card">${link("example.com:80/y")}</span></p>`,
+    );
+    expect(found.map((r) => [r.text, r.linkCard, r.linkCardKnown ?? false])).toEqual([
+      ["example.com:80/x", true, true],
+      ["example.com:80/x", false, true],
+      ["example.com:80/y", true, false],
     ]);
   });
 

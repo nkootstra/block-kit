@@ -110,12 +110,22 @@ describe("compareTextRuns", () => {
     expect(compareTextRuns([withCard], [withCard]).findings).toEqual([]);
   });
 
-  it("leaves out the card of a link whose difference is known", () => {
+  it("accepts a known difference in a link's card", () => {
     const report = compareTextRuns(
-      [run("h", { linkCard: undefined })],
-      [run("h", { linkCard: true })],
+      [run("h", { linkCard: true, linkCardKnown: true })],
+      [run("h", { linkCard: false })],
     );
     expect(report.findings).toEqual([]);
+  });
+
+  it("flags a known difference in a link's card that is gone, whichever side changed", () => {
+    for (const linkCard of [true, false]) {
+      const report = compareTextRuns(
+        [run("h", { linkCard, linkCardKnown: true })],
+        [run("h", { linkCard })],
+      );
+      expect(report.findings).toEqual(["known-link-card|h|0"]);
+    }
   });
 
   it("flags a colour three RGB steps off", () => {

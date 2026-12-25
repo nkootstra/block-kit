@@ -24,11 +24,13 @@ export interface TextRun {
   opacity: number;
   /** The opaque colour the run is painted over. */
   background: string;
+  /** Whether the run is in a link that shows a card with its address on hover. */
+  linkCard: boolean;
   /**
-   * Whether the run is in a link that shows a card with its address on hover; undefined for a link
-   * whose difference is known (collectTextRuns.ts), which isn't compared.
+   * Set when a difference in `linkCard` is known (collectTextRuns.ts): it's no finding, but its
+   * absence is, so the entry can't outlive it.
    */
-  linkCard: boolean | undefined;
+  linkCardKnown?: boolean;
   /**
    * How the run's nearest moving element transitions and animates ("transition <property>
    * <duration> <easing> <delay>; animation …"), "" when nothing moves, and absent when a
@@ -47,6 +49,7 @@ export interface TextRunDifference {
     | "font-weight"
     | "font-style"
     | "link-card"
+    | "known-link-card"
     | "color";
   reference: string;
   ours: string;
@@ -213,8 +216,17 @@ function compareRun(reference: TextRun, ours: TextRun): TextRunDifference[] {
   exact("font-size", formatNumber(reference.fontSize), formatNumber(ours.fontSize));
   exact("font-weight", String(reference.fontWeight), String(ours.fontWeight));
   exact("font-style", reference.fontStyle, ours.fontStyle);
-  if (reference.linkCard !== undefined && ours.linkCard !== undefined)
+  if (!reference.linkCardKnown) {
     exact("link-card", reference.linkCard ? "card" : "none", ours.linkCard ? "card" : "none");
+  } else if (reference.linkCard === ours.linkCard) {
+    const card = ours.linkCard ? "card" : "none";
+    out.push({
+      text,
+      property: "known-link-card",
+      reference: card,
+      ours: `${card} (no longer differs; take the link out of collectTextRuns.ts)`,
+    });
+  }
   if (reference.colorUnknown || ours.colorUnknown) return out;
   const a = paintedColor(reference);
   const b = paintedColor(ours);
