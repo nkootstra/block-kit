@@ -128,6 +128,89 @@ export function collectTextRuns(selector: string): TextRun[] {
     return opacity;
   };
 
+  // The colour behind an element's text whose own colour has this alpha, on the white page. An
+  // opacity fades an element's background along with the text on it, so from the inside out each
+  // background goes under what is there and then both fade: what isn't the text's is the background.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const backgroundOf = (el: Element, alpha: number): string => {
+    let text = alpha * opacityOf(el);
+    // Opaque text hides what is behind it, which is then read as if there were no text.
+    let covered = text < 1 ? alpha : 0;
+    if (text === 1) text = 0;
+    let behind = [0, 0, 0];
+    const under = (color: number[], a: number) => {
+      behind = behind.map((channel, k) => channel + (color[k] ?? 0) * a * (1 - covered));
+      covered += a * (1 - covered);
+    };
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      const color = parse(s.backgroundColor);
+      if (color) under(color, color[3] ?? 1);
+      const opacity = Number(s.opacity);
+      behind = behind.map((channel) => channel * opacity);
+      covered *= opacity;
+    }
+    under([255, 255, 255], 1);
+    return `rgb(${behind.map((channel) => Math.round(channel / (1 - text))).join(", ")})`;
+  };
+
+  // What text is painted in: its fill, unless that is transparent, as over a gradient.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const inkOf = (style: CSSStyleDeclaration): string => {
+    const fill = style.getPropertyValue("-webkit-text-fill-color");
+    return (parse(fill)?.[3] ?? 0) > 0 ? fill : style.color;
+  };
+
+  // Whether an element with these styles moves by a part of a pixel up or down, turns or scales.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const movesOffPixel = (s: CSSStyleDeclaration): boolean => {
+    const { a, b, c, d, f, is2D } = new DOMMatrix(s.transform);
+    const straight = is2D && a === 1 && b === 0 && c === 0 && d === 1;
+    return (
+      !(straight && Number.isInteger(f)) ||
+      // "none", "<x>" or "<x> <y>"; a percentage down isn't resolved here and counts as a part.
+      !/^(none|\S+( -?\d+px)?)$/.test(s.translate) ||
+      !/^(none|1)$/.test(s.scale) ||
+      !/^(none|0deg)$/.test(s.rotate)
+    );
+  };
+
+  // Whether Chromium may place the text in an element apart from the page around it: a transform
+  // that is announced, runs, or was left by an animation (which can read as "none").
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const paintsApart = (el: Element, s: CSSStyleDeclaration): boolean =>
+    /transform|scale|rotate/.test(s.willChange) ||
+    el
+      .getAnimations()
+      .some(
+        ({ effect }) =>
+          effect instanceof KeyframeEffect &&
+          effect
+            .getKeyframes()
+            .some((frame) =>
+              ["transform", "translate", "scale", "rotate"].some((prop) => prop in frame),
+            ),
+      );
+
+  // Chromium paints a line of text on a whole pixel, half a pixel rounded up. Both sides' roots start
+  // at the same fraction of a pixel (subpixel.ts alignRoot), so the difference is a whole number. It
+  // puts an element with a transform on a whole pixel before it moves it, and an <svg> before the
+  // text in it, so there the place says nothing about the pixel, unless the move is a whole number
+  // of pixels up or down.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const placeOf = (rect: DOMRect, el: Element, own: CSSStyleDeclaration = getComputedStyle(el)) => {
+    let unknown = movesOffPixel(own);
+    for (let e: Element | null = el; e && !unknown; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      unknown = e instanceof SVGElement || movesOffPixel(s) || paintsApart(e, s);
+    }
+    return {
+      x: rect.x - origin.x,
+      y: rect.y - origin.y,
+      ...(!unknown && { paintedY: Math.round(rect.y) - origin.y }),
+    };
+  };
+
   // One range per line the text paints on, from its first visible character to its last: wrapped
   // text and a <pre>'s newlines read line by line, as Slack's <br>-broken lines do, and a line an
   // ancestor clips away (a table cell clamped to one line) can be left out on its own. Measuring
@@ -212,7 +295,7 @@ export function collectTextRuns(selector: string): TextRun[] {
   // its value but not its placeholder. So a copy of the field says where its baseline is, through a
   // text aligned to it.
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
-  const inputTextTop = (field: HTMLInputElement): number => {
+  const inputTextTop = (field: HTMLInputElement, paint: CSSStyleDeclaration): number => {
     const style = getComputedStyle(field);
     const row = document.createElement("div");
     row.style.cssText =
@@ -223,7 +306,7 @@ export function collectTextRuns(selector: string): TextRun[] {
     copy.style.cssText = aligned.style.cssText = "all:initial";
     for (const prop of FIELD_STYLES) {
       copy.style.setProperty(prop, style.getPropertyValue(prop));
-      if (prop.startsWith("font-")) aligned.style.setProperty(prop, style.getPropertyValue(prop));
+      if (prop.startsWith("font-")) aligned.style.setProperty(prop, paint.getPropertyValue(prop));
     }
     copy.style.flexShrink = "0";
     copy.style.appearance = "none";
@@ -239,11 +322,20 @@ export function collectTextRuns(selector: string): TextRun[] {
     return field.getBoundingClientRect().top + top;
   };
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
-  const fieldValueRect = (field: HTMLInputElement | HTMLTextAreaElement, text: string) => {
+  const fieldValueRect = (
+    field: HTMLInputElement | HTMLTextAreaElement,
+    text: string,
+    // The field's own styles, or its ::placeholder's when that is what it shows.
+    paint: CSSStyleDeclaration,
+  ) => {
     const style = getComputedStyle(field);
     const box = field.getBoundingClientRect();
     const standIn = document.createElement("div");
-    for (const prop of FIELD_STYLES) standIn.style.setProperty(prop, style.getPropertyValue(prop));
+    for (const prop of FIELD_STYLES)
+      standIn.style.setProperty(
+        prop,
+        (/^(font|letter|word)-|^text-transform/.test(prop) ? paint : style).getPropertyValue(prop),
+      );
     standIn.style.position = "fixed";
     standIn.style.left = `${box.left}px`;
     standIn.style.top = `${box.top}px`;
@@ -267,7 +359,8 @@ export function collectTextRuns(selector: string): TextRun[] {
     const rect = range.getBoundingClientRect();
     standIn.remove();
     if (field.localName === "textarea") return rect;
-    return new DOMRect(rect.x, inputTextTop(field as HTMLInputElement), rect.width, rect.height);
+    const top = inputTextTop(field as HTMLInputElement, paint);
+    return new DOMRect(rect.x, top, rect.width, rect.height);
   };
 
   // A reference keeps each placeholder's colour in a `[data-ref="…"]::placeholder` rule; one
@@ -309,23 +402,30 @@ export function collectTextRuns(selector: string): TextRun[] {
     const paint = empty ? getComputedStyle(field, "::placeholder") : style;
     // A typeable select paints its value in a layer over the field and hides the input's own
     // text; that layer's text node is the run.
-    const fill = parse(paint.getPropertyValue("-webkit-text-fill-color")) ?? parse(paint.color);
+    const filled = paint.getPropertyValue("-webkit-text-fill-color");
+    const fill = parse(filled) ?? parse(paint.color);
     if (!fill || (fill[3] ?? 1) === 0 || opacityOf(field) === 0) return;
     const text = shown.replace(/\s+/g, " ").trim();
-    const rect = fieldValueRect(field, text);
+    const rect = fieldValueRect(field, text, paint);
+    if (empty && paint.transform !== "none") {
+      // The field's own transform is in its box already.
+      const { e, f } = new DOMMatrix(paint.transform);
+      rect.x += e;
+      rect.y += f;
+    }
     if (rect.width === 0 || rect.height === 0 || clipped(field, rect)) return;
+    const faded = empty ? Number(paint.opacity) : 1;
     runs.push({
       text,
-      x: rect.x - origin.x,
-      y: rect.y - origin.y,
+      ...placeOf(rect, field, paint),
       width: rect.width,
-      fontSize: Number.parseFloat(style.fontSize),
-      fontWeight: Number(style.fontWeight),
-      fontStyle: style.fontStyle,
-      color: paint.color,
+      fontSize: Number.parseFloat(paint.fontSize),
+      fontWeight: Number(paint.fontWeight),
+      fontStyle: paint.fontStyle,
+      color: inkOf(paint),
       ...(empty && !placeholderColorKnown(field) && { colorUnknown: true }),
-      opacity: Number(style.opacity),
-      background: style.backgroundColor,
+      opacity: opacityOf(field) * faded,
+      background: backgroundOf(field, (fill[3] ?? 1) * faded),
       linkCard: false,
       motion: motionOf(field, root),
     });
@@ -354,33 +454,22 @@ export function collectTextRuns(selector: string): TextRun[] {
       const opacity = opacityOf(el);
       if (opacity === 0) continue;
 
-      // Stack the background colours, outermost first, on the white page.
-      const layers: string[] = [];
-      for (let e: Element | null = el; e; e = e.parentElement)
-        layers.push(getComputedStyle(e).backgroundColor);
-      let background = [255, 255, 255];
-      for (const layer of layers.toReversed()) {
-        const c = parse(layer);
-        if (!c) continue;
-        const a = c[3] ?? 1;
-        background = background.map((channel, k) => (c[k] ?? 0) * a + channel * (1 - a));
-      }
-
+      const color = inkOf(style);
+      const background = backgroundOf(el, parse(color)?.[3] ?? 1);
       for (const line of lineRanges(nodes)) {
         const text = line.toString().replace(/\s+/g, " ").trim();
         const rect = line.getBoundingClientRect();
         if (!text || rect.width === 0 || rect.height === 0 || clipped(el, rect)) continue;
         runs.push({
           text,
-          x: rect.x - origin.x,
-          y: rect.y - origin.y,
+          ...placeOf(rect, el),
           width: rect.width,
           fontSize: Number.parseFloat(style.fontSize),
           fontWeight: Number(style.fontWeight),
           fontStyle: style.fontStyle,
-          color: style.color,
+          color,
           opacity,
-          background: `rgb(${background.map(Math.round).join(", ")})`,
+          background,
           linkCard: hasLinkCard(el),
           motion: motionOf(el, root),
         });
