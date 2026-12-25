@@ -57,7 +57,8 @@ address to be sure of a link.
 
 `"https://example.com"` and `[https://example.com]` in a [`markdown`](/blocks/markdown) block are text, as
 in Slack, and so are the URLs in `["https://example.com/a","https://example.com/b"]`. A bare URL is a link at
-the start of a line and after a space, `(`, `*`, `_` or `~`. Write `<https://example.com>` to link it
+the start of a line and after a space, `(`, `*`, `_` or `~`. That also counts in a language without
+spaces: a URL right after a Chinese or Japanese word is text. Write `<https://example.com>` to link it
 anywhere. A `;` right after a URL is now part of the link, a `|` in one is written as `%7C`, and a bare
 `ftp://` address looks like a link, though a click opens nothing.
 
