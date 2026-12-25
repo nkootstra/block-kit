@@ -1997,6 +1997,48 @@ describe("capture.js real-input fixes from the Builder run", () => {
     // The button's center is at 516 of 532px, so the tooltip starts at 466.
     expect(layers).toMatchObject([{ kind: "popover", x: 466, width: 100 }]);
   });
+
+  it("records the full width when the preview's pane is replaced during an item", async () => {
+    const classic = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+    const { output } = await capture(
+      `<!doctype html><html><head><style>.pane::-webkit-scrollbar { width: 15px; }</style></head>
+      <body style="margin:0">
+        <div class="pane" style="width:532px;height:300px;overflow-y:auto">
+          <div class="p-bkb_preview__message" style="height:900px">
+            <button class="c-button" type="button" style="width:80px;height:32px">Go</button>
+          </div>
+        </div>
+        <script>
+          // A click on the button draws the pane again, as a new element.
+          document.querySelector("button").addEventListener("click", () => {
+            const pane = document.querySelector(".pane");
+            const next = document.createElement("div");
+            next.className = "pane";
+            next.style.cssText = pane.style.cssText;
+            next.innerHTML = pane.innerHTML;
+            pane.replaceWith(next);
+          });
+          window.adapter = {
+            load: async () => {}, theme: () => "light", setTheme: async () => {},
+            previewSize: () => "desktop", setPreviewSize: async () => {},
+          };
+        </script>
+      </body></html>`,
+      [
+        {
+          name: "x/tall@click",
+          payload: {},
+          probe: { steps: [{ click: "button-1" }, { snapshot: "clicked" }] },
+        },
+      ],
+      {},
+      undefined,
+      classic,
+    );
+    const { width } = meta(output.references["x/tall@clicked"]);
+    await classic.close();
+    expect(width).toBe(532);
+  });
 });
 
 describe("capture.js fixes from the third Builder run", () => {

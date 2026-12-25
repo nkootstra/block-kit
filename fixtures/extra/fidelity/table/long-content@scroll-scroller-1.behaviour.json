@@ -17,7 +17,7 @@
           "scrollLeft": 0,
           "scrollTop": 0,
           "scrollWidth": 2155,
-          "clientWidth": 424
+          "clientWidth": 432
         }
       }
     },
@@ -29,10 +29,10 @@
       "busy": false,
       "controls": {
         "scroller-1": {
-          "scrollLeft": 1731,
+          "scrollLeft": 1724,
           "scrollTop": 0,
           "scrollWidth": 2155,
-          "clientWidth": 424
+          "clientWidth": 432
         }
       },
       "action": null

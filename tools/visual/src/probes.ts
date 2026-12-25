@@ -53,6 +53,7 @@ import { parseInputState } from "./names";
 import { findTarget, OURS, ourRoot, parseTarget } from "./targets";
 import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { type KnownDifference, staleDifferences, unknownDifferences } from "./knownBehavior";
+import { launchOptions } from "./launch";
 import { FIXTURES } from "./paths";
 
 export type TargetSpec = string | { role: string; name: string };
@@ -503,7 +504,7 @@ if (import.meta.main) {
     .map((path) => path.replace(/\.behaviour\.json$/, ""))
     .filter((name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)))
     .sort();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(launchOptions());
   const found = new Map<string, string[]>();
   const queue = [...names];
   // Each recording has a page of its own, and most of a replay is waiting for it to settle.
