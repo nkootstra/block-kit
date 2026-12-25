@@ -6,9 +6,11 @@ import { Message, type SlackMessageLike } from "./Message";
 
 afterEach(cleanup);
 
+const plain = (text: string) => ({ type: "plain_text", text });
+const option = (text: string) => ({ text: plain(text), value: text });
 const button = (name: string) => ({
   type: "actions",
-  elements: [{ type: "button", action_id: name, text: { type: "plain_text", text: name } }],
+  elements: [{ type: "button", action_id: name, text: plain(name) }],
 });
 const names = (count: number) => Array.from({ length: count }, (_, i) => `Button ${i + 1}`);
 const message = (blocks: unknown[]) => (
@@ -48,6 +50,37 @@ describe("an attachment with more than five blocks", () => {
   it("shows five blocks without a button", () => {
     render(message(names(5).map(button)));
     expect(reachable()).toEqual(names(5));
+  });
+
+  it.each([
+    [
+      "an overflow menu",
+      { type: "overflow", action_id: "o", options: [option("Archive")] },
+      "More options",
+    ],
+    [
+      "a select",
+      {
+        type: "static_select",
+        action_id: "s",
+        placeholder: plain("Pick one"),
+        options: [option("Archive")],
+      },
+      "Pick one",
+    ],
+  ])("closes %s when an update hides its block", (_, element, name) => {
+    const last = { type: "actions", block_id: "last", elements: [element] };
+    const four = names(4).map((text) => ({ ...button(text), block_id: text }));
+    const { rerender } = render(message([...four, last]));
+    fireEvent.click(screen.getByLabelText(name));
+    expect(document.body.textContent).toContain("Archive");
+
+    rerender(message([{ type: "divider", block_id: "new" }, ...four, last]));
+    expect(document.body.textContent).not.toContain("Archive");
+
+    // It stays closed when its block is back in view.
+    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+    expect(document.body.textContent).not.toContain("Archive");
   });
 
   it("leaves the blocks of the message itself alone", () => {

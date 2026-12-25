@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import { blockIdOf, classModifier, inert, MAX_BLOCK_DEPTH } from "../payloadValues";
+import { HiddenBlockContext } from "../openLayers";
 import { Unsupported } from "../elements/Unsupported";
 import type { Json } from "../types";
 import { blockComponents } from ".";
@@ -30,6 +31,7 @@ export function ListedBlock({
 }) {
   const depth = useContext(DepthContext);
   const parentId = useContext(ParentIdContext);
+  const parentHidden = useContext(HiddenBlockContext);
   if (depth >= MAX_BLOCK_DEPTH) return null;
   // `Block` is exported, so a block can arrive without passing through `Blocks`.
   const block = inert(blockProp);
@@ -48,11 +50,13 @@ export function ListedBlock({
     >
       <DepthContext.Provider value={depth + 1}>
         <ParentIdContext.Provider value={blockId}>
-          {Component ? (
-            <Component block={block} blockId={blockId} index={index} />
-          ) : (
-            <Unsupported type={block.type} />
-          )}
+          <HiddenBlockContext.Provider value={hidden || parentHidden}>
+            {Component ? (
+              <Component block={block} blockId={blockId} index={index} />
+            ) : (
+              <Unsupported type={block.type} />
+            )}
+          </HiddenBlockContext.Provider>
         </ParentIdContext.Provider>
       </DepthContext.Provider>
     </div>
