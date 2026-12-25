@@ -86,6 +86,7 @@
   "catalog/container/with-callout@dark": [],
   "catalog/container/with-image@menu": [],
   "catalog/container/with-image@menu-hide+dark": [],
+  "catalog/data-visualization/area-multi-series@menu+mobile": [],
   "catalog/data-visualization/area-multi-series@mobile": [],
   "catalog/data-visualization/area-multi-series@mobile+full": [],
   "catalog/data-visualization/area-single-series@mobile+dark": [],
