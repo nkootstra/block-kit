@@ -171,6 +171,11 @@ the whole address.
 Bold, italic, struck and code marks inside a link's text are left out, as in Slack. Put them around the
 link instead: `**[docs](https://example.com)**`, not `[**docs**](https://example.com)`.
 
+An address typed bare is text, as in Slack, right after a letter, an emoji, a quote or one of `[`, `{`, `,`,
+`:`, `=` and `/`: `{"url":"https://example.com"}`, `[https://example.com]`, `See:https://example.com`. Put a
+space before it, or write `<https://example.com>`. Unlike in a [`mrkdwn` text](/guides/mrkdwn),
+`example.com` alone is text too: write `www.example.com` or `https://example.com`.
+
 A link to a single word, such as `[docs](docs)` or `[notes](notes.html)`, is only its text when there is
 no `/` anywhere in the message, as in Slack. One slash, also in another block, makes it a link. An
 address with a `/`, `#`, `?` or `:` of its own always is one.

@@ -53,6 +53,18 @@ text node with the text around it, so a test can find the whole line at once.
 in the message, as in Slack. So is `[^1]` with a note of one word. Write `[docs](/docs)` or a full
 address to be sure of a link.
 
+### A URL right after a quote, bracket or letter is text in a `markdown` block
+
+`"https://example.com"` and `[https://example.com]` in a [`markdown`](/blocks/markdown) block are text, as
+in Slack, and so are the URLs in `["https://example.com/a","https://example.com/b"]`. So is a URL right after
+a letter, an emoji, `{`, `,`, `:`, `=` or `/`, such as `See:https://example.com`. That also counts in a
+language without spaces: a URL right after a Chinese or Japanese word is text. Put a space before it, or
+write `<https://example.com>`.
+
+A `;` at the end of a URL is now part of the link, with what stands before it: write a space before the
+`;` in `(https://example.com/a);`. A `|` in a URL is written as `%7C`, and a bare `ftp://` address looks like a
+link, though a click opens nothing.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
@@ -429,16 +441,19 @@ shouldn't see, take it out of the text first; Slack shows it too.
 
 The last paragraph of a `markdown` block also no longer has an 8px space below it.
 
-Text between `~~` with such an address, inline code, bold or italic text in it is now several `<s>` elements
+Text between `~~` with a bare address, inline code, bold or italic text in it is now several `<s>` elements
 instead of one, as Slack strikes each part through on its own. Tests that look for the whole struck
 text in one element have to look for its parts.
-
-Marks inside a link's own text, as in `[**docs**](https://example.com)`, are left out, as in Slack. Put them
-around the link to keep them: `**[docs](https://example.com)**`.
 
 Resting the pointer on any link in a `markdown` block now opens Slack's card with the address. The
 buttons to copy and download a table are at the right edge of the message, as in a `table` block, so
 they no longer cover a narrow table.
+
+### Marks inside a link's text are left out in a `markdown` block
+
+`[**docs**](https://example.com)` in a [`markdown`](/blocks/markdown) block is now a link without bold, as in
+Slack, and the same goes for italic, struck and code marks inside a link's text. Put them around the link to
+keep them: `**[docs](https://example.com)**`.
 
 ### Markdown quotes show all they hold
 
