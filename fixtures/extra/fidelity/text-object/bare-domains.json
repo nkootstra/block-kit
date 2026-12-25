@@ -16,7 +16,7 @@
         },
         {
           "type": "plain_text",
-          "text": "example.com/a\nexample.dev\nhttps://example.com/a\nuser@example.com"
+          "text": "example.com/a example.dev https://example.com/a user@example.com"
         }
       ]
     },
