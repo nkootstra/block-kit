@@ -1,0 +1,176 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "block_id": "a1",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Section above"
+      }
+    },
+    {
+      "type": "header",
+      "block_id": "a2",
+      "text": {
+        "type": "plain_text",
+        "text": "Header above"
+      }
+    },
+    {
+      "type": "divider",
+      "block_id": "a3"
+    },
+    {
+      "type": "context",
+      "block_id": "a4",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Context above"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "a5",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "ab",
+          "text": {
+            "type": "plain_text",
+            "text": "Button above"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "block_id": "a6",
+      "image_url": "https://cdn.block-kit.dev/samples/kitten.4f40f3e3.jpg",
+      "alt_text": "A kitten"
+    },
+    {
+      "type": "rich_text",
+      "block_id": "a7",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Rich text above"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "block_id": "m",
+      "text": "A **markdown** block"
+    },
+    {
+      "type": "rich_text",
+      "block_id": "b7",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Rich text below"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "block_id": "b6",
+      "image_url": "https://cdn.block-kit.dev/samples/kitten.4f40f3e3.jpg",
+      "alt_text": "A kitten"
+    },
+    {
+      "type": "actions",
+      "block_id": "b5",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "bb",
+          "text": {
+            "type": "plain_text",
+            "text": "Button below"
+          }
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "block_id": "b4",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "Context below"
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "block_id": "b3"
+    },
+    {
+      "type": "header",
+      "block_id": "b2",
+      "text": {
+        "type": "plain_text",
+        "text": "Header below"
+      }
+    },
+    {
+      "type": "section",
+      "block_id": "b1",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Section below"
+      }
+    }
+  ],
+  "attachments": [
+    {
+      "color": "#1264a3",
+      "blocks": [
+        {
+          "type": "section",
+          "block_id": "t1",
+          "text": {
+            "type": "mrkdwn",
+            "text": "First section in the attachment"
+          }
+        },
+        {
+          "type": "section",
+          "block_id": "t2",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Second section in the attachment"
+          }
+        },
+        {
+          "type": "divider",
+          "block_id": "t3"
+        },
+        {
+          "type": "context",
+          "block_id": "t4",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Context in the attachment"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
