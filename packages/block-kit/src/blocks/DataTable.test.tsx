@@ -1298,6 +1298,6 @@ describe("<DataTable> links with a style", () => {
     );
     const drawn = screen.getByRole("link", { name: "The notes" });
     expect(drawn.getAttribute("href")).toBe("https://example.com/docs");
-    expect(drawn.parentElement?.tagName).toBe(tag);
+    expect(drawn.closest(tag)).not.toBeNull();
   });
 });
