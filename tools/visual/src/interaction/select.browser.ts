@@ -2,7 +2,17 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { BLUE, CONTENT_SEC, fixture, inEachEngine, option, plain, style, TEXT } from "./helpers";
+import {
+  becomes,
+  BLUE,
+  CONTENT_SEC,
+  fixture,
+  inEachEngine,
+  option,
+  plain,
+  style,
+  TEXT,
+} from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -827,7 +837,7 @@ inEachEngine((_engine, harness) => {
       const highlighted = () => page.locator(".sbk-select__option[data-active]").innerText();
       await page.click(".sbk-select__control");
       await page.locator(".sbk-select__option").nth(3).hover();
-      expect(await highlighted()).toBe("Option 4");
+      await becomes(highlighted, "Option 4");
       for (let i = 0; i < 10; i++) {
         await page.keyboard.press("ArrowDown");
         // Long enough for the browser to report the row now under the pointer.
@@ -837,7 +847,7 @@ inEachEngine((_engine, harness) => {
 
       const box = (await page.locator(".sbk-select__menu").boundingBox())!;
       await page.mouse.move(box.x + 40, box.y + 30);
-      expect(await highlighted()).not.toBe("Option 14");
+      await becomes(async () => (await highlighted()) === "Option 14", false);
     });
 
     // As Slack's lists do: extra/fidelity/static-select/many-items@wheel, the multi-select's
@@ -868,7 +878,7 @@ inEachEngine((_engine, harness) => {
         rows.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
       await page.locator('[role="combobox"]').click();
       await rows.nth(2).hover();
-      expect(await active()).toBe(2);
+      await becomes(active, 2);
       const hovered = () => rows.evaluateAll((els) => els.findIndex((el) => el.matches(":hover")));
       await page.mouse.wheel(0, 280);
       // WebKit scrolls smoothly, and its last word on the row under the mouse can come from before the

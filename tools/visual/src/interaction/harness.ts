@@ -99,6 +99,17 @@ export async function createHarness(engine: Engine): Promise<Harness> {
           ),
         ).then(() => undefined),
       );
+      // Both sizes follow in a task of React's own, which can come late on a busy machine: Slack's size
+      // for an image that has loaded, and a chart's drawing at the width of its card.
+      await page.waitForFunction(() => {
+        const broken = (img: Element) => (img as HTMLImageElement).naturalWidth === 0;
+        const fitted = (svg: Element) =>
+          Math.abs(svg.parentElement!.clientWidth - Number(svg.getAttribute("width"))) < 1;
+        return (
+          [...document.querySelectorAll(".sbk-image__frame--loading > img")].every(broken) &&
+          [...document.querySelectorAll(".sbk-chart > svg")].every(fitted)
+        );
+      });
       // Park the pointer where nothing is, so no state starts out hovered.
       const size = page.viewportSize()!;
       await page.mouse.move(size.width - 10, size.height - 10);
