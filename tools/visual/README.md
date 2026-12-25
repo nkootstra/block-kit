@@ -224,11 +224,13 @@ as ours does (`src/hintedHeights.ts`). The same proof applies: only a box whose 
 without anything moving when there is no hinting. Everywhere else, and in popovers and dialogs,
 heights stay as recorded.
 
-A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
-the rule that placed it without hinting: its middle over its control's, or its right edge on its
-control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
-keeps its width and place. Captures from December 2026 on record where the window's edges were (the
-meta's `room`), so a tooltip that stands at one stays frozen even if it was hardly pushed.
+A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
+by the rule that placed it without hinting: its middle over its control's, or its right edge on its
+control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). One no rule
+explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
+December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
+at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
@@ -810,7 +812,10 @@ A fixture that needs a real workspace file (`slack_file`) carries the placeholde
 (`https://files.slack.com/files-pri/T0000001-F0000001/file`). Map it to the file's link in
 `tools/visual/capture.local.json` (`{ "<placeholder>": "<link>" }`, ignored by git) and pass
 that object as `substitute`: only the Builder sees the link, and `import.ts` redacts it again.
-The file is the beagle sample (`fixtures/assets/samples/beagle.e3711bc4.jpg`), uploaded to the
+A landscape file has a placeholder of its own (`…/T0000001-F0000002/file`), for the dinner table
+sample (`fixtures/assets/samples/dinner-table.b8f41094.jpg`), mapped and served the same way; a
+capture recognizes it by that file name (`SLACK_FILE_SAMPLES` in `redact.ts`).
+The other file is the beagle sample (`fixtures/assets/samples/beagle.e3711bc4.jpg`), uploaded to the
 owner's own direct message, and the comparison serves that sample for the placeholder
 to both sides.
 

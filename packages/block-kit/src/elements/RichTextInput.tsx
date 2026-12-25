@@ -100,7 +100,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
     return () => editor.ownerDocument.removeEventListener("selectionchange", onSelection);
   }, []);
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (element.initial_value) {
       setValue(blockId, actionId, {
         type: "rich_text_input",

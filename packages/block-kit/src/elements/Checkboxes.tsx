@@ -1,5 +1,5 @@
 import type { Checkboxes as CheckboxesElement, Option } from "@slack/types";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
 import { TextKeepingEmoji } from "../Text";
@@ -8,6 +8,7 @@ import type { ElementProps } from "../types";
 import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useDisabled } from "./disabled";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /** Two options are "the same" option when their values match, as Slack compares them. */
 function sameOption(a: Option, b: Option) {
@@ -26,7 +27,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
   const disabled = useDisabled();
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     setValue(blockId, actionId, { type: "checkboxes", selected_options: selected });
     // Only on mount: report the initial value, exactly like Slack does when the surface loads.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,0 +1,30 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "A section with an image"
+      },
+      "accessory": {
+        "type": "image",
+        "image_url": "https://cdn.block-kit.dev/samples/cat.da842b96.jpg",
+        "alt_text": "A cat looking up"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+          "alt_text": "Warning"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "A context block with an image"
+        }
+      ]
+    }
+  ]
+}

@@ -284,6 +284,26 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  describe("a person's profile card", () => {
+    // The page has no `box-sizing` of its own, and the card has 20px of padding on each side.
+    it("is 300px wide in an app without a reset", async () => {
+      const mention = { type: "user", user_id: "U0123456789" };
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "rich_text",
+            elements: [{ type: "rich_text_section", elements: [mention] }],
+          },
+        ],
+        users: { U0123456789: "Ada" },
+      });
+      await page.click(".sbk-mention--user");
+      const card = page.getByRole("dialog", { name: "Ada" });
+      await card.waitFor();
+      expect((await card.boundingBox())!.width).toBe(300);
+    });
+  });
+
   describe("modal overlay", () => {
     // A button whose action opens a modal through `views.open`, as an app would.
     const opener = (): Mount => ({
@@ -595,6 +615,41 @@ inEachEngine((_engine, harness) => {
       await page.waitForSelector(".sbk-tooltip--bottom");
       const { above, fromCenter } = await arrowOf(page);
       expect({ above, fromCenter }).toEqual({ above: 6, fromCenter: 0 });
+    });
+
+    // The page has no `box-sizing` of its own, unlike the playground the references are compared in.
+    it("is 200px wide with a long text, like Slack's, in an app without a reset", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/image/long-alt"));
+      await page.hover(".sbk-image__img");
+      const tip = page.getByRole("tooltip");
+      await tip.waitFor();
+      expect((await tip.boundingBox())!.width).toBe(200);
+    });
+
+    // Not recorded: Slack's highest is 130px (extra/fidelity/image/long-alt). An alt text can have 2,000
+    // characters, which are higher than this window.
+    it("starts a text that fits neither above nor below in the window, without an arrow", async () => {
+      const image = {
+        type: "image",
+        image_url: "https://cdn.block-kit.dev/samples/cat.da842b96.jpg",
+        alt_text: "A cat looking up at a bird. ".repeat(70),
+      };
+      const page = await harness.open({ blocks: [image] });
+      await page.hover(".sbk-image__img");
+      const tip = page.getByRole("tooltip");
+      await tip.waitFor();
+      expect((await tip.boundingBox())!.y).toBe(4);
+      expect(await tip.locator(".sbk-tooltip__arrow").count()).toBe(0);
+    });
+
+    // Safari sends a tap the events of a mouse too, and no leave until a tap elsewhere.
+    it("stays away when an image is tapped", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/image/alt-tooltip"), {
+        touch: true,
+      });
+      await page.locator(".sbk-image__img").first().tap();
+      await page.waitForTimeout(600);
+      expect(await page.getByRole("tooltip").count()).toBe(0);
     });
 
     // catalog/callout/callout@hover-menu-1: Slack's `top-right` tooltip.

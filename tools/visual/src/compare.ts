@@ -105,14 +105,14 @@ import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
-import { placeTooltip, type TooltipRule, tooltipRule } from "./hintedTooltip";
+import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { unringPointerFocus } from "./pointerFocus";
 import { undoRowAllowance } from "./rowAllowance";
 import { sameCaptureRun } from "./sameCaptureRun";
-import { releaseNameWidths, SLACK_FILE_PLACEHOLDER } from "./redact";
+import { releaseNameWidths, SLACK_FILE_SAMPLES } from "./redact";
 import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
@@ -387,20 +387,25 @@ const routeImages = (context: BrowserContext) =>
     });
   });
 
-// A Slack file in a reference is redacted to SLACK_FILE_PLACEHOLDER (redact.ts), whichever of the
-// file's URLs Slack used (the original or a thumbnail). Serve both sides the committed copy of the
-// file the Builder showed (the beagle sample), so they draw the same pixels; the playground's
-// `slackFile` resolver returns the same placeholder URL.
-const slackFile = await Bun.file(
-  join(FIXTURES, "assets/samples/beagle.e3711bc4.jpg"),
-).arrayBuffer();
-const routeSlackFile = (context: BrowserContext) =>
-  context.route(SLACK_FILE_PLACEHOLDER, (route) =>
-    route.fulfill({
-      body: Buffer.from(slackFile),
-      headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
-    }),
-  );
+// A Slack file in a reference is redacted to a placeholder (SLACK_FILE_SAMPLES in redact.ts),
+// whichever of the file's URLs Slack used (the original or a thumbnail). Serve both sides the
+// committed copy of the file the Builder showed (the beagle or the dinner table sample), so they
+// draw the same pixels; the playground's `slackFile` resolver returns the same placeholder URL.
+const slackFiles = await Promise.all(
+  Object.entries(SLACK_FILE_SAMPLES).map(
+    async ([url, sample]) =>
+      [url, await Bun.file(join(FIXTURES, "assets/samples", sample)).arrayBuffer()] as const,
+  ),
+);
+const routeSlackFile = async (context: BrowserContext) => {
+  for (const [url, file] of slackFiles)
+    await context.route(url, (route) =>
+      route.fulfill({
+        body: Buffer.from(file),
+        headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
+      }),
+    );
+};
 
 /** A context both sides can be drawn in, with every font and image served as above. */
 async function openContext(browser: Browser): Promise<BrowserContext> {
@@ -615,6 +620,7 @@ async function compareOne(
   const anchor = meta.input && meta.targets?.[meta.input.target];
   let sizes: Release[] = [];
   let tooltip: TooltipRule | null = null;
+  let tipControl: string | undefined;
   if (plainPage) {
     await plainPage.setViewportSize(page.viewportSize()!);
     await loadReference(plainPage, html);
@@ -627,8 +633,10 @@ async function compareOne(
     sizes = await plainPage.evaluate(contentSizes);
     await releaseSizes(page, sizes);
     await fitHeights(page, plainPage);
-    if (popovers && !dialog)
-      tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes, meta.room] as const);
+    if (popovers && !dialog) {
+      tipControl = await plainPage.evaluate(tooltipControl, anchor);
+      tooltip = await plainPage.evaluate(tooltipRule, [tipControl, sizes, meta.room] as const);
+    }
   }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
@@ -670,7 +678,8 @@ async function compareOne(
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
-    if (tooltip && anchor) await refPage.evaluate(placeTooltip, [tooltip.align, anchor] as const);
+    if (tooltip && tipControl)
+      await refPage.evaluate(placeTooltip, [tooltip.align, tipControl] as const);
     await refPage.evaluate(followResizedBars, anchor);
   }
   const refBoxes = popovers ? await boxesOf(refPage, refTarget) : [];

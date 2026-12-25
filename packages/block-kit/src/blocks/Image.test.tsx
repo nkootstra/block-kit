@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Blocks } from "../Blocks";
 import { BlockKitProvider, type Resolvers } from "../context";
 import { ImageElement } from "../elements/ImageElement";
 import { HomeTab } from "../surfaces/HomeTab";
@@ -140,14 +141,10 @@ describe("<Image>", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "More actions" }));
   });
 
-  // Slack shows it with the pointer on the image, after Hide image in catalog/container/with-image.
-  describe("in a container of a message", () => {
-    const show = (alt_text: string) => {
-      const image = { type: "image", image_url: "https://example.com/a.png", alt_text };
-      const block = { type: "container", child_blocks: [image] };
-      const { container } = render(<Container block={block as never} blockId="b1" index={0} />);
-      return container.querySelector("img.sbk-image__img")!;
-    };
+  // extra/{fidelity/image,modal,home}/alt-tooltip and alt-tooltip-titled, catalog/container/with-image
+  describe("with the pointer on it", () => {
+    const image = { type: "image", image_url: "https://example.com/a.png", alt_text: "a cat" };
+    const title = { type: "plain_text", text: "Whiskers" };
     const rest = (el: Element) => {
       fireEvent.mouseEnter(el);
       act(() => vi.advanceTimersByTime(300));
@@ -155,16 +152,30 @@ describe("<Image>", () => {
     beforeEach(() => void vi.useFakeTimers());
     afterEach(() => void vi.useRealTimers());
 
-    it("shows the alt text in a tooltip while the pointer rests on the image", () => {
-      const image = show("a cat");
-      rest(image);
+    it.each([
+      ["a message", () => <Blocks blocks={[image] as never} />],
+      ["a message, with a title", () => <Blocks blocks={[{ ...image, title }] as never} />],
+      [
+        "a container",
+        () => <Blocks blocks={[{ type: "container", child_blocks: [image] }] as never} />,
+      ],
+      [
+        "a modal",
+        () => <Modal view={{ type: "modal", title, blocks: [{ ...image, title }] } as never} />,
+      ],
+      ["the Home tab", () => <HomeTab view={{ type: "home", blocks: [image] } as never} />],
+    ])("shows its alt text in a tooltip in %s", (_, draw) => {
+      const { container } = render(draw());
+      const img = container.querySelector("img.sbk-image__img")!;
+      rest(img);
       expect(screen.getByRole("tooltip").textContent).toBe("a cat");
-      fireEvent.mouseLeave(image);
+      fireEvent.mouseLeave(img);
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
 
-    it.each(["", "  "])("shows no tooltip for an image without alt text (%j)", (alt) => {
-      rest(show(alt));
+    it.each(["", "  "])("shows no tooltip without alt text (%j)", (alt_text) => {
+      const { container } = render(<Blocks blocks={[{ ...image, alt_text }] as never} />);
+      rest(container.querySelector("img.sbk-image__img")!);
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
   });
@@ -314,7 +325,7 @@ describe("<Image>", () => {
     it.each([null, undefined])("draws it as a file when image_url is %s", (image_url) => {
       const block = { type: "image", image_url, slack_file: { id: "F123" }, alt_text: "file" };
       const { container } = withResolvers(<Image block={block as never} blockId="b1" index={0} />);
-      expect(container.querySelector(".sbk-image--file img")?.getAttribute("src")).toBe(
+      expect(container.querySelector("img")?.getAttribute("src")).toBe(
         "https://files.example/taco.jpg",
       );
       expect(container.querySelector(".sbk-image__trigger")?.textContent?.trim()).toBe("(400 kB)");

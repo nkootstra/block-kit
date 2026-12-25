@@ -76,7 +76,8 @@ text, and buttons) inside a bordered box. Use it standalone or as an item inside
     },
     hero_image: {
       type: "ImageElement",
-      description: "A full-width image above the header, with an `image_url` or a `slack_file`.",
+      description:
+        "An image above the header, with an `image_url` or a `slack_file`. It fills the width at 4:3, as in Slack, and an image of another shape is cropped to that.",
     },
     body: {
       type: "PlainTextElement | MrkdwnElement",

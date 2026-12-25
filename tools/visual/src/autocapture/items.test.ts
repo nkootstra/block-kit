@@ -224,6 +224,18 @@ describe("holdForFile", () => {
     expect(holdForFile([divider, image], { [placeholder]: real }).size).toBe(0);
   });
 
+  it("holds an item whose own placeholder file isn't mapped, though another is", () => {
+    const landscape = "https://files.slack.com/files-pri/T0000001-F0000002/file";
+    const wide = {
+      name: "extra/image/wide",
+      payload: { blocks: [{ type: "image", slack_file: { url: landscape }, alt_text: "x" }] },
+    };
+    const real = "https://files.slack.com/files-pri/T1-F1/beagle.jpg";
+    const held = holdForFile([image, wide], { [placeholder]: real });
+    expect([...held.keys()]).toEqual(["extra/image/wide"]);
+    expect(held.get("extra/image/wide")).toContain(landscape);
+  });
+
   it("holds nothing when no payload uses a Slack file", () => {
     expect(holdForFile([divider], {}).size).toBe(0);
   });

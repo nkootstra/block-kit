@@ -39,6 +39,54 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // Every recorded hero image has `aspect-ratio: 4 / 3` and `object-fit: cover`, also one that is
+  // 3:2 itself (catalog/card-and-carousel, extra/context/slack-file-landscape): 314 x 235.5.
+  describe("card hero image", () => {
+    const open = (file: string) =>
+      harness.open({
+        blocks: [
+          {
+            type: "card",
+            hero_image: {
+              type: "image",
+              image_url: `https://cdn.block-kit.dev/samples/${file}`,
+              alt_text: "A sample",
+            },
+            title: { type: "mrkdwn", text: "Title" },
+          },
+        ],
+      });
+    const drawn = (page: Page) =>
+      page.locator(".sbk-card__hero").evaluate((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return { width, height, fit: getComputedStyle(el).objectFit };
+      });
+    const SLACK = { width: 314, height: 235.5, fit: "cover" };
+
+    it.each([
+      ["4:3", "mountain-lake.d12ac6fc.jpg"],
+      ["3:2", "dinner-table.b8f41094.jpg"],
+      ["square", "beagle.e3711bc4.jpg"],
+      ["portrait", "palm-tree.3fcaecef.jpg"],
+      ["broken", "missing.jpg"],
+    ])("is 4:3 and filled by a %s image", async (_shape, file) => {
+      expect(await drawn(await open(file))).toEqual(SLACK);
+    });
+
+    it("keeps its room while the image loads", async () => {
+      const page = await open("mountain-lake.d12ac6fc.jpg");
+      const slow = "https://example.com/slow.jpg";
+      await page.route(slow, () => {});
+      await page.locator(".sbk-card__hero").evaluate((el, url) => {
+        // A new element: the old one would keep showing its image until the next has loaded.
+        const image = el.cloneNode() as HTMLImageElement;
+        image.src = url;
+        el.replaceWith(image);
+      }, slow);
+      expect(await drawn(page)).toEqual(SLACK);
+    });
+  });
+
   describe("card slack icon drawings", () => {
     // extra/fidelity/slack-icon/mixed shows each icon once, in this order.
     const ORDER = ["rocket", "calendar", "bug", "lightbulb", "star-filled", "warning"];

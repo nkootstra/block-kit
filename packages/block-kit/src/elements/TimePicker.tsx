@@ -81,7 +81,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   const actionId = element.action_id ?? "";
   const timeZone = asString(element.timezone);
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (time) setValue(blockId, actionId, { type: "timepicker", selected_time: time });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

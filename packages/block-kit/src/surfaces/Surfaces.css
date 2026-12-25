@@ -155,7 +155,7 @@
   max-width: min(100%, 464px);
 }
 
-.sbk-modal .sbk-image--view:not(.sbk-image--file) .sbk-image__img {
+.sbk-modal .sbk-image--view .sbk-image__img {
   max-height: 464px;
 }
 
@@ -402,10 +402,6 @@
 .sbk-home .sbk-image--view .sbk-image__frame,
 .sbk-home .sbk-image--view .sbk-image__img {
   max-width: 600px;
-}
-
-.sbk-home .sbk-image--view.sbk-image--file :is(.sbk-image__frame, .sbk-image__img) {
-  max-width: 400px;
 }
 
 /* Modals opened through `views` sit centred on a dimmed, full-viewport overlay, as in Slack. The

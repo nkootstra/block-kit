@@ -46,6 +46,19 @@ const AVATAR_PLACEHOLDER =
 const WORKSPACE_PLACEHOLDER = "Workspace";
 /** What a Slack file's URL becomes: a file in the placeholder workspace, under a neutral name. */
 export const SLACK_FILE_PLACEHOLDER = "https://files.slack.com/files-pri/T0000001-F0000001/file";
+/** The same for the landscape sample, which a reference has to keep apart from the square one. */
+export const LANDSCAPE_FILE_PLACEHOLDER =
+  "https://files.slack.com/files-pri/T0000001-F0000002/file";
+/** The sample (fixtures/assets/samples/) uploaded to the Builder's workspace, by its placeholder. */
+export const SLACK_FILE_SAMPLES: Record<string, string> = {
+  [SLACK_FILE_PLACEHOLDER]: "beagle.e3711bc4.jpg",
+  [LANDSCAPE_FILE_PLACEHOLDER]: "dinner-table.b8f41094.jpg",
+};
+/** The placeholder for a file's URL: the landscape sample's by its name, else the square one's. */
+const filePlaceholder = (url: string) =>
+  url === LANDSCAPE_FILE_PLACEHOLDER || /\/dinner-table\.b8f41094[^/]*$/.test(url)
+    ? LANDSCAPE_FILE_PLACEHOLDER
+    : SLACK_FILE_PLACEHOLDER;
 const ORDINALS = [
   "One",
   "Two",
@@ -409,8 +422,10 @@ export function redact(
     let next = part
       .replace(AVATAR, AVATAR_PLACEHOLDER)
       .replace(PROFILE_LINK, "#")
-      .replace(FILE_URL, SLACK_FILE_PLACEHOLDER)
-      .replace(ENCODED_FILE_URL, encodeURIComponent(SLACK_FILE_PLACEHOLDER))
+      .replace(FILE_URL, filePlaceholder)
+      .replace(ENCODED_FILE_URL, (url) =>
+        encodeURIComponent(filePlaceholder(decodeURIComponent(url))),
+      )
       .replace(WORKSPACE_DOMAIN, (url, host: string) => url.replace(`${host}.`, "workspace."));
     for (const [name, i] of members) next = replaceName(next, name, `User ${ordinal(i)}`);
     for (const [name, i] of channels)
@@ -455,9 +470,10 @@ export function leaks(html: string, own: Set<string> = fixtureIds(html)): string
     for (const [url] of part.matchAll(AVATAR)) found.add(`avatar URL ${url}`);
     for (const [url] of part.matchAll(PROFILE_LINK)) found.add(`profile link ${url}`);
     for (const [url] of part.matchAll(FILE_URL))
-      if (url !== SLACK_FILE_PLACEHOLDER) found.add(`file URL ${url}`);
+      if (!(url in SLACK_FILE_SAMPLES)) found.add(`file URL ${url}`);
     for (const [url] of part.matchAll(ENCODED_FILE_URL))
-      if (url !== encodeURIComponent(SLACK_FILE_PLACEHOLDER)) found.add(`file URL ${url}`);
+      if (!Object.keys(SLACK_FILE_SAMPLES).some((p) => url === encodeURIComponent(p)))
+        found.add(`file URL ${url}`);
     for (const [, host] of part.matchAll(WORKSPACE_DOMAIN))
       found.add(`workspace domain ${host}.slack.com`);
     return part;
