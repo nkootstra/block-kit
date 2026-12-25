@@ -244,6 +244,7 @@
   "contexts/multi_static_select/modal-input": 0,
   "contexts/multi_static_select/modal-input@dark": 0,
   "contexts/multi_static_select/modal-input@open": 0,
+  "contexts/multi_static_select/modal-input@pick-type": 0.02,
   "contexts/multi_users_select/accessory": 0,
   "contexts/multi_users_select/accessory@dark": 0,
   "contexts/multi_users_select/accessory@dialog": 0,
