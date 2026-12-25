@@ -62,8 +62,9 @@
   outline-offset: 1px;
 }
 
-/* Slack's checked box is solid blue with no border; hover, any focus and press darken it with the
-   same multiply overlays Slack's blue buttons use. */
+/* Slack's checked box is solid blue with no border; hover, keyboard focus and press darken it with
+   the same multiply overlays Slack's blue buttons use. A box just clicked keeps its plain blue
+   (extra/fidelity/checkboxes/long-content@pick). */
 .sbk-checkboxes__input:checked {
   border-color: transparent;
   background-color: var(--sbk-checkbox-checked);
@@ -72,7 +73,7 @@
   print-color-adjust: exact;
 }
 
-.sbk-checkboxes__input:checked:focus {
+.sbk-checkboxes__input:checked:focus-visible {
   background-image: linear-gradient(
     var(--sbk-checkbox-checked-hover),
     var(--sbk-checkbox-checked-hover)

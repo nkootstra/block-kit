@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { type Mount, paintedAt, settle } from "./harness";
+import { type Mount, paintedAt, settle, tabTo } from "./harness";
 import { CONTENT_SEC, CONTENT_TER, fixture, inEachEngine, option, plain, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
@@ -147,10 +147,19 @@ inEachEngine((engine, harness) => {
       expectColor(await paintedAt(page, BOX, ...FILL), DARKENED);
     });
 
-    it("darkens a checked box with pointer focus", async () => {
+    // extra/fidelity/checkboxes/long-content@pick+mobile and +dark: a box just clicked is plain blue.
+    it("leaves a checked box its plain blue with pointer focus", async () => {
       const page = await harness.open(checkboxes);
       await checked(page);
       await pointerFocus(page, BOX);
+      await settle(page);
+      expectColor(await paintedAt(page, BOX, ...FILL), [18, 100, 163]);
+    });
+
+    it("darkens a checked box with keyboard focus", async () => {
+      const page = await harness.open(checkboxes);
+      await checked(page);
+      await tabTo(page, `${BOX}:checked`);
       await settle(page);
       expectColor(await paintedAt(page, BOX, ...FILL), DARKENED);
     });
