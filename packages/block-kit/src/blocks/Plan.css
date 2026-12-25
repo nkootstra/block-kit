@@ -239,7 +239,7 @@
   background: transparent;
 }
 
-/* A 12x8 box: the 5px dot centres in it; the 12px sparkle and 13px warning overhang it evenly. */
+/* A 12x8 box: the 12px sparkle and 13px warning are centered on it and overhang it evenly. */
 .sbk-plan__task-icon {
   display: flex;
   flex: 0 0 auto;
@@ -253,6 +253,19 @@
 /* Slack's icons keep their size in it (catalog/agents/plan-error@expanded). */
 .sbk-plan__task-icon svg {
   flex-shrink: 0;
+}
+
+/* What is centered for the dot is a line of 5px text that it stands in, as an icon of Slack's inline
+   ones does, so the dot itself is a little above the middle. */
+.sbk-plan__task-dot {
+  display: block;
+  font-size: 5px;
+  line-height: 1.5;
+}
+
+.sbk-plan__task-dot svg {
+  display: inline-block;
+  vertical-align: -0.125em;
 }
 
 .sbk-plan__task-content {
