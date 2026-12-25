@@ -118,6 +118,8 @@
   --sbk-surface-sec: #f8f8f8;
   --sbk-surface-ter: #eaeaea;
   --sbk-content-sec: #454447;
+  --sbk-disabled-bg: #eaeaea;
+  --sbk-disabled-field-bg: #f8f8f8;
   --sbk-content-ter: #5e5d60;
   --sbk-outline-pry: #7c7a7f;
   --sbk-outline-ter: rgba(94, 93, 96, 0.13);
@@ -185,6 +187,15 @@
 :is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) :where(:not(svg, svg *))::before,
 :is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) :where(:not(svg, svg *))::after {
   all: revert;
+}
+
+/* Slack's bold is 700 wherever it stands, also inside bold text, where the browser's `bolder` makes it
+   900 (extra/fidelity/markdown/bold-in-bold, extra/fidelity/card/bold-in-title). Header.css has the
+   one exception. Not `:is(b, strong)`: bundlers also write that as `:-webkit-any()`, which counts as a
+   class in Chrome and would beat that exception. */
+:is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) b,
+:is(.sbk-root, .sbk-confirm__overlay, .sbk-tooltip) strong {
+  font-weight: 700;
 }
 
 /* The rollback leaves what an element inherits. An app's `text-indent` would move the first line of

@@ -1,0 +1,40 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "cov_dp",
+      "elements": [
+        {
+          "type": "datepicker",
+          "action_id": "cov_dp_8",
+          "initial_date": "2026-01-15",
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the release owner can change this"
+          }
+        },
+        {
+          "type": "timepicker",
+          "action_id": "cov_dp_9",
+          "initial_time": "13:00",
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the release owner can change this"
+          }
+        },
+        {
+          "type": "datetimepicker",
+          "action_id": "cov_dp_10",
+          "initial_date_time": 1767258000,
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the release owner can change this"
+          }
+        }
+      ]
+    }
+  ]
+}

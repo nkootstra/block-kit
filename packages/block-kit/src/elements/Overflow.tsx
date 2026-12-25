@@ -7,6 +7,7 @@ import { KebabIcon } from "../icons";
 import { safeUrl } from "../safeUrl";
 import { asString, optionsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
+import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { Popover } from "./Popover";
 
@@ -19,12 +20,21 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
   const listRef = useRef<HTMLDivElement>(null);
   const actionId = element.action_id ?? "";
   const idPrefix = useId();
+  const disabled = useDisabled();
+  useCloseWhenDisabled(() => {
+    if (open) close();
+  });
   const options = optionsIn(element.options);
+
+  /** Closes the menu and hands the focus it had back to the button. */
+  function close() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
 
   async function choose(option: PlainTextOption) {
     if (!(await ask())) return;
-    setOpen(false);
-    triggerRef.current?.focus();
+    close();
     dispatch({
       type: "overflow",
       action_id: actionId,
@@ -46,10 +56,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
       const option = options[i];
       if (option) choose(option);
     },
-    onClose: () => {
-      setOpen(false);
-      triggerRef.current?.focus();
-    },
+    onClose: close,
     onOpen: () => setOpen(true),
     listRef,
   });
@@ -64,6 +71,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="More options"
+        {...disabled}
       >
         <KebabIcon />
       </button>

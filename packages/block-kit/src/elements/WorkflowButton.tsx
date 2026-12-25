@@ -5,12 +5,14 @@ import { useBlockKitConfig } from "../context";
 import { drawLabel, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { WorkflowIcon } from "../icons";
 import type { ElementProps } from "../types";
+import { useDisabled } from "./disabled";
 
 /** Renders like a regular button with a small lightning-bolt glyph, matching Slack's own
  * workflow_button treatment. There is no real workflow runtime here: clicking only dispatches
  * the block_actions payload with the workflow's trigger metadata, it never calls the trigger URL. */
 export function WorkflowButton({ element, blockId }: ElementProps<WorkflowButtonElement>) {
   const { dispatch } = useBlockKitConfig();
+  const disabled = useDisabled();
   const { ask, dialog } = useConfirm(element.confirm);
   const text = asObject<PlainTextElement>(element.text);
   const className = [
@@ -43,6 +45,7 @@ export function WorkflowButton({ element, blockId }: ElementProps<WorkflowButton
         className={className}
         onClick={handleClick}
         aria-label={element.accessibility_label}
+        {...disabled}
       >
         <WorkflowIcon className="sbk-workflow-button__icon" />
         <span className="sbk-button__label">

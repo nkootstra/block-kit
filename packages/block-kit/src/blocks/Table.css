@@ -51,11 +51,6 @@
   font-weight: 700;
 }
 
-/* The browser's `bolder` would make bold text 900 here; Slack's stays at 700. */
-.sbk-table__th b {
-  font-weight: 700;
-}
-
 .sbk-table__thead tr:first-child th:first-child {
   border-top-left-radius: 4px;
 }

@@ -283,6 +283,10 @@ expect(payload.view.state.values).toMatchObject({
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
   in Slack. A `confirm` dialog takes the focus and gives it back to its button.
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
+- **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
+  as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
+  screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
+  `disabled`), so look for that in tests. The testing helpers throw when told to use one.
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.
