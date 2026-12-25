@@ -49,20 +49,6 @@ describe("collectTextRuns", () => {
     ]);
   });
 
-  it("marks the link whose card is a known difference, and still reads its card", async () => {
-    const link = (href: string) => `<a href="${href}">${href}</a>`;
-    const found = await runs(
-      `<p><span data-qa="mrkdwn-link-url-hover-card">${link("example.com:80/x")}</span></p>
-       <p>${link("example.com:80/x")}</p>
-       <p><span data-qa="mrkdwn-link-url-hover-card">${link("example.com:80/y")}</span></p>`,
-    );
-    expect(found.map((r) => [r.text, r.linkCard, r.linkCardKnown ?? false])).toEqual([
-      ["example.com:80/x", true, true],
-      ["example.com:80/x", false, true],
-      ["example.com:80/y", true, false],
-    ]);
-  });
-
   // Slack shows some values in an <input> (the datetime picker's "January 1st, 2026") where we
   // draw text, and the other way round; both read as the same run, where the text paints.
   it("reads an input's value as a run, where the same text in the same box would sit", async () => {

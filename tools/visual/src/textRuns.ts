@@ -27,11 +27,6 @@ export interface TextRun {
   /** Whether the run is in a link that shows a card with its address on hover. */
   linkCard: boolean;
   /**
-   * Set when a difference in `linkCard` is known (collectTextRuns.ts): it's no finding, but its
-   * absence is, so the entry can't outlive it.
-   */
-  linkCardKnown?: boolean;
-  /**
    * How the run's nearest moving element transitions and animates ("transition <property>
    * <duration> <easing> <delay>; animation …"), "" when nothing moves, and absent when a
    * reference was captured before snapshots recorded motion.
@@ -49,7 +44,6 @@ export interface TextRunDifference {
     | "font-weight"
     | "font-style"
     | "link-card"
-    | "known-link-card"
     | "color";
   reference: string;
   ours: string;
@@ -216,17 +210,7 @@ function compareRun(reference: TextRun, ours: TextRun): TextRunDifference[] {
   exact("font-size", formatNumber(reference.fontSize), formatNumber(ours.fontSize));
   exact("font-weight", String(reference.fontWeight), String(ours.fontWeight));
   exact("font-style", reference.fontStyle, ours.fontStyle);
-  if (!reference.linkCardKnown) {
-    exact("link-card", reference.linkCard ? "card" : "none", ours.linkCard ? "card" : "none");
-  } else if (reference.linkCard === ours.linkCard) {
-    const card = ours.linkCard ? "card" : "none";
-    out.push({
-      text,
-      property: "known-link-card",
-      reference: card,
-      ours: `${card} (no longer differs; take the link out of collectTextRuns.ts)`,
-    });
-  }
+  exact("link-card", reference.linkCard ? "card" : "none", ours.linkCard ? "card" : "none");
   if (reference.colorUnknown || ours.colorUnknown) return out;
   const a = paintedColor(reference);
   const b = paintedColor(ours);
