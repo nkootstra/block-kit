@@ -35,7 +35,9 @@ export function tooltipControl([inputRef, hoveredRef]: readonly [
  * tooltip follows a rule only if, without hinting, all of these hold:
  *
  * - Its width is its text's: with it and the boxes in it free, nothing in it moves. A menu Slack
- *   gave a width shrinks to its longest item then.
+ *   gave a width shrinks to its longest item then. A card without an arrow may have a width of its
+ *   own, such as a citation's 340px. It keeps that, and only its place follows its link, which moves
+ *   with the text before it.
  * - Its arrow points at its middle, or, where it lines up with the control's right edge, stands at
  *   its own distance from the right.
  * - It stands where that puts it, on the whole pixel a snapshot records.
@@ -98,7 +100,8 @@ export function tooltipRule([control, sizes, room]: readonly [
   parts.forEach((el, i) => {
     if (before[i] !== null) el.setAttribute("style", before[i]!);
   });
-  if (!byText) return null;
+  // Only a card keeps a width of its own: a tooltip has an arrow, which would have to follow it.
+  if (!byText && arrow) return null;
 
   const { x } = root.getBoundingClientRect();
   if (room && (box.x - x - room.left < 10 || room.right - (box.right - x) < 10)) return null;
@@ -106,7 +109,9 @@ export function tooltipRule([control, sizes, room]: readonly [
   const exact = centered ? over.x + (over.width - box.width) / 2 : over.right - box.width;
   // Half a pixel of rounding, and the 1/64px.
   if (Math.abs(exact - box.x) > 0.57) return null;
-  return { align: centered ? "center" : "end", sizes: freed };
+  // As wide as its control, it lines up with the edges as much as with the middle: a field's list.
+  if (!byText && Math.abs(over.width - box.width) < 1.2) return null;
+  return { align: centered ? "center" : "end", sizes: byText ? freed : [] };
 }
 
 /**
