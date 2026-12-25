@@ -117,6 +117,7 @@ import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
+import { drawNativeControl } from "./nativeControl";
 import { MissingFiles } from "./fetchFile";
 import { RemoteFonts } from "./remoteFonts";
 import { fetchImage, waitForImages } from "./remoteImages";
@@ -603,6 +604,12 @@ async function compareOne(
       : "#sbk-render > *";
 
   const focused = meta.focus?.target ? meta.targets?.[meta.focus.target] : undefined;
+  /** The controls whose state the browser itself draws, on a native one (nativeControl.ts). */
+  const browserDrawn = {
+    hovered:
+      meta.input?.input === "hover" && meta.targets ? meta.targets[meta.input.target] : undefined,
+    focused: meta.focus?.visible ? focused : undefined,
+  };
   // A control a click focused: Slack's screen drew no auto outline on it (pointerFocus.ts).
   const pointerFocused = meta.focus?.visible === false ? focused : undefined;
 
@@ -673,6 +680,7 @@ async function compareOne(
     if (tooltip && anchor) await refPage.evaluate(placeTooltip, [tooltip.align, anchor] as const);
     await refPage.evaluate(followResizedBars, anchor);
   }
+  await drawNativeControl(refPage, browserDrawn);
   const refBoxes = popovers ? await boxesOf(refPage, refTarget) : [];
   const refSelection = await recordedSelection(refPage);
   let reference = popovers ? undefined : await shot(page, refTarget);
