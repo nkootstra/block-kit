@@ -208,8 +208,14 @@
 }
 
 .sbk-chart__bar,
-.sbk-chart__slice {
+.sbk-chart__slice,
+.sbk-chart__slice-target {
   cursor: pointer;
+}
+
+/* The hovered slice's own element: the lifted one is painted over it, this one takes the pointer. */
+.sbk-chart__slice-target {
+  pointer-events: all;
 }
 
 /* ECharts' tooltip as Slack themes it: 13px text on the chart's surface, the category over one row

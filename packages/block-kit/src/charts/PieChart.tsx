@@ -42,6 +42,29 @@ function segmentPath(startAngle: number, endAngle: number, radius = RADIUS): str
   return `M0 ${CENTER_Y}L${start.x} ${start.y}A${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}Z`;
 }
 
+/** The line around a slice. It takes the pointer too, 1px over the neighbor. */
+const EDGE = { strokeWidth: 2, strokeLinejoin: "round" } as const;
+
+/** Slack separates slices in the page color: white, or #1a1d21 in dark. */
+const slicePaint = (color: string) => ({
+  className: "sbk-chart__slice",
+  ...inlineStyle({ fill: color, stroke: "var(--sbk-bg)" }),
+  ...EDGE,
+});
+
+/**
+ * The hovered slice's own element, which only takes the pointer. It keeps its edge, unseen: without
+ * it, a pointer on the line between two slices would be on the other one with every move. The edge
+ * is half a pixel wider than at rest, since a pointer right on its border can fall on either side.
+ */
+const SLICE_TARGET = {
+  className: "sbk-chart__slice-target",
+  fill: "none",
+  stroke: "transparent",
+  ...EDGE,
+  strokeWidth: 3,
+};
+
 interface Hover {
   index: number;
   pointer: { x: number; y: number };
@@ -67,8 +90,7 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
       color: hovered ? liftedColorForIndex(i) : colorForIndex(i),
     };
   });
-  // The hovered slice is drawn last, over its neighbours' separators.
-  const ordered = [...arcs.filter((a) => !a.hovered), ...arcs.filter((a) => a.hovered)];
+  const lifted = arcs.find((a) => a.hovered);
 
   // Touch screens don't hover, so only a mouse or pen shows it.
   function onPointerMove(e: PointerEvent<SVGSVGElement>) {
@@ -102,19 +124,20 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
       >
         {/* Only a place to draw from: without aria-hidden it reads as a second, nameless image. */}
         <svg x="50%" overflow="visible" aria-hidden="true">
-          {ordered.map((arc) => (
+          {arcs.map((arc) => (
             <path
               key={arc.key}
-              className="sbk-chart__slice"
               data-index={arc.key}
-              data-hovered={arc.hovered || undefined}
               d={arc.d}
-              // Slack separates slices in the page colour: white, or #1a1d21 in dark.
-              {...inlineStyle({ fill: arc.color, stroke: "var(--sbk-bg)" })}
-              strokeWidth={2}
-              strokeLinejoin="round"
+              {...(arc.hovered ? SLICE_TARGET : slicePaint(arc.color))}
             />
           ))}
+          {/* The hovered slice is painted last, over its neighbours' separators, while its own
+              element stays where it is and keeps the pointer. WebKit loses track of an element that
+              moves in the page under the pointer, and then never tells that the pointer left. */}
+          {lifted ? (
+            <path data-hovered pointerEvents="none" d={lifted.d} {...slicePaint(lifted.color)} />
+          ) : null}
         </svg>
       </svg>
       {shown && segment ? (
