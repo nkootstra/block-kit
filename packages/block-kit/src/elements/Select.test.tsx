@@ -2289,6 +2289,51 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toHaveLength(3);
   });
 
+  // Slack says nothing here: its mark is only a color.
+  describe("the status for a screen reader", () => {
+    const status = () => screen.getByRole("status").textContent;
+
+    it("says which chip is marked and that it was removed", async () => {
+      const { field } = renderField();
+      await clickAsync(field);
+      expect(status()).toBe("");
+      await keyDownAsync(field, "Backspace");
+      expect(status()).toBe("Bravo marked, press Backspace to remove");
+      await keyDownAsync(field, "ArrowLeft");
+      expect(status()).toBe("Alpha marked, press Backspace to remove");
+      await keyDownAsync(field, "Backspace");
+      expect(status()).toBe("Alpha removed");
+      // Unmarking the next one doesn't say it again.
+      await keyDownAsync(field, "Backspace");
+      await keyDownAsync(field, "ArrowRight");
+      expect(status()).toBe("");
+    });
+
+    it("says it for a chip removed with its x, each time", async () => {
+      const { field } = renderField();
+      await removeBravo();
+      expect(status()).toBe("Bravo removed");
+      await clickAsync(field);
+      await clickAsync(screen.getByRole("option", { name: "Bravo" }));
+      // Emptied, so the same words are news the next time.
+      expect(status()).toBe("");
+      await removeBravo();
+      expect(status()).toBe("Bravo removed");
+    });
+
+    it("says nothing was removed when the reader answers no", async () => {
+      const { field } = renderField({ confirm });
+      await clickAsync(field);
+      await keyDownAsync(field, "Backspace");
+      await keyDownAsync(field, "Backspace");
+      await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+      expect(status()).toBe("");
+      await removeBravo();
+      await clickAsync(screen.getByRole("button", { name: "Change it" }));
+      expect(status()).toBe("Bravo removed");
+    });
+  });
+
   it("unmarks the chip when the focus leaves the field", async () => {
     const { chips, field } = renderField();
     await act(async () => field.focus());
