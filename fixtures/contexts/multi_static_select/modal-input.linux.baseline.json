@@ -7,6 +7,10 @@
     "colors": [],
     "sizes": []
   },
+  "@escape-down": {
+    "colors": [],
+    "sizes": []
+  },
   "@mark-pick": {
     "colors": [],
     "sizes": []
@@ -16,6 +20,14 @@
     "sizes": []
   },
   "@open+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick-type": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-escape-down": {
     "colors": [],
     "sizes": []
   },

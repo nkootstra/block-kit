@@ -1006,9 +1006,14 @@
   "contexts/multi_static_select/accessory@pick+mobile+dark": [],
   "contexts/multi_static_select/modal-input": [],
   "contexts/multi_static_select/modal-input@dark": [],
+  "contexts/multi_static_select/modal-input@escape-down": [],
   "contexts/multi_static_select/modal-input@mark-pick": [],
   "contexts/multi_static_select/modal-input@open": [],
   "contexts/multi_static_select/modal-input@open+dark": [],
+  "contexts/multi_static_select/modal-input@pick-type": [
+    "y|o|0"
+  ],
+  "contexts/multi_static_select/modal-input@typed-escape-down": [],
   "contexts/multi_static_select/modal-input@typed-option": [],
   "contexts/multi_static_select/modal-input@typed-option+dark": [],
   "contexts/multi_users_select/accessory": [],
