@@ -31,6 +31,7 @@ import { MarkdownBudget } from "./markdownBudget";
 import { breaksAfter, parseMarkdown, tableSource } from "./markdownParse";
 import { shortUrl } from "./shortUrl";
 import { LinkHoverCard } from "../HoverCard";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * Renders the (Builder-only) `markdown` block: a GitHub-flavored-markdown string that the Builder
@@ -235,7 +236,7 @@ function renderList(list: List, key: number, depth: number): ReactNode {
       className={`sbk-rich-list sbk-rich-list--${style}`}
       start={ordered ? (list.start ?? 1) : undefined}
       data-indent={ordered ? undefined : depth}
-      style={ordered ? { listStyleType: "decimal" } : undefined}
+      {...inlineStyle(ordered ? { listStyleType: "decimal" } : undefined)}
     >
       {list.children.map((item, i) => renderListItem(item, i, depth, tasks))}
     </Tag>
@@ -321,7 +322,7 @@ function MarkdownTable({ table }: { table: Table }) {
             <thead>
               <tr>
                 {headerRow.children.map((cell, i) => (
-                  <th key={i} style={{ textAlign: align[i] ?? undefined }}>
+                  <th key={i} {...inlineStyle({ textAlign: align[i] ?? undefined })}>
                     <NumberText text={plainText(cell)}>
                       {renderInline(cell.children, 0, IN_TABLE)}
                     </NumberText>
@@ -334,7 +335,7 @@ function MarkdownTable({ table }: { table: Table }) {
             {bodyRows.map((row: TableRow, i) => (
               <tr key={i}>
                 {row.children.map((cell: TableCell, j) => (
-                  <td key={j} style={{ textAlign: align[j] ?? undefined }}>
+                  <td key={j} {...inlineStyle({ textAlign: align[j] ?? undefined })}>
                     <NumberText text={plainText(cell)}>
                       {renderInline(cell.children, 0, IN_TABLE)}
                     </NumberText>

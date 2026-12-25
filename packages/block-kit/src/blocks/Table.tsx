@@ -6,6 +6,7 @@ import { NumberText } from "../data/NumberText";
 import { RichTextMini, richTextMiniToString } from "../data/richTextMini";
 import { asArray, asObject } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
+import { inlineStyle } from "../inlineStyle";
 
 /** Only these reach the style: a server render writes it into the attribute as is. */
 const ALIGNMENTS = new Set(["left", "center", "right"]);
@@ -64,7 +65,7 @@ export function Table({ block }: BlockProps<TableBlock>) {
             <thead className="sbk-table__thead">
               <tr>
                 {asArray(header).map((cell, i) => (
-                  <th key={i} className="sbk-table__th" style={cellStyle(i)}>
+                  <th key={i} className="sbk-table__th" {...inlineStyle(cellStyle(i))}>
                     <Cell cell={cell as Json} />
                   </th>
                 ))}
@@ -75,7 +76,7 @@ export function Table({ block }: BlockProps<TableBlock>) {
             {body.map((row, r) => (
               <tr key={r}>
                 {asArray(row).map((cell, i) => (
-                  <td key={i} className="sbk-table__td" style={cellStyle(i)}>
+                  <td key={i} className="sbk-table__td" {...inlineStyle(cellStyle(i))}>
                     <Cell cell={cell as Json} />
                   </td>
                 ))}
