@@ -102,6 +102,10 @@ inEachEngine((_engine, harness) => {
         mount: "extra/fidelity/rich-text-citation/default",
         svg: ".sbk-rich-text__citation svg",
       },
+      "address link": {
+        mount: "extra/fidelity/markdown/links",
+        svg: ".sbk-rich-text__slug--url > svg",
+      },
       "link card link": {
         mount: "catalog/card-and-carousel/card-image-and-text",
         svg: ".sbk-link-card__label svg",
@@ -234,6 +238,10 @@ inEachEngine((_engine, harness) => {
         [0.67, 0.67, 19.33, 19.33],
         ["stroke 1.46 round", "stroke 1.46 round"],
       ],
+      "link card chain link": [
+        [0.67, 0.67, 19.33, 19.33],
+        ["stroke 1.43 round", "stroke 1.43 round"],
+      ],
       // A line under 1px on the screen is painted lighter, so 12px has a thicker one.
       "small chain link": [
         [0.67, 0.67, 19.33, 19.33],
@@ -280,9 +288,9 @@ inEachEngine((_engine, harness) => {
       ],
     };
     // Where each drawing shows: the spot, the drawing, its size in CSS pixels and the color the
-    // consumer gives it in the light theme. An icon that resizes, rescales its 20-unit box, takes
+    // consumer gives it in the light theme, and its box when that is shifted. An icon that resizes, rescales its 20-unit box, takes
     // another color or stops being hidden from screen readers fails.
-    const SHOWN: [string, string, number, string][] = [
+    const SHOWN: [string, string, number, string, string?][] = [
       ["trash", "trash", 20, "rgb(69, 68, 71)"],
       ["thumbs up", "thumbs up", 20, "rgb(69, 68, 71)"],
       ["thumbs down", "thumbs down", 20, "rgb(69, 68, 71)"],
@@ -301,7 +309,8 @@ inEachEngine((_engine, harness) => {
       ["rich text code copy", "copy squares", 20, "rgb(69, 68, 71)"],
       ["link card copy", "copy squares", 20, "rgb(69, 68, 71)"],
       ["citation link", "small chain link", 12, "rgb(18, 100, 163)"],
-      ["link card link", "chain link", 16, "rgb(29, 28, 29)"],
+      ["address link", "chain link", 15, "rgb(18, 100, 163)"],
+      ["link card link", "link card chain link", 16, "rgb(29, 28, 29)", "-0.06 0 20 20"],
       ["link card new tab", "new tab arrow", 20, "rgb(69, 68, 71)"],
       ["image open", "open in new window", 20, "rgb(69, 68, 71)"],
       ["image more", "vertical ellipsis", 20, "rgb(69, 68, 71)"],
@@ -317,7 +326,7 @@ inEachEngine((_engine, harness) => {
       ["private message", "message bubble", 15, "rgb(29, 28, 29)"],
       ["Home tab", "house", 15, "rgb(29, 28, 29)"],
     ];
-    for (const [spot, drawing, size, color] of SHOWN) {
+    for (const [spot, drawing, size, color, viewBox = "0 0 20 20"] of SHOWN) {
       it(`draws the ${drawing} at ${size}px in the ${spot}'s color`, async () => {
         const [extents, paints] = DRAWINGS[drawing]!;
         const drawn = await (
@@ -366,7 +375,7 @@ inEachEngine((_engine, harness) => {
         }, SHAPES);
         expect({ ...drawn, extents: undefined }).toEqual({
           size: [size, size],
-          viewBox: "0 0 20 20",
+          viewBox,
           hidden: "true",
           color,
           extents: undefined,

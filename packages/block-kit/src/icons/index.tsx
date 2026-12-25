@@ -368,7 +368,8 @@ export function CopyIcon(props: SVGProps<SVGSVGElement>) {
  * Two interlocking chain links on a diagonal, as the link hover card's heading and a rich text
  * link draw them. Our own drawing, one link turned half a turn being the other: a straight end, a half
  * circle, a longer straight side and a hook that leaves it smoothly. The lengths and radii were fitted
- * to the pixels of Slack's at 12, 15 and 16px. A citation's 12px has a thicker line (`RichText.css`).
+ * to the pixels of Slack's at 12, 15 and 16px. The hover card's 16px has a slightly thinner line
+ * (`HoverCard.tsx`) and a citation's 12px a thicker one (`RichText.css`).
  */
 export function LinkIcon(props: SVGProps<SVGSVGElement>) {
   const link = "M13.47 6.41H16.01a3.59 3.59 0 0 1 0 7.18H11.34A3.32 3.32 0 0 1 8.06 9.75";
