@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Bold\n\nbold*\n\n_Italic_\n\n<https://example.com|A link>\n\nLine 5"
+      }
+    }
+  ]
+}
