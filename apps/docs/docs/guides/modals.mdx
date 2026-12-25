@@ -209,10 +209,11 @@ with an error, the modal stays open, matching Slack's behavior when it can't rea
 is logged to the console.
 
 While the promise `onSubmit` returned is pending, pressing Submit again sends nothing, as in Slack.
-Nothing on the page shows the wait, and Close and Cancel keep working. Once the promise settles, with a
+Nothing on the page shows the wait, and Close and Cancel keep working. If the modal shows another view
+meanwhile, such as the next step of a form, that one can be submitted. Once the promise settles, with a
 `response_action` or a rejection, a modal that is still open can be submitted again. A promise that never
-settles keeps Submit from sending, so make sure yours always does, for example with a timeout on the
-request.
+settles keeps Submit from sending that view, so make sure yours always does, for example with a timeout
+on the request.
 
 ## Validation errors
 

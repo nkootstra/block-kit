@@ -752,6 +752,27 @@ describe("renderView", () => {
     expect(Object.keys(ui.errors)).toEqual(["title_block", "priority_block"]);
   });
 
+  it("says that an earlier submission is pending when it's submitted twice at once", async () => {
+    const ui = renderView(ticketModal, {
+      onSubmit: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return { response_action: "errors", errors: { title_block: "Already filed" } };
+      },
+    });
+    await ui.type("title", "Printer on fire");
+    await ui.select("priority", "high");
+
+    const [first, second] = await Promise.allSettled([ui.submit(), ui.submit()]);
+    expect(first.status).toBe("fulfilled");
+    const { reason } = second as PromiseRejectedResult;
+    expect(reason).toBeInstanceOf(SubmitBlockedError);
+    expect(reason.message).toBe(
+      "The modal wasn't submitted: an earlier submission is still pending.",
+    );
+    expect(reason.errors).toEqual({});
+    expect(ui.payloads.filter((p) => p.type === "view_submission")).toHaveLength(1);
+  });
+
   it("shows the errors the app answers with", async () => {
     const ui = renderView(ticketModal, {
       onSubmit: () => ({ response_action: "errors", errors: { title_block: "Already filed" } }),

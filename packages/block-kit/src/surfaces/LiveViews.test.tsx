@@ -5,10 +5,11 @@ import {
   type BlockAction,
   BlockKitProvider,
   type SubmitResult,
+  type ViewsApi,
 } from "../context";
 import { clickAgainAsync, clickAsync } from "../elements/test-utils";
 import { Message } from "../Message";
-import type { ViewLike } from "../payloads";
+import type { buildViewSubmissionPayload, ViewLike } from "../payloads";
 import { VALIDATION_MESSAGES } from "../validation";
 import { HomeTab } from "./HomeTab";
 import { Modal } from "./Modal";
@@ -319,6 +320,66 @@ describe("Submit while onSubmit is still working", () => {
       await press("Save");
       await press("Cancel");
     }
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it("submits the next view while the one before it still waits", async () => {
+    const step = (title: string) => ({
+      type: "modal" as const,
+      callback_id: title,
+      title: plain(title),
+      submit: plain("Save"),
+      blocks: [],
+      // JSON.parse makes such a key; the modal draws a copy without it, a new one each time.
+      private_metadata: JSON.parse('{"toString":1}'),
+    });
+    const sent: (string | undefined)[] = [];
+    const answers: (() => void)[] = [];
+    const onSubmit = (payload: ReturnType<typeof buildViewSubmissionPayload>) => {
+      sent.push(payload.view.callback_id);
+      return new Promise<undefined>((resolve) => answers.push(() => resolve(undefined)));
+    };
+    const tree = (title: string) => (
+      <BlockKitProvider onSubmit={onSubmit}>
+        <Modal view={step(title)} />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(tree("One"));
+    await press("Save");
+    // The same view in a new object is still the one that waits.
+    rerender(tree("One"));
+    await press("Save");
+    expect(sent).toEqual(["One"]);
+
+    rerender(tree("Two"));
+    await press("Save");
+    expect(sent).toEqual(["One", "Two"]);
+
+    // The first answer doesn't let go of the second submission.
+    await act(async () => answers[0]?.());
+    await press("Save");
+    expect(sent).toEqual(["One", "Two"]);
+    await act(async () => answers[1]?.());
+    await press("Save");
+    expect(sent).toEqual(["One", "Two", "Two"]);
+  });
+
+  it("submits what the app updated the modal to while its handler still waits", async () => {
+    const onSubmit = vi.fn((_: unknown, { views }: { views: ViewsApi }) => {
+      views.update({ ...nameModal(), title: plain("Step two"), blocks: [] });
+      return new Promise<undefined>(() => {});
+    });
+    const onAction = (_: BlockAction, { views }: ActionContext) =>
+      views.open({ ...nameModal(), blocks: [] });
+    render(
+      <BlockKitProvider onAction={onAction} onSubmit={onSubmit}>
+        <Message blocks={[buttonBlock("open", "Open")] as never} />
+      </BlockKitProvider>,
+    );
+    await press("Open");
+    await press("Save");
+    expect(screen.getByRole("heading", { name: "Step two" })).toBeTruthy();
+    await press("Save");
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 

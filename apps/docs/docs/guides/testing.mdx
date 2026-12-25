@@ -196,6 +196,9 @@ await expect(ui.submit()).rejects.toBeInstanceOf(SubmitBlockedError);
 expect(ui.errors).toHaveProperty("title_block");
 ```
 
+It rejects with the same error, with empty `errors`, when the modal is submitted again while `onSubmit`
+still has to answer, as in `Promise.all([ui.submit(), ui.submit()])`.
+
 `onSubmit` answers the way your app's `ack` would. `errors` shows under the inputs, and `update`,
 `push` and `clear` change the modal; `ui.view` and the interactions follow them:
 

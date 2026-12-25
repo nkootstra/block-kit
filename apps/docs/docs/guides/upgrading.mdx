@@ -83,8 +83,8 @@ second, and `await ui.click()` waits for your promise.
 
 If `onSubmit` returns a promise, pressing the modal's Submit button again sends nothing until it settles,
 as in Slack. Before, each press called `onSubmit`, so a double click could save twice. Close and Cancel
-keep working meanwhile, and a modal that stays open, after `errors` or a rejection, can be submitted
-again. A promise that never settles keeps Submit from sending, so make sure yours always settles, for
+keep working meanwhile, another view the modal shows can be submitted, and so can a modal that stays
+open, after `errors` or a rejection. A promise that never settles keeps Submit from sending, so make sure yours always settles, for
 example with a timeout on the request.
 
 #### The package is bigger, because it ships Lato
