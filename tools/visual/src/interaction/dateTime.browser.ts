@@ -119,6 +119,19 @@ inEachEngine((_engine, harness) => {
       );
     });
 
+    // extra/modal/actions-pickers@open: 250px for a field stretched to 228px. The dialog here is wider
+    // than the Builder's preview, and so is the field.
+    it("opens a list 22px wider than a field that a modal's actions block stretches", async () => {
+      const page = await harness.open({
+        view: (await fixture("extra/modal/actions-pickers")) as Mount["view"],
+      });
+      await page.locator(".sbk-timepicker__control").first().click();
+      await settle(page);
+      const width = async (s: string) => (await page.locator(s).first().boundingBox())?.width;
+      expect(await width(".sbk-timepicker__control")).toBe(268);
+      expect(await width(".sbk-timepicker__menu")).toBe(290);
+    });
+
     // Measured in Block Kit Builder: typing neither filters nor highlights Slack's time list.
     it("keeps all 24 hours, with nothing highlighted, while typing", async () => {
       const page = await harness.open(picker);
@@ -327,18 +340,20 @@ inEachEngine((_engine, harness) => {
       }).toEqual({ size: [348, 372], right: -4, gap: -4, apply: 0 });
     });
 
-    it("opens a 230px hourly list from the time field, 12px to its left", async () => {
+    // 230px for the 208px field of contexts/datetimepicker/actions, 254px for the 232px one of
+    // contexts/datetimepicker/modal-input@time-open.
+    it("opens an hourly list 22px wider than the time field, 12px to its left", async () => {
       const page = await harness.open(picker());
       await page.click(TIME);
       await settle(page);
       const field = await box(page, TIME);
       const menu = await box(page, ".sbk-timepicker__menu");
       expect({
-        size: [menu.width, menu.height],
+        size: [menu.width - field.width, menu.height],
         left: Math.round(menu.x - field.x),
         gap: Math.round(menu.y) - Math.round(field.y + field.height),
         first: await page.locator(".sbk-timepicker__option").first().textContent(),
-      }).toEqual({ size: [230, 264], left: -12, gap: -4, first: "12:00 AM" });
+      }).toEqual({ size: [22, 264], left: -12, gap: -4, first: "12:00 AM" });
     });
 
     it("leads the time list with a grey Clear selection once a value is chosen", async () => {

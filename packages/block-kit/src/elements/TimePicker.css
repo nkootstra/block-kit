@@ -131,9 +131,11 @@
   z-index: 10;
   top: 0;
   left: 0;
-  /* Slack's time list: 212px wide, up to 264px tall, starting 12px left of the field (the offset
-     is the Popover's). */
-  width: 212px;
+  /* Slack's time list: 22px wider than its field, up to 264px tall, starting 12px left of the field
+     (the offset is the Popover's): 212px for a field of 190px, 250px for one a modal's actions
+     block stretches to 228px (extra/modal/actions-pickers@open), 254px for the 232px of a modal's
+     datetimepicker (contexts/datetimepicker/modal-input@time-open). */
+  width: calc(100% + 22px);
   max-height: 264px;
   overflow-y: auto;
   /* With the room Slack keeps for the times it hasn't drawn yet (useUndrawnRows.ts). */
@@ -165,16 +167,6 @@
   font: 15px / 1.46668 var(--sbk-font);
   color: var(--sbk-text);
   cursor: pointer;
-}
-
-/* The datetimepicker's time list is wider than the timepicker's, as in Slack. */
-.sbk-timepicker__menu--wide {
-  width: 230px;
-}
-
-/* In an input block, Slack's list is the field's width plus 22px (454 for a 432px field). */
-.sbk-timepicker__menu--input {
-  width: calc(100% + 22px);
 }
 
 /* Slack's "Clear selection" row, which leads the list once a value is chosen where it may be left
