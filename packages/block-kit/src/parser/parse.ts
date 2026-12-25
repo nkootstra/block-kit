@@ -11,6 +11,11 @@ export interface ParseOptions {
    * them as typed, and still reads links, mentions, dates and emoji.
    */
   formatting?: boolean;
+  /**
+   * Whether a `:name:` is an emoji. One that isn't stays in the text around it, as typed. Without
+   * this every shortcode becomes an emoji node.
+   */
+  isEmoji?: (name: string) => boolean;
 }
 
 type Marker = "*" | "_" | "~";
@@ -216,13 +221,14 @@ function parseInline(
     if (ch === ":") {
       const match = EMOJI_RE.exec(text.slice(i));
       if (match) {
-        flush();
+        const name = (match[1] as string).toLowerCase();
         const skinTone = match[2] ? Number(match[2]) : undefined;
-        nodes.push({
-          type: "emoji",
-          name: (match[1] as string).toLowerCase(),
-          ...(skinTone ? { skinTone } : {}),
-        });
+        if (options.isEmoji?.(name) === false) {
+          buffer += match[0];
+        } else {
+          flush();
+          nodes.push({ type: "emoji", name, ...(skinTone ? { skinTone } : {}) });
+        }
         i += match[0].length;
         continue;
       }
