@@ -479,7 +479,7 @@ describe("<Markdown>", () => {
     });
   });
 
-  // extra/fidelity/markdown/hidden-html, definitions, definitions-after-comment and notes-with-blocks
+  // extra/fidelity/markdown/hidden-html, definitions, definitions-after-comment, notes-with-blocks and blank-lines
   describe("a blank line", () => {
     /** The text of a block with `~` for each paragraph break and `/` for each line break. */
     const drawn = (text: string) => {
@@ -524,16 +524,20 @@ describe("<Markdown>", () => {
       expect(drawn(text)).toBe(expected);
     });
 
-    // Not recorded in Slack.
     it.each([
-      ["a heading", "A\n\n\n\n# B\n\n\n\nC", "A~BC"],
-      ["a list", "A\n\n\n\n- B\n\n\n\nC", "A~B~C"],
-      ["a quote", "A\n\n\n\n> B\n\n\n\nC", "A~B~C"],
-      ["code", "A\n\n\n\n```\nB\n```\n\n\n\nC", "A~B~C"],
-      ["a list with a comment right above it", "A\n\n\n\n<!-- c -->\n- B", "A~B"],
-      ["a list with a comment right below it", "- A\n<!-- c -->\n\n\n\nB", "A~B"],
-    ])("draws one for several around %s", (_, text, expected) => {
+      ["above a heading, none below", "A\n\n\n\n# B\n\n\n\nC", "A~~~BC"],
+      ["above a divider, none below", "A\n\n\n\n---\n\n\n\nC", "A~~~C"],
+      ["around a list", "A\n\n\n\n- B\n\n\n\nC", "A~~~B~~~C"],
+      ["around a quote", "A\n\n\n\n> B\n\n\n\nC", "A~~~B~~~C"],
+      ["around code", "A\n\n\n\n```\nB\n```\n\n\n\nC", "A~~~B~~~C"],
+      ["between a list and a heading", "- A\n\n\n\n# B", "A~~~B"],
+      ["below the text, none above", "\n\n\nA\n\n\n\n", "A~~~"],
+    ])("draws a break for each of several, %s", (_, text, expected) => {
       expect(drawn(text)).toBe(expected);
+    });
+
+    it("draws none for the line end after the text", () => {
+      expect(drawn("A\n")).toBe("A");
     });
 
     it.each(["<!-- c --><!-- d -->", "<!-- c --> <!-- d -->"])(
@@ -544,33 +548,42 @@ describe("<Markdown>", () => {
       },
     );
 
-    // Not recorded in Slack.
-    describe("around a comment right next to a block that isn't text", () => {
+    describe("a comment right next to another block is an empty line of text", () => {
       const drawnHtml = (text: string) =>
         render(<Markdown block={block(text)} blockId="b1" index={0} />).container;
 
-      it.each([
-        "A\n\n<!-- c -->\n---\n\nB",
-        "A\n<!-- c -->\n---\n\nB",
-        "A\n<!-- c -->\n<!-- d -->\n---\n\nB",
-      ])("keeps the divider: %s", (text) => {
-        expect(drawnHtml(text).querySelectorAll("hr")).toHaveLength(1);
-        expect(drawn(text)).toBe("A~B");
+      it("so a divider below it is the underline of a heading", () => {
+        expect(drawnHtml("A\n<!-- c -->\n---\n\nB").querySelector("h2")?.textContent).toMatch(/^A/);
+        expect(drawnHtml("A\n<!-- c -->\n===\n\nB").querySelector("h1")?.textContent).toMatch(/^A/);
       });
 
-      it("keeps a list that starts at 2", () => {
-        expect(drawnHtml("<!-- c -->\n2. a\n3. b").querySelectorAll("li")).toHaveLength(2);
+      it("so a divider below only a comment is gone, and leaves an empty paragraph", () => {
+        const text = "A\n\n<!-- c -->\n---\n\nB";
+        expect(drawn(text)).toBe("A~~B");
+        expect(drawnHtml(text).querySelector("hr, h2")).toBeNull();
       });
 
-      it("keeps code", () => {
-        expect(drawnHtml("<!-- c -->\n    a").querySelector("pre")?.textContent).toBe("a");
+      it("so a list that starts at 2 and indented code below it are text", () => {
+        expect(drawn("<!-- c -->\n2. a\n3. b")).toBe("2. a/3. b");
+        expect(drawnHtml("<!-- c -->\n    a").querySelector("pre")).toBeNull();
       });
 
-      it("keeps the text below it in the list item, and out of the list", () => {
-        const table = "- a\n\n  | b |\n  | - |\n  | c |\n  <!-- d -->\n  e";
-        expect(drawnHtml(table).querySelector("li")?.textContent).toMatch(/e$/);
-        expect(drawnHtml("- a\n<!-- c -->\nb").querySelector("li")?.textContent).toBe("a");
-        expect(drawnHtml("> a\n<!-- c -->\nb").querySelector("blockquote")?.textContent).toBe("a");
+      it("so it goes on with a list item or quote above it", () => {
+        const item = (text: string) => drawnHtml(text).querySelector("li")?.textContent;
+        expect(item("- a\n<!-- c -->\nb")).toMatch(/^a\s*b$/);
+        expect(item("- a\n\n  | b |\n  | - |\n  | c |\n  <!-- d -->\n  e")).toMatch(/e$/);
+        expect(drawnHtml("> a\n<!-- c -->\nb").querySelector("blockquote")?.textContent).toMatch(
+          /^a\s*b$/,
+        );
+        expect(drawn("- a\n<!-- c -->\n- b")).toBe("a/b");
+      });
+
+      // Not recorded in Slack.
+      it("but it is no row of a table above it", () => {
+        const { container } = render(
+          <Markdown block={block("| a |\n| - |\n| b |\n<!-- c -->\nd")} blockId="b1" index={0} />,
+        );
+        expect(container.querySelectorAll("tr")).toHaveLength(2);
       });
     });
 

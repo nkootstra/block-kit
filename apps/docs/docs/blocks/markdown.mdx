@@ -175,11 +175,13 @@ address with a `/`, `#`, `?` or `:` of its own always is one.
 The address of a link can stand apart from it, as in `[docs][1]` with `[1]: https://example.com` below.
 Such a line doesn't show, but the blank lines around it do.
 
-As in Slack, every blank line between paragraphs draws a gap of 8px, so three in a row draw three. Next to
-any other block, several in a row draw one gap. There is no gap at the start, or after a heading, divider
-or table. A line with only a `<details>` or `</details>` tag is a blank line too. One with only an HTML
-comment is an empty line of text, unless it is right above or below another block than a paragraph: then
-it draws nothing.
+As in Slack, every blank line draws a gap of 8px, so three in a row draw three, also below the last text.
+There is no gap at the start, or after a heading, divider or table. A line with only a `<details>` or
+`</details>` tag is a blank line too.
+
+A line with only an HTML comment is an empty line of text, as in Slack, so it changes what is right next to
+it. Text below it goes on with the list item or quote above it, and `---` below it makes the text above it a
+heading. Keep a blank line on both sides of a comment to avoid that.
 
 An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
 with its description as the text, or a chip if it has no description. The image's title is left out.
