@@ -500,7 +500,15 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
         // A select without search is a button: its letters are keys, not text.
         if (field.tagName === "BUTTON")
           for (const letter of step.type) await keyDownAsync(field, letter);
-        else fireEvent.change(field, { target: { value: `${field.value ?? ""}${step.type}` } });
+        else {
+          // Typed text takes the place of what is selected. An editor has no `value`, and a number
+          // or email field no selection.
+          const text = field.value ?? "";
+          const start = field.selectionStart ?? text.length;
+          const end = field.selectionEnd ?? text.length;
+          const value = text.slice(0, start) + step.type + text.slice(end);
+          fireEvent.change(field, { target: { value } });
+        }
       } else
         await act(async () => {
           await new Promise((resolve) => setTimeout(resolve, step.wait));
