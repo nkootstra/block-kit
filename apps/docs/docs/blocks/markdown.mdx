@@ -61,7 +61,8 @@ or "image" without one, and `<details>` shows its `<summary>` in bold with the r
 open. Keep blank lines out of the `<summary>`: with them, it shows between `**` instead of in bold.
 
 Slack has no footnotes: `[^1]` and its note show as typed, unless the note is a single word. Then the
-note goes, and `[^1]` is a link that reads "^1", with that word as its address.
+note goes, and `[^1]` reads "^1": a link with that word as its address, or only text when there is no `/`
+anywhere in the message.
 
 Links keep only http, https, mailto, tel, slack and relative URLs and open in a new tab with
 `rel="noopener noreferrer"`; any other scheme loses its `href`. An address with a port needs `http://` or

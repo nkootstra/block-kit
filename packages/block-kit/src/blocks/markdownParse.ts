@@ -312,7 +312,10 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
 const NO_ROOM_AFTER = new Set<Nodes["type"]>(["heading", "thematicBreak", "table"]);
 const isNextDefinition = (above: Nodes | undefined, node: Nodes) =>
   above?.type === "definition" && isNextLine(above, node);
-/** An address without a `/`, `#`, `?` or `:`, which make it a link (extra/fidelity/markdown/one-word-hash). */
+/**
+ * An address without a `/`, `#`, `?` or `:`, which make it a link. Only `#` is recorded
+ * (extra/fidelity/markdown/one-word-hash); `?` and `:` are inferred from single trials in Slack.
+ */
 const SINGLE_WORD = /^[^/#?:]+$/;
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
 const COMMENT = /<!--(?:[\s\S]*?-->|-?>|[\s\S]*$)/g;
