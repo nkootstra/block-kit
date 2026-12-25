@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import { inflateSync } from "node:zlib";
 import type { Page } from "playwright";
-import type { Mount } from "./harness";
+import { settle, type Mount } from "./harness";
 import { fixture, inEachEngine, option, plain } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
@@ -220,6 +220,8 @@ inEachEngine((engine, harness) => {
         blocks: [{ type: "task_card", task_id: "1", title: "Task", status: "complete", details }],
       });
       await page.getByRole("button", { name: "Task" }).click();
+      // It opens from a height of 0, and WebKit has no innerText for what is in a box that high.
+      await settle(page);
       const drawn = () =>
         page.locator(".sbk-task-rich-text").evaluate((el) => ({
           text: (el as HTMLElement).innerText,
