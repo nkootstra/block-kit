@@ -9,6 +9,19 @@ export interface TooltipRule {
 }
 
 /**
+ * A selector for the control the reference's tooltip belongs to: the one that had the recorded input
+ * (its `data-ref`), or else the only one Slack marked with its tooltip's id, as after recorded steps.
+ * Undefined when neither says. Runs in the page through `page.evaluate`, so it must stay
+ * self-contained.
+ */
+export function tooltipControl(inputRef: string | undefined): string | undefined {
+  if (inputRef) return `[data-ref="${inputRef}"]`;
+  const marked = '[aria-describedby^="sk-tooltip-"]';
+  const controls = document.getElementById("sbk-reference")?.querySelectorAll(marked);
+  return controls?.length === 1 ? marked : undefined;
+}
+
+/**
  * The rule that sized and placed the reference's tooltip, or null when none explains it. `sizes`
  * are the boxes `contentSizes` found. Runs in a page without font hinting through `page.evaluate`,
  * so it must stay self-contained; it leaves the page as it was.
@@ -27,15 +40,15 @@ export interface TooltipRule {
  * less leaves it where the rule would, so with `room`, the window's edges as the meta records them
  * from December 2026, a tooltip within 10px of one stays frozen too.
  */
-export function tooltipRule([anchorRef, sizes, room]: readonly [
-  anchorRef: string | undefined,
+export function tooltipRule([control, sizes, room]: readonly [
+  control: string | undefined,
   sizes: Release[],
   room?: { left: number; right: number },
 ]): TooltipRule | null {
   const root = document.getElementById("sbk-reference");
   const layers = document.querySelectorAll<HTMLElement>('[data-sbk-layer="popover"]');
   const tip = layers[0]?.firstElementChild as HTMLElement | null | undefined;
-  const anchor = anchorRef && root?.querySelector(`[data-ref="${anchorRef}"]`);
+  const anchor = control && root?.querySelector(control);
   if (!root || !anchor || !tip?.style?.width.endsWith("px") || layers.length !== 1) return null;
   if (tip.contains(anchor) || !/\S/.test(tip.textContent)) return null;
 
@@ -84,8 +97,8 @@ export function tooltipRule([anchorRef, sizes, room]: readonly [
 
   const { x } = root.getBoundingClientRect();
   if (room && (box.x - x - room.left < 10 || room.right - (box.right - x) < 10)) return null;
-  const control = anchor.getBoundingClientRect();
-  const exact = centered ? control.x + (control.width - box.width) / 2 : control.right - box.width;
+  const over = anchor.getBoundingClientRect();
+  const exact = centered ? over.x + (over.width - box.width) / 2 : over.right - box.width;
   // Half a pixel of rounding, and the 1/64px.
   if (Math.abs(exact - box.x) > 0.57) return null;
   return { align: centered ? "center" : "end", sizes: freed };
@@ -100,14 +113,14 @@ export function tooltipRule([anchorRef, sizes, room]: readonly [
  * longer label its text up to 2px, beside ours. Paddings, font size, height, the gap to the control
  * and the arrow's own size and offset stay as recorded.
  */
-export function placeTooltip([align, anchorRef]: readonly [
+export function placeTooltip([align, selector]: readonly [
   align: TooltipRule["align"],
-  anchorRef: string,
+  selector: string,
 ]): void {
   const root = document.getElementById("sbk-reference")!;
   const layer = document.querySelector<HTMLElement>('[data-sbk-layer="popover"]')!;
   const { width } = layer.firstElementChild!.getBoundingClientRect();
-  const control = root.querySelector(`[data-ref="${anchorRef}"]`)!.getBoundingClientRect();
+  const control = root.querySelector(selector)!.getBoundingClientRect();
   const exact =
     align === "center" ? control.x + (control.width - width) / 2 : control.right - width;
   const left = Math.round(exact - root.getBoundingClientRect().x);
