@@ -87,6 +87,21 @@ export async function readReferences(fixtures = FIXTURES): Promise<Map<string, s
   return references;
 }
 
+/** Where all entries were before the lock files; splitLock.ts moves them. */
+export const OLD_LOCK = "references.lock.json";
+
+/** The old lock file, when a merge left it behind or an old checkout's tools wrote it again. */
+export async function leftOver(fixtures = FIXTURES): Promise<Problem[]> {
+  if (!(await Bun.file(join(fixtures, OLD_LOCK)).exists())) return [];
+  return [
+    {
+      name: OLD_LOCK,
+      message:
+        "nothing reads it any more; run bun tools/visual/src/splitLock.ts to move its entries",
+    },
+  ];
+}
+
 const byName = ([a]: [string, unknown], [b]: [string, unknown]) => a.localeCompare(b);
 
 /** A lock file's entries, by what follows the fixture in the reference's name: "" or "@open+dark". */
@@ -103,8 +118,17 @@ async function readLockFiles(fixtures: string): Promise<Map<string, LockFile>> {
     await Promise.all(
       paths.map(async (path): Promise<[string, LockFile]> => {
         const file = (await Bun.file(join(fixtures, path)).json()) as LockFile;
-        if (Object.keys(file).length === 0) throw new Error(`${path} locks nothing; delete it`);
-        return [path.slice(0, -LOCK_SUFFIX.length), file];
+        const states = Object.keys(file);
+        if (states.length === 0) throw new Error(`${path} locks nothing; delete it`);
+        const fixture = path.slice(0, -LOCK_SUFFIX.length);
+        if (payloadName(fixture) !== fixture) {
+          throw new Error(`${path} is named after a reference; its fixture's file holds the entry`);
+        }
+        const foreign = states.find((state) => state !== "" && !state.startsWith("@"));
+        if (foreign !== undefined) {
+          throw new Error(`${path} has an entry "${foreign}"; a key is "" or starts with "@"`);
+        }
+        return [fixture, file];
       }),
     ),
   );

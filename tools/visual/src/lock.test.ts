@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   hashPayload,
   isFixturePayload,
+  leftOver,
   type Lock,
   readLock,
   readPayloads,
@@ -275,6 +276,14 @@ describe("lock files", () => {
     await expect(readLock(dir)).rejects.toThrow("a/button.lock.json locks nothing");
   });
 
+  it("are refused when an entry or the file belongs to another fixture", async () => {
+    await Bun.write(join(dir, "a/link.lock.json"), JSON.stringify({ "s@dark": entry }));
+    await expect(readLock(dir)).rejects.toThrow('a/link.lock.json has an entry "s@dark"');
+    await rm(join(dir, "a/link.lock.json"));
+    await Bun.write(join(dir, "a/link@dark.lock.json"), JSON.stringify({ "": entry }));
+    await expect(readLock(dir)).rejects.toThrow("a/link@dark.lock.json");
+  });
+
   it("don't conflict when two branches each add a recording next to the other's", async () => {
     const git = (...args: string[]) => {
       const config = ["user.name=a", "user.email=a@example.com", "commit.gpgsign=false"];
@@ -314,29 +323,53 @@ describe("splitLock", () => {
 
   it("moves an entry to its fixture's lock file and deletes the old file", async () => {
     await old({ "a/divider": entry });
-    expect(await splitLock(dir)).toEqual(["a/divider"]);
+    expect(await leftOver(dir)).toMatchObject([{ name: "references.lock.json" }]);
+    expect(await splitLock(dir)).toEqual({ moved: ["a/divider"], dropped: [] });
     expect(await readLock(dir)).toEqual({ "a/divider": entry });
-    expect(await Bun.file(join(dir, "references.lock.json")).exists()).toBe(false);
+    expect(await leftOver(dir)).toEqual([]);
+  });
+
+  it("drops main's entry of a recording the branch removed, and its fixture's empty file", async () => {
+    await writeLock({ "a/divider": entry, "a/divider@dark": entry, "a/gone": entry }, dir);
+    await old({ "a/divider": entry });
+    expect(await splitLock(dir)).toEqual({ moved: [], dropped: ["a/divider@dark", "a/gone"] });
+    expect(await readLock(dir)).toEqual({ "a/divider": entry });
+    expect(await Bun.file(join(dir, "a/gone.lock.json")).exists()).toBe(false);
+  });
+
+  it("keeps the entry of a missing recording the branch still lists, for the check to report", async () => {
+    const lock = { "a/divider": entry, "a/divider@dark": entry };
+    await writeLock(lock, dir);
+    await old(lock);
+    expect(await splitLock(dir)).toEqual({ moved: [], dropped: [] });
+    expect(await readLock(dir)).toEqual(lock);
+  });
+
+  it("changes nothing without the old file", async () => {
+    const lock = { "a/divider": entry, "a/divider@dark": entry };
+    await writeLock(lock, dir);
+    expect(await splitLock(dir)).toBeUndefined();
+    expect(await readLock(dir)).toEqual(lock);
   });
 
   it("replaces an entry of main's that the branch recaptured", async () => {
     await writeLock({ "a/divider": { ...entry, reference: sha256("<div>before</div>") } }, dir);
     await old({ "a/divider": entry });
-    expect(await splitLock(dir)).toEqual(["a/divider"]);
+    expect(await splitLock(dir)).toEqual({ moved: ["a/divider"], dropped: [] });
     expect(await readLock(dir)).toEqual({ "a/divider": entry });
   });
 
   it("keeps an entry main has newer than the branch", async () => {
     await writeLock({ "a/divider": entry }, dir);
     await old({ "a/divider": { ...entry, reference: sha256("<div>before</div>") } });
-    expect(await splitLock(dir)).toEqual([]);
+    expect(await splitLock(dir)).toEqual({ moved: [], dropped: [] });
     expect(await readLock(dir)).toEqual({ "a/divider": entry });
   });
 
   it("leaves out a reference edited by hand and one whose payload changed", async () => {
     await writeReference(dir, "a/divider@dark", "<div>edited</div>");
     await old({ "a/divider": { ...entry, payload: "changed" }, "a/divider@dark": entry });
-    expect(await splitLock(dir)).toEqual([]);
+    expect(await splitLock(dir)).toEqual({ moved: [], dropped: [] });
     expect(await readLock(dir)).toEqual({});
   });
 });
