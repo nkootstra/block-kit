@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "backspace-marks"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
