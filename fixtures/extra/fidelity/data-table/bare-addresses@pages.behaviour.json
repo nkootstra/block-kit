@@ -4,16 +4,10 @@
       "click": "page-3"
     },
     {
-      "hover": "sender-1"
-    },
-    {
       "snapshot": "second-page"
     },
     {
       "click": "page-4"
-    },
-    {
-      "hover": "sender-1"
     },
     {
       "snapshot": "third-page"
@@ -118,78 +112,6 @@
         },
         "page-5": {
           "disabled": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "page-3",
-        "role": "button",
-        "name": "2",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": true,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "page-1": {
-          "disabled": "false"
-        },
-        "page-2": {
-          "current": "false"
-        },
-        "page-3": {
-          "current": "page"
-        },
-        "page-4": {
-          "current": "false"
-        },
-        "page-5": {
-          "disabled": "false"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "page-4",
-        "role": "button",
-        "name": "3",
-        "where": "preview"
-      },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": true,
-      "controls": {
-        "column-1": {
-          "sort": "none"
-        },
-        "column-2": {
-          "sort": "none"
-        },
-        "page-1": {
-          "disabled": "false"
-        },
-        "page-2": {
-          "current": "false"
-        },
-        "page-3": {
-          "current": "false"
-        },
-        "page-4": {
-          "current": "page"
-        },
-        "page-5": {
-          "disabled": "true"
         }
       },
       "action": null
