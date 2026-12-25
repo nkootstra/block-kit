@@ -143,8 +143,9 @@ async function capture(
   items: unknown[],
   options: Record<string, unknown> = {},
   before?: (page: Page) => Promise<void>,
+  on = browser,
 ) {
-  const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  const page = await on.newPage({ viewport: { width: 900, height: 600 } });
   await page.setContent(html);
   await page.addScriptTag({
     content: `window.capture = ${CAPTURE}; window.snap = ${SNAPSHOT}; window.observe = ${OBSERVE};`,
@@ -1938,6 +1939,46 @@ describe("capture.js real-input fixes from the Builder run", () => {
     // The scrollbar is back afterwards.
     expect(after).toBeLessThan(532);
     await classic.close();
+  });
+
+  it("records a tooltip at the button it was placed against in a tall preview", async () => {
+    const classic = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+    const { output } = await capture(
+      `<!doctype html><html><head><style>#pane::-webkit-scrollbar { width: 15px; }</style></head>
+      <body style="margin:0">
+        <div id="pane" style="width:532px;height:300px;overflow-y:auto">
+          <div class="p-bkb_preview__message" style="position:relative;height:900px">
+            <button class="c-button" type="button" style="position:absolute;top:50px;right:0;width:32px;height:32px"></button>
+          </div>
+        </div>
+        <script>
+          const button = document.querySelector("button");
+          // A 100px tooltip centered over the button, where the button is when it takes focus.
+          button.addEventListener("focus", () => {
+            const { x, width } = button.getBoundingClientRect();
+            const portal = document.createElement("div");
+            portal.className = "ReactModalPortal";
+            portal.innerHTML = '<div class="ReactModal__Overlay c-popover"><div class="ReactModal__Content" style="position:fixed;top:10px;width:100px;height:30px;background:black"></div></div>';
+            portal.querySelector(".ReactModal__Content").style.left = x + width / 2 - 50 + "px";
+            document.body.append(portal);
+          });
+          button.addEventListener("blur", () => document.querySelector(".ReactModalPortal")?.remove());
+          window.adapter = {
+            load: async () => {}, theme: () => "light", setTheme: async () => {},
+            previewSize: () => "desktop", setPreviewSize: async () => {},
+          };
+        </script>
+      </body></html>`,
+      [{ name: "x/tall@focus-button-1", payload: {} }],
+      {},
+      undefined,
+      classic,
+    );
+    const { width, layers } = meta(output.references["x/tall@focus-button-1"]);
+    await classic.close();
+    expect(width).toBe(532);
+    // The button's center is at 516 of 532px, so the tooltip starts at 466.
+    expect(layers).toMatchObject([{ kind: "popover", x: 466, width: 100 }]);
   });
 });
 
