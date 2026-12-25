@@ -102,7 +102,7 @@ describe("parse", () => {
     ["https://example.com日本", "https://example.xn--com-v08fl0d"],
     ["http://bücher.example/a", "http://bücher.example/a"],
     ["http://例え.example/a", "http://例え.example/a"],
-    ["https://name@ex\u0430mple.com/a", "https://name@xn--exmple-4nf.com/a"],
+    ["https://name@ex\u0430mple.test/a", "https://name@xn--exmple-4nf.test/a"],
     ["https://\u0430b@example.com/a", "https://\u0430b@example.com/a"],
   ])("shows %s as %s", (url, value) => {
     expect(inline(url)).toEqual([{ type: "link", url, children: [{ type: "text", value }] }]);
@@ -325,7 +325,8 @@ describe("parse", () => {
     const nodes = parts.flatMap((value, i): object[] => {
       const text = { type: "text", value };
       if (i % 2 === 0) return value ? [text] : [];
-      return [{ type: "link", url: value.replace(/^www/, "http://www"), children: [text] }];
+      const url = value.replace(/^www/, "http://www").replaceAll('"', "%22");
+      return [{ type: "link", url, children: [text] }];
     });
     expect(inline(typed)).toEqual(nodes);
     expect(inline(`\`${typed}\``)).toMatchObject([{ type: "code", children: nodes }]);

@@ -340,13 +340,17 @@ function followsEscapedBracket(text: string, i: number): boolean {
   return i >= 4 && (text.startsWith("&lt;", i - 4) || text.startsWith("&gt;", i - 4));
 }
 
-/** Slack writes a `|` in a bare URL as `%7C`, in the address and in its text (extra/section/url-ends). */
+/**
+ * Slack writes a `|` in a bare URL as `%7C`, in the address and in its text, and a `"` as `%22` in the
+ * address only (extra/section/url-ends).
+ */
 function bareLink(typed: string): InlineNode {
-  const url = decodeEntities(typed).replaceAll("|", "%7C");
+  const text = decodeEntities(typed).replaceAll("|", "%7C");
+  const url = text.replaceAll('"', "%22");
   return {
     type: "link",
     url: /^www\./i.test(url) ? `http://${url}` : url,
-    children: [{ type: "text", value: shownUrl(url) }],
+    children: [{ type: "text", value: shownUrl(text) }],
   };
 }
 

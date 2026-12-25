@@ -182,9 +182,10 @@ A link now ends at the quote or bracket that closes one before it, also in compa
 `["https://example.com/a","https://example.com/b"]` has two links. After a host without a path it ends at
 the first character that can't be in a host, such as a comma.
 
-A `|` in a URL is written as `%7C`, in the address and in its text. A host that mixes Latin letters with
-another script shows in its `xn--` form, while the address keeps it as typed. Curly double quotes in code
-show as straight ones. The `value` that `parse` returns for code stays as typed.
+A `|` in a URL is written as `%7C`, in the address and in its text, and a `"` as `%22` in the address. A
+host that mixes Latin letters with another script shows in its `xn--` form, while the address keeps it as
+typed. Curly double quotes in code show as straight ones. The `value` that `parse` returns for code stays
+as typed.
 
 In code, `<https://example.com/a|label>` is a link too, and its brackets no longer show. Mentions and
 dates such as `<!here>` are drawn in code as well. To show a URL without a link, escape the bracket
