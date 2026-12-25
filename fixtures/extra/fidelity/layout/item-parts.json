@@ -1,0 +1,195 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Beside a section",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Date"
+                },
+                "accessory": {
+                  "type": "datepicker",
+                  "action_id": "date",
+                  "initial_date": "2026-01-15"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Menu"
+                },
+                "accessory": {
+                  "type": "overflow",
+                  "action_id": "menu",
+                  "options": [
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "One"
+                      },
+                      "value": "one"
+                    },
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "Two"
+                      },
+                      "value": "two"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Select"
+                },
+                "accessory": {
+                  "type": "static_select",
+                  "action_id": "select",
+                  "placeholder": {
+                    "type": "plain_text",
+                    "text": "Choose"
+                  },
+                  "options": [
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "One"
+                      },
+                      "value": "one"
+                    },
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "Two"
+                      },
+                      "value": "two"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Image"
+                },
+                "accessory": {
+                  "type": "image",
+                  "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+                  "alt_text": "A bot"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Button"
+                },
+                "accessory": {
+                  "type": "button",
+                  "action_id": "open",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Open"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "In a container",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "container",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Inside"
+                },
+                "child_blocks": [
+                  {
+                    "type": "rich_text",
+                    "elements": [
+                      {
+                        "type": "rich_text_section",
+                        "elements": [
+                          {
+                            "type": "text",
+                            "text": "Rich text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "input",
+                    "label": {
+                      "type": "plain_text",
+                      "text": "Name"
+                    },
+                    "hint": {
+                      "type": "plain_text",
+                      "text": "A hint"
+                    },
+                    "element": {
+                      "type": "plain_text_input",
+                      "action_id": "name"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Section"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

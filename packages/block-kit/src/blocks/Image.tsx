@@ -130,10 +130,12 @@ export function Image({ block }: BlockProps<ImageBlock>) {
 }
 
 /**
- * Slack's file-size caption: whole decimal kilobytes, as measured ("(400 kB)" for 400,401 bytes).
+ * Slack's file-size caption: whole decimal kilobytes, as measured ("(400 kB)" for 400,401 bytes),
+ * and bytes below one ("(598 B)", extra/fidelity/layout/aligned-blocks).
  * Larger files read in megabytes with one decimal; no Builder sample shows that case.
  */
 function formatFileSize(bytes: number): string {
+  if (bytes < 1000) return `${bytes} B`;
   const kb = bytes / 1000;
   return kb < 1000 ? `${Math.round(kb)} kB` : `${(kb / 1000).toFixed(1)} MB`;
 }

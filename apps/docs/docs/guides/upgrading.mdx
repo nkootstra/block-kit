@@ -104,6 +104,15 @@ Slack, so Enter picks that row. Before, Enter did nothing until an arrow key hig
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
 
+### A video without `author_name` has no provider line
+
+As in Slack, a [`video`](/blocks/video) block shows its `provider_name` and `provider_icon_url` only
+when it has an `author_name`. Add one if your message should name the provider.
+
+### An image smaller than 1 kB shows its size in bytes
+
+The caption of an [`image`](/blocks/image) in a message now reads "(598 B)" where it read "(1 kB)".
+
 ### An image in a modal or on the Home tab has its title below it
 
 As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
