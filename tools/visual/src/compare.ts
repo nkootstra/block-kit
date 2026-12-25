@@ -719,6 +719,8 @@ async function compareOne(
   // The Builder loads the names of members some time after the blocks. Slackbot is the only one a
   // fixture can mention, so ours knows the name when the reference does.
   if (html.includes('data-member-label="@Slackbot"')) url.searchParams.set("slackbot", "");
+  // Nor had it looked up anyone in a reference that draws people it doesn't know as loading.
+  if (html.includes("c-missing_text--unknown")) url.searchParams.set("looking-up", "");
   // Taken while the Builder held the action's request: ours holds its actions the same way.
   if (parsed.interaction && held.has(`${parsed.fixture}@${parsed.interaction}`))
     url.searchParams.set("hold", "");

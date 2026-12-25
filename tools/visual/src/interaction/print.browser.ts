@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import { inflateSync } from "node:zlib";
 import type { Page } from "playwright";
-import type { Mount } from "./harness";
+import { settle, type Mount } from "./harness";
 import { fixture, inEachEngine, option, plain } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
@@ -203,6 +203,40 @@ inEachEngine((engine, harness) => {
       expect(await seen()).toMatch(/…\s*Show more$/);
       await page.emulateMedia({ media: "print" });
       expect(await seen()).toBe(text.replaceAll("*", ""));
+    });
+
+    it("prints all of a task's cut details, as they are once opened", async () => {
+      const section = (text: string) => ({
+        type: "rich_text_section",
+        elements: [{ type: "text", text }],
+      });
+      const list = {
+        type: "rich_text_list",
+        style: "ordered",
+        elements: ["One", "Two", "Three", "Four"].map(section),
+      };
+      const details = { type: "rich_text", elements: [list, list, section("The end")] };
+      const page = await harness.open({
+        blocks: [{ type: "task_card", task_id: "1", title: "Task", status: "complete", details }],
+      });
+      await page.getByRole("button", { name: "Task" }).click();
+      // It opens from a height of 0, and WebKit has no innerText for what is in a box that high.
+      await settle(page);
+      const drawn = () =>
+        page.locator(".sbk-task-rich-text").evaluate((el) => ({
+          text: (el as HTMLElement).innerText,
+          tops: [...el.querySelectorAll("li, .sbk-rich-text__section")]
+            .filter((part) => part.getClientRects().length > 0)
+            .map((part) => part.getBoundingClientRect().top - el.getBoundingClientRect().top),
+        }));
+      expect((await drawn()).text).toMatch(/^One\s+Two\s+Three\s+Show more$/);
+      await page.emulateMedia({ media: "print" });
+      const cut = await drawn();
+      expect(cut.text).toMatch(/Four\s+One[^]*The end$/);
+      await page.emulateMedia({ media: "screen" });
+      await page.getByRole("button", { name: "Show more" }).click();
+      await page.emulateMedia({ media: "print" });
+      expect(cut).toEqual(await drawn());
     });
 
     it("prints a cut attachment with the space it has once opened", async () => {

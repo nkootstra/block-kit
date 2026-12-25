@@ -205,7 +205,7 @@
   gap: 12px;
   flex: 0 0 auto;
   padding: 20px 24px;
-  border-top: 1px solid var(--sbk-border);
+  border-top: 1px solid var(--sbk-menu-divider);
 }
 
 /* Modal buttons render bigger than message buttons in Slack; sized here since it's chrome, not
@@ -307,7 +307,7 @@
   display: flex;
   align-items: flex-end;
   height: 40px;
-  border-bottom: 1px solid var(--sbk-border);
+  border-bottom: 1px solid var(--sbk-outline-ter);
 }
 
 .sbk-home__tab {

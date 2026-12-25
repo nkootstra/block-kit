@@ -202,6 +202,41 @@ describe("<RichTextInput>", () => {
     }
   });
 
+  it("shows no card when the pointer rests on a citation in the field", () => {
+    vi.useFakeTimers();
+    try {
+      renderValue({
+        type: "rich_text",
+        elements: [
+          {
+            type: "rich_text_section",
+            elements: [
+              {
+                type: "citation",
+                url: "https://example.com/source",
+                text: "Source",
+                index: 1,
+                details: {
+                  citation_type: "web",
+                  display_name: "example.com",
+                  title: "A cited page",
+                  snippet: "A snippet of the page",
+                },
+              },
+            ],
+          },
+        ],
+      });
+      const link = screen.getByRole("link");
+      fireEvent.mouseEnter(link);
+      fireEvent.mouseEnter(link.parentElement!);
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(document.querySelector(".sbk-hover-card")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("draws initial_value with its formatting and lists, as Slack's editor does", () => {
     const box = renderValue(mixed);
     expect(box.querySelector("b")?.textContent).toBe("Bold");

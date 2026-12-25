@@ -12,7 +12,7 @@
   width: 340px;
   max-width: 100%;
   background: var(--sbk-bg);
-  border: 1px solid rgba(94, 93, 96, 0.13);
+  border: 1px solid var(--sbk-outline-ter);
   border-radius: 12px;
   overflow: hidden;
 }
