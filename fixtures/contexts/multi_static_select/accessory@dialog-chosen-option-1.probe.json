@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": {
+        "role": "combobox",
+        "name": "Select items"
+      }
+    },
+    {
+      "click": "option-1"
+    },
+    {
+      "hover": "option-2"
+    },
+    {
+      "snapshot": "dialog-chosen-option-1"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

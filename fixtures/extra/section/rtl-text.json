@@ -1,0 +1,88 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "גרסה חדשה"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "الإصدار *جاهز* للمراجعة (v4.2)"
+      },
+      "accessory": {
+        "type": "button",
+        "action_id": "cov_rtl_1",
+        "text": {
+          "type": "plain_text",
+          "text": "مراجعة"
+        },
+        "value": "cov_rtl_1"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*שלב*\nבבדיקה"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Stage*\nIn review since Monday"
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "شكرا"
+            }
+          ]
+        },
+        {
+          "type": "rich_text_list",
+          "style": "bullet",
+          "indent": 0,
+          "elements": [
+            {
+              "type": "rich_text_section",
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "أولا"
+                }
+              ]
+            },
+            {
+              "type": "rich_text_section",
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "ثانيا"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rich_text_quote",
+          "elements": [
+            {
+              "type": "text",
+              "text": "ציטוט"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
