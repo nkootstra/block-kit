@@ -23,5 +23,10 @@
     "payload": "fa5e4b7b9d75520d34f687a057d10e9156e3e6dbbcc118c23de2f2c3fdc54d62",
     "reference": "0704ac139e28f771e1089515be4b522a235b463478e7dc1ff011ecc717265da6",
     "captured": "2026-12-18"
+  },
+  "@time-open": {
+    "payload": "fa5e4b7b9d75520d34f687a057d10e9156e3e6dbbcc118c23de2f2c3fdc54d62",
+    "reference": "ba714784652a634268e5888e10bb2b195d1cc335d07ed4b9747e536449e15cb1",
+    "captured": "2026-12-25"
   }
 }

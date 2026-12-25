@@ -319,7 +319,8 @@ The list stays open while you pick with the pointer: a picked option stays in it
 down as the field grows with its chip, and each pick shows on the button at once ("2 selected"), as
 it does in the Slack client, but nothing is sent until **Confirm**, which fires one action with
 every pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).
-Escape and the close button keep the picks without sending them, and the dialog opens with them next
+Escape, the close button and a click outside the dialog (once its list is closed) keep the picks
+without sending them, and the dialog opens with them next
 time; **Cancel** goes back to the picks the dialog opened with. Focus moves to the dialog itself
 rather than to its field, as it does in Slack, stays in the dialog until it closes, and returns to
 the button when it does.

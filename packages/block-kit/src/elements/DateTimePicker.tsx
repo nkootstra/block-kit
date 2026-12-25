@@ -284,7 +284,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
           gap={MENU_GAP}
         >
           <div
-            className="sbk-timepicker__menu sbk-timepicker__menu--wide"
+            className="sbk-timepicker__menu"
             {...combo.listProps({ label: timeName, labelledBy: timeLabelledBy })}
             ref={listRef}
           >
