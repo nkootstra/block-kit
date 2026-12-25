@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { cssRule } from "../cssRule";
 import type { Json } from "../types";
@@ -953,6 +953,62 @@ describe("<DataTable> expanding a cell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand cell" }));
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole("dialog", { name: "Cell content" })).toBeNull();
+  });
+
+  describe("with a link", () => {
+    const address = "https://example.com/release-notes";
+    const cell: Json = {
+      type: "rich_text",
+      elements: [
+        {
+          type: "rich_text_section",
+          elements: [{ type: "link", url: address, text: "The release notes" }],
+        },
+      ],
+    };
+    const linked = { type: "data_table", rows: [[rawText("Notes")], [cell]] };
+    const card = () => document.querySelector(".sbk-link-card__url")?.textContent;
+    const dialog = () => screen.queryByRole("dialog", { name: "Cell content" });
+    const restOnLink = () => {
+      const links = screen.getAllByRole("link", { name: "The release notes" });
+      fireEvent.mouseEnter(links.at(-1)!);
+      act(() => void vi.advanceTimersByTime(1000));
+    };
+    beforeEach(() => {
+      layOut();
+      vi.useFakeTimers();
+      render(<DataTable block={asDataTableBlock(linked)} blockId="t" index={0} />);
+    });
+    afterEach(() => void vi.useRealTimers());
+
+    // extra/fidelity/data-table/styled-links@hover-link-1
+    it("shows the card with the address when the pointer rests on the link in the cell", () => {
+      restOnLink();
+      expect(card()).toBe(address);
+    });
+
+    it("copies the address from the card over the expanded cell, which stays open", () => {
+      const writeText = vi.fn(() => Promise.resolve());
+      Object.assign(navigator, { clipboard: { writeText } });
+      fireEvent.click(screen.getByRole("button", { name: "Expand cell" }));
+      restOnLink();
+      fireEvent.mouseDown(screen.getByRole("button", { name: "Copy link" }));
+      expect(dialog()).not.toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+      expect(writeText).toHaveBeenCalledWith(address);
+      fireEvent.mouseDown(document.body);
+      expect(dialog()).toBeNull();
+    });
+
+    it("closes the card on Escape, and the expanded cell on the next", () => {
+      fireEvent.click(screen.getByRole("button", { name: "Expand cell" }));
+      restOnLink();
+      fireEvent.keyDown(dialog()!, { key: "Escape" });
+      expect(card()).toBeUndefined();
+      expect(dialog()).not.toBeNull();
+      fireEvent.keyDown(dialog()!, { key: "Escape" });
+      expect(dialog()).toBeNull();
+    });
   });
 });
 
