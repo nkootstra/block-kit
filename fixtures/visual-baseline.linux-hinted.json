@@ -233,6 +233,7 @@
   "contexts/file_input/modal-input@dark": 0,
   "contexts/file_input/modal-input@focus-file-1+dark": 0,
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": 0,
+  "contexts/multi_static_select/accessory@dialog-hover-deny-1": 0,
   "contexts/multi_static_select/accessory@mobile": 0,
   "contexts/multi_static_select/accessory@open-focus-option-1+mobile": 0,
   "contexts/multi_static_select/accessory@open-hover-option-1+dark": 0,
