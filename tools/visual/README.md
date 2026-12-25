@@ -144,10 +144,11 @@ exact width, twice the `transform-origin` or the newer captures' `data-sbk-width
 and the row is too long by exactly those halves. A table gives a unit back where a column that ends
 on a half is that much narrower when the reference's own table is laid out without its frozen
 widths, as with an emoji, which Linux draws 14.998px wide at 15px
-(`extra/fidelity/table/typed-emoji`). A table with widths of Slack's own and a row of columns that
-shrank stay as they were frozen (`extra/fidelity/table/long-content`,
-`catalog/reference/fallback-canary`), as nothing in the reference tells which way each one was
-rounded.
+(`extra/fidelity/table/typed-emoji`). So does one that is as wide as its longest words, because it
+doesn't fit its place (`extra/fidelity/table/long-content`). A table with widths of Slack's own and a
+row of columns that shrank stay as they were frozen (`catalog/reference/fallback-canary`), as nothing
+in the reference tells which way each one was rounded: Chromium rounds the columns of that row down
+at one width and up at another.
 
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the

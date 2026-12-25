@@ -19,7 +19,9 @@
  * but not 15 (emojiWidth.ts), and then a column that ends on a half comes out a unit narrower, in
  * ours too (extra/fidelity/table/typed-emoji). The table is laid out again without its frozen
  * widths, and gets the widths it has then if every column is as frozen or, ending on a half, one
- * unit narrower. One with any other column has widths of Slack's own, and keeps all of them.
+ * unit narrower. A table that is wider than its place, with columns that wrap, is laid out as narrow
+ * as it goes (extra/fidelity/table/long-content); there the last column may be a unit off, as nothing
+ * starts after it. One with any other column has widths of Slack's own, and keeps all of them.
  *
  * Everything else keeps its frozen width: a row with room to spare, a row whose text would break
  * differently, and one with two such boxes, where nothing tells which one was rounded (the columns
@@ -102,18 +104,37 @@ export function exactStarts(): number {
     const heights = () => rows.map((row) => row.getBoundingClientRect().height).join();
     const [frozen, tall] = [cells.map(widthOf), heights()];
     const half = cells.map(endsOnHalf);
-    for (const part of parts) part.style.width = part.style.flexBasis = "auto";
-    table.style.width = "max-content";
-    const own = cells.map(widthOf);
-    const tableOwn = widthOf(table);
-    parts.forEach((part, i) => part.setAttribute("style", styles[i]!));
+    /** The widths the columns have by themselves, and how many units narrower that is. */
+    const layOut = (width: "max-content" | "min-content") => {
+      for (const part of parts) part.style.width = part.style.flexBasis = "auto";
+      table.style.width = width;
+      const own = cells.map(widthOf);
+      const tableOwn = widthOf(table);
+      parts.forEach((part, i) => part.setAttribute("style", styles[i]!));
+      return { own, tableOwn, over: own.map((is, i) => (frozen[i]! - is) * UNIT) };
+    };
+    // 0 where a column is as wide as frozen, 1 where its half isn't rounded up here.
+    const explains = (units: number, i: number) =>
+      Math.abs(units) < 0.1 || (half[i]! && Math.abs(units - 1) < 0.1);
 
-    // In units: 0 where a column is as wide as frozen, 1 where its half isn't rounded up here.
-    const over = cells.map((_, i) => (frozen[i]! - own[i]!) * UNIT);
-    const explained = over.every(
-      (units, i) => Math.abs(units) < 0.1 || (half[i]! && Math.abs(units - 1) < 0.1),
-    );
-    if (!explained || over.every((units) => units < 0.5)) continue;
+    let { own, tableOwn, over } = layOut("max-content");
+    if (!over.every(explains)) {
+      // One wider than its place, with columns that wrap: as narrow as its longest words. Nothing
+      // starts after the last column, so it may be a unit off, and it ends where it did.
+      ({ own, tableOwn, over } = layOut("min-content"));
+      const last = cells.map((cell) => !cell.nextElementSibling);
+      if (!over.every((units, i) => explains(units, i) || (last[i]! && Math.abs(units) < 1.1)))
+        continue;
+      own = own.map((is, i) => {
+        if (!last[i]) return is;
+        const given = cells.filter((_, n) => over[n]! > 0.5 && !last[n]);
+        const before = given.filter((cell) => cell.parentElement === cells[i]!.parentElement);
+        return frozen[i]! + before.length / UNIT;
+      });
+      over = over.map((units, i) => (last[i] ? 0 : units));
+      tableOwn = widthOf(table);
+    }
+    if (over.every((units) => units < 0.5)) continue;
     cells.forEach((cell, i) => (cell.style.width = `${own[i]!}px`));
     if (sized(table)) table.style.width = `${tableOwn}px`;
     if (heights() === tall && cells.every((cell, i) => Math.abs(widthOf(cell) - own[i]!) < 0.001))
