@@ -97,12 +97,14 @@ const REAL_BUILDER = `<!doctype html><html><body>
     const slider = document.querySelector("input[type=range]");
     const split = (percent) => {
       slider.setAttribute("aria-valuenow", percent);
-      const card = Math.min(700, Math.round(((window.pane ?? 1212) * percent) / 100) - 54);
+      const widest = parseFloat(getComputedStyle(document.getElementById("card")).maxWidth) || Infinity;
+      const card = Math.min(widest, Math.round(((window.pane ?? 1212) * percent) / 100) - 54);
       document.getElementById("card").style.width = card + "px";
       const p = document.querySelector("#stage > .p-bkb_preview__message");
       if (p && !window.mobile) p.style.width = card - 40 + "px";
     };
     slider.addEventListener("keydown", (e) => {
+      if (window.stuck === e.key) return;
       const now = Number(slider.getAttribute("aria-valuenow"));
       split({ ArrowRight: Math.min(70, now + 2), ArrowLeft: Math.max(30, now - 2), End: 70 }[e.key] ?? now);
     });
@@ -118,7 +120,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
           const cls = { modal: "p-bkb_preview_modal", home: "p-bkb_app_home" }[payload.type] ?? "p-bkb_preview__message";
           const mobile = window.mobile && cls === "p-bkb_preview__message";
           document.getElementById("stage").innerHTML =
-            '<div class="' + cls + '" style="width:' + (mobile ? 400 : cls === "p-bkb_preview__message" ? parseInt(document.getElementById("card").style.width) - 40 : 512) + 'px">' + v + "</div>";
+            '<div class="' + cls + '" style="width:' + (mobile ? 400 : cls === "p-bkb_preview__message" ? parseInt(document.getElementById("card").style.width) - 40 : cls === "p-bkb_preview_modal" ? 520 : 512) + 'px">' + v + "</div>";
           // Like Slack, a contact card shows a placeholder for its member while it looks them up,
           // here for longer than the runner's settle time, then shows what it found.
           // Like the Builder, an image's hidden state outlives the payload: its toggle keeps
@@ -196,6 +198,10 @@ const REAL_BUILDER = `<!doctype html><html><body>
             for (const b of list().children) b.classList.remove("p-bkb_preview__block--is_loading");
           if (again && window.unmarks) list().setAttribute("aria-label", "tried " + left);
           if (again) return setTimeout(ask, 150, left - 1);
+          if (answer.ok && payload.type === "modal") {
+            preview.className = "p-bkb_preview_modal";
+            preview.style.width = "520px";
+          }
           if (answer.ok)
             list().innerHTML = (payload.blocks ?? payload.attachments[0].blocks)
               .filter((b) => b.type !== "ghost")
@@ -480,7 +486,7 @@ describe("capture.js against the real Builder's controls", () => {
       "snap p-bkb_preview__message 400px",
       "theme light",
       "surface Modal Preview",
-      "snap p-bkb_preview_modal 512px",
+      "snap p-bkb_preview_modal 520px",
     ]);
   });
 
@@ -523,24 +529,84 @@ describe("capture.js against the real Builder's controls", () => {
       },
     );
     expect(error).toMatch(
-      /extra\/a\/attachment: the Builder's preview is 606px wide, and its full width is 660px; make the window wider/,
+      /extra\/a\/attachment: the Builder's preview is 606px wide, not 660px\. .*make the window wider/,
     );
     expect(log.some((l) => l.startsWith("snap"))).toBe(false);
   });
 
-  it("refuses an attachment when it can't tell the preview's full width", async () => {
-    const { error } = await runReal(
-      [
-        {
-          name: "extra/a/attachment",
-          payload: { attachments: [{ blocks: [{ type: "divider" }] }] },
-        },
-      ],
-      () => {
-        document.getElementById("card")!.style.maxWidth = "none";
-      },
+  const ATTACHMENT = { attachments: [{ blocks: [{ type: "divider" }] }] };
+  const MESSAGE = { blocks: [{ type: "divider" }] };
+
+  it.each(["640px", "none"])(
+    "refuses an attachment when Slack gives the preview's card a widest size of %s",
+    async (maxWidth) => {
+      const { error, log } = await runReal(
+        [{ name: "extra/a/attachment", payload: ATTACHMENT }],
+        `document.getElementById("card").style.maxWidth = "${maxWidth}";`,
+      );
+      expect(error).toMatch(
+        /extra\/a\/attachment: the Builder's preview is \d+px wide, not 660px\. .*Slack changed the card/,
+      );
+      expect(log.some((l) => l.startsWith("snap"))).toBe(false);
+    },
+  );
+
+  it("refuses an attachment when the divider doesn't move, or is gone", async () => {
+    const item = { name: "extra/a/attachment", payload: ATTACHMENT };
+    const stuck = await runReal([item], `window.stuck = "End";`);
+    expect(stuck.error).toMatch(/the divider between the Builder's panes stays at 50%/);
+    const gone = await runReal(
+      [item],
+      `document.querySelector("input[type=range]").setAttribute("aria-label", "Split");`,
     );
-    expect(error).toMatch(/extra\/a\/attachment: can't read the full width/);
+    expect(gone.error).toMatch(/the Builder has no divider between its panes/);
+  });
+
+  it.each(["extra/section/a", "extra/section/a@full", "extra/section/a@open"])(
+    "refuses %s when the divider doesn't go back after an attachment",
+    async (name) => {
+      const { error, log } = await runReal(
+        [
+          { name: "extra/a/attachment", payload: ATTACHMENT },
+          { name, payload: MESSAGE },
+        ],
+        `window.stuck = "ArrowLeft";`,
+      );
+      expect(error).toMatch(/the divider between the Builder's panes stays at 70%, not 50%/);
+      expect(log.filter((l) => l.startsWith("snap"))).toHaveLength(1);
+    },
+  );
+
+  it.each(["extra/section/a@full", "extra/section/a@open"])(
+    "refuses %s in a preview of another width",
+    async (name) => {
+      const { error } = await runReal(
+        [{ name, payload: MESSAGE }],
+        `window.pane = 1000; split(50);`,
+      );
+      expect(error).toMatch(
+        /extra\/section\/a@\w+: the Builder's preview is 406px wide, not 512px/,
+      );
+    },
+  );
+
+  it("puts the divider at half from an odd value", async () => {
+    const { error, log } = await runReal(
+      [{ name: "extra/section/a", payload: MESSAGE }],
+      `split(53);`,
+    );
+    expect(error).toBeUndefined();
+    expect(log).toEqual(["snap p-bkb_preview__message 512px"]);
+  });
+
+  it("refuses an attachment whose preview gets another width before the snapshot", async () => {
+    const { error } = await runReal([{ name: "extra/a/attachment", payload: ATTACHMENT }], () => {
+      const w = window as unknown as { snap: () => Promise<string> };
+      const { snap } = w;
+      w.snap = async () =>
+        `${await snap()}<script type="application/json" id="sbk-reference-meta">{"surface":"message","width":600}</script>`;
+    });
+    expect(error).toMatch(/extra\/a\/attachment: the Builder's preview is 600px wide, not 660px/);
   });
 
   it("clears the preview before each attachment, so none keeps the bar of an earlier one", async () => {
@@ -602,7 +668,7 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
     expect(error).toBeUndefined();
     expect(log.filter((l) => l.startsWith("snap"))).toEqual([
-      "snap p-bkb_preview_modal 512px",
+      "snap p-bkb_preview_modal 520px",
       "snap p-bkb_preview__message 400px",
     ]);
   });

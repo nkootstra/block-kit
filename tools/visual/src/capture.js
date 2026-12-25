@@ -437,16 +437,29 @@ async ({
   // for the widest preview (measured on 25 December 2026). Its value is the preview's share.
   const splitPanes = async (full) => {
     const slider = doc.querySelector('input[aria-label="Resize preview and code editor"]');
-    if (!slider) return;
-    const press = async (key) => {
-      slider.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-      await sleep(20);
-    };
+    if (!slider) {
+      if (full) throw new Error("the Builder has no divider between its panes to move");
+      return;
+    }
     const share = () => Number(slider.getAttribute("aria-valuenow"));
-    if (full) await press("End");
-    else
-      for (let i = 0; i < 50 && share() !== 50; i++)
-        await press(share() < 50 ? "ArrowRight" : "ArrowLeft");
+    /** Whether the press moved the divider. */
+    const press = async (key) => {
+      const before = share();
+      slider.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      for (let i = 0; i < 25 && share() === before; i++) await sleep(20);
+      return share() !== before;
+    };
+    const stays = (wanted) =>
+      new Error(`the divider between the Builder's panes stays at ${share()}%, not ${wanted}`);
+    if (full) {
+      await press("End");
+      if (share() <= 50) throw stays("at its end");
+      return;
+    }
+    // Steps of 2% pass 50 from an odd value; its end is an even one.
+    if (share() % 2 === 1) await press("End");
+    while (share() !== 50) if (!(await press(share() < 50 ? "ArrowRight" : "ArrowLeft"))) break;
+    if (share() !== 50) throw stays("50%");
   };
   /** The width the preview would have with all the room it can use: its card has a widest size. */
   const fullWidth = (root) => {
@@ -657,7 +670,25 @@ async ({
   // its full width, 660px (splitPanes, fullWidth). A window a few pixels off 1440 still
   // gets those, but a narrower one (or DevTools' device mode) squeezes the preview, so each capture
   // is checked against them below rather than the window against an exact width.
-  const PREVIEW_WIDTH = { message: 512, modal: 520, home: 512 };
+  const PREVIEW_WIDTH = { message: 512, attachment: 660, modal: 520, home: 512 };
+  /** Stops when the preview of the payload it was given isn't as wide as its references are. */
+  const checkWidth = (refName, width, mobile) => {
+    const surface = surfaceOf(loaded.payload);
+    const expected = mobile ? 400 : PREVIEW_WIDTH[surface];
+    if (width === expected) return;
+    const full = surface === "attachment" && !mobile && preview() && fullWidth(preview());
+    const why =
+      surface !== "attachment" || mobile
+        ? "The Builder remembers where its code and preview panes were split: run " +
+          `localStorage.setItem("bkb_layout", JSON.stringify({ codePaneRatio: 0.5 })) and ` +
+          "reload, keep the window 1440px wide (DevTools' device mode off), then capture again"
+        : full === expected
+          ? "The Builder's card can be wider: make the window wider, then capture again"
+          : "Slack changed the card around the preview: measure its full width again";
+    throw new Error(
+      `${refName}: the Builder's preview is ${width}px wide, not ${expected}px. ${why}`,
+    );
+  };
   if (!adapter && viewport && win.innerWidth < viewport - 8)
     refuse(
       `make the window wider: the viewport is ${win.innerWidth}px, the preview needs about ${viewport}px`,
@@ -1616,25 +1647,8 @@ async ({
       throw new Error(`${refName}: the Builder page lost focus during the snapshot; resume`);
     if (!adapter) {
       const meta = JSON.parse(/id="sbk-reference-meta">(\{.*?\})</.exec(html)?.[1] ?? "{}");
-      // An attachment's was checked before the snapshot, against the Builder's own.
-      const expected = want.mobile
-        ? 400
-        : surfaceOf(loaded.payload) === "attachment"
-          ? undefined
-          : PREVIEW_WIDTH[meta.surface];
-      if (
-        expected &&
-        typeof meta.width === "number" &&
-        meta.width !== expected &&
-        !want.interaction &&
-        !want.full
-      )
-        throw new Error(
-          `${refName}: the Builder's preview is ${meta.width}px wide, not ${expected}px. The ` +
-            "Builder remembers where its code and preview panes were split: run " +
-            `localStorage.setItem("bkb_layout", JSON.stringify({ codePaneRatio: 0.5 })) and ` +
-            "reload, keep the window 1440px wide (DevTools' device mode off), then capture again",
-        );
+      if (typeof meta.width === "number" && !want.interaction && !want.full)
+        checkWidth(refName, meta.width, want.mobile);
     }
     references[refName] = html;
     record("references", refName, html);
@@ -1822,16 +1836,9 @@ async ({
       // for it to differ from the last capture.
       const same = JSON.stringify(payload) === previousPayload;
       if (!adapter) await settled(cleared ?? (same ? undefined : previous));
-      // An image in an attachment keeps its own size and is cut off in a narrower preview.
-      if (!adapter && surfaceOf(payload) === "attachment" && !want.mobile) {
-        const full = fullWidth(preview());
-        const width = Math.round(preview().getBoundingClientRect().width);
-        if (!full) throw new Error(`${name}: can't read the full width of the Builder's preview`);
-        if (width !== full)
-          throw new Error(
-            `${name}: the Builder's preview is ${width}px wide, and its full width is ${full}px; make the window wider`,
-          );
-      }
+      // Before an interaction or `@full` changes the width, which the snapshot's own check skips.
+      if (!adapter)
+        checkWidth(name, Math.round(preview().getBoundingClientRect().width), want.mobile);
       // Switching from a modal back to a message, the Builder has kept showing the modal: the
       // capture then froze the previous item under this name. Check the Builder's own record of
       // what it shows (its URL) against the payload, reload once if it differs, then give up.
