@@ -65,7 +65,10 @@ note goes, and `[^1]` is a link that reads "^1", with that word as its address.
 
 Links keep only http, https, mailto, tel, slack and relative URLs and open in a new tab with
 `rel="noopener noreferrer"`; any other scheme loses its `href`. An address with a port needs `http://` or
-`https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. See [Untrusted input](/guides/untrusted-input).
+`https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. Without it, the link
+opens nothing. Pointing at it still shows Slack's card with the address, but the card's Open in new tab
+button opens nothing either. An IP address with a port, such as `127.0.0.1:3000`, can't be read as a scheme:
+without `http://` it is a relative URL, and opens as a path on the site that shows the message. See [Untrusted input](/guides/untrusted-input).
 
 A paragraph keeps its first 500 runs of `*`, `_` or `~` and brackets (a `**` is one run: 250 bold
 words) as markdown; from the next one on, the rest of the paragraph shows as written. Text built to
