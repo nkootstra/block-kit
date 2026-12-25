@@ -1,0 +1,14 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "block_id": "p0",
+      "text": "Read [the guide](docs/guide)"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p1",
+      "text": "See [the docs](https://example.com/docs)"
+    }
+  ]
+}
