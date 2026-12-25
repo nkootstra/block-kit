@@ -153,16 +153,19 @@ describe("<Image>", () => {
     afterEach(() => void vi.useRealTimers());
 
     it.each([
-      ["a message", <Blocks blocks={[image] as never} />],
-      ["a message, with a title", <Blocks blocks={[{ ...image, title }] as never} />],
-      ["a container", <Blocks blocks={[{ type: "container", child_blocks: [image] }] as never} />],
+      ["a message", () => <Blocks blocks={[image] as never} />],
+      ["a message, with a title", () => <Blocks blocks={[{ ...image, title }] as never} />],
+      [
+        "a container",
+        () => <Blocks blocks={[{ type: "container", child_blocks: [image] }] as never} />,
+      ],
       [
         "a modal",
-        <Modal view={{ type: "modal", title, blocks: [{ ...image, title }] } as never} />,
+        () => <Modal view={{ type: "modal", title, blocks: [{ ...image, title }] } as never} />,
       ],
-      ["the Home tab", <HomeTab view={{ type: "home", blocks: [image] } as never} />],
-    ])("shows its alt text in a tooltip in %s", (_, blocks) => {
-      const { container } = render(blocks);
+      ["the Home tab", () => <HomeTab view={{ type: "home", blocks: [image] } as never} />],
+    ])("shows its alt text in a tooltip in %s", (_, draw) => {
+      const { container } = render(draw());
       const img = container.querySelector("img.sbk-image__img")!;
       rest(img);
       expect(screen.getByRole("tooltip").textContent).toBe("a cat");
