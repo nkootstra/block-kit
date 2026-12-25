@@ -132,7 +132,10 @@ A few things behave the way they do in Slack:
 - One thing doesn't: on a page, a `button` ignores presses for a second after one, as in Slack. Here
   that second is skipped, so two in a row send two actions, also with fake timers. Each
   `await ui.click()` waits for your handler's promise, so the next one is never held up by it. Calls
-  that overlap, as in `Promise.all`, on one button send one action while that promise is pending.
+  that overlap, as in `Promise.all`, on one button send one action while that promise is pending. A call
+  waits for every pending handler of its own surface, so a handler can't await a call on that surface,
+  and an error in one handler rejects each call on the surface that overlaps it. Calls on another
+  surface go ahead.
 - Elements in an `input` block send no action unless the block sets `dispatch_action`; their
   values reach `state.values`, which `ui.state` shows. A dispatching input sends on Enter
   (`{ enter: true }`) or, with `on_character_entered`, once typing pauses.
@@ -197,7 +200,8 @@ expect(ui.errors).toHaveProperty("title_block");
 ```
 
 It rejects with the same error, with empty `errors`, when the modal is submitted again while `onSubmit`
-still has to answer, as in `Promise.all([ui.submit(), ui.submit()])`.
+still has to answer, as in `Promise.all([ui.submit(), ui.submit()])`. Both calls wait for that answer, so
+`onSubmit` has to settle.
 
 `onSubmit` answers the way your app's `ack` would. `errors` shows under the inputs, and `update`,
 `push` and `clear` change the modal; `ui.view` and the interactions follow them:

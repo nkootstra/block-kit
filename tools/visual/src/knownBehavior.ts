@@ -23,11 +23,28 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
+      "Slack leaves nothing focused after Yes; ours goes back to the field, for a keyboard and a screen reader.",
+    in: /select-confirm@pick-yes/,
+    line: /after step [45] .*: focus\.(where|target|role): Slack missing, ours ("preview"|"field-1"|"combobox")$/,
+  },
+  {
+    reason:
+      "Slack's time field already shows the new time while its dialog asks; ours shows it after Yes, as both do for a date.",
+    in: /clear-confirm@time-yes/,
+    line: /after step [45] .*: field-3\.value: Slack "12:00 AM", ours "11:00 AM"$/,
+  },
+  {
+    reason:
       'Slack makes a plan\'s task with nothing to reveal a disabled button that is marked as expanded. A screen reader would read "expanded" where nothing opened, and stop twice at every such task, whose list item already takes the focus and has its name and status. Ours is a plain header.',
     in: /plan\/mixed@tasks/,
     line: /: task-\d+\.(expanded|disabled): Slack "true", ours missing$/,
   },
   // How the two sides are observed.
+  {
+    reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
+    in: /clear-confirm/,
+    line: /field-1\.value: Slack "Planning In review", ours "PlanningIn review"$/,
+  },
   {
     reason:
       "Slack's side reports no open or closed state for this control, so there's nothing to compare.",
@@ -46,7 +63,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "Slack only keeps the rows near the visible ones in the page.",
-    in: /timepicker|static-select\/many-items/,
+    in: /timepicker|static-select\/many-items|clear-confirm@time/,
     line: /option-\d+\.selected: Slack missing, ours "false"$/,
   },
   {
@@ -57,7 +74,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The same, so the chosen time has a lower row number in Slack's scrolled list than in ours, or none.",
-    in: /contexts\/datetimepicker|timepicker-on-the-hour/,
+    in: /contexts\/datetimepicker|timepicker-on-the-hour|clear-confirm@time/,
     line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true"|missing, ours "true")$/,
   },
   {

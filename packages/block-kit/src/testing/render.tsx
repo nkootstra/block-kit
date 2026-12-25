@@ -24,8 +24,9 @@ import {
 } from "@nkootstra/block-kit";
 import type { AnyBlock } from "@slack/types";
 import { useLayoutEffect } from "react";
+import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { click, settle, settleNow, textOf } from "./dom";
+import { click, settleNow, textOf, waitFor } from "./dom";
 import {
   clickElement,
   type DriverContext,
@@ -559,7 +560,9 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   );
 
   let root: Root | undefined = createRoot(container);
-  const render = (content: Model) => settleNow(() => root?.render(element(content)));
+  const render = (content: Model) =>
+    // At once, also while another interaction still waits inside its `act`.
+    settleNow(() => flushSync(() => root?.render(element(content))));
 
   /** The surface on top: the open modal, else the rendered message or view. */
   const surface = (): HTMLElement => {
@@ -582,29 +585,17 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   };
   const shownBlocks = () => top()?.blocks ?? model.blocks;
 
-  /** Waits for every handler the interaction started, then rethrows what one threw. */
-  const flush = () => {
-    flushing ??= (async () => {
-      while (pending.size > 0) await settle(() => Promise.all(pending));
-    })().finally(() => {
-      flushing = undefined;
-    });
-    return flushing;
-  };
-  // Shared by interactions that run at once: React can't have two `act` calls that overlap, and
-  // draws nothing more after them.
-  let flushing: Promise<void> | undefined;
-  let pressing: Promise<void> | undefined;
-  /** Presses Submit, in the `act` of a press that is still under way if there is one. */
-  const pressSubmit = (button: HTMLElement) => {
-    if (pressing) button.click();
-    else {
-      pressing = click(button).finally(() => {
-        pressing = undefined;
-      });
+  /**
+   * Waits for every handler the interaction started, then rethrows what one threw. Unmounting ends
+   * the wait, so a handler that never settles leaves the tests after this one alone.
+   */
+  const flush = async () => {
+    while (root && pending.size > 0) {
+      await waitFor(Promise.race([Promise.all(pending), unmounted]));
     }
-    return pressing;
   };
+  let endWaits = () => {};
+  const unmounted = new Promise<void>((resolve) => (endWaits = resolve));
   const interact = async (
     target: Target,
     drive: (ctx: DriverContext) => Promise<void>,
@@ -733,7 +724,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
       const before = payloads.length;
       failures.length = 0;
       const held = answering.has(shownBlocks());
-      await pressSubmit(modalButton(".sbk-modal__footer .sbk-modal__button--primary", "Submit"));
+      await click(modalButton(".sbk-modal__footer .sbk-modal__button--primary", "Submit"));
       await flush();
       if (failures.length > 0) throw failures[0];
       const sent = payloads
@@ -795,6 +786,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
       const current = root;
       root = undefined;
       settleNow(() => current.unmount());
+      endWaits();
       if (owned) container.remove();
       else delete container.dataset.sbkPressRest;
       mounted.delete(tester);

@@ -1,0 +1,65 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "when",
+      "elements": [
+        {
+          "type": "datetimepicker",
+          "action_id": "when",
+          "initial_date_time": 1768471200,
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Change the stage?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "who",
+      "elements": [
+        {
+          "type": "conversations_select",
+          "action_id": "who",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a conversation"
+          },
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Change the stage?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

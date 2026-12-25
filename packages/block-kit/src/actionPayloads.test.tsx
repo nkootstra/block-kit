@@ -270,6 +270,13 @@ const INTERACTIONS: Record<string, () => Promise<void>> = {
   },
   "catalog/section/multi-static-select@pick": () =>
     dialogPick("Select options", /plain_text option 0/),
+  // Slackbot, redacted to U0000001 (PROVIDER), in the conversations select, then Yes in its dialog.
+  // Without a probe: the replay's directory has no Slackbot to search for.
+  "extra/actions/more-confirm@conversation-yes": async () => {
+    fireEvent.click(screen.getByRole("combobox", { name: "Pick a conversation" }));
+    await clickAsync(screen.getByRole("option", { name: /Slackbot/ }));
+    await clickAsync(screen.getByRole("button", { name: "Yes, change it" }));
+  },
   // Slackbot, redacted to U0000001 (PROVIDER), in the conversations select.
   "extra/input/more-selects@pick": async () => {
     fireEvent.click(screen.getByRole("combobox", { name: "Conversation" }));
@@ -469,10 +476,13 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
       if ("click" in step) {
         const el = probeTarget(step.click);
         // A click focuses what it lands on, or a label's control (ours wraps a time picker's
-        // input in its label); jsdom does neither.
+        // input in its label); jsdom does neither. A multi-select's field focuses its input, not
+        // the "x" of its first chip.
         const focusable = el.matches(TABBABLE)
           ? el
-          : (el.querySelector<HTMLElement>(TABBABLE) ?? el);
+          : (el.querySelector<HTMLElement>('input[role="combobox"]') ??
+            el.querySelector<HTMLElement>(TABBABLE) ??
+            el);
         focusable.focus();
         await clickAsync(el);
       } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));
@@ -563,6 +573,7 @@ const PROVIDER: Record<string, { timeZone?: string; resolvers?: Resolvers }> = {
   "catalog/input/multi-users-select@pick": { resolvers: slackbot },
   "contexts/users_select/actions@pick": { resolvers: slackbot },
   "contexts/conversations_select/actions@pick": { resolvers: slackbot },
+  "extra/actions/more-confirm@conversation-yes": { resolvers: slackbot },
   "contexts/channels_select/actions@pick": { resolvers: workspace },
   "extra/actions/more-elements@pick": { resolvers: workspace },
   "extra/fidelity/channels-select/long-content@pick": { resolvers: workspace },
@@ -634,32 +645,11 @@ const KNOWN_UNSENT: Record<string, string> = {
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@pointed-tab":
     "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@press-chosen":
+    "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@typed-pointed-tab":
     "an input block without dispatch_action sends nothing",
 };
-
-/**
- * Recordings whose payload file is older than the behavior recording of the same probe, and says
- * something else. Their payload is read from the behavior recording, the newer of the two, until a
- * maintainer imports the payload file again; the test below then asks for the entry to go.
- */
-const OUTDATED_PAYLOADS = [
-  // The payload file (6 December 2026) still sends null, from when Slack's list opened with nothing
-  // highlighted; the behavior recording (14 December) sends 12:00 PM.
-  "contexts/datetimepicker/actions@keyboard",
-];
-
-/** The last payload a probe's behavior recording saw, as import.ts takes it. */
-function behaviorPayload(name: string): Record<string, unknown> {
-  const { observations } = JSON.parse(
-    readFileSync(`${FIXTURES}${name}.behaviour.json`, "utf8"),
-  ) as {
-    observations: { action?: Record<string, unknown> | null }[];
-  };
-  const payload = observations.findLast((o) => o.action)?.action;
-  if (!payload) throw new Error(`${name}.behaviour.json holds no payload`);
-  return payload;
-}
 
 const payloadFile = (name: string): Record<string, unknown> =>
   JSON.parse(readFileSync(`${FIXTURES}${name}.actions.json`, "utf8"));
@@ -676,7 +666,7 @@ function recordings(): Recording[] {
     const name = path.replace(/\.actions\.json$/, "");
     out.push({
       name,
-      slack: OUTDATED_PAYLOADS.includes(name) ? behaviorPayload(name) : payloadFile(name),
+      slack: payloadFile(name),
     });
   }
   return out.toSorted((a, b) => a.name.localeCompare(b.name));
@@ -756,10 +746,6 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
       [],
     );
     expect(Object.keys(KNOWN_UNSENT).filter((n) => !all.some((r) => r.name === n))).toEqual([]);
-  });
-
-  it.each(OUTDATED_PAYLOADS)("%s still has an outdated payload file", (name) => {
-    expect(payloadFile(name)).not.toEqual(behaviorPayload(name));
   });
 
   for (const name of Object.keys(KNOWN_UNSENT))

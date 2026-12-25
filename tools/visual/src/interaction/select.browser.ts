@@ -900,6 +900,23 @@ inEachEngine((_engine, harness) => {
       await becomes(async () => (await highlighted()) === "Option 14", false);
     });
 
+    it("gives the field the focus when the reader keeps a chip, so its list takes the keys", async () => {
+      const page = await harness.open(await fixture("extra/actions/clear-confirm"));
+      const list = page.locator(".sbk-select__menu");
+      await page.getByRole("button", { name: "Remove In review" }).click();
+      await page.getByRole("button", { name: "Keep it" }).click();
+      await becomes(() => list.count(), 1);
+      await page.keyboard.type("rel");
+      const names = async () =>
+        (await page.locator(".sbk-select__option").allInnerTexts()).map(
+          (row) => row.split("\n")[0],
+        );
+      await becomes(names, ["Released"]);
+      await page.keyboard.press("Escape");
+      await becomes(() => list.count(), 0);
+      expect(await page.locator(".sbk-select__chip").count()).toBe(2);
+    });
+
     // As Slack's lists do: extra/fidelity/static-select/many-items@wheel, the multi-select's
     // recording of that name and contexts/timepicker/actions@wheel.
     it.each([

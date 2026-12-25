@@ -42,7 +42,7 @@
         "<block_id>": {
           "datetime": {
             "type": "datetimepicker",
-            "selected_date_time": 1767265200
+            "selected_date_time": 1767222000
           }
         }
       }

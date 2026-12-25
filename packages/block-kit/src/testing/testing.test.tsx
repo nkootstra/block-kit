@@ -334,6 +334,28 @@ describe("renderBlocks", () => {
     ]);
   });
 
+  it("accepts the dialog of a multi-select's chip it removes, or denies it", async () => {
+    const ui = renderBlocks([
+      {
+        type: "input",
+        dispatch_action: true,
+        label: text("Fruit"),
+        element: {
+          type: "multi_static_select",
+          action_id: "fruit",
+          options: [option("Apple", "apple"), option("Pear", "pear")],
+          initial_options: [option("Apple", "apple"), option("Pear", "pear")],
+          confirm: { title: text("Sure?"), text: text("Takes it out."), confirm: text("Yes") },
+        },
+      },
+    ]);
+    expect(await ui.deselect("fruit", "apple", { confirm: false })).toEqual([]);
+    expect(await ui.deselect("fruit", ["apple", "pear"])).toMatchObject([
+      { actions: [{ selected_options: [{ value: "pear" }] }] },
+      { actions: [{ selected_options: [] }] },
+    ]);
+  });
+
   it("confirms a multi-select's selection dialog as a section accessory", async () => {
     const ui = renderBlocks([
       {

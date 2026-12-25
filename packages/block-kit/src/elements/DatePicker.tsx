@@ -88,6 +88,7 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
       selected_date: next,
       // Slack echoes the element's initial_date back in the action, but not its placeholder.
       ...(initialDate !== undefined ? { initial_date: initialDate } : {}),
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
   }
 
@@ -102,6 +103,7 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
       block_id: blockId,
       selected_date: null,
       ...(initialDate !== undefined ? { initial_date: initialDate } : {}),
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
   }
 
