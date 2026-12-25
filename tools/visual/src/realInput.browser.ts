@@ -1330,6 +1330,42 @@ describe("capture.js with content wider than the preview", () => {
   });
 });
 
+/** A Home tab's container: it cuts off a wide image, whose menu button is past its edge. */
+const CUT_OFF = `<!doctype html><html><body style="margin:0">
+  <div class="p-bkb_preview__message" style="width:320px">
+    <p>Pets</p>
+    <div class="container" style="overflow:hidden">
+      <div style="width:600px;height:40px;position:relative;background:linear-gradient(90deg, red, blue)">
+        <button type="button" data-qa="more_attachment_actions" aria-label="More actions"
+          style="position:absolute;right:0;width:32px;height:32px"></button>
+      </div>
+    </div>
+  </div>
+  <script>
+    window.adapter = {
+      load: async () => {}, theme: () => "light", setTheme: async () => {},
+      previewSize: () => window.size || "desktop", setPreviewSize: async (s) => { window.size = s; },
+    };
+  </script>
+</body></html>`;
+
+describe("capture.js with a container that hides what it cuts off", () => {
+  it("records how far the focus scrolled it, and nothing at rest", async () => {
+    const { page, output } = await capture(CUT_OFF, [
+      { name: "extra/home/container-images", payload: {} },
+      { name: "extra/home/container-images@focus-menu-1", payload: {} },
+    ]);
+    const rest = meta(output.references["extra/home/container-images"]);
+    expect(rest.hiddenScrollers).toBeUndefined();
+    const focused = meta(output.references["extra/home/container-images@focus-menu-1"]);
+    expect(focused.hiddenScrollers).toEqual([
+      { ref: expect.any(String), scrollWidth: 600, clientWidth: 320, scrollLeft: 280 },
+    ]);
+    expect(focused.scrollers).toBeUndefined();
+    await page.close();
+  });
+});
+
 describe("our side of wide content", () => {
   it("scrolls the reference's frozen container back to Slack's offset", async () => {
     const { restoreScroll } = await import("./scrollers");

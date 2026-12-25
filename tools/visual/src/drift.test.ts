@@ -1,3 +1,4 @@
+import { rendering } from "./rendering";
 import { describe, expect, it } from "bun:test";
 import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -150,6 +151,27 @@ const FIRST_SELECT_WRAPPER =
 
 // Committed references with what the Builder changed between two captures of the same rendering
 // (the 2026-12-13 and 2026-12-17 captures): none of it moves a pixel.
+describe("rendering", () => {
+  /** Two containers, one of them scrolled: which one, how far, and the number that marks it. */
+  const scrolled = (which: "Pets" | "Notes", scrollLeft: number, ref: string) =>
+    `<script type="application/json" id="sbk-reference-meta">{"hiddenScrollers":[{"ref":"${ref}","scrollWidth":600,"clientWidth":460,"scrollLeft":${scrollLeft}}]}</script>${[
+      "Pets",
+      "Notes",
+    ]
+      .map((name) => `<div data-ref="${name === which ? ref : "1"}">${name}</div>`)
+      .join("")}`;
+
+  it("is the same whatever number marks a scrolled container", () => {
+    expect(rendering(scrolled("Pets", 138, "7"))).toEqual(rendering(scrolled("Pets", 138, "3")));
+  });
+
+  it("differs when a container is scrolled further, or another one is scrolled", () => {
+    const pets = rendering(scrolled("Pets", 138, "7"));
+    expect(rendering(scrolled("Pets", 146, "7"))).not.toEqual(pets);
+    expect(rendering(scrolled("Notes", 138, "7"))).not.toEqual(pets);
+  });
+});
+
 describe("compareCapture with committed references", async () => {
   const [realLock, realReferences, realPayloads] = await Promise.all([
     readLock(),

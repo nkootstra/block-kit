@@ -340,6 +340,10 @@ async (win = window, options = {}) => {
   // whether ours has the same minimum width and scrolls the same way. compare.ts also scrolls the
   // reference's copy back to `scrollLeft`.
   const scrollers = [];
+  // A container that hides what it cuts off (`overflow: hidden`) still scrolls when the focus goes to
+  // something past its edge, as a Home tab's container does for the menu of a wide image. Only one that
+  // is scrolled is listed, apart from the containers a reader can scroll.
+  const hiddenScrollers = [];
   let inPreview = true;
   // A page without a base URL (about:blank) can't resolve a relative URL; keep it as written.
   const abs = (url) => {
@@ -426,9 +430,10 @@ async (win = window, options = {}) => {
       if (!el.hasAttribute("data-ref")) el.setAttribute("data-ref", String(++refs));
       targetRefs[targetOf.get(src)] = el.getAttribute("data-ref");
     }
-    if (inPreview && /^(auto|scroll)$/.test(cs.overflowX)) {
+    const hiddenScroller = cs.overflowX === "hidden" && Math.round(src.scrollLeft) > 0;
+    if (inPreview && (hiddenScroller || /^(auto|scroll)$/.test(cs.overflowX))) {
       if (!el.hasAttribute("data-ref")) el.setAttribute("data-ref", String(++refs));
-      scrollers.push({
+      (hiddenScroller ? hiddenScrollers : scrollers).push({
         ref: el.getAttribute("data-ref"),
         scrollWidth: src.scrollWidth,
         clientWidth: src.clientWidth,
@@ -737,6 +742,7 @@ async (win = window, options = {}) => {
     }),
     ...(Object.keys(targetRefs).length > 0 && { targets: targetRefs }),
     ...(scrollers.length > 0 && { scrollers }),
+    ...(hiddenScrollers.length > 0 && { hiddenScrollers }),
     ...(options.full && { full: options.full }),
     ...(Object.keys(stateStyles).length > 0 && { stateStyles }),
     ...(options.input && { input: options.input }),
