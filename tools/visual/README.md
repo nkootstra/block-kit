@@ -414,6 +414,32 @@ repairs of two fixtures don't change the same file.
   references without an entry to its step summary (`src/fixtureChanges.ts`).
 - `@submit-errors` references, `--hinting` and `--scale` runs aren't checked.
 
+## Icon fits
+
+Our icons are our own drawings: never Slack's path or its numbers, not even rounded. Where a simple
+shape has to sit exactly where Slack's does, `src/iconFit/fit.ts` finds its numbers from pixels:
+
+```bash
+docker run --rm -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.1-noble \
+  bash -c 'npm i -g bun && bun tools/visual/src/iconFit/fit.ts chevron-down --update'
+```
+
+- `src/iconFit/shapes.ts` has our construction of each icon, such as a line through three points, the
+  numbers that leaves open, how far each may go, and the recordings that show the icon alone in its
+  box. Read none of Slack's drawing to write it, and don't take narrow ranges around numbers you know.
+- The script takes a picture of the icon in those recordings, in light and dark, at one and two device
+  pixels to a CSS pixel. It reads the box and color of Slack's element, and nothing of its drawing.
+- It then draws our construction with random numbers in the same place and colors, and moves them
+  toward the pictures until all drawings agree. It does that three times from other random numbers.
+  When the three don't end at the same ones, the construction or the recordings are wrong.
+- Last, it looks around there for the best numbers of two decimals: first the fewest pixels more than 3
+  steps of 255 apart at one device pixel to a CSS pixel, which is how CI compares, then the smallest
+  distance in all pictures.
+- `--update` writes the numbers, what the three searches found and how far the drawing is from Slack's
+  to `src/iconFit/fits.json`. A test fails when the icon in the package has other numbers.
+
+Run it in the image CI uses, as above, because Chromium on a Mac paints edges a little differently.
+
 ## Reference names: states, themes and widths
 
 A reference is a fixture captured in one state (`names.ts`):

@@ -273,13 +273,18 @@ export function SelectDialog({
                       )}
                     </div>
                   ))}
+                  {combo.listRoom}
                 </div>
               </Popover>
             )}
           </div>
           <div className="sbk-select-dialog__footer">
             {/* Slack's dialog buttons are its 36px modal buttons, not the 28px message ones. */}
-            <button type="button" className="sbk-modal__button" onClick={onCancel}>
+            <button
+              type="button"
+              className="sbk-modal__button sbk-modal__button--secondary"
+              onClick={onCancel}
+            >
               Cancel
             </button>
             <button
