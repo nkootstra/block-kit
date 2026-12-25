@@ -24,10 +24,12 @@
   padding: 12px;
 }
 
+/* Slack's box is 4:3 whatever the image's own shape, so it also keeps its room while the image loads. */
 .sbk-card__hero {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 4 / 3;
   border-radius: 4px;
   object-fit: cover;
 }

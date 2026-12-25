@@ -286,6 +286,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["auth_provider"], states: ["long-content"], facts: ["behaviour"] },
   ],
   "card icon": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
+  "card hero image": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
   "card slack icon drawings": [
     { components: ["slack_icon"], states: ["mixed"], facts: ["styles"] },
   ],

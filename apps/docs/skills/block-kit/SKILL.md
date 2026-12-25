@@ -310,6 +310,7 @@ expect(payload.view.state.values).toMatchObject({
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. In a modal, on the Home tab and in a container there is no caret. A video's caret
   looks the same but is decoration: there is no player to expand.
+- **A card's `hero_image`** fills a 4:3 box, as in Slack; an image of another shape is cropped to it.
 - **A card's `slack_icon`** draws all 54 icons Slack documents, listed at
   https://docs.block-kit.dev/blocks/card.md, with the package's own drawings at Slack's size; any other
   name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over

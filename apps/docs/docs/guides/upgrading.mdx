@@ -139,6 +139,12 @@ Home tab, and 464 x 464 in a modal, so a tall or square one no longer fills the 
 from before by less than a pixel. A landscape `slack_file` in a message wider than 400px now stands at the start
 of the message instead of in the middle of a wider frame. If you compare screenshots, update them.
 
+### A card's hero image is always 4:3
+
+As in Slack, the `hero_image` of a [`card`](/blocks/card) now fills a 4:3 box, also while it loads. An
+image of another shape is cropped around its middle, where the card used to take the image's own
+height. If a part near the edge matters, make the image 4:3.
+
 ### Hide image leaves an image in a container
 
 **Hide image**, in the menu of an [`image`](/blocks/image) in a [`container`](/blocks/container) of a
