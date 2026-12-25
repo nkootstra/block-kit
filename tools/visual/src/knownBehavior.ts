@@ -242,7 +242,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "A pressed button is disabled for a second. One that opens a confirm dialog sends nothing, so the capture waited longer than that second for a payload before it read Slack; the replay reads ours within it.",
-    in: /@(confirm-(escape|focus-tab-[12]|hover-confirm-1)|poke-confirm-1|asks)$/,
+    in: /@(confirm-(escape|focus-tab-[12]|hover-confirm-1|press-(confirm|deny)-1)|poke-confirm-1|asks)$/,
     line: /^after step [12] .*: button-[12]\.disabled: Slack missing, ours "true"$/,
   },
   {

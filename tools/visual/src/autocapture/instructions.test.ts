@@ -6,6 +6,8 @@ function recorder(stillWaiting = false) {
   const input: Input = {
     move: async (x, y) => void calls.push(`move ${x},${y}`),
     click: async (x, y) => void calls.push(`click ${x},${y}`),
+    down: async () => void calls.push("down"),
+    up: async () => void calls.push("up"),
     press: async (key) => void calls.push(`press ${key}`),
     type: async (text) => void calls.push(`type ${text}`),
     wheel: async (by) => void calls.push(`wheel ${by}`),
@@ -54,6 +56,14 @@ describe("perform", () => {
       "wheel 280",
       `move ${AWAY.x},${AWAY.y}`,
     ]);
+  });
+
+  it("holds the button down on a press, and lets it go off the control", async () => {
+    const { calls, input } = recorder();
+    expect(await perform({ name: "a", do: "press", x: 5, y: 6, box }, input)).toBe(true);
+    expect(calls).toEqual(["move 5,6", "down"]);
+    expect(await perform({ name: "a", do: "release" }, input)).toBe(true);
+    expect(calls.slice(2)).toEqual([`move ${AWAY.x},${AWAY.y}`, "up"]);
   });
 
   it("types a letter after a chip field's click only if the list didn't open", async () => {

@@ -392,7 +392,9 @@ export function referenceEvidence(
     const opened = new Set<string>();
     let dialog = false;
     let last: string | undefined;
+    let pressed: string | undefined;
     for (const step of steps) {
+      pressed = "press" in step && typeof step.press === "string" ? step.press : undefined;
       const t = "click" in step ? step.click : "hover" in step ? step.hover : undefined;
       // A chart menu's "View as table" opens the chart's table modal.
       if ("click" in step && typeof t === "object" && t.role === "menuitem" && t.name === TABLE)
@@ -426,6 +428,9 @@ export function referenceEvidence(
       const id = componentAt(payload, last);
       if (id) styles(id, "hover", what);
     }
+    // A press is held through the snapshot right after it.
+    const held = pressed && componentAt(payload, pressed);
+    if (held) styles(held, "pressed", what);
   }
 
   // Keyboard focus at the snapshot (snapshot.js records the focused control): what a probe's
@@ -469,7 +474,7 @@ export function referenceEvidence(
 /** The control addresses a probe's steps act on. */
 const addressesOf = (steps: Step[]) =>
   steps.flatMap((s) => {
-    const t = "click" in s ? s.click : "hover" in s ? s.hover : undefined;
+    const t = "click" in s ? s.click : "hover" in s ? s.hover : "press" in s ? s.press : undefined;
     return typeof t === "string" ? [t] : [];
   });
 
@@ -511,7 +516,7 @@ export function behaviourEvidence(
   // A hover step: the hover's behaviour (a tooltip and its delay, a toolbar appearing).
   if (steps.some((s) => "hover" in s)) states.push("hover");
   // A click: what a press does.
-  if (steps.some((s) => "click" in s)) states.push("pressed");
+  if (steps.some((s) => "click" in s || "press" in s)) states.push("pressed");
   if (observations.some((o) => o.layers?.length > 0)) states.push("open");
   // Check selections per component below.
   states.push("selected");

@@ -15,6 +15,8 @@ export interface State {
   reference?: (page: Page) => Promise<void>;
   /** The state is the pointer resting on a control: don't move it away before the screenshot. */
   keepPointer?: boolean;
+  /** The state holds the mouse button down; release it (probes.ts `releasePress`) once drawn. */
+  pressed?: boolean;
   /**
    * The state shows picked members but not the list they came from, so ours lists the members on the
    * reference's chips.
@@ -537,7 +539,9 @@ export const SCROLLED_END: State = { ours: scrollOursToEnd };
 
 /** The control the pointer rests on after `steps`: the last step that moves it is a hover. */
 function hoveredLast(steps: Step[]): TargetSpec | undefined {
-  const moved = steps.findLast((s) => "hover" in s || "click" in s || "scroll" in s);
+  const moved = steps.findLast(
+    (s) => "hover" in s || "press" in s || "click" in s || "scroll" in s,
+  );
   return moved && "hover" in moved ? moved.hover : undefined;
 }
 
@@ -560,9 +564,12 @@ export function stateFor(name: string, probes?: Map<string, Probe>): State | und
     // A hover is part of the state until a click or scroll moves the pointer; a wait or a key
     // after it (hover → wait for the tooltip → snapshot) leaves it where it is.
     const hovered = hoveredLast(steps);
+    const last = steps.at(-1);
+    const pressed = last !== undefined && "press" in last;
     return {
       ours: (p) => runSteps(p, steps),
-      keepPointer: hovered !== undefined,
+      keepPointer: hovered !== undefined || pressed,
+      ...(pressed && { pressed }),
       ...(typeof hovered === "string" && { hovered }),
     };
   }

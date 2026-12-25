@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "button-1"
+    },
+    {
+      "press": "confirm-1"
+    },
+    {
+      "snapshot": "confirm-press-confirm-1"
+    },
+    {
+      "click": "deny-1"
+    }
+  ]
+}
