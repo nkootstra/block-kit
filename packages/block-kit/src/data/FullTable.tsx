@@ -38,7 +38,8 @@ export function FullTable({ title, rows, cellStyle, onClose }: FullTableProps) {
     setAbove(el.scrollTop > 0);
     // Less than a pixel is what a zoomed page leaves at the end.
     setBelow(el.scrollHeight - el.clientHeight - el.scrollTop >= 1);
-    const thumb = el.clientHeight ** 2 / (el.scrollHeight || 1);
+    // No longer than the track, which starts and ends 4px in: WebKit draws none that doesn't fit.
+    const thumb = Math.min(el.clientHeight ** 2 / (el.scrollHeight || 1), el.clientHeight - 8);
     el.style.setProperty("--sbk-chart-table-thumb", `${thumb}px`);
   }, []);
   useEffect(() => {
