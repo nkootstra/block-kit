@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "./context";
 import { RichText } from "./blocks/RichText";
 import { Mrkdwn } from "./Mrkdwn";
@@ -267,4 +267,71 @@ it("links a bare address with an escaped ampersand", () => {
     "https://example.com/search?a=1&b=2",
     "https://example.com/search?a=1&b=2",
   ]);
+});
+
+// Slack draws the card on every link, also one a browser doesn't follow (extra/section/link-schemes).
+describe("the card on a link with a scheme that isn't followed", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  /** The address on the card that opens with the pointer on the text's only link. */
+  const pointAt = (text: string) => {
+    render(<Mrkdwn text={text} />);
+    const link = document.querySelector(".sbk-link");
+    if (link) fireEvent.mouseEnter(link);
+    act(() => void vi.advanceTimersByTime(1000));
+    return document.querySelector(".sbk-link-card__url")?.textContent;
+  };
+  const written = (address: string) => [
+    `<${address}>`,
+    `<${address}|Open>`,
+    `\`<${address}>\``,
+    `\`<${address}|Open>\``,
+  ];
+
+  it.each(written("ftp://example.com/a"))("shows the address of %s", (text) => {
+    expect(pointAt(text)).toBe("ftp://example.com/a");
+  });
+
+  it.each(["<foo://bar>", "<foo://bar|Open>"])("shows the address of %s", (text) => {
+    expect(pointAt(text)).toBe("foo://bar");
+  });
+
+  it("opens nothing, from the link or the card", () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    pointAt("<ftp://example.com/a|Open>");
+    expect(screen.getByText("Open").hasAttribute("href")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Open in new tab" }));
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
+  it.each(
+    [
+      "javascript://example.com/%0aalert(1)",
+      "JavaScript://example.com/%0aalert(1)",
+      "javascript:alert(1)",
+      " javascript://example.com/",
+      "java script://example.com/",
+      "\tjavascript://example.com/",
+      "java\tscript://example.com/",
+      "java\nscript://example.com/",
+      "\u0001javascript://example.com/",
+      "java\u0000script://example.com/",
+      "java&#115;cript://example.com/",
+      "&#106;avascript://example.com/",
+      "javascript&colon;//example.com/",
+      "java&#x09;script://example.com/",
+      "data://text/html,x",
+      "DATA://text/html,x",
+      "vbscript://example.com/",
+      "VBScript://example.com/",
+    ].flatMap(written),
+  )("shows no card for %j", (text) => {
+    expect(pointAt(text)).toBeUndefined();
+    expect(document.querySelector("a[href]")).toBeNull();
+  });
 });

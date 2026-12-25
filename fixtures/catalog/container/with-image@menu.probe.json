@@ -1,0 +1,11 @@
+{
+  "steps": [
+    {
+      "click": "menu-1"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "snapshot": true
+}

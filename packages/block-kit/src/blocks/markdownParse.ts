@@ -197,7 +197,9 @@ export function parseMarkdown(text: string, plain = false): Root {
  * - An image is a link to it (extra/fidelity/markdown/images), with its description as text, or its
  *   address without one. In a link only that text is left. In a heading only its description is, so
  *   nothing of one without. An `<img>` is one too, but reads "image" without a description.
- * - A link or image by reference gets the address of the first definition with its name.
+ * - A link or image by reference gets the address of the first definition with its name. Those
+ *   on lines below each other leave one empty paragraph, but not at the start or after a block that
+ *   isn't text (extra/fidelity/markdown/definitions).
  * - HTML is text as it was typed, without its comments and with its entities decoded, and a
  *   `<summary>` is bold above the details (extra/fidelity/markdown/html). A block of it with nothing
  *   left stays, empty, as Slack keeps the break before it.
@@ -243,6 +245,15 @@ function simplify(tree: Root): void {
           children.push(url === undefined ? node : { type: "link", url, children: node.children });
           break;
         }
+        case "definition": {
+          const above = (parent.children as Nodes[])[i - 1];
+          // A comment that shows nothing is no text above it; that is inferred, not recorded.
+          const before = children.filter((child) => child.type !== "html").at(-1);
+          if (parent.type !== "root") children.push(node);
+          else if (before && !NO_ROOM_AFTER.has(before.type) && !isNextDefinition(above, node))
+            children.push(paragraph([]));
+          break;
+        }
         case "html": {
           const html = node.value.replace(COMMENT, "").trim();
           if (!inBlocks) children.push(...withImages(html));
@@ -283,6 +294,13 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
   return joined;
 }
 
+/**
+ * What Slack draws as a block of its own, not as part of the text. Only a heading is recorded; that a
+ * divider and a table work the same is inferred.
+ */
+const NO_ROOM_AFTER = new Set<Nodes["type"]>(["heading", "thematicBreak", "table"]);
+const isNextDefinition = (above: Nodes | undefined, node: Nodes) =>
+  above?.type === "definition" && isNextLine(above, node);
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
 const COMMENT = /<!--(?:[\s\S]*?-->|-?>|[\s\S]*$)/g;
 /** A comment that a blank line ends before its `-->` (extra/fidelity/markdown/comments). */

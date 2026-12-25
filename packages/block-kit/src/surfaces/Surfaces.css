@@ -153,8 +153,15 @@
   /* The blocks are 8px wider in a modal that doesn't scroll, an image isn't
      (extra/modal/untitled-images). */
   max-width: min(100%, 464px);
-  /* Slack rounds the height down to whole pixels: 309px for a 464px wide 3:2 image. A browser
-     without calc-size() keeps the fraction. */
+}
+
+.sbk-modal .sbk-image--view:not(.sbk-image--file) .sbk-image__img {
+  max-height: 464px;
+}
+
+/* While it loads: Slack rounds the height down to whole pixels, 309px for a 464px wide 3:2 image. A
+   browser without calc-size() keeps the fraction. */
+.sbk-modal .sbk-image--view .sbk-image__frame:has(> .sbk-image__img:not([style])) {
   height: calc-size(auto, round(down, size, 1px));
 }
 
@@ -363,23 +370,17 @@
 }
 
 /* On the Home tab Slack draws an image up to 600px wide, also where the column is narrower: it runs
-   on through the tab's padding and is cut off at its edge (extra/home/common-blocks). */
-.sbk-home .sbk-image--view {
-  --sbk-image-runs-on: 25px;
-  margin-inline-end: calc(-1 * var(--sbk-image-runs-on));
-  /* The image's own 5px, which would fall together with the block's margin. */
-  padding-top: 5px;
-  overflow-x: clip;
-  container-type: inline-size;
+   on through the tab's padding and is cut off at its edge, or at the border of the container it's in,
+   and so are the buttons at its end (extra/home/common-blocks, container-media). As in Slack, what
+   cuts it off is a box that scrolls to a button that gets the focus, not `clip`. */
+.sbk-home__content,
+.sbk-home .sbk-container__body {
+  overflow: hidden;
 }
 
-/* In a container it runs on through the 12px beside the container's blocks, to its border
-   (extra/home/container-media). */
-.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view {
-  --sbk-image-runs-on: 12px;
-  /* Room for the buttons of a small image, up to the container's border. */
-  margin-inline-start: -12px;
-  padding-inline-start: 12px;
+/* The image's own 5px, which would fall together with the block's margin. */
+.sbk-home .sbk-image--view {
+  padding-top: 5px;
 }
 
 /* A title is as wide as the other blocks, or as the image when that's wider
@@ -387,18 +388,7 @@
 .sbk-home .sbk-image__view {
   width: fit-content;
   min-width: min-content;
-  max-width: calc(100% - var(--sbk-image-runs-on));
-}
-
-/* The buttons stay at the edge of what shows of the image, 100cqi wide, so they can be reached where
-   the rest is cut off. They start at an image narrower than they are, which isn't recorded here. */
-.sbk-home .sbk-image--view .sbk-hover-actions--image {
-  inset-inline-end: max(min(10px, 100% - 73px), 100% - 100cqi + 10px);
-}
-
-/* In a container Slack lets them stick out and be cut off (extra/home/container-images). */
-.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view .sbk-hover-actions--image {
-  inset-inline-end: max(10px, 100% - 100cqi + 10px);
+  max-width: 100%;
 }
 
 .sbk-home .sbk-image--view .sbk-image__frame {
@@ -410,7 +400,7 @@
   max-width: 600px;
 }
 
-.sbk-home .sbk-image--view.sbk-image--file .sbk-image__img {
+.sbk-home .sbk-image--view.sbk-image--file :is(.sbk-image__frame, .sbk-image__img) {
   max-width: 400px;
 }
 

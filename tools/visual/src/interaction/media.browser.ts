@@ -1,5 +1,6 @@
 // Interaction tests, run in every engine: see helpers.ts.
-import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
+import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { settle, tabTo } from "./harness";
 import { BLUE, fixture, greenExtent, inEachEngine, style } from "./helpers";
@@ -368,7 +369,7 @@ inEachEngine((engine, harness) => {
 
   // Measured from Block Kit Builder's slack_file references: Slack draws a workspace file from its
   // 800px thumbnail at 2x, so a 1254px square logo shows at 400 x 400 in a 432px-wide message and
-  // fills the width (320 x 320) on mobile, while an image_url of the same size fills the message.
+  // fills the width (320 x 320) on mobile. An image_url is at most 400px high as well.
   describe("image block sizes", () => {
     const FILE = "https://files.slack.com/files-pri/T0000001-F0000001/file";
     const image = (source: object) => [{ type: "image", ...source, alt_text: "logo" }];
@@ -396,11 +397,200 @@ inEachEngine((engine, harness) => {
         expect(Math.abs(width - height)).toBeLessThanOrEqual(1);
       });
 
-      it(`${theme}: lets an image_url fill the message`, async () => {
+      it(`${theme}: caps an image_url at 400px high`, async () => {
         const page = await harness.open({ blocks: image({ image_url: GREEN_SQUARE }), theme });
-        expect((await greenExtent(page, ".sbk-image__frame")).width).toBeGreaterThan(400);
+        expect(await greenExtent(page, ".sbk-image__frame")).toEqual({ width: 400, height: 400 });
       });
     }
+  });
+
+  // The heights in the recordings: catalog/callout/callout, extra/fidelity/layout/outer-lines,
+  // extra/fidelity/text-object/emoji-in-blocks, catalog/image/title and extra/modal/untitled-images.
+  // Those are in steps of 1/128px, from a screen with two pixels per CSS pixel. A browser under test
+  // lays out in 1/64px, so 275.992px is 275.984px here, as it is when the reference is drawn.
+  describe("the size of an image", () => {
+    const sample = (file: string) => ({
+      type: "image",
+      image_url: `https://cdn.block-kit.dev/samples/${file}`,
+      alt_text: "A sample",
+    });
+    const KITTEN = sample("kitten-tree.6f72129c.jpg");
+    const TACOS = sample("tacos.271c2dbf.jpg");
+    const sizeOf = async (mount: object, blocksWidth?: number) => {
+      const page = await harness.open(mount, { viewport: { width: 900, height: 700 } });
+      if (blocksWidth)
+        await page.addStyleTag({ content: `.sbk-blocks { width: ${blocksWidth}px }` });
+      return page.locator(".sbk-image__frame").evaluate((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return { width, height };
+      });
+    };
+    // Chromium drew the recordings; the others round a length to other fractions of a pixel.
+    const within = engine === "chromium" ? 0.0005 : 0.03;
+
+    it.each([
+      [KITTEN, 294, 196],
+      [KITTEN, 302, 201.328125],
+      [KITTEN, 406, 270.65625],
+      [KITTEN, 414, 275.984375],
+      [KITTEN, 432, 287.984375],
+      [TACOS, 320, 217.3125],
+      [TACOS, 432, 293.375],
+    ])("has Slack's size, for %o in a column of %dpx", async (image, width, height) => {
+      const measured = await sizeOf({ blocks: [image] }, width);
+      expect(measured.width).toBe(width);
+      expect(Math.abs(measured.height - height)).toBeLessThan(within);
+    });
+
+    // extra/fidelity/image/tall-images, extra/home/tall-images and extra/modal/tall-images
+    it.each([
+      ["palm-tree.3fcaecef.jpg", [300, 400], [348, 463]],
+      ["tacos.271c2dbf.jpg", [589, 400], [464, 314]],
+      ["beagle.e3711bc4.jpg", [400, 400], [464, 464]],
+      ["dinner-table.b8f41094.jpg", [600, 399], [464, 309]],
+      ["mountain-lake.d12ac6fc.jpg", [400, 300], [400, 300]],
+    ])(
+      "of %s fits 600 x 400 on the Home tab, and 464 x 464 in a modal",
+      async (file, home, modal) => {
+        const blocks = [sample(file)];
+        const title = { type: "plain_text", text: "Pets" };
+        const views = [
+          { type: "home", blocks },
+          { type: "modal", title, blocks },
+        ];
+        const sizes = [];
+        for (const view of views) {
+          const page = await harness.open({ view }, { viewport: { width: 900, height: 700 } });
+          const { width, height } = (await page.locator(".sbk-image__frame").boundingBox())!;
+          sizes.push([Math.round(width), Math.round(height)]);
+        }
+        expect(sizes).toEqual([home, modal]);
+      },
+    );
+
+    // Slack's thumbnail of a file is 800px at 2x; only a square one is recorded (catalog/image/slack-image).
+    it("of a landscape file is at most 400px wide, and of a square one too in a modal", async () => {
+      const [LANDSCAPE, SQUARE] = ["dinner-table.b8f41094.jpg", "beagle.e3711bc4.jpg"];
+      const file = (name: string) => ({ type: "image", slack_file: { id: name }, alt_text: "A" });
+      const slackFiles = Object.fromEntries(
+        [LANDSCAPE!, SQUARE!].map((name) => [name, { url: sample(name).image_url }]),
+      );
+      const title = { type: "plain_text", text: "Pets" };
+      const modal = { view: { type: "modal", title, blocks: [file(SQUARE!)] } };
+      expect(await sizeOf({ blocks: [file(LANDSCAPE!)], slackFiles })).toEqual({
+        width: 400,
+        height: 266,
+      });
+      expect(await sizeOf({ ...modal, slackFiles })).toEqual({ width: 400, height: 400 });
+    });
+
+    // The browser knows the sides, and draws the image, long before the last byte.
+    describe("while it loads", () => {
+      const samples = join(import.meta.dir, "../../../../fixtures/assets/samples");
+      let release = () => {};
+      let server: ReturnType<typeof Bun.serve>;
+      beforeAll(() => {
+        server = Bun.serve({
+          port: 0,
+          async fetch(request) {
+            const name = new URL(request.url).pathname.slice(1);
+            const bytes = await Bun.file(join(samples, name)).bytes();
+            const rest = new Promise<void>((resolve) => (release = resolve));
+            const body = new ReadableStream({
+              async start(controller) {
+                controller.enqueue(bytes.slice(0, bytes.length / 2));
+                await rest;
+                controller.enqueue(bytes.slice(bytes.length / 2));
+                controller.close();
+              },
+            });
+            return new Response(body, {
+              headers: { "content-type": "image/jpeg", "cache-control": "no-store" },
+            });
+          },
+        });
+      });
+      afterAll(() => server.stop(true));
+
+      const PALM = "palm-tree.3fcaecef.jpg";
+      const DINNER = "dinner-table.b8f41094.jpg";
+      const message = (image: object) => ({ blocks: [image] });
+      const home = (image: object) => ({ view: { type: "home", blocks: [image] } });
+      const modal = (image: object) => ({
+        view: { type: "modal", title: { type: "plain_text", text: "Pets" }, blocks: [image] },
+      });
+      it("keeps the size of a tall image when its address changes", async () => {
+        const page = await harness.open(message(sample(PALM)));
+        const url = `http://localhost:${server.port}/${PALM}`;
+        await page.route(url, (route) => route.continue());
+        const size = () =>
+          page.locator(".sbk-image__frame").evaluate((el) => {
+            const { width, height } = el.getBoundingClientRect();
+            return [Math.round(width), Math.round(height)];
+          });
+        const mount = message({ ...sample(PALM), image_url: url });
+        await page.evaluate((next) => window.mountBlockKit(next), mount);
+        await page.waitForTimeout(200);
+        expect(await page.evaluate(() => document.querySelector("img")!.complete)).toBe(false);
+        // Firefox and WebKit may draw nothing until the new image comes.
+        const loading = await size();
+        if (loading[1]! > 0) expect(loading).toEqual([300, 400]);
+        release();
+        await page.waitForFunction(() => document.querySelector("img")!.complete);
+        expect(await size()).toEqual([300, 400]);
+      });
+
+      it.each([
+        ["a tall image in a message", message, PALM, false, [300, 400]],
+        ["a tall image on the Home tab", home, PALM, false, [300, 400]],
+        ["a tall image in a modal", modal, PALM, false, [348, 463]],
+        ["a landscape file in a message", message, DINNER, true, [400, 266]],
+        ["a landscape file on the Home tab", home, DINNER, true, [400, 266]],
+      ] as const)("keeps the size and place of %s", async (_, mount, name, isFile, size) => {
+        const page = await harness.open(
+          { blocks: [] },
+          {
+            viewport: { width: 900, height: 700 },
+          },
+        );
+        const url = `http://localhost:${server.port}/${name}`;
+        await page.route(url, (route) => route.continue());
+        await page.evaluate(() => {
+          const seen: number[][] = [];
+          Object.assign(window, { seen });
+          const look = () => {
+            const frame = document.querySelector(".sbk-image__frame")?.getBoundingClientRect();
+            const now = frame && [frame.x, frame.width, frame.height];
+            if (now && String(now) !== String(seen.at(-1))) seen.push(now);
+            requestAnimationFrame(look);
+          };
+          look();
+        });
+        const seen = () => page.evaluate(() => (window as unknown as { seen: number[][] }).seen);
+        const image = isFile
+          ? { type: "image", slack_file: { id: "F1" }, alt_text: "A sample" }
+          : { ...sample(name), image_url: url };
+        const slackFiles = { F1: { url } };
+        await page.evaluate((next) => window.mountBlockKit(next), { ...mount(image), slackFiles });
+        const sides = () => document.querySelector("img")!.naturalWidth > 0;
+        // WebKit draws an image once it is complete.
+        if (engine !== "webkit") {
+          await page.waitForFunction(sides);
+          await page.waitForTimeout(100);
+          expect(await page.evaluate(() => document.querySelector("img")!.complete)).toBe(false);
+        }
+        release();
+        await page.waitForFunction(() => document.querySelector("img")!.complete);
+        await page.waitForTimeout(100);
+        const drawn = (await seen()).filter(([, , height]) => height! > 0);
+        const last = drawn.at(-1)!;
+        expect(last.slice(1).map(Math.round)).toEqual([...size]);
+        // The browser's own height isn't in whole pixels, and Slack's 463 is a pixel under it, or in
+        // Firefox 1.017.
+        for (const now of drawn)
+          now.forEach((value, i) => expect(Math.abs(value - last[i]!)).toBeLessThan(1.05));
+      });
+    });
   });
 
   // catalog/container/with-image, with the pointer on the image
@@ -428,6 +618,7 @@ inEachEngine((engine, harness) => {
       image_url: "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
       alt_text: "A kitten in a tree",
     };
+    const link = { type: "section", text: { type: "mrkdwn", text: "<https://example.com|Notes>" } };
     const caption = { type: "context", elements: [{ type: "mrkdwn", text: "Seen today" }] };
     const container = {
       type: "container",
@@ -443,19 +634,201 @@ inEachEngine((engine, harness) => {
           return { left, right, bottom, top };
         });
 
-    // Slack's Home tab cuts an image off at its edge (extra/home/common-blocks).
-    for (const width of [360, 520]) {
-      it(`keeps an image's buttons in sight on a Home tab ${width}px wide`, async () => {
+    // Slack's Home tab cuts an image off at its edge, and with it the buttons at the image's end
+    // (extra/home/common-blocks).
+    it.each([360, 520])(
+      "leaves an image's buttons at its end, out of sight on a Home tab %ipx wide",
+      async (width) => {
         const page = await harness.open(
           { view: { type: "home", blocks: [picture] } },
           { viewport: { width, height: 700 } },
         );
-        expect((await box(page, ".sbk-image__frame")).right).toBeGreaterThan(width);
+        const image = await box(page, ".sbk-image__frame");
         const buttons = await box(page, ".sbk-hover-actions--image");
-        expect(buttons.left).toBeGreaterThan(0);
-        expect(Math.round(width - buttons.right)).toBe(10);
+        expect(Math.round(image.right - image.left)).toBe(600);
+        expect(Math.round(image.right - buttons.right)).toBe(10);
+        expect(buttons.left).toBeGreaterThan(width);
+      },
+    );
+
+    // In Slack the box that cuts the image off scrolls to a button that gets the focus: the container's
+    // content by all it hides, and the frame of Block Kit Builder's Home tab (read there with real Tab
+    // presses, 25 December 2026).
+    it.each([
+      ["the Home tab", [picture, link], ".sbk-home"],
+      ["a container on the Home tab", [container, link], ".sbk-container"],
+    ])("scrolls to the image's buttons when Tab reaches them in %s", async (_, blocks, edge) => {
+      const page = await harness.open(
+        { view: { type: "home", blocks } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const cut = await box(page, edge);
+      const heading = await box(page, ".sbk-home__menu");
+      for (const name of ["Open in new window", "More actions"]) {
+        await page.keyboard.press("Tab");
+        const button = page.getByLabel(name, { exact: true });
+        expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
+        const { left, right } = await button.evaluate((el) => {
+          const { left, right } = el.getBoundingClientRect();
+          return { left, right };
+        });
+        expect(left).toBeGreaterThanOrEqual(cut.left);
+        expect(right).toBeLessThanOrEqual(cut.right);
+      }
+      // Neither the tab's own row nor the page moves.
+      expect(await box(page, ".sbk-home__menu")).toEqual(heading);
+      expect(await page.evaluate(() => scrollX)).toBe(0);
+    });
+
+    it("scrolls the Home tab back once the focus is on a block at its start", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [picture, link] } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const before = await box(page, ".sbk-image__frame");
+      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
+      expect((await box(page, ".sbk-image__frame")).left).toBeLessThan(before.left);
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Notes");
+      expect((await box(page, ".sbk-image__frame")).left).toBe(before.left);
+    });
+
+    /** Focuses the image's menu button and waits for the scroll, which WebKit does a while later. */
+    const scrollToMenu = async (page: Page, scroller: string) => {
+      await page.getByLabel("More actions", { exact: true }).first().focus();
+      await page.waitForFunction(
+        (selector) => Math.abs(document.querySelector(selector)!.scrollLeft) > 100,
+        scroller,
+      );
+    };
+    const TAB = ".sbk-home__content";
+    /** Waits until the tab is back at its start; one that stays scrolled fails the test. */
+    const tabIsBack = (page: Page) =>
+      page.waitForFunction((selector) => document.querySelector(selector)!.scrollLeft === 0, TAB, {
+        timeout: 5_000,
       });
-    }
+
+    // Nothing else could: there is no scrollbar, and a wheel or a finger doesn't move the tab.
+    describe.each(["ltr", "rtl"])(
+      "on a narrow Home tab, %s, scrolled to an image's buttons",
+      (dir) => {
+        const scrolled = async () => {
+          const page = await harness.open(
+            { view: { type: "home", blocks: [picture, caption] } },
+            { viewport: { width: 360, height: 700 } },
+          );
+          await page.evaluate((value) => void (document.documentElement.dir = value), dir);
+          const start = (await box(page, ".sbk-image__frame")).left;
+          await scrollToMenu(page, TAB);
+          const left = async () => (await box(page, ".sbk-image__frame")).left;
+          return { page, start, left };
+        };
+        const settled = (page: Page) => page.waitForTimeout(100);
+
+        it("goes back when a click takes the focus away", async () => {
+          const { page, start, left } = await scrolled();
+          await page.mouse.click(180, 600);
+          await tabIsBack(page);
+          expect(await left()).toBe(start);
+        });
+
+        it("goes back when the button loses the focus without a click", async () => {
+          const { page, start, left } = await scrolled();
+          await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+          await tabIsBack(page);
+          expect(await left()).toBe(start);
+        });
+
+        it("stays while the button's menu is open and when Escape closes that", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await page.keyboard.press("Enter");
+          await page.getByRole("menu").waitFor();
+          await settled(page);
+          expect(await left()).toBe(there);
+          await page.keyboard.press("Escape");
+          await settled(page);
+          expect(await left()).toBe(there);
+        });
+
+        const openMenu = async (page: Page) => {
+          await page.keyboard.press("Enter");
+          await page.getByRole("menu").waitFor();
+        };
+
+        it("goes back when a click elsewhere closes the button's menu", async () => {
+          const { page, start, left } = await scrolled();
+          await openMenu(page);
+          await page.mouse.click(180, 600);
+          await tabIsBack(page);
+          expect(await page.getByRole("menu").count()).toBe(0);
+          expect(await left()).toBe(start);
+        });
+
+        it("stays when an item of the menu is chosen, which gives the button the focus", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await openMenu(page);
+          await page.getByRole("menuitem", { name: "Copy link" }).click();
+          await settled(page);
+          expect(await page.getByRole("menu").count()).toBe(0);
+          expect(await left()).toBe(there);
+        });
+
+        // Safari takes the focus away on pressing a button and gives it to none.
+        it("stays until the mouse is up, so a click on a button still counts", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await page.evaluate(() =>
+            addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              (document.activeElement as HTMLElement).blur();
+            }),
+          );
+          await page.getByLabel("More actions", { exact: true }).hover();
+          await page.mouse.down();
+          await settled(page);
+          expect(await left()).toBe(there);
+          await page.mouse.up();
+          await page.getByRole("menu").waitFor();
+        });
+      },
+    );
+
+    // `views.publish` can take an image away while its menu is open. The other one keeps the tab wide.
+    it("puts a narrow Home tab back when the button disappears while its menu is open", async () => {
+      const [first, second] = ["first", "second"].map((block_id) => ({ ...picture, block_id }));
+      const home = (...blocks: object[]) => ({ view: { type: "home", blocks } });
+      const page = await harness.open(home(first!, second!), {
+        viewport: { width: 360, height: 700 },
+      });
+      const image = page.locator(".sbk-image__frame").last();
+      const left = () => image.evaluate((el) => el.getBoundingClientRect().left);
+      const start = await left();
+      await scrollToMenu(page, TAB);
+      await page.keyboard.press("Enter");
+      await page.getByRole("menu").waitFor();
+      expect(await left()).toBeLessThan(start);
+      await page.evaluate((mount) => window.mountBlockKit(mount), home(second!));
+      await tabIsBack(page);
+      expect(await page.locator(".sbk-image__frame").count()).toBe(1);
+      expect(await page.getByRole("menu").count()).toBe(0);
+      expect(await left()).toBe(start);
+    });
+
+    it("keeps a container on the Home tab scrolled when the focus leaves it, as Slack does", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [container] } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const start = (await box(page, ".sbk-image__frame")).left;
+      await scrollToMenu(page, ".sbk-container__body");
+      const there = (await box(page, ".sbk-image__frame")).left;
+      expect(there).toBeLessThan(start);
+      await page.mouse.click(180, 600);
+      await page.waitForTimeout(100);
+      expect((await box(page, ".sbk-image__frame")).left).toBe(there);
+    });
 
     it("keeps the buttons 10px from the edge of an image that fits", async () => {
       const lake = {
@@ -575,6 +948,9 @@ inEachEngine((engine, harness) => {
       it.each([
         ["a container", { blocks: [boxed("container")] }],
         ["a container on the Home tab", { view: { type: "home", blocks: [boxed("container")] } }],
+        // Not recorded for an image this small; the buttons are at that place in every recording.
+        ["a callout", { blocks: [boxed("callout")] }],
+        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
       ])("stick out to the left and are cut off in %s, as in Slack", async (_, mount) => {
         expect(await measure(mount)).toEqual({ left: -42, clickable: [false, true] });
       });
@@ -588,17 +964,9 @@ inEachEngine((engine, harness) => {
         // The browser doesn't scroll the container's content aside for it.
         expect(await box(page, ".sbk-image__frame")).toEqual(before);
       });
-
-      // Not recorded for an image this small: here the buttons start at the image, all in sight.
-      it.each([
-        ["a callout", { blocks: [boxed("callout")] }],
-        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
-      ])("stay in sight in %s", async (_, mount) => {
-        expect(await measure(mount)).toEqual({ left: 1, clickable: [true, true] });
-      });
     });
 
-    it("cuts an image off at the edge of its container on the Home tab, its buttons in sight", async () => {
+    it("cuts an image off at the edge of its container on the Home tab, with its buttons", async () => {
       const page = await harness.open(
         { view: { type: "home", blocks: [container] } },
         { viewport: { width: 520, height: 700 } },
@@ -608,7 +976,8 @@ inEachEngine((engine, harness) => {
       expect(Math.round(image.right - image.left)).toBe(600);
       expect(Math.round(image.left - body.left)).toBe(12);
       const buttons = await box(page, ".sbk-hover-actions--image");
-      expect(Math.round(body.right - buttons.right)).toBe(10);
+      expect(Math.round(image.right - buttons.right)).toBe(10);
+      expect(buttons.left).toBeGreaterThan(body.right);
     });
   });
 });

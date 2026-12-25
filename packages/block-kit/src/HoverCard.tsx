@@ -199,13 +199,35 @@ export function HoverCard({
 }
 
 /**
- * A link in mrkdwn or rich text, in Slack's link hover card: resting the pointer on it shows the
- * URL card (message/mrkdwn@hover-link-1). A URL `safeUrl` drops gets no card. The link sits in a
- * span that takes the pointer handlers, so an app's `linkComponent` doesn't have to forward them.
+ * Addresses `safeUrl` drops that keep Slack's card, on a link that opens nothing. Slack draws it on
+ * every link in mrkdwn and markdown, also one a browser doesn't follow. Two kinds are recorded:
+ * - a host with a port (extra/fidelity/markdown/link-addresses@hover-link-8), where a name before the
+ *   `:` reads as a scheme. A host without a dot is only `localhost`, so `javascript:1` and `data:80`
+ *   aren't taken for one. An IP address matches too, but `safeUrl` keeps it as a relative URL.
+ * - `//` after any other scheme (extra/section/link-schemes), except one that can run script.
  */
-export function LinkHoverCard({ url, children }: { url: string | undefined; children: ReactNode }) {
+const CARD_WHEN_DROPPED =
+  /^(?:(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+):\d{1,5}(?:[/?#]|$)|(?!(?:javascript|data|vbscript):)[a-z][a-z0-9+.-]*:\/\/)/i;
+
+/**
+ * A link in mrkdwn or rich text, in Slack's link hover card: resting the pointer on it shows the
+ * URL card (message/mrkdwn@hover-link-1). A URL `safeUrl` drops gets no card, unless `whenDropped`
+ * and it's one of `CARD_WHEN_DROPPED`: then the card's "Open in new tab" opens nothing. The link
+ * sits in a span that takes the pointer handlers, so an app's `linkComponent` doesn't have to
+ * forward them.
+ */
+export function LinkHoverCard({
+  url,
+  whenDropped = false,
+  children,
+}: {
+  url: string | undefined;
+  whenDropped?: boolean;
+  children: ReactNode;
+}) {
   const href = safeUrl(url);
-  if (url === undefined || href === undefined) return children;
+  if (url === undefined) return children;
+  if (href === undefined && !(whenDropped && CARD_WHEN_DROPPED.test(url))) return children;
   return (
     <HoverCard content={<LinkCard url={url.trim()} href={href} />} describes={false}>
       <span className="sbk-link-hover">{children}</span>
@@ -217,7 +239,7 @@ export function LinkHoverCard({ url, children }: { url: string | undefined; chil
  * Slack's link hover card (`urlHoverCardContainer`): a bold "Link" heading beside buttons to open
  * the URL in a new tab or copy it, over the URL as the payload wrote it.
  */
-function LinkCard({ url, href }: { url: string; href: string }) {
+function LinkCard({ url, href }: { url: string; href: string | undefined }) {
   return (
     <div className="sbk-link-card">
       <div className="sbk-link-card__header">
@@ -240,7 +262,9 @@ function LinkCard({ url, href }: { url: string; href: string }) {
               aria-label="Open in new tab"
               // The card is for the pointer and never takes focus, so Tab passes its buttons by.
               tabIndex={-1}
-              onClick={() => window.open(href, "_blank", "noopener,noreferrer")}
+              onClick={() => {
+                if (href !== undefined) window.open(href, "_blank", "noopener,noreferrer");
+              }}
             >
               <NewWindowIcon />
             </button>

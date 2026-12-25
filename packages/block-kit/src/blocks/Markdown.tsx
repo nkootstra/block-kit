@@ -443,7 +443,7 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
         );
       }
       return (
-        <LinkHoverCard url={link.url}>
+        <LinkHoverCard url={link.url} whenDropped>
           <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
             {renderInline(link.children, depth + 1, { ...look, typed: false })}
           </TextLink>

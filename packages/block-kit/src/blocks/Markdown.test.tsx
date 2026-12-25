@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Markdown } from "./Markdown";
 
 afterEach(cleanup);
@@ -427,6 +427,30 @@ describe("<Markdown>", () => {
     });
   });
 
+  // extra/fidelity/markdown/note-in-item and definitions
+  it("leaves the room of an empty paragraph where a link's address is defined", () => {
+    const breaks = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container.querySelectorAll(
+        ".sbk-rich-text__br",
+      ).length;
+    const definition = "[1]: https://example.com/docs";
+    expect(breaks(`Item [a][1]\n\n${definition}\n\n    code`)).toBe(2);
+    expect(breaks(`Item [a][1]\n\n${definition}`)).toBe(1);
+    expect(breaks(`- Item [a][1]\n\n${definition}`)).toBe(1);
+    expect(breaks(`- Item [a][1]\n\n  ${definition}\n\n  Text`)).toBe(0);
+    expect(breaks(`- Item [a][1]\n\n${definition}\n\nText`)).toBe(2);
+    // Two lines of them are one, unless there is a blank line between.
+    expect(breaks(`Item [a][1]\n\n${definition}\n[2]: b\n\nText`)).toBe(2);
+    expect(breaks(`Item [a][1]\n\n${definition}\n\n[2]: b\n\nText`)).toBe(3);
+    // There is no room at the start or after a heading.
+    expect(breaks(`${definition}\n\n[2]: b\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`# Heading\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    // A comment that shows nothing isn't text above it either.
+    expect(breaks(`<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`# Heading\n\n<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`Item [a][1]\n\n<!-- b -->\n\n${definition}\n\nText`)).toBe(2);
+  });
+
   // extra/fidelity/markdown/html-edges
   it("decodes entities in the description and address of an image, and keeps one in a summary", () => {
     const image = 'src="https://example.com/a.png?b&amp;c"';
@@ -747,5 +771,63 @@ describe("<Markdown> card on a link", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // Slack draws the card on every link, also one a browser doesn't follow
+  // (extra/fidelity/markdown/link-addresses@hover-link-8).
+  describe("whose address isn't followed", () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    const pointAt = (address: string) => {
+      render(<Markdown block={block(`[Link text](${address})`)} blockId="b1" index={0} />);
+      fireEvent.mouseEnter(screen.getByText("Link text"));
+      act(() => void vi.advanceTimersByTime(1000));
+      return document.querySelector(".sbk-link-card__url")?.textContent;
+    };
+
+    it.each(["localhost:3000", "localhost:3000/x", "example.com:80/x", "127.0.0.1:8080?a=b"])(
+      "shows %s",
+      (address) => {
+        expect(pointAt(address)).toBe(address);
+      },
+    );
+
+    it("opens nothing for a name with a port, from the link or the card", () => {
+      const open = vi.spyOn(window, "open").mockImplementation(() => null);
+      pointAt("localhost:3000/x");
+      expect(screen.getByText("Link text").hasAttribute("href")).toBe(false);
+      fireEvent.click(screen.getByRole("button", { name: "Open in new tab" }));
+      expect(open).not.toHaveBeenCalled();
+      open.mockRestore();
+    });
+
+    it.each(["javascript:1", "javascript:alert(1)", "data:80", "data:text/html,x", "a:b", "a:80"])(
+      "shows no card for %s, which only looks like one",
+      (address) => {
+        expect(pointAt(address)).toBeUndefined();
+      },
+    );
+
+    it.each(["ftp://example.com/a", "foo://bar"])("shows %s, as in mrkdwn", (address) => {
+      expect(pointAt(address)).toBe(address);
+      expect(screen.getByText("Link text").hasAttribute("href")).toBe(false);
+    });
+
+    it.each([
+      "javascript://example.com/",
+      "JAVASCRIPT://example.com/",
+      "java&#115;cript://example.com/",
+      "javascript&colon;//example.com/",
+      "data://text/html,x",
+      "vbscript://example.com/",
+    ])("shows no card for %s", (address) => {
+      expect(pointAt(address)).toBeUndefined();
+    });
+
+    it.each(["tel:123", "mailto:name@example.com"])("still follows %s", (address) => {
+      expect(pointAt(address)).toBe(address);
+      expect(screen.getByText("Link text").getAttribute("href")).toBe(address);
+    });
   });
 });
