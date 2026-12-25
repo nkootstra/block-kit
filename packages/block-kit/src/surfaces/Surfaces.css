@@ -363,21 +363,17 @@
 }
 
 /* On the Home tab Slack draws an image up to 600px wide, also where the column is narrower: it runs
-   on through the tab's padding and is cut off at its edge, and so are the buttons at its end
-   (extra/home/common-blocks). The buttons of a small image stick out the other way. */
-.sbk-home .sbk-image--view {
-  --sbk-image-runs-on: 25px;
-  margin-inline: calc(-1 * var(--sbk-image-runs-on));
-  padding-inline-start: var(--sbk-image-runs-on);
-  /* The image's own 5px, which would fall together with the block's margin. */
-  padding-top: 5px;
-  overflow-x: clip;
+   on through the tab's padding and is cut off at its edge, or at the border of the container it's in,
+   and so are the buttons at its end (extra/home/common-blocks, container-media). As in Slack, what
+   cuts it off is a box that scrolls to a button that gets the focus, not `clip`. */
+.sbk-home__content,
+.sbk-home .sbk-container__body {
+  overflow: hidden;
 }
 
-/* In a container it runs on through the 12px beside the container's blocks, to its border
-   (extra/home/container-media, container-images). */
-.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view {
-  --sbk-image-runs-on: 12px;
+/* The image's own 5px, which would fall together with the block's margin. */
+.sbk-home .sbk-image--view {
+  padding-top: 5px;
 }
 
 /* A title is as wide as the other blocks, or as the image when that's wider
@@ -385,7 +381,7 @@
 .sbk-home .sbk-image__view {
   width: fit-content;
   min-width: min-content;
-  max-width: calc(100% - var(--sbk-image-runs-on));
+  max-width: 100%;
 }
 
 .sbk-home .sbk-image--view .sbk-image__frame {

@@ -409,6 +409,7 @@ inEachEngine((engine, harness) => {
       image_url: "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
       alt_text: "A kitten in a tree",
     };
+    const link = { type: "section", text: { type: "mrkdwn", text: "<https://example.com|Notes>" } };
     const caption = { type: "context", elements: [{ type: "mrkdwn", text: "Seen today" }] };
     const container = {
       type: "container",
@@ -441,22 +442,46 @@ inEachEngine((engine, harness) => {
       },
     );
 
-    it("lets Tab reach the buttons that are out of sight on the Home tab", async () => {
+    // In Slack the box that cuts the image off scrolls to a button that gets the focus: the container's
+    // content by all it hides, and the frame of Block Kit Builder's Home tab (read there with real Tab
+    // presses, 25 December 2026).
+    it.each([
+      ["the Home tab", [picture, link], ".sbk-home"],
+      ["a container on the Home tab", [container, link], ".sbk-container"],
+    ])("scrolls to the image's buttons when Tab reaches them in %s", async (_, blocks, edge) => {
       const page = await harness.open(
-        { view: { type: "home", blocks: [picture] } },
+        { view: { type: "home", blocks } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const cut = await box(page, edge);
+      const heading = await box(page, ".sbk-home__menu");
+      for (const name of ["Open in new window", "More actions"]) {
+        await page.keyboard.press("Tab");
+        const button = page.getByLabel(name, { exact: true });
+        expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
+        const { left, right } = await button.evaluate((el) => {
+          const { left, right } = el.getBoundingClientRect();
+          return { left, right };
+        });
+        expect(left).toBeGreaterThanOrEqual(cut.left);
+        expect(right).toBeLessThanOrEqual(cut.right);
+      }
+      // Neither the tab's own row nor the page moves.
+      expect(await box(page, ".sbk-home__menu")).toEqual(heading);
+      expect(await page.evaluate(() => scrollX)).toBe(0);
+    });
+
+    it("scrolls the Home tab back once the focus is on a block at its start", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [picture, link] } },
         { viewport: { width: 360, height: 700 } },
       );
       const before = await box(page, ".sbk-image__frame");
-      const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-      const names: (string | null | undefined)[] = [];
-      for (let i = 0; i < 4; i++) {
-        await page.keyboard.press("Tab");
-        names.push(await focused());
-      }
-      expect(names).toContain("Open in new window");
-      expect(names).toContain("More actions");
-      // The tab doesn't scroll sideways for them.
-      expect(await box(page, ".sbk-image__frame")).toEqual(before);
+      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
+      expect((await box(page, ".sbk-image__frame")).left).toBeLessThan(before.left);
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Notes");
+      expect((await box(page, ".sbk-image__frame")).left).toBe(before.left);
     });
 
     it("keeps the buttons 10px from the edge of an image that fits", async () => {
