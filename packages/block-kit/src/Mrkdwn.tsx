@@ -62,6 +62,9 @@ function renderNodes(
   ));
 }
 
+/** Inline code keeps every space, so a line break has to become one. */
+const onOneLine = (code: string) => code.replace(/\r?\n/g, " ");
+
 function renderNode(
   node: MrkdwnNode,
   resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
@@ -78,20 +81,31 @@ function renderNode(
     case "strike":
       return <s>{renderNodes(node.children, resolvers, timeZone, emoji)}</s>;
     case "code":
-      // The code keeps every space, so a line break has to become one.
       return (
-        <code className="sbk-mrkdwn__code">
-          {(node.children ?? [node]).map((part, i) =>
-            part.type === "code" || part.type === "text" ? (
-              part.value.replace(/\r?\n/g, " ")
-            ) : (
-              <Fragment key={i}>{renderNode(part, resolvers, timeZone, emoji)}</Fragment>
-            ),
-          )}
+        <code className={`sbk-mrkdwn__code${node.isCommand ? " sbk-mrkdwn__code--command" : ""}`}>
+          {node.children
+            ? node.children.map((part, i) => (
+                <Fragment key={i}>
+                  {part.type === "text"
+                    ? onOneLine(part.value)
+                    : renderNode(part, resolvers, timeZone, emoji)}
+                </Fragment>
+              ))
+            : onOneLine(node.value)}
         </code>
       );
     case "preformatted":
-      return <pre className="sbk-mrkdwn__pre">{node.value}</pre>;
+      return (
+        <pre className="sbk-mrkdwn__pre">
+          {node.children
+            ? node.children.map((part, i) => (
+                <Fragment key={i}>
+                  {part.type === "text" ? part.value : renderNode(part, resolvers, timeZone, emoji)}
+                </Fragment>
+              ))
+            : node.value}
+        </pre>
+      );
     case "quote":
       return (
         <blockquote className="sbk-mrkdwn__quote">

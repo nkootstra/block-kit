@@ -429,7 +429,7 @@ describe("links to a phone number", () => {
 describe("unsafe URLs from the payload", () => {
   const unsafe = "javascript:alert(document.domain)";
 
-  it("renders a mrkdwn, rich text and attachment link with a javascript: URL without a destination", () => {
+  it("renders a rich text and attachment link with a javascript: URL without a destination, and a mrkdwn one as typed", () => {
     const { container } = render(
       <BlockKitProvider linkComponent={RouterLink}>
         <Message
@@ -451,7 +451,8 @@ describe("unsafe URLs from the payload", () => {
     );
     expect(container.querySelector("a[href]")).toBeNull();
     // The text stays, and the app's link component never sees the URL.
-    expect(screen.getByText("mrkdwn link")).toBeTruthy();
+    // Slack shows the mrkdwn one with its brackets (extra/section/link-schemes).
+    expect(screen.getByText(`<${unsafe}|mrkdwn link>`)).toBeTruthy();
     expect(screen.getByText("rich link")).toBeTruthy();
     expect(screen.getByText("attachment link")).toBeTruthy();
     expect(container.querySelector("[data-router]")).toBeNull();
@@ -507,12 +508,16 @@ describe("unsafe URLs from the payload", () => {
         blocks={[
           {
             type: "section",
-            text: { type: "mrkdwn", text: `<${unsafe}|x> <https://example.com|ok>` },
+            text: {
+              type: "mrkdwn",
+              text: `<${unsafe}|x> <javascript://x/%0aalert(1)|y> <https://example.com|ok>`,
+            },
           },
         ]}
       />,
     );
-    expect(html).not.toMatch(/javascript:/i);
+    expect(html).not.toMatch(/<[^>]*javascript:/i);
+    expect(html).toContain(`&lt;${unsafe}|x&gt;`);
     expect(html).toContain('href="https://example.com"');
   });
 });
