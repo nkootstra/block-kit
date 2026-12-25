@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "snapshot": "tasks"
+    }
+  ]
+}
