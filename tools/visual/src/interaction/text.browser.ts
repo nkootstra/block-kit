@@ -549,11 +549,23 @@ inEachEngine((engine, harness) => {
       expect(await again.page.locator(CARD).count()).toBe(0);
     });
 
-    it("doesn't open with the keyboard focus, like Slack's other hover cards", async () => {
+    it("doesn't open with the keyboard focus", async () => {
       const page = await harness.open(await fixture("extra/fidelity/rich-text-citation/default"));
       await tabTo(page, CHIP);
       await page.waitForTimeout(600);
       expect(await page.locator(CARD).count()).toBe(0);
+    });
+
+    // extra/fidelity/rich-text-citation/default@focus-link-1
+    it("keeps the citation's 2px corners inside the focus ring", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/rich-text-citation/default"));
+      await tabTo(page, CHIP);
+      const s = await style(page, CHIP);
+      expect(s.boxShadow.startsWith(`${BLUE} 0px 0px 0px 1px`)).toBe(true);
+      const radius = await page
+        .locator(CHIP)
+        .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+      expect(radius).toBe("2px");
     });
   });
 

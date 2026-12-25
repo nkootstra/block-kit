@@ -636,7 +636,7 @@ export function renderLeaf(
  * A citation with Slack's card: the source's title, the host of its link and its snippet, as typed.
  * Without a title or a snippet Slack shows none (extra/fidelity/rich-text-citation/cards). Its times and
  * its room above were measured in Block Kit Builder on 25 December 2026. Like the card of a link it
- * follows only the pointer; what Slack does when a citation has the keyboard focus isn't recorded.
+ * follows only the pointer, not the keyboard focus (default@focus-link-1).
  */
 function CitationHoverCard({
   url,

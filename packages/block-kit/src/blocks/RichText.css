@@ -334,6 +334,12 @@
   border-radius: 2px;
 }
 
+/* Under the focus ring it keeps its corners, where a link's become 4px
+   (extra/fidelity/rich-text-citation/default@focus-link-1). */
+.sbk-link.sbk-rich-text__citation:focus-visible {
+  border-radius: 2px;
+}
+
 .sbk-rich-text__citation-contents {
   display: flex;
   gap: 4px;
