@@ -528,6 +528,30 @@ inEachEngine((engine, harness) => {
           expect(await left()).toBe(there);
         });
 
+        const openMenu = async (page: Page) => {
+          await page.keyboard.press("Enter");
+          await page.getByRole("menu").waitFor();
+        };
+
+        it("goes back when a click elsewhere closes the button's menu", async () => {
+          const { page, start, left } = await scrolled();
+          await openMenu(page);
+          await page.mouse.click(180, 600);
+          await settled(page);
+          expect(await page.getByRole("menu").count()).toBe(0);
+          expect(await left()).toBe(start);
+        });
+
+        it("stays when an item of the menu is chosen, which gives the button the focus", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await openMenu(page);
+          await page.getByRole("menuitem", { name: "Copy link" }).click();
+          await settled(page);
+          expect(await page.getByRole("menu").count()).toBe(0);
+          expect(await left()).toBe(there);
+        });
+
         // Safari takes the focus away on pressing a button and gives it to none.
         it("stays until the mouse is up, so a click on a button still counts", async () => {
           const { page, left } = await scrolled();
@@ -547,6 +571,27 @@ inEachEngine((engine, harness) => {
         });
       },
     );
+
+    // `views.publish` can take an image away while its menu is open. The other one keeps the tab wide.
+    it("puts a narrow Home tab back when the button disappears while its menu is open", async () => {
+      const [first, second] = ["first", "second"].map((block_id) => ({ ...picture, block_id }));
+      const home = (...blocks: object[]) => ({ view: { type: "home", blocks } });
+      const page = await harness.open(home(first!, second!), {
+        viewport: { width: 360, height: 700 },
+      });
+      const image = page.locator(".sbk-image__frame").last();
+      const left = () => image.evaluate((el) => el.getBoundingClientRect().left);
+      const start = await left();
+      await page.getByLabel("More actions", { exact: true }).first().focus();
+      await page.keyboard.press("Enter");
+      await page.getByRole("menu").waitFor();
+      expect(await left()).toBeLessThan(start);
+      await page.evaluate((mount) => window.mountBlockKit(mount), home(second!));
+      await page.waitForTimeout(100);
+      expect(await page.locator(".sbk-image__frame").count()).toBe(1);
+      expect(await page.getByRole("menu").count()).toBe(0);
+      expect(await left()).toBe(start);
+    });
 
     it("keeps a container on the Home tab scrolled when the focus leaves it, as Slack does", async () => {
       const page = await harness.open(
