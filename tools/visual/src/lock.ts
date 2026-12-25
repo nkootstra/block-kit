@@ -17,6 +17,8 @@ import { fixtureSentences, foreignBlocks, foreignState, foreignText, missingText
 import { FIXTURES } from "./paths";
 
 const LOCK_SUFFIX = ".lock.json";
+/** What the name of a fixture's baseline ends with, after its platform (fixtureBaseline.ts). */
+export const FIXTURE_BASELINE_SUFFIX = ".baseline.json";
 
 export interface LockEntry {
   /** sha256 of the payload's content, see hashPayload(). */
@@ -57,9 +59,16 @@ export function payloadName(reference: string): string {
  * JSON files that sit next to a fixture without being one: `<fixture>@<interaction>.actions.json`,
  * payloads recorded in Block Kit Builder's Actions Preview; `<fixture>@<probe>.probe.json`, a
  * behaviour probe's steps; `<fixture>@<probe>.behaviour.json`, what Slack did (probes.ts);
- * `<fixture>.lock.json`, the lock of its references.
+ * `<fixture>.lock.json`, the lock of its references; `<fixture>.<platform>.baseline.json`, its known
+ * differences (fixtureBaseline.ts).
  */
-export const SIDECARS = [".actions.json", ".probe.json", ".behaviour.json", LOCK_SUFFIX];
+export const SIDECARS = [
+  ".actions.json",
+  ".probe.json",
+  ".behaviour.json",
+  LOCK_SUFFIX,
+  FIXTURE_BASELINE_SUFFIX,
+];
 
 /**
  * Whether a JSON file under fixtures/ (its path relative to it) is a fixture payload. Files at the

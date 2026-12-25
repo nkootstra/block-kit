@@ -3,7 +3,8 @@
  * Needs the playground (`bun run --cwd apps/playground dev`, or a build: see the README).
  *
  *   bun tools/visual/src/compare.ts [fixture-prefix...] [--base=http://localhost:5180]
- *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>] [--allow-increase]]
+ *     [--check [--tolerance=0.1] [--baseline=<file>] [--text-baseline=<file>]
+ *       [--fixture-baselines=<dir>] [--allow-increase]]
  *     [--update-baseline[=lower]] [--scale=2] [--sample=1/<count>] [--shard=<index>/<count>]
  *     [--hinting] [--workers=1] [--timeout=<seconds>]
  *     [--references=<dir>] [--out=<dir>]
@@ -75,6 +76,12 @@
  * (`<property>|<text>|<occurrence>`). --check fails on any finding the baseline doesn't list and
  * reports the ones that disappeared; --update-baseline=lower only drops resolved findings (and adds
  * new fixtures), --update-baseline rewrites them. --text-baseline compares against another file.
+ *
+ * Every picture is also searched for lines, borders and fills that Slack draws in another color than
+ * we do, which the pixel diff's threshold hides (colorPairs.ts). `<fixture>.<platform>.baseline.json`
+ * next to each fixture records them (fixtureBaseline.ts), and --check and --update-baseline treat
+ * them as they do text findings. --fixture-baselines reads those files from another directory.
+ * --hinting and --scale leave this check out.
  */
 import { readsClock, referenceClock } from "./clock";
 import { existsSync } from "node:fs";
@@ -95,6 +102,7 @@ import {
   TOLERANCE,
   updateBaselines,
 } from "./baseline";
+import { type ColorPair, colorPairKey, findColorPairs } from "./colorPairs";
 import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
@@ -118,6 +126,7 @@ import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
 import { parseReferenceName } from "./names";
+import { pictureBoxes } from "./pictureBoxes";
 import { drawNativeControl } from "./nativeControl";
 import { MissingFiles } from "./fetchFile";
 import { RemoteFonts } from "./remoteFonts";
@@ -137,6 +146,12 @@ import {
 } from "./textRuns";
 import { numberOption, option, PLAYGROUND, positional } from "./args";
 import { FIXTURES, ROOT } from "./paths";
+import {
+  changesAgainstFixtures,
+  readFixtureBaselines,
+  updateFixtureBaselines,
+  writeFixtureBaselines,
+} from "./fixtureBaseline";
 import { FontPools } from "./fontFaces";
 import { listReferenceNames, readReference, referenceExists } from "./referenceFile";
 import { compareAll } from "./workers";
@@ -177,6 +192,9 @@ const CHECK_BASELINE = checkBaselineArg ? resolve(checkBaselineArg) : BASELINE;
 const TEXT_BASELINE = files.text;
 const checkTextBaselineArg = option(args, "text-baseline");
 const CHECK_TEXT_BASELINE = checkTextBaselineArg ? resolve(checkTextBaselineArg) : TEXT_BASELINE;
+const CHECK_FIXTURES = resolve(option(args, "fixture-baselines") ?? FIXTURES);
+/** Whether to look for color pairs: their lengths and colors are recorded at 1x without hinting. */
+const findsColors = scale === 1 && !options.hinting;
 
 interface Meta {
   width: number;
@@ -698,6 +716,8 @@ async function compareOne(
   let reference = popovers ? undefined : await shot(page, refTarget);
   const referenceRuns: TextRun[] = await refPage.evaluate(collectTextRuns, refTarget);
   const referenceOrigin = await refPage.evaluate(rootOrigin, refTarget);
+  const checksColors = findsColors && scoresPixels(name);
+  const referencePictures = checksColors ? await refPage.evaluate(pictureBoxes, refTarget) : [];
 
   const url = new URL(base);
   url.searchParams.set("render", parsed.fixture);
@@ -742,6 +762,8 @@ async function compareOne(
   page.on("pageerror", onError);
   let actual: PNG;
   let ourRuns: TextRun[];
+  let ourPictures: Box[] = [];
+  let crop: Box;
   let stateStyles: string[] | undefined;
   let scrollers: string[] | undefined;
   try {
@@ -778,9 +800,9 @@ async function compareOne(
     // popovers (subpixel.ts alignRoot).
     await alignRoot(page, ourTarget, referenceOrigin);
     if (popovers) {
-      const box = cropBox(refBoxes, await boxesOf(page, ourTarget));
-      reference = await shotBox(refPage, refTarget, box);
-      actual = await shotBox(page, ourTarget, box);
+      crop = cropBox(refBoxes, await boxesOf(page, ourTarget));
+      reference = await shotBox(refPage, refTarget, crop);
+      actual = await shotBox(page, ourTarget, crop);
     } else {
       // Slack's message includes the 36px gutter it keeps for block menus, and ours doesn't, so
       // take ours at the reference's size: a focus ring on a control at our right edge reaches
@@ -788,8 +810,10 @@ async function compareOne(
       const ref = reference
         ? [{ x: 0, y: 0, width: reference.width, height: reference.height }]
         : [];
-      actual = await shotBox(page, ourTarget, cropBox(ref, await boxesOf(page, ourTarget)));
+      crop = cropBox(ref, await boxesOf(page, ourTarget));
+      actual = await shotBox(page, ourTarget, crop);
     }
+    if (checksColors) ourPictures = await page.evaluate(pictureBoxes, ourTarget);
     ourRuns = await page.evaluate(collectTextRuns, ourTarget);
     if (meta.stateStyles && !state) stateStyles = await compareStateStyles(page, meta.stateStyles);
   } catch (err) {
@@ -830,6 +854,19 @@ async function compareOne(
   await writeFile(file("diff"), PNG.sync.write(diff));
   await writeFile(file("compare"), PNG.sync.write(sideBySide([a, b, diff])));
 
+  // A box from the root's corner starts at the crop's corner, on the fraction of a pixel it has.
+  const inPicture = (box: Box): Box => ({
+    ...box,
+    x: box.x - crop.x + fraction(referenceOrigin.x + crop.x),
+    y: box.y - crop.y + fraction(referenceOrigin.y + crop.y),
+  });
+  const colors: ColorPair[] | undefined = checksColors
+    ? findColorPairs(a, b, {
+        slack: referencePictures.map(inPicture),
+        ours: ourPictures.map(inPicture),
+      })
+    : undefined;
+
   const result: Compared = {
     name,
     reference: { width: reference.width, height: reference.height },
@@ -837,16 +874,21 @@ async function compareOne(
     mismatch,
     ratio: mismatch / (width * height),
     text: compareTextRuns(referenceRuns, ourRuns),
+    ...(colors && { colors }),
     ...(stateStyles && { stateStyles }),
     ...(scrollers && { scrollers }),
   };
   const text = result.text;
   console.log(
-    `${(result.ratio * 100).toFixed(2).padStart(6)}%  ${name}  ref ${reference.width}x${reference.height}  ours ${actual.width}x${actual.height}  text ${text.matched}/${referenceRuns.length} matched, ${text.findings.length} flagged${text.motion.length > 0 ? `, ${text.motion.length} moving differently` : ""}${stateStyles?.length ? `, ${stateStyles.length} state styles differ` : ""}${scrollers?.length ? `, ${scrollers.length} scroll differences` : ""}${scoresPixels(name) ? "" : ", pixels not scored"}`,
+    `${(result.ratio * 100).toFixed(2).padStart(6)}%  ${name}  ref ${reference.width}x${reference.height}  ours ${actual.width}x${actual.height}  text ${text.matched}/${referenceRuns.length} matched, ${text.findings.length} flagged${text.motion.length > 0 ? `, ${text.motion.length} moving differently` : ""}${colors?.length ? `, ${colors.length} color pairs` : ""}${stateStyles?.length ? `, ${stateStyles.length} state styles differ` : ""}${scrollers?.length ? `, ${scrollers.length} scroll differences` : ""}${scoresPixels(name) ? "" : ", pixels not scored"}`,
   );
   // A filtered run is for iterating on a few fixtures, so it lists what the text check flagged.
   if (prefixes.length > 0) {
     for (const line of describeTextRuns(text)) console.log(`         ${line}`);
+    for (const pair of colors ?? [])
+      console.log(
+        `         colors ${colorPairKey(pair)}: ${pair.length}px ${pair.direction} from ${pair.x},${pair.y}`,
+      );
     for (const line of stateStyles ?? []) console.log(`         state ${line}`);
     for (const line of scrollers ?? []) console.log(`         scroll ${line}`);
   }
@@ -913,6 +955,15 @@ if (updateBaseline) {
   console.log(`baseline: ${BASELINE}`);
   await writeFile(TEXT_BASELINE, `${JSON.stringify(next.text, null, 2)}\n`);
   console.log(`text baseline: ${TEXT_BASELINE}`);
+  if (findsColors) {
+    const recorded = await readFixtureBaselines(FIXTURES, process.platform);
+    await writeFixtureBaselines(
+      updateFixtureBaselines(recorded, results, { full: prefixes.length === 0, lowerOnly }),
+      FIXTURES,
+      process.platform,
+    );
+    console.log(`fixture baselines: ${FIXTURES}/**/*.${process.platform}.baseline.json`);
+  }
 }
 
 if (check) {
@@ -955,20 +1006,41 @@ if (check) {
     }
     (allowIncrease ? increased : failures).push(...text.failures);
   }
+  const colorChanges = changesAgainstFixtures(
+    results,
+    await readFixtureBaselines(CHECK_FIXTURES, process.platform),
+  );
+  if (colorChanges.unrecorded.length > 0) {
+    console.log(`\nNo color baseline entry yet for ${colorChanges.unrecorded.length} fixtures.`);
+  }
+  if (colorChanges.gone.length > 0) {
+    const gone = colorChanges.gone.map((c) => `${c.name}: ${c.finding}`);
+    console.log(`\nColor pairs that disappeared:\n  ${gone.join("\n  ")}`);
+  }
+  (allowIncrease ? increased : failures).push(
+    ...colorChanges.added.map((c) => `${c.name}: new color pair ${c.finding} (${c.detail})`),
+  );
   if (increased.length > 0) {
     console.log(`\nAllowed to regress:\n  ${increased.join("\n  ")}`);
   }
   if (failures.length > 0) {
     console.error(
-      `\nVisual regressions (tolerance ${tolerance} points, none for text runs):\n  ${failures.join("\n  ")}`,
+      `\nVisual regressions (tolerance ${tolerance} points, none for text runs and colors):\n  ${failures.join("\n  ")}`,
     );
     process.exit(1);
   }
-  console.log(`\nNo visual regressions (tolerance ${tolerance} points, none for text runs).`);
+  console.log(
+    `\nNo visual regressions (tolerance ${tolerance} points, none for text runs and colors).`,
+  );
 }
 
 function firstLine(err: Error): string {
   return err.message.split("\n")[0] ?? "";
+}
+
+/** The part of a coordinate after its whole pixel. */
+function fraction(value: number): number {
+  return value - Math.floor(value);
 }
 
 /** One line per flagged text run, for reading a fixture's text-run results. */

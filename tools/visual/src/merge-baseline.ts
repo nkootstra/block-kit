@@ -16,6 +16,7 @@
  * its fixtures. --compared names the commit the slices compared, when another is checked out since:
  * the reports must cover that commit's references, and when the ones checked out differ from them,
  * nothing is written and the exit code is 3. The run for the newer commit records those.
+ * Without --hinting it also records each fixture's own baseline (fixtureBaseline.ts).
  * --fixtures reads the references and writes the baselines in another directory.
  */
 import { existsSync } from "node:fs";
@@ -30,6 +31,11 @@ import {
   TOLERANCE,
   updateBaselines,
 } from "./baseline";
+import {
+  readFixtureBaselines,
+  updateFixtureBaselines,
+  writeFixtureBaselines,
+} from "./fixtureBaseline";
 import type { TextBaseline } from "./textRuns";
 import { numberOption, option, positional } from "./args";
 import { FIXTURES as DEFAULT_FIXTURES } from "./paths";
@@ -96,4 +102,14 @@ await writeFile(BASELINE, `${JSON.stringify(next.visual, null, 2)}\n`);
 console.log(`baseline: ${BASELINE}`);
 await writeFile(TEXT_BASELINE, `${JSON.stringify(next.text, null, 2)}\n`);
 console.log(`text baseline: ${TEXT_BASELINE}`);
+// The hinting-on comparison doesn't look for what these record.
+if (!args.includes("--hinting")) {
+  const recorded = await readFixtureBaselines(FIXTURES, platform);
+  await writeFixtureBaselines(
+    updateFixtureBaselines(recorded, results, { full: true, lowerOnly }),
+    FIXTURES,
+    platform,
+  );
+  console.log(`fixture baselines: ${FIXTURES}/**/*.${platform}.baseline.json`);
+}
 console.log(`${results.length} fixtures from ${files.length} reports`);

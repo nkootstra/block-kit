@@ -1,11 +1,11 @@
-// Runs changes.ts and merge-baseline.ts as CI does, on files in a temporary directory, and checks the
+// Runs changes.ts, fixtureChanges.ts and merge-baseline.ts as CI does, on files in a temporary directory, and checks the
 // names visual.yml looks a recording up by, which jobs a label starts and
 // when the required check passes.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Result } from "./baseline";
+import type { Compared, Result } from "./baseline";
 import { sample } from "./sample";
 
 const result = (name: string, percent: number): Result => ({
@@ -58,6 +58,31 @@ describe("changes.ts", () => {
   });
 });
 
+/** A result in which Slack draws a line that ours leaves out. */
+const withLine = (name: string): Result => ({
+  ...(result(name, 0) as Compared),
+  colors: [{ slack: "#eaeaea", ours: "#ffffff", length: 111, direction: "down", x: 11, y: 52 }],
+});
+
+describe("fixtureChanges.ts", () => {
+  it("lists the new pairs of the platform it's given, against the baselines it's given", () => {
+    mkdirSync(join(dir, "base/a"), { recursive: true });
+    write("base/a/known.linux.baseline.json", { "": { colors: ["#eaeaea>#ffffff"] } });
+    write("base/a/plan.linux.baseline.json", { "@dark": { colors: [] } });
+    write("base/a/plan.darwin.baseline.json", { "@dark": { colors: ["#eaeaea>#ffffff"] } });
+    const report = write("report.json", [withLine("a/known"), withLine("a/plan@dark")]);
+    const { code, out } = run("fixtureChanges.ts", [
+      "--title=T",
+      "--platform=linux",
+      `--fixtures=${join(dir, "base")}`,
+      report,
+    ]);
+    expect(code).toBe(0);
+    expect(out).toContain("| `a/plan@dark` | `#eaeaea>#ffffff` | 111px down from 11,52 |");
+    expect(out).not.toContain("a/known");
+  });
+});
+
 describe("merge-baseline.ts", () => {
   const names = Array.from({ length: 40 }, (_, i) => `catalog/block-${i}`);
   beforeEach(() => {
@@ -90,6 +115,17 @@ describe("merge-baseline.ts", () => {
       readFileSync(join(dir, "fixtures/visual-baseline.linux-hinted.json"), "utf8"),
     );
     expect(Object.keys(written).toSorted()).toEqual(sampled.toSorted());
+  });
+
+  it("records each fixture's own baseline, but not from the hinted comparison", () => {
+    const all = names.map((n) => (n === names[0] ? withLine(n) : result(n, 1)));
+    const file = join(dir, `fixtures/${names[0]}.linux.baseline.json`);
+    expect(merge(["--hinting"], [all]).code).toBe(0);
+    expect(existsSync(file)).toBe(false);
+    expect(merge([], [all]).code).toBe(0);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({
+      "": { colors: ["#eaeaea>#ffffff"] },
+    });
   });
 
   it("refuses reports that miss part of the sample, writing nothing", () => {
@@ -303,6 +339,50 @@ describe("visual.yml", () => {
     it("counts no check of another app", () => {
       expect(started(passed.map(({ name }) => check(name, "success", "other")))).toEqual(ALL);
     });
+  });
+
+  it("commits the fixtures' baselines that were added, changed and deleted, and nothing else", () => {
+    const git = (...args: string[]) => {
+      const proc = Bun.spawnSync(["git", "-C", dir, ...args]);
+      if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
+      return proc.stdout.toString().trim();
+    };
+    mkdirSync(join(dir, "fixtures/a/b"), { recursive: true });
+    for (const name of ["visual-baseline", "text-baseline"])
+      write(`fixtures/${name}.linux.json`, {});
+    write("fixtures/a/changed.linux.baseline.json", {});
+    write("fixtures/a/deleted.linux.baseline.json", {});
+    write("fixtures/a/payload.json", {});
+    git("init", "--quiet", "--initial-branch=main");
+    git("config", "user.name", "Ada Lovelace");
+    git("config", "user.email", "name@example.com");
+    git("config", "commit.gpgsign", "false");
+    git("add", "fixtures");
+    git("commit", "--quiet", "--no-verify", "-m", "main");
+    git("init", "--quiet", "--bare", "origin.git");
+    git("remote", "add", "origin", join(dir, "origin.git"));
+    git("push", "--quiet", "origin", "main");
+
+    write("fixtures/a/changed.linux.baseline.json", { "": { colors: [] } });
+    write("fixtures/a/b/added.linux.baseline.json", { "": { colors: [] } });
+    rmSync(join(dir, "fixtures/a/deleted.linux.baseline.json"));
+    write("fixtures/a/other.json", {});
+    const step = jobs.record!.steps.find(({ name }) => name === "Commit the baseline")!.run!;
+    const { exitCode, stderr } = Bun.spawnSync(["bash", "-e", "-c", step], {
+      cwd: dir,
+      env: { PATH: process.env.PATH, HOME: dir, HINTED: "skipped", GITHUB_SHA: "0123456789" },
+    });
+    expect(stderr.toString()).not.toContain("fatal");
+    expect(exitCode).toBe(0);
+    expect(git("show", "--format=%s", "--name-status", "--no-renames", "origin/main")).toBe(
+      [
+        "test(visual): record the Linux baseline for 0123456",
+        "",
+        "A\tfixtures/a/b/added.linux.baseline.json",
+        "M\tfixtures/a/changed.linux.baseline.json",
+        "D\tfixtures/a/deleted.linux.baseline.json",
+      ].join("\n"),
+    );
   });
 
   it("looks up the last recording by a job and a step it has", () => {
