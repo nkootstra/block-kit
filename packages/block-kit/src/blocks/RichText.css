@@ -292,6 +292,26 @@
   padding-inline-start: 16px;
 }
 
+/* A quote with `border: 1` in the group: a second bar, 15px in, with the text 12px after it
+   (extra/rich-text/more-styles). */
+.sbk-rich-text__quote-bordered {
+  margin: 4px 0;
+  padding-inline-start: 31px;
+  position: relative;
+}
+
+.sbk-rich-text__quote-bordered::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin-inline-start: -16px;
+  width: 4px;
+  border-radius: 8px;
+  background: var(--sbk-quote-inner-bar);
+}
+
 /* A bordered preformatted block sits 13px into its quote, with 13px of padding on the left
    (extra/fidelity/rich-text-rich-text-preformatted/mixed). */
 .sbk-rich-text__quote--group > .sbk-rich-text__pre {

@@ -288,6 +288,72 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // Slack's fill stops at the border of an outline button, so on hover the shadow shows through that
+  // border (section/overflow@hover-overflow-1+mobile, contexts/file_input/modal-input@hover-file-1).
+  // Under the focus ring the border is transparent, and the fill lies under it.
+  describe("the fill of an outline button", () => {
+    const section = (accessory: object): Mount => ({
+      blocks: [{ type: "section", text: plain("Body"), accessory }],
+    });
+    const view = {
+      type: "modal",
+      title: plain("Title"),
+      submit: plain("Submit"),
+      close: plain("Cancel"),
+      blocks: [{ type: "input", label: plain("File"), element: { type: "file_input" } }],
+    };
+    const multi = { type: "multi_static_select", action_id: "m", options: [option("Alpha")] };
+    for (const [name, selector, open, focused] of [
+      [
+        "an overflow menu",
+        ".sbk-overflow__button",
+        () => harness.open(section({ type: "overflow", action_id: "o", options: [option("A")] })),
+        "border-box",
+      ],
+      ["a file input", ".sbk-file-input__button", () => harness.open({ view }), "border-box"],
+      [
+        "a confirm dialog's Cancel",
+        ".sbk-confirm__button--deny",
+        () => openConfirm("primary"),
+        "border-box",
+      ],
+      // A modal's own Cancel keeps its border when focused.
+      [
+        "a modal's Cancel",
+        ".sbk-modal__button--secondary",
+        () => harness.open({ view }),
+        "padding-box",
+      ],
+      [
+        "a select dialog's Cancel",
+        ".sbk-select-dialog__footer button:first-child",
+        async () => {
+          const page = await harness.open(section(multi));
+          await page.click(".sbk-section__accessory .sbk-select__control");
+          return page;
+        },
+        "border-box",
+      ],
+    ] as const) {
+      it(`stops at the border of ${name}, hovered too`, async () => {
+        const page = await open();
+        const clip = () =>
+          page
+            .locator(selector)
+            .first()
+            .evaluate((el) => getComputedStyle(el).backgroundClip);
+        expect(await clip()).toBe("padding-box");
+        await page.hover(selector);
+        await settle(page);
+        expect((await style(page, selector)).boxShadow).not.toBe("none");
+        expect(await clip()).toBe("padding-box");
+        await page.mouse.move(0, 0);
+        await tabTo(page, selector);
+        expect(await clip()).toBe(focused);
+      });
+    }
+  });
+
   // The hover shadow and the focus ring are both a `box-shadow`. As on a message's button, the ring
   // is the one that shows.
   describe("a dialog's focused button under the pointer", () => {

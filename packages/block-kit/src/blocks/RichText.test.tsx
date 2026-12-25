@@ -281,6 +281,62 @@ describe("<RichText>", () => {
     expect(container.querySelector(".sbk-rich-text__quote")?.textContent).toBe("A quote");
   });
 
+  // extra/rich-text/more-styles
+  describe("a quote with a border", () => {
+    const quote = (text: string, border?: number) => ({
+      type: "rich_text_quote",
+      border,
+      elements: [{ type: "text", text }],
+    });
+    const list = (text: string, border: number) => ({
+      type: "rich_text_list",
+      style: "bullet",
+      border,
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+    });
+    const draw = (elements: object[]) =>
+      render(
+        <RichText block={{ type: "rich_text", elements } as never} blockId="b1" index={0} />,
+      ).container.querySelector(".sbk-rich-text")!;
+    const outer = (root: Element) => [...root.children].map((el) => [el.tagName, el.textContent]);
+
+    it("stands in a second one, which the quotes beside it join", () => {
+      const root = draw([quote("a "), quote("b ", 1), quote("c", 0), list("d", 0)]);
+      expect(outer(root)).toEqual([
+        ["BLOCKQUOTE", "a b c"],
+        ["UL", "d"],
+      ]);
+      const inner = [...root.querySelectorAll("blockquote blockquote")];
+      expect(inner.map((el) => el.textContent)).toEqual(["b "]);
+    });
+
+    it("shares that one with the bordered lists around it", () => {
+      const root = draw([quote("a ", 1), list("b ", 1), quote("c", 1)]);
+      expect(outer(root)).toEqual([["BLOCKQUOTE", "a b c"]]);
+      expect(root.querySelectorAll("blockquote blockquote")).toHaveLength(2);
+    });
+
+    // extra/rich-text/bordered-quote-between-lists
+    it("joins the bordered lists before and after it", () => {
+      const root = draw([list("a ", 1), quote("b ", 1), list("c ", 1), quote("d"), list("e", 0)]);
+      expect(outer(root)).toEqual([
+        ["BLOCKQUOTE", "a b c d"],
+        ["UL", "e"],
+      ]);
+      const inner = [...root.querySelectorAll("blockquote blockquote")];
+      expect(inner.map((el) => el.textContent)).toEqual(["b "]);
+    });
+
+    it("stays apart from text", () => {
+      const text = { type: "rich_text_section", elements: [{ type: "text", text: "b" }] };
+      expect(outer(draw([quote("a", 1), text, quote("c")]))).toEqual([
+        ["BLOCKQUOTE", "a"],
+        ["DIV", "b"],
+        ["BLOCKQUOTE", "c"],
+      ]);
+    });
+  });
+
   // extra/fidelity/rich-text/line-breaks
   it("draws a gap for each line break after the first in a row", () => {
     const drawn = (...texts: string[]) => {

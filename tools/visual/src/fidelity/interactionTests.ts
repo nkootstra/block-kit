@@ -105,6 +105,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["confirm"], states: ["open"], facts: ["styles"] },
     { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
   ],
+  "the fill of an outline button": [
+    {
+      components: ["overflow", "file_input", "confirm", "modal-frame"],
+      states: ["default", "hover", "focus-visible"],
+      facts: ["styles"],
+    },
+  ],
   "a dialog's focused button under the pointer": [
     { components: ["confirm", "modal-frame"], states: ["focus-visible"], facts: ["styles"] },
   ],

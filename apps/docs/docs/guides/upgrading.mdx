@@ -551,6 +551,12 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+#### A video in a view is as wide as the view
+
+In a modal and on the Home tab, the frame of a [`video`](/blocks/video) is now as wide as the blocks, less
+24px, as in Slack. It was at most 360px wide, so it can get bigger and move what stands below it. A size of your
+own for `.sbk-video__frame` still works.
+
 #### A carousel shows one card at a time
 
 A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
@@ -1041,6 +1047,13 @@ lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<bl
 In a `rich_text` block, a `rich_text_quote` right before a list with `border: 1` is now part of the
 quote around that list, as one after it already was. The two were 4px apart, so such a block is a
 little less tall, and there is one `<blockquote>` where there were two.
+
+#### A quote with a border has a second bar
+
+A `rich_text_quote` with `border: 1` now stands inside another quote, as in Slack: it has a second bar, and its
+text starts 15px further in. There are two `<blockquote>` elements where there was one. The quotes and
+bordered lists right before and after it are part of the outer one, so a quote between two bordered lists no
+longer breaks their bar.
 
 #### Data tables read `page_size`
 
