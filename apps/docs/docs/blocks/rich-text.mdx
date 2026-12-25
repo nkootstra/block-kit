@@ -92,6 +92,10 @@ Inline (`RichTextElement`) types: `text` (with `style.bold` / `italic` / `strike
 `message_mention`, `file`, `canvas`, `list_record`, `work_object_mention`, `attachment_mention`
 and `citation`.
 
+`style.client_highlight` draws an element on yellow, as Slack marks a match, in the colors of an `@here`
+mention (`--sbk-broadcast-bg` and `--sbk-broadcast-text`). Slack also takes `style.highlight` and
+`style.unlink`, but draws nothing for them, and neither does the renderer.
+
 ## Examples
 
 ### Section with styled text

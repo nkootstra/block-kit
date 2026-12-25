@@ -766,6 +766,8 @@ export function applyStyle(
   if (style.italic) node = <i>{node}</i>;
   if (style.bold) node = <b>{node}</b>;
   if (style.code) node = <code className="sbk-mrkdwn__code">{node}</code>;
+  if ("client_highlight" in style && style.client_highlight)
+    node = <span className="sbk-rich-text__highlight">{node}</span>;
   return node;
 }
 

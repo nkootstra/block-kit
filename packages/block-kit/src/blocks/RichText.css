@@ -274,6 +274,17 @@
   color: inherit;
 }
 
+/* `client_highlight`, in the colors of an @here mention (extra/rich-text/more-styles). */
+.sbk-rich-text__highlight {
+  color: var(--sbk-broadcast-text);
+  background: var(--sbk-broadcast-bg);
+}
+
+/* Only the highlight tints a mention in it, also under the pointer. */
+.sbk-rich-text__highlight .sbk-mention {
+  background: none;
+}
+
 /* Slack's `tag-span` (extra/fidelity/rich-text-tag/default): an inline-flex pill 24px tall on a 22px
    line, so it sits 1px above and below the text beside it and makes the line box 24px. */
 .sbk-rich-text__tag {
