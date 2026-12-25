@@ -775,6 +775,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             </span>
           </div>
         )}
+        {combo.listRoom}
       </div>
     </Popover>
   );
