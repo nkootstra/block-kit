@@ -18,9 +18,7 @@
             "type": "plain_text",
             "text": "For Slackbot"
           },
-          "visible_to_user_ids": [
-            "USLACKBOT"
-          ]
+          "visible_to_user_ids": ["USLACKBOT"]
         },
         {
           "type": "button",

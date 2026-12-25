@@ -22,9 +22,7 @@
               "value": "2"
             }
           ],
-          "visible_to_user_ids": [
-            "USLACKBOT"
-          ]
+          "visible_to_user_ids": ["USLACKBOT"]
         },
         {
           "type": "button",
@@ -47,9 +45,7 @@
             "type": "plain_text",
             "text": "Delete"
           },
-          "visible_to_user_ids": [
-            "USLACKBOT"
-          ]
+          "visible_to_user_ids": ["USLACKBOT"]
         },
         {
           "type": "feedback_buttons",
