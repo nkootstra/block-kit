@@ -194,6 +194,22 @@ describe("<DataTable> sorting", () => {
     expect(document.activeElement).toBe(header);
   });
 
+  // catalog/table/basic-data-table@sort-desc: Slack's header has the focus after a click on an item.
+  it("returns the focus to the header after a click on an item of the Sort menu", () => {
+    render(<DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />);
+    sortBy("Amount", "Descending");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Amount" }));
+  });
+
+  it("returns the focus to the header after Enter on an item of the Sort menu", () => {
+    render(<DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />);
+    fireEvent.click(screen.getByRole("button", { name: "Amount" }));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Amount" }));
+  });
+
   it("picks a direction from the keyboard", () => {
     const { container } = render(
       <DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />,
