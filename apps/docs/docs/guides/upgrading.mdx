@@ -334,7 +334,8 @@ can change a snapshot of the markup.
 in Slack, and so are the URLs in `["https://example.com/a","https://example.com/b"]`. So is a URL right after
 a letter, an emoji, `{`, `,`, `:`, `=` or `/`, such as `See:https://example.com`. That also counts in a
 language without spaces: a URL right after a Chinese, Japanese or Thai word is text. Put a space before it, or
-write `<https://example.com>`.
+write `<https://example.com>`. A `www.` address is a link after a quote, a bracket or another of those marks
+too.
 
 A `;` at the end of a URL is now part of the link, with what stands before it: write a space before the
 `;` in `(https://example.com/a);`. A `|` in a URL is written as `%7C`, and a bare `ftp://` address looks like a
@@ -806,6 +807,18 @@ These matter only to a test on exactly that:
 ### What looks different
 
 Nothing to change here, unless your tests compare screenshots or snapshots of the markup: update those.
+
+#### A table of more than ten rows is cut off
+
+A [`table`](/blocks/table#long-tables) of more than ten rows, the header included, now draws the first ten,
+as in Slack. So does a table in a [`markdown`](/blocks/markdown#tables) block. A click on it, or on its
+**Open full table** button, opens every row in a dialog. The message gets shorter, and a click on a link in
+a cell of such a table opens the dialog; the link works there. A wide one scrolls sideways only in the
+dialog, and a print shows the first ten rows with the button. Tables of ten rows or fewer don't change,
+and a modal still shows every row.
+
+A test that looks for row 11 or later, or clicks a link in the table, has to open it first: press "Open full
+table", or call `ui.openTable()` of the [testing helpers](/guides/testing#interact), which gives the dialog.
 
 #### An image is at most 600px wide and 400px high
 

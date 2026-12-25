@@ -33,9 +33,10 @@
   }
 }
 
-/* Not scoped to hovering pointers: on a touch screen a tap is the only way to reveal the actions. */
+/* Not scoped to hovering pointers: on a touch screen a tap is the only way to reveal the actions. The
+   focus of a long table's "Open full table" doesn't show them (extra/fidelity/table/rows-30@table-focus). */
 .sbk-hover-actions-host:hover > .sbk-hover-actions,
-.sbk-hover-actions-host:focus-within > .sbk-hover-actions,
+.sbk-hover-actions-host:focus-within:not(:has(.sbk-table__open:focus)) > .sbk-hover-actions,
 .sbk-hover-actions:has([aria-expanded="true"]) {
   opacity: 1;
   pointer-events: auto;
