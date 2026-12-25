@@ -1177,7 +1177,8 @@ describe("<Select> list states", () => {
     expect(rows()).toEqual(["BravoEnter"]);
   });
 
-  // contexts/multi_static_select/modal-input@typed-option: Escape closes the list and leaves the text.
+  // contexts/multi_static_select/modal-input@typed-option and @typed-escape-down: Escape closes the list
+  // and leaves the text; ArrowDown opens it on the active row, without the Enter key.
   it("keeps what was typed in a multi-select after Escape, and clears it after a pick", async () => {
     renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
     const input = screen.getByRole("combobox") as HTMLInputElement;
@@ -1187,7 +1188,7 @@ describe("<Select> list states", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(input.value).toBe("br");
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(rows()).toEqual(["BravoEnter"]);
+    expect(rows()).toEqual(["Bravo"]);
     await keyDownAsync(input, "Enter");
     expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
     expect(input.value).toBe("");
@@ -2113,6 +2114,28 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
     expect(onAction).not.toHaveBeenCalled();
   });
+
+  // contexts/multi_static_select/modal-input@escape-down and @pick-type.
+  it.each([
+    ["without a pick", {}],
+    ["with a pick", { initial_options: [opt("a", "Alpha")] }],
+  ])(
+    "opens its closed list %s on the active row with an arrow key, on a gray one by typing",
+    async (_, more) => {
+      const { field } = renderField({ initial_options: undefined, ...more });
+      const alpha = () => screen.getByRole("option", { name: /Alpha/ });
+      await clickAsync(field);
+      await keyDownAsync(field, "Escape");
+      await keyDownAsync(field, "ArrowDown");
+      expect(alpha().hasAttribute("data-typed")).toBe(false);
+      expect(field.getAttribute("aria-activedescendant")).toBe(alpha().id);
+
+      await keyDownAsync(field, "Escape");
+      fireEvent.change(field, { target: { value: "a" } });
+      expect(alpha().hasAttribute("data-typed")).toBe(true);
+      expect(field.hasAttribute("aria-activedescendant")).toBe(false);
+    },
+  );
 
   it("doesn't ask for an option more than max_selected_items allows", async () => {
     const { onAction, field } = renderField({ confirm, max_selected_items: 2 });

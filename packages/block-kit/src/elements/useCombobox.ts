@@ -101,8 +101,8 @@ export function useCombobox({
    */
   holdFirstArrow?: boolean;
   /**
-   * Whether a list opened by the keyboard starts on the typed highlight. Slack's multi-select
-   * with a pick already made opens on a keyboard-highlighted row instead.
+   * Whether a list opened by an arrow key starts on the typed highlight. Slack's multi-select in an
+   * input block, and any with a pick already made, opens on a keyboard-highlighted row instead.
    */
   keyOpenTyped?: boolean;
   /**
@@ -145,7 +145,9 @@ export function useCombobox({
   // forget that click.
   useClientLayoutEffect(() => {
     if (open) {
-      setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
+      // Typing opens it on the typed highlight, whatever an arrow key does
+      // (contexts/multi_static_select/modal-input@pick-type).
+      setTyped(edited.current || (pointerOpen.current ? clickedTyped : keyOpenTyped));
       unhighlighted.current = false;
     } else {
       pointerOpen.current = false;
