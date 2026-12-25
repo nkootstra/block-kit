@@ -13,8 +13,8 @@
  *
  * A recording made by a behaviour probe (`<fixture>@<probe>.probe.json` next to it, see
  * tools/visual/src/probes.ts) needs no INTERACTIONS entry: its steps are replayed here. Recordings
- * of a view's events (`view_submission`, `view_closed`) aren't compared here, as this test renders
- * no views; payloads.test.ts compares the `view_submission` ones.
+ * of a view's events (`view_submission`, `view_closed`) aren't compared here; payloads.test.ts
+ * compares the `view_submission` ones.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
@@ -25,6 +25,7 @@ import { CHARACTER_DISPATCH_DELAY } from "./elements/characterDispatch";
 import { clickAsync, keyDownAsync } from "./elements/test-utils";
 import { Message } from "./Message";
 import type { BlockActionsPayload } from "./payloads";
+import { Modal } from "./surfaces/Modal";
 
 afterEach(() => {
   cleanup();
@@ -270,6 +271,11 @@ const INTERACTIONS: Record<string, () => Promise<void>> = {
   },
   "catalog/section/multi-static-select@pick": () =>
     dialogPick("Select options", /plain_text option 0/),
+  // The probe clicks the third row, which in Slack's scrolled list is 4:00 AM and in ours 1:00 AM.
+  "extra/actions/more-confirm@time-pick": async () => {
+    fireEvent.click(screen.getByRole("combobox", { name: /Time$/ }));
+    await clickAsync(screen.getByRole("option", { name: "4:00 AM" }));
+  },
   // Slackbot, redacted to U0000001 (PROVIDER), in the conversations select, then Yes in its dialog.
   // Without a probe: the replay's directory has no Slackbot to search for.
   "extra/actions/more-confirm@conversation-yes": async () => {
@@ -574,6 +580,10 @@ const PROVIDER: Record<string, { timeZone?: string; resolvers?: Resolvers }> = {
   "contexts/users_select/actions@pick": { resolvers: slackbot },
   "contexts/conversations_select/actions@pick": { resolvers: slackbot },
   "extra/actions/more-confirm@conversation-yes": { resolvers: slackbot },
+  "extra/actions/more-confirm@day-pick": { timeZone: "Europe/Amsterdam" },
+  "extra/actions/more-confirm@time-pick": { timeZone: "Europe/Amsterdam" },
+  "extra/modal/datetime-confirm@day-pick": { timeZone: "Europe/Amsterdam" },
+  "extra/modal/datetime-confirm@time-pick": { timeZone: "Europe/Amsterdam" },
   "contexts/channels_select/actions@pick": { resolvers: workspace },
   "extra/actions/more-elements@pick": { resolvers: workspace },
   "extra/fidelity/channels-select/long-content@pick": { resolvers: workspace },
@@ -672,9 +682,19 @@ function recordings(): Recording[] {
   return out.toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
+function fixture(name: string) {
+  return JSON.parse(readFileSync(`${FIXTURES}${name.split("@")[0]}.json`, "utf8"));
+}
+
 function fixtureBlocks(name: string) {
-  const json = JSON.parse(readFileSync(`${FIXTURES}${name.split("@")[0]}.json`, "utf8"));
+  const json = fixture(name);
   return Array.isArray(json) ? json : json.blocks;
+}
+
+/** The fixture where it was recorded: a modal's state also lists the inputs nobody touched. */
+function Surface({ name }: { name: string }) {
+  const json = fixture(name);
+  return json.type === "modal" ? <Modal view={json} /> : <Message blocks={fixtureBlocks(name)} />;
 }
 
 /** The compared part of a payload, with Slack's generated block ids and timestamps masked. */
@@ -689,7 +709,10 @@ function comparable(
     return generated ? { ...rest, block_id: GENERATED } : rest;
   });
   const values: StateValues = {};
-  const state = (payload.state as { values?: StateValues } | undefined)?.values ?? {};
+  // An action in a view carries its state in the view. The Builder previews it like a message's.
+  const view = payload.view as { state?: { values?: StateValues } } | undefined;
+  const state =
+    (payload.state as { values?: StateValues } | undefined)?.values ?? view?.state?.values ?? {};
   for (const [blockId, elements] of Object.entries(state)) {
     for (const [actionId, value] of Object.entries(elements)) {
       const key = generated ? GENERATED : blockId;
@@ -735,7 +758,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
   const all = everything.filter((r) => r.slack.type === "block_actions");
 
   it("has an interaction for every recording", () => {
-    // Views aren't rendered here yet, so their events are recorded but not compared.
+    // A view's own events are recorded but not compared here.
     expect(
       everything
         .filter((r) => !all.includes(r))
@@ -774,7 +797,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
             if (!payload) initial = s;
           }}
         >
-          <Message blocks={fixtureBlocks(name)} />
+          <Surface name={name} />
         </BlockKitProvider>,
       );
       await interactionFor(name)!();
@@ -805,7 +828,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
           onAction={(a) => (action = a)}
           onPayload={(p) => (payload = p)}
         >
-          <Message blocks={fixtureBlocks(name)} />
+          <Surface name={name} />
         </BlockKitProvider>,
       );
       await interactionFor(name)!();

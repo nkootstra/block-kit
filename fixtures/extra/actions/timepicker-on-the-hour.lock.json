@@ -8,5 +8,10 @@
     "payload": "cb01becb49629ef737c8582f14a51e9fef64f288edddb4553cdba3ff11190852",
     "reference": "2e5367a9b9b7231a096fa7493bb05da916b40d20259ce376d86225df7c9c8e7f",
     "captured": "2026-12-25"
+  },
+  "@open": {
+    "payload": "cb01becb49629ef737c8582f14a51e9fef64f288edddb4553cdba3ff11190852",
+    "reference": "66c0dd62645f9cb7a8a37ea61b8b4abd359e019c3a288ebc2d95231a44037cbe",
+    "captured": "2026-12-25"
   }
 }

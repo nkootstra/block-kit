@@ -183,7 +183,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const { setValue, dispatch, resolvers, loadOptions, emoji } = useBlockKitConfig();
   // Independent of the multi-select bump below.
   const sizeClass = useMediumField() ? " sbk-select--medium" : "";
-  const { ask, closed, dialog } = useConfirm(element.confirm);
+  const { ask, closed, dialog, echo } = useConfirm(element.confirm);
   const { source, multi } = parseType(element.type);
   const actionId = element.action_id ?? "";
 
@@ -345,19 +345,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
    * initial_user, initial_conversations and so on, and no placeholder.
    */
   function echoed() {
-    // Not a multi-select's (extra/actions/select-confirm@pick-yes, clear-confirm@backspace-yes).
-    const confirm = !multi && element.confirm ? { confirm: element.confirm } : {};
     if (source === "users" || source === "conversations" || source === "channels") {
       const one = { users: "user", conversations: "conversation", channels: "channel" }[source];
       const key = `initial_${one}${multi ? "s" : ""}`;
       const initial = element[key as keyof SelectElement];
-      return { ...(initial === undefined ? {} : { [key]: initial }), ...confirm };
+      return { ...(initial === undefined ? {} : { [key]: initial }), ...echo };
     }
     return {
       ...(!multi && element.initial_option ? { initial_option: element.initial_option } : {}),
       ...(multi && element.initial_options ? { initial_options: element.initial_options } : {}),
       ...(element.placeholder ? { placeholder: element.placeholder } : {}),
-      ...confirm,
+      ...echo,
     };
   }
 

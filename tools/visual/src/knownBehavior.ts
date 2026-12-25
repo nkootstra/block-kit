@@ -24,8 +24,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "Slack leaves nothing focused after Yes; ours goes back to the field, for a keyboard and a screen reader.",
-    in: /select-confirm@pick-yes/,
-    line: /after step [45] .*: focus\.(where|target|role): Slack missing, ours ("preview"|"field-1"|"combobox")$/,
+    in: /(select|input)-confirm@pick-yes/,
+    line: /after step [4-6] .*: focus\.(where|target|role): Slack missing, ours ("preview"|"field-1"|"combobox")$/,
   },
   {
     reason:
@@ -63,18 +63,18 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "Slack only keeps the rows near the visible ones in the page.",
-    in: /timepicker|static-select\/many-items|clear-confirm@time/,
+    in: /timepicker|static-select\/many-items|(clear|more|datetime)-confirm@time/,
     line: /option-\d+\.selected: Slack missing, ours "false"$/,
   },
   {
     reason: "The same, so once Slack's long list scrolls, its first rows are others than ours.",
-    in: /static-select\/many-items@(scroll-field-1|wheel)/,
+    in: /static-select\/many-items@(scroll-field-1|wheel|list-end)/,
     line: /option-1\.selected: Slack "false", ours "true"$/,
   },
   {
     reason:
       "The same, so the chosen time has a lower row number in Slack's scrolled list than in ours, or none.",
-    in: /contexts\/datetimepicker|timepicker-on-the-hour|clear-confirm@time/,
+    in: /contexts\/datetimepicker|timepicker-on-the-hour|(clear|more|datetime)-confirm@time/,
     line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true"|missing, ours "true")$/,
   },
   {
@@ -138,6 +138,11 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "Slack empties a disabled select's input under the chosen text; ours keeps it readable.",
     in: /disabled-inputs/,
     line: /field-1\.value: Slack "", ours "Planning"$/,
+  },
+  {
+    reason: "The same for a select in a modal once its choice is confirmed.",
+    in: /input-confirm@pick-yes/,
+    line: /after step [56] .*: field-1\.value: Slack "", ours "In review"$/,
   },
   {
     reason:
@@ -215,6 +220,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /select|modal\/form@/,
     line: /field-\d\.value: Slack ("undefined"|""), ours "[^"]+"$/,
   },
+  {
+    reason:
+      "The same, so the third row this probe clicks is 4:00 AM in Slack's scrolled list and 1:00 AM in ours.",
+    in: /more-confirm@time-pick/,
+    line: /field-2\.value: Slack "4:00 AM", ours "1:00 AM"$/,
+  },
   // What differs for a reader. Each waits for a decision, a capture or a fix.
   {
     reason:
@@ -271,6 +282,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "Slack's file input opens its Add file dialog; ours opens the system's file picker (file-input-slack-dialog).",
     in: /file_input\/modal-input@poke-file-1/,
     line: /(focus\.\w+|layers|tooltip): Slack /,
+  },
+  {
+    reason:
+      "A confirm dialog that opens from a multi-select's own dialog starts on its Cancel button in Slack; ours starts on the dialog, as both do for a confirm opened from anywhere else.",
+    in: /multi-confirm@side-yes/,
+    line: /after step (9|10) .*: focus\.(role|name): Slack "(button|Keep it)", ours "(alertdialog|Change the stage\?)"$/,
   },
   {
     reason:

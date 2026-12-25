@@ -624,7 +624,9 @@
   top: 0;
   left: 0;
   --sbk-list-width: max(var(--sbk-anchor-width, 100%), 240px);
-  width: var(--sbk-list-width);
+  /* In a window too narrow for it, the list is as wide as the room the Popover leaves it: under 338px
+     for the 322px one. Slack isn't recorded there. */
+  width: min(var(--sbk-list-width), var(--sbk-popover-room, 100vw));
   /* Slack's list stops at 264px (240px of rows inside its 12px padding) and scrolls the rest. */
   max-height: 264px;
   overflow: hidden auto;
@@ -712,7 +714,7 @@
    the Enter key keeps its place (extra/fidelity/multi-static-select/many-items@open). */
 .sbk-select__option {
   position: relative;
-  width: var(--sbk-list-width);
+  width: min(var(--sbk-list-width), var(--sbk-popover-room, 100vw));
   display: flex;
   align-items: center;
   /* Slack's rows keep this height, also around a text of two lines (extra/actions/plain-line-breaks). */
@@ -796,6 +798,8 @@
 /* An app's bot user, e.g. "AGENT": the same small badge as a message's "APP". */
 .sbk-select__member-badge {
   display: inline-block;
+  box-sizing: border-box;
+  height: 14px;
   margin-inline-start: 4px;
   padding: 1px 3px;
   border-radius: 2px;

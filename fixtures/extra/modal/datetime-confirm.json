@@ -1,0 +1,49 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "when",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "When"
+      },
+      "element": {
+        "type": "datetimepicker",
+        "action_id": "when",
+        "initial_date_time": 1768471200,
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage?"
+          },
+          "text": {
+            "type": "mrkdwn",
+            "text": "This changes the *release plan* for everyone."
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Yes, change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    }
+  ]
+}

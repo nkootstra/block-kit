@@ -36,7 +36,7 @@ locally.
   edit a fixture payload in `fixtures/` that shows it, and say in the pull request's "Slack
   reference" section which fixtures show the change and how the comparison moved. The files that
   record what Slack renders, sends and does (`*.reference.html.br`, `*.lock.json`, the visual
-  and text baselines, `*.actions.json`, `*.behaviour.json`) are captured in Block Kit Builder by a
+  and text baselines, `*.baseline.json`, `*.actions.json`, `*.behaviour.json`) are captured in Block Kit Builder by a
   maintainer: never edit them, least of all to make a check pass. To have a maintainer record how
   Slack behaves when a control is driven, add a
   [behavior probe](tools/visual/README.md#behaviour-probes) next to the fixture.

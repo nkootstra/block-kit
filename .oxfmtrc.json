@@ -4,6 +4,7 @@
   "ignorePatterns": [
     "fixtures/**/*.reference.html.br",
     "fixtures/*-baseline.*.json",
+    "fixtures/**/*.baseline.json",
     "**/*.generated.ts",
     "bun.lock"
   ]
