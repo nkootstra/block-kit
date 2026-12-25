@@ -457,8 +457,8 @@ export function leafText(el: Leaf, ctx: RenderCtx): string {
     case "list_record":
       return "Private list";
     case "citation": {
-      const index = String(typeof el.index === "object" ? "" : (el.index ?? ""));
-      const kind = citationKind(el.details);
+      const index = citationIndex(el.index);
+      const kind = citationKind(el);
       if (kind === "external" || kind === "message") return index;
       const name = citationName(el.details) || asString(el.text) || asString(el.url) || "";
       return `${index}${CITATION_DOT}${kind === "memory" ? " Memory" : name}`;
@@ -718,7 +718,7 @@ function Citation({
 }) {
   const { url, details, text } = citation;
   const [unavailable, setUnavailable] = useState(false);
-  const kind = citationKind(details);
+  const kind = citationKind(citation);
   // The index is bold and an icon can follow the dot, so each part is marked by itself.
   const dot = shown.indexOf(CITATION_DOT);
   const at = dot === -1 ? shown.length : dot;
@@ -844,12 +844,23 @@ function hostOf(url: unknown): string | undefined {
   }
 }
 
-/** What a citation cites. An app without an icon to load, or anything unknown, is drawn as a web page. */
-function citationKind(details: unknown): "web" | "external" | "message" | "memory" {
-  const given = asObject<Record<string, unknown>>(details);
+/** The number a citation shows, or nothing for a value that has none. */
+const citationIndex = (index: unknown) =>
+  typeof index === "object" ? "" : String(index ?? "").trim();
+
+/**
+ * What a citation cites. An app without an icon to load, a message without a number (all its chip
+ * would show), or anything unknown, is drawn as a web page.
+ */
+function citationKind(citation: {
+  details?: unknown;
+  index?: unknown;
+}): "web" | "external" | "message" | "memory" {
+  const given = asObject<Record<string, unknown>>(citation.details);
   const kind = given?.citation_type;
   if (kind === "external") return imageUrl(given?.app_icon_url) ? kind : "web";
-  return kind === "message" || kind === "memory" ? kind : "web";
+  if (kind === "message") return citationIndex(citation.index) ? kind : "web";
+  return kind === "memory" ? kind : "web";
 }
 
 /**

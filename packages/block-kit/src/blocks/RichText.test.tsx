@@ -918,6 +918,17 @@ describe("<RichText>", () => {
         expect(screen.getByRole("img", { name: "Deleted message" })).toBeTruthy();
       });
 
+      it.each([undefined, "", " ", {}])(
+        "shows the text of a message whose index is %j",
+        (index) => {
+          citation(message, { index });
+          expect(link().textContent!.trim()).toBe("·Source");
+          expect(link().querySelector("svg")).toBeTruthy();
+          rest();
+          expect(screen.queryByRole("img", { name: "Deleted message" })).toBeNull();
+        },
+      );
+
       it("calls a memory that, whatever its text", () => {
         citation({ citation_type: "memory", memory_id: "M0123456789" });
         expect(link().textContent).toBe("2· Memory");

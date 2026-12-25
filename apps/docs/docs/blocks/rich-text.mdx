@@ -608,6 +608,10 @@ color of a message's placeholder avatar.
 | `memory`        | The number and "Memory", without a card                                                                                            |
 | `file`          | Its name and link, as `web`. Slack reads "file not found" for a file it can't find; the renderer can't check, so it keeps the link |
 
+Two cases are ours, not taken from Slack, so that a citation always has something to show: a `message` without
+an `index` and an `external` one without an image at `app_icon_url` look like `web`, with their `text` as the
+name.
+
 ## Related
 
 <CardGroup cols={2}>
