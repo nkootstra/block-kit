@@ -272,16 +272,20 @@ text-run check (`src/textRuns.ts`):
    Neither is visually hidden text (`clip-path: inset(50%)`, a collapsed `clip`, a box of 1px or
    less that hides its overflow) or text whose opacity multiplies to 0. A field reads its value,
    or its placeholder in the `::placeholder` color while it's empty, laid out in the field's box:
-   on one line for an `<input>`, which never wraps whatever its `white-space` says, and at the height
-   of the baseline a copy of the field has, since an `<input>` places an emoji differently than a
-   box with the same line height does. A reference
-   captured before snapshots kept placeholder colors paints them in the browser's gray, so their
-   color isn't compared.
+   on one line for an `<input>`, which never wraps whatever its `white-space` says, and at the
+   height of the baseline a copy of the field has, since an `<input>` places an emoji differently
+   than a box with the same line height does. A placeholder also has the font, fill, opacity and
+   the shift of a `transform` of `::placeholder`. A reference captured before snapshots kept placeholder colors
+   paints them in the browser's gray, so their color isn't compared.
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one
    side has doesn't shift the rest.
-3. Each pair is compared by position and width (±0.5px), font size, weight and style, and color as
-   painted: the color, faded by the opacity of the element and its ancestors, blended over the
-   background behind it. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same color.
+3. Each pair is compared by position and width (±0.5px; a height also by the whole pixel the
+   browser paints the text on, which can be one apart where the layout is half a pixel apart, but not
+   in an `<svg>`, nor where a transform turns, scales or moves the text by part of a pixel up or
+   down, is announced by `will-change` or animates: there Chromium chooses the pixel before it moves
+   the text), font size, weight and style, and color as painted: the color, faded by the opacity of
+   the element and its ancestors, blended over the backgrounds behind it, which fade along with their
+   own elements. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same color.
    Whether the run is in a link that shows a card with its address on hover is compared too
    (`link-card`): Slack marks those links in its markup, also at rest. What the card says and where
    it opens only shows in a reference with the card open. A link without visible text, such as only
