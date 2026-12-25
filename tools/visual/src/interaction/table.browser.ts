@@ -1079,6 +1079,26 @@ inEachEngine((engine, harness) => {
       const { textDecorationLine } = await style(page, ".sbk-data-table__filter-clear");
       expect(textDecorationLine).toBe("underline");
     });
+
+    // The same reference: a 16.25px line in the middle of the field. On an 18px line the underline
+    // lies half a pixel lower.
+    it("sets Clear on Slack's 16.25px line", async () => {
+      const page = await harness.open(await fixture("catalog/table/basic-data-table"));
+      await page.getByRole("button", { name: "Search table" }).click();
+      await page.locator(".sbk-data-table__filter-input").fill("a");
+      const line = await page.evaluate(() => {
+        const button = document.querySelector(".sbk-data-table__filter-clear")!;
+        const field = document.querySelector(".sbk-data-table__filter")!.getBoundingClientRect();
+        const clear = button.getBoundingClientRect();
+        return {
+          height: getComputedStyle(button).lineHeight,
+          offCenter: clear.y + clear.height / 2 - (field.y + field.height / 2),
+        };
+      });
+      expect(line.height).toBe("16.25px");
+      // WebKit rounds the box to whole pixels, an eighth of a pixel off.
+      expect(Math.abs(line.offCenter)).toBeLessThan(0.2);
+    });
   });
 
   describe("table actions", () => {
