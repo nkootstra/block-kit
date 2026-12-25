@@ -1,33 +1,43 @@
 import type { Link, PhrasingContent, Text } from "mdast";
 
-/** What Slack wants right before a web address, or the start of the text: `"https://…"` is no link. */
-const MAY_COME_BEFORE = /[\s*_~(]$/;
-/** Web addresses after one of those, in text the parser found no link in. */
+/**
+ * What Slack makes no link after: a letter, an emoji or one of these marks
+ * (extra/fidelity/markdown/bare-addresses, bare-addresses-edges). After anything else the parser decides.
+ */
+const NO_LINK_AFTER = /[\p{L}\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}"'[{,:=/]$/u;
+/** Web addresses in text that the parser took for one link. */
 const ANY_ADDRESS = /(?<=[\s*_~(])(?:(?:https?|ftp):\/\/|www\.)[\p{L}\p{N}][^\s<]*/giu;
 const FTP_ADDRESS = /(?<=[\s*_~(])ftp:\/\/[\p{L}\p{N}][^\s<]*/giu;
 /** Slack leaves an address with a user name in it as text (extra/fidelity/markdown/short-links). */
 const WITH_USER = /^https?:\/\/[^/?#]*@/i;
+const ENTITY_AT_END = /&[a-z\d]+;$/i;
 
 /**
- * `address` without what doesn't belong to it at its end. A `)` that closes a `(` in it does, and so does
- * a `;` right after it. That one after other punctuation doesn't, as in `(https://…);`, is inferred.
+ * `address` without the punctuation at its end. A `;` belongs to it, with all that stands before that, and
+ * so does a `)` that closes a `(` in it.
  */
 function trimAddress(address: string): string {
   let unopened = address.split(")").length - address.split("(").length;
   let end = address.length;
-  for (; end > 0; end--) {
+  while (end > 0) {
     const ch = address[end - 1] as string;
-    if (ch === ")" && unopened > 0) unopened--;
-    else if (!/[!"'*,.:;?_~]/.test(ch)) break;
+    const entity = ch === ";" && ENTITY_AT_END.exec(address.slice(Math.max(0, end - 40), end));
+    if (entity) end -= entity[0].length;
+    else if (ch === ")" && unopened > 0) {
+      unopened--;
+      end--;
+    } else if (/[!"'*,.:?_~]/.test(ch)) end--;
+    else break;
   }
-  while (address[end] === ";") end++;
   return address.slice(0, end);
 }
+
+const decodeAmpersands = (text: string) => text.replaceAll("&amp;", "&");
 
 /** A link to `typed`. Slack writes a `|` in it as `%7C`, in the address and in its text. */
 function linkTo(typed: string): Link {
   const value = typed.replaceAll("|", "%7C");
-  const url = /^www\./i.test(value) ? `http://${value}` : value;
+  const url = decodeAmpersands(/^www\./i.test(value) ? `http://${value}` : value);
   return { type: "link", url, children: [{ type: "text", value }] };
 }
 
@@ -58,59 +68,53 @@ function linkText(
 
 /** The text of a link the parser made of a bare web address, not of `<...>` or `[...](...)`. */
 function bareAddress(node: PhrasingContent, source: string): Text | undefined {
-  if (node.type !== "link" || !/^https?:/i.test(node.url)) return undefined;
+  if (node.type !== "link" || !/^https?:/i.test(node.url) || WITH_USER.test(node.url))
+    return undefined;
   const [text] = node.children;
   if (node.children.length !== 1 || text?.type !== "text") return undefined;
-  if (WITH_USER.test(node.url)) return undefined;
   if (text.value !== node.url && `http://${text.value}` !== node.url) return undefined;
   const start = node.position?.start.offset;
   return start !== undefined && /[<[]/.test(source[start] ?? "") ? undefined : text;
 }
 
-/** What comes right before a node, by the node before it. */
-function endOf(node: PhrasingContent | undefined, before: string): string {
-  switch (node?.type) {
-    case undefined:
-      return "";
-    case "text":
-      return node.value || before;
-    case "break":
-      return "\n";
-    case "strong":
-    case "emphasis":
-    case "delete":
-      return "*";
-    case "html":
-      // A comment shows nothing.
-      return node.value.startsWith("<!--") ? before : ">";
-    default:
-      return ")";
-  }
+/** What the parser left out of the end of `address`, as typed, but Slack takes in: all up to a `;`. */
+function restOf(
+  address: string,
+  node: PhrasingContent,
+  next: PhrasingContent | undefined,
+  source: string,
+): string {
+  const end = node.position?.end.offset;
+  if (end === undefined || next?.type !== "text") return "";
+  const after = /^[^\s<]*/.exec(source.slice(end))?.[0] ?? "";
+  if (!after.includes(";")) return "";
+  const rest = trimAddress(address + after).slice(address.length);
+  return rest.endsWith(";") && next.value.startsWith(decodeAmpersands(rest)) ? rest : "";
 }
 
 /**
- * Makes the bare web addresses in `nodes` links where Slack does, which is stricter than the parser
- * (extra/fidelity/markdown/bare-addresses): only after a space, `*`, `_`, `~`, `(` or nothing. It also
- * links `ftp://`, and takes in a `;` right after an address.
+ * Makes the bare web addresses in `nodes` links where Slack does (extra/fidelity/markdown/bare-addresses,
+ * bare-addresses-edges), which isn't everywhere the parser does. It also links `ftp://`.
  */
 export function linkAddresses(nodes: PhrasingContent[], source: string): PhrasingContent[] {
   const linked: PhrasingContent[] = [];
   let before = "";
   for (const [i, node] of nodes.entries()) {
+    const next = nodes[i + 1];
     const address = bareAddress(node, source);
-    if (address && before && !MAY_COME_BEFORE.test(before)) {
+    if (address && /^http/i.test(address.value) && NO_LINK_AFTER.test(before)) {
       linked.push(...linkText(address.value, before, ANY_ADDRESS));
     } else if (address) {
-      const next = nodes[i + 1];
-      const after = next?.type === "text" ? (/^;+/.exec(next.value)?.[0] ?? "") : "";
-      linked.push({ ...node, ...linkTo(address.value + after) });
-      if (after && next?.type === "text") next.value = next.value.slice(after.length);
+      const rest = restOf(address.value, node, next, source);
+      linked.push({ ...node, ...linkTo(address.value + rest) });
+      if (rest && next?.type === "text")
+        next.value = next.value.slice(decodeAmpersands(rest).length);
     } else if (node.type === "text") {
-      linked.push(...linkText(node.value, before, FTP_ADDRESS, nodes[i + 1]?.type === "link"));
+      linked.push(...linkText(node.value, before, FTP_ADDRESS, next?.type === "link"));
     } else {
       linked.push(node);
     }
-    before = endOf(address && linked.at(-1)?.type === "text" ? address : node, before);
+    before = node.type === "text" ? node.value : "";
   }
   return linked;
 }

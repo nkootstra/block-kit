@@ -290,27 +290,52 @@ describe("parseMarkdown links bare web addresses where Slack does", () => {
     expect(marked(text)).toBe(links);
   });
 
-  // Inferred from the same rules.
+  // extra/fidelity/markdown/bare-addresses-edges
   it.each([
-    ["**https://e.com/a** *ftp://e.com/a*", "⟦https://e.com/a⟧ ⟦ftp://e.com/a⟧"],
-    ["a\nhttps://e.com/a\nftp://e.com/a", "a\n⟦https://e.com/a⟧\n⟦ftp://e.com/a⟧"],
-    ["a-https://e.com/a", "a-https://e.com/a"],
-    ["`a`https://e.com/a", "ahttps://e.com/a"],
-    ["(https://e.com/a;).", "(⟦https://e.com/a;⟧)."],
-    ["(https://e.com/a); b", "(⟦https://e.com/a⟧); b"],
-    ["(ftp://e.com/a); b", "(⟦ftp://e.com/a⟧); b"],
-    ["https://e.com/a.; b", "⟦https://e.com/a⟧.; b"],
-    ["https://e.com/a(b); c", "⟦https://e.com/a(b);⟧ c"],
-    ["https://e.com/a&amp;; b", "⟦https://e.com/a⟧&; b"],
-    ["ftp://user:name@example.com/a", "ftp://user:⟦name@example.com|mailto:name@example.com⟧/a"],
-    ["https://user:name@example.com/a|b", "⟦https://user:name@example.com/a|b⟧"],
-    ["(ftp://e.com/a(b)).", "(⟦ftp://e.com/a(b)⟧)."],
-    ['"ftp://e.com/a"', '"ftp://e.com/a"'],
-    ['"https://e.com/a"(https://e.com/b) c', '"https://e.com/a"(⟦https://e.com/b⟧) c'],
+    ["(https://e.com/a); b", "(⟦https://e.com/a);⟧ b"],
+    ["https://e.com/a.; b", "⟦https://e.com/a.;⟧ b"],
+    ["https://e.com/a;b", "⟦https://e.com/a;b⟧"],
+    ["https://e.com/a;; b", "⟦https://e.com/a;;⟧ b"],
+    ["https://e.com/a&amp;; b", "⟦https://e.com/a&amp;;|https://e.com/a&;⟧ b"],
+    ["日本https://e.com/a です", "日本https://e.com/a です"],
+    ["See:https://e.com/a", "See:https://e.com/a"],
+    ["a=https://e.com/a", "a=https://e.com/a"],
+    ["'https://e.com/a'", "'https://e.com/a'"],
+    ["{https://e.com/a}", "{https://e.com/a}"],
+    ["a,https://e.com/a", "a,https://e.com/a"],
+    ["a/https://e.com/a", "a/https://e.com/a"],
+    ["🎉https://e.com/a", "🎉https://e.com/a"],
+    ["**https://e.com/a**", "⟦https://e.com/a⟧"],
+    ["_https://e.com/a_", "⟦https://e.com/a⟧"],
+    ["~~https://e.com/a~~", "⟦https://e.com/a⟧"],
+  ])("reads %j next to other characters", (text, links) => {
+    expect(marked(text)).toBe(links);
+  });
+
+  // Not recorded: these stay as the parser reads them.
+  it.each([
+    ["a-https://e.com/a", "a-⟦https://e.com/a⟧"],
+    ["`a`https://e.com/a", "a⟦https://e.com/a⟧"],
+    ["[www.e.com]", "[⟦www.e.com|http://www.e.com⟧]"],
     ["https://e.com/a&amp; b", "⟦https://e.com/a⟧& b"],
+    ["https://e.com/a&copy;; b", "⟦https://e.com/a⟧©; b"],
     ['"<https://e.com/a>"', '"⟦https://e.com/a⟧"'],
     ['"[https://e.com/a](https://e.com/a)"', '"⟦https://e.com/a⟧"'],
     ["[ftp://e.com/a](https://e.com/b)", "⟦ftp://e.com/a|https://e.com/b⟧"],
+    ["https://user:name@example.com/a|b", "⟦https://user:name@example.com/a|b⟧"],
+    ["ftp://user:name@example.com/a", "ftp://user:⟦name@example.com|mailto:name@example.com⟧/a"],
+  ])("leaves %j as the parser reads it", (text, links) => {
+    expect(marked(text)).toBe(links);
+  });
+
+  // Inferred from the same rules.
+  it.each([
+    ["a\nhttps://e.com/a\nftp://e.com/a", "a\n⟦https://e.com/a⟧\n⟦ftp://e.com/a⟧"],
+    ["**https://e.com/a;** b", "⟦https://e.com/a;⟧ b"],
+    ["(https://e.com/a;).", "(⟦https://e.com/a;⟧)."],
+    ["(ftp://e.com/a(b)).", "(⟦ftp://e.com/a(b)⟧)."],
+    ['"ftp://e.com/a"', '"ftp://e.com/a"'],
+    ['"https://e.com/a"(https://e.com/b) c', '"https://e.com/a"(⟦https://e.com/b⟧) c'],
   ])("reads %j by the same rules", (text, links) => {
     expect(marked(text)).toBe(links);
   });

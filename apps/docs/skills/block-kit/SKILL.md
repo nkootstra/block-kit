@@ -293,9 +293,10 @@ expect(payload.view.state.values).toMatchObject({
 - **Addresses without `http://`** in mrkdwn (`example.com/a`, `name@example.com`) are links when Slack
   links their ending: `.com`, `.nl`, `.io` and `.app` do, `.dev`, `.zip` and `README.md` don't. Write
   `<https://example.dev>` to be sure of a link, or set `verbatim: true` for none.
-- **Bare URLs in a `markdown` block** are links only at the start of a line and after a space, `(`, `*`,
-  `_` or `~`: `"https://example.com"` and `[https://example.com]` are text, as in Slack. Write
-  `<https://example.com>` to be sure of a link. `example.com` without `www.` or `https://` is text.
+- **Bare URLs in a `markdown` block** are text, as in Slack, right after a letter, an emoji, a quote or one
+  of `[ { , : = /`: `"https://example.com"`, `See:https://example.com`. Put a space before one, or write
+  `<https://example.com>`. A `;` at the end is part of the link. `example.com` without `www.` or
+  `https://` is text.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get

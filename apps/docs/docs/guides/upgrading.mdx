@@ -53,14 +53,17 @@ text node with the text around it, so a test can find the whole line at once.
 in the message, as in Slack. So is `[^1]` with a note of one word. Write `[docs](/docs)` or a full
 address to be sure of a link.
 
-### A URL in quotes or square brackets is text in a `markdown` block
+### A URL right after a quote, bracket or letter is text in a `markdown` block
 
 `"https://example.com"` and `[https://example.com]` in a [`markdown`](/blocks/markdown) block are text, as
-in Slack, and so are the URLs in `["https://example.com/a","https://example.com/b"]`. A bare URL is a link at
-the start of a line and after a space, `(`, `*`, `_` or `~`. That also counts in a language without
-spaces: a URL right after a Chinese or Japanese word is text. Write `<https://example.com>` to link it
-anywhere. A `;` right after a URL is now part of the link, a `|` in one is written as `%7C`, and a bare
-`ftp://` address looks like a link, though a click opens nothing.
+in Slack, and so are the URLs in `["https://example.com/a","https://example.com/b"]`. So is a URL right after
+a letter, an emoji, `{`, `,`, `:`, `=` or `/`, such as `See:https://example.com`. That also counts in a
+language without spaces: a URL right after a Chinese or Japanese word is text. Put a space before it, or
+write `<https://example.com>`.
+
+A `;` at the end of a URL is now part of the link, with what stands before it: write a space before the
+`;` in `(https://example.com/a);`. A `|` in a URL is written as `%7C`, and a bare `ftp://` address looks like a
+link, though a click opens nothing.
 
 ### `show_search_input: false` draws a select without search
 
