@@ -153,7 +153,7 @@ a `citation` shows Slack's chip, its `index` and `details.display_name` linked t
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
 icon or hero image; a container's icon draws none, as in Slack) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
-draws a resolved file at most 400 x 400, as Slack does, and without a resolver shows its alt-text
+draws a resolved file at the size of an `image_url`, as Slack does, and without a resolver shows its alt-text
 placeholder.
 
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's

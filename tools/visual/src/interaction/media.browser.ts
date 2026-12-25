@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
-import { settle, tabTo } from "./harness";
+import { type Mount, settle, tabTo } from "./harness";
 import { becomes, BLUE, fixture, greenExtent, inEachEngine, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
@@ -367,9 +367,8 @@ inEachEngine((engine, harness) => {
     }
   });
 
-  // Measured from Block Kit Builder's slack_file references: Slack draws a workspace file from its
-  // 800px thumbnail at 2x, so a 1254px square logo shows at 400 x 400 in a 432px-wide message and
-  // fills the width (320 x 320) on mobile. An image_url is at most 400px high as well.
+  // Measured from Block Kit Builder's slack_file references: a 1254px square logo shows at 400 x 400
+  // in a 432px-wide message and fills the width (320 x 320) on mobile, as an image_url does.
   describe("image block sizes", () => {
     const FILE = "https://files.slack.com/files-pri/T0000001-F0000001/file";
     const image = (source: object) => [{ type: "image", ...source, alt_text: "logo" }];
@@ -402,6 +401,44 @@ inEachEngine((engine, harness) => {
         expect(await greenExtent(page, ".sbk-image__frame")).toEqual({ width: 400, height: 400 });
       });
     }
+  });
+
+  // extra/fidelity/image/slack-file-landscape and extra/context/slack-file-landscape: the same photo as
+  // a file and by its URL is as large, on its own and in a container. A view isn't recorded.
+  describe("a slack_file next to the same image by URL", () => {
+    const FILE = "https://files.slack.com/files-pri/T0000001-F0000002/file";
+    const URL = "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg";
+    const pair = [{ slack_file: { url: FILE } }, { image_url: URL }].map((source) => ({
+      type: "image",
+      ...source,
+      alt_text: "A dinner table",
+    }));
+    const title = { type: "plain_text", text: "Dinner" };
+    const container = { type: "container", title, child_blocks: pair };
+
+    it.each<[string, Mount, number | undefined, [number, number]]>([
+      ["a message of 432px", { blocks: pair }, 432, [432, 287]],
+      ["a wide message", { blocks: pair }, 800, [600, 399]],
+      ["a container in a wide message", { blocks: [container] }, 800, [454, 302]],
+      ["the Home tab", { view: { type: "home", blocks: pair } }, 800, [600, 399]],
+      ["a modal", { view: { type: "modal", title, blocks: pair } }, undefined, [464, 309]],
+    ])("is as large in %s", async (_where, mount, blocksWidth, size) => {
+      const page = await harness.open(
+        { ...mount, slackFiles: { [FILE]: { url: URL } } },
+        {
+          viewport: { width: 1000, height: 1000 },
+        },
+      );
+      if (blocksWidth)
+        await page.addStyleTag({ content: `.sbk-blocks { width: ${blocksWidth}px }` });
+      const sizes = await page.locator(".sbk-image__frame").evaluateAll((frames) =>
+        frames.map((frame) => {
+          const { width, height } = frame.getBoundingClientRect();
+          return [Math.round(width), Math.round(height)];
+        }),
+      );
+      expect(sizes).toEqual([size, size]);
+    });
   });
 
   // The heights in the recordings: catalog/callout/callout, extra/fidelity/layout/outer-lines,
@@ -467,22 +504,6 @@ inEachEngine((engine, harness) => {
         expect(sizes).toEqual([home, modal]);
       },
     );
-
-    // Slack's thumbnail of a file is 800px at 2x; only a square one is recorded (catalog/image/slack-image).
-    it("of a landscape file is at most 400px wide, and of a square one too in a modal", async () => {
-      const [LANDSCAPE, SQUARE] = ["dinner-table.b8f41094.jpg", "beagle.e3711bc4.jpg"];
-      const file = (name: string) => ({ type: "image", slack_file: { id: name }, alt_text: "A" });
-      const slackFiles = Object.fromEntries(
-        [LANDSCAPE!, SQUARE!].map((name) => [name, { url: sample(name).image_url }]),
-      );
-      const title = { type: "plain_text", text: "Pets" };
-      const modal = { view: { type: "modal", title, blocks: [file(SQUARE!)] } };
-      expect(await sizeOf({ blocks: [file(LANDSCAPE!)], slackFiles })).toEqual({
-        width: 400,
-        height: 266,
-      });
-      expect(await sizeOf({ ...modal, slackFiles })).toEqual({ width: 400, height: 400 });
-    });
 
     // The browser knows the sides, and draws the image, long before the last byte.
     describe("while it loads", () => {
@@ -588,8 +609,9 @@ inEachEngine((engine, harness) => {
         ["a tall image in a message", message, PALM, false, [300, 400]],
         ["a tall image on the Home tab", home, PALM, false, [300, 400]],
         ["a tall image in a modal", modal, PALM, false, [348, 463]],
-        ["a landscape file in a message", message, DINNER, true, [400, 266]],
-        ["a landscape file on the Home tab", home, DINNER, true, [400, 266]],
+        ["a landscape file in a message", message, DINNER, true, [556, 370]],
+        ["a landscape file on the Home tab", home, DINNER, true, [600, 399]],
+        ["a landscape file in a modal", modal, DINNER, true, [464, 309]],
       ] as const)("keeps the size and place of %s", async (_, mount, name, isFile, size) => {
         const { page, url } = await open({ blocks: [] }, name);
         const seen = await watch(page);
