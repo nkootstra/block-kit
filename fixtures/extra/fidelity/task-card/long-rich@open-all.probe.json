@@ -1,0 +1,37 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "click": "pill-2"
+    },
+    {
+      "click": "pill-3"
+    },
+    {
+      "click": "pill-4"
+    },
+    {
+      "click": "pill-5"
+    },
+    {
+      "click": "pill-6"
+    },
+    {
+      "click": "pill-7"
+    },
+    {
+      "click": "pill-8"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "opened"
+    }
+  ]
+}

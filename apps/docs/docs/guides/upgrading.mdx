@@ -940,6 +940,16 @@ As in Slack, the text and the fields of a [`section`](/blocks/section#long-text)
 keep all of a text in view, give the block `expand: true`. The rest is on the page but hidden, so a
 test that reads the page's text may find the start of it twice.
 
+#### A task cuts long details and output
+
+As in Slack, the `details` and the `output` of a task in a [`plan`](/blocks/plan) or a
+[`task_card`](/blocks/task-card#long-details-and-output) now stop after three lines or 250 characters,
+with a **Show more** button below each. The rest is on the page but hidden, so a test that looks for
+it by its role has to press the button first, and one that reads the page's text may find the start
+of it twice.
+
+An emoji alone on its line there is now 22px, as large as the others and as in Slack. It was 32px.
+
 #### An image in a container shows its title
 
 An [`image`](/blocks/image) block with a `title` in a [`container`](/blocks/container) of a message now
@@ -994,6 +1004,12 @@ text. In the same way, an English text there runs from left to right on a right-
 the marks of its lists to its left. Rich text in messages keeps the direction of the page.
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
+
+#### A citation has a card
+
+Resting the pointer on a citation in a [`rich_text` block](/blocks/rich-text) now shows a card with its
+`details.title`, the host of its `url` and its `details.snippet`, as in Slack. A citation without a title
+or a snippet has no card.
 
 ### What is only better
 

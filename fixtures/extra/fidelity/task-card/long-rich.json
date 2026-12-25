@@ -1,0 +1,454 @@
+{
+  "blocks": [
+    {
+      "type": "task_card",
+      "task_id": "rich_1",
+      "title": "Emoji",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 "
+              },
+              {
+                "type": "emoji",
+                "name": "tada"
+              },
+              {
+                "type": "emoji",
+                "name": "tada"
+              },
+              {
+                "type": "emoji",
+                "name": "tada"
+              },
+              {
+                "type": "emoji",
+                "name": "tada"
+              },
+              {
+                "type": "emoji",
+                "name": "tada"
+              },
+              {
+                "type": "text",
+                "text": " w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060 "
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 🚀🚀🚀🚀🚀 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060 "
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "rich_2",
+      "title": "Link and bold",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 "
+              },
+              {
+                "type": "link",
+                "url": "https://example.com/a/long/address/that/is/not/shown/in/the/text",
+                "text": "a link"
+              },
+              {
+                "type": "text",
+                "text": " w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060 "
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 "
+              },
+              {
+                "type": "text",
+                "text": "w041 w042 w043 w044 w045 w046 w047 w048 w049 w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060 ",
+                "style": {
+                  "bold": true
+                }
+              },
+              {
+                "type": "text",
+                "text": "w061 w062 w063 w064 w065 w066 w067 w068 w069 w070 "
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "rich_3",
+      "title": "In a link, and 250 characters",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 "
+              },
+              {
+                "type": "link",
+                "url": "https://example.com",
+                "text": "w041 w042 w043 w044 w045 w046 w047 w048 w049 w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060"
+              },
+              {
+                "type": "text",
+                "text": " w061 w062 w063 w064 w065 w066 w067 w068 w069 w070 "
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 w050."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "rich_4",
+      "title": "Lists",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_list",
+            "style": "bullet",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 1"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 2"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 3"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 4"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 5"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Before"
+              }
+            ]
+          },
+          {
+            "type": "rich_text_list",
+            "style": "bullet",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 1"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "After"
+              }
+            ]
+          },
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Last"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "rich_5",
+      "title": "List item and code",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_list",
+            "style": "bullet",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060"
+                  }
+                ]
+              },
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Item 3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_preformatted",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "rich_6",
+      "title": "Quote and empty lines",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_quote",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5"
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Line 1\n\nLine 2\n\nLine 3\n\nLine 4\n\nLine 5"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "rich_7",
+      "title": "Mention and two sections",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 "
+              },
+              {
+                "type": "user",
+                "user_id": "USLACKBOT"
+              },
+              {
+                "type": "text",
+                "text": " w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060 "
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030"
+              }
+            ]
+          },
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 w050 w051 w052 w053 w054 w055 w056 w057 w058 w059 w060"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "rich_8",
+      "title": "251 characters and three lines",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "w001 w002 w003 w004 w005 w006 w007 w008 w009 w010 w011 w012 w013 w014 w015 w016 w017 w018 w019 w020 w021 w022 w023 w024 w025 w026 w027 w028 w029 w030 w031 w032 w033 w034 w035 w036 w037 w038 w039 w040 w041 w042 w043 w044 w045 w046 w047 w048 w049 w050.."
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Line 1\nLine 2\nLine 3\n"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

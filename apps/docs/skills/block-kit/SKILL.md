@@ -148,7 +148,8 @@ something the viewer can't open ("Deleted workflow", "Private message", "Hidden 
 canvas", "Private list"), whatever
 its `text`; a `work_object_mention` (behind its app's icon from `app: (id) => ({ iconUrl })`, a
 placeholder square without it) and an `attachment_mention` show their `text` linked to `url`,
-a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url`, and a
+a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url` (and, with both
+`details.title` and `details.snippet`, a card with them and the host under the pointer), and a
 `team` mention draws nothing, as in Slack.
 
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
@@ -340,7 +341,7 @@ expect(payload.view.state.values).toMatchObject({
   https://docs.block-kit.dev/blocks/card.md, with the package's own drawings at Slack's size; any other
   name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over
   `slack_icon`.
-- **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
+- **Hover cards on links, citations and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
   `linkComponent` needn't forward them), but not a link in a `rich_text_input` field. A `markdown` link to a host name with a port (`localhost:3000`) has the card but opens nothing: write `http://` in front. Nor does a mrkdwn or `markdown` link with `//` after a scheme that isn't followed (`ftp://example.com`) open anything, though it has the card. `javascript:`, `data:` and `vbscript:` addresses have none; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
@@ -362,6 +363,8 @@ expect(payload.view.state.values).toMatchObject({
   with a "Show more" button. The rest are on the page but `hidden`, so a test by role presses the
   button first. A `section`'s text and each of its fields there stop after five lines or 300 characters
   with the same button, unless the section has `expand: true`. A print has everything.
+- **A task's `details` and `output`** in a `plan` or `task_card` stop after three lines or 250
+  characters, each with a "Show more" button of its own. Nothing turns that off.
 - **A `layout` block** puts up to three blocks beside each other in a row. A row that doesn't fit
   wraps, and then drops the `horizontal_alignment` of all its items, as in Slack. Blocks in it
   without a `block_id` get one numbered across the rows (`<layout's block_id>-0`, `-1`, …). Its

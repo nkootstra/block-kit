@@ -145,6 +145,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       themes: BOTH,
     },
   ],
+  "the card of a citation": [
+    { components: ["rich_text.citation"], states: ["hover"], facts: ["behaviour", "styles"] },
+  ],
   "the weight of bold text": [
     { components: ["markdown", "card"], states: ["mixed"], facts: ["styles"] },
   ],

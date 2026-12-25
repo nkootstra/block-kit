@@ -18,5 +18,15 @@
     "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
     "reference": "dc4eb3a1998c5d01c5ab2f572f10e3621ca6663ba0429ddd90e82097bf1dd3c5",
     "captured": "2026-12-18"
+  },
+  "@tasks": {
+    "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
+    "reference": "36f2e125bd8572cf7c08e100936824c1304ae253a592cf6ab3b1f8b9a274c0fe",
+    "captured": "2026-12-25"
+  },
+  "@tasks+dark": {
+    "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
+    "reference": "b4b32cf74b69d500e01c2f756b56bb1fc541ecb0ee3c7552d8198eb6e415cfac",
+    "captured": "2026-12-25"
   }
 }
