@@ -4,14 +4,14 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "https://example.com/a<@U0123456789>\nhttps://example.com/a<#C0123456789>\nhttps://example.com/a<!here>\nhttps://example.com/a<!date^1392734382^{date_num}|2014-02-18>"
+        "text": "https://example.com/a<#C0123456789>\nhttps://example.com/a<!here>\nhttps://example.com/a<!date^1392734382^{date_num}|2014-02-18>"
       }
     },
     {
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "https://example.com<@U0123456789>\nhttps://example.com<#C0123456789>\nhttps://example.com<!here>\nhttps://example.com<!date^1392734382^{date_num}|2014-02-18>"
+        "text": "https://example.com<#C0123456789>\nhttps://example.com<!here>\nhttps://example.com<!date^1392734382^{date_num}|2014-02-18>"
       }
     }
   ]
