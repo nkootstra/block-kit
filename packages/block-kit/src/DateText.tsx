@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "./Link";
 import { formatSlackDate } from "./parser";
 
@@ -17,15 +17,12 @@ export function DateText({
   fallback,
   url,
   timeZone,
-  mark,
 }: {
   timestamp: number;
   format: string;
   fallback?: string;
   url?: string;
   timeZone?: string;
-  /** Highlights part of the text, which starts `from` characters into it. */
-  mark?: (text: string, from: number) => ReactNode;
 }) {
   // An invalid timestamp formats as "".
   const text = formatSlackDate(timestamp, format, { timeZone }) || fallback;
@@ -44,7 +41,7 @@ export function DateText({
       className={url ? undefined : "sbk-mrkdwn__date"}
       suppressHydrationWarning
     >
-      {mark && text ? mark(text, 0) : text}
+      {text}
     </span>
   );
   if (!url) return span;

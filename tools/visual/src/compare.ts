@@ -665,6 +665,9 @@ async function compareOne(
   url.searchParams.set("width", String(meta.width));
   if (parsed.theme === "dark") url.searchParams.set("theme", "dark");
   if (icon) url.searchParams.set("icon", icon.replace(/&amp;/g, "&"));
+  // The Builder loads the names of members some time after the blocks. Slackbot is the only one a
+  // fixture can mention, so ours knows the name when the reference does.
+  if (html.includes('data-member-label="@Slackbot"')) url.searchParams.set("slackbot", "");
   // Taken while the Builder held the action's request: ours holds its actions the same way.
   if (parsed.interaction && held.has(`${parsed.fixture}@${parsed.interaction}`))
     url.searchParams.set("hold", "");
