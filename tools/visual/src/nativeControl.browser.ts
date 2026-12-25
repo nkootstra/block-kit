@@ -25,8 +25,9 @@ const RINGS = {
 };
 
 const draw = async (style: string, theme = "light", type = "radio") => {
+  // With a doctype, as without one a bare `:hover` matches only links.
   await page.setContent(
-    `<body style="margin:0;color-scheme:${theme};background:${theme === "dark" ? "#1a1d21" : "#fff"}">
+    `<!doctype html><body style="margin:0;color-scheme:${theme};background:${theme === "dark" ? "#1a1d21" : "#fff"}">
       <input type="${type}" data-ref="4" style="${LIVE};position:absolute;left:20px;top:20px;${style}">`,
   );
 };
@@ -43,6 +44,21 @@ describe("drawNativeControl", () => {
       expect((await shot()).equals(live)).toBe(true);
     });
   }
+
+  it("keeps a border color of Slack's own, which the browser draws the ring by", async () => {
+    const border = "border-color:rgb(200, 0, 0)";
+    const ringOf = async (style: string) => {
+      await draw(style);
+      await page.keyboard.press("Tab");
+      return shot();
+    };
+    const plain = await ringOf("");
+    const live = await ringOf(border);
+    await draw(`${RINGS.light};${border}`);
+    await drawNativeControl(page, { focused: "4" });
+    const frozen = await shot();
+    expect([live.equals(plain), frozen.equals(live)]).toEqual([false, true]);
+  });
 
   it("darkens a radio under the pointer, as a live one", async () => {
     await draw("");

@@ -9,8 +9,8 @@ import type { Page } from "playwright";
  *   macOS it was captured on. Only that exact color, in the theme it belongs to, is put back to the
  *   browser's own, so a ring in a color of Slack's stays.
  * - The ring follows the control's round shape, unless a border color is set. snapshot.js writes the
- *   one that follows the text's color, which made the ring square in the dark theme. A native
- *   control draws no border, so nothing else changes.
+ *   one that follows the text's color, which made the ring square in the dark theme. Only a side in
+ *   exactly the text's color is taken off, so a border color of Slack's own stays.
  * - Under the pointer the control gets darker, so the pointer rests on the copy too, which has no
  *   hover rules of Slack's left to answer it.
  *
@@ -29,12 +29,13 @@ export async function drawNativeControl(
 export function releaseRing(ref: string | undefined): boolean {
   const control = ref && document.querySelector<HTMLElement>(`[data-ref="${ref}"]`);
   if (!control || !control.matches('input:is([type="radio"], [type="checkbox"])')) return false;
-  const { appearance, colorScheme, outlineColor, outlineStyle } = getComputedStyle(control);
+  const { appearance, color, colorScheme, outlineColor, outlineStyle } = getComputedStyle(control);
   const macOS = colorScheme === "dark" ? "rgb(153, 200, 255)" : "rgb(0, 95, 204)";
   if (appearance === "none" || outlineStyle !== "auto" || outlineColor !== macOS) return false;
   control.style.outlineColor = "-webkit-focus-ring-color";
-  for (const side of ["top", "right", "bottom", "left"])
-    control.style.removeProperty(`border-${side}-color`);
+  // Read from the frozen style: the computed one of a native control is always the text's color.
+  for (const property of ["top", "right", "bottom", "left"].map((side) => `border-${side}-color`))
+    if (control.style.getPropertyValue(property) === color) control.style.removeProperty(property);
   return true;
 }
 
