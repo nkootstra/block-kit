@@ -338,6 +338,28 @@ inEachEngine((engine, harness) => {
   });
 
   describe("plan tasks", () => {
+    // extra/fidelity/plan/mixed@tasks: how far each icon starts below the top of its 8px box. The dot
+    // stands on a line of text, whose baseline each engine rounds its own way; Slack is recorded in
+    // Chromium.
+    it.skipIf(engine !== "chromium")(
+      "sets the dot of a finished and a waiting task as high as Slack does",
+      async () => {
+        const page = await harness.open(await fixture("extra/fidelity/plan/mixed"));
+        await page.locator(".sbk-plan__pill").click();
+        await settle(page);
+        const tops = await page.locator(".sbk-plan__task-icon").evaluateAll((boxes) =>
+          boxes.map((box) => {
+            const icon = box.querySelector("svg")!.getBoundingClientRect();
+            return icon.top - box.getBoundingClientRect().top;
+          }),
+        );
+        // Complete, in progress, pending and failed.
+        const slack = [0.875, -2, 0.875, -2.5];
+        expect(tops).toHaveLength(slack.length);
+        tops.forEach((top, i) => expect(Math.abs(top - slack[i]!)).toBeLessThan(0.02));
+      },
+    );
+
     // catalog/agents/plan@expanded: Slack's toggle is its title's full 22.5px line, and the first
     // task starts right below it.
     it("starts the first task 22.5px below the toggle's top", async () => {
