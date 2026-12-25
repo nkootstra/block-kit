@@ -348,10 +348,15 @@ const IN_TABLE: Look = { typed: false, struck: false };
  * A web address without a text of its own, which Slack draws as a chip: typed bare, in angle
  * brackets, or as the text of a link to it. `www.` alone is one too, linked with `http://`.
  */
-function isBareUrl({ url, children }: Link): boolean {
+const isBareUrl = (link: Link): boolean => typedUrl(link) !== undefined;
+
+/** That address as typed, which shows its `&amp;` (extra/fidelity/markdown/bare-addresses-edges). */
+function typedUrl({ url, children }: Link): string | undefined {
   const [text] = children;
-  if (children.length !== 1 || text?.type !== "text" || !/^https?:/i.test(url)) return false;
-  return text.value === url || `http://${text.value}` === url;
+  if (children.length !== 1 || text?.type !== "text" || !/^https?:/i.test(url)) return undefined;
+  return [text.value, `http://${text.value}`].find(
+    (typed) => typed === url || typed.replaceAll("&amp;", "&") === url,
+  );
 }
 
 /** Slack leaves a bare address with a user name in it as text (extra/fidelity/markdown/short-links). */
@@ -421,7 +426,7 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {strike(shortUrl(link.url), look.struck)}
+                {strike(shortUrl(typedUrl(link) ?? link.url), look.struck)}
               </TextLink>
             </LinkHoverCard>
           </span>

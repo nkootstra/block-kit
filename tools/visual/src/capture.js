@@ -1465,29 +1465,34 @@ async ({
   };
 
   // A tall payload gives the Builder's preview pane a vertical scrollbar, which takes 8px off the
-  // message (504px, not 512). Its scrollbar is hidden while the preview is frozen, so it lays out
-  // at its full width as a shorter payload does; nothing else moves.
+  // message (504px, not 512). References show it at its full width, as a shorter payload is, so the
+  // scrollbar is hidden from the start of an item until the run ends. Hidden only for the snapshot, it
+  // moved the controls at the right after Slack had placed a tooltip or a menu against them
+  // (extra/home/container-media@focus-menu-1, 25 December 2026). The pane still scrolls. A pane is
+  // marked before it overflows too: steps can make the preview taller.
+  let scrollbarStyle;
   const hideScrollbars = async () => {
-    const marked = [];
+    let wider = false;
     for (let a = preview()?.parentElement; a && a !== doc.body; a = a.parentElement) {
-      const cs = win.getComputedStyle(a);
-      if (/^(auto|scroll)$/.test(cs.overflowY) && a.scrollHeight > a.clientHeight + 1) {
-        a.setAttribute("data-sbk-noscrollbar", "");
-        marked.push(a);
-      }
+      if (a.hasAttribute("data-sbk-noscrollbar")) continue;
+      if (!/^(auto|scroll)$/.test(win.getComputedStyle(a).overflowY)) continue;
+      a.setAttribute("data-sbk-noscrollbar", "");
+      wider ||= a.scrollHeight > a.clientHeight + 1;
     }
-    if (marked.length === 0) return () => {};
-    const style = doc.createElement("style");
-    style.textContent =
-      "[data-sbk-noscrollbar]{scrollbar-width:none!important}" +
-      "[data-sbk-noscrollbar]::-webkit-scrollbar{display:none!important;width:0!important}";
-    doc.head.append(style);
+    if (!scrollbarStyle) {
+      scrollbarStyle = doc.createElement("style");
+      scrollbarStyle.textContent =
+        "[data-sbk-noscrollbar]{scrollbar-width:none!important}" +
+        "[data-sbk-noscrollbar]::-webkit-scrollbar{display:none!important;width:0!important}";
+      doc.head.append(scrollbarStyle);
+    }
     // Let the Builder's own layout code see the wider pane.
-    await sleep(Math.min(300, settle || 1));
-    return () => {
-      style.remove();
-      for (const a of marked) a.removeAttribute("data-sbk-noscrollbar");
-    };
+    if (wider) await sleep(Math.min(300, settle || 1));
+  };
+  const showScrollbars = () => {
+    scrollbarStyle?.remove();
+    for (const a of doc.querySelectorAll("[data-sbk-noscrollbar]"))
+      a.removeAttribute("data-sbk-noscrollbar");
   };
 
   // Freezes the preview as the reference `refName`: waits for transitions, checks the cascade
@@ -1527,9 +1532,6 @@ async ({
     };
     reordered("before the snapshot,");
     if (!holds()) throw new Error(`${refName}: the ${held.input} didn't hold until the snapshot`);
-    // Where the preview sat when its popovers were placed, before hiding the scrollbar moves it.
-    const placed = preview()?.getBoundingClientRect();
-    const scrollbars = await hideScrollbars();
     const full = want.full ? await widen() : undefined;
     let release;
     let html;
@@ -1542,12 +1544,10 @@ async ({
         stateStyles: stateStyles && !want.interaction && !want.full,
         ...(held && { input: held }),
         ...(full && { full: full.info }),
-        ...(placed && { layerOrigin: { x: placed.x, y: placed.y } }),
       });
     } finally {
       release?.();
       full?.undo();
-      scrollbars();
     }
     html = html.replace(/ data-sbk-full="[^"]*"/g, "");
     // The Builder loads all three with the page, whatever the preview shows.
@@ -1801,6 +1801,7 @@ async ({
           throw new Error(`${name}: an image an earlier item hid stays hidden`);
       }
 
+      await hideScrollbars();
       // The same payload in another theme keeps what an earlier item scrolled.
       if (unscroll()) await sleep(Math.min(600, settle || 1));
 
@@ -2044,6 +2045,7 @@ async ({
   } finally {
     // What a failed item recorded before it failed (a mid-probe reference) is kept too.
     releaseActions?.();
+    showScrollbars();
     await flush();
     win.sbkCaptureRunning = false;
     win.open = open;

@@ -144,10 +144,11 @@ exact width, twice the `transform-origin` or the newer captures' `data-sbk-width
 and the row is too long by exactly those halves. A table gives a unit back where a column that ends
 on a half is that much narrower when the reference's own table is laid out without its frozen
 widths, as with an emoji, which Linux draws 14.998px wide at 15px
-(`extra/fidelity/table/typed-emoji`). A table with widths of Slack's own and a row of columns that
-shrank stay as they were frozen (`extra/fidelity/table/long-content`,
-`catalog/reference/fallback-canary`), as nothing in the reference tells which way each one was
-rounded.
+(`extra/fidelity/table/typed-emoji`). So does one that is as wide as its longest words, because it
+doesn't fit its place (`extra/fidelity/table/long-content`). A table with widths of Slack's own and a
+row of columns that shrank stay as they were frozen (`catalog/reference/fallback-canary`), as nothing
+in the reference tells which way each one was rounded: Chromium rounds the columns of that row down
+at one width and up at another.
 
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the
@@ -495,6 +496,12 @@ it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`).
 "…" in a text field that has focus, while the frozen field, which has none, would end in one:
 `compare.ts` cuts off the text of the field the meta names instead (`focusedField.ts`; Slack's open
 select, `extra/fidelity/static-select/long-content@open`). A field without that record keeps its "…".
+
+Slack leaves the drawing of its radio to the browser, which also draws its focus ring and makes it
+darker under the pointer. The frozen copy can hold neither: it has the ring in the color of the macOS
+it was captured on, and no pointer. `compare.ts` gives that one color back to the browser and rests
+the pointer on the copy too (`nativeControl.ts`; `catalog/actions/radio-buttons@focus-radio-1` and
+`@hover-radio-1`). A ring in any other color and a control Slack draws itself stay as recorded.
 
 ### Wide content
 
@@ -882,8 +889,8 @@ that shows one is rendered again, and the capture takes that render. Every wait 
 instruction not done within `timeout` (120 s) fails the item, and a preview that doesn't settle
 within 60 s fails it with what it last saw. Every wait leaves out the time the tab was hidden,
 counted from `visibilitychange`, since a hidden tab's timers barely run. A tall payload gives the
-preview pane a scrollbar that takes 8px off the message; it's hidden while the preview is frozen, so
-the message keeps its full width.
+preview pane a scrollbar that takes 8px off the message; it's hidden from the start of an item until
+the run ends, so the message keeps its full width and a tooltip or menu is placed at that width.
 
 A driver can wait for the next instruction instead of polling:
 `await sbkAwaitInstruction(prevSeq, timeoutMs, scale)` resolves with `{ seq, instruction, screen }`
