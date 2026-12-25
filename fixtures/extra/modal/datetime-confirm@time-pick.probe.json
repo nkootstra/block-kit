@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "click": "field-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 1200
+    }
+  ]
+}
