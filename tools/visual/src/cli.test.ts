@@ -161,6 +161,7 @@ describe("visual.yml", () => {
       string,
       {
         name: string;
+        if?: string;
         needs?: string | string[];
         strategy?: { matrix: Record<string, string[]> };
         steps: { id?: string; name?: string; run?: string; env?: Record<string, string> }[];
@@ -209,6 +210,10 @@ describe("visual.yml", () => {
       ["the decision was cancelled", "cancelled", "", "skipped", false],
     ])("when %s", (_, changes, visual, slices, expected) => {
       expect(passes(changes, visual, slices)).toBe(expected);
+    });
+
+    it("runs also when a job it needs failed, as GitHub counts a skipped check as passed", () => {
+      expect(jobs.compare!.if).toBe("${{ !cancelled() }}");
     });
 
     it("decides nothing when the changed files can't be read", () => {
