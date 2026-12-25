@@ -1,0 +1,36 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "carousel",
+          "elements": [
+            {
+              "type": "card",
+              "title": {
+                "type": "mrkdwn",
+                "text": "Card one"
+              },
+              "body": {
+                "type": "mrkdwn",
+                "text": "Short"
+              }
+            },
+            {
+              "type": "card",
+              "title": {
+                "type": "mrkdwn",
+                "text": "Card two"
+              },
+              "body": {
+                "type": "mrkdwn",
+                "text": "Short"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

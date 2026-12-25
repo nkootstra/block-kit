@@ -1,0 +1,20 @@
+{
+  "blocks": [
+    {
+      "type": "carousel",
+      "elements": [
+        {
+          "type": "card",
+          "title": {
+            "type": "mrkdwn",
+            "text": "Hi"
+          },
+          "body": {
+            "type": "mrkdwn",
+            "text": "Ok"
+          }
+        }
+      ]
+    }
+  ]
+}

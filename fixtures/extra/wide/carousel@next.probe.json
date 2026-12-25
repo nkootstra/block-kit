@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "click": "arrow-2"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "snapshot": "next"
+    }
+  ]
+}
