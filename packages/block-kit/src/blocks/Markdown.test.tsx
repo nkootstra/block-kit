@@ -325,7 +325,9 @@ describe("<Markdown>", () => {
     const { container } = render(
       <Markdown block={block("# ![Alt](https://example.com/a.png)")} blockId="b1" index={0} />,
     );
-    expect(container.querySelector("h1")?.innerHTML).toBe('<span dir="auto">Alt</span>');
+    expect(container.querySelector("h1")?.innerHTML).toBe(
+      '<span class="sbk-plain-text" dir="auto">Alt</span>',
+    );
   });
 
   it("finds the address of a link or image by reference, wherever it is defined", () => {
@@ -380,7 +382,7 @@ describe("<Markdown>", () => {
     ])("has only the text of %s", (_, text, out) => {
       for (const level of [1, 2, 3, 4])
         expect(html(`${"#".repeat(level)} ${text}`).querySelector(`h${level}`)?.innerHTML).toBe(
-          `<span dir="auto">${out}</span>`,
+          `<span class="sbk-plain-text" dir="auto">${out}</span>`,
         );
       expect(html(`- # ${text}`).querySelector("li")?.innerHTML).toBe(out);
     });
@@ -393,6 +395,12 @@ describe("<Markdown>", () => {
 
     it("keeps its line breaks", () => {
       expect(html("a\nb  \nc\n===").querySelector("h1 > span")?.innerHTML).toBe("a<br>b<br>c");
+    });
+
+    it("keeps spaces next to each other, but not in code", () => {
+      expect(html("# a  b `c  d`").querySelector("h1 > span")?.innerHTML).toBe(
+        "a &nbsp;<wbr>b c d",
+      );
     });
 
     it("isn't drawn without text", () => {

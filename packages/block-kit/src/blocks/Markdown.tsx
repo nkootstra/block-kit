@@ -90,7 +90,9 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
         if (text.trim())
           nodes.push(
             <Tag key={key++} className={`sbk-header sbk-header--level-${level}`}>
-              <span dir="auto">{drawText(text, true)}</span>
+              <span className="sbk-plain-text" dir="auto">
+                {drawEmoji(text, EMOJI_SIZE, (value) => renderSoftBreaks(value, keepSpaces))}
+              </span>
             </Tag>,
           );
         break;
@@ -430,18 +432,32 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
   }
 }
 
+/**
+ * Slack keeps spaces next to each other in a heading: all but the first don't collapse, and the line
+ * can break after them (extra/fidelity/markdown/heading-marks).
+ */
+const keepSpaces = (line: string): ReactNode =>
+  line.split(/(?<= {2})(?! )/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {drawTypedEmoji(part.replace(/(?<= ) +$/, (spaces) => "\u00a0".repeat(spaces.length)))}
+    </Fragment>
+  ));
+
 /** Text with its emoji codes, line breaks and, when `typed`, its emoji characters drawn. */
 const drawText = (text: string, typed: boolean): ReactNode =>
-  drawEmoji(text, EMOJI_SIZE, (value) => renderSoftBreaks(value, typed));
+  drawEmoji(text, EMOJI_SIZE, (value) =>
+    renderSoftBreaks(value, typed ? drawTypedEmoji : (line) => line),
+  );
 
 /** A GFM "lazy continuation" line within a paragraph/blockquote is a literal `\n` in the text
  * node's value; render each as a visual line break rather than letting it collapse to a space. */
-function renderSoftBreaks(value: string, typed: boolean): ReactNode {
+function renderSoftBreaks(value: string, draw: (line: string) => ReactNode): ReactNode {
   const lines = value.split("\n");
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {typed ? drawTypedEmoji(line) : line}
+      {draw(line)}
     </Fragment>
   ));
 }
