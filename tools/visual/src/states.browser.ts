@@ -1,6 +1,7 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
+import { runSteps } from "./probes";
 import { inputState, OPEN_STATES, STATES, stateFor } from "./states";
 
 let browser: Browser;
@@ -130,6 +131,17 @@ const CONVERSATIONS = (names: string[]) => `<!doctype html><body>
       o.addEventListener("click", () => (document.body.dataset.picked = o.textContent));
   </script>
 </body>`;
+
+describe("a click on a control in a container that scrolls", () => {
+  // catalog/data-visualization/area-multi-series@menu+mobile
+  it("scrolls no further than the control's edge, as capture.js does", async () => {
+    const page = await browser.newPage();
+    await page.setContent(NARROW_CHART("auto"));
+    await runSteps(page, [{ click: "menu-1" }]);
+    expect(await page.evaluate(() => document.querySelector("#scroller")!.scrollLeft)).toBe(68);
+    await page.close();
+  });
+});
 
 describe("the filtered conversations pick", () => {
   // Its list shows only private channels, so a run-wide placeholder can name a channel it doesn't
