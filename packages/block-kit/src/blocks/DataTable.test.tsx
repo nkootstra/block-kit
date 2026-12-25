@@ -1220,6 +1220,10 @@ describe("<DataTable> column widths", () => {
     const header = [rawText("Text")];
     expect(columnTemplates([header, [longest], [families]])[0]).toBe("minmax(120px, 20fr)");
     expect(columnTemplates([header, [families], [longest]])[0]).toBe("minmax(120px, 20fr)");
+    // One character short of the most a column weighs, and past it.
+    const almost = rawText("\u2713".repeat(39));
+    const past = rawText("\u2713".repeat(85));
+    expect(columnTemplates([header, [almost], [past], [families]])[0]).toBe("minmax(120px, 40fr)");
   });
 
   it("caps a column's weight at 40, however long its text runs", () => {

@@ -152,8 +152,11 @@ export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
         let weight = MIN_COLUMN_WEIGHT;
         for (const row of rows) {
           const text = dataTableCellText(row[column], config, ONE_CHARACTER);
-          // A reader never sees more characters than `length`, so only a longer text can add weight.
-          if (text.length > weight) weight = Math.max(weight, visibleLength(text));
+          // A reader never sees more characters than `length`, so only a longer text can add weight,
+          // and none can once the column has the most.
+          if (weight < MAX_COLUMN_WEIGHT && text.length > weight) {
+            weight = Math.max(weight, visibleLength(text));
+          }
         }
         return `minmax(${MIN_COLUMN_WIDTH}px, ${weight}fr)`;
       }).join(" "),
