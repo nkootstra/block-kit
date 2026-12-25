@@ -28,7 +28,7 @@
  * `--exit-zero`. It writes the references and comparisons under `--work` (test-results/drift), in
  * `committed/` and `captured/`, never in fixtures/.
  */
-import { percent, type Result, scoresPixels, TOLERANCE } from "./baseline";
+import { hasPixels, percent, type Result, scoresPixels, TOLERANCE } from "./baseline";
 import { type Skipped, prepareReferences, readCaptureFile } from "./captured";
 import { hashPayload, type Lock, readLock, readPayloads, readReferences } from "./lock";
 import { assertLato3 } from "./fontFaces";
@@ -269,10 +269,10 @@ export function describeChanges(before: string, after: string): string[] {
 
 export interface PixelChange {
   name: string;
-  /** Our mismatch against the committed reference, in percent. */
-  before: number;
-  /** Our mismatch against the captured one, in percent. */
-  after: number;
+  /** Our mismatch against the committed reference, in percent; absent if that wasn't compared. */
+  before?: number;
+  /** Our mismatch against the captured one, in percent; absent if that wasn't compared. */
+  after?: number;
   /** Text-run findings against the captured reference that the committed one doesn't have. */
   gained: string[];
   /** Why one side failed to render. */
@@ -295,21 +295,24 @@ export function pixelChanges(
   for (const after of captured) {
     const was = before.get(after.name);
     if (!was) continue;
-    const known = new Set(was.text?.findings ?? []);
-    const gained = (after.text?.findings ?? []).filter((f) => !known.has(f));
+    // A side that failed to render has no pixels to compare: its reference can't be markup only.
+    if (!hasPixels(was) || !hasPixels(after)) {
+      changes.push({
+        name: after.name,
+        ...(hasPixels(was) && { before: percent(was) }),
+        ...(hasPixels(after) && { after: percent(after) }),
+        gained: [],
+        error: after.error ?? was.error,
+      });
+      continue;
+    }
+    const known = new Set(was.text.findings);
+    const gained = after.text.findings.filter((f) => !known.has(f));
     const moved =
       scoresPixels(after.name) &&
       Math.round(Math.abs(percent(after) - percent(was)) * 100) / 100 > tolerance;
-    // A side that failed to render has no pixels to compare: its reference can't be markup only.
-    const error = after.error ?? was.error;
-    if (!moved && gained.length === 0 && error === undefined) continue;
-    changes.push({
-      name: after.name,
-      before: percent(was),
-      after: percent(after),
-      gained,
-      ...(error !== undefined && { error }),
-    });
+    if (!moved && gained.length === 0) continue;
+    changes.push({ name: after.name, before: percent(was), after: percent(after), gained });
   }
   return changes.toSorted(byName);
 }
@@ -330,7 +333,7 @@ export function pixelResults(
   const after = new Set(captured.map((r) => r.name));
   for (const name of drifted) {
     if (before.has(name) && after.has(name)) continue;
-    changes.push({ name, before: 100, after: 100, gained: [], error: "not compared" });
+    changes.push({ name, gained: [], error: "not compared" });
   }
   return changes.toSorted(byName);
 }
@@ -351,8 +354,8 @@ export function withPixels(report: DriftReport, changes: readonly PixelChange[])
 
 /** `0.50% -> 0.75%, new text finding width|Hello|0`. */
 function describePixels({ before, after, gained, error }: PixelChange): string {
-  const parts = [`${before.toFixed(2)}% -> ${after.toFixed(2)}%`];
-  if (error) parts.push(`one side failed to render: ${clip(error)}`);
+  if (error !== undefined) return `one side failed to render: ${clip(error)}`;
+  const parts = [`${before?.toFixed(2)}% -> ${after?.toFixed(2)}%`];
   if (gained.length > 0) {
     const shown = gained.slice(0, 3).join(", ");
     const more = gained.length > 3 ? ` and ${gained.length - 3} more` : "";
