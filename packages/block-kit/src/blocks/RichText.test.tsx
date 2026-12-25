@@ -524,6 +524,27 @@ describe("<RichText>", () => {
     expect(screen.getByText("@Ada")).toBeTruthy();
   });
 
+  // extra/rich-text/more-styles
+  it("reads 'user not found' for a user from an LLM whom the resolver doesn't know", () => {
+    const user = { type: "user", user_id: "U0123456789", from_llm: true };
+    const block = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [user] }],
+    };
+    const draw = (resolvers?: object) =>
+      render(
+        <BlockKitProvider resolvers={resolvers}>
+          <RichText block={block as never} blockId="b1" index={0} />
+        </BlockKitProvider>,
+      ).container;
+    const chip = draw({ user: () => undefined }).querySelector(".sbk-mention--not-found")!;
+    expect(chip.textContent!.trim()).toBe("user not found");
+    expect(chip.querySelector("svg")).toBeTruthy();
+    // One it knows is an ordinary mention, and without a resolver nothing says who exists.
+    expect(draw({ user: () => "Ada Lovelace" }).textContent).toBe("@Ada Lovelace");
+    expect(draw().querySelector(".sbk-mention--unresolved")).toBeTruthy();
+  });
+
   it("draws a canvas user mention as a user mention", () => {
     // extra/fidelity/rich-text-canvas-user-mention: Slack draws the same missing-user outline
     // (c-missing_text--non-existent) for a canvas user mention of someone who doesn't exist.

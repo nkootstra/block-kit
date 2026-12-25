@@ -1072,6 +1072,11 @@ longer breaks their bar.
 A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
 showed 5. If a payload already has the field, its table changes height and its pager has other pages.
 
+#### A user from an LLM can be "user not found"
+
+A rich text `user` with `from_llm: true` whom `resolvers.user` doesn't know now reads "user not found" on
+gray, with a warning sign. It was an empty outline without text.
+
 #### An option's description is beside its label
 
 In the list of a select, an option's `description` now follows its label on the same line, as in Slack,

@@ -34,6 +34,7 @@ import {
   LockFilledIcon,
   MessageIcon,
   TrashIcon,
+  WarningIcon,
 } from "../icons";
 import { RestText } from "../RestText";
 import { cutRichText, isJumbo, type RestItem, type RestLeaf } from "../richTextLimits";
@@ -380,6 +381,12 @@ function renderSectionChildren(
   return leaves(elements, start);
 }
 
+const USER_NOT_FOUND = "user not found";
+
+/** Whether a mention with `from_llm` is of someone `resolvers.user` was asked for and doesn't know. */
+const llmMadeUp = (el: Leaf, resolvers: Resolvers) =>
+  el.type === "user" && "from_llm" in el && el.from_llm === true && resolvers.user !== undefined;
+
 /**
  * Slack writes consecutive `text` elements with the same style as one text node ("item 2: " and
  * "this is a list item" become "item 2: this is a list item"), so they render, wrap and select as
@@ -428,7 +435,7 @@ export function leafText(el: Leaf, ctx: RenderCtx): string {
     case "user":
     case "canvas_user_mention": {
       const name = resolvers.user?.(el.user_id);
-      return name ? `@${name}` : "";
+      return name ? `@${name}` : llmMadeUp(el, resolvers) ? USER_NOT_FOUND : "";
     }
     case "usergroup": {
       const name = resolvers.usergroup?.(el.usergroup_id);
@@ -529,6 +536,12 @@ export function renderLeaf(
       const name = ctx.resolvers.user?.(el.user_id);
       content = name ? (
         <LabeledUserMention id={el.user_id} name={name} label={label} />
+      ) : llmMadeUp(el, ctx.resolvers) ? (
+        <span role="note" className="sbk-mention--not-found">
+          {" "}
+          <WarningIcon />
+          {label}
+        </span>
       ) : (
         <PrivateUser id={el.user_id} />
       );
