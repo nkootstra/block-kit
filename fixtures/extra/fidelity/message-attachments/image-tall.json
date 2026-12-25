@@ -1,0 +1,18 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/palm-tree.3fcaecef.jpg",
+          "alt_text": "Palm tree",
+          "title": {
+            "type": "plain_text",
+            "text": "Palm tree"
+          }
+        }
+      ]
+    }
+  ]
+}

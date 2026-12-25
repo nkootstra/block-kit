@@ -1,32 +1,42 @@
 {
   "": {
     "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
-    "reference": "57b0bac8829bfabc0a4761b61dbf24cf3aca51602c7090ed513c4ae6c7138e4a",
+    "reference": "e9e804719a51acd75127a1fabf8e231d9afba4f87b23ed6f068dc3e3caa9814d",
     "captured": "2026-12-25"
   },
   "@dark": {
     "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
-    "reference": "2fdacda8072148a53a38cabba5fdac7fdff8ec145a0f5d6252fa9e05f9b3ab30",
+    "reference": "faacb3de238c548722a4bd3248224a627dd2c9336ca32111054b8fa80ec45e01",
+    "captured": "2026-12-25"
+  },
+  "@show-more-focus": {
+    "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
+    "reference": "17e84e02531c57729143f6cbd6611a1709ce6d9ef5e7394efae6c2f0ff28c588",
+    "captured": "2026-12-25"
+  },
+  "@show-more-focus+dark": {
+    "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
+    "reference": "09f2bedc9547ce0c91ef20e7b096698dd45bcc69decea1c43ffeffb423677393",
     "captured": "2026-12-25"
   },
   "@show-more-hover": {
     "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
-    "reference": "2eb8a9ec6cf1a3f5027ed4aca105b0bb8ff20687e9d5953192210b18233b9018",
+    "reference": "b4d55398ba96baaef35f3e2446a66f6876d9611c6d9799cac5e5359eee693b69",
     "captured": "2026-12-25"
   },
   "@show-more-hover+dark": {
     "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
-    "reference": "909b7df95d343b26fbf7c8db7151ec772d85bc4c6ff9a9f920dc8126454ec7bf",
+    "reference": "323da8453f330b6280d5c0c83db2b9145d1408a48dbf4dd28bef7aeb14c80348",
     "captured": "2026-12-25"
   },
   "@show-more-open": {
     "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
-    "reference": "66355d38566f9163e1862a9b1199be30c0c83104637021612e672f7ec6f8be01",
+    "reference": "524dae34ab22cb874949297825997aeaa84f084f9aa91a6aae66a5469210971b",
     "captured": "2026-12-25"
   },
   "@show-more-open+dark": {
     "payload": "f25b1fba5ce4da9681c1e068abb39a87f95880e70fdce896fd1bea2e5f66293d",
-    "reference": "35ad59a1c9e12eae6ad876b459706ed21ddeda21a99d08301c5def258d3fd1e0",
+    "reference": "3f798455def52715c9c6890c8d90a4702e4c6e5820e5ef7753ce6105c7004255",
     "captured": "2026-12-25"
   }
 }
