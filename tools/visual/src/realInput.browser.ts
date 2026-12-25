@@ -1364,6 +1364,19 @@ describe("capture.js with a container that hides what it cuts off", () => {
     expect(focused.scrollers).toBeUndefined();
     await page.close();
   });
+
+  it("records a right-to-left container's offset, which counts down from 0", async () => {
+    const rtl = CUT_OFF.replace("overflow:hidden", "overflow:hidden;direction:rtl").replace(
+      "position:absolute;right:0",
+      "position:absolute;left:0",
+    );
+    const { page, output } = await capture(rtl, [
+      { name: "extra/home/container-images@focus-menu-1", payload: {} },
+    ]);
+    const focused = meta(output.references["extra/home/container-images@focus-menu-1"]);
+    expect(focused.hiddenScrollers).toMatchObject([{ scrollLeft: -280 }]);
+    await page.close();
+  });
 });
 
 describe("our side of wide content", () => {
@@ -1375,6 +1388,34 @@ describe("our side of wide content", () => {
     );
     await restoreScroll(page, [{ ref: "7", scrollWidth: 400, clientWidth: 320, scrollLeft: 80 }]);
     expect(await page.locator('[data-ref="7"]').evaluate((el) => el.scrollLeft)).toBe(80);
+    await page.close();
+  });
+
+  it("scrolls back a container that hides its overflow, left to right and right to left", async () => {
+    const { restoreScroll } = await import("./scrollers");
+    const page = await browser.newPage();
+    const box = (ref: number, direction: string) =>
+      `<div data-ref="${ref}" style="width:320px;overflow:hidden;direction:${direction}"><div style="width:600px;height:10px"></div></div>`;
+    await page.setContent(`<div id="sbk-reference">${box(1, "ltr")}${box(2, "rtl")}</div>`);
+    const offsets = () =>
+      page.locator("[data-ref]").evaluateAll((els) => els.map((el) => el.scrollLeft));
+    const size = { scrollWidth: 600, clientWidth: 320 };
+    await restoreScroll(page, [
+      { ref: "1", ...size, scrollLeft: 138 },
+      { ref: "2", ...size, scrollLeft: -138 },
+    ]);
+    expect(await offsets()).toEqual([138, -138]);
+    // With hinting, a container recorded at its end goes to its own end, here 20px further.
+    const narrower = { scrollWidth: 580, clientWidth: 320 };
+    await restoreScroll(
+      page,
+      [
+        { ref: "1", ...narrower, scrollLeft: 260 },
+        { ref: "2", ...narrower, scrollLeft: -260 },
+      ],
+      true,
+    );
+    expect(await offsets()).toEqual([280, -280]);
     await page.close();
   });
 

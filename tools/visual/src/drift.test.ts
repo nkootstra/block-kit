@@ -149,8 +149,6 @@ function addRef(html: string, ref: number, element: RegExp): string {
 const FIRST_SELECT_WRAPPER =
   /<div [^>]*?data-qa="_r_0_-block_kit_builder-actionId-0-bKo12-wrapper"/;
 
-// Committed references with what the Builder changed between two captures of the same rendering
-// (the 2026-12-13 and 2026-12-17 captures): none of it moves a pixel.
 describe("rendering", () => {
   /** Two containers, one of them scrolled: which one, how far, and the number that marks it. */
   const scrolled = (which: "Pets" | "Notes", scrollLeft: number, ref: string) =>
@@ -172,6 +170,8 @@ describe("rendering", () => {
   });
 });
 
+// Committed references with what the Builder changed between two captures of the same rendering
+// (the 2026-12-13 and 2026-12-17 captures): none of it moves a pixel.
 describe("compareCapture with committed references", async () => {
   const [realLock, realReferences, realPayloads] = await Promise.all([
     readLock(),

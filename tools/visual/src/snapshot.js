@@ -430,7 +430,7 @@ async (win = window, options = {}) => {
       if (!el.hasAttribute("data-ref")) el.setAttribute("data-ref", String(++refs));
       targetRefs[targetOf.get(src)] = el.getAttribute("data-ref");
     }
-    const hiddenScroller = cs.overflowX === "hidden" && Math.round(src.scrollLeft) > 0;
+    const hiddenScroller = cs.overflowX === "hidden" && Math.round(src.scrollLeft) !== 0;
     if (inPreview && (hiddenScroller || /^(auto|scroll)$/.test(cs.overflowX))) {
       if (!el.hasAttribute("data-ref")) el.setAttribute("data-ref", String(++refs));
       (hiddenScroller ? hiddenScrollers : scrollers).push({
