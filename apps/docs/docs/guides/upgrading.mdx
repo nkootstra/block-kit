@@ -816,6 +816,13 @@ Picking an option in a select or overflow menu with a [`confirm`](/elements/conf
 closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. Tests
 that look for the list behind the dialog, or pick again without opening it, need to open it first.
 
+#### A multi-select's confirm dialog can start on its deny button
+
+After Confirm in the selection dialog of a multi-select beside a section, its
+[`confirm`](/elements/confirmation-dialogs) dialog now opens with the focus on the deny button, as in
+Slack. It used to be on the dialog itself. Tests that press Enter or Tab right after it opens now start
+from that button.
+
 #### A date picker's calendar closes when its confirm dialog opens
 
 Picking a day in a `datepicker` with a [`confirm`](/elements/confirmation-dialogs) now closes the

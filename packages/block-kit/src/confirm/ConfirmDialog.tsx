@@ -12,6 +12,8 @@ export interface ConfirmDialogProps {
   confirm: ConfirmationDialog;
   onConfirm: () => void;
   onDeny: () => void;
+  /** Starts the focus on the deny button instead of the dialog itself. */
+  focusDeny?: boolean;
 }
 
 /**
@@ -20,21 +22,23 @@ export interface ConfirmDialogProps {
  *
  * Slack marks it `role="dialog"`; this keeps `alertdialog`, the role WAI-ARIA gives a dialog that
  * interrupts to ask for a confirmation, so screen readers announce its text on open. Focus starts
- * on the dialog itself, as Slack's does, stays inside while it's open, and goes back to whatever
- * opened it when it closes.
+ * on the dialog itself, or on its deny button with `focusDeny`, stays inside while it's open, and
+ * goes back to whatever opened it when it closes.
  */
-export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps) {
+export function ConfirmDialog({ confirm, onConfirm, onDeny, focusDeny }: ConfirmDialogProps) {
   const { theme } = useBlockKitConfig();
   const confirmStyle = classModifier(confirm.style) ?? "primary";
   const titleId = useId();
   const textId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const denyRef = useRef<HTMLButtonElement>(null);
+  const startRef = useRef(focusDeny ? denyRef : dialogRef);
 
   // Slack focuses the dialog itself, so the first Tab reaches the close button
   // (extra/actions/more-elements@confirm-focus-tab-1).
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    dialogRef.current?.focus();
+    startRef.current.current?.focus();
     return () => {
       if (opener?.isConnected) opener.focus();
     };
@@ -103,6 +107,7 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
         </div>
         <div className="sbk-confirm__actions">
           <button
+            ref={denyRef}
             type="button"
             className="sbk-confirm__button sbk-confirm__button--deny"
             data-text={typedText(confirm.deny)}

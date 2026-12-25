@@ -301,7 +301,8 @@ expect(payload.view.state.values).toMatchObject({
   (`--sbk-chart-1` to `-12`, and `-lift` for hover) and area chart fills (`--sbk-chart-area-1` to
   `-12`).
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
-  in Slack. A `confirm` dialog takes the focus and gives it back to its button.
+  in Slack. A `confirm` dialog takes the focus and gives it back to its button. It starts on the
+  dialog itself, but on the deny button after Confirm in a multi-select's selection dialog.
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
 - **Line breaks in `mrkdwn`, `plain_text`**, `rich_text` and table cells start a new line, as in Slack,
   and each blank line leaves a gap of 8px (in a mrkdwn quote or code block it is a whole line).
