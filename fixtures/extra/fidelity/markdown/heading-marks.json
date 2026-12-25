@@ -1,0 +1,100 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "# Level one *italic*, _italic_, ~~struck~~, ***both*** and `code`"
+    },
+    {
+      "type": "markdown",
+      "text": "## Level two **bold**, *italic*, ~~struck~~ and `code`"
+    },
+    {
+      "type": "markdown",
+      "text": "### Level three *italic*, ~~struck~~ and `code`"
+    },
+    {
+      "type": "markdown",
+      "text": "#### Level four **bold**, *italic*, ~~struck~~ and `code`"
+    },
+    {
+      "type": "markdown",
+      "text": "# Mixed **bold with `code` and *italic* in it** and [**bold** link](https://example.com/docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "# Emoji :tada:, **:tada:**, `:tada:`, `🚀` and [:tada: 🚀](https://example.com/docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "# An unknown :not_an_emoji: and :wave::skin-tone-3:"
+    },
+    {
+      "type": "markdown",
+      "text": "# Mentions <@U0123456789>, <#C0123456789>, <!here> and @here"
+    },
+    {
+      "type": "markdown",
+      "text": "# Escaped \\*stars\\*, \\_lines\\_, \\`ticks\\`, \\# and \\:tada\\:"
+    },
+    {
+      "type": "markdown",
+      "text": "# Tags <b>bold</b>, a<br>break, <!-- a comment --> and &copy; &lt;tag&gt;"
+    },
+    {
+      "type": "markdown",
+      "text": "# <img src=\"https://example.com/a.png\" alt=\"An image tag\"> and <img src=\"https://example.com/a.png\">"
+    },
+    {
+      "type": "markdown",
+      "text": "# ![](https://example.com/a.png) and ![Alt](https://example.com/a.png)"
+    },
+    {
+      "type": "markdown",
+      "text": "# [example.com/docs](https://example.com/docs), <https://example.com/docs>, www.example.com and <name@example.com>"
+    },
+    {
+      "type": "markdown",
+      "text": "# **Whole heading bold**"
+    },
+    {
+      "type": "markdown",
+      "text": "# Two  spaces, `two  spaces` and a hash #"
+    },
+    {
+      "type": "markdown",
+      "text": "# Closed with hashes ##"
+    },
+    {
+      "type": "markdown",
+      "text": "Two lines\nwith **bold** in one\n==="
+    },
+    {
+      "type": "markdown",
+      "text": "A line that ends hard  \nand goes on\n---"
+    },
+    {
+      "type": "markdown",
+      "text": "#"
+    },
+    {
+      "type": "markdown",
+      "text": "# ![](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "- # In a list with **bold** and `code`"
+    },
+    {
+      "type": "markdown",
+      "text": "> # In a quote with **bold**, *italic* and `code`"
+    },
+    {
+      "type": "markdown",
+      "text": "> # [a](docs) and [b](https://example.com/docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "- # [a](docs) and [b](https://example.com/docs)"
+    }
+  ]
+}
