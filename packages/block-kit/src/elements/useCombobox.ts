@@ -193,9 +193,10 @@ export function useCombobox({
       if (open) setOpen(false);
       return;
     }
-    if (!open && enterOpens && e.key === "Enter" && !isShortcut(e)) {
+    if (!open && enterOpens && e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      setOpenState(true);
+      // Still held after a pick, Enter would open the list it has just closed.
+      if (!e.repeat) setOpenState(true);
       return;
     }
     // Typing highlights the first row, and with no rows left an effect takes that back: Enter right
@@ -210,6 +211,7 @@ export function useCombobox({
     // first arrow key then stays on it (the selection dialog: typing, ArrowDown, Enter picks it).
     if (
       !typedHighlight &&
+      highlightOnType &&
       open &&
       typed &&
       query.trim() !== "" &&
