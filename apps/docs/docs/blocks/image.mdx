@@ -76,6 +76,13 @@ no resolver) renders Slack's documented fallback: a placeholder box with the `al
 :::
 
 :::note
+In an [attachment](/surfaces#attachments), an image wider than the column beside the color bar shrinks to
+fit it. Slack doesn't shrink it: in a full-width message such an image is up to 12px wider than the
+column, and on a phone it's cut off at the edge. Ours shows all of the image, and a message never
+scrolls sideways because of it.
+:::
+
+:::note
 While the pointer rests on the image, its `alt_text` shows in a tooltip, as in Slack. In Slack the image
 is also a link to the file, so the keyboard reaches it and shows the tooltip too. Ours isn't: the
 **Open in new window** button beside it does what the link does, and a screen reader reads the
