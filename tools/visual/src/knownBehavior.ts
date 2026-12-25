@@ -127,9 +127,11 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /focus\.\w+: Slack missing, ours /,
   },
   {
-    reason: "The Builder's modal and Slack's table keep 8px for a scrollbar.",
-    in: /optional-inputs@submit|table\/long-content|disabled-inputs|modal\/alt-tooltip@/,
-    line: /scroller-1\.(clientWidth|scrollWidth|scrollLeft): Slack \d+, ours \d+$/,
+    reason:
+      "The Builder's screen has two pixels to a CSS pixel, so its table's end is at 1723.5, " +
+      "recorded as 1724; the replay has one, and ends at 1723.",
+    in: /table\/long-content@scroll-scroller-1/,
+    line: /scroller-1\.scrollLeft: Slack 1724, ours 1723$/,
   },
   {
     reason: "Our modal body scrolls once the errors show; the Builder's preview grows.",

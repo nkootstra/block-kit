@@ -298,6 +298,8 @@ expect(payload.view.state.values).toMatchObject({
   of `[ { , : = /`: `"https://example.com"`, `See:https://example.com`. Put a space before one, or write
   `<https://example.com>`. A `;` at the end is part of the link. `example.com` without `www.` or
   `https://` is text.
+- **Marks inside a link's text in a `markdown` block** (`[**docs**](https://example.com)`) are left out, as in
+  Slack. Put them around the link: `**[docs](https://example.com)**`.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
