@@ -4,6 +4,18 @@ const ALLOWED_SCHEMES = new Set(["http", "https", "mailto", "tel", "slack"]);
 /** A space or C0 control character, which browsers trim from both ends of a URL. */
 const isTrimmed = (code: number) => code <= 0x20;
 
+/**
+ * `url` without what browsers trim from both ends. Not `trim()`, which also takes a no-break space
+ * or a byte order mark: a browser keeps those, so what follows them is another address.
+ */
+export function trimUrl(url: string): string {
+  let start = 0;
+  let end = url.length;
+  while (start < end && isTrimmed(url.charCodeAt(start))) start++;
+  while (end > start && isTrimmed(url.charCodeAt(end - 1))) end--;
+  return url.slice(start, end);
+}
+
 export interface SafeUrlOptions {
   /**
    * The URL is an image's own, opened as the image (the image hover actions' "Open in new
@@ -41,12 +53,7 @@ export function imageUrl(url: unknown): string | undefined {
  */
 function keptUrl(url: unknown, image: boolean): string | undefined {
   if (typeof url !== "string") return undefined;
-  const stripped = url.replace(/[\t\n\r]/g, "");
-  let start = 0;
-  let end = stripped.length;
-  while (start < end && isTrimmed(stripped.charCodeAt(start))) start++;
-  while (end > start && isTrimmed(stripped.charCodeAt(end - 1))) end--;
-  const cleaned = stripped.slice(start, end);
+  const cleaned = trimUrl(url.replace(/[\t\n\r]/g, ""));
   if (cleaned === "") return undefined;
   const kept = keptStart(cleaned, image);
   return kept === undefined ? undefined : kept.start + cleaned.slice(kept.from);

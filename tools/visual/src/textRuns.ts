@@ -9,6 +9,11 @@ export interface TextRun {
   text: string;
   x: number;
   y: number;
+  /**
+   * The same, but from the whole pixel the browser paints the text on: `y` can be half a pixel apart
+   * where that is one apart. Absent when it wasn't read.
+   */
+  paintedY?: number;
   width: number;
   fontSize: number;
   fontWeight: number;
@@ -24,6 +29,8 @@ export interface TextRun {
   opacity: number;
   /** The opaque colour the run is painted over. */
   background: string;
+  /** Whether the run is in a link that shows a card with its address on hover. */
+  linkCard: boolean;
   /**
    * How the run's nearest moving element transitions and animates ("transition <property>
    * <duration> <easing> <delay>; animation …"), "" when nothing moves, and absent when a
@@ -34,7 +41,15 @@ export interface TextRun {
 
 export interface TextRunDifference {
   text: string;
-  property: "x" | "y" | "width" | "font-size" | "font-weight" | "font-style" | "color";
+  property:
+    | "x"
+    | "y"
+    | "width"
+    | "font-size"
+    | "font-weight"
+    | "font-style"
+    | "link-card"
+    | "color";
   reference: string;
   ours: string;
 }
@@ -195,11 +210,20 @@ function compareRun(reference: TextRun, ours: TextRun): TextRunDifference[] {
     if (a !== b) out.push({ text, property, reference: a, ours: b });
   };
   geometry("x", reference.x, ours.x);
-  geometry("y", reference.y, ours.y);
+  const paintedApart = Math.abs((reference.paintedY ?? 0) - (ours.paintedY ?? 0));
+  if (reference.paintedY !== undefined && ours.paintedY !== undefined && paintedApart > 0.5)
+    out.push({
+      text,
+      property: "y",
+      reference: formatNumber(reference.y),
+      ours: formatNumber(ours.y),
+    });
+  else geometry("y", reference.y, ours.y);
   geometry("width", reference.width, ours.width);
   exact("font-size", formatNumber(reference.fontSize), formatNumber(ours.fontSize));
   exact("font-weight", String(reference.fontWeight), String(ours.fontWeight));
   exact("font-style", reference.fontStyle, ours.fontStyle);
+  exact("link-card", reference.linkCard ? "card" : "none", ours.linkCard ? "card" : "none");
   if (reference.colorUnknown || ours.colorUnknown) return out;
   const a = paintedColor(reference);
   const b = paintedColor(ours);

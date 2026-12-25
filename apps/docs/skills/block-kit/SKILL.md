@@ -317,7 +317,7 @@ expect(payload.view.state.values).toMatchObject({
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
-  `linkComponent` needn't forward them), but not a link in a `rich_text_input` field. A `markdown` link to a host name with a port (`localhost:3000`) has the card but opens nothing: write `http://` in front. Nor does a mrkdwn or `markdown` link with `//` after a scheme that isn't followed (`ftp://example.com`) open anything, though it has the card; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
+  `linkComponent` needn't forward them), but not a link in a `rich_text_input` field. A `markdown` link to a host name with a port (`localhost:3000`) has the card but opens nothing: write `http://` in front. Nor does a mrkdwn or `markdown` link with `//` after a scheme that isn't followed (`ftp://example.com`) open anything, though it has the card. `javascript:`, `data:` and `vbscript:` addresses have none; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
   `message_mention` says why the message can't be shown.
 - **Charts** are never narrower than 400px, as in Slack: in a narrower message the card scrolls
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).

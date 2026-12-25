@@ -1,0 +1,17 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "block_id": "p0",
+      "text": "Read [the guide](docs)"
+    },
+    {
+      "type": "section",
+      "block_id": "p1",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Half is 1/2"
+      }
+    }
+  ]
+}
