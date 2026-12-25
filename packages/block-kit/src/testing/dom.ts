@@ -23,24 +23,34 @@ function reactAct(): Act {
 }
 
 /** The `act` that is open now, for every surface in the file. */
-let open: { joined: Promise<void>[]; closing: boolean; ended: Promise<void> } | undefined;
+interface Scope {
+  joined: Promise<void>[];
+  closing: boolean;
+  ended: Promise<void>;
+  /** Set on an `act` that only waits for handlers: ends that wait. */
+  giveWay?: () => void;
+}
+let open: Scope | undefined;
 
 const start = async (work: () => unknown) => {
   await work();
 };
 
 /**
- * Runs `work` inside an async `act`, then lets the microtasks it queued run. React has one `act` at a
- * time: of two that overlap, the first to end leaves the other's queue behind, and nothing renders
- * after that. So work that starts while one is open runs inside that one, and waits for its end.
+ * Runs `work` inside an async `act`. React has one `act` at a time: of two that overlap, the first to
+ * end leaves the other's queue behind, and nothing renders after that. So work that starts while one
+ * is open runs inside that one, and waits for its end. Only a wait for a handler makes way for other
+ * work, as the handler may be waiting for that.
  */
-export async function settle(work: () => unknown = () => {}): Promise<void> {
-  if (open?.closing) {
+async function run(work: () => unknown, giveWay?: () => void): Promise<void> {
+  if (open && (open.closing || !open.giveWay !== !giveWay)) {
+    if (!giveWay) open.giveWay?.();
     await open.ended;
-    return settle(work);
+    return run(work, giveWay);
   }
   if (open) {
-    const { joined, ended } = open;
+    const { joined, ended, giveWay: others } = open;
+    if (others && giveWay) open.giveWay = () => (others(), giveWay());
     const own = start(work);
     joined.push(own);
     await Promise.allSettled([own, ended]);
@@ -48,10 +58,11 @@ export async function settle(work: () => unknown = () => {}): Promise<void> {
   }
   const act = reactAct();
   let end = () => {};
-  const scope = {
-    joined: [] as Promise<void>[],
+  const scope: Scope = {
+    joined: [],
     closing: false,
     ended: new Promise<void>((resolve) => (end = resolve)),
+    giveWay,
   };
   open = scope;
   try {
@@ -66,6 +77,18 @@ export async function settle(work: () => unknown = () => {}): Promise<void> {
     end();
   }
   return scope.joined[0];
+}
+
+/** Runs `work` inside `act`, then lets the microtasks it queued run. */
+export function settle(work: () => unknown = () => {}): Promise<void> {
+  return run(work);
+}
+
+/** Waits inside `act` for `promise`, or until other work needs the `act`: the caller looks again. */
+export function waitFor(promise: Promise<unknown>): Promise<void> {
+  let giveWay = () => {};
+  const interrupted = new Promise<void>((resolve) => (giveWay = resolve));
+  return run(() => Promise.race([promise, interrupted]), giveWay);
 }
 
 /** Runs `work` inside a synchronous `act`: a render or unmount is done when it returns. */

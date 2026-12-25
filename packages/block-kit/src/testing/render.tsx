@@ -26,7 +26,7 @@ import type { AnyBlock } from "@slack/types";
 import { useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { click, settle, settleNow, textOf } from "./dom";
+import { click, settleNow, textOf, waitFor } from "./dom";
 import {
   clickElement,
   type DriverContext,
@@ -591,7 +591,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
    */
   const flush = async () => {
     while (root && pending.size > 0) {
-      await settle(() => Promise.race([Promise.all(pending), unmounted]));
+      await waitFor(Promise.race([Promise.all(pending), unmounted]));
     }
   };
   let endWaits = () => {};

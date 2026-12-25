@@ -95,6 +95,40 @@ describe("calls that overlap", () => {
   });
 });
 
+describe("a call on one surface while another one's handler is pending", () => {
+  it("goes ahead when the test answers that handler afterwards", async () => {
+    let answer = () => {};
+    const modal = renderView(form, {
+      onSubmit: () => new Promise<undefined>((resolve) => (answer = () => resolve(undefined))),
+    });
+    const message = renderBlocks(buttons);
+    const submitted = modal.submit();
+    await later();
+    await message.click("one");
+    expect(ids(message)).toEqual(["one"]);
+
+    answer();
+    expect((await submitted).type).toBe("view_submission");
+    await expectToWork();
+  });
+
+  it("goes ahead when that handler makes the call itself", async () => {
+    const note = renderView(form);
+    const modal = renderView(form, {
+      onSubmit: async () => {
+        await later();
+        await note.type("name", "Saved");
+        return undefined;
+      },
+    });
+    await modal.submit();
+    expect((await note.submit()).view.state.values).toMatchObject({
+      name: { name: { value: "Saved" } },
+    });
+    await expectToWork();
+  });
+});
+
 describe("a handler that never settles", () => {
   it.each(["onAction", "onSubmit"] as const)(
     "leaves the next surface alone once its own is unmounted (%s)",
