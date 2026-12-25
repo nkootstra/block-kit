@@ -348,6 +348,12 @@ In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_ital
 code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
 and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
 
+#### A confirm dialog keeps its title on one line
+
+A long `title` of a [`confirm`](/elements/confirmation-dialogs) is now cut off with an ellipsis, as in Slack,
+where it used to wrap. That starts at about 40 characters, and at about 20 on a phone. Keep the title short, and
+put the rest in the `text`.
+
 #### Dates less than 182 days away have no year
 
 `{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less
