@@ -429,6 +429,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
     { components: ["data_visualization"], states: ["hover"], facts: ["behaviour"] },
   ],
+  "chart hover after one jump out": [
+    { components: ["data_visualization"], states: ["hover"], facts: ["behaviour"] },
+  ],
   "chart tooltip motion": [{ components: ["tooltip"], states: ["default"], facts: ["motion"] }],
   "datetime picker": [
     { components: ["datetimepicker"], states: ["empty", "open"], facts: ["styles"] },

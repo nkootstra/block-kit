@@ -42,6 +42,14 @@ function segmentPath(startAngle: number, endAngle: number, radius = RADIUS): str
   return `M0 ${CENTER_Y}L${start.x} ${start.y}A${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}Z`;
 }
 
+/** Slack separates slices in the page colour: white, or #1a1d21 in dark. */
+const slicePaint = (color: string) => ({
+  className: "sbk-chart__slice",
+  ...inlineStyle({ fill: color, stroke: "var(--sbk-bg)" }),
+  strokeWidth: 2,
+  strokeLinejoin: "round" as const,
+});
+
 interface Hover {
   index: number;
   pointer: { x: number; y: number };
@@ -67,8 +75,7 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
       color: hovered ? liftedColorForIndex(i) : colorForIndex(i),
     };
   });
-  // The hovered slice is drawn last, over its neighbours' separators.
-  const ordered = [...arcs.filter((a) => !a.hovered), ...arcs.filter((a) => a.hovered)];
+  const lifted = arcs.find((a) => a.hovered);
 
   // Touch screens don't hover, so only a mouse or pen shows it.
   function onPointerMove(e: PointerEvent<SVGSVGElement>) {
@@ -101,19 +108,22 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
         onPointerLeave={() => setHover(null)}
       >
         <svg x="50%" overflow="visible">
-          {ordered.map((arc) => (
+          {arcs.map((arc) => (
             <path
               key={arc.key}
-              className="sbk-chart__slice"
               data-index={arc.key}
-              data-hovered={arc.hovered || undefined}
               d={arc.d}
-              // Slack separates slices in the page colour: white, or #1a1d21 in dark.
-              {...inlineStyle({ fill: arc.color, stroke: "var(--sbk-bg)" })}
-              strokeWidth={2}
-              strokeLinejoin="round"
+              {...(arc.hovered
+                ? { className: "sbk-chart__slice-target", fill: "none", stroke: "none" }
+                : slicePaint(arc.color))}
             />
           ))}
+          {/* The hovered slice is painted last, over its neighbours' separators, while its own
+              element stays where it is and keeps the pointer. WebKit loses track of an element that
+              moves in the page under the pointer, and then never tells that the pointer left. */}
+          {lifted ? (
+            <path data-hovered pointerEvents="none" d={lifted.d} {...slicePaint(lifted.color)} />
+          ) : null}
         </svg>
       </svg>
       {shown && segment ? (
