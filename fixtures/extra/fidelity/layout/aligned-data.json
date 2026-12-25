@@ -1,0 +1,125 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Data and media in the middle",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "data_table",
+                "caption": "Services",
+                "rows": [
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Service"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Status"
+                    }
+                  ],
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Search"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Healthy"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "data_visualization",
+                "title": "Plans",
+                "chart": {
+                  "type": "pie",
+                  "segments": [
+                    {
+                      "label": "Free",
+                      "value": 60
+                    },
+                    {
+                      "label": "Paid",
+                      "value": 40
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "carousel",
+                "elements": [
+                  {
+                    "type": "card",
+                    "title": {
+                      "type": "mrkdwn",
+                      "text": "Card one"
+                    },
+                    "body": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  },
+                  {
+                    "type": "card",
+                    "title": {
+                      "type": "mrkdwn",
+                      "text": "Card two"
+                    },
+                    "body": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "video",
+                "title": {
+                  "type": "plain_text",
+                  "text": "How to use Slack?"
+                },
+                "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+                "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+                "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+                "alt_text": "How to use Slack?",
+                "provider_name": "YouTube",
+                "provider_icon_url": "https://cdn.block-kit.dev/samples/play-icon.24cf386c.png",
+                "description": {
+                  "type": "plain_text",
+                  "text": "Slack is a new way to communicate with your team."
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
