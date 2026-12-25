@@ -159,6 +159,12 @@
   text-align: center;
 }
 
+/* Without a title the image stands on a line of text of its own, 5.5px above the bottom of its 22.5px
+   (extra/modal/untitled-images, extra/home/container-images). */
+.sbk-image__view--untitled {
+  padding-bottom: 5.5px;
+}
+
 /* A context block has no margin either and sits 8px under the block above it, not 16px. Its images are
    16px, level with its text (extra/modal/common-blocks). */
 .sbk-modal .sbk-context:not(.sbk-container *, .sbk-callout *) {
@@ -356,7 +362,8 @@
 /* On the Home tab Slack draws an image up to 600px wide, also where the column is narrower: it runs
    on through the tab's padding and is cut off at its edge (extra/home/common-blocks). */
 .sbk-home .sbk-image--view {
-  margin-inline-end: -25px;
+  --sbk-image-runs-on: 25px;
+  margin-inline-end: calc(-1 * var(--sbk-image-runs-on));
   /* The image's own 5px, which would fall together with the block's margin. */
   padding-top: 5px;
   overflow-x: clip;
@@ -366,13 +373,21 @@
 /* In a container it runs on through the 12px beside the container's blocks, to its border
    (extra/home/container-media). */
 .sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view {
-  margin-inline-end: -12px;
+  --sbk-image-runs-on: 12px;
+}
+
+/* A title is as wide as the other blocks, or as the image when that's wider
+   (extra/home/container-images). */
+.sbk-home .sbk-image__view {
+  width: fit-content;
+  min-width: min-content;
+  max-width: calc(100% - var(--sbk-image-runs-on));
 }
 
 /* The buttons stay at the edge of what shows of the image, 100cqi wide, so they can be reached where
-   the rest is cut off. */
+   the rest is cut off, and start at an image narrower than they are, as in a container. */
 .sbk-home .sbk-image--view .sbk-hover-actions--image {
-  inset-inline-end: max(10px, 100% - 100cqi + 10px);
+  inset-inline-end: max(min(10px, 100% - 73px), 100% - 100cqi + 10px);
 }
 
 .sbk-home .sbk-image--view .sbk-image__frame {

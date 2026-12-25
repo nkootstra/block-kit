@@ -492,6 +492,57 @@ inEachEngine((engine, harness) => {
     });
 
     // extra/home/container-media
+    describe("buttons on an image narrower than they are", () => {
+      const bot = {
+        ...picture,
+        image_url: "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+      };
+      const boxed = (type: string) => ({
+        type,
+        ...(type === "container" ? { title: { type: "plain_text", text: "Pets" } } : {}),
+        child_blocks: [bot],
+      });
+      const modal = { type: "modal", title: { type: "plain_text", text: "Pets" }, blocks: [bot] };
+      /** The buttons' left edge from the image's, and whether each button can be clicked. */
+      const measure = async (mount: object) => {
+        const page = await harness.open(mount, { viewport: { width: 520, height: 700 } });
+        await page.hover(".sbk-image__frame");
+        await settle(page);
+        const image = await box(page, ".sbk-image__frame");
+        const buttons = await box(page, ".sbk-hover-actions--image");
+        return {
+          left: Math.round(buttons.left - image.left),
+          clickable: await page.locator(".sbk-hover-actions--image > *").evaluateAll((els) =>
+            els.map((el) => {
+              const { left, right, top, bottom } = el.getBoundingClientRect();
+              const y = (top + bottom) / 2;
+              return [left + 2, right - 2].every((x) =>
+                el.contains(document.elementFromPoint(x, y)),
+              );
+            }),
+          ),
+        };
+      };
+
+      // As Slack places them (extra/modal/small-images): 72px wide, 10px from the image's end.
+      it.each([
+        ["a message", { blocks: [bot] }],
+        ["a modal", { view: modal }],
+      ])("stick out to the left in %s", async (_, mount) => {
+        expect(await measure(mount)).toEqual({ left: -42, clickable: [true, true] });
+      });
+
+      // These cut off what sticks out, so the buttons start at the image instead.
+      it.each([
+        ["a container", { blocks: [boxed("container")] }],
+        ["a callout", { blocks: [boxed("callout")] }],
+        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
+        ["a container on the Home tab", { view: { type: "home", blocks: [boxed("container")] } }],
+      ])("stay in sight in %s", async (_, mount) => {
+        expect(await measure(mount)).toEqual({ left: 1, clickable: [true, true] });
+      });
+    });
+
     it("cuts an image off at the edge of its container on the Home tab, its buttons in sight", async () => {
       const page = await harness.open(
         { view: { type: "home", blocks: [container] } },
