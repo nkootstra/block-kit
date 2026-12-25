@@ -95,4 +95,7 @@
   padding: 16px;
   border-radius: inherit;
   text-align: center;
+  /* Not the frame's `exact`: in the dark theme this text would print light, on white paper. */
+  -webkit-print-color-adjust: economy;
+  print-color-adjust: economy;
 }

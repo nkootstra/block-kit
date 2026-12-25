@@ -104,6 +104,19 @@ inEachEngine((engine, harness) => {
         expect((await printed(page)).colors).toContain("10,200,30");
       });
 
+      // The browser darkens a dark theme's light text for white paper, but not text it was asked to
+      // print as it is, and that wish reaches an element from the one around it.
+      it("darkens the text in place of a missing image in the dark theme", async () => {
+        const missing = { type: "image", slack_file: { id: "F0123456789" }, alt_text: "A lake" };
+        const page = await harness.open({ blocks: [missing], theme: "dark" });
+        const onScreen = await page
+          .getByText("Slack file image unavailable")
+          .evaluate((el) => getComputedStyle(el).color.match(/\d+/g)!.slice(0, 3).join());
+        const { colors } = await printed(page);
+        expect(colors.size).toBeGreaterThan(0);
+        expect(colors).not.toContain(onScreen);
+      });
+
       it("prints the colors of a chart's legend", async () => {
         const page = await harness.open(await chart());
         // The drawing prints anyway: without it, only the legend has the colors.
