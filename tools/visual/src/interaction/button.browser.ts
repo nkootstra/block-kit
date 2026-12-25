@@ -1142,4 +1142,24 @@ inEachEngine((engine, harness) => {
       expect(await fill(page, NEXT_MONTH)).toBe("rgba(29, 155, 209, 0.1)");
     });
   });
+
+  // extra/home/auth-provider-details: the other menus on App Home are 31 x 36.
+  it("draws the menu of a connected account small, in the middle of its row", async () => {
+    const view = (await fixture("extra/home/auth-provider-details")) as Mount["view"];
+    const page = await harness.open({ view });
+    const row = page.locator(".sbk-auth-provider", { has: page.locator(".sbk-overflow") });
+    const card = (await row.boundingBox())!;
+    const menu = (await row.locator(".sbk-overflow__button").boundingBox())!;
+    expect([menu.width, menu.height]).toEqual([30, 28]);
+    expect(menu.y + menu.height / 2 - (card.y + card.height / 2)).toBe(0);
+
+    // An app's own rules stay the stronger ones.
+    await page.addStyleTag({
+      content:
+        ".sbk-overflow { align-self: flex-end } .sbk-home .sbk-overflow__button { width: 50px }",
+    });
+    const own = (await row.locator(".sbk-overflow__button").boundingBox())!;
+    expect(own.width).toBe(50);
+    expect(own.y).toBeGreaterThan(menu.y);
+  });
 });
