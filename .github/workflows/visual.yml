@@ -464,7 +464,7 @@ jobs:
       github.event_name == 'pull_request' &&
       needs.changes.outputs.browser != 'false'
     runs-on: ubuntu-latest
-    # Each runs its files four at a time and takes about 5 minutes; a hang fails fast instead of
+    # Each runs its files four at a time and takes 7 to 15 minutes; a hang fails fast instead of
     # holding a runner for six hours.
     timeout-minutes: 20
     strategy:

@@ -1335,12 +1335,11 @@ a control past the window's edge, content cut off by a box that doesn't scroll, 
 dialog that scrolls sideways itself. A table, a chart and a code block may, in their own scroller. At
 320px it also opens every collapsed part, and, for each element in each of its blocks and a few
 others, the list, menu, calendar or dialog behind each control. It says nothing about looks. It runs
-with the other browser tests in Chromium and takes about a minute.
+with the other browser tests in Chromium and takes about 25 seconds in CI.
 
 `KNOWN_CUTS` in `src/narrowScreens.ts` holds what is cut off on purpose, each with its reason and where
 it's recorded: mostly what Slack cuts off too. The test also fails on an entry that nothing needs any
-more, except one marked `until` a pull request; remove that one once it has merged. Text that ends in
-an ellipsis doesn't count.
+more. Text that ends in an ellipsis doesn't count.
 
 ## Behaviour probes
 

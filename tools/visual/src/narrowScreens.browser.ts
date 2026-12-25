@@ -6,7 +6,7 @@ import { type Browser, chromium, type Page } from "playwright";
 import { pageAssets, type Mount } from "./interaction/harness";
 import { LAUNCH_OPTIONS } from "./launch";
 import { readPayloads } from "./lock";
-import { KNOWN_CUTS, unreachable } from "./narrowScreens";
+import { KNOWN_CUTS, SELECTORS, unreachable } from "./narrowScreens";
 import { readPayload } from "./render/payload";
 import { loadImage, localFile } from "./samples";
 
@@ -63,7 +63,7 @@ const frames = (page: Page) =>
 
 const measure = async (page: Page) => {
   await frames(page);
-  return page.evaluate(unreachable, undefined);
+  return page.evaluate(unreachable, SELECTORS);
 };
 
 async function draw(page: Page, payload: unknown): Promise<void> {
@@ -183,9 +183,7 @@ describe("every fixture on a narrow screen", () => {
   });
 
   it("needs every entry in KNOWN_CUTS", () => {
-    const unused = KNOWN_CUTS.filter(
-      (known) => !known.until && !result.findings.some((f) => explains(known, f)),
-    );
+    const unused = KNOWN_CUTS.filter((known) => !result.findings.some((f) => explains(known, f)));
     expect(unused.map((known) => known.reason)).toEqual([]);
   });
 
@@ -210,7 +208,7 @@ describe("unreachable", () => {
   const found = async (html: string) => {
     const page = await browser.newPage({ viewport: { width: 320, height: HEIGHT } });
     await page.setContent(`<!doctype html><style>body { margin: 0 }</style>${html}`);
-    const lines = await page.evaluate(unreachable, undefined);
+    const lines = await page.evaluate(unreachable, SELECTORS);
     await page.close();
     return lines;
   };
@@ -236,6 +234,11 @@ describe("unreachable", () => {
       "a surface that scrolls sideways",
       `<div class="surface" style="overflow: auto">${wide}</div>`,
       [".surface scrolls sideways"],
+    ],
+    [
+      "a list past the window's edge whose text isn't",
+      `<div class="sbk-popover" style="position: fixed"><div class="sbk-list" style="width: 330px">Red</div></div>`,
+      [".sbk-list past the window's right edge"],
     ],
     [
       "a dialog taller than the window",

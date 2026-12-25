@@ -10,8 +10,6 @@ export interface KnownCut {
   in?: RegExp;
   /** The findings, as `unreachable` words them. */
   line: RegExp;
-  /** The pull request that removes the finding. Until it merges, the entry may match or not. */
-  until?: string;
 }
 
 export const KNOWN_CUTS: KnownCut[] = [
@@ -30,6 +28,7 @@ export const KNOWN_CUTS: KnownCut[] = [
   {
     reason:
       "Of more than ten rows Slack shows ten and doesn't scroll them: a click opens the full table, which scrolls (extra/fidelity/table/rows-30).",
+    in: /^extra\/fidelity\/table\//,
     line: /cut off sideways by \.sbk-table__scroll$/,
   },
   {
@@ -41,11 +40,13 @@ export const KNOWN_CUTS: KnownCut[] = [
   {
     reason:
       "Slack wraps a multi-select's long placeholder and clips it after its first lines (extra/fidelity/multi-static-select/long-content@mobile).",
+    in: /^extra\/fidelity\/multi-[a-z]+-select\/long-content$/,
     line: /^\.sbk-select__placeholder cut off at the bottom by \.sbk-select__control$/,
   },
   {
     reason:
       "Slack keeps the row that says nothing was found on one line, cut off without an ellipsis (contexts/external_select/actions@open).",
+    in: /^contexts\/external_select\//,
     line: /^\.sbk-select__no-results cut off sideways/,
   },
   {
@@ -62,19 +63,9 @@ export const KNOWN_CUTS: KnownCut[] = [
   },
   {
     reason:
-      "An opened cell is as wide as its column, and the bar that stands in for a person's name while it loads is wider, so the cell scrolls to it.",
+      "An opened cell is as wide as its column, and the bar that stands in for a person's name while it loads is wider, so the cell scrolls to it. Our own choice: Slack isn't recorded there.",
     in: /^extra\/fidelity\/data-table\/mixed$/,
     line: /^\.sbk-data-table__cell-popover scrolls sideways$/,
-  },
-  {
-    reason: "The calendar is wider than a window under 364px.",
-    line: /^\.sbk-calendar__.* past the window's right edge$/,
-    until: "#1066",
-  },
-  {
-    reason: "A select's list is wider than a window under 338px.",
-    line: /^\.sbk-select__.* past the window's right edge$/,
-    until: "#1067",
   },
 ];
 
@@ -82,12 +73,15 @@ export const KNOWN_CUTS: KnownCut[] = [
 const SIDEWAYS =
   ".sbk-table__scroll, .sbk-chart-table__scroll, .sbk-data-table__frame, .sbk-dataviz-scroll, .sbk-markdown__table-wrap, .sbk-code-block__scroll";
 
+/** What opens over the page. Its own box counts too: a list can end past its longest option. */
+const LAYERS = ".sbk-popover > *, [role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
+
 /**
  * Runs in the page and returns a line for everything that can't be reached, once each. Text that ends
  * in an ellipsis is shortened on purpose, and what is hidden (a carousel's other cards, a label for
  * screen readers) isn't meant to show, so neither counts.
  */
-export function unreachable(sideways: string = SIDEWAYS): string[] {
+export function unreachable([sideways, layers]: readonly [string, string]): string[] {
   const found = new Set<string>();
   // Slack's and our own rounding: a pixel sideways, and a line box a few pixels taller than its box.
   const [ACROSS, DOWN] = [1, 3];
@@ -147,7 +141,9 @@ export function unreachable(sideways: string = SIDEWAYS): string[] {
     if (/auto|scroll/.test(style.overflowX) && el.scrollWidth > el.clientWidth + ACROSS)
       if (!el.matches(sideways)) found.add(`${name(el)} scrolls sideways`);
     if (
-      el.matches("img, svg, video, button, input, textarea, select, a, [role=button], [tabindex]")
+      el.matches(
+        `img, svg, video, button, input, textarea, select, a, [role=button], [tabindex], ${layers}`,
+      )
     )
       check(el.getBoundingClientRect(), el, el.parentElement);
     if (el.matches("script, style")) continue;
@@ -160,3 +156,6 @@ export function unreachable(sideways: string = SIDEWAYS): string[] {
   }
   return [...found];
 }
+
+/** What `unreachable` takes: the page gets the function alone, without this module. */
+export const SELECTORS = [SIDEWAYS, LAYERS] as const;
