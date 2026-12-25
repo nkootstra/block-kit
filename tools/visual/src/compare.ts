@@ -99,7 +99,7 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
-import { emojiWidth } from "./emojiWidth";
+import { emojiWidth, useSelectorEmoji } from "./emojiWidth";
 import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
@@ -259,6 +259,14 @@ const SCROLLBAR_CSS = `
 
 /** What every page gets, on both sides: the scrollbars above and the system emoji's width. */
 const BOTH_SIDES_CSS = `${await emojiWidth(process.platform)}${SCROLLBAR_CSS}`;
+
+/**
+ * Slack's Home tab is cut off by the Builder's frame around the preview, which a snapshot leaves out:
+ * one with a tooltip beyond the tab shows all of an image that runs on there
+ * (extra/home/common-blocks@focus-menu-1). So ours isn't cut off either. At rest both are, at the
+ * edge of the picture.
+ */
+const UNFRAMED_HOME = ".sbk-home__content { overflow: visible; }";
 
 /** Selects again the text snapshot.js recorded as selected in the reference's focused field. */
 const restoreSelection = (p: Page) =>
@@ -600,6 +608,7 @@ async function compareOne(
   await page.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
   await markChartScrollers(page);
   await settle(page, "Slack's");
+  await useSelectorEmoji(page, process.platform);
   // The control a tooltip or a card opened over.
   const anchor = meta.input && meta.targets?.[meta.input.target];
   let sizes: Release[] = [];
@@ -610,6 +619,7 @@ async function compareOne(
     await plainPage.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
     await markChartScrollers(plainPage);
     await settle(plainPage, "Slack's");
+    await useSelectorEmoji(plainPage, process.platform);
     await keepLines(page, plainPage);
     await fitTitles(page, plainPage);
     sizes = await plainPage.evaluate(contentSizes);
@@ -640,6 +650,7 @@ async function compareOne(
     });
     await markChartScrollers(refPage);
     await settle(refPage, "Slack's");
+    await useSelectorEmoji(refPage, process.platform);
     if (plainPage) {
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
@@ -702,6 +713,7 @@ async function compareOne(
   }
   if (listed.length > 0) url.searchParams.set("directory", listed.join(","));
   const room = roomFor(layers);
+  const ourWindow = page.viewportSize();
   const errors: string[] = [];
   const onError = (err: Error) => errors.push(err.message);
   page.on("pageerror", onError);
@@ -711,7 +723,7 @@ async function compareOne(
   let scrollers: string[] | undefined;
   try {
     await page.goto(url.href, { waitUntil: "load" });
-    await page.addStyleTag({ content: fontPools.ourFaces() + BOTH_SIDES_CSS });
+    await page.addStyleTag({ content: fontPools.ourFaces() + BOTH_SIDES_CSS + UNFRAMED_HOME });
     await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)
@@ -720,16 +732,25 @@ async function compareOne(
       });
     await page.waitForSelector("#sbk-render > *", { timeout: 10_000 });
     await settle(page, "our");
+    await useSelectorEmoji(page, process.platform);
     if (!parsed.full && !state && meta.scrollers)
       scrollers = diffScrollers(meta.scrollers, await ourScrollers(page));
     if (state) {
+      // A picture taller than the window is taken by resizing the page, which can end a hover and
+      // close its tooltip (extra/home/container-images@hover-menu-1), so the window grows first.
+      const tall = Math.ceil(meta.height + room.top) + 100;
+      if (state.keepPointer && ourWindow && tall > ourWindow.height)
+        await page.setViewportSize({ width: ourWindow.width, height: tall });
       await state.ours(page, popovers ? refPage : undefined);
       await afterInteraction(page, state.keepPointer);
       await mirrorSelection(page, refSelection);
     }
     if (parsed.full) await expandOurs(page);
     // What the state opened may show images and use fonts of its own.
-    if (state || parsed.full) await filesLoaded(page, "our");
+    if (state || parsed.full) {
+      await filesLoaded(page, "our");
+      await useSelectorEmoji(page, process.platform);
+    }
     // Start our root at the same fraction of a pixel as the reference's, with or without
     // popovers (subpixel.ts alignRoot).
     await alignRoot(page, ourTarget, referenceOrigin);
@@ -757,6 +778,7 @@ async function compareOne(
     return { name, reference: { width: meta.width, height: meta.height }, error };
   } finally {
     page.off("pageerror", onError);
+    if (ourWindow) await page.setViewportSize(ourWindow);
     if (refPage !== page) await refPage.close();
     if (page !== sharedPage) await page.close();
   }

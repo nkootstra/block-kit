@@ -1,0 +1,48 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n\n      a code block"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n\n  ```\n  a code block\n  ```"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n\n  > A quote"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n\n  ## A heading"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n\n  A second paragraph"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n\n  | A | B |\n  | - | - |\n  | 1 | 2 |"
+    },
+    {
+      "type": "markdown",
+      "text": "- **Bold**, *italic*, ~~struck~~ and `code`\n\n      a code block"
+    },
+    {
+      "type": "markdown",
+      "text": "- Before\n\n      a code block\n\n  After [a](https://example.com/docs) and **bold**"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n  - Nested [a](https://example.com/docs)\n\n        a code block"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item[^1]\n\n  [^1]: Note"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](https://example.com/docs)\n\n      a code block\n- Next [a](https://example.com/docs)"
+    }
+  ]
+}

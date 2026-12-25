@@ -141,6 +141,33 @@ describe("exactStarts", () => {
     });
   }
 
+  // A hair off every letter, as Linux's emoji is 14.998px wide and not 15: about half a unit at most on
+  // a label, so only a column that ends on a half comes out narrower.
+  const HAIR = "td{letter-spacing:-0.0006px}";
+  const columns = (style = "") =>
+    LABELS.map(
+      (label, i) =>
+        `<table style="border-spacing:0;font:15px/22px sans-serif"><tr><td id="b${i}" style="padding:4px 12px;${style}">${label}</td><td id="t${i}" style="padding:4px 12px">Healthy</td></tr></table>`,
+    ).join("");
+  const withHair = (html: string) => html.replace("</head>", `<style>${HAIR}</style></head>`);
+
+  it("starts a table's columns where ours start when their text is a hair narrower here", async () => {
+    const { frozen, exact, narrowed } = await reference(withHair(await capture(columns())));
+    const same = await ours(columns(), HAIR);
+    expect(apart(frozen, same, 0.5).length).toBeGreaterThan(0);
+    expect(apart(exact, same, 0.5)).toEqual([]);
+    expect(narrowed).toBe(apart(frozen, same, 0.5).length);
+  });
+
+  it("leaves a table with a column Slack gave a width of its own", async () => {
+    // As wide as the label and a bit, so nothing says how it was rounded.
+    const html = withHair(await capture(columns("padding-right:20.0078125px")));
+    const own = html.replace(/padding-right:20[\d.]*px/g, "padding-right:12px");
+    const { frozen, exact, narrowed } = await reference(own);
+    expect(narrowed).toBe(0);
+    expect(exact).toEqual(frozen);
+  });
+
   it("keeps a frozen width that no exact one explains", async () => {
     const html = older(await capture(LABELS.map(LAYOUTS[FULL]).join("")));
     const { frozen, exact, narrowed } = await reference(

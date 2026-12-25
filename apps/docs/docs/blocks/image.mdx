@@ -70,8 +70,9 @@ lengths.
 Slack files aren't public, so a `slack_file` needs your app to resolve it, e.g. with an authenticated
 `files.info` call. Pass `resolvers.slackFile` to the provider: it returns a URL the browser can load
 (your own route, see [Slack files](#slack-files)) and, optionally, the size in bytes, which shows as Slack's "(400 kB)" caption next to the caret
-(decimal kilobytes, as Slack counts them). A resolved file shows at most 400 x 400, as Slack draws
-it from its 800px thumbnail; an `image_url` fills the message's width. A file it can't resolve (or
+(decimal kilobytes, as Slack counts them). As in Slack, an image is at most 600px wide and
+400px high in a message, so a tall one is narrower than the message. A resolved file is at most 400px wide too, because Slack draws it
+from its 800px thumbnail. A file it can't resolve (or
 no resolver) renders Slack's documented fallback: a placeholder box with the `alt_text`.
 :::
 
@@ -86,7 +87,7 @@ your server download the URL: a payload can point it at an internal address.
 :::note
 An `image_url` makes the viewer's browser load whatever host the payload names, and a relative URL
 loads from your own site with the viewer's cookies. The renderer keeps the link schemes (`http`, `https`,
-`mailto`, `slack`), `blob:`, `data:image/` and relative URLs, and drops the rest. Render images from payloads you don't trust only where
+`mailto`, `tel`, `slack`), `blob:`, `data:image/` and relative URLs, and drops the rest. Render images from payloads you don't trust only where
 that's acceptable; [Untrusted input](/guides/untrusted-input#what-the-renderer-checks) covers the
 rest.
 :::
@@ -114,7 +115,9 @@ and pressing it hides the image until it's pressed again.
 
 Hovering the image shows Slack's actions in its top-right corner: **Open in new window**, and a
 **More actions** menu with **Copy link** (copies the image URL) and **Hide image** (collapses it as
-the caret does). They stay in the page: none of them calls `onAction`.
+the caret does). In a [`container`](/blocks/container), where an image has no caret, Slack lists
+**Hide image** too, but the image stays, as it does here. The actions stay in the page: none of them
+calls `onAction`.
 
 ### With a title
 
@@ -139,9 +142,11 @@ the caret does). They stay in the page: none of them calls `onAction`.
 
 Slack leaves out the row above the image there: the title stands below it, centered in a modal and
 on the left on the Home tab, and there is no file size, no caret and no **Hide image** in the menu.
-In a modal the image is at most 464px wide, about as wide as the modal's blocks, and stands in the
+In a modal the image is at most 464px wide and high, about as wide as the modal's blocks, and stands in the
 middle. On the Home tab it's up to 600px wide, also where the column is narrower: the part that
-doesn't fit is cut off at the edge of the tab, and the buttons over the image stay in sight. In a
+doesn't fit is cut off at the edge of the tab. The buttons over the image are at its end, so on a narrow
+tab they can be out of sight, as in Slack; press Tab, and the tab or the container scrolls to them. The tab
+scrolls back when the focus leaves it. In a
 [container](/blocks/container) on the Home tab an image looks the same, cut off at the container's
 border. An image in a [callout](/blocks/callout) or a [layout](/blocks/layout) looks as it does
 there in a message.
@@ -151,12 +156,12 @@ A title is as wide as the other blocks, or as the image when that's wider.
 ### In a container
 
 In a [container](/blocks/container) of a message the title stands above the image without the file size
-and the caret, as in Slack.
+and the caret, as in Slack. The `alt_text` shows in a tooltip while the pointer rests on the image.
 
 The buttons over an image narrower than they are, about 80px, stick out to the left of it. As in Slack,
-a container cuts off what doesn't fit beside the image; Tab still reaches both buttons. In a
-[callout](/blocks/callout) and straight on the Home tab they start at the image instead, which isn't
-recorded from Slack.
+a container cuts off what doesn't fit beside the image; Tab still reaches both buttons. A
+[callout](/blocks/callout) and the edge of the Home tab cut them off in the same way, but we haven't
+recorded an image that small in a callout.
 
 ### Slack files
 

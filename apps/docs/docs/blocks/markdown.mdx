@@ -63,9 +63,12 @@ open. Keep blank lines out of the `<summary>`: with them, it shows between `**` 
 Slack has no footnotes: `[^1]` and its note show as typed, unless the note is a single word. Then the
 note goes, and `[^1]` is a link that reads "^1", with that word as its address.
 
-Links keep only http, https, mailto, slack and relative URLs and open in a new tab with
+Links keep only http, https, mailto, tel, slack and relative URLs and open in a new tab with
 `rel="noopener noreferrer"`; any other scheme loses its `href`. An address with a port needs `http://` or
-`https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. See [Untrusted input](/guides/untrusted-input).
+`https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. Without it, the link
+opens nothing. Pointing at it still shows Slack's card with the address, but the card's Open in new tab
+button opens nothing either. An IP address with a port, such as `127.0.0.1:3000`, can't be read as a scheme:
+without `http://` it is a relative URL, and opens as a path on the site that shows the message. See [Untrusted input](/guides/untrusted-input).
 
 A paragraph keeps its first 500 runs of `*`, `_` or `~` and brackets (a `**` is one run: 250 bold
 words) as markdown; from the next one on, the rest of the paragraph shows as written. Text built to
@@ -160,6 +163,10 @@ last slash, and "…" for what follows a `#`, the middle of a path of five steps
 of a query after the second. A link with a text of its own and a mail address are plain links, and
 without an address (`[text]()`) a link is only its text. Pointing at any link shows Slack's card with
 the whole address.
+
+The address of a link can stand apart from it, as in `[docs][1]` with `[1]: https://example.com` below.
+Such lines don't show, but as in Slack they leave the room of an empty paragraph, except at the start,
+after a heading, and in a list item or a quote. Several right below each other count as one.
 
 An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
 with its description as the text, or a chip if it has no description. The image's title is left out.

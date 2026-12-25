@@ -14,9 +14,16 @@
  * in the frozen widths, so the row sticks out of its parent by exactly the halves they were rounded
  * up by. That is what the box gives back.
  *
- * Everything else keeps its frozen width: a row with room to spare, a table's cells, a row whose
- * text would break differently, and one with two such boxes, where nothing tells which one was
- * rounded (the columns of catalog/reference/fallback-canary). Returns how many boxes it narrowed.
+ * A table's columns are as wide as their text, which rounds up here as well, so they mostly come out
+ * as frozen. Not where the text is a hair narrower here: Linux can draw a 15px emoji 14.998px wide
+ * but not 15 (emojiWidth.ts), and then a column that ends on a half comes out a unit narrower, in
+ * ours too (extra/fidelity/table/typed-emoji). The table is laid out again without its frozen
+ * widths, and gets the widths it has then if every column is as frozen or, ending on a half, one
+ * unit narrower. One with any other column has widths of Slack's own, and keeps all of them.
+ *
+ * Everything else keeps its frozen width: a row with room to spare, a row whose text would break
+ * differently, and one with two such boxes, where nothing tells which one was rounded (the columns
+ * of catalog/reference/fallback-canary). Returns how many boxes and columns it narrowed.
  * Runs in the page through `page.evaluate`, so it must stay self-contained.
  */
 export function exactStarts(): number {
@@ -84,6 +91,35 @@ export function exactStarts(): number {
     narrow(fillers[0]!, Math.round(excess));
     if (lines() === before) narrowed++;
     else items.forEach((item, i) => item.setAttribute("style", frozen[i]!));
+  }
+
+  for (const table of document.body.querySelectorAll<HTMLTableElement>("table")) {
+    const rows = [...table.rows];
+    const cells = rows.flatMap((row) => [...row.cells]).filter((cell) => cell.colSpan === 1);
+    if (!cells.some(endsOnHalf)) continue;
+    const parts = [table, ...table.querySelectorAll<HTMLElement>("*")].filter(sized);
+    const styles = parts.map((part) => part.getAttribute("style")!);
+    const heights = () => rows.map((row) => row.getBoundingClientRect().height).join();
+    const [frozen, tall] = [cells.map(widthOf), heights()];
+    const half = cells.map(endsOnHalf);
+    for (const part of parts) part.style.width = part.style.flexBasis = "auto";
+    table.style.width = "max-content";
+    const own = cells.map(widthOf);
+    const tableOwn = widthOf(table);
+    parts.forEach((part, i) => part.setAttribute("style", styles[i]!));
+
+    // In units: 0 where a column is as wide as frozen, 1 where its half isn't rounded up here.
+    const over = cells.map((_, i) => (frozen[i]! - own[i]!) * UNIT);
+    const explained = over.every(
+      (units, i) => Math.abs(units) < 0.1 || (half[i]! && Math.abs(units - 1) < 0.1),
+    );
+    if (!explained || over.every((units) => units < 0.5)) continue;
+    cells.forEach((cell, i) => (cell.style.width = `${own[i]!}px`));
+    if (sized(table)) table.style.width = `${tableOwn}px`;
+    if (heights() === tall && cells.every((cell, i) => Math.abs(widthOf(cell) - own[i]!) < 0.001))
+      narrowed += new Set(cells.filter((_, i) => over[i]! > 0.5).map((cell) => cell.cellIndex))
+        .size;
+    else parts.forEach((part, i) => part.setAttribute("style", styles[i]!));
   }
   return narrowed;
 }
