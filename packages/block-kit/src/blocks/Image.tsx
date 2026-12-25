@@ -8,6 +8,7 @@ import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import type { BlockProps, Json } from "../types";
 import { NestedContext } from "./containerContext";
+import { useSlackImageSize } from "./imageSize";
 import { MediaCaret } from "./MediaCaret";
 
 /**
@@ -44,6 +45,8 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const resolved = slackFile ? resolvers.slackFile?.(slackFile) : undefined;
   // The URL goes into a CSS `url()` as well as `src`: only a string that is a safe URL does.
   const imageUrl = safeUrl(directUrl ?? resolved?.url, { image: true });
+  // The blocks are 8px wider in a modal that doesn't scroll, an image isn't (extra/modal/untitled-images).
+  const sized = useSlackImageSize(imageUrl, inView && surface === "modal" ? 464 : undefined);
   const [expanded, setExpanded] = useState(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
   // "Hide image" in the hover menu does what the caret does; the menu goes with the image, so focus
@@ -71,7 +74,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
       style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
     >
       {imageUrl ? (
-        <img className="sbk-image__img" src={imageUrl} alt={altText} />
+        <img {...sized} className="sbk-image__img" src={imageUrl} alt={altText} />
       ) : (
         <div className="sbk-image__fallback" role="img" aria-label={altText}>
           <span className="sbk-image__fallback-text">

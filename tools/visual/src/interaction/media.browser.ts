@@ -403,6 +403,46 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // The heights in the recordings: catalog/callout/callout, extra/fidelity/layout/outer-lines,
+  // extra/fidelity/text-object/emoji-in-blocks, catalog/image/title and extra/modal/untitled-images.
+  // Those are in steps of 1/128px, from a screen with two pixels per CSS pixel. A browser under test
+  // lays out in 1/64px, so 275.992px is 275.984px here, as it is when the reference is drawn.
+  describe("the height of an image", () => {
+    const sample = (file: string) => ({
+      type: "image",
+      image_url: `https://cdn.block-kit.dev/samples/${file}`,
+      alt_text: "A sample",
+    });
+    const KITTEN = sample("kitten-tree.6f72129c.jpg");
+    const TACOS = sample("tacos.271c2dbf.jpg");
+    const heightOf = async (mount: object, blocksWidth?: number) => {
+      const page = await harness.open(mount, { viewport: { width: 900, height: 700 } });
+      if (blocksWidth)
+        await page.addStyleTag({ content: `.sbk-blocks { width: ${blocksWidth}px }` });
+      return page.locator(".sbk-image__frame").evaluate((el) => el.getBoundingClientRect().height);
+    };
+    // Chromium drew the recordings; the others round a length to other fractions of a pixel.
+    const within = engine === "chromium" ? 0.0005 : 0.03;
+
+    it.each([
+      [KITTEN, 294, 196],
+      [KITTEN, 302, 201.328125],
+      [KITTEN, 406, 270.65625],
+      [KITTEN, 414, 275.984375],
+      [KITTEN, 432, 287.984375],
+      [TACOS, 320, 217.3125],
+      [TACOS, 432, 293.375],
+    ])("is Slack's, for %o at %dpx", async (image, width, height) => {
+      const measured = await heightOf({ blocks: [image] }, width);
+      expect(Math.abs(measured - height)).toBeLessThan(within);
+    });
+
+    it("is in whole pixels in a modal", async () => {
+      const title = { type: "plain_text", text: "Pets" };
+      expect(await heightOf({ view: { type: "modal", title, blocks: [KITTEN] } })).toBe(309);
+    });
+  });
+
   describe("images in a view", () => {
     const picture = {
       type: "image",
