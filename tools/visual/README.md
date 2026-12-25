@@ -224,11 +224,13 @@ as ours does (`src/hintedHeights.ts`). The same proof applies: only a box whose 
 without anything moving when there is no hinting. Everywhere else, and in popovers and dialogs,
 heights stay as recorded.
 
-A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
-the rule that placed it without hinting: its middle over its control's, or its right edge on its
-control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
-keeps its width and place. Captures from December 2026 on record where the window's edges were (the
-meta's `room`), so a tooltip that stands at one stays frozen even if it was hardly pushed.
+A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
+by the rule that placed it without hinting: its middle over its control's, or its right edge on its
+control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). One no rule
+explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
+December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
+at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull

@@ -2,6 +2,7 @@ import {
   cloneElement,
   type FocusEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactElement,
   type ReactNode,
   useEffect,
@@ -20,6 +21,7 @@ type Placement = "top" | "bottom";
 type Align = "center" | "end";
 
 type AnchorProps = {
+  onPointerEnter?: (e: PointerEvent) => void;
   onMouseEnter?: (e: MouseEvent) => void;
   onMouseLeave?: (e: MouseEvent) => void;
   onFocus?: (e: FocusEvent) => void;
@@ -65,10 +67,13 @@ export function Tooltip({
     top: number;
     left: number;
     side: Placement;
+    fits: boolean;
   } | null>(null);
   const anchorRef = useRef<Element | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Safari sends a tap the events of a mouse too, and no leave until a tap elsewhere.
+  const touched = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -119,10 +124,15 @@ export function Tooltip({
     );
     // Slack places tooltips on whole pixels, as it does popovers: centred over a button 121.5625px
     // wide, a bubble would otherwise start on a fraction of a pixel and blur its text.
+    const top = side === "top" ? a.top - gap - t.height : a.bottom + gap;
+    // A text too high for either side (an alt text can have 2,000 characters) starts in the window,
+    // over its anchor. Slack's place for one isn't recorded.
+    const fits = fitsAbove || fitsBelow;
     setPosition({
-      top: Math.round(side === "top" ? a.top - gap - t.height : a.bottom + gap),
+      top: Math.round(fits ? top : Math.max(4, Math.min(top, window.innerHeight - t.height - 4))),
       left: Math.round(left),
       side,
+      fits,
     });
   }, [open, placement, align, gap, label]);
 
@@ -149,9 +159,13 @@ export function Tooltip({
 
   const props = children.props;
   const anchor = cloneElement(children, {
+    onPointerEnter: (e: PointerEvent) => {
+      props.onPointerEnter?.(e);
+      touched.current = e.pointerType === "touch";
+    },
     onMouseEnter: (e: MouseEvent) => {
       props.onMouseEnter?.(e);
-      show(e, false);
+      if (!touched.current) show(e, false);
     },
     onMouseLeave: (e: MouseEvent) => {
       props.onMouseLeave?.(e);
@@ -185,7 +199,7 @@ export function Tooltip({
             }
           >
             {label}
-            <span className="sbk-tooltip__arrow" aria-hidden="true" />
+            {position?.fits !== false && <span className="sbk-tooltip__arrow" aria-hidden="true" />}
           </div>,
           document.body,
         )
