@@ -1,12 +1,12 @@
 import type { AnyBlock } from "@slack/types";
 import { useContext } from "react";
 import { Block } from "./blocks/Block";
-import { MarkdownBudget, overBudget } from "./blocks/markdownBudget";
+import { MarkdownBudget, readPayload } from "./blocks/markdownBudget";
 import { asString, inert, objectsIn } from "./payloadValues";
 import type { Json } from "./types";
 
 export function Blocks({ blocks }: { blocks: readonly (AnyBlock | Json)[] }) {
-  // The outermost `Blocks` of a payload shares its markdown limit with the blocks nested in it.
+  // The outermost `Blocks` of a payload shares its markdown limit, and whether it has a slash, with those nested in it.
   const shared = useContext(MarkdownBudget);
   const clean = inert(blocks);
   const list = (
@@ -19,6 +19,6 @@ export function Blocks({ blocks }: { blocks: readonly (AnyBlock | Json)[] }) {
   return shared ? (
     list
   ) : (
-    <MarkdownBudget.Provider value={overBudget(clean)}>{list}</MarkdownBudget.Provider>
+    <MarkdownBudget.Provider value={readPayload(clean)}>{list}</MarkdownBudget.Provider>
   );
 }

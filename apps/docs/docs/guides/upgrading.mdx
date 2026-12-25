@@ -47,6 +47,11 @@ A `:name:` that is no emoji, standard or in [`emoji.custom`](/guides/emoji#custo
 capitals and its skin tone in the text: `:Nope::skin-tone-3:` showed as `:nope:` before. It's also one
 text node with the text around it, so a test can find the whole line at once.
 
+### A link to a single word can be text in a `markdown` block
+
+`[docs](docs)` in a [`markdown`](/blocks/markdown) block is only its text when there is no `/` anywhere
+in the message, as in Slack. Write `[docs](/docs)` or a full address to be sure of a link.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
