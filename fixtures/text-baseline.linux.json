@@ -785,6 +785,15 @@
   "catalog/table/basic-data-table@sort-asc+dark": [],
   "catalog/table/basic-data-table@sort-asc+mobile": [],
   "catalog/table/basic-data-table@sort-asc+mobile+dark": [],
+  "catalog/table/basic-data-table@sort-desc": [],
+  "catalog/table/basic-data-table@sort-desc+dark": [],
+  "catalog/table/basic-data-table@sort-open": [],
+  "catalog/table/basic-data-table@sort-open+dark": [],
+  "catalog/table/basic-data-table@sorted-open": [],
+  "catalog/table/basic-data-table@sorted-open+dark": [],
+  "catalog/table/basic-data-table@sorted-over-ascending+dark": [],
+  "catalog/table/basic-data-table@sorted-over-clear": [],
+  "catalog/table/basic-data-table@sorted-over-clear+dark": [],
   "catalog/table/numeric-sort-data-table": [],
   "catalog/table/numeric-sort-data-table@dark": [],
   "catalog/table/numeric-sort-data-table@mobile": [],
@@ -957,6 +966,8 @@
   "contexts/multi_static_select/accessory": [],
   "contexts/multi_static_select/accessory@dark": [],
   "contexts/multi_static_select/accessory@dialog": [],
+  "contexts/multi_static_select/accessory@dialog-chosen-option-1": [],
+  "contexts/multi_static_select/accessory@dialog-chosen-option-1+dark": [],
   "contexts/multi_static_select/accessory@dialog-focus-tab-3": [],
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+dark": [],
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": [],
@@ -1030,6 +1041,8 @@
   "contexts/overflow/actions@mobile": [],
   "contexts/overflow/actions@mobile+dark": [],
   "contexts/overflow/actions@open": [],
+  "contexts/overflow/actions@open-hover-menuitem-2": [],
+  "contexts/overflow/actions@open-hover-menuitem-2+dark": [],
   "contexts/overflow/actions@open+dark": [],
   "contexts/overflow/home": [],
   "contexts/overflow/home@dark": [],
@@ -1093,6 +1106,8 @@
   "contexts/timepicker/actions@mobile": [],
   "contexts/timepicker/actions@mobile+dark": [],
   "contexts/timepicker/actions@open": [],
+  "contexts/timepicker/actions@open-hover-option-2": [],
+  "contexts/timepicker/actions@open-hover-option-2+dark": [],
   "contexts/timepicker/actions@open+dark": [],
   "contexts/timepicker/home": [],
   "contexts/timepicker/home@dark": [],
@@ -1776,6 +1791,10 @@
   "extra/fidelity/markdown/short-links@dark": [],
   "extra/fidelity/markdown/short-links@mobile": [],
   "extra/fidelity/markdown/short-links@mobile+dark": [],
+  "extra/fidelity/markdown/table-after-comment": [],
+  "extra/fidelity/markdown/table-after-comment@dark": [],
+  "extra/fidelity/markdown/table-after-comment@mobile": [],
+  "extra/fidelity/markdown/table-after-comment@mobile+dark": [],
   "extra/fidelity/markdown/typed-emoji": [],
   "extra/fidelity/markdown/typed-emoji-selector": [],
   "extra/fidelity/markdown/typed-emoji-selector@dark": [],
@@ -1941,6 +1960,13 @@
   "extra/fidelity/option/mixed@mobile+dark": [],
   "extra/fidelity/option/mixed@open": [],
   "extra/fidelity/option/mixed@open+dark": [],
+  "extra/fidelity/overflow/described": [],
+  "extra/fidelity/overflow/described@dark": [],
+  "extra/fidelity/overflow/described@mobile": [],
+  "extra/fidelity/overflow/described@mobile+dark": [],
+  "extra/fidelity/overflow/described@open": [],
+  "extra/fidelity/overflow/described@open+dark": [],
+  "extra/fidelity/overflow/described@open+mobile": [],
   "extra/fidelity/overflow/many-items": [],
   "extra/fidelity/overflow/many-items@confirm": [],
   "extra/fidelity/overflow/many-items@confirm+dark": [],
@@ -2256,6 +2282,10 @@
   "extra/fidelity/table/mixed@mobile": [],
   "extra/fidelity/table/mixed@mobile+dark": [],
   "extra/fidelity/table/mixed@mobile+full": [],
+  "extra/fidelity/table/raw-number": [],
+  "extra/fidelity/table/raw-number@dark": [],
+  "extra/fidelity/table/raw-number@mobile": [],
+  "extra/fidelity/table/raw-number@mobile+dark": [],
   "extra/fidelity/table/rich-cells": [],
   "extra/fidelity/table/rich-cells@dark": [],
   "extra/fidelity/table/rich-cells@mobile": [],
@@ -2299,6 +2329,14 @@
   "extra/fidelity/text-object/bare-emoji@dark": [],
   "extra/fidelity/text-object/bare-emoji@mobile": [],
   "extra/fidelity/text-object/bare-emoji@mobile+dark": [],
+  "extra/fidelity/text-object/code-line-break": [],
+  "extra/fidelity/text-object/code-line-break@dark": [],
+  "extra/fidelity/text-object/code-line-break@mobile": [],
+  "extra/fidelity/text-object/code-line-break@mobile+dark": [],
+  "extra/fidelity/text-object/common-app-text": [],
+  "extra/fidelity/text-object/common-app-text@dark": [],
+  "extra/fidelity/text-object/common-app-text@mobile": [],
+  "extra/fidelity/text-object/common-app-text@mobile+dark": [],
   "extra/fidelity/text-object/dates": [],
   "extra/fidelity/text-object/dates-limit": [],
   "extra/fidelity/text-object/dates-limit@dark": [],
@@ -2593,6 +2631,18 @@
   "extra/rich-text/typed-emoji@mobile+dark": [],
   "extra/section/brackets-in-code": [],
   "extra/section/brackets-in-code@dark": [],
+  "extra/section/cjk-text": [
+    "y|確認する|0"
+  ],
+  "extra/section/cjk-text@dark": [
+    "y|確認する|0"
+  ],
+  "extra/section/cjk-text@mobile": [
+    "y|確認する|0"
+  ],
+  "extra/section/cjk-text@mobile+dark": [
+    "y|確認する|0"
+  ],
   "extra/section/code-block-links": [],
   "extra/section/code-block-links@dark": [
     "color|Private channel|0"
@@ -2601,6 +2651,20 @@
   "extra/section/link-schemes@dark": [],
   "extra/section/link-schemes@hover-link-3": [],
   "extra/section/link-schemes@hover-link-3+dark": [],
+  "extra/section/mention-after-address": [],
+  "extra/section/mention-after-address@dark": [],
+  "extra/section/rtl-text": [
+    "y|مراجعة|0"
+  ],
+  "extra/section/rtl-text@dark": [
+    "y|مراجعة|0"
+  ],
+  "extra/section/rtl-text@mobile": [
+    "y|مراجعة|0"
+  ],
+  "extra/section/rtl-text@mobile+dark": [
+    "y|مراجعة|0"
+  ],
   "extra/section/text-and-fields": [],
   "extra/section/text-and-fields@dark": [],
   "extra/section/text-and-fields@mobile": [],
@@ -2609,6 +2673,10 @@
   "extra/section/unbroken-text@dark": [],
   "extra/section/unbroken-text@mobile": [],
   "extra/section/unbroken-text@mobile+dark": [],
+  "extra/section/url-ends": [],
+  "extra/section/url-ends-more": [],
+  "extra/section/url-ends-more@dark": [],
+  "extra/section/url-ends@dark": [],
   "extra/section/urls-in-code": [],
   "extra/section/urls-in-code@dark": [],
   "interactive/open-modal": [],

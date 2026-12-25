@@ -193,6 +193,8 @@
   "catalog/table/basic-data-table@hover-column-1+mobile": [],
   "catalog/table/basic-data-table@scrolled-end+mobile+dark": [],
   "catalog/table/basic-data-table@sort-asc+mobile+dark": [],
+  "catalog/table/basic-data-table@sort-open+dark": [],
+  "catalog/table/basic-data-table@sorted-open": [],
   "catalog/table/numeric-sort-data-table": [],
   "catalog/table/numeric-sort-data-table@dark": [],
   "catalog/table/numeric-sort-data-table@sort-asc": [],
@@ -445,6 +447,8 @@
   "extra/fidelity/markdown/relative-mailto@mobile": [],
   "extra/fidelity/markdown/relative-section@mobile+dark": [],
   "extra/fidelity/markdown/relative-two-blocks@mobile+dark": [],
+  "extra/fidelity/markdown/table-after-comment": [],
+  "extra/fidelity/markdown/table-after-comment@dark": [],
   "extra/fidelity/markdown/typed-emoji": [],
   "extra/fidelity/markdown/typed-emoji-selector@mobile": [],
   "extra/fidelity/markdown/typed-emoji@dark": [],
@@ -485,6 +489,8 @@
   "extra/fidelity/option/mixed": [],
   "extra/fidelity/option/mixed@dark": [],
   "extra/fidelity/option/mixed@open": [],
+  "extra/fidelity/overflow/described@mobile+dark": [],
+  "extra/fidelity/overflow/described@open+mobile": [],
   "extra/fidelity/overflow/many-items@mobile": [],
   "extra/fidelity/plain-text-input/long-content@mobile+dark": [],
   "extra/fidelity/plan/link-details": [],
@@ -568,6 +574,8 @@
   "extra/fidelity/table/many-items@mobile": [],
   "extra/fidelity/table/many-items@mobile+full": [],
   "extra/fidelity/table/mixed@mobile+dark": [],
+  "extra/fidelity/table/raw-number": [],
+  "extra/fidelity/table/raw-number@dark": [],
   "extra/fidelity/table/rich-cells@mobile": [],
   "extra/fidelity/table/rich-cells@mobile+full": [],
   "extra/fidelity/table/typed-emoji-selector@mobile+dark": [],
@@ -578,6 +586,8 @@
   "extra/fidelity/text-object/bare-emoji": [],
   "extra/fidelity/text-object/bare-emoji-all@mobile": [],
   "extra/fidelity/text-object/bare-emoji@dark": [],
+  "extra/fidelity/text-object/common-app-text": [],
+  "extra/fidelity/text-object/common-app-text@dark": [],
   "extra/fidelity/text-object/dates": [],
   "extra/fidelity/text-object/dates-limit@mobile": [],
   "extra/fidelity/text-object/dates@dark": [],
@@ -646,9 +656,23 @@
   "extra/rich-text/typed-emoji": [],
   "extra/rich-text/typed-emoji-selector@mobile": [],
   "extra/rich-text/typed-emoji@dark": [],
+  "extra/section/cjk-text": [
+    "y|確認する|0"
+  ],
+  "extra/section/cjk-text@dark": [
+    "y|確認する|0"
+  ],
   "extra/section/link-schemes@hover-link-3": [],
+  "extra/section/rtl-text": [
+    "y|مراجعة|0"
+  ],
+  "extra/section/rtl-text@dark": [
+    "y|مراجعة|0"
+  ],
   "extra/section/unbroken-text": [],
   "extra/section/unbroken-text@dark": [],
+  "extra/section/url-ends": [],
+  "extra/section/url-ends@dark": [],
   "interactive/open-modal": [],
   "interactive/open-modal@dark": [],
   "interactive/open-modal@open": [],
