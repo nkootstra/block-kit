@@ -7,6 +7,7 @@ import { asObject, asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
 import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
+import { useDisabled } from "./disabled";
 
 export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElement>) {
   const { setValue, dispatch } = useBlockKitConfig();
@@ -22,6 +23,7 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
   // makes one group of all radios that share a name.
   const name = useId();
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
+  const disabled = useDisabled();
 
   useEffect(() => {
     if (selected) setValue(blockId, actionId, { type: "radio_buttons", selected_option: selected });
@@ -45,7 +47,13 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
   };
 
   return (
-    <div className="sbk-radio-buttons" role="radiogroup" aria-labelledby={labelId} {...required}>
+    <div
+      className="sbk-radio-buttons"
+      role="radiogroup"
+      aria-labelledby={labelId}
+      {...required}
+      {...disabled}
+    >
       {objectsIn<Option>(element.options).map((option, i) => (
         <label className="sbk-radio-buttons__option" key={asString(option.value) ?? i}>
           <input
@@ -55,6 +63,7 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
             name={name}
             checked={option.value === selected?.value}
             onChange={() => select(option)}
+            disabled={disabled !== undefined}
           />
           <span className="sbk-radio-buttons__body">
             <span className="sbk-radio-buttons__text">

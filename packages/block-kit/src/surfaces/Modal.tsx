@@ -15,6 +15,7 @@ import type { PlainTextElement } from "@slack/types";
 import { asObject, asString, inert } from "../payloadValues";
 import { drawLabel, EMOJI_SIZE } from "../emoji/EmojiText";
 import { imageUrl } from "../safeUrl";
+import { ErrorRoundContext } from "../blocks/useOpenForErrors";
 import { VALIDATION_MESSAGES, validateView } from "../validation";
 import { useModalDialog } from "./useModalDialog";
 import { ViewIconContext } from "./viewIcon";
@@ -90,6 +91,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   const answered = (stacked && stackedView?.errors) || appErrors;
   const [fromApp, setFromApp] = useState<ShownErrors>({ errors: answered, state });
   if (fromApp.errors !== answered) setFromApp({ errors: answered, state });
+  const round = useMemo(() => ({ checked, answered }), [checked, answered]);
   // Compared by content: the modal re-renders on every input change, and a new errors object would
   // re-render every block in it.
   const errorsJson = JSON.stringify({ ...current(fromApp), ...current(checked) });
@@ -165,7 +167,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
       </div>
       <div className="sbk-modal__body" ref={bodyRef}>
         <SurfaceBinding container={{ type: "view", view }} errors={errors}>
-          {body}
+          <ErrorRoundContext.Provider value={round}>{body}</ErrorRoundContext.Provider>
         </SurfaceBinding>
       </div>
       <div className="sbk-modal__footer">

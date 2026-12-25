@@ -1,0 +1,222 @@
+{
+  "steps": [
+    {
+      "hover": "button-1"
+    },
+    {
+      "wait": 1000
+    },
+    {
+      "snapshot": "why"
+    },
+    {
+      "click": "button-1"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        },
+        "button-2": {
+          "disabled": "true"
+        },
+        "button-3": {
+          "disabled": "true"
+        },
+        "overflow-1": {
+          "disabled": "true"
+        },
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        }
+      }
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        },
+        "button-2": {
+          "disabled": "true"
+        },
+        "button-3": {
+          "disabled": "true"
+        },
+        "overflow-1": {
+          "disabled": "true"
+        },
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        },
+        "button-2": {
+          "disabled": "true"
+        },
+        "button-3": {
+          "disabled": "true"
+        },
+        "overflow-1": {
+          "disabled": "true"
+        },
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        },
+        "button-2": {
+          "disabled": "true"
+        },
+        "button-3": {
+          "disabled": "true"
+        },
+        "overflow-1": {
+          "disabled": "true"
+        },
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": null,
+        "name": "DeployOnly the release owner can change thisRoll backThis action isn’t available",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        },
+        "button-2": {
+          "disabled": "true"
+        },
+        "button-3": {
+          "disabled": "true"
+        },
+        "overflow-1": {
+          "disabled": "true"
+        },
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": null,
+        "name": "DeployOnly the release owner can change thisRoll backThis action isn’t available",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "button-1": {
+          "disabled": "true"
+        },
+        "button-2": {
+          "disabled": "true"
+        },
+        "button-3": {
+          "disabled": "true"
+        },
+        "overflow-1": {
+          "disabled": "true"
+        },
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    }
+  ]
+}

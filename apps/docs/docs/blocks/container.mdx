@@ -260,7 +260,10 @@ The header (icon, title, subtitle) only renders when at least one of those is se
   }}
 />
 
-Set `default_collapsed: true` to start it collapsed instead.
+Set `default_collapsed: true` to start it collapsed instead. When a modal's Submit finds an error in a
+collapsed container, or your app returns one, the container opens so the message shows. That's our own
+choice, not recorded: Slack refuses a container in a modal. In a modal and on the
+Home tab the content of a collapsed container is on the page, hidden, so its values are in the state.
 
 The header is a button, so Tab reaches it and Enter or Space toggles the container. With keyboard
 focus it shows the same focus ring as Slack's buttons (`--sbk-focus-ring`), with rounded corners,

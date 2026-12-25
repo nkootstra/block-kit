@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "hover": "field-2"
+    },
+    {
+      "wait": 1000
+    },
+    {
+      "hover": "radio-1"
+    },
+    {
+      "wait": 1000
+    }
+  ]
+}
