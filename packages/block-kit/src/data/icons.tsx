@@ -143,7 +143,7 @@ export function ArrowDownIcon() {
 export function MenuCheckIcon() {
   return (
     <StrokeGlyph>
-      <path d="M3.6 10.4L7.4 14.6L16.4 4.4" />
+      <path d="M3.25 10.95L7.25 15.65L16.75 4.25" />
     </StrokeGlyph>
   );
 }

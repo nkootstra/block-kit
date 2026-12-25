@@ -661,6 +661,21 @@ inEachEngine((_engine, harness) => {
       expect(tops.length).toBe(2);
       expect(tops[0]).toBe(tops[1]);
     });
+
+    // In the recordings of `extra/home/common-blocks` and `catalog/input/dispatches-actions` the arrow
+    // hangs an eighth of its text below the baseline. In a box of its own it was drawn on another
+    // whole pixel than Slack's, depending on where the hint stood.
+    it("stands the arrow of \"Press 'enter' to submit\" in the line, as Slack does", async () => {
+      const page = await harness.open(await fixture("catalog/input/dispatches-actions"));
+      const below = await page.$eval(".sbk-input__hint-text--dispatch", (hint) => {
+        const baseline = document.createElement("i");
+        baseline.style.cssText = "display: inline-block; width: 0; height: 0";
+        hint.append(baseline);
+        const icon = hint.querySelector("svg")!.getBoundingClientRect();
+        return icon.bottom - baseline.getBoundingClientRect().bottom;
+      });
+      expect(below).toBeCloseTo(13 / 8, 1);
+    });
   });
 
   // iOS Safari zooms the page on a quick second tap unless the control opts out with
