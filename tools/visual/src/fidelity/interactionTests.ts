@@ -32,7 +32,7 @@ const TEXT_INPUTS = [
  * Builder state.
  */
 export const OUTSIDE_AXES = [
-  "a server-rendered message on a page that forbids inline styles",
+  "server-rendered blocks on a page that forbids inline styles",
   "what a print keeps of backgrounds",
   "the edge of a message's filled buttons in forced colors",
   "the current page of a data table in forced colors",

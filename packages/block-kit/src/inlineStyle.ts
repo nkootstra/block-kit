@@ -23,7 +23,8 @@ export function restoreStyle(el: Styled, style: CSSProperties = {}): void {
     if (value === undefined) continue;
     const name = key.startsWith("--") ? key : key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
     if (el.style.getPropertyValue(name)) continue;
-    // As React writes them: a length in pixels, a custom property as it is.
+    // A number is a length in pixels, or the bare value of a custom property. React also knows
+    // properties without a unit (`opacity`, `lineHeight`): give those here as a string.
     const length = typeof value === "number" && !key.startsWith("--");
     el.style.setProperty(name, length ? `${value}px` : String(value));
   }

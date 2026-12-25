@@ -2,12 +2,13 @@
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright";
-import { PACKAGE } from "../paths";
+import { FIXTURES, PACKAGE } from "../paths";
 import { inlineFonts } from "../render/fonts";
 import { bundle } from "../render/renderer";
 import { routeSamples } from "../samples";
 import { ENGINES } from "./harness";
-import { fixture, inEachEngine } from "./helpers";
+import { inEachEngine } from "./helpers";
+import type { ServerPayload } from "./serverPage";
 
 setDefaultTimeout(30_000);
 
@@ -18,6 +19,7 @@ const POLICY = "style-src 'self'";
 const PROPERTIES = [
   "background-color",
   "background-image",
+  "border-left-color",
   "fill",
   "grid-template-columns",
   "list-style-type",
@@ -29,7 +31,7 @@ const PROPERTIES = [
 ];
 
 inEachEngine((engine) => {
-  describe("a server-rendered message on a page that forbids inline styles", () => {
+  describe("server-rendered blocks on a page that forbids inline styles", () => {
     let browser: Browser;
     /** The site: a server's HTML in its page, and the package in files of its own. */
     let site: ReturnType<typeof Bun.serve>;
@@ -110,9 +112,9 @@ inEachEngine((engine) => {
       }, PROPERTIES);
     }
 
-    /** A page with the message as a server sends it, before anything has hydrated it. */
-    async function open(blocks: unknown[], policy?: string) {
-      const html = await server.evaluate((b) => window.serverHtml(b), blocks);
+    /** A page with the payload as a server sends it, before anything has hydrated it. */
+    async function open(payload: ServerPayload, policy?: string) {
+      const html = await server.evaluate((p) => window.serverHtml(p), payload);
       return visit(html, policy);
     }
 
@@ -130,9 +132,12 @@ inEachEngine((engine) => {
       ["the numbering of nested lists", "extra/fidelity/rich-text-rich-text-list/many-items"],
       ["the height of a rich text field", "extra/fidelity/rich-text-input/initial-value"],
       ["the swatch of a color", "extra/rich-text/mentions-and-styles"],
+      ["the color bar of an attachment", "extra/fidelity/message-attachments/default"],
+      ["a modal", "extra/modal/common-blocks"],
+      ["a Home tab", "extra/home/common-blocks"],
     ])("draws %s once hydrated, as without the policy", async (_what, name) => {
-      const { blocks = [] } = await fixture(name);
-      const [free, strict] = await Promise.all([open(blocks), open(blocks, POLICY)]);
+      const payload: ServerPayload = await Bun.file(join(FIXTURES, `${name}.json`)).json();
+      const [free, strict] = await Promise.all([open(payload), open(payload, POLICY)]);
       try {
         // The policy does its work: the server's HTML alone lacks the styles.
         const lost = await strict.evaluate(
@@ -143,7 +148,7 @@ inEachEngine((engine) => {
         );
         expect(lost).toBeGreaterThan(0);
         const errors = await Promise.all(
-          [free, strict].map((page) => page.evaluate((b) => window.hydrate(b), blocks)),
+          [free, strict].map((page) => page.evaluate((p) => window.hydrate(p), payload)),
         );
         const [expected, actual] = await Promise.all([drawn(free), drawn(strict)]);
         expect(errors).toEqual([[], []]);
