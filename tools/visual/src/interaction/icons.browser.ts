@@ -233,7 +233,7 @@ inEachEngine((_engine, harness) => {
         ["stroke 1.45 round", "stroke 1.45 round", "stroke 1.45 round"],
       ],
       "close cross": [[4, 4, 16, 16], ["stroke 1.5 round"]],
-      "download arrow": [[5.99, 4, 14.01, 16], ["stroke 1.49 round"]],
+      "download arrow": [[5.99, 4, 14.01, 16.01], ["stroke 1.49 round"]],
       "copy squares": [
         [2.25, 2.26, 17.75, 17.76],
         ["stroke 1.5 butt", "stroke 1.5 butt"],

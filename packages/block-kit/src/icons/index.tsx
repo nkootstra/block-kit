@@ -341,7 +341,7 @@ export function DownloadIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
       <path
-        d="M10 4V13.03M6 8.98L10 13.03L14 8.98M5.99 16H14.01"
+        d="M10 4V13.03M6 8.98L10 13.03L14 8.98M5.99 16.01H14.01"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.49"

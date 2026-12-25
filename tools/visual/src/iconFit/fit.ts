@@ -423,6 +423,15 @@ export async function round(
 const inPictures = (each: InPicture[]) =>
   each.map(({ differ, scored }) => `${differ}/${scored}`).join(" ");
 
+/** What may be off in each picture on an ordinary screen, by the picture's name. */
+type Limits = Record<string, InPicture>;
+
+const nameOf = ({ name, size, scale }: Sample) => `${name}, ${size}px at ${scale}x`;
+
+/** The limits a record has for these pictures; none for a picture that wasn't in it. */
+export const limitsFor = (samples: Sample[], most: Limits = {}): (InPicture | undefined)[] =>
+  samples.map((sample) => (sample.scale === 1 ? most[nameOf(sample)] : { differ: 0, scored: 0 }));
+
 const scaled = ({ units, content }: Drawn, to: number) =>
   `<g transform="scale(${to / units})">${content}</g>`;
 
@@ -450,19 +459,20 @@ if (import.meta.main) {
     fits.push(...(await compared.score([numbers])));
     show(fits.at(-1)!);
   }
-  // The icon we have is only compared with the pictures: a new one may not be worse in any of them.
-  const most: InPicture[] = [];
-  for (const sample of samples) {
-    const present = (sample.name.includes("/card/") && IN_CARD[icon!]) || DRAWN[icon!];
-    if (!present) break;
+  // The icon in the package is only compared with the pictures: a new one may not be worse in any of
+  // them. The record keeps what was off then, so that a later run has the same limits.
+  const all: Record<string, { most: Limits }> = await Bun.file(FITS).json();
+  const recorded = limitsFor(samples, all[icon!]?.most);
+  const limits: InPicture[] = [];
+  for (const [i, sample] of samples.entries()) {
+    const present = (sample.name.includes("/card/") && IN_CARD[icon!]) || DRAWN[icon!]!;
     const ours = await scorer(browser, { ...shape, draw: () => scaled(present, shape.units) }, [
       sample,
     ]);
-    most.push((await ours.score([{}]))[0]!.each[0]!);
+    limits.push(recorded[i] ?? (await ours.score([{}]))[0]!.each[0]!);
     await ours.close();
   }
-  if (most.length) console.log(`the icon we have: ${inPictures(most)}`);
-  const limits = most.length ? most : undefined;
+  console.log(`may be off: ${inPictures(limits)}`);
   const rounded: Fit[] = [];
   for (const seed of [1, 2, 3]) {
     rounded.push(await round(browser, shape, samples, fits[seed - 1]!, seed, limits));
@@ -474,10 +484,7 @@ if (import.meta.main) {
     const { numbers, distance, steps, differ } = rounded.toSorted(
       (a, b) => badness(a, limits) - badness(b, limits),
     )[0]!;
-    const all = await Bun.file(FITS)
-      .json()
-      .catch(() => ({}));
-    all[icon!] = {
+    const record = {
       known: shape.known,
       numbers,
       distance: Number(distance.toFixed(4)),
@@ -486,8 +493,11 @@ if (import.meta.main) {
       searches: fits.map((fit) =>
         Object.values(fit.numbers).map((value) => Number(value.toFixed(3))),
       ),
-      from: samples.map((s) => `${s.name}, ${s.size}px at ${s.scale}x`),
+      from: samples.map(nameOf),
+      most: Object.fromEntries(
+        samples.flatMap((s, i) => (s.scale === 1 ? [[nameOf(s), limits[i]!]] : [])),
+      ),
     };
-    await Bun.write(FITS, `${JSON.stringify(all, null, 2)}\n`);
+    await Bun.write(FITS, `${JSON.stringify({ ...all, [icon!]: record }, null, 2)}\n`);
   }
 }

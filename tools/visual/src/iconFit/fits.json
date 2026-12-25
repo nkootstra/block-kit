@@ -1,6 +1,6 @@
 {
   "chevron-down": {
-    "known": "construction and numbers",
+    "known": ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
     "numbers": {
       "middle": 10,
       "half": 3.77,
@@ -23,10 +23,20 @@
       "extra/fidelity/static-select/no-search-modal@dark, 20px at 2x",
       "extra/fidelity/static-select/no-search, 13px at 2x",
       "extra/fidelity/static-select/no-search@dark, 13px at 2x"
-    ]
+    ],
+    "most": {
+      "extra/fidelity/static-select/no-search-modal, 20px at 1x": {
+        "differ": 3,
+        "scored": 0
+      },
+      "extra/fidelity/static-select/no-search-modal@dark, 20px at 1x": {
+        "differ": 3,
+        "scored": 0
+      }
+    }
   },
   "chevron-down-13px": {
-    "known": "construction and numbers",
+    "known": ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
     "numbers": {
       "line": 1.54
     },
@@ -37,10 +47,20 @@
     "from": [
       "extra/fidelity/static-select/no-search, 13px at 1x",
       "extra/fidelity/static-select/no-search@dark, 13px at 1x"
-    ]
+    ],
+    "most": {
+      "extra/fidelity/static-select/no-search, 13px at 1x": {
+        "differ": 7,
+        "scored": 0
+      },
+      "extra/fidelity/static-select/no-search@dark, 13px at 1x": {
+        "differ": 7,
+        "scored": 0
+      }
+    }
   },
   "warning": {
-    "known": "construction",
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
     "numbers": {
       "middle": 10,
       "topY": 4.84,
@@ -66,10 +86,20 @@
       "extra/rich-text/more-styles@dark, 15px at 1x",
       "extra/rich-text/more-styles, 15px at 2x",
       "extra/rich-text/more-styles@dark, 15px at 2x"
-    ]
+    ],
+    "most": {
+      "extra/rich-text/more-styles, 15px at 1x": {
+        "differ": 24,
+        "scored": 0
+      },
+      "extra/rich-text/more-styles@dark, 15px at 1x": {
+        "differ": 23,
+        "scored": 0
+      }
+    }
   },
   "copy": {
-    "known": "construction",
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
     "numbers": {
       "left": 6.25,
       "top": 2.26,
@@ -107,27 +137,61 @@
       "catalog/rich-text/kitchen-sink@hover-copy-1+dark, 20px at 2x",
       "extra/fidelity/card/slack-icons, 24px at 2x",
       "extra/fidelity/card/slack-icons@dark, 24px at 2x"
-    ]
+    ],
+    "most": {
+      "catalog/markdown/code, 16px at 1x": {
+        "differ": 9,
+        "scored": 0
+      },
+      "catalog/markdown/code@dark, 16px at 1x": {
+        "differ": 9,
+        "scored": 0
+      },
+      "extra/fidelity/table/rows-30@table-hover, 18px at 1x": {
+        "differ": 14,
+        "scored": 0
+      },
+      "extra/fidelity/table/rows-30@table-hover+dark, 18px at 1x": {
+        "differ": 14,
+        "scored": 0
+      },
+      "catalog/rich-text/kitchen-sink@hover-copy-1, 20px at 1x": {
+        "differ": 25,
+        "scored": 0
+      },
+      "catalog/rich-text/kitchen-sink@hover-copy-1+dark, 20px at 1x": {
+        "differ": 19,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 31,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 31,
+        "scored": 0
+      }
+    }
   },
   "download": {
-    "known": "construction",
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
     "numbers": {
       "middle": 10,
       "top": 4,
       "point": 13.03,
       "half": 4,
       "arms": 8.98,
-      "base": 16,
+      "base": 16.01,
       "baseHalf": 4.01,
       "line": 1.49
     },
-    "distance": 2.2187,
-    "steps": 57,
-    "differ": 39,
+    "distance": 0.5309,
+    "steps": 24,
+    "differ": 20,
     "searches": [
-      [10, 4.007, 13.011, 4.002, 8.987, 16.01, 4.001, 1.506],
-      [10.002, 4.008, 13.005, 4.004, 8.987, 16.006, 3.996, 1.503],
-      [10, 4.007, 13.003, 4.007, 8.987, 16.007, 3.996, 1.503]
+      [10, 4.009, 13.012, 4.011, 8.987, 16.004, 4, 1.497],
+      [10, 4.008, 13.003, 4.011, 8.988, 16.008, 4.002, 1.5],
+      [10, 4.009, 13.011, 4.009, 8.988, 16.015, 3.999, 1.501]
     ],
     "from": [
       "catalog/data-visualization/area-multi-series@menu, 15px at 1x",
@@ -136,20 +200,42 @@
       "catalog/table/basic-data-table@menu+mobile+dark, 16px at 1x",
       "extra/fidelity/table/rows-30@table-hover, 18px at 1x",
       "extra/fidelity/table/rows-30@table-hover+dark, 18px at 1x",
-      "extra/fidelity/card/slack-icons-more, 24px at 1x",
-      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x",
       "catalog/data-visualization/area-multi-series@menu, 15px at 2x",
       "catalog/data-visualization/area-multi-series@menu+dark, 15px at 2x",
       "catalog/table/basic-data-table@menu+mobile, 16px at 2x",
       "catalog/table/basic-data-table@menu+mobile+dark, 16px at 2x",
       "extra/fidelity/table/rows-30@table-hover, 18px at 2x",
-      "extra/fidelity/table/rows-30@table-hover+dark, 18px at 2x",
-      "extra/fidelity/card/slack-icons-more, 24px at 2x",
-      "extra/fidelity/card/slack-icons-more@dark, 24px at 2x"
-    ]
+      "extra/fidelity/table/rows-30@table-hover+dark, 18px at 2x"
+    ],
+    "most": {
+      "catalog/data-visualization/area-multi-series@menu, 15px at 1x": {
+        "differ": 10,
+        "scored": 0
+      },
+      "catalog/data-visualization/area-multi-series@menu+dark, 15px at 1x": {
+        "differ": 10,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@menu+mobile, 16px at 1x": {
+        "differ": 3,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@menu+mobile+dark, 16px at 1x": {
+        "differ": 2,
+        "scored": 0
+      },
+      "extra/fidelity/table/rows-30@table-hover, 18px at 1x": {
+        "differ": 6,
+        "scored": 0
+      },
+      "extra/fidelity/table/rows-30@table-hover+dark, 18px at 1x": {
+        "differ": 6,
+        "scored": 0
+      }
+    }
   },
   "new-window": {
-    "known": "construction",
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
     "numbers": {
       "left": 2.75,
       "top": 4.76,
@@ -174,10 +260,20 @@
       "extra/fidelity/data-table/styled-links@hover-link-1+dark, 20px at 1x",
       "extra/fidelity/data-table/styled-links@hover-link-1, 20px at 2x",
       "extra/fidelity/data-table/styled-links@hover-link-1+dark, 20px at 2x"
-    ]
+    ],
+    "most": {
+      "extra/fidelity/data-table/styled-links@hover-link-1, 20px at 1x": {
+        "differ": 4,
+        "scored": 0
+      },
+      "extra/fidelity/data-table/styled-links@hover-link-1+dark, 20px at 1x": {
+        "differ": 4,
+        "scored": 0
+      }
+    }
   },
   "checkbox-checked": {
-    "known": "construction",
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
     "numbers": {
       "edge": 1.51,
       "radius": 2.99,
@@ -202,6 +298,16 @@
       "extra/fidelity/markdown/lists@dark, 16px at 1x",
       "extra/fidelity/markdown/lists, 16px at 2x",
       "extra/fidelity/markdown/lists@dark, 16px at 2x"
-    ]
+    ],
+    "most": {
+      "extra/fidelity/markdown/lists, 16px at 1x": {
+        "differ": 10,
+        "scored": 0
+      },
+      "extra/fidelity/markdown/lists@dark, 16px at 1x": {
+        "differ": 8,
+        "scored": 0
+      }
+    }
   }
 }
