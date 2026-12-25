@@ -6,6 +6,7 @@ import { roundedBarPath, smoothLinePath } from "./paths";
 import { crispLine, formatTick, niceLinearScale } from "./scale";
 import { useContainerWidth } from "./useContainerWidth";
 import { useTextWidth } from "./useTextWidth";
+import { inlineStyle } from "../inlineStyle";
 
 export interface ChartSeries {
   name: string;
@@ -153,7 +154,7 @@ export function CartesianChart({
               x2={plotRight}
               y1={crispLine(y(t))}
               y2={crispLine(y(t))}
-              style={{ stroke: "var(--sbk-dataviz-border)" }}
+              {...inlineStyle({ stroke: "var(--sbk-dataviz-border)" })}
             />
           ))}
           {/* Slack draws the x axis over the zero gridline, darkening it. */}
@@ -163,7 +164,7 @@ export function CartesianChart({
             x2={plotRight}
             y1={crispLine(zeroY)}
             y2={crispLine(zeroY)}
-            style={{ stroke: "var(--sbk-dataviz-border)" }}
+            {...inlineStyle({ stroke: "var(--sbk-dataviz-border)" })}
             strokeLinecap="round"
           />
           {scale.ticks.map((t) => (
@@ -209,7 +210,7 @@ export function CartesianChart({
                 <path
                   key={si}
                   d={`${smoothLinePath(points)}L${points[points.length - 1]?.x ?? 0} ${zeroY}L${points[0]?.x ?? 0} ${zeroY}Z`}
-                  style={{ fill: areaFillForIndex(si) }}
+                  {...inlineStyle({ fill: areaFillForIndex(si) })}
                   fillOpacity={0.7}
                 />
               ))
@@ -227,7 +228,9 @@ export function CartesianChart({
                       className="sbk-chart__bar"
                       d={roundedBarPath(x, top, barWidth, bottom, 4, positive)}
                       // Slack lifts every bar in the hovered category.
-                      style={{ fill: i === hovered ? liftedColorForIndex(si) : colorForIndex(si) }}
+                      {...inlineStyle({
+                        fill: i === hovered ? liftedColorForIndex(si) : colorForIndex(si),
+                      })}
                     />
                   );
                 }),
@@ -244,7 +247,7 @@ export function CartesianChart({
                     className="sbk-chart__line"
                     d={smoothLinePath(points)}
                     fill="none"
-                    style={{ stroke: color }}
+                    {...inlineStyle({ stroke: color })}
                     strokeWidth={2}
                     strokeLinejoin="bevel"
                   />

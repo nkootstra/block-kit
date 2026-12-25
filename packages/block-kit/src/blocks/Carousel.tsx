@@ -4,6 +4,7 @@ import { CaretIcon } from "../data/icons";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Card } from "./Card";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * `inert` as the installed React takes it: a boolean from 19, which treats an empty string as off,
@@ -58,7 +59,7 @@ export function Carousel({ block }: BlockProps) {
                   aria-label={`${i + 1} of ${elements.length}`}
                   data-offset={offset === 0 ? undefined : offset}
                   {...(offset !== 0 ? ({ inert: INERT } as HTMLAttributes<HTMLDivElement>) : {})}
-                  style={{ "--sbk-slide-offset": offset } as CSSProperties}
+                  {...inlineStyle({ "--sbk-slide-offset": offset } as CSSProperties)}
                 >
                   <Card
                     block={card}

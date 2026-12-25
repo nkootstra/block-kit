@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
+import { inlineStyle } from "../inlineStyle";
 
 export interface TableGridProps {
   /** What each cell draws, header row first. */
@@ -27,7 +28,7 @@ export function TableGrid({
         <thead className="sbk-table__thead">
           <tr>
             {header.map((cell, i) => (
-              <th key={i} className="sbk-table__th" style={cellStyle?.(i)}>
+              <th key={i} className="sbk-table__th" {...inlineStyle(cellStyle?.(i))}>
                 {cell}
               </th>
             ))}
@@ -38,7 +39,7 @@ export function TableGrid({
         {body.map((row, r) => (
           <tr key={r}>
             {row.map((cell, i) => (
-              <td key={i} className="sbk-table__td" style={cellStyle?.(i)}>
+              <td key={i} className="sbk-table__td" {...inlineStyle(cellStyle?.(i))}>
                 {cell}
               </td>
             ))}

@@ -27,10 +27,12 @@ const TEXT_INPUTS = [
 ];
 
 /**
- * Groups whose facts lie outside the inventory's axes (touch screens, print, forced colours, an app's own
- * styles): they hold the package to platform conventions, not to a Builder state.
+ * Groups whose facts lie outside the inventory's axes (touch screens, print, forced colours, a page's
+ * security policy, an app's own styles): they hold the package to platform conventions, not to a
+ * Builder state.
  */
 export const OUTSIDE_AXES = [
+  "server-rendered blocks on a page that forbids inline styles",
   "what a print keeps of backgrounds",
   "the edge of a message's filled buttons in forced colors",
   "the current page of a data table in forced colors",

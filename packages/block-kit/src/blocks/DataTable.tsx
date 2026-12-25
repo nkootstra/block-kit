@@ -16,6 +16,7 @@ import { DataTableColumnHeader, type SortDirection } from "./DataTableColumnHead
 import { cellMatch, rowMatches } from "./dataTableFilter";
 import { isShortcut } from "../elements/isShortcut";
 import { sidewaysKey } from "../elements/sidewaysKey";
+import { inlineStyle } from "../inlineStyle";
 
 interface DataTableBlock extends Json {
   type: "data_table";
@@ -336,7 +337,7 @@ export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
               className="sbk-data-table__grid-header"
               role="row"
               aria-rowindex={1}
-              style={gridStyle}
+              {...inlineStyle(gridStyle)}
             >
               {header?.map((cell, i) => (
                 <DataTableColumnHeader
@@ -384,7 +385,7 @@ export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
                 // The row's place in the payload, which sorting and paging don't change: the testing
                 // helpers find a button by it.
                 data-row={rows.indexOf(row)}
-                style={gridStyle}
+                {...inlineStyle(gridStyle)}
               >
                 {row.map((cell, i) => (
                   <DataTableBodyCell
@@ -404,7 +405,7 @@ export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
         {!noResults && visibleRows.length < pageRows ? (
           <div
             className="sbk-data-table__spacer"
-            style={{ height: (pageRows - visibleRows.length) * ROW_HEIGHT }}
+            {...inlineStyle({ height: (pageRows - visibleRows.length) * ROW_HEIGHT })}
           />
         ) : null}
         {sortedBody.length > pageSize ? (

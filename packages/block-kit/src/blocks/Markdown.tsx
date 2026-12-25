@@ -29,6 +29,7 @@ import { MarkdownBudget } from "./markdownBudget";
 import { breaksAfter, parseMarkdown, tableSource } from "./markdownParse";
 import { shortUrl } from "./shortUrl";
 import { LinkHoverCard } from "../HoverCard";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * Renders the (Builder-only) `markdown` block: a GitHub-flavored-markdown string that the Builder
@@ -233,7 +234,7 @@ function renderList(list: List, key: number, depth: number): ReactNode {
       className={`sbk-rich-list sbk-rich-list--${style}`}
       start={ordered ? (list.start ?? 1) : undefined}
       data-indent={ordered ? undefined : depth}
-      style={ordered ? { listStyleType: "decimal" } : undefined}
+      {...inlineStyle(ordered ? { listStyleType: "decimal" } : undefined)}
     >
       {list.children.map((item, i) => renderListItem(item, i, depth, tasks))}
     </Tag>

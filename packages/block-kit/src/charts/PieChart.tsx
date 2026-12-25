@@ -3,6 +3,7 @@ import { ChartTooltip } from "./ChartTooltip";
 import { colorForIndex, liftedColorForIndex } from "./palette";
 import { useContainerWidth } from "./useContainerWidth";
 import { useLastValue } from "./useLastValue";
+import { inlineStyle } from "../inlineStyle";
 
 export interface PieSegment {
   label: string;
@@ -110,7 +111,7 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
             data-hovered={arc.hovered || undefined}
             d={arc.d}
             // Slack separates slices in the page colour: white, or #1a1d21 in dark.
-            style={{ fill: arc.color, stroke: "var(--sbk-bg)" }}
+            {...inlineStyle({ fill: arc.color, stroke: "var(--sbk-bg)" })}
             strokeWidth={2}
             strokeLinejoin="round"
           />

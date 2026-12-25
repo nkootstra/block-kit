@@ -25,6 +25,7 @@ import { emojiImage, splitShortcode } from "./emoji/Emoji";
 import { Mrkdwn } from "./Mrkdwn";
 import { Tooltip } from "./Tooltip";
 import { Link } from "./Link";
+import { inlineStyle } from "./inlineStyle";
 
 /** Slack's timestamp tooltip, e.g. "Monday, September 27th at 4:54:45 AM". */
 function fullTimestamp(time: Date, timeZone?: string): string {
@@ -327,7 +328,10 @@ function Attachment({ attachment: raw, index }: { attachment: SlackAttachment; i
   const fields = objectsIn<SlackAttachmentField>(attachment.fields);
   const blocks = asArray(attachment.blocks);
   return (
-    <div className="sbk-attachment" style={{ borderLeftColor: normalizeColor(attachment.color) }}>
+    <div
+      className="sbk-attachment"
+      {...inlineStyle({ borderLeftColor: normalizeColor(attachment.color) })}
+    >
       <div className="sbk-attachment__body">
         {attachment.pretext && (
           <div className="sbk-attachment__pretext">
