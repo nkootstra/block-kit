@@ -11634,6 +11634,16 @@
     "reference": "ff7a35cd77bf6f3293cf79d4c616962c9c739c6cd5825359c32a4c803b0ee7a6",
     "captured": "2026-12-18"
   },
+  "extra/home/small-images": {
+    "payload": "5b5f9fe30af2d18796d144598cba6a44b27c82437c60c9b62ea11ba202f95ffe",
+    "reference": "0c1442cb7ecde463e658876eea89b4515408e4c4cbc07f78ad59506f819428c4",
+    "captured": "2026-12-25"
+  },
+  "extra/home/small-images@dark": {
+    "payload": "5b5f9fe30af2d18796d144598cba6a44b27c82437c60c9b62ea11ba202f95ffe",
+    "reference": "6c784554c26e5a7c744e1d92934cd5255578584597e69a7377d036e593781e8a",
+    "captured": "2026-12-25"
+  },
   "extra/input/datetimepicker": {
     "payload": "cc99a4055e7aa69fc7ba14295571d3bef4feee78ccc7296ecc79110a7a629a90",
     "reference": "b5567143350d8dde75fe1cf45b2bce4b9e9850e99e6151fec863685b231d00dc",
