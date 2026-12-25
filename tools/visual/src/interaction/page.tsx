@@ -5,6 +5,7 @@ import {
   BlockKitProvider,
   type DirectoryEntry,
   Message,
+  type SlackMessageLike,
   View,
 } from "@nkootstra/block-kit";
 import type { ComponentProps } from "react";
@@ -21,6 +22,7 @@ const root = createRoot(document.getElementById("root") as HTMLElement);
 
 window.mountBlockKit = ({
   blocks,
+  attachments,
   view,
   theme = "light",
   errors,
@@ -65,6 +67,7 @@ window.mountBlockKit = ({
         ) : (
           <Message
             blocks={(blocks ?? []) as ComponentProps<typeof Message>["blocks"]}
+            message={attachments && ({ blocks, attachments } as SlackMessageLike)}
             app={{ name: "Your App" }}
             ts={43_200}
             timeZone="UTC"

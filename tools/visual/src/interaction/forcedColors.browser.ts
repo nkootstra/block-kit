@@ -504,6 +504,16 @@ inEachEngine((engine, harness) => {
       });
     }
 
+    it("keeps the color of an attachment's bar", async () => {
+      const page = await harness.open({ attachments: [{ color: "danger", text: "5xx" }] });
+      await page.emulateMedia({ forcedColors: "active" });
+      const color = await page.$eval(
+        ".sbk-attachment__bar",
+        (el) => getComputedStyle(el).backgroundColor,
+      );
+      expect(color).toBe("rgb(224, 30, 90)");
+    });
+
     it("grays out a chart menu's disabled item and never highlights it", async () => {
       const DISABLED = ".sbk-hover-actions__item--disabled";
       const enter = async (page: Page) => {
