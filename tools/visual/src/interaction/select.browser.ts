@@ -643,7 +643,7 @@ inEachEngine((_engine, harness) => {
       ["light", "rgba(29, 28, 29, 0.13)", "rgb(255, 255, 255)"],
       ["dark", "rgba(232, 232, 232, 0.13)", "rgb(26, 29, 33)"],
     ] as const) {
-      it(`draws the dialog's edge and lower corners as Slack does in ${theme}`, async () => {
+      it(`draws the dialog's edge and corners as Slack does in ${theme}`, async () => {
         const page = await harness.open({
           ...(await fixture("catalog/section/multi-static-select")),
           theme,
@@ -652,11 +652,32 @@ inEachEngine((_engine, harness) => {
         await settle(page);
         const { boxShadow } = await style(page, ".sbk-select-dialog");
         expect(boxShadow).toBe(`${ring} 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 18px 48px 0px`);
-        const footer = await page.locator(".sbk-select-dialog__footer").evaluate((el) => {
-          const s = getComputedStyle(el);
-          return [s.backgroundColor, s.borderRadius];
-        });
-        expect(footer).toEqual([background, "0px 0px 8px 8px"]);
+        const parts = () =>
+          page
+            .locator(".sbk-select-dialog__header, .sbk-select-dialog__footer")
+            .evaluateAll((all) =>
+              all.map((el) => {
+                const s = getComputedStyle(el);
+                return [s.backgroundColor, s.backgroundImage, s.borderRadius];
+              }),
+            );
+        expect(await parts()).toEqual([
+          [background, "none", "8px 8px 0px 0px"],
+          [background, "none", "0px 0px 8px 8px"],
+        ]);
+
+        // An app's own style on the dialog shows in all of it, and a gradient is drawn once.
+        const own = (css: string) => page.addStyleTag({ content: `.sbk-select-dialog { ${css} }` });
+        await own("background: #ffe0f0; border-radius: 24px");
+        expect(await parts()).toEqual([
+          ["rgb(255, 224, 240)", "none", "24px 24px 0px 0px"],
+          ["rgb(255, 224, 240)", "none", "0px 0px 24px 24px"],
+        ]);
+        await own("background: linear-gradient(red, blue)");
+        expect(await parts()).toEqual([
+          ["rgba(0, 0, 0, 0)", "none", "24px 24px 0px 0px"],
+          ["rgba(0, 0, 0, 0)", "none", "0px 0px 24px 24px"],
+        ]);
       });
     }
 
