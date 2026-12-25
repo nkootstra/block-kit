@@ -461,6 +461,27 @@ describe("<RichText>", () => {
     expect(screen.getByText(/Feb 18, 2014/)).toBeTruthy();
   });
 
+  // extra/rich-text/more-styles
+  it.each([
+    ["America/New_York", "2026-01-01 5:00 AM"],
+    [undefined, "2026-01-01 10:00 AM"],
+    ["Nowhere/Known", "2026-01-01 10:00 AM"],
+    [5, "2026-01-01 10:00 AM"],
+  ])("shows a date with the timezone %j as %s", (timezone, shown) => {
+    const date = { type: "date", timestamp: 1767261600, format: "{date_num} {time}", timezone };
+    const block = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [date] }],
+    };
+    const { container } = render(
+      <BlockKitProvider timeZone="UTC">
+        <RichText block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    // The time's space is a narrow one in some versions of the browser's data.
+    expect(container.textContent!.replace(/\s/g, " ")).toBe(shown);
+  });
+
   it("links a date with a url as Slack's plain date link, not an underlined one", () => {
     // extra/fidelity/rich-text-date/mixed: Slack's `mrkdwn_date` link has no underline.
     const block = {
