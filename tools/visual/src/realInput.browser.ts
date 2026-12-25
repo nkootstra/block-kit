@@ -349,7 +349,7 @@ describe("capture.js holding real input", () => {
     await hovered.page.close();
   });
 
-  it("moves a pointer an earlier item left off a table before it scrolls it to the end", async () => {
+  it("moves a pointer an earlier item left off a table scrolled to its end before the snapshot", async () => {
     const { page, seen } = await capture(
       SCROLLED.replace("overflow:hidden", "overflow-x:auto"),
       [{ name: "catalog/table/simple@scrolled-end", payload: {} }],
@@ -382,11 +382,12 @@ describe("capture.js holding real input", () => {
       [{ name: "catalog/actions/button@focus-button-2", payload: {} }],
       {},
       // A click on another button first: a scripted focus after it is pointer focus, without
-      // :focus-visible. The pointer then rests on that button, away from the target.
+      // :focus-visible. The pointer then rests on that button, away from the target, and moves off
+      // it before the snapshot.
       (p) => p.locator(".c-button").first().click(),
     );
     const html = output.references["catalog/actions/button@focus-button-2"];
-    expect(seen.map((s) => s.do)).toEqual(["key"]);
+    expect(seen.map((s) => s.do)).toEqual(["key", "move-away"]);
     expect(seen[0]).toMatchObject({ key: "Tab", target: "button-2" });
     const m = meta(html);
     expect(m.input).toEqual({ input: "focus", target: "button-2" });
@@ -394,6 +395,7 @@ describe("capture.js holding real input", () => {
       "box-shadow:rgb(18, 100, 163) 0px 0px 0px 2px",
     );
     expect(frozenStyle(html, m.targets["button-1"])).not.toContain("rgb(18, 100, 163)");
+    expect(frozenStyle(html, m.targets["button-1"])).not.toContain("rgb(248, 248, 248)");
     await page.close();
   });
 
@@ -994,7 +996,8 @@ describe("capture.js running a behaviour probe", () => {
     const { page, output, seen } = await capture(MODAL, [
       { name: "extra/modal/form@submit-errors", payload: { type: "modal" } },
     ]);
-    expect(seen.map((s) => s.do)).toEqual(["click"]);
+    // The pointer doesn't stay on Submit: the name holds no hover.
+    expect(seen.map((s) => s.do)).toEqual(["click", "move-away"]);
     expect(output.references["extra/modal/form@submit-errors"]).toContain(
       "Please complete this required field.",
     );

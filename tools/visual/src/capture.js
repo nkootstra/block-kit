@@ -2125,7 +2125,7 @@ async ({
             `${name}: a list an earlier item opened is still open; reload the Builder and resume`,
           );
       }
-      if (!probe && !held && !byHand) await pointerAway(name);
+      if (!probe && held?.input !== "hover" && !byHand) await pointerAway(name);
       if (sends && !probe && want.interaction !== "submit-errors") {
         const action = await newAction(actionsBefore);
         if (action) record("actions", actionKey, action);
