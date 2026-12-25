@@ -22,10 +22,10 @@ export function drawBreaks(
 /**
  * The gap of a blank line. `text` is what it stands for, so that a table that is copied or downloaded
  * keeps it. Its hidden line break keeps the blank line in text a reader selects and copies: Slack has it
- * in mrkdwn and plain text, and in rich text it is our own. In a `<span>` instead of this `<i>`, Firefox
+ * in mrkdwn and plain text, and in rich text and markdown blocks it is our own. In a `<span>` instead of this `<i>`, Firefox
  * copies one line break too few. Where the gap `starts` a text, RichText.css looks at what is before it.
  */
-function Gap({ text, starts }: { text: string; starts: boolean }) {
+export function Gap({ text, starts = false }: { text: string; starts?: boolean }) {
   return (
     <span
       className={`sbk-rich-text__br${starts ? " sbk-rich-text__br--start" : ""}`}

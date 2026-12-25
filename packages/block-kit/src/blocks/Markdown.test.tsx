@@ -150,8 +150,9 @@ describe("<Markdown>", () => {
     const [publish, tell] = listItems(
       "1. Publish it:\n\n   ```\n   npm test\n     --all\n\n   npm publish\n   ```\n\n   Then wait\n2. Tell the team",
     );
+    for (const gap of publish!.querySelectorAll(".sbk-rich-text__br")) gap.replaceWith("[gap]");
     expect(publish?.innerHTML).toBe(
-      'Publish it:<br>npm test<br>&nbsp;&nbsp;--all<span class="sbk-rich-text__br"></span>npm publish<br>Then wait',
+      "Publish it:<br>npm test<br>&nbsp;&nbsp;--all[gap]npm publish<br>Then wait",
     );
     expect(tell?.innerHTML).toBe("Tell the team");
   });
@@ -564,7 +565,7 @@ describe("<Markdown>", () => {
     /** The text of a block with `~` for each paragraph break and `/` for each line break. */
     const drawn = (text: string) => {
       const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
-      for (const br of container.querySelectorAll(".sbk-rich-text__br")) br.append("~");
+      for (const br of container.querySelectorAll(".sbk-rich-text__br")) br.replaceWith("~");
       for (const br of container.querySelectorAll("br")) br.replaceWith("/");
       return container.textContent;
     };
@@ -818,10 +819,10 @@ describe("<Markdown>", () => {
   describe("HTML", () => {
     const sections = (text: string) => {
       const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      for (const gap of container.querySelectorAll(".sbk-rich-text__br")) gap.replaceWith("|");
       return [...container.querySelectorAll(".sbk-markdown__section")]
         .map((section) => section.innerHTML)
-        .join("")
-        .replaceAll('<span class="sbk-rich-text__br"></span>', "|");
+        .join("");
     };
 
     it.each([
