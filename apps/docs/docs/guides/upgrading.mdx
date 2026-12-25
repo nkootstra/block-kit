@@ -1027,6 +1027,12 @@ In a `rich_text` block, a `rich_text_quote` right before a list with `border: 1`
 quote around that list, as one after it already was. The two were 4px apart, so such a block is a
 little less tall, and there is one `<blockquote>` where there were two.
 
+#### A quote with a border has a second bar
+
+A `rich_text_quote` with `border: 1` now stands inside another quote, as in Slack: it has a second bar, and its
+text starts 15px further in. There are two `<blockquote>` elements where there was one, and a plain quote
+right after it is part of the outer one.
+
 #### Data tables read `page_size`
 
 A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always

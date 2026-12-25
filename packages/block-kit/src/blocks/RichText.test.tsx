@@ -248,7 +248,6 @@ describe("<RichText>", () => {
     expect(container.querySelector(".sbk-rich-text__quote")?.textContent).toBe("A quote");
   });
 
-  // extra/fidelity/rich-text/line-breaks
   // extra/rich-text/more-styles
   describe("a quote with a border", () => {
     const quote = (text: string, border?: number) => ({
@@ -294,6 +293,7 @@ describe("<RichText>", () => {
     });
   });
 
+  // extra/fidelity/rich-text/line-breaks
   it("draws a gap for each line break after the first in a row", () => {
     const drawn = (...texts: string[]) => {
       const elements = texts.map((text) => ({
