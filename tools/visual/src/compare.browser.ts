@@ -35,6 +35,9 @@ const text =
   (family: string, ...files: string[]): Side =>
   (site) =>
     `<div style="width: 100px; height: 40px; font: 16px ${family}">Hello<style>@font-face { font-family: ${family}; src: ${files.map((file) => `url("${site}/${file}")`).join(", ")}; }</style></div>`;
+/** A line down the left of a filled box. */
+const card = (line: string, fill: string) =>
+  `<div style="box-sizing: border-box; width: 100px; height: 40px; border-left: 1px solid ${line}; background: ${fill}"></div>`;
 const good: Side = (images) => img(images, "good.png");
 const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
   "image/good": { slack: good, ours: good },
@@ -66,6 +69,11 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
   "font/both-failed": {
     slack: text("Both", "both-failed.woff2"),
     ours: text("Both", "both-failed.woff2"),
+  },
+  // A line and a fill the pixel diff takes for equal.
+  "colors/differ": {
+    slack: () => card("#eaeaea", "#ffffff"),
+    ours: () => card("#ffffff", "#f8f8f8"),
   },
   "image/differs": { slack: good, ours: (images) => img(images, "other.png") },
   "image/slack-failed": { slack: (images) => img(images, "failed.png"), ours: good },
@@ -240,6 +248,20 @@ describe("compare.ts --workers", () => {
     const [one, four] = [await compare(names, 1), await compare(names, 4)];
     expect(one).toMatchObject({ exitCode: 0, stderr: "", rows: names.map((name) => [name, 0]) });
     expect(four).toEqual(one);
+  }, 60_000);
+
+  it("reports a line and a fill in another color, though no pixel counts, and no emoji or image", async () => {
+    const { results } = await compare(["colors/differ", "image/differs"], 2);
+    expect(results).toMatchObject([
+      {
+        mismatch: 0,
+        colors: [
+          { slack: "#eaeaea", ours: "#ffffff", length: 40, direction: "down", x: 0, y: 0 },
+          { slack: "#ffffff", ours: "#f8f8f8", length: 99, direction: "across", x: 1, y: 0 },
+        ],
+      },
+      { mismatch: 1600, colors: [] },
+    ]);
   }, 60_000);
 
   it("fails a reference whose page hangs, during or after its screenshot, and draws the rest", async () => {
