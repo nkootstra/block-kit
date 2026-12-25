@@ -105,7 +105,8 @@ describe("<AuthProvider>", () => {
       accessory,
     });
     expect(screen.queryByRole("button", { name: /Disconnect/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    // Named after the provider (extra/home/auth-provider-details@menu-open).
+    fireEvent.click(screen.getByRole("button", { name: "More options for Example Tracker" }));
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
       "Disconnect",
       "Own switch",

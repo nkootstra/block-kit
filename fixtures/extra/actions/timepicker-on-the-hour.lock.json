@@ -13,5 +13,10 @@
     "payload": "cb01becb49629ef737c8582f14a51e9fef64f288edddb4553cdba3ff11190852",
     "reference": "66c0dd62645f9cb7a8a37ea61b8b4abd359e019c3a288ebc2d95231a44037cbe",
     "captured": "2026-12-25"
+  },
+  "@open+dark": {
+    "payload": "cb01becb49629ef737c8582f14a51e9fef64f288edddb4553cdba3ff11190852",
+    "reference": "f132f9dcafab204f88f1ae601f665bbafa3bbaaae447b1274ac0fa22945a9785",
+    "captured": "2026-12-25"
   }
 }

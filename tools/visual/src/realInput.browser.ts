@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { createHarness, type Harness, settle } from "./interaction/harness";
 import { metaJson } from "./meta";
-import { observeOurs, replay } from "./probes";
+import { observeOurs, releasePress, replay } from "./probes";
 import { diffStateStyles, ourStateStyles } from "./stateStyles";
 import { ourTarget, stateFor } from "./states";
 import { findTarget, parseTarget, SLACK } from "./targets";
@@ -185,6 +185,14 @@ async function capture(
         seen.push(waiting);
         if (waiting.do === "hover") await page.mouse.move(waiting.x!, waiting.y!);
         if (waiting.do === "click") await page.mouse.click(waiting.x!, waiting.y!);
+        if (waiting.do === "press") {
+          await page.mouse.move(waiting.x!, waiting.y!);
+          await page.mouse.down();
+        }
+        if (waiting.do === "release") {
+          await page.mouse.move(890, 590);
+          await page.mouse.up();
+        }
         if (waiting.do === "key") await page.keyboard.press(waiting.key!);
         if (waiting.do === "type") await page.keyboard.type(waiting.text!);
         if (waiting.do === "wheel") await page.mouse.wheel(0, waiting.by!);
@@ -1832,6 +1840,62 @@ describe("probes that capture a state reached in more than one step, and scroll 
     // A dark run only takes the snapshots; the behaviour was recorded in light.
     expect(output.behaviour["catalog/actions/colours@pick-green"]).toBeUndefined();
     await page.close();
+  });
+
+  it("snapshots a control with the button held down on it, and clicks nothing", async () => {
+    const { page, output, seen } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@press-deny",
+          payload: {},
+          probe: { steps: [{ press: "button-2" }, { snapshot: "press-button-2" }] },
+        },
+      ],
+      {},
+      confirmOnDeny,
+    );
+    expect(seen.map((s) => s.do)).toEqual(["press", "release"]);
+    const html = output.references["catalog/actions/colours@press-button-2"];
+    expect(meta(html).input).toEqual({ input: "press", target: "button-2" });
+    expect(html).toContain("rgb(160, 20, 20)");
+    expect(await page.locator('[role="alertdialog"]').count()).toBe(0);
+    await page.close();
+  });
+
+  it("holds the button down on ours for the snapshot, then releases it without a click", async () => {
+    const page = await harness.open({
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "button",
+              text: { type: "plain_text", text: "Deny" },
+              action_id: "deny",
+              confirm: {
+                title: { type: "plain_text", text: "Sure?" },
+                text: { type: "plain_text", text: "This can't be undone." },
+                confirm: { type: "plain_text", text: "Yes" },
+                deny: { type: "plain_text", text: "No" },
+              },
+            },
+          ],
+        },
+      ],
+    });
+    const button = page.locator("button").first();
+    const held = () => button.evaluate((el) => el.matches(":active"));
+    const probe = { steps: [{ press: "button-1" }, { snapshot: "press-button-1" }] };
+    const state = stateFor("x/y@press-button-1", new Map([["x/y@press", probe]]))!;
+    await state.ours(page);
+    expect(await held()).toBe(true);
+    expect(state.pressed).toBe(true);
+    await releasePress(page);
+    expect(await held()).toBe(false);
+    const observations = await replay(page, probe.steps);
+    expect(await held()).toBe(false);
+    expect(observations.at(-1)!.layers).toEqual([]);
   });
 
   it("records which control had keyboard focus at a snapshot, and the behaviour in light", async () => {

@@ -19,6 +19,7 @@ import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadVal
 import { imageUrl } from "../safeUrl";
 import { TextKeepingEmoji } from "../Text";
 import type { ElementProps, Json } from "../types";
+import { isShortcut } from "./isShortcut";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInInputBlock,
@@ -370,6 +371,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
+  /** The chip marked in the field: see `chipKey`. */
+  const [markedId, setMarkedId] = useState<string>();
+  /** The name of the chip that went last, for the status a screen reader hears. */
+  const [removed, setRemoved] = useState<string>();
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
 
   async function selectItem(item: Item) {
@@ -381,6 +386,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     }
     if (!(await ask())) return;
     if (multi) {
+      setRemoved(undefined);
       await commit([...items, item]);
       setQuery("");
     } else {
@@ -412,11 +418,22 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     }
   }
 
-  async function removeItem(id: string) {
+  const nameOf = (item: Item) => item.label || resolveLabel(item.id);
+
+  async function removeItem(id: string, byTyping = false) {
     const rest = items.filter((i) => i.id !== id);
-    if (!element.confirm) return commit(rest);
-    setOpen(false);
-    setQuery("");
+    const item = items.find((i) => i.id === id);
+    const remove = () => {
+      setRemoved(item && nameOf(item));
+      return commit(rest);
+    };
+    if (!element.confirm) return remove();
+    // What's typed over a marked chip stays, in the list it filters, under the dialog
+    // (extra/actions/clear-confirm@mark-typed).
+    if (!byTyping) {
+      setOpen(false);
+      setQuery("");
+    }
     const confirmed = await ask();
     // Either answer leaves Slack's focus on the field, with the list open
     // (extra/actions/clear-confirm@backspace-twice and @backspace-yes). Before the action is sent:
@@ -427,26 +444,43 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       // Drawn before that modal, which then closes it (Popover).
       flushSync(() => combo.openUnhighlighted());
     }
-    if (confirmed) await commit(rest);
+    if (confirmed) await remove();
   }
 
-  // The first Backspace in Slack's empty field only closes the list, and the next one takes the last
-  // chip (extra/actions/clear-confirm@backspace-yes; one after an Escape takes none either:
-  // contexts/multi_static_select/modal-input@add-remove).
-  const backspaced = useRef(false);
-  /** Whether the key was a Backspace for the chips. */
-  function backspace(e: KeyboardEvent<HTMLInputElement>) {
-    const last = items.at(-1);
-    const forChips = e.key === "Backspace" && query === "" && last && !disabled && !isComposing(e);
-    if (!forChips) {
-      backspaced.current = false;
-      return false;
+  // In Slack's empty field the first Backspace or ArrowLeft only closes the list and marks the last
+  // chip (extra/actions/clear-confirm@backspace-marks). ArrowLeft then marks the one before it, until
+  // there is none (@mark-stays), and ArrowRight marks none (@mark-moves). Backspace, Delete or a typed
+  // character takes the marked chip, as it would a selection (@backspace-yes, @mark-delete,
+  // @mark-typed). It stays marked through ArrowDown, Escape (@mark-stays) and a pick
+  // (contexts/multi_static_select/modal-input@mark-pick), until the focus leaves the field: also for a
+  // confirm dialog.
+  const marked = items.findIndex((i) => i.id === markedId);
+  const removeMarked = (byTyping = false) => {
+    setMarkedId(undefined);
+    if (marked >= 0) void removeItem(items[marked]!.id, byTyping);
+  };
+  // Ours: Slack's mark is only a color, and a chip goes without a word.
+  const chipStatus =
+    marked >= 0
+      ? `${nameOf(items[marked]!)} marked, press Backspace to remove`
+      : removed && `${removed} removed`;
+  /** Whether the key was one for the chips. */
+  function chipKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (query !== "" || items.length === 0 || disabled || isComposing(e)) return false;
+    if (e.key === "ArrowRight" && marked >= 0 && !isShortcut(e)) {
+      setMarkedId(undefined);
+      return true;
     }
+    const removes = e.key === "Backspace" || (e.key === "Delete" && marked >= 0);
+    if (!removes && (e.key !== "ArrowLeft" || isShortcut(e))) return false;
     // Holding the key to empty the field stops there.
-    if (e.repeat) return true;
-    if (backspaced.current) void removeItem(last.id);
-    else combo.setOpen(false);
-    backspaced.current = !backspaced.current;
+    if (removes && e.repeat) return true;
+    if (removes && marked >= 0) removeMarked();
+    else {
+      combo.setOpen(false);
+      setRemoved(undefined);
+      setMarkedId(items[(marked < 0 ? items.length : marked) - 1]?.id);
+    }
     return true;
   }
 
@@ -648,6 +682,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const menu = open && (
     <Popover
       anchorRef={rootRef}
+      // It stays under a confirm dialog that opens over it (extra/actions/clear-confirm@mark-typed).
+      staysOnPress={!!dialog}
       onDismiss={() => combo.setOpen(false)}
       // With a list open, Slack's press on another select only closes it, and the focus stays
       // (`extra/payloads/selects@outside-click`). Its calendar lets the press through
@@ -738,6 +774,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             </span>
           </div>
         )}
+        {combo.listRoom}
       </div>
     </Popover>
   );
@@ -777,14 +814,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   };
 
   const chips = items.map((item) => (
-    <span className="sbk-select__chip" key={item.id}>
+    <span
+      className={`sbk-select__chip${item.id === markedId ? " sbk-select__chip--marked" : ""}`}
+      key={item.id}
+    >
       {chipLabel(item)}
       {!disabled && (
         <span
           className="sbk-select__chip-remove"
           role="button"
           tabIndex={0}
-          aria-label={`Remove ${item.label || resolveLabel(item.id)}`}
+          aria-label={`Remove ${nameOf(item)}`}
           onClick={(e) => {
             e.stopPropagation();
             removeItem(item.id);
@@ -939,17 +979,22 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   );
 
   if (fieldTyped) {
+    const inputProps = combo.inputProps(undefined, "", spokenPlaceholder);
     return (
       <div
         className={`sbk-select sbk-select--multi sbk-select--field-typed${items.length > 0 ? " sbk-select--chips" : ""}${sizeClass}`}
         ref={rootRef}
       >
         {maxInfo}
+        {/* Always there: a screen reader only hears a status change in an element it knows. */}
+        <span className="sbk-visually-hidden" role="status">
+          {chipStatus}
+        </span>
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div
           className="sbk-select__control"
           onMouseDown={(e) => {
-            backspaced.current = false;
+            setMarkedId(undefined);
             const at = e.target as Element;
             const input = combo.inputRef.current;
             if (!input || at.closest(".sbk-select__chip-remove")) return;
@@ -970,7 +1015,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             {chips}
             <span className="sbk-select__typed">
               <input
-                {...labelled(combo.inputProps(undefined, "", spokenPlaceholder))}
+                {...labelled(inputProps)}
                 {...invalid}
                 // Slack's multi-select field says it's enabled (`aria-disabled="false"`), in every
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
@@ -978,7 +1023,16 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 {...disabled}
                 className="sbk-select__input"
                 onKeyDown={(e) => {
-                  if (!backspace(e)) combo.onKeyDown(e);
+                  if (!chipKey(e)) combo.onKeyDown(e);
+                }}
+                onChange={(e) => {
+                  inputProps.onChange(e);
+                  // A dialog would break off the composition of an input method.
+                  const { isComposing: composes } = e.nativeEvent as InputEvent;
+                  if (e.target.value && !composes) removeMarked(true);
+                }}
+                onCompositionEnd={(e) => {
+                  if (e.currentTarget.value) removeMarked(true);
                 }}
                 // Focus arriving from outside opens the list: by a press as a click does, by Tab with
                 // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
@@ -995,7 +1049,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // What Escape left in the field goes once the focus does
                 // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
                 onBlur={(e) => {
-                  backspaced.current = false;
+                  setMarkedId(undefined);
                   // Switching to another window leaves the field the document's active element.
                   const input = e.currentTarget;
                   if (!open && input.ownerDocument.activeElement !== input) setQuery("");

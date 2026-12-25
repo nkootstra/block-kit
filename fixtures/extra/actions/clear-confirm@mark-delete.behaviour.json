@@ -1,0 +1,344 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "ArrowLeft"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Delete"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Stages",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        },
+        "option-1": {
+          "selected": "true"
+        },
+        "option-2": {
+          "selected": "true"
+        },
+        "option-3": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Stages",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Stages",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Stages",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Stages",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Change the stage?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Change the stage?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Stages",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        },
+        "option-1": {
+          "selected": "true"
+        },
+        "option-2": {
+          "selected": "true"
+        },
+        "option-3": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Stages",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "Planning In review",
+          "disabled": "false"
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "field-3": {
+          "value": "11:00 AM"
+        },
+        "option-1": {
+          "selected": "true"
+        },
+        "option-2": {
+          "selected": "true"
+        },
+        "option-3": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}

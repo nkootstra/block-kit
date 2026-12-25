@@ -14,5 +14,13 @@
   "@day-asks+dark": {
     "colors": [],
     "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
   }
 }

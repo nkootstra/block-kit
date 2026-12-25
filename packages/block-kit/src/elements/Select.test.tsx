@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type DirectoryEntry, type StateValues } from "../context";
 import { Message } from "../Message";
 import { cssRule } from "../cssRule";
+import { Modal } from "../surfaces/Modal";
 import { InputBlockContext } from "./inputBlockContext";
 import { Select, type SelectElement } from "./Select";
 import { clickAsync, keyDownAsync } from "./test-utils";
@@ -2176,16 +2177,222 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
-  it("removes the last chip at once without a confirm, only by two Backspaces in a row", async () => {
+  const marked = () =>
+    [...document.querySelectorAll(".sbk-select__chip--marked")].map((el) => el.textContent);
+
+  // extra/actions/clear-confirm@backspace-marks and @mark-stays.
+  it("marks the last chip on the first Backspace, and takes it on the next, also after ArrowDown and Escape", async () => {
     const { onAction, chips, field } = renderField();
     await clickAsync(field);
+    expect(marked()).toEqual([]);
     await keyDownAsync(field, "Backspace");
-    await keyDownAsync(field, "ArrowLeft");
-    await keyDownAsync(field, "Backspace");
+    expect(marked()).toEqual(["Bravo"]);
+    await keyDownAsync(field, "ArrowDown");
+    await keyDownAsync(field, "Escape");
+    expect(marked()).toEqual(["Bravo"]);
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
     await keyDownAsync(field, "Backspace");
     expect(chips()).toEqual(["Remove Alpha"]);
+    expect(marked()).toEqual([]);
     expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  // extra/actions/clear-confirm@mark-stays and @mark-moves.
+  it("moves the mark to the chip before with ArrowLeft, and takes it away with ArrowRight", async () => {
+    const { field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "ArrowLeft");
+    expect(marked()).toEqual(["Bravo"]);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await keyDownAsync(field, "ArrowLeft");
+    expect(marked()).toEqual(["Alpha"]);
+    await keyDownAsync(field, "ArrowLeft");
+    expect(marked()).toEqual([]);
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "ArrowRight");
+    expect(marked()).toEqual([]);
+  });
+
+  // extra/actions/clear-confirm@mark-delete.
+  it("takes the marked chip with Delete, and none when none is marked", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "Delete");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "Delete");
+    expect(chips()).toEqual(["Remove Bravo"]);
+  });
+
+  // extra/actions/clear-confirm@mark-typed.
+  it("asks for the marked chip when something is typed, which stays", async () => {
+    const { chips, field } = renderField({ confirm });
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    await act(async () => void fireEvent.change(field, { target: { value: "ch" } }));
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    expect(marked()).toEqual([]);
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect((field as HTMLInputElement).value).toBe("ch");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
+
+  describe("the list under the dialog, after typing over the marked chip", () => {
+    const element = {
+      type: "multi_static_select",
+      action_id: "a1",
+      options: [opt("a", "Alpha"), opt("b", "Bravo")],
+      initial_options: [opt("b", "Bravo")],
+      confirm,
+    };
+    const label = { type: "plain_text", text: "Stages" };
+    const block = { type: "input", block_id: "b", label, element };
+    const typeOverMark = async () => {
+      const field = screen.getByRole("combobox") as HTMLInputElement;
+      await clickAsync(field);
+      await keyDownAsync(field, "Backspace");
+      await act(async () => void fireEvent.change(field, { target: { value: "a" } }));
+      expect(screen.getByText("Change the stage?")).toBeTruthy();
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      return field;
+    };
+
+    it("closes when an update hides the block behind Show more", async () => {
+      const above = Array.from({ length: 5 }, (_, i) => ({ type: "divider", block_id: `d${i}` }));
+      const tree = (blocks: object[]) => (
+        <BlockKitProvider>
+          <Message message={{ attachments: [{ blocks }] } as never} />
+        </BlockKitProvider>
+      );
+      const { rerender } = render(tree([block]));
+      await typeOverMark();
+      await act(async () => rerender(tree([...above, block])));
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("stays, with what is typed, on a press on the dialog and on Escape in a modal", async () => {
+      const view = { type: "modal", title: { type: "plain_text", text: "Plan" }, blocks: [block] };
+      render(
+        <BlockKitProvider>
+          <Modal view={view as never} />
+        </BlockKitProvider>,
+      );
+      const field = await typeOverMark();
+      await act(async () => void fireEvent.mouseDown(screen.getByText("Change the stage?")));
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      await keyDownAsync(document.activeElement as HTMLElement, "Escape");
+      expect(screen.queryByText("Change the stage?")).toBeNull();
+      expect(field.value).toBe("a");
+      expect(screen.getByRole("listbox")).toBeTruthy();
+    });
+  });
+
+  it("leaves the marked chip alone while text is composed, and takes it at the end", async () => {
+    const { chips, field } = renderField({ confirm });
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    const compose = (value: string) =>
+      act(async () => void fireEvent.input(field, { target: { value }, isComposing: true }));
+    fireEvent.compositionStart(field);
+    await compose("k");
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    // Given up: nothing is typed.
+    await compose("");
+    await act(async () => void fireEvent.compositionEnd(field));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(marked()).toEqual(["Bravo"]);
+
+    fireEvent.compositionStart(field);
+    await compose("か");
+    await act(async () => void fireEvent.compositionEnd(field));
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(chips()).toEqual(["Remove Alpha"]);
+  });
+
+  // contexts/multi_static_select/modal-input@mark-pick.
+  it("keeps the mark through a pick, so the next Backspace takes that chip", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    await act(async () => field.focus());
+    await keyDownAsync(field, "Backspace");
+    await keyDownAsync(field, "ArrowDown");
+    await clickAsync(screen.getByRole("option", { name: "Charlie" }));
+    expect(marked()).toEqual(["Bravo"]);
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Charlie"]);
+  });
+
+  // Seen in Block Kit Builder on 25 December 2026.
+  it("takes the mark away when a pick asks first, so the next Backspace marks the new chip", async () => {
+    const { chips, field } = renderField({ confirm });
+    await clickAsync(field);
+    await act(async () => field.focus());
+    await keyDownAsync(field, "Backspace");
+    await keyDownAsync(field, "ArrowDown");
+    await clickAsync(screen.getByRole("option", { name: "Charlie" }));
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(marked()).toEqual([]);
+    await keyDownAsync(field, "Backspace");
+    expect(marked()).toEqual(["Charlie"]);
+    expect(chips()).toHaveLength(3);
+  });
+
+  // Slack says nothing here: its mark is only a color.
+  describe("the status for a screen reader", () => {
+    const status = () => screen.getByRole("status").textContent;
+
+    it("says which chip is marked and that it was removed", async () => {
+      const { field } = renderField();
+      await clickAsync(field);
+      expect(status()).toBe("");
+      await keyDownAsync(field, "Backspace");
+      expect(status()).toBe("Bravo marked, press Backspace to remove");
+      await keyDownAsync(field, "ArrowLeft");
+      expect(status()).toBe("Alpha marked, press Backspace to remove");
+      await keyDownAsync(field, "Backspace");
+      expect(status()).toBe("Alpha removed");
+      // Unmarking the next one doesn't say it again.
+      await keyDownAsync(field, "Backspace");
+      await keyDownAsync(field, "ArrowRight");
+      expect(status()).toBe("");
+    });
+
+    it("says it for a chip removed with its x, each time", async () => {
+      const { field } = renderField();
+      await removeBravo();
+      expect(status()).toBe("Bravo removed");
+      await clickAsync(field);
+      await clickAsync(screen.getByRole("option", { name: "Bravo" }));
+      // Emptied, so the same words are news the next time.
+      expect(status()).toBe("");
+      await removeBravo();
+      expect(status()).toBe("Bravo removed");
+    });
+
+    it("says nothing was removed when the reader answers no", async () => {
+      const { field } = renderField({ confirm });
+      await clickAsync(field);
+      await keyDownAsync(field, "Backspace");
+      await keyDownAsync(field, "Backspace");
+      await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+      expect(status()).toBe("");
+      await removeBravo();
+      await clickAsync(screen.getByRole("button", { name: "Change it" }));
+      expect(status()).toBe("Bravo removed");
+    });
+  });
+
+  it("unmarks the chip when the focus leaves the field", async () => {
+    const { chips, field } = renderField();
+    await act(async () => field.focus());
+    await keyDownAsync(field, "Backspace");
+    await act(async () => field.blur());
+    expect(marked()).toEqual([]);
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
   });
 
   it("keeps the chips while Backspace deletes what's typed", async () => {

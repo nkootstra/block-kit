@@ -42,8 +42,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
-    in: /clear-confirm/,
-    line: /field-1\.value: Slack "Planning In review", ours "PlanningIn review"$/,
+    in: /clear-confirm|multi_static_select\/modal-input@mark-pick/,
+    line: /field-1\.value: Slack "(Planning In review|Option 1 Option 2)", ours "(PlanningIn review|Option 1Option 2)"$/,
   },
   {
     reason:
@@ -114,6 +114,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason: "The same button, whose tooltip counts as a layer (builder-modal-block-options).",
     in: /multi_static_select\/modal-input@typed-escape-tab/,
     line: /\(key Tab\): (focus\.\w+|tooltip|layers): /,
+  },
+  {
+    reason:
+      "What's typed after a chip is in Slack's field as text and in ours in an input, which the field's text leaves out.",
+    in: /clear-confirm@mark-typed/,
+    line: /: field-1\.value: Slack "Planning In review d", ours "PlanningIn review"$/,
   },
   {
     reason:
@@ -236,7 +242,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "A pressed button is disabled for a second. One that opens a confirm dialog sends nothing, so the capture waited longer than that second for a payload before it read Slack; the replay reads ours within it.",
-    in: /@(confirm-(escape|focus-tab-[12]|hover-confirm-1)|poke-confirm-1|asks)$/,
+    in: /@(confirm-(escape|focus-tab-[12]|hover-confirm-1|press-(confirm|deny)-1)|poke-confirm-1|asks)$/,
     line: /^after step [12] .*: button-[12]\.disabled: Slack missing, ours "true"$/,
   },
   {
@@ -291,8 +297,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the select, as both do for a checkbox.",
-    in: /select-confirm@pick-asks/,
+      "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the field, as both do for a checkbox.",
+    in: /(select|input)-confirm@pick-asks/,
     line: /\(key Escape\): focus\.\w+: Slack missing, ours /,
   },
 ];

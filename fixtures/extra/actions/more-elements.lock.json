@@ -69,6 +69,26 @@
     "reference": "8587798629e5a2ffa525c4cfbee34fc83016c712ca1d256492df4ae59e35a77d",
     "captured": "2026-12-18"
   },
+  "@confirm-press-confirm-1": {
+    "payload": "5a16c03ab22f5fd94766ddb53ac6733b8dddbb1b702abbcf0d5b9efda3c582a9",
+    "reference": "07710468c0773b9aa676b068012e5db677902b17c7c81f97f3115ca85d4ae885",
+    "captured": "2026-12-25"
+  },
+  "@confirm-press-confirm-1+dark": {
+    "payload": "5a16c03ab22f5fd94766ddb53ac6733b8dddbb1b702abbcf0d5b9efda3c582a9",
+    "reference": "b49f21ba9d1913bf67620dd583362499eb1cf7c8ccdbe65c0cedc5a84af7a92e",
+    "captured": "2026-12-25"
+  },
+  "@confirm-press-deny-1": {
+    "payload": "5a16c03ab22f5fd94766ddb53ac6733b8dddbb1b702abbcf0d5b9efda3c582a9",
+    "reference": "d5c0de2147e07a73c57ddb21d5a5ae2194325dd41081c2e6e106637808898711",
+    "captured": "2026-12-25"
+  },
+  "@confirm-press-deny-1+dark": {
+    "payload": "5a16c03ab22f5fd94766ddb53ac6733b8dddbb1b702abbcf0d5b9efda3c582a9",
+    "reference": "54bd35fc40c5b0d4c1cf710480924d2fd5867b4d0545bb47d0a614d6d04bab82",
+    "captured": "2026-12-25"
+  },
   "@confirm+dark": {
     "payload": "5a16c03ab22f5fd94766ddb53ac6733b8dddbb1b702abbcf0d5b9efda3c582a9",
     "reference": "cb12e74a7c1be04fd86804c68082c1b7600817f8d29d45c4305794d368eb0ea7",

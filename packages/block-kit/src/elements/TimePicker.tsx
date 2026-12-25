@@ -234,6 +234,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
                 {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
+            {combo.listRoom}
           </div>
         </Popover>
       )}

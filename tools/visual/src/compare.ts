@@ -135,7 +135,7 @@ import { MissingFiles } from "./fetchFile";
 import { RemoteFonts } from "./remoteFonts";
 import { fetchImage, waitForImages } from "./remoteImages";
 import { routeSamples } from "./samples";
-import { heldSnapshots, readProbes } from "./probes";
+import { heldSnapshots, readProbes, releasePress } from "./probes";
 import {
   diffScrollers,
   expandOurs,
@@ -852,6 +852,8 @@ async function compareOne(
     return { name, reference: { width: meta.width, height: meta.height }, error };
   } finally {
     page.off("pageerror", onError);
+    // The page is used again: a button left down would press on what the next reference shows.
+    if (state?.pressed) await releasePress(page);
     if (ourWindow) await page.setViewportSize(ourWindow);
     if (refPage !== page) await refPage.close();
     if (page !== sharedPage) await page.close();

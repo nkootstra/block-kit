@@ -31,6 +31,9 @@ export type Waiting =
 export interface Input {
   move(x: number, y: number): Promise<void>;
   click(x: number, y: number): Promise<void>;
+  /** Holds the mouse button down where the pointer is, and lets it go. */
+  down(): Promise<void>;
+  up(): Promise<void>;
   press(key: string): Promise<void>;
   type(text: string): Promise<void>;
   /** Turns the wheel `by` pixels down where the pointer is. */
@@ -53,7 +56,9 @@ const FOCUS = /bring the Builder's window to the front|click into the Builder pa
 /** `focus` for the waits on the window, `input` for real input, `manual` for a person. */
 export function kindOf(waiting: Waiting): "focus" | "input" | "manual" {
   if (typeof waiting === "string") return FOCUS.test(waiting) ? "focus" : "manual";
-  return ["hover", "move-away", "click", "key", "type", "wheel"].includes(waiting.do)
+  return ["hover", "move-away", "click", "press", "release", "key", "type", "wheel"].includes(
+    waiting.do,
+  )
     ? "input"
     : "manual";
 }
@@ -99,6 +104,17 @@ export async function perform(waiting: Waiting, input: Input): Promise<boolean> 
       }
       break;
     }
+    case "press": {
+      const [x, y] = at();
+      await input.move(x, y);
+      await input.down();
+      break;
+    }
+    case "release":
+      // Off the control first: released there, the button would click it.
+      await input.move(AWAY.x, AWAY.y);
+      await input.up();
+      break;
     case "key":
       if (!waiting.key) throw new Error(`${waiting.name}: a key instruction without a key`);
       await input.press(waiting.key);

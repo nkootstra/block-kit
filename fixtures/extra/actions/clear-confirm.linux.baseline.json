@@ -3,11 +3,35 @@
     "colors": [],
     "sizes": []
   },
+  "@backspace-marks": {
+    "colors": [],
+    "sizes": []
+  },
+  "@backspace-marks+dark": {
+    "colors": [],
+    "sizes": []
+  },
   "@dark": {
     "colors": [],
     "sizes": []
   },
   "@date-open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mark-moves": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mark-stays": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
     "colors": [],
     "sizes": []
   },
