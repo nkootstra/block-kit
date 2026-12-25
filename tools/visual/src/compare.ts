@@ -102,6 +102,7 @@ import { compareOptions } from "./compareOptions";
 import { emojiWidth, useSelectorEmoji } from "./emojiWidth";
 import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
+import { measureWithoutHinting } from "./hintedCanvas";
 import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
@@ -438,6 +439,7 @@ interface Worker {
 
 async function openWorker(): Promise<Worker> {
   const context = await openContext(await chromium.launch(options.launch));
+  if (options.hinting) await measureWithoutHinting(context);
   const sharedPage = await context.newPage();
   if (!options.hinting) return { context, sharedPage };
   const plain = await openContext(await chromium.launch(launchOptions()));
@@ -642,11 +644,8 @@ async function compareOne(
     await releaseSizes(page, sizes);
     await fitHeights(page, plainPage);
     if (popovers && !dialog) {
-      tipControl = await plainPage.evaluate(tooltipControl, anchor);
-      // Slack marks the control of a tooltip, but not the link of a card. After recorded steps that
-      // is the one they left the pointer on (catalog/agents/task-card@link-card).
-      const hovered = state?.hovered && meta.targets?.[state.hovered];
-      if (!tipControl && hovered) tipControl = `[data-ref="${hovered}"]`;
+      const hovered = state?.hovered ? meta.targets?.[state.hovered] : undefined;
+      tipControl = await plainPage.evaluate(tooltipControl, [anchor, hovered] as const);
       tooltip = await plainPage.evaluate(tooltipRule, [tipControl, sizes, meta.room] as const);
     }
   }
