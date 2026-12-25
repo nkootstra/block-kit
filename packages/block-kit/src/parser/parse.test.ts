@@ -88,12 +88,22 @@ describe("parse", () => {
     ]);
   });
 
-  // extra/section/url-ends, url-ends-more: the address stays as typed.
+  // extra/section/url-ends: Slack writes it so in the address too.
+  it("writes a | in a URL as %7C, in the address and in its text", () => {
+    const url = "https://e.com/a%7Cb";
+    expect(inline("https://e.com/a|b")).toEqual([
+      { type: "link", url, children: [{ type: "text", value: url }] },
+    ]);
+  });
+
+  // extra/section/url-ends-more: the address stays as typed. A user name isn't the host, so it doesn't
+  // count (inferred). In the last two, `\u0430` is the Cyrillic letter that looks like an a.
   it.each([
-    ["https://e.com/a|b", "https://e.com/a%7Cb"],
     ["https://example.com日本", "https://example.xn--com-v08fl0d"],
     ["http://bücher.example/a", "http://bücher.example/a"],
     ["http://例え.example/a", "http://例え.example/a"],
+    ["https://name@ex\u0430mple.com/a", "https://name@xn--exmple-4nf.com/a"],
+    ["https://\u0430b@example.com/a", "https://\u0430b@example.com/a"],
   ])("shows %s as %s", (url, value) => {
     expect(inline(url)).toEqual([{ type: "link", url, children: [{ type: "text", value }] }]);
   });
@@ -324,6 +334,18 @@ describe("parse", () => {
     ]);
   });
 
+  // Inferred: only `<https://...|b>` after a path is recorded, as part of the link.
+  it.each([
+    ["<@U0123456789>", { type: "user", id: "U0123456789" }],
+    ["<#C0123456789>", { type: "channel", id: "C0123456789" }],
+    ["<!here>", { type: "broadcast", range: "here" }],
+  ])("draws %s right after a path, in code and outside it", (markup, node) => {
+    const url = "https://e.com/a";
+    const nodes = [{ type: "link", url, children: [{ type: "text", value: url }] }, node];
+    expect(inline(url + markup)).toEqual(nodes);
+    expect(inline(`\`${url}${markup}\``)).toMatchObject([{ type: "code", children: nodes }]);
+  });
+
   // extra/section/link-schemes
   it.each([
     "<a:b|a label>",
@@ -515,6 +537,11 @@ describe("parse on hostile input", () => {
     "unclosed < in code": (n) => `\`${"<".repeat(n)}\``,
     "escaped < after bare URLs": (n) => "http://a&lt;".repeat(Math.floor(n / 12)),
     "bare URLs after open brackets": (n) => "([{http://b/)]} ".repeat(Math.floor(n / 15)),
+    "bare URLs in brackets without spaces": (n) => "(https://e.com/a)".repeat(Math.floor(n / 17)),
+    "bare URLs in quotes without spaces": (n) => `"https://e.com/a",`.repeat(Math.floor(n / 18)),
+    "bare URLs in brackets between marks": (n) =>
+      `*_~${"(https://e.com/a)".repeat(Math.floor(n / 17))}~_*`,
+    "bare URLs with a mention after them": (n) => "https://e.com/a<@U1>".repeat(Math.floor(n / 20)),
     "a bare URL with quotes at its end": (n) => `http://a/${`"'`.repeat(n / 2)}`,
     "a bare URL with brackets in it": (n) => `(http://a/${"(".repeat(n / 2)}${")".repeat(n / 2)}`,
     "a bare URL with punctuation before its end": (n) => `http://a${"!".repeat(n)}a`,
