@@ -7839,6 +7839,66 @@
     "reference": "ceb347725d0cc5fd90934fb969d8045737c9af89437108f9b8bfb37c3c457ccd",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/markdown/link-cards": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "95f257a550219306f01939593dff1e9dde2875f25cd4bd73b126ab95a640fedb",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@dark": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "7a806722ccb34dab0ec3007590a969e117546d01fdb4f80a7b2960a937e5ca34",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-1": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "d38e329d4ee45b52cdfbb71d641a8f2825ce601fcb041b46ea19f7a024f749be",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-1+dark": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "c6b1b79a8464c313cd09b6decfb8a649d7a206c363449c891691874ac34b65fe",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-2": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "59b1baeb15e306960149f9aa7488dc03a1f99459f63e61a8cefa6dea0b0d0213",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-3": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "98779acf40aace4959041b31cd9d67bf079345c9bb0fc168360dbbbea7e5bf78",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-4": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "473a1b98b1f7a48a21c6eab2fbb5a4055958661e98a55f8bca2e63f25b0e80de",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-5": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "dd57a5111e5d040cae86f3df5ce5447cb47e716b89558edf828b467e062410bd",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-6": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "d8b89d127f3d1cd88ac21d291602d677dd95e9e1beb89674af8549c7c8e2f459",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-7": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "18a8dbcdcd9795e908fad45516a6a3ae40562f67b8caf07dd6003a5e476280df",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-8": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "d5da6d059b8214fc58131e9ab53da9bf69e4fca7248c75874bf70c5b51fccbad",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/link-cards@hover-link-9": {
+    "payload": "02e61db7573df71f4b88b763ed2f8666882aa23660f297e9a23f36388c61e04e",
+    "reference": "faf01aee9395832d775decda607f4c18361a2098e35586860ece7bb2f17771fd",
+    "captured": "2026-12-25"
+  },
   "extra/fidelity/layout/aligned-lines": {
     "payload": "83708d651c5dbb0e2a752a6c60d69fcff47f10632e07ff8ffe10946b6980257c",
     "reference": "34b2f5d558f2975002fd0da3bf6d4e2370d61a015965ff7dc30755e610e9b176",
