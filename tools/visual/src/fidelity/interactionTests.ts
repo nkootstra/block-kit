@@ -104,6 +104,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["confirm"], states: ["open"], facts: ["styles"] },
     { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
   ],
+  "a dialog's focused button under the pointer": [
+    { components: ["confirm", "modal-frame"], states: ["focus-visible"], facts: ["styles"] },
+  ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "redrawn icon drawings": [
     {
