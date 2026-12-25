@@ -1,3 +1,4 @@
+import { emailAt, hostFinder } from "./addresses";
 import type { InlineNode, MrkdwnNode, Root } from "./ast";
 
 export interface ParseOptions {
@@ -32,12 +33,12 @@ const LINK_TARGET_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:)/i;
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?!\/\/)(?::skin-tone-([2-6]):)?/i;
 /**
  * The start and host of a URL typed without `<` and `>`. The host starts with a letter, a digit, `_` or
- * an IPv6 address: `*www.*`, `http://$HOST` and `https://🍕.example` are no links
+ * an IPv6 address: `http://$HOST` and `https://🍕.example` are no links
  * (extra/section/urls-in-code). A mark that can't be in a host ends the URL, as in
  * `https://example.com,b` (extra/section/url-ends, url-ends-more).
  */
 const BARE_HOST_RE =
-  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:\[[\da-f:]+\]|[\p{L}\p{M}\p{N}_.:;@+%-])+/iu;
+  /^https?:\/\/(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:\[[\da-f:]+\]|[\p{L}\p{M}\p{N}_.:;@+%-])+/iu;
 /**
  * What follows the host. A space, `>`, an escaped `<` or `>` (Slack wants those as `&lt;` and `&gt;`) and
  * a typed `\n` end it.
@@ -206,19 +207,23 @@ function matchQuotePrefix(line: string, multi: boolean): string | null {
   return match ? line.slice(match[0].length) : null;
 }
 
-/** `afterMark`: where in `text` a quote's `>` came right before. */
+/**
+ * `afterMark`: where in `text` a quote's `>` came right before. `mark`: the mark around `text`, when it is
+ * the inside of a formatted span.
+ */
 function parseInline(
   text: string,
   options: ParseOptions,
   afterMark?: ReadonlySet<number>,
+  mark?: Marker,
 ): InlineNode[] {
   const nodes: InlineNode[] = [];
   let buffer = "";
   let i = 0;
   const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
-  const bareUrlAt = options.verbatim ? () => "" : bareUrlFinder(text);
-  const closers = closerFinder(text, bareUrlAt);
+  const addressAt = options.verbatim ? noAddress : addressFinder(text, mark);
+  const closers = closerFinder(text, addressAt);
 
   const flush = () => {
     if (buffer) pushText(nodes, decodeEntities(buffer));
@@ -252,6 +257,19 @@ function parseInline(
       }
     }
 
+    // Before the marks: the `_` of `_example.com now_` belongs to the host.
+    const address = addressAt(i);
+    if (address) {
+      const { typed, kind } = address;
+      if (followsEscapedBracket(text, i) || (kind !== "host" && afterMark?.has(i))) buffer += typed;
+      else {
+        flush();
+        nodes.push(bareLink(address));
+      }
+      i += typed.length;
+      continue;
+    }
+
     if (formatting && (ch === "*" || ch === "_" || ch === "~")) {
       if (isBoundary(prev)) {
         const end = closers(i, ch);
@@ -259,7 +277,7 @@ function parseInline(
           flush();
           nodes.push({
             type: MARKER_TYPES[ch],
-            children: parseInline(text.slice(i + 1, end), options),
+            children: parseInline(text.slice(i + 1, end), options, undefined, ch),
           });
           i = end + 1;
           continue;
@@ -283,17 +301,6 @@ function parseInline(
       }
     }
 
-    const url = bareUrlAt(i);
-    if (url) {
-      if (followsEscapedBracket(text, i) || afterMark?.has(i)) buffer += url;
-      else {
-        flush();
-        nodes.push(bareLink(url));
-      }
-      i += url.length;
-      continue;
-    }
-
     buffer += ch;
     i++;
   }
@@ -302,33 +309,51 @@ function parseInline(
   return nodes;
 }
 
-/** Finds the bare URL that starts at an index of `text`, as typed, or an empty string. */
-function bareUrlFinder(text: string): (i: number) => string {
+interface Address {
+  /** As typed, with its entities. */
+  typed: string;
+  kind: "url" | "host" | "email";
+}
+
+/**
+ * Finds the address that starts at an index of `text`: a URL, a host such as `example.com/a`, or an
+ * email. `mark` is what stands around the text when it is the inside of a formatted span.
+ */
+function addressFinder(text: string, mark?: string): (i: number) => Address | undefined {
   const isOpen = openBrackets(text);
+  const hostAt = hostFinder(text, mark);
   return (i) => {
-    const ch = text[i];
-    if (ch !== "h" && ch !== "w" && ch !== "H" && ch !== "W") return "";
-    if (!isBoundary(text[i - 1])) return "";
-    const rest = text.slice(i);
-    const host = BARE_HOST_RE.exec(rest)?.[0];
-    if (!host) return "";
-    const path = BARE_PATH_RE.exec(rest.slice(host.length))?.[0] ?? "";
-    const kept = trimPath(path, text[i - 1], (closer) => isOpen(i, closer));
-    return kept ? host + kept : trimEnd(host, AFTER_HOST);
+    const before = text[i - 1] ?? mark;
+    const email = emailAt(text, i, before);
+    if (email) return { typed: email, kind: "email" };
+    const scheme = isBoundary(before) && /h/i.test(text[i] as string);
+    const url = scheme ? BARE_HOST_RE.exec(text.slice(i))?.[0] : undefined;
+    const host = url ?? hostAt(i, before);
+    if (!host) return undefined;
+    const path = BARE_PATH_RE.exec(text.slice(i + host.length))?.[0] ?? "";
+    const kept = trimPath(path, before, (closer) => isOpen(i, closer));
+    return {
+      typed: kept ? host + kept : trimEnd(host, AFTER_HOST),
+      kind: url ? "url" : "host",
+    };
   };
 }
 
-/** Slack links no URL right after an escaped `<` or `>` (extra/section/urls-in-code). */
+const noAddress = () => undefined;
+
+/** Slack links no address right after an escaped `<` or `>` (extra/section/urls-in-code). */
 function followsEscapedBracket(text: string, i: number): boolean {
   return i >= 4 && (text.startsWith("&lt;", i - 4) || text.startsWith("&gt;", i - 4));
 }
 
-function bareLink(typed: string): InlineNode {
-  const url = decodeEntities(typed);
+const SCHEMES = { url: "", host: "http://", email: "mailto:" } as const;
+
+function bareLink({ typed, kind }: Address): InlineNode {
+  const address = decodeEntities(typed);
   return {
     type: "link",
-    url: /^www\./i.test(url) ? `http://${url}` : url,
-    children: [{ type: "text", value: shownUrl(url) }],
+    url: /^mailto:/i.test(address) ? address : SCHEMES[kind] + address,
+    children: [{ type: "text", value: shownUrl(address) }],
   };
 }
 
@@ -366,7 +391,7 @@ function parseCode(text: string, options: ParseOptions): InlineNode {
 function parseCodeParts(text: string, options: ParseOptions): InlineNode[] | undefined {
   const children: InlineNode[] = [];
   const nextIndex = indexFinder(text);
-  const bareUrlAt = options.verbatim ? () => "" : bareUrlFinder(text);
+  const addressAt = options.verbatim ? noAddress : addressFinder(text);
   let from = 0;
   const add = (node: InlineNode, start: number, end: number) => {
     if (start > from) pushText(children, decodeEntities(text.slice(from, start)));
@@ -382,9 +407,10 @@ function parseCodeParts(text: string, options: ParseOptions): InlineNode[] | und
       i = end === -1 ? i + 1 : end + 1;
       continue;
     }
-    const url = bareUrlAt(i);
-    if (url && !followsEscapedBracket(text, i)) add(bareLink(url), i, i + url.length);
-    i += url.length || 1;
+    const address = addressAt(i);
+    const length = address?.typed.length ?? 1;
+    if (address && !followsEscapedBracket(text, i)) add(bareLink(address), i, i + length);
+    i += length;
   }
   if (children.length === 0) return undefined;
   if (from < text.length) pushText(children, decodeEntities(text.slice(from)));
@@ -418,6 +444,14 @@ function parseAngle(inner: string, options: ParseOptions): InlineNode | null {
     return label
       ? { type: "link", url, children: parseInline(label, { ...options, verbatim: true }) }
       : { type: "link", url };
+  }
+  // `<example.com>`. Slack leaves out the `http://` here, which makes it an address on the page itself.
+  const address = addressFinder(target)(0);
+  if (address?.kind === "host" && address.typed === target) {
+    const link = bareLink(address);
+    return label && link.type === "link"
+      ? { ...link, children: parseInline(label, { ...options, verbatim: true }) }
+      : link;
   }
   return null;
 }
@@ -479,7 +513,7 @@ function indexFinder(text: string): (char: string, from: number) => number {
 /**
  * Finds the closing marker for a `*`, `_` or `~` span opening at a given index. The span must stay
  * on one line, have non-empty content that doesn't start or end with whitespace, and be followed by
- * a word boundary. Code spans, `<...>` markup and bare URLs are skipped so markers inside
+ * a word boundary. Code spans, `<...>` markup and bare addresses are skipped so markers inside
  * them don't count.
  *
  * A scan's path from any index it visits doesn't depend on where it started, so a scan that
@@ -489,7 +523,7 @@ function indexFinder(text: string): (char: string, from: number) => number {
  */
 function closerFinder(
   text: string,
-  bareUrlAt: (i: number) => string,
+  addressAt: (i: number) => Address | undefined,
 ): (start: number, marker: Marker) => number {
   const nextIndex = indexFinder(text);
   const dead: Partial<Record<Marker, Uint8Array>> = {};
@@ -517,9 +551,9 @@ function closerFinder(
         if (end !== -1) j = end;
         continue;
       }
-      const url = bareUrlAt(j);
-      if (url) {
-        j += url.length - 1;
+      const address = addressAt(j);
+      if (address) {
+        j += address.typed.length - 1;
         continue;
       }
       if (ch === marker && !/\s/.test(text[j - 1] as string) && isBoundary(text[j + 1])) {

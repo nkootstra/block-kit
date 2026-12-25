@@ -203,6 +203,17 @@ one in a code block of a `mrkdwn` text. If you call
 link, mention or date in it now has `children`, the parts Slack shows. Its `value` stays the code as
 typed. An unknown `<!name>` is a `code` node with `isCommand: true`.
 
+### Addresses without `http://` are links
+
+In a [`mrkdwn` text](/guides/mrkdwn), also in code and in a confirm dialog, `example.com/a` is now a link to
+`http://example.com/a` and `name@example.com` one to `mailto:name@example.com`, as in Slack. So is
+`<example.com|label>`. Slack goes by the ending: `.com`, `.nl`, `.io` and `.app` are links, for example,
+while `.dev`, `.zip`, `README.md` and `node.js` stay text. That goes for `www.` addresses too:
+`www.example.dev` is no longer a link. Write `<https://example.dev>` to link one of those.
+
+To keep an address as text, set `verbatim: true` on the text object, or write it in a `plain_text` one.
+If you call `parse` yourself, expect `link` nodes for these addresses.
+
 ### A confirm dialog shows its text without formatting
 
 In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,

@@ -88,6 +88,121 @@ describe("parse", () => {
     ]);
   });
 
+  // extra/section/bare-domains, domain-edges, domain-edges-more: `⟦...⟧` marks the link.
+  it.each([
+    "(⟦example.com⟧) and [⟦example.com⟧]",
+    "⟦example.com⟧, ⟦example.nl⟧; ⟦example.org⟧: ⟦example.net⟧!",
+    "⟦example.com⟧'s and example.com-based",
+    "⟦example.com?a=1⟧ and ⟦example.com#top⟧",
+    "/example.com and a/example.com",
+    "-⟦example.com⟧ and ⟦example-.com⟧",
+    "⟦ex_ample.com⟧ and ⟦_dmarc.example.com⟧",
+    "example..com and .⟦example.com⟧",
+    "⟦bücher.com⟧ and ⟦é.example.com⟧",
+    "1.com and ⟦12.34.nl⟧ and a.b.c.nl",
+    "x.com and ⟦t.co/abc⟧ and x.com/a",
+    "example.com.dev and ⟦example.dev.com⟧",
+    "⟦example.md/a⟧ and example.md and example.dev/a",
+    "⟦www.example.md⟧ and www.example.dev",
+    "README.md and index.ts and 1.2.3.4 and v1.2.3",
+    "⟦example.com:abc⟧ and ⟦example.com:8080/a⟧",
+    "⟦Example.Com⟧ and ⟦EXAMPLE.COM⟧",
+    "=⟦example.com⟧ and $⟦example.com⟧ and #⟦example.com⟧",
+    "⟦example.com⟧|a and ⟦example.com⟧…",
+    "example.com_ and ⟦example.com⟧* and ⟦example.com⟧~",
+    "⟦example.com/⟧ and ⟦example.com⟧? and ⟦example.com#⟧",
+    "⟦example.com⟧\\a and example.com@a and ⟦example.com;a⟧",
+    "⟦example.com⟧,⟦example.nl⟧ and ⟦example.com/a,b⟧",
+    "⟦co.uk⟧ and example.com- and example.com日本",
+    "⟦+example.com⟧ and ⟦%example.com⟧ and ~/example.com",
+    "https:⟦example.com⟧ and ://example.com and https://*.⟦example.com/a⟧",
+    '(⟦user@example.com⟧) and "⟦user@example.com⟧" and [user@example.com]',
+    "⟦user.name+tag@example.com⟧ and ⟦user_name@example.com⟧ and ⟦user-a@example.com⟧",
+    "⟦user@example.com⟧/a and ⟦user@example.com⟧?a=b and ⟦user@example.com⟧:80",
+    "⟦user@sub.example.co.uk⟧ and ⟦User@Example.com⟧ and user@example.COM",
+    "a@b@example.com and @example.com and user@localhost and user@1.2.3.4",
+    ".user@example.com and user.@example.com and user..a@example.com",
+    "üser@example.com and user@bücher.com and user@ex_ample.com",
+    "⟦mailto:user@example.dev⟧ and ⟦MAILTO:user@example.com⟧ and foo:user@example.com",
+    "⟦user@example.com⟧'s and ⟦user@example.com⟧-a and user@example.com_",
+    ",user@example.com and =user@example.com and /user@example.com and |user@example.com",
+    "o'⟦user@example.com⟧ and user%a@example.com and user@example..com",
+    "user@example.com.dev and ⟦user@example.com.nl⟧ and user@example.dev",
+    "⟦user@e.com⟧ and ⟦1@example.com⟧ and ⟦user@example.md⟧",
+  ])("links the addresses without http in %s, in code and outside it", (marked) => {
+    const parts = marked.split(/[⟦⟧]/);
+    const typed = parts.join("");
+    const nodes = parts.flatMap((value, i): object[] => {
+      const text = { type: "text", value };
+      if (i % 2 === 0) return value ? [text] : [];
+      const isMail = /^[^/;]*@/.test(value);
+      const scheme = /^mailto:/i.test(value) ? "" : isMail ? "mailto:" : "http://";
+      return [{ type: "link", url: scheme + value, children: [text] }];
+    });
+    expect(inline(typed)).toEqual(nodes);
+    expect(inline(`\`${typed}\``)).toMatchObject([
+      nodes.length > 1 ? { type: "code", children: nodes } : { type: "code", value: typed },
+    ]);
+    expect(inline(typed, true)).toEqual([{ type: "text", value: typed }]);
+  });
+
+  // extra/section/domain-edges, domain-edges-more
+  it("reads the marks around an address without http as Slack does", () => {
+    const link = (typed: string, url: string) => ({
+      type: "link",
+      url,
+      children: [{ type: "text", value: typed }],
+    });
+    const host = link("example.com", "http://example.com");
+    const mail = link("user@example.com", "mailto:user@example.com");
+    const text = (value: string) => ({ type: "text", value });
+    const cases: [string, object[]][] = [
+      ["*example.com*", [{ type: "bold", children: [host] }]],
+      ["*example.com/a*", [text("*"), link("example.com/a*", "http://example.com/a*")]],
+      ["~example.com~", [{ type: "strike", children: [host] }]],
+      ["_example.com_", [{ type: "italic", children: [text("example.com")] }]],
+      ["_see example.com_", [{ type: "italic", children: [text("see example.com")] }]],
+      ["_example.com now_", [link("_example.com", "http://_example.com"), text(" now_")]],
+      ["*user@example.com*", [{ type: "bold", children: [text("user@example.com")] }]],
+      ["_user@example.com_", [{ type: "italic", children: [text("user@example.com")] }]],
+      ["*see user@example.com*", [{ type: "bold", children: [text("see "), mail] }]],
+      [
+        "_see user@example.com now_",
+        [{ type: "italic", children: [text("see "), mail, text(" now")] }],
+      ],
+      [">example.com", [{ type: "quote", children: [host] }]],
+      [">user@example.com", [{ type: "quote", children: [text("user@example.com")] }]],
+      ["> user@example.com", [{ type: "quote", children: [mail] }]],
+      ["&lt;example.com&gt;", [text("<example.com>")]],
+      ["&lt;user@example.com&gt;", [text("<user@example.com>")]],
+      [":wave:example.com", [{ type: "emoji", name: "wave" }, host]],
+      ["example.com:wave:", [link("example.com:wave", "http://example.com:wave"), text(":")]],
+      ["日本example.com", [link("xn--example-bs3o55g.com", "http://日本example.com")]],
+    ];
+    for (const [typed, nodes] of cases) expect([typed, inline(typed)]).toEqual([typed, nodes]);
+  });
+
+  // extra/fidelity/text-object/bare-domains
+  it("links an address without http in <...>", () => {
+    const label = [{ type: "text", value: "a label" }];
+    expect(inline("<example.com|a label>")).toEqual([
+      { type: "link", url: "http://example.com", children: label },
+    ]);
+    expect(inline("<example.com/a|a label>")).toEqual([
+      { type: "link", url: "http://example.com/a", children: label },
+    ]);
+    expect(inline("<example.com>")).toEqual([
+      {
+        type: "link",
+        url: "http://example.com",
+        children: [{ type: "text", value: "example.com" }],
+      },
+    ]);
+    for (const typed of ["<example.dev|a>", "<user@example.com|a>", "<README.md|a>"]) {
+      expect(inline(typed)).toEqual([{ type: "text", value: typed }]);
+    }
+  });
+
   // extra/section/url-ends, url-ends-more: the address stays as typed.
   it.each([
     ["https://e.com/a|b", "https://e.com/a%7Cb"],
@@ -517,6 +632,12 @@ describe("parse on hostile input", () => {
     "bare URLs after open brackets": (n) => "([{http://b/)]} ".repeat(Math.floor(n / 15)),
     "a bare URL with quotes at its end": (n) => `http://a/${`"'`.repeat(n / 2)}`,
     "a bare URL with brackets in it": (n) => `(http://a/${"(".repeat(n / 2)}${")".repeat(n / 2)}`,
+    "a long host without an ending": (n) => "a.".repeat(n / 2),
+    "a long host with an ending": (n) => `${"aa.".repeat(Math.floor(n / 3))}com`,
+    "hosts between marks": (n) => "_aa.com ".repeat(Math.floor(n / 8)),
+    "an email with a long name": (n) => `${"a.".repeat(n / 2)}a@example.com`,
+    "emails without an ending": (n) => "'a@".repeat(Math.floor(n / 3)),
+    "an email at a long host": (n) => `a@${"a.".repeat(n / 2)}A`,
     "a bare URL with punctuation before its end": (n) => `http://a${"!".repeat(n)}a`,
   };
 

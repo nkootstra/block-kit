@@ -287,6 +287,9 @@ expect(payload.view.state.values).toMatchObject({
   `*https://example.com/a*` isn't bold. Write `*<https://example.com/a>*`. A URL is a link in inline code
   and code blocks too, bare or in `<...>`; one right after an escaped `&lt;` isn't. Mentions and
   dates are drawn there as well. Escape `<` as `&lt;` to show it as typed.
+- **Addresses without `http://`** in mrkdwn (`example.com/a`, `name@example.com`) are links when Slack
+  links their ending: `.com`, `.nl`, `.io` and `.app` do, `.dev`, `.zip` and `README.md` don't. Write
+  `<https://example.dev>` to be sure of a link, or set `verbatim: true` for none.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get

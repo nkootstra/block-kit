@@ -40,7 +40,7 @@ import { Mrkdwn } from "@nkootstra/block-kit";
       type: "boolean",
       default: "false",
       description:
-        "Slack's verbatim flag. When false, bare URLs (https://... or www...) are auto-linked.",
+        "Slack's verbatim flag. When false, addresses typed without <...> are auto-linked: URLs, and hosts and emails with an ending Slack links.",
     },
     emojiSize: { type: "number", default: "22", description: "Pixel size for emoji images." },
   }}
@@ -91,6 +91,11 @@ in both kinds of text, except in buttons, open option lists and select values, w
       type: "Auto-link",
       description:
         "Linked automatically unless verbatim is true, also in code, with the same hover card. A mark right after its path is part of the link, so *https://example.com/a* isn't bold; *<https://example.com/a>* is. It ends at the quote or bracket that closes one before it, and without the punctuation after it.",
+    },
+    "example.com/a, name@example.com": {
+      type: "Auto-link",
+      description:
+        "Linked like a bare URL, to http:// or mailto:, when Slack links the ending: .com, .nl, .io and .app, for example, but not .dev, .zip or the .md of README.md. Write <https://example.dev> for the rest.",
     },
     "<@U123>": { type: "User mention" },
     "<#C123>": {
