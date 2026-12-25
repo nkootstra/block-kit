@@ -1,0 +1,133 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "conversations_select",
+          "action_id": "a",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a conversation"
+          },
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the owner of the plan can change this."
+          }
+        },
+        {
+          "type": "channels_select",
+          "action_id": "b",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick a channel"
+          },
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the owner of the plan can change this."
+          }
+        },
+        {
+          "type": "overflow",
+          "action_id": "c",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Edit"
+              },
+              "value": "edit"
+            }
+          ],
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the owner of the plan can change this."
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Channels"
+      },
+      "accessory": {
+        "type": "multi_channels_select",
+        "action_id": "multi_channels_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick some"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the owner of the plan can change this."
+        }
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Conversations"
+      },
+      "accessory": {
+        "type": "multi_conversations_select",
+        "action_id": "multi_conversations_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick some"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the owner of the plan can change this."
+        }
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "People"
+      },
+      "accessory": {
+        "type": "multi_users_select",
+        "action_id": "multi_users_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick some"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the owner of the plan can change this."
+        }
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "External"
+      },
+      "accessory": {
+        "type": "multi_external_select",
+        "action_id": "multi_external_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick some"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the owner of the plan can change this."
+        }
+      }
+    }
+  ]
+}

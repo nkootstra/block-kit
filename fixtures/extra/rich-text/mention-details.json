@@ -1,0 +1,304 @@
+{
+  "blocks": [
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "canvas",
+              "file_id": "F0123456789",
+              "text": "A canvas",
+              "label": "A label",
+              "url": "https://example.com/canvas",
+              "section_id": "temp:C:1",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "canvas",
+              "file_id": "F0123456789",
+              "text": "A canvas",
+              "hide_title": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "canvas",
+              "file_id": "F0123456789",
+              "text": "A canvas",
+              "is_skill_invocation": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "file",
+              "file_id": "F0123456789",
+              "text": "A file",
+              "url": "https://example.com/file",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "file",
+              "file_id": "F0123456789",
+              "text": "A file",
+              "is_skill_invocation": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "list_record",
+              "file_id": "F0123456789",
+              "text": "A list record",
+              "record_id": "Rec0123456789",
+              "view_id": "View0123456789",
+              "url": "https://example.com/list",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "message_mention",
+              "channel_id": "C0123456789",
+              "message_ts": "1767261600.000100",
+              "text": "A message",
+              "url": "https://example.com/message",
+              "author_id": "USLACKBOT",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "attachment_mention",
+              "url": "https://example.com/attachment",
+              "text": "An attachment",
+              "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+              "product_name": "Example Tracker",
+              "app_id": "A0123456789",
+              "entity_id": "E0123456789",
+              "full_size_preview_enabled": true,
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "work_object_mention",
+              "entity_id": "E0123456789",
+              "app_id": "A0123456789",
+              "text": "A work object",
+              "url": "https://example.com/work-object",
+              "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+              "product_name": "Example Tracker",
+              "full_size_preview_enabled": true,
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "workflow_mention",
+              "workflow_id": "Wf0123456789",
+              "function_trigger_id": "Ft0123456789",
+              "text": "Run the workflow",
+              "url": "https://example.com/workflow",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "salesforce_data_field",
+              "salesforce_record_id": "0010123456789ab",
+              "salesforce_field_label": "Stage",
+              "salesforce_field_api_name": "StageName",
+              "salesforce_include_field_label": true,
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "channel",
+              "channel_id": "C0123456789",
+              "tab_id": "Ct0123456789"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "team",
+              "team_id": "T0123456789",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
