@@ -206,6 +206,9 @@ server, never Slack's `url_private` and never a URL with a token in its query st
    on `https://files.slack.com`, and without following redirects.
 4. Streams the body back if it's an image, with your own cache headers.
 
+Return a version at least 600px wide, or 1200px for sharp screens. The image is drawn at the size of the
+file you return, up to 600 x 400 in a message, so a small thumbnail shows smaller than in Slack.
+
 The [examples](https://github.com/nkootstra/block-kit/tree/main/examples) include this route for
 Next.js and Hono. A payload whose `slack_file` only has a `url` carries the file id in it (`F…` after
 the team id), so `slackFile` can pass that on instead.
