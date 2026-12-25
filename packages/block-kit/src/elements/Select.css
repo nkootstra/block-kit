@@ -135,16 +135,32 @@
 .sbk-section__accessory .sbk-select--multi .sbk-select__control {
   padding: 0 12px 1px;
   font-weight: 700;
-  border-color: rgba(94, 93, 96, 0.45);
+  border-color: var(--sbk-button-border);
   border-radius: 4px;
+  background-clip: padding-box;
+}
+
+/* Same `c-button` hover model as elements/Button.css
+   (catalog/section/multi-conversations-select@hover-field-1). The focus ring outlasts it. */
+@media (hover: hover) and (pointer: fine) {
+  .sbk-section__accessory .sbk-select--multi .sbk-select__control:hover {
+    background-color: var(--sbk-button-hover-bg);
+  }
+
+  .sbk-section__accessory
+    .sbk-select--multi
+    .sbk-select__control:hover:where(:not(:focus-visible, [aria-expanded="true"], :active)) {
+    box-shadow: var(--sbk-button-hover-shadow);
+  }
 }
 
 /* Keyboard-focused, it is an outline button with `c-button--focus-visible`: a transparent border
    under the ring, keeping its 4px corners (catalog/section/multi-conversations-select@focus-field-1;
    rounded to 8px until December 2026). The border colour above outranks the shared focus rule, so
-   it is cleared here. */
+   it is cleared here, and the fill is painted under it so that the ring does not show through. */
 .sbk-section__accessory .sbk-select--multi .sbk-select__control:focus-visible {
   border-color: transparent;
+  background-clip: border-box;
 }
 
 .sbk-section__accessory .sbk-select--multi .sbk-select__placeholder {
