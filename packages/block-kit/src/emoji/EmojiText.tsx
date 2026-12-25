@@ -45,7 +45,11 @@ export function drawLines(text: string, draw: (line: string) => ReactNode): Reac
   if (!text.includes("\n")) return draw(text);
   return text
     .split(BREAKS)
-    .map((part, i) => <Fragment key={i}>{i % 2 === 0 ? draw(part) : drawBreaks(part)}</Fragment>);
+    .map((part, i, parts) => (
+      <Fragment key={i}>
+        {i % 2 === 0 ? draw(part) : drawBreaks(part, { starts: i === 1 && parts[0] === "" })}
+      </Fragment>
+    ));
 }
 
 /**

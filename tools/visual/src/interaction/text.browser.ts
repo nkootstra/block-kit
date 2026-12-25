@@ -36,27 +36,62 @@ inEachEngine((engine, harness) => {
     }
   });
 
-  // Slack has a hidden line break in the gap of a blank line for this (extra/section/blank-lines).
   describe("copied text", () => {
-    const rich = (text: string) => ({
-      type: "rich_text",
-      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
-    });
+    /** What a reader copies of a block, without the indent Firefox gives a quote or a list item. */
+    const copied = async (block: object) => {
+      const page = await harness.open({ blocks: [block] });
+      const text = await page.evaluate(() => {
+        getSelection()!.selectAllChildren(
+          document.querySelector(".sbk-section, .sbk-rich-text, .sbk-markdown")!,
+        );
+        return getSelection()!.toString();
+      });
+      return text.trim().replaceAll(/^ +/gm, "");
+    };
+    const mrkdwn = (text: string) => ({ type: "section", text: { type: "mrkdwn", text } });
+    const words = (text: string) => ({ type: "text", text });
+    const rich = (...elements: object[]) => ({ type: "rich_text", elements });
+    const section = (text: string) => ({ type: "rich_text_section", elements: [words(text)] });
+
+    // Slack has a hidden line break in these gaps too (extra/section/blank-lines,
+    // extra/fidelity/text-object/plain-line-breaks), but not in those of rich text.
     for (const [kind, block] of [
-      ["mrkdwn", (text: string) => ({ type: "section", text: { type: "mrkdwn", text } })],
+      ["mrkdwn", mrkdwn],
       ["plain text", (text: string) => ({ type: "section", text: plain(text) })],
-      ["rich text", rich],
+      ["rich text", (text: string) => rich(section(text))],
     ] as const) {
       it(`keeps the blank lines of ${kind}`, async () => {
         const text = "One\nTwo\n\nThree\n\n\nFour";
-        const page = await harness.open({ blocks: [block(text)] });
-        const selected = await page.evaluate(() => {
-          getSelection()!.selectAllChildren(
-            document.querySelector(".sbk-section, .sbk-rich-text")!,
-          );
-          return getSelection()!.toString();
-        });
-        expect(selected.trim()).toBe(text);
+        expect(await copied(block(text))).toBe(text);
+      });
+    }
+
+    for (const [kind, mark] of [
+      ["a quote", (text: string) => `> ${text}`],
+      ["a code block", (text: string) => `\`\`\`${text}\`\`\``],
+    ] as const) {
+      it(`has as many blank lines around ${kind} as were typed`, async () => {
+        const text = (box: string) => `One\n\n${box}\n\nThree\n\n\n${box}\n\n\nFour`;
+        expect(await copied(mrkdwn(text(mark("Two"))))).toBe(text("Two"));
+      });
+
+      it(`keeps a blank line further on in the line after ${kind}`, async () => {
+        const after = kind === "a quote" ? "\n*One*" : " One";
+        expect(await copied(mrkdwn(`${mark("Box")}${after}\n\nTwo`))).toMatch(/One\n\nTwo$/);
+      });
+    }
+
+    for (const [kind, element] of [
+      ["a quote", { type: "rich_text_quote", elements: [words("One")] }],
+      ["a code block", { type: "rich_text_preformatted", elements: [words("One")] }],
+      [
+        "a code block with a language",
+        { type: "rich_text_preformatted", language: "javascript", elements: [words("One")] },
+      ],
+      ["a list", { type: "rich_text_list", style: "bullet", elements: [section("One")] }],
+    ] as const) {
+      it(`has one blank line after ${kind} for the one that opens a section`, async () => {
+        expect(await copied(rich(element, section("\nTwo")))).toMatch(/One\n\nTwo$/);
       });
     }
   });
