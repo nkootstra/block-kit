@@ -249,6 +249,8 @@
   vertical-align: -2px;
   background: currentColor;
   mask: var(--sbk-bullet) 1px 0 / 22px 15px no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 /* Numbers count per level: 1. a. i. and again. An item starts the deeper levels over. */
