@@ -694,12 +694,13 @@ async function compareOne(
     await refPage.evaluate(cutFocusedField, focused);
     await refPage.evaluate(undoRowAllowance);
     await refPage.evaluate(exactStarts);
-    await restoreScroll(refPage, scrolled, options.hinting);
-    await restoreScrollDown(refPage, meta.scrolledDown, options.hinting);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
+    // After the list is laid over the dialog: an element that moves in the page is back at its top.
+    await restoreScroll(refPage, scrolled, options.hinting);
+    await restoreScrollDown(refPage, meta.scrolledDown, options.hinting);
     if (tooltip && tipControl)
       await refPage.evaluate(placeTooltip, [tooltip.align, tipControl] as const);
     await refPage.evaluate(followResizedBars, anchor);
