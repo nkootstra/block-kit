@@ -12159,6 +12159,16 @@
     "reference": "31eb014deca04ff9e2e0d3b9f6878e3ea2d9d8127536753f25e7b203c29a2b2a",
     "captured": "2026-12-24"
   },
+  "extra/section/bare-domains": {
+    "payload": "ef47f7a8aebcba4f2269d9c78b0dabb516167e1f3041194e24b48ded64bf7501",
+    "reference": "1b6dbca0568ca028137d0758723eb62eb9e0c496a1fbe24eb830da73847afc7e",
+    "captured": "2026-12-25"
+  },
+  "extra/section/bare-domains@dark": {
+    "payload": "ef47f7a8aebcba4f2269d9c78b0dabb516167e1f3041194e24b48ded64bf7501",
+    "reference": "0c945409aeea0cbbc051266352a028e68945e613f60e72fdb044c936ffd9acaf",
+    "captured": "2026-12-25"
+  },
   "extra/section/cjk-text": {
     "payload": "0afb40ee2bf8d6f641292f429f25315d402ef3cc9e4dacc03a43999f35d8a5f9",
     "reference": "6b1d0a41e5211690946fb181839025ea12ddc1cf41ce664d4075702d5bf81f59",
