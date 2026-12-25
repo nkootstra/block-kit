@@ -200,7 +200,7 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
 - `linkComponent` renders every link from the payload (and linked mentions). It receives
   `LinkProps` (`href`, `className`, `children`, `target`, `rel`); pass `className` on.
 - Payload URLs are filtered: links, link buttons and overflow options only follow `http`, `https`,
-  `mailto`, `slack` or relative URLs; `javascript:`, `data:` and other schemes render without an
+  `mailto`, `tel`, `slack` or relative URLs; `javascript:`, `data:` and other schemes render without an
   `href` and open nothing. `linkComponent` only gets URLs that passed, so don't re-add a check there,
   and never bypass it by rendering a payload URL into your own `<a>` or `window.open`.
 - Relative link and image URLs resolve against the host page, not Slack: a relative `image_url`
