@@ -666,6 +666,7 @@
   "extra/home/alt-tooltip-titled@tooltip-over-image": 0,
   "extra/home/auth-provider-connected": 0,
   "extra/home/auth-provider-connected@dark": 0.01,
+  "extra/home/auth-provider-details@menu-open+dark": 0,
   "extra/home/common-blocks": 0,
   "extra/home/common-blocks@dark": 0,
   "extra/home/container-media": 0,
