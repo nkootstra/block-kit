@@ -4,6 +4,7 @@ import { BlockKitProvider, type Resolvers } from "../context";
 import { ImageElement } from "../elements/ImageElement";
 import { HomeTab } from "../surfaces/HomeTab";
 import { Modal } from "../surfaces/Modal";
+import { Container } from "./Container";
 import { Image } from "./Image";
 import { Video } from "./Video";
 
@@ -122,6 +123,21 @@ describe("<Image>", () => {
     const fallback = container.querySelector(".sbk-image__fallback") as HTMLElement;
     expect(fallback.getAttribute("aria-label")).toBe("a shared file");
     expect(container.querySelector(".sbk-image__title")).toBeNull();
+  });
+
+  // Slack lists Hide image there and leaves the image where it is (catalog/container/with-image@menu-hide).
+  it("keeps the image in a container after Hide image, with the focus on More actions", () => {
+    const block = {
+      type: "container",
+      child_blocks: [{ type: "image", image_url: "https://example.com/a.png", alt_text: "a cat" }],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    const more = screen.getByRole("button", { name: "More actions" });
+    fireEvent.click(more);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Hide image" }));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("img", { name: "a cat" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "More actions" }));
   });
 
   // Slack draws it this way in extra/modal/common-blocks and extra/home/common-blocks.
