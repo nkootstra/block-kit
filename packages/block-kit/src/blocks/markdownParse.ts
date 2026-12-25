@@ -202,7 +202,7 @@ export function parseMarkdown(text: string, plain = false): Root {
  *   isn't text (extra/fidelity/markdown/definitions).
  * - HTML is text as it was typed, without its comments and with its entities decoded, and a
  *   `<summary>` is bold above the details (extra/fidelity/markdown/html). A block of it with nothing
- *   left stays, empty, as Slack keeps the break before it.
+ *   left leaves an empty paragraph, as a definition does (extra/fidelity/markdown/definitions-after-comment).
  * - Slack turns the tags of a `<summary>` into `**` before it parses the text, so with blank lines
  *   between them those show as typed (extra/fidelity/markdown/html-edges).
  */
@@ -228,6 +228,11 @@ function simplify(tree: Root): void {
       });
 
     const children: Nodes[] = [];
+    /** The empty paragraph of a block that doesn't show, if there is text above it. */
+    const leaveRoom = () => {
+      const above = children.at(-1);
+      if (above && !NO_ROOM_AFTER.has(above.type)) children.push(paragraph([]));
+    };
     for (const [i, node] of (parent.children as Nodes[]).entries()) {
       switch (node.type) {
         case "image":
@@ -245,15 +250,10 @@ function simplify(tree: Root): void {
           children.push(url === undefined ? node : { type: "link", url, children: node.children });
           break;
         }
-        case "definition": {
-          const above = (parent.children as Nodes[])[i - 1];
-          // A comment that shows nothing is no text above it; that is inferred, not recorded.
-          const before = children.filter((child) => child.type !== "html").at(-1);
+        case "definition":
           if (parent.type !== "root") children.push(node);
-          else if (before && !NO_ROOM_AFTER.has(before.type) && !isNextDefinition(above, node))
-            children.push(paragraph([]));
+          else if (!isNextDefinition((parent.children as Nodes[])[i - 1], node)) leaveRoom();
           break;
-        }
         case "html": {
           const html = node.value.replace(COMMENT, "").trim();
           if (!inBlocks) children.push(...withImages(html));
@@ -270,7 +270,9 @@ function simplify(tree: Root): void {
               const summary = withImages(part.trim());
               return summary.length > 0 ? [{ type: "strong", children: summary }] : [];
             });
-            children.push(inline.length > 0 ? paragraph(inline) : { ...node, value: "" });
+            if (inline.length > 0) children.push(paragraph(inline));
+            else if (parent.type === "root") leaveRoom();
+            else children.push({ ...node, value: "" });
           }
           break;
         }
@@ -295,8 +297,8 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
 }
 
 /**
- * What Slack draws as a block of its own, not as part of the text. Only a heading is recorded; that a
- * divider and a table work the same is inferred.
+ * What Slack draws as a block of its own, not as part of the text
+ * (extra/fidelity/markdown/definitions and definitions-after-comment).
  */
 const NO_ROOM_AFTER = new Set<Nodes["type"]>(["heading", "thematicBreak", "table"]);
 const isNextDefinition = (above: Nodes | undefined, node: Nodes) =>

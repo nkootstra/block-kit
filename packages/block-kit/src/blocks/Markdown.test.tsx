@@ -427,8 +427,8 @@ describe("<Markdown>", () => {
     });
   });
 
-  // extra/fidelity/markdown/note-in-item and definitions
-  it("leaves the room of an empty paragraph where a link's address is defined", () => {
+  // extra/fidelity/markdown/note-in-item, definitions and definitions-after-comment
+  it("leaves the room of an empty paragraph for a link's definition and a comment", () => {
     const breaks = (text: string) =>
       render(<Markdown block={block(text)} blockId="b1" index={0} />).container.querySelectorAll(
         ".sbk-rich-text__br",
@@ -445,10 +445,14 @@ describe("<Markdown>", () => {
     // There is no room at the start or after a heading.
     expect(breaks(`${definition}\n\n[2]: b\n\nText [a][1]`)).toBe(0);
     expect(breaks(`# Heading\n\n${definition}\n\nText [a][1]`)).toBe(0);
-    // A comment that shows nothing isn't text above it either.
+    // A comment that shows nothing takes room in the same way.
     expect(breaks(`<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
     expect(breaks(`# Heading\n\n<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
-    expect(breaks(`Item [a][1]\n\n<!-- b -->\n\n${definition}\n\nText`)).toBe(2);
+    expect(breaks(`Item [a][1]\n\n<!-- b -->\n\n${definition}\n\nText`)).toBe(3);
+    expect(breaks("Text\n\n<!-- b -->\n\nText")).toBe(2);
+    expect(breaks("# Heading\n\n<!-- b -->\n\nText")).toBe(0);
+    expect(breaks("Text\n\n---\n\n<!-- b -->\n\nText")).toBe(1);
+    expect(breaks("Text\n\n<!-- b -->")).toBe(1);
   });
 
   // extra/fidelity/markdown/html-edges
