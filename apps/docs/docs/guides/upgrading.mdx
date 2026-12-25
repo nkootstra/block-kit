@@ -503,11 +503,8 @@ The edge of an open select or time list now takes its color from `--sbk-outline-
 The button of a multi-select beside a section now takes its border from `--sbk-button-border`, like every
 other outline button, and its background on hover from `--sbk-button-hover-bg`.
 
-#### Tags have their own colors
-
-A rich text `tag` is now drawn in its `color`, and in light gray without one; every tag was blue. `--sbk-tag-bg`
-and `--sbk-tag-text` still set the colors of a blue tag, and each other color has
-[properties of its own](/guides/theming).
+The current page's button in a data table is now tinted with `--sbk-primary-hover-tint` under the pointer and
+while it has the focus, and with `--sbk-primary-pressed-tint` while pressed, like a primary button.
 
 #### Code has its own background
 
@@ -1052,6 +1049,12 @@ text. In the same way, an English text there runs from left to right on a right-
 the marks of its lists to its left. Rich text in messages keeps the direction of the page.
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
+
+#### Tags have their own colors
+
+A rich text `tag` is now drawn in its `color`, and in light gray without one; every tag was blue. `--sbk-tag-bg`
+and `--sbk-tag-text` still set the colors of a blue tag, and each other color has
+[properties of its own](/guides/theming).
 
 #### A citation has a card
 

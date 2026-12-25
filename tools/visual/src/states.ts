@@ -180,6 +180,9 @@ export const STATES: Record<string, State> = {
   "extra/fidelity/checkboxes/long-content@pick": {
     ours: (p) => p.getByRole("checkbox").first().click(),
   },
+  "extra/fidelity/checkboxes/many-items@uncheck": {
+    ours: (p) => p.getByRole("checkbox").first().click(),
+  },
   "extra/fidelity/confirm/long-content@pick": pick(
     (p) => p.getByRole("combobox", { name: "Pick a channel", exact: true }),
     { option: /channel-one/ },
