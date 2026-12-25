@@ -6,16 +6,17 @@
 import { type SVGProps, useId } from "react";
 
 /**
- * A chevron: one stroke through three points. Our own drawing; the points and the stroke's width were
- * measured from Slack's caret (e117bbf4).
+ * A chevron: one stroke through three points, the same on both sides. Its numbers were fitted to the
+ * pixels of Slack's arrow, starting from random ones: `tools/visual/src/iconFit` has the script and
+ * what it found.
  */
 export function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M6.25 8L10 11.75L13.75 8"
+        d="M6.23 7.96L10 11.71L13.77 7.96"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.47"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
