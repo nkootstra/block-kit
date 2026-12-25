@@ -369,14 +369,18 @@
   color: var(--sbk-menu-selected-text);
 }
 
-/* Slack's danger red is the same token as its inline-code text. */
+/* Clear Sort is Slack's danger item (catalog/table/basic-data-table@sorted-open). */
 .sbk-data-table__sort-item--danger {
-  color: var(--sbk-code-text);
+  color: var(--sbk-menu-danger-text);
 }
 
 .sbk-data-table__sort-item[data-active] {
   color: var(--sbk-on-highlight);
   background: var(--sbk-menu-highlight-bg);
+}
+
+.sbk-data-table__sort-item--danger[data-active] {
+  background: var(--sbk-danger);
 }
 
 /* Forced-colors mode repaints the highlight; an outline inside the row shows it there. */

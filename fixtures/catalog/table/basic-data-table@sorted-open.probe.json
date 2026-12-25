@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "click": "column-1"
+    },
+    {
+      "click": {
+        "role": "menuitemradio",
+        "name": "Descending"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "column-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "sorted-open"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
