@@ -71,13 +71,13 @@ AI-generated message: pair it with [feedback buttons](/elements/feedback-buttons
       description:
         "Shows a confirmation dialog before the click is dispatched. See Confirmation dialogs.",
     },
+    visible_to_user_ids: {
+      type: "string[]",
+      description:
+        "The IDs of the users who see the button. It's left out for anyone else, once the provider's `identity.user` says who is looking.",
+    },
   }}
 />
-
-:::note
-`icon_button` also accepts `visible_to_user_ids` in Slack's spec, to restrict who sees the button.
-This library renders the icon button unconditionally and doesn't filter by viewer.
-:::
 
 ### Supported icons
 

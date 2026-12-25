@@ -1,4 +1,5 @@
 import { Element } from "../elements/Element";
+import { useVisibleTo } from "../elements/useVisibleTo";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 
@@ -8,7 +9,7 @@ import type { BlockProps, Json } from "../types";
  * icon_button, overflow, ...) is owned by the elements layer; this just lays the row out.
  */
 export function ContextActions({ block, blockId }: BlockProps) {
-  const elements = objectsIn<Json>((block as Json).elements);
+  const elements = objectsIn<Json>((block as Json).elements).filter(useVisibleTo());
   return (
     <div className="sbk-context-actions">
       {elements.map((element, i) => (

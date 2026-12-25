@@ -4,6 +4,7 @@ import { TrackActions, useBlockKitConfig } from "../context";
 import { SpinnerIcon } from "../data/statusIcon";
 import { Element } from "../elements/Element";
 import { SmallFieldContext } from "../elements/inputBlockContext";
+import { useVisibleTo } from "../elements/useVisibleTo";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 
@@ -21,7 +22,7 @@ export function Actions({ block, blockId }: BlockProps<ActionsBlock>) {
   const [expanded, setExpanded] = useState(false);
   // Slack lays a modal's actions block out in two columns (`extra/modal/actions-blocks`).
   const columns = useBlockKitConfig().surface === "modal";
-  const elements = objectsIn<Json>(block.elements);
+  const elements = objectsIn<Json>(block.elements).filter(useVisibleTo());
   const hidden = expanded ? 0 : Math.max(0, elements.length - VISIBLE_ELEMENTS);
   return (
     <TrackActions elements={elements}>

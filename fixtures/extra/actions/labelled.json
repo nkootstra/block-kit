@@ -1,0 +1,46 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "a",
+          "text": {
+            "type": "plain_text",
+            "text": "Approve"
+          },
+          "accessibility_label": "Approve the plan of Ada Lovelace"
+        },
+        {
+          "type": "button",
+          "action_id": "b",
+          "text": {
+            "type": "plain_text",
+            "text": "Ask Slackbot"
+          },
+          "agent_prompt": "Summarize the plan"
+        },
+        {
+          "type": "button",
+          "action_id": "c",
+          "text": {
+            "type": "plain_text",
+            "text": "Ask and show"
+          },
+          "agent_prompt": "Summarize the plan",
+          "agent_prompt_display": "Summarize"
+        },
+        {
+          "type": "button",
+          "action_id": "d",
+          "text": {
+            "type": "plain_text",
+            "text": "For Slackbot"
+          },
+          "visible_to_user_ids": ["USLACKBOT"]
+        }
+      ]
+    }
+  ]
+}

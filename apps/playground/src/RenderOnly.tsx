@@ -241,9 +241,13 @@ function builderResolvers(
 
 /**
  * A reference's workspace name is redacted to "Workspace" (a contact card's meta line), so the
- * render names the workspace the same.
+ * render names the workspace the same. The user is the default of every payload: naming them leaves
+ * out what is for someone else, as Slack does (extra/actions/labelled).
  */
-const BUILDER_IDENTITY = { teamName: "Workspace" };
+const BUILDER_IDENTITY = {
+  teamName: "Workspace",
+  user: { id: "U00000000", username: "user", name: "user", team_id: "T00000000" },
+};
 
 export function RenderOnly({ params }: { params: URLSearchParams }) {
   const name = params.get("render") ?? "";

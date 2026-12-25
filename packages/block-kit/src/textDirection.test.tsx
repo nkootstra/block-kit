@@ -48,9 +48,11 @@ describe('dir="auto"', () => {
     const payload = JSON.parse(readFileSync(join(FIXTURES, name), "utf8"));
     const ours = renderToStaticMarkup(
       // The references' dates are in the time zone of whoever recorded them, and their Slack files
-      // were there to show.
+      // were there to show. Whoever recorded them isn't the user a payload names in
+      // `visible_to_user_ids`, so Slack left those elements out.
       <BlockKitProvider
         timeZone="Europe/Amsterdam"
+        identity={{ user: { id: "U00000000" } }}
         resolvers={{ slackFile: ({ url }) => (url ? { url } : undefined) }}
       >
         {payload.type ? (

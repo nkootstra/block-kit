@@ -230,6 +230,13 @@ shows none (Block Kit Builder, 25 December 2026). If your app relied on the ques
 you act on the value, for example in a modal. In the [testing helpers](/guides/testing), `{ confirm: false }`
 no longer holds the value back.
 
+#### Buttons for someone else are left out
+
+If you pass a `user` in the provider's [`identity`](/reference/block-kit-provider), a button, icon button or
+group of checkboxes whose `visible_to_user_ids` don't name that user is now left out, as in Slack. Until now
+the library drew it for everyone. If one is missing for a person who should have it, check that
+`identity.user.id` is that person's Slack user ID. Without a `user` nothing changes.
+
 #### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It

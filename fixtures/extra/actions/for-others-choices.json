@@ -1,0 +1,78 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "action_id": "boxes",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "First"
+              },
+              "value": "1"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Second"
+              },
+              "value": "2"
+            }
+          ],
+          "visible_to_user_ids": ["USLACKBOT"]
+        },
+        {
+          "type": "button",
+          "action_id": "a",
+          "text": {
+            "type": "plain_text",
+            "text": "For everyone"
+          }
+        }
+      ]
+    },
+    {
+      "type": "context_actions",
+      "elements": [
+        {
+          "type": "icon_button",
+          "action_id": "i",
+          "icon": "trash",
+          "text": {
+            "type": "plain_text",
+            "text": "Delete"
+          },
+          "visible_to_user_ids": ["USLACKBOT"]
+        },
+        {
+          "type": "feedback_buttons",
+          "action_id": "f",
+          "positive_button": {
+            "text": {
+              "type": "plain_text",
+              "text": "Good"
+            },
+            "value": "p"
+          },
+          "negative_button": {
+            "text": {
+              "type": "plain_text",
+              "text": "Bad"
+            },
+            "value": "n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "The end"
+      }
+    }
+  ]
+}
