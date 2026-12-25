@@ -623,6 +623,59 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // extra/fidelity/rich-text-citation/known-types, light and dark
+  describe("citations of an app, a message and a memory", () => {
+    for (const [theme, tint, blue, gray, text] of [
+      ["light", "rgba(54, 197, 240, 0.13)", "rgb(18, 100, 163)", "rgba(29, 28, 29, 0.06)", TEXT],
+      [
+        "dark",
+        "rgba(3, 102, 150, 0.25)",
+        "rgb(43, 165, 206)",
+        "rgba(232, 232, 232, 0.06)",
+        "rgb(248, 248, 248)",
+      ],
+    ] as const) {
+      it(`have Slack's sizes and colors in ${theme}`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/fidelity/rich-text-citation/known-types")),
+          theme,
+        });
+        await settle(page);
+        const chips = () =>
+          page.$$eval(".sbk-rich-text__citation", (els) =>
+            els.slice(0, 3).map((el) => {
+              const chip = getComputedStyle(el);
+              const { width, height } = el.getBoundingClientRect();
+              // Without its texts, whose widths depend on the system's hinting.
+              const range = document.createRange();
+              const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+              let room = width;
+              while (texts.nextNode()) {
+                if (texts.currentNode.parentElement!.closest(".sbk-visually-hidden")) continue;
+                range.selectNodeContents(texts.currentNode);
+                room -= range.getBoundingClientRect().width;
+              }
+              return [Math.round(room), height, chip.backgroundColor, chip.color];
+            }),
+          );
+        expect(await chips()).toEqual([
+          [20, 20, tint, blue],
+          [12, 20, tint, blue],
+          [8, 20, tint, blue],
+        ]);
+        const icon = await page
+          .locator(".sbk-rich-text__citation img")
+          .evaluate((el) => [el.clientWidth, el.clientHeight, getComputedStyle(el).borderRadius]);
+        expect(icon).toEqual([12, 12, "4px"]);
+
+        // known-types@hover-link-2: under the pointer a message turns out to be one we can't open.
+        await page.locator(".sbk-rich-text__citation").nth(1).hover();
+        await page.waitForSelector(".sbk-hover-card--message");
+        expect((await chips())[1]).toEqual([28, 20, gray, text]);
+      });
+    }
+  });
+
   // extra/rich-text/more-styles, light and dark
   describe("a truncated link", () => {
     for (const [theme, tint, blue] of [

@@ -157,9 +157,11 @@ its `text`; a `work_object_mention` (behind its `icon_url`, or its app's icon fr
 `app: (id) => ({ iconUrl })`, or a placeholder square) and an `attachment_mention` (a pill behind its
 `icon_url`, or a plain link) show their `text` linked to `url`,
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url` (and, with both
-`details.title` and `details.snippet`, a card with them and the host under the pointer), and a
-`team` mention draws nothing, as in Slack. A `link` with `truncated: true` is drawn as a blue chip with
-a link icon.
+`details.title` and `details.snippet`, a card with them and the host under the pointer; its
+`details.citation_type` can also be `external`, with the app's icon, `message`, with only the number, or
+`memory`; a `file` keeps its name and link, where Slack reads "file not found" for one it can't find), and a
+`team` mention draws nothing, as in Slack. A `link` with `truncated: true` is drawn as a
+blue chip with a link icon.
 
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
 icon or hero image; a container's icon draws none, as in Slack) to a
