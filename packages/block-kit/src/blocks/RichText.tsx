@@ -720,7 +720,9 @@ export function renderTextWithBreaks(value: string, start?: TextStart): ReactNod
     .split(/(\n+)/)
     .map((part, i, parts) => (
       <Fragment key={i}>
-        {i % 2 === 0 ? part : drawBreaks(part, start === "part" && i === 1 && parts[0] === "")}
+        {i % 2 === 0
+          ? part
+          : drawBreaks(part, { opens: start === "part" && i === 1 && parts[0] === "" })}
       </Fragment>
     ));
 }

@@ -1,0 +1,19 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "section",
+      "text": { "type": "mrkdwn", "text": "A connected account keeps its description to itself." }
+    },
+    {
+      "type": "auth_provider",
+      "value": "cov_b",
+      "name": { "type": "plain_text", "text": "Example Calendar" },
+      "is_connected": true,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "connected_identity": { "type": "plain_text", "text": "name@example.com" },
+      "connected_context": { "type": "plain_text", "text": "Example workspace" },
+      "description": { "type": "plain_text", "text": "See your meetings in Slack." }
+    }
+  ]
+}

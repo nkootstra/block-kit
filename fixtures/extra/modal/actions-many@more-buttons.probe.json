@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": {
+        "role": "button",
+        "name": "+ 2 more"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "more-buttons"
+    }
+  ]
+}

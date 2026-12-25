@@ -150,8 +150,9 @@ describe("<Markdown>", () => {
     const [publish, tell] = listItems(
       "1. Publish it:\n\n   ```\n   npm test\n     --all\n\n   npm publish\n   ```\n\n   Then wait\n2. Tell the team",
     );
+    for (const gap of publish!.querySelectorAll(".sbk-rich-text__br")) gap.replaceWith("[gap]");
     expect(publish?.innerHTML).toBe(
-      'Publish it:<br>npm test<br>&nbsp;&nbsp;--all<span class="sbk-rich-text__br"></span>npm publish<br>Then wait',
+      "Publish it:<br>npm test<br>&nbsp;&nbsp;--all[gap]npm publish<br>Then wait",
     );
     expect(tell?.innerHTML).toBe("Tell the team");
   });
@@ -564,7 +565,7 @@ describe("<Markdown>", () => {
     /** The text of a block with `~` for each paragraph break and `/` for each line break. */
     const drawn = (text: string) => {
       const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
-      for (const br of container.querySelectorAll(".sbk-rich-text__br")) br.append("~");
+      for (const br of container.querySelectorAll(".sbk-rich-text__br")) br.replaceWith("~");
       for (const br of container.querySelectorAll("br")) br.replaceWith("/");
       return container.textContent;
     };
@@ -751,8 +752,10 @@ describe("<Markdown>", () => {
   it("ends an open comment at a blank line with Windows line endings, also in a quote", () => {
     const shown = (text: string) =>
       render(<Markdown block={block(text)} blockId="b1" index={0} />).container.textContent;
-    expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Beforeafterlast");
-    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
+    expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Before\n\nafter\nlast");
+    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe(
+      "Beforeafter\nlast",
+    );
   });
 
   it.each([
@@ -765,7 +768,7 @@ describe("<Markdown>", () => {
     const { container } = render(
       <Markdown block={block(`${before}\n\n<!-- note\n\nafter\n\nmore`)} blockId="b1" index={0} />,
     );
-    expect(container.textContent).toMatch(/aftermore$/);
+    expect(container.textContent).toMatch(/after\nmore$/);
     expect(container.textContent).not.toContain("note");
     expect(container.querySelector("pre")?.textContent ?? "").not.toContain("after");
   });
@@ -791,7 +794,7 @@ describe("<Markdown>", () => {
     const { container } = render(
       <Markdown block={block("> <!-- a\n>b\n>\n>c\n\nd")} blockId="b1" index={0} />,
     );
-    expect(container.textContent).toBe("cd");
+    expect(container.textContent).toBe("c\nd");
   });
 
   it.each([
@@ -818,10 +821,10 @@ describe("<Markdown>", () => {
   describe("HTML", () => {
     const sections = (text: string) => {
       const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      for (const gap of container.querySelectorAll(".sbk-rich-text__br")) gap.replaceWith("|");
       return [...container.querySelectorAll(".sbk-markdown__section")]
         .map((section) => section.innerHTML)
-        .join("")
-        .replaceAll('<span class="sbk-rich-text__br"></span>', "|");
+        .join("");
     };
 
     it.each([
