@@ -42,12 +42,13 @@ export function Video({ block }: BlockProps) {
 
   return (
     <div className="sbk-video">
-      {(providerName || authorName) && (
+      {/* Without an author, Slack leaves out the provider too (extra/fidelity/layout/aligned-data). */}
+      {authorName && (
         <div className="sbk-video__byline">
           {providerIcon && <img className="sbk-video__provider-icon" src={providerIcon} alt="" />}
           {providerName && <span className="sbk-video__provider">{providerName}</span>}
-          {providerName && authorName && <span className="sbk-video__separator"> | </span>}
-          {authorName && <span className="sbk-video__author">{authorName}</span>}
+          {providerName && <span className="sbk-video__separator"> | </span>}
+          <span className="sbk-video__author">{authorName}</span>
         </div>
       )}
       {description && (

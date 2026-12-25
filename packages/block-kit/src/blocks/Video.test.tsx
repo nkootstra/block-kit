@@ -52,6 +52,16 @@ describe("<Video>", () => {
     expect(frame2.getAttribute("href")).toBe(block.title_url);
   });
 
+  // extra/fidelity/layout/aligned-data
+  it("leaves the provider out when there is no author, as Slack does", () => {
+    const { author_name, ...rest } = block;
+    const { container } = render(<Video block={rest as never} blockId="b1" index={0} />);
+    expect(container.querySelector(".sbk-video")!.textContent!.trim()).toMatch(
+      /^Slack is a new way to communicate\./,
+    );
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+  });
+
   it("omits the byline row entirely when there is no author or provider", () => {
     const { author_name, provider_name, provider_icon_url, ...rest } = block;
     const { container } = render(<Video block={rest as never} blockId="b1" index={0} />);
