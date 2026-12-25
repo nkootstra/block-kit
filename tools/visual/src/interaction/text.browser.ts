@@ -36,6 +36,17 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Every recording with a badge: its line of text and padding would make it 14.5px.
+  describe("the badge of an app's message", () => {
+    it("is 14px tall", async () => {
+      const page = await harness.open(await fixture("message/mrkdwn"));
+      const height = await page
+        .locator(".sbk-message__badge")
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(height).toBe(14);
+    });
+  });
+
   // catalog/rich-text/emoji: Slack aligns them to the top of their line.
   describe("a message of only emoji", () => {
     const height = async (count: number) => {

@@ -47,6 +47,8 @@
 }
 
 .sbk-message__badge {
+  box-sizing: border-box;
+  height: 14px;
   margin-inline-end: 4px;
   padding: 1px 3px;
   border-radius: 2px;
