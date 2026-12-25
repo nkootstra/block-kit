@@ -7,6 +7,7 @@ describe("safeUrl", () => {
     "https://example.com/docs",
     "http://example.com",
     "mailto:name@example.com",
+    "tel:+15550100",
     "slack://channel?team=T0123456789&id=C0123456789",
     "/settings",
     "#section",
