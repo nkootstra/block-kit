@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "column-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "sort-open"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
