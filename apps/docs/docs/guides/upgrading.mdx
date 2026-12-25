@@ -196,6 +196,13 @@ A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If 
 `NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
 `formatSlackDate` returns an empty string.
 
+#### Radio buttons no longer have a name made from their IDs
+
+The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
+message on one page shared one group: picking in one cleared the other. Each group now has a
+generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
+label instead.
+
 ### Your payloads and texts
 
 What you send can now be drawn or read differently. Most of these change how a text is parsed.
@@ -407,10 +414,16 @@ Only for an app that styles or measures our elements itself, or sets our `--sbk-
 
 #### Four color properties are gone
 
-`--sbk-menu-highlight-bg`, the highlighted row of a menu, is gone: set `--sbk-highlight` instead. It colors
-the highlight in every menu and list, and in calendars. `--sbk-container-bg`, `--sbk-calendar-grid` and
-`--sbk-composer-separator` are gone too. The [theming guide](/guides/theming) never listed any of the
-four, so this matters only if you took one from the stylesheet.
+Each has another property that now does its work:
+
+- `--sbk-menu-highlight-bg`, the highlighted row of a menu: set `--sbk-highlight`, which also colors the
+  highlight in lists and calendars.
+- `--sbk-container-bg`, the background of a chart: set `--sbk-bg`, the background of the whole surface.
+- `--sbk-calendar-grid` and `--sbk-composer-separator`, the lines in a calendar and in the toolbar of a rich
+  text input: set `--sbk-outline-ter`, which also draws the outline of images.
+
+The [theming guide](/guides/theming) never listed any of the four, so this matters only if you took one
+from the stylesheet.
 
 "Clear Sort" in a data table's Sort menu no longer takes its color from `--sbk-code-text`, and
 `--sbk-danger` now colors its highlight.
@@ -637,13 +650,6 @@ pick again after a no need to open the calendar first.
 
 An error from `response_action: "errors"` now goes as soon as the person changes that field. Before, it
 stayed until the next submit. If your tests change a field and then look for the error, look first.
-
-#### Radio buttons no longer have a name made from their IDs
-
-The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
-message on one page shared one group: picking in one cleared the other. Each group now has a
-generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
-label instead.
 
 #### Checkboxes, radio buttons, file inputs and date pickers are named groups
 
