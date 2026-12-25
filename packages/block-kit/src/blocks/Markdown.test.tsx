@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Blocks } from "../Blocks";
 import { Markdown } from "./Markdown";
 
 afterEach(cleanup);
@@ -417,13 +418,64 @@ describe("<Markdown>", () => {
     });
 
     it("keeps its marks and links in a quote", () => {
-      const quote = html("> # *a* `b` [c](docs) ![d](e.png)").querySelector("blockquote");
+      const quote = html("> # *a* `b` [c](/docs) ![d](/e.png)").querySelector("blockquote");
       expect(quote?.querySelector("b > i")?.textContent).toBe("a");
       expect(quote?.querySelector("b > code")?.textContent).toBe("b");
       expect([...(quote?.querySelectorAll("b a") ?? [])].map((a) => a.textContent)).toEqual([
         "c",
         "d",
       ]);
+    });
+  });
+
+  // extra/fidelity/markdown/one-word-alone, one-word-section, one-word-hash and relative-two-blocks
+  describe("a link to a single word", () => {
+    const linked = (...blocks: object[]) =>
+      [...render(<Blocks blocks={blocks as never} />).container.querySelectorAll("a.sbk-link")].map(
+        (a) => a.textContent,
+      );
+    const markdown = (text: string) => ({ type: "markdown", text });
+
+    it.each([
+      ["a word", "[a](docs), v1.2, note: #5, me@home"],
+      ["a file name", "[a](notes.html)"],
+      ["a reference", "[a][1] and [^1]\n\n[1]: docs\n[^1]: Note"],
+      ["an image", "![a](diagram.png)"],
+      [
+        "one in a list, a quote and a table",
+        "- [a](docs)\n\n> [a](docs)\n\n| A |\n| - |\n| [a](docs) |",
+      ],
+    ])("is text without a slash in the message: %s", (_, text) => {
+      expect(linked(markdown(text))).toEqual([]);
+    });
+
+    it("keeps its marks", () => {
+      const { container } = render(<Blocks blocks={[markdown("See [the *a*](b) now")] as never} />);
+      expect(container.querySelector(".sbk-markdown__section")?.innerHTML).toBe(
+        "See <span>the <i>a</i></span> now",
+      );
+    });
+
+    it.each([
+      ["its own text", [markdown("[a](docs) is 1/2")]],
+      ["code", [markdown("[a](docs) `1/2`")]],
+      ["a comment", [markdown("[a](docs) <!-- 1/2 -->")]],
+      ["a title", [markdown('[a](docs "1/2")')]],
+      ["another markdown block", [markdown("[a](docs)"), markdown("1/2")]],
+      [
+        "a section",
+        [markdown("[a](docs)"), { type: "section", text: { type: "mrkdwn", text: "1/2" } }],
+      ],
+      [
+        "a block inside another",
+        [{ type: "container", child_blocks: [markdown("[a](docs)")] }, markdown("1/2")],
+      ],
+    ])("is a link with a slash in %s", (_, blocks) => {
+      expect(linked(...blocks)).toEqual(["a"]);
+    });
+
+    it.each(["#note", "?a=b", "docs/"])("leaves an address with a mark, %s, a link", (address) => {
+      expect(linked(markdown(`[a](docs) and [b](${address})`))).toContain("b");
     });
   });
 

@@ -1,0 +1,9 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "block_id": "p0",
+      "text": "Read [the guide](docs) and [the note](#note)"
+    }
+  ]
+}

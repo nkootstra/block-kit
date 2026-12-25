@@ -5,7 +5,7 @@ import { Message } from "../Message";
 import { HomeTab } from "../surfaces/HomeTab";
 import { Modal } from "../surfaces/Modal";
 import { cpuTime } from "../test-utils";
-import { overBudget } from "./markdownBudget";
+import { readPayload } from "./markdownBudget";
 import { MAX_MARKDOWN_LENGTH } from "./markdownParse";
 
 /** A markdown block of exactly `length` characters whose first word is bold when it is parsed. */
@@ -179,24 +179,24 @@ describe("the markdown budget of a payload", () => {
     });
   });
 
-  describe("overBudget", () => {
+  describe("readPayload", () => {
     it("counts a block shared by two places once", () => {
       const shared = md(MAX_MARKDOWN_LENGTH / 2 + 1);
-      expect(overBudget([shared, shared]).size).toBe(0);
+      expect(readPayload([shared, shared]).over.size).toBe(0);
     });
 
     it("ends on a payload that contains itself", () => {
       const block: Record<string, unknown> = md(MAX_MARKDOWN_LENGTH + 1);
       const container: Record<string, unknown> = { type: "container", child_blocks: [block] };
       (container.child_blocks as unknown[]).push(container);
-      expect(overBudget([container]).has(block)).toBe(true);
+      expect(readPayload([container]).over.has(block)).toBe(true);
     });
 
     it("gives up on a payload nested thousands deep, and counts what is above that", () => {
       let deep: unknown = md(MAX_MARKDOWN_LENGTH);
       for (let i = 0; i < 20_000; i++) deep = { child_blocks: [deep] };
       const above = md(MAX_MARKDOWN_LENGTH + 1);
-      expect(overBudget([above, deep]).has(above)).toBe(true);
+      expect(readPayload([above, deep]).over.has(above)).toBe(true);
     });
   });
 
