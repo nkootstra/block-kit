@@ -303,6 +303,8 @@
   "extra/actions/select-confirm@mobile+dark": [],
   "extra/actions/shortcode-emoji@asks": [],
   "extra/actions/shortcode-emoji@mobile": [],
+  "extra/actions/timepicker-on-the-hour": [],
+  "extra/actions/timepicker-on-the-hour@dark": [],
   "extra/actions/typed-emoji@menu": [],
   "extra/actions/typed-emoji@open+dark": [],
   "extra/charts/area-crossing-series@mobile": [],

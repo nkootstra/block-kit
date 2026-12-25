@@ -164,7 +164,7 @@ export interface BlockKitTester {
   /**
    * Presses the modal's Submit button and resolves with the `view_submission` payload. Rejects
    * with a {@link SubmitBlockedError} when Slack's own checks (a required input left empty, a
-   * value out of bounds) stop it from being sent.
+   * value out of bounds) stop it from being sent, or an earlier submission is still pending.
    */
   submit(): Promise<ViewSubmissionPayload>;
   /**
@@ -195,13 +195,18 @@ export interface BlockKitTester {
   unmount(): void;
 }
 
-/** Thrown by `submit()` when Slack's own checks keep the modal from being submitted. */
+/**
+ * Thrown by `submit()` when Slack's own checks keep the modal from being submitted, with their
+ * `errors`, or without any when `onSubmit` still has to answer an earlier submission of it.
+ */
 export class SubmitBlockedError extends Error {
   constructor(readonly errors: Record<string, string>) {
     super(
-      `The modal wasn't submitted: ${Object.entries(errors)
-        .map(([block, error]) => `${block}: ${error}`)
-        .join("; ")}`,
+      `The modal wasn't submitted: ${
+        Object.entries(errors)
+          .map(([block, error]) => `${block}: ${error}`)
+          .join("; ") || "an earlier submission is still pending."
+      }`,
     );
     this.name = "SubmitBlockedError";
   }
@@ -340,6 +345,8 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   let stackStates: StateValues[] = [];
   /** Handler promises still running, which an interaction waits for. */
   const pending = new Set<PromiseLike<unknown>>();
+  /** The blocks of each view whose submission the app still has to answer. */
+  const answering = new Set<AnyBlock[]>();
   /** What a handler threw during the current interaction, rethrown when it ends. */
   const failures: unknown[] = [];
 
@@ -492,11 +499,13 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     payloads.push(payload);
     learnId(payload);
     const stacked = model.stack.length > 0;
+    const submitted = shownBlocks();
+    answering.add(submitted);
     // Tracked, so `submit()` waits for the app's answer before it looks at the modal, and a handler
     // that throws, at once or later, fails it.
     const answer = settled(() => user.onSubmit?.(payload, { views: followViews(context.views) }));
     track(answer);
-    const answered = await answer;
+    const answered = await answer.finally(() => answering.delete(submitted));
     const result =
       answered && "view" in answered ? { ...answered, view: numbered(answered.view) } : answered;
     followSubmit(stacked, result);
@@ -574,8 +583,27 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   const shownBlocks = () => top()?.blocks ?? model.blocks;
 
   /** Waits for every handler the interaction started, then rethrows what one threw. */
-  const flush = async () => {
-    while (pending.size > 0) await settle(() => Promise.all(pending));
+  const flush = () => {
+    flushing ??= (async () => {
+      while (pending.size > 0) await settle(() => Promise.all(pending));
+    })().finally(() => {
+      flushing = undefined;
+    });
+    return flushing;
+  };
+  // Shared by interactions that run at once: React can't have two `act` calls that overlap, and
+  // draws nothing more after them.
+  let flushing: Promise<void> | undefined;
+  let pressing: Promise<void> | undefined;
+  /** Presses Submit, in the `act` of a press that is still under way if there is one. */
+  const pressSubmit = (button: HTMLElement) => {
+    if (pressing) button.click();
+    else {
+      pressing = click(button).finally(() => {
+        pressing = undefined;
+      });
+    }
+    return pressing;
   };
   const interact = async (
     target: Target,
@@ -704,13 +732,14 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     submit: async () => {
       const before = payloads.length;
       failures.length = 0;
-      await click(modalButton(".sbk-modal__footer .sbk-modal__button--primary", "Submit"));
+      const held = answering.has(shownBlocks());
+      await pressSubmit(modalButton(".sbk-modal__footer .sbk-modal__button--primary", "Submit"));
       await flush();
       if (failures.length > 0) throw failures[0];
       const sent = payloads
         .slice(before)
         .find((p): p is ViewSubmissionPayload => p.type === "view_submission");
-      if (!sent) throw new SubmitBlockedError(readErrors());
+      if (!sent) throw new SubmitBlockedError(held ? {} : readErrors());
       return sent;
     },
     close: async () => {

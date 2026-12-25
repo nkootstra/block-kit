@@ -42,7 +42,7 @@ One provider can hold several surfaces. Each action still carries the message or
     onSubmit: {
       type: "(payload, context: { views }) => SubmitResult | Promise<SubmitResult>",
       description:
-        "Called with a `view_submission` payload when a modal's submit button is pressed and its inputs are valid. Return a `response_action` (`errors`, `update`, `push` or `clear`), or nothing to close the modal. If it throws or rejects, the modal stays open.",
+        "Called with a `view_submission` payload when a modal's submit button is pressed and its inputs are valid. Return a `response_action` (`errors`, `update`, `push` or `clear`), or nothing to close the modal. If it throws or rejects, the modal stays open. While a returned promise is pending, Submit doesn't send the same view again.",
     },
     onClose: {
       type: "(payload) => void",

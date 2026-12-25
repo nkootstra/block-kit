@@ -79,6 +79,14 @@ If your tests press one button twice in a row, let the first promise settle and 
 `aria-disabled` is gone. A surface rendered with `@nkootstra/block-kit/testing` needs neither: it skips the
 second, and `await ui.click()` waits for your promise.
 
+#### A second press on Submit sends nothing while your promise is pending
+
+If `onSubmit` returns a promise, pressing the modal's Submit button again sends nothing until it settles,
+as in Slack. Before, each press called `onSubmit`, so a double click could save twice. Close and Cancel
+keep working meanwhile, another view the modal shows can be submitted, and so can a modal that stays
+open, after `errors` or a rejection. A promise that never settles keeps Submit from sending, so make sure yours always settles, for
+example with a timeout on the request.
+
 #### The package is bigger, because it ships Lato
 
 The package now contains the build of Lato that Slack serves, with the letters of Latin-script
@@ -510,6 +518,10 @@ A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons 
 a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
 clicks a button on one of them has to press "Next slide" first.
 
+A carousel is at most 460px wide: a card of 340px with a button on both sides. In a wider message the
+rest of the line stays empty, and the Next button stands beside the card. If your own CSS makes the
+cards wider, set `max-width` on `.sbk-carousel` too.
+
 The classes `sbk-carousel__scroller`, `sbk-carousel__arrow--left`, `sbk-carousel__arrow--right` and
 `sbk-carousel__arrow--hidden` are gone, so CSS of yours for them no longer does anything.
 
@@ -611,6 +623,15 @@ any page, which can change a snapshot of the markup.
 ### Your tests
 
 The app itself needs no change for these, but a test that finds or presses one of these elements may.
+
+#### Unchecking a checkbox asks for its `confirm`
+
+[Checkboxes](/elements/checkboxes) with a `confirm` now show the dialog when a box is unchecked too, as in
+Slack. The box stays checked, and no action is sent, until the reader confirms. Unchecking used to send its
+action at once. The actions of checkboxes with a `confirm` now carry that `confirm` object back, as
+Slack's do. A test that unchecks such a box has to press the dialog's button. The
+[testing helpers](/guides/testing) do so themselves: `deselect()` accepts the dialog, or denies it with
+`{ confirm: false }`.
 
 #### `select()` needs an option's whole text
 
@@ -963,6 +984,11 @@ it back.
 Without `onOptions`, an `external_select` or `multi_external_select` takes what is typed on Enter, but
 its action and `state.values` had no `selected_option`. They now carry an option with the typed text
 as its `text` and `value`.
+
+#### A time picker's list opens on the chosen time
+
+A [`timepicker`](/elements/time-picker) with a time from its list, such as 11:00 AM, now opens the list
+scrolled to that time, as in Slack. Before, it opened at the top. The arrow keys still start at the top.
 
 #### Photos, checkmarks and bullets are printed
 

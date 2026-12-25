@@ -313,6 +313,27 @@ describe("renderBlocks", () => {
     );
   });
 
+  it("accepts the dialog of a checkbox it unchecks, or denies it", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        elements: [
+          {
+            type: "checkboxes",
+            action_id: "notify",
+            options: [{ text: text("Email"), value: "email" }],
+            initial_options: [{ text: text("Email"), value: "email" }],
+            confirm: { title: text("Sure?"), text: text("Stops the mails."), confirm: text("Yes") },
+          },
+        ],
+      },
+    ]);
+    expect(await ui.deselect("notify", "email", { confirm: false })).toEqual([]);
+    expect(await ui.deselect("notify", "email")).toMatchObject([
+      { actions: [{ action_id: "notify", selected_options: [] }] },
+    ]);
+  });
+
   it("confirms a multi-select's selection dialog as a section accessory", async () => {
     const ui = renderBlocks([
       {
@@ -750,6 +771,27 @@ describe("renderView", () => {
     });
     expect(ui.payloads).toEqual([]);
     expect(Object.keys(ui.errors)).toEqual(["title_block", "priority_block"]);
+  });
+
+  it("says that an earlier submission is pending when it's submitted twice at once", async () => {
+    const ui = renderView(ticketModal, {
+      onSubmit: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return { response_action: "errors", errors: { title_block: "Already filed" } };
+      },
+    });
+    await ui.type("title", "Printer on fire");
+    await ui.select("priority", "high");
+
+    const [first, second] = await Promise.allSettled([ui.submit(), ui.submit()]);
+    expect(first.status).toBe("fulfilled");
+    const { reason } = second as PromiseRejectedResult;
+    expect(reason).toBeInstanceOf(SubmitBlockedError);
+    expect(reason.message).toBe(
+      "The modal wasn't submitted: an earlier submission is still pending.",
+    );
+    expect(reason.errors).toEqual({});
+    expect(ui.payloads.filter((p) => p.type === "view_submission")).toHaveLength(1);
   });
 
   it("shows the errors the app answers with", async () => {

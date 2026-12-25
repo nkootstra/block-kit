@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { fixture, inEachEngine, style } from "./helpers";
+import { becomes, fixture, inEachEngine, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -1242,9 +1242,9 @@ inEachEngine((engine, harness) => {
       const page = await harness.open({ blocks: [{ type: "table", rows }] });
       const scrolled = () => page.locator(".sbk-table__cut").evaluate((el) => el.scrollLeft);
       await page.getByRole("link", { name: "Notes" }).focus();
-      expect(await scrolled()).toBeGreaterThan(0);
+      await becomes(async () => (await scrolled()) > 0, true);
       await page.locator(BUTTON).focus();
-      expect(await scrolled()).toBe(0);
+      await becomes(scrolled, 0);
     });
   });
 

@@ -17,6 +17,7 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
+import { useChosenInView } from "./useChosenInView";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { useDisabled } from "./disabled";
@@ -125,7 +126,8 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     query,
     onQueryChange: setQuery,
     count: rows.length,
-    // Slack opens its time list with nothing highlighted, even with a time chosen.
+    // Slack opens its time list with nothing highlighted, even with a time from the list chosen, so
+    // the first ArrowDown goes to the top (extra/actions/timepicker-on-the-hour@keyboard).
     initialIndex: -1,
     wheelClears: true,
     onChoose: (i) => {
@@ -142,6 +144,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     highlightOnType: false,
   });
   useFocusOnLoad(element, combo.inputRef);
+  useChosenInView(combo.open, listRef);
 
   // Reopened, Slack's field holds the chosen time as text, selected, so typing replaces it. The
   // text is selected once it's in the field, a render after the query is set.
