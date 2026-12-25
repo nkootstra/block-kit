@@ -42,7 +42,8 @@
   :is(.sbk-rich-text__quote, .sbk-rich-text__pre, .sbk-code-block, .sbk-rich-list)
     + .sbk-rich-text__section
     > .sbk-rich-text__br--start
-    > .sbk-rich-text__br-copy {
+    > .sbk-rich-text__br-copy,
+  .sbk-markdown__section > .sbk-rich-text__br--start > .sbk-rich-text__br-copy {
     display: none;
   }
 }
