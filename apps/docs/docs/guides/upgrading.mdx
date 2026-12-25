@@ -551,6 +551,12 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+#### A video in a view is as wide as the view
+
+In a modal and on the Home tab, the frame of a [`video`](/blocks/video) is now as wide as the blocks, less
+24px, as in Slack. It was at most 360px wide, so it can get bigger and move what stands below it. A size of your
+own for `.sbk-video__frame` still works.
+
 #### A carousel shows one card at a time
 
 A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of

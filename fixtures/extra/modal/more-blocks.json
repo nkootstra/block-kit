@@ -1,0 +1,88 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "auth_provider",
+      "value": "cov_m",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Tracker"
+      },
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "is_connected": false,
+      "description": {
+        "type": "plain_text",
+        "text": "See your tickets in Slack."
+      }
+    },
+    {
+      "type": "card",
+      "title": {
+        "type": "mrkdwn",
+        "text": "Card 1"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "The body of card 1"
+      }
+    },
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "How to use Slack."
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "description": {
+        "type": "plain_text",
+        "text": "Slack is a new way to communicate with your team."
+      },
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "How to use Slack?",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+      "provider_name": "YouTube"
+    },
+    {
+      "type": "layout",
+      "label": "Two columns",
+      "is_label_visible": false,
+      "grid_lines": "none",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Left"
+                }
+              }
+            },
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Right"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
