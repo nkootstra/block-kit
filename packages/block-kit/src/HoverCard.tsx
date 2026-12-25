@@ -203,7 +203,14 @@ function LinkCard({ url, href }: { url: string; href: string }) {
           <LinkIcon />
           Link
         </div>
-        <div className="sbk-link-card__actions" role="group" aria-label="Link actions">
+        {/* A press on a button would move the focus into the card, and lose it when the card closes. */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- keeps focus out */}
+        <div
+          className="sbk-link-card__actions"
+          role="group"
+          aria-label="Link actions"
+          onMouseDown={(e) => e.preventDefault()}
+        >
           <Tooltip label="Open in new tab">
             <button
               type="button"

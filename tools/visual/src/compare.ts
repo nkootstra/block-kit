@@ -85,6 +85,8 @@ import { type Browser, type BrowserContext, chromium, type Page } from "playwrig
 import { PNG } from "pngjs";
 import {
   type Baseline,
+  type Compared,
+  hasPixels,
   percent,
   referenceNames,
   type Result,
@@ -752,7 +754,7 @@ async function compareOne(
     await page.goto("about:blank");
     const error = errors[0] ?? firstLine(err as Error);
     console.log(`  FAIL   ${name}  ${error}`);
-    return failedResult(name, error, reference ?? meta);
+    return { name, reference: { width: meta.width, height: meta.height }, error };
   } finally {
     page.off("pageerror", onError);
     if (refPage !== page) await refPage.close();
@@ -783,7 +785,7 @@ async function compareOne(
   await writeFile(file("diff"), PNG.sync.write(diff));
   await writeFile(file("compare"), PNG.sync.write(sideBySide([a, b, diff])));
 
-  const result: Result = {
+  const result: Compared = {
     name,
     reference: { width: reference.width, height: reference.height },
     actual: { width: actual.width, height: actual.height },
@@ -793,7 +795,7 @@ async function compareOne(
     ...(stateStyles && { stateStyles }),
     ...(scrollers && { scrollers }),
   };
-  const text = result.text as TextRunReport;
+  const text = result.text;
   console.log(
     `${(result.ratio * 100).toFixed(2).padStart(6)}%  ${name}  ref ${reference.width}x${reference.height}  ours ${actual.width}x${actual.height}  text ${text.matched}/${referenceRuns.length} matched, ${text.findings.length} flagged${text.motion.length > 0 ? `, ${text.motion.length} moving differently` : ""}${stateStyles?.length ? `, ${stateStyles.length} state styles differ` : ""}${scrollers?.length ? `, ${scrollers.length} scroll differences` : ""}${scoresPixels(name) ? "" : ", pixels not scored"}`,
   );
@@ -819,7 +821,7 @@ const results = await compareAll({
       err instanceof MissingFiles ? err.message : `the browser crashed or hung: ${firstLine(err)}`;
     console.error(`  FAIL   ${name}: ${error}`);
     brokenNames.push(name);
-    return failedResult(name, error);
+    return { name, reference: { width: 0, height: 0 }, error };
   },
 });
 
@@ -830,11 +832,13 @@ if (prefixes.length === 0 || outArg) {
   await writeFile(join(OUT, "report.json"), JSON.stringify(results, null, 2));
   await writeFile(join(OUT, "index.html"), report(results));
 }
-const scored = results.filter((r) => scoresPixels(r.name));
+const drawn = results.filter(hasPixels);
+const failed = results.length - drawn.length;
+const scored = drawn.filter((r) => scoresPixels(r.name));
 const mean = scored.reduce((s, r) => s + r.ratio, 0) / Math.max(scored.length, 1);
-const unscored = results.length - scored.length;
+const unscored = drawn.length - scored.length;
 console.log(
-  `\n${results.length} fixtures, mean mismatch ${(mean * 100).toFixed(2)}%${unscored > 0 ? ` (${unscored} not scored)` : ""}`,
+  `\n${results.length} fixtures${failed > 0 ? `, ${failed} failed` : ""}, mean mismatch ${(mean * 100).toFixed(2)}%${unscored > 0 ? ` (${unscored} not scored)` : ""}`,
 );
 if (prefixes.length === 0 || outArg) console.log(`report: ${join(OUT, "index.html")}`);
 
@@ -877,7 +881,7 @@ if (check) {
     const unrecorded: string[] = [];
     for (const r of results) {
       const before = baseline[r.name];
-      if (r.error) failures.push(`${r.name}: render failed: ${r.error}`);
+      if (!hasPixels(r)) failures.push(`${r.name}: render failed: ${r.error}`);
       else if (!scoresPixels(r.name)) continue;
       else if (before === undefined) unrecorded.push(`${r.name}: ${percent(r).toFixed(2)}%`);
       else if (percent(r) > before + tolerance) {
@@ -920,19 +924,6 @@ if (check) {
 
 function firstLine(err: Error): string {
   return err.message.split("\n")[0] ?? "";
-}
-
-/** The result of a reference that couldn't be compared: all of it counts as mismatch. */
-function failedResult(name: string, error: string, size = { width: 0, height: 0 }): Result {
-  const { width, height } = size;
-  return {
-    name,
-    reference: { width, height },
-    actual: { width: 0, height: 0 },
-    mismatch: width * height,
-    ratio: 1,
-    error,
-  };
 }
 
 /** One line per flagged text run, for reading a fixture's text-run results. */
@@ -982,7 +973,9 @@ function sideBySide(images: PNG[]): PNG {
 }
 
 function report(rows: Result[]): string {
-  const sorted = [...rows].sort((x, y) => y.ratio - x.ratio);
+  // What failed comes first.
+  const rank = (r: Result) => (hasPixels(r) ? r.ratio : Infinity);
+  const sorted = [...rows].sort((x, y) => (rank(x) === rank(y) ? 0 : rank(y) - rank(x)));
   return `<!doctype html><meta charset="utf-8"><title>Visual comparison</title>
 <style>body{font:14px system-ui;margin:24px}table{border-collapse:collapse}td{padding:8px;vertical-align:top;border-top:1px solid #ddd}img{max-width:360px;border:1px solid #eee}</style>
 <h1>Block Kit Builder vs @nkootstra/block-kit</h1>
@@ -990,7 +983,7 @@ function report(rows: Result[]): string {
 ${sorted
   .map(
     (r) =>
-      `<tr><td>${r.name}</td><td>${r.error ? `render failed: ${r.error}` : `${(r.ratio * 100).toFixed(2)}%${scoresPixels(r.name) ? "" : " (not scored)"}`}</td><td><img src="${r.name}.reference.png"></td><td><img src="${r.name}.actual.png"></td><td><img src="${r.name}.diff.png"></td></tr>`,
+      `<tr><td>${r.name}</td><td>${!hasPixels(r) ? `failed: ${r.error}` : `${(r.ratio * 100).toFixed(2)}%${scoresPixels(r.name) ? "" : " (not scored)"}`}</td><td><img src="${r.name}.reference.png"></td><td><img src="${r.name}.actual.png"></td><td><img src="${r.name}.diff.png"></td></tr>`,
   )
   .join("\n")}
 </table>`;

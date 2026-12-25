@@ -1,0 +1,79 @@
+{
+  "blocks": [
+    {
+      "type": "table",
+      "rows": [
+        [
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "link",
+                    "url": "https://example.com/docs",
+                    "text": "The notes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "See "
+                  },
+                  {
+                    "type": "link",
+                    "url": "https://example.com/docs",
+                    "text": "the code notes",
+                    "style": {
+                      "code": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "link",
+                    "url": "https://example.com/docs",
+                    "text": "Release notes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "Done"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Travel request"
+          },
+          {
+            "type": "raw_text",
+            "text": "In review"
+          }
+        ]
+      ]
+    }
+  ]
+}
