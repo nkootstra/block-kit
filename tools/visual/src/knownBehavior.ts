@@ -285,9 +285,9 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "A confirm dialog that opens from a multi-select's own dialog starts on its Cancel button in Slack; ours starts on the dialog, as both do for a confirm opened from anywhere else.",
+      "The recording has no kind for the deny button of Slack's confirm dialog after a multi-select's own dialog; its role and name are the same as ours.",
     in: /multi-confirm@side-yes/,
-    line: /after step (9|10) .*: focus\.(role|name): Slack "(button|Keep it)", ours "(alertdialog|Change the stage\?)"$/,
+    line: /after step (9|10) .*: focus\.target: Slack null, ours "deny-1"$/,
   },
   {
     reason:

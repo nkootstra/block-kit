@@ -165,6 +165,25 @@ describe("a multi_static_select section accessory", () => {
     expect(active && document.getElementById(active)?.textContent).toBe("Alpha");
   });
 
+  // `extra/actions/multi-confirm@side-yes`: the only confirm dialog that Slack doesn't open with the
+  // focus on the dialog itself.
+  it("starts its confirm dialog on the deny button and gives the focus back to the select", async () => {
+    renderAccessory({
+      confirm: {
+        title: plain("Change it?"),
+        text: plain("People will see this."),
+        confirm: plain("Yes, change it"),
+        deny: plain("Keep it"),
+      },
+    });
+    await act(async () => fireEvent.click(trigger()));
+    await pick("Alpha");
+    await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep it" }));
+    await clickAsync(screen.getByRole("button", { name: "Yes, change it" }));
+    expect(document.activeElement).toBe(trigger("1 selected"));
+  });
+
   // `contexts/multi_static_select/accessory@dialog-tab`: Tab goes Close, the field, Cancel,
   // Confirm, then back to Close; focus never leaves Slack's dialog.
   it("keeps Tab inside the dialog", async () => {

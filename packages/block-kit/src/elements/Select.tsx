@@ -868,7 +868,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             }}
             onConfirm={async (selected) => {
               closeDialog();
-              if (!(await ask())) {
+              // Slack starts this one on the deny button (`extra/actions/multi-confirm@side-yes`), and
+              // a confirm dialog that opens from anywhere else on the dialog itself.
+              if (!(await ask({ focusDeny: true }))) {
                 setItems(openedWith.current);
                 return;
               }
