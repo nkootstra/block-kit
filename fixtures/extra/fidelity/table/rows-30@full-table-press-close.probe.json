@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open full table"
+      }
+    },
+    {
+      "click": "close-1"
+    }
+  ]
+}

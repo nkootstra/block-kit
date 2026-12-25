@@ -1044,3 +1044,27 @@ describe("<Markdown> card on a link", () => {
     });
   });
 });
+
+// extra/fidelity/markdown/long-table
+it("cuts a table of more than ten rows, and opens and copies all of it", () => {
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  try {
+    const rows = Array.from({ length: 11 }, (_, i) => `| **Row ${i + 1}** | :tada: |`);
+    const text = ["| Name | Mood |", "|---|--:|", ...rows].join("\n");
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    expect(container.querySelectorAll("tr")).toHaveLength(10);
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy table" }));
+    const copied = Array.from({ length: 11 }, (_, i) => `Row ${i + 1}\t:tada:`);
+    expect(writeText).toHaveBeenCalledWith(["Name\tMood", ...copied].join("\n"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Open full table" }));
+    const drawn = [...screen.getByRole("dialog", { name: "Table" }).querySelectorAll("tr")];
+    expect(drawn).toHaveLength(12);
+    expect(drawn[11]!.querySelector("b")?.textContent).toBe("Row 11");
+    expect(drawn[11]!.querySelectorAll("td")[1]!.style.textAlign).toBe("right");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

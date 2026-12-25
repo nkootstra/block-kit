@@ -1,12 +1,4 @@
-import {
-  Fragment,
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Popover } from "../elements/Popover";
 import { readText } from "../emoji/readText";
 import { useMenuNavigation } from "../elements/useMenuNavigation";
@@ -288,20 +280,20 @@ export function downloadText(filename: string, text: string, type = "text/csv") 
 }
 
 /** Slack's table actions: "Download table" (CSV) and "Copy table" (tab-separated, pastes into
- * spreadsheets). Reads the rendered table so rich cells export as their visible text. */
-export function TableActions({ tableRef }: { tableRef: RefObject<HTMLTableElement | null> }) {
+ * spreadsheets), of the text `rows` gives when one is clicked. */
+export function TableActions({ rows }: { rows: () => string[][] }) {
   return (
     <HoverActions
       actions={[
         {
           label: "Download table",
           icon: <DownloadIcon />,
-          onClick: () => downloadText("table.csv", toCsv(tableRows(tableRef.current))),
+          onClick: () => downloadText("table.csv", toCsv(rows())),
         },
         {
           label: "Copy table",
           icon: <CopyIcon />,
-          onClick: () => copyText(toTsv(tableRows(tableRef.current))),
+          onClick: () => copyText(toTsv(rows())),
         },
       ]}
     />

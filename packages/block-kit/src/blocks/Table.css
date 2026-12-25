@@ -2,11 +2,93 @@
 :root,
 [data-theme="light"] {
   --sbk-table-border: rgba(94, 93, 96, 0.13);
+  --sbk-table-open-text: #fff;
 }
 
 /* Scrolls wide tables while the hover actions stay pinned to the visible corner. */
 .sbk-table__scroll {
   overflow: auto;
+}
+
+/* Of more than ten rows Slack draws ten, the last fading out, and lets the full table scroll
+   instead (extra/fidelity/table/rows-11). The class twice, to win from the box's own overflow. */
+.sbk-table__cut.sbk-table__cut {
+  overflow: hidden;
+}
+
+.sbk-table__cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to top, var(--sbk-bg), transparent 40px);
+  border-radius: 0 0 12px 12px;
+  pointer-events: none;
+}
+
+/* Over all of a cut table: a click anywhere on it opens the full table
+   (extra/fidelity/table/rows-30). */
+.sbk-table__open-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sbk-table__open {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding-block: 0;
+  padding-inline: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(97, 96, 97);
+  color: var(--sbk-table-open-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.sbk-hover-actions-host:hover > .sbk-table__open-layer > .sbk-table__open,
+.sbk-table__open:focus-visible {
+  opacity: 1;
+}
+
+.sbk-table__open:focus-visible {
+  outline: none;
+  box-shadow: var(--sbk-focus-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sbk-table__open {
+    transform: translateY(-12px);
+    transition:
+      transform 80ms ease-out,
+      opacity 80ms ease-out;
+  }
+
+  .sbk-hover-actions-host:hover > .sbk-table__open-layer > .sbk-table__open,
+  .sbk-table__open:focus-visible {
+    transform: none;
+  }
+}
+
+/* Forced-colors mode drops the fill and the shadow. */
+@media (forced-colors: active) {
+  .sbk-table__open {
+    outline: 1px solid;
+  }
+
+  .sbk-table__open:focus-visible {
+    outline: 2px solid;
+  }
 }
 
 /* Separate borders (right + bottom on every cell, plus the outer top and left edges), as Slack

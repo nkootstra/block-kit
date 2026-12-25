@@ -23,6 +23,15 @@ Every element also has a `<span class="sbk-element">` around it now. It takes no
 yours that selects an element as a direct child, such as `.sbk-actions__action > .sbk-button`, no
 longer matches: leave out the `>`.
 
+### A table of more than ten rows is cut off
+
+A [`table`](/blocks/table#long-tables) of more than ten rows, the header included, now draws the first ten,
+as in Slack. So does a table in a [`markdown`](/blocks/markdown#tables) block. A click on it, or on its
+**Open full table** button, opens every row in a dialog. The message gets shorter, and a link in a cell of
+such a table can only be followed in the dialog. If a test looks for a later row, or clicks a link in the
+table, let it press "Open full table" first. Tables of ten rows or fewer don't change, and a modal still
+shows every row.
+
 ### The package is bigger, because it ships Lato
 
 The package now contains the build of Lato that Slack serves, with the letters of Latin-script

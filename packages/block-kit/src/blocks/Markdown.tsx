@@ -12,12 +12,10 @@ import type {
   PhrasingContent,
   RootContent,
   Table,
-  TableCell,
-  TableRow,
   Text,
 } from "mdast";
-import { Fragment, type ReactNode, useContext, useRef } from "react";
-import { TableActions } from "../data/HoverActions";
+import { Fragment, type ReactNode, useContext } from "react";
+import { LongTable } from "../data/LongTable";
 import { NumberText } from "../data/NumberText";
 import { CheckboxIcon, LinkIcon } from "../icons";
 import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
@@ -309,43 +307,22 @@ function renderTable(table: Table, key: number): ReactNode {
 }
 
 function MarkdownTable({ table }: { table: Table }) {
-  const [headerRow, ...bodyRows] = table.children;
   const align = table.align ?? [];
-  const tableRef = useRef<HTMLTableElement>(null);
 
   return (
     <div className="sbk-hover-actions-host">
-      <div className="sbk-markdown__table-wrap">
-        <table className="sbk-markdown__table" ref={tableRef}>
-          {headerRow && (
-            <thead>
-              <tr>
-                {headerRow.children.map((cell, i) => (
-                  <th key={i} style={{ textAlign: align[i] ?? undefined }}>
-                    <NumberText text={plainText(cell)}>
-                      {renderInline(cell.children, 0, IN_TABLE)}
-                    </NumberText>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-          )}
-          <tbody>
-            {bodyRows.map((row: TableRow, i) => (
-              <tr key={i}>
-                {row.children.map((cell: TableCell, j) => (
-                  <td key={j} style={{ textAlign: align[j] ?? undefined }}>
-                    <NumberText text={plainText(cell)}>
-                      {renderInline(cell.children, 0, IN_TABLE)}
-                    </NumberText>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <TableActions tableRef={tableRef} />
+      <LongTable
+        rows={table.children.map((row) =>
+          row.children.map((cell, i) => (
+            <NumberText key={i} text={plainText(cell)}>
+              {renderInline(cell.children, 0, IN_TABLE)}
+            </NumberText>
+          )),
+        )}
+        cellStyle={(column) => ({ textAlign: align[column] ?? undefined })}
+        className="sbk-markdown__table"
+        scrollClassName="sbk-markdown__table-wrap"
+      />
     </div>
   );
 }

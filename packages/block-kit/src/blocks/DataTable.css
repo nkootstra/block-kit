@@ -757,6 +757,7 @@
    (extra/fidelity/table/header-links); Slack refuses rich text in the header of a data table. No
    reference shows a `url` cell, so it keeps the hover underline. */
 .sbk-table .sbk-rtmini__link,
+.sbk-chart-table .sbk-rtmini__link,
 .sbk-data-table__body .sbk-rtmini__link:not(.sbk-data-table__url-link),
 .sbk-data-table__cell-popover .sbk-rtmini__link:not(.sbk-data-table__url-link) {
   text-decoration: underline;
