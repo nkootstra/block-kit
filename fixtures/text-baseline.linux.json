@@ -2522,6 +2522,14 @@
   "extra/rich-text/typed-emoji@dark": [],
   "extra/rich-text/typed-emoji@mobile": [],
   "extra/rich-text/typed-emoji@mobile+dark": [],
+  "extra/section/brackets-in-code": [],
+  "extra/section/brackets-in-code@dark": [],
+  "extra/section/code-block-links": [],
+  "extra/section/code-block-links@dark": [
+    "color|Private channel|0"
+  ],
+  "extra/section/link-schemes": [],
+  "extra/section/link-schemes@dark": [],
   "extra/section/text-and-fields": [],
   "extra/section/text-and-fields@dark": [],
   "extra/section/text-and-fields@mobile": [],
