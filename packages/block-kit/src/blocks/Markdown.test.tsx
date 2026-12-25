@@ -303,6 +303,18 @@ describe("<Markdown>", () => {
     expect(struck).toBe(container.textContent);
   });
 
+  // Recorded in a done task (extra/fidelity/markdown/list-items), whose line is the same.
+  it("strikes inline code and bold text through inside them, so the line takes their color", () => {
+    const { container } = render(
+      <Markdown block={block("~~a `code` **bold**~~")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("code > s")?.textContent).toBe("code");
+    expect(container.querySelector("b > s")?.textContent).toBe("bold");
+    expect(container.querySelector("s code, s b")).toBeNull();
+    const struck = [...container.querySelectorAll("s")].map((s) => s.textContent).join("");
+    expect(struck).toBe("a code bold");
+  });
+
   it("keeps the line through a link with its own text in the color of the text around it", () => {
     const { container } = render(
       <Markdown block={block("~~a [b](https://example.com/b)~~")} blockId="b1" index={0} />,

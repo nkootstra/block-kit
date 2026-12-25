@@ -429,6 +429,10 @@ shouldn't see, take it out of the text first; Slack shows it too.
 
 The last paragraph of a `markdown` block also no longer has an 8px space below it.
 
+Text between `~~` with such an address, inline code, bold or italic text in it is now several `<s>` elements
+instead of one, as Slack strikes each part through on its own. Tests that look for the whole struck
+text in one element have to look for its parts.
+
 Resting the pointer on any link in a `markdown` block now opens Slack's card with the address. The
 buttons to copy and download a table are at the right edge of the message, as in a `table` block, so
 they no longer cover a narrow table.
