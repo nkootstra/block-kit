@@ -507,6 +507,39 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // extra/rich-text/more-styles, light and dark
+  describe("a truncated link", () => {
+    for (const [theme, tint, blue] of [
+      ["light", "rgba(54, 197, 240, 0.13)", "rgb(18, 100, 163)"],
+      ["dark", "rgba(3, 102, 150, 0.25)", "rgb(43, 165, 206)"],
+    ] as const) {
+      it(`is Slack's blue chip with a link icon in ${theme}`, async () => {
+        const link = { type: "link", url: "https://example.com", text: "A page", truncated: true };
+        const page = await harness.open({
+          theme,
+          blocks: [
+            { type: "rich_text", elements: [{ type: "rich_text_section", elements: [link] }] },
+          ],
+        });
+        const look = await page.locator(".sbk-rich-text__slug").evaluate((chip) => {
+          const of = (el: Element) => getComputedStyle(el);
+          const text = of(chip.querySelector("a")!);
+          const icon = of(chip.querySelector("svg")!);
+          return {
+            chip: [of(chip).backgroundColor, of(chip).padding, of(chip).borderRadius],
+            text: [text.color, text.textDecorationLine],
+            icon: [icon.color, icon.width, icon.marginRight],
+          };
+        });
+        expect(look).toEqual({
+          chip: [tint, "1px 2px", "2px"],
+          text: [blue, "none"],
+          icon: [blue, "15px", "4px"],
+        });
+      });
+    }
+  });
+
   // Measured in Block Kit Builder, 25 December 2026 (extra/fidelity/rich-text-citation/default).
   describe("the card of a citation", () => {
     const CHIP = ".sbk-rich-text__citation";

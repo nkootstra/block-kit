@@ -1,0 +1,20 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@show-more-hover": {
+    "colors": []
+  },
+  "@show-more-hover+dark": {
+    "colors": []
+  },
+  "@show-more-open": {
+    "colors": []
+  },
+  "@show-more-open+dark": {
+    "colors": []
+  }
+}

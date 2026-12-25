@@ -317,7 +317,8 @@ inEachEngine((_engine, harness) => {
       light: {
         selectBorder: "rgb(124, 122, 127)",
         listBg: "rgb(248, 248, 248)",
-        listShadow: "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
+        listShadow:
+          "rgba(94, 93, 96, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px",
         highlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
         buttonHover: "rgb(248, 248, 248)",
         iconButtonHover: "rgb(234, 234, 234)",
@@ -332,7 +333,7 @@ inEachEngine((_engine, harness) => {
         selectBorder: "rgb(121, 124, 129)",
         listBg: "rgb(26, 29, 33)",
         listShadow:
-          "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
+          "rgba(121, 124, 129, 0.3) 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px",
         highlight: { "background-color": "rgb(10, 119, 167)", color: "rgb(255, 255, 255)" },
         buttonHover: "rgb(26, 29, 33)",
         iconButtonHover: "rgb(33, 36, 40)",

@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@hover-mention-2": {
+    "colors": []
+  },
+  "@hover-mention-2+dark": {
+    "colors": []
+  },
+  "@hover-mention-2+mobile": {
+    "colors": []
+  },
+  "@hover-mention-2+mobile+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}

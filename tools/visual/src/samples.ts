@@ -208,7 +208,7 @@ export async function readSampleSources(): Promise<Map<string, string>> {
   for (const pattern of SOURCES) {
     for await (const path of new Glob(pattern).scan({ cwd: ROOT, dot: false })) {
       if (SKIP.test(path) || sources.has(path)) continue;
-      if (path.startsWith("fixtures/") && path.endsWith(".lock.json")) continue;
+      if (path.startsWith("fixtures/") && /\.(lock|baseline)\.json$/.test(path)) continue;
       sources.set(path, await Bun.file(join(ROOT, path)).text());
     }
   }

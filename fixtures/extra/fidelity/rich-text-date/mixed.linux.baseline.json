@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@focus-link-1": {
+    "colors": []
+  },
+  "@focus-link-1+dark": {
+    "colors": []
+  },
+  "@focus-link-1+mobile": {
+    "colors": []
+  },
+  "@focus-link-1+mobile+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}
