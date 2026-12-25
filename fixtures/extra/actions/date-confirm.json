@@ -1,0 +1,33 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "cov_dc",
+      "elements": [
+        {
+          "type": "datepicker",
+          "action_id": "cov_dc_1",
+          "initial_date": "2026-10-16",
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Move the release?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, move it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

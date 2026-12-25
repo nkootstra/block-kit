@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import type { Json } from "../types";
 import { Table } from "./Table";
@@ -119,6 +119,35 @@ describe("<Table> links with a style", () => {
     render(<Table block={asTableBlock({ type: "table", rows })} blockId="b1" index={0} />);
     const drawn = screen.getByRole("link", { name: "The notes" });
     expect(drawn.getAttribute("href")).toBe("https://example.com/docs");
-    expect(drawn.parentElement?.tagName).toBe(tag);
+    expect(drawn.closest(tag)).not.toBeNull();
   });
+});
+
+// extra/fidelity/table/header-links@hover-link-1
+it("shows the card with the address when the pointer rests on a link in a table", () => {
+  const cell = (text: string): Json => ({
+    type: "rich_text",
+    elements: [
+      {
+        type: "rich_text_section",
+        elements: [{ type: "link", url: `https://example.com/${text}`, text }],
+      },
+    ],
+  });
+  const block = asTableBlock({ type: "table", rows: [[cell("header")], [cell("body")]] });
+  vi.useFakeTimers();
+  try {
+    render(<Table block={block} blockId="b1" index={0} />);
+    const address = () => document.querySelector(".sbk-link-card__url")?.textContent;
+    for (const name of ["header", "body"]) {
+      const link = screen.getByRole("link", { name });
+      fireEvent.mouseEnter(link);
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(address()).toBe(`https://example.com/${name}`);
+      fireEvent.click(link);
+      expect(address()).toBeUndefined();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });

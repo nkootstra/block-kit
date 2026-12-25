@@ -283,6 +283,9 @@ expect(payload.view.state.values).toMatchObject({
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
   in Slack. A `confirm` dialog takes the focus and gives it back to its button.
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
+- **Bare URLs in mrkdwn** take in a `*`, `_` or `~` typed right after them, as in Slack, so
+  `*https://example.com*` isn't bold. Write `*<https://example.com>*`. A URL is a link in inline code
+  too, bare or in `<...>`; one right after an escaped `&lt;` isn't.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
@@ -300,7 +303,8 @@ expect(payload.view.state.values).toMatchObject({
   Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
-  shows the image. A video's caret looks the same but is decoration: there is no player to expand.
+  shows the image. In a modal, on the Home tab and in a container there is no caret. A video's caret
+  looks the same but is decoration: there is no player to expand.
 - **A card's `slack_icon`** draws all 54 icons Slack documents, listed at
   https://docs.block-kit.dev/blocks/card.md, with the package's own drawings at Slack's size; any other
   name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over
