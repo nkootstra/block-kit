@@ -112,6 +112,27 @@ describe("a call on one surface while another one's handler is pending", () => {
     await expectToWork();
   });
 
+  it("goes ahead while the handlers of two others are pending", async () => {
+    const answers: (() => void)[] = [];
+    const onAction = () => new Promise<void>((resolve) => answers.push(resolve));
+    const [a, b] = [renderBlocks(buttons, { onAction }), renderBlocks(buttons, { onAction })];
+    const option = (value: string) => ({ text: text(value), value });
+    const select = {
+      type: "static_select",
+      action_id: "priority",
+      options: [option("low"), option("high")],
+    };
+    const third = renderBlocks([{ type: "actions", elements: [select] }] as AnyBlock[]);
+
+    const pending = [a.click("one"), b.click("one")];
+    await third.select("priority", "high");
+    expect(third.lastAction).toMatchObject({ selected_option: { value: "high" } });
+
+    for (const answer of answers) answer();
+    await Promise.all(pending);
+    await expectToWork();
+  });
+
   it("goes ahead when that handler makes the call itself", async () => {
     const note = renderView(form);
     const modal = renderView(form, {

@@ -44,7 +44,11 @@ const start = async (work: () => unknown) => {
  */
 async function run(work: () => unknown, giveWay?: () => void): Promise<void> {
   if (open && (open.closing || !open.giveWay !== !giveWay)) {
-    if (!giveWay) open.giveWay?.();
+    if (!giveWay) {
+      // Closed at once, or another wait could still join it, which nobody tells to end.
+      open.closing = true;
+      open.giveWay?.();
+    }
     await open.ended;
     return run(work, giveWay);
   }
