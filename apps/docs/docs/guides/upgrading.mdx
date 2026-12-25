@@ -84,8 +84,8 @@ second, and `await ui.click()` waits for your promise.
 If `onSubmit` returns a promise, pressing the modal's Submit button again sends nothing until it settles,
 as in Slack. Before, each press called `onSubmit`, so a double click could save twice. Close and Cancel
 keep working meanwhile, another view the modal shows can be submitted, and so can a modal that stays
-open, after `errors` or a rejection. A promise that never settles keeps Submit from sending, so make sure yours always settles, for
-example with a timeout on the request.
+open, after `errors` or a rejection. A promise that never settles keeps Submit from sending, so make sure
+yours always settles, for example with a timeout on the request.
 
 #### The package is bigger, because it ships Lato
 
@@ -985,6 +985,13 @@ as its `text` and `value`.
 
 A [`timepicker`](/elements/time-picker) with a time from its list, such as 11:00 AM, now opens the list
 scrolled to that time, as in Slack. Before, it opened at the top. The arrow keys still start at the top.
+
+#### Overlapping calls in the testing helpers leave later tests alone
+
+In the [testing helpers](/guides/testing), calls that overlapped, as in
+`Promise.all([ui.click("a"), ui.click("b")])`, and a handler that never settled made every later test in the
+file fail with "Nothing is rendered". They don't any more. `ui.rerender()` now also draws at once while a
+handler is still pending.
 
 #### Photos, checkmarks and bullets are printed
 

@@ -22,11 +22,50 @@ function reactAct(): Act {
   return act;
 }
 
-/** Runs `work` inside an async `act`, then lets the microtasks it queued run. */
+/** The `act` that is open now, for every surface in the file. */
+let open: { joined: Promise<void>[]; closing: boolean; ended: Promise<void> } | undefined;
+
+const start = async (work: () => unknown) => {
+  await work();
+};
+
+/**
+ * Runs `work` inside an async `act`, then lets the microtasks it queued run. React has one `act` at a
+ * time: of two that overlap, the first to end leaves the other's queue behind, and nothing renders
+ * after that. So work that starts while one is open runs inside that one, and waits for its end.
+ */
 export async function settle(work: () => unknown = () => {}): Promise<void> {
-  await reactAct()(async () => {
-    await work();
-  });
+  if (open?.closing) {
+    await open.ended;
+    return settle(work);
+  }
+  if (open) {
+    const { joined, ended } = open;
+    const own = start(work);
+    joined.push(own);
+    await Promise.allSettled([own, ended]);
+    return own;
+  }
+  const act = reactAct();
+  let end = () => {};
+  const scope = {
+    joined: [] as Promise<void>[],
+    closing: false,
+    ended: new Promise<void>((resolve) => (end = resolve)),
+  };
+  open = scope;
+  try {
+    await act(async () => {
+      scope.joined.unshift(start(work));
+      // Work that joins meanwhile makes the list longer.
+      for (const one of scope.joined) await one.catch(() => {});
+      scope.closing = true;
+    });
+  } finally {
+    open = undefined;
+    end();
+  }
+  return scope.joined[0];
 }
 
 /** Runs `work` inside a synchronous `act`: a render or unmount is done when it returns. */
