@@ -1,0 +1,53 @@
+{
+  "blocks": [
+    {
+      "type": "plan",
+      "title": "Prepare the release",
+      "tasks": [
+        {
+          "task_id": "cov_pl_links",
+          "title": "Read the release notes",
+          "status": "complete",
+          "details": {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Checked "
+                  },
+                  {
+                    "type": "link",
+                    "url": "https://example.com/changelog",
+                    "text": "the changelog"
+                  }
+                ]
+              }
+            ]
+          },
+          "output": {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Wrote "
+                  },
+                  {
+                    "type": "link",
+                    "url": "https://example.com/summary",
+                    "text": "the summary"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

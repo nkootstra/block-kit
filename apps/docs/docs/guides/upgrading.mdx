@@ -41,6 +41,12 @@ An alias in [`emoji.custom`](/guides/emoji#custom-emoji) that points at a standa
 standard emoji's name showed the standard emoji of that name. If a test looks for the text `:shipit:`,
 look for the image with that alt text.
 
+### A shortcode that isn't an emoji stays as you typed it
+
+A `:name:` that is no emoji, standard or in [`emoji.custom`](/guides/emoji#custom-emoji), keeps its
+capitals and its skin tone in the text: `:Nope::skin-tone-3:` showed as `:nope:` before. It's also one
+text node with the text around it, so a test can find the whole line at once.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
@@ -103,6 +109,15 @@ Clicking a multi-select in an `input` block now highlights the first row of its 
 Slack, so Enter picks that row. Before, Enter did nothing until an arrow key highlighted a row. If
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
+
+### A video without `author_name` has no provider line
+
+As in Slack, a [`video`](/blocks/video) block shows its `provider_name` and `provider_icon_url` only
+when it has an `author_name`. Add one if your message should name the provider.
+
+### An image smaller than 1 kB shows its size in bytes
+
+The caption of an [`image`](/blocks/image) in a message now reads "(598 B)" where it read "(1 kB)".
 
 ### An image in a modal or on the Home tab has its title below it
 
@@ -252,8 +267,9 @@ or numbers, and a done task is struck through, as in Slack. A heading, quote, co
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
 draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
 and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A link in a
-heading is now only its text. Text after a nested list now stands
+note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A
+heading is now plain text with emoji, without the bold, code or links in it, and a link without an
+address (`[text]()`) is only its text. Text after a nested list now stands
 above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select

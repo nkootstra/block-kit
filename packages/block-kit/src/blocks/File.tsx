@@ -32,7 +32,7 @@ export function File({ block }: BlockProps) {
       </span>
       <div className="sbk-file__body">
         <span className="sbk-file__name">{externalId}</span>
-        <span className="sbk-file__meta">{source} file</span>
+        <span className="sbk-file__meta">{`${source} file`}</span>
       </div>
     </div>
   );

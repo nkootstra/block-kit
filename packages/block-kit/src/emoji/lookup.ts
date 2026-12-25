@@ -46,6 +46,10 @@ export function resolveEmoji(
   return { kind: "unicode", unified };
 }
 
+/** Whether a `:name:` is an emoji, standard or in `custom`, for the parsers. */
+export const isEmojiIn = (custom: Record<string, string> | undefined) => (name: string) =>
+  resolveEmoji(name, undefined, custom) !== null;
+
 /**
  * The `skin-tone-N` (2-6) a rich-text emoji's `unicode` carries, e.g. 4 for `1f44b-1f3fd`; Slack
  * draws the emoji in that tone.

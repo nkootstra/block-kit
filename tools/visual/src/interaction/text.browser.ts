@@ -39,17 +39,17 @@ inEachEngine((engine, harness) => {
   // Read in Block Kit Builder, 24 December 2026. The browser's own `bolder` makes bold text 900 inside
   // bold text.
   describe("the weight of bold text", () => {
-    /** Each bold word with the weight it draws at. */
+    /** Each bold word, and each heading, which has no bold element, with the weight it draws at. */
     const weights = (page: Page) =>
-      page.$$eval(".sbk-root b", (els) =>
+      page.$$eval(".sbk-root b, .sbk-header", (els) =>
         els.map((el) => `${el.textContent} ${getComputedStyle(el).fontWeight}`),
       );
 
-    it("is 700 in a markdown table and in bold text, and the heading's own in a heading", async () => {
+    it("is 700 in a markdown table and in bold text, and a heading keeps its own", async () => {
       const page = await harness.open(await fixture("extra/fidelity/markdown/bold-in-bold"));
       expect(await weights(page)).toEqual([
-        "bold 900",
-        "bold 700",
+        "A bold word in a heading 900",
+        "A bold word in a smaller heading 700",
         "Bold with more bold in it 700",
         "more bold 700",
         "Name 700",
