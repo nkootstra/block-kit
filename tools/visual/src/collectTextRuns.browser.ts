@@ -1,7 +1,10 @@
 // Needs Chromium (`bunx playwright install chromium`); run with `bun run test:browser`.
 // What the text-run check reads from a laid-out page.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
+import { PNG } from "pngjs";
 import { collectTextRuns } from "./collectTextRuns";
 
 let browser: Browser;
@@ -66,6 +69,59 @@ describe("collectTextRuns", () => {
     expect(normal?.y).toBe(nowrap?.y);
     expect(normal?.width).toBe(nowrap?.width);
     expect(Math.abs((normal?.width ?? 0) - (line?.width ?? 0))).toBeLessThan(0.5);
+  });
+
+  // A character the first font lacks, as an emoji is, from a font with a taller or deeper line. The
+  // painted rows of pixels are the truth: Slack's fields have `line-height: normal` and ours a fixed
+  // one, and Chromium paints them alike (extra/modal/emoji-length@typed).
+  describe("a character from a fallback font in an input", () => {
+    const FONT = readFileSync(
+      join(import.meta.dir, "../../../packages/block-kit/fonts/block-kit-text-latin-regular.woff2"),
+    ).toString("base64");
+    const face = (name: string, rest: string) =>
+      `@font-face{font-family:${name};src:url(data:font/woff2;base64,${FONT});${rest}}`;
+    const SHEET = `<style>${face("Main", "")}${face("Tall", "unicode-range:U+48;ascent-override:120%;descent-override:20%")}${face("Deep", "unicode-range:U+48;ascent-override:90%;descent-override:60%")}
+      input{position:absolute;left:0;top:20px;box-sizing:border-box;width:100px;height:36px;margin:0;padding:4px 12px;border:0;outline:0;background:none;color:#000;font-size:15px}
+      input::placeholder{color:#000;opacity:1}</style>`;
+
+    /** Where the run says the text is, and the first row of pixels the page paints it on. */
+    const measure = async (attribute: string, style: string) => {
+      await page.setContent(
+        `${SHEET}<body style="margin:0;background:#fff"><div id="root"><input ${attribute}="H" style="${style}"></div></body>`,
+      );
+      await page.evaluate(async () => {
+        await Promise.all([...document.fonts].map((font) => font.load()));
+      });
+      const [run] = await page.evaluate(collectTextRuns, "#root");
+      const { data, width } = PNG.sync.read(
+        await page.screenshot({ clip: { x: 0, y: 0, width: 100, height: 80 } }),
+      );
+      const dark = data.findIndex((value, i) => i % 4 === 0 && value < 120);
+      return { y: run?.y ?? Number.NaN, painted: Math.floor(dark / 4 / width) };
+    };
+
+    for (const attribute of ["value", "placeholder"]) {
+      for (const font of ["Tall", "Deep"]) {
+        it(`reads the ${attribute} where it's painted, whatever the line height (${font})`, async () => {
+          const plain = await measure(attribute, "font-family:Main");
+          for (const lineHeight of ["normal", "18px", "22.5px", "40px"]) {
+            const found = await measure(
+              attribute,
+              `font-family:Missing,${font},Main;line-height:${lineHeight}`,
+            );
+            const moved = found.painted - plain.painted;
+            expect(Math.abs(found.y - plain.y - moved)).toBeLessThanOrEqual(0.5);
+          }
+        });
+      }
+    }
+
+    it("still reads a field that stands a pixel lower as a pixel lower", async () => {
+      const style = "font-family:Missing,Tall,Main;line-height:18px";
+      const at = await measure("value", style);
+      const lower = await measure("value", `${style};padding-top:6px`);
+      expect([lower.y - at.y, lower.painted - at.painted]).toEqual([1, 1]);
+    });
   });
 
   // Only an <input> is forced onto one line: a textarea's text wraps inside its box.
