@@ -590,6 +590,65 @@ describe("capture.js against the real Builder's controls", () => {
     },
   );
 
+  // The Builder's pane loses 8px to its scrollbar under a tall message, until the capture hides it.
+  const SCROLLING_PANE = () => {
+    const pane = document.createElement("div");
+    const card = document.getElementById("card")!;
+    card.before(pane);
+    pane.append(card);
+    pane.id = "pane";
+    const style = document.createElement("style");
+    style.textContent = `
+      #pane { box-sizing: border-box; width: 552px; height: 100px; overflow-y: auto; }
+      #pane:not([data-sbk-noscrollbar]) { padding-right: 8px; }
+      #card { width: auto !important; }
+      #stage > div { width: auto !important; height: 900px; }`;
+    document.head.append(style);
+  };
+
+  it("captures a tall message, whose scrollbar makes the preview narrower at first", async () => {
+    const { error, results } = await runReal(
+      [{ name: "extra/section/tall", payload: MESSAGE }],
+      SCROLLING_PANE,
+    );
+    expect(error).toBeUndefined();
+    expect(Object.keys(results)).toEqual(["extra/section/tall"]);
+  });
+
+  it("loads a message again when the Builder kept showing the modal before it", async () => {
+    const modal = { type: "modal", title: { type: "plain_text", text: "Hi" }, blocks: [] };
+    const { error, log } = await runReal(
+      [
+        { name: "extra/modal/alert", payload: modal },
+        { name: "extra/section/a", payload: MESSAGE },
+      ],
+      () => {
+        // Draws the modal again, with other markup, the first time it is given the message.
+        const cm = (document.querySelector(".CodeMirror") as any).CodeMirror;
+        const set = cm.setValue;
+        let kept = false;
+        cm.setValue = function (v: string) {
+          if (kept || !v.includes("divider")) return set.call(this, v);
+          kept = true;
+          document.querySelector("#stage > div")!.append("Again");
+        };
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(log.filter((l) => l.startsWith("snap"))).toEqual([
+      "snap p-bkb_preview_modal 520px",
+      "snap p-bkb_preview__message 512px",
+    ]);
+  });
+
+  it("stops when the divider passes half from both sides", async () => {
+    const { error } = await runReal(
+      [{ name: "extra/section/a", payload: MESSAGE }],
+      `split(52.5);`,
+    );
+    expect(error).toMatch(/the divider between the Builder's panes stays at [\d.]+%, not 50%/);
+  });
+
   it("puts the divider at half from an odd value", async () => {
     const { error, log } = await runReal(
       [{ name: "extra/section/a", payload: MESSAGE }],

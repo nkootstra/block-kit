@@ -458,7 +458,8 @@ async ({
     }
     // Steps of 2% pass 50 from an odd value; its end is an even one.
     if (share() % 2 === 1) await press("End");
-    while (share() !== 50) if (!(await press(share() < 50 ? "ArrowRight" : "ArrowLeft"))) break;
+    for (let i = 0; i < 50 && share() !== 50; i++)
+      if (!(await press(share() < 50 ? "ArrowRight" : "ArrowLeft"))) break;
     if (share() !== 50) throw stays("50%");
   };
   /** The width the preview would have with all the room it can use: its card has a widest size. */
@@ -1836,9 +1837,6 @@ async ({
       // for it to differ from the last capture.
       const same = JSON.stringify(payload) === previousPayload;
       if (!adapter) await settled(cleared ?? (same ? undefined : previous));
-      // Before an interaction or `@full` changes the width, which the snapshot's own check skips.
-      if (!adapter)
-        checkWidth(name, Math.round(preview().getBoundingClientRect().width), want.mobile);
       // Switching from a modal back to a message, the Builder has kept showing the modal: the
       // capture then froze the previous item under this name. Check the Builder's own record of
       // what it shows (its URL) against the payload, reload once if it differs, then give up.
@@ -1887,6 +1885,10 @@ async ({
       }
 
       await hideScrollbars();
+      // Without its scrollbar, and before an interaction or `@full` changes the width, which the
+      // snapshot's own check skips.
+      if (!adapter)
+        checkWidth(name, Math.round(preview().getBoundingClientRect().width), want.mobile);
       // The same payload in another theme keeps what an earlier item scrolled.
       if (unscroll()) await sleep(Math.min(600, settle || 1));
 
