@@ -12419,6 +12419,16 @@
     "reference": "06a573c24586737f719635576273e743ea969d4a3f6d195f9c5d2fc9a07a541b",
     "captured": "2026-12-24"
   },
+  "extra/section/link-schemes": {
+    "payload": "05cc9982146ffe758bc66d86be7a5214ee191e4b24268c9a147c61d2ebe3896f",
+    "reference": "f590a36d614785c9c8317bb3667168e3d606887df287e5c102e0f0dfd472f1f5",
+    "captured": "2026-12-25"
+  },
+  "extra/section/link-schemes@dark": {
+    "payload": "05cc9982146ffe758bc66d86be7a5214ee191e4b24268c9a147c61d2ebe3896f",
+    "reference": "857b7576809f3f46b60ebd5f7088fa1f0f62c4e5e59f5937fd344cf8ae3aa2d7",
+    "captured": "2026-12-25"
+  },
   "extra/section/rtl-text": {
     "payload": "4106fb2311140a7d6ba1427a4cc3f5737a5c61904845ce93008265793a51168d",
     "reference": "d27238cb174360323b816ca84050c21bb1810722b2f9ddf38a037ae601cb46fb",

@@ -1,0 +1,18 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "<a:b|a label>\n<javascript:alert(1)|script label>\n<javascript:alert(1)>\n<tel:+15555550123>\n<tel:+15555550123|phone label>\n<ftp://example.com/a>\n<foo://bar>\n<foo://bar|foo label>\n<slack://open>\n<mailto:name@example.com>\n<!doctype|label>\n<//example.com/a>\n</a/b|path label>\n<example.com|domain label>\n<#random|channel label>"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "`<a:b|a label>`\n`<javascript:alert(1)|script label>`\n`<javascript:alert(1)>`\n`<tel:+15555550123>`\n`<tel:+15555550123|phone label>`\n`<ftp://example.com/a>`\n`<foo://bar>`\n`<foo://bar|foo label>`\n`<slack://open>`\n`<mailto:name@example.com>`\n`<!doctype|label>`\n`<//example.com/a>`\n`</a/b|path label>`\n`<example.com|domain label>`\n`<#random|channel label>`"
+      }
+    }
+  ]
+}
