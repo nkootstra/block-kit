@@ -433,6 +433,32 @@ async ({
     }
     return box.textContent.trim();
   };
+  // The divider between the Builder's panes is a slider moved with the keyboard: 2% a press, and End
+  // for the widest preview (measured on 25 December 2026). Its value is the preview's share.
+  const splitPanes = async (full) => {
+    const slider = doc.querySelector('input[aria-label="Resize preview and code editor"]');
+    if (!slider) return;
+    const press = async (key) => {
+      slider.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      await sleep(20);
+    };
+    const share = () => Number(slider.getAttribute("aria-valuenow"));
+    if (full) await press("End");
+    else
+      for (let i = 0; i < 50 && share() !== 50; i++)
+        await press(share() < 50 ? "ArrowRight" : "ArrowLeft");
+  };
+  /** The width the preview would have with all the room it can use: its card has a widest size. */
+  const fullWidth = (root) => {
+    for (let card = root.parentElement; card; card = card.parentElement) {
+      const widest = /^([\d.]+)px$/.exec(win.getComputedStyle(card).maxWidth)?.[1];
+      if (widest)
+        return Math.round(
+          Number(widest) - card.getBoundingClientRect().width + root.getBoundingClientRect().width,
+        );
+    }
+    return undefined;
+  };
   const builder = adapter ?? {
     async load(payload) {
       // The editor is the Payload tab's; Actions Preview shows its own CodeMirror in its place.
@@ -451,6 +477,7 @@ async ({
         await pick("bkb-surface-select-button", LABEL[kind]);
         if (!LABEL[kind].test(surface())) throw new Error(`couldn't switch the Builder to ${kind}`);
       }
+      await splitPanes(kind === "attachment");
       cm.setValue(JSON.stringify(payload, null, 2));
     },
     // The toggle reads "Switch to dark mode" while the Builder is light.
@@ -625,8 +652,9 @@ async ({
     }
   };
 
-  // References are captured with the Builder's preview at its full width: a message 512px wide
-  // (400px in the Mobile preview), a modal 520px, App Home 512px. A window a few pixels off 1440 still
+  // References are captured with the Builder's panes split at half: a message 512px wide (400px in
+  // the Mobile preview), a modal 520px, App Home 512px. An attachment is captured with the preview at
+  // its full width, 660px (splitPanes, fullWidth). A window a few pixels off 1440 still
   // gets those, but a narrower one (or DevTools' device mode) squeezes the preview, so each capture
   // is checked against them below rather than the window against an exact width.
   const PREVIEW_WIDTH = { message: 512, modal: 520, home: 512 };
@@ -1586,7 +1614,12 @@ async ({
       throw new Error(`${refName}: the Builder page lost focus during the snapshot; resume`);
     if (!adapter) {
       const meta = JSON.parse(/id="sbk-reference-meta">(\{.*?\})</.exec(html)?.[1] ?? "{}");
-      const expected = want.mobile ? 400 : PREVIEW_WIDTH[meta.surface];
+      // An attachment's was checked before the snapshot, against the Builder's own.
+      const expected = want.mobile
+        ? 400
+        : surfaceOf(loaded.payload) === "attachment"
+          ? undefined
+          : PREVIEW_WIDTH[meta.surface];
       if (
         expected &&
         typeof meta.width === "number" &&
@@ -1787,6 +1820,16 @@ async ({
       // for it to differ from the last capture.
       const same = JSON.stringify(payload) === previousPayload;
       if (!adapter) await settled(cleared ?? (same ? undefined : previous));
+      // An image in an attachment keeps its own size and is cut off in a narrower preview.
+      if (!adapter && surfaceOf(payload) === "attachment" && !want.mobile) {
+        const full = fullWidth(preview());
+        const width = Math.round(preview().getBoundingClientRect().width);
+        if (!full) throw new Error(`${name}: can't read the full width of the Builder's preview`);
+        if (width !== full)
+          throw new Error(
+            `${name}: the Builder's preview is ${width}px wide, and its full width is ${full}px; make the window wider`,
+          );
+      }
       // Switching from a modal back to a message, the Builder has kept showing the modal: the
       // capture then froze the previous item under this name. Check the Builder's own record of
       // what it shows (its URL) against the payload, reload once if it differs, then give up.
