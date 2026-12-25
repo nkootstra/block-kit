@@ -99,7 +99,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     },
   });
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (initial !== undefined) {
       setValue(blockId, actionId, {
         type: "datetimepicker",

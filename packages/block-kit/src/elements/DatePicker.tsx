@@ -1,5 +1,5 @@
 import type { Datepicker } from "@slack/types";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
 import { asString } from "../payloadValues";
@@ -15,6 +15,7 @@ import {
   useMediumField,
 } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
  * Formats `YYYY-MM-DD` the way Slack's closed datepicker control shows it: "04/28/1990" in an
@@ -58,7 +59,7 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
     },
   });
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (date) setValue(blockId, actionId, { type: "datepicker", selected_date: date });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

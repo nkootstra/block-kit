@@ -98,6 +98,14 @@ still off the page.
 The [testing helpers](/guides/testing) now open the collapsed containers around an element before they
 use it, in messages too, where they threw an error before.
 
+### Inputs report their first values before the page is painted
+
+An input that starts with a value now reports it as soon as it is on the page, so a very quick Submit
+or action has it too. `onStateChange` is called that early as well, before your own `useEffect`s run.
+If your handler uses something you set up in a `useEffect`, set it up in the render or in a
+`useLayoutEffect`. A custom element that reports a first value should do so in a `useLayoutEffect`
+([Custom blocks](/reference/custom-blocks#add-an-element)).
+
 ### An error your app returned goes when its field changes
 
 An error from `response_action: "errors"` now goes as soon as the person changes that field. Before, it
