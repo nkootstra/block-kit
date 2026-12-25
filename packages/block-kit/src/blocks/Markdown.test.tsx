@@ -407,6 +407,18 @@ describe("<Markdown>", () => {
     );
   });
 
+  it.each([
+    ["quotes", (i: number) => `> <!-- c${i}.\n>\n> text ${i}.\n\nBetween.`],
+    ["list items", (i: number) => `- <!-- c${i}.\n\n  text ${i}.`],
+  ])("keeps the text after every open comment in more than ten %s", (_, part) => {
+    const all = Array.from({ length: 13 }, (__, i) => i);
+    const { container } = render(
+      <Markdown block={block(all.map(part).join("\n\n"))} blockId="b1" index={0} />,
+    );
+    expect(all.filter((i) => !container.textContent?.includes(`text ${i}.`))).toEqual([]);
+    expect(all.filter((i) => container.textContent?.includes(`<!-- c${i}.`))).toEqual([10, 11, 12]);
+  });
+
   it("gives an image no unsafe address", () => {
     const { container } = render(
       <Markdown block={block("![Alt](javascript:alert(1))")} blockId="b1" index={0} />,

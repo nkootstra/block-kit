@@ -182,17 +182,16 @@ export function parseMarkdown(text: string, plain = false): Root {
   }
   let source = lines.join("\n");
   let tree = parse(source);
-  let comment = openComment(tree, source);
-  for (let i = 0; comment && i < MAX_OPEN_COMMENTS; i++) {
+  let comments = openComments(tree, source);
+  for (let i = 0; comments[0] && i < MAX_OPEN_COMMENTS; i++) {
+    const [{ start, end }] = comments;
     // Slack keeps an empty paragraph in its place.
-    source = source.slice(0, comment.start) + setAside("") + source.slice(comment.end);
+    source = source.slice(0, start) + setAside("") + source.slice(end);
     tree = parse(source);
-    comment = openComment(tree, source);
+    comments = openComments(tree, source);
   }
-  if (comment) {
-    const { node } = comment;
+  for (const { node } of comments)
     Object.assign(node, paragraph([{ type: "text", value: node.value }]));
-  }
   keepTableSources(tree, source, asWritten);
   if (pieces.length > 0) restore(tree, pieces);
   simplify(tree);
@@ -212,22 +211,25 @@ const parse = (source: string): Root =>
 const MAX_OPEN_COMMENTS = 10;
 const BLANK_LINE = /\r?\n[ \t>]*(?=\r?\n)/;
 
+interface OpenComment {
+  node: Html;
+  start: number;
+  end: number;
+}
+
 /**
- * The first comment that never closes and has a blank line after it, from its start to that line.
- * To the parser it runs to the end of the text, while Slack ends it at the blank line
- * (extra/fidelity/markdown/html-edges).
+ * The comments that never close and have a blank line after them, each from its start to that line.
+ * To the parser one runs to the end of the quote, list item or text it is in, while Slack ends it at
+ * the blank line (extra/fidelity/markdown/html-edges).
  */
-function openComment(
-  tree: Root,
-  source: string,
-): { node: Html; start: number; end: number } | undefined {
-  let found: { node: Html; start: number; end: number } | undefined;
+function openComments(tree: Root, source: string): OpenComment[] {
+  const found: OpenComment[] = [];
   walk(tree, (node) => {
-    if (found || node.type !== "html") return;
+    if (node.type !== "html") return;
     if (!node.value.startsWith("<!--") || node.value.includes("-->")) return;
     const start = node.position?.start.offset ?? 0;
     const blank = BLANK_LINE.exec(source.slice(start, node.position?.end.offset));
-    if (blank) found = { node, start, end: start + blank.index };
+    if (blank) found.push({ node, start, end: start + blank.index });
   });
   return found;
 }
