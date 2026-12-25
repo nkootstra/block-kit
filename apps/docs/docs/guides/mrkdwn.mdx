@@ -85,7 +85,7 @@ in both kinds of text, except in buttons, open option lists and select values, w
     "<url|label>": {
       type: "Link",
       description:
-        "Renders as label; falls back to showing the raw url with no |label part. Hovering it shows Slack's link card: the url, with Open in new tab and Copy link buttons. A url with // after a scheme the renderer doesn't follow, such as ftp://example.com, has the card too, but the link and Open in new tab open nothing.",
+        "Renders as label; falls back to showing the raw url with no |label part. Hovering it shows Slack's link card: the url, with Open in new tab and Copy link buttons. A url with // after a scheme the renderer doesn't follow, such as ftp://example.com, has the card too, but the link and Open in new tab open nothing. A javascript, data or vbscript url never has the card.",
     },
     "bare url": {
       type: "Auto-link",

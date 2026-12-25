@@ -72,7 +72,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
 
   const frame = expanded && (
     <div
-      className="sbk-image__frame sbk-hover-actions-host"
+      className={`sbk-image__frame sbk-hover-actions-host${imageUrl && !sized.style ? " sbk-image__frame--loading" : ""}`}
       style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
     >
       {imageUrl ? (

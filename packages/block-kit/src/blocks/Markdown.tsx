@@ -28,7 +28,7 @@ import type { BlockProps } from "../types";
 import { asString } from "../payloadValues";
 import { CodeBlock } from "./CodeBlock";
 import { MarkdownBudget } from "./markdownBudget";
-import { parseMarkdown, tableSource } from "./markdownParse";
+import { breaksAfter, parseMarkdown, tableSource } from "./markdownParse";
 import { shortUrl } from "./shortUrl";
 import { LinkHoverCard } from "../HoverCard";
 
@@ -39,8 +39,12 @@ import { LinkHoverCard } from "../HoverCard";
  * blocks' own CSS classes so the two stay visually identical.
  */
 export function Markdown({ block }: BlockProps<MarkdownBlock>) {
-  const over = useContext(MarkdownBudget)?.has(block) ?? false;
-  const tree = parseMarkdown(asString(block.text) ?? "", over);
+  const payload = useContext(MarkdownBudget);
+  const tree = parseMarkdown(
+    asString(block.text) ?? "",
+    payload?.over.has(block) ?? false,
+    payload?.slash,
+  );
   return <div className="sbk-markdown">{renderBlocks(tree.children)}</div>;
 }
 
@@ -64,14 +68,12 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
         run.push(children[i] as Paragraph);
         i++;
       }
-      // Like a list, the block's last paragraph has no break after it.
-      const last = i === children.length;
       nodes.push(
         <div key={key++} className="sbk-markdown__section">
           {run.map((p, j) => (
             <Fragment key={j}>
               {renderInline(p.children)}
-              {!(last && j === run.length - 1) && <span className="sbk-rich-text__br" />}
+              {renderBreaks(p)}
             </Fragment>
           ))}
         </div>,
@@ -116,23 +118,23 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
       default:
         break;
     }
-    // Slack separates a list, quote or code snippet from whatever follows it with the same 8px
-    // paragraph break a paragraph ends with (extra/fidelity/markdown/mixed); the last node gets none
-    // (catalog/markdown/inline-styles, catalog/markdown/code).
-    if (SPACED_NODES.has(node.type) && i < children.length - 1) {
+    if (breaksAfter(node) > 0)
       nodes.push(
         <div key={key++} className="sbk-markdown__section">
-          <span className="sbk-rich-text__br" />
+          {renderBreaks(node)}
         </div>,
       );
-    }
     i++;
   }
 
   return nodes;
 }
 
-const SPACED_NODES = new Set<RootContent["type"]>(["list", "blockquote", "code"]);
+/** The 8px breaks between a paragraph, list, quote or code block and what follows it. */
+const renderBreaks = (node: RootContent) =>
+  Array.from({ length: breaksAfter(node) }, (_, i) => (
+    <span key={i} className="sbk-rich-text__br" />
+  ));
 
 function renderCode(code: Code, key: number): ReactNode {
   if (code.lang) return <CodeBlock key={key} language={code.lang} code={code.value} />;
@@ -421,8 +423,10 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       );
     case "link": {
       const link = node as Link;
-      // Slack shows one without an address as text (extra/fidelity/markdown/link-addresses).
-      if (!link.url) return renderInline(link.children, depth + 1, { ...look, typed: false });
+      // Slack shows one without an address as text, in an element of its own
+      // (extra/fidelity/markdown/link-addresses and one-word-alone).
+      if (!link.url)
+        return <span>{renderInline(link.children, depth + 1, { ...look, typed: false })}</span>;
       if (isBareUrl(link)) {
         if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
         return (

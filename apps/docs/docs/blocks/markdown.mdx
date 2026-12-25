@@ -61,12 +61,13 @@ or "image" without one, and `<details>` shows its `<summary>` in bold with the r
 open. Keep blank lines out of the `<summary>`: with them, it shows between `**` instead of in bold.
 
 Slack has no footnotes: `[^1]` and its note show as typed, unless the note is a single word. Then the
-note goes, and `[^1]` is a link that reads "^1", with that word as its address.
+note goes, and `[^1]` reads "^1": a link with that word as its address, or only text when there is no `/`
+anywhere in the message.
 
 Links keep only http, https, mailto, tel, slack and relative URLs and open in a new tab with
 `rel="noopener noreferrer"`; any other scheme loses its `href`. One with `//` after it, such as
 `ftp://example.com`, keeps Slack's card with the address, but the link and the card's Open in new tab
-button open nothing. An address with a port needs `http://` or
+button open nothing. A `javascript:`, `data:` or `vbscript:` address has no card. An address with a port needs `http://` or
 `https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. Without it, the link
 opens nothing. Pointing at it still shows Slack's card with the address, but the card's Open in new tab
 button opens nothing either. An IP address with a port, such as `127.0.0.1:3000`, can't be read as a scheme:
@@ -83,7 +84,8 @@ count in the order they render, nested ones included. A `condition` block counts
 first, then those of its other branches, which don't render but still count.
 
 One `markdown` block changes the space between all the blocks of its message or view, as in Slack: they
-stand against each other, with only their own margins between them.
+stand against each other, with only their own margins between them. Each attachment counts on its own,
+and a `markdown` block inside another block, such as a container, changes nothing around it.
 
 ## Examples
 
@@ -166,9 +168,18 @@ of a query after the second. A link with a text of its own and a mail address ar
 without an address (`[text]()`) a link is only its text. Pointing at any link shows Slack's card with
 the whole address.
 
+A link to a single word, such as `[docs](docs)` or `[notes](notes.html)`, is only its text when there is
+no `/` anywhere in the message, as in Slack. One slash, also in another block, makes it a link. An
+address with a `/`, `#`, `?` or `:` of its own always is one.
+
 The address of a link can stand apart from it, as in `[docs][1]` with `[1]: https://example.com` below.
-Such lines don't show, but as in Slack they leave the room of an empty paragraph, except at the start,
-after a heading, and in a list item or a quote. Several right below each other count as one.
+Such a line doesn't show, but the blank lines around it do.
+
+As in Slack, every blank line between paragraphs draws a gap of 8px, so three in a row draw three. Next to
+any other block, several in a row draw one gap. There is no gap at the start, or after a heading, divider
+or table. A line with only a `<details>` or `</details>` tag is a blank line too. One with only an HTML
+comment is an empty line of text, unless it is right above or below another block than a paragraph: then
+it draws nothing.
 
 An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
 with its description as the text, or a chip if it has no description. The image's title is left out.

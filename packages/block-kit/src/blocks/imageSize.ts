@@ -47,7 +47,7 @@ export function useSlackImageSize(url: string | undefined, box: keyof typeof BOX
   // A server-rendered image can have loaded before React listens, and a cached one before it paints.
   useClientLayoutEffect(measure, [url]);
 
-  if (!loaded || loaded.url !== url) return { ref, onLoad: measure };
+  if (!loaded || loaded.url !== url) return { ref, onLoad: measure, style: undefined };
   const { width, height } = fitImage(loaded, BOXES[box]);
   return {
     ref,
