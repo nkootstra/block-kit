@@ -11,7 +11,7 @@
   border-radius: 8px;
   /* Slack's `.c-sk-modal`: a hairline ring and a deep, soft drop shadow. */
   box-shadow:
-    0 0 0 1px var(--sbk-border),
+    0 0 0 1px var(--sbk-dialog-ring),
     0 18px 48px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   /* An opened modal takes the focus itself, without a ring, as Slack's confirm dialog does. */
@@ -32,6 +32,9 @@
   justify-content: space-between;
   flex: 0 0 auto;
   padding: 16px 24px;
+  /* As in Slack, on top of the dialog's own background and corners. */
+  background: var(--sbk-bg);
+  border-radius: 8px 8px 0 0;
 }
 
 .sbk-modal__title-row {
@@ -199,6 +202,8 @@
 }
 
 .sbk-modal__footer {
+  background: var(--sbk-bg);
+  border-radius: 0 0 8px 8px;
   display: flex;
   align-items: center;
   justify-content: flex-end;

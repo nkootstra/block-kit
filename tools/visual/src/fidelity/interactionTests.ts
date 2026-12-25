@@ -406,6 +406,10 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "modal overlay": [
     { components: ["modal-frame"], states: ["default"], facts: ["styles", "motion"] },
   ],
+  "a dialog's edge": [
+    { components: ["modal-frame"], states: ["default"], facts: ["styles"], themes: BOTH },
+    { components: ["confirm"], states: ["open"], facts: ["styles"], themes: BOTH },
+  ],
   "confirm dialog": [
     { components: ["confirm"], states: ["open"], facts: ["styles", "motion", "behaviour"] },
   ],
