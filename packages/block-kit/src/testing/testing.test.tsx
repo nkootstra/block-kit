@@ -8,7 +8,7 @@ import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
 import { isVisibleTo as drawnFor } from "../elements/useVisibleTo";
 import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
 import { click as press } from "./dom";
-import { isVisibleTo, walk } from "./locate";
+import { type Hit, isVisibleTo, walk } from "./locate";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -1954,16 +1954,111 @@ describe("an element for someone else", () => {
     expect(ui.lastAction).toMatchObject({ action_id: "six" });
   });
 
-  it("can be used in a data table's cell, where it shows for everyone", async () => {
-    const cell = (value: string) => ({ type: "raw_text", text: value });
-    const rows = [
-      [cell("Request"), cell("Action")],
-      [cell("Laptop"), { type: "action_cell", element: button("Approve", forAda) }],
-    ];
-    const table = { type: "data_table", caption: "Approvals", rows };
-    const ui = renderBlocks([table] as unknown as AnyBlock[], { identity });
-    await ui.click("Approve");
-    expect(ui.lastAction).toMatchObject({ action_id: "approve" });
+  const boxes = {
+    type: "checkboxes",
+    action_id: "boxes",
+    options: [option("First", "1")],
+    ...forAda,
+  };
+  const menu = {
+    type: "overflow",
+    action_id: "menu",
+    options: [option("Edit", "edit")],
+    ...forAda,
+  };
+  const cell = (value: string) => ({ type: "raw_text", text: value });
+  // Every place that takes an element: a block with one in it, what draws it, and whether it shows.
+  const everyPlace: Record<
+    NonNullable<Hit["slot"]>["kind"],
+    { block: object; id: string; drawn: string; shows: boolean }
+  > = {
+    actions: {
+      block: { type: "actions", elements: [button("Hidden", forAda)] },
+      id: "hidden",
+      drawn: ".sbk-button",
+      shows: false,
+    },
+    context_actions: {
+      block: { type: "context_actions", elements: [icon("Hidden", forAda)] },
+      id: "hidden",
+      drawn: "button",
+      shows: false,
+    },
+    accessory: {
+      block: { type: "section", text: text("Plan"), accessory: boxes },
+      id: "boxes",
+      drawn: "input",
+      shows: false,
+    },
+    card: {
+      block: { type: "card", title: text("Card"), actions: [button("Hidden", forAda)] },
+      id: "hidden",
+      drawn: ".sbk-button",
+      shows: false,
+    },
+    input: {
+      block: { type: "input", label: text("Boxes"), element: boxes },
+      id: "boxes",
+      drawn: "input",
+      shows: true,
+    },
+    auth_provider: {
+      block: {
+        type: "auth_provider",
+        value: "tracker",
+        name: text("Tracker"),
+        is_connected: true,
+        accessory: menu,
+      },
+      id: "menu",
+      drawn: ".sbk-overflow",
+      shows: true,
+    },
+    cell: {
+      block: {
+        type: "data_table",
+        caption: "Approvals",
+        rows: [
+          [cell("Request"), cell("Action")],
+          [cell("Laptop"), { type: "action_cell", element: button("Hidden", forAda) }],
+        ],
+      },
+      id: "hidden",
+      drawn: ".sbk-data-table__cell-action .sbk-button",
+      shows: true,
+    },
+  };
+
+  it.each(Object.entries(everyPlace))(
+    "is found where it's drawn, and only there: %s",
+    (_, { block, id, drawn, shows }) => {
+      const ui = renderBlocks([block] as unknown as AnyBlock[], { identity });
+      expect(ui.container.querySelector(drawn) !== null).toBe(shows);
+      expect(ui.findElement(id) !== null).toBe(shows);
+    },
+  );
+
+  it("can be used in a data table's cell", async () => {
+    const ui = renderBlocks([everyPlace.cell.block] as unknown as AnyBlock[], { identity });
+    await ui.click("Hidden");
+    expect(ui.lastAction).toMatchObject({ action_id: "hidden" });
+  });
+
+  it("can be used in an input block, and is submitted", async () => {
+    const block = { ...everyPlace.input.block, block_id: "fields" };
+    const view = { type: "modal", title: text("Form"), submit: text("Save"), blocks: [block] };
+    const ui = renderView(view as unknown as ViewLike, { identity });
+    await ui.select("boxes", "1");
+    const { state } = (await ui.submit()).view;
+    expect(state.values.fields?.boxes).toMatchObject({ selected_options: [{ value: "1" }] });
+  });
+
+  it("can be used in a connected account's menu", async () => {
+    const ui = renderBlocks([everyPlace.auth_provider.block] as unknown as AnyBlock[], {
+      identity,
+    });
+    await ui.select("menu", "edit");
+    expect(ui.lastAction).toMatchObject({ action_id: "menu", selected_option: { value: "edit" } });
   });
 
   it("is left out by the same rule as the renderer's", () => {

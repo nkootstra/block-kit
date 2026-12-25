@@ -106,6 +106,12 @@ export function isVisibleTo(element: Json, viewer: string | undefined): boolean 
   return viewer === undefined || !Array.isArray(ids) || ids.length === 0 || ids.includes(viewer);
 }
 
+/**
+ * The places whose blocks leave out an element for someone else. The others draw it for everyone,
+ * as Slack does in an input block and in a data table's cell.
+ */
+const LEAVES_OUT = new Set<Slot["kind"]>(["actions", "context_actions", "accessory", "card"]);
+
 /** A card's buttons in the order blocks/Card.tsx draws them. */
 function cardButtons(actions: Json[]): Json[] {
   const place = ({ style }: Json) => (style === "danger" ? 0 : style === "primary" ? 2 : 1);
@@ -153,8 +159,7 @@ export function walk(blocks: unknown, viewer?: string): Hit[] {
     hits.push({ path, steps, block, hidden });
     const add = (element: Json | undefined, slot: Slot) => {
       if (!element) return;
-      // A data table draws a button for everyone.
-      const leftOutFor = slot.kind === "cell" || isShown(element) ? undefined : viewer;
+      const leftOutFor = LEAVES_OUT.has(slot.kind) && !isShown(element) ? viewer : undefined;
       hits.push({ path, steps, block, element, slot, hidden, leftOutFor });
     };
     if (block.type === "actions" || block.type === "context_actions") {

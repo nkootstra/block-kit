@@ -101,7 +101,7 @@ nothing to Slackbot. A press still sends its action to your app.
 
 ### Buttons for some people only
 
-Like Slack, the library leaves out a button, icon button or group of checkboxes whose
+Like Slack, the library leaves out a button, icon button, feedback buttons or group of checkboxes whose
 `visible_to_user_ids` don't name the person looking. It knows who that is only from the provider's
 [`identity.user`](/reference/block-kit-provider); without it, everyone sees every element:
 
@@ -109,8 +109,19 @@ Like Slack, the library leaves out a button, icon button or group of checkboxes 
 <BlockKitProvider identity={{ user: { id: session.slackUserId } }}>
 ```
 
-An empty list hides nothing, and a button in a [data table](/blocks/data-table)'s cell shows for everyone,
-as in Slack. The [playground](https://play.block-kit.dev) looks as `U0ADA`, and
+Where the element is decides whether it's left out, as in Slack:
+
+| Element            | Left out for others in                                                                       | Shown to everyone in                    |
+| ------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `button`           | [`actions`](/blocks/actions), beside a [section](/blocks/section), on a [card](/blocks/card) | a [data table](/blocks/data-table) cell |
+| `icon_button`      | [`context_actions`](/blocks/context-actions)                                                 |                                         |
+| `feedback_buttons` | [`context_actions`](/blocks/context-actions)                                                 |                                         |
+| `checkboxes`       | [`actions`](/blocks/actions), beside a [section](/blocks/section)                            | an [`input`](/blocks/input) block       |
+
+Slack refuses a payload with `visible_to_user_ids` on a select, date picker, radio buttons, a text input or an
+overflow menu, also the menu of an [`auth_provider`](/blocks/auth-provider). An empty list hides nothing.
+
+The [playground](https://play.block-kit.dev) looks as `U0ADA`, and
 [`block-kit dev`](/guides/local-development) as `U0123456789`.
 
 This hides a button, it doesn't protect it: the message with the button in it is still in the page. Check

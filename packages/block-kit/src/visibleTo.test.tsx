@@ -88,6 +88,18 @@ describe("an element with visible_to_user_ids", () => {
     expect(screen.queryByText("Someone else approves")).toBeNull();
   });
 
+  it("shows for everyone in an input block, with its label, as in Slack", () => {
+    const boxes = {
+      type: "checkboxes",
+      action_id: "boxes",
+      options: [{ text: plain("First"), value: "1" }],
+      visible_to_user_ids: ["U0ADA"],
+    };
+    show([{ type: "input", label: plain("Boxes"), element: boxes }], "U0EVE");
+    expect(screen.getByRole("group", { name: "Boxes" })).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "First" })).toBeTruthy();
+  });
+
   it("is left out of a card, a row of context actions and beside checkboxes for someone else", () => {
     show(
       [
@@ -104,6 +116,13 @@ describe("an element with visible_to_user_ids", () => {
               action_id: "delete",
               icon: "trash",
               text: plain("Delete"),
+              visible_to_user_ids: ["U0ADA"],
+            },
+            {
+              type: "feedback_buttons",
+              action_id: "feedback",
+              positive_button: { text: plain("Good"), value: "good" },
+              negative_button: { text: plain("Bad"), value: "bad" },
               visible_to_user_ids: ["U0ADA"],
             },
           ],

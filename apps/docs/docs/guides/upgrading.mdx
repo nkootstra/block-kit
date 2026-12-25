@@ -232,9 +232,10 @@ no longer holds the value back.
 
 #### Buttons for someone else are left out
 
-If you pass a `user` in the provider's [`identity`](/reference/block-kit-provider), a button, icon button or
-group of checkboxes whose `visible_to_user_ids` don't name that user is now left out, as in Slack. Until now
-the library drew it for everyone. If one is missing for a person who should have it, check that
+If you pass a `user` in the provider's [`identity`](/reference/block-kit-provider), a button, icon button,
+feedback buttons or group of checkboxes whose `visible_to_user_ids` don't name that user is now left out, as in Slack. Until now
+the library drew it for everyone. A button in a data table's cell and checkboxes in an `input` block
+[still show for everyone](/elements/button#buttons-for-some-people-only). If one is missing for a person who should have it, check that
 `identity.user.id` is that person's Slack user ID. Without a `user` nothing changes.
 
 [`block-kit dev`](/guides/local-development) has a user of its own, `U0123456789`, so a button that names only
