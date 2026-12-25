@@ -52,25 +52,58 @@ describe("the open state on a time picker", () => {
 });
 
 /** A chart in a 320px message: its 400px card scrolls sideways, its menu button out of view. */
-const NARROW_CHART = `<!doctype html><body><div id="sbk-render" style="width:320px">
-  <div id="scroller" style="overflow:auto">
+const NARROW_CHART = (
+  overflow: "auto" | "hidden",
+) => `<!doctype html><body><div id="sbk-render" style="width:320px">
+  <div id="scroller" style="overflow:${overflow}">
     <div style="width:400px;position:relative;height:60px">
       <div class="sbk-hover-actions sbk-hover-actions--chart" style="position:absolute;top:12px;right:12px;opacity:0">
-        <span class="sbk-hover-actions__menu-root"><button class="sbk-hover-actions__button">More actions</button></span>
+        <span class="sbk-hover-actions__menu-root"><button class="sbk-hover-actions__button" aria-label="More actions" style="box-sizing:border-box;width:28px;height:28px;padding:0"></button></span>
       </div>
     </div>
   </div>
 </div></body>`;
 
-describe("keyboard focus on a control a scroller hides", () => {
-  it("scrolls it into view, as capture.js does before it asks for the Tab", async () => {
+/** A button in view and one out of view in a 300px container, after a button to click first. */
+const TWO_BUTTONS = `<!doctype html><body>
+  <button id="first">First</button>
+  <div id="sbk-render">
+    <div id="scroller" style="position:relative;width:300px;height:60px;overflow:hidden">
+      <div style="width:600px;height:40px"></div>
+      <button class="sbk-button" style="position:absolute;top:0;left:240px;width:40px">In</button>
+      <button class="sbk-button" style="position:absolute;top:0;left:540px;width:40px">Out</button>
+    </div>
+  </div>
+  <script>
+    document.addEventListener("keydown", (e) => (document.body.dataset.pressed = e.key));
+  </script>
+</body>`;
+
+describe("keyboard focus on a control in a container that scrolls", () => {
+  for (const overflow of ["auto", "hidden"] as const)
+    it(`scrolls to it as the browser does, with overflow: ${overflow}`, async () => {
+      const page = await browser.newPage();
+      await page.setContent(NARROW_CHART(overflow));
+      await inputState({ input: "focus", target: { kind: "menu", index: 1 } }).ours(page, page);
+      const scrolled = await page.evaluate(() => document.getElementById("scroller")!.scrollLeft);
+      await page.close();
+      // The end of the 400px card in its 320px container, not just far enough to show the button.
+      expect(scrolled).toBe(80);
+    });
+
+  it("goes back to the start when the Tab scrolled on to the next control", async () => {
     const page = await browser.newPage();
-    await page.setContent(NARROW_CHART);
-    await inputState({ input: "focus", target: { kind: "menu", index: 1 } }).ours(page, page);
-    const scrolled = await page.evaluate(() => document.getElementById("scroller")!.scrollLeft);
+    await page.setContent(TWO_BUTTONS);
+    // Focus by script after a click isn't keyboard focus, so this one needs the Tab.
+    await page.click("#first");
+    await inputState({ input: "focus", target: { kind: "button", index: 1 } }).ours(page, page);
+    const state = await page.evaluate(() => [
+      document.body.dataset.pressed,
+      document.activeElement!.textContent,
+      document.getElementById("scroller")!.scrollLeft,
+    ]);
     await page.close();
-    // The button's right edge, 12px in from the card's 400px, lands on the scroller's 320px edge.
-    expect(scrolled).toBe(68);
+    expect(state).toEqual(["Tab", "In", 0]);
   });
 });
 
