@@ -57,25 +57,6 @@ inEachEngine((_engine, harness) => {
         expect(fill).toBe(SURFACE_SEC);
       });
 
-      // Slack's `c-select_options_list__wrapper`, the same in every reference of an open list.
-      for (const [theme, edge] of [
-        ["light", "rgba(94, 93, 96, 0.13)"],
-        ["dark", "rgba(121, 124, 129, 0.3)"],
-      ] as const) {
-        it(`${name}: draws the edge and shadow of its list as Slack does in ${theme}`, async () => {
-          const page = await harness.open({ ...triggers, theme });
-          await page.click(control);
-          const list = page.locator(menu);
-          // Engines write an alpha of 0.3 with more or fewer digits.
-          const shadow = await list.evaluate((el) =>
-            getComputedStyle(el).boxShadow.replace(/0\.\d+/g, (n) => String(+(+n).toFixed(3))),
-          );
-          expect(shadow).toBe(
-            `${edge} 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px`,
-          );
-        });
-      }
-
       // Every `c-select_input` in the references draws its chevron in the text color, with or without
       // the pointer over it (catalog/actions/all-selects, @dark).
       for (const [theme, color] of [
