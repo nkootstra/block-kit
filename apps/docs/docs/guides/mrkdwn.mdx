@@ -202,7 +202,7 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
 <TypeTable
   type={{
     parse: {
-      type: "(input: string, options?: { verbatim?: boolean }) => Root",
+      type: "(input: string, options?: { verbatim?: boolean; isEmoji?: (name: string) => boolean }) => Root",
       description:
         "Parses a mrkdwn string into an AST (MrkdwnNode[]). Never throws: malformed markup is kept as plain text. A `code` or `preformatted` node with a link, mention or date in it has `children`, the parts Slack shows; its `value` is the code as typed. `<!name>` with a name Slack doesn't know is a `code` node with `isCommand: true`.",
     },
@@ -211,7 +211,7 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
       description: "Decodes &amp; &lt; &gt; the way Slack encodes them in mrkdwn.",
     },
     parsePlainTextEmoji: {
-      type: "(input: string) => Array<Text | Emoji>",
+      type: "(input: string, isEmoji?: (name: string) => boolean) => Array<Text | Emoji>",
       description:
         "Splits a plain_text string into text and emoji nodes, with no other mrkdwn parsing. This is what `Text` uses for plain_text objects. Like `parse`, it finds `:shortcode:` emoji; one typed as a character stays in its text node.",
     },
@@ -221,6 +221,9 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
 `parse` is what powers `<Mrkdwn>`; reach for it directly when you want the structured AST instead of
 React output, for example to render mrkdwn somewhere other than the DOM, or to extract just the plain
 text.
+
+Both functions make an emoji node of every `:name:`, whether there is such an emoji or not. Pass
+`isEmoji` to keep the names it returns `false` for in the text around them, as typed.
 
 ## Related
 

@@ -508,3 +508,51 @@ describe("a custom alias to a standard emoji", () => {
     expect(images.map((img) => img.src.replace(/.*\//, ""))).toEqual(["1f680.png"]);
   });
 });
+
+/** The pieces of text the browser lays out, one string per text node. */
+const pieces = (container: HTMLElement) => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const found: string[] = [];
+  while (walker.nextNode()) found.push((walker.currentNode as Text).data);
+  return found;
+};
+
+describe("a shortcode that isn't an emoji", () => {
+  const LINE = "Go :Nope::skin-tone-3: today";
+  const label = { type: "plain_text", text: LINE };
+
+  it.each<[string, unknown]>([
+    ["a header", { type: "header", text: label }],
+    ["a button", { type: "actions", elements: [{ type: "button", action_id: "a", text: label }] }],
+    ["mrkdwn", section(LINE)],
+    ["a markdown block", { type: "markdown", text: LINE }],
+  ])("is one piece with the text around it, as typed, in %s", (_, block) => {
+    expect(pieces(draw(block))).toEqual([LINE]);
+  });
+
+  it("leaves the emoji next to it an image, custom ones too", () => {
+    const { container } = render(
+      <BlockKitProvider emoji={{ custom: { parrot: "https://example.com/parrot.gif" } }}>
+        <Blocks blocks={[section("a :nope: :parrot: b :nope: 🎉")] as AnyBlock[]} />
+      </BlockKitProvider>,
+    );
+    expect(pieces(container)).toEqual(["a :nope: ", " b :nope: "]);
+    expect(emoji(container)).toEqual([":parrot:", ":tada:"]);
+  });
+});
+
+// extra/fidelity/markdown/short-links
+it("an address that stays text in a markdown block is one piece with the text around it", () => {
+  const text = "User: https://ada@example.com/docs and on";
+  expect(pieces(draw({ type: "markdown", text }))).toEqual([text]);
+});
+
+it.each([
+  "https://ada:key:@example.com/x",
+  "https://ada@example.com/:tada:",
+  "https://ada@example.com/✅",
+])("an address that stays text in a markdown block keeps its emoji as typed: %s", (address) => {
+  const container = draw({ type: "markdown", text: `User: ${address} and on` });
+  expect(container.textContent).toBe(`User: ${address} and on`);
+  expect(emoji(container)).toEqual([]);
+});

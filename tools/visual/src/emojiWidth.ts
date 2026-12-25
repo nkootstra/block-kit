@@ -16,7 +16,14 @@
  * Apple's, on both sides alike. Only the emoji changes, so a wrong character, font size or place of
  * ours still shows. It joins
  * the family `appleLogo`, which both Slack's font stack and ours name right before the system's.
+ *
+ * A character that is text until U+FE0F follows it (⚠, ❤) has the same code either way, so that rule
+ * can't have it. It is in a second family, which `useSelectorEmoji` gives to the elements that only
+ * have such characters drawn as emoji: a data table's cell with ⚠️ lost its last letter otherwise
+ * (extra/fidelity/data-table/emoji-column-widths).
  */
+
+import type { Page } from "playwright";
 
 /** What the references record: an emoji is one font size wide. */
 const RECORDED_EM = 1;
@@ -29,6 +36,9 @@ const RECORDED_EM = 1;
 const APPLE = { ascent: 800, descent: 250, unitsPerEm: 800 };
 
 const FAMILY = "Noto Color Emoji";
+
+/** The family with the characters that are text by default. */
+const SELECTOR_FAMILY = "sbk-selector-emoji";
 
 /**
  * How wide an emoji is in a font of pictures, and the font size its pictures are for, both in
@@ -71,15 +81,15 @@ export function emojiPictures(font: Uint8Array): { width: number; size: number }
 }
 
 /**
- * The characters that are emoji by themselves. One that is text until U+FE0F follows it (⚠, ❤) keeps
- * the width Linux gives it, also when joined with another emoji or a skin tone (👩‍⚕️, ☝🏽): a font rule
- * can't tell its two forms apart, and as text it isn't an emoji's width.
+ * The characters that are emoji by themselves, or with `textByDefault` every one that can be. Never
+ * the digits, `#` and `*`, which are text in a keycap too.
  */
-function emojiRanges(): string {
+function emojiRanges(textByDefault: boolean): string {
+  const drawn = textByDefault ? /^\p{Emoji}$/u : /^\p{Emoji_Presentation}$/u;
   const ranges: string[] = [];
   let start = 0;
   for (let code = 0x80; code <= 0x1ffff; code++) {
-    const emoji = /^\p{Emoji_Presentation}$/u.test(String.fromCodePoint(code));
+    const emoji = drawn.test(String.fromCodePoint(code));
     if (emoji && !start) start = code;
     if (!emoji && start) {
       ranges.push(`U+${start.toString(16)}-${(code - 1).toString(16)}`);
@@ -90,7 +100,7 @@ function emojiRanges(): string {
   return [...ranges, "U+200d", "U+fe0f", "U+e0020-e007f"].join(",");
 }
 
-/** The rule for an emoji font with these pictures. */
+/** The rules for an emoji font with these pictures. */
 export function emojiFace({ width, size }: { width: number; size: number }): string {
   const adjust = ((RECORDED_EM * size) / width) * 100;
   // `size-adjust` scales these two as well, so they are given for the font as it was.
@@ -98,7 +108,9 @@ export function emojiFace({ width, size }: { width: number; size: number }): str
     (units) => ((units / APPLE.unitsPerEm) * 100 * width) / size,
   );
   // No weight of its own, like Slack's `appleLogo`: one for all weights would lose to that one.
-  return `@font-face { font-family: appleLogo; src: local("${FAMILY}"); size-adjust: ${adjust}%; ascent-override: ${ascent}%; descent-override: ${descent}%; line-gap-override: 0%; unicode-range: ${emojiRanges()}; }`;
+  const face = (family: string, textByDefault: boolean) =>
+    `@font-face { font-family: ${family}; src: local("${FAMILY}"); size-adjust: ${adjust}%; ascent-override: ${ascent}%; descent-override: ${descent}%; line-gap-override: 0%; unicode-range: ${emojiRanges(textByDefault)}; }`;
+  return face("appleLogo", false) + face(SELECTOR_FAMILY, true);
 }
 
 /** The file of the system's emoji font. */
@@ -112,7 +124,35 @@ function emojiFile(): string {
   return file;
 }
 
-/** The rule for this computer. Only Linux gets one: a Mac draws the references' own emoji font. */
+/**
+ * Puts the second family first in the elements with an emoji that is text by default, such as ⚠️,
+ * 👩‍⚕️ or ☝🏽. An element that also has one as text (a bare ⚠) keeps its fonts, as the family would draw
+ * that as an emoji too. Runs on both sides alike and may run again after the page changed.
+ */
+export async function useSelectorEmoji(page: Page, platform: string): Promise<void> {
+  if (platform !== "linux") return;
+  await page.evaluate(async (family) => {
+    const textByDefault = /(?![#*\d\p{Emoji_Presentation}])\p{Emoji}/u;
+    const asText = /^\p{Emoji}\u{FE0E}?$/u;
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    const found: Array<{ el: HTMLElement; fonts: string }> = [];
+    for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
+      const text = [...el.childNodes].map((n) => (n instanceof Text ? n.data : "\n")).join("");
+      if (!textByDefault.test(text)) continue;
+      const characters = [...segmenter.segment(text)]
+        .map(({ segment }) => segment)
+        .filter((segment) => textByDefault.test(segment));
+      const own = getComputedStyle(el).fontFamily.replace(`${family}, `, "");
+      // One with a bare character says its own fonts too, or it would inherit the family.
+      const bare = characters.some((character) => asText.test(character));
+      found.push({ el, fonts: bare ? own : `${family}, ${own}` });
+    }
+    for (const { el, fonts } of found) el.style.fontFamily = fonts;
+    if (found.length > 0) await document.fonts.load(`15px ${family}`, "⚠️");
+  }, SELECTOR_FAMILY);
+}
+
+/** The rules for this computer. Only Linux gets one: a Mac draws the references' own emoji font. */
 export async function emojiWidth(platform: string): Promise<string> {
   if (platform !== "linux") return "";
   return emojiFace(emojiPictures(await Bun.file(emojiFile()).bytes()));
