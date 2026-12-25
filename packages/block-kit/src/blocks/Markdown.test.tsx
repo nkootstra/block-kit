@@ -315,13 +315,27 @@ describe("<Markdown>", () => {
     expect(struck).toBe("a code bold");
   });
 
-  it("keeps the line through a link with its own text in the color of the text around it", () => {
-    const { container } = render(
-      <Markdown block={block("~~a [b](https://example.com/b)~~")} blockId="b1" index={0} />,
-    );
+  // extra/fidelity/markdown/struck-links
+  it.each([
+    ["between ~~", "~~a [b](https://example.com/b)~~"],
+    ["in a done task", "- [x] a [b](https://example.com/b)"],
+  ])("draws the line through a link with its own text in the text's color, %s", (_, text) => {
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
     expect(container.querySelector("s a")?.textContent).toBe("b");
     expect(container.querySelector("a s")).toBeNull();
   });
+
+  // extra/fidelity/markdown/struck-links
+  it.each(["**docs**", "`docs`", "~~docs~~", "~~**docs**~~", "~~`docs`~~"])(
+    "leaves out the marks in a link's text, as in [%s](url)",
+    (text) => {
+      const { container } = render(
+        <Markdown block={block(`[${text}](https://example.com)`)} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector("a")?.innerHTML).toBe("docs");
+      expect(container.querySelector("s")).toBeNull();
+    },
+  );
 
   it("leaves an address with a user name in it as text", () => {
     const { container } = render(

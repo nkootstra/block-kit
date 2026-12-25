@@ -433,6 +433,9 @@ Text between `~~` with such an address, inline code, bold or italic text in it i
 instead of one, as Slack strikes each part through on its own. Tests that look for the whole struck
 text in one element have to look for its parts.
 
+Marks inside a link's own text, as in `[**docs**](https://example.com)`, are left out, as in Slack. Put them
+around the link to keep them: `**[docs](https://example.com)**`.
+
 Resting the pointer on any link in a `markdown` block now opens Slack's card with the address. The
 buttons to copy and download a table are at the right edge of the message, as in a `table` block, so
 they no longer cover a narrow table.
