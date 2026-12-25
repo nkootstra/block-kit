@@ -142,6 +142,9 @@ Slack's empty outline instead, as a `contact_card` shows its "could not be displ
 
 A `canvas_user_mention` is resolved and drawn like a `user` mention.
 
+A rich text `tag` is a label in its `color` (`gray`, `brown`, `purple`, `indigo`, `blue`, `green`, `yellow`,
+`orange` or `red`), or a light gray one without it.
+
 Rich text elements that point at something only Slack can look up have no resolver: a
 `workflow_mention`, `message_mention`, `file`, `canvas` or `list_record` shows Slack's pill for
 something the viewer can't open ("Deleted workflow", "Private message", "Hidden file", "Private
