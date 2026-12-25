@@ -153,9 +153,10 @@ its title below the image, and no longer has the file size, the caret that hides
 Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
 or of the [`container`](/blocks/container) it's in. The buttons at the image's end can then be out of
 sight; the tab or the container scrolls to them when they get the focus, and the tab scrolls back when
-it leaves. If your tests look for the caret there, or compare screenshots, change them. The caret of an
-image in a message, outside a container, is still there, but its button is now named "Image preview"
-instead of "image".
+it leaves. If your tests look for the caret there, or compare screenshots, change them.
+
+An image in a message keeps its caret, now named "Image preview" instead of "image", except in a
+container, where it has none. The caret's "Collapse" and "Expand" titles are gone.
 
 A `context` block that comes first in a container has 4px less space above it.
 
