@@ -797,13 +797,16 @@ export function applyStyle(
   content: ReactNode,
   style: RichTextElement["style"] | undefined,
 ): ReactNode {
-  if (!style) return content;
+  // Payloads are untyped JSON: a string has a `bold` and a `strike` of its own, its methods.
+  if (!style || typeof style !== "object") return content;
   let node = content;
   if (style.underline) node = <u>{node}</u>;
   if (style.strike) node = <s>{node}</s>;
   if (style.italic) node = <i>{node}</i>;
   if (style.bold) node = <b>{node}</b>;
   if (style.code) node = <code className="sbk-mrkdwn__code">{node}</code>;
+  if ("client_highlight" in style && style.client_highlight)
+    node = <span className="sbk-rich-text__highlight">{node}</span>;
   return node;
 }
 

@@ -336,6 +336,16 @@ inEachEngine((_engine, harness) => {
       ]);
     });
 
+    // catalog/data-visualization/area-multi-series@menu and its dark reference.
+    it.each([
+      ["light", "rgba(94, 93, 96, 0.13)"],
+      ["dark", "rgba(121, 124, 129, 0.3)"],
+    ] as const)("rules Copy as image off in Slack's gray in %s", async (theme, color) => {
+      const page = await harness.open(await chart("area-multi-series", theme));
+      await openMenu(page, CHART_TRIGGER);
+      expect((await style(page, `${MENU} hr`)).borderTopColor).toBe(color);
+    });
+
     it("draws a down arrow above a line for Download chart data", async () => {
       const page = await harness.open(await chart());
       await openMenu(page, CHART_TRIGGER);
