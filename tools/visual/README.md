@@ -884,7 +884,8 @@ instruction not done within `timeout` (120 s) fails the item, and a preview that
 within 60 s fails it with what it last saw. Every wait leaves out the time the tab was hidden,
 counted from `visibilitychange`, since a hidden tab's timers barely run. A tall payload gives the
 preview pane a scrollbar that takes 8px off the message; it's hidden from the start of an item until
-the run ends, so the message keeps its full width and a tooltip or menu is placed at that width.
+the run ends, so the message keeps its full width and a tooltip or menu is placed at that width. It's
+hidden again before each snapshot, for a pane the Builder replaced in the meantime.
 
 A driver can wait for the next instruction instead of polling:
 `await sbkAwaitInstruction(prevSeq, timeoutMs, scale)` resolves with `{ seq, instruction, screen }`
