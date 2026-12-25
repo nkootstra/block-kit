@@ -1152,9 +1152,31 @@ inEachEngine((_engine, harness) => {
         page.locator(name).evaluateAll((els) => els.map((el) => (el as HTMLElement).style.height));
       expect(await height(".sbk-collapse")).toEqual(["", ""]);
 
-      await page.getByRole("button", { name: "Outer" }).click();
+      const outer = page.getByRole("button", { name: "Outer" });
+      await outer.click();
+      expect(await outer.getAttribute("aria-expanded")).toBe("false");
+      await message.waitFor({ state: "hidden" });
+    });
+
+    it("is hidden as soon as the container has slid shut, not drawn once more at full height", async () => {
+      const page = await harness.open({ view });
+      await page.getByRole("button", { name: "Save" }).click();
+      await page.getByText(required).waitFor();
       await settle(page);
-      expect(await message.isVisible()).toBe(false);
+      const hiddenAtTheEnd = page
+        .locator(".sbk-collapse")
+        .first()
+        .evaluate(
+          (el) =>
+            new Promise<boolean>((resolve) => {
+              // On window, so it runs after React's own handler and before the next frame.
+              window.addEventListener("transitionend", (e) => {
+                if (e.target === el) resolve(el.matches("[hidden]"));
+              });
+            }),
+        );
+      await page.getByRole("button", { name: "Outer" }).click();
+      expect(await hiddenAtTheEnd).toBe(true);
     });
 
     it("slides the outer container to the height it keeps, the inner one open in it", async () => {
