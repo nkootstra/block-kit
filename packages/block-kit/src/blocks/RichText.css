@@ -161,6 +161,9 @@
   vertical-align: -2px;
   background: currentColor;
   mask: var(--sbk-bullet) 0 0 / 22px 15px no-repeat;
+  /* The bullet is a background, which a browser leaves out when it prints. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .sbk-rich-list--bullet:is([data-indent="0"], [data-indent="3"], [data-indent="6"]),
