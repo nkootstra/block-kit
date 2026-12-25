@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": "option-3"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Yes, change it"
+      }
+    },
+    {
+      "wait": 1200
+    },
+    {
+      "snapshot": "last-yes"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "snapshot": "last-yes-tab"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 600
+    }
+  ]
+}

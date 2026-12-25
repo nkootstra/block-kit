@@ -1,5 +1,13 @@
 import type { OptionGroup, PlainTextOption } from "@slack/types";
-import { type KeyboardEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
@@ -373,9 +381,31 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   /** The chip marked in the field: see `chipKey`. */
   const [markedId, setMarkedId] = useState<string>();
-  /** The name of the chip that went last, for the status a screen reader hears. */
-  const [removed, setRemoved] = useState<string>();
+  /** The chip that went last, for the status a screen reader hears. */
+  const [removed, setRemoved] = useState<{ id: string; name: string }>();
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
+
+  /** The answer of the confirm dialog, if there is one. The field has the focus and its open list again. */
+  async function askFirst() {
+    if (!asksOverField) return ask();
+    // The dialog hands the focus back to a field that had it, which opens its list as after a press:
+    // with the first row grayed.
+    pressed.current = true;
+    const confirmed = await ask();
+    await closed();
+    const input = combo.inputRef.current;
+    if (input && !isDisabled.current) {
+      pressed.current = true;
+      input.focus();
+      // Drawn before the action is sent: the app may open a modal for it, which takes the focus and
+      // closes the list.
+      flushSync(() => {
+        if (input.getAttribute("aria-expanded") !== "true") combo.openAsClicked();
+      });
+    }
+    pressed.current = false;
+    return confirmed;
+  }
 
   async function selectItem(item: Item) {
     if (multi && (full || items.some((i) => i.id === item.id))) return;
@@ -384,7 +414,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       setOpen(false);
       setQuery("");
     }
-    if (!(await ask())) return;
+    if (!(await askFirst())) return;
     if (multi) {
       setRemoved(undefined);
       await commit([...items, item]);
@@ -410,6 +440,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       return;
     }
     await selectItem(item);
+    if (asksOverField) return;
     if (multi) {
       combo.setOpen(false);
       (fieldTyped ? combo.inputRef : triggerRef).current?.focus();
@@ -424,7 +455,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     const rest = items.filter((i) => i.id !== id);
     const item = items.find((i) => i.id === id);
     const remove = () => {
-      setRemoved(item && nameOf(item));
+      setRemoved(item && { id, name: nameOf(item) });
       return commit(rest);
     };
     if (!element.confirm) return remove();
@@ -434,17 +465,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       setOpen(false);
       setQuery("");
     }
-    const confirmed = await ask();
-    // Either answer leaves Slack's focus on the field, with the list open
-    // (extra/actions/clear-confirm@backspace-twice and @backspace-yes). Before the action is sent:
-    // the app may open a modal for it, which takes the focus.
-    await closed();
-    if (fieldTyped && !isDisabled.current) {
-      combo.inputRef.current?.focus();
-      // Drawn before that modal, which then closes it (Popover).
-      flushSync(() => combo.openUnhighlighted());
-    }
-    if (confirmed) await remove();
+    if (await askFirst()) await remove();
   }
 
   // In Slack's empty field the first Backspace or ArrowLeft only closes the list and marks the last
@@ -463,7 +484,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const chipStatus =
     marked >= 0
       ? `${nameOf(items[marked]!)} marked, press Backspace to remove`
-      : removed && `${removed} removed`;
+      : removed && `${removed.name} removed`;
   /** Whether the key was one for the chips. */
   function chipKey(e: KeyboardEvent<HTMLInputElement>) {
     if (query !== "" || items.length === 0 || disabled || isComposing(e)) return false;
@@ -553,6 +574,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // multi-selects are the same field (`contexts/multi_users_select/modal-input`,
   // `extra/fidelity/multi-channels-select/empty`).
   const fieldTyped = multi && !inAccessory;
+  /**
+   * Whether a confirm dialog comes between the field and a pick or a removal. Either answer leaves
+   * Slack's focus on the field, with the list open (extra/actions/clear-confirm@backspace-twice,
+   * @backspace-yes, @pick-yes and @pick-no).
+   */
+  const asksOverField = fieldTyped && !!element.confirm;
   const directory = source === "users" || source === "conversations" || source === "channels";
   /** An item as a dialog option: a directory id becomes an option labelled as it's shown. */
   const itemToOption = (item: Item): PlainTextOption =>
@@ -611,6 +638,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       // Enter on an option the field already has leaves it picked, and the list open.
       if (!option || outdated || (fieldTyped && isSelected(option))) return;
       await selectItem(optionToItem(option));
+      if (asksOverField) return;
       // After Enter picks an option, Slack's multi-select list closes and its field keeps the
       // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
       // accessory's external select keeps its list open until Slack's is measured.
@@ -626,7 +654,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     onSubmitQuery: async (typed) => {
       if (showSearchOnly && !remote && flatOptions.length === 0 && isTypedId(typed)) {
         await selectItem({ id: typed, label: resolveLabel(typed) });
-        if (fieldTyped) combo.setOpen(false);
+        if (fieldTyped && !asksOverField) combo.setOpen(false);
       }
     },
     listRef,
@@ -991,7 +1019,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {maxInfo}
         {/* Always there: a screen reader only hears a status change in an element it knows. */}
         <span className="sbk-visually-hidden" role="status">
-          {chipStatus}
+          {/* A new text node for each chip, or a second one of the same name would go unheard. */}
+          <Fragment key={removed?.id}>{chipStatus}</Fragment>
         </span>
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div

@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": "option-3"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Keep it"
+      }
+    },
+    {
+      "wait": 1200
+    },
+    {
+      "snapshot": "last-no"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "snapshot": "last-no-tab"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 600
+    }
+  ]
+}
