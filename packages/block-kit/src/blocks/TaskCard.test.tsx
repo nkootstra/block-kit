@@ -185,6 +185,7 @@ describe("<TaskCard>", () => {
     };
     render(<TaskCard block={asTaskCardBlock(rich)} blockId="b1" index={0} />);
     fireEvent.click(screen.getByRole("button"));
+    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "The changelog",
       "The migration guide",

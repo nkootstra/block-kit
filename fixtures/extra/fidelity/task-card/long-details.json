@@ -1,0 +1,58 @@
+{
+  "blocks": [
+    {
+      "type": "task_card",
+      "task_id": "long_1",
+      "title": "Long details and output",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the line height and any truncation Slack applies all show. It goes on a little longer, past three hundred characters, which is where long text starts to behave differently."
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Output: This sentence is here to make the text long enough to wrap onto several lines at the desktop width, and further still on a phone, so the wrapping, the line height and any truncation Slack applies all show. It goes on a little longer, past three hundred characters, which is where long text starts to behave differently."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "long_2",
+      "title": "Ten short lines",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\nLine 10"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

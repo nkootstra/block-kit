@@ -162,7 +162,11 @@ export function isRunning(status: TaskStatus): boolean {
 export function TimelineIcon({ status }: { status: TaskStatus }) {
   if (status === "in_progress") return <SparkleIcon />;
   if (status === "error") return <ErrorIcon />;
-  return <DotIcon status={status} />;
+  return (
+    <span className="sbk-plan__task-dot">
+      <DotIcon status={status} />
+    </span>
+  );
 }
 
 /**
