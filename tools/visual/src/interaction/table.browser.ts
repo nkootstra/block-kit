@@ -1352,4 +1352,41 @@ inEachEngine((engine, harness) => {
       for (const right of ticks) expect(axis.x - right).toBeGreaterThan(0);
     });
   });
+
+  // The card opens in a layer of its own over the expanded cell's, and takes neither its place nor its
+  // focus.
+  it("follows a link from its card over an expanded cell, which only the second Escape closes", async () => {
+    const text = (value: string) => ({ type: "raw_text", text: value });
+    const url = "https://example.com/notes";
+    const rest =
+      " and more text than fits on one line of this cell, which cuts it off in the middle";
+    const elements = [
+      { type: "link", url, text: "The notes" },
+      { type: "text", text: rest },
+    ];
+    const cell = { type: "rich_text", elements: [{ type: "rich_text_section", elements }] };
+    const rows = [
+      [text("Release"), text("Notes")],
+      [text("One"), cell],
+    ];
+    const page = await harness.open({
+      blocks: [{ type: "data_table", caption: "Releases", rows }],
+    });
+    await page.evaluate(() => {
+      window.open = (to) => {
+        document.title = String(to);
+        return null;
+      };
+    });
+    await page.getByRole("button", { name: "Expand cell" }).click();
+    const dialog = page.getByRole("dialog", { name: "Cell content" });
+    await dialog.getByRole("link").hover();
+    await page.getByRole("button", { name: "Open in new tab" }).click();
+    expect(await page.title()).toBe(url);
+    await page.keyboard.press("Escape");
+    expect(await page.locator(".sbk-link-card").count()).toBe(0);
+    expect(await dialog.count()).toBe(1);
+    await page.keyboard.press("Escape");
+    expect(await dialog.count()).toBe(0);
+  });
 });
