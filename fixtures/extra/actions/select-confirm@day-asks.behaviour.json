@@ -1,0 +1,176 @@
+{
+  "steps": [
+    {
+      "click": "field-2"
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Friday, January 16th, 2026"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "textbox",
+        "name": "Date",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "grid",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Move the date?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Move the date?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "01/15/2026"
+        },
+        "checkbox-1": {
+          "checked": false
+        }
+      },
+      "action": null
+    }
+  ]
+}
