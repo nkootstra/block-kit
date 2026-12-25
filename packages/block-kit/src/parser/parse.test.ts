@@ -305,7 +305,7 @@ describe("parse", () => {
     '⟦https://e.com#a"b⟧',
     "⟦https://e.com:b⟧",
     "⟦https://e.com;b⟧",
-    "⟦https://u:pw@e.com/a⟧",
+    "⟦https://user:name@example.com/a⟧",
     "⟦http://localhost⟧,b",
     '⟦www.e.com⟧","b',
   ])("ends the link in %s where Slack does, in code and outside it", (marked) => {
