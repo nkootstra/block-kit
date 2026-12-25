@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -81,6 +81,29 @@ describe("an attachment with more than five blocks", () => {
     // It stays closed when its block is back in view.
     fireEvent.click(screen.getByRole("button", { name: "Show more" }));
     expect(document.body.textContent).not.toContain("Archive");
+  });
+
+  it("keeps the dialog of a multi-select working when an update hides its block", () => {
+    const four = names(4).map((text) => ({ ...button(text), block_id: text }));
+    const last = {
+      type: "section",
+      block_id: "last",
+      text: plain("Pick some"),
+      accessory: {
+        type: "multi_static_select",
+        action_id: "m",
+        placeholder: plain("Pick some"),
+        options: [option("Archive")],
+      },
+    };
+    const { rerender } = render(message([...four, last]));
+    fireEvent.click(document.querySelector(".sbk-select__control")!);
+    screen.getByRole("dialog");
+
+    rerender(message([{ type: "divider", block_id: "new" }, ...four, last]));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", { name: "Archive" }));
+    expect(screen.getByRole("button", { name: "Remove Archive" })).toBeTruthy();
   });
 
   it("leaves the blocks of the message itself alone", () => {

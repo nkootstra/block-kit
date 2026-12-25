@@ -5,6 +5,7 @@ import { useBlockKitConfig } from "../context";
 import { CloseIcon } from "../icons";
 import { TextKeepingEmoji } from "../Text";
 import { isComposing } from "./isComposing";
+import { HiddenBlockContext } from "../openLayers";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
@@ -143,144 +144,147 @@ export function SelectDialog({
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="sbk-root sbk-select-dialog__overlay" data-theme={theme}>
-      <div
-        ref={dialogRef}
-        className="sbk-select-dialog"
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={(e) => {
-          if (e.key === "Tab") {
-            trapTab(e);
-            return;
-          }
-          if (e.key !== "Escape" || isComposing(e)) return;
-          e.preventDefault();
-          e.stopPropagation();
-          onClose();
-        }}
-      >
-        <div className="sbk-select-dialog__header">
-          <h2 className="sbk-select-dialog__title" id={titleId}>
-            {placeholder}
-          </h2>
-          <button
-            type="button"
-            className="sbk-select-dialog__close"
-            aria-label="Close"
-            onClick={onClose}
-          >
-            <CloseIcon />
-          </button>
-        </div>
-        <div className="sbk-select-dialog__body">
-          <div className="sbk-select-dialog__field" ref={fieldRef}>
-            {draft.map((option) => (
-              <span className="sbk-select__chip" key={optionId(option)}>
-                {chipLabel(option)}
-                <button
-                  type="button"
-                  className="sbk-select__chip-remove"
-                  aria-label={`Remove ${option.text.text}`}
-                  onClick={() => toggle(option)}
-                >
-                  <CloseIcon />
-                </button>
-              </span>
-            ))}
-            {draft.length === 0 && query === "" && (
-              // Slack draws the placeholder as its own element over the field, not as the input's.
-              <span className="sbk-select-dialog__placeholder" aria-hidden="true">
-                {placeholder}
-              </span>
-            )}
-            <input
-              {...combo.inputProps(undefined, placeholder, spokenPlaceholder)}
-              // Slack's field opens its list when it takes the focus, on a greyed first row that
-              // Tab leaves unpicked (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
-              onPointerDown={() => {
-                pressed.current = true;
-              }}
-              onFocus={() => {
-                const byPress = pressed.current;
-                pressed.current = false;
-                if (combo.open) return;
-                if (byPress) combo.openAsClicked();
-                else combo.setOpen(true);
-              }}
-              placeholder=""
-              className="sbk-select-dialog__input"
-            />
-          </div>
-          {combo.open && (
-            // Slack opens it like an input block's multi-select list: 12px left of the field, 22px
-            // wider, over the field's bottom 4px.
-            <Popover
-              anchorRef={fieldRef}
-              onDismiss={() => combo.setOpen(false)}
-              offsetX={-12}
-              gap={MENU_GAP}
+    // It stays open when a message update hides the block it was opened from, and so does its list.
+    <HiddenBlockContext.Provider value={false}>
+      <div className="sbk-root sbk-select-dialog__overlay" data-theme={theme}>
+        <div
+          ref={dialogRef}
+          className="sbk-select-dialog"
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onKeyDown={(e) => {
+            if (e.key === "Tab") {
+              trapTab(e);
+              return;
+            }
+            if (e.key !== "Escape" || isComposing(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            onClose();
+          }}
+        >
+          <div className="sbk-select-dialog__header">
+            <h2 className="sbk-select-dialog__title" id={titleId}>
+              {placeholder}
+            </h2>
+            <button
+              type="button"
+              className="sbk-select-dialog__close"
+              aria-label="Close"
+              onClick={onClose}
             >
-              <div
-                className="sbk-select__menu sbk-select__menu--wide"
-                {...combo.listProps({ label: spokenPlaceholder, multi: true })}
-                ref={listRef}
-              >
-                {rows.map((option, i) => (
-                  <div
-                    key={optionId(option)}
-                    role="option"
-                    aria-selected={chosen(option)}
-                    className={`sbk-select__option${chosen(option) ? " sbk-select__option--selected" : ""}`}
-                    data-typed={(combo.typed && combo.active === i) || undefined}
-                    onMouseDown={(e) => e.preventDefault()}
-                    // Slack's grey first row goes once a click picks
-                    // (`contexts/multi_static_select/accessory@open-pick-option-1`).
-                    onClick={() => {
-                      toggle(option);
-                      combo.clearHighlight();
-                    }}
-                    {...combo.optionProps(i)}
+              <CloseIcon />
+            </button>
+          </div>
+          <div className="sbk-select-dialog__body">
+            <div className="sbk-select-dialog__field" ref={fieldRef}>
+              {draft.map((option) => (
+                <span className="sbk-select__chip" key={optionId(option)}>
+                  {chipLabel(option)}
+                  <button
+                    type="button"
+                    className="sbk-select__chip-remove"
+                    aria-label={`Remove ${option.text.text}`}
+                    onClick={() => toggle(option)}
                   >
-                    {/* A picked row stays in the list, ticked
+                    <CloseIcon />
+                  </button>
+                </span>
+              ))}
+              {draft.length === 0 && query === "" && (
+                // Slack draws the placeholder as its own element over the field, not as the input's.
+                <span className="sbk-select-dialog__placeholder" aria-hidden="true">
+                  {placeholder}
+                </span>
+              )}
+              <input
+                {...combo.inputProps(undefined, placeholder, spokenPlaceholder)}
+                // Slack's field opens its list when it takes the focus, on a greyed first row that
+                // Tab leaves unpicked (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
+                onPointerDown={() => {
+                  pressed.current = true;
+                }}
+                onFocus={() => {
+                  const byPress = pressed.current;
+                  pressed.current = false;
+                  if (combo.open) return;
+                  if (byPress) combo.openAsClicked();
+                  else combo.setOpen(true);
+                }}
+                placeholder=""
+                className="sbk-select-dialog__input"
+              />
+            </div>
+            {combo.open && (
+              // Slack opens it like an input block's multi-select list: 12px left of the field, 22px
+              // wider, over the field's bottom 4px.
+              <Popover
+                anchorRef={fieldRef}
+                onDismiss={() => combo.setOpen(false)}
+                offsetX={-12}
+                gap={MENU_GAP}
+              >
+                <div
+                  className="sbk-select__menu sbk-select__menu--wide"
+                  {...combo.listProps({ label: spokenPlaceholder, multi: true })}
+                  ref={listRef}
+                >
+                  {rows.map((option, i) => (
+                    <div
+                      key={optionId(option)}
+                      role="option"
+                      aria-selected={chosen(option)}
+                      className={`sbk-select__option${chosen(option) ? " sbk-select__option--selected" : ""}`}
+                      data-typed={(combo.typed && combo.active === i) || undefined}
+                      onMouseDown={(e) => e.preventDefault()}
+                      // Slack's grey first row goes once a click picks
+                      // (`contexts/multi_static_select/accessory@open-pick-option-1`).
+                      onClick={() => {
+                        toggle(option);
+                        combo.clearHighlight();
+                      }}
+                      {...combo.optionProps(i)}
+                    >
+                      {/* A picked row stays in the list, ticked
                         (`contexts/multi_static_select/accessory@open-pick-option-1`). */}
-                    {chosen(option) && <SelectCheck />}
-                    {/* The label takes the row's free width, so the Enter key sits at its end. */}
-                    <span className="sbk-select__option-label">
-                      {rowLabel?.(option) ?? (
-                        <span className="sbk-select__option-text">
-                          <TextKeepingEmoji text={option.text} />
+                      {chosen(option) && <SelectCheck />}
+                      {/* The label takes the row's free width, so the Enter key sits at its end. */}
+                      <span className="sbk-select__option-label">
+                        {rowLabel?.(option) ?? (
+                          <span className="sbk-select__option-text">
+                            <TextKeepingEmoji text={option.text} />
+                          </span>
+                        )}
+                      </span>
+                      {combo.typed && combo.active === i && (
+                        <span className="sbk-select__shortcut" aria-hidden="true">
+                          <span className="sbk-select__keycap">Enter</span>
                         </span>
                       )}
-                    </span>
-                    {combo.typed && combo.active === i && (
-                      <span className="sbk-select__shortcut" aria-hidden="true">
-                        <span className="sbk-select__keycap">Enter</span>
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </Popover>
-          )}
-        </div>
-        <div className="sbk-select-dialog__footer">
-          {/* Slack's dialog buttons are its 36px modal buttons, not the 28px message ones. */}
-          <button type="button" className="sbk-modal__button" onClick={onCancel}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="sbk-modal__button sbk-modal__button--primary"
-            onClick={() => onConfirm(draft)}
-          >
-            Confirm
-          </button>
+                    </div>
+                  ))}
+                </div>
+              </Popover>
+            )}
+          </div>
+          <div className="sbk-select-dialog__footer">
+            {/* Slack's dialog buttons are its 36px modal buttons, not the 28px message ones. */}
+            <button type="button" className="sbk-modal__button" onClick={onCancel}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="sbk-modal__button sbk-modal__button--primary"
+              onClick={() => onConfirm(draft)}
+            >
+              Confirm
+            </button>
+          </div>
         </div>
       </div>
-    </div>,
+    </HiddenBlockContext.Provider>,
     document.body,
   );
 }
