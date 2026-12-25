@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "hover": "deny-1"
+    },
+    {
+      "snapshot": "dialog-hover-deny-1"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

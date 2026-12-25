@@ -2692,6 +2692,8 @@
   "extra/home/auth-provider-connected@dark": 0.01,
   "extra/home/auth-provider-details": 0,
   "extra/home/auth-provider-details@dark": 0,
+  "extra/home/auth-provider-details@menu-open": 0,
+  "extra/home/auth-provider-details@menu-open+dark": 0,
   "extra/home/auth-provider@dark": 0.01,
   "extra/home/auth-provider@hover-button-1": 0.01,
   "extra/home/common-blocks": 0,
