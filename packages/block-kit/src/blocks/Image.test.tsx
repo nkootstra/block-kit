@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type Resolvers } from "../context";
 import { ImageElement } from "../elements/ImageElement";
 import { HomeTab } from "../surfaces/HomeTab";
@@ -138,6 +138,35 @@ describe("<Image>", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     expect(screen.getByRole("img", { name: "a cat" })).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "More actions" }));
+  });
+
+  // Slack shows it with the pointer on the image, after Hide image in catalog/container/with-image.
+  describe("in a container of a message", () => {
+    const show = (alt_text: string) => {
+      const image = { type: "image", image_url: "https://example.com/a.png", alt_text };
+      const block = { type: "container", child_blocks: [image] };
+      const { container } = render(<Container block={block as never} blockId="b1" index={0} />);
+      return container.querySelector("img.sbk-image__img")!;
+    };
+    const rest = (el: Element) => {
+      fireEvent.mouseEnter(el);
+      act(() => vi.advanceTimersByTime(300));
+    };
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    it("shows the alt text in a tooltip while the pointer rests on the image", () => {
+      const image = show("a cat");
+      rest(image);
+      expect(screen.getByRole("tooltip").textContent).toBe("a cat");
+      fireEvent.mouseLeave(image);
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
+
+    it("shows no tooltip for an image without alt text", () => {
+      rest(show(""));
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
   });
 
   // Slack draws it this way in extra/modal/common-blocks and extra/home/common-blocks.

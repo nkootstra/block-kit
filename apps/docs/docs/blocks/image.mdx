@@ -86,7 +86,7 @@ your server download the URL: a payload can point it at an internal address.
 :::note
 An `image_url` makes the viewer's browser load whatever host the payload names, and a relative URL
 loads from your own site with the viewer's cookies. The renderer keeps the link schemes (`http`, `https`,
-`mailto`, `slack`), `blob:`, `data:image/` and relative URLs, and drops the rest. Render images from payloads you don't trust only where
+`mailto`, `tel`, `slack`), `blob:`, `data:image/` and relative URLs, and drops the rest. Render images from payloads you don't trust only where
 that's acceptable; [Untrusted input](/guides/untrusted-input#what-the-renderer-checks) covers the
 rest.
 :::
@@ -153,7 +153,7 @@ A title is as wide as the other blocks, or as the image when that's wider.
 ### In a container
 
 In a [container](/blocks/container) of a message the title stands above the image without the file size
-and the caret, as in Slack.
+and the caret, as in Slack. The `alt_text` shows in a tooltip while the pointer rests on the image.
 
 The buttons over an image narrower than they are, about 80px, stick out to the left of it. As in Slack,
 a container cuts off what doesn't fit beside the image; Tab still reaches both buttons. In a

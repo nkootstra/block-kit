@@ -179,6 +179,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
   "video icon drawings": [{ components: ["video"], states: ["default"], facts: ["styles"] }],
   "calendar arrow drawings": [{ components: ["datepicker"], states: ["open"], facts: ["styles"] }],
+  "the alt text of an image in a container of a message": [
+    { components: ["image"], states: ["hover"], facts: ["styles"] },
+  ],
   "images in a view": [
     { components: ["image", "context"], states: ["default"], facts: ["styles"] },
   ],

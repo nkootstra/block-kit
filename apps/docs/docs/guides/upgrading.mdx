@@ -41,6 +41,12 @@ An alias in [`emoji.custom`](/guides/emoji#custom-emoji) that points at a standa
 standard emoji's name showed the standard emoji of that name. If a test looks for the text `:shipit:`,
 look for the image with that alt text.
 
+### A shortcode that isn't an emoji stays as you typed it
+
+A `:name:` that is no emoji, standard or in [`emoji.custom`](/guides/emoji#custom-emoji), keeps its
+capitals and its skin tone in the text: `:Nope::skin-tone-3:` showed as `:nope:` before. It's also one
+text node with the text around it, so a test can find the whole line at once.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
@@ -148,6 +154,12 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+### Links to a phone number work
+
+A `tel:` URL, such as `tel:+15550100`, is now followed in every block, like a `mailto:` one. Until now
+such a link kept its text but had no `href`, and a button with one opened nothing. If you pass a
+`linkComponent`, it now gets these URLs too.
 
 ### A bare URL takes in the mark right after it
 
@@ -267,8 +279,9 @@ or numbers, and a done task is struck through, as in Slack. A heading, quote, co
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
 draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
 and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A link in a
-heading is now only its text. Text after a nested list now stands
+note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A
+heading is now plain text with emoji, without the bold, code or links in it, and a link without an
+address (`[text]()`) is only its text. Text after a nested list now stands
 above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
