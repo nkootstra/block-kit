@@ -1,29 +1,38 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@change-single": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@keyboard-single": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick-accessory": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

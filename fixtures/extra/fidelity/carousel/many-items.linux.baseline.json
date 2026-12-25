@@ -1,17 +1,22 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+full": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

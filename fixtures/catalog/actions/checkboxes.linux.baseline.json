@@ -1,26 +1,34 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-checkbox-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-checkbox-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-checkbox-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-checkbox-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

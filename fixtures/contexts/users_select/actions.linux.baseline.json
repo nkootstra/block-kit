@@ -1,26 +1,34 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@typed-user": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@typed-user+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

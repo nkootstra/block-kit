@@ -2,23 +2,27 @@
   "": {
     "colors": [
       "#f3f3f3>#efefef"
-    ]
+    ],
+    "sizes": []
   },
   "@dark": {
     "colors": [
       "#212428>#282b2f",
       "#626467>#56595c"
-    ]
+    ],
+    "sizes": []
   },
   "@link-hovered": {
     "colors": [
       "#f3f3f3>#efefef"
-    ]
+    ],
+    "sizes": []
   },
   "@link-hovered+dark": {
     "colors": [
       "#212428>#282b2f",
       "#626467>#56595c"
-    ]
+    ],
+    "sizes": []
   }
 }

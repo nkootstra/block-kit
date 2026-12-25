@@ -1,62 +1,82 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-feedback-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-feedback-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-feedback-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-feedback-1+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-icon-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-icon-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-icon-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-icon-1+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-feedback-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-feedback-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-icon-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick-down": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick-down+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@tooltip-over-icon-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

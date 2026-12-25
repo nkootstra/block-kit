@@ -1,116 +1,154 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-field-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-field-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-field-2+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-field-2+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-field-3+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-field-3+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-field-4+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-1+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-2": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-2+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-2+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-2+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-3": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-3+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-3+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-3+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-4+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-field-4+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-sender-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-sender-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-sender-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-sender-1+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@open+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick-static": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

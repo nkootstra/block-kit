@@ -1,23 +1,30 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@check-asks": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick-asks": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@pick-asks+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

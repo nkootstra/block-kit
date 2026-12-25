@@ -1,17 +1,22 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-richtext-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-richtext-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-richtext-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

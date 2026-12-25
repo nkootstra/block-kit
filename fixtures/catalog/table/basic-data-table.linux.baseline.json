@@ -1,144 +1,184 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@expand-cell-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@expand-cell-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@expand-cell-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@filter-empty": {
     "colors": [
       "#717073>#5e5d60",
       "#ebeaeb>#ffffff"
-    ]
+    ],
+    "sizes": []
   },
   "@filter-empty+dark": {
     "colors": [
       "#292c30>#1a1d21",
       "#8a8b8e>#9a9b9e"
-    ]
+    ],
+    "sizes": []
   },
   "@filter-empty+mobile": {
     "colors": [
       "#717073>#5e5d60",
       "#ebeaeb>#ffffff"
-    ]
+    ],
+    "sizes": []
   },
   "@filter-match": {
     "colors": [
       "#717073>#5e5d60",
       "#ebeaeb>#ffffff"
-    ]
+    ],
+    "sizes": []
   },
   "@filter-match+dark": {
     "colors": [
       "#292c30>#1a1d21",
       "#8a8b8e>#9a9b9e"
-    ]
+    ],
+    "sizes": []
   },
   "@filter-match+mobile": {
     "colors": [
       "#717073>#5e5d60",
       "#ebeaeb>#ffffff"
-    ]
+    ],
+    "sizes": []
   },
   "@focus-column-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-column-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@focus-column-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@full": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-cell-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-cell-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-cell-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-column-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-column-1+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@menu+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@menu+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+full": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@mobile+full+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@scrolled-end+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@scrolled-end+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sort-asc+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sort-asc+mobile": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sort-asc+mobile+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sort-desc": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sort-desc+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sort-open": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sort-open+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sorted-open": {
     "colors": [
       "#eaeaea>#e2e2e2"
-    ]
+    ],
+    "sizes": []
   },
   "@sorted-open+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sorted-over-ascending+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@sorted-over-clear": {
     "colors": [
       "#eaeaea>#e2e2e2"
-    ]
+    ],
+    "sizes": []
   },
   "@sorted-over-clear+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

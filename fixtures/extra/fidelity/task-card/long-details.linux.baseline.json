@@ -1,20 +1,26 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@opened": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@opened-more": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@opened-more+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@opened+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

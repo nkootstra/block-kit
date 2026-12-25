@@ -1,14 +1,18 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-link-1": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@hover-link-1+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }

@@ -1,20 +1,26 @@
 {
   "": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@tooltip-over-accessory": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@tooltip-over-accessory+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@tooltip-over-context-image": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   },
   "@tooltip-over-context-image+dark": {
-    "colors": []
+    "colors": [],
+    "sizes": []
   }
 }
