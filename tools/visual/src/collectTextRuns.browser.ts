@@ -36,6 +36,19 @@ describe("collectTextRuns", () => {
     ]);
   });
 
+  it("reads which links show their address on hover, in Slack's markup and in ours", async () => {
+    const found = await runs(
+      `<p><span data-qa="mrkdwn-link-url-hover-card"><a href="#a">Slack's link</a></span></p>
+       <p><span class="sbk-link-hover"><a href="#b"><b>Our link</b></a></span></p>
+       <p><a href="#c">Without a card</a></p>`,
+    );
+    expect(found.map((r) => [r.text, r.linkCard])).toEqual([
+      ["Slack's link", true],
+      ["Our link", true],
+      ["Without a card", false],
+    ]);
+  });
+
   // Slack shows some values in an <input> (the datetime picker's "January 1st, 2026") where we
   // draw text, and the other way round; both read as the same run, where the text paints.
   it("reads an input's value as a run, where the same text in the same box would sit", async () => {
