@@ -993,6 +993,63 @@ function boltApp(): App {
   });
 }
 
+describe("openTable", () => {
+  const raw = (value: string) => ({ type: "raw_text", text: value });
+  const table = (block_id: string, count: number) => ({
+    type: "table",
+    block_id,
+    rows: Array.from({ length: count }, (_, i) => [raw(`${block_id} ${i}`)]),
+  });
+  const long = (...blocks: object[]) => renderBlocks(blocks as unknown as AnyBlock[]);
+
+  it("opens the only long table and resolves with the dialog that has every row", async () => {
+    const ui = long(table("short", 10), table("tasks", 12));
+    expect(ui.getText()).not.toContain("tasks 11");
+    const dialog = await ui.openTable();
+    expect(dialog.getAttribute("role")).toBe("dialog");
+    expect(dialog.querySelectorAll("tr")).toHaveLength(12);
+    expect(dialog.textContent).toContain("tasks 11");
+  });
+
+  it("opens the table of the block it's given, and closes the one that was open", async () => {
+    const ui = long(table("tasks", 12), table("people", 11));
+    await ui.openTable("tasks");
+    const dialog = await ui.openTable("people");
+    expect(dialog.textContent).toContain("people 10");
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
+  });
+
+  it("opens the container around the table first", async () => {
+    const container = {
+      type: "container",
+      title: text("Report"),
+      is_collapsible: true,
+      default_collapsed: true,
+      child_blocks: [table("tasks", 12)],
+    };
+    const dialog = await long(container).openTable("tasks");
+    expect(dialog.querySelectorAll("tr")).toHaveLength(12);
+  });
+
+  it("opens a long table in a markdown block", async () => {
+    const rows = Array.from({ length: 11 }, (_, i) => `| Row ${i} |`).join("\n");
+    const ui = long({ type: "markdown", block_id: "md", text: `| Name |\n|---|\n${rows}` });
+    expect((await ui.openTable("md")).textContent).toContain("Row 10");
+  });
+
+  it("says so when there's no long table, or more than one", async () => {
+    await expect(long(table("tasks", 10)).openTable()).rejects.toThrow(
+      "No table of more than ten rows on this surface",
+    );
+    await expect(long(table("tasks", 10)).openTable("tasks")).rejects.toThrow(
+      'No table of more than ten rows in "tasks"',
+    );
+    await expect(long(table("a", 11), table("b", 11)).openTable()).rejects.toThrow(
+      "2 tables of more than ten rows on this surface",
+    );
+  });
+});
+
 describe("Bolt round trip", () => {
   it("runs the app's action listener with the payload", async () => {
     const app = boltApp();

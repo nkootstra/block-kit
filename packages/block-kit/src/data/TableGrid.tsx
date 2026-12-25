@@ -8,6 +8,8 @@ export interface TableGridProps {
   /** The table's own class, instead of the `table` block's. */
   className?: string;
   tableRef?: Ref<HTMLTableElement>;
+  /** How many rows the whole table has, when `rows` are only its first. */
+  rowCount?: number;
 }
 
 /** The grid of a table in a message and in its full view: the first row as the header, the rest below it. */
@@ -16,10 +18,11 @@ export function TableGrid({
   cellStyle,
   className = "sbk-table__table",
   tableRef,
+  rowCount,
 }: TableGridProps) {
   const [header, ...body] = rows;
   return (
-    <table className={className} ref={tableRef}>
+    <table className={className} ref={tableRef} aria-rowcount={rowCount}>
       {header ? (
         <thead className="sbk-table__thead">
           <tr>

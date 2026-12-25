@@ -1159,6 +1159,44 @@ inEachEngine((engine, harness) => {
       expect((await last.boundingBox())!.height).toBeGreaterThan(0);
       expect(await edges.getAttribute("data-above")).not.toBeNull();
     });
+
+    it("gives the focus to the button when a click on a cell opened the table", async () => {
+      const page = await harness.open(long);
+      const cell = (await page.getByText("Task 3", { exact: true }).boundingBox())!;
+      await page.mouse.click(cell.x + 4, cell.y + 4);
+      expect(await page.getByRole("dialog").count()).toBe(1);
+      await page.keyboard.press("Escape");
+      expect(await page.getByRole("dialog").count()).toBe(0);
+      expect(await page.locator(BUTTON).evaluate((el) => el === document.activeElement)).toBe(true);
+    });
+
+    it("stays closed after a drag over the table", async () => {
+      const page = await harness.open(long);
+      const cell = (await page.getByText("Task 3", { exact: true }).boundingBox())!;
+      await page.mouse.move(cell.x + 4, cell.y + 4);
+      await page.mouse.down();
+      await page.mouse.move(cell.x + 40, cell.y + 40, { steps: 4 });
+      await page.mouse.up();
+      expect(await page.getByRole("dialog").count()).toBe(0);
+    });
+
+    it("goes back to its first column when the focus leaves a link in a hidden one", async () => {
+      const cell = (row: number, column: number) => {
+        const link = { type: "link", url: "https://example.com", text: "Notes" };
+        return row === 1 && column === 19
+          ? { type: "rich_text", elements: [{ type: "rich_text_section", elements: [link] }] }
+          : raw(`Cell ${row}-${column}`);
+      };
+      const rows = Array.from({ length: 12 }, (_, r) =>
+        Array.from({ length: 20 }, (_, c) => cell(r, c)),
+      );
+      const page = await harness.open({ blocks: [{ type: "table", rows }] });
+      const scrolled = () => page.locator(".sbk-table__cut").evaluate((el) => el.scrollLeft);
+      await page.getByRole("link", { name: "Notes" }).focus();
+      expect(await scrolled()).toBeGreaterThan(0);
+      await page.locator(BUTTON).focus();
+      expect(await scrolled()).toBe(0);
+    });
   });
 
   // No reference shows a right-to-left page: these hold ours to what a reader needs there.
