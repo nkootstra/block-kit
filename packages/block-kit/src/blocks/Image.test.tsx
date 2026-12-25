@@ -125,6 +125,21 @@ describe("<Image>", () => {
     expect(container.querySelector(".sbk-image__title")).toBeNull();
   });
 
+  // Slack lists Hide image there and leaves the image where it is (catalog/container/with-image@menu-hide).
+  it("keeps the image in a container after Hide image, with the focus on More actions", () => {
+    const block = {
+      type: "container",
+      child_blocks: [{ type: "image", image_url: "https://example.com/a.png", alt_text: "a cat" }],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    const more = screen.getByRole("button", { name: "More actions" });
+    fireEvent.click(more);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Hide image" }));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("img", { name: "a cat" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "More actions" }));
+  });
+
   // Slack shows it with the pointer on the image, after Hide image in catalog/container/with-image.
   describe("in a container of a message", () => {
     const show = (alt_text: string) => {
@@ -148,8 +163,8 @@ describe("<Image>", () => {
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
 
-    it("shows no tooltip for an image without alt text", () => {
-      rest(show(""));
+    it.each(["", "  "])("shows no tooltip for an image without alt text (%j)", (alt) => {
+      rest(show(alt));
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
   });
