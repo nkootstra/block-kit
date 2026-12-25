@@ -1,8 +1,9 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useState } from "react";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
  * Measures `text` at `size` (a CSS font weight and size, such as "400 13px") in the element's font
- * family, and again whenever the page's fonts finish loading, since a web font can arrive after
+ * family before the browser paints, and again whenever the page's fonts finish loading, since a web font can arrive after
  * the first measurement. Gives `estimate` on the server, before the first measurement and where
  * there's no canvas to measure with, so the server and the browser's first render agree.
  */
@@ -14,7 +15,7 @@ export function useTextWidth(
 ): number {
   const [width, setWidth] = useState<number | undefined>();
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     const el = ref.current;
     const context =
       typeof OffscreenCanvas === "undefined" ? null : new OffscreenCanvas(0, 0).getContext("2d");
