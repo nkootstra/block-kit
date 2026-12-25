@@ -1,0 +1,25 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "x.com and t.co/abc and x.com/a\nexample.md/a and example.pl/a and example.dev/a\nwww.example.md and www.example.com and www.example.com/a\n_see example.com_\n_example.com now_\n_example.com/a_ and _see example.com/a now_\nexample.com_ and example.com* and example.com~\n~see example.com now~ and ~example.com/a~\nexample.com/ and example.com? and example.com#\nexample.com?! and example.com/a). and example.com:\nexample.com\\a and example.com@a and example.com;a\nexample.com,example.nl and example.com/a,b\na-b.example.com and a--b.com and example.com-\nexample.co.uk/a and co.uk and com.nl\n+example.com and %example.com and ~/example.com\nhttps:example.com and foo:example.com and ://example.com\n<https://example.com>example.com and example.com<https://example.com|a>\n`a`example.com and example.com`a`\nexample.com:wave: and example.com✅\nexample.com:8080/a and example.com:8080:\n日本example.com and example.com日本"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "User@example.com and user@Example.com and user@example.COM\nu@example.com and user@e.com and user@x.nl\n\"user@example.com\" and 'user@example.com' and [user@example.com]\nuser@example.com, user@example.com; user@example.com: user@example.com!\nuser@example.com's and user@example.com-a and user@example.com_\n*see user@example.com now* and _see user@example.com now_\n*user@example.com now* and *see user@example.com*\n~user@example.com~ and ,user@example.com and :user@example.com\n=user@example.com and /user@example.com and |user@example.com\no'user@example.com and user%a@example.com and user-a@example.com\n:wave:user@example.com and user@example.com:wave:\nuser@ex_ample.com and user@ex-ample.com and user@example..com\nuser@example.com&amp;a and user@example.com#a and user@example.com:80\nuser@example.com.dev and user@example.com.nl\nuser..a@example.com and 1@example.com and user@1.com\nmailto:user@example.dev and MAILTO:user@example.com\nuser@example.md/a and foo:user@example.com"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*example.com* example.com\n>*example.com*\n>_a_ user@example.com"
+      }
+    }
+  ]
+}
