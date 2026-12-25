@@ -132,6 +132,7 @@ export const INTERACTIONS: Record<string, Step[]> = {
   "extra/actions/more-elements@pick": pick("field-2", "channel-one"),
   "extra/fidelity/channels-select/long-content@pick": pick("field-2", "channel-one"),
   "extra/fidelity/checkboxes/long-content@pick": [{ click: "checkbox-1" }],
+  "extra/fidelity/checkboxes/many-items@uncheck": [{ click: "checkbox-1" }],
   "extra/fidelity/confirm/long-content@pick": pick("field-2", "channel-one"),
   // "Tomorrow", the day after the capture, as ours picks it from the page's clock. capture.js names
   // the day when the step runs, so a run that crosses midnight still picks the right one.
