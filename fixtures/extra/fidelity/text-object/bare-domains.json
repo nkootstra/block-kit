@@ -1,0 +1,119 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "```example.com/a\nhttps://example.com/a\nuser@example.com\n<https://example.com/a|a label>\n<!here>```"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "example.com/a\nexample.dev\nhttps://example.com/a\nuser@example.com"
+        },
+        {
+          "type": "plain_text",
+          "text": "example.com/a\nexample.dev\nhttps://example.com/a\nuser@example.com"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "example.com/a example.dev https://example.com/a user@example.com"
+        },
+        {
+          "type": "plain_text",
+          "text": "example.com/a example.dev https://example.com/a user@example.com"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Where"
+          },
+          {
+            "type": "raw_text",
+            "text": "Address"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Raw text"
+          },
+          {
+            "type": "raw_text",
+            "text": "example.com/a"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Raw text"
+          },
+          {
+            "type": "raw_text",
+            "text": "example.dev"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Raw text"
+          },
+          {
+            "type": "raw_text",
+            "text": "https://example.com/a"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Raw text"
+          },
+          {
+            "type": "raw_text",
+            "text": "user@example.com"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Rich text"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "example.com/a"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "<example.com|a label>\n<example.com>\n<example.dev|a label>\n<example.com/a|a label>\n<user@example.com|a label>\n<README.md|a label>"
+      }
+    }
+  ]
+}
