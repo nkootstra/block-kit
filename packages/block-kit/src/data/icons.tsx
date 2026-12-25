@@ -5,7 +5,8 @@ import { inlineStyle } from "../inlineStyle";
  * Small inline icons shared by the table, plan and carousel blocks. Each is our own drawing, built
  * from strokes and dots and tuned by comparing its pixels with Slack's glyphs in the reference
  * snapshots (`catalog/table`, `catalog/agents`, `catalog/card-and-carousel`). None copies Slack's
- * paths. The sort arrows and the two expand icons have their numbers from `tools/visual/src/iconFit`.
+ * paths. The sort arrows and the diagonal expand icon have their numbers from
+ * `tools/visual/src/iconFit`.
  */
 
 /** A magnifying glass, on a data table's Search button. */
@@ -30,12 +31,20 @@ export function SearchSmallIcon() {
 
 /**
  * Two arrows pointing out to opposite corners: Slack's `expand-diagonal`, on a data table cell's
- * expand button and, at 13px, on a long table's "Open full table".
+ * expand button and, at 13px, on a long table's "Open full table". One arrow, turned for the other. Its
+ * shaft starts a little inside, under the line of the head: where all three lines meet in one point,
+ * Chromium paints a pixel between them too dark.
  */
 export function ExpandDiagonalIcon({ size = 20 }: { size?: number }) {
   return (
     <StrokeGlyph size={size}>
-      <ArrowsToCorners d="M13.25 2.24H17.76V6.75M16.47 3.53L11.75 8.25" turns={[0, 180]} />
+      {[0, 180].map((turn) => (
+        <path
+          key={turn}
+          d="M13.25 2.24H17.76V6.75M16.47 3.53L11.75 8.25"
+          transform={`rotate(${turn} 10 10)`}
+        />
+      ))}
     </StrokeGlyph>
   );
 }
@@ -44,18 +53,15 @@ export function ExpandDiagonalIcon({ size = 20 }: { size?: number }) {
 export function ExpandIcon() {
   return (
     <StrokeGlyph size={20}>
-      <ArrowsToCorners d="M12.75 2.24H17.76V7.25M16.47 3.53L12.27 7.73" turns={[0, 90, 180, 270]} />
+      {[0, 90, 180, 270].map((turn) => (
+        <path
+          key={turn}
+          d="M12.75 2.25H17.75V7.25M16.71 3.29L12.28 7.72"
+          transform={`rotate(${turn} 10 10)`}
+        />
+      ))}
     </StrokeGlyph>
   );
-}
-
-/**
- * An arrow to the upper right corner, turned to the others. Its shaft starts a little inside, under the
- * line of the head: where all three lines meet in one point, Chromium paints a pixel between them too
- * dark.
- */
-function ArrowsToCorners({ d, turns }: { d: string; turns: number[] }) {
-  return turns.map((turn) => <path key={turn} d={d} transform={`rotate(${turn} 10 10)`} />);
 }
 
 /** Three dots in a column, on a data table's More actions button. */

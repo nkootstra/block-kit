@@ -315,16 +315,6 @@ export const SHAPES: Record<string, Shape> = {
       { reference: "catalog/table/basic-data-table@sort-desc", selector: qa("arrow-down") },
     ],
   },
-  /** An arrow to the upper right corner, and the same one turned to the other corners. */
-  expand: {
-    known: "construction",
-    units: 20,
-    numbers: { corner: [13, 20], arm: [1, 7], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
-    draw: (numbers) => turned(numbers, [0, 90, 180, 270]),
-    recordings: [
-      { reference: "catalog/table/basic-data-table", selector: qa("arrow-expand-full") },
-    ],
-  },
   /** An arrow to the upper right corner, and the same one turned to the opposite corner. */
   "expand-diagonal": {
     known: "construction",
