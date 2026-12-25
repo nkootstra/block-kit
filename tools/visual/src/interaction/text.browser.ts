@@ -646,13 +646,22 @@ inEachEngine((engine, harness) => {
             els.slice(0, 3).map((el) => {
               const chip = getComputedStyle(el);
               const { width, height } = el.getBoundingClientRect();
-              return [Math.round(width), height, chip.backgroundColor, chip.color];
+              // Without its texts, whose widths depend on the system's hinting.
+              const range = document.createRange();
+              const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+              let room = width;
+              while (texts.nextNode()) {
+                if (texts.currentNode.parentElement!.closest(".sbk-visually-hidden")) continue;
+                range.selectNodeContents(texts.currentNode);
+                room -= range.getBoundingClientRect().width;
+              }
+              return [Math.round(room), height, chip.backgroundColor, chip.color];
             }),
           );
         expect(await chips()).toEqual([
-          [27, 20, tint, blue],
-          [19, 20, tint, blue],
-          [66, 20, tint, blue],
+          [20, 20, tint, blue],
+          [12, 20, tint, blue],
+          [8, 20, tint, blue],
         ]);
         const icon = await page
           .locator(".sbk-rich-text__citation img")
@@ -662,7 +671,7 @@ inEachEngine((engine, harness) => {
         // known-types@hover-link-2: under the pointer a message turns out to be one we can't open.
         await page.locator(".sbk-rich-text__citation").nth(1).hover();
         await page.waitForSelector(".sbk-hover-card--message");
-        expect((await chips())[1]).toEqual([35, 20, gray, text]);
+        expect((await chips())[1]).toEqual([28, 20, gray, text]);
       });
     }
   });
