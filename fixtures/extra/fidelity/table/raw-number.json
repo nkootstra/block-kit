@@ -1,0 +1,61 @@
+{
+  "blocks": [
+    {
+      "type": "table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Region"
+          },
+          {
+            "type": "raw_text",
+            "text": "Orders"
+          },
+          {
+            "type": "raw_text",
+            "text": "Change"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "North"
+          },
+          {
+            "type": "raw_number",
+            "value": 1204,
+            "text": "1,204"
+          },
+          {
+            "type": "raw_number",
+            "value": 3.5,
+            "text": "3.5%"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "South"
+          },
+          {
+            "type": "raw_number",
+            "value": 87,
+            "text": "87"
+          },
+          {
+            "type": "raw_number",
+            "value": -1.2,
+            "text": "-1.2%"
+          }
+        ]
+      ],
+      "column_settings": [
+        {},
+        {
+          "align": "right"
+        }
+      ]
+    }
+  ]
+}

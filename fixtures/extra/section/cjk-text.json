@@ -1,0 +1,34 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "リリース 4.2"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "新しいバージョンは *確認待ち* です。詳しくはリリースノートをご覧ください。問題があれば知らせてください。"
+      },
+      "accessory": {
+        "type": "button",
+        "action_id": "cov_cjk_1",
+        "text": {
+          "type": "plain_text",
+          "text": "確認する"
+        },
+        "value": "cov_cjk_1"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "새 버전이 준비되었습니다"
+      }
+    }
+  ]
+}
