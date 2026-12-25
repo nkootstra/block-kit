@@ -295,6 +295,8 @@
   "extra/actions/select-confirm@mobile+dark": 0,
   "extra/actions/shortcode-emoji@asks": 0,
   "extra/actions/shortcode-emoji@mobile": 0,
+  "extra/actions/timepicker-on-the-hour": 0,
+  "extra/actions/timepicker-on-the-hour@dark": 0,
   "extra/actions/typed-emoji@menu": 0,
   "extra/actions/typed-emoji@open+dark": 0,
   "extra/charts/area-crossing-series@mobile": 0,

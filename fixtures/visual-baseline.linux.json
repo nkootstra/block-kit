@@ -1223,6 +1223,8 @@
   "extra/actions/shortcode-emoji@menu+dark": 0,
   "extra/actions/shortcode-emoji@mobile": 0,
   "extra/actions/shortcode-emoji@mobile+dark": 0,
+  "extra/actions/timepicker-on-the-hour": 0,
+  "extra/actions/timepicker-on-the-hour@dark": 0,
   "extra/actions/typed-emoji": 0,
   "extra/actions/typed-emoji@asks": 0.01,
   "extra/actions/typed-emoji@asks+dark": 0.01,
