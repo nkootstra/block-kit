@@ -42,21 +42,15 @@ describe("smoothLinePath", () => {
 });
 
 describe("roundedBarPath", () => {
-  it("rounds the top corners for a positive bar", () => {
-    const d = roundedBarPath(0, 10, 20, 100, 4, true);
+  it("rounds the top corners", () => {
+    const d = roundedBarPath(0, 10, 20, 100, 4);
     // top edge should start below yTop by the radius, and use an arc ("A") near the top
     expect(d.startsWith("M0 14")).toBe(true);
     expect(d).toContain("A4 4 0 0 1");
   });
 
-  it("rounds the bottom corners for a negative bar", () => {
-    const d = roundedBarPath(0, 10, 20, 100, 4, false);
-    expect(d.startsWith("M0 10")).toBe(true);
-    expect(d).toContain("100");
-  });
-
   it("clamps the radius so it never exceeds half the bar width", () => {
-    const d = roundedBarPath(0, 0, 6, 50, 20, true);
+    const d = roundedBarPath(0, 0, 6, 50, 20);
     expect(d).toContain("A3 3 0 0 1");
   });
 });

@@ -147,7 +147,12 @@ describe("<DataVisualization>", () => {
     const { container } = render(
       <DataVisualization block={asDataVizBlock(block)} blockId="b1" index={0} />,
     );
-    expect(container.querySelectorAll(".sbk-dataviz__body svg path").length).toBe(2);
+    const bars = [...container.querySelectorAll(".sbk-dataviz__body svg path")];
+    expect(bars.length).toBe(2);
+    // Slack rounds the top corners of a bar under the zero line as well, and leaves its bottom square
+    // (catalog/data-visualization/bar-negative-values).
+    for (const bar of bars)
+      expect(bar.getAttribute("d")).toMatch(/^M[^L]*A4 4 [^L]*L[^L]*A4 4 [^A]*Z$/);
   });
 
   it("renders a pie chart with one arc per segment, sized by value", () => {
