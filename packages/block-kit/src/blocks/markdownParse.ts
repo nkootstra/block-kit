@@ -74,7 +74,7 @@ const BLOCK_PREFIX =
 /** A code fence, after any indentation or quote markers: its marker, and what follows it. */
 const FENCE = /^[ \t>]*(`{3,}|~{3,})(.*)$/;
 
-/** Slack doesn't know footnotes: `[^1]` is text, or a link (extra/fidelity/markdown/quote-in-item). */
+/** Slack doesn't know footnotes: `[^1]` is text, or a link (extra/fidelity/markdown/one-word-addresses). */
 const NO_FOOTNOTES = {
   disable: {
     null: ["gfmFootnoteDefinition", "gfmFootnoteCall", "gfmPotentialFootnoteCall"],

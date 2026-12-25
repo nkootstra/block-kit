@@ -1962,5 +1962,31 @@
         }
       }
     ]
+  },
+  {
+    "blocks": [
+      {
+        "type": "actions",
+        "elements": [
+          {
+            "type": "button",
+            "disabled": true,
+            "disabled_reason": {
+              "text": {}
+            }
+          },
+          {
+            "type": "static_select",
+            "disabled": true,
+            "disabled_reason": "x"
+          },
+          {
+            "type": "overflow",
+            "disabled": {},
+            "disabled_reason": [null]
+          }
+        ]
+      }
+    ]
   }
 ]

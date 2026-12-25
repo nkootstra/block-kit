@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "click": "overflow-1"
+    },
+    {
+      "click": "menuitem-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "menu-asks"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

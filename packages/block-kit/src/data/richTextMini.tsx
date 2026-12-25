@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { type Leaf, leafText, type RenderCtx, renderLeaf } from "../blocks/RichText";
+import { applyStyle, type Leaf, leafText, type RenderCtx, renderLeaf } from "../blocks/RichText";
 import { useBlockKitConfig } from "../context";
 import { emojiImage } from "../emoji/Emoji";
 import { skinToneOf } from "../emoji/lookup";
@@ -68,8 +67,9 @@ function RichTextMiniLeaf({
 }) {
   const text = cellText(element, config);
   const marked = markText(text, from, mark);
+  const style = (element as unknown as Leaf).style;
   if (element.type === "link") {
-    return (
+    return applyStyle(
       <Link
         className="sbk-rtmini__link"
         href={typeof element.url === "string" ? element.url : undefined}
@@ -77,7 +77,8 @@ function RichTextMiniLeaf({
         rel="noreferrer noopener"
       >
         {marked}
-      </Link>
+      </Link>,
+      style,
     );
   }
   if (element.type === "emoji" && marked !== text) {
@@ -94,13 +95,7 @@ function RichTextMiniLeaf({
       </>
     );
   }
-  const style = (element.style ?? {}) as Json;
-  let node: ReactNode = marked;
-  if (style.code) node = <code className="sbk-rtmini__code">{node}</code>;
-  if (style.bold) node = <b>{node}</b>;
-  if (style.italic) node = <i>{node}</i>;
-  if (style.strike) node = <s>{node}</s>;
-  return <>{node}</>;
+  return applyStyle(marked, style);
 }
 
 const renderCellLeaf = (element: Json, ctx: RenderCtx) =>
@@ -121,14 +116,23 @@ function cellText(element: Json, config: TextConfig, emojiText?: string): string
 
 /**
  * The text of a rich_text value, for sorting, filtering, copying and measuring table cells.
- * `emojiText` stands in for each emoji's shortcode.
+ * `emojiText` stands in for each emoji's shortcode. An element whose type is in `blank` counts as
+ * many characters as it shows, but none that a term can match.
  */
-export function richTextMiniToString(value: Json, config: TextConfig, emojiText?: string): string {
+export function richTextMiniToString(
+  value: Json,
+  config: TextConfig,
+  emojiText?: string,
+  blank: readonly string[] = [],
+): string {
   if (!value || typeof value !== "object") return "";
   return objectsIn<Json>(value.elements)
     .map((section) =>
       objectsIn<Json>(section.elements)
-        .map((leaf) => cellText(leaf, config, emojiText))
+        .map((leaf) => {
+          const text = cellText(leaf, config, emojiText);
+          return blank.includes(asString(leaf.type) ?? "") ? "\0".repeat(text.length) : text;
+        })
         .join(""),
     )
     .join(SECTION_BREAK);

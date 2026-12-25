@@ -1,0 +1,67 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "Approvals",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Request"
+          },
+          {
+            "type": "raw_text",
+            "text": "Action"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "New laptop"
+          },
+          {
+            "type": "action_cell",
+            "element": {
+              "type": "button",
+              "action_id": "emoji_label_1",
+              "text": {
+                "type": "plain_text",
+                "text": ":tada: Approve the request",
+                "emoji": true
+              },
+              "value": "emoji_label_1",
+              "style": "primary"
+            },
+            "fallback": {
+              "type": "raw_text",
+              "text": "Approve this one"
+            }
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Travel"
+          },
+          {
+            "type": "action_cell",
+            "element": {
+              "type": "button",
+              "action_id": "emoji_label_2",
+              "text": {
+                "type": "plain_text",
+                "text": "Review",
+                "emoji": true
+              },
+              "value": "emoji_label_2"
+            },
+            "fallback": {
+              "type": "raw_text",
+              "text": "Review"
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

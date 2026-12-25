@@ -1,0 +1,133 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "wait": 500
+    },
+    {
+      "snapshot": "expanded"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "checkbox-1": {
+          "checked": false
+        },
+        "checkbox-2": {
+          "checked": false
+        },
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "pill-1": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunb",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "checkbox-1": {
+          "checked": false
+        },
+        "checkbox-2": {
+          "checked": false
+        },
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunb",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "checkbox-1": {
+          "checked": false
+        },
+        "checkbox-2": {
+          "checked": false
+        },
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "unbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunbreakableunb",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "checkbox-1": {
+          "checked": false
+        },
+        "checkbox-2": {
+          "checked": false
+        },
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}

@@ -340,6 +340,31 @@ describe("<Markdown>", () => {
     ]);
   });
 
+  // extra/fidelity/markdown/link-addresses, one-word-addresses and relative-in-blocks
+  it("keeps a relative address as typed, also by reference and of an image", () => {
+    expect(
+      links("[a](/docs) [b](docs) [c](#d) [e][1] ![f](g.png)\n\n- h[^1]\n\n[1]: ?i=j\n[^1]: Note"),
+    ).toEqual(["a /docs", "b docs", "c #d", "e ?i=j", "f g.png", "^1 Note"]);
+  });
+
+  it("shows a link with an empty address as text", () => {
+    const { container } = render(<Markdown block={block("[a]() b")} blockId="b1" index={0} />);
+    expect(container.textContent).toBe("a b");
+    expect(container.querySelector("a")).toBeNull();
+  });
+
+  it("shows a link in a heading as text", () => {
+    const { container } = render(
+      <Markdown
+        block={block("# A [*link*](docs) and [another](https://example.com)")}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(container.querySelector("h1")?.textContent).toBe("A link and another");
+    expect(container.querySelector("h1 a")).toBeNull();
+  });
+
   // extra/fidelity/markdown/html-edges
   it("decodes entities in the description and address of an image, and keeps one in a summary", () => {
     const image = 'src="https://example.com/a.png?b&amp;c"';

@@ -483,7 +483,6 @@ export function renderLeaf(
           fallback={asString(el.fallback)}
           url={el.url}
           timeZone={ctx.timeZone}
-          mark={ctx.mark}
         />
       );
       break;
@@ -658,7 +657,11 @@ function Slug({
   );
 }
 
-function applyStyle(content: ReactNode, style: RichTextElement["style"] | undefined): ReactNode {
+/** `content` in the styles of its element, as a section draws them. A table cell uses it too. */
+export function applyStyle(
+  content: ReactNode,
+  style: RichTextElement["style"] | undefined,
+): ReactNode {
   if (!style) return content;
   let node = content;
   if (style.underline) node = <u>{node}</u>;
