@@ -128,7 +128,7 @@ A few things behave the way they do in Slack:
 - A multi-select that's a section accessory opens Slack's selection dialog: `select` picks every
   value in it and presses Confirm, so one action is sent.
 - An element with a `confirm` dialog gets it accepted. Pass `{ confirm: false }` to press its deny
-  button instead, and nothing is sent.
+  button instead, and nothing is sent. A `datetimepicker` shows no dialog, so it always sends.
 - One thing doesn't: on a page, a `button` ignores presses for a second after one, as in Slack. Here
   that second is skipped, so two in a row send two actions, also with fake timers. Each
   `await ui.click()` waits for your handler's promise, so the next one is never held up by it. Calls

@@ -1,0 +1,35 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": [
+      "#e4e4e4>#dddddd"
+    ]
+  },
+  "@open-field-1": {
+    "colors": [
+      "#e4e4e4>#dddddd"
+    ]
+  },
+  "@open-field-1+mobile": {
+    "colors": [
+      "#e4e4e4>#dddddd"
+    ]
+  },
+  "@open-field-1+mobile+dark": {
+    "colors": []
+  },
+  "@open+dark": {
+    "colors": []
+  }
+}

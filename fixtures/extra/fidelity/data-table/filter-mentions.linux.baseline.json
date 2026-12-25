@@ -1,0 +1,50 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@filter-date": {
+    "colors": [
+      "#717073>#5e5d60",
+      "#ebeaeb>#ffffff"
+    ]
+  },
+  "@filter-date+dark": {
+    "colors": [
+      "#292c30>#1a1d21",
+      "#8a8b8e>#9a9b9e"
+    ]
+  },
+  "@filter-private": {
+    "colors": [
+      "#717073>#5e5d60",
+      "#ebeaeb>#ffffff"
+    ]
+  },
+  "@filter-private+dark": {
+    "colors": [
+      "#292c30>#1a1d21",
+      "#8a8b8e>#9a9b9e"
+    ]
+  },
+  "@filter-user": {
+    "colors": [
+      "#717073>#5e5d60",
+      "#ebeaeb>#ffffff"
+    ]
+  },
+  "@filter-user+dark": {
+    "colors": [
+      "#292c30>#1a1d21",
+      "#8a8b8e>#9a9b9e"
+    ]
+  },
+  "@loaded": {
+    "colors": []
+  },
+  "@loaded+dark": {
+    "colors": []
+  }
+}

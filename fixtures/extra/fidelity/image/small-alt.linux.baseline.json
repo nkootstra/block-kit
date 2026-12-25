@@ -1,0 +1,20 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@tooltip-over-accessory": {
+    "colors": []
+  },
+  "@tooltip-over-accessory+dark": {
+    "colors": []
+  },
+  "@tooltip-over-context-image": {
+    "colors": []
+  },
+  "@tooltip-over-context-image+dark": {
+    "colors": []
+  }
+}

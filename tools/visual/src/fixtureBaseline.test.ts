@@ -78,6 +78,40 @@ describe("changesAgainstFixtures", () => {
   });
 });
 
+describe("sizes", () => {
+  const sized = (ours: number): Compared => ({
+    ...result("a/emoji", [FILL]),
+    sizes: [{ box: "preview", side: "height", slack: 56.5, ours }],
+  });
+
+  it("finds a size that isn't recorded, next to the colors", () => {
+    const known = { "a/emoji": { colors: [FILL], sizes: ["preview height 56.5>58"] } };
+    expect(changesAgainstFixtures([sized(62)], known)).toEqual({
+      added: [{ name: "a/emoji", finding: "preview height 56.5>62", detail: "ours 5.5px taller" }],
+      gone: [{ name: "a/emoji", finding: "preview height 56.5>58" }],
+      unrecorded: [],
+      unseen: [],
+      compared: 2,
+    });
+    expect(changesAgainstFixtures([sized(56)], known).added[0]!.detail).toBe("ours 0.5px shorter");
+  });
+
+  it("records them for references that have only colors so far, instead of failing those", () => {
+    const known = { "a/emoji": { colors: [FILL] } };
+    expect(changesAgainstFixtures([sized(62)], known)).toMatchObject({
+      added: [],
+      unrecorded: ["a/emoji"],
+    });
+    expect(updateFixtureBaselines(known, [sized(62)], { full: true, lowerOnly: true })).toEqual({
+      "a/emoji": { colors: [FILL], sizes: ["preview height 56.5>62"] },
+    });
+  });
+
+  it("counts a reference without an entry once", () => {
+    expect(changesAgainstFixtures([sized(62)], {}).unrecorded).toEqual(["a/emoji"]);
+  });
+});
+
 describe("updateFixtureBaselines", () => {
   const before: FixtureBaselines = {
     "a/plan": { colors: [FILL, BORDER] },
@@ -181,13 +215,13 @@ describe("fixtureChangesMarkdown", () => {
     });
     expect(markdown).toBe(`### Slice 1
 
-**New color differences**
+**New differences**
 
-| Fixture | Slack > ours | Longest run |
+| Fixture | Slack > ours | Where |
 | --- | --- | --- |
 | \`a/plan\` | \`#eaeaea>#ffffff\` | 111px down from 11,52 |
 
-**Color differences that disappeared**
+**Differences that disappeared**
 
 | Slack > ours | Fixtures |
 | --- | --- |

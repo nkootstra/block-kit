@@ -120,7 +120,7 @@ if (!args.includes("--hinting")) {
     const changes = changesAgainstFixtures(results, recorded);
     await appendFile(
       summary,
-      fixtureChangesMarkdown("Color differences recorded", changes, { recording: true }),
+      fixtureChangesMarkdown("Colors and sizes recorded", changes, { recording: true }),
     );
   }
 }

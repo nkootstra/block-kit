@@ -1,0 +1,20 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@opened": {
+    "colors": []
+  },
+  "@opened-more": {
+    "colors": []
+  },
+  "@opened-more+dark": {
+    "colors": []
+  },
+  "@opened+dark": {
+    "colors": []
+  }
+}
