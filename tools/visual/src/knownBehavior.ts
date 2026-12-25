@@ -144,7 +144,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason: "Our open sort menu's text includes its Sort heading.",
     in: /data-table/,
-    line: /focus\.name: Slack "AscendingDescending", ours "SortAscendingDescending"$/,
+    line: /focus\.name: Slack "AscendingDescending((?:Clear Sort)?)", ours "SortAscendingDescending\1"$/,
   },
   {
     reason: "Our carousel's arrows count as icon buttons, too.",
