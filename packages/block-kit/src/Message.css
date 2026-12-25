@@ -326,6 +326,7 @@
     --sbk-quote-bar: #b9babd;
     --sbk-skeleton-bg: #35373b;
     --sbk-missing-border: #35373b;
+    --sbk-quote-inner-bar: #d1d2d3;
     --sbk-mention-bg: #03669640;
     --sbk-mention-text: #2ba5ce;
     --sbk-mention-private-bg: rgba(232, 232, 232, 0.13);
@@ -370,7 +371,6 @@
     --sbk-focus-ring: #2ba5ce;
     --sbk-focus-ring-invalid: #e01e5a;
     --sbk-checkbox-checked: #0a77a7;
-    --sbk-checkbox-checked-hover: #d8eef614;
     --sbk-checkbox-checked-pressed: #d8eef62e;
     --sbk-menu-bg: #1a1d21;
     --sbk-c-menu-bg: #212428;
@@ -391,12 +391,12 @@
       0 10px 15px -3px rgba(0, 0, 0, 0.098);
     --sbk-menu-selected-text: #2ba5ce;
     --sbk-menu-danger-text: #de678a;
-    --sbk-menu-separator: #797c814d;
     --sbk-menu-disabled: #9a9b9e;
-    --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
     --sbk-menu-secondary-text: #b9babd;
     --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
-    --sbk-select-list-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 5px 10px rgba(0, 0, 0, 0.12);
+    --sbk-select-list-shadow:
+      0 0 0 1px var(--sbk-outline-ter), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+      0 10px 15px -3px rgba(0, 0, 0, 0.098);
     --sbk-select-border: #797c81;
     --sbk-spinner-track: #9a9b9e;
     --sbk-tooltip-bg: #212428;
@@ -429,7 +429,7 @@
     --sbk-composer-border-focus: #797c81;
     --sbk-composer-toolbar-bg: #212428;
     --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-    --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
+    --sbk-composer-tool-pressed-bg: var(--sbk-composer-toolbar-bg);
     --sbk-composer-code-text: rgb(204, 119, 31);
     --sbk-calendar-day: #d1d2d3;
     --sbk-calendar-today: #2ba5ce;
@@ -528,6 +528,7 @@
   --sbk-quote-bar: #b9babd;
   --sbk-skeleton-bg: #35373b;
   --sbk-missing-border: #35373b;
+  --sbk-quote-inner-bar: #d1d2d3;
   --sbk-mention-bg: #03669640;
   --sbk-mention-text: #2ba5ce;
   --sbk-mention-private-bg: rgba(232, 232, 232, 0.13);
@@ -572,7 +573,6 @@
   --sbk-focus-ring: #2ba5ce;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #0a77a7;
-  --sbk-checkbox-checked-hover: #d8eef614;
   --sbk-checkbox-checked-pressed: #d8eef62e;
   --sbk-menu-bg: #1a1d21;
   --sbk-c-menu-bg: #212428;
@@ -593,12 +593,12 @@
     0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-menu-selected-text: #2ba5ce;
   --sbk-menu-danger-text: #de678a;
-  --sbk-menu-separator: #797c814d;
   --sbk-menu-disabled: #9a9b9e;
-  --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
   --sbk-menu-secondary-text: #b9babd;
   --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
-  --sbk-select-list-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 5px 10px rgba(0, 0, 0, 0.12);
+  --sbk-select-list-shadow:
+    0 0 0 1px var(--sbk-outline-ter), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+    0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-select-border: #797c81;
   --sbk-spinner-track: #9a9b9e;
   --sbk-tooltip-bg: #212428;
@@ -631,7 +631,7 @@
   --sbk-composer-border-focus: #797c81;
   --sbk-composer-toolbar-bg: #212428;
   --sbk-composer-tool: rgba(232, 232, 232, 0.7);
-  --sbk-composer-tool-pressed-bg: rgba(232, 232, 232, 0.13);
+  --sbk-composer-tool-pressed-bg: var(--sbk-composer-toolbar-bg);
   --sbk-composer-code-text: rgb(204, 119, 31);
   --sbk-calendar-day: #d1d2d3;
   --sbk-calendar-today: #2ba5ce;

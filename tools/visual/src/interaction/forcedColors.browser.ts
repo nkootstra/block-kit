@@ -198,7 +198,7 @@ const STATES: Record<string, State> = {
     mount: time,
     enter: openThen(".sbk-timepicker__control"),
     selector: ".sbk-timepicker__option--selected",
-    leave: (el) => el.classList.remove("sbk-timepicker__option--selected"),
+    leave: notChosen,
   },
   "the highlighted option of an overflow menu": {
     mount: actions({ type: "overflow", action_id: "o", options: OPTIONS }),

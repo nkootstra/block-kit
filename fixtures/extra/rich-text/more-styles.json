@@ -1,0 +1,498 @@
+{
+  "blocks": [
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Highlighted",
+              "style": {
+                "highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": ", client highlight",
+              "style": {
+                "client_highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": ", unlink example.com",
+              "style": {
+                "unlink": true
+              }
+            },
+            {
+              "type": "text",
+              "text": ", bold and struck",
+              "style": {
+                "bold": true,
+                "strike": true
+              }
+            },
+            {
+              "type": "text",
+              "text": ", italic and underlined",
+              "style": {
+                "italic": true,
+                "underline": true
+              }
+            },
+            {
+              "type": "text",
+              "text": ", all at once",
+              "style": {
+                "bold": true,
+                "italic": true,
+                "strike": true,
+                "underline": true,
+                "code": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "link",
+              "url": "https://example.com/struck-link",
+              "text": "struck link",
+              "style": {
+                "strike": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/highlighted-link",
+              "text": "highlighted link",
+              "style": {
+                "highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/client-highlighted-link",
+              "text": "client highlighted link",
+              "style": {
+                "client_highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/unlinked-link",
+              "text": "unlinked link",
+              "style": {
+                "unlink": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "link",
+              "url": "https://example.com/unsafe-link",
+              "text": "unsafe link",
+              "unsafe": true
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/link-from-an-llm",
+              "text": "link from an llm",
+              "from_llm": true
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/slack-link",
+              "text": "slack link",
+              "is_slack_url": true
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/truncated-link",
+              "text": "truncated link",
+              "truncated": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "emoji",
+              "name": "wave",
+              "style": {
+                "bold": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " bold "
+            },
+            {
+              "type": "emoji",
+              "name": "wave",
+              "style": {
+                "italic": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " italic "
+            },
+            {
+              "type": "emoji",
+              "name": "wave",
+              "style": {
+                "strike": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " strike "
+            },
+            {
+              "type": "emoji",
+              "name": "wave",
+              "style": {
+                "underline": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " underline "
+            },
+            {
+              "type": "emoji",
+              "name": "wave",
+              "style": {
+                "highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " highlight "
+            },
+            {
+              "type": "emoji",
+              "name": "wave",
+              "style": {
+                "client_highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " client_highlight "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "date",
+              "timestamp": 1767261600,
+              "format": "{date_num}",
+              "style": {
+                "bold": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " bold "
+            },
+            {
+              "type": "date",
+              "timestamp": 1767261600,
+              "format": "{date_num}",
+              "style": {
+                "italic": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " italic "
+            },
+            {
+              "type": "date",
+              "timestamp": 1767261600,
+              "format": "{date_num}",
+              "style": {
+                "strike": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " strike "
+            },
+            {
+              "type": "date",
+              "timestamp": 1767261600,
+              "format": "{date_num}",
+              "style": {
+                "underline": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " underline "
+            },
+            {
+              "type": "date",
+              "timestamp": 1767261600,
+              "format": "{date_num}",
+              "style": {
+                "highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " highlight "
+            },
+            {
+              "type": "date",
+              "timestamp": 1767261600,
+              "format": "{date_num}",
+              "style": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " code "
+            },
+            {
+              "type": "date",
+              "timestamp": 1767261600,
+              "format": "{date_num} {time}",
+              "timezone": "America/New_York"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "color",
+              "value": "#336699",
+              "style": {
+                "bold": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "color",
+              "value": "#336699",
+              "style": {
+                "strike": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "broadcast",
+              "range": "here",
+              "style": {
+                "italic": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "broadcast",
+              "range": "channel",
+              "style": {
+                "strike": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "broadcast",
+              "range": "everyone",
+              "style": {
+                "underline": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "user",
+              "user_id": "USLACKBOT",
+              "style": {
+                "underline": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "user",
+              "user_id": "USLACKBOT",
+              "style": {
+                "highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "user",
+              "user_id": "USLACKBOT",
+              "style": {
+                "client_highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "channel",
+              "channel_id": "C0123456789",
+              "style": {
+                "underline": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "channel",
+              "channel_id": "C0123456789",
+              "style": {
+                "highlight": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "user",
+              "user_id": "USLACKBOT",
+              "from_llm": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_quote",
+          "border": 1,
+          "elements": [
+            {
+              "type": "text",
+              "text": "A quote with border 1"
+            }
+          ]
+        },
+        {
+          "type": "rich_text_quote",
+          "border": 0,
+          "elements": [
+            {
+              "type": "text",
+              "text": "A quote with border 0"
+            }
+          ]
+        },
+        {
+          "type": "rich_text_list",
+          "style": "bullet",
+          "border": 0,
+          "elements": [
+            {
+              "type": "rich_text_section",
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "A list with border 0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

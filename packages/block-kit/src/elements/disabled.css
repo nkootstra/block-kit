@@ -105,10 +105,6 @@
   border-color: var(--sbk-select-border);
 }
 
-.sbk-disabled .sbk-datetimepicker__control--time:not(:focus-within) {
-  border-color: var(--sbk-button-border);
-}
-
 /* The box fades, checked or not, and a checkbox's text is lighter than a radio button's. */
 .sbk-disabled .sbk-checkboxes__option {
   color: var(--sbk-content-ter);

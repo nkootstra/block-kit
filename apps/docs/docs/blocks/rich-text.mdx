@@ -72,11 +72,12 @@ links, mentions, emoji, and dates.
     rich_text_list: {
       type: '{ type: "rich_text_list"; style: "bullet" | "ordered"; indent?: number; border?: number; elements: RichTextSection[] }',
       description:
-        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists right after it and the rich_text_quote elements right before and after it join, as Slack does; a list with a border and one without don't continue each other.",
+        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists and the rich_text_quote elements right before and after it join, as Slack does; a list with a border and one without don't continue each other.",
     },
     rich_text_quote: {
-      type: '{ type: "rich_text_quote"; elements: RichTextElement[] }',
-      description: "A blockquote with a colored left bar.",
+      type: '{ type: "rich_text_quote"; border?: number; elements: RichTextElement[] }',
+      description:
+        "A blockquote with a colored left bar. `border: 1` draws it, with a second bar, inside another quote, which the quotes and bordered lists right before and after it join, as Slack does.",
     },
     rich_text_preformatted: {
       type: '{ type: "rich_text_preformatted"; border?: number; elements: (RichTextText | RichTextLink)[] }',
@@ -91,6 +92,10 @@ Inline (`RichTextElement`) types: `text` (with `style.bold` / `italic` / `strike
 `color`, `canvas_user_mention`, `tag`, `salesforce_data_field`, `workflow_mention`,
 `message_mention`, `file`, `canvas`, `list_record`, `work_object_mention`, `attachment_mention`
 and `citation`.
+
+`style.client_highlight` draws an element on yellow, as Slack marks a match, in the colors of an `@here`
+mention (`--sbk-broadcast-bg` and `--sbk-broadcast-text`). Slack also takes `style.highlight` and
+`style.unlink`, but draws nothing for them, and neither does the renderer.
 
 ## Examples
 
@@ -318,6 +323,9 @@ and Copy link buttons, over the URL as the payload wrote it. Like Slack's, it op
 not on keyboard focus; clicking the link or pressing Escape closes it, and Tab never moves into
 it. A URL the renderer won't follow (such as `javascript:`)
 gets no card.
+
+A link with `truncated: true` is a blue chip with a link icon, as Slack draws a shortened address. It shows
+the `text` as you wrote it. In a table's cell and in a `rich_text_input` it stays a plain link.
 
 A `link` element keeps only `http`, `https`, `mailto`, `tel`, `slack` and relative URLs; any other scheme
 loses its `href` and shows as plain text. A relative URL resolves against your page, not Slack.

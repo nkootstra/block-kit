@@ -300,6 +300,16 @@ describe("<TimePicker>", () => {
       expect(options.at(-1)).toBe("11:00 PM");
     });
 
+    // extra/actions/timepicker-on-the-hour@open
+    it("ticks the chosen time alone", () => {
+      const { input } = renderPicker(vi.fn(), "15:00");
+      fireEvent.click(input);
+      const ticked = screen
+        .getAllByRole("option")
+        .filter((option) => option.querySelector(".sbk-select__check"));
+      expect(ticked.map((option) => option.textContent)).toEqual(["3:00 PM"]);
+    });
+
     // Measured in Block Kit Builder: typing neither filters, highlights nor scrolls Slack's list.
     it("keeps every hour listed, with nothing highlighted, while typing", () => {
       const { input } = renderPicker();
@@ -423,6 +433,22 @@ describe("<TimePicker>", () => {
         expect.objectContaining({ selected_time: "15:15" }),
         expect.anything(),
       );
+    });
+
+    // extra/actions/timepicker-on-the-hour@type-after-pick: after a pick with Enter the text goes
+    // behind the chosen time, and Slack takes the first time with the last AM or PM.
+    it.each([
+      ["1:00 AM4:15 pm", "13:00", "1:00 PM"],
+      ["1:00 PM4:15 am", "01:00", "1:00 AM"],
+    ])("reads %j, typed behind the chosen time, as %s", async (typed, sent, shown) => {
+      const { input, onAction } = renderPicker(vi.fn(), "13:00");
+      fireEvent.change(input, { target: { value: typed } });
+      await keyDownAsync(input, "Enter");
+      expect(onAction).toHaveBeenCalledWith(
+        expect.objectContaining({ selected_time: sent }),
+        expect.anything(),
+      );
+      expect(input.value).toBe(shown);
     });
 
     it("moves through the list with the arrow keys and picks with Enter", async () => {

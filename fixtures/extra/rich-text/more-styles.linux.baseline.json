@@ -1,0 +1,18 @@
+{
+  "": {
+    "colors": [
+      "#1264a3>#1d1c1d",
+      "#eaeaea>#e5f7fd",
+      "#eaeaea>#ffffff"
+    ],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [
+      "#212428>#142f3e",
+      "#212428>#1a1d21",
+      "#2ba5ce>#d1d2d3"
+    ],
+    "sizes": []
+  }
+}

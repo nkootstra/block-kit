@@ -146,6 +146,25 @@ describe("<RichText>", () => {
     );
   });
 
+  // extra/rich-text/more-styles
+  it("draws a truncated link as a chip, with only its text linked", () => {
+    const draw = (truncated: unknown) => {
+      const link = { type: "link", url: "https://example.com/page", text: "A page", truncated };
+      const block = {
+        type: "rich_text",
+        elements: [{ type: "rich_text_section", elements: [link] }],
+      };
+      return render(<RichText block={block as never} blockId="b1" index={0} />).container;
+    };
+    const container = draw(true);
+    const chip = container.querySelector(".sbk-rich-text__slug--url")!;
+    expect(chip.firstElementChild!.tagName).toBe("svg");
+    const link = screen.getByRole("link", { name: "A page" });
+    expect(chip.contains(link)).toBe(true);
+    expect(link.getAttribute("href")).toBe("https://example.com/page");
+    expect(draw(false).querySelector(".sbk-rich-text__slug--url")).toBeNull();
+  });
+
   it("renders a plain preformatted block without a language, relying on native pre-wrap for blank lines", () => {
     const block = {
       type: "rich_text",
@@ -227,6 +246,62 @@ describe("<RichText>", () => {
     };
     const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
     expect(container.querySelector(".sbk-rich-text__quote")?.textContent).toBe("A quote");
+  });
+
+  // extra/rich-text/more-styles
+  describe("a quote with a border", () => {
+    const quote = (text: string, border?: number) => ({
+      type: "rich_text_quote",
+      border,
+      elements: [{ type: "text", text }],
+    });
+    const list = (text: string, border: number) => ({
+      type: "rich_text_list",
+      style: "bullet",
+      border,
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+    });
+    const draw = (elements: object[]) =>
+      render(
+        <RichText block={{ type: "rich_text", elements } as never} blockId="b1" index={0} />,
+      ).container.querySelector(".sbk-rich-text")!;
+    const outer = (root: Element) => [...root.children].map((el) => [el.tagName, el.textContent]);
+
+    it("stands in a second one, which the quotes beside it join", () => {
+      const root = draw([quote("a "), quote("b ", 1), quote("c", 0), list("d", 0)]);
+      expect(outer(root)).toEqual([
+        ["BLOCKQUOTE", "a b c"],
+        ["UL", "d"],
+      ]);
+      const inner = [...root.querySelectorAll("blockquote blockquote")];
+      expect(inner.map((el) => el.textContent)).toEqual(["b "]);
+    });
+
+    it("shares that one with the bordered lists around it", () => {
+      const root = draw([quote("a ", 1), list("b ", 1), quote("c", 1)]);
+      expect(outer(root)).toEqual([["BLOCKQUOTE", "a b c"]]);
+      expect(root.querySelectorAll("blockquote blockquote")).toHaveLength(2);
+    });
+
+    // extra/rich-text/bordered-quote-between-lists
+    it("joins the bordered lists before and after it", () => {
+      const root = draw([list("a ", 1), quote("b ", 1), list("c ", 1), quote("d"), list("e", 0)]);
+      expect(outer(root)).toEqual([
+        ["BLOCKQUOTE", "a b c d"],
+        ["UL", "e"],
+      ]);
+      const inner = [...root.querySelectorAll("blockquote blockquote")];
+      expect(inner.map((el) => el.textContent)).toEqual(["b "]);
+    });
+
+    it("stays apart from text", () => {
+      const text = { type: "rich_text_section", elements: [{ type: "text", text: "b" }] };
+      expect(outer(draw([quote("a", 1), text, quote("c")]))).toEqual([
+        ["BLOCKQUOTE", "a"],
+        ["DIV", "b"],
+        ["BLOCKQUOTE", "c"],
+      ]);
+    });
   });
 
   // extra/fidelity/rich-text/line-breaks
@@ -906,6 +981,42 @@ describe("text nodes, as Slack writes them", () => {
     type: "rich_text",
     elements: [{ type: "rich_text_section", elements }],
   });
+
+  // extra/rich-text/more-styles
+  it("highlights a text, a link, an emoji or a mention with client_highlight, and nothing else", () => {
+    const elements = [
+      { type: "text", text: "text", style: { client_highlight: true } },
+      { type: "link", url: "https://example.com", text: "link", style: { client_highlight: true } },
+      { type: "emoji", name: "wave", style: { client_highlight: true } },
+      { type: "user", user_id: "U0123456789", style: { client_highlight: true, bold: true } },
+      { type: "text", text: "not this", style: { highlight: true, unlink: true } },
+    ];
+    const block = { type: "rich_text", elements: [{ type: "rich_text_section", elements }] };
+    const { container } = render(
+      <BlockKitProvider resolvers={{ user: () => "Ada Lovelace" }}>
+        <RichText block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    const highlighted = [...container.querySelectorAll(".sbk-rich-text__highlight")];
+    expect(highlighted.map((el) => el.textContent || el.querySelector("img")?.alt)).toEqual([
+      "text",
+      "link",
+      ":wave:",
+      "@Ada Lovelace",
+    ]);
+  });
+
+  it.each(["bold", 1, true, null, []])(
+    "draws an element whose style is %j without a style",
+    (style) => {
+      const elements = [{ type: "text", text: "text", style }];
+      const section = { type: "rich_text_section", elements };
+      const block = { type: "rich_text", elements: [section] };
+      const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
+      expect(container.textContent).toBe("text");
+      expect(container.querySelector("b, s, i, u, code, .sbk-rich-text__highlight")).toBeNull();
+    },
+  );
 
   it("joins consecutive text elements with the same style into one text node", () => {
     const { container } = render(

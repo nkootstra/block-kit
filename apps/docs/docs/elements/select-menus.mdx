@@ -114,7 +114,8 @@ Each data source adds its own fields, covered in its section below.
 Options come from a fixed list you provide: `options`, or `option_groups` to label clusters of
 them. Slack caps `options` and `option_groups` at 100 entries each (see [Limits](/reference/limits)),
 and a select can carry one or the other, never both. Option groups get a heading each, with their
-options indented under it and a rule between groups.
+options indented under it and a rule between groups. A heading too long for the list is cut off
+mid-word, with no ellipsis, as Slack cuts it.
 
 <Preview
   payload={{
@@ -226,7 +227,8 @@ with or without `option_groups`. A chosen option is marked with a check and `ari
 field shows the placeholder while the list is open. In a message, a long placeholder or query runs
 under the chevron at rest and stops before it while the field has focus; in a modal or Home tab it
 always stops before the chevron, as Slack's does. With a list open, clicking another select only
-closes the list, as in Slack; click again to open the other. In an `input` block the list is a little wider
+closes the list, as in Slack; click again to open the other. A list is as wide as in Slack, 322px for
+most, or as the window less 8px on both sides when that's narrower. In an `input` block the list is a little wider
 than the field, and screen readers name the field by the block's label, as in Slack, rather than its
 placeholder; a multi-select you type into is named the same way.
 

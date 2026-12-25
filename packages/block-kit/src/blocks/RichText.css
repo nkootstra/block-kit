@@ -147,6 +147,17 @@
   opacity: 1;
 }
 
+/* `client_highlight`, in the colors of an @here mention (extra/rich-text/more-styles). */
+.sbk-rich-text__highlight {
+  color: var(--sbk-broadcast-text);
+  background: var(--sbk-broadcast-bg);
+}
+
+/* Only the highlight tints a mention or an @here in it, also under the pointer. */
+.sbk-rich-text__highlight :is(.sbk-mention, .sbk-mention--broadcast) {
+  background: none;
+}
+
 .sbk-rich-text__color-swatch {
   /* Stands on the text's baseline, 1px down, as Slack's `c-mrkdwn__hex` does. */
   display: inline-block;
@@ -260,6 +271,26 @@
 
 .sbk-rich-text__quote-text {
   padding-inline-start: 16px;
+}
+
+/* A quote with `border: 1` in the group: a second bar, 15px in, with the text 12px after it
+   (extra/rich-text/more-styles). */
+.sbk-rich-text__quote-bordered {
+  margin: 4px 0;
+  padding-inline-start: 31px;
+  position: relative;
+}
+
+.sbk-rich-text__quote-bordered::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin-inline-start: -16px;
+  width: 4px;
+  border-radius: 8px;
+  background: var(--sbk-quote-inner-bar);
 }
 
 /* A bordered preformatted block sits 13px into its quote, with 13px of padding on the left

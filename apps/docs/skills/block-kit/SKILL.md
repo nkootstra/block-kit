@@ -142,6 +142,9 @@ Slack's empty outline instead, as a `contact_card` shows its "could not be displ
 
 A `canvas_user_mention` is resolved and drawn like a `user` mention.
 
+In rich text, `style.client_highlight` draws an element on yellow; `style.highlight` and `style.unlink`
+draw nothing, as in Slack.
+
 Rich text elements that point at something only Slack can look up have no resolver: a
 `workflow_mention`, `message_mention`, `file`, `canvas` or `list_record` shows Slack's pill for
 something the viewer can't open ("Deleted workflow", "Private message", "Hidden file", "Private
@@ -151,7 +154,8 @@ its `text`; a `work_object_mention` (behind its `icon_url`, or its app's icon fr
 `icon_url`, or a plain link) show their `text` linked to `url`,
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url` (and, with both
 `details.title` and `details.snippet`, a card with them and the host under the pointer), and a
-`team` mention draws nothing, as in Slack.
+`team` mention draws nothing, as in Slack. A `link` with `truncated: true` is drawn as a blue chip with
+a link icon.
 
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
 icon or hero image; a container's icon draws none, as in Slack) to a
@@ -159,6 +163,9 @@ loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobyt
 draws a resolved file at the size of an `image_url`, as Slack does, so return an image at least 600px wide
 (1200px for sharp screens), not a small thumbnail. Without a
 resolver it shows its alt-text placeholder.
+
+A `rich_text_quote` or `rich_text_list` with `border: 1` is drawn inside a quote, which the quotes and
+bordered lists beside it join.
 
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
 `language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with

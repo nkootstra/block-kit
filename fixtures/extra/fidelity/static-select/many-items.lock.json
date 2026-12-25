@@ -9,6 +9,16 @@
     "reference": "641923139bccd6dda0aeab6497a8cb1a0e15dd3741fb1d98cfde021384b9aa9d",
     "captured": "2026-12-18"
   },
+  "@list-end": {
+    "payload": "4368333a7919ca17a7581f823f69adf310a9be1d9a9cf93f20e21cf6260a669e",
+    "reference": "fd95be0426055bb1221cb248f7c94c4a7302fedcebc58ec6605bfaa2ebcd99aa",
+    "captured": "2026-12-25"
+  },
+  "@list-end+dark": {
+    "payload": "4368333a7919ca17a7581f823f69adf310a9be1d9a9cf93f20e21cf6260a669e",
+    "reference": "f84eb2bbf57faee52763953aafa3895c9ad1c4e80e5f6d3a5b8c675df573b859",
+    "captured": "2026-12-25"
+  },
   "@mobile": {
     "payload": "4368333a7919ca17a7581f823f69adf310a9be1d9a9cf93f20e21cf6260a669e",
     "reference": "8e88c7ce225cfc801b48624fcab9afb5a994f839fc092f885cac5883693ede31",

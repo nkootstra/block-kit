@@ -1,0 +1,42 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@filter-date": {
+    "colors": [],
+    "sizes": []
+  },
+  "@filter-date+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@filter-private": {
+    "colors": [],
+    "sizes": []
+  },
+  "@filter-private+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@filter-user": {
+    "colors": [],
+    "sizes": []
+  },
+  "@filter-user+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@loaded": {
+    "colors": [],
+    "sizes": []
+  },
+  "@loaded+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

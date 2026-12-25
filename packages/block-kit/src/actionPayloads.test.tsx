@@ -209,6 +209,8 @@ const INTERACTIONS: Record<string, () => Promise<void>> = {
   // The long first checkbox; SMS is checked from the start.
   "extra/fidelity/checkboxes/long-content@pick": () =>
     clickAsync(screen.getAllByRole("checkbox")[0]!),
+  "extra/fidelity/checkboxes/many-items@uncheck": () =>
+    clickAsync(screen.getAllByRole("checkbox")[0]!),
   "extra/fidelity/confirm/long-content@pick": async () => {
     fireEvent.click(screen.getByRole("combobox", { name: "Pick a channel" }));
     await clickAsync(screen.getByRole("option", { name: /channel-one/ }));
@@ -500,7 +502,15 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
         // A select without search is a button: its letters are keys, not text.
         if (field.tagName === "BUTTON")
           for (const letter of step.type) await keyDownAsync(field, letter);
-        else fireEvent.change(field, { target: { value: `${field.value ?? ""}${step.type}` } });
+        else {
+          // Typed text takes the place of what is selected. An editor has no `value`, and a number
+          // or email field no selection.
+          const text = field.value ?? "";
+          const start = field.selectionStart ?? text.length;
+          const end = field.selectionEnd ?? text.length;
+          const value = text.slice(0, start) + step.type + text.slice(end);
+          fireEvent.change(field, { target: { value } });
+        }
       } else
         await act(async () => {
           await new Promise((resolve) => setTimeout(resolve, step.wait));
@@ -697,18 +707,6 @@ function Surface({ name }: { name: string }) {
   return json.type === "modal" ? <Modal view={json} /> : <Message blocks={fixtureBlocks(name)} />;
 }
 
-/**
- * Recordings of a date-time picker with a `confirm`. Slack sends the value at once; ours shows the
- * dialog that Slack's docs describe, so it's confirmed here before the actions are compared.
- */
-const ONLY_OURS_ASKS = /more-confirm@(day|time)-pick$|datetime-confirm@/;
-
-async function interact(name: string) {
-  await interactionFor(name)!();
-  if (ONLY_OURS_ASKS.test(name))
-    await clickAsync(screen.getByRole("button", { name: "Yes, change it" }));
-}
-
 /** The compared part of a payload, with Slack's generated block ids and timestamps masked. */
 function comparable(
   payload: Record<string, unknown>,
@@ -812,7 +810,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
           <Surface name={name} />
         </BlockKitProvider>,
       );
-      await interact(name);
+      await interactionFor(name)!();
       expect(payload, "no block_actions payload was dispatched").toBeDefined();
 
       const slackActions = slack.actions as { block_id: string }[];
@@ -843,7 +841,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
           <Surface name={name} />
         </BlockKitProvider>,
       );
-      await interact(name);
+      await interactionFor(name)!();
       expect(action).toEqual(payload?.actions[0]);
     });
   }

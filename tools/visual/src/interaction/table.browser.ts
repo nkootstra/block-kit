@@ -798,6 +798,25 @@ inEachEngine((engine, harness) => {
       }
     });
 
+    // catalog/table/basic-data-table@sorted-open, and @sorted-over-ascending in the dark theme.
+    it.each([
+      ["light", "rgba(94, 93, 96, 0.13)"],
+      ["dark", "rgba(121, 124, 129, 0.3)"],
+    ] as const)("rules Clear Sort off in Slack's gray in %s", async (theme, color) => {
+      const page = await harness.open({
+        ...(await fixture("catalog/table/numeric-sort-data-table")),
+        theme,
+      });
+      const header = page.getByRole("columnheader", { name: "Amount" }).getByRole("button");
+      await header.click();
+      await page.getByRole("menuitemradio", { name: "Ascending" }).click();
+      await header.click();
+      const rule = await page
+        .locator(".sbk-data-table__sort-separator")
+        .evaluate((el) => getComputedStyle(el, "::before").borderTopColor);
+      expect(rule).toBe(color);
+    });
+
     it("keeps its size after a column name too long for the column", async () => {
       const text = (value: string) => ({ type: "raw_text", text: value });
       const page = await harness.open({
@@ -879,6 +898,40 @@ inEachEngine((engine, harness) => {
         .evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).lineHeight]);
       expect(line).toEqual(["13px", "16.25px"]);
     });
+
+    // The styles Slack's recording lists for the current page's button (page-2 in the recordings of
+    // catalog/table/paginated-data-table, light and dark), and the click in many-items@second-page.
+    for (const [theme, blend, hovered, pressed] of [
+      ["light", "multiply", "rgba(10, 64, 50, 0.13)", "rgba(10, 64, 50, 0.22)"],
+      ["dark", "lighten", "rgba(216, 245, 233, 0.08)", "rgba(216, 245, 233, 0.18)"],
+    ] as const) {
+      it(`tints the current page's button in ${theme} under the pointer, pressed and focused`, async () => {
+        const page = await harness.open({
+          ...(await fixture("catalog/table/paginated-data-table")),
+          theme,
+        });
+        const current = page.locator('.sbk-data-table__page-btn[aria-current="page"]');
+        const look = () =>
+          current.evaluate((el) => {
+            const { backgroundImage, backgroundBlendMode } = getComputedStyle(el);
+            return [el.textContent, backgroundImage, backgroundBlendMode];
+          });
+        const tint = (color: string) => `linear-gradient(${color}, ${color})`;
+        await becomes(look, ["1", "none", "normal"]);
+        await current.hover();
+        await becomes(look, ["1", tint(hovered), blend]);
+        await page.mouse.down();
+        await becomes(look, ["1", tint(pressed), blend]);
+        await page.mouse.up();
+
+        await page.getByRole("button", { name: "2", exact: true }).click();
+        await page.mouse.move(0, 0);
+        await becomes(look, ["2", tint(hovered), blend]);
+        // catalog/table/paginated-data-table@page-2: no tint while the arrow has the focus.
+        await page.getByRole("button", { name: "Previous page" }).focus();
+        await becomes(look, ["2", "none", "normal"]);
+      });
+    }
   });
 
   // The green fill that marks the current page is gone in forced colors, so an outline marks it.
@@ -1044,6 +1097,26 @@ inEachEngine((engine, harness) => {
       await page.mouse.move(0, 0);
       const { textDecorationLine } = await style(page, ".sbk-data-table__filter-clear");
       expect(textDecorationLine).toBe("underline");
+    });
+
+    // The same reference: a 16.25px line in the middle of the field. On an 18px line the underline
+    // lies half a pixel lower.
+    it("sets Clear on Slack's 16.25px line", async () => {
+      const page = await harness.open(await fixture("catalog/table/basic-data-table"));
+      await page.getByRole("button", { name: "Search table" }).click();
+      await page.locator(".sbk-data-table__filter-input").fill("a");
+      const line = await page.evaluate(() => {
+        const button = document.querySelector(".sbk-data-table__filter-clear")!;
+        const field = document.querySelector(".sbk-data-table__filter")!.getBoundingClientRect();
+        const clear = button.getBoundingClientRect();
+        return {
+          height: getComputedStyle(button).lineHeight,
+          offCenter: clear.y + clear.height / 2 - (field.y + field.height / 2),
+        };
+      });
+      expect(line.height).toBe("16.25px");
+      // WebKit rounds the box to whole pixels, an eighth of a pixel off.
+      expect(Math.abs(line.offCenter)).toBeLessThan(0.2);
     });
   });
 

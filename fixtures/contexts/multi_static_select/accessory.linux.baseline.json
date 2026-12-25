@@ -1,0 +1,126 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chosen-option-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chosen-option-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-focus-tab-3": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-focus-tab-3+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-focus-tab-3+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-focus-tab-3+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-hover-confirm-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-hover-confirm-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-hover-confirm-1+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-hover-confirm-1+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-focus-option-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-focus-option-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-focus-option-1+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-hover-option-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-hover-option-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-hover-option-1+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-hover-option-1+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-pick-option-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-pick-option-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-pick-option-1+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-pick-option-1+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

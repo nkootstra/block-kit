@@ -1,0 +1,74 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-found-user": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-found-user+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-found-user+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-found-user+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-picked-user": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-picked-user+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-picked-user+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-picked-user+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}
