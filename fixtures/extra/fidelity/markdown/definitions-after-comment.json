@@ -1,0 +1,29 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "block_id": "p0",
+      "text": "<!-- A comment -->\n\n[1]: https://example.com/docs\n\nSee [a][1]"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p1",
+      "text": "# Heading\n\n<!-- A comment -->\n\n[1]: https://example.com/docs\n\nSee [a][1]"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p2",
+      "text": "See [a][1]\n\n<!-- A comment -->\n\n[1]: https://example.com/docs\n\nA paragraph"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p3",
+      "text": "See [a][1]\n\n---\n\n[1]: https://example.com/docs\n\nA paragraph"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p4",
+      "text": "| A |\n| --- |\n| [a][1] |\n\n[1]: https://example.com/docs\n\nA paragraph"
+    }
+  ]
+}
