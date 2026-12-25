@@ -1,8 +1,17 @@
-import { type KeyboardEvent, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  type KeyboardEvent,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "./context";
 import { Emoji } from "./emoji";
 import { Link } from "./Link";
+import { HiddenBlockContext } from "./openLayers";
 import { imageUrl } from "./safeUrl";
 import { Tooltip } from "./Tooltip";
 import { useClientLayoutEffect } from "./useClientLayoutEffect";
@@ -43,6 +52,12 @@ export function LabeledUserMention({
   const anchorRef = useRef<HTMLSpanElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const cardId = useId();
+
+  // A message update can hide the block it stands in. The card closes, as a menu does.
+  const hidden = useContext(HiddenBlockContext);
+  useClientLayoutEffect(() => {
+    if (hidden) setOpen(false);
+  }, [hidden]);
 
   useClientLayoutEffect(() => {
     if (!open) {
