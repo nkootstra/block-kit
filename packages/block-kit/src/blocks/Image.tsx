@@ -47,17 +47,16 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const [expanded, setExpanded] = useState(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
   // "Hide image" in the hover menu does what the caret does; the menu goes with the image, so focus
-  // moves to the caret that brings it back.
+  // moves to the caret that brings it back. A container has no caret, and there Slack leaves the image
+  // and gives the focus back to the button of the menu (catalog/container/with-image@menu-hide).
+  const inContainer = parent === "container";
   const hide = () => {
+    if (inContainer) return;
     setExpanded(false);
     toggleRef.current?.focus();
   };
   const isFile = directUrl === undefined && imageUrl !== undefined;
   const size = directUrl !== undefined ? resolvers.imageSize?.(directUrl) : resolved?.size;
-
-  // In a container of a message Slack leaves out the row's size and caret, and the row of an image
-  // without a title (extra/fidelity/container/images, catalog/container/with-image).
-  const inContainer = parent === "container";
 
   const title = block.title && (
     <span className="sbk-image__title-text">
@@ -73,7 +72,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
       {imageUrl ? (
         // Slack shows the alt text over an image in a container of a message
         // (catalog/container/with-image@menu-hide). Elsewhere that isn't recorded.
-        <Tooltip label={inContainer && !inView ? altText : undefined}>
+        <Tooltip label={inContainer && !inView && altText?.trim() ? altText : undefined}>
           <img className="sbk-image__img" src={imageUrl} alt={altText} />
         </Tooltip>
       ) : (
@@ -91,6 +90,8 @@ export function Image({ block }: BlockProps<ImageBlock>) {
     <figure
       className={`sbk-image${isFile ? " sbk-image--file" : ""}${inView ? " sbk-image--view" : ""}`}
     >
+      {/* In a container of a message Slack leaves out the row's size and caret, and the row of an image
+          without a title (extra/fidelity/container/images, catalog/container/with-image). */}
       {imageUrl && inContainer && !inView && title && (
         <div className="sbk-image__title">{title}</div>
       )}
