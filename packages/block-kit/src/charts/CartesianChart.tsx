@@ -131,6 +131,12 @@ export function CartesianChart({
   const shown = useLastValue(hover);
 
   const seriesPoints = series.map((s) => s.data.map((d, i) => ({ x: pointX(i), y: y(d.value) })));
+  // Slack paints an area chart's series from the highest peak to the lowest, so a lower one stays in
+  // view, and those with the same peak in the payload's order
+  // (extra/fidelity/data-visualization/area-order). A line chart keeps the payload's order.
+  const peaks = series.map((s) => Math.max(...s.data.map((d) => d.value)));
+  const painted = seriesPoints.map((points, si) => ({ points, si }));
+  if (type === "area") painted.sort((a, b) => peaks[b.si]! - peaks[a.si]!);
 
   return (
     <div className={rotated ? "sbk-chart sbk-chart--rotated" : "sbk-chart"} ref={ref}>
@@ -206,7 +212,7 @@ export function CartesianChart({
           {/* Slack paints every area before the first line, so no area covers another series' line
               (extra/fidelity/data-visualization/mixed). */}
           {type === "area"
-            ? seriesPoints.map((points, si) => (
+            ? painted.map(({ points, si }) => (
                 <path
                   key={si}
                   d={`${smoothLinePath(points)}L${points[points.length - 1]?.x ?? 0} ${zeroY}L${points[0]?.x ?? 0} ${zeroY}Z`}
@@ -235,7 +241,7 @@ export function CartesianChart({
                   );
                 }),
               )
-            : seriesPoints.map((points, si) => {
+            : painted.map(({ points, si }) => {
                 // A hovered line chart lifts all its lines; an area chart keeps its colours.
                 const color =
                   type === "line" && hovered !== undefined

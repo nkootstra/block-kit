@@ -47,6 +47,8 @@
 }
 
 .sbk-message__badge {
+  box-sizing: border-box;
+  height: 14px;
   margin-inline-end: 4px;
   padding: 1px 3px;
   border-radius: 2px;
@@ -319,8 +321,8 @@
     --sbk-block-error-text: #9a9b9e;
     --sbk-link: #2ba5ce;
     --sbk-code-text: #e8912d;
-    --sbk-code-bg: rgba(232, 232, 232, 0.04);
-    --sbk-code-border: rgba(232, 232, 232, 0.13);
+    --sbk-code-bg: #1a1d21;
+    --sbk-code-border: rgba(121, 124, 129, 0.3);
     --sbk-quote-bar: #b9babd;
     --sbk-skeleton-bg: #35373b;
     --sbk-missing-border: #35373b;
@@ -523,8 +525,8 @@
   --sbk-block-error-text: #9a9b9e;
   --sbk-link: #2ba5ce;
   --sbk-code-text: #e8912d;
-  --sbk-code-bg: rgba(232, 232, 232, 0.04);
-  --sbk-code-border: rgba(232, 232, 232, 0.13);
+  --sbk-code-bg: #1a1d21;
+  --sbk-code-border: rgba(121, 124, 129, 0.3);
   --sbk-quote-bar: #b9babd;
   --sbk-skeleton-bg: #35373b;
   --sbk-missing-border: #35373b;

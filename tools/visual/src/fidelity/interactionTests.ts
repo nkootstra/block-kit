@@ -32,6 +32,7 @@ const TEXT_INPUTS = [
  * Builder state.
  */
 export const OUTSIDE_AXES = [
+  "the badge of an app's message",
   "server-rendered blocks on a page that forbids inline styles",
   "what a print keeps of backgrounds",
   "the edge of a message's filled buttons in forced colors",
@@ -104,6 +105,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["confirm"], states: ["open"], facts: ["styles"] },
     { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
   ],
+  "a dialog's focused button under the pointer": [
+    { components: ["confirm", "modal-frame"], states: ["focus-visible"], facts: ["styles"] },
+  ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "redrawn icon drawings": [
     {
@@ -148,6 +152,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   "the card of a citation": [
     { components: ["rich_text.citation"], states: ["hover"], facts: ["behaviour", "styles"] },
+  ],
+  "a message of only emoji": [
+    { components: ["rich_text.emoji"], states: ["default"], facts: ["styles"] },
   ],
   "the weight of bold text": [
     { components: ["markdown", "card"], states: ["mixed"], facts: ["styles"] },
@@ -406,6 +413,10 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   "modal overlay": [
     { components: ["modal-frame"], states: ["default"], facts: ["styles", "motion"] },
+  ],
+  "a dialog's edge": [
+    { components: ["modal-frame"], states: ["default"], facts: ["styles"], themes: BOTH },
+    { components: ["confirm"], states: ["open"], facts: ["styles"], themes: BOTH },
   ],
   "confirm dialog": [
     { components: ["confirm"], states: ["open"], facts: ["styles", "motion", "behaviour"] },

@@ -8,11 +8,11 @@ import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpe
 setDefaultTimeout(30_000);
 
 inEachEngine((engine, harness) => {
-  // Every reference with a quote: rgb(221, 221, 221) in light, rgb(185, 186, 189) in dark
+  // Every reference with a quote: rgb(234, 234, 234) in light, rgb(185, 186, 189) in dark
   // (extra/fidelity/rich-text-rich-text-quote/long-content@dark).
   describe("quote bars", () => {
     for (const [theme, bar] of [
-      ["light", "rgb(221, 221, 221)"],
+      ["light", "rgb(234, 234, 234)"],
       ["dark", "rgb(185, 186, 189)"],
     ] as const) {
       it(`draws a rich text and a mrkdwn quote's bar in Slack's grey (${theme})`, async () => {
@@ -34,6 +34,49 @@ inEachEngine((engine, harness) => {
         expect(bars).toEqual([bar, bar]);
       });
     }
+  });
+
+  // Every recording with a badge: its line of text and padding would make it 14.5px.
+  describe("the badge of an app's message", () => {
+    it("is 14px tall", async () => {
+      const page = await harness.open(await fixture("message/mrkdwn"));
+      const height = await page
+        .locator(".sbk-message__badge")
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(height).toBe(14);
+    });
+  });
+
+  // catalog/rich-text/emoji: Slack aligns them to the top of their line.
+  describe("a message of only emoji", () => {
+    const height = async (count: number) => {
+      const emoji = { type: "emoji", name: "basketball" };
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "rich_text",
+            elements: [
+              { type: "rich_text_section", elements: Array.from({ length: count }, () => emoji) },
+            ],
+          },
+        ],
+      });
+      return page.locator(".sbk-rich-text__section").evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        overflow: el.scrollWidth - el.clientWidth,
+        sizes: [
+          ...new Set([...el.querySelectorAll("img")].map((img) => `${img.width}x${img.height}`)),
+        ],
+      }));
+    };
+
+    it("is as tall as the emoji", async () => {
+      expect(await height(3)).toEqual({ height: 32, overflow: 0, sizes: ["32x32"] });
+    });
+
+    it("goes on to a second line", async () => {
+      expect(await height(20)).toEqual({ height: 64, overflow: 0, sizes: ["32x32"] });
+    });
   });
 
   describe("copied text", () => {
@@ -724,6 +767,25 @@ inEachEngine((engine, harness) => {
           expect(await prop(page, c.selector, c.property)).toBe(c[theme]);
         });
       }
+    }
+
+    // extra/fidelity/data-table/filter-mentions@loaded and extra/fidelity/task-card/long-rich@opened
+    for (const [theme, tint] of [
+      ["light", "rgba(54, 197, 240, 0.13)"],
+      ["dark", "rgba(3, 102, 150, 0.25)"],
+    ] as const) {
+      it(`draws a member mention as a chip with 2px corners in ${theme}`, async () => {
+        const page = await harness.open({
+          theme,
+          users: { U0123456789: "Ada Lovelace" },
+          blocks: [{ type: "section", text: { type: "mrkdwn", text: "Ask <@U0123456789>" } }],
+        });
+        await settle(page);
+        const look = ["background-color", "padding", "border-radius"].map((property) =>
+          prop(page, ".sbk-mention", property),
+        );
+        expect(await Promise.all(look)).toEqual([tint, "1px 2px", "2px"]);
+      });
     }
 
     it("draws a private channel mention in Slack's dark grey on its dark tint", async () => {

@@ -13,7 +13,7 @@ import { Popover } from "./Popover";
 
 export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
   const { dispatch } = useBlockKitConfig();
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, dialog, echo } = useConfirm(element.confirm);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +46,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
         text: option.text,
         ...(option.value !== undefined ? { value: option.value } : {}),
       },
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
     const url = safeUrl(option.url);
     if (url) window.open(url, "_blank", "noopener,noreferrer");

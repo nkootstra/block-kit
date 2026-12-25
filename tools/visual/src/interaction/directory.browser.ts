@@ -159,6 +159,17 @@ inEachEngine((_engine, harness) => {
       expect([p.channelIcon, p.name?.[0]]).toEqual([[24, 5, 18, 18], 50]);
     });
 
+    // Every recorded member list with a badge: its line of text and padding would make it 14.5px.
+    it("draws a badge 14px tall", async () => {
+      const page = await harness.open(mount("light"));
+      await page.click(".sbk-select__control");
+      await settle(page);
+      const height = await page
+        .locator(".sbk-select__member-badge")
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(height).toBe(14);
+    });
+
     for (const theme of ["light", "dark"] as const) {
       const want =
         theme === "light"

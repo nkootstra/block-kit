@@ -12,13 +12,13 @@
   --sbk-block-error-text: #5e5d60;
   --sbk-link: #1264a3;
   --sbk-code-text: rgb(192, 19, 67);
-  --sbk-code-bg: rgba(29, 28, 29, 0.04);
-  --sbk-code-border: rgba(29, 28, 29, 0.13);
-  --sbk-quote-bar: #dddddd;
+  --sbk-code-bg: #f8f8f8;
+  --sbk-code-border: rgba(94, 93, 96, 0.13);
+  --sbk-quote-bar: #eaeaea;
   --sbk-skeleton-bg: #eaeaea;
   /* The outline Slack draws for a mention of someone who doesn't exist (c-missing_text--non-existent). */
   --sbk-missing-border: #dddddd;
-  --sbk-mention-bg: rgba(29, 155, 209, 0.1);
+  --sbk-mention-bg: rgba(54, 197, 240, 0.13);
   --sbk-mention-text: #1264a3;
   --sbk-mention-private-bg: rgba(29, 28, 29, 0.13);
   --sbk-chip-bg: rgba(54, 197, 240, 0.13);
@@ -328,8 +328,9 @@
   color: var(--sbk-text);
 }
 
-/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Ours are
-   see-through and would add up, so only the lines at its sides are drawn. */
+/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Both have
+   the same background, and their see-through borders would add up, so only the lines at its sides are
+   drawn. */
 .sbk-mrkdwn__code .sbk-mrkdwn__code--command {
   background: none;
   border-block-color: transparent;
@@ -389,8 +390,8 @@
 .sbk-mention {
   color: var(--sbk-mention-text);
   background: var(--sbk-mention-bg);
-  border-radius: 3px;
-  padding: 0 2px 1px;
+  border-radius: 2px;
+  padding: 1px 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -711,10 +712,12 @@ a.sbk-mention {
   text-decoration: underline;
 }
 
-/* Keyboard focus shouldn't also paint the pointer's hover shadow on outline buttons. */
+/* A focused button keeps its ring under the pointer: the hover shadow would take its place. */
 @media (hover: hover) and (pointer: fine) {
   .sbk-button:focus-visible:hover,
-  .sbk-overflow__button:focus-visible:hover {
+  .sbk-modal__button:focus-visible:hover,
+  .sbk-overflow__button:focus-visible:hover,
+  .sbk-confirm__button:focus-visible:hover {
     box-shadow: var(--sbk-focus-shadow);
   }
 }
