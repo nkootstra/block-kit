@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import { collectTextRuns } from "./collectTextRuns";
+import { compareTextRuns } from "./textRuns";
 
 let browser: Browser;
 let page: Page;
@@ -116,6 +117,35 @@ describe("collectTextRuns", () => {
       }
     }
 
+    // Half a pixel counts as equal, but the browser paints text on whole pixels, so it can be one.
+    it.each([
+      ["another field", '<input value="H" style="top:20.5px;font-family:Main">'],
+      [
+        "plain text",
+        '<div style="position:absolute;left:0;top:20.5px;height:36px;padding-left:12px;display:flex;align-items:center;font:15px Main">H</div>',
+      ],
+    ])("reports a value half a pixel from %s and painted a pixel from it", async (_, other) => {
+      const sides = [];
+      for (const html of ['<input value="H" style="font-family:Main">', other]) {
+        await page.setContent(
+          `${SHEET}<body style="margin:0;background:#fff"><div id="root">${html}</div></body>`,
+        );
+        await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+        const { data, width } = PNG.sync.read(
+          await page.screenshot({ clip: { x: 0, y: 0, width: 100, height: 80 } }),
+        );
+        const dark = data.findIndex((value, i) => i % 4 === 0 && value < 120);
+        sides.push({
+          runs: await page.evaluate(collectTextRuns, "#root"),
+          painted: Math.floor(dark / 4 / width),
+        });
+      }
+      const [slack, ours] = sides as [(typeof sides)[0], (typeof sides)[0]];
+      expect(ours.painted - slack.painted).toBe(1);
+      expect(ours.runs[0]!.y - slack.runs[0]!.y).toBe(0.5);
+      expect(compareTextRuns(slack.runs, ours.runs).findings).toEqual(["y|H|0"]);
+    });
+
     it("still reads a field that stands a pixel lower as a pixel lower", async () => {
       const style = "font-family:Missing,Tall,Main;line-height:18px";
       const at = await measure("value", style);
@@ -146,6 +176,44 @@ describe("collectTextRuns", () => {
     );
     const found = await page.evaluate(collectTextRuns, "#root");
     expect(found.map((r) => [r.text, r.color])).toEqual([["Select a date", "rgb(97, 96, 97)"]]);
+  });
+
+  /** What the check says about two versions of one field on a blue page. */
+  const differences = async (slack: string, ours: string) => {
+    const read = (field: string) =>
+      runs(`<div style="background:rgb(0, 0, 200);padding:8px">${field}</div>`);
+    return compareTextRuns(await read(slack), await read(ours)).findings;
+  };
+
+  it("sees an opacity on a field without a background of its own, or on what it's in", async () => {
+    const field = (style: string) =>
+      `<input value="Monday" style="background:transparent;color:rgb(29, 28, 29);${style}">`;
+    expect(await differences(field(""), field("opacity:0.9"))).toEqual(["color|Monday|0"]);
+    expect(await differences(field(""), `<div style="opacity:0.9">${field("")}</div>`)).toEqual([
+      "color|Monday|0",
+    ]);
+    expect(await differences(field(""), field(""))).toEqual([]);
+  });
+
+  it.each([
+    ["a larger font", "font-size:17px", ["width|Pick a day|0", "font-size|Pick a day|0"]],
+    ["another weight", "font-weight:700", ["font-weight|Pick a day|0"]],
+    ["another place", "transform:translate(2px, 3px)", ["x|Pick a day|0", "y|Pick a day|0"]],
+    ["another fill", "-webkit-text-fill-color:rgb(200, 0, 0)", ["color|Pick a day|0"]],
+    ["an opacity", "opacity:0.5", ["color|Pick a day|0"]],
+  ])("sees what ::placeholder does: %s", async (_, style, findings) => {
+    const field = (more: string) =>
+      `<style>input::placeholder{color:rgb(97, 96, 97);opacity:1;${more}}</style><input placeholder="Pick a day" style="font:15px sans-serif;height:36px">`;
+    expect(await differences(field(""), field(style))).toEqual(expect.arrayContaining(findings));
+    expect(await differences(field(style), field(style))).toEqual([]);
+  });
+
+  it("reads the fill a value is painted in, not the color under it", async () => {
+    const field = (style: string) =>
+      `<input value="Monday" style="color:rgb(29, 28, 29);${style}">`;
+    expect(await differences(field(""), field("-webkit-text-fill-color:rgb(200, 0, 0)"))).toEqual([
+      "color|Monday|0",
+    ]);
   });
 
   it("marks a placeholder's colour unknown in a reference that didn't record it", async () => {

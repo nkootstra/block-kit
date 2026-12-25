@@ -128,6 +128,31 @@ export function collectTextRuns(selector: string): TextRun[] {
     return opacity;
   };
 
+  // The background colours behind an element's text, stacked outermost first on the white page.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const backgroundOf = (el: Element): string => {
+    const layers: string[] = [];
+    for (let e: Element | null = el; e; e = e.parentElement)
+      layers.push(getComputedStyle(e).backgroundColor);
+    let background = [255, 255, 255];
+    for (const layer of layers.toReversed()) {
+      const c = parse(layer);
+      if (!c) continue;
+      const a = c[3] ?? 1;
+      background = background.map((channel, k) => (c[k] ?? 0) * a + channel * (1 - a));
+    }
+    return `rgb(${background.map(Math.round).join(", ")})`;
+  };
+
+  // Chromium paints a line of text on a whole pixel, half a pixel rounded up. Both sides' roots start
+  // at the same fraction of a pixel (subpixel.ts alignRoot), so the difference is a whole number.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const placeOf = (rect: DOMRect) => ({
+    x: rect.x - origin.x,
+    y: rect.y - origin.y,
+    paintedY: Math.round(rect.y) - origin.y,
+  });
+
   // One range per line the text paints on, from its first visible character to its last: wrapped
   // text and a <pre>'s newlines read line by line, as Slack's <br>-broken lines do, and a line an
   // ancestor clips away (a table cell clamped to one line) can be left out on its own. Measuring
@@ -207,7 +232,7 @@ export function collectTextRuns(selector: string): TextRun[] {
   // its value but not its placeholder. So a copy of the field says where its baseline is, through a
   // text aligned to it.
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
-  const inputTextTop = (field: HTMLInputElement): number => {
+  const inputTextTop = (field: HTMLInputElement, paint: CSSStyleDeclaration): number => {
     const style = getComputedStyle(field);
     const row = document.createElement("div");
     row.style.cssText =
@@ -218,7 +243,7 @@ export function collectTextRuns(selector: string): TextRun[] {
     copy.style.cssText = aligned.style.cssText = "all:initial";
     for (const prop of FIELD_STYLES) {
       copy.style.setProperty(prop, style.getPropertyValue(prop));
-      if (prop.startsWith("font-")) aligned.style.setProperty(prop, style.getPropertyValue(prop));
+      if (prop.startsWith("font-")) aligned.style.setProperty(prop, paint.getPropertyValue(prop));
     }
     copy.style.flexShrink = "0";
     copy.style.appearance = "none";
@@ -234,11 +259,20 @@ export function collectTextRuns(selector: string): TextRun[] {
     return field.getBoundingClientRect().top + top;
   };
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
-  const fieldValueRect = (field: HTMLInputElement | HTMLTextAreaElement, text: string) => {
+  const fieldValueRect = (
+    field: HTMLInputElement | HTMLTextAreaElement,
+    text: string,
+    // The field's own styles, or its ::placeholder's when that is what it shows.
+    paint: CSSStyleDeclaration,
+  ) => {
     const style = getComputedStyle(field);
     const box = field.getBoundingClientRect();
     const standIn = document.createElement("div");
-    for (const prop of FIELD_STYLES) standIn.style.setProperty(prop, style.getPropertyValue(prop));
+    for (const prop of FIELD_STYLES)
+      standIn.style.setProperty(
+        prop,
+        (/^(font|letter|word)-|^text-transform/.test(prop) ? paint : style).getPropertyValue(prop),
+      );
     standIn.style.position = "fixed";
     standIn.style.left = `${box.left}px`;
     standIn.style.top = `${box.top}px`;
@@ -262,7 +296,8 @@ export function collectTextRuns(selector: string): TextRun[] {
     const rect = range.getBoundingClientRect();
     standIn.remove();
     if (field.localName === "textarea") return rect;
-    return new DOMRect(rect.x, inputTextTop(field as HTMLInputElement), rect.width, rect.height);
+    const top = inputTextTop(field as HTMLInputElement, paint);
+    return new DOMRect(rect.x, top, rect.width, rect.height);
   };
 
   // A reference keeps each placeholder's colour in a `[data-ref="…"]::placeholder` rule; one
@@ -304,23 +339,30 @@ export function collectTextRuns(selector: string): TextRun[] {
     const paint = empty ? getComputedStyle(field, "::placeholder") : style;
     // A typeable select paints its value in a layer over the field and hides the input's own
     // text; that layer's text node is the run.
-    const fill = parse(paint.getPropertyValue("-webkit-text-fill-color")) ?? parse(paint.color);
+    const filled = paint.getPropertyValue("-webkit-text-fill-color");
+    const color = parse(filled) ? filled : paint.color;
+    const fill = parse(color);
     if (!fill || (fill[3] ?? 1) === 0 || opacityOf(field) === 0) return;
     const text = shown.replace(/\s+/g, " ").trim();
-    const rect = fieldValueRect(field, text);
+    const rect = fieldValueRect(field, text, paint);
+    if (empty && paint.transform !== "none") {
+      // The field's own transform is in its box already.
+      const { e, f } = new DOMMatrix(paint.transform);
+      rect.x += e;
+      rect.y += f;
+    }
     if (rect.width === 0 || rect.height === 0 || clipped(field, rect)) return;
     runs.push({
       text,
-      x: rect.x - origin.x,
-      y: rect.y - origin.y,
+      ...placeOf(rect),
       width: rect.width,
-      fontSize: Number.parseFloat(style.fontSize),
-      fontWeight: Number(style.fontWeight),
-      fontStyle: style.fontStyle,
-      color: paint.color,
+      fontSize: Number.parseFloat(paint.fontSize),
+      fontWeight: Number(paint.fontWeight),
+      fontStyle: paint.fontStyle,
+      color,
       ...(empty && !placeholderColorKnown(field) && { colorUnknown: true }),
-      opacity: Number(style.opacity),
-      background: style.backgroundColor,
+      opacity: opacityOf(field) * (empty ? Number(paint.opacity) : 1),
+      background: backgroundOf(field),
       motion: motionOf(field, root),
     });
   };
@@ -348,33 +390,21 @@ export function collectTextRuns(selector: string): TextRun[] {
       const opacity = opacityOf(el);
       if (opacity === 0) continue;
 
-      // Stack the background colours, outermost first, on the white page.
-      const layers: string[] = [];
-      for (let e: Element | null = el; e; e = e.parentElement)
-        layers.push(getComputedStyle(e).backgroundColor);
-      let background = [255, 255, 255];
-      for (const layer of layers.toReversed()) {
-        const c = parse(layer);
-        if (!c) continue;
-        const a = c[3] ?? 1;
-        background = background.map((channel, k) => (c[k] ?? 0) * a + channel * (1 - a));
-      }
-
+      const background = backgroundOf(el);
       for (const line of lineRanges(nodes)) {
         const text = line.toString().replace(/\s+/g, " ").trim();
         const rect = line.getBoundingClientRect();
         if (!text || rect.width === 0 || rect.height === 0 || clipped(el, rect)) continue;
         runs.push({
           text,
-          x: rect.x - origin.x,
-          y: rect.y - origin.y,
+          ...placeOf(rect),
           width: rect.width,
           fontSize: Number.parseFloat(style.fontSize),
           fontWeight: Number(style.fontWeight),
           fontStyle: style.fontStyle,
           color: style.color,
           opacity,
-          background: `rgb(${background.map(Math.round).join(", ")})`,
+          background,
           motion: motionOf(el, root),
         });
       }

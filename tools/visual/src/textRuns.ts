@@ -9,6 +9,11 @@ export interface TextRun {
   text: string;
   x: number;
   y: number;
+  /**
+   * The same, but from the whole pixel the browser paints the text on: `y` can be half a pixel apart
+   * where that is one apart. Absent when it wasn't read.
+   */
+  paintedY?: number;
   width: number;
   fontSize: number;
   fontWeight: number;
@@ -195,7 +200,15 @@ function compareRun(reference: TextRun, ours: TextRun): TextRunDifference[] {
     if (a !== b) out.push({ text, property, reference: a, ours: b });
   };
   geometry("x", reference.x, ours.x);
-  geometry("y", reference.y, ours.y);
+  const paintedApart = Math.abs((reference.paintedY ?? 0) - (ours.paintedY ?? 0));
+  if (reference.paintedY !== undefined && ours.paintedY !== undefined && paintedApart > 0.5)
+    out.push({
+      text,
+      property: "y",
+      reference: formatNumber(reference.y),
+      ours: formatNumber(ours.y),
+    });
+  else geometry("y", reference.y, ours.y);
   geometry("width", reference.width, ours.width);
   exact("font-size", formatNumber(reference.fontSize), formatNumber(ours.fontSize));
   exact("font-weight", String(reference.fontWeight), String(ours.fontWeight));
