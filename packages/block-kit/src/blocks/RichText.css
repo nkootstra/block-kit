@@ -34,6 +34,18 @@
   opacity: 0;
 }
 
+/* Only Firefox copies an empty line after a quote, a code block or a list by itself, so there the first
+   gap after one has no line break to add. */
+@supports (-moz-appearance: none) {
+  :is(.sbk-mrkdwn__quote, .sbk-mrkdwn__pre) + .sbk-rich-text__br--start > .sbk-rich-text__br-copy,
+  :is(.sbk-rich-text__quote, .sbk-rich-text__pre, .sbk-code-block, .sbk-rich-list)
+    + .sbk-rich-text__section
+    > .sbk-rich-text__br--start
+    > .sbk-rich-text__br-copy {
+    display: none;
+  }
+}
+
 .sbk-rich-text__jumbo-emoji {
   display: inline-flex;
   align-items: center;
