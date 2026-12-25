@@ -924,14 +924,25 @@ interface SurfaceStore {
 const SurfaceStoreContext = createContext<SurfaceStore | undefined>(undefined);
 
 /**
+ * Reads the values of the surface around it as they are now. `useBlockKit().state` has them as they
+ * were last drawn, which a press can be ahead of. Empty outside a {@link SurfaceState}.
+ */
+export function useCurrentState(): () => StateValues {
+  const store = useContext(SurfaceStoreContext);
+  return () => store?.get() ?? {};
+}
+
+/**
  * Drops an element's value from the surface's state once the app's update leaves the element out,
  * as Slack's `state` holds only what is on the surface. Read from the payload, not from what is
  * mounted: a collapsed container's inputs aren't, and still hold what the user entered.
+ *
+ * Goes before the elements: layout effects run in the order of the page, and a new input reports its
+ * empty value in one, only if there is none yet.
  */
-function useDropRemovedValues(lists: readonly BlockList[]) {
+function DropRemovedValues({ lists }: { lists: readonly BlockList[] }) {
   const store = useContext(SurfaceStoreContext);
   const seen = useRef<{ lists: readonly BlockList[]; ids: PayloadIds } | undefined>(undefined);
-  // A layout effect: a new input reports its empty value in an effect, only if there is none yet.
   useClientLayoutEffect(() => {
     const before = seen.current;
     if (
@@ -944,6 +955,7 @@ function useDropRemovedValues(lists: readonly BlockList[]) {
     seen.current = { lists, ids };
     if (before) store?.dropRemoved(before.ids, ids);
   });
+  return null;
 }
 
 export interface SurfaceScopeProps extends Omit<SurfaceScopeValue, "state"> {
@@ -978,7 +990,6 @@ export function SurfaceBinding({
 }) {
   const context = useBlockKitConfig();
   const store = useContext(SurfaceStoreContext);
-  useDropRemovedValues(blocks);
   const scopeRef = useRef<SurfaceScopeValue>({ container, message });
   scopeRef.current = { container, message };
   // Keeps the old container registration working for code that reads it (e.g. custom elements
@@ -1016,7 +1027,12 @@ export function SurfaceBinding({
     }),
     [context, surface, scopedDispatch, scopedLoadOptions, errors],
   );
-  return <BlockKitContext.Provider value={value}>{children}</BlockKitContext.Provider>;
+  return (
+    <BlockKitContext.Provider value={value}>
+      <DropRemovedValues lists={blocks} />
+      {children}
+    </BlockKitContext.Provider>
+  );
 }
 
 /**

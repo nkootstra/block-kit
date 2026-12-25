@@ -35,6 +35,7 @@ import { DIALOG_TRIGGER_MAX, truncate } from "./truncate";
 import { matchesQuery } from "./matchesQuery";
 import { SelectDialog } from "./SelectDialog";
 import { SelectCheck } from "./SelectCheck";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
  * One component renders every `*_select` element. The 5 data sources (static, external, users,
@@ -298,7 +299,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       <span className="sbk-select__value" role="img" aria-label={id} />
     );
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (items.length > 0) {
       setValue(blockId, actionId, buildState());
     }
