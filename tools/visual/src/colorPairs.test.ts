@@ -86,6 +86,116 @@ describe("findColorPairs", () => {
     ]);
   });
 
+  describe("with a fill whose color alternates by one step", () => {
+    const OURS: Rgb = [23, 126, 86];
+    /** A picture with `rows` rows of `width` pixels from 5,5, each pixel in the color `at` gives. */
+    const drawn = (width: number, rows: number, at: (x: number, y: number) => Rgb) =>
+      picture(
+        Array.from({ length: width * rows }, (_, i): [Box, Rgb] => {
+          const x = i % width;
+          const y = Math.floor(i / width);
+          return [box(5 + x, 5 + y, 1, 1), at(x, y)];
+        }),
+      );
+    /** As Chromium draws Slack's hovered confirm button in dark. */
+    const hover = (x: number, y: number): Rgb => [38, (x + y) % 2 ? 136 : 135, 98];
+    const ours = (width: number, rows: number) => picture([[box(5, 5, width, rows), OURS]]);
+
+    it("finds it once, named by its lower color", () => {
+      expect(findColorPairs(drawn(40, 20, hover), ours(40, 20))).toEqual([
+        { slack: "#268762", ours: "#177e56", length: 40, direction: "across", x: 5, y: 5 },
+      ]);
+    });
+
+    it("finds it in ours, and down a column", () => {
+      expect(findColorPairs(ours(1, 30), drawn(1, 30, hover))).toEqual([
+        { slack: "#177e56", ours: "#268762", length: 30, direction: "down", x: 5, y: 5 },
+      ]);
+    });
+
+    it("finds it up to the picture's edges", () => {
+      const all = picture(
+        Array.from({ length: 60 * 40 }, (_, i): [Box, Rgb] => {
+          const x = i % 60;
+          const y = Math.floor(i / 60);
+          return [box(x, y, 1, 1), hover(x, y)];
+        }),
+      );
+      expect(findColorPairs(all, picture([], OURS))).toMatchObject([{ length: 60, x: 0, y: 0 }]);
+      const column = picture(
+        Array.from({ length: 40 }, (_, y): [Box, Rgb] => [box(59, y, 1, 1), hover(0, y)]),
+      );
+      expect(findColorPairs(column, picture())).toMatchObject([
+        { length: 40, direction: "down", x: 59, y: 0 },
+      ]);
+    });
+
+    it("counts from 16 pixels", () => {
+      const run = (width: number) => findColorPairs(drawn(width, 1, hover), ours(width, 1));
+      expect(run(15)).toEqual([]);
+      expect(run(16)).toMatchObject([{ length: 16 }]);
+    });
+
+    it("finds one that changes for a single pixel in 8", () => {
+      const seldom = drawn(40, 1, (x) => [38, x % 8 === 3 ? 136 : 135, 98]);
+      expect(findColorPairs(seldom, ours(40, 1))).toMatchObject([{ slack: "#268762", length: 40 }]);
+    });
+
+    it("reports it as the run of one color, when one of its rows is that", () => {
+      const slack = drawn(40, 2, (x, y) => (y === 0 ? hover(x, y) : [38, 136, 98]));
+      expect(findColorPairs(slack, ours(40, 2))).toMatchObject([{ slack: "#268862", y: 6 }]);
+    });
+
+    it("reports the longest run when its rows differ by a step", () => {
+      const slack = drawn(40, 2, (x, y) =>
+        y === 1 || x < 20 ? [38, (x % 2) + 135 + y, 98] : [255, 255, 255],
+      );
+      expect(
+        findColorPairs(
+          slack,
+          picture([
+            [box(5, 5, 20, 1), OURS],
+            [box(5, 6, 40, 1), OURS],
+          ]),
+        ),
+      ).toMatchObject([{ slack: "#268862", length: 40, y: 6 }]);
+    });
+
+    it("keeps two fills apart that are more than a step from each other", () => {
+      const slack = drawn(40, 2, (x, y) => [38, (x % 2 ? 136 : 135) + y * 2, 98]);
+      expect(findColorPairs(slack, ours(40, 2)).map(colorPairKey)).toEqual([
+        "#268762>#177e56",
+        "#268962>#177e56",
+      ]);
+    });
+
+    it("doesn't add up the bands of a slow gradient, also where it turns", () => {
+      const slope = drawn(50, 1, (x) => {
+        const shade = 200 + Math.floor(x / 8);
+        return [shade, shade, shade];
+      });
+      expect(findColorPairs(slope, picture())).toEqual([]);
+      const turn = drawn(27, 1, (x) => (x >= 9 && x < 18 ? [201, 201, 201] : [200, 200, 200]));
+      expect(findColorPairs(turn, picture())).toEqual([]);
+    });
+
+    it("starts after a pixel two steps from one of its colors", () => {
+      const after = (first: number) =>
+        findColorPairs(
+          drawn(30, 1, (x) => [38, x === 0 ? first : x % 2 ? 136 : 135, 98]),
+          ours(30, 1),
+        );
+      // 134 and 136 are two apart, and so are 137 and the 135 after the next pixel.
+      expect(after(134)).toMatchObject([{ slack: "#268762", length: 29, x: 6 }]);
+      expect(after(137)).toMatchObject([{ slack: "#268762", length: 28, x: 7 }]);
+    });
+
+    it("doesn't take colors two steps apart for one fill", () => {
+      const slack = drawn(40, 1, (x) => [38, x % 2 ? 137 : 135, 98]);
+      expect(findColorPairs(slack, ours(40, 1))).toEqual([]);
+    });
+  });
+
   describe("with emoji and images", () => {
     const emoji = box(10, 10, 20, 20);
     const slack = picture([[emoji, [9, 151, 31]]]);
