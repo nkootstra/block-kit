@@ -14,7 +14,8 @@ time in a modal.
 
 Like Slack's, the field is a text input (`role="combobox"`). Clicking it opens the list, hour by
 hour from 12:00 AM, with nothing highlighted; reopened, the field holds the chosen time as selected
-text, so typing replaces it. As in Slack, typing doesn't filter or highlight the list: Enter reads
+text, so typing replaces it. A chosen time that is in
+the list is scrolled into view. As in Slack, typing doesn't filter or highlight the list: Enter reads
 what you typed, so `2:15 PM`, `2:15pm` or `14:15` is picked and sent as typed (`"14:15"`), and text
 that isn't a time is ignored, leaving the list open. The arrow keys highlight a row (the first press
 starts at 12:00 AM), Enter picks the highlighted time over anything typed, and Escape or Tab closes

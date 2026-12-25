@@ -973,6 +973,11 @@ Without `onOptions`, an `external_select` or `multi_external_select` takes what 
 its action and `state.values` had no `selected_option`. They now carry an option with the typed text
 as its `text` and `value`.
 
+#### A time picker's list opens on the chosen time
+
+A [`timepicker`](/elements/time-picker) with a time from its list, such as 11:00 AM, now opens the list
+scrolled to that time, as in Slack. Before, it opened at the top. The arrow keys still start at the top.
+
 #### Photos, checkmarks and bullets are printed
 
 A browser leaves out backgrounds when it prints, and with them went the photo of an image block, a

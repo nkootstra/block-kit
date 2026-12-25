@@ -1,0 +1,8 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [{ "type": "timepicker", "action_id": "time", "initial_time": "11:00" }]
+    }
+  ]
+}
