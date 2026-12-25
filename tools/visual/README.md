@@ -1122,9 +1122,10 @@ lays out like the live page:
   `rgb(117, 117, 117)`, in either theme: a little lighter than Slack's light one, `rgb(94, 93, 96)`,
   and darker than its dark one.
 
-`src/snapshotReplay.browser.ts` checks all of this without the Builder: our own rendering of every
+`src/snapshotReplay/` checks all of this without the Builder: our own rendering of every
 fixture is snapshotted the way the capture loop does it, replayed, and every element must land
-within 0.5px of where it was live. `src/snapshot.browser.ts` holds the small reproductions.
+within 0.5px of where it was live. Its files each take a part of the fixtures, so that they run at the
+same time; a test checks that together they take every fixture once. `src/snapshot.browser.ts` holds the small reproductions.
 
 Snapshots are normalized (`normalize.ts`) so timestamps, avatars and generated ids don't produce
 noise. After adding a normalize rule, run `bun tools/visual/src/renormalize.ts` to rewrite the
