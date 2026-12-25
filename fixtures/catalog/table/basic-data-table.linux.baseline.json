@@ -20,45 +20,27 @@
     "sizes": []
   },
   "@filter-empty": {
-    "colors": [
-      "#717073>#5e5d60",
-      "#ebeaeb>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-empty+dark": {
-    "colors": [
-      "#292c30>#1a1d21",
-      "#8a8b8e>#9a9b9e"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-empty+mobile": {
-    "colors": [
-      "#717073>#5e5d60",
-      "#ebeaeb>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-match": {
-    "colors": [
-      "#717073>#5e5d60",
-      "#ebeaeb>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-match+dark": {
-    "colors": [
-      "#292c30>#1a1d21",
-      "#8a8b8e>#9a9b9e"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-match+mobile": {
-    "colors": [
-      "#717073>#5e5d60",
-      "#ebeaeb>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@focus-column-1": {
@@ -158,9 +140,7 @@
     "sizes": []
   },
   "@sorted-open": {
-    "colors": [
-      "#eaeaea>#e2e2e2"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@sorted-open+dark": {
@@ -172,9 +152,7 @@
     "sizes": []
   },
   "@sorted-over-clear": {
-    "colors": [
-      "#eaeaea>#e2e2e2"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@sorted-over-clear+dark": {

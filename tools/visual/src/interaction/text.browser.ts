@@ -34,6 +34,47 @@ inEachEngine((engine, harness) => {
         expect(bars).toEqual([bar, bar]);
       });
     }
+
+    // extra/rich-text/more-styles, light and dark
+    for (const [theme, color] of [
+      ["light", "rgb(221, 221, 221)"],
+      ["dark", "rgb(209, 210, 211)"],
+    ] as const) {
+      it(`draws the second bar of a quote with a border 15px in, 12px before its text (${theme})`, async () => {
+        const page = await harness.open({
+          theme,
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_quote",
+                  border: 1,
+                  elements: [{ type: "text", text: "Two bars" }],
+                },
+                { type: "rich_text_quote", elements: [{ type: "text", text: "One bar" }] },
+              ],
+            },
+          ],
+        });
+        const look = await page.locator("blockquote blockquote").evaluate((quote) => {
+          const bar = getComputedStyle(quote, "::before");
+          const outer = quote.parentElement!;
+          return {
+            bar: [bar.backgroundColor, bar.width, bar.height, bar.borderRadius],
+            barLeft: parseFloat(bar.left) + parseFloat(bar.marginLeft),
+            text: getComputedStyle(quote).paddingLeft,
+            height: outer.getBoundingClientRect().height,
+          };
+        });
+        expect(look).toEqual({
+          bar: [color, "4px", "22.5px", "8px"],
+          barLeft: 15,
+          text: "31px",
+          height: 49,
+        });
+      });
+    }
   });
 
   // Every recording with a badge: its line of text and padding would make it 14.5px.

@@ -163,6 +163,9 @@ draws a resolved file at the size of an `image_url`, as Slack does, so return an
 (1200px for sharp screens), not a small thumbnail. Without a
 resolver it shows its alt-text placeholder.
 
+A `rich_text_quote` or `rich_text_list` with `border: 1` is drawn inside a quote, which the quotes and
+bordered lists beside it join.
+
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
 `language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with
 just that language's grammar. Nothing needs setting up, and a page with no such block loads no part

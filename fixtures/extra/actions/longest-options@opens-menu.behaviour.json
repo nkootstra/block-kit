@@ -1,0 +1,103 @@
+{
+  "steps": [
+    {
+      "click": "overflow-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "menu"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "menu",
+        "name": "Option 1 with a text that is as long as Slack allows for it to be. Option 1 Opti",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "menu",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "menu",
+        "name": "Option 1 with a text that is as long as Slack allows for it to be. Option 1 Opti",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "menu",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "menu",
+        "name": "Option 1 with a text that is as long as Slack allows for it to be. Option 1 Opti",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "menu",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    }
+  ]
+}

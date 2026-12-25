@@ -114,7 +114,8 @@ Each data source adds its own fields, covered in its section below.
 Options come from a fixed list you provide: `options`, or `option_groups` to label clusters of
 them. Slack caps `options` and `option_groups` at 100 entries each (see [Limits](/reference/limits)),
 and a select can carry one or the other, never both. Option groups get a heading each, with their
-options indented under it and a rule between groups.
+options indented under it and a rule between groups. A heading too long for the list is cut off
+mid-word, with no ellipsis, as Slack cuts it.
 
 <Preview
   payload={{

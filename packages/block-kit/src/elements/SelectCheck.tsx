@@ -1,6 +1,6 @@
 /**
- * The tick Slack draws left of a chosen row, in an inline list and in a multi-select's dialog. Our
- * own drawing at the size of Slack's: a 1.5 stroke in a box of 20 units, 15px wide.
+ * The tick Slack draws left of a chosen row, in an inline list, a list of times and a multi-select's
+ * dialog. Our own drawing at the size of Slack's: a 1.5 stroke in a box of 20 units, 15px wide.
  */
 export function SelectCheck() {
   return (

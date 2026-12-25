@@ -8,9 +8,7 @@
     "sizes": []
   },
   "@last-page": {
-    "colors": [
-      "#006e51>#007a5a"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@last-page+dark": {

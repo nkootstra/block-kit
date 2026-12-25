@@ -8,45 +8,27 @@
     "sizes": []
   },
   "@filter-date": {
-    "colors": [
-      "#717073>#5e5d60",
-      "#ebeaeb>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-date+dark": {
-    "colors": [
-      "#292c30>#1a1d21",
-      "#8a8b8e>#9a9b9e"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-private": {
-    "colors": [
-      "#717073>#5e5d60",
-      "#ebeaeb>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-private+dark": {
-    "colors": [
-      "#292c30>#1a1d21",
-      "#8a8b8e>#9a9b9e"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-user": {
-    "colors": [
-      "#717073>#5e5d60",
-      "#ebeaeb>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@filter-user+dark": {
-    "colors": [
-      "#292c30>#1a1d21",
-      "#8a8b8e>#9a9b9e"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@loaded": {

@@ -1,28 +1,18 @@
 {
   "": {
-    "colors": [
-      "#f3f3f3>#efefef"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@dark": {
-    "colors": [
-      "#212428>#282b2f",
-      "#626467>#56595c"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@link-hovered": {
-    "colors": [
-      "#f3f3f3>#efefef"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@link-hovered+dark": {
-    "colors": [
-      "#212428>#282b2f",
-      "#626467>#56595c"
-    ],
+    "colors": [],
     "sizes": []
   }
 }

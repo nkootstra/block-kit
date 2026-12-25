@@ -136,7 +136,7 @@
   padding: 0;
   font: inherit;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 16.25px;
   color: var(--sbk-content-ter);
   text-decoration: underline;
   background: none;
@@ -425,7 +425,7 @@
 .sbk-data-table__sort-separator::before {
   content: "";
   display: block;
-  border-top: 1px solid var(--sbk-menu-separator);
+  border-top: 1px solid var(--sbk-outline-ter);
 }
 
 .sbk-data-table__col-label {

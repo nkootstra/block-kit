@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { type Mount, settle } from "./harness";
+import { type Mount, settle, tabTo } from "./harness";
 import {
   becomes,
   BLUE,
@@ -363,6 +363,35 @@ inEachEngine((_engine, harness) => {
       await becomes(scrolled, 0);
     });
 
+    // extra/actions/timepicker-on-the-hour@open, extra/actions/clear-confirm@time-open: as in a select's
+    // list, the check starts 18px before the time.
+    it.each([
+      { type: "timepicker", action_id: "t", initial_time: "11:00" },
+      { type: "datetimepicker", action_id: "dt", initial_date_time: 1767261600 },
+    ])("ticks the chosen time in the list of a $type, 18px before it", async (element) => {
+      const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+      await page.locator('input[role="combobox"]').last().click();
+      await settle(page);
+      const chosen = page.locator('.sbk-timepicker__option[aria-selected="true"]');
+      const { gap, middle } = await chosen.evaluate((row) => {
+        const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect();
+        const check = box(".sbk-select__check");
+        const { top, height } = row.getBoundingClientRect();
+        return {
+          gap: box("[dir=ltr]").left - check.left,
+          middle: check.top + check.height / 2 - (top + height / 2),
+        };
+      });
+      expect({ gap, middle }).toEqual({ gap: 18, middle: 0 });
+      expect(await page.locator(".sbk-select__check").count()).toBe(1);
+      // White on the blue highlight, like the time.
+      await chosen.hover();
+      await settle(page);
+      expect(await style(page, ".sbk-select__check")).toMatchObject({
+        color: "rgb(255, 255, 255)",
+      });
+    });
+
     // extra/actions/timepicker-on-the-hour@keyboard: a time picker's list opens on the chosen time as
     // well (scrollTop 96), without highlighting it, and the first ArrowDown goes to the top.
     it("opens a time picker's list on the chosen time, and goes to the top on ArrowDown", async () => {
@@ -379,6 +408,18 @@ inEachEngine((_engine, harness) => {
       await page.click(".sbk-timepicker input");
       await becomes(scrolled, 96);
       await page.keyboard.press("ArrowDown");
+      await becomes(scrolled, 0);
+    });
+
+    // extra/actions/timepicker-on-the-hour@space-opens and @type-after-escape.
+    it("opens on the chosen time as you type, and goes to the top as you type on", async () => {
+      const page = await harness.open(await fixture("extra/actions/timepicker-on-the-hour"));
+      const scrolled = () =>
+        page.evaluate(() => document.querySelector(".sbk-timepicker__menu")?.scrollTop);
+      await tabTo(page, ".sbk-timepicker__input");
+      await page.keyboard.type("4");
+      await becomes(scrolled, 96);
+      await page.keyboard.type(":");
       await becomes(scrolled, 0);
     });
 

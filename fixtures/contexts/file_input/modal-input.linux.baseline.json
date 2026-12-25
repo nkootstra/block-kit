@@ -16,10 +16,7 @@
     "sizes": []
   },
   "@hover-file-1": {
-    "colors": [
-      "#a2a2a3>#b2b2b3",
-      "#ababac>#b2b2b3"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@hover-file-1+dark": {
