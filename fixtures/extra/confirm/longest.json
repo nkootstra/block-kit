@@ -1,0 +1,35 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "go",
+          "text": {
+            "type": "plain_text",
+            "text": "Change"
+          },
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for a"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long text that goe"
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it for all of them"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "No, keep it as it was before.."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

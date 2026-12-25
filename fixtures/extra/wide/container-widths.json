@@ -1,0 +1,118 @@
+{
+  "blocks": [
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Narrow"
+      },
+      "width": "narrow",
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "A container with the width narrow."
+          }
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Standard"
+      },
+      "width": "standard",
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "A container with the width standard."
+          }
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Wide"
+      },
+      "width": "wide",
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "A container with the width wide."
+          }
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Full"
+      },
+      "width": "full",
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "A container with the width full."
+          }
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Default"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "A container without a width."
+          }
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "Two columns",
+      "is_label_visible": false,
+      "grid_lines": "none",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Left"
+                }
+              }
+            },
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Right"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

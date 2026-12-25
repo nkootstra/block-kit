@@ -1,0 +1,78 @@
+{
+  "blocks": [
+    {
+      "type": "card",
+      "title": {
+        "type": "mrkdwn",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long tex"
+      },
+      "subtitle": {
+        "type": "mrkdwn",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long tex"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack all"
+      },
+      "subtext": {
+        "type": "mrkdwn",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack all"
+      },
+      "hero_image": {
+        "type": "image",
+        "image_url": "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+        "alt_text": "A kitten"
+      }
+    },
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long tex"
+      },
+      "subtitle": {
+        "type": "plain_text",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long tex"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "A child"
+          }
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long tex",
+      "is_label_visible": true,
+      "grid_lines": "none",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Left"
+                }
+              }
+            },
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Right"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
