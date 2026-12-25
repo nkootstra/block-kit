@@ -150,6 +150,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       themes: BOTH,
     },
   ],
+  "citations of an app, a message and a memory": [
+    {
+      components: ["rich_text.citation"],
+      states: ["default", "hover"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "the card of a citation": [
     { components: ["rich_text.citation"], states: ["hover"], facts: ["behaviour", "styles"] },
   ],

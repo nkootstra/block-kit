@@ -358,6 +358,31 @@
   stroke-width: 1.59;
 }
 
+/* An app's icon, in place of the link icon (extra/fidelity/rich-text-citation/types). */
+.sbk-rich-text__citation-contents > img {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.sbk-rich-text__citation-contents--message {
+  padding: 0 4px;
+}
+
+/* A memory's stands in a box of its own, which makes its line a little taller. */
+.sbk-rich-text__citation-memory {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
+.sbk-rich-text__citation-memory > span {
+  display: block;
+}
+
 /* A hovered entity (canvas, list record, work object) takes a hovered citation's colors
    (extra/fidelity/rich-text-canvas/default@hover-entity-1). One the viewer can't open doesn't. */
 @media (hover: hover) and (pointer: fine) {
@@ -366,6 +391,17 @@
     color: var(--sbk-citation-hover-text);
     background: var(--sbk-citation-hover-bg);
   }
+
+  .sbk-rich-text__citation-memory:hover {
+    background: var(--sbk-icon-button-hover-bg);
+  }
+}
+
+/* A message the viewer can't open is gray, also under the pointer. */
+.sbk-rich-text__citation--unavailable,
+.sbk-rich-text__citation--unavailable:hover {
+  color: var(--sbk-text);
+  background: var(--sbk-slug-disabled-bg);
 }
 
 /* A work object's app icon (Slack's is 16px with 2px corners); without one, drawn as a message's

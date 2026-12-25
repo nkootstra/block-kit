@@ -373,6 +373,9 @@ function mergeTextRuns(elements: RichTextElement[]): RichTextElement[] {
 
 const CITATION_DOT = "·";
 
+const NO_MESSAGE_ACCESS =
+  "You don’t have access to this message (it may be private, in a workspace you’re not a part of, or deleted)";
+
 /**
  * The text {@link renderLeaf} shows for an element, and so what counts as a table cell's text. A
  * user or user group no resolver names shows none, only the outline of a name, and neither does an
@@ -422,9 +425,11 @@ export function leafText(el: Leaf, { resolvers, timeZone }: RenderCtx): string {
     case "list_record":
       return "Private list";
     case "citation": {
-      const index = typeof el.index === "object" ? "" : (el.index ?? "");
+      const index = String(typeof el.index === "object" ? "" : (el.index ?? ""));
+      const kind = citationKind(el.details);
+      if (kind === "external" || kind === "message") return index;
       const name = citationName(el.details) || asString(el.text) || asString(el.url) || "";
-      return `${index}${CITATION_DOT}${name}`;
+      return `${index}${CITATION_DOT}${kind === "memory" ? " Memory" : name}`;
     }
     default:
       return "";
@@ -578,11 +583,7 @@ export function renderLeaf(
     // private channel's but with 12px padding, from the mention's left edge (default@hover-entity-1).
     case "message_mention":
       content = (
-        <HoverCard
-          align="start"
-          className="sbk-hover-card--message"
-          content="You don’t have access to this message (it may be private, in a workspace you’re not a part of, or deleted)"
-        >
+        <HoverCard align="start" className="sbk-hover-card--message" content={NO_MESSAGE_ACCESS}>
           <Slug icon={<MessageIcon />} label={label} disabled />
         </HoverCard>
       );
@@ -631,38 +632,9 @@ export function renderLeaf(
         </Link>
       );
       break;
-    // extra/fidelity/rich-text-citation/default: Slack's citation chip, "1 · 🔗 example.com",
-    // linked to the source.
-    case "citation": {
-      // The index is bold and the link icon follows the dot, so each part is marked by itself.
-      const at = shown.indexOf(CITATION_DOT);
-      const part = (from: number, to?: number) =>
-        ctx.mark ? ctx.mark(shown.slice(from, to), from) : shown.slice(from, to);
-      const link = (describedBy?: string) => (
-        <Link
-          className="sbk-link sbk-rich-text__citation"
-          href={el.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          {...(describedBy && { "aria-describedby": describedBy })}
-        >
-          <span className="sbk-rich-text__citation-contents">
-            <b>{part(0, at)}</b>
-            {part(at, at + CITATION_DOT.length)}
-            <LinkIcon />
-            {part(at + CITATION_DOT.length)}
-          </span>
-        </Link>
-      );
-      content = ctx.withoutLinkCards ? (
-        link()
-      ) : (
-        <CitationHoverCard url={el.url} details={el.details}>
-          {link}
-        </CitationHoverCard>
-      );
+    case "citation":
+      content = <Citation citation={el} shown={shown} ctx={ctx} />;
       break;
-    }
     default:
       content = null;
   }
@@ -671,25 +643,119 @@ export function renderLeaf(
 }
 
 /**
- * A citation with Slack's card: the source's title, the host of its link and its snippet, as typed.
- * Without a title or a snippet Slack shows none (extra/fidelity/rich-text-citation/cards). Its times and
- * its room above were measured in Block Kit Builder on 25 December 2026. Like the card of a link it
- * follows only the pointer, not the keyboard focus (default@focus-link-1).
+ * A citation's chip, linked to its source. A web page's is "1 · 🔗 example.com"
+ * (extra/fidelity/rich-text-citation/default), an app's has its icon after the number, a message's only
+ * the number, and a memory's "4 · Memory" (types). `shown` is its {@link leafText}.
+ */
+function Citation({
+  citation,
+  shown,
+  ctx,
+}: {
+  citation: Extract<Leaf, { type: "citation" }>;
+  shown: string;
+  ctx: RenderCtx;
+}) {
+  const { url, details, text } = citation;
+  const [unavailable, setUnavailable] = useState(false);
+  const kind = citationKind(details);
+  // The index is bold and an icon can follow the dot, so each part is marked by itself.
+  const dot = shown.indexOf(CITATION_DOT);
+  const at = dot === -1 ? shown.length : dot;
+  const part = (from: number, to?: number) =>
+    ctx.mark ? ctx.mark(shown.slice(from, to), from) : shown.slice(from, to);
+  const link = (contents: ReactNode, describedBy?: string) => (
+    <Link
+      className={`sbk-link sbk-rich-text__citation${unavailable ? " sbk-rich-text__citation--unavailable" : ""}`}
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...(describedBy && { "aria-describedby": describedBy })}
+    >
+      <span
+        className={`sbk-rich-text__citation-contents${kind === "message" ? " sbk-rich-text__citation-contents--message" : ""}`}
+      >
+        <b>{part(0, at)}</b>
+        {contents}
+      </span>
+    </Link>
+  );
+
+  if (kind === "message") {
+    // Slack looks the message up under the pointer. A renderer outside Slack can't, so like a message
+    // mention it is one the viewer can't open (types@hover-link-2), and stays so (@hover-link-3).
+    const chip = (describedBy?: string) =>
+      link(
+        unavailable && (
+          <TrashIcon role="img" aria-hidden={undefined} aria-label="Deleted message" />
+        ),
+        describedBy,
+      );
+    if (ctx.withoutLinkCards) return chip();
+    return (
+      <HoverCard align="start" className="sbk-hover-card--message" content={NO_MESSAGE_ACCESS}>
+        {(describedBy) => (
+          <span onMouseEnter={() => setUnavailable(true)}>{chip(describedBy)}</span>
+        )}
+      </HoverCard>
+    );
+  }
+  if (kind === "memory")
+    // Slack draws it inside a button of its own, with 4px on either side.
+    return (
+      <span className="sbk-rich-text__citation-memory">
+        <span>{link(part(at))}</span>
+      </span>
+    );
+
+  const given = asObject<Record<string, unknown>>(details);
+  const contents =
+    kind === "external" ? (
+      <>
+        <img src={imageUrl(given?.app_icon_url)} alt={asString(given?.app_name) ?? ""} />
+        <span className="sbk-visually-hidden">
+          {[asString(text), hostOf(url)].filter(Boolean).join(" ")}
+        </span>
+      </>
+    ) : (
+      <>
+        {part(at, at + CITATION_DOT.length)}
+        <LinkIcon />
+        {part(at + CITATION_DOT.length)}
+      </>
+    );
+  // Without a title or a snippet Slack shows no card of a web page (cards).
+  const title = asString(kind === "external" ? text : given?.title);
+  const snippet = kind === "external" ? undefined : asString(given?.snippet);
+  if (ctx.withoutLinkCards || !title || (kind === "web" && !snippet)) return link(contents);
+  return (
+    <CitationHoverCard
+      title={title}
+      source={hostOf(url) ?? asString(given?.display_name)}
+      snippet={snippet}
+    >
+      {(describedBy) => link(contents, describedBy)}
+    </CitationHoverCard>
+  );
+}
+
+/**
+ * A citation with Slack's card: the source's title, the host of its link and its snippet, as typed. Its
+ * times and its room above were measured in Block Kit Builder on 25 December 2026. Like the card of a
+ * link it follows only the pointer, not the keyboard focus (default@focus-link-1).
  */
 function CitationHoverCard({
-  url,
-  details,
+  title,
+  source,
+  snippet,
   children,
 }: {
-  url: unknown;
-  details: unknown;
+  title: string;
+  source: string | undefined;
+  snippet: string | undefined;
   /** Draws the link, which the open card describes. */
   children: (describedBy?: string) => ReactElement;
 }) {
-  const given = (details && typeof details === "object" ? details : {}) as Record<string, unknown>;
-  const title = asString(given.title);
-  const snippet = asString(given.snippet);
-  if (!title || !snippet) return children();
   return (
     <HoverCard
       className="sbk-citation-card"
@@ -699,10 +765,8 @@ function CitationHoverCard({
       content={
         <>
           <b className="sbk-citation-card__title">{title}</b>
-          <span className="sbk-citation-card__source">
-            {hostOf(url) ?? asString(given.display_name)}
-          </span>
-          <span className="sbk-citation-card__snippet">{snippet}</span>
+          <span className="sbk-citation-card__source">{source}</span>
+          {snippet && <span className="sbk-citation-card__snippet">{snippet}</span>}
         </>
       }
     >
@@ -718,6 +782,14 @@ function hostOf(url: unknown): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** What a citation cites. An app without an icon to load, or anything unknown, is drawn as a web page. */
+function citationKind(details: unknown): "web" | "external" | "message" | "memory" {
+  const given = asObject<Record<string, unknown>>(details);
+  const kind = given?.citation_type;
+  if (kind === "external") return imageUrl(given?.app_icon_url) ? kind : "web";
+  return kind === "message" || kind === "memory" ? kind : "web";
 }
 
 /**

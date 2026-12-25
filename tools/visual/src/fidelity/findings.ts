@@ -34,6 +34,18 @@ export const FINDINGS: Finding[] = [
     components: ["rich_text"],
   },
   {
+    id: "citation-not-found",
+    title: "A cited file, and a citation from an LLM, keep their name and link",
+    evidence: [
+      'extra/fidelity/rich-text-citation/types: Slack looks a cited file up, and shows a gray "file not found" with a warning sign for one it can\'t find. It shows "source not found" for a citation with `from_llm` it can\'t check. Block Kit Builder finds neither.',
+      "Ours draws both as a citation of a web page. A renderer outside Slack can't look them up, so it can't tell a source that exists from one that doesn't, and would take the name and link of a real one from the reader.",
+    ],
+    suspect: ["packages/block-kit/src/blocks/RichText.tsx, `citationKind`."],
+    next: "Nothing: kept on purpose. The types pictures differ in those two lines, and in the place of the lines below, because Slack's text is lower than a chip.",
+    components: ["rich_text.citation"],
+    status: "kept",
+  },
+  {
     id: "icon-button-icons",
     title: "Icon buttons: Slack offers only trash; ours draws ten names",
     evidence: [

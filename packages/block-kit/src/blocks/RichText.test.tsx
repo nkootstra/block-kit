@@ -723,6 +723,81 @@ describe("<RichText>", () => {
       expect(screen.getByRole("link").textContent).toBe("2·Source");
     });
 
+    // extra/fidelity/rich-text-citation/types
+    describe("a citation of another kind of source", () => {
+      const citation = (details: object, fields?: object) =>
+        renderEntity({
+          type: "citation",
+          url: "https://example.com/source",
+          text: "Source",
+          index: 2,
+          details,
+          ...fields,
+        });
+      const app = {
+        citation_type: "external",
+        app_name: "Example Tracker",
+        app_icon_url: "https://example.com/icon.png",
+      };
+      const message = { citation_type: "message", channel: "C0123456789", message_ts: "1.2" };
+      const link = () => screen.getByRole("link");
+      const card = () => document.querySelector(".sbk-hover-card");
+      const rest = () => {
+        fireEvent.mouseEnter(link().parentElement!);
+        act(() => vi.advanceTimersByTime(1000));
+      };
+      beforeEach(() => vi.useFakeTimers());
+      afterEach(() => vi.useRealTimers());
+
+      it("shows an app's icon in place of the link icon, and names the source for screen readers", () => {
+        citation(app);
+        expect(link().getAttribute("href")).toBe("https://example.com/source");
+        expect(link().querySelector("svg")).toBeNull();
+        const icon = link().querySelector("img")!;
+        expect([icon.getAttribute("src"), icon.alt]).toEqual([app.app_icon_url, app.app_name]);
+        expect(link().querySelector(".sbk-visually-hidden")!.textContent).toBe(
+          "Source example.com",
+        );
+      });
+
+      it("keeps the link icon and the source's name when the app's icon can't be loaded", () => {
+        citation({ ...app, app_icon_url: "javascript:alert(1)" });
+        expect(link().querySelector("img")).toBeNull();
+        expect(link().querySelector("svg")).toBeTruthy();
+        expect(link().textContent).toBe("2·Source");
+      });
+
+      it("shows the source and its host in the card of an app's, without a snippet", () => {
+        citation(app);
+        rest();
+        expect(Array.from(card()!.children, (line) => line.textContent)).toEqual([
+          "Source",
+          "example.com",
+        ]);
+      });
+
+      it("shows only the number of a message, and that it can't be opened once the pointer was on it", () => {
+        citation(message);
+        expect(link().textContent).toBe("2");
+        expect(link().querySelector("svg")).toBeNull();
+        rest();
+        expect(card()!.textContent).toContain("You don’t have access to this message");
+        expect(screen.getByRole("img", { name: "Deleted message" })).toBeTruthy();
+        fireEvent.mouseLeave(link().parentElement!);
+        act(() => vi.advanceTimersByTime(1000));
+        expect(card()).toBeNull();
+        expect(screen.getByRole("img", { name: "Deleted message" })).toBeTruthy();
+      });
+
+      it("calls a memory that, whatever its text", () => {
+        citation({ citation_type: "memory", memory_id: "M0123456789" });
+        expect(link().textContent).toBe("2· Memory");
+        expect(link().querySelector("svg")).toBeNull();
+        rest();
+        expect(card()).toBeNull();
+      });
+    });
+
     // extra/fidelity/rich-text-citation/default@hover-link-1
     describe("the card of a citation", () => {
       const citation = (details?: object, url = "https://example.com/source") =>

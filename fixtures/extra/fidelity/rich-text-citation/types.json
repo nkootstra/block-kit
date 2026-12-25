@@ -1,0 +1,154 @@
+{
+  "blocks": [
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/1",
+              "text": "Source 1",
+              "index": 1,
+              "details": {
+                "citation_type": "file",
+                "file_id": "F0123456789",
+                "descriptor": "Canvas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/2",
+              "text": "Source 2",
+              "index": 2,
+              "details": {
+                "citation_type": "external",
+                "app_name": "Example Tracker",
+                "app_icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/3",
+              "text": "Source 3",
+              "index": 3,
+              "details": {
+                "citation_type": "message",
+                "channel": "C0123456789",
+                "message_ts": "1767261600.000100"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/4",
+              "text": "Source 4",
+              "index": 4,
+              "details": {
+                "citation_type": "memory",
+                "memory_id": "M0123456789"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/5",
+              "text": "Source 5",
+              "index": 5,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com",
+                "title": "A cited page",
+                "snippet": "A snippet of the page"
+              },
+              "from_llm": true,
+              "is_slack_url": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/6",
+              "text": "Source 6",
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
