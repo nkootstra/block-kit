@@ -834,6 +834,12 @@ as its content, and no longer a border around it. The content starts 12px beside
 attachment without text or blocks above it stands right under the sender. If your CSS styled the bar
 as the border of `.sbk-attachment`, style the background of `.sbk-attachment__bar` instead.
 
+#### An attachment shows five blocks
+
+As in Slack, an [attachment](/surfaces#attachments) with more than five `blocks` now shows the first
+five, with a **Show more** button below them. The others are on the page but hidden, so a test that
+looks for one by its role has to press the button first.
+
 #### An image in a container shows its title
 
 An [`image`](/blocks/image) block with a `title` in a [`container`](/blocks/container) of a message now
