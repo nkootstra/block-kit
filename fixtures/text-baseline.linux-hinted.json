@@ -293,6 +293,7 @@
   "extra/actions/disabled-pickers@dark": [],
   "extra/actions/disabled@mobile": [],
   "extra/actions/disabled@why": [],
+  "extra/actions/for-others-card": [],
   "extra/actions/menu-and-radio-confirm@mobile": [],
   "extra/actions/more-elements@confirm-focus-tab-2+dark": [],
   "extra/actions/more-elements@confirm-hover-confirm-1+dark": [],
@@ -574,6 +575,11 @@
   "extra/fidelity/rich-text-citation/cards@hover-link-5": [],
   "extra/fidelity/rich-text-citation/default@focus-link-1": [],
   "extra/fidelity/rich-text-citation/default@mobile+dark": [],
+  "extra/fidelity/rich-text-citation/known-types@hover-link-1": [
+    "x|Source 1|0",
+    "x|example.com|1"
+  ],
+  "extra/fidelity/rich-text-citation/known-types@hover-link-4+dark": [],
   "extra/fidelity/rich-text-date/day-names": [],
   "extra/fidelity/rich-text-date/day-names@dark": [],
   "extra/fidelity/rich-text-date/mixed": [],
@@ -726,6 +732,8 @@
   "extra/payloads/buttons@mobile+dark": [],
   "extra/payloads/choices@mobile": [],
   "extra/payloads/dispatch-inputs@mobile": [],
+  "extra/payloads/input-for-others": [],
+  "extra/payloads/input-for-others@dark": [],
   "extra/payloads/overflow-url": [],
   "extra/payloads/overflow-url@dark": [],
   "extra/payloads/overflow-url@open": [],
