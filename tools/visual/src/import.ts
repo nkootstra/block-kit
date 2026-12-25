@@ -2,7 +2,7 @@
  * Writes what a capture run in Block Kit Builder recorded (see snapshot.js, capture.js and
  * ../README.md) to fixtures/:
  *
- * - each reference to `<name>.reference.html.br`, recorded in references.lock.json;
+ * - each reference to `<name>.reference.html.br`, recorded in `<fixture>.lock.json`;
  * - each Actions Preview payload to `<fixture>@<interaction>.actions.json`;
  * - each behaviour probe recording to `<fixture>@<probe>.behaviour.json`, and the last payload it
  *   saw, if any, to `<fixture>@<probe>.actions.json`.

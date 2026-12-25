@@ -18,7 +18,7 @@ import {
 import {
   hashPayload,
   type Lock,
-  LOCK,
+  lockPath,
   readLock,
   readPayloads,
   readReferences,
@@ -495,7 +495,7 @@ describe("drift.ts", () => {
       await Bun.write(file, JSON.stringify({ references: { [name]: html } }));
       const report = join(dir, "report.md");
       const before = await listing();
-      const lockBefore = await stat(LOCK);
+      const lockBefore = await stat(lockPath(FIXTURES, name));
       const proc = Bun.spawn(
         ["bun", resolve(import.meta.dir, "drift.ts"), file, `--report=${report}`],
         { stdout: "pipe", stderr: "pipe" },
@@ -505,7 +505,7 @@ describe("drift.ts", () => {
       expect(out).toContain("1 unchanged");
       expect(await Bun.file(report).text()).toContain("1 unchanged");
       expect(await listing()).toEqual(before);
-      expect((await stat(LOCK)).mtimeMs).toBe(lockBefore.mtimeMs);
+      expect((await stat(lockPath(FIXTURES, name))).mtimeMs).toBe(lockBefore.mtimeMs);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -1,0 +1,52 @@
+{
+  "": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "fc0d04700b0061d7e79d5f554da420c9ed7513c0b078024e2078f4a2ef5f0fe8",
+    "captured": "2026-12-18"
+  },
+  "@dark": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "5ba80fc91d4edb0c01a673cc00880245c43f96fca051b40b3c2eb984080bd8b3",
+    "captured": "2026-12-18"
+  },
+  "@focus-button-1": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "ef8c77c7caa6c062a98dfddce0b6bef44e91580520644e7d5f12feeb1b137630",
+    "captured": "2026-12-18"
+  },
+  "@focus-button-1+dark": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "93c3a6430f4f9d680941f12e053fc7d9d9b683b40a80b31c0763616f5174ed7c",
+    "captured": "2026-12-18"
+  },
+  "@focus-button-1+mobile": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "0ae842b79a690c99c2c3eb898cc7f057c9b8fce856f22e8b917891d3ecca98c5",
+    "captured": "2026-12-18"
+  },
+  "@focus-button-1+mobile+dark": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "4fe46f22f365244870cb8db481978529ecd6f2f17de2e7938862f4b0c7a9d3dd",
+    "captured": "2026-12-18"
+  },
+  "@hover-button-1": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "d5fa7ca35d2a1a7446cd121cdce178fe747d44aa988217719ce995098c457d1e",
+    "captured": "2026-12-18"
+  },
+  "@hover-button-1+mobile": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "0791f7d0041d8f67955eaa8cb9bdc07cb0fdf81d62bee5988d88072cd9b4e055",
+    "captured": "2026-12-18"
+  },
+  "@mobile": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "8ef58604fa46eb5a2fb7d0f6d3b828608d6cb02abb8c3e2c5b871a6a731c81e9",
+    "captured": "2026-12-18"
+  },
+  "@mobile+dark": {
+    "payload": "4e152a2a9b08829e97c29a26b66e9a155b2dd66836a2e796c5ad71ed40ba4514",
+    "reference": "41f93813ed0b088baedbac24dcb35f7cdc54046805d387c484fc5a181cd82815",
+    "captured": "2026-12-18"
+  }
+}

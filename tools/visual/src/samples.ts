@@ -204,8 +204,7 @@ export async function readSampleSources(): Promise<Map<string, string>> {
   for (const pattern of SOURCES) {
     for await (const path of new Glob(pattern).scan({ cwd: ROOT, dot: false })) {
       if (SKIP.test(path) || sources.has(path)) continue;
-      // The lock and the baselines at the top of fixtures/ are bookkeeping, not payloads.
-      if (path.startsWith("fixtures/") && !path.slice("fixtures/".length).includes("/")) continue;
+      if (path.startsWith("fixtures/") && path.endsWith(".lock.json")) continue;
       sources.set(path, await Bun.file(join(ROOT, path)).text());
     }
   }

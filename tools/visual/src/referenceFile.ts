@@ -2,7 +2,7 @@
  * Reference snapshots are stored brotli-compressed, as `<name>.reference.html.br`: a snapshot is
  * 60 KB of inlined styles that compresses about 13 times, and nobody reads one as a diff. Every
  * reader and writer goes through this file, so a snapshot is plain text everywhere else, and
- * references.lock.json hashes that text, not the stored bytes.
+ * the lock files (lock.ts) hash that text, not the stored bytes.
  *
  * Writing is deterministic (fixed quality, window and mode), so recompressing an unchanged
  * snapshot gives the same file. Reading doesn't depend on it: any valid brotli stream loads.

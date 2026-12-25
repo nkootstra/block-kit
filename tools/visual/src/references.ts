@@ -1,5 +1,5 @@
 /**
- * Checks every reference snapshot against fixtures/references.lock.json (see lock.ts):
+ * Checks every reference snapshot against its fixture's lock file (see lock.ts):
  *
  *   bun tools/visual/src/references.ts [--check]
  *
