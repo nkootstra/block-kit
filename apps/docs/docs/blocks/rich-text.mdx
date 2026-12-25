@@ -563,16 +563,6 @@ host of its `url` and `details.snippet`, as typed; a long title stops after two 
 after three. Without a title or a snippet there is no card. Like the card of a link, it opens under the
 pointer only, not on keyboard focus. Clicking the citation or pressing Escape closes it.
 
-`details.citation_type` changes what a citation shows, as in Slack:
-
-| `citation_type` | Shows                                                                                                                              |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `web`           | The above                                                                                                                          |
-| `external`      | The number and the image at `app_icon_url`; the card has the `text` and the host of `url`                                          |
-| `message`       | Only the number, and after the pointer was on it a trash can: the renderer can't look it up                                        |
-| `memory`        | The number and "Memory", without a card                                                                                            |
-| `file`          | Its name and link, as `web`. Slack reads "file not found" for a file it can't find; the renderer can't check, so it keeps the link |
-
 A work object shows its app's icon from `resolvers.app`, as Slack does (see
 [Mentions and resolvers](/guides/mentions-and-resolvers)). Without it the icon is a square in the
 color of a message's placeholder avatar.
@@ -603,6 +593,18 @@ color of a message's placeholder avatar.
     ],
   }}
 />
+
+### Types of citation
+
+`details.citation_type` changes what a citation shows, as in Slack:
+
+| `citation_type` | Shows                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `web`           | The above                                                                                                                          |
+| `external`      | The number and the image at `app_icon_url`; the card has the `text` and the host of `url`                                          |
+| `message`       | Only the number, and after the pointer was on it a trash can: the renderer can't look it up                                        |
+| `memory`        | The number and "Memory", without a card                                                                                            |
+| `file`          | Its name and link, as `web`. Slack reads "file not found" for a file it can't find; the renderer can't check, so it keeps the link |
 
 ## Related
 

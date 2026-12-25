@@ -389,10 +389,10 @@ function mergeTextRuns(elements: RichTextElement[]): RichTextElement[] {
   return merged;
 }
 
-const CITATION_DOT = "·";
-
 const NO_MESSAGE_ACCESS =
   "You don’t have access to this message (it may be private, in a workspace you’re not a part of, or deleted)";
+
+const CITATION_DOT = "·";
 
 /**
  * The text {@link renderLeaf} shows for an element, and so what counts as a table cell's text. A
@@ -675,9 +675,12 @@ export function renderLeaf(
         </Link>
       );
       break;
-    case "citation":
+    // extra/fidelity/rich-text-citation/default: Slack's citation chip, "1 · 🔗 example.com",
+    // linked to the source.
+    case "citation": {
       content = <Citation citation={el} shown={shown} ctx={ctx} />;
       break;
+    }
     default:
       content = null;
   }
