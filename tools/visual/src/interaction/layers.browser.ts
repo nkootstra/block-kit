@@ -478,6 +478,17 @@ inEachEngine((_engine, harness) => {
       expect(await count(".sbk-select-dialog")).toBe(0);
     });
 
+    it("leaves Escape working in the selection dialog after one that closes its list", async () => {
+      const page = await harness.open(await fixture("contexts/multi_static_select/accessory"));
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.click(".sbk-select-dialog__input");
+      await page.mouse.click(OUTSIDE.x, OUTSIDE.y);
+      expect(await page.locator("[role=listbox]").count()).toBe(0);
+      expect(await page.locator(".sbk-select-dialog").count()).toBe(1);
+      await page.keyboard.press("Escape");
+      expect(await page.locator(".sbk-select-dialog").count()).toBe(0);
+    });
+
     describe.each(dialogs)("%s", (_name, payload, opener, dialog) => {
       it.each([
         ["begins inside", true, false, 1],
@@ -499,6 +510,25 @@ inEachEngine((_engine, harness) => {
         expect(await page.locator(dialog).count()).toBe(open);
         // One that kept it open leaves the next click on the overlay as it is.
         if (open) await press(OUTSIDE, OUTSIDE);
+        expect(await page.locator(dialog).count()).toBe(0);
+      });
+
+      // The browser would move the focus to the page's body, where the dialog hears no key.
+      it.each([
+        ["begins there and ends inside", "left", true],
+        ["is of the right button", "right", false],
+        ["is of the middle button", "middle", false],
+      ] as const)("leaves Escape working after one that %s", async (_way, button, inside) => {
+        const page = await harness.open(await fixture(payload));
+        await page.locator(opener).first().click();
+        await settle(page);
+        const box = (await page.locator(dialog).boundingBox())!;
+        await page.mouse.move(OUTSIDE.x, OUTSIDE.y);
+        await page.mouse.down({ button });
+        if (inside) await page.mouse.move(box.x + 40, box.y + 8, { steps: 3 });
+        await page.mouse.up({ button });
+        expect(await page.locator(dialog).count()).toBe(1);
+        await page.keyboard.press("Escape");
         expect(await page.locator(dialog).count()).toBe(0);
       });
     });
