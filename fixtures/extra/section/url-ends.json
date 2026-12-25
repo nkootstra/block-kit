@@ -1,0 +1,28 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "expand": true,
+      "text": {
+        "type": "mrkdwn",
+        "text": "```[\"https://example.com/a\",\"https://example.com/b\"]\n{\"u\":\"https://example.com/a\"}\n{\"u\":\"https://example.com/a\",\"v\":1}\n['https://example.com/a','https://example.com/b']\n{u:https://example.com/a}\n[https://example.com/a]\n(https://example.com/a)\nhttps://example.com/a,https://example.com/b\nhttps://example.com/a;https://example.com/b\nhttps://example.com/a|https://example.com/b\nhref=\"https://example.com/a\"&gt;\nurl(https://example.com/a);\nhttps://example.com/a(b)\nhttps://example.com/a(b)c\nhttps://example.com/a[b]=1\nhttps://example.com/{id}/b\nhttps://example.com/a\"b\nhttps://example.com/a'b\n“https://example.com/a”\nhttps://example.com/a…\nhttps://example.com/a\\nb\nhttps://example.com/a},\nhttps://example.com/a!b\nhttps://example.com/a^b\n[\"https://example.com\",\"https://example.org\"]\n{\"u\":\"https://example.com\"}\nhttps://example.com,b\nhttps://example.com|b\nhttps://example.com}\nwww.example.com\",\"b```"
+      }
+    },
+    {
+      "type": "section",
+      "expand": true,
+      "text": {
+        "type": "mrkdwn",
+        "text": "`[\"https://example.com/a\",\"https://example.com/b\"]`\n`{\"u\":\"https://example.com/a\"}`\n`{\"u\":\"https://example.com/a\",\"v\":1}`\n`['https://example.com/a','https://example.com/b']`\n`{u:https://example.com/a}`\n`[https://example.com/a]`\n`(https://example.com/a)`\n`https://example.com/a,https://example.com/b`\n`https://example.com/a;https://example.com/b`\n`https://example.com/a|https://example.com/b`\n`href=\"https://example.com/a\"&gt;`\n`url(https://example.com/a);`\n`https://example.com/a(b)`\n`https://example.com/a(b)c`\n`https://example.com/a[b]=1`\n`https://example.com/{id}/b`\n`https://example.com/a\"b`\n`https://example.com/a'b`\n`“https://example.com/a”`\n`https://example.com/a…`\n`https://example.com/a\\nb`\n`https://example.com/a},`\n`https://example.com/a!b`\n`https://example.com/a^b`\n`[\"https://example.com\",\"https://example.org\"]`\n`{\"u\":\"https://example.com\"}`\n`https://example.com,b`\n`https://example.com|b`\n`https://example.com}`\n`www.example.com\",\"b`"
+      }
+    },
+    {
+      "type": "section",
+      "expand": true,
+      "text": {
+        "type": "mrkdwn",
+        "text": "[\"https://example.com/a\",\"https://example.com/b\"]\n{\"u\":\"https://example.com/a\"}\n{\"u\":\"https://example.com/a\",\"v\":1}\n['https://example.com/a','https://example.com/b']\n{u:https://example.com/a}\n[https://example.com/a]\n(https://example.com/a)\nhttps://example.com/a,https://example.com/b\nhttps://example.com/a;https://example.com/b\nhttps://example.com/a|https://example.com/b\nhref=\"https://example.com/a\"&gt;\nurl(https://example.com/a);\nhttps://example.com/a(b)\nhttps://example.com/a(b)c\nhttps://example.com/a[b]=1\nhttps://example.com/{id}/b\nhttps://example.com/a\"b\nhttps://example.com/a'b\n“https://example.com/a”\nhttps://example.com/a…\nhttps://example.com/a\\nb\nhttps://example.com/a},\nhttps://example.com/a!b\nhttps://example.com/a^b\n[\"https://example.com\",\"https://example.org\"]\n{\"u\":\"https://example.com\"}\nhttps://example.com,b\nhttps://example.com|b\nhttps://example.com}\nwww.example.com\",\"b"
+      }
+    }
+  ]
+}
