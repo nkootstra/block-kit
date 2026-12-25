@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "click": "field-2"
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Friday, January 16th, 2026"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "stages",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Stages"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "stages",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick stages"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          }
+        ],
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage?"
+          },
+          "text": {
+            "type": "mrkdwn",
+            "text": "This changes the *release plan* for everyone."
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Yes, change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "date",
+      "elements": [
+        {
+          "type": "datepicker",
+          "action_id": "date",
+          "initial_date": "2026-01-15",
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Change the stage?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "time",
+      "elements": [
+        {
+          "type": "timepicker",
+          "action_id": "time",
+          "initial_time": "11:00",
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Change the stage?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
