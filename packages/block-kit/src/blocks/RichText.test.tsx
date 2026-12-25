@@ -283,6 +283,17 @@ describe("<RichText>", () => {
       expect(root.querySelectorAll("blockquote blockquote")).toHaveLength(2);
     });
 
+    // extra/rich-text/bordered-quote-between-lists
+    it("joins the bordered lists before and after it", () => {
+      const root = draw([list("a ", 1), quote("b ", 1), list("c ", 1), quote("d"), list("e", 0)]);
+      expect(outer(root)).toEqual([
+        ["BLOCKQUOTE", "a b c d"],
+        ["UL", "e"],
+      ]);
+      const inner = [...root.querySelectorAll("blockquote blockquote")];
+      expect(inner.map((el) => el.textContent)).toEqual(["b "]);
+    });
+
     it("stays apart from text", () => {
       const text = { type: "rich_text_section", elements: [{ type: "text", text: "b" }] };
       expect(outer(draw([quote("a", 1), text, quote("c")]))).toEqual([

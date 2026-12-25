@@ -1033,8 +1033,9 @@ little less tall, and there is one `<blockquote>` where there were two.
 #### A quote with a border has a second bar
 
 A `rich_text_quote` with `border: 1` now stands inside another quote, as in Slack: it has a second bar, and its
-text starts 15px further in. There are two `<blockquote>` elements where there was one, and a plain quote
-right after it is part of the outer one.
+text starts 15px further in. There are two `<blockquote>` elements where there was one. The quotes and
+bordered lists right before and after it are part of the outer one, so a quote between two bordered lists no
+longer breaks their bar.
 
 #### Data tables read `page_size`
 
