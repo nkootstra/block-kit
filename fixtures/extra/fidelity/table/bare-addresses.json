@@ -1,0 +1,81 @@
+{
+  "blocks": [
+    {
+      "type": "table",
+      "rows": [
+        [
+          { "type": "raw_text", "text": "Kind" },
+          { "type": "raw_text", "text": "Address" }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "[\"https://example.com/a\",\"https://example.com/b\"]" }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "https://example.com/a,https://example.com/b" }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "https://example.com/a." }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "example.com/a, sub.example.co.uk" }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "(name@example.com)" }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "www.example.com and www.example.dev" }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "README.md and main.rs" }
+        ],
+        [
+          { "type": "raw_text", "text": "Raw text" },
+          { "type": "raw_text", "text": "ftp://example.com/a" }
+        ],
+        [
+          { "type": "raw_text", "text": "Rich text" },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [{ "type": "text", "text": "https://example.com/a" }]
+              }
+            ]
+          }
+        ],
+        [
+          { "type": "raw_text", "text": "Rich text" },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [{ "type": "text", "text": "example.com/a" }]
+              }
+            ]
+          }
+        ],
+        [
+          { "type": "raw_text", "text": "Rich text" },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [{ "type": "text", "text": "name@example.com" }]
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}
