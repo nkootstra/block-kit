@@ -6,6 +6,9 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/fixtures/**",
+        // The tests read and build the playground's source. A glob also takes ignored files.
+        "$TURBO_ROOT$/apps/playground/**",
+        "!$TURBO_ROOT$/apps/playground/{dist,node_modules}/**",
         "$TURBO_ROOT$/.github/workflows/visual.yml"
       ]
     }
