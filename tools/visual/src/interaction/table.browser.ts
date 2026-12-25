@@ -1160,6 +1160,55 @@ inEachEngine((engine, harness) => {
       expect(await edges.getAttribute("data-above")).not.toBeNull();
     });
 
+    // Playwright hides the scrollbars of its Chromium, so nothing is drawn to measure there.
+    if (engine === "chromium") {
+      it("gives the dialog's scrollbar a thumb as long as Slack's", async () => {
+        const page = await harness.open(long);
+        await tabTo(page, BUTTON);
+        await page.keyboard.press("Enter");
+        const thumb = () =>
+          page.locator(".sbk-chart-table__content").evaluate((el) => {
+            const { minHeight } = getComputedStyle(el, "::-webkit-scrollbar-thumb");
+            // Its border of 4px on each side is transparent.
+            const drawn = parseFloat(minHeight) - 8;
+            return drawn - el.clientHeight ** 2 / el.scrollHeight;
+          });
+        expect(await thumb()).toBeCloseTo(0, 1);
+        await page.setViewportSize({ width: 1000, height: 500 });
+        await settle(page);
+        expect(await thumb()).toBeCloseTo(0, 1);
+      });
+    }
+
+    if (engine === "webkit") {
+      it("draws the dialog's scrollbar with a thumb as long as Slack's", async () => {
+        const { PNG } = await import("pngjs");
+        const page = await harness.open(long);
+        await tabTo(page, BUTTON);
+        await page.keyboard.press("Enter");
+        const content = page.locator(".sbk-chart-table__content");
+        const size = () => content.evaluate((el) => [el.clientHeight, el.scrollHeight] as const);
+        /** The length of the thumb in the middle of the scrollbar, from a screenshot. */
+        const thumb = async () => {
+          const { x, y, width, height } = (await content.boundingBox())!;
+          const clip = { x: Math.round(x + width) - 8, y, width: 1, height };
+          const png = PNG.sync.read(await page.screenshot({ clip }));
+          return Array.from({ length: png.height }, (_, i) => png.data[i * 4]!).filter(
+            (red) => red < 200,
+          ).length;
+        };
+        await page.setViewportSize({ width: 1000, height: 700 });
+        await settle(page);
+        const [visible, all] = await size();
+        expect(Math.abs((await thumb()) - visible ** 2 / all)).toBeLessThanOrEqual(1.5);
+        // With 4px out of view, it fills the track, which ends 4px from both ends.
+        await page.setViewportSize({ width: 1000, height: 700 + all - visible - 4 });
+        await settle(page);
+        expect(await size()).toEqual([all - 4, all]);
+        expect(Math.abs((await thumb()) - (all - 12))).toBeLessThanOrEqual(1.5);
+      });
+    }
+
     it("gives the focus to the button when a click on a cell opened the table", async () => {
       const page = await harness.open(long);
       const cell = (await page.getByText("Task 3", { exact: true }).boundingBox())!;

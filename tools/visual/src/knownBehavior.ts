@@ -212,7 +212,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason: "Tab stops at the region around our full table, at the table itself in Slack.",
     in: /@table-focus-tab-2|@full-table/,
-    line: /focus\.(role|name): Slack ("table"|"(Series|Row) |"<member>").*, ours ("region"|"Twelve series"|"Table")$/,
+    line: /focus\.(role|name): Slack ("table"|"(Series|Row) ).*, ours ("region"|"Twelve series"|"Table")$/,
   },
   {
     reason:
