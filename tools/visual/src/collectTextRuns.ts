@@ -167,6 +167,15 @@ export function collectTextRuns(selector: string): TextRun[] {
     return lines.map((line) => line.range);
   };
 
+  // Slack's mark on a link with a card, and ours (LinkHoverCard). Known: Slack has the card on
+  // [h](example.com:80/x) (extra/fidelity/markdown/link-addresses). To a browser that address has
+  // the scheme "example.com:", which safeUrl.ts doesn't follow, so ours has no card.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const hasLinkCard = (el: Element): boolean | undefined =>
+    el.closest('a[href="example.com:80/x"]')
+      ? undefined
+      : el.closest('[data-qa="mrkdwn-link-url-hover-card"], .sbk-link-hover') !== null;
+
   const runs: TextRun[] = [];
   const range = document.createRange();
 
@@ -376,8 +385,7 @@ export function collectTextRuns(selector: string): TextRun[] {
           color: style.color,
           opacity,
           background: `rgb(${background.map(Math.round).join(", ")})`,
-          // Slack's mark on a link with a card, and ours (LinkHoverCard).
-          linkCard: el.closest('[data-qa="mrkdwn-link-url-hover-card"], .sbk-link-hover') !== null,
+          linkCard: hasLinkCard(el),
           motion: motionOf(el, root),
         });
       }

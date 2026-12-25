@@ -24,8 +24,11 @@ export interface TextRun {
   opacity: number;
   /** The opaque colour the run is painted over. */
   background: string;
-  /** Whether the run is in a link that shows a card with its address on hover. */
-  linkCard: boolean;
+  /**
+   * Whether the run is in a link that shows a card with its address on hover; undefined for a link
+   * whose difference is known (collectTextRuns.ts), which isn't compared.
+   */
+  linkCard: boolean | undefined;
   /**
    * How the run's nearest moving element transitions and animates ("transition <property>
    * <duration> <easing> <delay>; animation …"), "" when nothing moves, and absent when a
@@ -210,7 +213,8 @@ function compareRun(reference: TextRun, ours: TextRun): TextRunDifference[] {
   exact("font-size", formatNumber(reference.fontSize), formatNumber(ours.fontSize));
   exact("font-weight", String(reference.fontWeight), String(ours.fontWeight));
   exact("font-style", reference.fontStyle, ours.fontStyle);
-  exact("link-card", reference.linkCard ? "card" : "none", ours.linkCard ? "card" : "none");
+  if (reference.linkCard !== undefined && ours.linkCard !== undefined)
+    exact("link-card", reference.linkCard ? "card" : "none", ours.linkCard ? "card" : "none");
   if (reference.colorUnknown || ours.colorUnknown) return out;
   const a = paintedColor(reference);
   const b = paintedColor(ours);

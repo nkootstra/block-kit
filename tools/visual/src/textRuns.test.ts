@@ -110,6 +110,14 @@ describe("compareTextRuns", () => {
     expect(compareTextRuns([withCard], [withCard]).findings).toEqual([]);
   });
 
+  it("leaves out the card of a link whose difference is known", () => {
+    const report = compareTextRuns(
+      [run("h", { linkCard: undefined })],
+      [run("h", { linkCard: true })],
+    );
+    expect(report.findings).toEqual([]);
+  });
+
   it("flags a colour three RGB steps off", () => {
     const report = compareTextRuns(
       [run("We'll only use this for receipts.", { color: "rgb(94, 93, 96)" })],
