@@ -12550,13 +12550,13 @@
     "captured": "2026-12-24"
   },
   "extra/section/link-schemes": {
-    "payload": "05cc9982146ffe758bc66d86be7a5214ee191e4b24268c9a147c61d2ebe3896f",
-    "reference": "f590a36d614785c9c8317bb3667168e3d606887df287e5c102e0f0dfd472f1f5",
+    "payload": "591d9f3d4c5ac70d98198ba9f78794b77215283f482c5a9b2617d598ed0133e8",
+    "reference": "2a87b5baace47690159cd041c34cf8af4731cea21998143295f9ffbaff4f4768",
     "captured": "2026-12-25"
   },
   "extra/section/link-schemes@dark": {
-    "payload": "05cc9982146ffe758bc66d86be7a5214ee191e4b24268c9a147c61d2ebe3896f",
-    "reference": "857b7576809f3f46b60ebd5f7088fa1f0f62c4e5e59f5937fd344cf8ae3aa2d7",
+    "payload": "591d9f3d4c5ac70d98198ba9f78794b77215283f482c5a9b2617d598ed0133e8",
+    "reference": "169531f4289011faa36ae3f8892a089a82c387519d7bb2b85d63dd62f6688614",
     "captured": "2026-12-25"
   },
   "extra/section/rtl-text": {
