@@ -313,6 +313,53 @@ describe("capture.js holding real input", () => {
     await page.close();
   });
 
+  // A confirm dialog opens over what was clicked, so its button ends up under the pointer
+  // (extra/confirm/long-primary-label@confirm, 24 December 2026).
+  it("moves the pointer off a dialog that opened under it", async () => {
+    const { page, output, seen } = await capture(
+      BUILDER,
+      [{ name: "catalog/actions/colours@confirm", payload: {}, steps: [{ click: "button-2" }] }],
+      {},
+      (p) =>
+        p.evaluate(() => {
+          document.querySelector(".c-button--danger")!.addEventListener("click", () => {
+            const portal = document.createElement("div");
+            portal.className = "ReactModalPortal";
+            portal.innerHTML =
+              '<div class="ReactModal__Overlay" style="position:fixed;inset:0"><div class="ReactModal__Content" role="alertdialog" style="width:500px;height:300px"><button class="c-button" id="yes" style="width:500px;height:300px">Yes</button></div></div>';
+            document.body.append(portal);
+          });
+        }),
+    );
+    expect(seen.map((s) => s.do)).toEqual(["click", "move-away"]);
+    expect(output.references["catalog/actions/colours@confirm"]).not.toContain(
+      "background-color:rgb(248, 248, 248)",
+    );
+    await page.close();
+  });
+
+  it("moves the pointer off before a probe's snapshot, unless the step before it hovers", async () => {
+    const run = (steps: object[]) =>
+      capture(BUILDER, [{ name: "catalog/actions/colours@poke", payload: {}, probe: { steps } }]);
+    const clicked = await run([{ click: "button-1" }, { wait: 50 }, { snapshot: "pressed" }]);
+    expect(clicked.seen.map((s) => s.do)).toEqual(["click", "move-away"]);
+    await clicked.page.close();
+    const hovered = await run([{ hover: "button-1" }, { wait: 50 }, { snapshot: "over" }]);
+    expect(hovered.seen.map((s) => s.do)).toEqual(["hover"]);
+    await hovered.page.close();
+  });
+
+  it("moves a pointer an earlier item left off a table scrolled to its end before the snapshot", async () => {
+    const { page, seen } = await capture(
+      SCROLLED.replace("overflow:hidden", "overflow-x:auto"),
+      [{ name: "catalog/table/simple@scrolled-end", payload: {} }],
+      {},
+      (p) => p.mouse.move(260, 10),
+    );
+    expect(seen.map((s) => s.do)).toEqual(["move-away"]);
+    await page.close();
+  });
+
   it("asks for the pointer on the control, snapshots it hovered and records the input", async () => {
     const { page, output, seen } = await capture(BUILDER, [
       { name: "catalog/actions/button@hover-button-2", payload: {} },
@@ -335,11 +382,12 @@ describe("capture.js holding real input", () => {
       [{ name: "catalog/actions/button@focus-button-2", payload: {} }],
       {},
       // A click on another button first: a scripted focus after it is pointer focus, without
-      // :focus-visible. The pointer then rests on that button, away from the target.
+      // :focus-visible. The pointer then rests on that button, away from the target, and moves off
+      // it before the snapshot.
       (p) => p.locator(".c-button").first().click(),
     );
     const html = output.references["catalog/actions/button@focus-button-2"];
-    expect(seen.map((s) => s.do)).toEqual(["key"]);
+    expect(seen.map((s) => s.do)).toEqual(["key", "move-away"]);
     expect(seen[0]).toMatchObject({ key: "Tab", target: "button-2" });
     const m = meta(html);
     expect(m.input).toEqual({ input: "focus", target: "button-2" });
@@ -347,6 +395,7 @@ describe("capture.js holding real input", () => {
       "box-shadow:rgb(18, 100, 163) 0px 0px 0px 2px",
     );
     expect(frozenStyle(html, m.targets["button-1"])).not.toContain("rgb(18, 100, 163)");
+    expect(frozenStyle(html, m.targets["button-1"])).not.toContain("rgb(248, 248, 248)");
     await page.close();
   });
 
@@ -947,7 +996,8 @@ describe("capture.js running a behaviour probe", () => {
     const { page, output, seen } = await capture(MODAL, [
       { name: "extra/modal/form@submit-errors", payload: { type: "modal" } },
     ]);
-    expect(seen.map((s) => s.do)).toEqual(["click"]);
+    // The pointer doesn't stay on Submit: the name holds no hover.
+    expect(seen.map((s) => s.do)).toEqual(["click", "move-away"]);
     expect(output.references["extra/modal/form@submit-errors"]).toContain(
       "Please complete this required field.",
     );

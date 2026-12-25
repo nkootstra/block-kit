@@ -21,6 +21,7 @@
  *   a scroll needs no trusted input. Observations record each scroller's offsets.
  * - `{ "wheel": 280 }`: turns the wheel that many pixels down (up when negative) wherever the pointer
  *   rests, without moving it: over an option after a hover, the list scrolls under the pointer.
+ *   Hover again after a `snapshot`: one that holds no hover moves the pointer off the preview.
  * - `{ "snapshot": "open-hover-option-2" }`: captures a reference at that point, named
  *   `<fixture>@<label>` (with the item's theme and width). compare.ts replays the steps before it;
  *   a hover right before it is held through it. This is how a state that takes more than one
