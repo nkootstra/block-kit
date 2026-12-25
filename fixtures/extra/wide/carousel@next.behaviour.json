@@ -1,0 +1,69 @@
+{
+  "steps": [
+    {
+      "click": "arrow-2"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "snapshot": "next"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "arrow-1": {
+          "disabled": "true"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "arrow-2",
+        "role": "button",
+        "name": "Next slide",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {},
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "arrow-2",
+        "role": "button",
+        "name": "Next slide",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {},
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "arrow-2",
+        "role": "button",
+        "name": "Next slide",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {},
+      "action": null
+    }
+  ]
+}

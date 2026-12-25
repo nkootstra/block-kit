@@ -50,9 +50,9 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "The same, so the chosen time has a lower row number in Slack's scrolled list than in ours.",
-    in: /contexts\/datetimepicker/,
-    line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true")$/,
+      "The same, so the chosen time has a lower row number in Slack's scrolled list than in ours, or none.",
+    in: /contexts\/datetimepicker|timepicker-on-the-hour/,
+    line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true"|missing, ours "true")$/,
   },
   {
     reason: "The same, and Slack counts a group's heading as an option.",

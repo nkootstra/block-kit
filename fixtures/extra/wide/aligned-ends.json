@@ -1,0 +1,480 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "At the start, first half",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "input",
+                "label": {
+                  "type": "plain_text",
+                  "text": "Name"
+                },
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "name_start"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "alert",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Saved"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "table",
+                "rows": [
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Service"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Status"
+                    }
+                  ],
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Search"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Healthy"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "container",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Notes"
+                },
+                "child_blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "header",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Title"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "At the start, second half",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "rich_text",
+                "elements": [
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "Short"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_list",
+                    "style": "bullet",
+                    "elements": [
+                      {
+                        "type": "rich_text_section",
+                        "elements": [
+                          {
+                            "type": "text",
+                            "text": "One"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_preformatted",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "code"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "image",
+                "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+                "alt_text": "A bot",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Mascot"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                },
+                "accessory": {
+                  "type": "button",
+                  "action_id": "open_start",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Open"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "start",
+              "block": {
+                "type": "container",
+                "width": "narrow",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Narrow"
+                },
+                "child_blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "At the end, first half",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "input",
+                "label": {
+                  "type": "plain_text",
+                  "text": "Name"
+                },
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "name_end"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "alert",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Saved"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "table",
+                "rows": [
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Service"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Status"
+                    }
+                  ],
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Search"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Healthy"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "container",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Notes"
+                },
+                "child_blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "header",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Title"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "At the end, second half",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "rich_text",
+                "elements": [
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "Short"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_list",
+                    "style": "bullet",
+                    "elements": [
+                      {
+                        "type": "rich_text_section",
+                        "elements": [
+                          {
+                            "type": "text",
+                            "text": "One"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_preformatted",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "code"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "image",
+                "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+                "alt_text": "A bot",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Mascot"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                },
+                "accessory": {
+                  "type": "button",
+                  "action_id": "open_end",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Open"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "container",
+                "width": "narrow",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Narrow"
+                },
+                "child_blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

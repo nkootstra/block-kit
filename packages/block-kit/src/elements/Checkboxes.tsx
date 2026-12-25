@@ -34,8 +34,10 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
   }, []);
 
   const toggle = async (option: Option) => {
+    // Slack asks both ways, and the box stays as it was until the answer
+    // (extra/actions/select-confirm@uncheck-asks).
+    if (!(await ask())) return;
     const isSelected = selected.some((o) => sameOption(o, option));
-    if (!isSelected && !(await ask())) return;
     const next = isSelected
       ? selected.filter((o) => !sameOption(o, option))
       : [...selected, option];
@@ -46,6 +48,8 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
       action_id: actionId,
       block_id: blockId,
       selected_options: next,
+      // Slack echoes the confirm dialog back in the action, as for a button.
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
   };
 

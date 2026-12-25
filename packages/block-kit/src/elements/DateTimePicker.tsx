@@ -17,6 +17,7 @@ import {
   useInvalidProps,
   useRequiredProps,
 } from "./inputBlockContext";
+import { useChosenInView } from "./useChosenInView";
 import { useCombobox } from "./useCombobox";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useDisabled } from "./disabled";
@@ -188,14 +189,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     setQuery(formatTime(value.time));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [combo.open]);
-  // The open list shows the chosen time, scrolled to the nearest edge of the list (Slack's
-  // `scrollTop` 124 in an actions block, 96 in a modal's input block).
-  useClientLayoutEffect(() => {
-    if (!combo.open) return;
-    listRef.current
-      ?.querySelector<HTMLElement>('[aria-selected="true"]')
-      ?.scrollIntoView?.({ block: "nearest" });
-  }, [combo.open]);
+  useChosenInView(combo.open, listRef);
   useClientLayoutEffect(() => {
     if (!selectOnOpen.current) return;
     selectOnOpen.current = false;

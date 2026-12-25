@@ -100,7 +100,8 @@ async function handleAction(action: BlockAction, { message }: ActionContext) {
 
 A modal opened through `views` is a dialog: it takes the focus, keeps Tab inside and closes on Escape
 as its X does. A `<Modal>` you render yourself is a still that does none of this.
-Modal submissions arrive through `onSubmit`. Submit also checks the inputs in containers, callouts and
+Modal submissions arrive through `onSubmit`. While its promise is pending, Submit sends that view no
+second time, so make sure it settles. Submit also checks the inputs in containers, callouts and
 other blocks that hold blocks, and a collapsed container with an error in it opens (our own choice, not
 recorded: Slack refuses a container in a modal). In a modal and on the Home tab
 a collapsed container's content stays on the page, hidden, and its values are in the state. To send interactions to a real Slack app's request URL
@@ -248,7 +249,8 @@ enter? })`, `pickDate(target, "YYYY-MM-DD")`, `pickTime(target, "HH:mm")`, `open
 `back()` (the footer's close, one modal back). Each resolves once the handlers settle; assert `ui.lastAction`, `ui.lastPayload`,
 `ui.payloads`, `ui.state`, `ui.errors`, `ui.view` or `ui.getText(target?)`. Compare with
 `toMatchObject`: `action_ts` is the clock. `submit()` resolves with the `view_submission` payload,
-or rejects with `SubmitBlockedError` (`.errors`) when Slack's own checks stop it. Interactions
+or rejects with `SubmitBlockedError` (`.errors`) when Slack's own checks stop it, or with
+empty `.errors` while an earlier submission is pending. Interactions
 open the collapsed containers around an element first; `findElement` returns `null`
 for it until then. Input-block elements send no action without `dispatch_action`. Options take `onAction`, `onSubmit` (return a
 `response_action`), `onOptions`, `identity`, `resolvers`; `boltTransport(app)` runs a Bolt app's
