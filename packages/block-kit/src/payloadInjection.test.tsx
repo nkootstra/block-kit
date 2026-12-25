@@ -56,7 +56,7 @@ describe("payload values in styles", () => {
         { color: ["fff"], text: "b" },
       ],
     });
-    expect(html).not.toContain("border-left-color");
+    expect(html).not.toContain("background-color");
   });
 
   it("leaves out hex colours CSS doesn't have", () => {
@@ -67,7 +67,7 @@ describe("payload values in styles", () => {
       ],
     });
     expect(html).not.toContain("#abcde");
-    expect(html).toContain("border-left-color:#abcd");
+    expect(html).toContain("background-color:#abcd");
   });
 });
 

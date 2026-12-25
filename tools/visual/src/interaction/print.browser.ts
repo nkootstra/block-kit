@@ -153,6 +153,12 @@ inEachEngine((engine, harness) => {
       ["a bullet", () => bullets, ".sbk-rich-list__item", "::before"],
       ["a typed bullet", () => typedBullets, ".sbk-rich-text-input__editor li", "::before"],
       ["a chart's legend", chart, ".sbk-dataviz__legend-dot", null],
+      [
+        "an attachment's color bar",
+        () => ({ attachments: [{ color: "danger", text: "5xx responses" }] }),
+        ".sbk-attachment__bar",
+        null,
+      ],
     ])("asks the browser to print %s", async (_what, mount, selector, pseudo) => {
       const page = await harness.open(await mount());
       const adjust = await page

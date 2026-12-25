@@ -328,10 +328,11 @@ function Attachment({ attachment: raw, index }: { attachment: SlackAttachment; i
   const fields = objectsIn<SlackAttachmentField>(attachment.fields);
   const blocks = asArray(attachment.blocks);
   return (
-    <div
-      className="sbk-attachment"
-      {...inlineStyle({ borderLeftColor: normalizeColor(attachment.color) })}
-    >
+    <div className="sbk-attachment">
+      <div
+        className="sbk-attachment__bar"
+        {...inlineStyle({ backgroundColor: normalizeColor(attachment.color) })}
+      />
       <div className="sbk-attachment__body">
         {attachment.pretext && (
           <div className="sbk-attachment__pretext">

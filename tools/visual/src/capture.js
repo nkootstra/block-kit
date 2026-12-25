@@ -390,9 +390,9 @@ async ({
       : !payload?.blocks && payload?.attachments?.length > 0
         ? "attachment"
         : "message";
-  // Two references from before that was known, which show only the blocks. Remove a name when its
-  // fixture has just the attachment.
-  const ATTACHMENT_LEFT_OUT = /^extra\/fidelity\/message-attachments\/(default|long-content)(@|$)/;
+  // A reference from before that was known, which shows only the blocks. Remove it when the fixture
+  // has just the attachment.
+  const ATTACHMENT_LEFT_OUT = /^extra\/fidelity\/message-attachments\/long-content(@|$)/;
   const preview = () => doc.querySelector(PREVIEWS);
   const popoverOpen = () =>
     [...doc.querySelectorAll(".ReactModalPortal .ReactModal__Content")].some(

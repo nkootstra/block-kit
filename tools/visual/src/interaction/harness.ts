@@ -8,6 +8,8 @@ import { PACKAGE } from "../paths";
 /** What to draw: a message's blocks, or a modal or Home tab view. */
 export interface Mount {
   blocks?: unknown[];
+  /** Attachments of the message, below its blocks. */
+  attachments?: unknown[];
   view?: { type: string; [key: string]: unknown };
   theme?: "light" | "dark";
   /** Validation errors by block_id, as an app returns them with `response_action: "errors"`. */

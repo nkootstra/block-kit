@@ -841,6 +841,15 @@ Home tab, and 464 x 464 in a modal, so a tall or square one no longer fills the 
 from before by less than a pixel. A `slack_file` has the same limits as an `image_url`: it was at most 400 x 400,
 so a landscape one is now larger in a message wider than 400px. If you compare screenshots, update them.
 
+#### An attachment has a color bar and no box
+
+As in Slack, an [attachment](/surfaces#attachments) of a message now has a rounded color bar, as tall
+as its content, and no longer a border around it. The content starts 12px beside the bar, and an
+attachment without text or blocks above it stands right under the sender. If your CSS styled the bar
+as the border of `.sbk-attachment`, style the background of `.sbk-attachment__bar` instead. The space between attachments is now a margin
+of 8px below each `.sbk-attachment`, the last one too, and no longer a `gap` of 4px on
+`.sbk-attachments`.
+
 #### An image in a container shows its title
 
 An [`image`](/blocks/image) block with a `title` in a [`container`](/blocks/container) of a message now

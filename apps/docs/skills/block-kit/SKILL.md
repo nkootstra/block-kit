@@ -348,10 +348,10 @@ expect(payload.view.state.values).toMatchObject({
 - **Touch, reduced motion and high contrast:** hover styles apply only to a precise pointer (a
   mouse or trackpad); with reduced motion on, nothing slides or scales (fades stay); in forced
   colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
-  highlighted rows, pressed formatting buttons, menus, calendars, hover cards and dialogs get an
+  highlighted rows, pressed formatting buttons, menus, calendars, hover cards, dialogs and attachment color bars get an
   outline, and a chosen day or time stays marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
-- **Print:** browsers leave out backgrounds, but image block photos, checked checkboxes, list bullets
-  and the colors of a chart's legend print anyway. Fills of buttons, code and quote bars don't.
+- **Print:** browsers leave out backgrounds, but image block photos, checked checkboxes, list bullets,
+  attachment color bars and the colors of a chart's legend print anyway. Fills of buttons, code and quote bars don't.
   A table of more than ten rows prints ten, with its "Open full table" button.
 - **A `layout` block** puts up to three blocks beside each other in a row. A row that doesn't fit
   wraps, and then drops the `horizontal_alignment` of all its items, as in Slack. Blocks in it

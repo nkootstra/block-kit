@@ -19,7 +19,6 @@ const POLICY = "style-src 'self'";
 const PROPERTIES = [
   "background-color",
   "background-image",
-  "border-left-color",
   "fill",
   "grid-template-columns",
   "list-style-type",

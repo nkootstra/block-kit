@@ -1,13 +1,4 @@
 {
-  "blocks": [
-    {
-      "type": "section",
-      "text": {
-        "type": "mrkdwn",
-        "text": "A message with an attachment"
-      }
-    }
-  ],
   "attachments": [
     {
       "color": "#2eb886",

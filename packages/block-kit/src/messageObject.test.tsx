@@ -55,7 +55,7 @@ describe("a legacy attachment", () => {
     ["36a64f", "rgb(54, 166, 79)"],
   ])("draws its bar for the color %s", (color, drawn) => {
     const container = attach({ color, text: "5xx responses" });
-    const bar = container.querySelector<HTMLElement>(".sbk-attachment");
-    expect(bar?.style.borderLeftColor).toBe(drawn);
+    const bar = container.querySelector<HTMLElement>(".sbk-attachment__bar");
+    expect(bar?.style.backgroundColor).toBe(drawn);
   });
 });

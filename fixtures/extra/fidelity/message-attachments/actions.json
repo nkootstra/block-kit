@@ -1,0 +1,43 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "actions",
+          "elements": [
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "Approve"
+              },
+              "action_id": "approve",
+              "value": "approve",
+              "style": "primary"
+            },
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "Deny"
+              },
+              "action_id": "deny",
+              "value": "deny",
+              "style": "danger"
+            },
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "Later"
+              },
+              "action_id": "later",
+              "value": "later"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
