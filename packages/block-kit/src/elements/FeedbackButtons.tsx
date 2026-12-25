@@ -6,6 +6,7 @@ import { Tooltip } from "../Tooltip";
 import type { ElementProps } from "../types";
 import { asObject, asString } from "../payloadValues";
 import { isShortcut } from "./isShortcut";
+import { useDisabled } from "./disabled";
 
 type Kind = "positive" | "negative";
 
@@ -17,6 +18,7 @@ type Kind = "positive" | "negative";
  */
 export function FeedbackButtons({ element, blockId }: ElementProps<FeedbackButtonsElement>) {
   const { dispatch } = useBlockKitConfig();
+  const disabled = useDisabled();
   const [picked, setPicked] = useState<Kind | undefined>();
   const refs = {
     positive: useRef<HTMLButtonElement>(null),
@@ -66,7 +68,7 @@ export function FeedbackButtons({ element, blockId }: ElementProps<FeedbackButto
           ? ThumbsDownFilledIcon
           : ThumbsDownIcon;
     return (
-      <Tooltip label={label}>
+      <Tooltip label={disabled ? "" : label}>
         <button
           ref={refs[kind]}
           type="button"
@@ -77,6 +79,7 @@ export function FeedbackButtons({ element, blockId }: ElementProps<FeedbackButto
           aria-label={(spec?.accessibility_label as string | undefined) ?? label}
           aria-checked={checked}
           tabIndex={tabStop === kind ? 0 : -1}
+          {...disabled}
         >
           <Icon />
         </button>

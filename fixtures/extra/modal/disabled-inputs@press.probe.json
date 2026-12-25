@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "click": "checkbox-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "input-1"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

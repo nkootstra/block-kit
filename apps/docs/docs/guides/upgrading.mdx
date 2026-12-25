@@ -12,15 +12,34 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Elements with `disabled: true` are disabled
+
+An element with [`disabled: true`](/elements#disabled) is now grayed out and does nothing when
+pressed, as in Slack. Until now the field was ignored, so the element worked and sent its action. If
+your tests press such an element, they now have to expect no action; the
+[testing helpers](/guides/testing) throw on one.
+
+Every element also has a `<span class="sbk-element">` around it now. It takes no space, but CSS of
+yours that selects an element as a direct child, such as `.sbk-actions__action > .sbk-button`, no
+longer matches: leave out the `>`.
+
 ### The package is bigger, because it ships Lato
 
 The package now contains the build of Lato that Slack serves, with the letters of Latin-script
-languages, Vietnamese included. Packed it is 1.1 MB instead of 0.2, and unpacked 1.8 MB instead of 0.8.
+languages (Vietnamese included), modern Cyrillic and modern Greek. Packed it is 1.3 MB instead of 0.2,
+and unpacked 1.9 MB instead of 0.8.
 
 Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
 a browser then fetches only the files whose characters a page uses. If you load Lato from
 `@fontsource/lato`, import `fonts.css` instead, so text is as wide as in Slack;
 [Installation](/installation) shows how. Without that change your page keeps the Lato it has.
+
+### Custom aliases to standard emoji are followed
+
+An alias in [`emoji.custom`](/guides/emoji#custom-emoji) that points at a standard emoji, such as
+`shipit: "alias:rocket"`, now shows that emoji. Before, `:shipit:` stayed text, and an alias with a
+standard emoji's name showed the standard emoji of that name. If a test looks for the text `:shipit:`,
+look for the image with that alt text.
 
 ### `show_search_input: false` draws a select without search
 
@@ -48,6 +67,23 @@ A view with a [`markdown`](/blocks/markdown) block has less space between all it
 draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
 tab in between. Messages stay the same.
 
+### Submit checks inputs inside other blocks
+
+An empty required input, or one with an invalid value, now also stops Submit when it's in a
+[`container`](/blocks/container), a [`callout`](/blocks/callout), a `condition` or a `fallback`. Before,
+such a modal was submitted. A collapsed container opens when there's an error in it, also one your app
+returns, and the person can close it again. That it opens is our own choice, not
+recorded: Slack refuses a container in a modal.
+
+The values of the inputs, selects and other elements in a collapsed container are now in the view's
+state from the start; before, they were there once the container had been open. For that, a modal and
+the Home tab keep the content of a collapsed container on the page, hidden. If your app's own tests
+expect not to find a field there, check that it isn't visible instead. In a message the content is
+still off the page.
+
+The [testing helpers](/guides/testing) now open the collapsed containers around an element before they
+use it, in messages too, where they threw an error before.
+
 ### Slack files in context blocks, cards and containers
 
 A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
@@ -72,9 +108,12 @@ your tests click the field and press Enter, expect the pick, and its action if t
 
 As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
 its title below the image, and no longer has the file size, the caret that hides the image or
-**Hide image** in its menu. On the Home tab the image can be up to 600px wide, and what doesn't fit
-is cut off at the edge of the tab. If your tests look for the "Image preview" button there, or
-compare screenshots, change them. Images in messages stay the same.
+**Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On the
+Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
+or of the [`container`](/blocks/container) it's in. If your tests look for the "Image preview" button
+there, or compare screenshots, change them. Images in messages stay the same.
+
+A `context` block that comes first in a container has 4px less space above it.
 
 A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
 Home tab an `input` block has 12px more space above and below it.
@@ -95,11 +134,11 @@ In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_ital
 code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
 and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
 
-### A select closes its list when its confirm dialog opens
+### A select or overflow menu closes when its confirm dialog opens
 
-Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
-before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
-list behind the dialog, or pick again without opening it, need to open it first.
+Picking an option in a select or overflow menu with a [`confirm`](/elements/confirmation-dialogs) now
+closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. Tests
+that look for the list behind the dialog, or pick again without opening it, need to open it first.
 
 ### A date picker's calendar closes when its confirm dialog opens
 
@@ -134,6 +173,23 @@ A click, Enter or Space on a `button` element now leaves the focus on the button
 From 0.10 on, the press took it away. If your own tests press a button and then expect
 `document.body` to have the focus, expect the button instead.
 
+### A second press on a button sends nothing for a second, or while your promise is pending
+
+For a second after a press, a `button` element now has `aria-disabled="true"` and ignores
+presses, as in Slack, so a double click or a repeated Enter sends one action. Before, it sent two.
+
+If `onAction` or `onPayload` returns a promise, a press on the same button also sends nothing until it
+settles, resolved or rejected. Other buttons keep working. A promise that never settles keeps the button
+from sending again, so make sure yours always settles, for example with a timeout on the request. A
+handler that returns nothing only has the second. A button an update gave another `value` or
+`url` is a new button, which takes a press at once; another text leaves it the same one, so give a
+"Next page" button a `value` per page. Buttons with the same `action_id` in blocks without a `block_id`
+need a `value` to be told apart.
+
+If your tests press one button twice in a row, let the first promise settle and wait until
+`aria-disabled` is gone. A surface rendered with `@nkootstra/block-kit/testing` needs neither: it skips the
+second, and `await ui.click()` waits for your promise.
+
 ### A data table's page arrows are no longer `disabled`
 
 At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has
@@ -159,19 +215,26 @@ Markdown, shorten it or send it as more than one message.
 
 ### Long words break, and options stay on one line
 
-A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields,
-titles and tasks it now breaks, which makes those blocks taller. In an open option list it's the other
-way around: a label too long for its row used to wrap, and is now cut off at the end of its one line,
-so that row is shorter. Check any height you set yourself around either.
+A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields
+and titles it now breaks, which makes those blocks taller. In a task it stays on one line, as in Slack,
+and is cut off just past the edge of the block: in the title of a task in a `plan`, and in the details,
+output and sources of a `plan` or `task_card`. In an open option list it's the other way around: a label
+too long for its row used to wrap, and is now cut off at the end of its one line, so that row is shorter.
+Check any height you set yourself around either.
+
+A word cut off in a task reaches 8px past the block. If a message touches the edge of your page, that can
+make the page scroll sideways; `overflow-x: clip` on your own container prevents it.
 
 ### Markdown task lists have checkboxes
 
 In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
 or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
-draws its own checkboxes in the text, you can stop doing so. HTML tags, images and footnotes within
-text used to disappear and now show as text. Text after a nested list now stands above that list.
-The 4px gap between `markdown` blocks that follow each other is gone too.
+draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
+and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
+note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A link in a
+heading is now only its text. Text after a nested list now stands
+above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
 
@@ -187,11 +250,33 @@ In an external select with an `onOptions` handler, Enter picks nothing while the
 the options for what was typed before. Until now it picked the first of those. If your tests type and
 press Enter at once, wait until the new options show.
 
+### Markdown shows a bare address as a chip
+
+In a `markdown` block, an address without a text of its own is now a chip with a link icon and a short
+label: `https://example.com/docs/` reads "example.com/docs". Tests that look for the whole address as
+text have to look at the link's `href` instead. For a plain link, give it a text:
+`[example.com/docs](https://example.com/docs)`.
+
+An image (`![Diagram](https://example.com/diagram.png)`) is now a link to the image, or a chip without a
+description, where it used to be left out. Links by reference (`[guide][1]`) are now links too.
+
+A block of HTML used to be left out, and now shows as text, except for its comments. An `<img>` is a
+link to the image, and the `<summary>` of `<details>` is bold text. If your app sends HTML that people
+shouldn't see, take it out of the text first; Slack shows it too.
+
+The last paragraph of a `markdown` block also no longer has an 8px space below it.
+
 ### Markdown quotes show all they hold
 
 A quote in a `markdown` block used to show only its paragraphs. As in Slack, it now also shows its
 lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<blockquote>` of its own,
 4px from the next, which can change a snapshot of the markup.
+
+### A quote before a bordered list shares its bar
+
+In a `rich_text` block, a `rich_text_quote` right before a list with `border: 1` is now part of the
+quote around that list, as one after it already was. The two were 4px apart, so such a block is a
+little less tall, and there is one `<blockquote>` where there were two.
 
 ### Keys in a multi-select's dialog
 
@@ -200,11 +285,11 @@ with the arrow keys, and never removes a pick. With nothing typed it picks nothi
 Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
 then does nothing: type for the next option first.
 
-### Cards draw 23 more of Slack's icons
+### Cards draw all of Slack's icons
 
-A card's `slack_icon` now draws 29 of the 54 names Slack documents, listed under
-[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the other 23 showed a gray badge
-with the name in a tooltip. The remaining 25 names still show that badge.
+A card's `slack_icon` now draws all 54 names Slack documents, listed under
+[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the others showed a gray badge with
+the name in a tooltip. Any other name still shows that badge.
 
 An image in a card's `icon` now has Slack's light gray square behind it. You see it around an image
 that isn't square and through a transparent one.
@@ -330,8 +415,24 @@ instead of standing below it. When the two don't fit, the line is cut off.
 
 A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table) left out emoji,
 channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
-when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
+when you sort, copy or download, and for the width of a column. If your tests read a cell's
 text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
+
+### Styled links and code in tables look like Slack's
+
+A bold, italic, struck-through or code link in a `rich_text` cell of a [`table`](/blocks/table) or
+[`data_table`](/blocks/data-table) now shows that style; it was left out. Links in a `table` are
+underlined, as they already were in a data table. Inline code in a cell now looks as it does in a
+[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. Code
+in a cell also keeps its spaces and line breaks, so a line break in it makes the row taller.
+If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
+
+### Searching a data table skips the names of people and channels
+
+As in Slack, the search box of a [`data_table`](/blocks/data-table) no longer finds a user in a
+`rich_text` cell by name, and doesn't find a channel either. It does find dates, `@here`, user groups
+and emoji, but doesn't highlight a date. If your readers search for a person or a channel, put the
+name in a `raw_text` cell.
 
 ### A number input is a number field
 

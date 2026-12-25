@@ -1,0 +1,156 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "cov_dn1",
+      "label": {
+        "type": "plain_text",
+        "text": "Labels"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "cov_dn_11",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick labels"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          }
+        ],
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_dn2",
+      "label": {
+        "type": "plain_text",
+        "text": "Email"
+      },
+      "element": {
+        "type": "email_text_input",
+        "action_id": "cov_dn_12",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Email"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_dn3",
+      "label": {
+        "type": "plain_text",
+        "text": "Number"
+      },
+      "element": {
+        "type": "number_input",
+        "action_id": "cov_dn_13",
+        "is_decimal_allowed": false,
+        "initial_value": "42",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_dn4",
+      "label": {
+        "type": "plain_text",
+        "text": "Link"
+      },
+      "element": {
+        "type": "url_text_input",
+        "action_id": "cov_dn_14",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_dn5",
+      "label": {
+        "type": "plain_text",
+        "text": "Notes"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_dn_15",
+        "multiline": true,
+        "initial_value": "Two lines",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_dn6",
+      "label": {
+        "type": "plain_text",
+        "text": "Files"
+      },
+      "element": {
+        "type": "file_input",
+        "action_id": "cov_dn_16",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    }
+  ]
+}

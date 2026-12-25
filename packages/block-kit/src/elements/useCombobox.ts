@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useCloseWhenDisabled } from "./disabled";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
 import { isShortcut } from "./isShortcut";
@@ -151,6 +152,10 @@ export function useCombobox({
     setOpenState(next);
     if (!next && !keepQuery) onQueryChange("");
   }
+
+  useCloseWhenDisabled(() => {
+    if (open) setOpen(false);
+  });
 
   const nav = useMenuNavigation({
     open,

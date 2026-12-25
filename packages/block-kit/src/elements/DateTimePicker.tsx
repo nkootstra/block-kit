@@ -19,6 +19,7 @@ import {
 } from "./inputBlockContext";
 import { useCombobox } from "./useCombobox";
 import { useFocusOnLoad } from "./useFocusOnLoad";
+import { useDisabled } from "./disabled";
 
 /** A day and a time of day, as the user sees them in the configured zone. */
 interface WallClock {
@@ -69,6 +70,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   const inInputBlock = useInInputBlock();
   const clearableInput = useInClearableInput();
   const invalid = useInvalidProps();
+  const disabled = useDisabled();
   const required = useRequiredProps();
   const clearable = !inInputBlock || clearableInput;
   const zone = timeZone ?? "UTC";
@@ -248,6 +250,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
               {...input}
               {...required}
               {...invalid}
+              {...disabled}
               className={`sbk-datetimepicker__input${overlay ? " sbk-datetimepicker__input--behind" : ""}`}
             />
             <ChevronDownIcon className="sbk-datetimepicker__chevron" />

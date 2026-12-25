@@ -84,6 +84,11 @@ A target that matches nothing, or more than one element, throws and lists what's
 When the same `action_id` sits in several branches of a `condition` block, the branch that renders
 is the one used. An element past the fifth in an `actions` block is reached through its "+ N more"
 button, as a user would, and buttons on a `carousel`'s cards are reached like any other, including those on a card the carousel isn't showing (its cards are `inert`, which a real click can't get past, but the helpers don't use real clicks). To test what a person does, press `Next slide` first. For a button in a `data_table`, the helpers turn to the page its row is on.
+They can't tell two buttons in one table apart when both the `action_id` and the label are the same, even if their `value` differs, so give those a different `action_id` or label in your test.
+
+An element in a collapsed [`container`](/blocks/container) is reached by pressing the container's
+header first, so the container is open afterwards. Until then `findElement` returns `null` for it, and
+`getText` and `errors` leave it out, as nobody can see it.
 
 ## Interact
 
@@ -111,6 +116,10 @@ A few things behave the way they do in Slack:
   value in it and presses Confirm, so one action is sent.
 - An element with a `confirm` dialog gets it accepted. Pass `{ confirm: false }` to press its deny
   button instead, and nothing is sent.
+- One thing doesn't: on a page, a `button` ignores presses for a second after one, as in Slack. Here
+  that second is skipped, so two in a row send two actions, also with fake timers. Each
+  `await ui.click()` waits for your handler's promise, so the next one is never held up by it. Calls
+  that overlap, as in `Promise.all`, on one button send one action while that promise is pending.
 - Elements in an `input` block send no action unless the block sets `dispatch_action`; their
   values reach `state.values`, which `ui.state` shows. A dispatching input sends on Enter
   (`{ enter: true }`) or, with `on_character_entered`, once typing pauses.
@@ -122,6 +131,7 @@ A few things behave the way they do in Slack:
   pause in typing on the real clock (about 300 ms), so don't fake timers around those calls.
 - `feedback_buttons` takes `"positive"` or `"negative"`, or a button's `value` or text.
 - `rich_text_input` and `file_input` aren't supported yet; using one throws.
+- Using an element with [`disabled: true`](/elements#disabled) throws, since nobody can press it.
 
 ## Read what's on the surface
 

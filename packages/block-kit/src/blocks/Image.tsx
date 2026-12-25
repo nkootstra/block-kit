@@ -36,9 +36,11 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const slackFile = asObject<{ url?: string; id?: string }>(json.slack_file);
   const altText = asString(block.alt_text);
   const { resolvers, surface } = useBlockKitConfig();
-  const isNested = useContext(NestedContext);
-  // Straight in a view: how Slack draws one in a container there isn't recorded.
-  const inView = surface !== "message" && !isNested;
+  const parent = useContext(NestedContext);
+  // Straight in a view, or in a container on the Home tab (extra/home/container-media). Slack refuses a
+  // container in a modal, and an image in a callout or a layout of a view isn't recorded.
+  const inView =
+    surface !== "message" && (!parent || (parent === "container" && surface === "home"));
   const resolved = slackFile ? resolvers.slackFile?.(slackFile) : undefined;
   // The URL goes into a CSS `url()` as well as `src`: only a string that is a safe URL does.
   const imageUrl = safeUrl(directUrl ?? resolved?.url, { image: true });

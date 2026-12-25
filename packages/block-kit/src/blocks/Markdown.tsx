@@ -19,7 +19,7 @@ import type {
 import { Fragment, type ReactNode, useContext, useRef } from "react";
 import { TableActions } from "../data/HoverActions";
 import { NumberText } from "../data/NumberText";
-import { CheckboxIcon } from "../icons";
+import { CheckboxIcon, LinkIcon } from "../icons";
 import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
@@ -28,6 +28,8 @@ import { asString } from "../payloadValues";
 import { CodeBlock } from "./CodeBlock";
 import { MarkdownBudget } from "./markdownBudget";
 import { parseMarkdown, tableSource } from "./markdownParse";
+import { shortUrl } from "./shortUrl";
+import { LinkHoverCard } from "../HoverCard";
 
 /**
  * Renders the (Builder-only) `markdown` block: a GitHub-flavored-markdown string that the Builder
@@ -61,12 +63,14 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
         run.push(children[i] as Paragraph);
         i++;
       }
+      // Like a list, the block's last paragraph has no break after it.
+      const last = i === children.length;
       nodes.push(
         <div key={key++} className="sbk-markdown__section">
           {run.map((p, j) => (
             <Fragment key={j}>
               {renderInline(p.children)}
-              <span className="sbk-rich-text__br" />
+              {!(last && j === run.length - 1) && <span className="sbk-rich-text__br" />}
             </Fragment>
           ))}
         </div>,
@@ -82,7 +86,7 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
         const level = depth >= 3 ? 3 : depth;
         nodes.push(
           <Tag key={key++} className={`sbk-header sbk-header--level-${level}`}>
-            <span dir="auto">{renderInline(heading.children)}</span>
+            <span dir="auto">{renderInline(heading.children, 0, IN_HEADING)}</span>
           </Tag>,
         );
         break;
@@ -167,7 +171,7 @@ function renderQuote(quote: Blockquote, key: number): ReactNode {
   );
 }
 
-const HIDDEN_NODES = new Set<RootContent["type"]>(["thematicBreak", "definition"]);
+const HIDDEN_NODES = new Set<RootContent["type"]>(["thematicBreak", "definition", "html"]);
 
 /** The blocks of a quote, with those of a quote inside it in its place. */
 function quotedBlocks(children: RootContent[], depth = 0): RootContent[] {
@@ -232,7 +236,7 @@ function renderListItem(item: ListItem, key: number, depth: number, task: boolea
   const nested = item.children.filter((node): node is List => node.type === "list");
   // Slack draws all of an item's text above its nested lists, also what was written after them
   // (extra/fidelity/markdown/after-nested).
-  const lines = withoutLists(item.children).flatMap((node) => itemLines(node, look));
+  const lines = item.children.flatMap((node) => itemLines(node, look));
 
   return (
     <li key={key} className="sbk-rich-list__item">
@@ -242,8 +246,6 @@ function renderListItem(item: ListItem, key: number, depth: number, task: boolea
     </li>
   );
 }
-
-const withoutLists = (nodes: RootContent[]) => nodes.filter((node) => node.type !== "list");
 
 const withBreaks = (lines: ReactNode[]): ReactNode =>
   lines.map((line, i) => (
@@ -270,32 +272,11 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
     case "table":
       return tableSource(node).map((row) => strike(row, look.struck));
     case "blockquote":
-      return inside(withoutLists(node.children));
-    // Only a footnote's: Slack isn't recorded there, so its text stays.
-    case "list":
-      return node.children.flatMap((item) => inside(item.children));
-    case "footnoteDefinition": {
-      const [first, ...rest] = inside(node.children);
-      const note = (
-        <>
-          {strike(`[^${node.label ?? node.identifier}]: `, look.struck)}
-          {first}
-        </>
-      );
-      return [note, ...rest];
-    }
-    case "html":
-      return htmlText(node.value)
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => strike(line, look.struck));
+      return inside(node.children);
     default:
       return [];
   }
 }
-
-/** HTML is text, as it was typed, but for its comments, which Slack leaves out. */
-const htmlText = (value: string): string => value.replace(/<!--[\s\S]*?(?:-->|$)/g, "").trim();
 
 /** Code as running text: its indent stays, and a blank line is a paragraph break. */
 function renderCodeText(value: string, struck: boolean): ReactNode {
@@ -367,9 +348,25 @@ interface Look {
    * through inline code has the code's color.
    */
   struck: boolean;
+  /** In a heading a link is only its text (extra/fidelity/markdown/links and relative-in-blocks). */
+  heading?: boolean;
 }
 const PLAIN: Look = { typed: true, struck: false };
 const IN_TABLE: Look = { typed: false, struck: false };
+const IN_HEADING: Look = { typed: true, struck: false, heading: true };
+
+/**
+ * A web address without a text of its own, which Slack draws as a chip: typed bare, in angle
+ * brackets, or as the text of a link to it. `www.` alone is one too, linked with `http://`.
+ */
+function isBareUrl({ url, children }: Link): boolean {
+  const [text] = children;
+  if (children.length !== 1 || text?.type !== "text" || !/^https?:/i.test(url)) return false;
+  return text.value === url || `http://${text.value}` === url;
+}
+
+/** Slack leaves a bare address with a user name in it as text (extra/fidelity/markdown/short-links). */
+const URL_WITH_USER = /^https?:\/\/[^/?#]*@/i;
 
 function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactNode {
   if (depth >= MAX_DEPTH) return strike(nodes.map(plainText).join(""), look.struck);
@@ -398,6 +395,28 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       );
     case "link": {
       const link = node as Link;
+      // Slack also shows one without an address as text (extra/fidelity/markdown/link-addresses).
+      if (look.heading || !link.url)
+        return renderInline(link.children, depth + 1, { ...look, typed: false });
+      if (isBareUrl(link)) {
+        if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
+        return (
+          // The icon isn't part of the link, nor of what the hover card is centered on.
+          <span className="sbk-rich-text__slug sbk-rich-text__slug--url">
+            <LinkIcon />
+            <LinkHoverCard url={link.url}>
+              <TextLink
+                className="sbk-link sbk-rich-text__entity-link"
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {strike(shortUrl(link.url), look.struck)}
+              </TextLink>
+            </LinkHoverCard>
+          </span>
+        );
+      }
       return (
         <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
           {renderInline(link.children, depth + 1, { ...look, typed: false })}
@@ -406,15 +425,6 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     }
     case "break":
       return <br />;
-    // Nothing a payload writes disappears: what isn't drawn otherwise shows as text.
-    case "html":
-      return strike(htmlText(node.value), look.struck);
-    case "image":
-      return strike(node.alt || node.url, look.struck);
-    case "imageReference":
-      return strike(node.alt || node.label, look.struck);
-    case "footnoteReference":
-      return strike(`[^${node.label ?? node.identifier}]`, look.struck);
     default:
       return strike(plainText(node), look.struck);
   }

@@ -17,14 +17,9 @@
   display: block;
 }
 
-/* A container's title, which cuts one line off with an ellipsis. Slack's bold is 700 there too, not
-   the browser's step up from the title's own 700 (extra/fidelity/container/rich-text-title). */
+/* A container's title, which cuts one line off with an ellipsis. */
 .sbk-rich-text--inline .sbk-rich-text__section {
   display: inline;
-}
-
-.sbk-rich-text--inline b {
-  font-weight: 700;
 }
 
 .sbk-rich-text__br {
@@ -226,7 +221,7 @@
   vertical-align: -2px;
 }
 
-/* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes after it, under one
+/* A list with `border: 1` sits in a quote group (RichText.tsx) with the quotes around it, under one
    bar. The list keeps its own indent; the quoted text inside the group indents like a quote. */
 .sbk-rich-text__quote--group {
   padding-inline-start: 0;
@@ -275,6 +270,11 @@
   border-radius: 2px;
 }
 
+/* An address on a chip can break anywhere, as it has few spaces to break at. */
+.sbk-rich-text__slug--url {
+  word-break: break-all;
+}
+
 .sbk-rich-text__slug--disabled {
   color: var(--sbk-text);
   background: var(--sbk-slug-disabled-bg);
@@ -314,10 +314,6 @@
   display: flex;
   gap: 4px;
   align-items: center;
-}
-
-.sbk-rich-text__citation-contents > b {
-  font-weight: 700;
 }
 
 .sbk-rich-text__citation-contents > svg {

@@ -88,26 +88,31 @@ describe("emoji typed as characters", () => {
 
   // A URL shown as it is, not as a label someone wrote for it.
   it.each([
-    ["a bare URL", section(URL_WITH_EMOJI)],
-    ["a URL in angle brackets", section(`<${URL_WITH_EMOJI}>`)],
-    ["a markdown URL", { type: "markdown", text: URL_WITH_EMOJI }],
-    ["a markdown URL in angle brackets", { type: "markdown", text: `<${URL_WITH_EMOJI}>` }],
-  ])("stay characters in %s without a label", (_, block) => {
+    ["a bare URL", section(URL_WITH_EMOJI), URL_WITH_EMOJI],
+    ["a URL in angle brackets", section(`<${URL_WITH_EMOJI}>`), URL_WITH_EMOJI],
+    // Markdown shows these as a chip, with a short label.
+    ["a markdown URL", { type: "markdown", text: URL_WITH_EMOJI }, "example.com/✅?q=🇳🇱"],
+    [
+      "a markdown URL in angle brackets",
+      { type: "markdown", text: `<${URL_WITH_EMOJI}>` },
+      "example.com/✅?q=🇳🇱",
+    ],
+  ])("stay characters in %s without a label", (_, block, label) => {
     const container = draw(block);
     expect(emoji(container)).toEqual([]);
     const link = container.querySelector("a");
-    expect(link?.textContent).toBe(URL_WITH_EMOJI);
+    expect(link?.textContent).toBe(label);
     expect(link?.getAttribute("href")).toBe(URL_WITH_EMOJI);
   });
 
   it("stay characters in a bare www address, whose link adds http://", () => {
-    for (const block of [
-      section("www.example.com/✅"),
-      { type: "markdown", text: "www.example.com/✅" },
-    ]) {
+    for (const [block, label] of [
+      [section("www.example.com/✅"), "www.example.com/✅"],
+      [{ type: "markdown", text: "www.example.com/✅" }, "example.com/✅"],
+    ] as const) {
       const container = draw(block);
       expect(emoji(container)).toEqual([]);
-      expect(container.querySelector("a")?.textContent).toBe("www.example.com/✅");
+      expect(container.querySelector("a")?.textContent).toBe(label);
     }
   });
 
@@ -455,5 +460,51 @@ describe("emoji typed in the other places a payload has text", () => {
 
   it("read back as they were typed where their shortcode is shown", () => {
     expect(readText(draw(container({ title: plain("A 🚀 title 👍🏽") })))).toBe("A 🚀 title 👍🏽");
+  });
+});
+
+describe("a custom alias to a standard emoji", () => {
+  const custom = { shipit: "alias:rocket" };
+  const label = { type: "plain_text", text: "Go :shipit:" };
+  const button = (extra: object = {}) => ({
+    type: "actions",
+    elements: [{ type: "button", action_id: "a", text: label, ...extra }],
+  });
+  const options = [{ text: label, value: "a" }];
+  const open = (role: string) => () => fireEvent.click(screen.getByRole(role));
+
+  it.each<[string, unknown, (() => void)?]>([
+    ["mrkdwn text", section("Go :shipit:")],
+    ["plain text", { type: "header", text: label }],
+    ["a markdown block", { type: "markdown", text: "Go :shipit:" }],
+    ["rich text", richText({ type: "emoji", name: "shipit" })],
+    ["a context block", { type: "context", elements: [label] }],
+    ["a button", button()],
+    [
+      "a table",
+      {
+        type: "table",
+        rows: [[{ type: "raw_text", text: "Go" }, richText({ type: "emoji", name: "shipit" })]],
+      },
+    ],
+    [
+      "an overflow menu",
+      { type: "actions", elements: [{ type: "overflow", action_id: "a", options }] },
+      open("button"),
+    ],
+    [
+      "a select's options",
+      { type: "actions", elements: [{ type: "static_select", action_id: "a", options }] },
+      open("combobox"),
+    ],
+  ])("is that emoji's image in %s", (_place, block, act) => {
+    render(
+      <BlockKitProvider emoji={{ custom }}>
+        <Blocks blocks={[block] as AnyBlock[]} />
+      </BlockKitProvider>,
+    );
+    act?.();
+    const images = screen.getAllByAltText<HTMLImageElement>(":shipit:");
+    expect(images.map((img) => img.src.replace(/.*\//, ""))).toEqual(["1f680.png"]);
   });
 });

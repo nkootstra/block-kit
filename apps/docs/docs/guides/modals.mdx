@@ -215,7 +215,9 @@ length, number format, and email/URL format. A failing field shows its message r
 and the submission never fires. See [Validation](/guides/validation) for the exact rules and messages.
 
 Errors your `onSubmit` returns via `response_action: "errors"` layer on top of those and clear once
-the field's value changes, exactly as Slack's client behaves.
+the field's value changes, exactly as Slack's client behaves. A collapsed
+[container](/blocks/container) with an error in it opens, so the message shows; that's our own choice,
+not recorded, as Slack refuses a container in a modal.
 
 You can also seed a modal with errors up front, useful for a standalone `<Modal>` you're previewing
 outside the `views` flow, with the `errors` prop on `<BlockKitProvider>`:

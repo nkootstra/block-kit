@@ -202,6 +202,14 @@ happens when the user chooses confirm or deny:
   closes and nothing else happens. `onAction` doesn't fire, `state.values` doesn't change, and (for a `url` button) no new
   tab opens. The element is left exactly as it was before the interaction.
 
+An open dialog keeps asking about the element that was pressed. If an update puts another element with
+the same `block_id` and `action_id` in its place meanwhile, the dialog doesn't change, and confirming
+sends the pressed element's action. If the update removes the element, or gives it another `block_id` or
+`action_id`, the dialog closes and nothing is sent.
+
+Give rows that share an `action_id` a `block_id` each. Without one, a row moves into the place of a
+removed one, so the dialog of the removed row stays open and confirming still sends its action.
+
 There's no separate action payload for the confirm/deny choice itself. Slack doesn't report it,
 and neither does this library.
 

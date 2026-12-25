@@ -140,6 +140,13 @@ before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 1
 references have it, so `extra/fidelity/data-table/typed-emoji` and
 `extra/fidelity/text-object/emoji-false` differ there.
 
+The photo in `extra/fidelity/text-object/emoji-in-blocks` differs by about 2,500 pixels on desktop,
+because our box for it is 1/64px taller. Slack reserves a photo's height with a percentage padding,
+which Chromium lays out as 287.984px for this one; ours takes its height from the image, 288px. The
+photo starts on half a pixel there, so its bottom edge rounds to another pixel and the whole photo is
+scaled to a height one pixel different. With Slack's height every pixel of the photo is equal. We
+leave it: matching it takes an extra layout after every image loads, for a difference nobody can see.
+
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
 `bun run compare -- --update-baseline`.
@@ -1074,8 +1081,9 @@ Package bugs and harness gaps noticed while gathering facts go in `src/fidelity/
 show in `inventory.md` under "Findings (to fix later)": every fact is gathered before anything is
 fixed.
 
-Disabled states are not applicable (Block Kit can't disable an element) except a modal's
-`submit_disabled` and a chart menu's Copy as image; they're left out of the totals.
+A disabled state applies to what Block Kit can disable: an interactive element (`disabled: true`), a
+modal's submit (`submit_disabled`) and a chart menu's Copy as image. For anything else it's not
+applicable and left out of the totals.
 
 `+mobile+dark` cells are captured like any other reference: the Builder's theme toggle and its
 Desktop/Mobile select are independent. They keep a `verify` flag until the first such capture

@@ -140,6 +140,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       themes: BOTH,
     },
   ],
+  "the weight of bold text": [
+    { components: ["markdown", "card"], states: ["mixed"], facts: ["styles"] },
+  ],
   "preformatted blocks": [
     { components: ["rich_text.rich_text_preformatted"], states: ["mixed"], facts: ["styles"] },
   ],
@@ -274,6 +277,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["data_table"], states: ["long-content"], facts: ["styles"] },
   ],
   "data table filter": [{ components: ["data_table"], states: ["mixed"], facts: ["styles"] }],
+  "an auth provider's cut-off texts": [
+    { components: ["auth_provider"], states: ["long-content"], facts: ["behaviour"] },
+  ],
   "card icon": [{ components: ["card"], states: ["mixed"], facts: ["styles"] }],
   "card slack icon drawings": [
     { components: ["slack_icon"], states: ["mixed"], facts: ["styles"] },
@@ -283,6 +289,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   "salesforce cloud drawing": [
     { components: ["rich_text.salesforce_data_field"], states: ["default"], facts: ["styles"] },
+  ],
+  "an error in a collapsed container": [
+    { components: ["container"], states: ["default"], facts: ["behaviour"] },
   ],
   "a layout's rows": [{ components: ["layout"], states: ["mixed"], facts: ["styles"] }],
   "context rows": [{ components: ["context"], states: ["long-content"], facts: ["styles"] }],

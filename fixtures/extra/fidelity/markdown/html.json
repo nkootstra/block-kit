@@ -1,0 +1,36 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "Inline <b>bold tag</b>, a<br>break, <kbd>Ctrl</kbd>, <a href=\"https://example.com\">anchor</a>, <img src=\"https://example.com/a.png\"> and <!-- a comment --> end"
+    },
+    {
+      "type": "markdown",
+      "text": "<div>\nA block of HTML\n</div>"
+    },
+    {
+      "type": "markdown",
+      "text": "<details>\n<summary>Summary</summary>\n\nHidden **text**\n\n</details>"
+    },
+    {
+      "type": "markdown",
+      "text": "<!-- only a comment -->\n\nAfter the comment"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item with <Item> tag\n\n> Quote with <Item> tag\n\n# Heading with <Item> tag"
+    },
+    {
+      "type": "markdown",
+      "text": "| Type | Text |\n| - | - |\n| List<Item> | a<br>b |"
+    },
+    {
+      "type": "markdown",
+      "text": "Entities: &lt;tag&gt; &amp; &copy; &nbsp;end"
+    },
+    {
+      "type": "markdown",
+      "text": "Footnote[^1] here\n\n[^1]: The note"
+    }
+  ]
+}
