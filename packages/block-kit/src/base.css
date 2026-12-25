@@ -90,10 +90,8 @@
     0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-menu-selected-text: #1264a3;
   --sbk-menu-danger-text: #c01343;
-  --sbk-menu-separator: rgba(29, 28, 29, 0.13);
-  /* A disabled `c-menu` item ("Copy as image"), and the hover actions menu's `c-menu_separator`. */
+  /* A disabled `c-menu` item ("Copy as image"). */
   --sbk-menu-disabled: #5e5d60;
-  --sbk-hover-actions-separator: rgba(29, 28, 29, 0.13);
   /* A chart's and an image's "More actions" button under the pointer, and an image's pressed one. */
   --sbk-chart-action-hover-bg: rgba(29, 28, 29, 0.04);
   --sbk-image-action-hover-bg: #eaeaea;

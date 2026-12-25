@@ -487,7 +487,7 @@ name in a `raw_text` cell.
 
 Only for an app that styles or measures our elements itself, or sets our `--sbk-*` properties.
 
-#### Four color properties are gone
+#### Six color properties are gone
 
 Each has another property that now does its work:
 
@@ -497,14 +497,17 @@ Each has another property that now does its work:
 - `--sbk-calendar-grid` and `--sbk-composer-separator`, the lines in a calendar and in the toolbar of a rich
   text input: set `--sbk-outline-ter`, which also draws the thin lines of images, containers, layouts and
   Markdown tables.
+- `--sbk-menu-separator` and `--sbk-hover-actions-separator`, the line in a data table's Sort menu and in the
+  "More actions" menu of a chart: set `--sbk-outline-ter` too.
 
-The [theming guide](/guides/theming) never listed any of the four, so this matters only if you took one
+The [theming guide](/guides/theming) never listed any of the six, so this matters only if you took one
 from the stylesheet.
 
 "Clear Sort" in a data table's Sort menu now takes its text color from `--sbk-menu-danger-text` instead of
 `--sbk-code-text`, and its highlight from `--sbk-danger`.
 
-The edge of an open select or time list now takes its color from `--sbk-outline-ter` too.
+The edge of an open select or time list now takes its color from `--sbk-outline-ter` too, and so does the line
+between the groups of a select's options, which followed `--sbk-menu-divider`.
 
 The border of a date-time picker's time field now takes its color from `--sbk-select-border`, like that of
 every other field.

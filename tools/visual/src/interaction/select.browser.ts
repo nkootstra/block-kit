@@ -1404,7 +1404,8 @@ inEachEngine((_engine, harness) => {
       const rule = await page
         .locator(".sbk-select__divider")
         .evaluate((el) => getComputedStyle(el, "::before").borderTopColor);
-      expect(rule).toBe("rgb(221, 221, 221)");
+      // extra/fidelity/option-group/many-items@open
+      expect(rule).toBe("rgba(94, 93, 96, 0.13)");
     });
 
     it("opens an input block's multi-select list 22px wider than the field, 12px to its left", async () => {
@@ -2046,6 +2047,7 @@ inEachEngine((_engine, harness) => {
       });
     });
 
+    // extra/fidelity/option-group/many-items@open+dark
     it("rules the option groups apart in Slack's dark grey", async () => {
       const page = await harness.open(groups);
       await page.click(".sbk-select__control");
@@ -2055,7 +2057,7 @@ inEachEngine((_engine, harness) => {
           (el) => getComputedStyle(el, "::before").borderTopColor,
         ),
       );
-      expect(rule).toEqual(["rgb(53, 55, 59)"]);
+      expect(rule).toEqual(["rgba(121, 124, 129, 0.3)"]);
     });
 
     it("writes Nothing could be found in Slack's dark secondary text", async () => {

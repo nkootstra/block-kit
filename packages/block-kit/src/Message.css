@@ -390,9 +390,7 @@
       0 10px 15px -3px rgba(0, 0, 0, 0.098);
     --sbk-menu-selected-text: #2ba5ce;
     --sbk-menu-danger-text: #de678a;
-    --sbk-menu-separator: #797c814d;
     --sbk-menu-disabled: #9a9b9e;
-    --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
     --sbk-menu-secondary-text: #b9babd;
     --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
     --sbk-select-list-shadow:
@@ -593,9 +591,7 @@
     0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-menu-selected-text: #2ba5ce;
   --sbk-menu-danger-text: #de678a;
-  --sbk-menu-separator: #797c814d;
   --sbk-menu-disabled: #9a9b9e;
-  --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
   --sbk-menu-secondary-text: #b9babd;
   --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
   --sbk-select-list-shadow:

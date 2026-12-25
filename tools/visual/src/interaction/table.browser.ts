@@ -798,6 +798,25 @@ inEachEngine((engine, harness) => {
       }
     });
 
+    // catalog/table/basic-data-table@sorted-open, and @sorted-over-ascending in the dark theme.
+    it.each([
+      ["light", "rgba(94, 93, 96, 0.13)"],
+      ["dark", "rgba(121, 124, 129, 0.3)"],
+    ] as const)("rules Clear Sort off in Slack's gray in %s", async (theme, color) => {
+      const page = await harness.open({
+        ...(await fixture("catalog/table/numeric-sort-data-table")),
+        theme,
+      });
+      const header = page.getByRole("columnheader", { name: "Amount" }).getByRole("button");
+      await header.click();
+      await page.getByRole("menuitemradio", { name: "Ascending" }).click();
+      await header.click();
+      const rule = await page
+        .locator(".sbk-data-table__sort-separator")
+        .evaluate((el) => getComputedStyle(el, "::before").borderTopColor);
+      expect(rule).toBe(color);
+    });
+
     it("keeps its size after a column name too long for the column", async () => {
       const text = (value: string) => ({ type: "raw_text", text: value });
       const page = await harness.open({
