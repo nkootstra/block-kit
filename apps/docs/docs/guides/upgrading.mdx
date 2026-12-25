@@ -528,6 +528,13 @@ cards wider, set `max-width` on `.sbk-carousel` too.
 The classes `sbk-carousel__scroller`, `sbk-carousel__arrow--left`, `sbk-carousel__arrow--right` and
 `sbk-carousel__arrow--hidden` are gone, so CSS of yours for them no longer does anything.
 
+#### Dark alerts have fills of their own
+
+The `info`, `warning`, `error` and `success` levels of an [`alert`](/blocks/alert) now have their own fill
+in dark, as in Slack; they used the light one. If you set `--sbk-alert-info-bg`, `--sbk-alert-warning-bg`,
+`--sbk-alert-error-bg` or `--sbk-alert-success-bg` yourself, set it for the dark theme too. The icons of
+`warning` and `error` change a little in dark as well.
+
 #### Long words break, and options stay on one line
 
 A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields
