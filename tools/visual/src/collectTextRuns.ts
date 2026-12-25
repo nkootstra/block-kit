@@ -128,30 +128,56 @@ export function collectTextRuns(selector: string): TextRun[] {
     return opacity;
   };
 
-  // The background colours behind an element's text, stacked outermost first on the white page.
+  // The colour behind an element's text whose own colour has this alpha, on the white page. An
+  // opacity fades an element's background along with the text on it, so from the inside out each
+  // background goes under what is there and then both fade: what isn't the text's is the background.
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
-  const backgroundOf = (el: Element): string => {
-    const layers: string[] = [];
-    for (let e: Element | null = el; e; e = e.parentElement)
-      layers.push(getComputedStyle(e).backgroundColor);
-    let background = [255, 255, 255];
-    for (const layer of layers.toReversed()) {
-      const c = parse(layer);
-      if (!c) continue;
-      const a = c[3] ?? 1;
-      background = background.map((channel, k) => (c[k] ?? 0) * a + channel * (1 - a));
+  const backgroundOf = (el: Element, alpha: number): string => {
+    let text = alpha * opacityOf(el);
+    // Opaque text hides what is behind it, which is then read as if there were no text.
+    let covered = text < 1 ? alpha : 0;
+    if (text === 1) text = 0;
+    let behind = [0, 0, 0];
+    const under = (color: number[], a: number) => {
+      behind = behind.map((channel, k) => channel + (color[k] ?? 0) * a * (1 - covered));
+      covered += a * (1 - covered);
+    };
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      const color = parse(s.backgroundColor);
+      if (color) under(color, color[3] ?? 1);
+      const opacity = Number(s.opacity);
+      behind = behind.map((channel) => channel * opacity);
+      covered *= opacity;
     }
-    return `rgb(${background.map(Math.round).join(", ")})`;
+    under([255, 255, 255], 1);
+    return `rgb(${behind.map((channel) => Math.round(channel / (1 - text))).join(", ")})`;
+  };
+
+  // What text is painted in: its fill, unless that is transparent, as over a gradient.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const inkOf = (style: CSSStyleDeclaration): string => {
+    const fill = style.getPropertyValue("-webkit-text-fill-color");
+    return (parse(fill)?.[3] ?? 0) > 0 ? fill : style.color;
   };
 
   // Chromium paints a line of text on a whole pixel, half a pixel rounded up. Both sides' roots start
-  // at the same fraction of a pixel (subpixel.ts alignRoot), so the difference is a whole number.
+  // at the same fraction of a pixel (subpixel.ts alignRoot), so the difference is a whole number. It
+  // puts an element with a transform on a whole pixel before it moves it, so there the place says
+  // nothing about the pixel.
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
-  const placeOf = (rect: DOMRect) => ({
-    x: rect.x - origin.x,
-    y: rect.y - origin.y,
-    paintedY: Math.round(rect.y) - origin.y,
-  });
+  const placeOf = (rect: DOMRect, el: Element, own: CSSStyleDeclaration = getComputedStyle(el)) => {
+    let moved = own.transform !== "none";
+    for (let e: Element | null = el; e && !moved; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      moved = [s.transform, s.translate, s.scale, s.rotate].some((value) => value !== "none");
+    }
+    return {
+      x: rect.x - origin.x,
+      y: rect.y - origin.y,
+      ...(!moved && { paintedY: Math.round(rect.y) - origin.y }),
+    };
+  };
 
   // One range per line the text paints on, from its first visible character to its last: wrapped
   // text and a <pre>'s newlines read line by line, as Slack's <br>-broken lines do, and a line an
@@ -340,8 +366,7 @@ export function collectTextRuns(selector: string): TextRun[] {
     // A typeable select paints its value in a layer over the field and hides the input's own
     // text; that layer's text node is the run.
     const filled = paint.getPropertyValue("-webkit-text-fill-color");
-    const color = parse(filled) ? filled : paint.color;
-    const fill = parse(color);
+    const fill = parse(filled) ?? parse(paint.color);
     if (!fill || (fill[3] ?? 1) === 0 || opacityOf(field) === 0) return;
     const text = shown.replace(/\s+/g, " ").trim();
     const rect = fieldValueRect(field, text, paint);
@@ -352,17 +377,18 @@ export function collectTextRuns(selector: string): TextRun[] {
       rect.y += f;
     }
     if (rect.width === 0 || rect.height === 0 || clipped(field, rect)) return;
+    const faded = empty ? Number(paint.opacity) : 1;
     runs.push({
       text,
-      ...placeOf(rect),
+      ...placeOf(rect, field, paint),
       width: rect.width,
       fontSize: Number.parseFloat(paint.fontSize),
       fontWeight: Number(paint.fontWeight),
       fontStyle: paint.fontStyle,
-      color,
+      color: inkOf(paint),
       ...(empty && !placeholderColorKnown(field) && { colorUnknown: true }),
-      opacity: opacityOf(field) * (empty ? Number(paint.opacity) : 1),
-      background: backgroundOf(field),
+      opacity: opacityOf(field) * faded,
+      background: backgroundOf(field, (fill[3] ?? 1) * faded),
       motion: motionOf(field, root),
     });
   };
@@ -390,19 +416,20 @@ export function collectTextRuns(selector: string): TextRun[] {
       const opacity = opacityOf(el);
       if (opacity === 0) continue;
 
-      const background = backgroundOf(el);
+      const color = inkOf(style);
+      const background = backgroundOf(el, parse(color)?.[3] ?? 1);
       for (const line of lineRanges(nodes)) {
         const text = line.toString().replace(/\s+/g, " ").trim();
         const rect = line.getBoundingClientRect();
         if (!text || rect.width === 0 || rect.height === 0 || clipped(el, rect)) continue;
         runs.push({
           text,
-          ...placeOf(rect),
+          ...placeOf(rect, el),
           width: rect.width,
           fontSize: Number.parseFloat(style.fontSize),
           fontWeight: Number(style.fontWeight),
           fontStyle: style.fontStyle,
-          color: style.color,
+          color,
           opacity,
           background,
           motion: motionOf(el, root),

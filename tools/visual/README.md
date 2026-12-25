@@ -269,14 +269,15 @@ text-run check (`src/textRuns.ts`):
    on one line for an `<input>`, which never wraps whatever its `white-space` says, and at the
    height of the baseline a copy of the field has, since an `<input>` places an emoji differently
    than a box with the same line height does. A placeholder also has the font, fill, opacity and
-   transform of `::placeholder`. A reference captured before snapshots kept placeholder colors
+   the shift of a `transform` of `::placeholder`. A reference captured before snapshots kept placeholder colors
    paints them in the browser's gray, so their color isn't compared.
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one
    side has doesn't shift the rest.
 3. Each pair is compared by position and width (±0.5px; a height also by the whole pixel the
-   browser paints the text on, which can be one apart where the layout is half a pixel apart), font
+   browser paints the text on, which can be one apart where the layout is half a pixel apart, but not in an element with a
+   transform, which Chromium moves after it chose the pixel), font
    size, weight and style, and color as painted: the color, faded by the opacity of the element and
-   its ancestors, blended over the background behind it. `rgba(29, 28, 29, 0.7)` on white and
+   its ancestors, blended over the backgrounds behind it, which fade along with their own elements. `rgba(29, 28, 29, 0.7)` on white and
    `#616061` count as the same color.
 
 Each line of the output ends with `text <matched>/<reference runs> matched, <n> flagged`, where every

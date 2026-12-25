@@ -146,6 +146,34 @@ describe("collectTextRuns", () => {
       expect(compareTextRuns(slack.runs, ours.runs).findings).toEqual(["y|H|0"]);
     });
 
+    // Chromium puts what has a transform on a whole pixel and then moves it, so half a pixel says
+    // nothing there: the Clear button beside a data table's filter
+    // (catalog/table/basic-data-table@filter-match).
+    it.each(["transform:translateY(-50%)", "translate:0 -50%"])(
+      "doesn't take text moved by %s for painted elsewhere",
+      async (moved) => {
+        const sides = [];
+        for (const lineHeight of ["16.25px", "18px"]) {
+          await page.setContent(
+            `${SHEET}<body style="margin:0;background:#fff"><div id="root"><div style="position:absolute;top:29.5px"><button style="position:absolute;top:14px;border:0;padding:0;background:none;color:#000;font:15px/${lineHeight} Main;${moved}">H</button></div></div></body>`,
+          );
+          await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+          const { data, width } = PNG.sync.read(
+            await page.screenshot({ clip: { x: 0, y: 0, width: 100, height: 80 } }),
+          );
+          const dark = data.findIndex((value, i) => i % 4 === 0 && value < 120);
+          sides.push({
+            runs: await page.evaluate(collectTextRuns, "#root"),
+            painted: Math.floor(dark / 4 / width),
+          });
+        }
+        const [slack, ours] = sides as [(typeof sides)[0], (typeof sides)[0]];
+        expect(ours.painted).toBe(slack.painted);
+        expect(Math.round(ours.runs[0]!.y)).not.toBe(Math.round(slack.runs[0]!.y));
+        expect(compareTextRuns(slack.runs, ours.runs).findings).toEqual([]);
+      },
+    );
+
     it("still reads a field that stands a pixel lower as a pixel lower", async () => {
       const style = "font-family:Missing,Tall,Main;line-height:18px";
       const at = await measure("value", style);
@@ -214,6 +242,30 @@ describe("collectTextRuns", () => {
     expect(await differences(field(""), field("-webkit-text-fill-color:rgb(200, 0, 0)"))).toEqual([
       "color|Monday|0",
     ]);
+  });
+
+  it("reads the fill of plain text as it reads a field's", async () => {
+    const style =
+      "color:rgb(29, 28, 29);-webkit-text-fill-color:rgb(200, 0, 0);font:15px sans-serif";
+    const [field] = await runs(`<input value="Monday" style="${style}">`);
+    const [text] = await runs(`<span style="${style}">Monday</span>`);
+    expect([field?.color, text?.color]).toEqual(["rgb(200, 0, 0)", "rgb(200, 0, 0)"]);
+  });
+
+  // Half of #1d1c1d on half of #dddddd over white: the browser paints the letters rgb(142, 142, 142).
+  it("fades a background along with the text on it", async () => {
+    for (const [open, close] of [
+      ["<span", ">Monday</span>"],
+      ["<input", ' value="Monday">'],
+    ]) {
+      const drawn = (style: string) =>
+        runs(`${open} style="border:0;font:15px sans-serif;${style}"${close}`);
+      const faded = await drawn("color:rgb(29, 28, 29);background:rgb(221, 221, 221);opacity:0.5");
+      const findings = async (color: string) =>
+        compareTextRuns(faded, await drawn(`color:${color}`)).findings;
+      expect(await findings("rgb(142, 142, 142)")).toEqual([]);
+      expect(await findings("rgb(125, 125, 125)")).toEqual(["color|Monday|0"]);
+    }
   });
 
   it("marks a placeholder's colour unknown in a reference that didn't record it", async () => {
