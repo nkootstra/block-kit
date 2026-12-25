@@ -201,10 +201,11 @@ function unscrolled(name: string, html: string): boolean {
 function leftScrolled(name: string, html: string): boolean {
   if (parseReferenceName(name).interaction) return false;
   const meta = metaJson(html);
-  const scrollers = (meta ? JSON.parse(meta).scrollers : undefined) as
-    | { scrollLeft: number }[]
-    | undefined;
-  return !!scrollers?.some((s) => s.scrollLeft !== 0);
+  const { scrollers = [], hiddenScrollers = [] } = (meta ? JSON.parse(meta) : {}) as Record<
+    string,
+    { scrollLeft: number }[]
+  >;
+  return [...scrollers, ...hiddenScrollers].some((s) => s.scrollLeft !== 0);
 }
 
 export function verify(

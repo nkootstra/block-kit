@@ -1330,6 +1330,55 @@ describe("capture.js with content wider than the preview", () => {
   });
 });
 
+/** A Home tab's container: it cuts off a wide image, whose menu button is past its edge. */
+const CUT_OFF = `<!doctype html><html><body style="margin:0">
+  <div class="p-bkb_preview__message" style="width:320px">
+    <p>Pets</p>
+    <div class="container" style="overflow:hidden">
+      <div style="width:600px;height:40px;position:relative;background:linear-gradient(90deg, red, blue)">
+        <button type="button" data-qa="more_attachment_actions" aria-label="More actions"
+          style="position:absolute;right:0;width:32px;height:32px"></button>
+      </div>
+    </div>
+  </div>
+  <script>
+    window.adapter = {
+      load: async () => {}, theme: () => "light", setTheme: async () => {},
+      previewSize: () => window.size || "desktop", setPreviewSize: async (s) => { window.size = s; },
+    };
+  </script>
+</body></html>`;
+
+describe("capture.js with a container that hides what it cuts off", () => {
+  it("records how far the focus scrolled it, and nothing at rest", async () => {
+    const { page, output } = await capture(CUT_OFF, [
+      { name: "extra/home/container-images", payload: {} },
+      { name: "extra/home/container-images@focus-menu-1", payload: {} },
+    ]);
+    const rest = meta(output.references["extra/home/container-images"]);
+    expect(rest.hiddenScrollers).toBeUndefined();
+    const focused = meta(output.references["extra/home/container-images@focus-menu-1"]);
+    expect(focused.hiddenScrollers).toEqual([
+      { ref: expect.any(String), scrollWidth: 600, clientWidth: 320, scrollLeft: 280 },
+    ]);
+    expect(focused.scrollers).toBeUndefined();
+    await page.close();
+  });
+
+  it("records a right-to-left container's offset, which counts down from 0", async () => {
+    const rtl = CUT_OFF.replace("overflow:hidden", "overflow:hidden;direction:rtl").replace(
+      "position:absolute;right:0",
+      "position:absolute;left:0",
+    );
+    const { page, output } = await capture(rtl, [
+      { name: "extra/home/container-images@focus-menu-1", payload: {} },
+    ]);
+    const focused = meta(output.references["extra/home/container-images@focus-menu-1"]);
+    expect(focused.hiddenScrollers).toMatchObject([{ scrollLeft: -280 }]);
+    await page.close();
+  });
+});
+
 describe("our side of wide content", () => {
   it("scrolls the reference's frozen container back to Slack's offset", async () => {
     const { restoreScroll } = await import("./scrollers");
@@ -1339,6 +1388,34 @@ describe("our side of wide content", () => {
     );
     await restoreScroll(page, [{ ref: "7", scrollWidth: 400, clientWidth: 320, scrollLeft: 80 }]);
     expect(await page.locator('[data-ref="7"]').evaluate((el) => el.scrollLeft)).toBe(80);
+    await page.close();
+  });
+
+  it("scrolls back a container that hides its overflow, left to right and right to left", async () => {
+    const { restoreScroll } = await import("./scrollers");
+    const page = await browser.newPage();
+    const box = (ref: number, direction: string) =>
+      `<div data-ref="${ref}" style="width:320px;overflow:hidden;direction:${direction}"><div style="width:600px;height:10px"></div></div>`;
+    await page.setContent(`<div id="sbk-reference">${box(1, "ltr")}${box(2, "rtl")}</div>`);
+    const offsets = () =>
+      page.locator("[data-ref]").evaluateAll((els) => els.map((el) => el.scrollLeft));
+    const size = { scrollWidth: 600, clientWidth: 320 };
+    await restoreScroll(page, [
+      { ref: "1", ...size, scrollLeft: 138 },
+      { ref: "2", ...size, scrollLeft: -138 },
+    ]);
+    expect(await offsets()).toEqual([138, -138]);
+    // With hinting, a container recorded at its end goes to its own end, here 20px further.
+    const narrower = { scrollWidth: 580, clientWidth: 320 };
+    await restoreScroll(
+      page,
+      [
+        { ref: "1", ...narrower, scrollLeft: 260 },
+        { ref: "2", ...narrower, scrollLeft: -260 },
+      ],
+      true,
+    );
+    expect(await offsets()).toEqual([280, -280]);
     await page.close();
   });
 

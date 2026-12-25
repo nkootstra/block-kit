@@ -78,6 +78,8 @@ inEachEngine((_engine, harness) => {
             "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px",
         },
         menuHighlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
+        clearSort: { "background-color": "rgba(0, 0, 0, 0)", color: "rgb(192, 19, 67)" },
+        clearSortHighlight: { "background-color": "rgb(224, 30, 90)", color: "rgb(255, 255, 255)" },
         selectedDay: {
           "background-color": "rgb(18, 100, 163)",
           color: "rgb(255, 255, 255)",
@@ -108,6 +110,8 @@ inEachEngine((_engine, harness) => {
         },
         // contexts/overflow/actions@open-hover-menuitem-2+dark
         menuHighlight: { "background-color": "rgb(10, 119, 167)", color: "rgb(248, 248, 248)" },
+        clearSort: { "background-color": "rgba(0, 0, 0, 0)", color: "rgb(222, 103, 138)" },
+        clearSortHighlight: { "background-color": "rgb(211, 48, 93)", color: "rgb(248, 248, 248)" },
         // Every dark `@open` reference with a selected day since November 2026 fills it #0a77a7
         // (contexts/datetimepicker/actions@open+dark, catalog/input/datepicker@open+dark).
         selectedDay: {
@@ -195,6 +199,32 @@ inEachEngine((_engine, harness) => {
               "color",
             ]),
           ).toEqual(want.menuHighlight);
+        });
+
+        // catalog/table/basic-data-table@sorted-open and @sorted-over-clear
+        it("draws Clear Sort in red, on red under the pointer and the arrow keys", async () => {
+          const page = await harness.open({
+            ...(await fixture("catalog/table/basic-data-table")),
+            theme,
+          });
+          const header = page.getByRole("button", { name: "Name", exact: true });
+          await header.click();
+          await page.getByRole("menuitemradio", { name: "Descending" }).click();
+          await header.click();
+          await settle(page);
+          const colors = ["background-color", "color"];
+          const item = ".sbk-data-table__sort-item--danger";
+          expect(await props(page, item, colors)).toEqual(want.clearSort);
+          await page.getByRole("menuitem", { name: "Clear Sort" }).hover();
+          await settle(page);
+          expect(await props(page, item, colors)).toEqual(want.clearSortHighlight);
+          // From Clear Sort to Descending and back, with the pointer still.
+          await page.keyboard.press("ArrowUp");
+          await settle(page);
+          expect(await props(page, item, colors)).toEqual(want.clearSort);
+          await page.keyboard.press("ArrowDown");
+          await settle(page);
+          expect(await props(page, item, colors)).toEqual(want.clearSortHighlight);
         });
 
         it("opens the data table's sort menu on the same surface", async () => {

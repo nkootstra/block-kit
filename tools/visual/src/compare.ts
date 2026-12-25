@@ -189,6 +189,8 @@ interface Meta {
   stateStyles?: StateStyles;
   /** The preview's horizontal scroll containers (snapshot.js); absent in older captures. */
   scrollers?: Scroller[];
+  /** The containers with `overflow: hidden` that the focus had scrolled (snapshot.js). */
+  hiddenScrollers?: Scroller[];
   /** When the reference was captured (snapshot.js). */
   capturedAt?: string;
   payload?: unknown;
@@ -633,7 +635,8 @@ async function compareOne(
   await page.evaluate(cutFocusedField, focused);
   await page.evaluate(undoRowAllowance);
   await page.evaluate(exactStarts);
-  await restoreScroll(page, meta.scrollers ?? [], options.hinting);
+  const scrolled = [...(meta.scrollers ?? []), ...(meta.hiddenScrollers ?? [])];
+  await restoreScroll(page, scrolled, options.hinting);
   if (dialog) await snapDialog(page);
   const state = stateFor(name, probes);
   if (parsed.interaction && !state)
@@ -662,7 +665,7 @@ async function compareOne(
     await refPage.evaluate(cutFocusedField, focused);
     await refPage.evaluate(undoRowAllowance);
     await refPage.evaluate(exactStarts);
-    await restoreScroll(refPage, meta.scrollers ?? [], options.hinting);
+    await restoreScroll(refPage, scrolled, options.hinting);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
