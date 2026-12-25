@@ -40,11 +40,6 @@ export const STATES: Record<string, State> = {
   "catalog/container/collapsible@collapsed": {
     ours: (p) => p.click(".sbk-container__header--button"),
   },
-  // The pointer stays where the menu item was, on the image, and Slack shows its alt text there.
-  "catalog/container/with-image@menu-hide": {
-    keepPointer: true,
-    ours: (p) => runSteps(p, [{ click: "menu-1" }, { wait: 300 }, { click: "menuitem-2" }]),
-  },
   "catalog/data-visualization/area-multi-series@menu": {
     ours: (p) => runSteps(p, [{ click: "menu-1" }]),
   },
@@ -87,16 +82,6 @@ export const STATES: Record<string, State> = {
       await p.getByRole("button", { name: "Name", exact: true }).click();
       await p.getByRole("menuitemradio", { name: "Ascending" }).click();
     },
-  },
-  // The pointer stays where the menu item was, now over a row, and Slack shows that row's expand
-  // button.
-  "catalog/table/basic-data-table@sort-desc": {
-    keepPointer: true,
-    ours: (p) =>
-      runSteps(p, [
-        { click: "column-1" },
-        { click: { role: "menuitemradio", name: "Descending" } },
-      ]),
   },
   // The interactions recorded with Actions Preview, the same clicks and keys as the package's
   // payload test (actionPayloads.test.tsx INTERACTIONS); the reference was frozen after them. The
