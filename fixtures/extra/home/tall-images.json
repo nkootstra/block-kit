@@ -1,0 +1,53 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/palm-tree.3fcaecef.jpg",
+      "alt_text": "A palm tree"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Under the image"
+      }
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/tacos.271c2dbf.jpg",
+      "alt_text": "Tacos"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Under the image"
+      }
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/beagle.e3711bc4.jpg",
+      "alt_text": "A beagle"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Under the image"
+      }
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+      "alt_text": "A dinner table"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Under the image"
+      }
+    }
+  ]
+}
