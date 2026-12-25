@@ -61,7 +61,8 @@
 /* Slack's Clear link sits beside the box, over its end, rather than inside it. */
 .sbk-data-table__filter-wrap {
   position: relative;
-  flex: 0 1 212px;
+  /* A long caption gives way, not the box (extra/fidelity/data-table/filter-mentions@filter-date). */
+  flex: 0 0 212px;
   max-width: 50%;
 }
 
