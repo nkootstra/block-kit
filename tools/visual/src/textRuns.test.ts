@@ -12,6 +12,7 @@ const run = (text: string, overrides: Partial<TextRun> = {}): TextRun => ({
   color: "rgb(29, 28, 29)",
   opacity: 1,
   background: "rgb(255, 255, 255)",
+  linkCard: false,
   ...overrides,
 });
 
@@ -97,6 +98,16 @@ describe("compareTextRuns", () => {
       "font-weight",
       "font-style",
     ]);
+  });
+
+  it("flags a link that shows its address on hover on one side only", () => {
+    const withCard = run("the docs", { linkCard: true });
+    const without = run("the docs", { linkCard: false });
+    expect(compareTextRuns([withCard], [without]).findings).toEqual(["link-card|the docs|0"]);
+    expect(compareTextRuns([without], [withCard]).differences).toEqual([
+      { text: "the docs", property: "link-card", reference: "none", ours: "card" },
+    ]);
+    expect(compareTextRuns([withCard], [withCard]).findings).toEqual([]);
   });
 
   it("flags a colour three RGB steps off", () => {
