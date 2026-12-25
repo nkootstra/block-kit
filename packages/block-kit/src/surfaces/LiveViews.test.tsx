@@ -1,6 +1,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type ActionContext, type BlockAction, BlockKitProvider } from "../context";
+import {
+  type ActionContext,
+  type BlockAction,
+  BlockKitProvider,
+  type SubmitResult,
+} from "../context";
 import { clickAgainAsync, clickAsync } from "../elements/test-utils";
 import { Message } from "../Message";
 import type { ViewLike } from "../payloads";
@@ -232,6 +237,115 @@ describe("a failed submission", () => {
     await clickAsync(screen.getByRole("button", { name: "Save" }));
     expect(onSubmit).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("heading", { name: "Rename" })).toBeNull();
+  });
+});
+
+describe("Submit while onSubmit is still working", () => {
+  // Each submission waits until the test answers it.
+  function openModal(onClose?: () => void) {
+    const answers: { resolve: (result?: SubmitResult) => void; reject: (error: Error) => void }[] =
+      [];
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<SubmitResult>((resolve, reject) => {
+          answers.push({ resolve, reject });
+        }),
+    );
+    const onAction = (_: BlockAction, { views }: ActionContext) =>
+      views.open({ ...nameModal(), notify_on_close: true });
+    render(
+      <BlockKitProvider onAction={onAction} onSubmit={onSubmit} onClose={onClose}>
+        <Message blocks={[buttonBlock("open", "Open")] as never} />
+      </BlockKitProvider>,
+    );
+    return { answers, onSubmit };
+  }
+  const press = (name: string) => clickAsync(screen.getByRole("button", { name }));
+
+  it("sends one submission, whatever is pressed before the answer", async () => {
+    const { answers, onSubmit } = openModal();
+    await press("Open");
+    const field = screen.getByRole("textbox");
+    fireEvent.change(field, { target: { value: "Ada" } });
+
+    await press("Save");
+    await press("Save");
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    await act(async () => answers[0]?.resolve());
+    expect(screen.queryByRole("heading", { name: "Rename" })).toBeNull();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("submits again once the app answered with errors or failed", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { answers, onSubmit } = openModal();
+    await press("Open");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ada" } });
+
+    await press("Save");
+    await act(async () =>
+      answers[0]?.resolve({ response_action: "errors", errors: { name: "Taken." } }),
+    );
+    expect(screen.getByText("Taken.")).toBeTruthy();
+
+    await press("Save");
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    await act(async () => answers[1]?.reject(new Error("app unreachable")));
+
+    await press("Save");
+    expect(onSubmit).toHaveBeenCalledTimes(3);
+    logged.mockRestore();
+  });
+
+  it.each(["Cancel", "Close"])("still closes with %s", async (name) => {
+    const onClose = vi.fn();
+    openModal(onClose);
+    await press("Open");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Ada" } });
+
+    await press("Save");
+    await press(name);
+    expect(screen.queryByRole("heading", { name: "Rename" })).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("submits a modal opened again while the closed one still waits", async () => {
+    const { onSubmit } = openModal();
+    for (const name of ["Ada", "Grace"]) {
+      await clickAgainAsync(screen.getByRole("button", { name: "Open" }));
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: name } });
+      await press("Save");
+      await press("Cancel");
+    }
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it("holds a modal you render yourself too, and lets it submit again after a plain handler", async () => {
+    let answer = () => {};
+    const onSubmit = vi
+      .fn<() => SubmitResult | Promise<SubmitResult>>()
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          answer = () => resolve(undefined);
+        }),
+      )
+      .mockReturnValue(undefined);
+    render(
+      <BlockKitProvider onSubmit={onSubmit}>
+        <Modal view={{ type: "modal", title: plain("Still"), submit: plain("Save"), blocks: [] }} />
+      </BlockKitProvider>,
+    );
+
+    await press("Save");
+    await press("Save");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    await act(async () => answer());
+    await press("Save");
+    await press("Save");
+    expect(onSubmit).toHaveBeenCalledTimes(3);
   });
 });
 

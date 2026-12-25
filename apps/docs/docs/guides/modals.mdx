@@ -208,6 +208,12 @@ If `onSubmit` throws or its promise rejects, the same as an app's request timing
 with an error, the modal stays open, matching Slack's behavior when it can't reach your app. The error
 is logged to the console.
 
+While the promise `onSubmit` returned is pending, pressing Submit again sends nothing, as in Slack.
+Nothing on the page shows the wait, and Close and Cancel keep working. Once the promise settles, with a
+`response_action` or a rejection, a modal that is still open can be submitted again. A promise that never
+settles keeps Submit from sending, so make sure yours always does, for example with a timeout on the
+request.
+
 ## Validation errors
 
 Before `onSubmit` is even called, Slack's own client-side checks run: required inputs, min/max text

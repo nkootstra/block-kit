@@ -125,7 +125,11 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
     if (notify) onClose?.(buildViewClosedPayload({ view, state: currentState(), identity }));
     if (stacked && view.id) respond?.(view.id, undefined);
   };
+  // Slack sends nothing for another press while the app still has to answer the first
+  // (contexts/plain_text_input/modal-input@submit-twice).
+  const submitting = useRef(false);
   const submit = async () => {
+    if (submitting.current) return;
     const state = currentState();
     const invalid = { ...validateView(view.blocks, state), ...unreadNumbers(bodyRef.current) };
     setChecked({ errors: invalid, state });
@@ -133,6 +137,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
 
     setAppErrors({});
     let result: SubmitResult;
+    submitting.current = true;
     try {
       result = await onSubmit?.(buildViewSubmissionPayload({ view, state, identity }), { views });
     } catch (error) {
@@ -140,6 +145,8 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
       // nothing on the page says so.
       console.error("block-kit: onSubmit failed, so the modal stays open.", error);
       return;
+    } finally {
+      submitting.current = false;
     }
     if (stacked && view.id) {
       respond?.(view.id, result);

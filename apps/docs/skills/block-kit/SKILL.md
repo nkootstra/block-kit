@@ -100,7 +100,8 @@ async function handleAction(action: BlockAction, { message }: ActionContext) {
 
 A modal opened through `views` is a dialog: it takes the focus, keeps Tab inside and closes on Escape
 as its X does. A `<Modal>` you render yourself is a still that does none of this.
-Modal submissions arrive through `onSubmit`. Submit also checks the inputs in containers, callouts and
+Modal submissions arrive through `onSubmit`. While its promise is pending, Submit sends nothing more, so
+make sure it settles. Submit also checks the inputs in containers, callouts and
 other blocks that hold blocks, and a collapsed container with an error in it opens (our own choice, not
 recorded: Slack refuses a container in a modal). In a modal and on the Home tab
 a collapsed container's content stays on the page, hidden, and its values are in the state. To send interactions to a real Slack app's request URL
