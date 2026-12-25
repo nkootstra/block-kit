@@ -315,6 +315,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       facts: ["behaviour"],
     },
   ],
+  "a table of more than ten rows": [
+    {
+      components: ["table"],
+      states: ["hover", "focus-visible", "open"],
+      facts: ["behaviour"],
+    },
+  ],
   "table actions": [
     {
       components: ["table"],
