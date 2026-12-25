@@ -1076,7 +1076,7 @@ inEachEngine((_engine, harness) => {
         color: "rgb(69, 68, 71)",
         shapes: [
           ["rect", "1.2px", 1.95],
-          ["path", "1.2px", null],
+          ["path", "1.17px", null],
         ],
       });
       expect(await parts("url_text_input")).toEqual({

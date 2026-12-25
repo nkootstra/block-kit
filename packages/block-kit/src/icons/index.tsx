@@ -267,9 +267,9 @@ export function EmailIcon(props: SVGProps<SVGSVGElement>) {
         strokeWidth="1.2"
       />
       <path
-        d="M3.44 4.54L7 7.535L10.575 4.54"
+        d="M3.44 4.54L7 7.3L10.575 4.54"
         stroke="currentColor"
-        strokeWidth="1.2"
+        strokeWidth="1.17"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
