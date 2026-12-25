@@ -8,11 +8,11 @@ import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpe
 setDefaultTimeout(30_000);
 
 inEachEngine((engine, harness) => {
-  // Every reference with a quote: rgb(221, 221, 221) in light, rgb(185, 186, 189) in dark
+  // Every reference with a quote: rgb(234, 234, 234) in light, rgb(185, 186, 189) in dark
   // (extra/fidelity/rich-text-rich-text-quote/long-content@dark).
   describe("quote bars", () => {
     for (const [theme, bar] of [
-      ["light", "rgb(221, 221, 221)"],
+      ["light", "rgb(234, 234, 234)"],
       ["dark", "rgb(185, 186, 189)"],
     ] as const) {
       it(`draws a rich text and a mrkdwn quote's bar in Slack's grey (${theme})`, async () => {

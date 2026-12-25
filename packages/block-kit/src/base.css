@@ -12,9 +12,9 @@
   --sbk-block-error-text: #5e5d60;
   --sbk-link: #1264a3;
   --sbk-code-text: rgb(192, 19, 67);
-  --sbk-code-bg: rgba(29, 28, 29, 0.04);
-  --sbk-code-border: rgba(29, 28, 29, 0.13);
-  --sbk-quote-bar: #dddddd;
+  --sbk-code-bg: #f8f8f8;
+  --sbk-code-border: rgba(94, 93, 96, 0.13);
+  --sbk-quote-bar: #eaeaea;
   --sbk-skeleton-bg: #eaeaea;
   /* The outline Slack draws for a mention of someone who doesn't exist (c-missing_text--non-existent). */
   --sbk-missing-border: #dddddd;
