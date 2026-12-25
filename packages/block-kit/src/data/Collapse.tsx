@@ -10,15 +10,18 @@ import { useClientLayoutEffect } from "../useClientLayoutEffect";
 export function Collapse({
   open,
   className,
+  keepMounted = false,
   children,
 }: {
   open: boolean;
   /** Sets a block's own timing, e.g. the container's shorter, eased slide. */
   className?: string;
+  /** Keeps closed content on the page, hidden, for fields whose values and errors still count. */
+  keepMounted?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  // Whether the content is mounted: it opens with `open` but only closes once the transition ends.
+  // Whether the content is shown: it opens with `open` but only closes once the transition ends.
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
   // What `open` was last time, so only a toggle animates (not the first render).
@@ -41,18 +44,26 @@ export function Collapse({
     const from = el.style.height ? el.offsetHeight : open ? 0 : el.offsetHeight;
     el.style.height = `${from}px`;
     void el.offsetHeight;
+    // One inside that opens at the same time has started its own slide, from 0 (its effect runs
+    // first). It's open at once instead, so this one slides to the height it keeps.
+    if (open) {
+      for (const inner of el.querySelectorAll<HTMLElement>(".sbk-collapse:not([inert])")) {
+        inner.style.height = "";
+      }
+    }
     el.style.height = open ? `${el.scrollHeight}px` : "0px";
   }, [open]);
 
-  if (!shown) return null;
+  if (!shown && !keepMounted) return null;
   return (
     <div
       ref={ref}
+      hidden={!shown}
       className={className ? `sbk-collapse ${className}` : "sbk-collapse"}
       onTransitionEnd={(e) => {
         if (e.target !== e.currentTarget || e.propertyName !== "height") return;
-        if (open) e.currentTarget.style.height = "";
-        else setShown(false);
+        e.currentTarget.style.height = "";
+        if (!open) setShown(false);
       }}
     >
       {children}

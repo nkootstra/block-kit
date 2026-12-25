@@ -1,5 +1,5 @@
 import type { PlainTextElement, RichTextBlock } from "@slack/types";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Collapse } from "../data/Collapse";
 import { SortCaretIcon } from "../data/icons";
 import { asObject, asString, objectsIn } from "../payloadValues";
@@ -10,8 +10,10 @@ import type { BlockProps, Json } from "../types";
 import { useBlockKitConfig } from "../context";
 import { Block } from "./Block";
 import { InContainerContext, NestedContext } from "./containerContext";
+import { inputIdsIn } from "./heldBlocks";
 import { InlineRichText } from "./RichText";
 import { richTextName } from "./richTextName";
+import { useOpenForErrors } from "./useOpenForErrors";
 
 const WIDTHS = ["narrow", "standard", "wide", "full"];
 
@@ -19,7 +21,7 @@ const WIDTHS = ["narrow", "standard", "wide", "full"];
  * A bordered, optionally-collapsible group of child blocks with a header (icon/title/subtitle).
  * `width` caps the card (narrow/standard/wide); `full` spans the whole message column.
  */
-export function Container({ block }: BlockProps) {
+export function Container({ block, blockId }: BlockProps) {
   const json = block as Json;
   const title = json.title as TextObject | undefined;
   const config = useBlockKitConfig();
@@ -37,6 +39,8 @@ export function Container({ block }: BlockProps) {
   const hasHeaderDivider = json.has_header_divider === true;
   const children = objectsIn<Json>(json.child_blocks);
   const [collapsed, setCollapsed] = useState(isCollapsible && json.default_collapsed === true);
+  const inputIds = useMemo(() => inputIdsIn(json, blockId), [json, blockId]);
+  useOpenForErrors(inputIds, () => setCollapsed(false));
 
   const hasHeader = Boolean(title || richName || subtitle || icon || isCollapsible);
 
@@ -83,7 +87,7 @@ export function Container({ block }: BlockProps) {
   const body = (
     <div className="sbk-container__body">
       <InContainerContext.Provider value={true}>
-        <NestedContext.Provider value={true}>
+        <NestedContext.Provider value="container">
           {children.map((child, i) => (
             <Block key={asString(child.block_id) ?? i} block={child} index={i} />
           ))}
@@ -119,7 +123,12 @@ export function Container({ block }: BlockProps) {
         )
       )}
       {isCollapsible ? (
-        <Collapse open={!collapsed} className="sbk-container__collapse">
+        <Collapse
+          open={!collapsed}
+          className="sbk-container__collapse"
+          // A view's state lists every element with a value, those in a collapsed container too.
+          keepMounted={config.surface !== "message"}
+        >
           {body}
         </Collapse>
       ) : (

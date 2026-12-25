@@ -432,6 +432,10 @@ a.sbk-mention {
   overflow-clip-margin: 8px;
 }
 
+.sbk-collapse[hidden] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .sbk-collapse {
     transition: height 0.25s;

@@ -450,26 +450,59 @@ inEachEngine((engine, harness) => {
       expect(Math.round(image.right - buttons.right)).toBe(10);
     });
 
-    for (const type of ["home", "modal"]) {
-      it(`draws an image and a context block in a container of a ${type} view as in a message`, async () => {
-        const measure = async (mount: object) => {
-          const page = await harness.open(mount, { viewport: { width: 520, height: 700 } });
-          const [body, image, text] = [
-            await box(page, ".sbk-container__body"),
-            await box(page, ".sbk-image__frame"),
-            await box(page, ".sbk-context"),
-          ];
-          return {
-            fits: image.right <= body.right,
-            above: Math.round(image.top - body.top),
-            between: Math.round(text.top - image.bottom),
-          };
+    it("draws an image and a context block in a container of a modal as in a message", async () => {
+      const measure = async (mount: object) => {
+        const page = await harness.open(mount, { viewport: { width: 520, height: 700 } });
+        const [body, image, text] = [
+          await box(page, ".sbk-container__body"),
+          await box(page, ".sbk-image__frame"),
+          await box(page, ".sbk-context"),
+        ];
+        return {
+          fits: image.right <= body.right,
+          above: Math.round(image.top - body.top),
+          between: Math.round(text.top - image.bottom),
         };
-        const view = { type, title: { type: "plain_text", text: "Pets" }, blocks: [container] };
-        const message = await measure({ blocks: [container] });
-        expect(message.fits).toBe(true);
-        expect(await measure({ view })).toEqual(message);
+      };
+      const view = {
+        type: "modal",
+        title: { type: "plain_text", text: "Pets" },
+        blocks: [container],
+      };
+      const message = await measure({ blocks: [container] });
+      expect(message.fits).toBe(true);
+      expect(await measure({ view })).toEqual(message);
+    });
+
+    // extra/modal/small-images
+    it("centers an image smaller than the modal, at its own size", async () => {
+      const lake = "https://cdn.block-kit.dev/samples/mountain-lake.d12ac6fc.jpg";
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: { type: "plain_text", text: "Pets" },
+          blocks: [{ ...picture, image_url: lake }],
+        },
       });
-    }
+      const blocks = await box(page, ".sbk-modal .sbk-image");
+      const image = await box(page, ".sbk-image__frame");
+      expect(Math.round(image.right - image.left)).toBe(400);
+      expect(image.left - blocks.left).toBeGreaterThan(1);
+      expect(image.left - blocks.left).toBeCloseTo(blocks.right - image.right, 1);
+    });
+
+    // extra/home/container-media
+    it("cuts an image off at the edge of its container on the Home tab, its buttons in sight", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [container] } },
+        { viewport: { width: 520, height: 700 } },
+      );
+      const body = await box(page, ".sbk-container__body");
+      const image = await box(page, ".sbk-image__frame");
+      expect(Math.round(image.right - image.left)).toBe(600);
+      expect(Math.round(image.left - body.left)).toBe(12);
+      const buttons = await box(page, ".sbk-hover-actions--image");
+      expect(Math.round(body.right - buttons.right)).toBe(10);
+    });
   });
 });
