@@ -403,6 +403,29 @@ describe("<Markdown>", () => {
     expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
   });
 
+  it.each([
+    ["a fence on the line of a list marker", "1. ```js\n   run()\n   ```\n2. b"],
+    ["a fence that its quote ends", "> ```\n> x"],
+    ["a fence that its list item ends", "- ```\n  x\n\ny"],
+    ["a fence in a comment", "<!--\n```\n-->\n\nmid"],
+    ["a fence in an open comment", "<!-- a\n```\nx"],
+  ])("ends a comment at a blank line after %s", (_, before) => {
+    const { container } = render(
+      <Markdown block={block(`${before}\n\n<!-- note\n\nafter\n\nmore`)} blockId="b1" index={0} />,
+    );
+    expect(container.textContent).toMatch(/aftermore$/);
+    expect(container.textContent).not.toContain("note");
+    expect(container.querySelector("pre")?.textContent ?? "").not.toContain("after");
+  });
+
+  it("caps the list markers before a comment as on any line", () => {
+    const { container } = render(
+      <Markdown block={block(`${"- ".repeat(5950)}<!-- a\n\nb`)} blockId="b1" index={0} />,
+    );
+    expect(container.querySelectorAll("ul").length).toBeLessThanOrEqual(32);
+    expect(container.textContent).toMatch(/b$/);
+  });
+
   it("ends a comment where its list item or quote ends", () => {
     // extra/fidelity/markdown/comments
     expect(
