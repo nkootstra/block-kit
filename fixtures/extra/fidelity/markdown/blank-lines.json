@@ -1,0 +1,104 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "block_id": "p0",
+      "text": "Before\n\n\n\n# Heading\n\n\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p1",
+      "text": "Before\n\n\n\n- Item\n\n\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p2",
+      "text": "Before\n\n<!-- a -->\n---\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p3",
+      "text": "Before\n<!-- a -->\n---\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p4",
+      "text": "Before\n\n\n\n> Quote\n\n\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p5",
+      "text": "Before\n\n\n\n```\ncode\n```\n\n\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p6",
+      "text": "Before\n\n\n\n---\n\n\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p7",
+      "text": "Before\n\n\n\n| A |\n| - |\n| 1 |\n\n\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p8",
+      "text": "- Item\n\n\n\n# Heading"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p9",
+      "text": "<!-- a -->\n2. two\n3. three"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p10",
+      "text": "- Item\n<!-- a -->\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p11",
+      "text": "> Quote\n<!-- a -->\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p12",
+      "text": "- Item\n<!-- a -->\n- Next"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p13",
+      "text": "\n\n\nBefore\n\n\n\n"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p14",
+      "text": "Before\n \t \n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p15",
+      "text": "Before\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p16",
+      "text": "<!-- a --><!-- b -->\n\nAfter"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p17",
+      "text": "- Item\n\n  | A |\n  | - |\n  | 1 |\n  <!-- a -->\n  After"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p18",
+      "text": "<!-- a -->\n    indented"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p19",
+      "text": "Before\n<!-- a -->\n===\n\nAfter"
+    }
+  ]
+}
