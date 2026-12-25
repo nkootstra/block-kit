@@ -70,10 +70,10 @@
   gap: 4px;
 }
 
-/* Slack leaves no gap between markdown blocks in a row (extra/fidelity/markdown/list-items). A
-   container's blocks have none to begin with. */
-.sbk-blocks > .sbk-block--markdown + .sbk-block--markdown {
-  margin-top: -4px;
+/* One markdown block takes away the space between all the blocks, so only their own margins are left
+   (extra/fidelity/markdown/relative-section and list-items). Surfaces.css does it for a view. */
+.sbk-blocks:has(> .sbk-block--markdown) {
+  gap: 0;
 }
 
 .sbk-message__edited {

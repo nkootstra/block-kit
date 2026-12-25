@@ -38,6 +38,11 @@ export const STATES: Record<string, State> = {
   "catalog/container/collapsible@collapsed": {
     ours: (p) => p.click(".sbk-container__header--button"),
   },
+  // The pointer stays where the menu item was, on the image, and Slack shows its alt text there.
+  "catalog/container/with-image@menu-hide": {
+    keepPointer: true,
+    ours: (p) => runSteps(p, [{ click: "menu-1" }, { wait: 300 }, { click: "menuitem-2" }]),
+  },
   "catalog/data-visualization/area-multi-series@menu": {
     ours: (p) => runSteps(p, [{ click: "menu-1" }]),
   },
@@ -445,6 +450,24 @@ const keyboardFocused = (el: ElementHandle) =>
   });
 
 /**
+ * Moves the pointer over the host of a control that still only shows on hover, and on to the control,
+ * without scrolling. False, with nothing done, when the control shows already.
+ */
+async function movedOverHost(page: Page, el: ElementHandle): Promise<boolean> {
+  const path = await el.evaluate((node) => {
+    const bar = (node as Element).closest(".sbk-hover-actions");
+    const host = bar?.closest(".sbk-hover-actions-host");
+    if (!bar || !host || getComputedStyle(bar).pointerEvents !== "none") return null;
+    return [host, node as Element].map((e) => {
+      const { x, y, width, height } = e.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    });
+  });
+  for (const { x, y } of path ?? []) await page.mouse.move(x, y);
+  return path !== null;
+}
+
+/**
  * Holds real input on our control, as capture.js holds it on Slack's: the pointer resting on it,
  * or keyboard focus. Focus goes where a scripted focus puts it (the control, or its first focusable
  * descendant); after a Tab press, as in the Builder, a scripted focus matches `:focus-visible`.
@@ -464,6 +487,10 @@ export function inputState({ input, target }: InputState): State {
         // An image's or chart's menu button takes the pointer only once its host is hovered, so the
         // first move, past the actionability checks, hovers the host and the second the button.
         await el.hover({ force: true });
+        // The buttons of a small image stick out beside it, where that move misses the host. The
+        // pointer then goes over the image itself: hover() would scroll the container to the part of
+        // the button it cuts off (extra/home/container-images@hover-menu-1).
+        if (await movedOverHost(p, el)) return;
         await el.hover();
       },
     };

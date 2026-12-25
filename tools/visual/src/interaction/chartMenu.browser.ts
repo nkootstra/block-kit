@@ -684,5 +684,22 @@ inEachEngine((_engine, harness) => {
         focus: await page.evaluate(() => document.activeElement?.className),
       }).toEqual({ frame: 0, expanded: "false", focus: "sbk-icon-button sbk-image__toggle" });
     });
+
+    // catalog/container/with-image@menu-hide
+    it("keeps the image and its buttons in a container after Hide image, as Slack does", async () => {
+      const page = await harness.open(await fixture("catalog/container/with-image"), {
+        viewport: WIDE,
+      });
+      await openMenu(page, IMAGE_TRIGGER);
+      await choose(page, "Hide image");
+      expect({
+        menu: await page.locator(MENU).count(),
+        image: await page.locator(".sbk-image__frame").isVisible(),
+        buttons: await page
+          .locator(".sbk-hover-actions--image")
+          .evaluate((el) => getComputedStyle(el).opacity),
+        focus: await focusedLabel(page),
+      }).toEqual({ menu: 0, image: true, buttons: "1", focus: "More actions" });
+    });
   });
 });

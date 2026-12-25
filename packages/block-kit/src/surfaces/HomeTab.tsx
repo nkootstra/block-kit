@@ -2,6 +2,7 @@ import { Blocks } from "../Blocks";
 import { SurfaceScope, useLiveView } from "../context";
 import type { ViewLike } from "../payloads";
 import { asObject, inert } from "../payloadValues";
+import { useScrollBack } from "./useScrollBack";
 
 export interface HomeTabView extends ViewLike {
   type: "home";
@@ -20,6 +21,8 @@ export function HomeTab({ view: viewGiven }: HomeTabProps) {
   // `views.publish` (or `views.update`) from an action swaps the content, as it would in Slack.
   const { view: liveView } = useLiveView(viewProp);
   const view = inert(liveView);
+  // A narrow tab scrolls to the buttons at the end of an image (Surfaces.css).
+  const scrollBack = useScrollBack();
 
   return (
     <div className="sbk-root sbk-home" data-surface="home">
@@ -28,7 +31,7 @@ export function HomeTab({ view: viewGiven }: HomeTabProps) {
           <HomeIcon /> Home
         </span>
       </div>
-      <div className="sbk-home__content">
+      <div className="sbk-home__content" {...scrollBack}>
         <div className="sbk-home__blocks">
           <SurfaceScope container={{ type: "view", view }}>
             <Blocks blocks={view.blocks} />

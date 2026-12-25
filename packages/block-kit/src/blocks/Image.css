@@ -67,17 +67,22 @@
   background-size: contain;
 }
 
+/* The limits of imageSize.ts, for an image that is still loading. */
 .sbk-image__img {
   display: block;
   opacity: 0;
   max-width: 100%;
+  max-height: 400px;
   height: auto;
 }
 
+.sbk-image__frame:has(> .sbk-image__img) {
+  max-width: min(100%, 600px);
+}
+
 /* A workspace file: Slack draws its 800px thumbnail at 2x, so it never exceeds 400 x 400. */
-.sbk-image--file .sbk-image__img {
+.sbk-image--file .sbk-image__frame:has(> .sbk-image__img) {
   max-width: min(100%, 400px);
-  max-height: 400px;
 }
 
 .sbk-image__fallback {
@@ -92,12 +97,4 @@
   padding: 16px;
   border-radius: inherit;
   text-align: center;
-}
-
-/* The buttons stick out to the left of an image narrower than they are, also where a container cuts
-   them off, as in Slack (extra/modal/small-images, extra/fidelity/container/images). In a callout,
-   which isn't recorded with an image this small, they start at the image: 1px for their outline and
-   72px wide. */
-.sbk-callout .sbk-hover-actions--image {
-  inset-inline-end: min(10px, 100% - 73px);
 }

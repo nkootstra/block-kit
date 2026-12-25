@@ -62,8 +62,11 @@ function renderNodes(
   ));
 }
 
+/** Slack straightens curly quotes in code (extra/section/url-ends). */
+const straightQuotes = (code: string) => code.replace(/[“”]/g, '"');
+
 /** Inline code keeps every space, so a line break has to become one. */
-const onOneLine = (code: string) => code.replace(/\r?\n/g, " ");
+const onOneLine = (code: string) => straightQuotes(code).replace(/\r?\n/g, " ");
 
 function renderNode(
   node: MrkdwnNode,
@@ -100,10 +103,12 @@ function renderNode(
           {node.children
             ? node.children.map((part, i) => (
                 <Fragment key={i}>
-                  {part.type === "text" ? part.value : renderNode(part, resolvers, timeZone, emoji)}
+                  {part.type === "text"
+                    ? straightQuotes(part.value)
+                    : renderNode(part, resolvers, timeZone, emoji)}
                 </Fragment>
               ))
-            : node.value}
+            : straightQuotes(node.value)}
         </pre>
       );
     case "quote":
@@ -115,7 +120,7 @@ function renderNode(
     case "link": {
       const label = node.children?.[0];
       return (
-        <LinkHoverCard url={node.url}>
+        <LinkHoverCard url={node.url} whenDropped>
           <Link className="sbk-link" href={node.url} target="_blank" rel="noopener noreferrer">
             {label?.type === "text" && isOwnUrl(label.value, node.url)
               ? label.value

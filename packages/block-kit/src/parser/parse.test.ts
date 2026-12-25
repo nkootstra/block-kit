@@ -88,7 +88,21 @@ describe("parse", () => {
     ]);
   });
 
+  // extra/section/url-ends, url-ends-more: the address stays as typed.
+  it.each([
+    ["https://e.com/a|b", "https://e.com/a%7Cb"],
+    ["https://example.com日本", "https://example.xn--com-v08fl0d"],
+    ["http://bücher.example/a", "http://bücher.example/a"],
+    ["http://例え.example/a", "http://例え.example/a"],
+  ])("shows %s as %s", (url, value) => {
+    expect(inline(url)).toEqual([{ type: "link", url, children: [{ type: "text", value }] }]);
+  });
+
   it("closes a span after a URL that ends before the mark", () => {
+    // Without a path the mark isn't part of the URL (extra/section/url-ends-more).
+    expect(inline("*https://e.com*")).toMatchObject([
+      { type: "bold", children: [{ type: "link", url: "https://e.com" }] },
+    ]);
     expect(inline("*https://e.com/a now*")).toMatchObject([
       { type: "bold", children: [{ type: "link", url: "https://e.com/a" }, { value: " now" }] },
     ]);
@@ -243,6 +257,73 @@ describe("parse", () => {
     ]);
   });
 
+  // extra/section/url-ends, url-ends-more: `⟦...⟧` marks the link.
+  it.each([
+    '["⟦https://e.com/a⟧","⟦https://e.com/b⟧"]',
+    '{"u":"⟦https://e.com/a⟧","v":1}',
+    "['⟦https://e.com/a⟧','⟦https://e.com/b⟧']",
+    "{u:⟦https://e.com/a⟧}",
+    'fetch("⟦https://e.com/a⟧").then(r)',
+    "url(⟦https://e.com/a⟧);",
+    "(see ⟦https://e.com/a⟧).",
+    "see ⟦https://e.com/a⟧) b",
+    "(⟦https://e.com/a(b)⟧)",
+    "(⟦https://e.com/a(b)c⟧)",
+    '(⟦https://e.com/a",b⟧)',
+    '"⟦https://e.com/a⟧"b"',
+    "'⟦https://e.com/a⟧'s b'",
+    '"see ⟦https://e.com/a⟧"',
+    "{see ⟦https://e.com/a⟧} b",
+    '"⟦https://e.com/a⟧, b"',
+    "“⟦https://e.com/a⟧”",
+    "⟦https://e.com/a⟧... b",
+    "⟦https://e.com/a⟧?! b",
+    "⟦https://e.com/a⟧: b",
+    "⟦https://e.com/a;⟧ b",
+    "⟦https://e.com/a}⟧, b",
+    '⟦https://e.com/a")⟧ b',
+    "⟦https://e.com/a),b⟧",
+    "⟦https://e.com/a,https://e.com/b⟧",
+    '⟦https://e.com/a"b⟧',
+    "⟦https://e.com/{id}/b⟧",
+    '⟦https://e.com/?a="b"⟧',
+    "⟦https://e.com/a⟧\\nb",
+    '⟦https://e.com/a\\"b⟧',
+    "⟦https://e.com/a⟧… b",
+    "⟦https://e.com/a:wave⟧: b",
+    "⟦https://e.com⟧,b",
+    "⟦https://e.com⟧|b",
+    "⟦https://e.com⟧(b)",
+    '{"u":"⟦https://e.com⟧"}',
+    "⟦https://e.com⟧\\b",
+    "⟦https://e.com⟧=b",
+    "⟦https://e.com⟧!b",
+    "⟦https://e.com⟧? b",
+    "⟦https://e.com⟧_ b",
+    "⟦https://e.com/⟧ b",
+    "⟦https://e.com?a,b⟧",
+    '⟦https://e.com#a"b⟧',
+    "⟦https://e.com:b⟧",
+    "⟦https://e.com;b⟧",
+    "⟦https://user:name@example.com/a⟧",
+    "⟦http://localhost⟧,b",
+    '⟦www.e.com⟧","b',
+  ])("ends the link in %s where Slack does, in code and outside it", (marked) => {
+    // The parts between the marks: text, link, text, ...
+    const parts = marked.split(/[⟦⟧]/);
+    const typed = parts.join("");
+    const nodes = parts.flatMap((value, i): object[] => {
+      const text = { type: "text", value };
+      if (i % 2 === 0) return value ? [text] : [];
+      return [{ type: "link", url: value.replace(/^www/, "http://www"), children: [text] }];
+    });
+    expect(inline(typed)).toEqual(nodes);
+    expect(inline(`\`${typed}\``)).toMatchObject([{ type: "code", children: nodes }]);
+    expect(inline(`\`\`\`${typed}\`\`\``)).toMatchObject([
+      { type: "preformatted", children: nodes },
+    ]);
+  });
+
   // extra/section/link-schemes
   it.each([
     "<a:b|a label>",
@@ -329,7 +410,8 @@ describe("parse", () => {
       linked++;
       const shown = code.children.map((child) =>
         child.type === "link"
-          ? child.children?.map((c) => "value" in c && c.value).join("")
+          ? // A link shows its `|` as %7C (extra/section/url-ends).
+            child.children?.map((c) => "value" in c && c.value.replaceAll("%7C", "|")).join("")
           : "value" in child && child.value,
       );
       expect({ text, shown: shown.join("") }).toEqual({ text, shown: code.value });
@@ -432,6 +514,9 @@ describe("parse on hostile input", () => {
     "unclosed <": (n) => "<".repeat(n),
     "unclosed < in code": (n) => `\`${"<".repeat(n)}\``,
     "escaped < after bare URLs": (n) => "http://a&lt;".repeat(Math.floor(n / 12)),
+    "bare URLs after open brackets": (n) => "([{http://b/)]} ".repeat(Math.floor(n / 15)),
+    "a bare URL with quotes at its end": (n) => `http://a/${`"'`.repeat(n / 2)}`,
+    "a bare URL with brackets in it": (n) => `(http://a/${"(".repeat(n / 2)}${")".repeat(n / 2)}`,
     "a bare URL with punctuation before its end": (n) => `http://a${"!".repeat(n)}a`,
   };
 

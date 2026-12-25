@@ -69,9 +69,9 @@ shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` s
 and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
 check them again.
 
-A view with a [`markdown`](/blocks/markdown) block has less space between all its blocks, as Slack
-draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
-tab in between. Messages stay the same.
+A message or view with a [`markdown`](/blocks/markdown) block has less space between all its blocks,
+as Slack draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of a
+message and the Home tab in between.
 
 ### Submit checks inputs inside other blocks
 
@@ -119,13 +119,26 @@ when it has an `author_name`. Add one if your message should name the provider.
 
 The caption of an [`image`](/blocks/image) in a message now reads "(598 B)" where it read "(1 kB)".
 
+### An image is at most 600px wide and 400px high
+
+As in Slack, an [`image`](/blocks/image) with an `image_url` now fits 600 x 400 in a message and on the
+Home tab, and 464 x 464 in a modal, so a tall or square one no longer fills the width. Its height can also differ
+from before by less than a pixel. If you compare screenshots, update them.
+
+### Hide image leaves an image in a container
+
+**Hide image**, in the menu of an [`image`](/blocks/image) in a [`container`](/blocks/container) of a
+message, now only closes the menu, as in Slack. Before, it removed the image, and nothing could bring
+it back.
+
 ### An image in a modal or on the Home tab has its title below it
 
 As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
 its title below the image, and no longer has the file size, the caret that hides the image or
 **Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On the
 Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
-or of the [`container`](/blocks/container) it's in. If your tests look for the "Image preview" button
+or of the [`container`](/blocks/container) it's in. The buttons at the image's end can then be out of
+sight; the tab or the container scrolls to them when they get the focus, and the tab scrolls back when it leaves. If your tests look for the "Image preview" button
 there, or compare screenshots, change them. Images in messages stay the same, except in a container.
 
 A `context` block that comes first in a container has 4px less space above it.
@@ -160,7 +173,15 @@ such a link kept its text but had no `href`, and a button with one opened nothin
 A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends where Slack ends it. In
 `*https://example.com/a*` the asterisks stay as typed and the last one is part of the link, and a URL
 in `` `code` `` is a link too. To format a URL, or to keep a mark out of its address, write it as
-`<https://example.com/a>`.
+`<https://example.com/a>`. Without a path the mark stays out: `*https://example.com*` is a bold link.
+
+A link now ends at the quote or bracket that closes one before it, also in compact code:
+`["https://example.com/a","https://example.com/b"]` has two links. After a host without a path it ends at
+the first character that can't be in a host, such as a comma.
+
+A `|` in a URL shows as `%7C`, and a host that mixes Latin letters with another script shows in its
+`xn--` form. Curly double quotes in code show as straight ones. The address of the link and the `value`
+that `parse` returns stay as typed.
 
 In code, `<https://example.com/a|label>` is a link too, and its brackets no longer show. Mentions and
 dates such as `<!here>` are drawn in code as well. To show a URL without a link, escape the bracket
