@@ -5,7 +5,7 @@
  *
  *   bun tools/visual/src/merge-baseline.ts --update-baseline[=lower] [--tolerance=0.1]
  *     [--platform=linux] [--hinting] [--sample=1/<count>] [--compared=<commit>]
- *     [--fixtures=<dir>] <report.json>...
+ *     [--fixtures=<dir>] [--summary=<file>] <report.json>...
  *
  * Fails, writing nothing, unless the reports together hold exactly one result for every reference
  * (baseline.ts `mergeReports`), so a missing slice can't drop fixtures from the baselines.
@@ -16,11 +16,13 @@
  * its fixtures. --compared names the commit the slices compared, when another is checked out since:
  * the reports must cover that commit's references, and when the ones checked out differ from them,
  * nothing is written and the exit code is 3. The run for the newer commit records those.
- * Without --hinting it also records each fixture's own baseline (fixtureBaseline.ts).
+ * Without --hinting it also records each fixture's own baseline (fixtureBaseline.ts), with what is
+ * new also for =lower: it is on main, where failing the pull requests after it helps nobody.
+ * --summary appends what is new there and what disappeared to a file, as Markdown.
  * --fixtures reads the references and writes the baselines in another directory.
  */
 import { existsSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
+import { appendFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import {
   type Baseline,
@@ -32,6 +34,8 @@ import {
   updateBaselines,
 } from "./baseline";
 import {
+  changesAgainstFixtures,
+  fixtureChangesMarkdown,
   readFixtureBaselines,
   updateFixtureBaselines,
   writeFixtureBaselines,
@@ -106,10 +110,18 @@ console.log(`text baseline: ${TEXT_BASELINE}`);
 if (!args.includes("--hinting")) {
   const recorded = await readFixtureBaselines(FIXTURES, platform);
   await writeFixtureBaselines(
-    updateFixtureBaselines(recorded, results, { full: true, lowerOnly }),
+    updateFixtureBaselines(recorded, results, { full: true, lowerOnly: false }),
     FIXTURES,
     platform,
   );
   console.log(`fixture baselines: ${FIXTURES}/**/*.${platform}.baseline.json`);
+  const summary = option(args, "summary");
+  if (summary) {
+    const changes = changesAgainstFixtures(results, recorded);
+    await appendFile(
+      summary,
+      fixtureChangesMarkdown("Colors and sizes recorded", changes, { recording: true }),
+    );
+  }
 }
 console.log(`${results.length} fixtures from ${files.length} reports`);

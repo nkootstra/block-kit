@@ -354,7 +354,8 @@ less than the tolerance of a whole picture. A border in the wrong gray, a missin
 without its hover tint therefore scored 0. So every picture is also searched for runs of 12 or more
 pixels, in a row or a column, that have one color in Slack and one other color in ours, at least 4
 steps apart in a channel (`src/colorPairs.ts`). Lines, borders and fills make such runs. Text, photos
-and smoothed edges change color from pixel to pixel and hardly ever do.
+and smoothed edges change color from pixel to pixel and hardly ever do. A control too small for such
+a run, like the hover tint of a checkbox, isn't found.
 
 Pixels inside an emoji or image on both sides are left out (`src/pictureBoxes.ts`), because the sides
 draw those from other files. An emoji or image only one side has is still found, and so are icons
@@ -386,13 +387,17 @@ repairs of two fixtures don't change the same file.
   disappeared. A pair is only its two colors: a second line in the same two colors isn't new. A size
   that changes is new, also when it gets closer. A reference without an entry is reported, not failed.
 - `--update-baseline=lower` drops what disappeared and adds new references, but never adds a pair or
-  size to a reference it already lists; `--update-baseline` rewrites them. CI does this on main, as
-  for the other baselines, so a pull request doesn't change these files. What a Mac records stays out
-  of git.
-- `--fixture-baselines=<dir>` checks against the files in another directory; CI passes the base
-  branch's `fixtures/`.
-- On a pull request, each slice of the comparison writes what is new and what disappeared
-  to its step summary (`src/fixtureChanges.ts`).
+  size to a reference it already lists; `--update-baseline` rewrites them. What a Mac records stays
+  out of git.
+- CI records these files on main, so a pull request doesn't change them. There it also records a new
+  pair or size that landed without the check stopping it, and lists it in the step summary of the
+  `Record the baseline` job: left out, it would fail every pull request after it.
+- `--fixture-baselines=<dir>` checks against the files in another directory. CI passes the
+  `fixtures/` of the main the pull request was merged into for its run, so a repair that lands
+  meanwhile doesn't fail it. Running it again compares with that same main; a new commit, or updating
+  the branch, takes the newest.
+- On a pull request, each slice of the comparison writes what is new, what disappeared and what is in
+  references without an entry to its step summary (`src/fixtureChanges.ts`).
 - `@submit-errors` references, `--hinting` and `--scale` runs aren't checked.
 
 ## Reference names: states, themes and widths
