@@ -383,14 +383,16 @@ async ({
 
   const PREVIEWS = ".p-bkb_preview__message, .p-bkb_preview_modal, .p-bkb_app_home";
   // The Builder has a preview of its own for an attachment, which draws the first one and nothing
-  // else of the message. Its Message Preview leaves attachments out (25 December 2026), so a payload
-  // that has blocks too is captured without them.
+  // else of the message. Its Message Preview leaves attachments out (25 December 2026).
   const surfaceOf = (payload) =>
     payload?.type === "modal" || payload?.type === "home"
       ? payload.type
       : !payload?.blocks && payload?.attachments?.length > 0
         ? "attachment"
         : "message";
+  // Two references from before that was known, which show only the blocks. Remove a name when its
+  // fixture has just the attachment.
+  const ATTACHMENT_LEFT_OUT = /^extra\/fidelity\/message-attachments\/(default|long-content)(@|$)/;
   const preview = () => doc.querySelector(PREVIEWS);
   const popoverOpen = () =>
     [...doc.querySelectorAll(".ReactModalPortal .ReactModal__Content")].some(
@@ -1656,10 +1658,7 @@ async ({
     /^(plan|task_card|container|data_table|data_visualization|carousel|image|video)$/;
   // Only blocks count, the payload's and a container's child blocks: an image element (a
   // section's accessory, a context's) has no state, where an image block's title toggle does.
-  const blocksOf = (payload) =>
-    Array.isArray(payload)
-      ? payload
-      : (payload?.blocks ?? (payload?.attachments ?? []).flatMap((a) => a?.blocks ?? []));
+  const blocksOf = (payload) => (Array.isArray(payload) ? payload : (payload?.blocks ?? []));
   const keepsState = (payload) =>
     blocksOf(payload).some(
       (block) => STATEFUL_BLOCKS.test(block?.type ?? "") || keepsState(block?.child_blocks ?? []),
@@ -1731,6 +1730,15 @@ async ({
         await waitFor(name, () => doc.hasFocus());
         win.sbkCaptureWaiting = undefined;
       }
+      if (
+        !adapter &&
+        payload.blocks &&
+        payload.attachments?.length > 0 &&
+        !ATTACHMENT_LEFT_OUT.test(name)
+      )
+        throw new Error(
+          `${name}: the Builder leaves out the attachments of a message with blocks; give the attachment a fixture without them`,
+        );
       if (!adapter && surfaceOf(payload) === "attachment" && payload.attachments.length > 1)
         throw new Error(
           `${name}: the Builder previews only the first attachment; give each a fixture of its own`,

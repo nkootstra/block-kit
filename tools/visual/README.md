@@ -447,7 +447,7 @@ either rendering, and legacy attachments' links are `link`s on ours. The Builder
 in a preview of its own (Attachment Preview): only the first one, without the message's blocks, and
 only its `blocks` (it rejects an attachment without them). So a fixture for an attachment has one
 attachment and no `blocks` of its own; `capture.js` and the playground's render page then draw just
-that. With `blocks` beside it, both leave the attachment out.
+that. `capture.js` refuses `blocks` beside it, which the Builder would draw without the attachment.
 
 A tooltip doesn't take the pointer (ours has `pointer-events: none`), so hovering one never
 matches `:hover`: hover its trigger, then address the tooltip (`tooltip-1`) to snapshot or observe

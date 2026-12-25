@@ -18,6 +18,22 @@ describe("readPayload", () => {
     });
   });
 
+  it("reads the attachments of a message, with blocks beside them and without", () => {
+    const attachments = [{ color: "#2eb886", blocks: [{ type: "divider" }] }];
+    expect(readPayload(JSON.stringify({ attachments }))).toEqual({
+      ok: true,
+      surface: "message",
+      blocks: [],
+      attachments,
+    });
+    expect(readPayload(JSON.stringify({ blocks: [{ type: "divider" }], attachments }))).toEqual({
+      ok: true,
+      surface: "message",
+      blocks: [{ type: "divider" }],
+      attachments,
+    });
+  });
+
   it("reads a modal as a view with the id Slack would give it", () => {
     expect(readPayload('{ "type": "modal", "blocks": [] }')).toEqual({
       ok: true,
