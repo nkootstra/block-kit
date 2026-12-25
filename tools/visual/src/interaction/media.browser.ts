@@ -428,6 +428,7 @@ inEachEngine((engine, harness) => {
       image_url: "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
       alt_text: "A kitten in a tree",
     };
+    const link = { type: "section", text: { type: "mrkdwn", text: "<https://example.com|Notes>" } };
     const caption = { type: "context", elements: [{ type: "mrkdwn", text: "Seen today" }] };
     const container = {
       type: "container",
@@ -443,19 +444,201 @@ inEachEngine((engine, harness) => {
           return { left, right, bottom, top };
         });
 
-    // Slack's Home tab cuts an image off at its edge (extra/home/common-blocks).
-    for (const width of [360, 520]) {
-      it(`keeps an image's buttons in sight on a Home tab ${width}px wide`, async () => {
+    // Slack's Home tab cuts an image off at its edge, and with it the buttons at the image's end
+    // (extra/home/common-blocks).
+    it.each([360, 520])(
+      "leaves an image's buttons at its end, out of sight on a Home tab %ipx wide",
+      async (width) => {
         const page = await harness.open(
           { view: { type: "home", blocks: [picture] } },
           { viewport: { width, height: 700 } },
         );
-        expect((await box(page, ".sbk-image__frame")).right).toBeGreaterThan(width);
+        const image = await box(page, ".sbk-image__frame");
         const buttons = await box(page, ".sbk-hover-actions--image");
-        expect(buttons.left).toBeGreaterThan(0);
-        expect(Math.round(width - buttons.right)).toBe(10);
+        expect(Math.round(image.right - image.left)).toBe(600);
+        expect(Math.round(image.right - buttons.right)).toBe(10);
+        expect(buttons.left).toBeGreaterThan(width);
+      },
+    );
+
+    // In Slack the box that cuts the image off scrolls to a button that gets the focus: the container's
+    // content by all it hides, and the frame of Block Kit Builder's Home tab (read there with real Tab
+    // presses, 25 December 2026).
+    it.each([
+      ["the Home tab", [picture, link], ".sbk-home"],
+      ["a container on the Home tab", [container, link], ".sbk-container"],
+    ])("scrolls to the image's buttons when Tab reaches them in %s", async (_, blocks, edge) => {
+      const page = await harness.open(
+        { view: { type: "home", blocks } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const cut = await box(page, edge);
+      const heading = await box(page, ".sbk-home__menu");
+      for (const name of ["Open in new window", "More actions"]) {
+        await page.keyboard.press("Tab");
+        const button = page.getByLabel(name, { exact: true });
+        expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
+        const { left, right } = await button.evaluate((el) => {
+          const { left, right } = el.getBoundingClientRect();
+          return { left, right };
+        });
+        expect(left).toBeGreaterThanOrEqual(cut.left);
+        expect(right).toBeLessThanOrEqual(cut.right);
+      }
+      // Neither the tab's own row nor the page moves.
+      expect(await box(page, ".sbk-home__menu")).toEqual(heading);
+      expect(await page.evaluate(() => scrollX)).toBe(0);
+    });
+
+    it("scrolls the Home tab back once the focus is on a block at its start", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [picture, link] } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const before = await box(page, ".sbk-image__frame");
+      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
+      expect((await box(page, ".sbk-image__frame")).left).toBeLessThan(before.left);
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Notes");
+      expect((await box(page, ".sbk-image__frame")).left).toBe(before.left);
+    });
+
+    /** Focuses the image's menu button and waits for the scroll, which WebKit does a while later. */
+    const scrollToMenu = async (page: Page, scroller: string) => {
+      await page.getByLabel("More actions", { exact: true }).first().focus();
+      await page.waitForFunction(
+        (selector) => Math.abs(document.querySelector(selector)!.scrollLeft) > 100,
+        scroller,
+      );
+    };
+    const TAB = ".sbk-home__content";
+    /** Waits until the tab is back at its start; one that stays scrolled fails the test. */
+    const tabIsBack = (page: Page) =>
+      page.waitForFunction((selector) => document.querySelector(selector)!.scrollLeft === 0, TAB, {
+        timeout: 5_000,
       });
-    }
+
+    // Nothing else could: there is no scrollbar, and a wheel or a finger doesn't move the tab.
+    describe.each(["ltr", "rtl"])(
+      "on a narrow Home tab, %s, scrolled to an image's buttons",
+      (dir) => {
+        const scrolled = async () => {
+          const page = await harness.open(
+            { view: { type: "home", blocks: [picture, caption] } },
+            { viewport: { width: 360, height: 700 } },
+          );
+          await page.evaluate((value) => void (document.documentElement.dir = value), dir);
+          const start = (await box(page, ".sbk-image__frame")).left;
+          await scrollToMenu(page, TAB);
+          const left = async () => (await box(page, ".sbk-image__frame")).left;
+          return { page, start, left };
+        };
+        const settled = (page: Page) => page.waitForTimeout(100);
+
+        it("goes back when a click takes the focus away", async () => {
+          const { page, start, left } = await scrolled();
+          await page.mouse.click(180, 600);
+          await tabIsBack(page);
+          expect(await left()).toBe(start);
+        });
+
+        it("goes back when the button loses the focus without a click", async () => {
+          const { page, start, left } = await scrolled();
+          await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+          await tabIsBack(page);
+          expect(await left()).toBe(start);
+        });
+
+        it("stays while the button's menu is open and when Escape closes that", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await page.keyboard.press("Enter");
+          await page.getByRole("menu").waitFor();
+          await settled(page);
+          expect(await left()).toBe(there);
+          await page.keyboard.press("Escape");
+          await settled(page);
+          expect(await left()).toBe(there);
+        });
+
+        const openMenu = async (page: Page) => {
+          await page.keyboard.press("Enter");
+          await page.getByRole("menu").waitFor();
+        };
+
+        it("goes back when a click elsewhere closes the button's menu", async () => {
+          const { page, start, left } = await scrolled();
+          await openMenu(page);
+          await page.mouse.click(180, 600);
+          await tabIsBack(page);
+          expect(await page.getByRole("menu").count()).toBe(0);
+          expect(await left()).toBe(start);
+        });
+
+        it("stays when an item of the menu is chosen, which gives the button the focus", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await openMenu(page);
+          await page.getByRole("menuitem", { name: "Copy link" }).click();
+          await settled(page);
+          expect(await page.getByRole("menu").count()).toBe(0);
+          expect(await left()).toBe(there);
+        });
+
+        // Safari takes the focus away on pressing a button and gives it to none.
+        it("stays until the mouse is up, so a click on a button still counts", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await page.evaluate(() =>
+            addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              (document.activeElement as HTMLElement).blur();
+            }),
+          );
+          await page.getByLabel("More actions", { exact: true }).hover();
+          await page.mouse.down();
+          await settled(page);
+          expect(await left()).toBe(there);
+          await page.mouse.up();
+          await page.getByRole("menu").waitFor();
+        });
+      },
+    );
+
+    // `views.publish` can take an image away while its menu is open. The other one keeps the tab wide.
+    it("puts a narrow Home tab back when the button disappears while its menu is open", async () => {
+      const [first, second] = ["first", "second"].map((block_id) => ({ ...picture, block_id }));
+      const home = (...blocks: object[]) => ({ view: { type: "home", blocks } });
+      const page = await harness.open(home(first!, second!), {
+        viewport: { width: 360, height: 700 },
+      });
+      const image = page.locator(".sbk-image__frame").last();
+      const left = () => image.evaluate((el) => el.getBoundingClientRect().left);
+      const start = await left();
+      await scrollToMenu(page, TAB);
+      await page.keyboard.press("Enter");
+      await page.getByRole("menu").waitFor();
+      expect(await left()).toBeLessThan(start);
+      await page.evaluate((mount) => window.mountBlockKit(mount), home(second!));
+      await tabIsBack(page);
+      expect(await page.locator(".sbk-image__frame").count()).toBe(1);
+      expect(await page.getByRole("menu").count()).toBe(0);
+      expect(await left()).toBe(start);
+    });
+
+    it("keeps a container on the Home tab scrolled when the focus leaves it, as Slack does", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [container] } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const start = (await box(page, ".sbk-image__frame")).left;
+      await scrollToMenu(page, ".sbk-container__body");
+      const there = (await box(page, ".sbk-image__frame")).left;
+      expect(there).toBeLessThan(start);
+      await page.mouse.click(180, 600);
+      await page.waitForTimeout(100);
+      expect((await box(page, ".sbk-image__frame")).left).toBe(there);
+    });
 
     it("keeps the buttons 10px from the edge of an image that fits", async () => {
       const lake = {
@@ -575,6 +758,9 @@ inEachEngine((engine, harness) => {
       it.each([
         ["a container", { blocks: [boxed("container")] }],
         ["a container on the Home tab", { view: { type: "home", blocks: [boxed("container")] } }],
+        // Not recorded for an image this small; the buttons are at that place in every recording.
+        ["a callout", { blocks: [boxed("callout")] }],
+        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
       ])("stick out to the left and are cut off in %s, as in Slack", async (_, mount) => {
         expect(await measure(mount)).toEqual({ left: -42, clickable: [false, true] });
       });
@@ -588,17 +774,9 @@ inEachEngine((engine, harness) => {
         // The browser doesn't scroll the container's content aside for it.
         expect(await box(page, ".sbk-image__frame")).toEqual(before);
       });
-
-      // Not recorded for an image this small: here the buttons start at the image, all in sight.
-      it.each([
-        ["a callout", { blocks: [boxed("callout")] }],
-        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
-      ])("stay in sight in %s", async (_, mount) => {
-        expect(await measure(mount)).toEqual({ left: 1, clickable: [true, true] });
-      });
     });
 
-    it("cuts an image off at the edge of its container on the Home tab, its buttons in sight", async () => {
+    it("cuts an image off at the edge of its container on the Home tab, with its buttons", async () => {
       const page = await harness.open(
         { view: { type: "home", blocks: [container] } },
         { viewport: { width: 520, height: 700 } },
@@ -608,7 +786,8 @@ inEachEngine((engine, harness) => {
       expect(Math.round(image.right - image.left)).toBe(600);
       expect(Math.round(image.left - body.left)).toBe(12);
       const buttons = await box(page, ".sbk-hover-actions--image");
-      expect(Math.round(body.right - buttons.right)).toBe(10);
+      expect(Math.round(image.right - buttons.right)).toBe(10);
+      expect(buttons.left).toBeGreaterThan(body.right);
     });
   });
 });

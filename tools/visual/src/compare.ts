@@ -260,6 +260,14 @@ const SCROLLBAR_CSS = `
 /** What every page gets, on both sides: the scrollbars above and the system emoji's width. */
 const BOTH_SIDES_CSS = `${await emojiWidth(process.platform)}${SCROLLBAR_CSS}`;
 
+/**
+ * Slack's Home tab is cut off by the Builder's frame around the preview, which a snapshot leaves out:
+ * one with a tooltip beyond the tab shows all of an image that runs on there
+ * (extra/home/common-blocks@focus-menu-1). So ours isn't cut off either. At rest both are, at the
+ * edge of the picture.
+ */
+const UNFRAMED_HOME = ".sbk-home__content { overflow: visible; }";
+
 /** Selects again the text snapshot.js recorded as selected in the reference's focused field. */
 const restoreSelection = (p: Page) =>
   p.evaluate(() => {
@@ -705,6 +713,7 @@ async function compareOne(
   }
   if (listed.length > 0) url.searchParams.set("directory", listed.join(","));
   const room = roomFor(layers);
+  const ourWindow = page.viewportSize();
   const errors: string[] = [];
   const onError = (err: Error) => errors.push(err.message);
   page.on("pageerror", onError);
@@ -714,7 +723,7 @@ async function compareOne(
   let scrollers: string[] | undefined;
   try {
     await page.goto(url.href, { waitUntil: "load" });
-    await page.addStyleTag({ content: fontPools.ourFaces() + BOTH_SIDES_CSS });
+    await page.addStyleTag({ content: fontPools.ourFaces() + BOTH_SIDES_CSS + UNFRAMED_HOME });
     await useReferenceBackground(page, html);
     if (dialog) await page.addStyleTag({ content: UNDIMMED_DIALOGS });
     if (room.left || room.top)
@@ -727,6 +736,11 @@ async function compareOne(
     if (!parsed.full && !state && meta.scrollers)
       scrollers = diffScrollers(meta.scrollers, await ourScrollers(page));
     if (state) {
+      // A picture taller than the window is taken by resizing the page, which can end a hover and
+      // close its tooltip (extra/home/container-images@hover-menu-1), so the window grows first.
+      const tall = Math.ceil(meta.height + room.top) + 100;
+      if (state.keepPointer && ourWindow && tall > ourWindow.height)
+        await page.setViewportSize({ width: ourWindow.width, height: tall });
       await state.ours(page, popovers ? refPage : undefined);
       await afterInteraction(page, state.keepPointer);
       await mirrorSelection(page, refSelection);
@@ -764,6 +778,7 @@ async function compareOne(
     return { name, reference: { width: meta.width, height: meta.height }, error };
   } finally {
     page.off("pageerror", onError);
+    if (ourWindow) await page.setViewportSize(ourWindow);
     if (refPage !== page) await refPage.close();
     if (page !== sharedPage) await page.close();
   }

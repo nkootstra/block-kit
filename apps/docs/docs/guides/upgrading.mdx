@@ -125,7 +125,8 @@ As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the
 its title below the image, and no longer has the file size, the caret that hides the image or
 **Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On the
 Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
-or of the [`container`](/blocks/container) it's in. If your tests look for the "Image preview" button
+or of the [`container`](/blocks/container) it's in. The buttons at the image's end can then be out of
+sight; the tab or the container scrolls to them when they get the focus, and the tab scrolls back when it leaves. If your tests look for the "Image preview" button
 there, or compare screenshots, change them. Images in messages stay the same, except in a container.
 
 A `context` block that comes first in a container has 4px less space above it.
