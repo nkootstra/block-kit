@@ -43,18 +43,14 @@ export function smoothLinePath(points: { x: number; y: number }[]): string {
   return d;
 }
 
-/** A bar with the two corners on its outer end (top when positive, bottom when negative) rounded. */
+/** A bar with its two top corners rounded. Slack rounds those of a negative bar too, at the zero line. */
 export function roundedBarPath(
   x: number,
   yTop: number,
   width: number,
   yBottom: number,
   radius: number,
-  roundTop: boolean,
 ): string {
   const r = Math.min(radius, width / 2, Math.abs(yBottom - yTop));
-  if (roundTop) {
-    return `M${x} ${yTop + r}A${r} ${r} 0 0 1 ${x + r} ${yTop}L${x + width - r} ${yTop}A${r} ${r} 0 0 1 ${x + width} ${yTop + r}L${x + width} ${yBottom}L${x} ${yBottom}Z`;
-  }
-  return `M${x} ${yTop}L${x + width} ${yTop}L${x + width} ${yBottom - r}A${r} ${r} 0 0 1 ${x + width - r} ${yBottom}L${x + r} ${yBottom}A${r} ${r} 0 0 1 ${x} ${yBottom - r}Z`;
+  return `M${x} ${yTop + r}A${r} ${r} 0 0 1 ${x + r} ${yTop}L${x + width - r} ${yTop}A${r} ${r} 0 0 1 ${x + width} ${yTop + r}L${x + width} ${yBottom}L${x} ${yBottom}Z`;
 }

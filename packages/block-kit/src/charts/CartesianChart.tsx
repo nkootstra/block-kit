@@ -226,7 +226,7 @@ export function CartesianChart({
                     <path
                       key={`${si}-${i}`}
                       className="sbk-chart__bar"
-                      d={roundedBarPath(x, top, barWidth, bottom, 4, positive)}
+                      d={roundedBarPath(x, top, barWidth, bottom, 4)}
                       // Slack lifts every bar in the hovered category.
                       {...inlineStyle({
                         fill: i === hovered ? liftedColorForIndex(si) : colorForIndex(si),

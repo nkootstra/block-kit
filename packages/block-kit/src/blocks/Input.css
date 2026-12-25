@@ -60,12 +60,11 @@
   margin-inline-start: 4px;
 }
 
-.sbk-input__hint-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 13px;
-  height: 20px;
+/* Slack's stands in the line, an eighth of its text below the baseline. A box of its own would be put
+   on another whole pixel (extra/home/common-blocks). */
+.sbk-input__hint-icon svg {
+  display: inline-block;
+  vertical-align: -0.125em;
 }
 
 .sbk-input__error {

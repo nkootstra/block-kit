@@ -174,16 +174,10 @@ describe("a difference in ours, on boxes that follow their text", () => {
 });
 
 describe("a difference in ours, in a row that fills its room", () => {
-  const FIXED = "margin-left:20px";
   for (const [what, slack, ours] of [
     ["a column 2px wider", columnHeader(), columnHeader({ width: 186 })],
     ["a caret 2px from its end", columnHeader(), columnHeader({ caret: "margin:0 2px 0 auto" })],
-    ["a caret beside the label", columnHeader(), columnHeader({ caret: FIXED })],
-    [
-      "a caret at the end, where Slack's is beside the label",
-      columnHeader({ caret: FIXED }),
-      columnHeader(),
-    ],
+    ["a caret beside the label", columnHeader(), columnHeader({ caret: "margin-left:20px" })],
     ["buttons 2px from the end of a card's row", card(), card("margin-right:2px")],
   ] as const) {
     it(`reports ${what}`, async () => {

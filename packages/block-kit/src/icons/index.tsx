@@ -301,11 +301,11 @@ export function LinkGlyphIcon(props: SVGProps<SVGSVGElement>) {
  */
 export function ReturnIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 20 20" width="12" height="12" fill="none" aria-hidden="true" {...props}>
+    <svg viewBox="0 0 20 20" width="13" height="13" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M18.1 5.9V14.55H0.55M4.8 9.95L0.55 14.55L4.8 19.15"
+        d="M18.25 3.9V11.9H2.05M5.95 7.65L2.05 11.9L5.95 16.15"
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeWidth="1.57"
       />
     </svg>
   );
@@ -577,7 +577,7 @@ export function PlugIcon(props: SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
       <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path
-          d="M-2.1 0V-3.9M2.1 0V-3.9M-4.25 0H4.25V3A4.25 4.25 0 0 1-4.25 3ZM0 7.25V10.7A2.6 2.6 0 0 1-2.6 13.3"
+          d="M-2.1 0V-3.9M2.1 0V-3.9M-4.25 0H4.25V2.75A4.25 4.25 0 0 1-4.25 2.75ZM0 7V11.1A2.6 2.6 0 0 1-2.6 13.7"
           transform="translate(13.5 8) rotate(45)"
         />
       </g>
