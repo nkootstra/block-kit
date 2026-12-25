@@ -836,12 +836,18 @@ Picking an option in a select or overflow menu with a [`confirm`](/elements/conf
 closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. Tests
 that look for the list behind the dialog, or pick again without opening it, need to open it first.
 
-#### A multi-select's confirm dialog can start on its deny button
+#### A multi-select beside a section asks in its own dialog
 
 After Confirm in the selection dialog of a multi-select beside a section, its
-[`confirm`](/elements/confirmation-dialogs) dialog now opens with the focus on the deny button, as in
-Slack. It used to be on the dialog itself. Tests that press Enter or Tab right after it opens now start
-from that button.
+[`confirm`](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) now appears in that same
+dialog, as in Slack, with the focus on the deny button. It used to be a second dialog. Three things to
+check in your tests:
+
+- The deny button goes back to the picks and no longer closes the dialog or takes the new picks away.
+  Cancel does both. `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with
+  nothing open and nothing picked.
+- Escape closes the dialog and keeps the picks on the button, without sending them.
+- The question is an `alertdialog` inside the `dialog`, no longer a `.sbk-confirm` element.
 
 #### A date picker's calendar closes when its confirm dialog opens
 

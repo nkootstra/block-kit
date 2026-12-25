@@ -310,8 +310,9 @@ expect(payload.view.state.values).toMatchObject({
   `-12`).
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
   in Slack. A `confirm` dialog takes the focus and gives it back to its button. It starts on the
-  dialog itself, but on the deny button after Confirm in a multi-select's selection dialog.
-  `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
+  dialog itself. `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and
+  emoji work. A multi-select beside a section asks inside its selection dialog instead: there the deny
+  button has the focus and goes back to the picks, and `*bold*` is drawn.
 - **Line breaks in `mrkdwn`, `plain_text`**, `rich_text` and table cells start a new line, as in Slack,
   and each blank line leaves a gap of 8px (in a mrkdwn quote or code block it is a whole line).
   In `plain_text` with `emoji: false` they stay a space.

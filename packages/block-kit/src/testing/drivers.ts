@@ -308,6 +308,10 @@ async function openDialog(ctx: DriverContext): Promise<HTMLElement | undefined> 
 async function confirmDialog(ctx: DriverContext, dialog: HTMLElement): Promise<void> {
   await click(within(dialog, ".sbk-select-dialog__footer .sbk-modal__button--primary"));
   await answerConfirm(ctx);
+  // A no goes back to the picks: Cancel drops them.
+  if (element(ctx).confirm && !ctx.confirm) {
+    await click(within(dialog, ".sbk-select-dialog__footer .sbk-modal__button--secondary"));
+  }
 }
 
 export async function selectOptions(

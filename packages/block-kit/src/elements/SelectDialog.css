@@ -14,6 +14,7 @@
 }
 
 .sbk-select-dialog {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 520px;
@@ -187,4 +188,86 @@
   border-color: transparent;
   /* Paint the fill under the transparent border, as base.css does for the other buttons. */
   background-clip: border-box;
+}
+
+/* The question of a select's `confirm` (Slack's `c-dialog_speed_bump`): over the bottom of the
+   dialog, whose title and close button show through a veil of the background's color
+   (extra/actions/multi-confirm@side-asks). */
+.sbk-select-dialog__veil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--sbk-bg) 70%, transparent);
+}
+
+.sbk-select-dialog__question-frame {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 0 0 8px 8px;
+}
+
+.sbk-select-dialog__question {
+  padding: 20px 24px;
+  border-top: 1px solid var(--sbk-menu-divider);
+  background: var(--sbk-bg);
+  color: var(--sbk-text-body);
+}
+
+.sbk-select-dialog__question-title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 22.5px;
+}
+
+.sbk-select-dialog__question-text {
+  line-height: 22.5px;
+}
+
+.sbk-select-dialog__question-text .sbk-mrkdwn {
+  line-height: inherit;
+}
+
+/* The question's own padding is all the room its buttons get. */
+.sbk-select-dialog__question .sbk-confirm__actions {
+  padding: 0;
+}
+
+/* It gets the focus as the question opens, and Slack draws its ring then after a mouse press too. */
+.sbk-select-dialog__question .sbk-confirm__button--deny:focus {
+  outline: none;
+  border-color: transparent;
+  background-clip: border-box;
+  box-shadow: var(--sbk-focus-shadow);
+}
+
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows the focus. */
+@media (forced-colors: active) {
+  .sbk-select-dialog__question .sbk-confirm__button--deny:focus {
+    outline: 2px solid;
+  }
+}
+
+@keyframes sbk-select-dialog-veil-in {
+  from {
+    background: transparent;
+  }
+}
+
+@keyframes sbk-select-dialog-question-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sbk-select-dialog__veil {
+    animation: sbk-select-dialog-veil-in 200ms ease-out;
+  }
+
+  .sbk-select-dialog__question {
+    animation: sbk-select-dialog-question-in 200ms ease-out;
+  }
 }
