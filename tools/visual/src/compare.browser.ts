@@ -287,7 +287,7 @@ describe("compare.ts --hinting", () => {
     const plain = await compare([LINK_CARD], 1);
     const hinted = await compare([LINK_CARD], 1, ["--hinting"]);
     // Where it was recorded, a column of pixels differs on both sides of the card.
-    expect(plain.results[0]!.mismatch).toBeGreaterThan(40);
+    expect(Number(plain.rows[0]![1])).toBeGreaterThan(40);
     expect(hinted.rows).toEqual([[LINK_CARD, 0]]);
   }, 60_000);
 });
