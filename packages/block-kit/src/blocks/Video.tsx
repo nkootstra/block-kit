@@ -56,7 +56,7 @@ export function Video({ block }: BlockProps) {
       )}
       {description && (
         <div className="sbk-video__description">
-          <Text text={description} lineBreaks={false} />
+          <Text text={description} />
         </div>
       )}
       {title && (
@@ -65,10 +65,10 @@ export function Video({ block }: BlockProps) {
               that follows: the two wrap together (extra/fidelity/video/long-content). */}
           {titleUrl ? (
             <Link href={titleUrl} target="_blank" rel="noreferrer">
-              <Text text={title} lineBreaks={false} />
+              <Text text={title} />
             </Link>
           ) : (
-            <Text text={title} lineBreaks={false} />
+            <Text text={title} />
           )}
           <span className="sbk-video__trigger" aria-hidden="true">
             {" "}

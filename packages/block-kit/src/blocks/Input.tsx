@@ -1,5 +1,5 @@
 import type { InputBlock, PlainTextElement } from "@slack/types";
-import { useEffect, useId } from "react";
+import { useId } from "react";
 import { SuppressActions, useBlockKitConfig } from "../context";
 import { Element } from "../elements/Element";
 import { emptyState } from "../elements/emptyState";
@@ -14,6 +14,7 @@ import { ReturnIcon } from "../icons";
 import { asArray, asObject, asString, own } from "../payloadValues";
 import { Text } from "../Text";
 import type { BlockProps, Json } from "../types";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
  * Slack trims the end of a hint and adds a period, which is part of its text, unless its last
@@ -76,7 +77,7 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
   // children first, so an element's initial value is already recorded and this only fills a gap.
   const elementType = blockElement.type as string;
   const actionId = asString(blockElement.action_id) ?? "";
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (surface === "message") return;
     const empty = emptyState(elementType);
     if (empty) seedValue(blockId, actionId, empty);

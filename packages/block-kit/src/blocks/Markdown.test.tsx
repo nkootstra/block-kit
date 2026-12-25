@@ -284,6 +284,33 @@ describe("<Markdown>", () => {
     expect(listItems(`- [x] ${url}`)[0]?.querySelector("s")?.textContent).toBe("example.com/docs");
   });
 
+  // extra/fidelity/markdown/links: Slack's line is in the color of the link.
+  it("strikes an address through inside its chip, so the line takes the chip's color", () => {
+    const { container } = render(
+      <Markdown
+        block={block("~~a https://example.com/docs **b https://example.com/e**~~")}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    const chips = [...container.querySelectorAll(".sbk-rich-text__slug")];
+    expect(chips.map((chip) => chip.querySelector("s")?.textContent)).toEqual([
+      "example.com/docs",
+      "example.com/e",
+    ]);
+    expect(container.querySelector("s .sbk-rich-text__slug")).toBeNull();
+    const struck = [...container.querySelectorAll("s")].map((s) => s.textContent).join("");
+    expect(struck).toBe(container.textContent);
+  });
+
+  it("keeps the line through a link with its own text in the color of the text around it", () => {
+    const { container } = render(
+      <Markdown block={block("~~a [b](https://example.com/b)~~")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("s a")?.textContent).toBe("b");
+    expect(container.querySelector("a s")).toBeNull();
+  });
+
   it("leaves an address with a user name in it as text", () => {
     const { container } = render(
       <Markdown block={block("See https://ada@example.com/docs now")} blockId="b1" index={0} />,

@@ -9,8 +9,9 @@
  *
  * - `{ "click": <target> }`, `{ "hover": <target> }`: a control address (`field-1`, targets.ts) or
  *   `{ "role": "option", "name": "Bravo" }`, the element with that role (written down, or by its
- *   tag, IMPLICIT_ROLES: a link, a button) whose text (or aria-label) is the name, in the message or
- *   an open layer: an option in an open list, a menu item, a link.
+ *   tag, IMPLICIT_ROLES: a link, a button) whose text (or aria-label, or an image's alt) is the
+ *   name, in the message or an open layer: an option in an open list, a menu item, a link. A link
+ *   named "" is Slack's image block, and ours is the image in it.
  * - `{ "key": "ArrowDown" }`: a key press to whatever has focus, with Playwright's names
  *   (`Shift+Tab`, `Space`).
  * - `{ "type": "hello" }`: typed into whatever has focus.
@@ -227,13 +228,34 @@ const IMPLICIT_ROLES: Record<string, string> = {
   checkbox: 'input[type="checkbox"]',
   radio: 'input[type="radio"]',
   textbox: 'textarea, input:not([type]), input[type="text"]',
+  img: "img[alt]",
 };
 
 const roleSelector = (role: string) =>
   [`[role="${role}"]`, IMPLICIT_ROLES[role]].filter(Boolean).join(", ");
 
+/**
+ * Slack's image block is a link without a text around the image; ours is the image itself
+ * (extra/fidelity/image/alt-tooltip).
+ */
+const isImageBlock = ({ role, name }: { role: string; name: string }) =>
+  role === "link" && name === "";
+
+/** In the page: the first visible element with the name, or with any when it is null. */
+function findNamed([selector, name]: readonly [string, string | null]): Element | null {
+  const nameOf = (el: Element) =>
+    (el.getAttribute("aria-label") || el.getAttribute("alt") || el.textContent || "")
+      .replace(/\s+/g, " ")
+      .trim();
+  return (
+    [...document.querySelectorAll(selector)].find(
+      (el) => el.getClientRects().length > 0 && (name === null || nameOf(el) === name),
+    ) ?? null
+  );
+}
+
 /** Our element for a step's target, on the playground's render page or the interaction harness. */
-async function locate(page: Page, spec: TargetSpec) {
+export async function locate(page: Page, spec: TargetSpec) {
   if (typeof spec === "string") {
     const target = parseTarget(spec)!;
     const handle = await page.evaluateHandle(findTarget, [
@@ -247,14 +269,10 @@ async function locate(page: Page, spec: TargetSpec) {
   }
   // The role and the text, as capture.js matches them in the Builder.
   const handle = await page.evaluateHandle(
-    ([selector, name]) =>
-      [...document.querySelectorAll(selector)].find(
-        (el) =>
-          el.getClientRects().length > 0 &&
-          (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim() ===
-            name,
-      ) ?? null,
-    [roleSelector(spec.role), spec.name] as const,
+    findNamed,
+    isImageBlock(spec)
+      ? ([".sbk-image__img", null] as const)
+      : ([roleSelector(spec.role), spec.name] as const),
   );
   const el = handle.asElement();
   if (!el) throw new Error(`our rendering has no ${spec.role} "${spec.name}"`);
@@ -464,6 +482,8 @@ async function compareRecording(browser: Browser, base: string, name: string): P
   try {
     await page.goto(url.href, { waitUntil: "load" });
     await page.waitForSelector("#sbk-render > *");
+    // Slack was observed with its images in: until ours are, a modal is lower and can scroll.
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete));
     await page.mouse.move(1190, 890);
     const ours = await replay(page, recording.steps);
     return diffObservations(recording.steps, recording.observations, ours);

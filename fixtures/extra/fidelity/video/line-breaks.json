@@ -1,0 +1,22 @@
+{
+  "blocks": [
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "Title one\nTitle two"
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "description": {
+        "type": "plain_text",
+        "text": "Description one\nDescription two"
+      },
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "A video",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+      "author_name": "Author one\nAuthor two",
+      "provider_name": "YouTube",
+      "provider_icon_url": "https://cdn.block-kit.dev/samples/play-icon.24cf386c.png"
+    }
+  ]
+}

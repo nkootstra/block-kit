@@ -985,6 +985,15 @@ async ({
       },
     };
   };
+  // Puts the preview and everything in it back to its start, and says whether anything moved. Slack
+  // keeps a container's scroll position across a theme switch.
+  const unscroll = () => {
+    const root = preview();
+    if (!root) return false;
+    const moved = [root, ...root.querySelectorAll("*")].filter((e) => e.scrollLeft || e.scrollTop);
+    for (const e of moved) e.scrollTo({ left: 0, top: 0, behavior: "instant" });
+    return moved.length > 0;
+  };
   // Where to click `el`, once a click there reaches it. A list scrolled to bring it into view can
   // ignore the pointer for a moment: Slack's (ReactVirtualized) turns off pointer events on its
   // rows for 150ms after a scroll, and a click then went to the list, not the option. The first
@@ -1151,11 +1160,17 @@ async ({
     // after a key press it saw, and the scripted clicks before this item (theme, width, payload)
     // undo that.
     const since = trusted.length;
-    await ask(name, { do: "key", key: "Tab", target: address, ...center(el) }, () =>
+    await ask(name, { do: "key", key: "Tab", target: address }, () =>
       trusted.slice(since).some((e) => e.type === "keydown" && e.key === "Tab"),
     );
     await sleep(50);
-    focusable(el).focus({ preventScroll: true });
+    // The browser scrolls to what takes focus, as it does for a user's Tab: further than
+    // scrollIntoView's "nearest" goes. The Tab above scrolled to the control after this one, so
+    // start from an unscrolled preview. Focusing what already has focus scrolls nothing.
+    unscroll();
+    const taker = focusable(el);
+    if (doc.activeElement === taker) taker.blur();
+    taker.focus();
     if (!focusVisible(el))
       throw new Error(`${name}: ${address} took focus without :focus-visible after a Tab`);
     return () => focusVisible(el) && !hovers(el);
@@ -1280,7 +1295,9 @@ async ({
     const name = spec.role === "button" ? dayName(spec.name) : spec.name;
     const scopes = [preview(), ...doc.querySelectorAll(LAYERS)].filter(Boolean);
     const text = (el) =>
-      (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
+      (el.getAttribute("aria-label") || el.getAttribute("alt") || el.textContent || "")
+        .replace(/\s+/g, " ")
+        .trim();
     return scopes
       .flatMap((scope) => [...scope.querySelectorAll(roleSelector(spec.role))])
       .find((el) => el.getClientRects().length > 0 && text(el) === name);
@@ -1302,6 +1319,7 @@ async ({
     checkbox: 'input[type="checkbox"]',
     radio: 'input[type="radio"]',
     textbox: 'textarea, input:not([type]), input[type="text"]',
+    img: "img[alt]",
   };
   const roleSelector = (role) =>
     [`[role="${role}"]`, IMPLICIT_ROLES[role]].filter(Boolean).join(", ");
@@ -1782,6 +1800,9 @@ async ({
         if (hiddenImages().length > 0)
           throw new Error(`${name}: an image an earlier item hid stays hidden`);
       }
+
+      // The same payload in another theme keeps what an earlier item scrolled.
+      if (unscroll()) await sleep(Math.min(600, settle || 1));
 
       const input = /^(hover|focus)-(.*)$/.exec(want.interaction ?? "");
       const actionKey = name.replace(/\+(mobile|full|dark)/g, "");

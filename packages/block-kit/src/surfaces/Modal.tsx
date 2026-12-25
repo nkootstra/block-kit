@@ -7,6 +7,7 @@ import {
   SurfaceBinding,
   SurfaceState,
   useBlockKit,
+  useCurrentState,
   useLiveView,
 } from "../context";
 import { OpenLayersContext } from "../openLayers";
@@ -73,6 +74,7 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   // A host may pass a view straight from a payload: one that isn't an object shows an empty modal.
   const viewProp = asObject<ModalView>(viewGiven) ?? EMPTY_MODAL;
   const { state, identity, onSubmit, onClose, views, stackedView, respond } = useBlockKit();
+  const currentState = useCurrentState();
   // A modal opened through `views`: the X closes the whole stack (Slack's `is_cleared`), the
   // footer's close button goes back one view, and Submit applies the app's `response_action`.
   // Any other modal is standalone: `views.update` can still swap its content.
@@ -115,14 +117,16 @@ function ModalSurface({ view: viewGiven, icon }: ModalProps) {
   const notify = !stacked || view.notify_on_close === true;
   const dismiss = () => {
     const isCleared = stacked && view.previous_view_id != null;
-    if (notify) onClose?.(buildViewClosedPayload({ view, state, identity, isCleared }));
+    if (notify)
+      onClose?.(buildViewClosedPayload({ view, state: currentState(), identity, isCleared }));
     if (stacked) views.clear();
   };
   const back = () => {
-    if (notify) onClose?.(buildViewClosedPayload({ view, state, identity }));
+    if (notify) onClose?.(buildViewClosedPayload({ view, state: currentState(), identity }));
     if (stacked && view.id) respond?.(view.id, undefined);
   };
   const submit = async () => {
+    const state = currentState();
     const invalid = { ...validateView(view.blocks, state), ...unreadNumbers(bodyRef.current) };
     setChecked({ errors: invalid, state });
     if (Object.keys(invalid).length > 0) return;

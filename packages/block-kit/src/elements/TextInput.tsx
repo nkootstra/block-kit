@@ -116,7 +116,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   const triggers = Array.isArray(configured) ? configured : ["on_enter_pressed"];
 
   // When it mounts, and when `views.update` makes it another kind of text field, which keeps its text.
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (value === "" && initialText(element) === undefined) return;
     // A number field stays empty for text that is no number to the browser, such as "5." or "1,5".
     const refused = element.type === "number_input" && focusRef.current?.value === "";

@@ -290,6 +290,9 @@ expect(payload.view.state.values).toMatchObject({
   and code blocks too, bare or in `<...>`; one right after an escaped `&lt;` isn't. Mentions and
   dates are drawn there as well. Escape `<` as `&lt;` to show it as typed. Inline code stays on one
   line: with a line break between its backticks, it shows as typed.
+- **Addresses without `http://`** in mrkdwn (`example.com/a`, `name@example.com`) are links when Slack
+  links their ending: `.com`, `.nl`, `.io` and `.app` do, `.dev`, `.zip` and `README.md` don't. Write
+  `<https://example.dev>` to be sure of a link, or set `verbatim: true` for none.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
@@ -306,6 +309,8 @@ expect(payload.view.state.values).toMatchObject({
   call `onAction`, with the table's `block_id`. A data table's columns share its width by
   their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
   Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
+- **An image block's `alt_text`** shows in Slack's tooltip while the pointer rests on the image; an image
+  element, beside a section or in a `context` block, has it as its `title`. A tap or the keyboard doesn't show it.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. In a modal, on the Home tab and in a container there is no caret. A video's caret

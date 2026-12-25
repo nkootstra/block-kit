@@ -1,5 +1,5 @@
 import type { Option, RadioButtons as RadioButtonsElement } from "@slack/types";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
 import { TextKeepingEmoji } from "../Text";
@@ -8,6 +8,7 @@ import type { ElementProps } from "../types";
 import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useDisabled } from "./disabled";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElement>) {
   const { setValue, dispatch } = useBlockKitConfig();
@@ -25,7 +26,7 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
   const disabled = useDisabled();
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     if (selected) setValue(blockId, actionId, { type: "radio_buttons", selected_option: selected });
     // Only on mount: report the initial value, exactly like Slack does when the surface loads.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -43,6 +43,7 @@ export const OUTSIDE_AXES = [
   "right-to-left text on a left-to-right page",
   "on a right-to-left page",
   "the edge of a dialog's filled buttons in forced colors",
+  "a person's profile card",
 ];
 
 export const INTERACTION_TESTS: Record<string, TestFacts[]> = {

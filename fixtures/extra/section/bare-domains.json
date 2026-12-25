@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "example.com\nexample.com/a\nsub.example.co.uk\nexample.nl\nexample.dev\nexample.app\nexample.zip\nexample.notatld\nREADME.md\nindex.ts\nnode.js\n1.2.3.4\nv1.2.3\na.b\nuser@example.com\nexample.com:8080\nThis sentence ends with example.com.\nEXAMPLE.COM\nhttps://*.example.com/a\n`https://*.example.com/a`"
+      }
+    }
+  ]
+}

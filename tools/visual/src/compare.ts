@@ -105,7 +105,7 @@ import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
-import { placeTooltip, type TooltipRule, tooltipRule } from "./hintedTooltip";
+import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -615,6 +615,7 @@ async function compareOne(
   const anchor = meta.input && meta.targets?.[meta.input.target];
   let sizes: Release[] = [];
   let tooltip: TooltipRule | null = null;
+  let tipControl: string | undefined;
   if (plainPage) {
     await plainPage.setViewportSize(page.viewportSize()!);
     await loadReference(plainPage, html);
@@ -627,8 +628,10 @@ async function compareOne(
     sizes = await plainPage.evaluate(contentSizes);
     await releaseSizes(page, sizes);
     await fitHeights(page, plainPage);
-    if (popovers && !dialog)
-      tooltip = await plainPage.evaluate(tooltipRule, [anchor, sizes, meta.room] as const);
+    if (popovers && !dialog) {
+      tipControl = await plainPage.evaluate(tooltipControl, anchor);
+      tooltip = await plainPage.evaluate(tooltipRule, [tipControl, sizes, meta.room] as const);
+    }
   }
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
@@ -670,7 +673,8 @@ async function compareOne(
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
-    if (tooltip && anchor) await refPage.evaluate(placeTooltip, [tooltip.align, anchor] as const);
+    if (tooltip && tipControl)
+      await refPage.evaluate(placeTooltip, [tooltip.align, tipControl] as const);
     await refPage.evaluate(followResizedBars, anchor);
   }
   const refBoxes = popovers ? await boxesOf(refPage, refTarget) : [];

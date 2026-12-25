@@ -76,9 +76,9 @@ export function Image({ block }: BlockProps<ImageBlock>) {
       style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
     >
       {imageUrl ? (
-        // Slack shows the alt text over an image in a container of a message
-        // (catalog/container/with-image@menu-hide). Elsewhere that isn't recorded.
-        <Tooltip label={inContainer && !inView && altText?.trim() ? altText : undefined}>
+        // Slack shows the alt text over an image block, wherever it stands (alt-tooltip). There the image
+        // is a link, so the focus shows it too; ours is no link and takes no focus.
+        <Tooltip label={altText?.trim() ? altText : undefined}>
           <img {...sized} className="sbk-image__img" src={imageUrl} alt={altText} />
         </Tooltip>
       ) : (
