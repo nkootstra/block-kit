@@ -18,12 +18,14 @@ and [Your tests](#your-tests) if you have tests that render blocks. The last two
 
 If you have ten minutes, check these first:
 
-- **Content Security Policy:** allow `cdn.jsdelivr.net` in `img-src`, because
+- **Content Security Policy:** if you have one, allow `cdn.jsdelivr.net` in `img-src`, because
   [typed emoji are images](#emoji-typed-as-characters-are-images) now.
 - **Promises from `onAction` and `onPayload`:** make sure each one settles. Until it does, its
   [button sends nothing](#a-second-press-on-a-button-sends-nothing-for-a-second-or-while-your-promise-is-pending).
 - **State in your handlers:** it holds the values of
   [one message or view](#an-actions-state-holds-only-its-own-message-or-view), no longer of all of them.
+  Values of [blocks an update removed](#values-of-blocks-an-update-removed-are-no-longer-sent) are no longer
+  sent, so a modal with steps can lose the answers of earlier ones without a sign.
 - **`disabled: true` in your payloads:** those elements
   [no longer send an action](#elements-with-disabled-true-are-disabled).
 - **Slack files:** `resolvers.slackFile` should return an image
