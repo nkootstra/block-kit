@@ -1,0 +1,42 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

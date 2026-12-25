@@ -12,9 +12,9 @@
   --sbk-block-error-text: #5e5d60;
   --sbk-link: #1264a3;
   --sbk-code-text: rgb(192, 19, 67);
-  --sbk-code-bg: rgba(29, 28, 29, 0.04);
-  --sbk-code-border: rgba(29, 28, 29, 0.13);
-  --sbk-quote-bar: #dddddd;
+  --sbk-code-bg: #f8f8f8;
+  --sbk-code-border: rgba(94, 93, 96, 0.13);
+  --sbk-quote-bar: #eaeaea;
   --sbk-skeleton-bg: #eaeaea;
   /* The outline Slack draws for a mention of someone who doesn't exist (c-missing_text--non-existent). */
   --sbk-missing-border: #dddddd;
@@ -105,7 +105,9 @@
   --sbk-menu-secondary-text: #454447;
   --sbk-popover-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
   /* The select and time lists' `c-select_options_list__wrapper` ring and shadow. */
-  --sbk-select-list-shadow: 0 0 0 1px rgba(29, 28, 29, 0.13), 0 5px 10px rgba(0, 0, 0, 0.12);
+  --sbk-select-list-shadow:
+    0 0 0 1px var(--sbk-outline-ter), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+    0 10px 15px -3px rgba(0, 0, 0, 0.098);
   /* A select field's border (`c-select_input`). */
   --sbk-select-border: rgb(124, 122, 127);
   --sbk-spinner-track: #5e5d60;
@@ -328,8 +330,9 @@
   color: var(--sbk-text);
 }
 
-/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Ours are
-   see-through and would add up, so only the lines at its sides are drawn. */
+/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Both have
+   the same background, and their see-through borders would add up, so only the lines at its sides are
+   drawn. */
 .sbk-mrkdwn__code .sbk-mrkdwn__code--command {
   background: none;
   border-block-color: transparent;

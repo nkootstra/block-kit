@@ -1,0 +1,18 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-menu-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-menu-1+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

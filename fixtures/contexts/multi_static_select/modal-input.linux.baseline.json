@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-option": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-option+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

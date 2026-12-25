@@ -1,0 +1,34 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@confirm": {
+    "colors": [],
+    "sizes": []
+  },
+  "@confirm+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@menu": {
+    "colors": [],
+    "sizes": []
+  },
+  "@menu+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}
