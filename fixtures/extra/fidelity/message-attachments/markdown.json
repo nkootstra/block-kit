@@ -1,0 +1,13 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "markdown",
+          "text": "## Notes\n\nSome **bold** text with a [link](https://example.com).\n\n- One\n- Two"
+        }
+      ]
+    }
+  ]
+}

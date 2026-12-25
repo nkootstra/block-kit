@@ -1,0 +1,16 @@
+{
+  "attachments": [
+    {
+      "color": "e01e5a",
+      "blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Inside the attachment"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/tacos.271c2dbf.jpg",
+          "alt_text": "Tacos",
+          "title": {
+            "type": "plain_text",
+            "text": "Lunch"
+          }
+        }
+      ]
+    }
+  ]
+}

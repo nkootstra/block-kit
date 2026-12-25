@@ -1,0 +1,35 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Deploy finished*\nVersion 1.4.0 is live."
+          },
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Service*\nCheckout"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Region*\nEurope"
+            }
+          ],
+          "accessory": {
+            "type": "button",
+            "text": {
+              "type": "plain_text",
+              "text": "View"
+            },
+            "action_id": "view",
+            "value": "view"
+          }
+        }
+      ]
+    }
+  ]
+}

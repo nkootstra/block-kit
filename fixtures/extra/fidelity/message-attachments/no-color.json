@@ -1,0 +1,15 @@
+{
+  "attachments": [
+    {
+      "blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Inside the attachment"
+          }
+        }
+      ]
+    }
+  ]
+}
