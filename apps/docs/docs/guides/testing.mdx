@@ -86,6 +86,7 @@ A label, and the text of an option in `select` and `deselect`, can be written in
 - as it's drawn, which is what `getText()` returns: `ui.click("Send now")`. Line breaks and other
   whitespace read as one space, and not at all at the start and end. A `button`'s long label ends in
   "…" after 40 characters, and a `mrkdwn` option of radio buttons or checkboxes has no formatting marks.
+  A button out of sight, in a closed container or behind "+ N more", is found by its whole label only.
 
 The payload's text goes first. Text that fits two elements or two options only as it's drawn throws, so
 name one by its `action_id` or `value`, or by its text in the payload.

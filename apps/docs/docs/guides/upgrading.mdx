@@ -605,7 +605,8 @@ The app itself needs no change for these, but a test that finds or presses one o
 In the [testing helpers](/guides/testing#name-an-element), `select("priority", "High")` used to pick "High
 priority" when no option was called "High". It throws now and lists the options, as it did for radio buttons and
 checkboxes. A `value` still works as before, and picks the right option when another one starts with the same
-text. Labels and options can now also be named by their text as it's drawn, such as "Send now" for
+text. A text that fits two options only as they're drawn, such as "Send" for `"\nSend"` and `"Send\n"`, throws
+too, where a select or an overflow menu picked the first: use the `value`. Labels and options can now also be named by their text as it's drawn, such as "Send now" for
 `"Send\nnow"`.
 
 #### Every modal has a footer

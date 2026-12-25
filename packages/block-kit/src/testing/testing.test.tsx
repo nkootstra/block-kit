@@ -1176,7 +1176,21 @@ describe("a name", () => {
     expect(picked(ui.lastAction)).toBe("slow");
   });
 
-  it("asks the app for an external select's options with the text as drawn", async () => {
+  it("asks the app for an external select's options with every space of the name", async () => {
+    const options = [option("Fast lane", "id one"), option("Fast  lane", "id  two")];
+    // As an app that filters its options does.
+    const onOptions = ({ value }: { value: string }) => ({
+      options: options.filter((o) => o.value === value || o.text.text === value),
+    });
+    for (const name of ["id  two", "Fast  lane"]) {
+      const ui = renderBlocks(element("external_select", { options: undefined }), { onOptions });
+      await ui.select("lane", name);
+      expect(picked(ui.lastAction)).toBe("id  two");
+      ui.unmount();
+    }
+  });
+
+  it("asks the app for an external select's options without line breaks", async () => {
     const onOptions = vi.fn(() => ({ options: lanes }));
     const ui = renderBlocks(element("external_select", { options: undefined }), { onOptions });
     await ui.select("lane", written);

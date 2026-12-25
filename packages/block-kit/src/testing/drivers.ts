@@ -248,7 +248,8 @@ async function pickFromList(
   // An external select asks the app for options as the user types: the query (the value itself
   // unless one is given) goes in the field, and the app's answer fills the list.
   if (field && remote) {
-    const query = options.query ?? asRead(value);
+    // A field can't hold a line break. Any other whitespace is the app's to match.
+    const query = options.query ?? (/[\r\n]/.test(value) ? asRead(value) : value);
     const min =
       typeof element(ctx).min_query_length === "number"
         ? (element(ctx).min_query_length as number)
