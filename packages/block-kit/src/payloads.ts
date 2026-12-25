@@ -164,6 +164,9 @@ export function normalizeEchoes<T extends Record<string, unknown>>(entry: T): T 
   if (Array.isArray(out.selected_options)) {
     out.selected_options = out.selected_options.map(normalizeOption);
   }
+  if (Array.isArray(out.initial_options)) {
+    out.initial_options = out.initial_options.map(normalizeOption);
+  }
   if (typeof out.confirm === "object" && out.confirm !== null) {
     const confirm = { ...(out.confirm as Record<string, unknown>) };
     for (const key of ["title", "text", "confirm", "deny"]) {

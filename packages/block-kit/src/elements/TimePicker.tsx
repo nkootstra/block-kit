@@ -99,6 +99,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
       selected_time: next,
       // Slack echoes the element's initial_time back in the action, but not its placeholder.
       ...(initialTime !== undefined ? { initial_time: initialTime } : {}),
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
   }
 
@@ -114,6 +115,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
       block_id: blockId,
       selected_time: null,
       ...(initialTime !== undefined ? { initial_time: initialTime } : {}),
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
   }
 

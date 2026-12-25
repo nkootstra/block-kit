@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Yes, change it"
+      }
+    },
+    {
+      "wait": 1200
+    }
+  ]
+}

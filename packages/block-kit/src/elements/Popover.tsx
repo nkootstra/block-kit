@@ -195,6 +195,17 @@ export function Popover({
     };
   }, [anchorRef, absorbs]);
 
+  // A modal the app opens, or a view it pushes, takes the focus and covers what the popover belongs to.
+  useEffect(() => {
+    const shown = [...document.querySelectorAll(".sbk-modal-layer__view:not([hidden])")].at(-1);
+    function onFocusIn(e: FocusEvent) {
+      const view = (e.target as Element).closest?.(".sbk-modal-layer__view");
+      if (view && view !== shown) dismiss.current();
+    }
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, []);
+
   const openLayers = useContext(OpenLayersContext);
   useEffect(() => {
     if (!openLayers) return;
