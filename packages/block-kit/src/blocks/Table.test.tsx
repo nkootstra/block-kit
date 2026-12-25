@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import type { Json } from "../types";
 import { Table } from "./Table";
@@ -99,4 +99,55 @@ describe("<Table>", () => {
     expect(container.querySelector("thead")).toBeNull();
     expect(container.querySelectorAll("tbody tr").length).toBe(0);
   });
+});
+
+// extra/fidelity/table/styled-links
+describe("<Table> links with a style", () => {
+  it.each([
+    ["bold", "B"],
+    ["italic", "I"],
+    ["code", "CODE"],
+    ["underline", "U"],
+    ["strike", "S"],
+  ])("draws a %s link in a <%s>", (style, tag) => {
+    const link: Json = { type: "link", url: "https://example.com/docs", text: "The notes" };
+    const cell: Json = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ ...link, style: { [style]: true } }] }],
+    };
+    const rows = [[{ type: "raw_text", text: "Link" }], [cell]];
+    render(<Table block={asTableBlock({ type: "table", rows })} blockId="b1" index={0} />);
+    const drawn = screen.getByRole("link", { name: "The notes" });
+    expect(drawn.getAttribute("href")).toBe("https://example.com/docs");
+    expect(drawn.closest(tag)).not.toBeNull();
+  });
+});
+
+// extra/fidelity/table/header-links@hover-link-1
+it("shows the card with the address when the pointer rests on a link in a table", () => {
+  const cell = (text: string): Json => ({
+    type: "rich_text",
+    elements: [
+      {
+        type: "rich_text_section",
+        elements: [{ type: "link", url: `https://example.com/${text}`, text }],
+      },
+    ],
+  });
+  const block = asTableBlock({ type: "table", rows: [[cell("header")], [cell("body")]] });
+  vi.useFakeTimers();
+  try {
+    render(<Table block={block} blockId="b1" index={0} />);
+    const address = () => document.querySelector(".sbk-link-card__url")?.textContent;
+    for (const name of ["header", "body"]) {
+      const link = screen.getByRole("link", { name });
+      fireEvent.mouseEnter(link);
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(address()).toBe(`https://example.com/${name}`);
+      fireEvent.click(link);
+      expect(address()).toBeUndefined();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });

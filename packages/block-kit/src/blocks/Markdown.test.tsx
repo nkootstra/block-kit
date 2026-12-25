@@ -176,20 +176,20 @@ describe("<Markdown>", () => {
     ["words after a comment", "- a\n\n  <!-- c --> after comment", "a<br>after comment"],
     ["tags after a comment", "- <!-- c --><b>bold</b> tail", "&lt;b&gt;bold&lt;/b&gt; tail"],
     ["HTML tags", "- a <kbd>Ctrl</kbd>", "a &lt;kbd&gt;Ctrl&lt;/kbd&gt;"],
-    ["an image", "- ![Alt](https://example.com/a.png)", "Alt"],
-    [
-      "an image without a description",
-      "- ![](https://example.com/a.png)",
-      "https://example.com/a.png",
-    ],
     ["a footnote", "- a[^1]\n\n  [^1]: The note", "a[^1]<br>[^1]: The note"],
-    [
-      "a list in a footnote",
-      "- a[^1]\n\n  [^1]: note\n\n      - in note\n        - deeper",
-      "a[^1]<br>[^1]: note<br>in note<br>deeper",
-    ],
   ])("keeps the text of %s in a list item", (_, text, html) => {
     expect(listItems(text).map((item) => item.innerHTML)).toEqual([html]);
+  });
+
+  // extra/fidelity/markdown/quote-in-item: a note of one word is the address of a link.
+  it("has no footnotes in a list item, as Slack doesn't", () => {
+    const items = listItems("- Item[^1]\n\n  [^1]: Note\n\n      - In the note\n- Next");
+    expect(items.map((item) => item.textContent)).toEqual(["Item^1- In the note", "Next"]);
+  });
+
+  it("keeps the text around a list in a quote in a list item", () => {
+    const [item] = listItems("- Item\n\n  > Before\n  >\n  > - Dropped\n  >\n  > After");
+    expect(item?.innerHTML).toBe("Item<br>Before<br>After");
   });
 
   // extra/fidelity/markdown/after-nested, as are the lists in a quote below.
@@ -256,6 +256,284 @@ describe("<Markdown>", () => {
     expect(container.textContent).toContain("deep");
   });
 
+  const chips = (text: string) => {
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    return [...container.querySelectorAll(".sbk-rich-text__slug")].map(
+      (chip) => `${chip.textContent} ${chip.querySelector("a")?.getAttribute("href")}`,
+    );
+  };
+
+  it("draws a bare address, or a link whose text is its address, as a chip with a short label", () => {
+    expect(
+      chips(
+        "https://example.com/ <http://example.com/a#b> www.example.com/c [https://example.com/d](https://example.com/d)",
+      ),
+    ).toEqual([
+      "example.com https://example.com/",
+      "example.com/a#… http://example.com/a#b",
+      "example.com/c http://www.example.com/c",
+      "example.com/d https://example.com/d",
+    ]);
+  });
+
+  it("draws chips in a list item, a quote and a table cell, struck through in a done task", () => {
+    const url = "https://example.com/docs";
+    const chip = `example.com/docs ${url}`;
+    expect(chips(`- ${url}\n\n> ${url}\n\n| A |\n| - |\n| ${url} |`)).toEqual([chip, chip, chip]);
+    expect(listItems(`- [x] ${url}`)[0]?.querySelector("s")?.textContent).toBe("example.com/docs");
+  });
+
+  it("leaves an address with a user name in it as text", () => {
+    const { container } = render(
+      <Markdown block={block("See https://ada@example.com/docs now")} blockId="b1" index={0} />,
+    );
+    expect(container.innerHTML).toContain("See https://ada@example.com/docs now");
+    expect(container.querySelector("a")).toBeNull();
+  });
+
+  it("keeps a link with its own text and a mail address as links, and an address in a heading as text", () => {
+    expect(
+      chips("[example.com/docs](https://example.com/docs) ada@example.com <ada@example.com>"),
+    ).toEqual([]);
+    const { container } = render(
+      <Markdown block={block("# See https://example.com/docs")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("h1")?.textContent).toBe("See https://example.com/docs");
+    expect(container.querySelector("h1 a")).toBeNull();
+  });
+
+  const links = (text: string) => {
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    return [...container.querySelectorAll("a")].map(
+      (link) => `${link.textContent} ${link.getAttribute("href")}`,
+    );
+  };
+
+  it("draws an image as a link with its description, and one without as a chip", () => {
+    const image = "https://example.com/a.png";
+    expect(links(`![Alt](${image} "Title")`)).toEqual([`Alt ${image}`]);
+    expect(
+      links(`- ![Alt](${image})\n\n> ![Alt](${image})\n\n| ![Alt](${image}) |\n| - |`),
+    ).toEqual([`Alt ${image}`, `Alt ${image}`, `Alt ${image}`]);
+    expect(chips(`![](${image})`)).toEqual([`example.com/a.png ${image}`]);
+  });
+
+  it("keeps the link around an image, and an image in a heading as text", () => {
+    expect(links("[![Badge](https://example.com/badge.png)](https://example.com/build)")).toEqual([
+      "Badge https://example.com/build",
+    ]);
+    const { container } = render(
+      <Markdown block={block("# ![Alt](https://example.com/a.png)")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("h1")?.innerHTML).toBe('<span dir="auto">Alt</span>');
+  });
+
+  it("finds the address of a link or image by reference, wherever it is defined", () => {
+    expect(
+      links(
+        "![Ref][img], [text][IMG], [img] and [none][missing]\n\n> [img]: https://example.com/a.png\n> [img]: https://example.com/second.png",
+      ),
+    ).toEqual([
+      "Ref https://example.com/a.png",
+      "text https://example.com/a.png",
+      "img https://example.com/a.png",
+    ]);
+  });
+
+  // extra/fidelity/markdown/link-addresses, one-word-addresses and relative-in-blocks
+  it("keeps a relative address as typed, also by reference and of an image", () => {
+    expect(
+      links("[a](/docs) [b](docs) [c](#d) [e][1] ![f](g.png)\n\n- h[^1]\n\n[1]: ?i=j\n[^1]: Note"),
+    ).toEqual(["a /docs", "b docs", "c #d", "e ?i=j", "f g.png", "^1 Note"]);
+  });
+
+  it("shows a link with an empty address as text", () => {
+    const { container } = render(<Markdown block={block("[a]() b")} blockId="b1" index={0} />);
+    expect(container.textContent).toBe("a b");
+    expect(container.querySelector("a")).toBeNull();
+  });
+
+  it("shows a link in a heading as text", () => {
+    const { container } = render(
+      <Markdown
+        block={block("# A [*link*](docs) and [another](https://example.com)")}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(container.querySelector("h1")?.textContent).toBe("A link and another");
+    expect(container.querySelector("h1 a")).toBeNull();
+  });
+
+  // extra/fidelity/markdown/html-edges
+  it("decodes entities in the description and address of an image, and keeps one in a summary", () => {
+    const image = 'src="https://example.com/a.png?b&amp;c"';
+    expect(links(`<img ${image} alt="A &quot;b&quot; &copy;">`)).toEqual([
+      'A "b" © https://example.com/a.png?b&c',
+    ]);
+    const { container } = render(
+      <Markdown
+        block={block(`<details>\n<summary>a <img ${image} alt="b"> c</summary>\n</details>`)}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(container.querySelector("b")?.textContent).toBe("a b c");
+    expect(container.querySelector("b a")?.textContent).toBe("b");
+  });
+
+  it("finds an address defined after an open comment, and leaves one in code alone", () => {
+    expect(links("[a][1]\n\n<!-- b\n\n[1]: https://example.com/a")).toEqual([
+      "a https://example.com/a",
+    ]);
+    const { container } = render(
+      <Markdown block={block("```\n<!-- a\n\nb\n```")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("pre")?.textContent).toContain("<!-- a\n\nb");
+  });
+
+  it("ends an open comment at a blank line with Windows line endings, also in a quote", () => {
+    const shown = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container.textContent;
+    expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Beforeafterlast");
+    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
+  });
+
+  it("shows what follows the last open comment it ends as typed", () => {
+    const text = Array.from({ length: 11 }, (_, i) => `<!-- c${i}\n\ntext *${i}*`).join("\n\n");
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    expect(container.textContent).toBe(
+      `${Array.from({ length: 10 }, (_, i) => `text ${i}`).join("")}<!-- c10text *10*`,
+    );
+  });
+
+  it.each([
+    ["quotes", (i: number) => `> <!-- c${i}.\n>\n> text ${i}.\n\nBetween.`],
+    ["list items", (i: number) => `- <!-- c${i}.\n\n  text ${i}.`],
+  ])("keeps the text after every open comment in more than ten %s", (_, part) => {
+    const all = Array.from({ length: 13 }, (__, i) => i);
+    const { container } = render(
+      <Markdown block={block(all.map(part).join("\n\n"))} blockId="b1" index={0} />,
+    );
+    expect(all.filter((i) => !container.textContent?.includes(`text ${i}.`))).toEqual([]);
+    expect(all.filter((i) => container.textContent?.includes(`<!-- c${i}.`))).toEqual([10, 11, 12]);
+  });
+
+  it("gives an image no unsafe address", () => {
+    const { container } = render(
+      <Markdown block={block("![Alt](javascript:alert(1))")} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("a")?.hasAttribute("href")).toBe(false);
+  });
+
+  // extra/fidelity/markdown/html
+  describe("HTML", () => {
+    const sections = (text: string) => {
+      const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      return [...container.querySelectorAll(".sbk-markdown__section")]
+        .map((section) => section.innerHTML)
+        .join("")
+        .replaceAll('<span class="sbk-rich-text__br"></span>', "|");
+    };
+
+    it.each([
+      ["shows tags as typed", "a <b>b</b><br>c", "a &lt;b&gt;b&lt;/b&gt;&lt;br&gt;c"],
+      ["leaves a comment out", "a<!-- comment -->b", "ab"],
+      [
+        "shows a block of HTML as typed, a line each",
+        "<div>\ntext\n</div>\n\nafter",
+        "&lt;div&gt;<br>text<br>&lt;/div&gt;|after",
+      ],
+      ["leaves a block with only a comment out", "<!-- comment -->\n\nafter", "after"],
+      [
+        "shows a summary in bold above its details, which are always open",
+        "<details>\n<summary>Sum</summary>\n\nHidden **text**\n\n</details>",
+        "<b>Sum</b>|Hidden <b>text</b>|",
+      ],
+      [
+        "keeps details written without blank lines in one paragraph",
+        "<details open><summary>Sum</summary>\nHidden\n</details>",
+        "<b>Sum</b><br>Hidden",
+      ],
+      [
+        "shows tags whose names only start like one with a meaning as typed",
+        '<img-x src="https://example.com/a.png">\n\n<details-menu>\nhello\n</details-menu>\n\n<div><summary-x>a</summary-x></div>',
+        '&lt;img-x src="https://example.com/a.png"&gt;|&lt;details-menu&gt;<br>hello<br>&lt;/details-menu&gt;|&lt;div&gt;&lt;summary-x&gt;a&lt;/summary-x&gt;&lt;/div&gt;',
+      ],
+      ["ends a comment at its first `-->`", "<!--> kept? -->\n\nafter", "after"],
+      ["ends an open comment at a blank line", "a\n\n<!-- b\nc\n\n*d*", "a||<i>d</i>"],
+      [
+        "ends each open comment at its own blank line",
+        "a\n\n<!-- b\n\nc\n\n<!-- d\n\ne",
+        "a||c||e",
+      ],
+      [
+        "decodes entities in a block of HTML",
+        "<div>\n&lt;in&gt; a &copy; &#x26; &nope;\n</div>",
+        "&lt;div&gt;<br>&lt;in&gt; a © &amp; &amp;nope;<br>&lt;/div&gt;",
+      ],
+      [
+        "leaves a comment in an attribute out",
+        '<kbd title="<!-- a -->">b</kbd>',
+        '&lt;kbd title=""&gt;b&lt;/kbd&gt;',
+      ],
+      [
+        "shows a summary with blank lines in it between asterisks",
+        "<details>\n<summary>\n\nSum\n\n</summary>\n\nHidden\n\n</details>",
+        "**|Sum|**|Hidden|",
+      ],
+      ["decodes entities", "&lt;tag&gt; &amp; &copy;", "&lt;tag&gt; &amp; ©"],
+      [
+        "has no footnotes, and shows them as typed",
+        "a[^1]\n\n[^1]: The *note*",
+        "a[^1]|[^1]: The <i>note</i>",
+      ],
+    ])("%s", (_, text, out) => {
+      expect(sections(text)).toBe(out);
+    });
+
+    it("draws an image tag as a link that reads its description, or else 'image'", () => {
+      const src = "https://example.com/a.png";
+      expect(links(`See <img src="${src}">`)).toEqual([`image ${src}`]);
+      expect(links(`<img data-src="no" width=10 src='${src}?a=1&amp;b=2' alt="A > B"/>`)).toEqual([
+        `A > B ${src}?a=1&b=2`,
+      ]);
+      expect(links(`[<img src="${src}">](https://example.com/build)`)).toEqual([
+        "image https://example.com/build",
+      ]);
+      expect(links(`# <img src="${src}">`)).toEqual([]);
+      expect(links(`<img alt="no src=x" hidden src="${src}">`)).toEqual([`no src=x ${src}`]);
+      expect(sections("an <img> tag")).toBe("an &lt;img&gt; tag");
+    });
+
+    it("draws tags and the words around them as one text, which a browser spaces as a whole", () => {
+      const { container } = render(
+        <Markdown block={block("a <b>b</b> c")} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector(".sbk-markdown__section")?.childNodes).toHaveLength(1);
+    });
+
+    it("gives an image tag no unsafe address", () => {
+      const { container } = render(
+        <Markdown block={block('<img src="javascript:alert(1)">')} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector("a")?.hasAttribute("href")).toBe(false);
+    });
+
+    it("shows tags as typed in a heading and a table cell", () => {
+      const { container } = render(
+        <Markdown
+          block={block("# A <Item>\n\n| List<Item> |\n| - |\n| a<br>b |")}
+          blockId="b1"
+          index={0}
+        />,
+      );
+      expect(
+        [...container.querySelectorAll("h1, th, td")].map((element) => element.textContent),
+      ).toEqual(["A <Item>", "List<Item>", "a<br>b"]);
+    });
+  });
+
   it("renders a GFM table with header and body rows", () => {
     const { container } = render(
       <Markdown block={block("| A | B |\n| --- | --- |\n| 1 | 2 |")} blockId="b1" index={0} />,
@@ -272,7 +550,17 @@ describe("<Markdown>", () => {
     );
     const sections = container.querySelectorAll(".sbk-markdown__section");
     expect(sections).toHaveLength(1);
-    expect(sections[0]?.querySelectorAll(".sbk-rich-text__br")).toHaveLength(2);
+    expect(sections[0]?.querySelectorAll(".sbk-rich-text__br")).toHaveLength(1);
+  });
+
+  it("puts a paragraph break after a paragraph unless it comes last", () => {
+    const breaks = (text: string) => {
+      const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      return container.querySelectorAll(".sbk-rich-text__br").length;
+    };
+    expect(breaks("One")).toBe(0);
+    expect(breaks("One\n\nTwo")).toBe(1);
+    expect(breaks("One\n\n# Two")).toBe(1);
   });
 
   it("puts a paragraph break after a list, quote or code snippet unless it comes last", () => {

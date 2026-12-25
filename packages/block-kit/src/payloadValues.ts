@@ -142,3 +142,10 @@ function inertAt(value: unknown, depth: number, seen: Map<object, unknown>): unk
   seen.set(value, copy);
   return copy;
 }
+
+/**
+ * How many blocks deep the nesting goes before the rest is left out. Callouts, containers and
+ * conditions hold blocks of their own, and a payload nesting them thousands deep would overflow the
+ * stack; Slack's own nesting is a few levels.
+ */
+export const MAX_BLOCK_DEPTH = 32;

@@ -11,7 +11,7 @@ import {
   PADLOCK,
   SearchIcon,
 } from "../icons";
-import { shortcodeText } from "../emoji/EmojiText";
+import { characterText, shortcodeText } from "../emoji/EmojiText";
 import type { OptionsResponse } from "../payloads";
 import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
@@ -26,6 +26,7 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
+import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useButtonSelectKeys } from "./useButtonSelectKeys";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
@@ -175,7 +176,7 @@ const DEFAULT_MIN_QUERY_LENGTH = 3;
 const SUGGESTION_DEBOUNCE_MS = 250;
 
 export function Select({ element, blockId }: ElementProps<SelectElement>) {
-  const { setValue, dispatch, resolvers, loadOptions } = useBlockKitConfig();
+  const { setValue, dispatch, resolvers, loadOptions, emoji } = useBlockKitConfig();
   // Independent of the multi-select bump below.
   const sizeClass = useMediumField() ? " sbk-select--medium" : "";
   const { ask, dialog } = useConfirm(element.confirm);
@@ -188,6 +189,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const invalid = useInvalidProps();
+  const disabled = useDisabled();
   const required = useRequiredProps();
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -353,6 +355,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
 
   async function selectItem(item: Item) {
+    if (element.confirm) {
+      // The list makes way for the dialog (extra/actions/select-confirm@pick-asks).
+      setOpen(false);
+      setQuery("");
+    }
     if (!(await ask())) return;
     if (multi) {
       if (items.some((i) => i.id === item.id)) return;
@@ -462,6 +469,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       value: item.id,
     };
   const [dialogOpen, setDialogOpen] = useState(false);
+  /** Closes the selection dialog and hands the focus back to its button. */
+  const closeDialog = () => {
+    setDialogOpen(false);
+    triggerRef.current?.focus();
+  };
+  useCloseWhenDisabled(() => {
+    if (dialogOpen) closeDialog();
+  });
   /** The picks the selection dialog opened with, which its Cancel goes back to. */
   const openedWith = useRef<Item[]>([]);
 
@@ -706,34 +721,32 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const chips = items.map((item) => (
     <span className="sbk-select__chip" key={item.id}>
       {chipLabel(item)}
-      <span
-        className="sbk-select__chip-remove"
-        role="button"
-        tabIndex={0}
-        aria-label={`Remove ${item.label || resolveLabel(item.id)}`}
-        onClick={(e) => {
-          e.stopPropagation();
-          removeItem(item.id);
-        }}
-        // A role="button" span only gets clicks from the pointer; Enter and Space
-        // remove the chip too, and stop there so the select doesn't open.
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          e.stopPropagation();
-          removeItem(item.id);
-        }}
-      >
-        <CloseIcon />
-      </span>
+      {!disabled && (
+        <span
+          className="sbk-select__chip-remove"
+          role="button"
+          tabIndex={0}
+          aria-label={`Remove ${item.label || resolveLabel(item.id)}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            removeItem(item.id);
+          }}
+          // A role="button" span only gets clicks from the pointer; Enter and Space
+          // remove the chip too, and stop there so the select doesn't open.
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            e.stopPropagation();
+            removeItem(item.id);
+          }}
+        >
+          <CloseIcon />
+        </span>
+      )}
     </span>
   ));
 
   if (dialogMode) {
-    const closeDialog = () => {
-      setDialogOpen(false);
-      triggerRef.current?.focus();
-    };
     // A directory item keeps no label, so it's resolved wherever it's shown.
     const toItem = (o: PlainTextOption): Item =>
       directory ? { id: o.value ?? o.text.text, label: "" } : optionToItem(o);
@@ -750,6 +763,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           aria-haspopup="dialog"
           aria-expanded={dialogOpen}
           {...invalid}
+          {...disabled}
         >
           <span className="sbk-select__placeholder">
             <span dir="auto">
@@ -830,6 +844,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             {...(unresolved && overlay && items[0] ? { value: items[0].id } : {})}
             {...required}
             {...invalid}
+            {...disabled}
             className={`sbk-select__input${overlay ? " sbk-select__input--behind" : ""}`}
           />
           <ChevronDownIcon className="sbk-select__chevron" />
@@ -899,6 +914,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // Slack's multi-select field says it's enabled (`aria-disabled="false"`), in every
                 // behaviour recording of one (contexts/multi_static_select/modal-input).
                 aria-disabled={false}
+                {...disabled}
                 className="sbk-select__input"
                 // Focus arriving from outside opens the list: by a press as a click does, by Tab with
                 // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
@@ -906,7 +922,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                   const byPress = pressed.current;
                   pressed.current = false;
                   const from = e.relatedTarget as Element | null;
-                  if (!inInputBlock || open) return;
+                  if (disabled || !inInputBlock || open) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
                   if (byPress) combo.openAsClicked();
@@ -962,6 +978,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
           {...labelled({ "aria-label": spokenPlaceholder })}
           {...required}
           {...invalid}
+          {...disabled}
         >
           <span className="sbk-select__value">
             {chosen ? (
@@ -969,7 +986,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 <OptionLabel option={chosen} />
               </span>
             ) : (
-              `--${placeholder}--`
+              `--${characterText(element.placeholder, emoji.custom) ?? placeholder}--`
             )}
           </span>
           <ChevronDownIcon className="sbk-select__chevron" />
@@ -997,13 +1014,21 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         // coming back from the list, after a pick or Escape, leaves it closed.
         onFocus={(e) => {
           const from = e.relatedTarget as Element | null;
-          if (!multi || !inInputBlock || open || !e.currentTarget.matches(":focus-visible")) return;
+          if (
+            disabled ||
+            !multi ||
+            !inInputBlock ||
+            open ||
+            !e.currentTarget.matches(":focus-visible")
+          )
+            return;
           if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover"))) return;
           combo.openUnhighlighted();
         }}
         aria-haspopup="listbox"
         aria-expanded={open}
         {...invalid}
+        {...disabled}
       >
         {multi ? (
           items.length > 0 ? (

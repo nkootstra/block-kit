@@ -9,8 +9,8 @@ seo:
 ---
 
 `card` lays out a small piece of content (an icon or image, a title and subtitle, a hero image, body
-text, and buttons) inside a bordered box. It's a library-invented block, not part of the public
-`@slack/types` package; use it standalone or as an item inside a [carousel](/blocks/carousel).
+text, and buttons) inside a bordered box. Use it standalone or as an item inside a
+[carousel](/blocks/carousel).
 
 <Preview
   actions
@@ -58,12 +58,12 @@ text, and buttons) inside a bordered box. It's a library-invented block, not par
     icon: {
       type: "ImageElement",
       description:
-        "A 36×36 rounded icon, left of the title and subtitle: an [image element](/elements/image-element) with an `image_url` or a `slack_file`. Takes precedence over `slack_icon`.",
+        "A 36×36 rounded icon, left of the title and subtitle: an [image element](/elements/image-element) with an `image_url` or a `slack_file`. A light gray square behind it shows around an image that isn't square and through a transparent one. Takes precedence over `slack_icon`.",
     },
     slack_icon: {
       type: '{ type: "icon"; name: string }',
       description:
-        "One of Slack's icons, by name. For `rocket`, `calendar`, `bug`, `lightbulb`, `star-filled` and `warning` it uses our own drawings, at Slack's size and place; any other name shows a neutral badge with the icon's name in a tooltip.",
+        "One of Slack's icons, by name. A name that isn't [one of these](#slack-icons) shows a neutral badge with the name in a tooltip.",
     },
     title: {
       type: "PlainTextElement | MrkdwnElement",
@@ -102,6 +102,10 @@ text, and buttons) inside a bordered box. It's a library-invented block, not par
 The header row (icon, title, subtitle) only renders when at least one of those three fields is set.
 An entirely empty card renders just its `hero_image`.
 :::
+
+The fields above are wider than Slack's own types: in `@slack/types`, `title`, `subtitle` and `body` take
+only `mrkdwn`, and `actions` only buttons. A `plain_text` or another element is drawn here, but we
+haven't recorded whether Slack accepts it.
 
 ## Examples
 
@@ -219,6 +223,36 @@ An entirely empty card renders just its `hero_image`.
 
 </Tab>
 </Tabs>
+
+### Slack icons
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "card",
+        slack_icon: { type: "icon", name: "folder" },
+        title: { type: "mrkdwn", text: "Release notes" },
+        subtitle: { type: "mrkdwn", text: "4 files" },
+      },
+      {
+        type: "card",
+        slack_icon: { type: "icon", name: "gear" },
+        title: { type: "mrkdwn", text: "Settings" },
+        subtitle: { type: "mrkdwn", text: "Changed yesterday" },
+      },
+    ],
+  }}
+/>
+
+All 54 icon names Slack documents are drawn: `archive`, `book`, `bookmark`, `bot`, `bug`, `calendar`,
+`call`, `caret-left`, `caret-right`, `check`, `clipboard`, `code`, `comment`, `compass`, `copy`,
+`cube`, `download`, `edit`, `email`, `eye-closed`, `eye-open`, `file`, `flag`, `folder`, `gear`,
+`globe`, `heart`, `help`, `image`, `info`, `key`, `lightbulb`, `link`, `map`, `mobile`, `new-window`,
+`pin`, `plus`, `refine`, `refresh`, `rocket`, `save`, `screen`, `share`, `sparkle`, `star`,
+`star-filled`, `tag`, `thumbs-down`, `thumbs-up`, `trash`, `upload`, `user` and `warning`. They're our
+own drawings, at Slack's size and place. As in Slack, `clipboard` and `copy` look the same, and `cube`
+is a building block. Any other name shows a neutral badge with the name in a tooltip.
 
 ### With and without a subtitle
 

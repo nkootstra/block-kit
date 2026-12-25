@@ -12,6 +12,7 @@ import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { Glob } from "bun";
 import type { BrowserContext, Page } from "playwright";
+import { emojiFile } from "./emojiImages";
 import { ROOT } from "./paths";
 
 export const SAMPLES = join(ROOT, "fixtures/assets/samples");
@@ -54,9 +55,12 @@ export interface Image {
   type: string;
 }
 
-/** An image's bytes: a sample's from its committed copy (never the network), others fetched. */
+/** The copy this checkout has of an image: a sample's committed one, an emoji's installed one. */
+export const localFile = (url: string) => sampleFile(url) ?? emojiFile(url);
+
+/** An image's bytes: from this checkout's copy if it has one (never the network), others fetched. */
 export async function loadImage(url: string): Promise<Image | undefined> {
-  const file = sampleFile(url);
+  const file = localFile(url);
   if (file) {
     if (!existsSync(file)) return undefined;
     const ext = file.split(".").pop()?.toLowerCase() ?? "";
@@ -204,8 +208,7 @@ export async function readSampleSources(): Promise<Map<string, string>> {
   for (const pattern of SOURCES) {
     for await (const path of new Glob(pattern).scan({ cwd: ROOT, dot: false })) {
       if (SKIP.test(path) || sources.has(path)) continue;
-      // The lock and the baselines at the top of fixtures/ are bookkeeping, not payloads.
-      if (path.startsWith("fixtures/") && !path.slice("fixtures/".length).includes("/")) continue;
+      if (path.startsWith("fixtures/") && path.endsWith(".lock.json")) continue;
       sources.set(path, await Bun.file(join(ROOT, path)).text());
     }
   }

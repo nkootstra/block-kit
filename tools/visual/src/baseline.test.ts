@@ -11,20 +11,19 @@ import {
 } from "./baseline";
 import { shard } from "./shard";
 
-const result = (
-  name: string,
-  percent: number,
-  findings: string[] = [],
-  error?: string,
-): Result => ({
+const result = (name: string, percent: number, findings: string[] = []): Result => ({
   name,
   reference: { width: 100, height: 100 },
   actual: { width: 100, height: 100 },
   mismatch: percent * 100,
   ratio: percent / 100,
-  ...(error
-    ? { error }
-    : { text: { matched: 0, differences: [], motion: [], missing: [], extra: [], findings } }),
+  text: { matched: 0, differences: [], motion: [], missing: [], extra: [], findings },
+});
+/** What compare.ts reports for a reference it couldn't compare. */
+const failed = (name: string): Result => ({
+  name,
+  reference: { width: 0, height: 0 },
+  error: "render failed",
 });
 
 const before: Baselines = {
@@ -38,7 +37,7 @@ describe("updateBaselines", () => {
   const results = [
     result("a", 0.2),
     result("b", 5, ["y|b|0", "q|b|0"]),
-    result("c", 100, [], "render failed"),
+    failed("c"),
     result("new", 7, ["n|new|0"]),
   ];
 
@@ -113,8 +112,8 @@ describe("mergeReports", () => {
 
   it("counts a fixture that failed to render as covered", () => {
     const [first, ...rest] = slices(2);
-    const failed = first!.map((r) => result(r.name, 100, [], "render failed"));
-    expect(mergeReports([failed, ...rest], references)).toHaveLength(references.length);
+    const broken = first!.map((r) => failed(r.name));
+    expect(mergeReports([broken, ...rest], references)).toHaveLength(references.length);
   });
 
   it("fails when a slice is missing", () => {
@@ -162,7 +161,7 @@ describe("changesAgainst", () => {
     result("same", 1.05),
     result("worse", 2.5),
     result("better", 0.5),
-    result("failed", 100, [], "render failed"),
+    failed("failed"),
     result("new", 4),
     result("m/x@submit-errors", 9),
   ];

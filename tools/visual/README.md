@@ -6,10 +6,26 @@ computed style inlined. `compare.ts` screenshots that snapshot and our rendering
 and pixel-diffs them.
 
 A snapshot is stored brotli-compressed (about 13 times smaller than the HTML), and `referenceFile.ts`
-is the only code that reads or writes the file: everything else, `references.lock.json` included,
-sees the HTML text. The lock hashes the text, so a snapshot's entry doesn't depend on how it was
-compressed. Git can't diff the file; print a snapshot with
+is the only code that reads or writes the file: everything else sees the HTML text. Git can't diff the file; print a snapshot with
 `bun tools/visual/src/referenceFile.ts <name>` (for example `message/approval@open+dark`).
+
+`<fixture>.lock.json` holds, for each reference of a fixture, a hash of its text, a hash of the payload
+it was captured from and the day of the capture. The keys are what follows the fixture in the
+reference's name, such as `"@open+dark"`, and `""` for the plain one. `references:check` fails on a
+reference that was edited by hand, whose payload changed or that has no entry, and on an entry without
+a reference. The import writes the file (`src/lock.ts`); there is one per fixture so that two pull
+requests that add recordings don't conflict.
+
+A branch from when all entries were in one `fixtures/references.lock.json` moves over while merging
+main. Git leaves the old file in place as a conflict, and one command copies the branch's entries out
+of it, drops those the branch removed with their recordings and deletes it. Solve conflicts in recordings
+first, and don't delete the old file yourself, because the branch's entries go with it:
+
+```bash
+git merge origin/main
+bun tools/visual/src/splitLock.ts
+git add fixtures && git commit
+```
 
 ## Compare
 
@@ -50,9 +66,13 @@ values.
   CI checks a pull request in eight slices at once; a slice can't update the baseline.
 - `--workers=4` compares four references at a time, each in a browser of its own, with the same
   result as one at a time. CI does this. A browser that crashes, or takes longer than two minutes
-  over a reference (`--timeout=<seconds>`), fails that reference with an error in the report. The
+  over a reference (`--timeout=<seconds>`), fails that reference: its row in the report has an error
+  and no mismatch. The
   rest is still compared, and the run ends with exit code 1, also without `--check`.
-- Fonts, and images on another site such as Slack's app icon and emoji, are fetched once per run. One
+- The emoji we draw come from the installed `emoji-datasource-apple` and `-google`, the files the CDN
+  serves to users, so the comparison doesn't ask the CDN for them. When the package moves to another
+  version of a set, move the one in `tools/visual/package.json` too; a test fails until you do.
+- Fonts, and images on another site such as Slack's app icon and its emoji, are fetched once per run. One
   that the network drops or cuts short is asked for up to three times, and the log shows each try. If
   it still doesn't load, on either side, the reference fails with an error that names the side, the
   file and what's wrong with it, because a comparison without it says nothing.
@@ -139,6 +159,13 @@ emoji or a skin tone (👩‍⚕️, ☝🏽), as do emoji in code. A local run 
 before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the
 references have it, so `extra/fidelity/data-table/typed-emoji` and
 `extra/fidelity/text-object/emoji-false` differ there.
+
+The photo in `extra/fidelity/text-object/emoji-in-blocks` differs by about 2,500 pixels on desktop,
+because our box for it is 1/64px taller. Slack reserves a photo's height with a percentage padding,
+which Chromium lays out as 287.984px for this one; ours takes its height from the image, 288px. The
+photo starts on half a pixel there, so its bottom edge rounds to another pixel and the whole photo is
+scaled to a height one pixel different. With Slack's height every pixel of the photo is equal. We
+leave it: matching it takes an extra layout after every image loads, for a difference nobody can see.
 
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
@@ -239,7 +266,9 @@ text-run check (`src/textRuns.ts`):
    Neither is visually hidden text (`clip-path: inset(50%)`, a collapsed `clip`, a box of 1px or
    less that hides its overflow) or text whose opacity multiplies to 0. A field reads its value,
    or its placeholder in the `::placeholder` color while it's empty, laid out in the field's box:
-   on one line for an `<input>`, which never wraps whatever its `white-space` says. A reference
+   on one line for an `<input>`, which never wraps whatever its `white-space` says, and at the height
+   of the baseline a copy of the field has, since an `<input>` places an emoji differently than a
+   box with the same line height does. A reference
    captured before snapshots kept placeholder colors paints them in the browser's gray, so their
    color isn't compared.
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one
@@ -522,9 +551,9 @@ bun run capture message/approval
 ```
 
 `bun run capture <prefix...>` (or `--all`) captures every reference under the prefixes (each
-state, theme and width `references.lock.json` has), every fixture under them without a reference
+state, theme and width in the lock files), every fixture under them without a reference
 yet, and every probe, in Block Kit Builder, without a person at the keyboard. A new fixture's other
-states, themes and widths have no name in the lock yet, so give each one whole
+states, themes and widths have no name there yet, so give each one whole
 (`message/approval@open+dark`). A name no reference can have (`@dark+mobile`, `@hover-buton-1`) is
 refused before anything is captured:
 
@@ -585,7 +614,7 @@ refused before anything is captured:
   `--sign-in-timeout=` and nothing else.
 - **A capture doesn't change the committed references.** The runner checks the result with
   `drift.ts --pixels` (printed, and written as `test-results/capture/drift-<session>.md`) and
-  stops there: `fixtures/**/*.reference.html.br`, `references.lock.json`, `*.actions.json` and
+  stops there: `fixtures/**/*.reference.html.br`, `*.lock.json`, `*.actions.json` and
   `*.behaviour.json` are as they were. The check renders ours against the committed and the
   captured side of every reference that drifted in markup ([Checking references against today's
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
@@ -913,7 +942,7 @@ allows it: `actions` (an actions block in a message), `accessory` (a section's a
 generated from `contexts.ts`, which lists the elements and where Slack allows each, from Slack's
 Block Kit reference; `bun tools/visual/src/contexts.ts` rewrites them, and `contexts.test.ts` fails
 when they drift. They're captured and compared like any other fixture. The generator only writes
-and deletes the fixture JSON; a reference left without a fixture is dropped through the lock.
+and deletes the fixture JSON; delete the references and the lock file of a fixture it removed.
 Block Kit Builder refuses a multi-select in an `actions` block (in a message and on App Home) and a
 datetime picker as a section accessory, and keeps showing the previous payload, so those pairings
 are left out.
@@ -1074,8 +1103,9 @@ Package bugs and harness gaps noticed while gathering facts go in `src/fidelity/
 show in `inventory.md` under "Findings (to fix later)": every fact is gathered before anything is
 fixed.
 
-Disabled states are not applicable (Block Kit can't disable an element) except a modal's
-`submit_disabled` and a chart menu's Copy as image; they're left out of the totals.
+A disabled state applies to what Block Kit can disable: an interactive element (`disabled: true`), a
+modal's submit (`submit_disabled`) and a chart menu's Copy as image. For anything else it's not
+applicable and left out of the totals.
 
 `+mobile+dark` cells are captured like any other reference: the Builder's theme toggle and its
 Desktop/Mobile select are independent. They keep a `verify` flag until the first such capture

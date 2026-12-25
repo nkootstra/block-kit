@@ -112,9 +112,10 @@
 }
 
 /* Slack's `c-input_character_count__characters-remaining`: the characters left, at the field's
-   top-right corner (in a textarea too), 13px/18px in content-sec with 8px 12px padding; negative
-   and red past max_length. The field's right padding is set to the count's width inline, so text
-   never runs under it, hidden count included; 40px holds the room until it's measured. */
+   top-right corner (in a textarea too), 13px/18px in content-sec with 8px 12px padding inside a
+   clear 1px edge on all sides but the start; negative and red past max_length. The field's right
+   padding is set to the count's room inline, so text never runs under it, hidden count included;
+   40px holds the room until it's measured. */
 .sbk-text-input--counted {
   padding-inline-end: 40px;
 }
@@ -127,9 +128,17 @@
   width: fit-content;
   margin-inline-start: auto;
   padding: 8px 12px;
+  border: 1px solid transparent;
+  border-inline-start: 0;
   font: 13px / 18px var(--sbk-font);
   color: var(--sbk-content-sec);
   pointer-events: none;
+}
+
+/* Slack shows the count only in the field that has the focus; the others keep its room
+   (extra/modal/emoji-length@typed, @count-*). Inferred, not recorded: also past max_length. */
+.sbk-text-input:not(:focus) ~ .sbk-text-input__count {
+  display: none;
 }
 
 /* Slack keeps #e01e5a for the over-limit count in both themes. */

@@ -65,6 +65,17 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
+ * The blocks a `layout` block holds, across its rows, as blocks/layoutItems.ts numbers them. This
+ * entry can't import the renderer's modules.
+ */
+function layoutBlocks(block: Json): Json[] {
+  if (block.type !== "layout") return [];
+  return objects(block.rows)
+    .flatMap((row) => objects(row.items))
+    .flatMap((item) => objects([item.block]));
+}
+
+/**
  * The button or menu an `auth_provider` block draws, which its payload doesn't hold. As
  * blocks/authProviderElement.ts decides; this entry can't import the renderer's modules.
  */
@@ -77,7 +88,9 @@ function authProviderElement(block: Json): Json {
     return { type: "button", action_id, text };
   }
   const value = "auth_provider_disconnect";
-  const own = objects(accessory.options).filter((option) => option.value !== value);
+  const own = objects(accessory.options).filter(
+    (option) => textOf(option.text) !== undefined && option.value !== value,
+  );
   return { ...accessory, type: "overflow", options: [{ text, value }, ...own.slice(0, 4)] };
 }
 
@@ -95,7 +108,7 @@ function caseMatches(branch: Json): boolean {
 
 /**
  * The lists of blocks a block holds, each numbered from 0 as it renders, and whether it renders: a
- * container's or callout's children, an unknown block's fallback, and each of a condition's
+ * container's or callout's children, a layout's items, an unknown block's fallback, and each of a condition's
  * branches, of which only the first matching case (else `default`) renders.
  */
 function childLists(block: Json): Array<{ blocks: Json[]; shown: boolean }> {
@@ -103,7 +116,9 @@ function childLists(block: Json): Array<{ blocks: Json[]; shown: boolean }> {
   const matched = cases.findIndex(caseMatches);
   return [
     { blocks: objects(block.child_blocks), shown: true },
-    { blocks: objects(block.fallback), shown: true },
+    { blocks: layoutBlocks(block), shown: true },
+    // A layout draws its rows, never its fallback.
+    { blocks: block.type === "layout" ? [] : objects(block.fallback), shown: true },
     ...cases.map((c, i) => ({ blocks: objects(c.blocks), shown: i === matched })),
     { blocks: objects(block.default), shown: matched < 0 },
   ].filter((list) => list.blocks.length > 0);
@@ -195,8 +210,8 @@ export function describeTarget(target: Target): string {
 
 /**
  * The one block or element `target` names in `blocks`. When several match, only the rendered
- * ones (by `rendered`) count: a condition block often repeats an element in a case and its
- * default. Throws when nothing matches or more than one thing does, listing what it found.
+ * ones (by `rendered`) count, or else those a user can bring in sight: a condition block often
+ * repeats an element in a case and its default. Throws when nothing matches or more than one thing does, listing what it found.
  */
 export function find(
   blocks: unknown,
@@ -225,7 +240,9 @@ export function find(
   }
   if (matches.length > 1) {
     const shown = matches.filter(rendered);
+    const reachable = matches.filter((h) => !h.hidden);
     if (shown.length > 0) matches = shown;
+    else if (reachable.length > 0) matches = reachable;
   }
   if (matches.length === 1) return matches[0]!;
   const ids = elements.map((h) => str(h.element?.action_id)).filter(Boolean);
@@ -259,9 +276,14 @@ function own(owner: HTMLElement, selector: string): HTMLElement[] {
   );
 }
 
+/** Whether a node is in a closed container, where a view keeps the content on the page, hidden. */
+export function isCollapsed(node: HTMLElement): boolean {
+  return node.closest(".sbk-collapse[inert]") !== null;
+}
+
 /**
  * The rendered node of the block (or carousel card) the hit is in, or undefined when it isn't
- * rendered.
+ * rendered or is in a collapsed container.
  */
 export function blockNode(root: HTMLElement, hit: Hit): HTMLElement | undefined {
   // A condition's other branches can hold blocks with the same ids as the one it renders.
@@ -272,7 +294,20 @@ export function blockNode(root: HTMLElement, hit: Hit): HTMLElement | undefined 
     if (!next) return undefined;
     parent = next;
   }
-  return parent ?? undefined;
+  return parent && !isCollapsed(parent) ? parent : undefined;
+}
+
+/** Presses the header of each collapsed container around the hit, from the outside in. */
+async function openContainers(root: HTMLElement, hit: Hit): Promise<void> {
+  if (hit.hidden) return;
+  let parent: HTMLElement | null = null;
+  for (const step of hit.steps.slice(0, -1)) {
+    const next = stepInto(root, parent, step);
+    if (!next) return;
+    const header = own(next, '.sbk-container__header--button[aria-expanded="false"]')[0];
+    if (header) await click(header);
+    parent = next;
+  }
 }
 
 /** The block (or carousel card) `step` names under `parent`, or the top level when it's null. */
@@ -291,8 +326,8 @@ function stepInto(
 
 /**
  * The rendered node of the hit: its block's node, or the wrapper the element renders in. Undefined
- * when it isn't rendered, such as a block a condition left out, or an element past an actions
- * block's fifth, which {@link expand} shows.
+ * when it isn't rendered, such as a block a condition left out, or when it's in a collapsed
+ * container or past an actions block's fifth element, which {@link expand} shows.
  */
 export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
   const block = blockNode(root, hit);
@@ -326,11 +361,12 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
 }
 
 /**
- * {@link nodeOf}, first pressing an actions block's "+ N more" button when the element is one it
- * hides, or going through a data table's pages to the one its row is on, as a user would. Throws when
- * the hit isn't rendered.
+ * {@link nodeOf}, first opening the collapsed containers around the element, pressing an actions
+ * block's "+ N more" button when the element is one it hides, or going through a data table's pages
+ * to the one its row is on, as a user would. Throws when the hit isn't rendered.
  */
 export async function expand(root: HTMLElement, hit: Hit): Promise<HTMLElement> {
+  await openContainers(root, hit);
   const block = blockNode(root, hit);
   if (!block) throw new Error(`Block ${hit.path.join(" > ")} isn't rendered.`);
   const more = hit.slot?.kind === "actions" ? own(block, ".sbk-actions__more")[0] : undefined;

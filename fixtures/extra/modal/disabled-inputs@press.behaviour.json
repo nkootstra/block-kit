@@ -1,0 +1,631 @@
+{
+  "steps": [
+    {
+      "click": "checkbox-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "input-1"
+    },
+    {
+      "type": "x"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "checkbox",
+        "name": "Planning",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "checkbox",
+        "name": "Planning",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "textbox",
+        "name": "Name",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "textbox",
+        "name": "Name",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "textbox",
+        "name": "Name",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "button",
+        "name": "Input with plain_text_input block options",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Click for options",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "button",
+        "name": "Input with plain_text_input block options",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Click for options",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "combobox",
+        "name": "Stage",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "combobox",
+        "name": "Stage",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Planning",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    }
+  ]
+}

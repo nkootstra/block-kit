@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type Resolvers } from "../context";
 import { ImageElement } from "../elements/ImageElement";
+import { HomeTab } from "../surfaces/HomeTab";
+import { Modal } from "../surfaces/Modal";
 import { Image } from "./Image";
 import { Video } from "./Video";
 
@@ -120,6 +122,64 @@ describe("<Image>", () => {
     const fallback = container.querySelector(".sbk-image__fallback") as HTMLElement;
     expect(fallback.getAttribute("aria-label")).toBe("a shared file");
     expect(container.querySelector(".sbk-image__title")).toBeNull();
+  });
+
+  // Slack draws it this way in extra/modal/common-blocks and extra/home/common-blocks.
+  describe.each(["modal", "home"] as const)("in a %s view", (type) => {
+    const show = (block: object) => {
+      const image = { type: "image", image_url: "https://example.com/a.png", alt_text: "a cat" };
+      const title = { type: "plain_text" as const, text: "Pets" };
+      const blocks = [{ ...image, ...block }] as never;
+      const { container } = render(
+        <BlockKitProvider resolvers={{ imageSize: () => 71_861 }}>
+          {type === "modal" ? (
+            <Modal view={{ type, title, blocks }} />
+          ) : (
+            <HomeTab view={{ type, blocks }} />
+          )}
+        </BlockKitProvider>,
+      );
+      return container.querySelector(".sbk-image")!;
+    };
+
+    it("shows the title below the image, without the size or the caret", () => {
+      const figure = show({ title: { type: "plain_text", text: "Mascot" } });
+      const image = screen.getByRole("img", { name: "a cat" });
+      const title = screen.getByText("Mascot");
+      expect(image.compareDocumentPosition(title)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(figure.textContent).toBe("Mascot");
+      expect(screen.queryByRole("button", { name: "Image preview" })).toBeNull();
+    });
+
+    it("leaves no room for a title that isn't there", () => {
+      expect(show({}).children.length).toBe(1);
+    });
+
+    it("doesn't offer to hide the image, as nothing would bring it back", () => {
+      show({});
+      fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+      expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+        "Copy link",
+      ]);
+    });
+  });
+
+  // extra/home/container-media
+  it("shows the title below an image in a container on the Home tab too", () => {
+    const image = {
+      type: "image",
+      image_url: "https://example.com/a.png",
+      alt_text: "a cat",
+      title: { type: "plain_text", text: "Mascot" },
+    };
+    const blocks = [{ type: "container", child_blocks: [image] }] as never;
+    const { container } = render(
+      <BlockKitProvider>
+        <HomeTab view={{ type: "home", blocks }} />
+      </BlockKitProvider>,
+    );
+    expect(container.querySelector(".sbk-image")!.textContent).toBe("Mascot");
+    expect(screen.queryByRole("button", { name: "Image preview" })).toBeNull();
   });
 
   describe("an image_url's size, through resolvers.imageSize", () => {

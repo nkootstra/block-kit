@@ -402,4 +402,194 @@ inEachEngine((engine, harness) => {
       });
     }
   });
+
+  describe("images in a view", () => {
+    const picture = {
+      type: "image",
+      image_url: "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+      alt_text: "A kitten in a tree",
+    };
+    const caption = { type: "context", elements: [{ type: "mrkdwn", text: "Seen today" }] };
+    const container = {
+      type: "container",
+      title: { type: "plain_text", text: "Pets" },
+      child_blocks: [picture, caption],
+    };
+    const box = (page: Page, selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const { left, right, bottom, top } = el.getBoundingClientRect();
+          return { left, right, bottom, top };
+        });
+
+    // Slack's Home tab cuts an image off at its edge (extra/home/common-blocks).
+    for (const width of [360, 520]) {
+      it(`keeps an image's buttons in sight on a Home tab ${width}px wide`, async () => {
+        const page = await harness.open(
+          { view: { type: "home", blocks: [picture] } },
+          { viewport: { width, height: 700 } },
+        );
+        expect((await box(page, ".sbk-image__frame")).right).toBeGreaterThan(width);
+        const buttons = await box(page, ".sbk-hover-actions--image");
+        expect(buttons.left).toBeGreaterThan(0);
+        expect(Math.round(width - buttons.right)).toBe(10);
+      });
+    }
+
+    it("keeps the buttons 10px from the edge of an image that fits", async () => {
+      const lake = {
+        ...picture,
+        image_url: "https://cdn.block-kit.dev/samples/mountain-lake.d12ac6fc.jpg",
+      };
+      const page = await harness.open({ view: { type: "home", blocks: [lake] } });
+      const image = await box(page, ".sbk-image__frame");
+      const buttons = await box(page, ".sbk-hover-actions--image");
+      expect(Math.round(image.right - image.left)).toBe(400);
+      expect(Math.round(image.right - buttons.right)).toBe(10);
+    });
+
+    it("draws an image and a context block in a container of a modal as in a message", async () => {
+      const measure = async (mount: object) => {
+        const page = await harness.open(mount, { viewport: { width: 520, height: 700 } });
+        const [body, image, text] = [
+          await box(page, ".sbk-container__body"),
+          await box(page, ".sbk-image__frame"),
+          await box(page, ".sbk-context"),
+        ];
+        return {
+          fits: image.right <= body.right,
+          above: Math.round(image.top - body.top),
+          between: Math.round(text.top - image.bottom),
+        };
+      };
+      const view = {
+        type: "modal",
+        title: { type: "plain_text", text: "Pets" },
+        blocks: [container],
+      };
+      const message = await measure({ blocks: [container] });
+      expect(message.fits).toBe(true);
+      expect(await measure({ view })).toEqual(message);
+    });
+
+    // extra/modal/small-images
+    it("centers an image smaller than the modal, at its own size", async () => {
+      const lake = "https://cdn.block-kit.dev/samples/mountain-lake.d12ac6fc.jpg";
+      const page = await harness.open({
+        view: {
+          type: "modal",
+          title: { type: "plain_text", text: "Pets" },
+          blocks: [{ ...picture, image_url: lake }],
+        },
+      });
+      const blocks = await box(page, ".sbk-modal .sbk-image");
+      const image = await box(page, ".sbk-image__frame");
+      expect(Math.round(image.right - image.left)).toBe(400);
+      expect(image.left - blocks.left).toBeGreaterThan(1);
+      expect(image.left - blocks.left).toBeCloseTo(blocks.right - image.right, 1);
+    });
+
+    // extra/home/container-media
+    // extra/modal/untitled-images
+    it("draws an image 464px wide in the 472px of a modal that doesn't scroll", async () => {
+      const page = await harness.open(
+        {
+          view: {
+            type: "modal",
+            title: { type: "plain_text", text: "Pets" },
+            blocks: [picture],
+          },
+        },
+        { viewport: { width: 520, height: 700 } },
+      );
+      const all = await box(page, ".sbk-modal .sbk-image");
+      const image = await box(page, ".sbk-image__frame");
+      expect(Math.round(all.right - all.left)).toBe(472);
+      expect(Math.round(image.right - image.left)).toBe(464);
+      expect(Math.round(image.left - all.left)).toBe(4);
+    });
+
+    describe("buttons on an image narrower than they are", () => {
+      const bot = {
+        ...picture,
+        image_url: "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+      };
+      const boxed = (type: string) => ({
+        type,
+        ...(type === "container" ? { title: { type: "plain_text", text: "Pets" } } : {}),
+        child_blocks: [bot],
+      });
+      const modal = { type: "modal", title: { type: "plain_text", text: "Pets" }, blocks: [bot] };
+      /** The buttons' left edge from the image's, and whether each button can be clicked. */
+      const measure = async (mount: object) => {
+        const page = await harness.open(mount, { viewport: { width: 520, height: 700 } });
+        await page.hover(".sbk-image__frame");
+        await settle(page);
+        const image = await box(page, ".sbk-image__frame");
+        const buttons = await box(page, ".sbk-hover-actions--image");
+        return {
+          left: Math.round(buttons.left - image.left),
+          clickable: await page.locator(".sbk-hover-actions--image > *").evaluateAll((els) =>
+            els.map((el) => {
+              const { left, right, top, bottom } = el.getBoundingClientRect();
+              const y = (top + bottom) / 2;
+              return [left + 2, right - 2].every((x) =>
+                el.contains(document.elementFromPoint(x, y)),
+              );
+            }),
+          ),
+        };
+      };
+
+      // As Slack places them (extra/modal/small-images): 72px wide, 10px from the image's end.
+      it.each([
+        ["a message", { blocks: [bot] }],
+        ["a modal", { view: modal }],
+      ])("stick out to the left in %s", async (_, mount) => {
+        expect(await measure(mount)).toEqual({ left: -42, clickable: [true, true] });
+      });
+
+      // extra/fidelity/container/images, extra/home/container-images: the same place, and the container
+      // cuts off what is more than its 12px beside the image: most of Open in new window.
+      it.each([
+        ["a container", { blocks: [boxed("container")] }],
+        ["a container on the Home tab", { view: { type: "home", blocks: [boxed("container")] } }],
+      ])("stick out to the left and are cut off in %s, as in Slack", async (_, mount) => {
+        expect(await measure(mount)).toEqual({ left: -42, clickable: [false, true] });
+      });
+
+      it("can be reached with the keyboard where a container cuts them off", async () => {
+        const page = await harness.open({ blocks: [boxed("container")] });
+        const before = await box(page, ".sbk-image__frame");
+        const button = page.getByLabel("Open in new window");
+        await button.focus();
+        expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
+        // The browser doesn't scroll the container's content aside for it.
+        expect(await box(page, ".sbk-image__frame")).toEqual(before);
+      });
+
+      // Not recorded for an image this small: here the buttons start at the image, all in sight.
+      it.each([
+        ["a callout", { blocks: [boxed("callout")] }],
+        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
+      ])("stay in sight in %s", async (_, mount) => {
+        expect(await measure(mount)).toEqual({ left: 1, clickable: [true, true] });
+      });
+    });
+
+    it("cuts an image off at the edge of its container on the Home tab, its buttons in sight", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [container] } },
+        { viewport: { width: 520, height: 700 } },
+      );
+      const body = await box(page, ".sbk-container__body");
+      const image = await box(page, ".sbk-image__frame");
+      expect(Math.round(image.right - image.left)).toBe(600);
+      expect(Math.round(image.left - body.left)).toBe(12);
+      const buttons = await box(page, ".sbk-hover-actions--image");
+      expect(Math.round(body.right - buttons.right)).toBe(10);
+    });
+  });
 });

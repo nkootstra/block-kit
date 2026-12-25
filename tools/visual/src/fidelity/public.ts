@@ -6,7 +6,7 @@
  *
  * - the references (`fixtures/**\/*.reference.html.br`) and their payloads, through coverage.ts's
  *   expected states, so the page and `bun run coverage:visual` agree;
- * - `fixtures/references.lock.json`, for the day each reference was captured;
+ * - the lock files (lock.ts), for the day each reference was captured;
  * - `fixtures/visual-baseline.linux.json` and `text-baseline.linux.json`, which the Visual
  *   workflow records on main from Linux CI and checks every pull request against;
  * - the payload and behaviour recordings, through coverage.ts;

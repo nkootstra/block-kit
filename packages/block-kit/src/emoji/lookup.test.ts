@@ -76,6 +76,71 @@ describe("resolveEmoji", () => {
   });
 });
 
+// emoji.list of the Slack API lists an alias as "alias:<name>". What Slack draws for an alias that
+// leads nowhere, or with a skin tone, isn't recorded.
+describe("resolveEmoji with aliases", () => {
+  const PARROT = "https://example.com/parrot.gif";
+  const parrot = { kind: "custom", url: PARROT };
+  const resolve = (name: string, custom: Record<string, string>, skinTone?: number) =>
+    resolveEmoji(name, skinTone, custom);
+
+  it("follows an alias to a standard emoji", () => {
+    expect(resolve("shipit", { shipit: "alias:rocket" })).toEqual(unicode("1F680"));
+  });
+
+  it("follows an alias to a custom emoji", () => {
+    expect(resolve("dance", { dance: "alias:parrot", parrot: PARROT })).toEqual(parrot);
+  });
+
+  it("follows a chain of aliases to its end", () => {
+    const custom = { "our-ship": "alias:shipit", shipit: "alias:launch", launch: "alias:rocket" };
+    expect(resolve("our-ship", custom)).toEqual(unicode("1F680"));
+    expect(resolve("our-ship", { ...custom, launch: "alias:parrot", parrot: PARROT })).toEqual(
+      parrot,
+    );
+  });
+
+  it("doesn't resolve an alias to a name that doesn't exist", () => {
+    expect(resolve("shipit", { shipit: "alias:squirrel" })).toBeNull();
+    expect(resolve("shipit", { shipit: "alias:" })).toBeNull();
+    expect(resolve("shipit", { shipit: "alias:constructor" })).toBeNull();
+  });
+
+  it("doesn't resolve a circle of aliases", () => {
+    const custom = {
+      shipit: "alias:launch",
+      launch: "alias:liftoff",
+      liftoff: "alias:shipit",
+      "our-ship": "alias:launch",
+      self: "alias:self",
+    };
+    for (const name of Object.keys(custom)) expect(resolve(name, custom)).toBeNull();
+  });
+
+  it("draws an alias in the skin tone asked for", () => {
+    expect(resolve("hello", { hello: "alias:wave" }, 4)).toEqual(unicode("1F44B-1F3FD"));
+    expect(resolve("shipit", { shipit: "alias:rocket" }, 4)).toEqual(unicode("1F680"));
+    expect(resolve("dance", { dance: "alias:parrot", parrot: PARROT }, 4)).toEqual(parrot);
+  });
+
+  it("draws an alias to an emoji with a skin tone in that tone, unless another is asked for", () => {
+    const custom = { hello: "alias:wave::skin-tone-4", hi: "alias:hello" };
+    expect(resolve("hello", custom)).toEqual(unicode("1F44B-1F3FD"));
+    expect(resolve("hi", custom)).toEqual(unicode("1F44B-1F3FD"));
+    expect(resolve("hello", custom, 2)).toEqual(unicode("1F44B-1F3FB"));
+  });
+
+  it("draws an alias with a standard emoji's name as what it points at", () => {
+    expect(resolve("tada", { tada: "alias:rocket" })).toEqual(unicode("1F680"));
+    expect(resolve("tada", { tada: "alias:parrot", parrot: PARROT })).toEqual(parrot);
+  });
+
+  it("draws the standard emoji when an alias with its name leads nowhere", () => {
+    expect(resolve("tada", { tada: "alias:squirrel" })).toEqual(unicode("1F389"));
+    expect(resolve("tada", { tada: "alias:tada" })).toEqual(unicode("1F389"));
+  });
+});
+
 describe("defaultEmojiImageUrl", () => {
   it("asks for an image that exists: Apple's, or Google's for the three Apple's set lacks", () => {
     const images = source.flatMap((emoji) => [

@@ -6,6 +6,11 @@ export interface ParseOptions {
    * bare URLs are turned into links. When `true`, only explicit `<...>` markup is linked.
    */
   verbatim?: boolean;
+  /**
+   * Whether `*bold*`, `_italic_`, `~strike~`, code and quotes are formatted. A confirm dialog leaves
+   * them as typed, and still reads links, mentions, dates and emoji.
+   */
+  formatting?: boolean;
 }
 
 type Marker = "*" | "_" | "~";
@@ -13,23 +18,41 @@ type Marker = "*" | "_" | "~";
 const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
-const BARE_URL_RE = /^(?:https?:\/\/|www\.)[^\s<>]+/i;
+/**
+ * A URL typed without `<` and `>`. Its host has a letter, a digit or an emoji in it, so `*www.*` is
+ * no link (extra/section/urls-in-code). Slack wants a `<` or `>` in a text as `&lt;` or `&gt;`, and
+ * those end it too.
+ */
+const BARE_URL_RE =
+  /^(?:https?:\/\/|www\.)(?=[^\s<>/?#&]*[\p{L}\p{N}\p{Extended_Pictographic}])(?:(?!&[lg]t;)[^\s<>])+/iu;
+/** The same where code isn't formatted: a backtick still ends the URL, a `*` or `_` doesn't. */
+const UNFORMATTED_URL_RE =
+  /^(?:https?:\/\/|www\.)(?=[^\s<>/?#&]*[\p{L}\p{N}\p{Extended_Pictographic}])(?:(?!&[lg]t;)[^\s<>`])+/iu;
 /** Punctuation a bare URL doesn't end with: `see https://slack.com.` links without the period. */
 const TRAILING_PUNCTUATION = new Set([".", ",", ";", ":", "!", "?", "'", '"', ")", "]"]);
 
 /**
  * `url` without its trailing punctuation. A loop from the end rather than a regex, which would
- * retry from every punctuation character and take time quadratic in a run of them.
+ * retry from every punctuation character and take time quadratic in a run of them. The `;` of an
+ * `&amp;` isn't punctuation.
  */
 function trimTrailingPunctuation(url: string): string {
   let end = url.length;
-  while (end > 0 && TRAILING_PUNCTUATION.has(url[end - 1] as string)) end--;
+  while (
+    end > 0 &&
+    TRAILING_PUNCTUATION.has(url[end - 1] as string) &&
+    !url.startsWith("&amp;", end - 5)
+  ) {
+    end--;
+  }
   return url.slice(0, end);
 }
 
 /** Parses Slack mrkdwn into an AST. Never throws: malformed markup is kept as text. */
 export function parse(input: string, options: ParseOptions = {}): Root {
-  return { type: "root", children: parseBlocks(input, options) };
+  const children =
+    options.formatting === false ? parseInline(input, options) : parseBlocks(input, options);
+  return { type: "root", children };
 }
 
 export function decodeEntities(text: string): string {
@@ -111,8 +134,9 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
   const nodes: InlineNode[] = [];
   let buffer = "";
   let i = 0;
+  const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
-  const closers = closerFinder(text);
+  const closers = closerFinder(text, !options.verbatim);
 
   const flush = () => {
     if (buffer) pushText(nodes, decodeEntities(buffer));
@@ -123,11 +147,11 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
     const ch = text[i] as string;
     const prev = text[i - 1];
 
-    if (ch === "`") {
+    if (formatting && ch === "`") {
       const end = nextIndex("`", i + 1);
       if (end > i + 1) {
         flush();
-        nodes.push({ type: "code", value: decodeEntities(text.slice(i + 1, end)) });
+        nodes.push(parseCode(text.slice(i + 1, end), options));
         i = end + 1;
         continue;
       }
@@ -146,7 +170,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
       }
     }
 
-    if (ch === "*" || ch === "_" || ch === "~") {
+    if (formatting && (ch === "*" || ch === "_" || ch === "~")) {
       if (isBoundary(prev)) {
         const end = closers(i, ch);
         if (end !== -1) {
@@ -176,24 +200,15 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
       }
     }
 
-    if (!options.verbatim && (ch === "h" || ch === "w" || ch === "H" || ch === "W")) {
-      if (isBoundary(prev)) {
-        const match = BARE_URL_RE.exec(text.slice(i));
-        if (match) {
-          const raw = trimTrailingPunctuation(match[0]);
-          if (raw.length > 0 && !/^www\.$/i.test(raw)) {
-            flush();
-            const url = decodeEntities(raw);
-            nodes.push({
-              type: "link",
-              url: /^www\./i.test(url) ? `http://${url}` : url,
-              children: [{ type: "text", value: url }],
-            });
-            i += raw.length;
-            continue;
-          }
-        }
+    const url = options.verbatim ? "" : bareUrlAt(text, i, formatting);
+    if (url) {
+      if (followsEscapedLt(text, i)) buffer += url;
+      else {
+        flush();
+        nodes.push(bareLink(url));
       }
+      i += url.length;
+      continue;
     }
 
     buffer += ch;
@@ -202,6 +217,61 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
 
   flush();
   return nodes;
+}
+
+/** The bare URL that starts at `text[i]`, as typed, or an empty string. */
+function bareUrlAt(text: string, i: number, formatting = true): string {
+  const ch = text[i];
+  if (ch !== "h" && ch !== "w" && ch !== "H" && ch !== "W") return "";
+  if (!isBoundary(text[i - 1])) return "";
+  const match = (formatting ? BARE_URL_RE : UNFORMATTED_URL_RE).exec(text.slice(i));
+  return trimTrailingPunctuation(match?.[0] ?? "");
+}
+
+/** Slack links no URL right after an escaped `<` (extra/section/urls-in-code). */
+function followsEscapedLt(text: string, i: number): boolean {
+  return text.startsWith("&lt;", i - 4);
+}
+
+function bareLink(typed: string): InlineNode {
+  const url = decodeEntities(typed);
+  return {
+    type: "link",
+    url: /^www\./i.test(url) ? `http://${url}` : url,
+    children: [{ type: "text", value: url }],
+  };
+}
+
+/**
+ * Code keeps what's in it as typed, but bare URLs and `<https://example.com|label>` are links
+ * (extra/fidelity/confirm/bare-links, extra/section/urls-in-code).
+ */
+function parseCode(text: string, options: ParseOptions): InlineNode {
+  const value = decodeEntities(text);
+  const children: InlineNode[] = [];
+  const nextIndex = indexFinder(text);
+  let from = 0;
+  const addLink = (link: InlineNode, start: number, end: number) => {
+    if (start > from) pushText(children, decodeEntities(text.slice(from, start)));
+    children.push(link);
+    from = end;
+  };
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "<") {
+      const end = nextIndex(">", i + 1);
+      const node = end === -1 ? null : parseAngle(text.slice(i + 1, end), options);
+      if (node?.type === "link") addLink(node, i, end + 1);
+      i = end === -1 ? i + 1 : end + 1;
+      continue;
+    }
+    const url = options.verbatim ? "" : bareUrlAt(text, i);
+    if (url && !followsEscapedLt(text, i)) addLink(bareLink(url), i, i + url.length);
+    i += url.length || 1;
+  }
+  if (children.length === 0) return { type: "code", value };
+  if (from < text.length) pushText(children, decodeEntities(text.slice(from)));
+  return { type: "code", value, children };
 }
 
 /** Parses the inside of `<...>`. Returns null when it isn't recognized markup. */
@@ -284,14 +354,15 @@ function indexFinder(text: string): (char: string, from: number) => number {
 /**
  * Finds the closing marker for a `*`, `_` or `~` span opening at a given index. The span must stay
  * on one line, have non-empty content that doesn't start or end with whitespace, and be followed by
- * a word boundary. Code spans and `<...>` markup are skipped so markers inside them don't count.
+ * a word boundary. Code spans, `<...>` markup and bare URLs (with `links`) are skipped so markers inside
+ * them don't count.
  *
  * A scan's path from any index it visits doesn't depend on where it started, so a scan that
  * reaches the end of its line without a closer marks every index it visited as a dead end for that
  * marker, and later scans stop there. Each index is then scanned at most once per marker, where
  * scanning every opener to the end of its line took quadratic time.
  */
-function closerFinder(text: string): (start: number, marker: Marker) => number {
+function closerFinder(text: string, links: boolean): (start: number, marker: Marker) => number {
   const nextIndex = indexFinder(text);
   const dead: Partial<Record<Marker, Uint8Array>> = {};
 
@@ -316,6 +387,11 @@ function closerFinder(text: string): (start: number, marker: Marker) => number {
       if (ch === "<") {
         const end = nextIndex(">", j + 1);
         if (end !== -1) j = end;
+        continue;
+      }
+      const url = links ? bareUrlAt(text, j) : "";
+      if (url) {
+        j += url.length - 1;
         continue;
       }
       if (ch === marker && !/\s/.test(text[j - 1] as string) && isBoundary(text[j + 1])) {

@@ -543,14 +543,9 @@ inEachEngine((_engine, harness) => {
     }
 
     // A piece of text that runs past the block is cut off or sticks out of the message.
-    it("breaks a word wider than the block in every text, label and title", async () => {
+    it("breaks a word wider than the block in texts, labels and titles", async () => {
       const word = "Donaudampfschifffahrtsgesellschaft".repeat(4);
       const text = plain(word);
-      const said = {
-        type: "rich_text",
-        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: word }] }],
-      };
-      const task = { task_id: "t", title: word, status: "complete", details: said, output: said };
       const options = [{ text, description: text, value: "a" }];
       const page = await harness.open(
         {
@@ -561,14 +556,12 @@ inEachEngine((_engine, harness) => {
             { type: "actions", elements: [{ type: "checkboxes", options }] },
             { type: "actions", elements: [{ type: "radio_buttons", options }] },
             { type: "video", title: text, description: text, alt_text: "A video" },
-            { type: "plan", title: word, tasks: [task] },
-            { type: "task_card", ...task },
+            { type: "plan", title: word, tasks: [] },
+            { type: "task_card", task_id: "t", title: word, status: "complete" },
           ],
         },
         { viewport: { width: 512, height: 2400 } },
       );
-      await page.click(".sbk-plan__pill");
-      await page.click(".sbk-task-card__pill");
       await settle(page);
       const past = await page.evaluate((long) => {
         const edge = document.querySelector(".sbk-blocks")!.getBoundingClientRect().right;
@@ -585,7 +578,67 @@ inEachEngine((_engine, harness) => {
         }
         return found;
       }, word);
-      expect(past).toEqual({ words: 19, past: [] });
+      expect(past).toEqual({ words: 14, past: [] });
+    });
+
+    // extra/fidelity/text-object/long-words@expanded+dark, extra/fidelity/plan/long-words@expanded
+    it("breaks a word wider than the block in the title of a task card or a plan, and cuts it off in the task", async () => {
+      const word = "unbreakable".repeat(9);
+      const said = {
+        type: "rich_text",
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: word }] }],
+      };
+      const task = {
+        task_id: "t",
+        title: word,
+        status: "complete",
+        details: said,
+        output: said,
+        sources: [{ type: "url", url: "https://example.com", text: word }],
+      };
+      const page = await harness.open(
+        {
+          blocks: [
+            { type: "task_card", ...task },
+            { type: "plan", title: word, tasks: [task] },
+          ],
+        },
+        { viewport: { width: 512, height: 600 } },
+      );
+      // The block cuts it off 8px past its edge, as Slack's does, and a message has more space than that.
+      await page.addStyleTag({ content: "body { padding: 0 20px; }" });
+      await page.click(".sbk-task-card__pill");
+      await page.click(".sbk-plan__pill");
+      await settle(page);
+      const drawn = await page.evaluate(() => {
+        const lines = (selector: string) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(selector)!);
+          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+        };
+        return {
+          card: {
+            title: lines(".sbk-task-card__pill-title"),
+            details: lines(".sbk-task-card__details .sbk-rich-text__section"),
+            output: lines(".sbk-task-card__output .sbk-rich-text__section"),
+            source: lines(".sbk-task-card__source-link"),
+          },
+          plan: {
+            title: lines(".sbk-plan__pill-title"),
+            task: lines(".sbk-plan__task-title"),
+            details: lines(".sbk-plan__task-details .sbk-rich-text__section"),
+            output: lines(".sbk-plan__task-output .sbk-rich-text__section"),
+            source: lines(".sbk-plan__task-source-link"),
+          },
+          // Nothing scrolls sideways for it.
+          scrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        };
+      });
+      expect(drawn).toEqual({
+        card: { title: 2, details: 1, output: 1, source: 1 },
+        plan: { title: 2, task: 1, details: 1, output: 1, source: 1 },
+        scrolls: false,
+      });
     });
 
     // extra/fidelity/static-select/long-content@open and extra/modal/typed-emoji@open: Slack keeps a
@@ -722,6 +775,147 @@ inEachEngine((_engine, harness) => {
 
   // extra/modal/actions-blocks: Slack gives each element of a modal's actions block half the row,
   // also one on its own, and its small field.
+  // extra/fidelity/layout/item-alignment: once a row's items take more than one line, Slack aligns
+  // none of them.
+  describe("a layout's rows", () => {
+    const button = (label: string) => ({
+      type: "actions",
+      elements: [{ type: "button", action_id: label, text: { type: "plain_text", text: label } }],
+    });
+    const aligned = {
+      type: "layout",
+      label: "Buttons",
+      rows: [
+        {
+          items: ["One", "Two"].map((label) => ({
+            horizontal_alignment: "end",
+            block: button(label),
+          })),
+        },
+      ],
+    };
+    /** Each item's room before and after its button, in whole pixels, and its line. */
+    const items = (page: Page) =>
+      page.locator(".sbk-layout__item").evaluateAll((cells) =>
+        cells.map((cell) => {
+          const box = cell.getBoundingClientRect();
+          const inner = cell.querySelector("button")!.getBoundingClientRect();
+          return { atEnd: inner.left - box.left > box.right - inner.right, top: box.top };
+        }),
+      );
+
+    it("drops the alignment of a row while it takes more than one line", async () => {
+      const page = await harness.open({ blocks: [aligned] });
+      const wide = await items(page);
+      expect(wide.map((item) => item.atEnd)).toEqual([true, true]);
+      expect(wide[0]!.top).toBe(wide[1]!.top);
+
+      await page.setViewportSize({ width: 300, height: 700 });
+      await page.waitForFunction(() => !document.querySelector(".sbk-layout__item--align-end"));
+      const narrow = await items(page);
+      expect(narrow.map((item) => item.atEnd)).toEqual([false, false]);
+      expect(narrow[0]!.top).toBeLessThan(narrow[1]!.top);
+
+      await page.setViewportSize({ width: 800, height: 700 });
+      await page.waitForFunction(() => document.querySelector(".sbk-layout__item--align-end"));
+      expect((await items(page)).map((item) => item.atEnd)).toEqual([true, true]);
+    });
+
+    // extra/fidelity/layout/aligned-lines
+    it.each(["start", "center", "end"])(
+      "gives a section and a divider aligned to the %s the whole width of their item",
+      async (horizontal_alignment) => {
+        const text = { type: "mrkdwn", text: "Short" };
+        const blocks = [
+          { type: "section", fields: [text, text] },
+          { type: "divider" },
+          { type: "context", elements: [text] },
+        ];
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "layout",
+              label: "Widths",
+              rows: [{ items: blocks.map((block) => ({ horizontal_alignment, block })) }],
+            },
+          ],
+        });
+        const free = await page.locator(".sbk-layout__item").evaluateAll((items) =>
+          items.map((item) => {
+            const block = item.firstElementChild!.getBoundingClientRect();
+            return Math.round(item.getBoundingClientRect().width - block.width);
+          }),
+        );
+        // What's left is the item's padding, 8px on both sides. A context block is as wide as its text.
+        expect(free.slice(0, 2)).toEqual([16, 16]);
+        expect(free[2]).toBeGreaterThan(50);
+      },
+    );
+
+    it("stays without alignment when a wrapped row's blocks get new IDs", async () => {
+      const row = (ids: string[]) => ({
+        blocks: [
+          {
+            type: "layout",
+            label: "Buttons",
+            rows: [
+              {
+                items: ids.map((block_id) => ({
+                  width: "wide",
+                  horizontal_alignment: "end",
+                  block: { ...button("Open"), block_id },
+                })),
+              },
+            ],
+          },
+        ],
+      });
+      const page = await harness.open(row(["a1", "b1"]), {
+        viewport: { width: 400, height: 700 },
+      });
+      expect((await items(page)).map((item) => item.atEnd)).toEqual([false, false]);
+      await page.evaluate((mount) => window.mountBlockKit(mount), row(["a2", "b2"]));
+      await page.waitForSelector('[data-block-id="a2"]');
+      await settle(page);
+      expect((await items(page)).map((item) => item.atEnd)).toEqual([false, false]);
+      // It still follows its width.
+      await page.setViewportSize({ width: 800, height: 700 });
+      await page.waitForFunction(() => document.querySelector(".sbk-layout__item--align-end"));
+    });
+
+    it("aligns each line of a text, not only the text as a whole", async () => {
+      const item = (horizontal_alignment: string) => ({
+        horizontal_alignment,
+        block: { type: "section", text: { type: "mrkdwn", text: "A long first line here\nshort" } },
+      });
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "layout",
+            label: "Text",
+            rows: ["start", "center", "end"].map((alignment) => ({ items: [item(alignment)] })),
+          },
+        ],
+      });
+      const sides = await page.locator(".sbk-layout__item").evaluateAll((cells) =>
+        cells.map((cell) => {
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          const lines: DOMRect[] = [];
+          while (walker.nextNode()) {
+            const range = document.createRange();
+            range.selectNodeContents(walker.currentNode);
+            lines.push(range.getBoundingClientRect());
+          }
+          const [long, short] = lines as [DOMRect, DOMRect];
+          const before = short.left - long.left;
+          const after = long.right - short.right;
+          return before < 1 ? "start" : after < 1 ? "end" : "center";
+        }),
+      );
+      expect(sides).toEqual(["start", "center", "end"]);
+    });
+  });
+
   describe("a modal's actions blocks", () => {
     it("are two columns of 224px, 16px apart", async () => {
       const view = (await fixture("extra/modal/actions-blocks")) as Mount["view"];
@@ -763,7 +957,7 @@ inEachEngine((_engine, harness) => {
         await page.addStyleTag({ content: ".sbk-modal .sbk-blocks { width: 464px }" });
         const row = page.locator(".sbk-actions").nth(index);
         const tall = (await row.locator(field).boundingBox())!;
-        const button = (await row.locator(".sbk-actions__action > .sbk-button").boundingBox())!;
+        const button = (await row.locator(".sbk-actions__action .sbk-button").boundingBox())!;
         expect([tall.width, button.width, button.height].map(Math.round)).toEqual([224, 224, 28]);
         expect(Math.round(button.x - tall.x)).toBe(232);
         expect(Math.round(tall.y + tall.height - (button.y + button.height))).toBe(0);

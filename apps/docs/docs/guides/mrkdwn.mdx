@@ -85,7 +85,8 @@ in both kinds of text, except in buttons, open option lists and select values, w
     },
     "bare url": {
       type: "Auto-link",
-      description: "Linked automatically unless verbatim is true, with the same hover card.",
+      description:
+        "Linked automatically unless verbatim is true, also in inline code, with the same hover card. A mark right after it is part of the link, so *https://example.com* isn't bold; *<https://example.com>* is.",
     },
     "<@U123>": { type: "User mention" },
     "<#C123>": {
@@ -195,7 +196,7 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
     parse: {
       type: "(input: string, options?: { verbatim?: boolean }) => Root",
       description:
-        "Parses a mrkdwn string into an AST (MrkdwnNode[]). Never throws: malformed markup is kept as plain text.",
+        "Parses a mrkdwn string into an AST (MrkdwnNode[]). Never throws: malformed markup is kept as plain text. A `code` node with a URL in it has `children`, the text and link nodes Slack shows; its `value` is the code as typed.",
     },
     decodeEntities: {
       type: "(text: string) => string",

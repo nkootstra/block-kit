@@ -10,7 +10,7 @@ export interface TextProps {
   emojiSize?: number;
   /**
    * Whether the text takes its direction from its own first letter, whatever the page's, as nearly
-   * every text object does in Slack (`dir="auto"`). A container's title and subtitle don't.
+   * every text object does in Slack (`dir="auto"`). A container's title and `plain_text` subtitle don't.
    */
   ownDirection?: boolean;
 }

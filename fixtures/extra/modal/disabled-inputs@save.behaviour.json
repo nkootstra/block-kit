@@ -1,0 +1,530 @@
+{
+  "steps": [
+    {
+      "click": "submit-1"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Only the release owner can change this",
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "submit-1",
+        "role": "button",
+        "name": "Save",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": {
+        "type": "view_submission",
+        "team": {
+          "id": "T00000000",
+          "domain": "workspace"
+        },
+        "user": {
+          "id": "U00000000",
+          "username": "user",
+          "name": "user",
+          "team_id": "T00000000"
+        },
+        "api_app_id": "<api_app_id>",
+        "token": "<token>",
+        "trigger_id": "<trigger_id>",
+        "view": {
+          "id": "<view_id>",
+          "team_id": "T00000000",
+          "type": "modal",
+          "blocks": [
+            {
+              "type": "input",
+              "block_id": "cov_di1",
+              "label": {
+                "type": "plain_text",
+                "text": "Name",
+                "emoji": true
+              },
+              "optional": false,
+              "dispatch_action": false,
+              "element": {
+                "type": "plain_text_input",
+                "action_id": "cov_di1a",
+                "disabled": true,
+                "disabled_reason": {
+                  "type": "plain_text",
+                  "text": "Only the release owner can change this",
+                  "emoji": true
+                },
+                "initial_value": "Release 4.2",
+                "dispatch_action_config": {
+                  "trigger_actions_on": ["on_enter_pressed"]
+                }
+              }
+            },
+            {
+              "type": "input",
+              "block_id": "cov_di2",
+              "label": {
+                "type": "plain_text",
+                "text": "Stage",
+                "emoji": true
+              },
+              "optional": false,
+              "dispatch_action": false,
+              "element": {
+                "type": "static_select",
+                "action_id": "cov_di2a",
+                "disabled": true,
+                "disabled_reason": {
+                  "type": "plain_text",
+                  "text": "Only the release owner can change this",
+                  "emoji": true
+                },
+                "placeholder": {
+                  "type": "plain_text",
+                  "text": "Pick a stage",
+                  "emoji": true
+                },
+                "initial_option": {
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Planning",
+                    "emoji": true
+                  },
+                  "value": "planning"
+                },
+                "options": [
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Planning",
+                      "emoji": true
+                    },
+                    "value": "planning"
+                  },
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "In review",
+                      "emoji": true
+                    },
+                    "value": "in_review"
+                  },
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Released",
+                      "emoji": true
+                    },
+                    "value": "released"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "input",
+              "block_id": "cov_di3",
+              "label": {
+                "type": "plain_text",
+                "text": "Date",
+                "emoji": true
+              },
+              "optional": false,
+              "dispatch_action": false,
+              "element": {
+                "type": "datepicker",
+                "action_id": "cov_di3a",
+                "initial_date": "2026-01-15",
+                "disabled": true,
+                "disabled_reason": {
+                  "type": "plain_text",
+                  "text": "Only the release owner can change this",
+                  "emoji": true
+                }
+              }
+            },
+            {
+              "type": "input",
+              "block_id": "cov_di4",
+              "label": {
+                "type": "plain_text",
+                "text": "Checks",
+                "emoji": true
+              },
+              "optional": false,
+              "dispatch_action": false,
+              "element": {
+                "type": "checkboxes",
+                "action_id": "cov_di4a",
+                "disabled": true,
+                "disabled_reason": {
+                  "type": "plain_text",
+                  "text": "Only the release owner can change this",
+                  "emoji": true
+                },
+                "initial_options": [
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "In review",
+                      "emoji": true
+                    },
+                    "value": "in_review"
+                  }
+                ],
+                "options": [
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Planning",
+                      "emoji": true
+                    },
+                    "value": "planning"
+                  },
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "In review",
+                      "emoji": true
+                    },
+                    "value": "in_review"
+                  },
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Released",
+                      "emoji": true
+                    },
+                    "value": "released"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "input",
+              "block_id": "cov_di5",
+              "label": {
+                "type": "plain_text",
+                "text": "Owner",
+                "emoji": true
+              },
+              "optional": false,
+              "dispatch_action": false,
+              "element": {
+                "type": "radio_buttons",
+                "action_id": "cov_di5a",
+                "disabled": true,
+                "disabled_reason": {
+                  "type": "plain_text",
+                  "text": "Only the release owner can change this",
+                  "emoji": true
+                },
+                "initial_option": {
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Planning",
+                    "emoji": true
+                  },
+                  "value": "planning"
+                },
+                "options": [
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Planning",
+                      "emoji": true
+                    },
+                    "value": "planning"
+                  },
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "In review",
+                      "emoji": true
+                    },
+                    "value": "in_review"
+                  },
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Released",
+                      "emoji": true
+                    },
+                    "value": "released"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "input",
+              "block_id": "cov_di6",
+              "label": {
+                "type": "plain_text",
+                "text": "Notes",
+                "emoji": true
+              },
+              "optional": false,
+              "dispatch_action": false,
+              "element": {
+                "type": "rich_text_input",
+                "action_id": "cov_di6a",
+                "disabled": true,
+                "disabled_reason": {
+                  "type": "plain_text",
+                  "text": "Only the release owner can change this",
+                  "emoji": true
+                }
+              }
+            }
+          ],
+          "private_metadata": "",
+          "callback_id": "",
+          "state": {
+            "values": {
+              "cov_di1": {
+                "cov_di1a": {
+                  "type": "plain_text_input",
+                  "value": "Release 4.2"
+                }
+              },
+              "cov_di2": {
+                "cov_di2a": {
+                  "type": "static_select",
+                  "selected_option": {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Planning",
+                      "emoji": true
+                    },
+                    "value": "planning"
+                  }
+                }
+              },
+              "cov_di3": {
+                "cov_di3a": {
+                  "type": "datepicker",
+                  "selected_date": "2026-01-15"
+                }
+              },
+              "cov_di4": {
+                "cov_di4a": {
+                  "type": "checkboxes",
+                  "selected_options": [
+                    {
+                      "text": {
+                        "type": "plain_text",
+                        "text": "In review",
+                        "emoji": true
+                      },
+                      "value": "in_review"
+                    }
+                  ]
+                }
+              },
+              "cov_di5": {
+                "cov_di5a": {
+                  "type": "radio_buttons",
+                  "selected_option": {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Planning",
+                      "emoji": true
+                    },
+                    "value": "planning"
+                  }
+                }
+              },
+              "cov_di6": {
+                "cov_di6a": {
+                  "type": "rich_text_input"
+                }
+              }
+            }
+          },
+          "hash": "<hash>",
+          "title": {
+            "type": "plain_text",
+            "text": "Release plan",
+            "emoji": true
+          },
+          "clear_on_close": false,
+          "notify_on_close": false,
+          "close": {
+            "type": "plain_text",
+            "text": "Cancel",
+            "emoji": true
+          },
+          "submit": {
+            "type": "plain_text",
+            "text": "Save",
+            "emoji": true
+          },
+          "previous_view_id": null,
+          "root_view_id": "<root_view_id>",
+          "app_id": "<app_id>",
+          "external_id": "<external_id>",
+          "app_installed_team_id": "<app_installed_team_id>",
+          "bot_id": "<bot_id>"
+        },
+        "response_urls": [],
+        "is_enterprise_install": false,
+        "enterprise": null
+      }
+    },
+    {
+      "focus": {
+        "target": "submit-1",
+        "role": "button",
+        "name": "Save",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "true"
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        },
+        "checkbox-1": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "checkbox-2": {
+          "checked": true,
+          "disabled": "true"
+        },
+        "checkbox-3": {
+          "checked": false,
+          "disabled": "true"
+        },
+        "radio-1": {
+          "checked": true
+        },
+        "radio-2": {
+          "checked": false
+        },
+        "radio-3": {
+          "checked": false
+        },
+        "input-1": {
+          "value": "Release 4.2",
+          "disabled": "true"
+        },
+        "scroller-1": {
+          "expanded": "false",
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 508,
+          "clientWidth": 508
+        }
+      },
+      "action": null
+    }
+  ]
+}

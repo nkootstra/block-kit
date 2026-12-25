@@ -1,4 +1,5 @@
 import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
@@ -10,15 +11,18 @@ import { useClientLayoutEffect } from "../useClientLayoutEffect";
 export function Collapse({
   open,
   className,
+  keepMounted = false,
   children,
 }: {
   open: boolean;
   /** Sets a block's own timing, e.g. the container's shorter, eased slide. */
   className?: string;
+  /** Keeps closed content on the page, hidden, for fields whose values and errors still count. */
+  keepMounted?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  // Whether the content is mounted: it opens with `open` but only closes once the transition ends.
+  // Whether the content is shown: it opens with `open` but only closes once the transition ends.
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
   // What `open` was last time, so only a toggle animates (not the first render).
@@ -41,18 +45,34 @@ export function Collapse({
     const from = el.style.height ? el.offsetHeight : open ? 0 : el.offsetHeight;
     el.style.height = `${from}px`;
     void el.offsetHeight;
-    el.style.height = open ? `${el.scrollHeight}px` : "0px";
+    // One inside that opens at the same time has started its own slide, from 0 (its effect runs
+    // first). It's open at once instead, so this one slides to the height it keeps.
+    if (open) {
+      for (const inner of el.querySelectorAll<HTMLElement>(".sbk-collapse:not([inert])")) {
+        inner.style.height = "";
+      }
+    }
+    const to = open ? el.scrollHeight : 0;
+    if (from === to) {
+      // Toggled back before the slide got going: nothing moves, so no transitionend will come.
+      el.style.height = "";
+      if (!open) setShown(false);
+      return;
+    }
+    el.style.height = `${to}px`;
   }, [open]);
 
-  if (!shown) return null;
+  if (!shown && !keepMounted) return null;
   return (
     <div
       ref={ref}
+      hidden={!shown}
       className={className ? `sbk-collapse ${className}` : "sbk-collapse"}
       onTransitionEnd={(e) => {
         if (e.target !== e.currentTarget || e.propertyName !== "height") return;
-        if (open) e.currentTarget.style.height = "";
-        else setShown(false);
+        // Hidden before the height comes off, or the closed content is drawn at full height for a frame.
+        if (!open) flushSync(() => setShown(false));
+        e.currentTarget.style.height = "";
       }}
     >
       {children}

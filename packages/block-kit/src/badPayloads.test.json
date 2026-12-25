@@ -33,6 +33,17 @@
     "blocks": [null]
   },
   {
+    "blocks": [{ "type": "layout" }]
+  },
+  {
+    "blocks": [{ "type": "layout", "label": {}, "is_label_visible": true, "rows": 0 }]
+  },
+  {
+    "blocks": [
+      { "type": "layout", "rows": [null, { "items": [null, { "block": null }, { "block": {} }] }] }
+    ]
+  },
+  {
     "blocks": [{ "type": "auth_provider" }]
   },
   {
@@ -1949,6 +1960,32 @@
             "toString": 1
           }
         }
+      }
+    ]
+  },
+  {
+    "blocks": [
+      {
+        "type": "actions",
+        "elements": [
+          {
+            "type": "button",
+            "disabled": true,
+            "disabled_reason": {
+              "text": {}
+            }
+          },
+          {
+            "type": "static_select",
+            "disabled": true,
+            "disabled_reason": "x"
+          },
+          {
+            "type": "overflow",
+            "disabled": {},
+            "disabled_reason": [null]
+          }
+        ]
       }
     ]
   }

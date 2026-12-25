@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { CONTENT_SEC, CONTENT_TER, inEachEngine, option, plain, style } from "./helpers";
+import { CONTENT_SEC, CONTENT_TER, fixture, inEachEngine, option, plain, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -491,7 +491,8 @@ inEachEngine((_engine, harness) => {
             padding: c.padding,
             right: Math.round(field.right - box.right) || 0,
             top: Math.round(box.top - field.top) || 0,
-            room: Math.abs(parseFloat(getComputedStyle(fieldEl).paddingRight) - box.width) < 1,
+            // Within 2px: the room is measured in the field's font, the count is drawn in its own.
+            room: Math.abs(parseFloat(getComputedStyle(fieldEl).paddingRight) - box.width) < 2,
           };
         },
         [FIELD, COUNT] as const,
@@ -499,7 +500,7 @@ inEachEngine((_engine, harness) => {
 
     // Measured in Block Kit Builder: `c-input_character_count__characters-remaining` sits at the
     // field's top-right corner with 8px 12px padding, 13px/18px in content-sec, and the field's
-    // right padding grows to the count's width.
+    // right padding grows to the count's room.
     it("counts the characters left at the field's top right, in Slack's grey", async () => {
       const page = await harness.open(limited());
       await page.click(FIELD);
@@ -526,6 +527,49 @@ inEachEngine((_engine, harness) => {
       // Typing isn't cut off at the limit.
       expect(await page.locator(FIELD).inputValue()).toBe("abcdefg");
     });
+
+    // extra/modal/emoji-length@typed: four fields with text, and one count, in the last.
+    it("shows the count only in the field with the focus, 13px from its edge", async () => {
+      const page = await harness.open({
+        view: (await fixture("extra/modal/emoji-length")) as Mount["view"],
+      });
+      const fields = page.locator(FIELD);
+      const shown = () =>
+        page.$$eval(COUNT, (els) =>
+          els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent),
+        );
+      await fields.nth(0).click();
+      await page.keyboard.insertText("🎉");
+      expect(await shown()).toEqual(["8"]);
+      await fields.nth(3).click();
+      expect(await shown()).toEqual([]);
+      await page.keyboard.type("abc");
+      expect(await shown()).toEqual(["7"]);
+      await fields.nth(0).click();
+      expect(await shown()).toEqual(["8"]);
+      const text = await page.evaluate(
+        ([fieldSel, countSel]) => {
+          const field = document.querySelector(fieldSel)!.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(countSel)!);
+          return Math.round(field.right - range.getBoundingClientRect().right);
+        },
+        [FIELD, COUNT] as const,
+      );
+      expect(text).toBe(13);
+    });
+
+    // extra/modal/emoji-length@count-* has the lengths. `limited` allows 5.
+    for (const multiline of [false, true])
+      it(`keeps an emoji whole at the limit of ${multiline ? "a text area" : "a field"}`, async () => {
+        const page = await harness.open(limited(multiline));
+        await page.click(FIELD);
+        await page.keyboard.type("abcd");
+        // As a key press on an emoji keyboard or a paste inserts it: at once.
+        await page.keyboard.insertText("👍🏽");
+        expect(await page.locator(FIELD).inputValue()).toBe("abcd👍🏽");
+        expect((await count(page)).text).toBe("-3");
+      });
 
     // In Slack's dark theme the count is #b9babd, and past the limit it keeps the light theme's
     // #e01e5a rather than the dark danger red.
@@ -1056,6 +1100,107 @@ inEachEngine((_engine, harness) => {
       const rest = await textInset(page);
       await page.focus(".sbk-select__input");
       expect([rest, await textInset(page)]).toEqual([33, 33]);
+    });
+  });
+
+  // Slack refuses a container in a modal; one drawn here still has to show the errors in it.
+  describe("an error in a collapsed container", () => {
+    const required = "Please complete this required field.";
+    const collapsed = (title: string, child: object) => ({
+      type: "container",
+      title: { type: "plain_text", text: title },
+      is_collapsible: true,
+      default_collapsed: true,
+      child_blocks: [child],
+    });
+    const view = {
+      type: "modal",
+      title: { type: "plain_text", text: "Errors" },
+      submit: { type: "plain_text", text: "Save" },
+      blocks: [
+        collapsed(
+          "Outer",
+          collapsed("Inner", {
+            type: "input",
+            block_id: "name",
+            label: { type: "plain_text", text: "Name" },
+            element: { type: "plain_text_input", action_id: "text" },
+          }),
+        ),
+      ],
+    };
+
+    it("shows when Submit opens the containers, also right after the person closes one", async () => {
+      const page = await harness.open({ view });
+      const field = page.getByRole("textbox", { name: "Name" });
+      const message = page.getByText(required);
+      const save = page.getByRole("button", { name: "Save" });
+      expect(await page.locator(".sbk-input").isVisible()).toBe(false);
+
+      await save.click();
+      await message.waitFor();
+      await settle(page);
+      await field.focus();
+      expect(await field.evaluate((el) => el === document.activeElement)).toBe(true);
+
+      // Submit while the container still slides shut.
+      await page.getByRole("button", { name: "Outer" }).click();
+      await save.click();
+      await settle(page);
+      expect(await message.isVisible()).toBe(true);
+      const height = (name: string) =>
+        page.locator(name).evaluateAll((els) => els.map((el) => (el as HTMLElement).style.height));
+      expect(await height(".sbk-collapse")).toEqual(["", ""]);
+
+      const outer = page.getByRole("button", { name: "Outer" });
+      await outer.click();
+      expect(await outer.getAttribute("aria-expanded")).toBe("false");
+      await message.waitFor({ state: "hidden" });
+    });
+
+    it("is hidden as soon as the container has slid shut, not drawn once more at full height", async () => {
+      const page = await harness.open({ view });
+      await page.getByRole("button", { name: "Save" }).click();
+      await page.getByText(required).waitFor();
+      await settle(page);
+      const hiddenAtTheEnd = page
+        .locator(".sbk-collapse")
+        .first()
+        .evaluate(
+          (el) =>
+            new Promise<boolean>((resolve) => {
+              // On window, so it runs after React's own handler and before the next frame.
+              window.addEventListener("transitionend", (e) => {
+                if (e.target === el) resolve(el.matches("[hidden]"));
+              });
+            }),
+        );
+      await page.getByRole("button", { name: "Outer" }).click();
+      expect(await hiddenAtTheEnd).toBe(true);
+    });
+
+    it("slides the outer container to the height it keeps, the inner one open in it", async () => {
+      const page = await harness.open({ view });
+      const outer = page.locator(".sbk-collapse").first();
+      // Before React takes the height off again at the end of the slide.
+      const slid = outer.evaluate(
+        (el) =>
+          new Promise<number>((resolve) => {
+            document.addEventListener(
+              "transitionend",
+              (e) => {
+                if (e.target === el) resolve(el.getBoundingClientRect().height);
+              },
+              true,
+            );
+          }),
+      );
+      await page.getByRole("button", { name: "Save" }).click();
+      const atTheEnd = await slid;
+      await settle(page);
+      const kept = await outer.evaluate((el) => el.getBoundingClientRect().height);
+      expect(atTheEnd).toBeGreaterThan(50);
+      expect(Math.abs(atTheEnd - kept)).toBeLessThan(1);
     });
   });
 });

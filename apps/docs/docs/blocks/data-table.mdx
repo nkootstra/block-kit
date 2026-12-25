@@ -9,8 +9,7 @@ seo:
 ---
 
 `data_table` renders a grid with a header row, per-column sorting, and pagination once a table has
-more than a handful of rows. It isn't part of the public `@slack/types` package, so treat this page's
-field list as the reference.
+more than a handful of rows.
 
 <Preview
   payload={{
@@ -135,7 +134,7 @@ Each cell is one of five shapes, picked by `type`:
     rich_text: {
       type: "RichTextBlock",
       description:
-        "A Slack rich text node: bold, italic, and other inline styles, links (underlined in a body cell and when the cell is expanded, as in Slack), emoji, channels, `@here`, dates and user mentions (named by `resolvers.user`, else a loading pill, or the outline of a missing user when `resolvers.user` doesn't know them, with Slack's \"Private user info\" tooltip). Several sections stay on one line with nothing between them, as in Slack. Slack refuses a payload with a list in a cell, so a list there isn't drawn.",
+        "A Slack rich text node: bold, italic, and other inline styles, links (underlined in a body cell and when the cell is expanded, and with the card that shows their address, as in Slack), emoji, channels, `@here`, dates and user mentions (named by `resolvers.user`, else a loading pill, or the outline of a missing user when `resolvers.user` doesn't know them, with Slack's \"Private user info\" tooltip). Several sections stay on one line with nothing between them, as in Slack. Slack refuses a payload with a list in a cell, so a list there isn't drawn.",
     },
   }}
 />
@@ -170,8 +169,9 @@ yet.
 
 The toolbar's **Search table** button turns into a **Filter table…** box, as in Slack. As you
 type, the table keeps only the rows with a cell that contains the term, ignoring case. Rich text
-cells count too, with their dates, channels and names, and emoji by their shortcode. The first occurrence of the term in each matching cell is highlighted, except in a button, which is
-found by its label but not highlighted. A filtered
+cells count too, with their dates, and emoji by their shortcode. As in Slack, a channel or a user isn't
+found by its name. The first occurrence of the term in each matching cell is highlighted, except in a
+date and in a button, which are found but not highlighted. A filtered
 table keeps the height of its first page. When no row matches, it shows **No results found.** and
 a **Clear filter** button. **Clear** in the box empties it. Escape clears the term, closes the box
 and puts focus back on the Search button. An empty box closes when focus leaves it, while a box
@@ -184,7 +184,7 @@ In the light theme a hovered row is tinted; in the dark theme it isn't, as in Sl
 
 Columns don't share the width equally. As in Slack, each column's share follows its longest cell
 (rich text counted by the text it shows, an emoji as one character), at least the weight of 8 characters and at most 40, and no
-column narrows below 120px: a table of short cells splits evenly, a column of long text takes more,
+column narrows below 120px. In a button's label, a shortcode such as `:tada:` counts by its characters instead. So a table of short cells splits evenly, a column of long text takes more,
 and once the columns need more than the frame is wide, it scrolls sideways. Filtering or paging
 doesn't change the shares, since they come from every row, the header included.
 

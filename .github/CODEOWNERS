@@ -2,7 +2,7 @@
 # behaviour are the source of truth for the visual comparison; only maintainers may change them
 # (see tools/visual/README.md).
 /fixtures/**/*.reference.html.br @nkootstra
-/fixtures/references.lock.json @nkootstra
+/fixtures/**/*.lock.json @nkootstra
 /fixtures/visual-baseline.*.json @nkootstra
 /fixtures/text-baseline.*.json @nkootstra
 /fixtures/**/*.actions.json @nkootstra

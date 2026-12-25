@@ -201,14 +201,14 @@ async function compare(names: string[], workers: number) {
   running = child.pid;
   const [exitCode, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);
   const results = (await Bun.file(join(dir, "out/report.json")).json()) as Result[];
-  return { exitCode, stderr, rows: results.map((r) => [r.name, r.error ?? r.mismatch]) };
+  return { exitCode, stderr, rows: results.map((r) => [r.name, r.error ?? r.mismatch]), results };
 }
 
 describe("compare.ts --workers", () => {
   it("reports every reference in the same order, whatever the number of workers", async () => {
     const names = ["a", "b", "c", "d", "e", "f"].map((name) => `demo/${name}`);
     const [one, four] = [await compare(names, 1), await compare(names, 4)];
-    expect(one).toEqual({ exitCode: 0, stderr: "", rows: names.map((name) => [name, 0]) });
+    expect(one).toMatchObject({ exitCode: 0, stderr: "", rows: names.map((name) => [name, 0]) });
     expect(four).toEqual(one);
   }, 60_000);
 
@@ -231,13 +231,22 @@ describe("compare.ts --workers", () => {
   }, 60_000);
 
   it("fails a reference whose page crashes, and draws the rest", async () => {
-    const { exitCode, stderr, rows } = await compare(["demo/a", "demo/crashes", "demo/x"], 1);
+    const { exitCode, stderr, rows, results } = await compare(
+      ["demo/a", "demo/crashes", "demo/x"],
+      1,
+    );
     const error = "the browser crashed or hung: goto: Page crashed";
     expect(rows).toEqual([
       ["demo/a", 0],
       ["demo/crashes", error],
       ["demo/x", 0],
     ]);
+    // Without a number, or two reports would show the failure as a gain.
+    expect(results[1]).toEqual({
+      name: "demo/crashes",
+      reference: { width: 0, height: 0 },
+      error,
+    });
     expect(exitCode).toBe(1);
     expect(stderr).toContain(`demo/crashes: ${error}`);
   }, 60_000);

@@ -142,6 +142,49 @@
   margin: 0;
 }
 
+/* And its image block's, with the 5px above the image itself. The image and the title under it are
+   centered (extra/modal/common-blocks, extra/modal/small-images). */
+.sbk-modal .sbk-image--view {
+  margin: 0;
+}
+
+.sbk-modal .sbk-image--view .sbk-image__frame {
+  margin: 0 auto;
+  /* The blocks are 8px wider in a modal that doesn't scroll, an image isn't
+     (extra/modal/untitled-images). */
+  max-width: min(100%, 464px);
+  /* Slack rounds the height down to whole pixels: 309px for a 464px wide 3:2 image. A browser
+     without calc-size() keeps the fraction. */
+  height: calc-size(auto, round(down, size, 1px));
+}
+
+.sbk-modal .sbk-image--view .sbk-image__title {
+  text-align: center;
+}
+
+/* Without a title the image stands on a line of text of its own, 5.5px above the bottom of its 22.5px
+   (extra/modal/untitled-images, extra/home/container-images). */
+.sbk-image__view--untitled {
+  padding-bottom: 5.5px;
+}
+
+/* A context block has no margin either and sits 8px under the block above it, not 16px. Its images are
+   16px, level with its text (extra/modal/common-blocks). */
+.sbk-modal .sbk-context:not(.sbk-container *, .sbk-callout *) {
+  margin: 0;
+}
+
+.sbk-modal .sbk-block--context:not(:first-child, .sbk-container *, .sbk-callout *) {
+  margin-top: -8px;
+}
+
+.sbk-modal .sbk-context__image:not(.sbk-container *, .sbk-callout *) {
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  margin-bottom: 0;
+}
+
 /* So does a divider block: in a modal it sits 16px from the blocks on either side, not 16px plus
    its 8px message margins (extra/fidelity/divider/mixed). */
 .sbk-modal .sbk-block--divider > .sbk-divider {
@@ -314,6 +357,63 @@
   width: 100%;
 }
 
+/* Slack keeps 12px above and below an input block here (extra/home/common-blocks). */
+.sbk-home .sbk-block--input {
+  margin-block: 12px;
+}
+
+/* On the Home tab Slack draws an image up to 600px wide, also where the column is narrower: it runs
+   on through the tab's padding and is cut off at its edge (extra/home/common-blocks). */
+.sbk-home .sbk-image--view {
+  --sbk-image-runs-on: 25px;
+  margin-inline-end: calc(-1 * var(--sbk-image-runs-on));
+  /* The image's own 5px, which would fall together with the block's margin. */
+  padding-top: 5px;
+  overflow-x: clip;
+  container-type: inline-size;
+}
+
+/* In a container it runs on through the 12px beside the container's blocks, to its border
+   (extra/home/container-media). */
+.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view {
+  --sbk-image-runs-on: 12px;
+  /* Room for the buttons of a small image, up to the container's border. */
+  margin-inline-start: -12px;
+  padding-inline-start: 12px;
+}
+
+/* A title is as wide as the other blocks, or as the image when that's wider
+   (extra/home/container-images). */
+.sbk-home .sbk-image__view {
+  width: fit-content;
+  min-width: min-content;
+  max-width: calc(100% - var(--sbk-image-runs-on));
+}
+
+/* The buttons stay at the edge of what shows of the image, 100cqi wide, so they can be reached where
+   the rest is cut off. They start at an image narrower than they are, which isn't recorded here. */
+.sbk-home .sbk-image--view .sbk-hover-actions--image {
+  inset-inline-end: max(min(10px, 100% - 73px), 100% - 100cqi + 10px);
+}
+
+/* In a container Slack lets them stick out and be cut off (extra/home/container-images). */
+.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view .sbk-hover-actions--image {
+  inset-inline-end: max(10px, 100% - 100cqi + 10px);
+}
+
+.sbk-home .sbk-image--view .sbk-image__frame {
+  margin-top: 0;
+}
+
+.sbk-home .sbk-image--view .sbk-image__frame,
+.sbk-home .sbk-image--view .sbk-image__img {
+  max-width: 600px;
+}
+
+.sbk-home .sbk-image--view.sbk-image--file .sbk-image__img {
+  max-width: 400px;
+}
+
 /* Modals opened through `views` sit centred on a dimmed, full-viewport overlay, as in Slack. The
    dim is a pseudo-element, like Slack's `.c-sk-overlay::before`, so it can fade in on its own
    (80ms, linear) while the modal above it stays opaque. */
@@ -357,4 +457,15 @@
 
 .sbk-modal-layer__view[hidden] {
   display: none;
+}
+
+/* One markdown block among a view's blocks takes away the space between all of them, so only the
+   margins of the blocks themselves are left (extra/modal/common-blocks-markdown and
+   extra/home/common-blocks-markdown). */
+:is(.sbk-modal, .sbk-home) .sbk-blocks:has(> .sbk-block--markdown) {
+  gap: 0;
+}
+
+.sbk-modal .sbk-blocks:has(> .sbk-block--markdown) > .sbk-block--context {
+  margin-top: 0;
 }

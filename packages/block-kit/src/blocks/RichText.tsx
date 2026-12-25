@@ -108,6 +108,27 @@ export function RichText({ block }: BlockProps<RichTextBlock>) {
 }
 
 /**
+ * A `rich_text` object in a heading, a container's title: its elements in the heading's own type.
+ * Its sections stand after each other, a space between them, instead of each on its own line.
+ */
+export function InlineRichText({ value }: { value: RichTextBlock }) {
+  const { resolvers, timeZone } = useBlockKitConfig();
+  return (
+    <span className="sbk-rich-text--inline">
+      {renderTopLevel(asArray(value.elements) as RichTextBlockElement[], {
+        resolvers,
+        timeZone,
+      }).map((node, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          {node}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/**
  * A task's details or output, in a plan or a task card: a rich text block in the task's own text
  * size and color, with a direction of its own, as in Slack.
  */
@@ -142,10 +163,38 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
   const nodes: ReactNode[] = [];
   let i = 0;
   let key = 0;
+  /** What the quote around the next bordered list holds so far. */
+  let bordered: ReactNode[] = [];
+  /** Takes the quotes in a row from here on. */
+  const takeQuotes = (): RichTextQuote[] => {
+    const start = i;
+    while (elements[i]?.type === "rich_text_quote") i++;
+    return elements.slice(start, i) as RichTextQuote[];
+  };
+  const quoteText = (quote: RichTextQuote) => (
+    <div key={key++} className="sbk-rich-text__quote-text">
+      {renderSectionChildren(quote.elements, ctx)}
+    </div>
+  );
   while (i < elements.length) {
     const el = elements[i];
     if (!el) {
       i++;
+      continue;
+    }
+    if (el.type === "rich_text_quote") {
+      const quotes = takeQuotes();
+      const next = elements[i] as RichTextListExt | undefined;
+      if (next?.type === "rich_text_list" && next.border) {
+        bordered = quotes.map(quoteText);
+        continue;
+      }
+      for (const quote of quotes)
+        nodes.push(
+          <blockquote key={key++} className="sbk-rich-text__quote">
+            {renderSectionChildren(quote.elements, ctx)}
+          </blockquote>,
+        );
       continue;
     }
     if (el.type === "rich_text_list") {
@@ -155,9 +204,9 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         i++;
       }
       // Slack draws a list with `border: 1` inside a quote, and the bordered lists and the quotes
-      // right after it join that same quote: one bar down the side, one 4px margin above and below
-      // the group. A list without a border stands outside it.
-      let bordered: ReactNode[] = [];
+      // right before and after it join that same quote: one bar down the side, one 4px margin above
+      // and below the group (extra/fidelity/rich-text-rich-text-quote/in-a-row). A list without a
+      // border stands outside it.
       const closeQuote = (quoted: ReactNode[] = []) => {
         if (bordered.length === 0) return;
         nodes.push(
@@ -173,16 +222,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         (group.border ? bordered : nodes).push(renderListGroup(group, ctx, key++, 0));
       }
       if (bordered.length === 0) continue;
-      const quoted: ReactNode[] = [];
-      while (i < elements.length && elements[i]?.type === "rich_text_quote") {
-        quoted.push(
-          <div key={key++} className="sbk-rich-text__quote-text">
-            {renderSectionChildren((elements[i] as RichTextQuote).elements, ctx)}
-          </div>,
-        );
-        i++;
-      }
-      closeQuote(quoted);
+      closeQuote(takeQuotes().map(quoteText));
       continue;
     }
     switch (el.type) {
@@ -191,13 +231,6 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
           <div key={key++} className="sbk-rich-text__section">
             {renderSectionChildren(el.elements, ctx)}
           </div>,
-        );
-        break;
-      case "rich_text_quote":
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote">
-            {renderSectionChildren(el.elements, ctx)}
-          </blockquote>,
         );
         break;
       case "rich_text_preformatted": {
@@ -450,7 +483,6 @@ export function renderLeaf(
           fallback={asString(el.fallback)}
           url={el.url}
           timeZone={ctx.timeZone}
-          mark={ctx.mark}
         />
       );
       break;
@@ -625,7 +657,11 @@ function Slug({
   );
 }
 
-function applyStyle(content: ReactNode, style: RichTextElement["style"] | undefined): ReactNode {
+/** `content` in the styles of its element, as a section draws them. A table cell uses it too. */
+export function applyStyle(
+  content: ReactNode,
+  style: RichTextElement["style"] | undefined,
+): ReactNode {
   if (!style) return content;
   let node = content;
   if (style.underline) node = <u>{node}</u>;

@@ -6,3 +6,8 @@ export const InContainerContext = createContext(false);
 export function useInContainer(): boolean {
   return useContext(InContainerContext);
 }
+
+/** The type of the block that holds this one: undefined for a block straight in its surface. */
+export const NestedContext = createContext<"container" | "callout" | "layout" | undefined>(
+  undefined,
+);

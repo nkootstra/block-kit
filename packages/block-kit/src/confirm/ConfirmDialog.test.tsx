@@ -47,6 +47,33 @@ describe("confirm dialog", () => {
     expect(description?.textContent).toBe("This can't be undone.");
   });
 
+  // extra/actions/button-confirm@confirm.
+  it("leaves the formatting marks of its text as typed, and draws links, mentions and emoji", async () => {
+    const text =
+      "This puts *version 2* on <https://example.com|production> _now_ :rocket:\nIt runs `deploy` &amp; tells <!here>. ~No way back.~";
+    render(
+      <BlockKitProvider>
+        <Button
+          element={
+            {
+              ...deleteButton,
+              confirm: { ...deleteButton.confirm, text: { type: "mrkdwn", text } },
+            } as ButtonElement
+          }
+          blockId="b1"
+        />
+      </BlockKitProvider>,
+    );
+    const { dialog } = await openDialog();
+    const body = document.getElementById(dialog.getAttribute("aria-describedby")!)!;
+    expect(body.textContent).toBe(
+      "This puts *version 2* on production _now_ It runs `deploy` & tells @here. ~No way back.~",
+    );
+    expect(body.querySelector("a")!.getAttribute("href")).toBe("https://example.com");
+    expect(body.querySelector("img")!.getAttribute("alt")).toBe(":rocket:");
+    expect(body.querySelectorAll("br")).toHaveLength(1);
+  });
+
   // extra/actions/more-elements@confirm-focus-tab-1: Slack focuses the dialog itself, so the
   // first Tab reaches its close button.
   it("focuses the dialog itself when it opens", async () => {
@@ -87,6 +114,30 @@ describe("confirm dialog", () => {
     await clickAsync(screen.getByRole("button", { name: "Delete it" }));
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(trigger);
+  });
+
+  // Inferred, not recorded: the person answers the question they were asked.
+  it.each([
+    ["another question", { ...deleteButton.confirm!, title: { type: "plain_text", text: "B?" } }],
+    ["no dialog", undefined],
+  ])("keeps asking about the pressed button when one with %s takes its place", async (_, next) => {
+    const onAction = vi.fn();
+    const tree = (value: string, confirm: unknown) => (
+      <BlockKitProvider onAction={onAction}>
+        <Button element={{ ...deleteButton, value, confirm } as ButtonElement} blockId="b1" />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(tree("A", deleteButton.confirm));
+    await openDialog();
+    rerender(tree("B", next));
+    expect(screen.getByRole("alertdialog", { name: "Are you sure?" })).toBeTruthy();
+    await clickAsync(screen.getByRole("button", { name: "Delete it" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onAction.mock.calls[0]?.[0]).toMatchObject({
+      value: "A",
+      confirm: { title: { text: "Are you sure?" } },
+    });
   });
 
   it("keeps Tab inside the dialog", async () => {

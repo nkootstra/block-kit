@@ -22,34 +22,113 @@ inEachEngine((_engine, harness) => {
       });
       expect(await greenExtent(page, ".sbk-card__icon")).toEqual({ width: 36, height: 18 });
     });
+
+    it("shows Slack's gray slot behind an image icon", async () => {
+      const page = await harness.open(await fixture("catalog/card-and-carousel/card"));
+      // Slack's rgba(29, 28, 29, 0.25), as the browser writes a mixed color.
+      const [r, g, b, alpha] = (
+        await page
+          .locator("img.sbk-card__icon")
+          .first()
+          .evaluate((el) => getComputedStyle(el).backgroundColor)
+      )
+        .match(/[\d.]+/g)!
+        .map(Number);
+      expect([r! * 255, g! * 255, b! * 255].map(Math.round)).toEqual([29, 28, 29]);
+      expect(alpha).toBeCloseTo(0.25, 2);
+    });
   });
 
   describe("card slack icon drawings", () => {
     // extra/fidelity/slack-icon/mixed shows each icon once, in this order.
     const ORDER = ["rocket", "calendar", "bug", "lightbulb", "star-filled", "warning"];
+    // extra/fidelity/card/slack-icons shows these, in this order: each icon's shapes inside its 24px
+    // box, as EXTENTS below.
+    const OTHERS: [string, number[]][] = [
+      ["archive", [2.7, 2.7, 21.3, 21.3]],
+      ["book", [3.896, 2.7, 20.1, 21.3]],
+      ["bot", [3.9, 1.2, 20.1, 21.3]],
+      ["check", [3.9, 5.1, 20.1, 18.9]],
+      ["clipboard", [2.7, 2.7, 21.3, 21.3]],
+      ["code", [2.1, 4.68, 21.9, 19.32]],
+      ["email", [2.7, 3.9, 21.3, 20.1]],
+      ["file", [3.9, 2.7, 20.1, 21.3]],
+      ["flag", [3.9, 2.712, 20.1, 21.3]],
+      ["folder", [2.7, 2.7, 21.3, 21.3]],
+      ["gear", [2.099, 2.099, 21.901, 21.901]],
+      ["globe", [2.1, 2.1, 21.9, 21.9]],
+      ["heart", [2.7, 3.3, 21.3, 20.7]],
+      ["info", [2.1, 2.1, 21.9, 21.9]],
+      ["key", [0.336, -0.576, 24.6, 23.688]],
+      ["link", [0.926, 0.866, 23.074, 23.134]],
+      ["pin", [1.083, 1.083, 26.284, 26.284]],
+      ["plus", [3.9, 3.9, 20.1, 20.1]],
+      ["refresh", [2.7, 2.7, 21.3, 21.3]],
+      ["sparkle", [2.4, 2.64, 21.9, 21.36]],
+      ["star", [2.814, 2.76, 21.186, 21.042]],
+      ["tag", [5.1, 2.58, 18.9, 21.3]],
+      ["trash", [3.3, 2.1, 20.7, 21.3]],
+    ];
+    // The same for extra/fidelity/card/slack-icons-more.
+    const MORE: [string, number[]][] = [
+      ["bookmark", [6, 2.7, 18, 21.106]],
+      ["call", [3.318, 3.39, 20.506, 20.736]],
+      ["caret-left", [9.3, 7.5, 13.8, 16.5]],
+      ["caret-right", [9.9, 7.5, 14.4, 16.5]],
+      ["comment", [2.698, 2.698, 21.3, 21.3]],
+      ["compass", [2.1, 2.1, 21.9, 21.9]],
+      ["copy", [2.7, 2.7, 21.3, 21.3]],
+      ["cube", [2.7, 3.9, 21.9, 20.1]],
+      ["download", [7.2, 4.8, 16.8, 19.2]],
+      ["edit", [2.7, 2.73, 21.27, 21.3]],
+      ["eye-closed", [2.7, 9.3, 21.3, 18.3]],
+      ["eye-open", [2.1, 4.5, 21.9, 19.5]],
+      ["help", [2.1, 2.1, 21.9, 21.9]],
+      ["image", [2.1, 3.3, 21.9, 20.7]],
+      ["map", [2.7, 3.9, 21.3, 20.07]],
+      ["mobile", [5.7, 2.1, 18.3, 21.9]],
+      ["new-window", [3.3, 3.3, 20.7, 20.7]],
+      ["refine", [4.5, 7.5, 19.5, 17.1]],
+      ["save", [3.9, 2.7, 20.1, 21.3]],
+      ["screen", [2.7, 3.6, 21.3, 20.4]],
+      ["share", [3.9, 2.7, 20.1, 21.3]],
+      ["thumbs-down", [2.7, 2.7, 21.536, 21.42]],
+      ["thumbs-up", [2.1, 2.1, 20.936, 20.82]],
+      ["upload", [3.24, 2.7, 20.1, 21.3]],
+      ["user", [3.31, 3.3, 20.69, 20.7]],
+    ];
     const opened = async () => harness.open(await fixture("extra/fidelity/slack-icon/mixed"));
+    const namesOf = (icons: [string, number[]][]) => icons.map(([name]) => name);
     const icon = (page: Page, name: string) =>
-      page.locator(".sbk-card__icon--slack svg").nth(ORDER.indexOf(name));
-    /** An icon's shapes, without strokes: their left, top, right and bottom inside its box. */
-    const extents = (page: Page, name: string) =>
-      icon(page, name).evaluate((svg) => {
-        const box = svg.getBoundingClientRect();
-        const corners = [
-          ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, ellipse, rect, polygon"),
-        ].flatMap((shape) => {
-          const b = shape.getBBox();
-          const m = shape.getScreenCTM()!;
-          return [
-            [b.x, b.y],
-            [b.x + b.width, b.y],
-            [b.x, b.y + b.height],
-            [b.x + b.width, b.y + b.height],
-          ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
-        });
-        const xs = corners.map((p) => p.x - box.x);
-        const ys = corners.map((p) => p.y - box.y);
-        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-      });
+      page
+        .locator(".sbk-card__icon--slack svg")
+        .nth([ORDER, namesOf(OTHERS), namesOf(MORE)].find((l) => l.includes(name))!.indexOf(name));
+    /**
+     * For every icon on the page, in page order, its shapes without strokes: their left, top, right
+     * and bottom inside its box. One read for all of them, since a read per icon takes too long for
+     * one test on a busy computer.
+     */
+    const extents = (page: Page) =>
+      page.locator(".sbk-card__icon--slack svg").evaluateAll((svgs) =>
+        svgs.map((svg) => {
+          const box = svg.getBoundingClientRect();
+          const corners = [
+            ...svg.querySelectorAll<SVGGraphicsElement>("path, circle, ellipse, rect, polygon"),
+          ].flatMap((shape) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            return [
+              [b.x, b.y],
+              [b.x + b.width, b.y],
+              [b.x, b.y + b.height],
+              [b.x + b.width, b.y + b.height],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+          });
+          const xs = corners.map((p) => p.x - box.x);
+          const ys = corners.map((p) => p.y - box.y);
+          return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        }),
+      );
     /** Whether each point `[x, y]`, in the shape's own units, is inside the fill or stroke of an icon's `index`th shape. */
     const inside = (
       page: Page,
@@ -83,10 +162,21 @@ inEachEngine((_engine, harness) => {
       ["star-filled", [3.6, 3.6, 20.4, 20.268]],
       ["warning", [2.312, 3.396, 21.689, 20.46]],
     ];
-    for (const [name, expected] of EXTENTS) {
-      it(`draws the ${name} icon at its tuned size`, async () => {
-        const box = await extents(await opened(), name);
-        box.forEach((v, i) => expect(Math.abs(v - expected[i]!)).toBeLessThan(0.02));
+    for (const [payload, icons] of [
+      ["extra/fidelity/slack-icon/mixed", EXTENTS],
+      ["extra/fidelity/card/slack-icons", OTHERS],
+      ["extra/fidelity/card/slack-icons-more", MORE],
+    ] as const) {
+      it(`draws the icons of ${payload} at their tuned sizes`, async () => {
+        const boxes = await extents(await harness.open(await fixture(payload)));
+        // Within 0.02px of the tuned size counts as that size.
+        const drawn = boxes.map((box, i) => {
+          const [name, tuned] = icons[i] ?? ["an icon more than expected", []];
+          const same = box.every((v, k) => Math.abs(v - tuned[k]!) < 0.02);
+          return [name, same ? tuned : box];
+        });
+        // By name, so a failure says which icon it is.
+        expect(Object.fromEntries(drawn)).toEqual(Object.fromEntries(icons));
       });
     }
 

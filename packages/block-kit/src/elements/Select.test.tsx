@@ -1959,6 +1959,58 @@ describe("<Select> pressing another select while one is open", () => {
   });
 });
 
+describe("<Select> with a confirm dialog", () => {
+  const confirm = {
+    title: { type: "plain_text", text: "Change the stage?" },
+    text: { type: "plain_text", text: "Everyone sees it." },
+    confirm: { type: "plain_text", text: "Change it" },
+    deny: { type: "plain_text", text: "Keep it" },
+  };
+  const renderSelect = (type: string, onAction: () => void) =>
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Select
+          element={
+            {
+              type,
+              action_id: "a1",
+              options: [opt("a", "Planning"), opt("b", "In review")],
+              confirm,
+            } as unknown as SelectElement
+          }
+          blockId="b1"
+        />
+      </BlockKitProvider>,
+    );
+
+  // extra/actions/select-confirm@pick-asks: Slack's list is gone once the dialog asks.
+  it.each(["static_select", "multi_static_select"])(
+    "closes the list of a %s while it asks, and leaves it closed when denied",
+    async (type) => {
+      const onAction = vi.fn();
+      renderSelect(type, onAction);
+      await clickAsync(screen.getByRole("combobox"));
+      await clickAsync(screen.getByRole("option", { name: "In review" }));
+      expect(screen.getByText("Change the stage?")).toBeTruthy();
+      expect(screen.queryByRole("listbox")).toBeNull();
+
+      await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+      expect(screen.queryByText("Change the stage?")).toBeNull();
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(onAction).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still picks the option once confirmed", async () => {
+    const onAction = vi.fn();
+    renderSelect("static_select", onAction);
+    await clickAsync(screen.getByRole("combobox"));
+    await clickAsync(screen.getByRole("option", { name: "In review" }));
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+});
+
 // extra/fidelity/static-select/no-search and no-search-modal.
 describe("<Select> static_select with show_search_input: false", () => {
   const options = [
@@ -1992,6 +2044,21 @@ describe("<Select> static_select with show_search_input: false", () => {
     expect(field.tagName).toBe("BUTTON");
     expect(field.textContent).toBe("--Pick a stage--");
     expect(document.querySelector("input")).toBeNull();
+  });
+
+  // extra/fidelity/static-select/no-search-long
+  it("shows an emoji code in its placeholder as the character, and is named by the code", () => {
+    const shown = (placeholder: object) => {
+      renderSelect({ placeholder: { type: "plain_text", ...placeholder } });
+      const field = screen.getByRole("combobox");
+      const seen = [field.textContent, field.getAttribute("aria-label")];
+      cleanup();
+      return seen;
+    };
+    expect(shown({ text: ":rocket: go" })).toEqual(["--🚀 go--", ":rocket: go"]);
+    expect(shown({ text: ":wave::skin-tone-4: hi" })[0]).toBe("--👋🏽 hi--");
+    expect(shown({ text: ":no-such-emoji: go" })[0]).toBe("--:no-such-emoji: go--");
+    expect(shown({ text: ":rocket: go", emoji: false })[0]).toBe("--:rocket: go--");
   });
 
   it("stays a typed-into field when the field is true or left out", () => {
@@ -2105,6 +2172,7 @@ describe("<Select> static_select with show_search_input: false", () => {
     await clickAsync(screen.getByRole("combobox"));
     expect(await keyDownAsync(screen.getByRole("combobox"), "Tab")).toBe(false);
     expect(screen.getByRole("alertdialog", { name: "Move the release?" })).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
     expect(onAction).not.toHaveBeenCalled();
   });
 

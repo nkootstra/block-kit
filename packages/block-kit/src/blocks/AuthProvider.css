@@ -42,7 +42,8 @@
   line-height: 22.5px;
 }
 
-/* Slack cuts the name off after one line and the description after two. */
+/* Slack cuts the name off after one line and the description after two, between words where it can
+   (extra/fidelity/auth-provider/long-content). */
 .sbk-auth-provider__name,
 .sbk-auth-provider__description {
   display: -webkit-box;
@@ -51,7 +52,7 @@
   min-width: 0;
   overflow: hidden;
   white-space: break-spaces;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .sbk-auth-provider__name {
@@ -76,7 +77,6 @@
 
 .sbk-auth-provider__description {
   -webkit-line-clamp: 2;
-  word-break: break-word;
   color: var(--sbk-content-ter);
 }
 

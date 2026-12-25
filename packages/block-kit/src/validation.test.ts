@@ -44,6 +44,57 @@ describe("validateView", () => {
     );
   });
 
+  it("checks inputs in a layout, numbered across its rows", () => {
+    const input = (action_id: string) => ({
+      type: "input",
+      label: { type: "plain_text", text: "Name" },
+      element: { type: "plain_text_input", action_id },
+    });
+    const layout = {
+      type: "layout",
+      block_id: "grid",
+      label: "Names",
+      rows: [{ items: [{ block: input("first") }] }, { items: [{ block: input("last") }] }],
+    };
+    expect(
+      validateView([layout], { "grid-0": { first: { type: "plain_text_input", value: "Ada" } } }),
+    ).toEqual({
+      "grid-1": "Please complete this required field.",
+    });
+  });
+
+  it.each([
+    ["container", "child_blocks"],
+    ["callout", "child_blocks"],
+    ["condition", "default"],
+    ["fallback_canary", "fallback"],
+  ])("checks inputs in a %s, also inside a layout", (type, field) => {
+    const name = {
+      type: "input",
+      label: { type: "plain_text", text: "Name" },
+      element: { type: "plain_text_input", action_id: "name" },
+    };
+    const box = { type, block_id: "box", [field]: [name, { ...name, block_id: "last" }] };
+    const layout = { type: "layout", label: "Names", rows: [{ items: [{ block: box }] }] };
+    const expected = {
+      "box-0": "Please complete this required field.",
+      last: "Please complete this required field.",
+    };
+    expect(validateView([box], {})).toEqual(expected);
+    expect(validateView([layout], {})).toEqual(expected);
+  });
+
+  it("leaves out inputs nested too deep to be drawn", () => {
+    let deep: unknown = {
+      type: "input",
+      block_id: "deep",
+      element: { type: "plain_text_input", action_id: "name" },
+    };
+    for (let i = 0; i < 20_000; i++)
+      deep = { type: "layout", rows: [{ items: [{ block: deep }] }] };
+    expect(validateView([deep], {})).toEqual({});
+  });
+
   it("treats a rich text value with only whitespace as empty", () => {
     const blocks = [input("body", { type: "rich_text_input", action_id: "a" })];
     const richText = (t: string) => ({
@@ -71,6 +122,26 @@ describe("validateView", () => {
     expect(check("ab")).toEqual({ code: VALIDATION_MESSAGES.minLength(3) });
     expect(check("abcdef")).toEqual({ code: VALIDATION_MESSAGES.maxLength(5) });
     expect(check("abcd")).toEqual({});
+  });
+
+  // extra/modal/emoji-length@count-*: an emoji takes 2 or more, as the field's own count has it.
+  it.each([
+    ["🎉", 2],
+    ["👍🏽", 4],
+    ["🇳🇱", 4],
+    ["👩‍⚕️", 5],
+  ])("counts %s as %i characters", (emoji, length) => {
+    const check = (limit: object) =>
+      validateView([input("note", { type: "plain_text_input", action_id: "a", ...limit })], {
+        note: { a: text("plain_text_input", emoji) },
+      });
+    expect(check({ min_length: length, max_length: length })).toEqual({});
+    expect(check({ min_length: length + 1 })).toEqual({
+      note: VALIDATION_MESSAGES.minLength(length + 1),
+    });
+    expect(check({ max_length: length - 1 })).toEqual({
+      note: VALIDATION_MESSAGES.maxLength(length - 1),
+    });
   });
 
   it("checks number format, whole numbers and range", () => {

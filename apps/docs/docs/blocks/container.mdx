@@ -4,13 +4,14 @@ sidebar:
   label: Container
 description: Groups blocks together with a shared border, an optional header, and a width limit.
 seo:
-  description: "A block-kit container block in React: Block Kit blocks grouped with a shared border, an optional header with icon and subtitle, and a width. Not in @slack/types."
+  description: "A block-kit container block in React: Block Kit blocks grouped with a shared border, an optional header with icon and subtitle, a rich text title and a width."
   title: "Block Kit container block"
 ---
 
 `container` wraps a list of child blocks with a border and background, an optional header with an
-icon, title, and subtitle, and a width variant. It can also be made collapsible. It's a library-invented
-block, not part of the public `@slack/types` package.
+icon, title, and subtitle, and a width variant. It can also be made collapsible. Slack
+[takes it](https://docs.slack.dev/reference/block-kit/blocks/container-block) in messages and on the
+Home tab, and refuses one in a modal. It's drawn in a modal here anyway, so a preview doesn't break.
 
 <Preview
   payload={{
@@ -54,7 +55,12 @@ block, not part of the public `@slack/types` package.
     },
     title: {
       type: "PlainTextElement | MrkdwnElement",
-      description: "Bold text in the header.",
+      description: "Bold text in the header. A line that doesn't fit is cut off with an ellipsis.",
+    },
+    rich_text_title: {
+      type: "RichTextBlock",
+      description:
+        "The title as a `rich_text` block, with emoji, links and styled text. Shown instead of `title`, unless it has nothing to show.",
     },
     subtitle: {
       type: "PlainTextElement | MrkdwnElement",
@@ -254,11 +260,54 @@ The header (icon, title, subtitle) only renders when at least one of those is se
   }}
 />
 
-Set `default_collapsed: true` to start it collapsed instead.
+Set `default_collapsed: true` to start it collapsed instead. When a modal's Submit finds an error in a
+collapsed container, or your app returns one, the container opens so the message shows. That's our own
+choice, not recorded: Slack refuses a container in a modal. In a modal and on the
+Home tab the content of a collapsed container is on the page, hidden, so its values are in the state.
 
 The header is a button, so Tab reaches it and Enter or Space toggles the container. With keyboard
 focus it shows the same focus ring as Slack's buttons (`--sbk-focus-ring`), with rounded corners,
 clipped at the card's edges.
+
+### Rich text title
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "container",
+        rich_text_title: {
+          type: "rich_text",
+          elements: [
+            {
+              type: "rich_text_section",
+              elements: [
+                { type: "text", text: "Release " },
+                { type: "text", text: "4.2", style: { italic: true } },
+                { type: "text", text: " " },
+                { type: "emoji", name: "rocket" },
+              ],
+            },
+          ],
+        },
+        subtitle: { type: "mrkdwn", text: "Ready for *review*" },
+        child_blocks: [
+          {
+            type: "section",
+            text: { type: "mrkdwn", text: "The notes are written." },
+          },
+        ],
+      },
+    ],
+  }}
+/>
+
+The whole title is bold, so text with the `bold` style looks the same as the text around it. Sections
+stand after each other with a space between them. A line break in the text, a list or a quote starts a
+new line.
+
+The container is a `group` named by what the title shows, with an emoji as its shortcode: "Release 4.2
+:rocket:".
 
 ### Header divider
 

@@ -29,8 +29,8 @@ export function Mrkdwn(props: MrkdwnProps) {
 }
 
 /**
- * {@link Mrkdwn} with what only `Text` sets: a `dir` for its span, and whether emoji typed as
- * characters are images.
+ * {@link Mrkdwn} with what only `Text` and a confirm dialog set: a `dir` for its span, whether emoji
+ * typed as characters are images, and `formatting` off for a dialog (ParseOptions).
  */
 export function MrkdwnSpan({
   text,
@@ -38,10 +38,11 @@ export function MrkdwnSpan({
   emojiSize = 22,
   typedEmoji = true,
   dir,
-}: MrkdwnProps & { typedEmoji?: boolean; dir?: "auto" }) {
+  formatting,
+}: MrkdwnProps & { typedEmoji?: boolean; dir?: "auto"; formatting?: boolean }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   if (typeof text !== "string") return null;
-  const root = parse(text, { verbatim });
+  const root = parse(text, { verbatim, formatting });
   return (
     <span className="sbk-mrkdwn" dir={dir}>
       {renderNodes(root.children, resolvers, timeZone, { size: emojiSize, typed: typedEmoji })}
@@ -77,7 +78,17 @@ function renderNode(
       return <s>{renderNodes(node.children, resolvers, timeZone, emoji)}</s>;
     case "code":
       // The code keeps every space, so a line break has to become one.
-      return <code className="sbk-mrkdwn__code">{node.value.replace(/\r?\n/g, " ")}</code>;
+      return (
+        <code className="sbk-mrkdwn__code">
+          {(node.children ?? [node]).map((part, i) =>
+            part.type === "code" || part.type === "text" ? (
+              part.value.replace(/\r?\n/g, " ")
+            ) : (
+              <Fragment key={i}>{renderNode(part, resolvers, timeZone, emoji)}</Fragment>
+            ),
+          )}
+        </code>
+      );
     case "preformatted":
       return <pre className="sbk-mrkdwn__pre">{node.value}</pre>;
     case "quote":

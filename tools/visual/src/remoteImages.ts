@@ -12,7 +12,7 @@ import {
   type RemoteFile,
   type Unavailable,
 } from "./fetchFile";
-import { loadImage, sampleFile } from "./samples";
+import { loadImage, localFile } from "./samples";
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -34,12 +34,12 @@ export function imageProblem(body: Uint8Array): string | undefined {
   }
 }
 
-/** The image at `url`, or why it can't be had. Our samples come from their committed copies. */
+/** The image at `url`, or why it can't be had. Samples and our emoji come from this checkout. */
 export async function fetchImage(
   url: string,
   options: FetchOptions,
 ): Promise<RemoteFile | Unavailable> {
-  if (sampleFile(url)) return (await loadImage(url)) ?? { problem: "no committed copy" };
+  if (localFile(url)) return (await loadImage(url)) ?? { problem: "no copy in this checkout" };
   return fetchFile("image", url, { ...options, problemWith: imageProblem });
 }
 
