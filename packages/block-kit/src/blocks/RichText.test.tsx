@@ -892,6 +892,42 @@ describe("text nodes, as Slack writes them", () => {
     elements: [{ type: "rich_text_section", elements }],
   });
 
+  // extra/rich-text/more-styles
+  it("highlights a text, a link, an emoji or a mention with client_highlight, and nothing else", () => {
+    const elements = [
+      { type: "text", text: "text", style: { client_highlight: true } },
+      { type: "link", url: "https://example.com", text: "link", style: { client_highlight: true } },
+      { type: "emoji", name: "wave", style: { client_highlight: true } },
+      { type: "user", user_id: "U0123456789", style: { client_highlight: true, bold: true } },
+      { type: "text", text: "not this", style: { highlight: true, unlink: true } },
+    ];
+    const block = { type: "rich_text", elements: [{ type: "rich_text_section", elements }] };
+    const { container } = render(
+      <BlockKitProvider resolvers={{ user: () => "Ada Lovelace" }}>
+        <RichText block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    const highlighted = [...container.querySelectorAll(".sbk-rich-text__highlight")];
+    expect(highlighted.map((el) => el.textContent || el.querySelector("img")?.alt)).toEqual([
+      "text",
+      "link",
+      ":wave:",
+      "@Ada Lovelace",
+    ]);
+  });
+
+  it.each(["bold", 1, true, null, []])(
+    "draws an element whose style is %j without a style",
+    (style) => {
+      const elements = [{ type: "text", text: "text", style }];
+      const section = { type: "rich_text_section", elements };
+      const block = { type: "rich_text", elements: [section] };
+      const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
+      expect(container.textContent).toBe("text");
+      expect(container.querySelector("b, s, i, u, code, .sbk-rich-text__highlight")).toBeNull();
+    },
+  );
+
   it("joins consecutive text elements with the same style into one text node", () => {
     const { container } = render(
       <RichText
