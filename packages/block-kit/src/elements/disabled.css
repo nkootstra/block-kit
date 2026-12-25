@@ -1,0 +1,136 @@
+/* An element that isn't disabled is laid out as if nothing were around it. */
+.sbk-element {
+  display: contents;
+}
+
+/* An element with `disabled: true`, in Slack's `tooltip_parent` (extra/actions/disabled,
+   extra/modal/disabled-inputs). */
+.sbk-disabled {
+  display: inline-block;
+  vertical-align: top;
+  cursor: default;
+}
+
+/* Fields have a lighter border, but a multi-select keeps its own (extra/modal/disabled-more-inputs). */
+.sbk-disabled:not(:has(> .sbk-select--multi)) {
+  --sbk-select-border: var(--sbk-button-border);
+}
+
+/* In an actions block, Slack's selects and time pickers leave 1.5px under them and its date pickers
+   1.5px above, so what stands beside them moves too (extra/actions/disabled-pickers). */
+.sbk-actions .sbk-disabled:has(> :is(.sbk-select, .sbk-timepicker)) {
+  margin-bottom: 1.5px;
+}
+
+.sbk-actions .sbk-disabled:has(> .sbk-datepicker) {
+  margin-top: 1.5px;
+}
+
+/* In a modal's actions block an element fills its half of the row, disabled or not. */
+.sbk-actions--columns .sbk-disabled {
+  display: block;
+}
+
+.sbk-actions--columns
+  .sbk-disabled
+  > :is(.sbk-button, .sbk-select, .sbk-datepicker, .sbk-timepicker, .sbk-overflow) {
+  width: 100%;
+}
+
+.sbk-disabled--input {
+  display: block;
+}
+
+.sbk-disabled :is(button, input, label, .sbk-select__control) {
+  cursor: default;
+}
+
+/* Every style of button is the same gray, hovered and pressed too. */
+.sbk-disabled
+  :is(
+    .sbk-button,
+    .sbk-overflow__button,
+    .sbk-section__accessory .sbk-select--multi .sbk-select__control
+  ) {
+  color: var(--sbk-content-sec);
+  background: var(--sbk-disabled-bg);
+  border-color: transparent;
+}
+
+.sbk-disabled :is(.sbk-button, .sbk-overflow__button):not(:focus-visible) {
+  box-shadow: none;
+}
+
+.sbk-section__accessory .sbk-disabled .sbk-select--multi .sbk-select__placeholder,
+.sbk-disabled
+  :is(
+    .sbk-select__content-text,
+    .sbk-select--button .sbk-select__value,
+    .sbk-timepicker__content-text,
+    .sbk-datetimepicker__content-text
+  ) {
+  color: var(--sbk-content-sec);
+}
+
+.sbk-disabled .sbk-icon-button {
+  color: var(--sbk-content-sec);
+  background: none;
+  opacity: 0.5;
+}
+
+/* A multi-select's chosen options are gray, and lose their "x". */
+.sbk-disabled .sbk-select__chip {
+  color: var(--sbk-content-sec);
+  background: var(--sbk-hover-overlay);
+}
+
+.sbk-disabled
+  :is(
+    .sbk-select__control,
+    .sbk-text-input,
+    .sbk-datepicker__input,
+    .sbk-timepicker__control,
+    .sbk-datetimepicker__control--time
+  ) {
+  background: var(--sbk-disabled-field-bg);
+}
+
+/* A select keeps its border inside the focus ring (extra/actions/disabled@focus-field-1). */
+.sbk-disabled .sbk-select--typeable .sbk-select__control:focus-within {
+  border-color: var(--sbk-select-border);
+}
+
+.sbk-disabled .sbk-datetimepicker__control--time:not(:focus-within) {
+  border-color: var(--sbk-button-border);
+}
+
+/* The box fades, checked or not, and a checkbox's text is lighter than a radio button's. */
+.sbk-disabled .sbk-checkboxes__option {
+  color: var(--sbk-content-ter);
+}
+
+.sbk-disabled .sbk-radio-buttons__option {
+  color: var(--sbk-content-sec);
+}
+
+.sbk-disabled .sbk-checkboxes__input {
+  opacity: 0.38;
+}
+
+/* The mark is part of Slack's box and fades with it. Ours lies on top, so it takes the color that
+   gives (extra/modal/disabled-inputs@dark). */
+@media (forced-colors: none) {
+  .sbk-disabled .sbk-checkboxes__mark {
+    color: color-mix(in srgb, var(--sbk-on-highlight) 38%, var(--sbk-bg));
+  }
+}
+
+/* Slack fades the whole composer, and the buttons under the text once more. */
+.sbk-disabled .sbk-rich-text-input {
+  background: var(--sbk-disabled-field-bg);
+  opacity: 0.6;
+}
+
+.sbk-disabled .sbk-rich-text-input__action {
+  opacity: 0.5;
+}

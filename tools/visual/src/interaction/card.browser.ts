@@ -69,11 +69,40 @@ inEachEngine((_engine, harness) => {
       ["tag", [5.1, 2.58, 18.9, 21.3]],
       ["trash", [3.3, 2.1, 20.7, 21.3]],
     ];
+    // The same for extra/fidelity/card/slack-icons-more.
+    const MORE: [string, number[]][] = [
+      ["bookmark", [6, 2.7, 18, 21.106]],
+      ["call", [3.318, 3.39, 20.506, 20.736]],
+      ["caret-left", [9.3, 7.5, 13.8, 16.5]],
+      ["caret-right", [9.9, 7.5, 14.4, 16.5]],
+      ["comment", [2.698, 2.698, 21.3, 21.3]],
+      ["compass", [2.1, 2.1, 21.9, 21.9]],
+      ["copy", [2.7, 2.7, 21.3, 21.3]],
+      ["cube", [2.7, 3.9, 21.9, 20.1]],
+      ["download", [7.2, 4.8, 16.8, 19.2]],
+      ["edit", [2.7, 2.73, 21.27, 21.3]],
+      ["eye-closed", [2.7, 9.3, 21.3, 18.3]],
+      ["eye-open", [2.1, 4.5, 21.9, 19.5]],
+      ["help", [2.1, 2.1, 21.9, 21.9]],
+      ["image", [2.1, 3.3, 21.9, 20.7]],
+      ["map", [2.7, 3.9, 21.3, 20.07]],
+      ["mobile", [5.7, 2.1, 18.3, 21.9]],
+      ["new-window", [3.3, 3.3, 20.7, 20.7]],
+      ["refine", [4.5, 7.5, 19.5, 17.1]],
+      ["save", [3.9, 2.7, 20.1, 21.3]],
+      ["screen", [2.7, 3.6, 21.3, 20.4]],
+      ["share", [3.9, 2.7, 20.1, 21.3]],
+      ["thumbs-down", [2.7, 2.7, 21.536, 21.42]],
+      ["thumbs-up", [2.1, 2.1, 20.936, 20.82]],
+      ["upload", [3.24, 2.7, 20.1, 21.3]],
+      ["user", [3.31, 3.3, 20.69, 20.7]],
+    ];
     const opened = async () => harness.open(await fixture("extra/fidelity/slack-icon/mixed"));
+    const namesOf = (icons: [string, number[]][]) => icons.map(([name]) => name);
     const icon = (page: Page, name: string) =>
       page
         .locator(".sbk-card__icon--slack svg")
-        .nth(ORDER.includes(name) ? ORDER.indexOf(name) : OTHERS.findIndex(([n]) => n === name));
+        .nth([ORDER, namesOf(OTHERS), namesOf(MORE)].find((l) => l.includes(name))!.indexOf(name));
     /** An icon's shapes, without strokes: their left, top, right and bottom inside its box. */
     const extents = (page: Page, name: string) =>
       icon(page, name).evaluate((svg) => {
@@ -134,14 +163,21 @@ inEachEngine((_engine, harness) => {
       });
     }
 
-    it("draws Slack's other icons at their tuned sizes", async () => {
-      const page = await harness.open(await fixture("extra/fidelity/card/slack-icons"));
-      for (const [name, expected] of OTHERS) {
-        const box = await extents(page, name);
-        const moved = box.some((v, i) => Math.abs(v - expected[i]!) >= 0.02);
-        expect({ name, box: moved ? box : expected }).toEqual({ name, box: expected });
-      }
-    });
+    for (const [payload, icons] of [
+      ["extra/fidelity/card/slack-icons", OTHERS],
+      ["extra/fidelity/card/slack-icons-more", MORE],
+    ] as const) {
+      it(`draws the icons of ${payload} at their tuned sizes`, async () => {
+        const page = await harness.open(await fixture(payload));
+        const boxes: [string, number[]][] = [];
+        for (const [name, expected] of icons) {
+          const box = await extents(page, name);
+          const moved = box.some((v, i) => Math.abs(v - expected[i]!) >= 0.02);
+          boxes.push([name, moved ? box : expected]);
+        }
+        expect(boxes).toEqual([...icons]);
+      });
+    }
 
     // Geometry can't see paint: a star with no fill or a bulb filled in keeps its edges and box. At
     // a pixel of each icon's own ink, the 24px icon paints the text color, and at a pixel inside

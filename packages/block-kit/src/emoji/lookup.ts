@@ -3,10 +3,15 @@ import { emojiTable } from "./table";
 
 export type ResolvedEmoji = { kind: "unicode"; unified: string } | { kind: "custom"; url: string };
 
+/** A skin tone at the end of an alias's name, as in `alias:wave::skin-tone-4`. */
+const ALIAS_TONE = /::skin-tone-([2-6])$/;
+
 /**
  * Resolves a `:name:` shortcode to a Unicode codepoint or a workspace custom emoji URL.
- * `custom` entries may point at a URL, or `alias:<name>` to point at another emoji (which may
- * itself be a standard one). Returns null when the name isn't recognized.
+ * `custom` entries may point at a URL, or `alias:<name>` to point at another emoji, custom or
+ * standard, as emoji.list of the Slack API gives them. A skin tone asked for goes to the emoji the
+ * alias ends at. Returns null when the name isn't recognized, or its aliases lead nowhere or in a
+ * circle; if one of them has a standard emoji's name, it's that emoji instead.
  */
 export function resolveEmoji(
   name: string,
@@ -14,27 +19,28 @@ export function resolveEmoji(
   custom: Record<string, string> | undefined,
 ): ResolvedEmoji | null {
   if (typeof name !== "string") return null;
-  if (custom) {
-    let current = name;
-    const seen = new Set<string>();
-    while (Object.hasOwn(custom, current) && !seen.has(current)) {
-      seen.add(current);
-      const value = custom[current];
-      if (typeof value !== "string") break;
-      if (value.startsWith("alias:")) {
-        current = value.slice("alias:".length);
-        continue;
-      }
-      return { kind: "custom", url: value };
+  const { names, toned } = emojiTable();
+  let unified: string | undefined;
+  let tone = skinTone;
+  let current = name;
+  const seen = new Set<string>();
+  while (!seen.has(current)) {
+    seen.add(current);
+    unified = names.get(current.toLowerCase()) ?? unified;
+    const value: unknown = custom && Object.hasOwn(custom, current) ? custom[current] : undefined;
+    if (typeof value !== "string") break;
+    if (!value.startsWith("alias:")) return { kind: "custom", url: value };
+    current = value.slice("alias:".length);
+    const aliasTone = ALIAS_TONE.exec(current);
+    if (aliasTone) {
+      current = current.slice(0, aliasTone.index);
+      tone ||= Number(aliasTone[1]);
     }
   }
-
-  const { names, toned } = emojiTable();
-  const unified = names.get(name.toLowerCase());
   if (!unified) return null;
 
   // A payload can ask for a tone that isn't one, such as 2.5.
-  const modifier = skinTone && SKIN_TONE_MODIFIERS[skinTone - 2];
+  const modifier = tone && SKIN_TONE_MODIFIERS[tone - 2];
   if (modifier && toned.has(unified))
     return { kind: "unicode", unified: withSkinTone(unified, modifier) };
   return { kind: "unicode", unified };

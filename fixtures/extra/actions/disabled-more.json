@@ -1,0 +1,200 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "block_id": "cov_dm1",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Labels"
+      },
+      "accessory": {
+        "type": "multi_static_select",
+        "action_id": "cov_dm_1",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick labels"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          }
+        ],
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "section",
+      "block_id": "cov_dm2",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Owner"
+      },
+      "accessory": {
+        "type": "users_select",
+        "action_id": "cov_dm_2",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a person"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "section",
+      "block_id": "cov_dm3",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Ticket"
+      },
+      "accessory": {
+        "type": "external_select",
+        "action_id": "cov_dm_3",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Find a ticket"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "section",
+      "block_id": "cov_dm4",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Notify"
+      },
+      "accessory": {
+        "type": "checkboxes",
+        "action_id": "cov_dm_4",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          }
+        ],
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "section",
+      "block_id": "cov_dm5",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Stage"
+      },
+      "accessory": {
+        "type": "radio_buttons",
+        "action_id": "cov_dm_5",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          }
+        ],
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "Planning"
+          },
+          "value": "planning"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "context_actions",
+      "block_id": "cov_dm6",
+      "elements": [
+        {
+          "type": "feedback_buttons",
+          "action_id": "cov_dm_6",
+          "positive_button": {
+            "text": {
+              "type": "plain_text",
+              "text": "Good"
+            },
+            "value": "good"
+          },
+          "negative_button": {
+            "text": {
+              "type": "plain_text",
+              "text": "Bad"
+            },
+            "value": "bad"
+          },
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the release owner can change this"
+          }
+        },
+        {
+          "type": "icon_button",
+          "action_id": "cov_dm_7",
+          "icon": "trash",
+          "text": {
+            "type": "plain_text",
+            "text": "Delete"
+          },
+          "value": "delete",
+          "disabled": true,
+          "disabled_reason": {
+            "type": "plain_text",
+            "text": "Only the release owner can change this"
+          }
+        }
+      ]
+    }
+  ]
+}

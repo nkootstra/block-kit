@@ -5,6 +5,7 @@ import { parseTypedDate } from "./dateFormat";
 import { useInputFieldId, type useInvalidProps, useRequiredProps } from "./inputBlockContext";
 import type { useFocusOnLoad } from "./useFocusOnLoad";
 import { isShortcut } from "./isShortcut";
+import { useCloseWhenDisabled, useDisabled } from "./disabled";
 
 interface DateFieldOptions {
   /** The field, as `useFocusOnLoad` returns it. */
@@ -34,6 +35,8 @@ export function useDateField({ inputRef, focusOnLoad, display, onType }: DateFie
   const popupRef = useRef<HTMLDivElement>(null);
   // What's typed into the field, while it differs from the chosen date; null shows the date.
   const [text, setText] = useState<string | null>(null);
+
+  useCloseWhenDisabled(() => setOpen(false));
 
   function focusDay() {
     focusCalendarDay(popupRef.current);
@@ -134,6 +137,7 @@ interface DateFieldProps {
 export function DateField({ field, placeholder, invalid }: DateFieldProps) {
   const fieldId = useInputFieldId();
   const required = useRequiredProps();
+  const disabled = useDisabled();
   return (
     <div className="sbk-datepicker__input_wrap">
       <span className="sbk-datepicker__icon" aria-hidden="true">
@@ -146,6 +150,8 @@ export function DateField({ field, placeholder, invalid }: DateFieldProps) {
         {...required}
         {...invalid}
         {...field.inputProps}
+        // Slack disables this field natively, and gives it no reason to read (extra/modal/disabled-inputs).
+        {...(disabled && { disabled: true, "aria-describedby": disabled["aria-describedby"] })}
       />
       {/* Slack's `c-date_picker__select_btn`: its own button, after the field in the tab order. */}
       <button
@@ -153,6 +159,7 @@ export function DateField({ field, placeholder, invalid }: DateFieldProps) {
         className="sbk-datepicker__toggle"
         aria-label="Open calendar"
         onClick={field.toggle}
+        disabled={disabled !== undefined}
       >
         <ChevronDownIcon className="sbk-datepicker__chevron" />
       </button>

@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { type ActionContext, BlockKitProvider, type StateValues } from "../context";
-import { clickAsync } from "../elements/test-utils";
+import { clickAgainAsync, clickAsync } from "../elements/test-utils";
 import { Message } from "../Message";
 import type { ViewLike } from "../payloads";
 import { VALIDATION_MESSAGES } from "../validation";
@@ -34,7 +34,7 @@ const people = () => viewOf([input("First"), input("Second"), button]);
 const field = (label: string) => screen.getByPlaceholderText(label) as HTMLInputElement;
 const type = (label: string, value: string) =>
   fireEvent.change(field(label), { target: { value } });
-const change = () => clickAsync(screen.getByRole("button", { name: "Change" }));
+const change = () => clickAgainAsync(screen.getByRole("button", { name: "Change" }));
 
 /** What the last submission says each input holds, looked up through its block, by label. */
 async function submitted(payloads: { view: { blocks: unknown; state: { values: unknown } } }[]) {
