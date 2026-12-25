@@ -46,6 +46,7 @@ describe("changesAgainstFixtures", () => {
       added: [],
       gone: [],
       unrecorded: [],
+      unseen: [],
       compared: 2,
     });
   });
@@ -61,8 +62,12 @@ describe("changesAgainstFixtures", () => {
     expect(changes(result("a/plan@dark", [LINE])).added).toHaveLength(1);
   });
 
-  it("only lists a reference without an entry", () => {
-    expect(changes(result("a/new", [LINE]))).toMatchObject({ added: [], unrecorded: ["a/new"] });
+  it("only lists a reference without an entry, and what is in it", () => {
+    expect(changes(result("a/new", [LINE]))).toMatchObject({
+      added: [],
+      unrecorded: ["a/new"],
+      unseen: [{ name: "a/new", finding: LINE }],
+    });
   });
 
   it("leaves out what wasn't measured or failed to render", () => {
@@ -161,9 +166,8 @@ describe("the files", () => {
 
 describe("fixtureChangesMarkdown", () => {
   it("is empty when nothing changed", () => {
-    expect(fixtureChangesMarkdown("T", { added: [], gone: [], unrecorded: [], compared: 3 })).toBe(
-      "",
-    );
+    const none = { added: [], gone: [], unrecorded: [], unseen: [], compared: 3 };
+    expect(fixtureChangesMarkdown("T", none)).toBe("");
   });
 
   it("lists each new pair by reference and sums up the ones that disappeared", () => {
@@ -172,6 +176,7 @@ describe("fixtureChangesMarkdown", () => {
       added: [{ name: "a/plan", finding: LINE, detail: "111px down from 11,52" }],
       gone: names.map((name) => ({ name, finding: FILL })),
       unrecorded: ["a/new"],
+      unseen: [{ name: "a/new", finding: BORDER }],
       compared: 13,
     });
     expect(markdown).toBe(`### Slice 1
@@ -189,6 +194,11 @@ describe("fixtureChangesMarkdown", () => {
 | \`#f8f8f8>#f0f0f0\` | 12: \`a/f0\`, \`a/f1\`, \`a/f2\`, \`a/f3\`, \`a/f4\` and 7 more |
 
 No baseline entry for 1 fixture.
+Main will record for them:
+
+| Slack > ours | Fixtures |
+| --- | --- |
+| \`#dddddd>#e2e2e2\` | 1: \`a/new\` |
 `);
   });
 });

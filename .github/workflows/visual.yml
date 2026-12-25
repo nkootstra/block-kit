@@ -166,11 +166,23 @@ jobs:
           cat /tmp/vite.log
           exit 1
 
-      - name: Check out the base branch's baseline
+      # The pictures come from the pull request merged into main as it was when this run was created.
+      # The baseline has to be that main's: once a repair has landed since, the newer one no longer
+      # lists what these pictures still show. The checkout has no history, so the parent's name is
+      # read from the merge commit itself.
+      - name: Find the main this was merged into
+        id: base
+        if: github.event_name == 'pull_request'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          base=$(git cat-file commit HEAD | sed -n 's/^parent //p' | head -n 1)
+          [ -n "$base" ]
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+      - name: Check out that main's baseline
         if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.base_ref }}
+          ref: ${{ steps.base.outputs.sha }}
           path: base
           sparse-checkout: |
             fixtures/visual-baseline.linux.json
@@ -390,6 +402,7 @@ jobs:
           echo "Recording with $mode for $(wc -w <<< "$commits") commits since ${last:-this one}"
           code=0
           bun tools/visual/src/merge-baseline.ts "$mode" --platform=linux --compared="$GITHUB_SHA" \
+            --summary="$GITHUB_STEP_SUMMARY" \
             "$RUNNER_TEMP"/reports/*/report.json > "$RUNNER_TEMP/merge.txt" || code=$?
           cat "$RUNNER_TEMP/merge.txt"
           # 3: main's references changed since this commit, so the newer run records.

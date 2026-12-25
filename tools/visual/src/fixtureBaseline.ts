@@ -52,6 +52,8 @@ export interface FixtureChanges {
   gone: FixtureChange[];
   /** References without an entry. */
   unrecorded: string[];
+  /** What was found in those, which nothing was compared with. */
+  unseen: FixtureChange[];
   /** References compared against an entry. */
   compared: number;
 }
@@ -61,7 +63,7 @@ export function changesAgainstFixtures(
   results: readonly Result[],
   baselines: FixtureBaselines,
 ): FixtureChanges {
-  const changes: FixtureChanges = { added: [], gone: [], unrecorded: [], compared: 0 };
+  const changes: FixtureChanges = { added: [], gone: [], unrecorded: [], unseen: [], compared: 0 };
   for (const result of results) {
     const { name } = result;
     for (const check of CHECKS) {
@@ -70,6 +72,7 @@ export function changesAgainstFixtures(
       const before = baselines[name]?.[check];
       if (!before) {
         changes.unrecorded.push(name);
+        changes.unseen.push(...findings.map(({ key, detail }) => ({ name, finding: key, detail })));
         continue;
       }
       changes.compared++;
@@ -164,46 +167,61 @@ export async function writeFixtureBaselines(
 /** How many fixtures a row of the summary names. */
 const NAMED = 5;
 
+const LANDED =
+  "These are on main now, so they are recorded: otherwise every pull request after this one would fail on them. Each still differs from Slack, and a repair takes it out again.";
+
+const code = (text: string) => `\`${text}\``;
+
+/** A table with a row per finding, as one can be in hundreds of references. */
+function byFindingTable(changes: readonly FixtureChange[]): string[] {
+  const byFinding = new Map<string, string[]>();
+  for (const { finding, name } of changes)
+    byFinding.set(finding, [...(byFinding.get(finding) ?? []), name]);
+  return [
+    "| Slack > ours | Fixtures |",
+    "| --- | --- |",
+    ...[...byFinding].map(([finding, names]) => {
+      const named = names.slice(0, NAMED).map(code).join(", ");
+      const more = names.length > NAMED ? ` and ${names.length - NAMED} more` : "";
+      return `| ${code(finding)} | ${names.length}: ${named}${more} |`;
+    }),
+  ];
+}
+
 /**
  * A Markdown summary of `changesAgainstFixtures` for a CI job's step summary, or nothing when no
- * finding changed. One repair can take a finding out of hundreds of references, so what disappeared
- * is listed by finding.
+ * finding changed. `recording` is for the run that puts them in the baselines.
  */
-export function fixtureChangesMarkdown(title: string, changes: FixtureChanges): string {
-  const { added, gone, unrecorded } = changes;
+export function fixtureChangesMarkdown(
+  title: string,
+  changes: FixtureChanges,
+  { recording = false } = {},
+): string {
+  const { added, gone, unrecorded, unseen } = changes;
   if (added.length + gone.length + unrecorded.length === 0) return "";
-  const code = (text: string) => `\`${text}\``;
   const lines = [`### ${title}`];
   if (added.length > 0)
     lines.push(
       "",
       "**New color differences**",
       "",
+      ...(recording ? [LANDED, ""] : []),
       "| Fixture | Slack > ours | Longest run |",
       "| --- | --- | --- |",
       ...added.map((c) => `| ${code(c.name)} | ${code(c.finding)} | ${c.detail} |`),
     );
-  if (gone.length > 0) {
-    const byFinding = new Map<string, FixtureChange[]>();
-    for (const change of gone)
-      byFinding.set(change.finding, [...(byFinding.get(change.finding) ?? []), change]);
-    lines.push(
-      "",
-      "**Color differences that disappeared**",
-      "",
-      "| Slack > ours | Fixtures |",
-      "| --- | --- |",
-      ...[...byFinding].map(([finding, of]) => {
-        const named = of.slice(0, NAMED).map((c) => code(c.name));
-        const more = of.length > NAMED ? ` and ${of.length - NAMED} more` : "";
-        return `| ${code(finding)} | ${of.length}: ${named.join(", ")}${more} |`;
-      }),
-    );
-  }
+  if (gone.length > 0)
+    lines.push("", "**Color differences that disappeared**", "", ...byFindingTable(gone));
   if (unrecorded.length > 0)
     lines.push(
       "",
       `No baseline entry for ${unrecorded.length} ${unrecorded.length === 1 ? "fixture" : "fixtures"}.`,
+    );
+  if (unseen.length > 0)
+    lines.push(
+      recording ? "Now recorded for them:" : "Main will record for them:",
+      "",
+      ...byFindingTable(unseen),
     );
   return `${lines.join("\n")}\n`;
 }

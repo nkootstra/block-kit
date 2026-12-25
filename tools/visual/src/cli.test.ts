@@ -128,6 +128,34 @@ describe("merge-baseline.ts", () => {
     });
   });
 
+  it("records a pair that landed on main unseen, and says so in the summary", () => {
+    const [known = "", landed = ""] = names;
+    const file = (name: string) => join(dir, `fixtures/${name}.linux.baseline.json`);
+    writeFileSync(file(known), JSON.stringify({ "": { colors: ["#eaeaea>#ffffff"] } }));
+    writeFileSync(file(landed), JSON.stringify({ "": { colors: [] } }));
+    const all = names.map((n) => (n === known || n === landed ? withLine(n) : result(n, 1)));
+    const summary = join(dir, "summary.md");
+    const reports = [write("report.json", all)];
+    const args = ["--platform=linux", `--fixtures=${join(dir, "fixtures")}`];
+    const { code } = run("merge-baseline.ts", [
+      "--update-baseline=lower",
+      ...args,
+      `--summary=${summary}`,
+      ...reports,
+    ]);
+    expect(code).toBe(0);
+    expect(JSON.parse(readFileSync(file(landed), "utf8"))).toEqual({
+      "": { colors: ["#eaeaea>#ffffff"] },
+    });
+    const text = readFileSync(summary, "utf8");
+    expect(text).toContain("These are on main now, so they are recorded");
+    expect(text).toContain(`| \`${landed}\` | \`#eaeaea>#ffffff\` | 111px down from 11,52 |`);
+    expect(text).not.toContain(`\`${known}\``);
+    // The pull requests after it no longer fail on the pair.
+    const after = run("fixtureChanges.ts", ["--title=T", ...args, ...reports]);
+    expect(after.out).toBe("");
+  });
+
   it("refuses reports that miss part of the sample, writing nothing", () => {
     const sampled = sample(names, "1/4");
     const out = merge(["--hinting", "--sample=1/4"], [sampled.slice(1).map((n) => result(n, 1))]);
@@ -200,7 +228,13 @@ describe("visual.yml", () => {
         if?: string;
         needs?: string | string[];
         strategy?: { matrix: Record<string, string[]> };
-        steps: { id?: string; name?: string; run?: string; env?: Record<string, string> }[];
+        steps: {
+          id?: string;
+          name?: string;
+          run?: string;
+          env?: Record<string, string>;
+          with?: Record<string, string>;
+        }[];
       }
     >;
   }
@@ -269,6 +303,59 @@ describe("visual.yml", () => {
       expect(exitCode).toBe(128);
       expect(readFileSync(join(dir, "output"), "utf8")).toBe("");
     });
+  });
+
+  it("compares a pull request with the baseline of the main it was merged into, not a newer one", () => {
+    const git = (...args: string[]) => {
+      const proc = Bun.spawnSync(["git", "-C", join(dir, "origin"), ...args]);
+      if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
+      return proc.stdout.toString().trim();
+    };
+    const commit = (message: string) => {
+      git("commit", "--quiet", "--no-verify", "--allow-empty", "-m", message);
+      return git("rev-parse", "HEAD");
+    };
+    mkdirSync(join(dir, "origin"));
+    git("init", "--quiet", "--initial-branch=main");
+    git("config", "user.name", "Ada Lovelace");
+    git("config", "user.email", "name@example.com");
+    git("config", "commit.gpgsign", "false");
+    commit("start");
+    git("switch", "--quiet", "--create", "change");
+    commit("the pull request");
+    git("switch", "--quiet", "main");
+    const base = commit("main when the run was created");
+    git("switch", "--quiet", "--create", "merge");
+    git("merge", "--quiet", "--no-ff", "--no-verify", "-m", "Merge change into main", "change");
+    git("switch", "--quiet", "main");
+    commit("a repair that landed since");
+    // Without history, as actions/checkout does it.
+    const origin = `file://${join(dir, "origin")}`;
+    const clone = Bun.spawnSync(
+      ["git", "clone", "--quiet", "--depth=1", "--branch=merge", origin, join(dir, "work")],
+      { stderr: "pipe" },
+    );
+    expect(clone.exitCode).toBe(0);
+
+    const steps = jobs["compare-shard"]!.steps;
+    writeFileSync(join(dir, "output"), "");
+    const { exitCode } = Bun.spawnSync(
+      ["sh", "-e", "-c", steps.find(({ id }) => id === "base")!.run!],
+      {
+        cwd: join(dir, "work"),
+        env: {
+          PATH: process.env.PATH,
+          HOME: dir,
+          GITHUB_WORKSPACE: join(dir, "work"),
+          GITHUB_OUTPUT: join(dir, "output"),
+        },
+      },
+    );
+    expect(exitCode).toBe(0);
+    expect(readFileSync(join(dir, "output"), "utf8")).toBe(`sha=${base}\n`);
+    expect(steps.find(({ with: w }) => w?.path === "base")!.with!.ref).toBe(
+      "${{ steps.base.outputs.sha }}",
+    );
   });
 
   describe("a label's run", () => {
