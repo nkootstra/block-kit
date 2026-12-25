@@ -236,7 +236,7 @@ at one stays frozen even if it was hardly pushed.
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
 request that runs the comparison, on a quarter of the fixtures (a label change skips it once it
-finished for that commit): `--sample=1/4`
+passed for that commit): `--sample=1/4`
 keeps a reference when a hash of its name says so (`src/sample.ts`), so adding or removing
 references never moves the others in or out of the sample, and `--shard=1/2` and `2/2` split it into
 two jobs of about 2 minutes, next to the required slices. The job `compare, hinting on` isn't
