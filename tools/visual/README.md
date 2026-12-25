@@ -208,11 +208,12 @@ and the APP badge, buttons, table columns, the Enter key in a list's highlighted
 read from the reference alone. Without hinting, a box is let go of its frozen width, and it follows
 its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
 it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
-ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
-popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
-a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
-short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
-where macOS's label put Slack's.
+ours still shows (`src/hintedSizes.browser.ts`). A box that fills its room keeps filling it, and
+what an automatic margin pushed to the end of a row, such as a column header's caret, stays there.
+Some sizes stay frozen and count as differences: a popover's or dialog's own width and place, except
+the tooltips and cards below, most heights, how far a list was scrolled, and a chart's drawing. A
+line or area chart ends half its last label's width short of the edge, so ours, which measures the
+hinted label, draws every point up to half a pixel from where macOS's label put Slack's.
 
 What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
 columns follow their text. Every container recorded at its end, a code block or a chart as well as a
