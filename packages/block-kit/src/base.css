@@ -312,6 +312,12 @@
   white-space-collapse: preserve;
 }
 
+/* A link in code keeps the code's color, underlined, also in a rich_text block
+   (extra/fidelity/confirm/bare-links, extra/section/urls-in-code). */
+.sbk-mrkdwn__code .sbk-link {
+  color: inherit;
+}
+
 .sbk-mrkdwn__pre {
   display: block;
   font-family: var(--sbk-font-mono);

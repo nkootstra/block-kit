@@ -128,6 +128,20 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### A bare URL takes in the mark right after it
+
+A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends where Slack ends it. In
+`*https://example.com/a*` the asterisks stay as typed and the last one is part of the link, and a URL
+in `` `code` `` is a link too. To format a URL, or to keep a mark out of its address, write it as
+`<https://example.com/a>`.
+
+In code, `<https://example.com/a|label>` is a link too, and its brackets no longer show. To show a URL
+without a link, escape the bracket before it: `&lt;https://example.com/a&gt;`, in code or outside it.
+
+A link in inline code has the code's color instead of blue, also in a `rich_text` block. If you call
+`parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` node with a URL in it now has `children`,
+the text and links Slack shows. Its `value` stays the code as typed.
+
 ### A confirm dialog shows its text without formatting
 
 In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,
