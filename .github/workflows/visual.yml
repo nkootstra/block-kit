@@ -194,14 +194,14 @@ jobs:
           $ALLOW_INCREASE
       # Also after a comparison that failed, whose new findings this lists. Without a report (the
       # comparison broke before it wrote one) there is nothing to summarize.
-      - name: Summarize the color differences
+      - name: Summarize the color and size differences
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         shell: bash
         env:
           SHARD: ${{ matrix.shard }}
         run: |
           if [ ! -f test-results/visual/report.json ]; then exit 0; fi
-          bun tools/visual/src/fixtureChanges.ts "--title=Color differences, slice $SHARD" \
+          bun tools/visual/src/fixtureChanges.ts "--title=Colors and sizes, slice $SHARD" \
             --platform=linux --fixtures=base/fixtures test-results/visual/report.json \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
