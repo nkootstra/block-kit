@@ -1,0 +1,86 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "block_id": "cov_mr",
+      "elements": [
+        {
+          "type": "overflow",
+          "action_id": "cov_mr_1",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Archive"
+              },
+              "value": "archive"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Share"
+              },
+              "value": "share"
+            }
+          ],
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Use this action?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        },
+        {
+          "type": "radio_buttons",
+          "action_id": "cov_mr_2",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Planning"
+              },
+              "value": "planning"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Released"
+              },
+              "value": "released"
+            }
+          ],
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Change the stage?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "This changes the *release plan* for everyone."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes, change it"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Keep it"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
