@@ -453,6 +453,8 @@
   "extra/fidelity/markdown/typed-emoji": 0,
   "extra/fidelity/markdown/typed-emoji-selector@mobile": 0.08,
   "extra/fidelity/markdown/typed-emoji@dark": 0.02,
+  "extra/fidelity/message-attachments/blocks-5": 0,
+  "extra/fidelity/message-attachments/blocks-5@dark": 0,
   "extra/fidelity/message-attachments/long-content@mobile": 0,
   "extra/fidelity/multi-channels-select/empty@focus-field-1+mobile": 0,
   "extra/fidelity/multi-channels-select/empty@hover-field-1+dark": 0,

@@ -45,6 +45,10 @@ inEachEngine((_engine, harness) => {
         mount: "contexts/file_input/modal-input",
         svg: ".sbk-file-input__button svg",
       },
+      "auth provider plug": {
+        mount: "extra/home/auth-provider",
+        svg: '[aria-label="Disconnect Example Calendar"] svg',
+      },
       "enter hint": {
         mount: "catalog/input/dispatches-actions",
         svg: ".sbk-input__hint-icon svg",
@@ -260,6 +264,8 @@ inEachEngine((_engine, harness) => {
         ["fill", "fill", "fill"],
       ],
       "enter arrow": [[2.05, 3.9, 18.25, 16.15], ["stroke 1.57 butt"]],
+      // The corners of its box before the turn, so past the plug itself.
+      plug: [[0.95, 2.24, 19.26, 20.55], ["stroke 1.5 round"]],
       table: [
         [2.27, 3.47, 17.73, 16.85],
         ["stroke 1.46 butt", "stroke 1.35 butt", "stroke 1.49 butt"],
@@ -297,6 +303,7 @@ inEachEngine((_engine, harness) => {
       ["picked thumbs up", "picked thumbs up", 20, "rgb(29, 28, 29)"],
       ["picked thumbs down", "picked thumbs down", 20, "rgb(29, 28, 29)"],
       ["file upload", "file upload arrow", 16, "rgb(29, 28, 29)"],
+      ["auth provider plug", "plug", 15, "rgb(29, 28, 29)"],
       ["enter hint", "enter arrow", 13, "rgb(94, 93, 96)"],
       ["modal close", "close cross", 20, "rgb(69, 68, 71)"],
       ["chip remove", "close cross", 18, "rgb(29, 28, 29)"],
@@ -891,6 +898,35 @@ inEachEngine((_engine, harness) => {
               [10.15, 12.62, 10.15, 12.76],
               [3.47, 9.29, 3.37, 9.2],
               [3.47, 14.51, 3.37, 14.6],
+            ],
+          ],
+        ],
+      ],
+      [
+        "plug",
+        "auth provider plug",
+        [
+          [
+            0,
+            "stroke",
+            [
+              [13.302, 4.266, 13.203, 4.167],
+              [14.264, 5.228, 14.363, 5.327],
+              [15.254, 3.277, 15.353, 3.178],
+              [9.024, 5.504, 8.925, 5.405],
+              [7.4, 12.541, 7.23, 12.647],
+              [17.234, 8.198, 17.333, 8.297],
+              [16.272, 7.236, 16.173, 7.137],
+              [18.223, 6.246, 18.322, 6.147],
+              [15.996, 12.476, 16.095, 12.575],
+              [8.959, 14.1, 8.853, 14.27],
+              [13.981, 7.519, 14.08, 7.42],
+              [6.302, 14.237, 6.203, 14.138],
+              [7.263, 15.198, 7.362, 15.297],
+              [5.379, 16.903, 5.479, 17.076],
+              [2.529, 16.903, 2.429, 17.076],
+              [1.847, 16.4, 1.748, 16.499],
+              [1.776, 15.368, 1.677, 15.269],
             ],
           ],
         ],
