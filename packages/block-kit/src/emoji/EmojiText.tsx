@@ -1,6 +1,7 @@
 import type { PlainTextElement } from "@slack/types";
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
+import { BREAKS, drawBreaks, trimBreaks } from "../lineBreaks";
 import type { DrawnNode } from "../textLimits";
 import { asString } from "../payloadValues";
 import { parsePlainTextEmoji } from "../parser";
@@ -37,16 +38,14 @@ function drawPiece({ tones, text, ...emoji }: TypedEmoji, size: number): ReactNo
 
 /**
  * Plain text with its line breaks drawn, as Slack's `p-plain_text_element` does: one starts a new line,
- * and two or more in a row leave a gap of 8px (extra/fidelity/text-object/plain-line-breaks). `draw`
- * renders the text of each line.
+ * and more in a row leave gaps of 8px (extra/fidelity/text-object/plain-line-breaks). `draw` renders the
+ * text of each line.
  */
 export function drawLines(text: string, draw: (line: string) => ReactNode): ReactNode {
   if (!text.includes("\n")) return draw(text);
-  return text.split(/((?:\r?\n)+)/).map((part, i) => {
-    if (i % 2 === 0) return <Fragment key={i}>{draw(part)}</Fragment>;
-    if (part === "\n" || part === "\r\n") return <br key={i} />;
-    return <span key={i} className="sbk-rich-text__br" />;
-  });
+  return text
+    .split(BREAKS)
+    .map((part, i) => <Fragment key={i}>{i % 2 === 0 ? draw(part) : drawBreaks(part)}</Fragment>);
 }
 
 /**
@@ -119,7 +118,9 @@ export function drawLabel(
 ): ReactNode {
   const value = cut(asString(text?.text) ?? "");
   if (text?.emoji === false) return value;
-  return drawEmoji(value, size, (part) => drawLines(part, (line) => drawTypedEmoji(line, size)));
+  return drawEmoji(trimBreaks(value), size, (part) =>
+    drawLines(part, (line) => drawTypedEmoji(line, size)),
+  );
 }
 
 /** The shortcode Slack writes for a typed emoji, e.g. `:+1::skin-tone-4:`. */

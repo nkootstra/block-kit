@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { trimBreaks } from "./lineBreaks";
 import { Message } from "./Message";
 
 afterEach(cleanup);
@@ -30,6 +31,36 @@ describe("a line break in plain text", () => {
   it("leaves a small gap for a blank line", () => {
     const container = show({ type: "section", fields: [plain("One\n\nThree")] });
     expect(linesOf(container, ".sbk-section__field")).toEqual(["One", "[gap]", "Three"]);
+  });
+
+  // extra/fidelity/text-object/plain-line-breaks-more
+  it("leaves one gap more for each blank line", () => {
+    const container = show({ type: "section", fields: [plain("One\n\n\nFour")] });
+    expect(container.querySelectorAll(".sbk-section__field .sbk-rich-text__br")).toHaveLength(2);
+  });
+
+  it.each(["\nOne", "\n\nOne", "One\n", "One\n\n", "\r\nOne\r\n"])(
+    "is left out at the start and the end: %j",
+    (text) => {
+      const container = show({ type: "section", fields: [plain(text)] });
+      expect(linesOf(container, ".sbk-section__field")).toEqual(["One"]);
+    },
+  );
+
+  // A pattern that looks for the end from every line break takes minutes for this one.
+  it("takes no time to trim a text with very many line breaks in it", () => {
+    const text = `One${"\n".repeat(400_000)}Two`;
+    const start = performance.now();
+    expect(trimBreaks(`\n${text}\r\n`)).toBe(text);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it("draws a text of many thousands of line breaks quickly", () => {
+    const start = performance.now();
+    const text = `One${"\n".repeat(20_000)}Two`;
+    const container = show({ type: "section", text: plain(text) });
+    expect(container.querySelectorAll(".sbk-rich-text__br")).toHaveLength(19_999);
+    expect(performance.now() - start).toBeLessThan(10_000);
   });
 
   it("reads Windows line breaks the same way", () => {

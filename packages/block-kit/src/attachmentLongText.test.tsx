@@ -76,6 +76,12 @@ describe("long text of a section in an attachment", () => {
       "Show more",
     ],
     [
+      "six lines of plain text, of which the first is empty, whole",
+      { type: "plain_text", text: `\n${lines(5)}\n` },
+      lines(5),
+      undefined,
+    ],
+    [
       "characters written as an entity as one each",
       mrkdwn("&amp;".repeat(299)),
       "&".repeat(299),

@@ -1,0 +1,40 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "plain_text",
+          "text": "Alpha\n\n\nBravo"
+        },
+        {
+          "type": "plain_text",
+          "text": "Alpha\n\n\n\nBravo"
+        },
+        {
+          "type": "plain_text",
+          "text": "\nAlpha"
+        },
+        {
+          "type": "plain_text",
+          "text": "\n\nAlpha"
+        },
+        {
+          "type": "plain_text",
+          "text": "Alpha\n"
+        },
+        {
+          "type": "plain_text",
+          "text": "Alpha\n\n"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "plain_text",
+        "text": "Alpha\n\n\nBravo"
+      }
+    }
+  ]
+}

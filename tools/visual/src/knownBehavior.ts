@@ -128,6 +128,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /focus\.\w+: Slack ("page"|null|"region"), ours missing$/,
   },
   {
+    reason:
+      "Tab leaves the message: the Builder's page goes on with its JSON editor, and ours has nothing after it.",
+    in: /message-attachments\/blocks-8@focus/,
+    line: /\(key Tab\): focus\.\w+: Slack ("page"|null|"textbox"), ours missing$/,
+  },
+  {
     reason: "The Builder doesn't honor focus_on_load (builder-modal-focus-on-load).",
     in: /dispatch-rich-text@type/,
     line: /focus\.\w+: Slack missing, ours /,

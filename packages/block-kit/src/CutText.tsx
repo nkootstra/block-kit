@@ -4,6 +4,7 @@ import { useBlockKitConfig } from "./context";
 import { cutText, type Rest } from "./textLimits";
 import { drawEmojiNodes, drawLines, drawTypedEmoji, EMOJI_SIZE } from "./emoji/EmojiText";
 import { isEmojiIn } from "./emoji/lookup";
+import { trimBreaks } from "./lineBreaks";
 import { MrkdwnSpan, nameOf } from "./Mrkdwn";
 import { parse, parsePlainTextEmoji } from "./parser";
 import { ShowMore } from "./ShowMore";
@@ -22,7 +23,7 @@ export function CutText({ text }: { text: TextObject }) {
       ? parse(text.text, { verbatim: text.verbatim, isEmoji }).children
       : keepsCharacters
         ? [{ type: "text" as const, value: text.text }]
-        : parsePlainTextEmoji(text.text, isEmoji);
+        : parsePlainTextEmoji(trimBreaks(text.text), isEmoji);
   const shown = cutText(nodes, (node) => nameOf(node, resolvers), { lineBreaks: !keepsCharacters });
   if (!shown.cut) return <Text text={text} />;
 

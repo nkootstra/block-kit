@@ -120,15 +120,27 @@ async (win = window, options = {}) => {
       return s.display !== "none" && s.position !== "absolute" && s.position !== "fixed";
     });
   const BLOCK_FLOW = /^(block|flow-root|list-item)$/;
+  const BLOCK_LEVEL = /^(block|flow-root|list-item|flex|grid|table)$/;
+  // The child at an edge (0 or -1). A block in an inline element, as in Slack's spans around a
+  // section's text, collapses its margins as if that element weren't there.
+  const edgeChild = (el, edge) => {
+    const child = inFlowChildren(el).at(edge);
+    let inner = child;
+    while (inner && win.getComputedStyle(inner).display === "inline")
+      inner = inFlowChildren(inner).at(edge);
+    return inner && BLOCK_LEVEL.test(win.getComputedStyle(inner).display) ? inner : child;
+  };
   const collapsesMargins = (el, cs, parentStyle) => {
-    if (cs.display !== "block" || !parentStyle || !BLOCK_FLOW.test(parentStyle.display))
-      return false;
+    if (cs.display !== "block" || !parentStyle) return false;
+    let container = el.parentElement;
+    while (container && win.getComputedStyle(container).display === "inline")
+      container = container.parentElement;
+    if (!container || !BLOCK_FLOW.test(win.getComputedStyle(container).display)) return false;
     if (cs.overflow !== "visible" || cs.position === "absolute" || cs.position === "fixed") {
       return false;
     }
-    const children = inFlowChildren(el);
-    const first = children[0];
-    const last = children.at(-1);
+    const first = edgeChild(el, 0);
+    const last = edgeChild(el, -1);
     const px = (value) => Number.parseFloat(value) || 0;
     const top =
       first &&

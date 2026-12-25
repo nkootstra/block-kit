@@ -1,0 +1,219 @@
+{
+  "blocks": [
+    {
+      "type": "table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Case\nof two"
+          },
+          {
+            "type": "raw_text",
+            "text": "Rich"
+          },
+          {
+            "type": "raw_text",
+            "text": "Raw"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "One"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Alpha\nBravo"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "Alpha\nBravo"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Three"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Alpha\n\n\nBravo"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "Alpha\n\n\nBravo"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Four"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Alpha\n\n\n\nBravo"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "Alpha\n\n\n\nBravo"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Start"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "\nAlpha"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "\nAlpha"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Start, two"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "\n\nAlpha"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "\n\nAlpha"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "End"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Alpha\n"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "Alpha\n"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "End, two"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Alpha\n\n"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": "Alpha\n\n"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Emoji"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "emoji",
+                    "name": "tada"
+                  },
+                  {
+                    "type": "text",
+                    "text": "\nAlpha"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "raw_text",
+            "text": ":tada:\nAlpha"
+          }
+        ]
+      ]
+    }
+  ]
+}

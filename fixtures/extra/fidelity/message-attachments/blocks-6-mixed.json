@@ -1,0 +1,15 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        { "type": "header", "text": { "type": "plain_text", "text": "Block 1" } },
+        { "type": "divider" },
+        { "type": "section", "text": { "type": "mrkdwn", "text": "Block 3" } },
+        { "type": "divider" },
+        { "type": "context", "elements": [{ "type": "mrkdwn", "text": "Block 5" }] },
+        { "type": "section", "text": { "type": "mrkdwn", "text": "Block 6" } }
+      ]
+    }
+  ]
+}
