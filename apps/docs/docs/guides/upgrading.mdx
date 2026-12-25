@@ -498,6 +498,10 @@ A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons 
 a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
 clicks a button on one of them has to press "Next slide" first.
 
+A carousel is at most 460px wide: a card of 340px with a button on both sides. In a wider message the
+rest of the line stays empty, and the Next button stands beside the card. If your own CSS makes the
+cards wider, set `max-width` on `.sbk-carousel` too.
+
 The classes `sbk-carousel__scroller`, `sbk-carousel__arrow--left`, `sbk-carousel__arrow--right` and
 `sbk-carousel__arrow--hidden` are gone, so CSS of yours for them no longer does anything.
 
