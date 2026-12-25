@@ -12,13 +12,13 @@ export const BREAKS = /((?:\r?\n)+)/;
 export function drawBreaks(run: string, opens = false): ReactNode {
   const count = run.split("\n").length - 1;
   if (count === 1 && !opens) return <br />;
-  return Array.from({ length: Math.max(count - 1, 1) }, (_, i) => (
+  const gaps = Math.max(count - 1, 1);
+  return Array.from({ length: gaps }, (_, i) => (
     <span key={i} className="sbk-rich-text__br" data-text={i === 0 && count > 1 ? "\n\n" : "\n"}>
-      {/* Keeps the blank line in text a reader selects and copies, as in Slack. In a `<span>` instead of
-          this `<i>`, Firefox copies one line break too few. */}
-      <i className="sbk-rich-text__br-copy">
-        <br />
-      </i>
+      {/* Keeps the blank lines in text a reader selects and copies, as in Slack. All of them in one
+          element: a `<br>` in every gap made a text of very many blank lines slow to draw. In a
+          `<span>` instead of this `<i>`, Firefox copies one line break too few. */}
+      {i === 0 && <i className="sbk-rich-text__br-copy">{"\n".repeat(gaps)}</i>}
     </span>
   ));
 }
