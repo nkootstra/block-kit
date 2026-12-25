@@ -1,0 +1,64 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "block_id": "p0",
+      "text": "- a[^1]\n\n  [^1]: Note\n- Next"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p1",
+      "text": "- b[^1]\n\n  [^1]: Note\n\n      - In the note\n- Next"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p2",
+      "text": "- c[^1]\n\n  [^1]: docs\n\n      - In the note\n- Next"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p3",
+      "text": "- d[^1]\n\n  [^1]: Note\n\n      > Quote in the note\n- Next"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p4",
+      "text": "- e[^1]\n\n  [^1]: Note\n\n      Second paragraph\n- Next"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p5",
+      "text": "- f[^1]\n\n  [^1]: Note\n\n  After the note\n- Next"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p6",
+      "text": "g[^1]\n\n[^1]: Note\n\n    - In the note"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p7",
+      "text": "h[^1]\n\n[^1]: Note\n\n    > Quote in the note"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p8",
+      "text": "i[^1]\n\n[^1]: Note\n\n    Second paragraph"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p9",
+      "text": "j[^1]\n\n[^1]: Note\n    Second line"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p10",
+      "text": "- k[^1]\n\n[^1]: Note\n\n    - In the note"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p11",
+      "text": "Half is 1/2"
+    }
+  ]
+}
