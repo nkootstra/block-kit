@@ -450,16 +450,21 @@ describe("parse", () => {
     ]);
   });
 
-  // Inferred: only `<https://...|b>` after a path is recorded, as part of the link.
+  // extra/section/mention-after-address
   it.each([
     ["<@U0123456789>", { type: "user", id: "U0123456789" }],
     ["<#C0123456789>", { type: "channel", id: "C0123456789" }],
     ["<!here>", { type: "broadcast", range: "here" }],
-  ])("draws %s right after a path, in code and outside it", (markup, node) => {
-    const url = "https://e.com/a";
-    const nodes = [{ type: "link", url, children: [{ type: "text", value: url }] }, node];
-    expect(inline(url + markup)).toEqual(nodes);
-    expect(inline(`\`${url}${markup}\``)).toMatchObject([{ type: "code", children: nodes }]);
+    [
+      "<!date^0^{date_num}|then>",
+      { type: "date", timestamp: 0, format: "{date_num}", fallback: "then" },
+    ],
+  ])("draws %s right after an address, in code and outside it", (markup, node) => {
+    for (const url of ["https://e.com/a", "https://e.com"]) {
+      const nodes = [{ type: "link", url, children: [{ type: "text", value: url }] }, node];
+      expect(inline(url + markup)).toEqual(nodes);
+      expect(inline(`\`${url}${markup}\``)).toMatchObject([{ type: "code", children: nodes }]);
+    }
   });
 
   // extra/section/link-schemes
