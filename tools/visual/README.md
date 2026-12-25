@@ -351,7 +351,8 @@ repairs of two fixtures don't change the same file.
   reference without an entry is reported, not failed.
 - `--update-baseline=lower` drops pairs that disappeared and adds new references, but never adds a
   pair to a reference it already lists; `--update-baseline` rewrites them. CI does this on main, as
-  for the other baselines, so a pull request doesn't change these files.
+  for the other baselines, so a pull request doesn't change these files. What a Mac records stays out
+  of git.
 - `--fixture-baselines=<dir>` checks against the files in another directory; CI passes the base
   branch's `fixtures/`.
 - On a pull request, each slice of the comparison writes the new pairs and the ones that disappeared

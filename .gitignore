@@ -10,6 +10,8 @@ test-results/
 playwright-report/
 fixtures/**/*.actual.png
 fixtures/**/*.diff.png
+# What a Mac draws, recorded by a local compare.ts --update-baseline; CI checks Linux's
+fixtures/**/*.darwin.baseline.json
 # Slack session used to capture references; never commit
 tools/visual/.auth/
 # Local secrets (e.g. the playground relay's signing secret); never commit
