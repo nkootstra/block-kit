@@ -52,7 +52,7 @@ export function hostFinder(
   after: string | undefined,
 ): (i: number, before: string | undefined) => string {
   // The last run of host characters it looked at. When all of it is no link, no part of it is one: in
-  // `/sub.example.com` nothing links (inferred). So one look is enough.
+  // `/sub.example.com` nothing links (extra/section/subdomain-edges). So one look is enough.
   let from = -1;
   let to = -1;
   return (i, before) => {

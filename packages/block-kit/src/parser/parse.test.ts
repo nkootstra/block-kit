@@ -146,7 +146,7 @@ describe("parse", () => {
     expect(inline(typed, true)).toEqual([{ type: "text", value: typed }]);
   });
 
-  // Inferred: these places are recorded with `user@example.com` and `example.com`, which are text there.
+  // extra/section/subdomain-edges
   it.each([
     "[user@mail.example.com]",
     "=user@mail.example.com",
@@ -159,13 +159,20 @@ describe("parse", () => {
     "/-sub.example.com",
     "a/sub.example.com",
     "~/sub.example.com/x",
-    "ftp://sub.example.com/a",
+    "//example.com/x",
     "//cdn.example.com/x",
     "sub.example.com.dev",
   ])("links no part of %s", (typed) => {
     const value = decodeEntities(typed);
     expect(inline(typed)).toEqual([{ type: "text", value }]);
     expect(inline(`\`${typed}\``)).toEqual([{ type: "code", value }]);
+  });
+
+  // extra/section/subdomain-edges
+  it.each(["ftp://sub.example.com/a", "ftp://example.com/a"])("links %s", (url) => {
+    const link = { type: "link", url, children: [{ type: "text", value: url }] };
+    expect(inline(url)).toEqual([link]);
+    expect(inline(`\`${url}\``)).toMatchObject([{ type: "code", children: [link] }]);
   });
 
   it("links no part of an email in a formatted span", () => {

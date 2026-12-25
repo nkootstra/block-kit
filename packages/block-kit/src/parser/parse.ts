@@ -38,7 +38,7 @@ const EMOJI_RE = /^:([a-z0-9_+'-]+):(?!\/\/)(?::skin-tone-([2-6]):)?/i;
  * `https://example.com,b` (extra/section/url-ends, url-ends-more).
  */
 const BARE_HOST_RE =
-  /^https?:\/\/(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:\[[\da-f:]+\]|[\p{L}\p{M}\p{N}_.:;@+%-])+/iu;
+  /^(?:https?|ftp):\/\/(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:\[[\da-f:]+\]|[\p{L}\p{M}\p{N}_.:;@+%-])+/iu;
 /**
  * What can end the path after a host: a space, `>`, an escaped `<` or `>` (Slack wants those as `&lt;`
  * and `&gt;`), a typed `\n`, or a mention or date in `<...>` (extra/section/mention-after-address).
@@ -343,7 +343,7 @@ function addressFinder(text: string, mark?: string): (i: number) => Address | un
     const before = text[i - 1] ?? mark;
     const email = emailAt(text, i, before);
     if (email) return { typed: email, kind: "email" };
-    const scheme = isBoundary(before) && /h/i.test(text[i] as string);
+    const scheme = isBoundary(before) && /[hf]/i.test(text[i] as string);
     const url = scheme ? BARE_HOST_RE.exec(text.slice(i))?.[0] : undefined;
     const host = url ?? hostAt(i, before);
     if (!host) return undefined;
@@ -386,7 +386,7 @@ function bareLink({ typed, kind }: Address): InlineNode {
  * after a user name, if there is one.
  */
 function shownUrl(url: string): string {
-  const match = /^((?:https?:\/\/)?(?:[^/?#]*@)?)([^/?#:]+)/i.exec(url);
+  const match = /^((?:(?:https?|ftp):\/\/)?(?:[^/?#]*@)?)([^/?#:]+)/i.exec(url);
   const [start = "", before = "", host = ""] = match ?? [];
   const mixed = host
     .split(".")

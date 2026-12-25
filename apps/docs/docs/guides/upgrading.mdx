@@ -229,6 +229,8 @@ In a [`mrkdwn` text](/guides/mrkdwn), also in code and in a confirm dialog, `exa
 while `.dev`, `.zip`, `README.md` and `node.js` stay text. That goes for `www.` addresses too:
 `www.example.dev` is no longer a link. Write `<https://example.dev>` to link one of those.
 
+An address with `ftp://` before it looks like a link and has the hover card, but a click opens nothing.
+
 To keep an address as text, set `verbatim: true` on the text object, or write it in a `plain_text` one.
 If you call `parse` yourself, expect `link` nodes for these addresses.
 
