@@ -198,6 +198,21 @@ describe("<Image>", () => {
       expect(container.querySelector(".sbk-image__trigger")?.textContent?.trim()).toBe("(72 kB)");
     });
 
+    // extra/fidelity/layout/aligned-blocks: "(598 B)" for a 598-byte image.
+    it.each([
+      [598, "(598 B)"],
+      [999, "(999 B)"],
+      [1000, "(1 kB)"],
+    ])("shows a size of %i bytes as %s", (size, caption) => {
+      const block = { type: "image", image_url: "https://example.com/dot.png", alt_text: "x" };
+      const { container } = render(
+        <BlockKitProvider resolvers={{ imageSize: () => size }}>
+          <Image block={block as never} blockId="b1" index={0} />
+        </BlockKitProvider>,
+      );
+      expect(container.querySelector(".sbk-image__trigger")?.textContent?.trim()).toBe(caption);
+    });
+
     // Slack's caption reads " (72 kB)": the space separates it from a title and collapses at the
     // start of the row when there's none (catalog/image/title and no-title). The caret follows it
     // with no space in between.

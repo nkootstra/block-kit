@@ -78,11 +78,13 @@ expands the inline player, which block-kit doesn't have, so ours is only drawn.
     },
     author_name: {
       type: "string",
-      description: "Shown in the byline, after the provider name. Less than 50 characters.",
+      description:
+        "Shown in the byline, after the provider name, or in bold without one. Less than 50 characters.",
     },
     provider_name: {
       type: "string",
-      description: 'Shown in bold in the byline, e.g. "YouTube".',
+      description:
+        'Shown in bold in the byline, e.g. "YouTube". As in Slack, only together with `author_name`.',
     },
     provider_icon_url: {
       type: "string",
@@ -124,7 +126,7 @@ The preview above sets every optional field: `description`, `title_url`, `author
   }}
 />
 
-Without `provider_name` or `author_name`, the byline row doesn't render at all. Without
+Without `author_name`, the byline row doesn't render at all, also when there's a `provider_name`. Without
 `description`, that line is skipped too, leaving only the thumbnail and title.
 
 See [Limits](/reference/limits) for every block's field lengths.

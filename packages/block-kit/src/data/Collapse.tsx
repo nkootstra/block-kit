@@ -1,4 +1,5 @@
 import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
@@ -51,7 +52,14 @@ export function Collapse({
         inner.style.height = "";
       }
     }
-    el.style.height = open ? `${el.scrollHeight}px` : "0px";
+    const to = open ? el.scrollHeight : 0;
+    if (from === to) {
+      // Toggled back before the slide got going: nothing moves, so no transitionend will come.
+      el.style.height = "";
+      if (!open) setShown(false);
+      return;
+    }
+    el.style.height = `${to}px`;
   }, [open]);
 
   if (!shown && !keepMounted) return null;
@@ -62,8 +70,9 @@ export function Collapse({
       className={className ? `sbk-collapse ${className}` : "sbk-collapse"}
       onTransitionEnd={(e) => {
         if (e.target !== e.currentTarget || e.propertyName !== "height") return;
+        // Hidden before the height comes off, or the closed content is drawn at full height for a frame.
+        if (!open) flushSync(() => setShown(false));
         e.currentTarget.style.height = "";
-        if (!open) setShown(false);
       }}
     >
       {children}

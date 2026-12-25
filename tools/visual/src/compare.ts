@@ -235,14 +235,17 @@ const names = options.select(
 // references were captured again with overlay scrollbars (December 2026): Slack's frozen box ends
 // at its last line, and a 15px track made ours 15px taller (catalog/rich-text/preformatted).
 /**
- * Marks each chart's scroller in a reference, the block's outermost element around the chart, for
+ * Marks each chart's scroller in a reference, the block's outermost element around the chart (a
+ * layout holds its blocks in items: extra/fidelity/layout/aligned-data@mobile), for
  * SCROLLBAR_CSS: the Builder hashes the class it had (`scrollContainer__…`), and a `:has()` rule
  * would change when Chromium restyles our data table's hover-only scrollbar.
  */
 const markChartScrollers = (page: Page) =>
   page.evaluate(() => {
     for (const chart of document.querySelectorAll('[aria-label*=" chart: "]')) {
-      const wrapper = chart.closest(".p-block_kit_renderer__block_wrapper");
+      const wrapper = chart.closest(
+        '.p-block_kit_renderer__block_wrapper, [data-qa="bk_layout_item"]',
+      );
       const scroller = wrapper && [...wrapper.children].find((child) => child.contains(chart));
       scroller?.setAttribute("data-sbk-chart-scroller", "");
     }

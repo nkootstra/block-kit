@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Json } from "../types";
 import { Plan } from "./Plan";
 import { BlockKitProvider } from "../context";
@@ -180,6 +180,8 @@ describe("<Plan>", () => {
   it("keeps the tasks on screen while it animates shut, like Slack's height transition", () => {
     const style = document.head.appendChild(document.createElement("style"));
     style.textContent = ".sbk-collapse { transition-duration: 0.25s; }";
+    // jsdom lays nothing out, and content without a height has nothing to slide.
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
     try {
       render(<Plan block={asPlanBlock(block)} blockId="b1" index={0} />);
       const pill = screen.getByRole("button", { name: /Demonstrating Plan/ });
@@ -190,6 +192,7 @@ describe("<Plan>", () => {
       fireEvent.transitionEnd(list, { propertyName: "height" });
       expect(screen.queryByText("Fetching data")).toBeNull();
     } finally {
+      height.mockRestore();
       style.remove();
     }
   });
