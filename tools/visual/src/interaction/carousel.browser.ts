@@ -30,22 +30,27 @@ inEachEngine((_engine, harness) => {
           next: place('[aria-label="Next slide"]'),
         };
       });
-    // Slack's sizes: arrows of 36px, 24px from a card of at most 340px.
+    // extra/wide/carousel*: Slack's arrows of 36px, 24px from a card of at most 340px.
     const SLACK = { previous: [0, 36], card: [60, 400], next: [424, 460] };
 
     const MOUNTS: Record<string, Mount> = {
       "a message": { blocks: [carousel("One", "Two")] },
       "a message, with one card": { blocks: [carousel("One")] },
-      "a full-width container": {
-        blocks: [
+      ...Object.fromEntries(
+        // It stands at the start of its item, however that is aligned.
+        ["center", "end"].map((horizontal_alignment) => [
+          `a layout item aligned to the ${horizontal_alignment}`,
           {
-            type: "container",
-            width: "full",
-            title: plain("Box"),
-            child_blocks: [carousel("One", "Two")],
+            blocks: [
+              {
+                type: "layout",
+                label: "Cards",
+                rows: [{ items: [{ horizontal_alignment, block: carousel("One", "Two") }] }],
+              },
+            ],
           },
-        ],
-      },
+        ]),
+      ),
       "an attachment": { attachments: [{ blocks: [carousel("One", "Two")] }] },
     };
     it.each(Object.keys(MOUNTS))("keeps the next arrow beside the card in %s", async (name) => {
