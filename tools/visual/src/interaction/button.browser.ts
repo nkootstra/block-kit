@@ -873,6 +873,52 @@ inEachEngine((engine, harness) => {
           ]);
           await page.mouse.up();
         });
+
+        // extra/confirm/long-{primary,danger}-label@confirm-hover-confirm-1 and +dark. Pressing isn't
+        // recorded there: it follows the button above, Slack's same `c-button`.
+        it(`tints and lifts a confirm dialog's ${style} button in ${theme}`, async () => {
+          const confirm = {
+            title: plain("Are you sure?"),
+            text: plain("Everyone gets it."),
+            confirm: plain("Yes"),
+            deny: plain("No"),
+            style,
+          };
+          const page = await harness.open({
+            theme,
+            blocks: [
+              {
+                type: "actions",
+                elements: [{ type: "button", action_id: "b", text: plain("Go"), confirm }],
+              },
+            ],
+          });
+          await page.click(".sbk-button");
+          const button = `.sbk-confirm__button--${style}`;
+          const shadow = (selector: string) =>
+            page.$eval(selector, (el) => getComputedStyle(el).boxShadow);
+          const lifted =
+            "rgba(0, 0, 0, 0.098) 0px 1px 3px 0px, rgba(0, 0, 0, 0.098) 0px 1px 2px -1px";
+          await page.hover(".sbk-confirm__button--deny");
+          await settle(page);
+          expect([await shadow(".sbk-confirm__button--deny"), await shadow(button)]).toEqual([
+            lifted,
+            "none",
+          ]);
+          await page.hover(button);
+          await settle(page);
+          expect([await tint(page, button), await shadow(button)]).toEqual([
+            [blend, `linear-gradient(${hover}, ${hover})`],
+            lifted,
+          ]);
+          await page.mouse.down();
+          await settle(page);
+          expect([await tint(page, button), await shadow(button)]).toEqual([
+            [blend, `linear-gradient(${pressed}, ${pressed})`],
+            "none",
+          ]);
+          await page.mouse.up();
+        });
       }
     }
   });
