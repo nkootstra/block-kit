@@ -11,7 +11,11 @@ import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { Popover } from "./Popover";
 
-export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
+export function Overflow({
+  element,
+  blockId,
+  label = "More options",
+}: ElementProps<OverflowElement> & { label?: string }) {
   const { dispatch } = useBlockKitConfig();
   const { ask, dialog, echo } = useConfirm(element.confirm);
   const [open, setOpen] = useState(false);
@@ -73,7 +77,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="More options"
+        aria-label={label}
         {...disabled}
       >
         <KebabIcon />

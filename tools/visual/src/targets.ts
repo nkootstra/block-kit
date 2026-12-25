@@ -86,8 +86,9 @@ export const SLACK: Record<Kind, string> = {
   // button, which sits right in its input block's fieldset; it's `file`. So is a section
   // accessory's multi-select, which opens a selection dialog; it's a `field`, as ours is.
   button:
-    'button.c-button:not([aria-label="More options"]):not(.p-bkb_preview_modal__submit):not(.p-bkb_preview_modal__cancel):not(.c-fieldset > button):not(:has([data-qa="bk-multi_select_input"]))',
-  overflow: 'button[aria-label="More options"]',
+    'button.c-button:not([aria-label^="More options"]):not(.p-bkb_preview_modal__submit):not(.p-bkb_preview_modal__cancel):not(.c-fieldset > button):not(:has([data-qa="bk-multi_select_input"]))',
+  // A provider's says whose it is: "More options for Example Tracker".
+  overflow: 'button[aria-label^="More options"]',
   // Selects (a combobox button or a typeable input), time lists, date pickers and both halves of a
   // datetime picker. A section accessory's multi-select is a c-button holding the placeholder
   // (`bk-multi_select_input`), which opens the selection dialog.
