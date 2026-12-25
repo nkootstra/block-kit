@@ -1,5 +1,5 @@
 import type { RichTextBlock, RichTextInput as RichTextInputElement } from "@slack/types";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type StateValues } from "../context";
 import { cssRulesWith } from "../cssRule";
@@ -177,6 +177,29 @@ describe("<RichTextInput>", () => {
     );
     const lines = [...screen.getByRole("textbox").children].map((line) => line.textContent);
     expect(lines).toEqual(["Line 1", "Line 2"]);
+  });
+
+  // Slack's HTML has the card's mark on every link in a message, but not on one in the field
+  // (extra/fidelity/rich-text-input/mixed).
+  it("shows no card when the pointer rests on a link in the field", () => {
+    vi.useFakeTimers();
+    try {
+      renderValue({
+        type: "rich_text",
+        elements: [
+          {
+            type: "rich_text_section",
+            elements: [{ type: "link", url: "https://example.com/docs", text: "the docs" }],
+          },
+        ],
+      });
+      const link = screen.getByRole("link", { name: "the docs" });
+      fireEvent.mouseEnter(link);
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(document.querySelector(".sbk-link-card")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("draws initial_value with its formatting and lists, as Slack's editor does", () => {
