@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { RichText } from "./RichText";
 
@@ -721,6 +721,46 @@ describe("<RichText>", () => {
         index: 2,
       });
       expect(screen.getByRole("link").textContent).toBe("2·Source");
+    });
+
+    // extra/fidelity/rich-text-citation/default@hover-link-1
+    describe("the card of a citation", () => {
+      const citation = (details?: object) =>
+        renderEntity({
+          type: "citation",
+          url: "https://example.com/source",
+          text: "Source",
+          index: 1,
+          details: details && { citation_type: "web", ...details },
+        });
+      const lines = () => {
+        fireEvent.mouseEnter(screen.getByRole("link").parentElement!);
+        act(() => vi.advanceTimersByTime(300));
+        const card = document.querySelector(".sbk-citation-card");
+        return card && Array.from(card.children, (line) => line.textContent);
+      };
+      beforeEach(() => vi.useFakeTimers());
+      afterEach(() => vi.useRealTimers());
+
+      it("shows the title, the source's name and the snippet", () => {
+        citation({
+          display_name: "example.com",
+          title: "A cited page",
+          snippet: "A snippet of the page",
+        });
+        expect(document.querySelector(".sbk-citation-card")).toBeNull();
+        expect(lines()).toEqual(["A cited page", "example.com", "A snippet of the page"]);
+      });
+
+      it("leaves out the snippet when there is none", () => {
+        citation({ display_name: "example.com", title: "A cited page" });
+        expect(lines()).toEqual(["A cited page", "example.com"]);
+      });
+
+      it("ignores details that aren't text", () => {
+        citation({ display_name: "example.com", title: { a: 1 }, snippet: 5 });
+        expect(() => lines()).not.toThrow();
+      });
     });
 
     it("links a work object to its URL under its text", () => {
