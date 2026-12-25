@@ -601,6 +601,12 @@ now reaches the new one too. Snapshots of the markup change. In a test, a query 
 `getByText("Save")` can return that `<span>` instead of the element around it. Prefer
 `getByRole("button", { name: "Save" })`.
 
+#### Two lines of a Home tab and a modal no longer follow `--sbk-border`
+
+The line under the tabs of a Home tab now takes its color from `--sbk-outline-ter`, and the line above a
+modal's buttons from `--sbk-menu-divider`, which have Slack's values. If you set `--sbk-border` to color
+them, set these two as well.
+
 #### Spacing and arrows follow a right-to-left page
 
 On a page with `dir="rtl"`, the space between parts, the icons in fields, the check of a chosen
