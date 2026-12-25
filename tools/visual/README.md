@@ -395,7 +395,8 @@ repairs of two fixtures don't change the same file.
 - `--fixture-baselines=<dir>` checks against the files in another directory. CI passes the
   `fixtures/` of the main the pull request was merged into for its run, so a repair that lands
   meanwhile doesn't fail it. Running it again compares with that same main; a new commit, or updating
-  the branch, takes the newest.
+  the branch, takes the newest. A pull request whose run was created between the merge of an accepted
+  increase and its recording needs that too.
 - On a pull request, each slice of the comparison writes what is new, what disappeared and what is in
   references without an entry to its step summary (`src/fixtureChanges.ts`).
 - `@submit-errors` references, `--hinting` and `--scale` runs aren't checked.
