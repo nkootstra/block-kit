@@ -465,16 +465,30 @@ export function describeStep(step: Step | undefined): string {
   return `wait ${step.wait}`;
 }
 
+/**
+ * The width capture.js records a fixture's behavior at (its `checkWidth`), for ours to be drawn at
+ * too: a modal 520px, an attachment and a fixture in `extra/wide` the preview's full 660px, any other
+ * message and App Home 512px. A probe is recorded at desktop width only.
+ */
+export function replayWidth(fixture: string, payload: unknown): number {
+  const { type, blocks, attachments } = payload as {
+    type?: string;
+    blocks?: unknown[];
+    attachments?: unknown[];
+  };
+  if (type === "modal") return 520;
+  const attachment = type !== "home" && !blocks && (attachments?.length ?? 0) > 0;
+  return attachment || fixture.startsWith("extra/wide/") ? 660 : 512;
+}
+
 /** Replays one recording in a page of its own and lists where ours differs from it. */
 async function compareRecording(browser: Browser, base: string, name: string): Promise<string[]> {
   const read = (path: string) => Bun.file(join(FIXTURES, path)).json();
   const recording = (await read(`${name}.behaviour.json`)) as Behaviour;
   const fixture = name.split("@")[0]!;
-  // The Builder's preview widths: a modal is 520px, a message and App Home 512px.
-  const { type: surface } = (await read(`${fixture}.json`)) as { type?: string };
   const url = new URL(base);
   url.searchParams.set("render", fixture);
-  url.searchParams.set("width", surface === "modal" ? "520" : "512");
+  url.searchParams.set("width", String(replayWidth(fixture, await read(`${fixture}.json`))));
   if (recording.holdActions) url.searchParams.set("hold", "");
   const page = await browser.newPage({
     viewport: { width: 1200, height: 900 },

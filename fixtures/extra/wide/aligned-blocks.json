@@ -1,0 +1,218 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Blocks in the middle",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "input",
+                "label": {
+                  "type": "plain_text",
+                  "text": "Name"
+                },
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "name"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "alert",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Saved"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "table",
+                "rows": [
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Service"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Status"
+                    }
+                  ],
+                  [
+                    {
+                      "type": "raw_text",
+                      "text": "Search"
+                    },
+                    {
+                      "type": "raw_text",
+                      "text": "Healthy"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "container",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Notes"
+                },
+                "child_blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "header",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Title"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "More blocks in the middle",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "rich_text",
+                "elements": [
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "Short"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_list",
+                    "style": "bullet",
+                    "elements": [
+                      {
+                        "type": "rich_text_section",
+                        "elements": [
+                          {
+                            "type": "text",
+                            "text": "One"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "rich_text_preformatted",
+                    "elements": [
+                      {
+                        "type": "text",
+                        "text": "code"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "image",
+                "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+                "alt_text": "A bot",
+                "title": {
+                  "type": "plain_text",
+                  "text": "Mascot"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                },
+                "accessory": {
+                  "type": "button",
+                  "action_id": "open",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Open"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

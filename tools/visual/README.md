@@ -604,7 +604,8 @@ refused before anything is captured:
 - The context bypasses the Builder's CSP, and an init script puts `snapshot.js`, `capture.js` and
   `observe.js` on the page before Slack's own scripts, so nothing is pasted. The script also sets
   the Builder's pane split to half (`bkb_layout`), which a 512px message preview needs, and the
-  window is 1440px wide. An attachment moves the split itself.
+  window is 1440px wide. An attachment and a fixture in
+  `extra/wide` move the split themselves.
 - `--profile=<dir>` uses another profile directory. The session file of an unfinished run
   (below) is kept next to it, as `capture-session.json`.
 - Chromium runs with background throttling and occlusion detection off, and Playwright emulates
@@ -811,9 +812,11 @@ from a payload without initial options.
 
 Each reference needs the preview at a fixed width: a message and App Home 512px, a modal 520px,
 400px in Mobile, and an attachment the full width the Builder gives it (660px, where its card stops
-growing; an image in a narrower attachment is cut off). Use a 1440px window. `capture.js` moves the
-divider between the Builder's panes for each item, to the middle or all the way for an attachment,
-and stops when the preview has another width.
+growing; an image in a narrower attachment is cut off). A fixture in `fixtures/extra/wide/` gets that
+full width too, for a message or App Home: put one there when a block has a widest size that a 512px
+message has no room for (a carousel's 460px). Use a 1440px window. `capture.js` moves the divider
+between the Builder's panes for each item, to the middle or all the way for the full width, and stops
+when the preview has another width.
 Keep the Builder tab visible: macOS pauses a hidden tab and the preview never settles. When the
 run is done, switch the Builder back to light.
 Paste the scripts into a freshly loaded Builder. Late in a long session the Builder can load a
