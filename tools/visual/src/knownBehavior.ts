@@ -292,7 +292,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The recording has no kind for the deny button of the question in a multi-select's selection dialog; its role and name are the same as ours.",
-    in: /multi-confirm@side-(asks|no|yes)/,
+    in: /multi-confirm(-long)?@side-(asks|no|yes)/,
     line: /after step (9|10|11) .*: focus\.target: Slack null, ours "deny-2"$/,
   },
   {

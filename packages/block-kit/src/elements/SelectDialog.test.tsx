@@ -223,6 +223,39 @@ describe("a multi_static_select section accessory", () => {
       expect(onAction).not.toHaveBeenCalled();
     });
 
+    // The title is inert while it asks, and an inert element names nothing in Chromium.
+    it("keeps the dialog's name while it asks", async () => {
+      await askAboutAlpha();
+      expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Select options");
+    });
+
+    it("ignores a held Enter and the second click of a double click", async () => {
+      const onAction = await askAboutAlpha();
+      const yes = within(question()).getByRole("button", { name: "Yes, change it" });
+      await act(async () => fireEvent.click(yes, { detail: 2 }));
+      expect(fireEvent.keyDown(yes, { key: "Enter", repeat: true })).toBe(false);
+      expect(question()).toBeTruthy();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it("reaches a link in the question with Tab", async () => {
+      renderAccessory({
+        confirm: {
+          ...confirm,
+          text: { type: "mrkdwn", text: "Read <https://example.com|the plan> first." },
+        },
+      });
+      await act(async () => fireEvent.click(trigger()));
+      await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
+      const link = within(question()).getByRole("link", { name: "the plan" });
+      const yes = within(question()).getByRole("button", { name: "Yes, change it" });
+      yes.focus();
+      await keyDownAsync(yes, "Tab");
+      expect(document.activeElement).toBe(link);
+      await act(async () => fireEvent.keyDown(link, { key: "Tab", shiftKey: true }));
+      expect(document.activeElement).toBe(yes);
+    });
+
     it("keeps Tab between the question's buttons", async () => {
       await askAboutAlpha();
       const [keep, yes] = within(question()).getAllByRole("button");

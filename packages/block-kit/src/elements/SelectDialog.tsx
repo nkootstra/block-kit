@@ -1,5 +1,13 @@
 import type { ConfirmationDialog, PlainTextOption } from "@slack/types";
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { ConfirmActions, ConfirmText } from "../confirm/ConfirmDialog";
@@ -13,6 +21,9 @@ import { useOverlayClose } from "../useOverlayClose";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
+
+/** How long a question can't be answered by a press after it appears: too short to have read it. */
+const UNREAD_MS = 300;
 
 const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
 
@@ -68,7 +79,6 @@ export function SelectDialog({
   onChange?: (selected: PlainTextOption[]) => void;
 }) {
   const { theme } = useBlockKitConfig();
-  const titleId = useId();
   const [draft, setDraft] = useState(initial);
   const [query, setQuery] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -141,17 +151,32 @@ export function SelectDialog({
   // in its place meanwhile.
   const [asking, setAsking] = useState<{ confirm: ConfirmationDialog; send: () => void }>();
   const asked = useRef(false);
+  const askedAt = useRef(0);
   useEffect(() => {
-    if (asking) denyRef.current?.focus();
-    else if (asked.current) confirmRef.current?.focus();
+    if (asking) {
+      askedAt.current = performance.now();
+      // Scrolled into view, the button would pull the question up in its frame before it slides in.
+      denyRef.current?.focus({ preventScroll: true });
+    } else if (asked.current) confirmRef.current?.focus();
     asked.current = !!asking;
   }, [asking]);
+
+  // "Yes" lies where Confirm was. The second click of a double click there mustn't answer a question
+  // nobody has read, nor may a quick press; a script's click is meant.
+  function ignoreUnread(e: MouseEvent<HTMLDivElement>) {
+    const early = e.isTrusted && e.detail > 0 && performance.now() - askedAt.current < UNREAD_MS;
+    if (e.detail < 2 && !early) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
 
   // Tab stays in the dialog, as in Slack's: past Confirm it wraps to the close button, and
   // Shift+Tab from the close button (or from the dialog itself, as it opens) to Confirm.
   function trapTab(e: KeyboardEvent<HTMLDivElement>) {
     const focusable = [
-      ...e.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled), input"),
+      ...e.currentTarget.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), input, a[href], [tabindex]:not([tabindex="-1"])',
+      ),
     ].filter((el) => !el.closest("[inert]"));
     const first = focusable[0];
     const last = focusable.at(-1);
@@ -184,7 +209,8 @@ export function SelectDialog({
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
-          aria-labelledby={titleId}
+          // Not by its title, which is inert while the dialog asks: that names nothing in Chromium.
+          aria-label={placeholder}
           onKeyDown={(e) => {
             if (e.key === "Tab") {
               trapTab(e);
@@ -197,9 +223,7 @@ export function SelectDialog({
           }}
         >
           <div className="sbk-select-dialog__header" {...inertProp(!!asking)}>
-            <h2 className="sbk-select-dialog__title" id={titleId}>
-              {placeholder}
-            </h2>
+            <h2 className="sbk-select-dialog__title">{placeholder}</h2>
             <button
               type="button"
               className="sbk-select-dialog__close"
@@ -337,6 +361,11 @@ export function SelectDialog({
                       : (shortcodeText(asking.confirm.confirm) ?? "Confirm")
                   }
                   aria-describedby={questionTextId}
+                  onClickCapture={ignoreUnread}
+                  // Enter still held from Confirm would press the deny button.
+                  onKeyDown={(e) => {
+                    if (e.repeat && e.key === "Enter") e.preventDefault();
+                  }}
                 >
                   {asking.confirm.title && (
                     <h3

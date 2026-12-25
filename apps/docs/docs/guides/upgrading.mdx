@@ -852,13 +852,15 @@ that look for the list behind the dialog, or pick again without opening it, need
 
 After Confirm in the selection dialog of a multi-select beside a section, its
 [`confirm`](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) now appears in that same
-dialog, as in Slack, with the focus on the deny button. It used to be a second dialog. Three things to
+dialog, as in Slack, with the focus on the deny button. It used to be a second dialog. Four things to
 check in your tests:
 
 - The deny button goes back to the picks and no longer closes the dialog or takes the new picks away.
   Cancel does both. `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with
   nothing open and nothing picked.
 - Escape closes the dialog and keeps the picks on the button, without sending them.
+- A click in the first 0.3 seconds after the question appears, or the second one of a double click, doesn't
+  answer it. This only concerns tests in a real browser; clicks from a script always count.
 - The question is an `alertdialog` inside the `dialog`, no longer a `.sbk-confirm` element.
 
 #### A date picker's calendar closes when its confirm dialog opens
