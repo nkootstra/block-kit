@@ -16,12 +16,14 @@ export interface Recording {
   mostScale?: number;
 }
 
+type Known = "its construction" | "its numbers" | "that its numbers were equal or close to Slack's";
+
 export interface Shape {
   /**
-   * What whoever wrote this had seen of the icon we had, besides Slack's pixels: how it was built, or
-   * its numbers too. The search uses neither, but the choice of the construction can.
+   * What whoever wrote this knew of the icon we had, besides Slack's pixels. The search uses none of
+   * it, but the choice of the construction can.
    */
-  known: "construction" | "construction and numbers";
+  known: Known[];
   /** The side of the drawing's box, in its own units. */
   units: number;
   /** Each open number, with the lowest and highest value the search may start from and reach. */
@@ -100,7 +102,7 @@ export const SHAPES: Record<string, Shape> = {
    * corner, the same on the left as on the right.
    */
   "chevron-down": {
-    known: "construction and numbers",
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [0, 20],
@@ -131,7 +133,7 @@ export const SHAPES: Record<string, Shape> = {
    * (`Select.css`). The points stay where they are.
    */
   "chevron-down-13px": {
-    known: "construction and numbers",
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: { line: [0.5, 4] },
     draw: ({ line }) => chevron({ ...fits["chevron-down"].numbers, line: line! }),
@@ -145,7 +147,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A line down to the point of two arms, above another line. */
   download: {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [5, 15],
@@ -163,12 +165,11 @@ export const SHAPES: Record<string, Shape> = {
       { reference: "catalog/data-visualization/area-multi-series@menu", selector: qa("download") },
       { reference: "catalog/table/basic-data-table@menu+mobile", selector: qa("download") },
       { reference: "extra/fidelity/table/rows-30@table-hover", selector: qa("download") },
-      { reference: "extra/fidelity/card/slack-icons-more", selector: qa("download") },
     ],
   },
   /** A filled square with round corners and a line through three points left out of it. */
   "checkbox-checked": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       edge: [0, 5],
@@ -197,7 +198,7 @@ export const SHAPES: Record<string, Shape> = {
    * behind is the same on both sides of the diagonal through its corner, and turns in at its ends.
    */
   copy: {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       left: [3, 11],
@@ -236,7 +237,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** Three circles joined by the lines that touch them, around a line and a dot. */
   warning: {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [7, 13],
@@ -270,7 +271,7 @@ export const SHAPES: Record<string, Shape> = {
    * same on both sides of the diagonal the arrow is on.
    */
   "new-window": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       left: [0, 7],
@@ -303,7 +304,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A line up to the point of two arms. */
   "arrow-up": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [5, 15],
@@ -321,7 +322,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** The same, pointing down. */
   "arrow-down": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [5, 15],
@@ -337,19 +338,9 @@ export const SHAPES: Record<string, Shape> = {
       { reference: "catalog/table/basic-data-table@sort-desc", selector: qa("arrow-down") },
     ],
   },
-  /** An arrow to the upper right corner, and the same one turned to the other corners. */
-  expand: {
-    known: "construction",
-    units: 20,
-    numbers: { corner: [13, 20], arm: [1, 7], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
-    draw: (numbers) => turned(numbers, [0, 90, 180, 270]),
-    recordings: [
-      { reference: "catalog/table/basic-data-table", selector: qa("arrow-expand-full") },
-    ],
-  },
   /** An arrow to the upper right corner, and the same one turned to the opposite corner. */
   "expand-diagonal": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: { corner: [13, 20], arm: [1, 9], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
     draw: (numbers) => turned(numbers, [0, 180]),
@@ -368,7 +359,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A box with round corners, and a line through three points in it. */
   "card-email": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       half: [4, 10],
@@ -390,7 +381,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A circle around a dot and a line. */
   "card-info": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       radius: [5, 10],
@@ -411,7 +402,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** Three lines, one below the other. */
   "card-refine": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       first: [3, 9],
@@ -437,14 +428,14 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A line through three points, the same above as below. */
   "card-caret-left": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: { ends: [8, 16], point: [4, 12], half: [1, 8], line: [0.5, 3] },
     draw: caret,
     recordings: inCard("caret-left"),
   },
   "card-caret-right": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: { ends: [4, 12], point: [8, 16], half: [1, 8], line: [0.5, 3] },
     draw: caret,
@@ -452,7 +443,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A box with round corners on a foot. */
   "card-screen": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       half: [4, 10],
@@ -473,7 +464,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A bin with two lines on it, a lid with round upper corners, and a handle on that. */
   "card-trash": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       handleHalf: [0.5, 5],
@@ -506,7 +497,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A part of a circle that ends in the corner of an arrow, and the same one turned half around. */
   "card-refresh": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       startX: [0, 6],
@@ -529,7 +520,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A box with round corners and an antenna, with two dots and half a disk for its face. */
   "card-bot": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       half: [4, 10],
@@ -564,7 +555,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A circle around a question mark: a part of a circle, a bend from its end to a stem, and a dot. */
   "card-help": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       radius: [5, 10],
@@ -595,7 +586,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A star of four hollow sides, and two small filled ones. */
   "card-sparkle": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       x: [10, 16],

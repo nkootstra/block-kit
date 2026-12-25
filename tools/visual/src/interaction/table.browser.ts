@@ -107,7 +107,7 @@ inEachEngine((engine, harness) => {
       ["search", [2.23, 2.23, 17.76, 17.76]],
       ["search small", [6.25, 7.23, 14, 15.03]],
       ["expand", [2.25, 2.25, 17.75, 17.75]],
-      ["expand cell", [2.25, 2.24, 17.75, 17.76]],
+      ["expand cell", [2.24, 2.24, 17.76, 17.76]],
       ["kebab", [8.28, 2.1, 11.72, 17.9]],
       ["sort", [6.3, 8.05, 13.7, 11.67]],
       ["container", [6.3, 8.05, 13.7, 11.67]],
@@ -118,9 +118,9 @@ inEachEngine((engine, harness) => {
       ["plan caret open", [7.19, 5.52, 11.7, 14.48]],
       ["carousel left", [7.75, 5.52, 12.26, 14.48]],
       ["carousel right", [7.49, 5.52, 12, 14.48]],
-      // Slack's up arrow is 12 by 14 units, its round ends included; ours for down is its mirror.
-      ["arrow up", [4.75, 3.75, 15.25, 16.25]],
-      ["arrow down", [4.75, 3.75, 15.25, 16.25]],
+      // Slack's up arrow is 12 by 14 units, its round ends included; its down arrow is a little lower.
+      ["arrow up", [4.75, 3.76, 15.25, 16.24]],
+      ["arrow down", [4.74, 3.77, 15.26, 16.26]],
       ["check", [3.25, 4.25, 16.75, 15.65]],
     ];
     for (const [name, expected] of EXTENTS) {

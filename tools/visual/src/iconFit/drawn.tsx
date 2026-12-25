@@ -17,7 +17,6 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   ExpandDiagonalIcon,
-  ExpandIcon,
 } from "../../../../packages/block-kit/src/data/icons";
 
 export interface Drawn {
@@ -70,7 +69,6 @@ export const DRAWN: Record<string, Drawn> = {
   "new-window": drawn(<NewWindowIcon />),
   "arrow-up": drawn(<ArrowUpIcon />),
   "arrow-down": drawn(<ArrowDownIcon />),
-  expand: drawn(<ExpandIcon />),
   "expand-diagonal": drawn(<ExpandDiagonalIcon />),
   "card-email": inCard("email"),
   "card-info": inCard("info"),
@@ -85,8 +83,7 @@ export const DRAWN: Record<string, Drawn> = {
   "card-sparkle": inCard("sparkle"),
 };
 
-/** The card's own drawings of some of them, which its recordings are compared with. */
+/** The card's own drawing of some of them, which its recordings are compared with. */
 export const IN_CARD: Record<string, Drawn> = {
-  download: inCard("download"),
   copy: inCard("copy"),
 };

@@ -1177,7 +1177,8 @@ describe("<Select> list states", () => {
     expect(rows()).toEqual(["BravoEnter"]);
   });
 
-  // contexts/multi_static_select/modal-input@typed-option: Escape closes the list and leaves the text.
+  // contexts/multi_static_select/modal-input@typed-option and @typed-escape-down: Escape closes the list
+  // and leaves the text; ArrowDown opens it on the active row, without the Enter key.
   it("keeps what was typed in a multi-select after Escape, and clears it after a pick", async () => {
     renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
     const input = screen.getByRole("combobox") as HTMLInputElement;
@@ -1187,7 +1188,7 @@ describe("<Select> list states", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(input.value).toBe("br");
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(rows()).toEqual(["BravoEnter"]);
+    expect(rows()).toEqual(["Bravo"]);
     await keyDownAsync(input, "Enter");
     expect(screen.getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
     expect(input.value).toBe("");
@@ -2011,23 +2012,24 @@ describe("<Select> with a confirm dialog", () => {
       </BlockKitProvider>,
     );
 
-  // extra/actions/select-confirm@pick-asks: Slack's list is gone once the dialog asks.
-  it.each(["static_select", "multi_static_select"])(
-    "closes the list of a %s while it asks, and leaves it closed when denied",
-    async (type) => {
-      const onAction = vi.fn();
-      renderSelect(type, onAction);
-      await clickAsync(screen.getByRole("combobox"));
-      await clickAsync(screen.getByRole("option", { name: "In review" }));
-      expect(screen.getByText("Change the stage?")).toBeTruthy();
-      expect(screen.queryByRole("listbox")).toBeNull();
+  // extra/actions/select-confirm@pick-asks: Slack's list is gone once the dialog asks. A
+  // multi-select's comes back with either answer (extra/actions/clear-confirm@pick-no).
+  it.each([
+    ["static_select", "leaves it closed", 0],
+    ["multi_static_select", "opens it again", 1],
+  ])("closes the list of a %s while it asks, and %s when denied", async (type, _, lists) => {
+    const onAction = vi.fn();
+    renderSelect(type, onAction);
+    await clickAsync(screen.getByRole("combobox"));
+    await clickAsync(screen.getByRole("option", { name: "In review" }));
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
 
-      await clickAsync(screen.getByRole("button", { name: "Keep it" }));
-      expect(screen.queryByText("Change the stage?")).toBeNull();
-      expect(screen.queryByRole("listbox")).toBeNull();
-      expect(onAction).not.toHaveBeenCalled();
-    },
-  );
+    await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(screen.queryAllByRole("listbox")).toHaveLength(lists);
+    expect(onAction).not.toHaveBeenCalled();
+  });
 
   it("still picks the option once confirmed", async () => {
     const onAction = vi.fn();
@@ -2113,6 +2115,44 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
     expect(onAction).not.toHaveBeenCalled();
   });
+
+  // clear-confirm@pick-yes and @pick-no.
+  it.each([
+    ["Change it", ["Remove Alpha", "Remove Bravo", "Remove Charlie"]],
+    ["Keep it", ["Remove Alpha", "Remove Bravo"]],
+  ])("goes back to the open list after a pick that is answered %s", async (answer, left) => {
+    const { chips, field } = renderField({ confirm });
+    await act(async () => field.focus());
+    await clickAsync(field);
+    await clickAsync(screen.getByRole("option", { name: "Charlie" }));
+    await clickAsync(screen.getByRole("button", { name: answer }));
+    expect(chips()).toEqual(left);
+    // Its first row is grayed, with the Enter key.
+    expect(within(screen.getByRole("listbox")).getByText("Enter")).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+  });
+
+  // contexts/multi_static_select/modal-input@escape-down and @pick-type.
+  it.each([
+    ["without a pick", {}],
+    ["with a pick", { initial_options: [opt("a", "Alpha")] }],
+  ])(
+    "opens its closed list %s on the active row with an arrow key, on a gray one by typing",
+    async (_, more) => {
+      const { field } = renderField({ initial_options: undefined, ...more });
+      const alpha = () => screen.getByRole("option", { name: /Alpha/ });
+      await clickAsync(field);
+      await keyDownAsync(field, "Escape");
+      await keyDownAsync(field, "ArrowDown");
+      expect(alpha().hasAttribute("data-typed")).toBe(false);
+      expect(field.getAttribute("aria-activedescendant")).toBe(alpha().id);
+
+      await keyDownAsync(field, "Escape");
+      fireEvent.change(field, { target: { value: "a" } });
+      expect(alpha().hasAttribute("data-typed")).toBe(true);
+      expect(field.hasAttribute("aria-activedescendant")).toBe(false);
+    },
+  );
 
   it("doesn't ask for an option more than max_selected_items allows", async () => {
     const { onAction, field } = renderField({ confirm, max_selected_items: 2 });
@@ -2370,6 +2410,19 @@ describe("removing a chip of a multi-select in an input block", () => {
       expect(status()).toBe("");
       await removeBravo();
       expect(status()).toBe("Bravo removed");
+    });
+
+    it("says it for each of two chips with the same name", async () => {
+      const twice = [opt("a", "Alpha"), opt("b", "Alpha")];
+      renderField({ options: twice, initial_options: twice });
+      const removeFirst = () =>
+        clickAsync(screen.getAllByRole("button", { name: "Remove Alpha" })[0]!);
+      await removeFirst();
+      const said = screen.getByRole("status").firstChild;
+      await removeFirst();
+      expect(status()).toBe("Alpha removed");
+      // The same words are only news when they're a new node.
+      expect(screen.getByRole("status").firstChild).not.toBe(said);
     });
 
     it("says nothing was removed when the reader answers no", async () => {

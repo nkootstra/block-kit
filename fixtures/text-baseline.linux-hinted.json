@@ -252,6 +252,9 @@
   "contexts/multi_static_select/modal-input": [],
   "contexts/multi_static_select/modal-input@dark": [],
   "contexts/multi_static_select/modal-input@open": [],
+  "contexts/multi_static_select/modal-input@pick-type": [
+    "y|o|0"
+  ],
   "contexts/multi_users_select/accessory": [],
   "contexts/multi_users_select/accessory@dark": [],
   "contexts/multi_users_select/accessory@dialog": [],
@@ -307,6 +310,8 @@
   "extra/actions/more-elements@confirm+dark": [],
   "extra/actions/more-elements@mobile+dark": [],
   "extra/actions/more-elements@pick": [],
+  "extra/actions/pick-confirm@last-no-tab": [],
+  "extra/actions/pick-confirm@last-yes": [],
   "extra/actions/select-confirm@check-asks": [],
   "extra/actions/select-confirm@mobile+dark": [],
   "extra/actions/shortcode-emoji@asks": [],
