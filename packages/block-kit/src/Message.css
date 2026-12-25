@@ -131,6 +131,10 @@
 }
 
 /* Slack's `c-link--button`: a link's color and the text's size, on a line of its own. */
+.sbk-rest[hidden] {
+  display: none;
+}
+
 .sbk-show-more {
   display: block;
   padding: 0;
@@ -152,7 +156,7 @@
   border-radius: 4px;
 }
 
-/* Paper has nothing to press: it gets every block. */
+/* Paper has nothing to press: it gets every block and all of the text. */
 @media print {
   .sbk-attachment .sbk-block[hidden] {
     display: block;
@@ -163,6 +167,11 @@
     gap: 0;
   }
 
+  .sbk-rest[hidden] {
+    display: inline;
+  }
+
+  .sbk-rest-shown,
   .sbk-show-more {
     display: none;
   }
