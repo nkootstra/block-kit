@@ -67,6 +67,6 @@ describe("an empty line in mrkdwn", () => {
     const button = { type: "button", action_id: "go", text: text("Go"), confirm };
     render(<Message blocks={[{ type: "actions", elements: [button] }] as never} />);
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
-    expect(marked(screen.getByRole("dialog").querySelector(".sbk-mrkdwn")!)).toBe("a~b");
+    expect(marked(screen.getByRole("alertdialog").querySelector(".sbk-mrkdwn")!)).toBe("a~b");
   });
 });
