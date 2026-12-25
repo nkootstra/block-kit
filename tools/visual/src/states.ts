@@ -5,7 +5,7 @@
  */
 import type { ElementHandle, Locator, Page } from "playwright";
 import { type InputState, parseInputState, parseReferenceName } from "./names";
-import { type Probe, probeSnapshots, runSteps, type Step } from "./probes";
+import { type Probe, probeSnapshots, runSteps, type Step, type TargetSpec } from "./probes";
 import { scrollOursToEnd } from "./scrollers";
 import { findTarget, OURS, ourRoot, type Target } from "./targets";
 
@@ -20,6 +20,8 @@ export interface State {
    * reference's chips.
    */
   listsPicked?: boolean;
+  /** The address of the control recorded steps left the pointer on, as the meta's `targets` has it. */
+  hovered?: string;
 }
 
 /** States captured for one fixture, keyed `<fixture>@<interaction>`. */
@@ -541,10 +543,10 @@ export const SUBMIT_ERRORS: State = {
 /** Scrolls the first horizontal scroll container that overflows fully to the right. */
 export const SCROLLED_END: State = { ours: scrollOursToEnd };
 
-/** Whether the last step that moves the pointer is a hover. */
-function hoversLast(steps: Step[]): boolean {
+/** The control the pointer rests on after `steps`: the last step that moves it is a hover. */
+function hoveredLast(steps: Step[]): TargetSpec | undefined {
   const moved = steps.findLast((s) => "hover" in s || "click" in s || "scroll" in s);
-  return !!moved && "hover" in moved;
+  return moved && "hover" in moved ? moved.hover : undefined;
 }
 
 /**
@@ -562,12 +564,15 @@ export function stateFor(name: string, probes?: Map<string, Probe>): State | und
   const own = STATES[`${fixture}@${interaction}`];
   if (own) return own;
   const steps = probes && probeSnapshots(probes).get(`${fixture}@${interaction}`);
-  if (steps)
+  if (steps) {
+    // A hover is part of the state until a click or scroll moves the pointer; a wait or a key
+    // after it (hover → wait for the tooltip → snapshot) leaves it where it is.
+    const hovered = hoveredLast(steps);
     return {
       ours: (p) => runSteps(p, steps),
-      // A hover is part of the state until a click or scroll moves the pointer; a wait or a key
-      // after it (hover → wait for the tooltip → snapshot) leaves it where it is.
-      keepPointer: hoversLast(steps),
+      keepPointer: hovered !== undefined,
+      ...(typeof hovered === "string" && { hovered }),
     };
+  }
   return interaction in OPEN_STATES ? OPEN_STATES[interaction as keyof typeof OPENERS] : undefined;
 }
