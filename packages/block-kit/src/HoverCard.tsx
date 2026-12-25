@@ -80,6 +80,17 @@ export function HoverCard({
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // A press on the card's text takes the focus from what had it. That gets it back once the card
+  // closes: sooner, WebKit would drop the text the press selects.
+  const heldFocus = useRef<Element | null>(null);
+  useEffect(() => {
+    if (open) return;
+    const held = heldFocus.current;
+    heldFocus.current = null;
+    if (held instanceof HTMLElement && document.activeElement === document.body)
+      held.focus({ preventScroll: true });
+  }, [open]);
+
   useClientLayoutEffect(() => {
     if (!open) {
       setPosition(null);
@@ -158,6 +169,10 @@ export function HoverCard({
               ref={cardRef}
               id={id}
               className={`sbk-hover-card${className ? ` ${className}` : ""}`}
+              onMouseDown={() => {
+                if (document.activeElement !== document.body)
+                  heldFocus.current = document.activeElement;
+              }}
               onMouseEnter={() => show()}
               onMouseLeave={hide}
             >
