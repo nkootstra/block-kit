@@ -158,6 +158,16 @@ const REAL_BUILDER = `<!doctype html><html><body>
               window.log.push("contact card resolved");
             }, 400);
           }
+          // A mentioned member has a loading bar until Slack knows them, or knows that they don't exist.
+          if (/"user_id"|"initial_user"/.test(v) && !v.includes('"contact_card"')) {
+            const member = document.createElement("span");
+            member.className = "c-missing_text c-missing_text--unknown";
+            document.querySelector("#stage > div").append(member);
+            setTimeout(() => {
+              member.className = "c-missing_text c-missing_text--non-existent";
+              window.log.push("member resolved");
+            }, 400);
+          }
         };
         setTimeout(() => {
           // The Builder keeps the payload it was given in its URL, which it updates before the
@@ -467,6 +477,45 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
     expect(error).toBeUndefined();
     expect(log).toEqual(["contact card resolved", "snap p-bkb_preview__message 512px"]);
+  });
+
+  it("waits for a member to be looked up, in a mention and in a select", async () => {
+    const { error, log } = await runReal([
+      {
+        name: "catalog/rich-text/user",
+        payload: {
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_section",
+                  elements: [{ type: "user", user_id: "U0123456789" }],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        name: "catalog/actions/users",
+        payload: {
+          blocks: [
+            {
+              type: "actions",
+              elements: [{ type: "users_select", initial_user: "U0123456789" }],
+            },
+          ],
+        },
+      },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log).toEqual([
+      "member resolved",
+      "snap p-bkb_preview__message 512px",
+      "member resolved",
+      "snap p-bkb_preview__message 512px",
+    ]);
   });
 
   it("switches theme, preview size and surface through the Builder's own menus", async () => {
