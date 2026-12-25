@@ -60,13 +60,13 @@ inEachEngine((_engine, harness) => {
         },
         inlineCode: {
           color: "rgb(192, 19, 67)",
-          "background-color": "rgba(29, 28, 29, 0.04)",
-          "border-top-color": "rgba(29, 28, 29, 0.13)",
+          "background-color": "rgb(248, 248, 248)",
+          "border-top-color": "rgba(94, 93, 96, 0.13)",
         },
         pre: {
           color: "rgb(29, 28, 29)",
-          "background-color": "rgba(29, 28, 29, 0.04)",
-          "border-top-color": "rgba(29, 28, 29, 0.13)",
+          "background-color": "rgb(248, 248, 248)",
+          "border-top-color": "rgba(94, 93, 96, 0.13)",
         },
         codeBox: {
           "background-color": "rgb(248, 248, 248)",
@@ -91,13 +91,13 @@ inEachEngine((_engine, harness) => {
         field: { "background-color": "rgb(26, 29, 33)", "border-top-color": "rgb(121, 124, 129)" },
         inlineCode: {
           color: "rgb(232, 145, 45)",
-          "background-color": "rgba(232, 232, 232, 0.04)",
-          "border-top-color": "rgba(232, 232, 232, 0.13)",
+          "background-color": "rgb(26, 29, 33)",
+          "border-top-color": "rgba(121, 124, 129, 0.3)",
         },
         pre: {
           color: "rgb(209, 210, 211)",
-          "background-color": "rgba(232, 232, 232, 0.04)",
-          "border-top-color": "rgba(232, 232, 232, 0.13)",
+          "background-color": "rgb(26, 29, 33)",
+          "border-top-color": "rgba(121, 124, 129, 0.3)",
         },
         codeBox: {
           "background-color": "rgb(33, 36, 40)",

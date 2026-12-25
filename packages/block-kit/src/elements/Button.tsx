@@ -56,7 +56,7 @@ function usePressRest(identity: string) {
 
 export function Button({ element, blockId }: ElementProps<ButtonElement>) {
   const { dispatch } = useBlockKitConfig();
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, dialog, echo } = useConfirm(element.confirm);
   const disabled = useDisabled();
   // The element keeps its place on the page, and with it the focus, when another button takes it.
   const identity = buttonIdentity(element);
@@ -85,7 +85,7 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         ...(element.url !== undefined ? { url: element.url } : {}),
         ...(element.style !== undefined ? { style: element.style } : {}),
         // Slack echoes the button's confirm dialog back in the action.
-        ...(element.confirm ? { confirm: element.confirm } : {}),
+        ...echo,
       });
       if (answer) {
         const request = { identity };

@@ -1229,9 +1229,10 @@ inEachEngine((_engine, harness) => {
       const png = PNG.sync.read(await page.screenshot());
       return rows.map(({ left, right, y }) => {
         const edge = Math.round(right);
+        // The lightest mark is a bar, at 234.
         const inked = (x: number) =>
           Array.from({ length: 18 }, (_, i) => Math.round(y) + 2 + i).some(
-            (row) => png.data[(row * png.width + x) * 4]! < 230,
+            (row) => png.data[(row * png.width + x) * 4]! < 240,
           );
         const pieces: [number, number][] = [];
         for (let x = edge - 1; x >= Math.round(left); x--) {
