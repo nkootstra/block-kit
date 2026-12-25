@@ -644,11 +644,8 @@ async function compareOne(
     await releaseSizes(page, sizes);
     await fitHeights(page, plainPage);
     if (popovers && !dialog) {
-      tipControl = await plainPage.evaluate(tooltipControl, anchor);
-      // Slack marks the control of a tooltip, but not the link of a card. After recorded steps that
-      // is the one they left the pointer on (catalog/agents/task-card@link-card).
-      const hovered = state?.hovered && meta.targets?.[state.hovered];
-      if (!tipControl && hovered) tipControl = `[data-ref="${hovered}"]`;
+      const hovered = state?.hovered ? meta.targets?.[state.hovered] : undefined;
+      tipControl = await plainPage.evaluate(tooltipControl, [anchor, hovered] as const);
       tooltip = await plainPage.evaluate(tooltipRule, [tipControl, sizes, meta.room] as const);
     }
   }
