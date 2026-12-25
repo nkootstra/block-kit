@@ -307,16 +307,18 @@ expect(payload.view.state.values).toMatchObject({
   `container`); a table's Copy table and Download table.
   A `table` block keeps both buttons at the right edge of the message, even for a narrow table.
 - **Long tables:** a `table`, or a table in a `markdown` block, of more than ten rows, header
-  included, draws the first ten, also in a server render; a modal draws them all. A click on it or on "Open full table" opens every row in a dialog named "Table",
-  without calling `onAction`; Copy table and Download table give every row. In tests, open the
-  dialog before you look for a later row or a link in a cell.
-- **Downloads and data tables:** Download chart data and Download table show the same down arrow above a line.
-  Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
-  cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
-  a data table's Search filters its rows in the page. A button in a data table (an `action_cell`) does
-  call `onAction`, with the table's `block_id`. A data table's columns share its width by
-  their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
-  Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
+  included, draws the first ten, also in a server render; a modal draws them all. A click on it or
+  on "Open full table" opens every row in a dialog named "Table", without calling `onAction`; Copy
+  table and Download table give every row. In tests, open the dialog before you look for a later row
+  or a link in a cell.
+- **Downloads and data tables:** Download chart data and Download table show the same down arrow
+  above a line. Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A
+  data table cell that's cut off expands in place (Expand cell) the same way, without calling
+  `onAction`, and a data table's Search filters its rows in the page. A button in a data table (an
+  `action_cell`) does call `onAction`, with the table's `block_id`. A data table's columns share its
+  width by their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its
+  pager is one Tab stop with arrow keys, and `row_header_column_index` picks the column that names
+  each row.
 - **An image block's `alt_text`** shows in Slack's tooltip while the pointer rests on the image; an image
   element, beside a section or in a `context` block, has it as its `title`. A tap or the keyboard doesn't show it.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to

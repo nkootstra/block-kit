@@ -253,23 +253,54 @@ the middle while the pointer is on the table or the button has keyboard focus:
             { type: "raw_text", text: "Day" },
             { type: "raw_text", text: "Task" },
           ],
-          ...[
-            "Write the outline",
-            "Collect the figures",
-            "Review the draft",
-            "Update the charts",
-            "Check the totals",
-            "Send the summary",
-            "Plan the workshop",
-            "Book the venue",
-            "Order the badges",
-            "Print the handouts",
-            "Set up the room",
-            "Welcome the guests",
-          ].map((task, i) => [
-            { type: "raw_text", text: `Day ${i + 1}` },
-            { type: "raw_text", text: task },
-          ]),
+          [
+            { type: "raw_text", text: "Day 1" },
+            { type: "raw_text", text: "Write the outline" },
+          ],
+          [
+            { type: "raw_text", text: "Day 2" },
+            { type: "raw_text", text: "Collect the figures" },
+          ],
+          [
+            { type: "raw_text", text: "Day 3" },
+            { type: "raw_text", text: "Review the draft" },
+          ],
+          [
+            { type: "raw_text", text: "Day 4" },
+            { type: "raw_text", text: "Update the charts" },
+          ],
+          [
+            { type: "raw_text", text: "Day 5" },
+            { type: "raw_text", text: "Check the totals" },
+          ],
+          [
+            { type: "raw_text", text: "Day 6" },
+            { type: "raw_text", text: "Send the summary" },
+          ],
+          [
+            { type: "raw_text", text: "Day 7" },
+            { type: "raw_text", text: "Plan the workshop" },
+          ],
+          [
+            { type: "raw_text", text: "Day 8" },
+            { type: "raw_text", text: "Book the venue" },
+          ],
+          [
+            { type: "raw_text", text: "Day 9" },
+            { type: "raw_text", text: "Order the badges" },
+          ],
+          [
+            { type: "raw_text", text: "Day 10" },
+            { type: "raw_text", text: "Print the handouts" },
+          ],
+          [
+            { type: "raw_text", text: "Day 11" },
+            { type: "raw_text", text: "Set up the room" },
+          ],
+          [
+            { type: "raw_text", text: "Day 12" },
+            { type: "raw_text", text: "Welcome the guests" },
+          ],
         ],
       },
     ],
@@ -277,9 +308,9 @@ the middle while the pointer is on the table or the button has keyboard focus:
 />
 
 A click on the button, or anywhere else on the table, opens every row in a dialog over the page. Escape,
-its close button and a click outside it close it. Because the whole table opens the dialog, a link in a
-cell can only be followed there. A long table doesn't scroll sideways in the message either; in the
-dialog it does.
+its close button and a click outside it close it. Because the whole table opens the dialog, a pointer can
+follow a link in a cell only there; the keyboard also reaches the links in the ten rows. A long table
+doesn't scroll sideways in the message either; in the dialog it does.
 
 **Download table** and **Copy table** always give every row. None of this calls `onAction`, and a server
 render has the same ten rows.

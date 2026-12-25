@@ -1139,6 +1139,7 @@ inEachEngine((engine, harness) => {
       await settle(page);
       expect((await shown(page)).opacity).toBe("1");
       expect((await style(page, BUTTON)).boxShadow).toContain("0px 0px 0px 5px");
+      expect((await style(page, ".sbk-hover-actions")).opacity).toBe("0");
       await page.keyboard.press("Enter");
       const dialog = page.getByRole("dialog", { name: "Table" });
       expect(await dialog.locator("tr").count()).toBe(60);
