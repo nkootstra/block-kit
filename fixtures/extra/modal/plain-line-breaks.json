@@ -1,0 +1,87 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Modal\nTitle"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save\nit"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close\nit"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "lb_1",
+      "label": {
+        "type": "plain_text",
+        "text": "Label one\nLabel two"
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "Hint one\nHint two"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "lb_1a",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Write one\nWrite two"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "lb_2",
+      "label": {
+        "type": "plain_text",
+        "text": "Notes"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "lb_2a",
+        "multiline": true,
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Note one\nNote two"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "lb_3",
+      "label": {
+        "type": "plain_text",
+        "text": "Stage"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "lb_3a",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage"
+        },
+        "option_groups": [
+          {
+            "label": {
+              "type": "plain_text",
+              "text": "Group one\nGroup two"
+            },
+            "options": [
+              {
+                "text": {
+                  "type": "plain_text",
+                  "text": "Planning"
+                },
+                "value": "planning"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
