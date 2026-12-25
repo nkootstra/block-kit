@@ -404,6 +404,10 @@ describe("<Markdown>", () => {
   });
 
   it("ends a comment where its list item or quote ends", () => {
+    // extra/fidelity/markdown/comments
+    expect(
+      listItems("- a\n\n  <!-- b\n\n  c\n- <!-- d\n\n  e").map((item) => item.innerHTML),
+    ).toEqual(["a<br>c", "e"]);
     expect(listItems("- <!-- a\n- b\n\n  <!-- c\n- d").map((item) => item.textContent)).toEqual([
       "\u00a0",
       "b",

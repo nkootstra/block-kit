@@ -265,6 +265,8 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
   if (depth >= MAX_DEPTH) return [strike(plainText(node), look.struck)];
   switch (node.type) {
     case "paragraph":
+      // Outside a list a comment leaves an empty paragraph (extra/fidelity/markdown/comments).
+      return plainText(node) ? [renderInline(node.children, 0, look)] : [];
     case "heading":
       return [renderInline(node.children, 0, look)];
     case "code":
