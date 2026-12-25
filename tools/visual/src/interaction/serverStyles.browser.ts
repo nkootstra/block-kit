@@ -90,6 +90,19 @@ inEachEngine((engine) => {
     /** Every element of the message with its box and the styles above, once all has been drawn. */
     async function drawn(page: Page): Promise<string[]> {
       await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+      // A chart is drawn 406px wide until it has measured its box, which can take longer than the still
+      // frames below on a busy machine.
+      await page.waitForFunction(
+        () =>
+          [...document.querySelectorAll(".sbk-chart")].every((box) => {
+            const { paddingLeft, paddingRight } = getComputedStyle(box);
+            const room = box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+            const width = Number(box.querySelector(".sbk-chart__svg")?.getAttribute("width"));
+            return Math.abs(width - room) < 1;
+          }),
+        undefined,
+        { timeout: 10_000 },
+      );
       return page.evaluate(async (properties) => {
         const read = () =>
           [...document.querySelectorAll("#root *")].map((el) => {
@@ -99,7 +112,7 @@ inEachEngine((engine) => {
             const values = properties.map((name) => `${name}: ${style.getPropertyValue(name)}`);
             return `<${el.tagName.toLowerCase()} ${el.getAttribute("class")}> ${box} ${values.join("; ")}`;
           });
-        // Images and charts are sized in renders that follow the first: wait until nothing changes.
+        // Images are sized in renders that follow the first: wait until nothing changes.
         let last = read();
         for (let still = 0; still < 5;) {
           await new Promise((frame) => requestAnimationFrame(frame));

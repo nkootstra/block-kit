@@ -44,6 +44,7 @@ export function RadioButtons({ element, blockId }: ElementProps<RadioButtonsElem
       selected_option: option,
       // Slack echoes the element's initial_option back in the action.
       ...(element.initial_option !== undefined ? { initial_option: element.initial_option } : {}),
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
   };
 

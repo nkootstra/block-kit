@@ -1,5 +1,5 @@
 import type { AnyBlock, PlainTextOption } from "@slack/types";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type DirectoryEntry, type StateValues } from "../context";
@@ -2008,6 +2008,169 @@ describe("<Select> with a confirm dialog", () => {
     await clickAsync(screen.getByRole("option", { name: "In review" }));
     await clickAsync(screen.getByRole("button", { name: "Change it" }));
     expect(onAction).toHaveBeenCalledTimes(1);
+  });
+});
+
+// extra/actions/clear-confirm@backspace-asks, @backspace-twice and @backspace-yes.
+describe("removing a chip of a multi-select in an input block", () => {
+  const confirm = {
+    title: { type: "plain_text", text: "Change the stage?" },
+    confirm: { type: "plain_text", text: "Change it" },
+    deny: { type: "plain_text", text: "Keep it" },
+  };
+  function renderField(more: object = {}) {
+    const onAction = vi.fn();
+    const element = {
+      type: "multi_static_select",
+      action_id: "a1",
+      options: [opt("a", "Alpha"), opt("b", "Bravo"), opt("c", "Charlie")],
+      initial_options: [opt("a", "Alpha"), opt("b", "Bravo")],
+      ...more,
+    };
+    const label = { type: "plain_text", text: "Stages" };
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Message blocks={[{ type: "input", dispatch_action: true, label, element }] as never} />
+      </BlockKitProvider>,
+    );
+    const chips = () =>
+      screen
+        .queryAllByRole("button", { name: /^Remove / })
+        .map((chip) => chip.getAttribute("aria-label"));
+    return { onAction, chips, field: screen.getByRole("combobox") };
+  }
+  /** Presses the chip's "x" as a real click does, which focuses it first. */
+  const removeBravo = async () => {
+    const remove = screen.getByRole("button", { name: "Remove Bravo" });
+    await act(async () => remove.focus());
+    await clickAsync(remove);
+  };
+
+  it("asks first, and keeps the chip when the reader says no", async () => {
+    const { onAction, chips, field } = renderField({ confirm });
+    await removeBravo();
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+
+    await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    expect(onAction).not.toHaveBeenCalled();
+    // Slack puts the focus on the field, which opens its list.
+    expect(document.activeElement).toBe(field);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  it("removes it and sends one action once the reader says yes", async () => {
+    const { onAction, chips } = renderField({ confirm });
+    await removeBravo();
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    // A multi-select doesn't send its `confirm` back, as other elements do.
+    expect(onAction.mock.calls[0]?.[0]).not.toHaveProperty("confirm");
+  });
+
+  // clear-confirm@press-chosen and contexts/multi_static_select/modal-input@press-chosen.
+  it.each([
+    ["with", { confirm }],
+    ["without", {}],
+  ])("does nothing on a press on a chosen option, %s a confirm", async (_, more) => {
+    const { onAction, chips, field } = renderField(more);
+    await clickAsync(field);
+    field.focus();
+    await clickAsync(screen.getByRole("option", { name: "Alpha" }));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("doesn't ask for an option more than max_selected_items allows", async () => {
+    const { onAction, field } = renderField({ confirm, max_selected_items: 2 });
+    await clickAsync(field);
+    await clickAsync(screen.getByRole("option", { name: "Charlie" }));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  const modal = { type: "modal", title: { type: "plain_text", text: "Why?" }, blocks: [] };
+
+  it.each([
+    ["at once", (open: () => void) => open()],
+    ["a moment later", (open: () => void) => void setTimeout(open, 5)],
+  ])("closes the list under a modal the app opens %s, which has the focus", async (_, when) => {
+    const { onAction } = renderField({ confirm });
+    onAction.mockImplementation((_action, { views }) => when(() => views.open(modal)));
+    await removeBravo();
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    const dialog = await screen.findByRole("dialog", { name: "Why?" });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("leaves the list closed when an update disables the select while it asks", async () => {
+    const element = {
+      type: "multi_static_select",
+      action_id: "a1",
+      options: [opt("a", "Alpha"), opt("b", "Bravo")],
+      initial_options: [opt("b", "Bravo")],
+      confirm,
+    };
+    const label = { type: "plain_text", text: "Stages" };
+    const tree = (disabled: boolean) => (
+      <BlockKitProvider>
+        <Message
+          blocks={
+            [{ type: "input", block_id: "b", label, element: { ...element, disabled } }] as never
+          }
+        />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(tree(false));
+    await removeBravo();
+    await act(async () => rerender(tree(true)));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getByText("Bravo")).toBeTruthy();
+  });
+
+  it("asks for the last chip on the second Backspace in the empty field", async () => {
+    const { onAction, chips, field } = renderField({ confirm });
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+
+    await keyDownAsync(field, "Backspace");
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("removes the last chip at once without a confirm, only by two Backspaces in a row", async () => {
+    const { onAction, chips, field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the chips while Backspace deletes what's typed", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    fireEvent.change(field, { target: { value: "ch" } });
+    await keyDownAsync(field, "Backspace");
+    fireEvent.change(field, { target: { value: "c" } });
+    await keyDownAsync(field, "Backspace");
+    fireEvent.change(field, { target: { value: "" } });
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
   });
 });
 

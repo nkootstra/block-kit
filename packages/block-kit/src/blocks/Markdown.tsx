@@ -29,6 +29,7 @@ import { MarkdownBudget } from "./markdownBudget";
 import { breaksAfter, parseMarkdown, tableSource } from "./markdownParse";
 import { shortUrl } from "./shortUrl";
 import { LinkHoverCard } from "../HoverCard";
+import { drawGaps } from "../lineBreaks";
 import { inlineStyle } from "../inlineStyle";
 
 /**
@@ -131,9 +132,7 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
 
 /** The 8px breaks between a paragraph, list, quote or code block and what follows it. */
 const renderBreaks = (node: RootContent) =>
-  Array.from({ length: breaksAfter(node) }, (_, i) => (
-    <span key={i} className="sbk-rich-text__br" />
-  ));
+  drawGaps(breaksAfter(node), { starts: node.type !== "paragraph" });
 
 function renderCode(code: Code, key: number): ReactNode {
   if (code.lang) return <CodeBlock key={key} language={code.lang} code={code.value} />;
@@ -294,7 +293,7 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
 function renderCodeText(value: string, struck: Look["struck"]): ReactNode {
   return value.split(/(\n+)/).map((part, i) => {
     if (part === "\n") return <br key={i} />;
-    if (part.startsWith("\n")) return <span key={i} className="sbk-rich-text__br" />;
+    if (part.startsWith("\n")) return <Fragment key={i}>{drawGaps(1)}</Fragment>;
     const indented = part.replace(/^ +/, (spaces) => "\u00a0".repeat(spaces.length));
     return <Fragment key={i}>{strike(indented, struck)}</Fragment>;
   });

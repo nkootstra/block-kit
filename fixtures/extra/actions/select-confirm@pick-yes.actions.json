@@ -1,0 +1,83 @@
+{
+  "type": "block_actions",
+  "user": {
+    "id": "U00000000",
+    "username": "user",
+    "name": "user",
+    "team_id": "T00000000"
+  },
+  "api_app_id": "<api_app_id>",
+  "token": "<token>",
+  "container": {
+    "type": "message",
+    "text": "The contents of the original message where the action originated"
+  },
+  "trigger_id": "<trigger_id>",
+  "team": {
+    "id": "T00000000",
+    "domain": "workspace"
+  },
+  "enterprise": null,
+  "is_enterprise_install": false,
+  "state": {
+    "values": {
+      "cov_cf": {
+        "cov_cf_1": {
+          "type": "static_select",
+          "selected_option": {
+            "text": {
+              "type": "plain_text",
+              "text": "In review",
+              "emoji": true
+            },
+            "value": "in_review"
+          }
+        }
+      }
+    }
+  },
+  "response_url": "<response_url>",
+  "actions": [
+    {
+      "type": "static_select",
+      "block_id": "cov_cf",
+      "action_id": "cov_cf_1",
+      "confirm": {
+        "title": {
+          "type": "plain_text",
+          "text": "Change the stage?",
+          "emoji": true
+        },
+        "text": {
+          "type": "mrkdwn",
+          "text": "This changes the *release plan* for everyone.",
+          "verbatim": false
+        },
+        "confirm": {
+          "type": "plain_text",
+          "text": "Yes, change it",
+          "emoji": true
+        },
+        "deny": {
+          "type": "plain_text",
+          "text": "Keep it",
+          "emoji": true
+        }
+      },
+      "selected_option": {
+        "text": {
+          "type": "plain_text",
+          "text": "In review",
+          "emoji": true
+        },
+        "value": "in_review"
+      },
+      "placeholder": {
+        "type": "plain_text",
+        "text": "Pick a stage",
+        "emoji": true
+      },
+      "action_ts": "<action_ts>"
+    }
+  ]
+}

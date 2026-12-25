@@ -46,6 +46,7 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
         text: option.text,
         ...(option.value !== undefined ? { value: option.value } : {}),
       },
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
     const url = safeUrl(option.url);
     if (url) window.open(url, "_blank", "noopener,noreferrer");

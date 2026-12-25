@@ -15,26 +15,37 @@ export function drawBreaks(
 ): ReactNode {
   const count = run.split("\n").length - 1;
   if (count === 1 && !opens) return <br />;
-  const gaps = Math.max(count - 1, 1);
+  return drawGaps(Math.max(count - 1, 1), { starts, afterText: count > 1 });
+}
+
+/**
+ * The gaps of `count` blank lines. `starts`: whether they start a text. `afterText`: whether the first
+ * one also ends the line above it, as it does unless that is the end of a section.
+ */
+export function drawGaps(
+  count: number,
+  { starts = false, afterText = true }: { starts?: boolean; afterText?: boolean } = {},
+): ReactNode {
   const className = "sbk-rich-text__br";
-  return Array.from({ length: gaps }, (_, i) => (
+  return Array.from({ length: count }, (_, i) => (
     <span
       key={i}
       className={starts && i === 0 ? `${className} ${className}--start` : className}
-      data-text={i === 0 && count > 1 ? "\n\n" : "\n"}
+      data-text={i === 0 && afterText ? "\n\n" : "\n"}
     >
-      {i === 0 && <CopiedBreaks count={starts ? 1 : gaps} />}
-      {i === 1 && starts && <CopiedBreaks count={gaps - 1} />}
+      {i === 0 && <CopiedBreaks count={starts ? 1 : count} />}
+      {i === 1 && starts && <CopiedBreaks count={count - 1} />}
     </span>
   ));
 }
 
 /**
  * Keeps the blank lines of a run of gaps in text a reader selects and copies. Slack has a line break in
- * the gaps of mrkdwn and plain text for it; in rich text, where its gaps are empty, it is our own. All
- * in one element: a `<br>` in every gap made a text of very many blank lines slow to draw. Only a gap
- * that starts a text has its own, which RichText.css leaves out in Firefox after a quote, a code block
- * or a list. In a `<span>` instead of this `<i>`, Firefox copies one line break too few.
+ * the gaps of mrkdwn and plain text for it. In rich text and markdown blocks its gaps are empty, and
+ * keeping the blank lines is our own choice. All in one element: a `<br>` in every gap made a text of
+ * very many blank lines slow to draw. Only a gap that starts a text has its own, which RichText.css
+ * leaves out in Firefox after a quote, a code block or a list. In a `<span>` instead of this `<i>`,
+ * Firefox copies one line break too few.
  */
 const CopiedBreaks = ({ count }: { count: number }) => (
   <i className="sbk-rich-text__br-copy">{"\n".repeat(count)}</i>

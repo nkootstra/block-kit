@@ -84,8 +84,8 @@ second, and `await ui.click()` waits for your promise.
 If `onSubmit` returns a promise, pressing the modal's Submit button again sends nothing until it settles,
 as in Slack. Before, each press called `onSubmit`, so a double click could save twice. Close and Cancel
 keep working meanwhile, another view the modal shows can be submitted, and so can a modal that stays
-open, after `errors` or a rejection. A promise that never settles keeps Submit from sending, so make sure yours always settles, for
-example with a timeout on the request.
+open, after `errors` or a rejection. A promise that never settles keeps Submit from sending, so make sure
+yours always settles, for example with a timeout on the request.
 
 #### The package is bigger, because it ships Lato
 
@@ -270,6 +270,9 @@ A blank line in a [`mrkdwn` text](/guides/mrkdwn) now draws a gap of 8px, as in 
 high as a line of text, so messages with blank lines get shorter. Blank lines at the start and the end of
 a text no longer show. In a quote or a code block a blank line is still a whole line, and so is a line
 with only a space in it.
+In mrkdwn, plain text, rich text and `markdown` blocks, `textContent` now has line breaks where blank
+lines are, which a test that reads it directly can notice. [`getText()`](/guides/testing) gives the same
+as before.
 If you use `parse` from `@nkootstra/block-kit/mrkdwn`: the text next to a quote or a code block now has
 all line breaks between the two when there is a blank line there. Until now one was missing. If you draw
 the nodes yourself, leave out one line break on each side of a quote or code block where the text has one,
@@ -633,6 +636,34 @@ Slack's do. A test that unchecks such a box has to press the dialog's button. Th
 [testing helpers](/guides/testing) do so themselves: `deselect()` accepts the dialog, or denies it with
 `{ confirm: false }`.
 
+#### Removing a chip asks for the multi-select's `confirm`
+
+A multi-select with a [`confirm`](/elements/confirmation-dialogs) now shows the dialog when a chip is
+removed too, as in Slack. The chip stays, and no action is sent, until the reader confirms. A test that
+removes such a chip has to press the dialog's button; `deselect()` in the
+[testing helpers](/guides/testing) does so itself, or denies it with `{ confirm: false }`.
+
+#### Two Backspaces remove a multi-select's last chip
+
+In the empty field of a multi-select in an input block, the first Backspace now closes the list, and a
+second one in a row removes the last chip and sends the action, as in Slack. Backspace used to do nothing
+there. This holds for every such multi-select, also without a `confirm`, though we recorded it only with
+one.
+
+#### A click on a chosen option leaves a multi-select's list open
+
+In the open list of a multi-select in an input block, a click on an option it already has now does nothing,
+as in Slack. It used to close the list, and to ask for the `confirm` without an effect. Tests that close
+the list this way can press Escape.
+
+#### More actions send their `confirm` or `initial_options` back
+
+The actions of single selects, radio buttons, overflow menus and date, time and date-time pickers with a
+`confirm` now carry that `confirm` object, as those of buttons and checkboxes do. A multi-select's has
+none, as in Slack, but a static or external one now sends its `initial_options` back. We recorded this in
+Slack for static and conversations selects, multi static selects, radio buttons, overflow menus and date and
+time pickers, and inferred it for the others. Tests that compare such an action as a whole need these fields too.
+
 #### `select()` needs an option's whole text
 
 In the [testing helpers](/guides/testing#name-an-element), `select("priority", "High")` used to pick "High
@@ -836,8 +867,6 @@ These matter only to a test on exactly that:
 
 - The buttons above a calendar are one toolbar with one Tab stop. The left and right arrow keys, Home and
   End move between them.
-- ArrowDown in the time list of a `datetimepicker` starts from the chosen time when that is on the
-  hour, instead of at the top.
 - Tab keeps the focus in an open menu, and Escape closes the menu.
 - Arrow keys, Home and End are left to the browser while Alt, Ctrl, Cmd or Shift is held. Alt+ArrowDown
   still opens a closed list or calendar.
@@ -995,10 +1024,23 @@ Without `onOptions`, an `external_select` or `multi_external_select` takes what 
 its action and `state.values` had no `selected_option`. They now carry an option with the typed text
 as its `text` and `value`.
 
-#### A time picker's list opens on the chosen time
+#### A time list opens on the chosen time
 
-A [`timepicker`](/elements/time-picker) with a time from its list, such as 11:00 AM, now opens the list
-scrolled to that time, as in Slack. Before, it opened at the top. The arrow keys still start at the top.
+A [`timepicker`](/elements/time-picker) or [`datetimepicker`](/elements/datetime-picker) with a time from its
+list, such as 11:00 AM, now opens the list scrolled to that time, as in Slack. Before, it opened at the top.
+No row is highlighted, so ArrowDown still starts at the top: at "Clear selection" where that is offered.
+
+#### Overlapping calls in the testing helpers leave later tests alone
+
+In the [testing helpers](/guides/testing), calls that overlapped, as in
+`Promise.all([ui.click("a"), ui.click("b")])`, and a handler that never settled made every later test in the
+file fail with "Nothing is rendered". They don't any more. `ui.rerender()` now also draws at once while a
+handler is still pending.
+
+#### An open list closes when your app opens a modal
+
+A list, menu or calendar that is open when your app opens or pushes a modal now closes. Before, it stayed
+on top of the modal.
 
 #### Photos, checkmarks and bullets are printed
 

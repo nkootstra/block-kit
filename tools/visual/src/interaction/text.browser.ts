@@ -81,6 +81,28 @@ inEachEngine((engine, harness) => {
       });
     }
 
+    // Slack's gaps in a markdown block hold no line break either (extra/fidelity/markdown/blank-lines).
+    for (const [kind, box] of [
+      ["text", "Two"],
+      ["a quote", "> Two"],
+      ["two quotes", "> Two\n>\n> Two"],
+      ["a code block", "```\nTwo\n```"],
+      ["a code block with a language", "```js\nTwo\n```"],
+      ["a list", "- Two"],
+    ] as const) {
+      it(`keeps the blank lines around ${kind} in a markdown block`, async () => {
+        const text = `One\n\n${box}\n\nThree\n\n\n${box}\n\n\nFour`;
+        const lines = await copied({ type: "markdown", text });
+        expect(lines).toMatch(/^One\n\n[^]*Two\n\nThree\n\n\n[^]*Two\n\n\nFour$/);
+        expect(lines).not.toContain("\n\n\n\n");
+      });
+    }
+
+    it("keeps the blank line of code in a markdown list item", async () => {
+      const text = "- One\n\n  ```\n  Two\n\n  Three\n  ```";
+      expect(await copied({ type: "markdown", text })).toBe("One\nTwo\n\nThree");
+    });
+
     for (const [kind, element] of [
       ["a quote", { type: "rich_text_quote", elements: [words("One")] }],
       ["a code block", { type: "rich_text_preformatted", elements: [words("One")] }],
