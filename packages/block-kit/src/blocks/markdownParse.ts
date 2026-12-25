@@ -88,8 +88,9 @@ const TEXT_FIELDS = ["value", "url", "title", "alt", "lang", "meta", "label"] as
 /**
  * Parses a `markdown` block's text as GitHub-flavored markdown. With `plain`, which a payload's
  * blocks past its shared limit have, the text comes back as written, as for a block over the limit.
+ * `slash` is whether there is a `/` in the payload, without which a link to a single word is text.
  */
-export function parseMarkdown(text: string, plain = false): Root {
+export function parseMarkdown(text: string, plain = false, slash = text.includes("/")): Root {
   if (plain || text.length > MAX_MARKDOWN_LENGTH) {
     return {
       type: "root",
@@ -199,9 +200,9 @@ export function parseMarkdown(text: string, plain = false): Root {
   }
   keepTableSources(tree, source, asWritten);
   codeBelowDefinitions(tree, source.split("\n"));
-  const breaks = blankLinesBetween(tree, source.split("\n"));
+  const blankLines = blankLinesBetween(tree, source.split("\n"));
   if (pieces.length > 0) restore(tree, pieces);
-  simplify(tree, breaks);
+  simplify(tree, blankLines, slash);
   return tree;
 }
 
@@ -318,17 +319,22 @@ function trimStart(block: Paragraph): boolean {
  *   address without one. In a link only that text is left. In a heading only its description is, so
  *   nothing of one without. An `<img>` is one too, but reads "image" without a description.
  * - A link or image by reference gets the address of the first definition with its name.
+ * - Without a `/` in the payload, a link to a single word is only its text
+ *   (extra/fidelity/markdown/one-word-alone).
  * - HTML is text as it was typed, without its comments and with its entities decoded, and a
  *   `<summary>` is bold above the details (extra/fidelity/markdown/html).
  * - Slack turns the tags of a `<summary>` into `**` before it parses the text, so with blank lines
  *   between them those show as typed (extra/fidelity/markdown/html-edges).
  */
-function simplify(tree: Root, blankLines: number[]): void {
+function simplify(tree: Root, blankLines: number[], slash: boolean): void {
   const definitions = new Map<string, Definition>();
   walk(tree, (node) => {
     if (node.type === "definition" && !definitions.has(node.identifier))
       definitions.set(node.identifier, node);
   });
+
+  /** The address of a link, or none for one that Slack leaves as text. */
+  const address = (url: string) => (!slash && SINGLE_WORD.test(url) ? "" : url);
 
   walk(tree, (parent, within) => {
     if (!("children" in parent)) return;
@@ -336,7 +342,7 @@ function simplify(tree: Root, blankLines: number[]): void {
     const image = (url: string, label: string): PhrasingContent =>
       within === "heading" || within === "link"
         ? text(label)
-        : { type: "link", url, children: [text(label)] };
+        : { type: "link", url: address(url), children: [text(label)] };
     const withImages = (html: string): PhrasingContent[] =>
       html.split(IMG_TAG).flatMap((part, i) => {
         const src = i % 2 === 1 && attribute(part, "src");
@@ -353,9 +359,12 @@ function simplify(tree: Root, blankLines: number[]): void {
           if (url === undefined) return [node];
           return [image(url, node.alt || (within === "heading" ? "" : url))];
         }
+        case "link":
+          return [{ ...node, url: address(node.url) }];
         case "linkReference": {
           const url = definitions.get(node.identifier)?.url;
-          return [url === undefined ? node : { type: "link", url, children: node.children }];
+          if (url === undefined) return [node];
+          return [{ type: "link", url: address(url), children: node.children }];
         }
         case "definition":
           return parent.type === "root" ? [] : [node];
@@ -400,6 +409,11 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
  * (extra/fidelity/markdown/definitions and definitions-after-comment).
  */
 const NO_ROOM_AFTER = new Set<Nodes["type"]>(["heading", "thematicBreak", "table"]);
+/**
+ * An address without a `/`, `#`, `?` or `:`, which make it a link. Only `#` is recorded
+ * (extra/fidelity/markdown/one-word-hash); `?` and `:` are inferred from single trials in Slack.
+ */
+const SINGLE_WORD = /^[^/#?:]+$/;
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
 const COMMENT = /<!--(?:[\s\S]*?-->|-?>|[\s\S]*$)/g;
 const FIRST_COMMENT = new RegExp(`^(?:${COMMENT.source})`);
