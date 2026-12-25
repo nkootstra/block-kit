@@ -216,6 +216,34 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  const openConfirm = async (style: "primary" | "danger", label = "Yes") => {
+    const page = await harness.open({
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "button",
+              text: plain("Go"),
+              action_id: "b",
+              confirm: {
+                title: plain("Are you sure?"),
+                text: plain("Everyone gets it."),
+                confirm: plain(label),
+                deny: plain(label),
+                style,
+              },
+            },
+          ],
+        },
+      ],
+    });
+    await page.click(".sbk-button");
+    await page.waitForSelector(".sbk-confirm");
+    await settle(page);
+    return page;
+  };
+
   // Slack's filled `c-button--medium` has no border, only 12px on either side of its text; the
   // outline button beside it adds a 1px border (extra/actions/more-elements@confirm,
   // extra/modal/form). Up to 80px the least width hides the difference, so these labels are long.
@@ -232,37 +260,10 @@ inEachEngine((engine, harness) => {
           const width = button.getBoundingClientRect().width;
           return Math.round((width - text.getBoundingClientRect().width) * 10) / 10;
         });
-    const openConfirm = async (style: "primary" | "danger") => {
-      const page = await harness.open({
-        blocks: [
-          {
-            type: "actions",
-            elements: [
-              {
-                type: "button",
-                text: plain("Go"),
-                action_id: "b",
-                confirm: {
-                  title: plain("Are you sure?"),
-                  text: plain("Everyone gets it."),
-                  confirm: plain(long),
-                  deny: plain(long),
-                  style,
-                },
-              },
-            ],
-          },
-        ],
-      });
-      await page.click(".sbk-button");
-      await page.waitForSelector(".sbk-confirm");
-      await settle(page);
-      return page;
-    };
 
     for (const kind of ["primary", "danger"] as const) {
       it(`leaves 24px around a confirm dialog's ${kind} label, and 26px around Cancel's`, async () => {
-        const page = await openConfirm(kind);
+        const page = await openConfirm(kind, long);
         expect({
           confirm: await around(page, `.sbk-confirm__button--${kind}`),
           cancel: await around(page, ".sbk-confirm__button--deny"),
@@ -285,6 +286,45 @@ inEachEngine((engine, harness) => {
         cancel: await around(page, ".sbk-modal__button--secondary"),
       }).toEqual({ submit: 24, cancel: 26 });
     });
+  });
+
+  // The hover shadow and the focus ring are both a `box-shadow`. As on a message's button, the ring
+  // is the one that shows.
+  describe("a dialog's focused button under the pointer", () => {
+    const keepsRing = async (page: Page, selector: string) => {
+      await tabTo(page, selector);
+      await settle(page);
+      const ring = (await style(page, selector)).boxShadow;
+      expect(ring).toStartWith("rgb(18, 100, 163) 0px 0px 0px 1px");
+      await page.hover(selector);
+      await settle(page);
+      expect((await style(page, selector)).boxShadow).toBe(ring);
+    };
+
+    for (const [kind, selector] of [
+      ["primary", ".sbk-confirm__button--primary"],
+      ["danger", ".sbk-confirm__button--danger"],
+      ["primary", ".sbk-confirm__button--deny"],
+    ] as const) {
+      it(`keeps the ring of ${selector}`, async () => {
+        await keepsRing(await openConfirm(kind), selector);
+      });
+    }
+
+    for (const selector of [".sbk-modal__button--primary", ".sbk-modal__button--secondary"]) {
+      it(`keeps the ring of ${selector}`, async () => {
+        const page = await harness.open({
+          view: {
+            type: "modal",
+            title: plain("Title"),
+            submit: plain("Submit"),
+            close: plain("Cancel"),
+            blocks: [{ type: "section", text: plain("Body") }],
+          },
+        });
+        await keepsRing(page, selector);
+      });
+    }
   });
 
   // Forced colors repaint a filled button like the page around it. Cancel has a border to show where

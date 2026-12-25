@@ -709,10 +709,12 @@ a.sbk-mention {
   text-decoration: underline;
 }
 
-/* Keyboard focus shouldn't also paint the pointer's hover shadow on outline buttons. */
+/* A focused button keeps its ring under the pointer: the hover shadow would take its place. */
 @media (hover: hover) and (pointer: fine) {
   .sbk-button:focus-visible:hover,
-  .sbk-overflow__button:focus-visible:hover {
+  .sbk-modal__button:focus-visible:hover,
+  .sbk-overflow__button:focus-visible:hover,
+  .sbk-confirm__button:focus-visible:hover {
     box-shadow: var(--sbk-focus-shadow);
   }
 }
