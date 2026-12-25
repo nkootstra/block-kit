@@ -569,6 +569,21 @@ export function EyeClosedIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 /**
+ * A warning sign before "user not found": a triangle with round corners around an exclamation mark. Our
+ * own drawing: a circle of radius 1.9 at each corner, joined by the straight lines that touch them.
+ */
+export function WarningIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M8.37 3.93A1.9 1.9 0 0 1 11.63 3.93L17.73 14.13A1.9 1.9 0 0 1 16.1 17H3.9A1.9 1.9 0 0 1 2.27 14.13Z" />
+        <path d="M10 7.5V11" />
+      </g>
+      <circle cx="10" cy="13.75" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+/**
  * A plug on the diagonal, on the button that disconnects an account: two prongs, a round-backed body
  * and a cord. Our own drawing, tuned against Slack's.
  */

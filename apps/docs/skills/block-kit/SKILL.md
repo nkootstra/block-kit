@@ -139,6 +139,7 @@ pass `resolvers` to the provider. Each resolver is synchronous and returns a nam
 A `rich_text` user mention with no `user` resolver shows Slack's gray loading bar (the lookup is
 pending); with a `user` resolver that returns `undefined`, the user doesn't exist and it shows
 Slack's empty outline instead, as a `contact_card` shows its "could not be displayed" notice.
+With `from_llm: true` on the mention it reads "user not found" on gray in place of the outline.
 
 A `canvas_user_mention` is resolved and drawn like a `user` mention.
 

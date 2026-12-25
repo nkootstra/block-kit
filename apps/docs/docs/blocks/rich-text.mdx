@@ -368,7 +368,8 @@ resolves `U0ADA`/`U0GRACE`/`U0ALAN`, `S0ENG`, and `C0GENERAL`/`C0RELEASES`/`C0DE
 `channel` renders as a locked "Private channel" placeholder, with Slack's hover card saying why its
 name isn't shown (an id shorter than nine characters shows as plain `#id` text, as in Slack). An unresolved `user` renders a gray loading bar with a "Private user info"
 tooltip; when `resolvers.user` is given and doesn't know the user, the user doesn't exist, and the
-mention shows Slack's empty outline instead. An unresolved `usergroup` shows the same empty
+mention shows Slack's empty outline instead, or a gray "user not found" when it has `from_llm: true`, as a
+mention an AI wrote. An unresolved `usergroup` shows the same empty
 outline, with an "Unavailable user group info" tooltip.
 :::
 

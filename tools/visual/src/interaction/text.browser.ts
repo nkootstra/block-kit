@@ -1311,6 +1311,31 @@ inEachEngine((engine, harness) => {
 
   // Slack's texts sit in `dir="auto"` spans (packages/block-kit/src/textDirection.test.tsx holds
   // ours to its list). What that draws is the browser's; no reference has right-to-left text in one.
+  // extra/rich-text/more-styles, light and dark
+  describe("a mention of a user an LLM made up", () => {
+    for (const [theme, tint, gray] of [
+      ["light", "rgb(234, 234, 234)", "rgb(94, 93, 96)"],
+      ["dark", "rgb(33, 36, 40)", "rgb(154, 155, 158)"],
+    ] as const) {
+      it(`is Slack's gray chip with a warning sign in ${theme}`, async () => {
+        const user = { type: "user", user_id: "U0123456789", from_llm: true };
+        const page = await harness.open({
+          theme,
+          users: { U0000000000: "Ada Lovelace" },
+          blocks: [
+            { type: "rich_text", elements: [{ type: "rich_text_section", elements: [user] }] },
+          ],
+        });
+        const look = await page.locator(".sbk-mention--not-found").evaluate((el) => {
+          const chip = getComputedStyle(el);
+          const icon = getComputedStyle(el.querySelector("svg")!);
+          return [chip.backgroundColor, chip.color, chip.padding, icon.width, icon.color];
+        });
+        expect(look).toEqual([tint, gray, "1px 2px", "15px", gray]);
+      });
+    }
+  });
+
   describe("right-to-left text on a left-to-right page", () => {
     const HEBREW = "שלום Ada, מה שלומך?";
     /** Where one character of the text in `selector` is drawn, and the box it is in. */
