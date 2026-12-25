@@ -638,8 +638,14 @@ Slack's do. A test that unchecks such a box has to press the dialog's button. Th
 A multi-select with a [`confirm`](/elements/confirmation-dialogs) now shows the dialog when a chip is
 removed too, as in Slack. The chip stays, and no action is sent, until the reader confirms. A test that
 removes such a chip has to press the dialog's button; `deselect()` in the
-[testing helpers](/guides/testing) does so itself, or denies it with `{ confirm: false }`. Pressing
-Backspace twice in the empty field now removes the last chip, with a `confirm` or without.
+[testing helpers](/guides/testing) does so itself, or denies it with `{ confirm: false }`.
+
+#### Two Backspaces remove a multi-select's last chip
+
+In the empty field of a multi-select in an input block, the first Backspace now closes the list, and a
+second one in a row removes the last chip and sends the action, as in Slack. Backspace used to do nothing
+there. This holds for every such multi-select, also without a `confirm`, though we recorded it only with
+one.
 
 #### More actions send their `confirm` or `initial_options` back
 

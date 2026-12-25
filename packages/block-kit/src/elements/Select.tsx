@@ -1,5 +1,6 @@
 import type { OptionGroup, PlainTextOption } from "@slack/types";
 import { type KeyboardEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
 import {
@@ -182,7 +183,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const { setValue, dispatch, resolvers, loadOptions, emoji } = useBlockKitConfig();
   // Independent of the multi-select bump below.
   const sizeClass = useMediumField() ? " sbk-select--medium" : "";
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, closed, dialog } = useConfirm(element.confirm);
   const { source, multi } = parseType(element.type);
   const actionId = element.action_id ?? "";
 
@@ -193,6 +194,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const invalid = useInvalidProps();
   const disabled = useDisabled();
+  // As it is now, for what goes on after a confirm dialog.
+  const isDisabled = useRef(disabled);
+  isDisabled.current = disabled;
   const required = useRequiredProps();
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -400,13 +404,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     if (!element.confirm) return commit(rest);
     setOpen(false);
     setQuery("");
-    if (await ask()) await commit(rest);
+    const confirmed = await ask();
     // Either answer leaves Slack's focus on the field, with the list open
-    // (extra/actions/clear-confirm@backspace-twice and @backspace-yes).
-    if (fieldTyped) {
+    // (extra/actions/clear-confirm@backspace-twice and @backspace-yes). Before the action is sent:
+    // the app may open a modal for it, which takes the focus.
+    await closed();
+    if (fieldTyped && !isDisabled.current) {
       combo.inputRef.current?.focus();
-      combo.openUnhighlighted();
+      // Drawn before that modal, which then closes it (Popover).
+      flushSync(() => combo.openUnhighlighted());
     }
+    if (confirmed) await commit(rest);
   }
 
   // The first Backspace in Slack's empty field only closes the list, and the next one takes the last
