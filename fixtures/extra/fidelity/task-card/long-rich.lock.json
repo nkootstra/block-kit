@@ -4,6 +4,11 @@
     "reference": "b3ad803180d8acdb3b4f76e1e5e6e00811130243ccd37966186760bb8067437c",
     "captured": "2026-12-25"
   },
+  "@dark": {
+    "payload": "7fea79da0254ec1bfceb6a65ab773e52602fcb00cba5d5961acede1447820871",
+    "reference": "dd58a4e7187d752f2e859a7c3d63beeb6aef0fe73cf33e5d5acd298892c79f72",
+    "captured": "2026-12-25"
+  },
   "@opened": {
     "payload": "7fea79da0254ec1bfceb6a65ab773e52602fcb00cba5d5961acede1447820871",
     "reference": "384362c4276523b4e57f3dc24e7f97f4628aba8cce2d78397dc8c6f5fc2353af",

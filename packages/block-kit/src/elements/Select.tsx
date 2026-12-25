@@ -1,5 +1,13 @@
 import type { OptionGroup, PlainTextOption } from "@slack/types";
-import { type KeyboardEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
@@ -373,8 +381,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   /** The chip marked in the field: see `chipKey`. */
   const [markedId, setMarkedId] = useState<string>();
-  /** The name of the chip that went last, for the status a screen reader hears. */
-  const [removed, setRemoved] = useState<string>();
+  /** The chip that went last, for the status a screen reader hears. */
+  const [removed, setRemoved] = useState<{ id: string; name: string }>();
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
 
   /** The answer of the confirm dialog, if there is one. The field has the focus and its open list again. */
@@ -447,7 +455,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     const rest = items.filter((i) => i.id !== id);
     const item = items.find((i) => i.id === id);
     const remove = () => {
-      setRemoved(item && nameOf(item));
+      setRemoved(item && { id, name: nameOf(item) });
       return commit(rest);
     };
     if (!element.confirm) return remove();
@@ -476,7 +484,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const chipStatus =
     marked >= 0
       ? `${nameOf(items[marked]!)} marked, press Backspace to remove`
-      : removed && `${removed} removed`;
+      : removed && `${removed.name} removed`;
   /** Whether the key was one for the chips. */
   function chipKey(e: KeyboardEvent<HTMLInputElement>) {
     if (query !== "" || items.length === 0 || disabled || isComposing(e)) return false;
@@ -1008,7 +1016,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         {maxInfo}
         {/* Always there: a screen reader only hears a status change in an element it knows. */}
         <span className="sbk-visually-hidden" role="status">
-          {chipStatus}
+          {/* A new text node for each chip, or a second one of the same name would go unheard. */}
+          <Fragment key={removed?.id}>{chipStatus}</Fragment>
         </span>
         {/* A press anywhere in the field but on a chip's "x" lands in the input, as on Slack's. */}
         <div

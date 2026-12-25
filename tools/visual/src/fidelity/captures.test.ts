@@ -609,6 +609,19 @@ describe("capture evidence", () => {
     ).toEqual(["chart-table-modal open", "chart-table-modal hover"]);
   });
 
+  it("covers the pressed look of a dialog's button a probe holds down", () => {
+    const states = [...COMPONENTS, component("confirm", ["open", "hover", "pressed"], "x")];
+    const confirming = {
+      blocks: [{ type: "actions", elements: [{ type: "button", confirm: {} }] }],
+    };
+    expect(
+      referenceEvidence("x/m@confirm-press-confirm-1", confirming, states, {}, [
+        { click: "button-1" },
+        { press: "confirm-1" },
+      ]).map((e) => `${e.component} ${e.state}`),
+    ).toEqual(["confirm pressed"]);
+  });
+
   it("covers the option groups of a list a probe opens", () => {
     const states = [...COMPONENTS, component("option_group", ["open"], "x")];
     const grouped = {

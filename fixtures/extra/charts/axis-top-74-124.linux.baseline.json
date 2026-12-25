@@ -2,5 +2,9 @@
   "": {
     "colors": [],
     "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
   }
 }

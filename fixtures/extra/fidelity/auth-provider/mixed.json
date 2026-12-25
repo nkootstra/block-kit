@@ -1,0 +1,94 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Connected accounts"
+      }
+    },
+    {
+      "type": "auth_provider",
+      "value": "tracker",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Tracker"
+      },
+      "is_connected": false,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "description": {
+        "type": "plain_text",
+        "text": "See your tickets in Slack."
+      }
+    },
+    {
+      "type": "auth_provider",
+      "value": "calendar",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Calendar"
+      },
+      "is_connected": true,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "connected_identity": {
+        "type": "plain_text",
+        "text": "name@example.com"
+      },
+      "connected_context": {
+        "type": "plain_text",
+        "text": "Example workspace"
+      }
+    },
+    {
+      "type": "auth_provider",
+      "value": "storage",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Storage"
+      },
+      "is_connected": true,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "accessory": {
+        "type": "overflow",
+        "action_id": "storage_menu",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Edit"
+            },
+            "value": "edit"
+          }
+        ]
+      }
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "auth_provider",
+      "value": "notes",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Notes"
+      },
+      "is_connected": false,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png"
+    },
+    {
+      "type": "auth_provider",
+      "value": "mail",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Mail"
+      },
+      "is_connected": false,
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "description": {
+        "type": "plain_text",
+        "text": "Get a message when someone writes to you, and answer without leaving Slack."
+      }
+    }
+  ]
+}

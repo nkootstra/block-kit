@@ -59,6 +59,22 @@
     "colors": [],
     "sizes": []
   },
+  "@dialog-press-confirm-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-press-confirm-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-press-deny-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-press-deny-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
   "@dialog+dark": {
     "colors": [],
     "sizes": []

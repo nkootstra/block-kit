@@ -2389,6 +2389,19 @@ describe("removing a chip of a multi-select in an input block", () => {
       expect(status()).toBe("Bravo removed");
     });
 
+    it("says it for each of two chips with the same name", async () => {
+      const twice = [opt("a", "Alpha"), opt("b", "Alpha")];
+      renderField({ options: twice, initial_options: twice });
+      const removeFirst = () =>
+        clickAsync(screen.getAllByRole("button", { name: "Remove Alpha" })[0]!);
+      await removeFirst();
+      const said = screen.getByRole("status").firstChild;
+      await removeFirst();
+      expect(status()).toBe("Alpha removed");
+      // The same words are only news when they're a new node.
+      expect(screen.getByRole("status").firstChild).not.toBe(said);
+    });
+
     it("says nothing was removed when the reader answers no", async () => {
       const { field } = renderField({ confirm });
       await clickAsync(field);

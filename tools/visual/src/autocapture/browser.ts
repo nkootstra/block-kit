@@ -235,6 +235,8 @@ export function pageInput(page: Page): Input {
     // groups opens with its first row highlighted one time and with none the next (Block Kit
     // Builder, 23 December 2026: 10 of 40 clicks; held 40ms or longer, 70 of 72).
     click: (x, y) => page.mouse.click(x, y, { delay: 100 }),
+    down: () => page.mouse.down(),
+    up: () => page.mouse.up(),
     press: (key) => page.keyboard.press(key),
     type: (text) => page.keyboard.type(text, { delay: 30 }),
     wheel: (by) => page.mouse.wheel(0, by),
