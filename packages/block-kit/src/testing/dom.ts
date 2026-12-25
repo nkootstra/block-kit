@@ -127,7 +127,9 @@ export function textOf(node: Node, { named = false } = {}): string {
       const field = element as HTMLInputElement;
       if (field.type !== "checkbox" && field.type !== "radio") parts.push(field.value);
     }
-    if (element.tagName === "BR") parts.push(" ");
+    // A line break, and the gap that stands for a blank line.
+    if (element.tagName === "BR" || element.classList.contains("sbk-rich-text__br"))
+      parts.push(" ");
     for (const child of element.childNodes) walk(child);
     if (!inline) parts.push(" ");
   };

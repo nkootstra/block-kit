@@ -652,6 +652,13 @@
   color: var(--sbk-menu-secondary-text);
 }
 
+/* One line, cut off with an ellipsis, unless the label has a line break of its own. */
+.sbk-select__group-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sbk-select__group .sbk-select__option {
   padding-inline-start: 32px;
 }

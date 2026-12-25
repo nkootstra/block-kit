@@ -40,10 +40,10 @@ function drawPiece({ tones, text, ...emoji }: TypedEmoji, size: number): ReactNo
  */
 export function drawLines(text: string, draw: (line: string) => ReactNode): ReactNode {
   if (!text.includes("\n")) return draw(text);
-  return text.split(/(\n+)/).map((part, i) => {
-    if (part === "\n") return <br key={i} />;
-    if (part.startsWith("\n")) return <span key={i} className="sbk-rich-text__br" />;
-    return <Fragment key={i}>{draw(part)}</Fragment>;
+  return text.split(/((?:\r?\n)+)/).map((part, i) => {
+    if (i % 2 === 0) return <Fragment key={i}>{draw(part)}</Fragment>;
+    if (part === "\n" || part === "\r\n") return <br key={i} />;
+    return <span key={i} className="sbk-rich-text__br" />;
   });
 }
 

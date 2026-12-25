@@ -32,6 +32,11 @@ describe("a line break in plain text", () => {
     expect(linesOf(container, ".sbk-section__field")).toEqual(["One", "[gap]", "Three"]);
   });
 
+  it("reads Windows line breaks the same way", () => {
+    const container = show({ type: "section", fields: [plain("One\r\nTwo\r\n\r\nThree")] });
+    expect(linesOf(container, ".sbk-section__field")).toEqual(["One", "Two", "[gap]", "Three"]);
+  });
+
   it("stays a space with emoji: false", () => {
     const container = show({ type: "section", fields: [plain("One :tada:\nTwo", false)] });
     expect(container.querySelector(".sbk-section__field br")).toBeNull();
