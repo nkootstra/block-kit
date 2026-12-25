@@ -566,19 +566,11 @@
   "extra/fidelity/rich-text-channel/mixed@hover-mention-1": [],
   "extra/fidelity/rich-text-channel/mixed@hover-mention-1+mobile+dark": [],
   "extra/fidelity/rich-text-channel/mixed@mobile+dark": [],
-  "extra/fidelity/rich-text-citation/cards@hover-link-1": [
-    "x|A cited page with a title that is far too long|0",
-    "x|for one line and goes on for so many words|0",
-    "x|example.com|6",
-    "x|A snippet of the page|0"
-  ],
+  "extra/fidelity/rich-text-citation/cards@hover-link-1": [],
   "extra/fidelity/rich-text-citation/cards@hover-link-5": [],
   "extra/fidelity/rich-text-citation/default@focus-link-1": [],
   "extra/fidelity/rich-text-citation/default@mobile+dark": [],
-  "extra/fidelity/rich-text-citation/known-types@hover-link-1": [
-    "x|Source 1|0",
-    "x|example.com|1"
-  ],
+  "extra/fidelity/rich-text-citation/known-types@hover-link-1": [],
   "extra/fidelity/rich-text-citation/known-types@hover-link-4+dark": [],
   "extra/fidelity/rich-text-date/day-names": [],
   "extra/fidelity/rich-text-date/day-names@dark": [],
