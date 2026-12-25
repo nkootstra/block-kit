@@ -367,6 +367,21 @@ describe("<Markdown>", () => {
     expect(container.querySelector("pre")?.textContent).toContain("<!-- a\n\nb");
   });
 
+  it("ends an open comment at a blank line with Windows line endings, also in a quote", () => {
+    const shown = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container.textContent;
+    expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Beforeafterlast");
+    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
+  });
+
+  it("shows what follows the last open comment it ends as typed", () => {
+    const text = Array.from({ length: 11 }, (_, i) => `<!-- c${i}\n\ntext *${i}*`).join("\n\n");
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    expect(container.textContent).toBe(
+      `${Array.from({ length: 10 }, (_, i) => `text ${i}`).join("")}<!-- c10text *10*`,
+    );
+  });
+
   it("gives an image no unsafe address", () => {
     const { container } = render(
       <Markdown block={block("![Alt](javascript:alert(1))")} blockId="b1" index={0} />,

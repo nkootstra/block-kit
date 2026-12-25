@@ -1,4 +1,4 @@
-import type { Definition, Nodes, Paragraph, PhrasingContent, Root, Table, Text } from "mdast";
+import type { Definition, Html, Nodes, Paragraph, PhrasingContent, Root, Table, Text } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -182,11 +182,16 @@ export function parseMarkdown(text: string, plain = false): Root {
   }
   let source = lines.join("\n");
   let tree = parse(source);
-  for (let i = 0; i < MAX_OPEN_COMMENTS; i++) {
-    const closed = closeComment(tree, source, setAside);
-    if (closed === undefined) break;
-    source = closed;
+  let comment = openComment(tree, source);
+  for (let i = 0; comment && i < MAX_OPEN_COMMENTS; i++) {
+    // Slack keeps an empty paragraph in its place.
+    source = source.slice(0, comment.start) + setAside("") + source.slice(comment.end);
     tree = parse(source);
+    comment = openComment(tree, source);
+  }
+  if (comment) {
+    const { node } = comment;
+    Object.assign(node, paragraph([{ type: "text", value: node.value }]));
   }
   keepTableSources(tree, source, asWritten);
   if (pieces.length > 0) restore(tree, pieces);
@@ -200,29 +205,31 @@ const parse = (source: string): Root =>
     mdastExtensions: [gfmFromMarkdown()],
   });
 
-/** Each open comment costs a parse of its own; past this many, the rest of the text is left out. */
-const MAX_OPEN_COMMENTS = 2;
-const BLANK_LINE = /\n[ \t>]*(?=\n)/;
+/**
+ * Ending an open comment costs a parse of the whole text, so only this many end. The rest of the
+ * text then shows as typed.
+ */
+const MAX_OPEN_COMMENTS = 10;
+const BLANK_LINE = /\r?\n[ \t>]*(?=\r?\n)/;
 
 /**
- * A comment that never closes runs to the end of the text, while Slack ends it at its first blank
- * line and leaves an empty paragraph (extra/fidelity/markdown/html-edges). Returns `source` with
- * the first such comment replaced by one, or nothing when there is none.
+ * The first comment that never closes and has a blank line after it, from its start to that line.
+ * To the parser it runs to the end of the text, while Slack ends it at the blank line
+ * (extra/fidelity/markdown/html-edges).
  */
-function closeComment(
+function openComment(
   tree: Root,
   source: string,
-  setAside: (piece: string) => string,
-): string | undefined {
-  let closed: string | undefined;
+): { node: Html; start: number; end: number } | undefined {
+  let found: { node: Html; start: number; end: number } | undefined;
   walk(tree, (node) => {
-    if (closed !== undefined || node.type !== "html") return;
+    if (found || node.type !== "html") return;
     if (!node.value.startsWith("<!--") || node.value.includes("-->")) return;
     const start = node.position?.start.offset ?? 0;
     const blank = BLANK_LINE.exec(source.slice(start, node.position?.end.offset));
-    if (blank) closed = source.slice(0, start) + setAside("") + source.slice(start + blank.index);
+    if (blank) found = { node, start, end: start + blank.index };
   });
-  return closed;
+  return found;
 }
 
 /**
