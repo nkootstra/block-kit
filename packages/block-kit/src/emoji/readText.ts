@@ -6,7 +6,7 @@ export function readText(node: Node): string {
   if (node.nodeType === 3) return node.nodeValue ?? "";
   if (node.nodeType === 1) {
     const element = node as Element;
-    if (element.matches("br, .sbk-rich-text__br")) return "\n";
+    if (element.tagName === "BR") return "\n";
     const typed = element.getAttribute("data-text");
     if (typed !== null) return typed;
     if (element.classList.contains("sbk-emoji")) return element.querySelector("img")?.alt ?? "";

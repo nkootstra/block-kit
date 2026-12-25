@@ -47,10 +47,7 @@
   "catalog/agents/task-card-statuses@focus-pill-1+dark": [],
   "catalog/agents/task-card-statuses@hover-pill-1+mobile": [],
   "catalog/agents/task-card-statuses@mobile+dark": [],
-  "catalog/agents/task-card@link-card+dark": [
-    "x|Link|0",
-    "x|https://api.slack.com/partners/thinking-steps|0"
-  ],
+  "catalog/agents/task-card@link-card+dark": [],
   "catalog/agents/task-card@mobile": [],
   "catalog/agents/task-card@source-card": [],
   "catalog/callout/callout": [],

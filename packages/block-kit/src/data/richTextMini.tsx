@@ -35,7 +35,7 @@ const EMOJI_SIZE = 22;
  * Renderer for the `rich_text` objects embedded as table cells
  * (`{type:"rich_text", elements:[{type:"rich_text_section", elements:[...]}]}`), with `mark` (a
  * filter's match) highlighted. Every element but text and links is drawn as the `rich_text` block
- * draws it. With `breaks`, a line break in its text starts a new line.
+ * draws it. With `breaks`, a line break in its text starts a new line, and nothing is marked in it.
  */
 export function RichTextMini({
   value,
@@ -122,7 +122,7 @@ function RichTextMiniLeaf({
       </>
     );
   }
-  return applyStyle(breaks && !mark ? renderTextWithBreaks(text, from === 0) : marked, style);
+  return applyStyle(breaks ? renderTextWithBreaks(text, from === 0) : marked, style);
 }
 
 const renderCellLeaf = (element: Json, ctx: RenderCtx) =>
