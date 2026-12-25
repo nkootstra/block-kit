@@ -11419,6 +11419,26 @@
     "reference": "dd9ba45b6721e58750625d827f0f24778539dc6407d4874e9231d96e281e3c03",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/video/bylines": {
+    "payload": "261fc0d97ed70b1a8981bce6faa66633d70e46bb289c9102fcbe677175b4e068",
+    "reference": "10def615aa6672578a088ce5927d23c93cd99f276d8e527799969d746e9e2368",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/video/bylines@dark": {
+    "payload": "261fc0d97ed70b1a8981bce6faa66633d70e46bb289c9102fcbe677175b4e068",
+    "reference": "ea48e622e74dbdab7a0abecba830e9baa4a4a0ef75d40ef680d019b4f7bfd511",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/video/bylines@mobile": {
+    "payload": "261fc0d97ed70b1a8981bce6faa66633d70e46bb289c9102fcbe677175b4e068",
+    "reference": "16eff85fd7b25468f958bcb36695c6ecd0bf8369489bee65c822ded8544df99c",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/video/bylines@mobile+dark": {
+    "payload": "261fc0d97ed70b1a8981bce6faa66633d70e46bb289c9102fcbe677175b4e068",
+    "reference": "99edd0459e92697df4fb8603f2b6020be8624949a7bae0c924386cef9cb267bb",
+    "captured": "2026-12-25"
+  },
   "extra/fidelity/video/long-content": {
     "payload": "c5439ebbc350dc8bd258e6054f86643ac00b3dfb3eebc8ab4cecaec99e558c35",
     "reference": "f6468ce709c46455842469da5be1cff686053856dfed2003ec12b211f6252850",
