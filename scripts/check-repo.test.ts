@@ -134,6 +134,20 @@ describe("checkPrivateData", () => {
     });
     expect(checkPrivateData(sources)).toEqual([]);
   });
+
+  it.each([
+    ["domain-endings.json", "name@example.dev", "name@acme-corp.com"],
+    ["domain-edges.json", "user@sub.example.co.uk", "user@acme-corp.com"],
+    ["domain-edges-more.json", "user@ex-ample.com", "user@acme-corp.com"],
+    ["email-endings.json", "a@b.zip", "a@acme-corp.com"],
+  ])("accepts the made-up addresses of %s, there only", (name, madeUp, real) => {
+    const file = `fixtures/extra/section/${name}`;
+    expect(checkPrivateData(files({ [file]: madeUp }))).toEqual([]);
+    expect(checkPrivateData(files({ [file]: real }))).toHaveLength(1);
+    expect(
+      checkPrivateData(files({ "fixtures/extra/section/domain-extra.json": madeUp })),
+    ).toHaveLength(1);
+  });
 });
 
 describe("checkDocsCoverage", () => {

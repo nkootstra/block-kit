@@ -1,0 +1,33 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "(example.com) and [example.com]\n\"example.com\" and 'example.com'\nexample.com, example.nl; example.org: example.net!\nexample.com's and example.com-based\nexample.com?a=1 and example.com#top\nexample.com/a?b=1&amp;c=2\n*example.com* and *example.com/a*\n_example.com_ and ~example.com~\n*see example.com now*\n/example.com and a/example.com\n-example.com and example-.com\nex_ample.com and _dmarc.example.com\nexample..com and .example.com\nbücher.com and é.example.com\n1.com and 12.34.nl and a.b.c.nl\nexample.com.dev and example.dev.com\nexample.com.md and archive.tar.gz\nexample.com:abc and example.com:99999\nExample.Com and example.COM\n=example.com and $example.com and #example.com\nexample.com&amp;a and example.com&lt;a\n&lt;example.com&gt;\nexample.com|a and example.com…\n✅example.com and :wave:example.com\nwww.example.dev and http://example.dev"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "(user@example.com) and user@example.com.\nuser.name+tag@example.com and user_name@example.com\n*user@example.com* and _user@example.com_\n&lt;user@example.com&gt;\nuser@example.com/a and user@example.com?subject=a\nuser@sub.example.co.uk and User@Example.COM\na@b@example.com and @example.com\n.user@example.com and user.@example.com\nuser@localhost and user@1.2.3.4\nmailto:user@example.com and tel:+15555550123\nüser@example.com and user@bücher.com\n`user@example.com` and `*example.com*`\n&gt; user@example.com\n<mailto:user@example.com|user@example.com>\n<https://example.com|example.nl> and <https://example.com|user@example.nl>"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "> example.com\n>example.com\n>user@example.com"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "example.com and user@example.com and https://example.com",
+        "verbatim": true
+      }
+    }
+  ]
+}
