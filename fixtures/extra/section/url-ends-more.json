@@ -1,0 +1,28 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "expand": true,
+      "text": {
+        "type": "mrkdwn",
+        "text": "(see https://example.com/a)\n(see https://example.com/a).\nsee https://example.com/a) b\nhttps://example.com/a}\nhttps://example.com/a]\nhttps://example.com/a\"\nhttps://example.com/a'\n\"see https://example.com/a\"\n'see https://example.com/a'\n{see https://example.com/a} b\n[see https://example.com/a] b\nhttps://example.com/a... b\nhttps://example.com/a?! b\nhttps://example.com/a!!\nhttps://example.com/a, b\nhttps://example.com/a; b\nhttps://example.com/a: b\nhttps://example.com/a,, b\nhttps://example.com/a\") b\nhttps://example.com/a),b\n(\"https://example.com/a\")\n(https://example.com/a(b))\n(https://example.com/a(b)c)\n[https://example.com/a[b]]\n(https://example.com/a).\n(https://example.com/a)b\nfetch(\"https://example.com/a\").then(r)\n\"https://example.com/a\"b\"\n'https://example.com/a's b'\n{https://example.com/a}b\n\"https://example.com/a, b\"\n(https://example.com/a\",b)"
+      }
+    },
+    {
+      "type": "section",
+      "expand": true,
+      "text": {
+        "type": "mrkdwn",
+        "text": "https://example.com*\nhttps://example.com*b\nhttps://example.com_\nhttps://example.com~\nhttps://example.com!b\nhttps://example.com\"b\nhttps://example.com(b)\nhttps://example.com:b\nhttps://example.com;b\nhttps://example.com\\b\nhttps://example.com&amp;b\nhttps://example.com@b\nhttps://example.com+b\nhttps://example.com%b\nhttps://example.com=b\nhttps://example.com/?a=\"b\"\nhttps://user:pw@example.com/a\nhttps://example.com?a,b\nhttps://example.com#a\"b\nhttps://example.com? b\nhttps://example.com/ b\nhttps://example.com日本\nhttps://localhost:3000/a\nhttp://localhost,b\nhttps://example/a\nhttps://example.com/a“b”\nhttps://example.com/a日本/b\nhttps://example.com/aé\nhttps://example.com/a—b\nhttps://example.com/a✅\nhttps://example.com/a:wave:\nhttps://example.com/a`b`\nhttps://example.com/a<https://example.com|b>\nhttps://example.com/a~ b\n~https://example.com/a~\n~see https://example.com/a~\nhttps://example.com/a\\\"b\nhttps://example.com/a$b\nhttps://example.com/a&amp;b\nhttps://example.com/a&amp; b\nhttps://example.com/a* b\nhttps://example.com/a_ b"
+      }
+    },
+    {
+      "type": "section",
+      "expand": true,
+      "text": {
+        "type": "mrkdwn",
+        "text": "```(see https://example.com/a)\n(see https://example.com/a).\nhttps://example.com/a}\n\"see https://example.com/a\"\nhttps://example.com/a... b\nhttps://example.com/a, b\n(\"https://example.com/a\")\n(https://example.com/a(b))\nfetch(\"https://example.com/a\").then(r)\n\"https://example.com/a\"b\"```"
+      }
+    }
+  ]
+}
