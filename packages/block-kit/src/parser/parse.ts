@@ -181,7 +181,7 @@ function parseInline(
     const prev = text[i - 1];
 
     if (formatting && ch === "`") {
-      const end = nextIndex("`", i + 1);
+      const end = codeEnd(nextIndex, i + 1);
       if (end > i + 1) {
         flush();
         nodes.push(parseCode(text.slice(i + 1, end), options));
@@ -399,6 +399,16 @@ function indexFinder(text: string): (char: string, from: number) => number {
 }
 
 /**
+ * Where inline code that starts at `from` ends, or -1: its second backtick must be on the same line
+ * (extra/fidelity/text-object/code-line-break).
+ */
+function codeEnd(nextIndex: (char: string, from: number) => number, from: number): number {
+  const end = nextIndex("`", from);
+  const lineBreak = nextIndex("\n", from);
+  return lineBreak !== -1 && lineBreak < end ? -1 : end;
+}
+
+/**
  * Finds the closing marker for a `*`, `_` or `~` span opening at a given index. The span must stay
  * on one line, have non-empty content that doesn't start or end with whitespace, and be followed by
  * a word boundary. Code spans, `<...>` markup and bare URLs (with `links`) are skipped so markers inside
@@ -427,7 +437,7 @@ function closerFinder(text: string, links: boolean): (start: number, marker: Mar
       const ch = text[j];
       if (ch === "\n") break;
       if (ch === "`") {
-        const end = nextIndex("`", j + 1);
+        const end = codeEnd(nextIndex, j + 1);
         if (end !== -1) j = end;
         continue;
       }

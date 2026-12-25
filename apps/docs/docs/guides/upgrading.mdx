@@ -192,6 +192,10 @@ escape its bracket: `&lt;!here>`. A bare URL in a code block is a link.
 `<#name|label>` when the name isn't a channel's id. `<!name>` with a name Slack doesn't know, such as
 `<!doctype html>`, is drawn as code, with its brackets.
 
+Inline code ends on the line it starts on. With a line break between its two backticks, the text and
+the backticks now show as typed; until now it was drawn as code. Put code of more than one line
+between two ` ``` `.
+
 A link in inline code has the code's color instead of blue, also in a `rich_text` block, and so does
 one in a code block of a `mrkdwn` text. If you call
 `parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` or `preformatted` node with a

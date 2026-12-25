@@ -17,7 +17,7 @@ describe("<Mrkdwn>", () => {
 
   // extra/fidelity/confirm/bare-links
   it("links a bare URL in code", () => {
-    render(<Mrkdwn text={"`see\nhttps://e.com/a`"} />);
+    render(<Mrkdwn text={"`see https://e.com/a`"} />);
     const link = screen.getByRole("link", { name: "https://e.com/a" });
     expect(link.closest("code")?.textContent).toBe("see https://e.com/a");
   });
