@@ -1113,6 +1113,16 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  it("wraps a long author name above a video, as Slack does in its 432px block", async () => {
+    const page = await harness.open(await fixture("extra/fidelity/video/longest"));
+    await page.addStyleTag({ content: ".sbk-block { width: 432px }" });
+    const byline = await page.locator(".sbk-video__byline").evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      fits: el.scrollWidth <= el.clientWidth,
+    }));
+    expect(byline).toEqual({ height: 44, fits: true });
+  });
+
   describe("a modal's actions blocks", () => {
     it("are two columns of 224px, 16px apart", async () => {
       const view = (await fixture("extra/modal/actions-blocks")) as Mount["view"];

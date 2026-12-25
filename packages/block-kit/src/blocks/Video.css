@@ -8,7 +8,6 @@
 
 .sbk-video__byline {
   color: var(--sbk-video-byline);
-  white-space: nowrap;
 }
 
 .sbk-video__provider-icon {
