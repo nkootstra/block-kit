@@ -54,13 +54,15 @@ const slicePaint = (color: string) => ({
 
 /**
  * The hovered slice's own element, which only takes the pointer. It keeps its edge, unseen: without
- * it, a pointer on the line between two slices would be on the other one with every move.
+ * it, a pointer on the line between two slices would be on the other one with every move. The edge
+ * is half a pixel wider than at rest, since a pointer right on its border can fall on either side.
  */
 const SLICE_TARGET = {
   className: "sbk-chart__slice-target",
   fill: "none",
   stroke: "transparent",
   ...EDGE,
+  strokeWidth: 3,
 };
 
 interface Hover {
