@@ -64,7 +64,9 @@ Slack has no footnotes: `[^1]` and its note show as typed, unless the note is a 
 note goes, and `[^1]` is a link that reads "^1", with that word as its address.
 
 Links keep only http, https, mailto, tel, slack and relative URLs and open in a new tab with
-`rel="noopener noreferrer"`; any other scheme loses its `href`. An address with a port needs `http://` or
+`rel="noopener noreferrer"`; any other scheme loses its `href`. One with `//` after it, such as
+`ftp://example.com`, keeps Slack's card with the address, but the link and the card's Open in new tab
+button open nothing. An address with a port needs `http://` or
 `https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. Without it, the link
 opens nothing. Pointing at it still shows Slack's card with the address, but the card's Open in new tab
 button opens nothing either. An IP address with a port, such as `127.0.0.1:3000`, can't be read as a scheme:
@@ -80,8 +82,8 @@ The budget is per payload: a message, a modal, a Home tab and each attachment ha
 count in the order they render, nested ones included. A `condition` block counts the blocks it shows
 first, then those of its other branches, which don't render but still count.
 
-In a modal or on the Home tab, one `markdown` block changes the space between all the blocks of the
-view, as in Slack: they stand against each other, with only their own margins between them.
+One `markdown` block changes the space between all the blocks of its message or view, as in Slack: they
+stand against each other, with only their own margins between them.
 
 ## Examples
 

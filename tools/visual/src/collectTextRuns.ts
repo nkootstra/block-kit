@@ -250,6 +250,11 @@ export function collectTextRuns(selector: string): TextRun[] {
     return lines.map((line) => line.range);
   };
 
+  // Slack's mark on a link with a card, and ours (LinkHoverCard).
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const hasLinkCard = (el: Element): boolean =>
+    el.closest('[data-qa="mrkdwn-link-url-hover-card"], .sbk-link-hover') !== null;
+
   const runs: TextRun[] = [];
   const range = document.createRange();
 
@@ -421,6 +426,7 @@ export function collectTextRuns(selector: string): TextRun[] {
       ...(empty && !placeholderColorKnown(field) && { colorUnknown: true }),
       opacity: opacityOf(field) * faded,
       background: backgroundOf(field, (fill[3] ?? 1) * faded),
+      linkCard: false,
       motion: motionOf(field, root),
     });
   };
@@ -464,6 +470,7 @@ export function collectTextRuns(selector: string): TextRun[] {
           color,
           opacity,
           background,
+          linkCard: hasLinkCard(el),
           motion: motionOf(el, root),
         });
       }
