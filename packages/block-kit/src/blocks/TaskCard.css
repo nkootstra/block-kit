@@ -142,7 +142,7 @@
 }
 
 /* Slack centers the 22px emoji on a task's 19.5px line, without making the line taller. */
-.sbk-task-rich-text .sbk-emoji:not(.sbk-rich-text__jumbo-emoji .sbk-emoji) {
+.sbk-task-rich-text .sbk-emoji {
   margin-block: -1.25px;
 }
 

@@ -96,6 +96,8 @@ const SALESFORCE_CLOUD: [number, number, number][] = [
 type Resolvers = ReturnType<typeof useBlockKitConfig>["resolvers"];
 
 export interface RenderCtx {
+  /** A task draws a section of only emoji at their usual size (extra/fidelity/task-card/long-exact). */
+  smallEmoji?: boolean;
   resolvers: Resolvers;
   timeZone?: string | undefined;
   /** Highlights part of the text an element shows, which starts `from` characters into it. */
@@ -142,7 +144,7 @@ export function InlineRichText({ value }: { value: RichTextBlock }) {
 export function TaskRichText({ value }: { value: unknown }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   const [expanded, setExpanded] = useState(false);
-  const ctx: RenderCtx = { resolvers, timeZone };
+  const ctx: RenderCtx = { resolvers, timeZone, smallEmoji: true };
   // Counting its characters takes the most time, so an update of another task doesn't do it again.
   const { parts, shown, rest, cut } = useMemo(() => {
     const parts = objectsIn<RichTextBlockElement>(asObject<RichTextBlock>(value)?.elements).map(
@@ -321,7 +323,7 @@ function renderSectionChildren(
 ): ReactNode {
   const elements = objectsIn<RichTextElement>(value);
 
-  if (isJumbo(elements)) {
+  if (!ctx.smallEmoji && isJumbo(elements)) {
     return (
       <span className="sbk-rich-text__jumbo-emoji">
         {elements

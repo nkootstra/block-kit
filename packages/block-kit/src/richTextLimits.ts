@@ -1,11 +1,12 @@
 import type { RichTextBlockElement, RichTextElement, RichTextSection } from "@slack/types";
 import { asString, objectsIn } from "./payloadValues";
-import { splitTypedEmoji } from "./emoji/typed";
+import { partsOf } from "./textLimits";
 
 /**
  * How much of a task's details or output Slack shows at first (extra/fidelity/task-card/long-details,
  * long-rich). It counts otherwise than in an attachment: a character typed as an emoji has the length
- * JavaScript gives it, and an empty line is a line, also one after the last line break.
+ * JavaScript gives it, and an empty line is a line, also one after the last line break. A section or a
+ * list after exactly the last character still gets a line, with only "…" (long-exact).
  */
 const MAX_CHARACTERS = 250;
 const MAX_LINES = 3;
@@ -14,8 +15,6 @@ const MAX_LINES = 3;
  * after them in one piece.
  */
 const ENOUGH = MAX_CHARACTERS + 150;
-/** A letter with the accents typed after it, which stay with it. */
-const LETTERS = /\P{M}\p{M}*|\p{M}+/gu;
 
 /** What is left of a section, or of another part, behind Show more. */
 export interface RestLeaf {
@@ -28,7 +27,7 @@ export interface RestLeaf {
 /** An item of a list that waits behind Show more. */
 export type RestItem = RichTextSection & { hidden?: boolean };
 
-/** Whether a section has only emoji, which are drawn larger. */
+/** Whether a section has only emoji, which are drawn larger outside a task. */
 export const isJumbo = (elements: RichTextElement[]) =>
   elements.some((el) => el.type === "emoji") &&
   elements.every(
@@ -42,14 +41,6 @@ const isText = (el: RichTextElement | undefined): el is TextLeaf =>
   el?.type === "text" || el?.type === "link";
 const textIn = (el: TextLeaf) =>
   asString(el.text) || (el.type === "link" ? asString(el.url) : "") || "";
-
-/** The emoji, letters and line breaks of a text, each whole. */
-const splitText = (text: string): string[] =>
-  splitTypedEmoji(text).flatMap((piece) =>
-    typeof piece === "string"
-      ? piece.split(/(\r?\n)/).flatMap((part, i) => (i % 2 ? part : (part.match(LETTERS) ?? [])))
-      : piece.text,
-  );
 
 /**
  * A task's text up to the limits, the parts after that, and whether anything is left out. In the part
@@ -67,13 +58,15 @@ export function cutRichText(
   /** Takes as much of a text as fits, and returns where that ends and whether a line does too. */
   function take(text: string): { at: number; atLine: boolean } {
     let at = 0;
-    for (const one of splitText(text.slice(0, ENOUGH))) {
-      const isBreak = one.endsWith("\n");
-      if (isBreak && lines === MAX_LINES) return { at, atLine: true };
-      if (!isBreak && characters + one.length > MAX_CHARACTERS) return { at, atLine: false };
-      if (isBreak) lines++;
-      else characters += one.length;
-      at += one.length;
+    for (const piece of partsOf(text.slice(0, ENOUGH), true)) {
+      for (const one of piece.match(/\r?\n/g) ?? [piece]) {
+        const isBreak = one.endsWith("\n");
+        if (isBreak && lines === MAX_LINES) return { at, atLine: true };
+        if (!isBreak && characters + one.length > MAX_CHARACTERS) return { at, atLine: false };
+        if (isBreak) lines++;
+        else characters += one.length;
+        at += one.length;
+      }
     }
     return { at, atLine: false };
   }

@@ -174,12 +174,34 @@ describe("long details and output of a task", () => {
     expect(seen()).toBe(`${letters(250)}…`);
   });
 
-  it("keeps a letter and the accent typed after it together", () => {
+  // extra/fidelity/task-card/long-exact
+  it.each<[string, Part[], string]>([
+    ["a line with only dots for a section", [section(text("After"))], "\n…"],
+    ["one bullet with only dots for a list", [list(["Item 1", "Item 2"])], "\n…"],
+    [
+      "the dots below an emoji alone",
+      [section({ type: "emoji", name: "tada" }), section(text("After"))],
+      "\n…",
+    ],
+  ])("shows %s after exactly 250 characters", (_, after, end) => {
+    const { container } = draw(section(text(letters(250))), ...after);
+    expect(seen()).toBe(`${letters(250)}${end}`);
+    const visible = (selector: string) =>
+      [...container.querySelectorAll(selector)].filter((el) => !el.closest("[hidden]")).length;
+    expect(visible("li")).toBe(after[0]!.type === "rich_text_list" ? 1 : 0);
+    expect(visible("img")).toBe(after.length - 1);
+    expect(button()).toBe("Show more");
+  });
+
+  it("draws an emoji alone at its usual size, as Slack does in a task", () => {
+    const { container } = draw(section({ type: "emoji", name: "tada" }));
+    expect(container.querySelector("img")).not.toBeNull();
+    expect(container.querySelector(".sbk-rich-text__jumbo-emoji")).toBeNull();
+  });
+
+  it("cuts between a letter and the accent typed after it, as Slack does", () => {
     draw(section(text(`${letters(249)}e\u0301${letters(20)}`)));
-    expect(seen()).toBe(`${letters(249)}…`);
-    cleanup();
-    draw(section(text(`${letters(248)}e\u0301${letters(20)}`)));
-    expect(seen()).toBe(`${letters(248)}e\u0301…`);
+    expect(seen()).toBe(`${letters(249)}e…`);
   });
 
   it("puts the dots right after the text before a mention that doesn't fit", () => {
