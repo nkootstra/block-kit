@@ -524,6 +524,54 @@ describe("<Markdown>", () => {
       expect(drawn(text)).toBe(expected);
     });
 
+    // Not recorded in Slack.
+    it.each([
+      ["a heading", "A\n\n\n\n# B\n\n\n\nC", "A~BC"],
+      ["a list", "A\n\n\n\n- B\n\n\n\nC", "A~B~C"],
+      ["a quote", "A\n\n\n\n> B\n\n\n\nC", "A~B~C"],
+      ["code", "A\n\n\n\n```\nB\n```\n\n\n\nC", "A~B~C"],
+    ])("draws one for several around %s", (_, text, expected) => {
+      expect(drawn(text)).toBe(expected);
+    });
+
+    it.each(["<!-- c --><!-- d -->", "<!-- c --> <!-- d -->"])(
+      "draws none below a start with two comments on a line: %s",
+      (comments) => {
+        expect(drawn(`${comments}\n\nB`)).toBe("B");
+        expect(drawn(`# A\n\n${comments}\n\nB`)).toBe("AB");
+      },
+    );
+
+    // Not recorded in Slack.
+    describe("around a comment right next to a block that isn't text", () => {
+      const drawnHtml = (text: string) =>
+        render(<Markdown block={block(text)} blockId="b1" index={0} />).container;
+
+      it.each([
+        "A\n\n<!-- c -->\n---\n\nB",
+        "A\n<!-- c -->\n---\n\nB",
+        "A\n<!-- c -->\n<!-- d -->\n---\n\nB",
+      ])("keeps the divider: %s", (text) => {
+        expect(drawnHtml(text).querySelectorAll("hr")).toHaveLength(1);
+        expect(drawn(text)).toBe("A~B");
+      });
+
+      it("keeps a list that starts at 2", () => {
+        expect(drawnHtml("<!-- c -->\n2. a\n3. b").querySelectorAll("li")).toHaveLength(2);
+      });
+
+      it("keeps code", () => {
+        expect(drawnHtml("<!-- c -->\n    a").querySelector("pre")?.textContent).toBe("a");
+      });
+
+      it("keeps the text below it in the list item, and out of the list", () => {
+        const table = "- a\n\n  | b |\n  | - |\n  | c |\n  <!-- d -->\n  e";
+        expect(drawnHtml(table).querySelector("li")?.textContent).toMatch(/e$/);
+        expect(drawnHtml("- a\n<!-- c -->\nb").querySelector("li")?.textContent).toBe("a");
+        expect(drawnHtml("> a\n<!-- c -->\nb").querySelector("blockquote")?.textContent).toBe("a");
+      });
+    });
+
     it("keeps a definition right below a comment as text", () => {
       expect(drawn(`<!-- c -->\n${D}\n\n[A][1]`)).toBe("[1]: example.com/docs~[A][1]");
     });

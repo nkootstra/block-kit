@@ -275,10 +275,10 @@ An `action_cell` of a [`data_table`](/blocks/data-table) was an empty cell. It n
 a click calls `onAction` with the table's `block_id`. If your handler assumes that actions only come
 from other blocks, handle the buttons of your tables there too.
 
-### Every blank line in a markdown block draws a gap
+### Every blank line between paragraphs in a markdown block draws a gap
 
-In a [`markdown`](/blocks/markdown) block, each blank line between paragraphs, lists, quotes and code now
-draws a gap of 8px, as in Slack. Before, several in a row drew one. Those around an HTML comment, a
+In a [`markdown`](/blocks/markdown) block, each blank line between paragraphs now draws a gap of 8px, as in
+Slack. Before, several in a row drew one, as they still do around a list, quote or code block. Those around an HTML comment, a
 `<details>` tag or the line that defines a link's address count too. If your text has blank lines you don't
 want to see, take them out.
 
