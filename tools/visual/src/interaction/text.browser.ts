@@ -77,6 +77,51 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // extra/rich-text/tag-colors, light and dark: background and text.
+  describe("tags", () => {
+    const LOOKS = {
+      light: [
+        ["Gray", "rgb(234, 234, 234)", "rgb(38, 36, 38)"],
+        ["Brown", "rgb(236, 222, 204)", "rgb(120, 76, 31)"],
+        ["Purple", "rgb(244, 218, 255)", "rgb(131, 56, 138)"],
+        ["Indigo", "rgb(220, 227, 250)", "rgb(40, 64, 169)"],
+        ["Blue", "rgb(197, 246, 247)", "rgb(13, 106, 123)"],
+        ["Green", "rgb(215, 245, 200)", "rgb(19, 119, 0)"],
+        ["Yellow", "rgb(255, 244, 184)", "rgb(139, 104, 0)"],
+        ["Orange", "rgb(253, 226, 190)", "rgb(134, 67, 0)"],
+        ["Red", "rgb(255, 214, 228)", "rgb(192, 19, 67)"],
+        ["No color", "rgba(29, 28, 29, 0.06)", "rgb(29, 28, 29)"],
+      ],
+      dark: [
+        ["Gray", "rgb(26, 29, 33)", "rgb(224, 224, 224)"],
+        ["Brown", "rgb(56, 32, 10)", "rgb(186, 155, 119)"],
+        ["Purple", "rgb(67, 19, 73)", "rgb(207, 161, 222)"],
+        ["Indigo", "rgb(10, 22, 90)", "rgb(137, 155, 220)"],
+        ["Blue", "rgb(3, 49, 58)", "rgb(102, 190, 196)"],
+        ["Green", "rgb(18, 49, 17)", "rgb(129, 188, 105)"],
+        ["Yellow", "rgb(76, 52, 0)", "rgb(230, 209, 110)"],
+        ["Orange", "rgb(75, 34, 0)", "rgb(225, 178, 123)"],
+        ["Red", "rgb(83, 2, 15)", "rgb(230, 139, 167)"],
+        ["No color", "rgba(248, 248, 248, 0.06)", "rgb(248, 248, 248)"],
+      ],
+    };
+    for (const theme of ["light", "dark"] as const) {
+      it(`have Slack's ten looks in the ${theme} theme`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/rich-text/tag-colors")),
+          theme,
+        });
+        const looks = await page.$$eval(".sbk-rich-text__tag", (tags) =>
+          tags.slice(0, 10).map((tag) => {
+            const { backgroundColor, color } = getComputedStyle(tag);
+            return [tag.textContent, backgroundColor, color];
+          }),
+        );
+        expect(looks).toEqual(LOOKS[theme]);
+      });
+    }
+  });
+
   // Every recording with a badge: its line of text and padding would make it 14.5px.
   describe("the badge of an app's message", () => {
     it("is 14px tall", async () => {

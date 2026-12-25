@@ -1,8 +1,27 @@
-/* A `tag` element's colours, from extra/fidelity/rich-text-tag/default (blue); dark in Message.css. */
+/* A `tag` element's colors, from extra/rich-text/tag-colors; dark in Message.css. The two without a
+   color in their name are the blue ones, and `plain` is a tag without a color. */
 :root,
 [data-theme="light"] {
   --sbk-tag-bg: rgb(197, 246, 247);
   --sbk-tag-text: rgb(13, 106, 123);
+  --sbk-tag-plain-bg: rgba(29, 28, 29, 0.06);
+  --sbk-tag-plain-text: rgb(29, 28, 29);
+  --sbk-tag-gray-bg: rgb(234, 234, 234);
+  --sbk-tag-gray-text: rgb(38, 36, 38);
+  --sbk-tag-brown-bg: rgb(236, 222, 204);
+  --sbk-tag-brown-text: rgb(120, 76, 31);
+  --sbk-tag-purple-bg: rgb(244, 218, 255);
+  --sbk-tag-purple-text: rgb(131, 56, 138);
+  --sbk-tag-indigo-bg: rgb(220, 227, 250);
+  --sbk-tag-indigo-text: rgb(40, 64, 169);
+  --sbk-tag-green-bg: rgb(215, 245, 200);
+  --sbk-tag-green-text: rgb(19, 119, 0);
+  --sbk-tag-yellow-bg: rgb(255, 244, 184);
+  --sbk-tag-yellow-text: rgb(139, 104, 0);
+  --sbk-tag-orange-bg: rgb(253, 226, 190);
+  --sbk-tag-orange-text: rgb(134, 67, 0);
+  --sbk-tag-red-bg: rgb(255, 214, 228);
+  --sbk-tag-red-text: rgb(192, 19, 67);
 }
 
 .sbk-rich-text {
@@ -314,8 +333,53 @@
   height: 24px;
   padding: 0 4px;
   border-radius: 4px;
+  color: var(--sbk-tag-plain-text);
+  background: var(--sbk-tag-plain-bg);
+}
+
+.sbk-rich-text__tag--blue {
   color: var(--sbk-tag-text);
   background: var(--sbk-tag-bg);
+}
+
+.sbk-rich-text__tag--gray {
+  color: var(--sbk-tag-gray-text);
+  background: var(--sbk-tag-gray-bg);
+}
+
+.sbk-rich-text__tag--brown {
+  color: var(--sbk-tag-brown-text);
+  background: var(--sbk-tag-brown-bg);
+}
+
+.sbk-rich-text__tag--purple {
+  color: var(--sbk-tag-purple-text);
+  background: var(--sbk-tag-purple-bg);
+}
+
+.sbk-rich-text__tag--indigo {
+  color: var(--sbk-tag-indigo-text);
+  background: var(--sbk-tag-indigo-bg);
+}
+
+.sbk-rich-text__tag--green {
+  color: var(--sbk-tag-green-text);
+  background: var(--sbk-tag-green-bg);
+}
+
+.sbk-rich-text__tag--yellow {
+  color: var(--sbk-tag-yellow-text);
+  background: var(--sbk-tag-yellow-bg);
+}
+
+.sbk-rich-text__tag--orange {
+  color: var(--sbk-tag-orange-text);
+  background: var(--sbk-tag-orange-bg);
+}
+
+.sbk-rich-text__tag--red {
+  color: var(--sbk-tag-red-text);
+  background: var(--sbk-tag-red-bg);
 }
 
 /* Slack's `p-rich_text_slug` (extra/fidelity/rich-text-canvas/default and the other entities): an

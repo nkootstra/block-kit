@@ -1,0 +1,123 @@
+{
+  "blocks": [
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "tag",
+              "text": "Gray",
+              "color": "gray"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Brown",
+              "color": "brown"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Purple",
+              "color": "purple"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Indigo",
+              "color": "indigo"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Blue",
+              "color": "blue"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Green",
+              "color": "green"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Yellow",
+              "color": "yellow"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Orange",
+              "color": "orange"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Red",
+              "color": "red"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "No color"
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Bold",
+              "color": "green",
+              "style": {
+                "bold": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " "
+            },
+            {
+              "type": "tag",
+              "text": "Struck",
+              "color": "red",
+              "style": {
+                "strike": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

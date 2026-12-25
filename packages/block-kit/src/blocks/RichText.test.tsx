@@ -60,7 +60,40 @@ describe("<RichText>", () => {
     render(<RichText block={block as never} blockId="b1" index={0} />);
     const tag = screen.getByText("In progress");
     expect(tag.tagName).toBe("SPAN");
-    expect(tag.className).toBe("sbk-rich-text__tag");
+    expect(tag.className).toBe("sbk-rich-text__tag sbk-rich-text__tag--blue");
+  });
+
+  // extra/rich-text/tag-colors
+  describe("a tag", () => {
+    const tag = (fields: object) => {
+      const block = {
+        type: "rich_text",
+        elements: [
+          { type: "rich_text_section", elements: [{ type: "tag", text: "Late", ...fields }] },
+        ],
+      };
+      const { container } = render(<RichText block={block as never} blockId="b1" index={0} />);
+      return container.querySelector(".sbk-rich-text__tag")!;
+    };
+
+    it.each(["gray", "brown", "purple", "indigo", "blue", "green", "yellow", "orange", "red"])(
+      "has a look of its own in %s",
+      (color) => {
+        expect(tag({ color }).className).toBe(`sbk-rich-text__tag sbk-rich-text__tag--${color}`);
+      },
+    );
+
+    it.each([undefined, "pink", "constructor", 3, { name: "red" }])(
+      "is plain with the color %j",
+      (color) => {
+        expect(tag({ color }).className).toBe("sbk-rich-text__tag");
+      },
+    );
+
+    // Around the pill, a line through the text would stop at it.
+    it("holds the styles of its text inside the pill", () => {
+      expect(tag({ style: { bold: true, strike: true } }).innerHTML).toBe("<b><s>Late</s></b>");
+    });
   });
 
   it("renders a Salesforce data field as Slack's pill for a record it can't reach", () => {

@@ -142,6 +142,9 @@ Slack's empty outline instead, as a `contact_card` shows its "could not be displ
 
 A `canvas_user_mention` is resolved and drawn like a `user` mention.
 
+A rich text `tag` is a label in its `color` (`gray`, `brown`, `purple`, `indigo`, `blue`, `green`, `yellow`,
+`orange` or `red`), or a light gray one without it.
+
 In rich text, `style.client_highlight` draws an element on yellow; `style.highlight` and `style.unlink`
 draw nothing, as in Slack.
 

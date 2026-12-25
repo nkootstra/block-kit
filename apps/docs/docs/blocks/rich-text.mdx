@@ -476,8 +476,9 @@ A `color` element (a Builder/undocumented extension) prints a hex value next to 
 ### Tag
 
 A `tag` element (a Builder/undocumented extension) draws its `text` as a colored label, 24px tall,
-so its line is 2px taller than plain text. Slack's blue is the only color captured so far; every
-`color` draws as blue, from `--sbk-tag-bg` and `--sbk-tag-text`.
+so its line is 2px taller than plain text. `color` is `gray`, `brown`, `purple`, `indigo`, `blue`,
+`green`, `yellow`, `orange` or `red`; without one, or with another, the label is a light gray. To change
+the colors, see [Theming](/guides/theming).
 
 <Preview
   payload={{
@@ -490,6 +491,10 @@ so its line is 2px taller than plain text. Slack's blue is the only color captur
             elements: [
               { type: "text", text: "See " },
               { type: "tag", text: "In progress", color: "blue" },
+              { type: "text", text: ", " },
+              { type: "tag", text: "Done", color: "green" },
+              { type: "text", text: " and " },
+              { type: "tag", text: "Late", color: "red" },
             ],
           },
         ],

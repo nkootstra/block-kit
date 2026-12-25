@@ -41,13 +41,26 @@ type RichTextEmojiExt = Extract<RichTextElement, { type: "emoji" }> & { skin_ton
 type RichTextPreformattedExt = Extract<RichTextBlockElement, { type: "rich_text_preformatted" }> & {
   language?: string;
 };
-/** A coloured label, e.g. `{ type: "tag", text: "In progress", color: "blue" }`. */
+/** A colored label, e.g. `{ type: "tag", text: "In progress", color: "blue" }`. */
 interface RichTextTag {
   type: "tag";
   text: string;
   color?: string;
   style?: RichTextElement["style"];
 }
+
+/** The colors of a tag, each a class in RichText.css. */
+const TAG_COLORS = new Set<unknown>([
+  "gray",
+  "brown",
+  "purple",
+  "indigo",
+  "blue",
+  "green",
+  "yellow",
+  "orange",
+  "red",
+]);
 
 /** A field of a Salesforce record, e.g. `{ type: "salesforce_data_field", salesforce_record_id,
  * salesforce_field_label: "Amount" }`. */
@@ -565,10 +578,19 @@ export function renderLeaf(
     case "team":
       return null;
     case "tag":
-      // extra/fidelity/rich-text-tag/default: Slack's `tag-span`, a 24px pill in the tag's colour.
-      // Blue is the only colour captured so far; any other draws as blue until it is.
-      content = <span className="sbk-rich-text__tag">{label}</span>;
-      break;
+      // extra/rich-text/tag-colors: a pill with its text's styles inside it, plain without a color. A
+      // color Slack doesn't have is drawn plain too, which isn't recorded.
+      return (
+        <span
+          className={
+            TAG_COLORS.has(el.color)
+              ? `sbk-rich-text__tag sbk-rich-text__tag--${el.color}`
+              : "sbk-rich-text__tag"
+          }
+        >
+          {applyStyle(label, el.style)}
+        </span>
+      );
     case "salesforce_data_field":
       // extra/fidelity/rich-text-salesforce-data-field/default: a renderer outside Slack can't
       // read the record, so the field shows as Slack shows a record it can't reach, a greyed

@@ -141,6 +141,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["data_table", "data_visualization"], states: ["open"], facts: ["styles"] },
     { components: ["card"], states: ["hover"], facts: ["styles"] },
   ],
+  tags: [
+    {
+      components: ["rich_text.tag"],
+      states: ["default"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "color swatches": [
     {
       components: ["rich_text.color"],
