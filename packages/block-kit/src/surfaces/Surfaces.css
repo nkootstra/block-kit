@@ -153,8 +153,15 @@
   /* The blocks are 8px wider in a modal that doesn't scroll, an image isn't
      (extra/modal/untitled-images). */
   max-width: min(100%, 464px);
-  /* Slack rounds the height down to whole pixels: 309px for a 464px wide 3:2 image. A browser
-     without calc-size() keeps the fraction. */
+}
+
+.sbk-modal .sbk-image--view:not(.sbk-image--file) .sbk-image__img {
+  max-height: 464px;
+}
+
+/* While it loads: Slack rounds the height down to whole pixels, 309px for a 464px wide 3:2 image. A
+   browser without calc-size() keeps the fraction. */
+.sbk-modal .sbk-image--view .sbk-image__frame:has(> .sbk-image__img:not([style])) {
   height: calc-size(auto, round(down, size, 1px));
 }
 
@@ -393,7 +400,7 @@
   max-width: 600px;
 }
 
-.sbk-home .sbk-image--view.sbk-image--file .sbk-image__img {
+.sbk-home .sbk-image--view.sbk-image--file :is(.sbk-image__frame, .sbk-image__img) {
   max-width: 400px;
 }
 
