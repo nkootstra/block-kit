@@ -2,9 +2,9 @@ name: Visual
 
 # Pixel-compares every fixture against its Block Kit Builder reference, and compares its text runs.
 # - Pull requests fail when a fixture regresses past the base branch's
-#   fixtures/visual-baseline.linux.json or fixtures/text-baseline.linux.json, so a PR can't loosen
-#   its own check. A maintainer can accept a deliberate regression with the visual-baseline-increase
-#   label.
+#   fixtures/visual-baseline.linux.json, fixtures/text-baseline.linux.json or a fixture's own
+#   <fixture>.linux.baseline.json, so a PR can't loosen its own check. A maintainer can accept a
+#   deliberate regression with the visual-baseline-increase label.
 # - Pushes to main record the new baseline and commit it: new fixtures and improvements always,
 #   increases only when a PR merged since the last recording carried the label. The slices measure
 #   and the `record` job merges their reports, commits and pushes, with the VISUAL_DEPLOY_KEY deploy
@@ -31,10 +31,11 @@ on:
     paths-ignore:
       - fixtures/visual-baseline.*.json
       - fixtures/text-baseline.*.json
+      - fixtures/**/*.baseline.json
   workflow_dispatch:
     inputs:
       update_baseline:
-        description: Regenerate fixtures/visual-baseline.linux.json and text-baseline.linux.json
+        description: Regenerate the Linux baselines (visual, text and each fixture's own)
         type: boolean
         default: false
 
@@ -147,6 +148,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit and its parents, for the baseline below.
+          fetch-depth: 2
       # The Playwright image has no unzip for setup-bun; see the action.
       - uses: ./.github/actions/install-bun
       - run: bun install --frozen-lockfile
@@ -165,16 +168,20 @@ jobs:
           cat /tmp/vite.log
           exit 1
 
-      - name: Check out the base branch's baseline
+      # The pictures come from the pull request merged into main as it was when this run was created.
+      # The baseline has to be that main's, the merge commit's first parent: once a repair has landed
+      # since, the newest one no longer lists what these pictures still show.
+      - name: Take the baseline of the main this was merged into
+        id: base
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.base_ref }}
-          path: base
-          sparse-checkout: |
-            fixtures/visual-baseline.linux.json
-            fixtures/text-baseline.linux.json
-          sparse-checkout-cone-mode: false
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git worktree add --quiet --no-checkout --detach base HEAD^1
+          git -C base sparse-checkout set --no-cone \
+            /fixtures/visual-baseline.linux.json \
+            /fixtures/text-baseline.linux.json \
+            '/fixtures/**/*.linux.baseline.json'
+          git -C base checkout --quiet
       - name: Compare
         if: github.event_name == 'pull_request'
         env:
@@ -183,7 +190,20 @@ jobs:
           bun tools/visual/src/compare.ts --check --workers=4 --shard=${{ matrix.shard }}
           --baseline=base/fixtures/visual-baseline.linux.json
           --text-baseline=base/fixtures/text-baseline.linux.json
+          --fixture-baselines=base/fixtures
           $ALLOW_INCREASE
+      # Also after a comparison that failed, whose new findings this lists. Without a report (the
+      # comparison broke before it wrote one) there is nothing to summarize.
+      - name: Summarize the color and size differences
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ ! -f test-results/visual/report.json ]; then exit 0; fi
+          bun tools/visual/src/fixtureChanges.ts "--title=Colors and sizes, slice $SHARD" \
+            --platform=linux --fixtures=base/fixtures test-results/visual/report.json \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       # A slice can't update the baseline (compare.ts refuses --shard with --update-baseline): it
       # only measures, writing test-results/visual/report.json for `record` to merge.
@@ -213,6 +233,7 @@ jobs:
             test-results/visual/
             fixtures/visual-baseline.linux.json
             fixtures/text-baseline.linux.json
+            fixtures/**/*.linux.baseline.json
           if-no-files-found: ignore
 
   # Compares a quarter of the fixtures (--sample=1/4, a stable sample keyed on each name's hash, run in
@@ -374,6 +395,7 @@ jobs:
           echo "Recording with $mode for $(wc -w <<< "$commits") commits since ${last:-this one}"
           code=0
           bun tools/visual/src/merge-baseline.ts "$mode" --platform=linux --compared="$GITHUB_SHA" \
+            --summary="$GITHUB_STEP_SUMMARY" \
             "$RUNNER_TEMP"/reports/*/report.json > "$RUNNER_TEMP/merge.txt" || code=$?
           cat "$RUNNER_TEMP/merge.txt"
           # 3: main's references changed since this commit, so the newer run records.
@@ -412,13 +434,15 @@ jobs:
             if [ "$HINTED" != success ]; then git checkout --quiet -- "$file" 2> /dev/null || rm -f "$file"; fi
             if [ -f "$file" ]; then baselines="$baselines $file"; fi
           done
-          git add $baselines
-          git diff --cached --quiet -- $baselines && exit 0
+          # Each fixture's own baseline too, with the ones merge-baseline.ts deleted.
+          fixtures=':(glob)fixtures/**/*.linux.baseline.json'
+          git add --all -- $baselines "$fixtures"
+          git diff --cached --quiet -- $baselines "$fixtures" && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # CI runs on this commit (a deploy key's push triggers workflows), so a release can be cut
           # from it; the push trigger's paths-ignore keeps this workflow from comparing it again.
-          git commit -m "test(visual): record the Linux baseline for ${GITHUB_SHA::7}" -- $baselines
+          git commit -m "test(visual): record the Linux baseline for ${GITHUB_SHA::7}" -- $baselines "$fixtures"
           git pull --rebase origin main
           git push origin HEAD:main
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -430,6 +454,7 @@ jobs:
             fixtures/text-baseline.linux.json
             fixtures/visual-baseline.linux-hinted.json
             fixtures/text-baseline.linux-hinted.json
+            fixtures/**/*.linux.baseline.json
 
   # The check the main ruleset requires: it passes when every slice passed, or when `changes` decided
   # that nothing the comparison renders changed. It fails when a slice failed, and when `changes`
@@ -464,7 +489,7 @@ jobs:
       github.event_name == 'pull_request' &&
       needs.changes.outputs.browser != 'false'
     runs-on: ubuntu-latest
-    # Each runs its files four at a time and takes about 5 minutes; a hang fails fast instead of
+    # Each runs its files four at a time and takes 7 to 15 minutes; a hang fails fast instead of
     # holding a runner for six hours.
     timeout-minutes: 20
     strategy:

@@ -82,7 +82,8 @@ values.
   `src/remoteImages.ts`. When Slack removes one (HTTP 404), recapture the references that show it.
 - `--update-baseline` records the current mismatch in `fixtures/visual-baseline.<platform>.json`
   and the flagged text runs in `fixtures/text-baseline.<platform>.json` ([Text runs](#text-runs));
-  `--update-baseline=lower` only adds new fixtures and lowers improved ones.
+  `--update-baseline=lower` only adds new fixtures and lowers improved ones. Both also update each
+  fixture's own baseline ([Colors and sizes](#colors-and-sizes)).
 - `bun tools/visual/src/merge-baseline.ts --update-baseline[=lower] <report.json>...` records the
   baselines from the `test-results/visual/report.json` of every slice of a sharded run, as one full
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
@@ -346,6 +347,60 @@ compared.
 `bun tools/visual/src/inspect.ts <fixture> [--ours]` prints a box-model tree, which is the quickest
 way to read the exact paddings, line heights and colors Slack uses.
 
+## Colors and sizes
+
+The pixel diff counts two grays as equal up to about 26 of 255 steps apart, and a line of one pixel is
+less than the tolerance of a whole picture. A border in the wrong gray, a missing line or a button
+without its hover tint therefore scored 0. So every picture is also searched for runs of 12 or more
+pixels, in a row or a column, that have one color in Slack and one other color in ours, at least 4
+steps apart in a channel (`src/colorPairs.ts`). Lines, borders and fills make such runs. Text, photos
+and smoothed edges change color from pixel to pixel and hardly ever do. A control too small for such
+a run, like the hover tint of a checkbox, isn't found.
+
+Pixels inside an emoji or image on both sides are left out (`src/pictureBoxes.ts`), because the sides
+draw those from other files. An emoji or image only one side has is still found, and so are icons
+drawn as SVG. Of what lies over an image, such as a menu, only the part beside the image is searched.
+
+A filtered run lists each pair once, with its longest run, and its place in the picture:
+
+```text
+  0.00%  catalog/agents/plan@expanded  ref 512x420  ours 512x420  text 19/19 matched, 0 flagged, 2 color pairs
+         colors #eaeaea>#ffffff: 111px down from 50,293
+         colors #ffffff>#f2f2f2: 21px across from 112,16
+```
+
+The pictures don't show either that a message is a few pixels too tall: the shorter one is padded with
+the page's background, and ours is taken at the size of Slack's. So the height of the preview, and the
+width and height of a dialog and of each open popover, are compared too, and reported when they are 1px
+or more apart (`src/boxSizes.ts`). The preview's own width isn't, because the playground sets it.
+
+```text
+  0.00%  catalog/rich-text/emoji  ref 512x57  ours 512x62  text 3/3 matched, 0 flagged, 1 sizes differ
+         size preview height 56.5>62
+```
+
+`<fixture>.<platform>.baseline.json`, next to each fixture, records both for its references, by
+what follows the fixture in the reference's name, as the lock files do. One file per fixture, so
+repairs of two fixtures don't change the same file.
+
+- `--check` fails on a pair or size the reference's baseline doesn't list, and reports the ones that
+  disappeared. A pair is only its two colors: a second line in the same two colors isn't new. A size
+  that changes is new, also when it gets closer. A reference without an entry is reported, not failed.
+- `--update-baseline=lower` drops what disappeared and adds new references, but never adds a pair or
+  size to a reference it already lists; `--update-baseline` rewrites them. What a Mac records stays
+  out of git.
+- CI records these files on main, so a pull request doesn't change them. There it also records a new
+  pair or size that landed without the check stopping it, and lists it in the step summary of the
+  `Record the baseline` job: left out, it would fail every pull request after it.
+- `--fixture-baselines=<dir>` checks against the files in another directory. CI passes the
+  `fixtures/` of the main the pull request was merged into for its run, so a repair that lands
+  meanwhile doesn't fail it. Running it again compares with that same main; a new commit, or updating
+  the branch, takes the newest. A pull request whose run was created between the merge of an accepted
+  increase and its recording needs that too.
+- On a pull request, each slice of the comparison writes what is new, what disappeared and what is in
+  references without an entry to its step summary (`src/fixtureChanges.ts`).
+- `@submit-errors` references, `--hinting` and `--scale` runs aren't checked.
+
 ## Reference names: states, themes and widths
 
 A reference is a fixture captured in one state (`names.ts`):
@@ -526,7 +581,10 @@ do the same. Three things cover what a frozen snapshot can't scroll to:
   `scroll` lines (reported, like motion). A container with `overflow: hidden` has no scrollbar, but
   the focus still scrolls it to a control it cuts off, as a Home tab's container does for the menu of
   a wide image. One that is scrolled is in the meta's `hiddenScrollers`, with the same facts, and
-  `compare.ts` scrolls it back too. How far a container is scrolled down isn't recorded. References captured before 25 December 2026 don't have it.
+  `compare.ts` scrolls it back too. A container that is scrolled down, in the preview or in an open
+  list, calendar or dialog, is in `scrolledDown` with its `data-ref`, `scrollHeight`,
+  `clientHeight` and `scrollTop`, and is scrolled back as well. References captured before
+  25 December 2026 have neither.
 - **`+full`.** `capture.js` widens the preview by the most any of its containers hides, expands any
   container that still overflows (one with a width of its own) to its content, snapshots, and puts
   the page back. The meta records the widened width and `full: { widenedBy, expanded }`. Ours is
@@ -653,8 +711,8 @@ refused before anything is captured:
   `--sign-in-timeout=` and nothing else.
 - **A capture doesn't change the committed references.** The runner checks the result with
   `drift.ts --pixels` (printed, and written as `test-results/capture/drift-<session>.md`) and
-  stops there: `fixtures/**/*.reference.html.br`, `*.lock.json`, `*.actions.json` and
-  `*.behaviour.json` are as they were. The check renders ours against the committed and the
+  stops there: `fixtures/**/*.reference.html.br`, `*.lock.json`, `*.baseline.json`,
+  `*.actions.json` and `*.behaviour.json` are as they were. The check renders ours against the committed and the
   captured side of every reference that drifted in markup ([Checking references against today's
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
   moves a comparison more than 0.1 point or gains a text-run finding;
@@ -1064,9 +1122,10 @@ lays out like the live page:
   `rgb(117, 117, 117)`, in either theme: a little lighter than Slack's light one, `rgb(94, 93, 96)`,
   and darker than its dark one.
 
-`src/snapshotReplay.browser.ts` checks all of this without the Builder: our own rendering of every
+`src/snapshotReplay/` checks all of this without the Builder: our own rendering of every
 fixture is snapshotted the way the capture loop does it, replayed, and every element must land
-within 0.5px of where it was live. `src/snapshot.browser.ts` holds the small reproductions.
+within 0.5px of where it was live. Its files each take a part of the fixtures, so that they run at the
+same time; a test checks that together they take every fixture once. `src/snapshot.browser.ts` holds the small reproductions.
 
 Snapshots are normalized (`normalize.ts`) so timestamps, avatars and generated ids don't produce
 noise. After adding a normalize rule, run `bun tools/visual/src/renormalize.ts` to rewrite the
@@ -1326,6 +1385,20 @@ don't have.
 `SBK_ENGINES=firefox,webkit` runs only those engines (`bun run test:interaction` runs these
 files alone, or `bun test ./src/interaction/table.browser.ts` one of them). CI runs each engine in its own `Browser tests (<engine>)` job, in the Playwright image that
 has all three browsers: Chromium runs every browser test, Firefox and WebKit only these.
+
+## Narrow screens
+
+The references show Slack in the Builder's previews, 400px wide at the least. `narrowScreens.browser.ts`
+draws every fixture in windows of 320px and 768px and fails on what can't be reached there: content or
+a control past the window's edge, content cut off by a box that doesn't scroll, and a page, message or
+dialog that scrolls sideways itself. A table, a chart and a code block may, in their own scroller. At
+320px it also opens every collapsed part, and, for each element in each of its blocks and a few
+others, the list, menu, calendar or dialog behind each control. It says nothing about looks. It runs
+with the other browser tests in Chromium and takes about 25 seconds in CI.
+
+`KNOWN_CUTS` in `src/narrowScreens.ts` holds what is cut off on purpose, each with its reason and where
+it's recorded: mostly what Slack cuts off too. The test also fails on an entry that nothing needs any
+more. Text that ends in an ellipsis doesn't count.
 
 ## Behaviour probes
 

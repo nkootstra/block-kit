@@ -1113,6 +1113,32 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  it("wraps a long author name above a video, as Slack does in its 432px block", async () => {
+    const page = await harness.open(await fixture("extra/fidelity/video/longest"));
+    await page.addStyleTag({ content: ".sbk-block { width: 432px }" });
+    const byline = await page.locator(".sbk-video__byline").evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      fits: el.scrollWidth <= el.clientWidth,
+    }));
+    expect(byline).toEqual({ height: 44, fits: true });
+  });
+
+  // Slack's row has `overflow-wrap: break-word` (extra/fidelity/video/longest).
+  it("breaks an author name of one long word above a video", async () => {
+    const video = {
+      type: "video",
+      title: plain("A video"),
+      alt_text: "A video",
+      author_name: "a".repeat(140),
+      thumbnail_url: "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+    };
+    const page = await harness.open({ blocks: [video] }, { viewport: { width: 320, height: 700 } });
+    const fits = await page
+      .locator(".sbk-video__byline")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(fits).toBe(true);
+  });
+
   describe("a modal's actions blocks", () => {
     it("are two columns of 224px, 16px apart", async () => {
       const view = (await fixture("extra/modal/actions-blocks")) as Mount["view"];
@@ -1229,9 +1255,10 @@ inEachEngine((_engine, harness) => {
       const png = PNG.sync.read(await page.screenshot());
       return rows.map(({ left, right, y }) => {
         const edge = Math.round(right);
+        // The lightest mark is a bar, at 234.
         const inked = (x: number) =>
           Array.from({ length: 18 }, (_, i) => Math.round(y) + 2 + i).some(
-            (row) => png.data[(row * png.width + x) * 4]! < 230,
+            (row) => png.data[(row * png.width + x) * 4]! < 240,
           );
         const pieces: [number, number][] = [];
         for (let x = edge - 1; x >= Math.round(left); x--) {

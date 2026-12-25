@@ -1,0 +1,29 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-file-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-file-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-file-1": {
+    "colors": [
+      "#a2a2a3>#b2b2b3",
+      "#ababac>#b2b2b3"
+    ],
+    "sizes": []
+  },
+  "@hover-file-1+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

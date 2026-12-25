@@ -1,0 +1,69 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-overflow-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-overflow-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-overflow-1+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-overflow-1+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-overflow-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-overflow-1+mobile": {
+    "colors": [
+      "#a1a1a2>#b2b2b3",
+      "#aaaaab>#b2b2b3"
+    ],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

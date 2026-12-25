@@ -47,6 +47,12 @@
   justify-content: space-between;
   gap: 6px;
   padding: 16px 24px;
+  /* Slack's header and footer paint the dialog's background and corners again, which softens the
+     corners' edge. Inherited, so an app's style on the dialog shows here too. */
+  background-color: inherit;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 /* Slack's `overflow_ellipsis`: a long title stays on one line. */
@@ -169,10 +175,10 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
-  /* Slack's footer paints the dialog's background and lower corners again, which softens the
-     corners' edge. */
-  background: var(--sbk-bg);
-  border-radius: 0 0 8px 8px;
+  background-color: inherit;
+  border-radius: inherit;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* The focus ring stands in for Cancel's border, as on Slack's `c-button--outline`. Only here: no

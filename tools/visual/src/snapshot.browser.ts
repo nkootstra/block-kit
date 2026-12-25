@@ -187,7 +187,7 @@ describe("snapshot.js", () => {
     // and the text, and the flex layout shrinks the wrapper below its 26px content to fit. Left to
     // size from its content on replay, the wrapper took 4px from the text and it wrapped. This
     // page only approximates Slack's CSS, which the captures don't carry, so it guards the shape;
-    // the fixture replays in snapshotReplay.browser.ts are what caught the regression class.
+    // the fixture replays in snapshotReplay/ are what caught the regression class.
     const { live, replayed } = await snapshotAndReplay(
       `<div style="display:flex"><div id="element"><label id="label" style="display:flex;width:149.461px;font:700 15px sans-serif"><span id="box" style="display:block;min-width:0"><input type="checkbox" style="display:flex;flex:none;width:14px;height:14px;margin:3px 8px 3px 4px"></span><span id="text" style="display:block;min-width:0">*this is mrkdwn text*</span></label></div></div>`,
     );

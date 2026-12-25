@@ -8,11 +8,11 @@ import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpe
 setDefaultTimeout(30_000);
 
 inEachEngine((engine, harness) => {
-  // Every reference with a quote: rgb(221, 221, 221) in light, rgb(185, 186, 189) in dark
+  // Every reference with a quote: rgb(234, 234, 234) in light, rgb(185, 186, 189) in dark
   // (extra/fidelity/rich-text-rich-text-quote/long-content@dark).
   describe("quote bars", () => {
     for (const [theme, bar] of [
-      ["light", "rgb(221, 221, 221)"],
+      ["light", "rgb(234, 234, 234)"],
       ["dark", "rgb(185, 186, 189)"],
     ] as const) {
       it(`draws a rich text and a mrkdwn quote's bar in Slack's grey (${theme})`, async () => {
@@ -507,6 +507,39 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // extra/rich-text/more-styles, light and dark
+  describe("a truncated link", () => {
+    for (const [theme, tint, blue] of [
+      ["light", "rgba(54, 197, 240, 0.13)", "rgb(18, 100, 163)"],
+      ["dark", "rgba(3, 102, 150, 0.25)", "rgb(43, 165, 206)"],
+    ] as const) {
+      it(`is Slack's blue chip with a link icon in ${theme}`, async () => {
+        const link = { type: "link", url: "https://example.com", text: "A page", truncated: true };
+        const page = await harness.open({
+          theme,
+          blocks: [
+            { type: "rich_text", elements: [{ type: "rich_text_section", elements: [link] }] },
+          ],
+        });
+        const look = await page.locator(".sbk-rich-text__slug").evaluate((chip) => {
+          const of = (el: Element) => getComputedStyle(el);
+          const text = of(chip.querySelector("a")!);
+          const icon = of(chip.querySelector("svg")!);
+          return {
+            chip: [of(chip).backgroundColor, of(chip).padding, of(chip).borderRadius],
+            text: [text.color, text.textDecorationLine],
+            icon: [icon.color, icon.width, icon.marginRight],
+          };
+        });
+        expect(look).toEqual({
+          chip: [tint, "1px 2px", "2px"],
+          text: [blue, "none"],
+          icon: [blue, "15px", "4px"],
+        });
+      });
+    }
+  });
+
   // Measured in Block Kit Builder, 25 December 2026 (extra/fidelity/rich-text-citation/default).
   describe("the card of a citation", () => {
     const CHIP = ".sbk-rich-text__citation";
@@ -988,6 +1021,61 @@ inEachEngine((engine, harness) => {
           };
         });
         expect(swatch).toEqual({ below: 1, border });
+      });
+    }
+  });
+
+  // extra/rich-text/more-styles, light and dark
+  describe("client_highlight", () => {
+    for (const [theme, tint, text, link] of [
+      ["light", "rgba(255, 198, 0, 0.18)", "rgb(29, 28, 29)", "rgb(18, 100, 163)"],
+      ["dark", "rgba(160, 115, 0, 0.18)", "rgb(222, 167, 0)", "rgb(43, 165, 206)"],
+    ] as const) {
+      it(`has Slack's yellow behind it, and none of a mention's own tint, in ${theme}`, async () => {
+        const highlighted = { client_highlight: true };
+        const page = await harness.open({
+          theme,
+          users: { U0123456789: "Ada Lovelace" },
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_section",
+                  elements: [
+                    { type: "text", text: "Text", style: highlighted },
+                    { type: "link", url: "https://example.com", text: "link", style: highlighted },
+                    { type: "user", user_id: "U0123456789", style: highlighted },
+                    { type: "broadcast", range: "here", style: highlighted },
+                  ],
+                },
+              ],
+            },
+          ],
+        });
+        await settle(page);
+        const looks = await page.$$eval(
+          ".sbk-rich-text__highlight, .sbk-rich-text__highlight :is(.sbk-link, .sbk-mention, .sbk-mention--broadcast)",
+          (els) =>
+            els.map((el) => {
+              const { backgroundColor, color } = getComputedStyle(el);
+              return [backgroundColor, color];
+            }),
+        );
+        const none = "rgba(0, 0, 0, 0)";
+        expect(looks).toEqual([
+          [tint, text],
+          [tint, text],
+          [none, link],
+          [tint, text],
+          [none, link],
+          [tint, text],
+          [none, text],
+        ]);
+        const mention = ".sbk-rich-text__highlight .sbk-mention";
+        await page.hover(mention);
+        await settle(page);
+        expect((await style(page, mention)).backgroundColor).toBe(none);
       });
     }
   });

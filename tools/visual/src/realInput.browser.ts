@@ -16,7 +16,9 @@ import { ourTarget, stateFor } from "./states";
 import { findTarget, parseTarget, SLACK } from "./targets";
 import { recoveryFor } from "./autocapture/resume";
 import { FIXTURES } from "./paths";
+import { loadReference } from "./loadReference";
 import { readReference } from "./referenceFile";
+import { restoreScrollDown } from "./scrollers";
 
 setDefaultTimeout(30_000);
 
@@ -1509,6 +1511,98 @@ describe("capture.js with a container that hides what it cuts off", () => {
     ]);
     const focused = meta(output.references["extra/home/container-images@focus-menu-1"]);
     expect(focused.hiddenScrollers).toMatchObject([{ scrollLeft: -280 }]);
+    await page.close();
+  });
+});
+
+/** A select whose list opens scrolled to its chosen option, over a message with a tall code block. */
+const SCROLLED_LIST = `<!doctype html><html><body style="margin:0">
+  <div class="p-bkb_preview__message" style="width:320px">
+    <div class="code" style="height:40px;overflow-y:auto"><div style="height:200px">Notes</div></div>
+    <button type="button" data-qa="select" class="c-select_button" aria-haspopup="listbox">Pick</button>
+  </div>
+  <script>
+    document.querySelector("button").addEventListener("click", () => {
+      const list = document.createElement("div");
+      list.className = "ReactModalPortal";
+      list.innerHTML = '<div class="ReactModal__Content" style="position:absolute;top:80px;left:0;width:200px">' +
+        '<div role="listbox" id="list" style="height:100px;overflow-y:auto"><div style="height:560px;position:relative">' +
+        Array.from({ length: 20 }, (_, i) => '<div role="option" style="position:absolute;top:' + i * 28 + 'px;height:28px">Option ' + (i + 1) + '</div>').join("") +
+        "</div></div></div>";
+      document.body.append(list);
+      list.querySelector("#list").scrollTop = window.start ?? 252;
+    });
+  </script>
+</body></html>`;
+
+describe("snapshot.js with a container scrolled down", () => {
+  const scrolledDown = async (setup: () => void) => {
+    const page = await browser.newPage();
+    await page.setContent(SCROLLED_LIST);
+    await page.addScriptTag({ content: `window.snapshot = ${SNAPSHOT};` });
+    await page.evaluate(setup);
+    const html = await page.evaluate((): Promise<string> => (window as any).snapshot(window));
+    await page.close();
+    return { html, meta: JSON.parse(metaJson(html)!) };
+  };
+  const open = () => document.querySelector("button")!.click();
+
+  it("records how far an open list in a layer is scrolled", async () => {
+    const { meta: m } = await scrolledDown(open);
+    expect(m.scrolledDown).toEqual([
+      { ref: expect.any(String), scrollHeight: 560, clientHeight: 100, scrollTop: 252 },
+    ]);
+  });
+
+  it("records a container in the message too", async () => {
+    const { meta: m } = await scrolledDown(() => {
+      document.querySelector(".code")!.scrollTop = 60;
+    });
+    expect(m.scrolledDown).toEqual([
+      { ref: expect.any(String), scrollHeight: 200, clientHeight: 40, scrollTop: 60 },
+    ]);
+  });
+
+  it("records nothing, and leaves the list unmarked, while everything is at its top", async () => {
+    const { html, meta: m } = await scrolledDown(() => {
+      (window as any).start = 0;
+      document.querySelector("button")!.click();
+    });
+    expect(m.scrolledDown).toBeUndefined();
+    expect(/<div role="listbox"[^>]*>/.exec(html)![0]).not.toContain("data-ref");
+  });
+
+  it("shows the same options once the reference is scrolled back", async () => {
+    const { html, meta: m } = await scrolledDown(open);
+    const page = await browser.newPage();
+    await loadReference(page, html);
+    const shown = () =>
+      page.evaluate(() => {
+        const list = document.querySelector('[role="listbox"]')!.getBoundingClientRect();
+        return [...document.querySelectorAll('[role="option"]')]
+          .filter((o) => {
+            const r = o.getBoundingClientRect();
+            return r.top >= list.top && r.bottom <= list.bottom;
+          })
+          .map((o) => o.textContent);
+      });
+    expect(await shown()).toEqual(["Option 1", "Option 2", "Option 3"]);
+    await restoreScrollDown(page, m.scrolledDown);
+    expect(await shown()).toEqual(["Option 10", "Option 11", "Option 12"]);
+    await page.close();
+  });
+
+  it("keeps a list recorded at its end at its end when hinted text makes it taller", async () => {
+    const page = await browser.newPage();
+    await page.setContent(
+      `<div id="sbk-reference"><div data-ref="7" style="height:100px;overflow-y:auto"><div style="height:580px"></div></div></div>`,
+    );
+    const top = () => page.locator('[data-ref="7"]').evaluate((el) => el.scrollTop);
+    const end = [{ ref: "7", scrollHeight: 560, clientHeight: 100, scrollTop: 460 }];
+    await restoreScrollDown(page, end);
+    expect(await top()).toBe(460);
+    await restoreScrollDown(page, end, true);
+    expect(await top()).toBe(480);
     await page.close();
   });
 });

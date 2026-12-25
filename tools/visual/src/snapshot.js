@@ -354,6 +354,9 @@ async (win = window, options = {}) => {
   // something past its edge, as a Home tab's container does for the menu of a wide image. Only one that
   // is scrolled is listed, apart from the containers a reader can scroll.
   const hiddenScrollers = [];
+  // What is scrolled down, in the preview and in its layers: a list opened at its chosen option, or
+  // moved by the arrow keys. What stands at its top isn't here.
+  const scrolledDown = [];
   let inPreview = true;
   // A page without a base URL (about:blank) can't resolve a relative URL; keep it as written.
   const abs = (url) => {
@@ -448,6 +451,15 @@ async (win = window, options = {}) => {
         scrollWidth: src.scrollWidth,
         clientWidth: src.clientWidth,
         scrollLeft: Math.round(src.scrollLeft),
+      });
+    }
+    if (Math.round(src.scrollTop) !== 0) {
+      if (!el.hasAttribute("data-ref")) el.setAttribute("data-ref", String(++refs));
+      scrolledDown.push({
+        ref: el.getAttribute("data-ref"),
+        scrollHeight: src.scrollHeight,
+        clientHeight: src.clientHeight,
+        scrollTop: Math.round(src.scrollTop),
       });
     }
 
@@ -750,6 +762,7 @@ async (win = window, options = {}) => {
     ...(Object.keys(targetRefs).length > 0 && { targets: targetRefs }),
     ...(scrollers.length > 0 && { scrollers }),
     ...(hiddenScrollers.length > 0 && { hiddenScrollers }),
+    ...(scrolledDown.length > 0 && { scrolledDown }),
     ...(options.full && { full: options.full }),
     ...(Object.keys(stateStyles).length > 0 && { stateStyles }),
     ...(options.input && { input: options.input }),

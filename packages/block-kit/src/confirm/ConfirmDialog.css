@@ -25,7 +25,7 @@
   background: var(--sbk-bg);
   border-radius: 8px;
   box-shadow:
-    0 0 0 1px var(--sbk-border),
+    0 0 0 1px var(--sbk-dialog-ring),
     0 18px 48px rgba(0, 0, 0, 0.35);
   font-family: var(--sbk-font);
   /* Portalled outside .sbk-root, so it sets the root's text rendering itself. The title and text
@@ -77,14 +77,24 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 6px;
   padding: 16px 24px;
+  /* As in Slack, the dialog's background and corners once more, on top of its own. Inherited, so an
+     app's style on the dialog shows here too. */
+  background-color: inherit;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
+/* One line, cut off with an ellipsis (extra/confirm/longest@confirm). */
 .sbk-confirm__title {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 22px;
   font-weight: 900;
   line-height: 30px;
@@ -133,6 +143,10 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
+  background-color: inherit;
+  border-radius: inherit;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* The dialog's buttons are Slack's 36px "medium" buttons, as in a modal footer. */

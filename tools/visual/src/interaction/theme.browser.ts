@@ -60,13 +60,13 @@ inEachEngine((_engine, harness) => {
         },
         inlineCode: {
           color: "rgb(192, 19, 67)",
-          "background-color": "rgba(29, 28, 29, 0.04)",
-          "border-top-color": "rgba(29, 28, 29, 0.13)",
+          "background-color": "rgb(248, 248, 248)",
+          "border-top-color": "rgba(94, 93, 96, 0.13)",
         },
         pre: {
           color: "rgb(29, 28, 29)",
-          "background-color": "rgba(29, 28, 29, 0.04)",
-          "border-top-color": "rgba(29, 28, 29, 0.13)",
+          "background-color": "rgb(248, 248, 248)",
+          "border-top-color": "rgba(94, 93, 96, 0.13)",
         },
         codeBox: {
           "background-color": "rgb(248, 248, 248)",
@@ -91,13 +91,13 @@ inEachEngine((_engine, harness) => {
         field: { "background-color": "rgb(26, 29, 33)", "border-top-color": "rgb(121, 124, 129)" },
         inlineCode: {
           color: "rgb(232, 145, 45)",
-          "background-color": "rgba(232, 232, 232, 0.04)",
-          "border-top-color": "rgba(232, 232, 232, 0.13)",
+          "background-color": "rgb(26, 29, 33)",
+          "border-top-color": "rgba(121, 124, 129, 0.3)",
         },
         pre: {
           color: "rgb(209, 210, 211)",
-          "background-color": "rgba(232, 232, 232, 0.04)",
-          "border-top-color": "rgba(232, 232, 232, 0.13)",
+          "background-color": "rgb(26, 29, 33)",
+          "border-top-color": "rgba(121, 124, 129, 0.3)",
         },
         codeBox: {
           "background-color": "rgb(33, 36, 40)",
@@ -295,6 +295,7 @@ inEachEngine((_engine, harness) => {
             { type: "timepicker", action_id: "t", initial_time: "13:00" },
             { type: "datepicker", action_id: "d" },
             { type: "button", action_id: "b", text: plain("Go") },
+            { type: "datetimepicker", action_id: "dt" },
           ],
         },
       ],
@@ -317,7 +318,8 @@ inEachEngine((_engine, harness) => {
       light: {
         selectBorder: "rgb(124, 122, 127)",
         listBg: "rgb(248, 248, 248)",
-        listShadow: "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
+        listShadow:
+          "rgba(94, 93, 96, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px",
         highlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
         buttonHover: "rgb(248, 248, 248)",
         iconButtonHover: "rgb(234, 234, 234)",
@@ -332,7 +334,7 @@ inEachEngine((_engine, harness) => {
         selectBorder: "rgb(121, 124, 129)",
         listBg: "rgb(26, 29, 33)",
         listShadow:
-          "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 5px 10px 0px",
+          "rgba(121, 124, 129, 0.3) 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px",
         highlight: { "background-color": "rgb(10, 119, 167)", color: "rgb(255, 255, 255)" },
         buttonHover: "rgb(26, 29, 33)",
         iconButtonHover: "rgb(33, 36, 40)",
@@ -349,11 +351,18 @@ inEachEngine((_engine, harness) => {
       const want = EXPECTED[theme];
 
       describe(theme, () => {
-        it("draws the select field's border", async () => {
+        // contexts/datetimepicker/home and its @dark for the date-time picker's own time field.
+        it("draws the border of a select, time and date-time field", async () => {
           const page = await harness.open(controls(theme));
-          expect(await read(page, ".sbk-select__control", ["border-top-color"])).toEqual({
-            "border-top-color": want.selectBorder,
-          });
+          for (const field of [
+            ".sbk-select__control",
+            ".sbk-timepicker__control",
+            ".sbk-datetimepicker__control--time",
+          ])
+            expect([field, await read(page, field, ["border-top-color"])]).toEqual([
+              field,
+              { "border-top-color": want.selectBorder },
+            ]);
         });
 
         it("opens the select list on Slack's surface, ring and highlight", async () => {
