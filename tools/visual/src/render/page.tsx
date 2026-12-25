@@ -34,6 +34,9 @@ window.renderBlockKit = (payload, pageTheme, themeVia) => {
           <div id="sbk-render" style={{ width: MESSAGE_WIDTH }}>
             <Message
               blocks={payload.blocks}
+              message={
+                payload.attachments && { username: "Your App", attachments: payload.attachments }
+              }
               app={{ name: "Your App" }}
               ts={43_200}
               timeZone="UTC"

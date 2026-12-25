@@ -96,7 +96,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
       setValue(v) {
         this.value = v;
         const payload = JSON.parse(v);
-        const surface = { modal: "Modal Preview", home: "App Home Preview" }[payload.type] ?? "Message Preview";
+        const surface = { modal: "Modal Preview", home: "App Home Preview" }[payload.type] ?? (payload.attachments && !payload.blocks ? "Attachment Preview" : "Message Preview");
         if (document.querySelector('[data-qa="bkb-surface-select-button"]').textContent !== surface) return;
         const render = () => {
           const cls = { modal: "p-bkb_preview_modal", home: "p-bkb_app_home" }[payload.type] ?? "p-bkb_preview__message";
@@ -181,7 +181,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
           if (again && window.unmarks) list().setAttribute("aria-label", "tried " + left);
           if (again) return setTimeout(ask, 150, left - 1);
           if (answer.ok)
-            list().innerHTML = payload.blocks
+            list().innerHTML = (payload.blocks ?? payload.attachments[0].blocks)
               .filter((b) => b.type !== "ghost")
               .map((b) => '<div class="p-bkb_preview__block"><div data-qa="bkb_block_name">' + JSON.stringify(b) + "</div>" + (b.type === "alert" ? '<div class="c-alert c-alert--level_error">Heads up</div>' : "") + "</div>")
               .join("");
@@ -238,7 +238,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
       // The preview re-renders at the new width.
       if (cm.CodeMirror.value) cm.CodeMirror.setValue(cm.CodeMirror.value);
     });
-    menu("bkb-surface-select-button", ["Message Preview", "Modal Preview", "App Home Preview"], (label, box) => {
+    menu("bkb-surface-select-button", ["Message Preview", "Attachment Preview", "Modal Preview", "App Home Preview"], (label, box) => {
       const dialog = document.createElement("div");
       dialog.setAttribute("role", "alertdialog");
       dialog.innerHTML = "Are you sure? <button>Cancel</button> <button>I'm Sure</button>";
@@ -248,7 +248,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
         // Like the Builder, App Home and modals preview at desktop width only: the size menu shows
         // "Desktop" and is disabled.
         const size = document.querySelector('[data-qa="bkb-preview-select-button"]');
-        const desktopOnly = label !== "Message Preview";
+        const desktopOnly = !/^(Message|Attachment) Preview$/.test(label);
         size.setAttribute("aria-disabled", String(desktopOnly));
         size.textContent = desktopOnly ? "Desktop" : window.mobile ? "Mobile" : "Desktop";
         window.log.push("surface " + label);
@@ -466,6 +466,67 @@ describe("capture.js against the real Builder's controls", () => {
       "surface Modal Preview",
       "snap p-bkb_preview_modal 512px",
     ]);
+  });
+
+  it("captures an attachment in the Builder's own preview for one", async () => {
+    const attachments = [{ color: "#2eb886", blocks: [{ type: "divider" }] }];
+    const { error, log } = await runReal([
+      { name: "extra/fidelity/message-attachments/default@mobile", payload: { attachments } },
+      { name: "catalog/section/plain-text", payload: { blocks: [{ type: "divider" }] } },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log.filter((l) => /^(surface|snap)/.test(l))).toEqual([
+      "surface Attachment Preview",
+      "snap p-bkb_preview__message 400px",
+      "surface Message Preview",
+      "snap p-bkb_preview__message 512px",
+    ]);
+  });
+
+  it("clears the preview before each attachment, so none keeps the bar of an earlier one", async () => {
+    const blocks = [{ type: "section", text: { type: "mrkdwn", text: "Inside" } }];
+    const { error, log } = await runReal(
+      [
+        { name: "extra/a/hex", payload: { attachments: [{ color: "#2eb886", blocks }] } },
+        { name: "extra/a/good", payload: { attachments: [{ color: "good", blocks }] } },
+      ],
+      () => {
+        const w = window as unknown as { log: string[] };
+        const cm = (document.querySelector(".CodeMirror") as any).CodeMirror;
+        const set = cm.setValue;
+        cm.setValue = function (v: string) {
+          w.log.push(`payload ${JSON.parse(v).attachments[0].color ?? "neutral"}`);
+          return set.call(this, v);
+        };
+      },
+    );
+    expect(error).toBeUndefined();
+    expect(log.filter((l) => l.startsWith("payload"))).toEqual([
+      "payload neutral",
+      "payload #2eb886",
+      "payload neutral",
+      "payload good",
+    ]);
+  });
+
+  it("refuses blocks with an attachment, which the Builder leaves out", async () => {
+    const blocks = [{ type: "divider" }];
+    const { error, log } = await runReal([
+      { name: "extra/message/both", payload: { blocks, attachments: [{ blocks }] } },
+    ]);
+    expect(error).toMatch(
+      /extra\/message\/both: the Builder leaves out the attachments of a message with blocks/,
+    );
+    expect(log.some((l) => l.startsWith("snap"))).toBe(false);
+  });
+
+  it("refuses several attachments, of which the Builder previews the first", async () => {
+    const attachment = { blocks: [{ type: "divider" }] };
+    const { error, log } = await runReal([
+      { name: "extra/message/two", payload: { attachments: [attachment, attachment] } },
+    ]);
+    expect(error).toMatch(/extra\/message\/two: the Builder previews only the first attachment/);
+    expect(log.some((l) => l.startsWith("snap"))).toBe(false);
   });
 
   it("captures a mobile message right after a modal, whose surface disables the size menu", async () => {
@@ -745,7 +806,7 @@ describe("capture.js with a payload the Builder doesn't draw", () => {
   it("has no fixture with a neutral payload", async () => {
     const source = /const NEUTRAL = (\{[\s\S]*?\n {2}\});/.exec(CAPTURE)![1]!;
     const neutral = Object.values(new Function(`return ${source}`)() as Record<string, unknown>);
-    expect(neutral).toHaveLength(3);
+    expect(neutral).toHaveLength(4);
     const fixtures = [...(await readPayloads())];
     expect(fixtures.length).toBeGreaterThan(300);
     const equal = fixtures.filter(([, payload]) => neutral.some((n) => Bun.deepEquals(n, payload)));
@@ -829,6 +890,22 @@ describe("capture.js with a payload the Builder doesn't draw", () => {
         return [XMLHttpRequest.prototype.open === open, XMLHttpRequest.prototype.send === send];
       }),
     ).toEqual([true, true]);
+  });
+
+  it("stops on an attachment the Builder accepts and draws none of the blocks of", async () => {
+    const { error } = await runReal(
+      [
+        {
+          name: "extra/ghost/attachment",
+          payload: { attachments: [{ blocks: [{ type: "ghost" }] }] },
+        },
+      ],
+      strict,
+    );
+    expect(error).toBe(
+      "Error: extra/ghost/attachment: the Builder drew none of the payload's blocks",
+    );
+    expect(await kept()).toEqual([]);
   });
 
   it("stops on a payload the Builder accepts and draws none of the blocks of", async () => {

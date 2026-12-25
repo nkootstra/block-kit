@@ -5,6 +5,7 @@ import {
   Message,
   type ModalView,
   type Resolvers,
+  type SlackMessageLike,
   View,
 } from "@nkootstra/block-kit";
 import { fixtures } from "./fixtures";
@@ -281,10 +282,16 @@ export function RenderOnly({ params }: { params: URLSearchParams }) {
     );
   }
 
-  const result = parsePayload(fixture.json);
-  if (!result.ok) return <p>{result.error}</p>;
-  // Builder keeps 36px free at the right of each message for its block menus.
-  const width = Number(params.get("width")) - 36 || undefined;
+  // The Builder previews an attachment on its own, without the message's blocks.
+  const attachments =
+    raw && typeof raw === "object" && "attachments" in raw && !("blocks" in raw)
+      ? (raw as SlackMessageLike).attachments
+      : undefined;
+  const result = attachments ? undefined : parsePayload(fixture.json);
+  if (result && !result.ok) return <p>{result.error}</p>;
+  // Builder keeps 36px free at the right of each message for its block menus, and 12px of an
+  // attachment, whose block menus are at its left.
+  const width = Number(params.get("width")) - (attachments ? 12 : 36) || undefined;
   return (
     // References were captured in Europe/Amsterdam; their message time was pinned to 12:00 PM.
     <BlockKitProvider
@@ -296,7 +303,14 @@ export function RenderOnly({ params }: { params: URLSearchParams }) {
     >
       <div id="sbk-render" style={{ width }}>
         <Message
-          blocks={result.blocks}
+          blocks={result?.blocks}
+          message={
+            attachments && {
+              username: "Your App",
+              icon_url: params.get("icon") ?? undefined,
+              attachments,
+            }
+          }
           app={{ name: "Your App", iconUrl: params.get("icon") ?? undefined }}
           ts={43_200}
           timeZone="UTC"

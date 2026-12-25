@@ -23,6 +23,23 @@ describe("renderer", () => {
     expect(height).toBeGreaterThan(100);
   });
 
+  it("draws a message's attachment, with blocks beside it and without", async () => {
+    const section = (text: string) => ({ type: "section", text: { type: "plain_text", text } });
+    const blocks = [section("Above")];
+    const attachments = [{ color: "#ff0000", blocks: [section("Inside")] }];
+    const reds = async (payload: object) => {
+      const { data } = PNG.sync.read(await renderer.render(JSON.stringify(payload), "light"));
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] === 255 && data[i + 1] === 0 && data[i + 2] === 0) n++;
+      return n;
+    };
+    // The attachment's bar is the only red in the picture.
+    expect(await reds({ blocks })).toBe(0);
+    expect(await reds({ attachments })).toBeGreaterThan(20);
+    expect(await reds({ blocks, attachments })).toBeGreaterThan(20);
+  });
+
   it("renders the same payload to the same bytes every time", async () => {
     const first = await renderer.render(approval, "light");
     const second = await renderer.render(approval, "light");
