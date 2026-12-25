@@ -127,11 +127,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /focus\.\w+: Slack missing, ours /,
   },
   {
-    reason: "The Builder's modal keeps 8px for a scrollbar.",
-    in: /optional-inputs@submit|disabled-inputs|modal\/alt-tooltip@/,
-    line: /scroller-1\.(clientWidth|scrollWidth|scrollLeft): Slack \d+, ours \d+$/,
-  },
-  {
     reason:
       "The Builder's screen has two pixels to a CSS pixel, so its table's end is at 1723.5, " +
       "recorded as 1724; the replay has one, and ends at 1723.",
