@@ -5,8 +5,8 @@ import { cutText } from "./textLimits";
 import { drawEmojiNodes, drawLines, drawTypedEmoji, EMOJI_SIZE } from "./emoji/EmojiText";
 import { isEmojiIn } from "./emoji/lookup";
 import { trimBreaks } from "./lineBreaks";
-import { MrkdwnSpan, nameOf } from "./Mrkdwn";
-import { parse, parsePlainTextEmoji } from "./parser";
+import { MrkdwnSpan, nameOf, parseToDraw } from "./Mrkdwn";
+import { parsePlainTextEmoji } from "./parser";
 import { ShowMore } from "./ShowMore";
 import { Text, type TextObject } from "./Text";
 
@@ -20,7 +20,7 @@ export function CutText({ text }: { text: TextObject }) {
   const keepsCharacters = text.type !== "mrkdwn" && text.emoji === false;
   const nodes =
     text.type === "mrkdwn"
-      ? parse(text.text, { verbatim: text.verbatim, isEmoji }).children
+      ? parseToDraw(text.text, { verbatim: text.verbatim, isEmoji })
       : keepsCharacters
         ? [{ type: "text" as const, value: text.text }]
         : parsePlainTextEmoji(trimBreaks(text.text), isEmoji);

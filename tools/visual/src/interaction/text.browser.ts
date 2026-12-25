@@ -36,6 +36,31 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // Slack has a hidden line break in the gap of a blank line for this (extra/section/blank-lines).
+  describe("copied text", () => {
+    const rich = (text: string) => ({
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ type: "text", text }] }],
+    });
+    for (const [kind, block] of [
+      ["mrkdwn", (text: string) => ({ type: "section", text: { type: "mrkdwn", text } })],
+      ["plain text", (text: string) => ({ type: "section", text: plain(text) })],
+      ["rich text", rich],
+    ] as const) {
+      it(`keeps the blank lines of ${kind}`, async () => {
+        const text = "One\nTwo\n\nThree\n\n\nFour";
+        const page = await harness.open({ blocks: [block(text)] });
+        const selected = await page.evaluate(() => {
+          getSelection()!.selectAllChildren(
+            document.querySelector(".sbk-section, .sbk-rich-text")!,
+          );
+          return getSelection()!.toString();
+        });
+        expect(selected.trim()).toBe(text);
+      });
+    }
+  });
+
   // Read in Block Kit Builder, 24 December 2026. The browser's own `bolder` makes bold text 900 inside
   // bold text.
   describe("the weight of bold text", () => {
