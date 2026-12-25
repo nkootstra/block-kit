@@ -8,9 +8,7 @@
     "sizes": []
   },
   "@full-table": {
-    "colors": [
-      "#898989>#ffffff"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@table-hover": {
