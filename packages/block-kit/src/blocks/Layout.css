@@ -104,10 +104,11 @@
   width: 100%;
 }
 
-/* Rich text, an input's label and field, and a data table's caption stay at the start; a container's
-   title follows the item (aligned-blocks, aligned-data). */
-.sbk-layout__item > :is(.sbk-block--rich_text, .sbk-block--input),
-.sbk-layout__item .sbk-data-table__caption {
+/* Rich text, an input's label and field, and a data table's caption stay at the start, in a container
+   too; an input's hint and a container's title follow the item (aligned-blocks, aligned-data,
+   item-parts). */
+.sbk-layout__item
+  :is(.sbk-block--rich_text, .sbk-input__label, .sbk-input__element, .sbk-data-table__caption) {
   text-align: start;
 }
 
@@ -124,8 +125,8 @@
   margin-inline-start: auto;
 }
 
-/* Slack keeps an empty 4px behind a button beside a section's text (aligned-blocks). */
-.sbk-layout__item > .sbk-block--section .sbk-section__accessory--button {
+/* Slack keeps an empty 4px behind what stands beside a section's text (item-parts). */
+.sbk-layout__item > .sbk-block--section .sbk-section__accessory {
   margin-inline-end: 4px;
 }
 

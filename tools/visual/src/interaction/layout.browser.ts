@@ -964,13 +964,18 @@ inEachEngine((_engine, harness) => {
         type: "input",
         label: plain("Name"),
         element: { type: "plain_text_input" },
+        hint: plain("As on your badge"),
       };
       const dataTable = {
         type: "data_table",
         caption: "Services",
         rows: [[{ type: "raw_text", text: "Service" }], [{ type: "raw_text", text: "Search" }]],
       };
-      const container = { type: "container", title: plain("Notes"), child_blocks: [section] };
+      const inside = (...child_blocks: object[]) => ({
+        type: "container",
+        title: plain("Notes"),
+        child_blocks,
+      });
 
       /** The free space before and after `text` in the only item, in whole pixels. */
       const around = async (block: object, text: string) => {
@@ -1000,35 +1005,45 @@ inEachEngine((_engine, harness) => {
         ["a rich text", richText, "Short", 8],
         ["an input's label", input, "Name", 8],
         ["a data table's caption", dataTable, "Services", 12],
+        // extra/fidelity/layout/item-parts: 13px further, for the container's line and padding.
+        ["a rich text in a container", { ...inside(richText), width: "full" }, "Short", 21],
+        ["an input's label in a container", { ...inside(input), width: "full" }, "Name", 21],
       ])("leaves %s at the start", async (_name, block, text, start) => {
         expect((await around(block, text)).before).toBe(start);
       });
 
-      it("centers a container's title", async () => {
-        const { before, after } = await around(container, "Notes");
+      it.each([
+        ["a container's title", inside(section), "Notes"],
+        ["the hint of an input in a container", inside(input), "As on your badge."],
+      ])("centers %s", async (_name, block, text) => {
+        const { before, after } = await around(block, text);
         expect(before).toBeGreaterThan(100);
         expect(Math.abs(before - after)).toBeLessThanOrEqual(1);
       });
 
-      it("leaves 4px behind a button beside a section's text", async () => {
-        const button = { type: "button", text: plain("Open"), action_id: "open" };
+      // extra/fidelity/layout/item-parts
+      const options = [{ text: plain("One"), value: "one" }];
+      it.each([
+        ["button", ".sbk-button", { type: "button", text: plain("Open"), action_id: "a" }],
+        ["overflow", ".sbk-overflow__button", { type: "overflow", options, action_id: "a" }],
+        ["datepicker", ".sbk-datepicker", { type: "datepicker", action_id: "a" }],
+        [
+          "image",
+          "img",
+          { type: "image", image_url: "https://cdn.block-kit.dev/x.png", alt_text: "Bot" },
+        ],
+      ])("leaves 4px behind the %s beside a section's text", async (_type, control, accessory) => {
         const page = await harness.open({
           blocks: [
             {
               type: "layout",
-              label: "Button",
-              rows: [
-                {
-                  items: [
-                    { horizontal_alignment: "center", block: { ...section, accessory: button } },
-                  ],
-                },
-              ],
+              label: "Accessory",
+              rows: [{ items: [{ block: { ...section, accessory } }] }],
             },
           ],
         });
         const item = (await page.locator(".sbk-layout__item").boundingBox())!;
-        const box = (await page.getByRole("button", { name: "Open" }).boundingBox())!;
+        const box = (await page.locator(`.sbk-section__accessory ${control}`).boundingBox())!;
         // The item's 8px of padding and Slack's 4px.
         expect(Math.round(item.x + item.width - box.x - box.width)).toBe(12);
       });
