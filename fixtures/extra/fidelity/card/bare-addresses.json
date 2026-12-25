@@ -1,0 +1,24 @@
+{
+  "blocks": [
+    {
+      "type": "card",
+      "title": { "type": "mrkdwn", "text": "Title example.com/a" },
+      "subtitle": { "type": "mrkdwn", "text": "Subtitle https://example.com/a, name@example.com" },
+      "body": {
+        "type": "mrkdwn",
+        "text": "[\"https://example.com/a\",\"https://example.com/b\"]\nhttps://example.com/a,https://example.com/b\nhttps://example.com/a.\nexample.com/a, sub.example.co.uk\n(name@example.com)"
+      },
+      "subtext": {
+        "type": "mrkdwn",
+        "text": "www.example.com and www.example.dev\nREADME.md and main.rs\nftp://example.com/a"
+      },
+      "actions": [
+        {
+          "type": "button",
+          "action_id": "cov_ba_1",
+          "text": { "type": "plain_text", "text": "Details" }
+        }
+      ]
+    }
+  ]
+}
