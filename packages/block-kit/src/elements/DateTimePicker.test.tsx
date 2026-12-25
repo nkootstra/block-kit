@@ -1,4 +1,4 @@
-import type { DateTimepicker } from "@slack/types";
+import type { ConfirmationDialog, DateTimepicker } from "@slack/types";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Input } from "../blocks/Input";
@@ -242,6 +242,21 @@ describe("<DateTimePicker>", () => {
       expect(sent(onAction).selected_date_time).toBeNull();
     });
 
+    // extra/actions/more-confirm@time-pick, as in the timepicker; Enter keeps the field focused
+    // (extra/modal/datetime-confirm@time-pick).
+    it("lets go of focus after a clicked time, and keeps it after Enter", async () => {
+      renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
+      timeInput().focus();
+      fireEvent.click(timeInput());
+      await keyDownAsync(timeInput(), "ArrowDown");
+      await keyDownAsync(timeInput(), "ArrowDown");
+      await keyDownAsync(timeInput(), "Enter");
+      expect(document.activeElement).toBe(timeInput());
+      fireEvent.click(timeInput());
+      await clickAsync(screen.getByRole("option", { name: "4:00 AM" }));
+      expect(document.activeElement).toBe(document.body);
+    });
+
     // contexts/datetimepicker/actions@enter-opens.
     it("opens on Enter with nothing highlighted, keeping the chosen time in the field", async () => {
       const { onAction } = renderPicker({ initial_date_time: ts("2026-01-01T10:00:00Z") });
@@ -426,20 +441,30 @@ describe("<DateTimePicker>", () => {
     });
   });
 
-  it("asks the element's confirm dialog before a change takes effect", async () => {
-    const { onAction } = renderPicker({
-      confirm: {
-        title: { type: "plain_text", text: "Sure?" },
-        text: { type: "plain_text", text: "Really change it?" },
-        confirm: { type: "plain_text", text: "Yes" },
-        deny: { type: "plain_text", text: "No" },
-      },
+  // extra/actions/more-confirm@day-pick and @time-pick, extra/modal/datetime-confirm@day-pick and
+  // @time-pick: Slack documents a dialog here and shows none. That typing and clearing don't ask
+  // either is inferred.
+  describe("with a confirm", () => {
+    const confirm: ConfirmationDialog = {
+      title: { type: "plain_text", text: "Sure?" },
+      text: { type: "plain_text", text: "Really change it?" },
+      confirm: { type: "plain_text", text: "Yes" },
+      deny: { type: "plain_text", text: "No" },
+    };
+    const chosen = { initial_date_time: ts("2026-01-01T10:00:00Z"), confirm };
+
+    it.each<[string, () => Promise<unknown>, number | null]>([
+      ["a picked day", () => pickDay("15"), ts("2026-01-15T10:00:00Z")],
+      ["a picked time", () => pickTime("4:00 AM"), ts("2026-01-01T03:00:00Z")],
+      ["a typed time", () => typeTime("4:30"), ts("2026-01-01T03:30:00Z")],
+      ["a cleared value", () => pickTime("Clear selection"), null],
+    ])("sends %s at once, without a dialog", async (_, change, selected) => {
+      const { onAction } = renderPicker(chosen);
+      await change();
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(sent(onAction)).toMatchObject({ selected_date_time: selected, confirm });
     });
-    await pickDay("15");
-    expect(onAction).not.toHaveBeenCalled();
-    await clickAsync(screen.getByRole("button", { name: "No" }));
-    expect(onAction).not.toHaveBeenCalled();
-    expect(dateText()).toBe("Select a date");
   });
 
   describe("in a configured time zone", () => {

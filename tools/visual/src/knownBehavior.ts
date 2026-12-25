@@ -220,13 +220,13 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /select|modal\/form@/,
     line: /field-\d\.value: Slack ("undefined"|""), ours "[^"]+"$/,
   },
-  // What differs for a reader. Each waits for a decision, a capture or a fix.
   {
     reason:
-      "Slack sends the value of a date-time picker with a confirm at once. Ours asks first, as Slack's docs describe: a dialog that appears after a time is selected.",
-    in: /more-confirm@(day|time)-pick|datetime-confirm@/,
-    line: /after step [345] .*: (focus\.(where|target|role|name)|layers|field-[12]\.value): Slack .*, ours (null|"layer"|"alertdialog"|"Change the stage\?"|\["dialog alertdialog"\]|"January 15th, 2026"|"11:00 AM")$/,
+      "The same, so the third row this probe clicks is 4:00 AM in Slack's scrolled list and 1:00 AM in ours.",
+    in: /more-confirm@time-pick/,
+    line: /field-2\.value: Slack "4:00 AM", ours "1:00 AM"$/,
   },
+  // What differs for a reader. Each waits for a decision, a capture or a fix.
   {
     reason:
       "A pressed button is disabled for a second. The replay steps faster than the capture did, so ours can still be in that second when Slack's is past it.",
