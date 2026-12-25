@@ -79,9 +79,12 @@
   justify-content: flex-end;
   gap: 16px;
   padding: 16px 24px;
-  /* As in Slack, on top of the dialog's own background and corners. */
-  background: var(--sbk-bg);
-  border-radius: 8px 8px 0 0;
+  /* As in Slack, the dialog's background and corners once more, on top of its own. Inherited, so an
+     app's style on the dialog shows here too. */
+  background-color: inherit;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .sbk-confirm__title {
@@ -136,8 +139,10 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
-  background: var(--sbk-bg);
-  border-radius: 0 0 8px 8px;
+  background-color: inherit;
+  border-radius: inherit;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* The dialog's buttons are Slack's 36px "medium" buttons, as in a modal footer. */

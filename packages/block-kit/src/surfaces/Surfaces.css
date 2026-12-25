@@ -32,9 +32,12 @@
   justify-content: space-between;
   flex: 0 0 auto;
   padding: 16px 24px;
-  /* As in Slack, on top of the dialog's own background and corners. */
-  background: var(--sbk-bg);
-  border-radius: 8px 8px 0 0;
+  /* As in Slack, the dialog's background and corners once more, on top of its own. Inherited, so an
+     app's style on the dialog shows here too. */
+  background-color: inherit;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .sbk-modal__title-row {
@@ -202,8 +205,10 @@
 }
 
 .sbk-modal__footer {
-  background: var(--sbk-bg);
-  border-radius: 0 0 8px 8px;
+  background-color: inherit;
+  border-radius: inherit;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;

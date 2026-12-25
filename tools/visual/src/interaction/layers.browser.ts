@@ -399,6 +399,45 @@ inEachEngine((_engine, harness) => {
       expect(await corners(page, ".sbk-modal__footer")).toEqual(surface("0px 0px 8px 8px"));
     });
 
+    // An app's own style on the dialog shows in all of it. A gradient isn't drawn again in each part.
+    it.each([
+      ["modal", ".sbk-modal", "footer"],
+      ["confirm dialog", ".sbk-confirm", "actions"],
+    ])(
+      "lets the header and the footer of a %s follow its own style",
+      async (name, dialog, footer) => {
+        const view = { type: "modal", title: plain("Entry"), blocks: [{ type: "divider" }] };
+        const page = await harness.open(name === "modal" ? { view } : asks);
+        if (name !== "modal") await page.click(".sbk-button");
+        const parts = async (css: string) => {
+          const tag = await page.addStyleTag({ content: `${dialog} { ${css} }` });
+          const drawn = await page.evaluate(
+            (selectors) =>
+              selectors.map((selector) => {
+                const { backgroundColor, backgroundImage, borderRadius } = getComputedStyle(
+                  document.querySelector(selector)!,
+                );
+                return { backgroundColor, backgroundImage, borderRadius };
+              }),
+            [`${dialog}__header`, `${dialog}__${footer}`],
+          );
+          await tag.evaluate((el) => (el as Element).remove());
+          return drawn;
+        };
+        const [top, bottom] = ["24px 24px 0px 0px", "0px 0px 24px 24px"];
+        const pink = { backgroundColor: "rgb(255, 224, 240)", backgroundImage: "none" };
+        expect(await parts("background: #ffe0f0; border-radius: 24px")).toEqual([
+          { ...pink, borderRadius: top! },
+          { ...pink, borderRadius: bottom! },
+        ]);
+        const clear = { backgroundColor: "rgba(0, 0, 0, 0)", backgroundImage: "none" };
+        expect(await parts("background: linear-gradient(red, blue); border-radius: 24px")).toEqual([
+          { ...clear, borderRadius: top! },
+          { ...clear, borderRadius: bottom! },
+        ]);
+      },
+    );
+
     it.each([
       ["light", "rgba(29, 28, 29, 0.13)"],
       ["dark", "rgba(232, 232, 232, 0.13)"],
