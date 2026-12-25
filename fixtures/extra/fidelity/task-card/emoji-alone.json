@@ -1,0 +1,62 @@
+{
+  "blocks": [
+    {
+      "type": "task_card",
+      "task_id": "emoji_1",
+      "title": "Only an emoji",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "emoji",
+                "name": "tada"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "task_card",
+      "task_id": "emoji_2",
+      "title": "An emoji alone between two sections",
+      "status": "complete",
+      "details": {
+        "type": "rich_text",
+        "elements": [
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "Before"
+              }
+            ]
+          },
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "emoji",
+                "name": "tada"
+              }
+            ]
+          },
+          {
+            "type": "rich_text_section",
+            "elements": [
+              {
+                "type": "text",
+                "text": "After"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

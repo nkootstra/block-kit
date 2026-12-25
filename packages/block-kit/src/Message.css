@@ -172,6 +172,15 @@
     display: inline;
   }
 
+  /* The later parts of a task's text. */
+  :is(div, ul, ol).sbk-rest[hidden] {
+    display: block;
+  }
+
+  li.sbk-rest[hidden] {
+    display: list-item;
+  }
+
   .sbk-rest-shown,
   .sbk-show-more {
     display: none;

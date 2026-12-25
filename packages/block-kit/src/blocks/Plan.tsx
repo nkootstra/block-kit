@@ -39,8 +39,8 @@ interface PlanBlock extends Json {
  * One step of the plan. As in Slack, a thin line joins each step's icon to the next, its details
  * start open, and the title is a button that hides and shows them instantly. A task with nothing
  * to reveal gets the same header as plain text, with no caret: Slack's is a disabled button marked as
- * expanded (extra/fidelity/plan/mixed@tasks), a second stop for the keyboard that reads as if
- * something had opened. The status, shown as an icon, is
+ * expanded (extra/fidelity/plan/mixed@tasks), which reads as if something had opened, and here, where
+ * every task takes the focus, would be a second stop for the keyboard. The status, shown as an icon, is
  * also in the header as text for screen readers.
  */
 function TaskRow({ task }: { task: PlanTask }) {
