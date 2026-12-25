@@ -20,6 +20,19 @@ const payload = { blocks: [{ type: "divider" }] };
 const html = "<div>divider</div>";
 const entry = { payload: hashPayload(payload), reference: sha256(html), captured: "2026-09-28" };
 
+/** For tests that run git a dozen times, which on a busy computer takes more than 5 seconds. */
+const GIT_TIMEOUT = 30_000;
+
+/** Runs git in `dir`: "" when it succeeds, or what it said. */
+const gitIn =
+  (dir: string) =>
+  (...args: string[]) => {
+    const config = ["user.name=a", "user.email=a@example.com", "commit.gpgsign=false"];
+    const options = config.flatMap((c) => ["-c", c]);
+    const done = Bun.spawnSync(["git", ...options, ...args], { cwd: dir });
+    return done.exitCode === 0 ? "" : `${done.stdout}${done.stderr}`;
+  };
+
 describe("hashPayload", () => {
   it("ignores key order and formatting", () => {
     expect(hashPayload(JSON.parse('{ "b": 1,\n  "a": [ {"y": 2, "x": 1} ] }'))).toBe(
@@ -284,31 +297,30 @@ describe("lock files", () => {
     await expect(readLock(dir)).rejects.toThrow("a/link@dark.lock.json");
   });
 
-  it("don't conflict when two branches each add a recording next to the other's", async () => {
-    const git = (...args: string[]) => {
-      const config = ["user.name=a", "user.email=a@example.com", "commit.gpgsign=false"];
-      const options = config.flatMap((c) => ["-c", c]);
-      const done = Bun.spawnSync(["git", ...options, ...args], { cwd: dir });
-      return done.exitCode === 0 ? "" : `${done.stdout}${done.stderr}`;
-    };
-    const commit = async (lock: Lock) => {
-      await writeLock(lock, dir);
-      return git("add", "-A") + git("commit", "-qm", "recordings");
-    };
-    const base = { "a/hint": entry, "a/title": entry };
-    expect(git("init", "-qb", "main") + (await commit(base))).toBe("");
-    expect(git("switch", "-qc", "one")).toBe("");
-    expect(await commit({ ...base, "a/hint-endings": entry })).toBe("");
-    expect(git("switch", "-qc", "two", "main")).toBe("");
-    expect(await commit({ ...base, "a/hint-scripts": other })).toBe("");
+  it(
+    "don't conflict when two branches each add a recording next to the other's",
+    async () => {
+      const git = gitIn(dir);
+      const commit = async (lock: Lock) => {
+        await writeLock(lock, dir);
+        return git("add", "-A") + git("commit", "-qm", "recordings");
+      };
+      const base = { "a/hint": entry, "a/title": entry };
+      expect(git("init", "-qb", "main") + (await commit(base))).toBe("");
+      expect(git("switch", "-qc", "one")).toBe("");
+      expect(await commit({ ...base, "a/hint-endings": entry })).toBe("");
+      expect(git("switch", "-qc", "two", "main")).toBe("");
+      expect(await commit({ ...base, "a/hint-scripts": other })).toBe("");
 
-    expect(git("merge", "-q", "--no-edit", "one")).toBe("");
-    expect(await readLock(dir)).toEqual({
-      ...base,
-      "a/hint-endings": entry,
-      "a/hint-scripts": other,
-    });
-  });
+      expect(git("merge", "-q", "--no-edit", "one")).toBe("");
+      expect(await readLock(dir)).toEqual({
+        ...base,
+        "a/hint-endings": entry,
+        "a/hint-scripts": other,
+      });
+    },
+    GIT_TIMEOUT,
+  );
 });
 
 describe("splitLock", () => {
@@ -329,21 +341,44 @@ describe("splitLock", () => {
     expect(await leftOver(dir)).toEqual([]);
   });
 
-  it("drops main's entry of a recording the branch removed, and its fixture's empty file", async () => {
-    await writeLock({ "a/divider": entry, "a/divider@dark": entry, "a/gone": entry }, dir);
-    await old({ "a/divider": entry });
-    expect(await splitLock(dir)).toEqual({ moved: [], dropped: ["a/divider@dark", "a/gone"] });
-    expect(await readLock(dir)).toEqual({ "a/divider": entry });
-    expect(await Bun.file(join(dir, "a/gone.lock.json")).exists()).toBe(false);
-  });
+  it(
+    "drops what the branch removed in a merge, and keeps the entries of other missing recordings",
+    async () => {
+      const git = gitIn(dir);
+      const commit = () => git("add", "-A") + git("commit", "-qm", "recordings");
+      const kept = { "a/divider": entry, "a/listed": entry };
+      const before = { ...kept, "a/divider@dark": entry, "a/gone": entry };
+      await old(before);
+      expect(git("init", "-qb", "main") + commit()).toBe("");
+      expect(git("switch", "-qc", "branch")).toBe("");
+      await old(kept);
+      expect(commit() + git("switch", "-q", "main")).toBe("");
+      await rm(join(dir, "references.lock.json"));
+      await writeLock({ ...before, "a/new": entry }, dir);
+      expect(commit() + git("switch", "-q", "branch")).toBe("");
+      expect(git("merge", "main")).toContain("CONFLICT (modify/delete): references.lock.json");
 
-  it("keeps the entry of a missing recording the branch still lists, for the check to report", async () => {
-    const lock = { "a/divider": entry, "a/divider@dark": entry };
-    await writeLock(lock, dir);
-    await old(lock);
-    expect(await splitLock(dir)).toEqual({ moved: [], dropped: [] });
-    expect(await readLock(dir)).toEqual(lock);
-  });
+      expect(await splitLock(dir)).toEqual({ moved: [], dropped: ["a/divider@dark", "a/gone"] });
+      expect(await readLock(dir)).toEqual({ ...kept, "a/new": entry });
+      expect(await Bun.file(join(dir, "a/gone.lock.json")).exists()).toBe(false);
+    },
+    GIT_TIMEOUT,
+  );
+
+  it(
+    "drops nothing without a merge, when an old checkout wrote a small old file",
+    async () => {
+      const lock = { "a/divider": entry, "a/divider@dark": entry };
+      const git = gitIn(dir);
+      await old(lock);
+      expect(git("init", "-q") + git("add", "-A") + git("commit", "-qm", "recordings")).toBe("");
+      await writeLock(lock, dir);
+      await old({ "a/divider": entry });
+      expect(await splitLock(dir)).toEqual({ moved: [], dropped: [] });
+      expect(await readLock(dir)).toEqual(lock);
+    },
+    GIT_TIMEOUT,
+  );
 
   it("changes nothing without the old file", async () => {
     const lock = { "a/divider": entry, "a/divider@dark": entry };

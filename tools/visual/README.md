@@ -18,7 +18,7 @@ requests that add recordings don't conflict.
 
 A branch from when all entries were in one `fixtures/references.lock.json` moves over while merging
 main. Git leaves the old file in place as a conflict, and one command copies the branch's entries out
-of it, drops those of recordings the branch removed and deletes it. Solve conflicts in recordings
+of it, drops those the branch removed with their recordings and deletes it. Solve conflicts in recordings
 first, and don't delete the old file yourself, because the branch's entries go with it:
 
 ```bash

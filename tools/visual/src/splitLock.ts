@@ -7,8 +7,10 @@
  * Run it while merging main, which leaves the old file in place as a conflict. It copies an entry
  * only when that still fits its reference and payload and the fixture's own lock file has none that
  * does, so it neither takes main's newer entries back nor accepts a reference edited by hand. It
- * drops the entry of a reference that is gone when the old file doesn't have it either: the branch
- * removed both. Then it deletes the old file.
+ * drops the entry of a reference that is gone when the branch removed it: the old file had it where
+ * the branch left main and has it no more. Any other missing reference is left for the check to
+ * report. Then it deletes the old file. Delete this script, with OLD_LOCK and leftOver() in lock.ts,
+ * once no open branch has the old file.
  */
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -25,6 +27,16 @@ import {
   writeLock,
 } from "./lock";
 import { FIXTURES } from "./paths";
+
+/** The old file where the branch being merged left main; empty without a merge in progress. */
+function entriesAtMergeBase(fixtures: string): Lock {
+  const git = (...args: string[]) =>
+    Bun.spawnSync(["git", ...args], { cwd: fixtures, stderr: "ignore" })
+      .stdout.toString()
+      .trim();
+  const base = git("merge-base", "HEAD", "MERGE_HEAD");
+  return base ? (JSON.parse(git("show", `${base}:./${OLD_LOCK}`) || "{}") as Lock) : {};
+}
 
 /** The names of the references whose entries it copied and dropped; undefined without an old file. */
 export async function splitLock(
@@ -48,7 +60,10 @@ export async function splitLock(
     lock[name] = entry;
     moved.push(name);
   }
-  const dropped = Object.keys(lock).filter((name) => !references.has(name) && !entries[name]);
+  const before = entriesAtMergeBase(fixtures);
+  const dropped = Object.keys(lock).filter(
+    (name) => !references.has(name) && !entries[name] && before[name],
+  );
   for (const name of dropped) delete lock[name];
   await writeLock(lock, fixtures);
   await rm(old);
