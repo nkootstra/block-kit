@@ -83,7 +83,9 @@ jobs:
             exit 0
           fi
           inputs='^(packages/block-kit/|apps/playground/|fixtures/|tools/visual/|bun\.lock$|package\.json$|turbo\.json$|tsconfig\.base\.json$|\.github/workflows/visual\.yml$|\.github/actions/install-bun/)'
-          if git diff --name-only "$BASE_SHA"..."$HEAD_SHA" | grep -qE "$inputs"; then
+          # On a line of its own, so a diff that fails stops the job instead of reading as no changes.
+          files=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
+          if grep -qE "$inputs" <<< "$files"; then
             echo "visual=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nothing the comparison renders changed; skipping it."
@@ -429,22 +431,26 @@ jobs:
             fixtures/visual-baseline.linux-hinted.json
             fixtures/text-baseline.linux-hinted.json
 
-  # The check the main ruleset requires: it passes when every slice passed, or when the comparison
-  # was skipped because nothing it renders changed, and fails when a slice failed. A run that was
-  # cancelled (a newer push or label superseded it) skips it instead of failing it: the newer run
-  # reports the check. A label's run compares again (compare-shard) rather than reporting a
-  # skipped comparison, which would turn a failed one green.
+  # The check the main ruleset requires: it passes when every slice passed, or when `changes` decided
+  # that nothing the comparison renders changed. It fails when a slice failed, and when `changes`
+  # failed or was cancelled, which skips the slices too. In a run that was cancelled as a whole (a
+  # newer push or label superseded it) it ends as cancelled, and the newer run reports the check. A
+  # label's run compares again (compare-shard) rather than reporting a skipped comparison, which
+  # would turn a failed one green.
   compare:
     name: compare
-    needs: compare-shard
+    needs: [changes, compare-shard]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - env:
-          RESULT: ${{ needs.compare-shard.result }}
+          DECISION: ${{ needs.changes.result }}
+          VISUAL: ${{ needs.changes.outputs.visual }}
+          SLICES: ${{ needs.compare-shard.result }}
         run: |
-          echo "The comparison's slices: $RESULT"
-          [ "$RESULT" = success ] || [ "$RESULT" = skipped ]
+          echo "Decide whether to compare: $DECISION (visual=$VISUAL). The comparison's slices: $SLICES"
+          [ "$DECISION" = success ]
+          [ "$SLICES" = success ] || { [ "$SLICES" = skipped ] && [ "$VISUAL" = false ]; }
 
   # The tests that need a browser (test:browser), one job per engine so they don't queue behind each
   # other or the render diff. Chromium runs them all; Firefox and WebKit run the interaction tests,
