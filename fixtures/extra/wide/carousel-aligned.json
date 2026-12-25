@@ -1,0 +1,78 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Carousels in the middle and at the end",
+      "rows": [
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "carousel",
+                "elements": [
+                  {
+                    "type": "card",
+                    "title": {
+                      "type": "mrkdwn",
+                      "text": "Card one"
+                    },
+                    "body": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  },
+                  {
+                    "type": "card",
+                    "title": {
+                      "type": "mrkdwn",
+                      "text": "Card two"
+                    },
+                    "body": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "carousel",
+                "elements": [
+                  {
+                    "type": "card",
+                    "title": {
+                      "type": "mrkdwn",
+                      "text": "Card one"
+                    },
+                    "body": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  },
+                  {
+                    "type": "card",
+                    "title": {
+                      "type": "mrkdwn",
+                      "text": "Card two"
+                    },
+                    "body": {
+                      "type": "mrkdwn",
+                      "text": "Short"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
