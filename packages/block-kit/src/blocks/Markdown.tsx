@@ -31,6 +31,7 @@ import { MarkdownBudget } from "./markdownBudget";
 import { breaksAfter, parseMarkdown, tableSource } from "./markdownParse";
 import { shortUrl } from "./shortUrl";
 import { LinkHoverCard } from "../HoverCard";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * Renders the (Builder-only) `markdown` block: a GitHub-flavored-markdown string that the Builder
@@ -235,7 +236,7 @@ function renderList(list: List, key: number, depth: number): ReactNode {
       className={`sbk-rich-list sbk-rich-list--${style}`}
       start={ordered ? (list.start ?? 1) : undefined}
       data-indent={ordered ? undefined : depth}
-      style={ordered ? { listStyleType: "decimal" } : undefined}
+      {...inlineStyle(ordered ? { listStyleType: "decimal" } : undefined)}
     >
       {list.children.map((item, i) => renderListItem(item, i, depth, tasks))}
     </Tag>
@@ -321,7 +322,7 @@ function MarkdownTable({ table }: { table: Table }) {
             <thead>
               <tr>
                 {headerRow.children.map((cell, i) => (
-                  <th key={i} style={{ textAlign: align[i] ?? undefined }}>
+                  <th key={i} {...inlineStyle({ textAlign: align[i] ?? undefined })}>
                     <NumberText text={plainText(cell)}>
                       {renderInline(cell.children, 0, IN_TABLE)}
                     </NumberText>
@@ -334,7 +335,7 @@ function MarkdownTable({ table }: { table: Table }) {
             {bodyRows.map((row: TableRow, i) => (
               <tr key={i}>
                 {row.children.map((cell: TableCell, j) => (
-                  <td key={j} style={{ textAlign: align[j] ?? undefined }}>
+                  <td key={j} {...inlineStyle({ textAlign: align[j] ?? undefined })}>
                     <NumberText text={plainText(cell)}>
                       {renderInline(cell.children, 0, IN_TABLE)}
                     </NumberText>
@@ -358,11 +359,11 @@ interface Look {
    */
   typed: boolean;
   /**
-   * Strike the text through: a done task's, or text between `~~` ("deleted"). Slack strikes each
-   * piece on its own, so the line through inline code has the code's color. Only a deleted link with
-   * its own text is struck as a whole, in the color of the text around it.
+   * Strike the text through: a done task's, or text between `~~`. Slack strikes each piece on its
+   * own, so the line through inline code has the code's color. Only a link with its own text is
+   * struck as a whole, in the color of the text around it (extra/fidelity/markdown/struck-links).
    */
-  struck: boolean | "deleted";
+  struck: boolean;
 }
 const PLAIN: Look = { typed: true, struck: false };
 const IN_TABLE: Look = { typed: false, struck: false };
@@ -422,7 +423,7 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     case "delete":
       // Slack strikes each part through on its own, so the line through an address has the color of
       // its chip (extra/fidelity/markdown/links).
-      return renderInline(node.children, depth + 1, { ...look, struck: look.struck || "deleted" });
+      return renderInline(node.children, depth + 1, { ...look, struck: true });
     case "inlineCode":
       // The code keeps every space, so a line break has to become one.
       return (
@@ -455,15 +456,15 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
           </span>
         );
       }
-      const around = look.struck === "deleted";
-      const inside = { typed: false, struck: around ? false : look.struck };
+      // Slack leaves out the marks in a link's text, such as bold, and strikes only around the link
+      // (extra/fidelity/markdown/marked-links and struck-links).
       return strike(
         <LinkHoverCard url={link.url} whenDropped>
           <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-            {renderInline(link.children, depth + 1, inside)}
+            {drawText(plainText(link), false)}
           </TextLink>
         </LinkHoverCard>,
-        around,
+        look.struck,
       );
     }
     case "break":

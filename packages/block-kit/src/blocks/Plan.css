@@ -145,6 +145,15 @@
   }
 }
 
+/* A browser leaves the gradient out when it prints, and the text's own fill is transparent. */
+@media print {
+  .sbk-plan__pill-title--running,
+  .sbk-task-card__pill-title--running {
+    animation: none;
+    background-image: none;
+  }
+}
+
 @keyframes sbk-sparkle-pulse {
   0%,
   100% {

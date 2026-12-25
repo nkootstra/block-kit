@@ -22,6 +22,7 @@ import {
 } from "./richTextValue";
 import { isComposing } from "./isComposing";
 import { useDisabled } from "./disabled";
+import { restoreStyle } from "../inlineStyle";
 
 /** Slack's placeholder when the payload sets none (fixtures/contexts/rich_text_input/modal-input). */
 const DEFAULT_PLACEHOLDER = "Write something";
@@ -151,6 +152,13 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
     fire();
   }
 
+  const style = {
+    minHeight: element.min_lines ? linesHeight(element.min_lines) : undefined,
+    maxHeight: linesHeight(element.max_lines ?? MAX_LINES),
+  };
+  useClientLayoutEffect(() => {
+    if (ref.current) restoreStyle(ref.current, style);
+  });
   const disabled = useDisabled();
   const placeholderText = asString(asObject(element.placeholder)?.text);
   const placeholder = placeholderText ?? DEFAULT_PLACEHOLDER;
@@ -174,10 +182,7 @@ export function RichTextInput({ element, blockId }: ElementProps<RichTextInputEl
             : { "aria-label": placeholderText ?? actionId })}
           onInput={onInput}
           onKeyDown={onKeyDown}
-          style={{
-            minHeight: element.min_lines ? linesHeight(element.min_lines) : undefined,
-            maxHeight: linesHeight(element.max_lines ?? MAX_LINES),
-          }}
+          style={style}
         >
           {initialContent}
         </div>

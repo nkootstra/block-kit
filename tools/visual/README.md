@@ -235,7 +235,8 @@ at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
-request that runs the comparison, except label changes, on a quarter of the fixtures: `--sample=1/4`
+request that runs the comparison, on a quarter of the fixtures (a label change skips it once it
+passed for that commit): `--sample=1/4`
 keeps a reference when a hash of its name says so (`src/sample.ts`), so adding or removing
 references never moves the others in or out of the sample, and `--shard=1/2` and `2/2` split it into
 two jobs of about 2 minutes, next to the required slices. The job `compare, hinting on` isn't
@@ -893,7 +894,8 @@ instruction not done within `timeout` (120 s) fails the item, and a preview that
 within 60 s fails it with what it last saw. Every wait leaves out the time the tab was hidden,
 counted from `visibilitychange`, since a hidden tab's timers barely run. A tall payload gives the
 preview pane a scrollbar that takes 8px off the message; it's hidden from the start of an item until
-the run ends, so the message keeps its full width and a tooltip or menu is placed at that width.
+the run ends, so the message keeps its full width and a tooltip or menu is placed at that width. It's
+hidden again before each snapshot, for a pane the Builder replaced in the meantime.
 
 A driver can wait for the next instruction instead of polling:
 `await sbkAwaitInstruction(prevSeq, timeoutMs, scale)` resolves with `{ seq, instruction, screen }`

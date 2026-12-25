@@ -1,0 +1,8 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "- [x] [docs](https://example.com)\n- [x] [**docs**](https://example.com)\n- [x] [`docs`](https://example.com)\n- [x] https://example.com/a\n- [ ] [open](https://example.com)\n\n~~[docs](https://example.com)~~\n\n~~[**docs**](https://example.com)~~\n\n~~[`docs`](https://example.com)~~\n\n[~~docs~~](https://example.com)\n\n[~~**docs**~~](https://example.com)\n\n[~~`docs`~~](https://example.com)\n\n[plain](https://example.com)"
+    }
+  ]
+}
