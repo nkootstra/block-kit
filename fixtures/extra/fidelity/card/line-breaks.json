@@ -1,0 +1,34 @@
+{
+  "blocks": [
+    {
+      "type": "card",
+      "title": {
+        "type": "plain_text",
+        "text": "Title one\nTitle two"
+      },
+      "subtitle": {
+        "type": "plain_text",
+        "text": "Subtitle one\nSubtitle two"
+      },
+      "body": {
+        "type": "plain_text",
+        "text": "Body one\nBody two"
+      }
+    },
+    {
+      "type": "card",
+      "title": {
+        "type": "mrkdwn",
+        "text": "Mrkdwn title one\nMrkdwn title two"
+      },
+      "subtitle": {
+        "type": "mrkdwn",
+        "text": "Mrkdwn subtitle one\nMrkdwn subtitle two"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "Mrkdwn body one\nMrkdwn body two"
+      }
+    }
+  ]
+}
