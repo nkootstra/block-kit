@@ -508,3 +508,34 @@ describe("a custom alias to a standard emoji", () => {
     expect(images.map((img) => img.src.replace(/.*\//, ""))).toEqual(["1f680.png"]);
   });
 });
+
+describe("a shortcode that isn't an emoji", () => {
+  const LINE = "Go :Nope::skin-tone-3: today";
+  /** The pieces of text the browser lays out, one string per text node. */
+  const pieces = (container: HTMLElement) => {
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    const found: string[] = [];
+    while (walker.nextNode()) found.push((walker.currentNode as Text).data);
+    return found;
+  };
+  const label = { type: "plain_text", text: LINE };
+
+  it.each<[string, unknown]>([
+    ["a header", { type: "header", text: label }],
+    ["a button", { type: "actions", elements: [{ type: "button", action_id: "a", text: label }] }],
+    ["mrkdwn", section(LINE)],
+    ["a markdown block", { type: "markdown", text: LINE }],
+  ])("is one piece with the text around it, as typed, in %s", (_, block) => {
+    expect(pieces(draw(block))).toEqual([LINE]);
+  });
+
+  it("leaves the emoji next to it an image, custom ones too", () => {
+    const { container } = render(
+      <BlockKitProvider emoji={{ custom: { parrot: "https://example.com/parrot.gif" } }}>
+        <Blocks blocks={[section("a :nope: :parrot: b :nope: 🎉")] as AnyBlock[]} />
+      </BlockKitProvider>,
+    );
+    expect(pieces(container)).toEqual(["a :nope: ", " b :nope: "]);
+    expect(emoji(container)).toEqual([":parrot:", ":tada:"]);
+  });
+});
