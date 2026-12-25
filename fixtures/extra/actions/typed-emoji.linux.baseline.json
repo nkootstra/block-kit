@@ -11,6 +11,14 @@
     "colors": [],
     "sizes": []
   },
+  "@confirm": {
+    "colors": [],
+    "sizes": []
+  },
+  "@confirm+dark": {
+    "colors": [],
+    "sizes": []
+  },
   "@dark": {
     "colors": [],
     "sizes": []
