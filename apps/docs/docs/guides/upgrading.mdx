@@ -677,15 +677,14 @@ the list this way can press Escape.
 
 #### More actions send their `confirm` or `initial_options` back
 
-The actions of single selects, radio buttons, overflow menus and date, time and date-time pickers with a
-`confirm` now carry that `confirm` object, as those of buttons and checkboxes do. A multi-select's has none,
-as in Slack, but a static or external one now sends its `initial_options` back. We recorded this in Slack
-for static and conversations selects, multi static selects, radio buttons, overflow menus and date, time and
-date-time pickers, and inferred it for the others. Tests that compare such an action as a whole need these
-fields too.
+The actions of selects, multi-selects, radio buttons, overflow menus and date, time and date-time pickers
+with a `confirm` now carry that `confirm` object, as those of buttons and checkboxes do. A multi static or
+multi external select also sends its `initial_options` back. We recorded this in Slack for static and
+conversations selects, multi static selects, radio buttons, overflow menus and date, time and date-time
+pickers, and inferred it for the others. Tests that compare such an action as a whole need these fields too.
 
 In an `input` block with `dispatch_action`, an action never has the `confirm`, as in Slack. We recorded that
-for a static select, a date picker and a date-time picker.
+for a static select, a multi static select, a date picker and a date-time picker.
 
 #### `select()` needs an option's whole text
 

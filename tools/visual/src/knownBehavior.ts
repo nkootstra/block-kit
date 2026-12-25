@@ -285,6 +285,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
+      "A confirm dialog that opens from a multi-select's own dialog starts on its Cancel button in Slack; ours starts on the dialog, as both do for a confirm opened from anywhere else.",
+    in: /multi-confirm@side-yes/,
+    line: /after step (9|10) .*: focus\.(role|name): Slack "(button|Keep it)", ours "(alertdialog|Change the stage\?)"$/,
+  },
+  {
+    reason:
       "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the select, as both do for a checkbox.",
     in: /select-confirm@pick-asks/,
     line: /\(key Escape\): focus\.\w+: Slack missing, ours /,

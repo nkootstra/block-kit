@@ -345,19 +345,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
    * initial_user, initial_conversations and so on, and no placeholder.
    */
   function echoed() {
-    // Not a multi-select's (extra/actions/select-confirm@pick-yes, clear-confirm@backspace-yes).
-    const confirm = multi ? {} : echo;
     if (source === "users" || source === "conversations" || source === "channels") {
       const one = { users: "user", conversations: "conversation", channels: "channel" }[source];
       const key = `initial_${one}${multi ? "s" : ""}`;
       const initial = element[key as keyof SelectElement];
-      return { ...(initial === undefined ? {} : { [key]: initial }), ...confirm };
+      return { ...(initial === undefined ? {} : { [key]: initial }), ...echo };
     }
     return {
       ...(!multi && element.initial_option ? { initial_option: element.initial_option } : {}),
       ...(multi && element.initial_options ? { initial_options: element.initial_options } : {}),
       ...(element.placeholder ? { placeholder: element.placeholder } : {}),
-      ...confirm,
+      ...echo,
     };
   }
 
