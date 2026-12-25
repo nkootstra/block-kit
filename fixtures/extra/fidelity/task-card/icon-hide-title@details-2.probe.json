@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {
+      "click": "pill-2"
+    },
+    {
+      "snapshot": "details-2"
+    }
+  ]
+}

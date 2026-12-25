@@ -33,6 +33,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /clear-confirm@time-yes/,
     line: /after step [45] .*: field-3\.value: Slack "12:00 AM", ours "11:00 AM"$/,
   },
+  {
+    reason:
+      'Slack makes a plan\'s task with nothing to reveal a disabled button that is marked as expanded. A screen reader would read "expanded" where nothing opened, and stop twice at every such task, whose list item already takes the focus and has its name and status. Ours is a plain header.',
+    in: /plan\/mixed@tasks/,
+    line: /: task-\d+\.(expanded|disabled): Slack "true", ours missing$/,
+  },
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",

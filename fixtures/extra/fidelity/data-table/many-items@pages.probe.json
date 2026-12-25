@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "click": "page-3"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "snapshot": "second-page"
+    }
+  ]
+}
