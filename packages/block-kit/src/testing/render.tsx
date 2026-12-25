@@ -35,7 +35,16 @@ import {
   selectOptions,
   typeText,
 } from "./drivers";
-import { blockNode, describeTarget, expand, find, type Hit, nodeOf, type Target } from "./locate";
+import {
+  blockNode,
+  describeTarget,
+  expand,
+  find,
+  type Hit,
+  isCollapsed,
+  nodeOf,
+  type Target,
+} from "./locate";
 
 /** Slack's `view_submission` payload, as `submit()` returns it. */
 export type ViewSubmissionPayload = ReturnType<typeof buildViewSubmissionPayload>;
@@ -163,7 +172,7 @@ export interface BlockKitTester {
    */
   back(): Promise<ViewClosedPayload | undefined>;
 
-  /** The rendered node of a block or element, or null when it isn't rendered. */
+  /** The rendered node of a block or element, or null when it isn't rendered or is in a collapsed container. */
   findElement(target: Target): HTMLElement | null;
   /** {@link findElement}, throwing when it isn't rendered. */
   getElement(target: Target): HTMLElement;
@@ -309,6 +318,9 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   }
   const owned = !options.container;
   const container = options.container ?? document.body.appendChild(document.createElement("div"));
+  // No second of rest after a press here, so a click right after another counts: elements/Button.tsx
+  // reads this.
+  container.dataset.sbkPressRest = "off";
   const payloads: InteractionPayload[] = [];
   const actions: BlockAction[] = [];
   const suggestions = new Map<string, OptionsResponse>();
@@ -568,6 +580,11 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     const shown = surface();
     const hit = find(shownBlocks(), target, (h) => blockNode(shown, h) !== undefined);
     if (!hit.element) throw new Error(`${describeTarget(target)} names a block, not an element.`);
+    if (hit.element.disabled === true) {
+      throw new Error(
+        `The ${String(hit.element.type)} "${String(hit.element.action_id)}" is disabled, so nobody can use it.`,
+      );
+    }
     const node = await expand(shown, hit);
     let error: unknown;
     try {
@@ -610,10 +627,12 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
   const readErrors = (): Record<string, string> => {
     const node = surface();
     return Object.fromEntries(
-      [...node.querySelectorAll<HTMLElement>(".sbk-input__error")].map((error) => [
-        error.closest("[data-block-id]")?.getAttribute("data-block-id") ?? "",
-        textOf(error),
-      ]),
+      [...node.querySelectorAll<HTMLElement>(".sbk-input__error")]
+        .filter((error) => !isCollapsed(error))
+        .map((error) => [
+          error.closest("[data-block-id]")?.getAttribute("data-block-id") ?? "",
+          textOf(error),
+        ]),
     );
   };
 
@@ -717,6 +736,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
       root = undefined;
       settleNow(() => current.unmount());
       if (owned) container.remove();
+      else delete container.dataset.sbkPressRest;
       mounted.delete(tester);
     },
   };

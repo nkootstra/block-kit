@@ -41,7 +41,7 @@ export function Layout({ block }: BlockProps) {
       <div
         className={`sbk-layout__grid sbk-layout__grid--${oneOf(GRID_LINES, json.grid_lines, "none")}`}
       >
-        <NestedContext.Provider value={true}>
+        <NestedContext.Provider value="layout">
           {layoutRows(json).map((row, i) => (
             <LayoutRow key={i} items={row} />
           ))}

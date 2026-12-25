@@ -180,6 +180,9 @@ const blk = (
   ...extra,
 });
 
+/** The elements without a `disabled` field: they do nothing when pressed, or only follow a link. */
+const ALWAYS_ENABLED = new Set(["image_element", "url_source"]);
+
 const el = (
   type: string,
   docs: string,
@@ -195,7 +198,7 @@ const el = (
   docs: `block-elements/${docs}`,
   surfaces,
   tier,
-  states,
+  states: ALWAYS_ENABLED.has(type) ? states : [...states, "disabled"],
   match: element(type),
   impl: { registry: "elements", type },
   ...extra,
@@ -303,7 +306,12 @@ export const COMPONENTS: Component[] = [
     },
   ),
   blk("alert", "alert-block", ["modal"], 2, ["default", "mixed", "long-content"]),
-  blk("auth_provider", "auth-provider-block", ["modal", "home"], 2, ["default", "hover", "mixed"]),
+  blk("auth_provider", "auth-provider-block", ["modal", "home"], 2, [
+    "default",
+    "hover",
+    "mixed",
+    "long-content",
+  ]),
   blk(
     "card",
     "card-block",

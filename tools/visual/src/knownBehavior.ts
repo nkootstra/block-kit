@@ -55,7 +55,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "A tooltip or card left over from the capture before this one.",
-    in: /scroll-menu-1|poke-emoji-1|file_input|user-mention\/default|list\/many-items|context\/many-items|citation|message-mention/,
+    in: /scroll-menu-1|poke-emoji-1|file_input|user-mention\/default|list\/many-items|context\/many-items|citation|message-mention|disabled-inputs@save/,
     line: /(before the first step|after step \d+ .*): (tooltip: Slack "[^"]+", ours null|layers: Slack \["popover"\], ours \[\])$/,
   },
   {
@@ -73,7 +73,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The Builder puts its own block options buttons in the Tab order (builder-modal-block-options).",
-    in: /accessory@enter-button-1|many-items@tab-link-1|modal\/form@tab/,
+    in: /accessory@enter-button-1|many-items@tab-link-1|modal\/form@tab|disabled-inputs@press/,
     line: /\(key (Shift\+)?Tab\): (focus\.\w+|tooltip): /,
   },
   {
@@ -87,6 +87,36 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /\(key Tab\): (focus\.\w+|tooltip|layers): /,
   },
   {
+    reason:
+      "The same: the wait after that Tab, with the focus still on another control than Slack's. Stays as long as the Builder has that button.",
+    in: /disabled-inputs@press/,
+    line: /after step (7|9) \(wait 300\): (focus\.\w+|tooltip): /,
+  },
+  {
+    reason:
+      "A click on a disabled button focuses the Builder's region around the block; ours has no such region.",
+    in: /actions\/disabled@(keys|why)/,
+    line: /\((click button-1|wait 300)\): focus\.\w+: Slack ("preview"|null), ours missing$/,
+  },
+  {
+    reason:
+      "The same click: Tab goes on from that region to the button in Slack, and from the button to the next one in ours. Stays, as a probe can't reach the buttons without a click: a first Tab goes to the Builder's own.",
+    in: /actions\/disabled@keys/,
+    line: /after step ([2-9]|1[0-4]) .*: (focus\.\w+|tooltip): /,
+  },
+  {
+    reason:
+      "Slack empties a disabled select's input under the chosen text; ours keeps it readable.",
+    in: /disabled-inputs/,
+    line: /field-1\.value: Slack "", ours "Planning"$/,
+  },
+  {
+    reason:
+      "Slack's disabled rich text input isn't editable but doesn't say it's disabled; ours does.",
+    in: /disabled-inputs/,
+    line: /richtext-1\.disabled: Slack missing, ours "true"$/,
+  },
+  {
     reason: "The sender's name is the Builder's: a click focuses the region around its preview.",
     in: /@poke-sender-1/,
     line: /focus\.\w+: Slack ("page"|null|"region"), ours missing$/,
@@ -98,7 +128,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "The Builder's modal and Slack's table keep 8px for a scrollbar.",
-    in: /optional-inputs@submit|table\/long-content/,
+    in: /optional-inputs@submit|table\/long-content|disabled-inputs/,
     line: /scroller-1\.(clientWidth|scrollWidth|scrollLeft): Slack \d+, ours \d+$/,
   },
   {
@@ -151,9 +181,21 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   // What differs for a reader. Each waits for a decision, a capture or a fix.
   {
     reason:
-      "Slack marks a button disabled for a moment after a press. Needs a capture of two quick presses.",
-    in: /@(click|enter|poke|space|tab)-button-\d$/,
-    line: /button-\d\.disabled: Slack "true", ours missing$/,
+      "A pressed button is disabled for a second. The replay steps faster than the capture did, so ours can still be in that second when Slack's is past it.",
+    in: /@(press-twice|tab-button-1|enter-button-[12]|space-button-2)$/,
+    line: /^after step 2 .*: button-1\.disabled: Slack missing, ours "true"$/,
+  },
+  {
+    reason:
+      "A pressed button is disabled for a second. One that opens a confirm dialog sends nothing, so the capture waited longer than that second for a payload before it read Slack; the replay reads ours within it.",
+    in: /@(confirm-(escape|focus-tab-[12]|hover-confirm-1)|poke-confirm-1|asks)$/,
+    line: /^after step [12] .*: button-[12]\.disabled: Slack missing, ours "true"$/,
+  },
+  {
+    reason:
+      "A press on the disabled button focuses the Builder's draggable wrapper; ours has none, and the button keeps the focus.",
+    in: /@press-twice/,
+    line: /focus\.(target|role|name): Slack (null|"A section with an accessoryClick me"), ours /,
   },
   {
     reason: "Slack focuses a clicked card, emoji or video overlay that has no role or name.",

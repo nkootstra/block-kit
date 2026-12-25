@@ -78,8 +78,8 @@ describe("<Card>", () => {
     expect(container.querySelector(".sbk-card__icon--fallback")).toBeNull();
   });
 
-  // extra/fidelity/card/slack-icons
-  it("draws each of Slack's other icons, and no two alike", () => {
+  // extra/fidelity/card/slack-icons, extra/fidelity/card/slack-icons-more
+  it("draws each of Slack's other icons, and only clipboard and copy alike", () => {
     const names = [
       "archive",
       "book",
@@ -104,6 +104,31 @@ describe("<Card>", () => {
       "star",
       "tag",
       "trash",
+      "bookmark",
+      "call",
+      "caret-left",
+      "caret-right",
+      "comment",
+      "compass",
+      "copy",
+      "cube",
+      "download",
+      "edit",
+      "eye-closed",
+      "eye-open",
+      "help",
+      "image",
+      "map",
+      "mobile",
+      "new-window",
+      "refine",
+      "save",
+      "screen",
+      "share",
+      "thumbs-down",
+      "thumbs-up",
+      "upload",
+      "user",
     ];
     const drawings = names.map((name) => {
       const block = { type: "card", slack_icon: { type: "icon", name } };
@@ -111,7 +136,8 @@ describe("<Card>", () => {
       return container.querySelector(".sbk-card__icon--slack svg")?.innerHTML ?? `no ${name}`;
     });
     expect(drawings.filter((drawing) => drawing.startsWith("no "))).toEqual([]);
-    expect(new Set(drawings).size).toBe(23);
+    expect(drawings[names.indexOf("copy")]).toBe(drawings[names.indexOf("clipboard")]);
+    expect(new Set(drawings).size).toBe(47);
   });
 
   it("shows a Slack file as its icon and hero image, from resolvers.slackFile", () => {

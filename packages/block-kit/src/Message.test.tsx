@@ -265,6 +265,22 @@ describe("the emoji of a message object", () => {
   const avatar = (container: HTMLElement) =>
     container.querySelector(".sbk-message__avatar")?.getAttribute("src");
 
+  it("follows a custom alias to a standard emoji in the icon and the reactions", () => {
+    const { container } = render(
+      <BlockKitProvider emoji={{ custom: { shipit: "alias:rocket" } }}>
+        <Message
+          message={{
+            text: "Released",
+            icon_emoji: ":shipit:",
+            reactions: [{ name: "shipit", count: 1 }],
+          }}
+        />
+      </BlockKitProvider>,
+    );
+    expect(avatar(container)).toMatch(/\/1f680\.png$/);
+    expect(screen.getByAltText(":shipit:").getAttribute("src")).toMatch(/\/1f680\.png$/);
+  });
+
   it("draws each reaction as its emoji, next to its count", () => {
     render(
       <BlockKitProvider emoji={{ custom: { shipit: "https://example.com/shipit.png" } }}>

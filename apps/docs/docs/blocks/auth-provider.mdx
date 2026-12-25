@@ -52,7 +52,8 @@ Home tab.
     },
     name: {
       type: "PlainTextElement",
-      description: "The provider's name, cut off after one line.",
+      description:
+        "The provider's name, cut off after one line. A tooltip then shows the whole name.",
       required: true,
     },
     is_connected: {
@@ -63,7 +64,7 @@ Home tab.
     description: {
       type: "PlainTextElement",
       description:
-        "What connecting is for, cut off after two lines. Shown only while the account isn't connected.",
+        "What connecting is for, cut off after two lines, with a tooltip that shows all of it. Shown only while the account isn't connected.",
     },
     icon_url: {
       type: "string",

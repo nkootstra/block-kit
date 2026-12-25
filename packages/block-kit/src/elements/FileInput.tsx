@@ -5,6 +5,7 @@ import { FileUploadIcon } from "../icons";
 import { Tooltip } from "../Tooltip";
 import type { ElementProps } from "../types";
 import { useInputLabelId } from "./inputBlockContext";
+import { useDisabled } from "./disabled";
 
 /** Slack's own copy, the same for every `file_input`: the tooltip on its Upload File button
  * (contexts/file_input/modal-input@hover-file-1 and @focus-file-1). */
@@ -43,15 +44,17 @@ export function FileInput({ element, blockId }: ElementProps<FileInputElement>) 
     dispatch({ type: "file_input", action_id: actionId, block_id: blockId, files: picked });
   }
 
+  const disabled = useDisabled();
   return (
     <div className="sbk-file-input" role="group" aria-labelledby={labelId}>
       {/* A button, as Slack's is, so it takes keyboard focus; it opens the hidden file input.
           Hovering or keyboard-focusing it shows Slack's note on who can see the files. */}
-      <Tooltip label={SHARING_NOTE}>
+      <Tooltip label={disabled ? "" : SHARING_NOTE}>
         <button
           type="button"
           className="sbk-file-input__button"
           onClick={() => inputRef.current?.click()}
+          {...disabled}
         >
           <FileUploadIcon />
           {/* Slack keeps the singular label even when `max_files` allows several. */}

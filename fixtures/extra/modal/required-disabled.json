@@ -1,0 +1,91 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "cov_rd1",
+      "label": {
+        "type": "plain_text",
+        "text": "Name"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_rd1a",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_rd2",
+      "label": {
+        "type": "plain_text",
+        "text": "Stage"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "cov_rd2a",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_rd3",
+      "label": {
+        "type": "plain_text",
+        "text": "Notes"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_rd3a",
+        "initial_value": "Ready to go"
+      }
+    }
+  ]
+}

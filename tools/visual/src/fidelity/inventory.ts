@@ -214,7 +214,7 @@ export function payloadStates(node: Obj): StateId[] {
     ).size > 1;
   if (mixed) states.push("mixed");
   if (strings(node).some((s) => s.length >= LONG)) states.push("long-content");
-  if (node.submit_disabled === true) states.push("disabled");
+  if (node.submit_disabled === true || node.disabled === true) states.push("disabled");
   return states;
 }
 
@@ -707,15 +707,14 @@ function classifyCell(
 }
 
 /**
- * Block Kit can't disable an element, so Slack's disabled styles (from its shared form controls)
- * never show in a Block Kit surface. The exceptions are disabled states Block Kit itself has: a
- * modal's `submit_disabled` and a chart menu's Copy as image item.
+ * What Block Kit can disable: an interactive element (`disabled: true`), a modal's submit
+ * (`submit_disabled`) and a chart menu's Copy as image item, which list the state. Slack's shared
+ * form controls have disabled styles for more than that, which never show in a Block Kit surface.
  */
-const DISABLED_APPLIES = new Set(["modal-frame", "data_visualization"]);
-const NOT_APPLICABLE_DISABLED = "Block Kit can't disable elements (maintainer decision)";
+const NOT_APPLICABLE_DISABLED = "Block Kit has no way to disable it";
 
 export function notApplicable(component: Component, state: Cell["state"]): string | undefined {
-  if (state === "disabled" && !DISABLED_APPLIES.has(component.id)) return NOT_APPLICABLE_DISABLED;
+  if (state === "disabled" && !component.states.includes(state)) return NOT_APPLICABLE_DISABLED;
   return component.na?.[state as StateId];
 }
 

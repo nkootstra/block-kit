@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Combined: e\u0301 a\u0300 o\u0302 n\u0303 u\u0308 c\u0327 cafe\u0301\nComposed: \u00e9 \u00e0 \u00f4 \u00f1 \u00fc \u00e7 caf\u00e9\nVietnamese: Vie\u0302\u0323t Vi\u1ec7t\n*Combined: e\u0301 a\u0300 o\u0302*\n_Combined: e\u0301 a\u0300 o\u0302_"
+      }
+    }
+  ]
+}

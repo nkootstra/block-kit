@@ -21,6 +21,11 @@ function ownDirection(html: string): string[] {
   page.body.innerHTML = html;
   // Slack's hidden `> ` and line breaks, there for the clipboard.
   for (const hidden of page.querySelectorAll(".copy_only")) hidden.remove();
+  // A disabled control's reason for screen readers: nobody sees it, and ours gives it to the
+  // controls Slack leaves without (a date picker, radio buttons, a multi-select).
+  for (const hidden of page.querySelectorAll(".offscreen")) hidden.remove();
+  for (const hidden of page.querySelectorAll(".sbk-disabled > .sbk-visually-hidden"))
+    hidden.remove();
   return [...page.querySelectorAll('span[dir="auto"]')]
     .map((span) => span.textContent.replace(/\s+/g, ""))
     .sort();
