@@ -424,19 +424,40 @@ inEachEngine((engine, harness) => {
           return { left, right, bottom, top };
         });
 
-    // Slack's Home tab cuts an image off at its edge (extra/home/common-blocks).
-    for (const width of [360, 520]) {
-      it(`keeps an image's buttons in sight on a Home tab ${width}px wide`, async () => {
+    // Slack's Home tab cuts an image off at its edge, and with it the buttons at the image's end
+    // (extra/home/common-blocks).
+    it.each([360, 520])(
+      "leaves an image's buttons at its end, out of sight on a Home tab %ipx wide",
+      async (width) => {
         const page = await harness.open(
           { view: { type: "home", blocks: [picture] } },
           { viewport: { width, height: 700 } },
         );
-        expect((await box(page, ".sbk-image__frame")).right).toBeGreaterThan(width);
+        const image = await box(page, ".sbk-image__frame");
         const buttons = await box(page, ".sbk-hover-actions--image");
-        expect(buttons.left).toBeGreaterThan(0);
-        expect(Math.round(width - buttons.right)).toBe(10);
-      });
-    }
+        expect(Math.round(image.right - image.left)).toBe(600);
+        expect(Math.round(image.right - buttons.right)).toBe(10);
+        expect(buttons.left).toBeGreaterThan(width);
+      },
+    );
+
+    it("lets Tab reach the buttons that are out of sight on the Home tab", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [picture] } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const before = await box(page, ".sbk-image__frame");
+      const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
+      const names: (string | null | undefined)[] = [];
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press("Tab");
+        names.push(await focused());
+      }
+      expect(names).toContain("Open in new window");
+      expect(names).toContain("More actions");
+      // The tab doesn't scroll sideways for them.
+      expect(await box(page, ".sbk-image__frame")).toEqual(before);
+    });
 
     it("keeps the buttons 10px from the edge of an image that fits", async () => {
       const lake = {
@@ -556,6 +577,9 @@ inEachEngine((engine, harness) => {
       it.each([
         ["a container", { blocks: [boxed("container")] }],
         ["a container on the Home tab", { view: { type: "home", blocks: [boxed("container")] } }],
+        // Not recorded for an image this small; the buttons are at that place in every recording.
+        ["a callout", { blocks: [boxed("callout")] }],
+        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
       ])("stick out to the left and are cut off in %s, as in Slack", async (_, mount) => {
         expect(await measure(mount)).toEqual({ left: -42, clickable: [false, true] });
       });
@@ -569,17 +593,9 @@ inEachEngine((engine, harness) => {
         // The browser doesn't scroll the container's content aside for it.
         expect(await box(page, ".sbk-image__frame")).toEqual(before);
       });
-
-      // Not recorded for an image this small: here the buttons start at the image, all in sight.
-      it.each([
-        ["a callout", { blocks: [boxed("callout")] }],
-        ["the Home tab", { view: { type: "home", blocks: [bot] } }],
-      ])("stay in sight in %s", async (_, mount) => {
-        expect(await measure(mount)).toEqual({ left: 1, clickable: [true, true] });
-      });
     });
 
-    it("cuts an image off at the edge of its container on the Home tab, its buttons in sight", async () => {
+    it("cuts an image off at the edge of its container on the Home tab, with its buttons", async () => {
       const page = await harness.open(
         { view: { type: "home", blocks: [container] } },
         { viewport: { width: 520, height: 700 } },
@@ -589,7 +605,8 @@ inEachEngine((engine, harness) => {
       expect(Math.round(image.right - image.left)).toBe(600);
       expect(Math.round(image.left - body.left)).toBe(12);
       const buttons = await box(page, ".sbk-hover-actions--image");
-      expect(Math.round(body.right - buttons.right)).toBe(10);
+      expect(Math.round(image.right - buttons.right)).toBe(10);
+      expect(buttons.left).toBeGreaterThan(body.right);
     });
   });
 });

@@ -363,23 +363,21 @@
 }
 
 /* On the Home tab Slack draws an image up to 600px wide, also where the column is narrower: it runs
-   on through the tab's padding and is cut off at its edge (extra/home/common-blocks). */
+   on through the tab's padding and is cut off at its edge, and so are the buttons at its end
+   (extra/home/common-blocks). The buttons of a small image stick out the other way. */
 .sbk-home .sbk-image--view {
   --sbk-image-runs-on: 25px;
-  margin-inline-end: calc(-1 * var(--sbk-image-runs-on));
+  margin-inline: calc(-1 * var(--sbk-image-runs-on));
+  padding-inline-start: var(--sbk-image-runs-on);
   /* The image's own 5px, which would fall together with the block's margin. */
   padding-top: 5px;
   overflow-x: clip;
-  container-type: inline-size;
 }
 
 /* In a container it runs on through the 12px beside the container's blocks, to its border
-   (extra/home/container-media). */
+   (extra/home/container-media, container-images). */
 .sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view {
   --sbk-image-runs-on: 12px;
-  /* Room for the buttons of a small image, up to the container's border. */
-  margin-inline-start: -12px;
-  padding-inline-start: 12px;
 }
 
 /* A title is as wide as the other blocks, or as the image when that's wider
@@ -388,17 +386,6 @@
   width: fit-content;
   min-width: min-content;
   max-width: calc(100% - var(--sbk-image-runs-on));
-}
-
-/* The buttons stay at the edge of what shows of the image, 100cqi wide, so they can be reached where
-   the rest is cut off. They start at an image narrower than they are, which isn't recorded here. */
-.sbk-home .sbk-image--view .sbk-hover-actions--image {
-  inset-inline-end: max(min(10px, 100% - 73px), 100% - 100cqi + 10px);
-}
-
-/* In a container Slack lets them stick out and be cut off (extra/home/container-images). */
-.sbk-home .sbk-container__body > .sbk-block--image .sbk-image--view .sbk-hover-actions--image {
-  inset-inline-end: max(10px, 100% - 100cqi + 10px);
 }
 
 .sbk-home .sbk-image--view .sbk-image__frame {
