@@ -38,5 +38,15 @@
     "payload": "71fd58b6a7c7dfd64bb9a5cba69047feb93f865ed1d425c5e79aaa6cb8067f1a",
     "reference": "4a8d65b444dc985b7983accfe9c56ffc1da9c7db4210bd980f900260bd9dd6c5",
     "captured": "2026-12-24"
+  },
+  "@open": {
+    "payload": "71fd58b6a7c7dfd64bb9a5cba69047feb93f865ed1d425c5e79aaa6cb8067f1a",
+    "reference": "c64cde292fbc9fafc94a774cb96cc4876bdbd6dc3b76bcef177cef39a812bf5a",
+    "captured": "2026-12-25"
+  },
+  "@open+dark": {
+    "payload": "71fd58b6a7c7dfd64bb9a5cba69047feb93f865ed1d425c5e79aaa6cb8067f1a",
+    "reference": "57092ee51b00e89dc9748e534a10e68cce430b8b2ab81c674b4d00bb391a33a6",
+    "captured": "2026-12-25"
   }
 }

@@ -1,0 +1,249 @@
+{
+  "steps": [
+    {
+      "click": "page-3"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "snapshot": "second-page"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "column-4": {
+          "sort": "none"
+        },
+        "column-5": {
+          "sort": "none"
+        },
+        "column-6": {
+          "sort": "none"
+        },
+        "page-1": {
+          "disabled": "true"
+        },
+        "page-2": {
+          "current": "page"
+        },
+        "page-3": {
+          "current": "false"
+        },
+        "page-4": {
+          "current": "false"
+        },
+        "page-5": {
+          "current": "false"
+        },
+        "page-6": {
+          "current": "false"
+        },
+        "page-7": {
+          "disabled": "false"
+        },
+        "scroller-1": {
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 728,
+          "clientWidth": 432
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "button",
+        "name": "2",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "column-4": {
+          "sort": "none"
+        },
+        "column-5": {
+          "sort": "none"
+        },
+        "column-6": {
+          "sort": "none"
+        },
+        "page-1": {
+          "disabled": "false"
+        },
+        "page-2": {
+          "current": "false"
+        },
+        "page-3": {
+          "current": "page"
+        },
+        "page-4": {
+          "current": "false"
+        },
+        "page-5": {
+          "current": "false"
+        },
+        "page-6": {
+          "current": "false"
+        },
+        "page-7": {
+          "disabled": "false"
+        },
+        "scroller-1": {
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 728,
+          "clientWidth": 432
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "button",
+        "name": "2",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "column-4": {
+          "sort": "none"
+        },
+        "column-5": {
+          "sort": "none"
+        },
+        "column-6": {
+          "sort": "none"
+        },
+        "page-1": {
+          "disabled": "false"
+        },
+        "page-2": {
+          "current": "false"
+        },
+        "page-3": {
+          "current": "page"
+        },
+        "page-4": {
+          "current": "false"
+        },
+        "page-5": {
+          "current": "false"
+        },
+        "page-6": {
+          "current": "false"
+        },
+        "page-7": {
+          "disabled": "false"
+        },
+        "scroller-1": {
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 728,
+          "clientWidth": 432
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "scroller-1",
+        "role": "button",
+        "name": "2",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": true,
+      "controls": {
+        "column-1": {
+          "sort": "none"
+        },
+        "column-2": {
+          "sort": "none"
+        },
+        "column-3": {
+          "sort": "none"
+        },
+        "column-4": {
+          "sort": "none"
+        },
+        "column-5": {
+          "sort": "none"
+        },
+        "column-6": {
+          "sort": "none"
+        },
+        "page-1": {
+          "disabled": "false"
+        },
+        "page-2": {
+          "current": "false"
+        },
+        "page-3": {
+          "current": "page"
+        },
+        "page-4": {
+          "current": "false"
+        },
+        "page-5": {
+          "current": "false"
+        },
+        "page-6": {
+          "current": "false"
+        },
+        "page-7": {
+          "disabled": "false"
+        },
+        "scroller-1": {
+          "scrollLeft": 0,
+          "scrollTop": 0,
+          "scrollWidth": 728,
+          "clientWidth": 432
+        }
+      },
+      "action": null
+    }
+  ]
+}
