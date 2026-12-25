@@ -154,6 +154,16 @@
     "reference": "ac9c544ec358436b985aced0e0918a9363596660dff917bb90995e22972b0d10",
     "captured": "2026-12-23"
   },
+  "@sort-desc": {
+    "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
+    "reference": "f8b8154f60dd45efb71aabcb0b8e83fbe477c7f0667c6ab25222828f2f2c4800",
+    "captured": "2026-12-24"
+  },
+  "@sort-desc+dark": {
+    "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
+    "reference": "4513207895653d5679af0d335cc4b03127a253a4427e938fe670a7dc10981b9b",
+    "captured": "2026-12-24"
+  },
   "@sort-open": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
     "reference": "b75955daa6c65d3e5034002dac3da5c36adc284f246e20d1bde5d2eeff403193",

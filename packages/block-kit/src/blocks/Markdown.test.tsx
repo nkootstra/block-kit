@@ -594,12 +594,16 @@ describe("<Markdown>", () => {
         expect(title?.querySelector("br, .sbk-rich-text__br")).toBeNull();
       });
 
-      // Not recorded in Slack.
-      it.each(["- a", "> a", "- a\n- b", "> - a"])("but it keeps a table below it: %s", (above) => {
-        for (const comments of ["<!-- c -->", "<!-- c -->\n<!-- d -->"]) {
-          const text = `${above}\n${comments}\n| e |\n| - |\n| f |`;
-          expect(drawnHtml(text).querySelectorAll("tr")).toHaveLength(2);
-        }
+      // extra/fidelity/markdown/table-after-comment
+      it.each([
+        ["- a", "li"],
+        ["> a", "blockquote"],
+      ])("so a table below it is text of the block above: %s", (above, tag) => {
+        const container = drawnHtml(`${above}\n<!-- c -->\n| e |\n| - |\n| f |`);
+        expect(container.querySelector("table")).toBeNull();
+        expect(container.querySelector(tag)?.textContent).toMatch(
+          /^a\s*\| e \|\s*\| - \|\s*\| f \|$/,
+        );
       });
 
       it("also below a table with a blank line between them", () => {

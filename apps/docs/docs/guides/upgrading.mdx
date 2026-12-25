@@ -27,7 +27,7 @@ longer matches: leave out the `>`.
 
 The package now contains the build of Lato that Slack serves, with the letters of Latin-script
 languages (Vietnamese included), modern Cyrillic and modern Greek. Packed it is 1.3 MB instead of 0.2,
-and unpacked 1.9 MB instead of 0.8.
+and unpacked 2.0 MB instead of 0.8.
 
 Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
 a browser then fetches only the files whose characters a page uses. If you load Lato from
@@ -68,6 +68,12 @@ submission, so a required one left empty stops Submit.
 
 Its `fallback`, meant for Slack clients that don't know the block, is never drawn.
 
+### Auth provider blocks are drawn
+
+An [`auth_provider`](/blocks/auth-provider) block now shows the service's name and a **Connect** or
+**Disconnect** button. Before, it showed only the word "auth_provider". The button sends an action, so
+handle it if your payloads have this block.
+
 ### A container shows its `rich_text_title`
 
 A [`container`](/blocks/container) with a `rich_text_title` had no title before. It now shows one, and
@@ -91,6 +97,11 @@ still off the page.
 
 The [testing helpers](/guides/testing) now open the collapsed containers around an element before they
 use it, in messages too, where they threw an error before.
+
+### An error your app returned goes when its field changes
+
+An error from `response_action: "errors"` now goes as soon as the person changes that field. Before, it
+stayed until the next submit. If your tests change a field and then look for the error, look first.
 
 ### Slack files in context blocks, cards and containers
 
@@ -141,8 +152,11 @@ its title below the image, and no longer has the file size, the caret that hides
 **Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On the
 Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
 or of the [`container`](/blocks/container) it's in. The buttons at the image's end can then be out of
-sight; the tab or the container scrolls to them when they get the focus, and the tab scrolls back when it leaves. If your tests look for the "Image preview" button
-there, or compare screenshots, change them. Images in messages stay the same, except in a container.
+sight; the tab or the container scrolls to them when they get the focus, and the tab scrolls back when
+it leaves. If your tests look for the caret there, or compare screenshots, change them.
+
+An image in a message keeps its caret, now named "Image preview" instead of "image", except in a
+container, where it has none. The caret's "Collapse" and "Expand" titles are gone.
 
 A `context` block that comes first in a container has 4px less space above it.
 
@@ -305,7 +319,7 @@ Blank lines around an HTML comment, a `<details>` tag or the line that defines a
 your text has blank lines you don't want to see, take them out.
 
 A line with only an HTML comment is now an empty line of text, as in Slack. Put a blank line on both sides of
-a comment that is right next to a list, quote, code or `---`, or that block can change.
+a comment that is right next to a list, quote, table, code or `---`, or that block can change.
 
 ### A markdown block takes away the space between blocks
 
@@ -339,10 +353,11 @@ or numbers, and a done task is struck through, as in Slack. A heading, quote, co
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
 draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
 and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A
+note of a single word disappears, and its `[^1]` then reads "^1": a
+[link, or only text](#a-link-to-a-single-word-can-be-text-in-a-markdown-block). A
 heading is now plain text with emoji, without the bold, code or links in it, and a link without an
 address (`[text]()`) is only its text. Text after a nested list now stands
-above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
+above that list.
 
 ### Tab picks in a multi-select
 
