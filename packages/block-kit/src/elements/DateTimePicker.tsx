@@ -61,7 +61,7 @@ function initialTimestamp(value: unknown): number | undefined {
 /**
  * Slack's datetimepicker: a date field and a time field side by side, each changing the value on
  * its own. The date field opens the datepicker's calendar and the time field the timepicker's
- * hourly list (230px wide here). Picking either part fills in the other if it's empty (the time
+ * hourly list (its field and 22px wide). Picking either part fills in the other if it's empty (the time
  * now, or today) and sends the action straight away; "Clear selection" in either empties both.
  */
 export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker>) {
