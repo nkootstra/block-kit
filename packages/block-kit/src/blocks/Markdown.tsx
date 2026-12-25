@@ -39,8 +39,12 @@ import { LinkHoverCard } from "../HoverCard";
  * blocks' own CSS classes so the two stay visually identical.
  */
 export function Markdown({ block }: BlockProps<MarkdownBlock>) {
-  const over = useContext(MarkdownBudget)?.has(block) ?? false;
-  const tree = parseMarkdown(asString(block.text) ?? "", over);
+  const payload = useContext(MarkdownBudget);
+  const tree = parseMarkdown(
+    asString(block.text) ?? "",
+    payload?.over.has(block) ?? false,
+    payload?.slash,
+  );
   return <div className="sbk-markdown">{renderBlocks(tree.children)}</div>;
 }
 
@@ -421,8 +425,10 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       );
     case "link": {
       const link = node as Link;
-      // Slack shows one without an address as text (extra/fidelity/markdown/link-addresses).
-      if (!link.url) return renderInline(link.children, depth + 1, { ...look, typed: false });
+      // Slack shows one without an address as text, in an element of its own
+      // (extra/fidelity/markdown/link-addresses and one-word-alone).
+      if (!link.url)
+        return <span>{renderInline(link.children, depth + 1, { ...look, typed: false })}</span>;
       if (isBareUrl(link)) {
         if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
         return (

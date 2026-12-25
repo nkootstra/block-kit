@@ -1,5 +1,5 @@
 // Interaction tests, run in every engine: see helpers.ts.
-import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { settle, tabTo } from "./harness";
@@ -487,7 +487,8 @@ inEachEngine((engine, harness) => {
     // The browser knows the sides, and draws the image, long before the last byte.
     describe("while it loads", () => {
       const samples = join(import.meta.dir, "../../../../fixtures/assets/samples");
-      let release = () => {};
+      // One for each test: it may open before the browser has asked for the image.
+      let rest = Promise.withResolvers<void>();
       let server: ReturnType<typeof Bun.serve>;
       beforeAll(() => {
         server = Bun.serve({
@@ -495,11 +496,11 @@ inEachEngine((engine, harness) => {
           async fetch(request) {
             const name = new URL(request.url).pathname.slice(1);
             const bytes = await Bun.file(join(samples, name)).bytes();
-            const rest = new Promise<void>((resolve) => (release = resolve));
+            const { promise } = rest;
             const body = new ReadableStream({
               async start(controller) {
                 controller.enqueue(bytes.slice(0, bytes.length / 2));
-                await rest;
+                await promise;
                 controller.enqueue(bytes.slice(bytes.length / 2));
                 controller.close();
               },
@@ -509,6 +510,9 @@ inEachEngine((engine, harness) => {
             });
           },
         });
+      });
+      beforeEach(() => {
+        rest = Promise.withResolvers();
       });
       afterAll(() => server.stop(true));
 
@@ -535,7 +539,7 @@ inEachEngine((engine, harness) => {
         // Firefox and WebKit may draw nothing until the new image comes.
         const loading = await size();
         if (loading[1]! > 0) expect(loading).toEqual([300, 400]);
-        release();
+        rest.resolve();
         await page.waitForFunction(() => document.querySelector("img")!.complete);
         expect(await size()).toEqual([300, 400]);
       });
@@ -579,7 +583,7 @@ inEachEngine((engine, harness) => {
           await page.waitForTimeout(100);
           expect(await page.evaluate(() => document.querySelector("img")!.complete)).toBe(false);
         }
-        release();
+        rest.resolve();
         await page.waitForFunction(() => document.querySelector("img")!.complete);
         await page.waitForTimeout(100);
         const drawn = (await seen()).filter(([, , height]) => height! > 0);
@@ -589,6 +593,26 @@ inEachEngine((engine, harness) => {
         // Firefox 1.017.
         for (const now of drawn)
           now.forEach((value, i) => expect(Math.abs(value - last[i]!)).toBeLessThan(1.05));
+      });
+
+      it("leaves the frame as high as the image, once loaded in a narrow modal", async () => {
+        const page = await harness.open({ blocks: [] }, { viewport: { width: 340, height: 700 } });
+        const url = `http://localhost:${server.port}/${PALM}`;
+        await page.route(url, (route) => route.continue());
+        const mount = modal({ ...sample(PALM), image_url: url });
+        await page.evaluate((next) => window.mountBlockKit(next), mount);
+        await page.waitForSelector(".sbk-image__img", { state: "attached" });
+        await page.waitForTimeout(200);
+        rest.resolve();
+        await page.waitForFunction(() => document.querySelector("img")!.complete);
+        await page.waitForTimeout(100);
+        const [frame, image] = await page.evaluate(() =>
+          [".sbk-image__frame", ".sbk-image__img"].map(
+            (selector) => document.querySelector(selector)!.getBoundingClientRect().height,
+          ),
+        );
+        expect(image!).toBeGreaterThan(300);
+        expect(frame).toBe(image!);
       });
     });
   });
