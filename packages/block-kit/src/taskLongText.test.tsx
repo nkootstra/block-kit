@@ -4,7 +4,6 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TaskRichText } from "./blocks/RichText";
 import { BlockKitProvider } from "./context";
-import * as typed from "./emoji/typed";
 import { Message } from "./Message";
 
 afterEach(cleanup);
@@ -253,18 +252,16 @@ describe("long details and output of a task", () => {
     expect(container.querySelectorAll("ul")).toHaveLength(2);
   });
 
-  it("doesn't count a text again when it didn't change", () => {
-    const split = vi.spyOn(typed, "splitTypedEmoji");
-    const long = section(text(letters(300)));
-    const value = rich(long);
+  it("shows a part that an app adds to the same details object", () => {
+    const value = rich(section(text("One")));
     const { rerender } = render(<TaskRichText value={value} />);
-    const calls = () => split.mock.calls.filter(([of]) => of.length === 300).length;
-    const first = calls();
+    value.elements.push(section(text("Two")));
     rerender(<TaskRichText value={value} />);
-    const again = calls() - first;
-    rerender(<TaskRichText value={rich(long)} />);
-    expect(calls() - first - again).toBeGreaterThan(again);
-    split.mockRestore();
+    expect(seen()).toBe("One\nTwo");
+    value.elements.push(section(text(lines(2))));
+    rerender(<TaskRichText value={value} />);
+    expect(seen()).toBe("One\nTwo\nLine 1");
+    expect(button()).toBe("Show more");
   });
 
   it("numbers on in the hidden items of a list, which stay in it", () => {
