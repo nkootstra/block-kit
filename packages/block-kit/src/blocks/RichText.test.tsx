@@ -25,6 +25,25 @@ describe("<RichText>", () => {
     expect(screen.getByText("italic").tagName).toBe("I");
   });
 
+  // extra/rich-text/more-styles
+  it("draws a truncated link as a chip, with only its text linked", () => {
+    const draw = (truncated: unknown) => {
+      const link = { type: "link", url: "https://example.com/page", text: "A page", truncated };
+      const block = {
+        type: "rich_text",
+        elements: [{ type: "rich_text_section", elements: [link] }],
+      };
+      return render(<RichText block={block as never} blockId="b1" index={0} />).container;
+    };
+    const container = draw(true);
+    const chip = container.querySelector(".sbk-rich-text__slug--url")!;
+    expect(chip.firstElementChild!.tagName).toBe("svg");
+    const link = screen.getByRole("link", { name: "A page" });
+    expect(chip.contains(link)).toBe(true);
+    expect(link.getAttribute("href")).toBe("https://example.com/page");
+    expect(draw(false).querySelector(".sbk-rich-text__slug--url")).toBeNull();
+  });
+
   it("shows an unresolved channel's locked pill only for an id long enough to be one", () => {
     const block = {
       type: "rich_text",

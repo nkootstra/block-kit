@@ -142,6 +142,8 @@ Slack's empty outline instead, as a `contact_card` shows its "could not be displ
 
 A `canvas_user_mention` is resolved and drawn like a `user` mention.
 
+A rich text `link` with `truncated: true` is drawn as a blue chip with a link icon.
+
 Rich text elements that point at something only Slack can look up have no resolver: a
 `workflow_mention`, `message_mention`, `file`, `canvas` or `list_record` shows Slack's pill for
 something the viewer can't open ("Deleted workflow", "Private message", "Hidden file", "Private
