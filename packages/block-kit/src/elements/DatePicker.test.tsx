@@ -5,6 +5,7 @@ import { BlockKitProvider, type StateValues } from "../context";
 import { Input } from "../blocks/Input";
 import { cssRule } from "../cssRule";
 import { DatePicker } from "./DatePicker";
+import { DateTimePicker } from "./DateTimePicker";
 import { blurAsync, clickAsync, keyDownAsync } from "./test-utils";
 
 afterEach(cleanup);
@@ -55,6 +56,70 @@ describe("calendar colors", () => {
 /** Whether the calendar popup is showing. */
 const calendarOpen = () => document.querySelector(".sbk-datepicker__popup") !== null;
 const monthLabel = () => document.querySelector(".sbk-calendar__label")?.textContent;
+
+describe("<DatePicker> with a confirm dialog", () => {
+  const confirm = {
+    title: { type: "plain_text", text: "Move the release?" },
+    text: { type: "plain_text", text: "Everyone sees the new date." },
+    confirm: { type: "plain_text", text: "Yes" },
+    deny: { type: "plain_text", text: "No" },
+  };
+
+  // extra/actions/date-confirm@day-asks
+  it("closes the calendar as the dialog opens, and keeps the date when the reader says no", async () => {
+    const onAction = vi.fn();
+    const element = { type: "datepicker", action_id: "a1", initial_date: "2026-10-16", confirm };
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <DatePicker element={element as unknown as Datepicker} blockId="b1" />
+      </BlockKitProvider>,
+    );
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    fireEvent.click(input);
+    await clickAsync(screen.getByRole("button", { name: "Saturday, October 17th, 2026" }));
+    expect(calendarOpen()).toBe(false);
+    expect(input.value).toBe("10/16/2026");
+
+    await keyDownAsync(screen.getByRole("alertdialog"), "Escape");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(calendarOpen()).toBe(false);
+    expect(input.value).toBe("10/16/2026");
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  // Inferred from the picked day.
+  it.each([
+    ["datepicker", "Enter", DatePicker, { initial_date: "2026-10-16" }],
+    ["datepicker", "Tab", DatePicker, { initial_date: "2026-10-16" }],
+    ["datetimepicker", "Enter", DateTimePicker, { initial_date_time: 1792152000 }],
+    ["datetimepicker", "Tab", DateTimePicker, { initial_date_time: 1792152000 }],
+  ])(
+    "closes the calendar of a %s for a date typed and taken with %s",
+    async (type, key, Picker, more) => {
+      const onAction = vi.fn();
+      const element = { type, action_id: "a1", ...more, confirm };
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <Picker element={element as never} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      const input = screen.getByRole<HTMLInputElement>("textbox");
+      act(() => input.focus());
+      fireEvent.click(input);
+      fireEvent.change(input, { target: { value: "10/20/2026" } });
+      expect(calendarOpen()).toBe(true);
+      if (key === "Enter") await keyDownAsync(input, "Enter");
+      else await blurAsync(input);
+      const dialog = screen.getByRole("alertdialog");
+      expect(calendarOpen()).toBe(false);
+
+      await keyDownAsync(dialog, "Escape");
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(calendarOpen()).toBe(false);
+      expect(onAction).not.toHaveBeenCalled();
+    },
+  );
+});
 
 describe("<DatePicker>", () => {
   // Slack centers the calendar glyph's 13px box in the 28px field, 7.5px down, and the glyph snaps

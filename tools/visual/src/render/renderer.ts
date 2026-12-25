@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { BunPlugin } from "bun";
 import { type Browser, type CDPSession, chromium, type Page } from "playwright";
+import { emojiFile } from "../emojiImages";
 import { inlineFonts } from "./fonts";
 import { leavePage, loadPage, PageLoadError, servePage } from "./pageServer";
 import { type Payload, readPayload } from "./payload";
@@ -183,19 +184,11 @@ type Answer = { status: number; body: string | Buffer; contentType: string };
 const NOT_FOUND: Answer = { status: 404, body: "", contentType: "text/plain" };
 
 /**
- * Emoji images: the library builds these URLs itself from a fixed, version-pinned set
- * (packages/block-kit/src/emoji/lookup.ts), so a payload can only choose which emoji, not what an
- * image shows. They are the one image a render shows as it is.
- */
-const EMOJI =
-  /^https:\/\/cdn\.jsdelivr\.net\/npm\/emoji-datasource-(apple|google)@[\d.]+\/img\/\1\/64\/[0-9a-f-]+\.png$/;
-
-/**
  * A render loads nothing from the network as is, emoji aside. An image is replaced by a placeholder
  * of the same size (placeholder.ts); the real image is only loaded to read that size, a sample's
- * from its committed copy (samples.ts) and anything else from the network. Every response is
- * loaded once per process, so every renderer gets the same answer. Anything else, and
- * an image whose size is unknown, is a 404.
+ * from its committed copy (samples.ts) and anything else from the network. Emoji come from the
+ * installed sets (emojiImages.ts). Every response is loaded once per process, so every renderer
+ * gets the same answer. Anything else, and an image whose size is unknown, is a 404.
  */
 const answers = new Map<string, Promise<Answer>>();
 
@@ -207,7 +200,8 @@ async function outsideAnswer(url: string, resourceType: string): Promise<Answer>
       .then((image): Answer => {
         if (!image) return NOT_FOUND;
         const bytes = image.body;
-        if (EMOJI.test(url))
+        // The library builds these URLs itself, so a payload only chooses which emoji it shows.
+        if (emojiFile(url))
           return { status: 200, body: Buffer.from(bytes), contentType: "image/png" };
         const size = imageSize(bytes);
         return size

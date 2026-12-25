@@ -5,6 +5,7 @@ import { skinToneOf } from "../emoji/lookup";
 import { asString, objectsIn } from "../payloadValues";
 import type { Json } from "../types";
 import { markText, type TextMark } from "./textMark";
+import { LinkHoverCard } from "../HoverCard";
 import { Link } from "../Link";
 
 /** What the text of a cell depends on besides the payload. */
@@ -70,14 +71,16 @@ function RichTextMiniLeaf({
   const style = (element as unknown as Leaf).style;
   if (element.type === "link") {
     return applyStyle(
-      <Link
-        className="sbk-rtmini__link"
-        href={typeof element.url === "string" ? element.url : undefined}
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        {marked}
-      </Link>,
+      <LinkHoverCard url={asString(element.url)}>
+        <Link
+          className="sbk-rtmini__link"
+          href={asString(element.url)}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          {marked}
+        </Link>
+      </LinkHoverCard>,
       style,
     );
   }

@@ -1,0 +1,12 @@
+{
+  "": {
+    "payload": "e3d9b3b54bdd1c74453645b4ad38fe203744891f315fa15e9575d00766c9dc48",
+    "reference": "972edbb85543329b280acf3733805aea8865137f6478595456ae209f56442516",
+    "captured": "2026-12-24"
+  },
+  "@dark": {
+    "payload": "e3d9b3b54bdd1c74453645b4ad38fe203744891f315fa15e9575d00766c9dc48",
+    "reference": "e01c27a23dd60244de82c990458cf358a1c6796a6980b9b2e0b0485f258d833f",
+    "captured": "2026-12-24"
+  }
+}

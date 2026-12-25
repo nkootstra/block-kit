@@ -336,7 +336,7 @@ try {
 
   if (!args.import) {
     console.log(
-      "nothing imported, so fixtures/ and references.lock.json are as they were. After reading the " +
+      "nothing imported, so fixtures/ is as it was. After reading the " +
         "drift report, run the same command with --import: it imports what is kept, without capturing.",
     );
   } else {

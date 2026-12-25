@@ -303,7 +303,8 @@ expect(payload.view.state.values).toMatchObject({
   Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
-  shows the image. A video's caret looks the same but is decoration: there is no player to expand.
+  shows the image. In a modal, on the Home tab and in a container there is no caret. A video's caret
+  looks the same but is decoration: there is no player to expand.
 - **A card's `slack_icon`** draws all 54 icons Slack documents, listed at
   https://docs.block-kit.dev/blocks/card.md, with the package's own drawings at Slack's size; any other
   name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over

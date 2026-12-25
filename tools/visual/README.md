@@ -6,10 +6,26 @@ computed style inlined. `compare.ts` screenshots that snapshot and our rendering
 and pixel-diffs them.
 
 A snapshot is stored brotli-compressed (about 13 times smaller than the HTML), and `referenceFile.ts`
-is the only code that reads or writes the file: everything else, `references.lock.json` included,
-sees the HTML text. The lock hashes the text, so a snapshot's entry doesn't depend on how it was
-compressed. Git can't diff the file; print a snapshot with
+is the only code that reads or writes the file: everything else sees the HTML text. Git can't diff the file; print a snapshot with
 `bun tools/visual/src/referenceFile.ts <name>` (for example `message/approval@open+dark`).
+
+`<fixture>.lock.json` holds, for each reference of a fixture, a hash of its text, a hash of the payload
+it was captured from and the day of the capture. The keys are what follows the fixture in the
+reference's name, such as `"@open+dark"`, and `""` for the plain one. `references:check` fails on a
+reference that was edited by hand, whose payload changed or that has no entry, and on an entry without
+a reference. The import writes the file (`src/lock.ts`); there is one per fixture so that two pull
+requests that add recordings don't conflict.
+
+A branch from when all entries were in one `fixtures/references.lock.json` moves over while merging
+main. Git leaves the old file in place as a conflict, and one command copies the branch's entries out
+of it, drops those the branch removed with their recordings and deletes it. Solve conflicts in recordings
+first, and don't delete the old file yourself, because the branch's entries go with it:
+
+```bash
+git merge origin/main
+bun tools/visual/src/splitLock.ts
+git add fixtures && git commit
+```
 
 ## Compare
 
@@ -50,9 +66,13 @@ values.
   CI checks a pull request in eight slices at once; a slice can't update the baseline.
 - `--workers=4` compares four references at a time, each in a browser of its own, with the same
   result as one at a time. CI does this. A browser that crashes, or takes longer than two minutes
-  over a reference (`--timeout=<seconds>`), fails that reference with an error in the report. The
+  over a reference (`--timeout=<seconds>`), fails that reference: its row in the report has an error
+  and no mismatch. The
   rest is still compared, and the run ends with exit code 1, also without `--check`.
-- Fonts, and images on another site such as Slack's app icon and emoji, are fetched once per run. One
+- The emoji we draw come from the installed `emoji-datasource-apple` and `-google`, the files the CDN
+  serves to users, so the comparison doesn't ask the CDN for them. When the package moves to another
+  version of a set, move the one in `tools/visual/package.json` too; a test fails until you do.
+- Fonts, and images on another site such as Slack's app icon and its emoji, are fetched once per run. One
   that the network drops or cuts short is asked for up to three times, and the log shows each try. If
   it still doesn't load, on either side, the reference fails with an error that names the side, the
   file and what's wrong with it, because a comparison without it says nothing.
@@ -529,9 +549,9 @@ bun run capture message/approval
 ```
 
 `bun run capture <prefix...>` (or `--all`) captures every reference under the prefixes (each
-state, theme and width `references.lock.json` has), every fixture under them without a reference
+state, theme and width in the lock files), every fixture under them without a reference
 yet, and every probe, in Block Kit Builder, without a person at the keyboard. A new fixture's other
-states, themes and widths have no name in the lock yet, so give each one whole
+states, themes and widths have no name there yet, so give each one whole
 (`message/approval@open+dark`). A name no reference can have (`@dark+mobile`, `@hover-buton-1`) is
 refused before anything is captured:
 
@@ -592,7 +612,7 @@ refused before anything is captured:
   `--sign-in-timeout=` and nothing else.
 - **A capture doesn't change the committed references.** The runner checks the result with
   `drift.ts --pixels` (printed, and written as `test-results/capture/drift-<session>.md`) and
-  stops there: `fixtures/**/*.reference.html.br`, `references.lock.json`, `*.actions.json` and
+  stops there: `fixtures/**/*.reference.html.br`, `*.lock.json`, `*.actions.json` and
   `*.behaviour.json` are as they were. The check renders ours against the committed and the
   captured side of every reference that drifted in markup ([Checking references against today's
   Builder](#checking-references-against-todays-builder)), so the report lists as drifted only what
@@ -920,7 +940,7 @@ allows it: `actions` (an actions block in a message), `accessory` (a section's a
 generated from `contexts.ts`, which lists the elements and where Slack allows each, from Slack's
 Block Kit reference; `bun tools/visual/src/contexts.ts` rewrites them, and `contexts.test.ts` fails
 when they drift. They're captured and compared like any other fixture. The generator only writes
-and deletes the fixture JSON; a reference left without a fixture is dropped through the lock.
+and deletes the fixture JSON; delete the references and the lock file of a fixture it removed.
 Block Kit Builder refuses a multi-select in an `actions` block (in a message and on App Home) and a
 datetime picker as a section accessory, and keeps showing the previous payload, so those pairings
 are left out.
