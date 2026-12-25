@@ -184,19 +184,43 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
   const nodes: ReactNode[] = [];
   let i = 0;
   let key = 0;
-  /** What the quote around the next bordered list holds so far. */
-  let bordered: ReactNode[] = [];
-  /** Takes the quotes in a row from here on. */
-  const takeQuotes = (): RichTextQuote[] => {
-    const start = i;
-    while (elements[i]?.type === "rich_text_quote") i++;
-    return elements.slice(start, i) as RichTextQuote[];
+  // One with a border has a bar of its own next to that of the quote it stands in
+  // (extra/rich-text/more-styles).
+  const quoteText = (quote: RichTextQuote) => {
+    const Tag = quote.border ? "blockquote" : "div";
+    return (
+      <Tag
+        key={key++}
+        className={quote.border ? "sbk-rich-text__quote-bordered" : "sbk-rich-text__quote-text"}
+      >
+        {renderSectionChildren(quote.elements, ctx)}
+      </Tag>
+    );
   };
-  const quoteText = (quote: RichTextQuote) => (
-    <div key={key++} className="sbk-rich-text__quote-text">
-      {renderSectionChildren(quote.elements, ctx)}
-    </div>
-  );
+  /** The quotes and bordered lists in a row up to here, not drawn yet. */
+  let row: (RichTextQuote | ListGroup)[] = [];
+  // Slack draws a list or a quote with `border: 1` inside a quote, and the bordered lists and the
+  // quotes right before and after it join that same quote: one bar down the side, one 4px margin
+  // above and below the group (extra/fidelity/rich-text-rich-text-quote/in-a-row,
+  // extra/rich-text/bordered-quote-between-lists). Quotes alone, none with a border, are one each.
+  const drawRow = () => {
+    if (row.some((member) => member.border))
+      nodes.push(
+        <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
+          {row.map((member) =>
+            "type" in member ? quoteText(member) : renderListGroup(member, ctx, key++, 0),
+          )}
+        </blockquote>,
+      );
+    else
+      for (const quote of row as RichTextQuote[])
+        nodes.push(
+          <blockquote key={key++} className="sbk-rich-text__quote">
+            {renderSectionChildren(quote.elements, ctx)}
+          </blockquote>,
+        );
+    row = [];
+  };
   while (i < elements.length) {
     const el = elements[i];
     if (!el) {
@@ -204,18 +228,8 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
       continue;
     }
     if (el.type === "rich_text_quote") {
-      const quotes = takeQuotes();
-      const next = elements[i] as RichTextListExt | undefined;
-      if (next?.type === "rich_text_list" && next.border) {
-        bordered = quotes.map(quoteText);
-        continue;
-      }
-      for (const quote of quotes)
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote">
-            {renderSectionChildren(quote.elements, ctx)}
-          </blockquote>,
-        );
+      row.push(el);
+      i++;
       continue;
     }
     if (el.type === "rich_text_list") {
@@ -224,28 +238,18 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         run.push(elements[i] as RichTextListExt);
         i++;
       }
-      // Slack draws a list with `border: 1` inside a quote, and the bordered lists and the quotes
-      // right before and after it join that same quote: one bar down the side, one 4px margin above
-      // and below the group (extra/fidelity/rich-text-rich-text-quote/in-a-row). A list without a
-      // border stands outside it.
-      const closeQuote = (quoted: ReactNode[] = []) => {
-        if (bordered.length === 0) return;
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
-            {bordered}
-            {quoted}
-          </blockquote>,
-        );
-        bordered = [];
-      };
+      // A list without a border stands outside the quote.
       for (const group of buildListForest(run)) {
-        if (!group.border) closeQuote();
-        (group.border ? bordered : nodes).push(renderListGroup(group, ctx, key++, 0));
+        if (group.border) {
+          row.push(group);
+          continue;
+        }
+        drawRow();
+        nodes.push(renderListGroup(group, ctx, key++, 0));
       }
-      if (bordered.length === 0) continue;
-      closeQuote(takeQuotes().map(quoteText));
       continue;
     }
+    drawRow();
     switch (el.type) {
       case "rich_text_section":
         nodes.push(
@@ -309,6 +313,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
     }
     i++;
   }
+  drawRow();
   return nodes;
 }
 
