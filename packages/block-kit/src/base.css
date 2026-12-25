@@ -24,7 +24,8 @@
   --sbk-chip-bg: rgba(54, 197, 240, 0.13);
   --sbk-mention-private-text: rgba(29, 28, 29, 0.7);
   --sbk-broadcast-bg: rgba(255, 198, 0, 0.18);
-  --sbk-broadcast-text: #1d1c1d;
+  /* In light, Slack's @here has the color of the text around it (extra/section/urls-in-code). */
+  --sbk-broadcast-text: currentcolor;
   --sbk-bg: #fff;
   --sbk-muted: #616061;
   /* Secondary text: the timestamp, context, image titles and card subtext. */
@@ -313,9 +314,29 @@
 }
 
 /* A link in code keeps the code's color, underlined, also in a rich_text block
-   (extra/fidelity/confirm/bare-links, extra/section/urls-in-code). */
-.sbk-mrkdwn__code .sbk-link {
+   (extra/fidelity/confirm/bare-links, extra/section/urls-in-code, code-block-links). */
+.sbk-mrkdwn__code .sbk-link,
+.sbk-mrkdwn__pre .sbk-link {
   color: inherit;
+}
+
+/* `<!name>` with a name Slack doesn't know: code in the text's color, without a box of its own in a code
+   block (extra/section/brackets-in-code). */
+.sbk-mrkdwn__code--command {
+  color: var(--sbk-text);
+}
+
+/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Ours are
+   see-through and would add up, so only the lines at its sides are drawn. */
+.sbk-mrkdwn__code .sbk-mrkdwn__code--command {
+  background: none;
+  border-block-color: transparent;
+}
+
+.sbk-mrkdwn__pre .sbk-mrkdwn__code--command {
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .sbk-mrkdwn__pre {
@@ -409,6 +430,12 @@ a.sbk-mention {
   font-weight: 700;
 }
 
+/* Slack's has no room around it in code (extra/section/urls-in-code, code-block-links). */
+.sbk-mrkdwn__code .sbk-mention--broadcast,
+.sbk-mrkdwn__pre .sbk-mention--broadcast {
+  padding: 0;
+}
+
 .sbk-mention--private {
   display: inline;
   color: var(--sbk-mention-private-text);
@@ -418,11 +445,12 @@ a.sbk-mention {
   padding-inline: 0 2px;
 }
 
-/* Slack butts the lock straight up against the channel name, dropped an eighth of an em. */
+/* Slack butts the lock straight up against the channel name, dropped an eighth of an em. It is as
+   large as the text (extra/section/code-block-links). */
 .sbk-mention__lock-icon {
   display: inline-block;
-  width: 15px;
-  height: 15px;
+  width: 1em;
+  height: 1em;
   vertical-align: -0.125em;
 }
 

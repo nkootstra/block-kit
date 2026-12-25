@@ -1,0 +1,150 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Cards beside each other",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card one"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            },
+            {
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card two"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card one"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            },
+            {
+              "width": "narrow",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card two"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card one"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            },
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card two"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "width": "narrow",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card one"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            },
+            {
+              "width": "narrow",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card two"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            },
+            {
+              "width": "narrow",
+              "block": {
+                "type": "card",
+                "title": {
+                  "type": "mrkdwn",
+                  "text": "Card three"
+                },
+                "body": {
+                  "type": "mrkdwn",
+                  "text": "Short"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

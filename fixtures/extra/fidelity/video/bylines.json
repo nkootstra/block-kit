@@ -1,0 +1,54 @@
+{
+  "blocks": [
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "Provider and author"
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "Provider and author",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+      "author_name": "Arcado Buendia",
+      "provider_name": "YouTube",
+      "provider_icon_url": "https://cdn.block-kit.dev/samples/play-icon.24cf386c.png"
+    },
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "Provider only"
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "Provider only",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+      "provider_name": "YouTube",
+      "provider_icon_url": "https://cdn.block-kit.dev/samples/play-icon.24cf386c.png"
+    },
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "Author only"
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "Author only",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+      "author_name": "Arcado Buendia"
+    },
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "Neither"
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "Neither",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg"
+    }
+  ]
+}

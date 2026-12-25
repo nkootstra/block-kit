@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Container } from "./Container";
 
@@ -270,6 +270,8 @@ describe("<Container>", () => {
   it("keeps the content on screen while it animates shut, like Slack's height transition", () => {
     const style = document.head.appendChild(document.createElement("style"));
     style.textContent = ".sbk-container__collapse { transition-duration: 0.16s; }";
+    // jsdom lays nothing out, and content without a height has nothing to slide.
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
     try {
       const block = {
         type: "container",
@@ -284,6 +286,7 @@ describe("<Container>", () => {
       fireEvent.transitionEnd(body, { propertyName: "height" });
       expect(screen.queryByText("Sliding content")).toBeNull();
     } finally {
+      height.mockRestore();
       style.remove();
     }
   });

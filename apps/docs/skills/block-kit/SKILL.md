@@ -285,7 +285,8 @@ expect(payload.view.state.values).toMatchObject({
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
 - **Bare URLs in mrkdwn** take in a `*`, `_` or `~` typed right after them, as in Slack, so
   `*https://example.com*` isn't bold. Write `*<https://example.com>*`. A URL is a link in inline code
-  too, bare or in `<...>`; one right after an escaped `&lt;` isn't.
+  and code blocks too, bare or in `<...>`; one right after an escaped `&lt;` isn't. Mentions and
+  dates are drawn there as well. Escape `<` as `&lt;` to show it as typed.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
@@ -312,7 +313,7 @@ expect(payload.view.state.values).toMatchObject({
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
-  `linkComponent` needn't forward them); an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
+  `linkComponent` needn't forward them), but not a link in a `rich_text_input` field; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
   `message_mention` says why the message can't be shown.
 - **Charts** are never narrower than 400px, as in Slack: in a narrower message the card scrolls
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).

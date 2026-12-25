@@ -52,6 +52,24 @@ describe("<Video>", () => {
     expect(frame2.getAttribute("href")).toBe(block.title_url);
   });
 
+  // extra/fidelity/video/bylines
+  it("leaves the provider out when there is no author, as Slack does", () => {
+    const { author_name, ...rest } = block;
+    const { container } = render(<Video block={rest as never} blockId="b1" index={0} />);
+    expect(container.querySelector(".sbk-video")!.textContent!.trim()).toMatch(
+      /^Slack is a new way to communicate\./,
+    );
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+  });
+
+  // extra/fidelity/video/bylines: alone, the author is as bold as a provider.
+  it("draws an author without a provider in the provider's style", () => {
+    const { provider_name, provider_icon_url, ...rest } = block;
+    const { container } = render(<Video block={rest as never} blockId="b1" index={0} />);
+    expect(container.querySelector(".sbk-video__byline")!.textContent).toBe("Arcado Buendia");
+    expect(container.querySelector(".sbk-video__provider")?.textContent).toBe("Arcado Buendia");
+  });
+
   it("omits the byline row entirely when there is no author or provider", () => {
     const { author_name, provider_name, provider_icon_url, ...rest } = block;
     const { container } = render(<Video block={rest as never} blockId="b1" index={0} />);

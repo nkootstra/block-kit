@@ -1606,10 +1606,26 @@
   "extra/fidelity/input/long-content@mobile+dark": [],
   "extra/fidelity/input/long-content@open": [],
   "extra/fidelity/input/long-content@open+dark": [],
+  "extra/fidelity/layout/aligned-blocks": [],
+  "extra/fidelity/layout/aligned-blocks@dark": [],
+  "extra/fidelity/layout/aligned-blocks@mobile": [],
+  "extra/fidelity/layout/aligned-blocks@mobile+dark": [],
+  "extra/fidelity/layout/aligned-data": [],
+  "extra/fidelity/layout/aligned-data@dark": [],
+  "extra/fidelity/layout/aligned-data@mobile": [],
+  "extra/fidelity/layout/aligned-data@mobile+dark": [],
+  "extra/fidelity/layout/aligned-ends": [],
+  "extra/fidelity/layout/aligned-ends@dark": [],
+  "extra/fidelity/layout/aligned-ends@mobile": [],
+  "extra/fidelity/layout/aligned-ends@mobile+dark": [],
   "extra/fidelity/layout/aligned-lines": [],
   "extra/fidelity/layout/aligned-lines@dark": [],
   "extra/fidelity/layout/aligned-lines@mobile": [],
   "extra/fidelity/layout/aligned-lines@mobile+dark": [],
+  "extra/fidelity/layout/cards-beside": [],
+  "extra/fidelity/layout/cards-beside@dark": [],
+  "extra/fidelity/layout/cards-beside@mobile": [],
+  "extra/fidelity/layout/cards-beside@mobile+dark": [],
   "extra/fidelity/layout/columns": [],
   "extra/fidelity/layout/columns@dark": [],
   "extra/fidelity/layout/columns@mobile": [],
@@ -1618,6 +1634,10 @@
   "extra/fidelity/layout/item-alignment@dark": [],
   "extra/fidelity/layout/item-alignment@mobile": [],
   "extra/fidelity/layout/item-alignment@mobile+dark": [],
+  "extra/fidelity/layout/item-parts": [],
+  "extra/fidelity/layout/item-parts@dark": [],
+  "extra/fidelity/layout/item-parts@mobile": [],
+  "extra/fidelity/layout/item-parts@mobile+dark": [],
   "extra/fidelity/layout/item-widths": [],
   "extra/fidelity/layout/item-widths@dark": [],
   "extra/fidelity/layout/item-widths@mobile": [],
@@ -1670,6 +1690,10 @@
     "extra|bold|1",
     "extra|word in a smaller heading|0"
   ],
+  "extra/fidelity/markdown/comments": [],
+  "extra/fidelity/markdown/comments@dark": [],
+  "extra/fidelity/markdown/comments@mobile": [],
+  "extra/fidelity/markdown/comments@mobile+dark": [],
   "extra/fidelity/markdown/html": [],
   "extra/fidelity/markdown/html-edges": [],
   "extra/fidelity/markdown/html-edges@dark": [],
@@ -1686,6 +1710,18 @@
   "extra/fidelity/markdown/link-addresses@dark": [],
   "extra/fidelity/markdown/link-addresses@mobile": [],
   "extra/fidelity/markdown/link-addresses@mobile+dark": [],
+  "extra/fidelity/markdown/link-cards": [],
+  "extra/fidelity/markdown/link-cards@dark": [],
+  "extra/fidelity/markdown/link-cards@hover-link-1": [],
+  "extra/fidelity/markdown/link-cards@hover-link-1+dark": [],
+  "extra/fidelity/markdown/link-cards@hover-link-2": [],
+  "extra/fidelity/markdown/link-cards@hover-link-3": [],
+  "extra/fidelity/markdown/link-cards@hover-link-4": [],
+  "extra/fidelity/markdown/link-cards@hover-link-5": [],
+  "extra/fidelity/markdown/link-cards@hover-link-6": [],
+  "extra/fidelity/markdown/link-cards@hover-link-7": [],
+  "extra/fidelity/markdown/link-cards@hover-link-8": [],
+  "extra/fidelity/markdown/link-cards@hover-link-9": [],
   "extra/fidelity/markdown/links": [],
   "extra/fidelity/markdown/links@dark": [],
   "extra/fidelity/markdown/links@hover-link-1": [],
@@ -2325,6 +2361,10 @@
   "extra/fidelity/users-select/long-content@open": [],
   "extra/fidelity/users-select/long-content@open+dark": [],
   "extra/fidelity/users-select/long-content@pick": [],
+  "extra/fidelity/video/bylines": [],
+  "extra/fidelity/video/bylines@dark": [],
+  "extra/fidelity/video/bylines@mobile": [],
+  "extra/fidelity/video/bylines@mobile+dark": [],
   "extra/fidelity/video/long-content": [],
   "extra/fidelity/video/long-content@dark": [],
   "extra/fidelity/video/long-content@mobile": [],
@@ -2397,30 +2437,13 @@
   "extra/modal/dispatch-rich-text": [],
   "extra/modal/dispatch-rich-text@dark": [],
   "extra/modal/emoji-length": [],
-  "extra/modal/emoji-length@count-flag": [
-    "y|🎉|0",
-    "y|🇳🇱|0"
-  ],
-  "extra/modal/emoji-length@count-joined": [
-    "y|🎉|0"
-  ],
-  "extra/modal/emoji-length@count-plain": [
-    "y|🎉|0"
-  ],
-  "extra/modal/emoji-length@count-skin-tone": [
-    "y|🎉|0",
-    "y|🇳🇱|0",
-    "y|👍🏽|0"
-  ],
+  "extra/modal/emoji-length@count-flag": [],
+  "extra/modal/emoji-length@count-joined": [],
+  "extra/modal/emoji-length@count-plain": [],
+  "extra/modal/emoji-length@count-skin-tone": [],
   "extra/modal/emoji-length@dark": [],
-  "extra/modal/emoji-length@typed": [
-    "y|🎉|0",
-    "y|🇳🇱|0"
-  ],
-  "extra/modal/emoji-length@typed+dark": [
-    "y|🎉|0",
-    "y|🇳🇱|0"
-  ],
+  "extra/modal/emoji-length@typed": [],
+  "extra/modal/emoji-length@typed+dark": [],
   "extra/modal/form": [],
   "extra/modal/form@dark": [],
   "extra/modal/form@open": [],
@@ -2476,18 +2499,10 @@
   "extra/modal/small-images@dark": [],
   "extra/modal/submit-only": [],
   "extra/modal/submit-only@dark": [],
-  "extra/modal/typed-emoji": [
-    "y|Pick a stage 🌱|0"
-  ],
-  "extra/modal/typed-emoji@dark": [
-    "y|Pick a stage 🌱|0"
-  ],
-  "extra/modal/typed-emoji@open": [
-    "y|Pick a stage 🌱|0"
-  ],
-  "extra/modal/typed-emoji@open+dark": [
-    "y|Pick a stage 🌱|0"
-  ],
+  "extra/modal/typed-emoji": [],
+  "extra/modal/typed-emoji@dark": [],
+  "extra/modal/typed-emoji@open": [],
+  "extra/modal/typed-emoji@open+dark": [],
   "extra/modal/untitled-images": [],
   "extra/modal/untitled-images@dark": [],
   "extra/payloads/accessory-multi-selects": [],
