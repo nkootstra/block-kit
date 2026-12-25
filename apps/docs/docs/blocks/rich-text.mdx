@@ -424,7 +424,7 @@ Mixed into text, emoji render inline at normal text size:
 A `date` element formats a UNIX `timestamp` using curly-brace tokens like `{date_short_pretty}` and
 `{time}`; `fallback` is shown if formatting fails, and an optional `url` makes the whole date a link.
 The date is in the provider's `timeZone`, or else the viewer's own. A `timezone` on the element, such as
-`"America/New_York"`, takes its place for that date, as in Slack.
+`"America/New_York"`, takes its place for that date, as in Slack; one the browser doesn't know counts as missing.
 As in Slack, a linked date isn't underlined until it's hovered or pressed, and keyboard focus
 shows the focus ring around it.
 
@@ -602,7 +602,7 @@ color of a message's placeholder avatar.
 
 | `citation_type` | Shows                                                                                                                              |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `web`           | The above                                                                                                                          |
+| `web`           | The number, a link icon and its name, as above                                                                                     |
 | `external`      | The number and the image at `app_icon_url`; the card has the `text` and the host of `url`                                          |
 | `message`       | Only the number, and after the pointer was on it a trash can: the renderer can't look it up                                        |
 | `memory`        | The number and "Memory", without a card                                                                                            |

@@ -76,8 +76,9 @@ Your server's part, each explained below:
   lists and emphasis nested more than 32 deep, render no deeper. The props you might fill from a
   payload are treated the same way: a `ts` that isn't a string or a finite number, a `timeZone`
   (on `<Message>` or `<BlockKitProvider>`) that isn't a zone the runtime knows, an `app` or `app.name` of the wrong type, and a `view` that
-  isn't an object count as missing. An unknown `timeZone` shows the viewer's own, and a `view`
-  that isn't an object renders an empty modal or Home tab, or nothing through `<View>`.
+  isn't an object count as missing. An unknown `timeZone` shows the viewer's own, and so does an unknown
+  `timezone` on a rich text `date`, unless the provider has a `timeZone`. A `view` that isn't an object
+  renders an empty modal or Home tab, or nothing through `<View>`.
 
 Fields your own [custom blocks](/reference/custom-blocks) read are not checked by the renderer;
 check them in the component.
