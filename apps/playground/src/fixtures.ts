@@ -1,12 +1,14 @@
-// Fixture payloads live in folders under fixtures/: the JSON files at its top are bookkeeping (the
-// lock and the baselines), `*.actions.json` files are payloads recorded in Block Kit Builder, and
-// `*.probe.json` and `*.behaviour.json` files are behaviour probes and their recordings.
+// Fixture payloads live in folders under fixtures/: the JSON files at its top are
+// bookkeeping (the baselines), `*.actions.json` files are payloads recorded in Block Kit Builder,
+// `*.probe.json` and `*.behaviour.json` files are behaviour probes and their recordings, and
+// `*.lock.json` files tie the references to their payloads.
 const modules = import.meta.glob<{ default: unknown }>(
   [
     "../../../fixtures/*/**/*.json",
     "!../../../fixtures/**/*.actions.json",
     "!../../../fixtures/**/*.probe.json",
     "!../../../fixtures/**/*.behaviour.json",
+    "!../../../fixtures/**/*.lock.json",
   ],
   { eager: true },
 );

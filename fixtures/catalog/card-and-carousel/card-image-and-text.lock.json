@@ -1,0 +1,52 @@
+{
+  "": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "7bf054287be8ba2fde6bc99c86bbc7d01953828d94c418e399bcc31a19c871e8",
+    "captured": "2026-12-17"
+  },
+  "@dark": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "25e26be2d0f62eada5956f389712531fb320bb326df5eca0737f94677b7462ec",
+    "captured": "2026-12-17"
+  },
+  "@focus-link-1+dark": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "2c85efbf1e654f04094debf01ff4eadc4a3f720865f5e327103211090b0d8fe1",
+    "captured": "2026-12-17"
+  },
+  "@focus-link-1+mobile": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "8ca4854596a8b811c10b419d3b147c04e4a1710103d3539e21da27faad711743",
+    "captured": "2026-12-17"
+  },
+  "@focus-link-1+mobile+dark": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "02fe10fcc05e2b1858851d8e3f4bfb970a5eaf0180247d17d0f435f59735ed4f",
+    "captured": "2026-12-17"
+  },
+  "@hover-link-1+dark": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "47fb338303f942ef5161f5164f20c2353434ce81504634a51b7b098dfe3a149a",
+    "captured": "2026-12-23"
+  },
+  "@hover-link-1+mobile": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "d3bd2d8cbd88bdf4ff96163c01b6694ef0389b3e11385605b3535b9e6d7feb7c",
+    "captured": "2026-12-23"
+  },
+  "@hover-link-1+mobile+dark": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "66925450b881c5c72819f821e0a49b94f2c6be704dc39f73f283d89b8680d6e4",
+    "captured": "2026-12-23"
+  },
+  "@mobile": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "e3b1702bf7c8f8dcf921f576b25ef8f62b17e9266b9b0a89a3f7ce5603e0952c",
+    "captured": "2026-12-17"
+  },
+  "@mobile+dark": {
+    "payload": "200c876a019bdc94e94b23d13322b2a90492a0e2c0d2fcea5aa6fd43ff028dcf",
+    "reference": "7a70d7e803a57f4bb3289d1d8adbce2823da21e76cc001503adba491be424282",
+    "captured": "2026-12-17"
+  }
+}
