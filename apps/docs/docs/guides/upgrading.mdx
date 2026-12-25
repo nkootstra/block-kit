@@ -1065,6 +1065,11 @@ showed 5. If a payload already has the field, its table changes height and its p
 In the list of a select, an option's `description` now follows its label on the same line, as in Slack,
 instead of standing below it. When the two don't fit, the line is cut off.
 
+#### A date with a `timezone` is shown in that zone
+
+A rich text `date` with a `timezone`, such as `"America/New_York"`, now reads in that zone, as in Slack. It
+was shown in the provider's `timeZone`, or else in the viewer's.
+
 #### Rich text in fields and tasks takes its own direction
 
 What someone writes in a `rich_text_input`, and the details and output of a task in a `task_card` or

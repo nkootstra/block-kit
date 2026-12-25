@@ -1,4 +1,12 @@
-import { asArray, asObject, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
+import {
+  asArray,
+  asObject,
+  asString,
+  classModifier,
+  hexColor,
+  knownTimeZone,
+  objectsIn,
+} from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import type {
   RichTextBlock,
@@ -394,12 +402,17 @@ const NO_MESSAGE_ACCESS =
 
 const CITATION_DOT = "·";
 
+/** The zone a date is shown in: its own (extra/rich-text/more-styles), or the reader's. */
+const zoneOf = (date: object, { timeZone }: RenderCtx) =>
+  ("timezone" in date && knownTimeZone(date.timezone)) || timeZone;
+
 /**
  * The text {@link renderLeaf} shows for an element, and so what counts as a table cell's text. A
  * user or user group no resolver names shows none, only the outline of a name, and neither does an
  * emoji, which is an image.
  */
-export function leafText(el: Leaf, { resolvers, timeZone }: RenderCtx): string {
+export function leafText(el: Leaf, ctx: RenderCtx): string {
+  const { resolvers } = ctx;
   switch (el.type) {
     case "text":
     case "tag":
@@ -426,7 +439,8 @@ export function leafText(el: Leaf, { resolvers, timeZone }: RenderCtx): string {
     case "date":
       // An invalid timestamp formats as "", and Slack shows the fallback instead.
       return (
-        formatSlackDate(el.timestamp, el.format, { timeZone }) || (asString(el.fallback) ?? "")
+        formatSlackDate(el.timestamp, el.format, { timeZone: zoneOf(el, ctx) }) ||
+        (asString(el.fallback) ?? "")
       );
     case "color":
       return asString(el.value) ?? "";
@@ -560,7 +574,7 @@ export function renderLeaf(
           format={el.format}
           fallback={asString(el.fallback)}
           url={el.url}
-          timeZone={ctx.timeZone}
+          timeZone={zoneOf(el, ctx)}
         />
       );
       break;
