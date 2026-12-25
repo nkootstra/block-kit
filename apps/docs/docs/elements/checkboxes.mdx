@@ -63,7 +63,7 @@ several options from a short list: an `actions` row or section accessory for a l
     confirm: {
       type: "ConfirmationDialog",
       description:
-        "Shows a confirmation dialog before checking an option is dispatched. Unchecking never asks. See Confirmation dialogs.",
+        "Shows a confirmation dialog before an option is checked or unchecked. See Confirmation dialogs.",
     },
     focus_on_load: {
       type: "boolean",
@@ -98,7 +98,7 @@ Each option is an [Option object](/elements/select-menus):
 
 :::note
 Slack's `checkboxes` also take `visible_to_user_ids`, to restrict who sees them. Here they show for
-everyone.
+everyone, and the `Checkboxes` type of `@slack/types` doesn't have the field.
 :::
 
 ## Examples
@@ -252,8 +252,8 @@ As a section accessory, the group stacks below the section's text instead of sit
   actions
 />
 
-The dialog only appears when checking an option on. Unchecking never asks for confirmation. See
-[Confirmation dialogs](/elements/confirmation-dialogs).
+The dialog appears when an option is checked and when it is unchecked, as in Slack. The box changes only
+once the reader confirms. See [Confirmation dialogs](/elements/confirmation-dialogs).
 
 ## Interactivity
 
@@ -272,6 +272,8 @@ full, current set of checked options under `selected_options`, not just the one 
   ]
 }
 ```
+
+Checkboxes with a `confirm` send that object back in the action too, as Slack does.
 
 ### Reading the value
 

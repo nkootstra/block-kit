@@ -313,6 +313,27 @@ describe("renderBlocks", () => {
     );
   });
 
+  it("accepts the dialog of a checkbox it unchecks, or denies it", async () => {
+    const ui = renderBlocks([
+      {
+        type: "actions",
+        elements: [
+          {
+            type: "checkboxes",
+            action_id: "notify",
+            options: [{ text: text("Email"), value: "email" }],
+            initial_options: [{ text: text("Email"), value: "email" }],
+            confirm: { title: text("Sure?"), text: text("Stops the mails."), confirm: text("Yes") },
+          },
+        ],
+      },
+    ]);
+    expect(await ui.deselect("notify", "email", { confirm: false })).toEqual([]);
+    expect(await ui.deselect("notify", "email")).toMatchObject([
+      { actions: [{ action_id: "notify", selected_options: [] }] },
+    ]);
+  });
+
   it("confirms a multi-select's selection dialog as a section accessory", async () => {
     const ui = renderBlocks([
       {
