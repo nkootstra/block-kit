@@ -1,0 +1,108 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "A section with a button for someone else"
+      },
+      "accessory": {
+        "type": "button",
+        "action_id": "a",
+        "text": {
+          "type": "plain_text",
+          "text": "For Slackbot"
+        },
+        "visible_to_user_ids": [
+          "USLACKBOT"
+        ]
+      }
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "b",
+          "text": {
+            "type": "plain_text",
+            "text": "For Slackbot"
+          },
+          "visible_to_user_ids": [
+            "USLACKBOT"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Six buttons, of which the first is for someone else"
+      }
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "c1",
+          "text": {
+            "type": "plain_text",
+            "text": "One"
+          },
+          "visible_to_user_ids": [
+            "USLACKBOT"
+          ]
+        },
+        {
+          "type": "button",
+          "action_id": "c2",
+          "text": {
+            "type": "plain_text",
+            "text": "Two"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "c3",
+          "text": {
+            "type": "plain_text",
+            "text": "Three"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "c4",
+          "text": {
+            "type": "plain_text",
+            "text": "Four"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "c5",
+          "text": {
+            "type": "plain_text",
+            "text": "Five"
+          }
+        },
+        {
+          "type": "button",
+          "action_id": "c6",
+          "text": {
+            "type": "plain_text",
+            "text": "Six"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "The end"
+      }
+    }
+  ]
+}

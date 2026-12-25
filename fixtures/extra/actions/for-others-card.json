@@ -1,0 +1,36 @@
+{
+  "blocks": [
+    {
+      "type": "card",
+      "title": {
+        "type": "mrkdwn",
+        "text": "A card"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "With a button for someone else"
+      },
+      "actions": [
+        {
+          "type": "button",
+          "action_id": "a",
+          "text": {
+            "type": "plain_text",
+            "text": "For Slackbot"
+          },
+          "visible_to_user_ids": [
+            "USLACKBOT"
+          ]
+        },
+        {
+          "type": "button",
+          "action_id": "b",
+          "text": {
+            "type": "plain_text",
+            "text": "For everyone"
+          }
+        }
+      ]
+    }
+  ]
+}
