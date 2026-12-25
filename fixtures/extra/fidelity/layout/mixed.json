@@ -1,0 +1,166 @@
+{
+  "blocks": [
+    {
+      "type": "layout",
+      "label": "Release summary",
+      "is_label_visible": true,
+      "grid_lines": "rows",
+      "rows": [
+        {
+          "items": [
+            {
+              "width": "wide",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Release 2.4*\nReady to go out on Thursday"
+                }
+              }
+            },
+            {
+              "width": "narrow",
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "action_id": "approve",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Approve"
+                    },
+                    "style": "primary"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "image",
+                "image_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+                "alt_text": "Warning"
+              }
+            },
+            {
+              "block": {
+                "type": "context",
+                "elements": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "Checked by Ada Lovelace"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "horizontal_alignment": "center",
+              "block": {
+                "type": "divider"
+              }
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "block": {
+                "type": "header",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Open points"
+                }
+              }
+            },
+            {
+              "block": {
+                "type": "rich_text",
+                "elements": [
+                  {
+                    "type": "rich_text_list",
+                    "style": "bullet",
+                    "elements": [
+                      {
+                        "type": "rich_text_section",
+                        "elements": [
+                          {
+                            "type": "text",
+                            "text": "Write the notes"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "rich_text_section",
+                        "elements": [
+                          {
+                            "type": "text",
+                            "text": "Tell the team"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Due*"
+                },
+                "accessory": {
+                  "type": "button",
+                  "action_id": "change",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Change"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "layout",
+      "label": "Not shown",
+      "rows": [
+        {
+          "items": [
+            {
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "Without lines or a label"
+                }
+              }
+            },
+            {
+              "horizontal_alignment": "end",
+              "block": {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "At the end"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

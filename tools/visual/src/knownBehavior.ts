@@ -297,8 +297,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the select, as both do for a checkbox.",
-    in: /select-confirm@pick-asks/,
+      "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the field, as both do for a checkbox.",
+    in: /(select|input)-confirm@pick-asks/,
     line: /\(key Escape\): focus\.\w+: Slack missing, ours /,
   },
 ];
