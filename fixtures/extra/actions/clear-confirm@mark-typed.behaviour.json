@@ -16,9 +16,6 @@
       "wait": 300
     },
     {
-      "snapshot": "mark-typed"
-    },
-    {
       "key": "Escape"
     },
     {
@@ -135,47 +132,6 @@
         },
         "field-3": {
           "value": "11:00 AM"
-        }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": "dialog",
-        "name": "Change the stage?",
-        "where": "layer"
-      },
-      "layers": [
-        {
-          "kind": "popover",
-          "role": "listbox",
-          "scrollTop": 0
-        },
-        {
-          "kind": "dialog",
-          "role": "dialog",
-          "scrollTop": 0
-        }
-      ],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "expanded": "true",
-          "value": "Planning In review d",
-          "disabled": "false"
-        },
-        "field-2": {
-          "value": "01/15/2026"
-        },
-        "field-3": {
-          "value": "11:00 AM"
-        },
-        "option-1": {
-          "selected": "false",
-          "disabled": "true"
         }
       },
       "action": null

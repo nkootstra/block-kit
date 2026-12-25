@@ -19,6 +19,7 @@ import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadVal
 import { imageUrl } from "../safeUrl";
 import { TextKeepingEmoji } from "../Text";
 import type { ElementProps, Json } from "../types";
+import { isShortcut } from "./isShortcut";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInInputBlock,
@@ -434,21 +435,33 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     if (confirmed) await commit(rest);
   }
 
-  // The first Backspace in Slack's empty field only closes the list and marks the last chip
-  // (extra/actions/clear-confirm@backspace-marks). The next one takes it, or a typed character does,
-  // as they would a selection (@backspace-yes, @mark-typed). The arrow keys and Escape leave it marked
-  // (@mark-stays); leaving the field doesn't.
+  // In Slack's empty field the first Backspace or ArrowLeft only closes the list and marks the last
+  // chip (extra/actions/clear-confirm@backspace-marks). ArrowLeft then marks the one before it, until
+  // there is none (@mark-stays), and ArrowRight marks none (@mark-moves). Backspace, Delete or a typed
+  // character takes the marked chip, as it would a selection (@backspace-yes, @mark-delete,
+  // @mark-typed). ArrowDown and Escape leave it marked (@mark-stays); leaving the field doesn't.
   const [markedId, setMarkedId] = useState<string>();
-  const last = items.at(-1);
-  const marked = last && last.id === markedId ? last : undefined;
-  /** Whether the key was a Backspace for the chips. */
-  function backspace(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== "Backspace" || query !== "" || !last || disabled || isComposing(e)) return false;
+  const marked = items.findIndex((i) => i.id === markedId);
+  const removeMarked = (byTyping = false) => {
+    setMarkedId(undefined);
+    if (marked >= 0) void removeItem(items[marked]!.id, byTyping);
+  };
+  /** Whether the key was one for the chips. */
+  function chipKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (query !== "" || items.length === 0 || disabled || isComposing(e)) return false;
+    if (e.key === "ArrowRight" && marked >= 0 && !isShortcut(e)) {
+      setMarkedId(undefined);
+      return true;
+    }
+    const removes = e.key === "Backspace" || (e.key === "Delete" && marked >= 0);
+    if (!removes && (e.key !== "ArrowLeft" || isShortcut(e))) return false;
     // Holding the key to empty the field stops there.
-    if (e.repeat) return true;
-    if (marked) void removeItem(marked.id);
-    else combo.setOpen(false);
-    setMarkedId(marked ? undefined : last.id);
+    if (removes && e.repeat) return true;
+    if (removes && marked >= 0) removeMarked();
+    else {
+      combo.setOpen(false);
+      setMarkedId(items[(marked < 0 ? items.length : marked) - 1]?.id);
+    }
     return true;
   }
 
@@ -780,7 +793,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   const chips = items.map((item) => (
     <span
-      className={`sbk-select__chip${item === marked ? " sbk-select__chip--marked" : ""}`}
+      className={`sbk-select__chip${item.id === markedId ? " sbk-select__chip--marked" : ""}`}
       key={item.id}
     >
       {chipLabel(item)}
@@ -984,12 +997,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 {...disabled}
                 className="sbk-select__input"
                 onKeyDown={(e) => {
-                  if (!backspace(e)) combo.onKeyDown(e);
+                  if (!chipKey(e)) combo.onKeyDown(e);
                 }}
                 onChange={(e) => {
                   inputProps.onChange(e);
-                  setMarkedId(undefined);
-                  if (marked) void removeItem(marked.id, true);
+                  removeMarked(true);
                 }}
                 // Focus arriving from outside opens the list: by a press as a click does, by Tab with
                 // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).

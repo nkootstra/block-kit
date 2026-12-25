@@ -2180,20 +2180,48 @@ describe("removing a chip of a multi-select in an input block", () => {
     [...document.querySelectorAll(".sbk-select__chip--marked")].map((el) => el.textContent);
 
   // extra/actions/clear-confirm@backspace-marks and @mark-stays.
-  it("marks the last chip on the first Backspace, and takes it on the next, whatever the keys between", async () => {
+  it("marks the last chip on the first Backspace, and takes it on the next, also after ArrowDown and Escape", async () => {
     const { onAction, chips, field } = renderField();
     await clickAsync(field);
     expect(marked()).toEqual([]);
     await keyDownAsync(field, "Backspace");
-    for (const key of ["ArrowDown", "Escape", "ArrowLeft"]) {
-      expect(marked()).toEqual(["Bravo"]);
-      await keyDownAsync(field, key);
-    }
+    expect(marked()).toEqual(["Bravo"]);
+    await keyDownAsync(field, "ArrowDown");
+    await keyDownAsync(field, "Escape");
+    expect(marked()).toEqual(["Bravo"]);
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
     await keyDownAsync(field, "Backspace");
     expect(chips()).toEqual(["Remove Alpha"]);
     expect(marked()).toEqual([]);
     expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  // extra/actions/clear-confirm@mark-stays and @mark-moves.
+  it("moves the mark to the chip before with ArrowLeft, and takes it away with ArrowRight", async () => {
+    const { field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "ArrowLeft");
+    expect(marked()).toEqual(["Bravo"]);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await keyDownAsync(field, "ArrowLeft");
+    expect(marked()).toEqual(["Alpha"]);
+    await keyDownAsync(field, "ArrowLeft");
+    expect(marked()).toEqual([]);
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "ArrowRight");
+    expect(marked()).toEqual([]);
+  });
+
+  // extra/actions/clear-confirm@mark-delete.
+  it("takes the marked chip with Delete, and none when none is marked", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "Delete");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "Delete");
+    expect(chips()).toEqual(["Remove Bravo"]);
   });
 
   // extra/actions/clear-confirm@mark-typed.

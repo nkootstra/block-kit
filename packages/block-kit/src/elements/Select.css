@@ -472,7 +472,7 @@
   border-radius: 4px;
 }
 
-/* The chip the next Backspace takes (extra/actions/clear-confirm@backspace-marks). */
+/* The chip the next Backspace takes, in Slack's `c-token--selected` colors (extra/actions/clear-confirm@backspace-marks). */
 .sbk-select__chip--marked {
   color: var(--sbk-on-highlight);
   background: var(--sbk-highlight);

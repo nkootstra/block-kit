@@ -24,14 +24,14 @@
     "reference": "ad5db3b13a13c7c24e00124b34a2a408a0f489033a05a1d8a22012824edbced7",
     "captured": "2026-12-25"
   },
+  "@mark-moves": {
+    "payload": "064f576451daa8944df6924ae5e27f58d1d7e91327bd6645c052dc3468ceb94f",
+    "reference": "aa52ae3929dc928be68f5f26da86d923d2834237958811aa5dbd5c35514a7cf8",
+    "captured": "2026-12-25"
+  },
   "@mark-stays": {
     "payload": "064f576451daa8944df6924ae5e27f58d1d7e91327bd6645c052dc3468ceb94f",
     "reference": "fc3ddf4f6e456722638a21d6e9617ddb7f820b04e996264eced8e561a0c651e2",
-    "captured": "2026-12-25"
-  },
-  "@mark-typed": {
-    "payload": "064f576451daa8944df6924ae5e27f58d1d7e91327bd6645c052dc3468ceb94f",
-    "reference": "e7babda4cb5fe1acb2fc3dfb9301b8d996fab255ece1235090859455e9501612",
     "captured": "2026-12-25"
   },
   "@time-open": {
