@@ -23,8 +23,7 @@ import { MediaCaret } from "./MediaCaret";
  * to measure it, so without one the row keeps its height and spacing without the caption.
  *
  * An image is at most 600 x 400 in a message and on the Home tab, and 464 x 464 in a modal
- * (imageSize.ts). Slack draws a workspace file from its 800px thumbnail at 2x, so a resolved
- * `slack_file` is at most 400 x 400.
+ * (imageSize.ts), a workspace file as well as one by its URL.
  *
  * The caret is a toggle, as in Slack: pressing it hides the image (instantly, no animation) and
  * leaves only the title row, and pressing it again brings the image back.
@@ -57,11 +56,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
     setExpanded(false);
     toggleRef.current?.focus();
   };
-  const isFile = directUrl === undefined && imageUrl !== undefined;
-  const sized = useSlackImageSize(
-    imageUrl,
-    isFile ? "file" : inView && surface === "modal" ? "modal" : "image",
-  );
+  const sized = useSlackImageSize(imageUrl, inView && surface === "modal" ? "modal" : "image");
   const size = directUrl !== undefined ? resolvers.imageSize?.(directUrl) : resolved?.size;
 
   const title = block.title && (
@@ -93,9 +88,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   );
 
   return (
-    <figure
-      className={`sbk-image${isFile ? " sbk-image--file" : ""}${inView ? " sbk-image--view" : ""}`}
-    >
+    <figure className={`sbk-image${inView ? " sbk-image--view" : ""}`}>
       {/* In a container of a message Slack leaves out the row's size and caret, and the row of an image
           without a title (extra/fidelity/container/images, catalog/container/with-image). */}
       {imageUrl && inContainer && !inView && title && (

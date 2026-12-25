@@ -325,7 +325,7 @@ describe("<Image>", () => {
     it.each([null, undefined])("draws it as a file when image_url is %s", (image_url) => {
       const block = { type: "image", image_url, slack_file: { id: "F123" }, alt_text: "file" };
       const { container } = withResolvers(<Image block={block as never} blockId="b1" index={0} />);
-      expect(container.querySelector(".sbk-image--file img")?.getAttribute("src")).toBe(
+      expect(container.querySelector("img")?.getAttribute("src")).toBe(
         "https://files.example/taco.jpg",
       );
       expect(container.querySelector(".sbk-image__trigger")?.textContent?.trim()).toBe("(400 kB)");

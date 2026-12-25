@@ -1,0 +1,122 @@
+{
+  "blocks": [
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "image",
+          "slack_file": {
+            "url": "https://files.slack.com/files-pri/T0000001-F0000002/file"
+          },
+          "alt_text": "A dinner table"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "Context with a Slack file"
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "icon": {
+        "type": "image",
+        "slack_file": {
+          "url": "https://files.slack.com/files-pri/T0000001-F0000002/file"
+        },
+        "alt_text": "A dinner table"
+      },
+      "hero_image": {
+        "type": "image",
+        "slack_file": {
+          "url": "https://files.slack.com/files-pri/T0000001-F0000002/file"
+        },
+        "alt_text": "A dinner table"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "Card with a Slack file"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "Its icon and hero image"
+      }
+    },
+    {
+      "type": "container",
+      "icon": {
+        "type": "image",
+        "slack_file": {
+          "url": "https://files.slack.com/files-pri/T0000001-F0000002/file"
+        },
+        "alt_text": "A dinner table"
+      },
+      "title": {
+        "type": "plain_text",
+        "text": "Container with a Slack file"
+      },
+      "child_blocks": [
+        {
+          "type": "image",
+          "slack_file": {
+            "url": "https://files.slack.com/files-pri/T0000001-F0000002/file"
+          },
+          "alt_text": "A dinner table"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+          "alt_text": "A dinner table"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "Context with an image URL"
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "icon": {
+        "type": "image",
+        "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+        "alt_text": "A dinner table"
+      },
+      "hero_image": {
+        "type": "image",
+        "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+        "alt_text": "A dinner table"
+      },
+      "title": {
+        "type": "mrkdwn",
+        "text": "Card with an image URL"
+      },
+      "body": {
+        "type": "mrkdwn",
+        "text": "Its icon and hero image"
+      }
+    },
+    {
+      "type": "container",
+      "icon": {
+        "type": "image",
+        "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+        "alt_text": "A dinner table"
+      },
+      "title": {
+        "type": "plain_text",
+        "text": "Container with an image URL"
+      },
+      "child_blocks": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+          "alt_text": "A dinner table"
+        }
+      ]
+    }
+  ]
+}

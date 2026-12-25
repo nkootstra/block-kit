@@ -153,7 +153,7 @@ a `citation` shows Slack's chip, its `index` and `details.display_name` linked t
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
 icon or hero image; a container's icon draws none, as in Slack) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
-draws a resolved file at most 400 x 400, as Slack does, and without a resolver shows its alt-text
+draws a resolved file at the size of an `image_url`, as Slack does, and without a resolver shows its alt-text
 placeholder.
 
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
@@ -315,6 +315,7 @@ expect(payload.view.state.values).toMatchObject({
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. In a modal, on the Home tab and in a container there is no caret. A video's caret
   looks the same but is decoration: there is no player to expand.
+- **A card's `hero_image`** fills a 4:3 box, as in Slack; an image of another shape is cropped to it.
 - **A card's `slack_icon`** draws all 54 icons Slack documents, listed at
   https://docs.block-kit.dev/blocks/card.md, with the package's own drawings at Slack's size; any other
   name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over

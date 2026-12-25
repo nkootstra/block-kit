@@ -142,10 +142,16 @@ The caption of an [`image`](/blocks/image) in a message now reads "(598 B)" wher
 
 ### An image is at most 600px wide and 400px high
 
-As in Slack, an [`image`](/blocks/image) with an `image_url` now fits 600 x 400 in a message and on the
+As in Slack, an [`image`](/blocks/image) now fits 600 x 400 in a message and on the
 Home tab, and 464 x 464 in a modal, so a tall or square one no longer fills the width. Its height can also differ
-from before by less than a pixel. A landscape `slack_file` in a message wider than 400px now stands at the start
-of the message instead of in the middle of a wider frame. If you compare screenshots, update them.
+from before by less than a pixel. A `slack_file` has the same limits as an `image_url`: it was at most 400 x 400,
+so a landscape one is now larger in a message wider than 400px. If you compare screenshots, update them.
+
+### A card's hero image is always 4:3
+
+As in Slack, the `hero_image` of a [`card`](/blocks/card) now fills a 4:3 box, also while it loads. An
+image of another shape is cropped around its middle, where the card used to take the image's own
+height. If a part near the edge matters, make the image 4:3.
 
 ### An image shows its alt text under the pointer
 

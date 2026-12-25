@@ -7,14 +7,13 @@ interface Size {
 }
 
 /**
- * What Slack fits an image into: in a message and on the Home tab, in a modal, and a workspace file
- * anywhere (catalog/image/slack-image; one that isn't square isn't recorded). Image.css and
- * Surfaces.css have the same limits, so an image doesn't jump once it has loaded.
+ * What Slack fits an image into: in a message and on the Home tab, and in a modal. A workspace file has
+ * the same limits as an image by its URL (extra/fidelity/image/slack-file-landscape). Image.css and
+ * Surfaces.css have them too, so an image doesn't jump once it has loaded.
  */
 const BOXES = {
   image: { width: 600, height: 400 },
   modal: { width: 464, height: 464 },
-  file: { width: 400, height: 400 },
 } satisfies Record<string, Size>;
 
 /**

@@ -112,7 +112,7 @@ import { readMeta } from "./meta";
 import { unringPointerFocus } from "./pointerFocus";
 import { undoRowAllowance } from "./rowAllowance";
 import { sameCaptureRun } from "./sameCaptureRun";
-import { releaseNameWidths, SLACK_FILE_PLACEHOLDER } from "./redact";
+import { releaseNameWidths, SLACK_FILE_SAMPLES } from "./redact";
 import { type Box, cropBox, type Layer, roomFor, windowFor } from "./layout";
 import { useReferenceBackground } from "./background";
 import { pad, pageBackground as referenceBackground, parseRgb, type Rgb } from "./pad";
@@ -387,20 +387,25 @@ const routeImages = (context: BrowserContext) =>
     });
   });
 
-// A Slack file in a reference is redacted to SLACK_FILE_PLACEHOLDER (redact.ts), whichever of the
-// file's URLs Slack used (the original or a thumbnail). Serve both sides the committed copy of the
-// file the Builder showed (the beagle sample), so they draw the same pixels; the playground's
-// `slackFile` resolver returns the same placeholder URL.
-const slackFile = await Bun.file(
-  join(FIXTURES, "assets/samples/beagle.e3711bc4.jpg"),
-).arrayBuffer();
-const routeSlackFile = (context: BrowserContext) =>
-  context.route(SLACK_FILE_PLACEHOLDER, (route) =>
-    route.fulfill({
-      body: Buffer.from(slackFile),
-      headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
-    }),
-  );
+// A Slack file in a reference is redacted to a placeholder (SLACK_FILE_SAMPLES in redact.ts),
+// whichever of the file's URLs Slack used (the original or a thumbnail). Serve both sides the
+// committed copy of the file the Builder showed (the beagle or the dinner table sample), so they
+// draw the same pixels; the playground's `slackFile` resolver returns the same placeholder URL.
+const slackFiles = await Promise.all(
+  Object.entries(SLACK_FILE_SAMPLES).map(
+    async ([url, sample]) =>
+      [url, await Bun.file(join(FIXTURES, "assets/samples", sample)).arrayBuffer()] as const,
+  ),
+);
+const routeSlackFile = async (context: BrowserContext) => {
+  for (const [url, file] of slackFiles)
+    await context.route(url, (route) =>
+      route.fulfill({
+        body: Buffer.from(file),
+        headers: { "content-type": "image/jpeg", "access-control-allow-origin": "*" },
+      }),
+    );
+};
 
 /** A context both sides can be drawn in, with every font and image served as above. */
 async function openContext(browser: Browser): Promise<BrowserContext> {

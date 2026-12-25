@@ -1,0 +1,36 @@
+{
+  "blocks": [
+    {
+      "type": "image",
+      "slack_file": {
+        "url": "https://files.slack.com/files-pri/T0000001-F0000002/file"
+      },
+      "alt_text": "A dinner table"
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+      "alt_text": "A dinner table"
+    },
+    {
+      "type": "image",
+      "slack_file": {
+        "url": "https://files.slack.com/files-pri/T0000001-F0000002/file"
+      },
+      "alt_text": "A dinner table",
+      "title": {
+        "type": "plain_text",
+        "text": "A Slack file"
+      }
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/dinner-table.b8f41094.jpg",
+      "alt_text": "A dinner table",
+      "title": {
+        "type": "plain_text",
+        "text": "An image URL"
+      }
+    }
+  ]
+}
