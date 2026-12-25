@@ -112,7 +112,8 @@ attachments, and what `mentionHref` returns), link buttons and overflow options 
 `https`, `mailto`, `tel` or `slack` URL, or a relative one like `/settings` or `#notes`. Any other scheme,
 such as `javascript:`, `data:` or `vbscript:`, is dropped: the link keeps its text but has no
 `href`, and a button still sends its action but opens nothing. In mrkdwn, `<javascript:...|label>`
-is no link at all, as in Slack: it shows as typed. The check strips the spaces, tabs
+is no link at all, as in Slack: it shows as typed. In mrkdwn and `markdown` blocks a link such as
+`ftp://example.com` keeps Slack's card with the address, whose Open in new tab opens nothing either. The check strips the spaces, tabs
 and newlines a browser would strip first, so `\tjava\nscript:` is caught too.
 
 `linkComponent` only ever receives a URL that passed this check, so it doesn't need its own. An image
