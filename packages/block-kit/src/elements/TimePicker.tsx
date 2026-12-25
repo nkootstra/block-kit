@@ -21,6 +21,7 @@ import { useChosenInView } from "./useChosenInView";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { useDisabled } from "./disabled";
+import { SelectCheck } from "./SelectCheck";
 
 /** Formats `HH:mm` the way Slack's timepicker shows it, e.g. "1:37 PM". */
 export function formatTime(time: string): string {
@@ -231,6 +232,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
                 }}
                 {...combo.optionProps(i)}
               >
+                {row === time && <SelectCheck />}
                 {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
