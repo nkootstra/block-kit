@@ -4,6 +4,7 @@ import { useBlockKitConfig } from "./context";
 import { DateText } from "./DateText";
 import { Emoji } from "./emoji";
 import { drawTypedEmoji, isOwnUrl } from "./emoji/EmojiText";
+import { isEmojiIn } from "./emoji/lookup";
 import { LockFilledIcon } from "./icons";
 import { HoverCard, LinkHoverCard } from "./HoverCard";
 import { Link, MentionLink } from "./Link";
@@ -40,9 +41,9 @@ export function MrkdwnSpan({
   dir,
   formatting,
 }: MrkdwnProps & { typedEmoji?: boolean; dir?: "auto"; formatting?: boolean }) {
-  const { resolvers, timeZone } = useBlockKitConfig();
+  const { resolvers, timeZone, emoji } = useBlockKitConfig();
   if (typeof text !== "string") return null;
-  const root = parse(text, { verbatim, formatting });
+  const root = parse(text, { verbatim, formatting, isEmoji: isEmojiIn(emoji.custom) });
   return (
     <span className="sbk-mrkdwn" dir={dir}>
       {renderNodes(root.children, resolvers, timeZone, { size: emojiSize, typed: typedEmoji })}

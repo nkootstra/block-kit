@@ -7,6 +7,7 @@ describe("safeUrl", () => {
     "https://example.com/docs",
     "http://example.com",
     "mailto:name@example.com",
+    "tel:+15550100",
     "slack://channel?team=T0123456789&id=C0123456789",
     "/settings",
     "#section",
@@ -34,6 +35,8 @@ describe("safeUrl", () => {
     "data:text/html,<script>alert(1)</script>",
     "vbscript:msgbox(1)",
     "file:///etc/passwd",
+    "telnet://example.com",
+    "tels:+15550100",
     "",
     "  ",
   ])("drops %j", (url) => {

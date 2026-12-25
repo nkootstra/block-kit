@@ -95,6 +95,8 @@ export interface RenderCtx {
   timeZone?: string | undefined;
   /** Highlights part of the text an element shows, which starts `from` characters into it. */
   mark?: (text: string, from: number) => ReactNode;
+  /** Whether links go without the card that shows their address, as in the rich text input. */
+  withoutLinkCards?: boolean;
 }
 
 export function RichText({ block }: BlockProps<RichTextBlock>) {
@@ -412,12 +414,11 @@ export function renderLeaf(
       break;
     case "link":
       content = (
-        <LinkHoverCard url={el.url}>
-          <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
-            {label}
-          </Link>
-        </LinkHoverCard>
+        <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
+          {label}
+        </Link>
       );
+      if (!ctx.withoutLinkCards) content = <LinkHoverCard url={el.url}>{content}</LinkHoverCard>;
       break;
     case "emoji": {
       const emoji = el as RichTextEmojiExt;
