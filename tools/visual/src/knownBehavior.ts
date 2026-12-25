@@ -68,7 +68,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "The same, so once Slack's long list scrolls, its first rows are others than ours.",
-    in: /static-select\/many-items@(scroll-field-1|wheel)/,
+    in: /static-select\/many-items@(scroll-field-1|wheel|list-end)/,
     line: /option-1\.selected: Slack "false", ours "true"$/,
   },
   {

@@ -168,6 +168,13 @@ describe("rendering", () => {
     expect(rendering(scrolled("Pets", 146, "7"))).not.toEqual(pets);
     expect(rendering(scrolled("Notes", 138, "7"))).not.toEqual(pets);
   });
+
+  it("differs when a list is scrolled further down, whatever number marks it", () => {
+    const list = (scrollTop: number, ref: string) =>
+      `<script type="application/json" id="sbk-reference-meta">{"scrolledDown":[{"ref":"${ref}","scrollHeight":560,"clientHeight":100,"scrollTop":${scrollTop}}]}</script><div data-ref="${ref}">Options</div>`;
+    expect(rendering(list(252, "7"))).toEqual(rendering(list(252, "3")));
+    expect(rendering(list(224, "7"))).not.toEqual(rendering(list(252, "7")));
+  });
 });
 
 // Committed references with what the Builder changed between two captures of the same rendering

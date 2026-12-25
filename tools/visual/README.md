@@ -571,7 +571,10 @@ do the same. Three things cover what a frozen snapshot can't scroll to:
   `scroll` lines (reported, like motion). A container with `overflow: hidden` has no scrollbar, but
   the focus still scrolls it to a control it cuts off, as a Home tab's container does for the menu of
   a wide image. One that is scrolled is in the meta's `hiddenScrollers`, with the same facts, and
-  `compare.ts` scrolls it back too. How far a container is scrolled down isn't recorded. References captured before 25 December 2026 don't have it.
+  `compare.ts` scrolls it back too. A container that is scrolled down, in the preview or in an open
+  list, calendar or dialog, is in `scrolledDown` with its `data-ref`, `scrollHeight`,
+  `clientHeight` and `scrollTop`, and is scrolled back as well. References captured before
+  25 December 2026 have neither.
 - **`+full`.** `capture.js` widens the preview by the most any of its containers hides, expands any
   container that still overflows (one with a width of its own) to its content, snapshots, and puts
   the page back. The meta records the widened width and `full: { widenedBy, expanded }`. Ours is
