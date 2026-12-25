@@ -374,10 +374,11 @@ function isBareUrl({ url, children }: Link): boolean {
 }
 
 /**
- * An address that is a host with a port, without `http://`. A browser reads the part before the `:`
- * as a scheme, so the link opens nothing, but Slack draws its card on it all the same
- * (extra/fidelity/markdown/link-addresses@hover-link-8). A host without a dot is only `localhost`,
- * so `javascript:1` and `data:80` aren't taken for one.
+ * An address that is a host with a port, without `http://`. A browser reads a name before the `:` as
+ * a scheme, so the link opens nothing, but Slack draws its card on it all the same
+ * (extra/fidelity/markdown/link-addresses@hover-link-8). An IP address matches too, but doesn't need
+ * this for its card: a scheme can't start with a digit, so `safeUrl` keeps it as a relative URL. A
+ * host without a dot is only `localhost`, so `javascript:1` and `data:80` aren't taken for one.
  */
 const HOST_WITH_PORT = /^(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+):\d{1,5}(?:[/?#]|$)/i;
 

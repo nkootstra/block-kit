@@ -769,7 +769,7 @@ describe("<Markdown> card on a link", () => {
       },
     );
 
-    it("opens nothing, from the link or the card", () => {
+    it("opens nothing for a name with a port, from the link or the card", () => {
       const open = vi.spyOn(window, "open").mockImplementation(() => null);
       pointAt("localhost:3000/x");
       expect(screen.getByText("Link text").hasAttribute("href")).toBe(false);
