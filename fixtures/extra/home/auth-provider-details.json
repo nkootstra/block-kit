@@ -1,0 +1,54 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "auth_provider",
+      "value": "a",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Tracker"
+      },
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "is_connected": false,
+      "description": {
+        "type": "plain_text",
+        "text": "See your tickets in Slack."
+      },
+      "connected_identity": {
+        "type": "plain_text",
+        "text": "name@example.com"
+      },
+      "connected_context": {
+        "type": "plain_text",
+        "text": "Example workspace"
+      }
+    },
+    {
+      "type": "auth_provider",
+      "value": "d",
+      "name": {
+        "type": "plain_text",
+        "text": "Example Tracker"
+      },
+      "icon_url": "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      "is_connected": true,
+      "description": {
+        "type": "plain_text",
+        "text": "See your tickets in Slack."
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "o",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Edit"
+            },
+            "value": "edit"
+          }
+        ]
+      }
+    }
+  ]
+}
