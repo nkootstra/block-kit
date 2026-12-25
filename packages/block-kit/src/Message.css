@@ -72,8 +72,13 @@
 
 /* One markdown block takes away the space between all the blocks, so only their own margins are left
    (extra/fidelity/markdown/relative-section and list-items). Surfaces.css does it for a view. */
-.sbk-blocks:has(> .sbk-block--markdown) {
+.sbk-blocks:has(> .sbk-block--markdown:not([hidden])) {
   gap: 0;
+}
+
+/* Past an attachment's fifth. Global styles are rolled back in a message, `hidden` with them. */
+.sbk-block[hidden] {
+  display: none;
 }
 
 .sbk-message__edited {
@@ -116,6 +121,39 @@
 /* Below the message's own text or blocks. Alone, an attachment stands right under the sender. */
 .sbk-attachments:not(.sbk-message__header + *) {
   margin-top: 4px;
+}
+
+/* Slack's `c-link--button`: a link's color and the text's size, on a line of its own. */
+.sbk-show-more {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--sbk-link);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sbk-show-more:hover {
+    text-decoration: underline;
+  }
+}
+
+.sbk-show-more:focus-visible {
+  border-radius: 4px;
+}
+
+/* Paper has nothing to press: it gets every block. */
+@media print {
+  .sbk-attachment .sbk-block[hidden] {
+    display: block;
+  }
+
+  .sbk-show-more {
+    display: none;
+  }
 }
 
 .sbk-attachment__pretext {

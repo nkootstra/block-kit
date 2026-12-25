@@ -14,7 +14,20 @@ const DepthContext = createContext(0);
 export const ParentIdContext = createContext<string | undefined>(undefined);
 
 /** Renders one block. `index` is used for the generated block_id, as Slack does for blocks without one. */
-export function Block({ block: blockProp, index }: { block: Json; index: number }) {
+export function Block({ block, index }: { block: Json; index: number }) {
+  return <ListedBlock block={block} index={index} />;
+}
+
+/** {@link Block}, which can be hidden: an attachment shows its first blocks only. */
+export function ListedBlock({
+  block: blockProp,
+  index,
+  hidden,
+}: {
+  block: Json;
+  index: number;
+  hidden?: boolean;
+}) {
   const depth = useContext(DepthContext);
   const parentId = useContext(ParentIdContext);
   if (depth >= MAX_BLOCK_DEPTH) return null;
@@ -31,6 +44,7 @@ export function Block({ block: blockProp, index }: { block: Json; index: number 
     <div
       className={`sbk-block sbk-block--${classModifier(block.type) ?? "unsupported"}`}
       data-block-id={blockId}
+      hidden={hidden || undefined}
     >
       <DepthContext.Provider value={depth + 1}>
         <ParentIdContext.Provider value={blockId}>

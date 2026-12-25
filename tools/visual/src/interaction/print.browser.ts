@@ -157,6 +157,26 @@ inEachEngine((engine, harness) => {
       expect(adjust).toBe("exact");
     });
 
+    it("prints every block of an attachment, and no Show more button", async () => {
+      const section = (i: number) => ({
+        type: "section",
+        text: { type: "mrkdwn", text: `Block ${i}` },
+      });
+      const page = await harness.open({
+        attachments: [{ blocks: [1, 2, 3, 4, 5, 6, 7, 8].map(section) }],
+      });
+      const seen = () =>
+        page
+          .locator(".sbk-block, .sbk-show-more")
+          .evaluateAll((els) =>
+            els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent),
+          );
+      const blocks = (count: number) => Array.from({ length: count }, (_, i) => `Block ${i + 1}`);
+      expect(await seen()).toEqual([...blocks(5), "Show more"]);
+      await page.emulateMedia({ media: "print" });
+      expect(await seen()).toEqual(blocks(8));
+    });
+
     // The gradient that sweeps over it is a background, and its own fill is transparent meanwhile.
     it.each([
       ["plan", "catalog/agents/plan", ".sbk-plan__pill-title--running"],
