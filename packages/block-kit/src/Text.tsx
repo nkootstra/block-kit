@@ -1,5 +1,6 @@
 import type { MrkdwnElement, PlainTextElement } from "@slack/types";
 import { drawEmoji, drawLines, drawTypedEmoji } from "./emoji/EmojiText";
+import { trimBreaks } from "./lineBreaks";
 import { MrkdwnSpan } from "./Mrkdwn";
 
 export type TextObject = PlainTextElement | MrkdwnElement;
@@ -72,7 +73,11 @@ function TextWithEmoji({
   const draw = (line: string) => (typedEmoji ? drawTypedEmoji(line, emojiSize) : line);
   return (
     <span className="sbk-plain-text" dir={dir}>
-      {drawEmoji(text.text, emojiSize, lineBreaks ? (part) => drawLines(part, draw) : draw)}
+      {drawEmoji(
+        trimBreaks(text.text),
+        emojiSize,
+        lineBreaks ? (part) => drawLines(part, draw) : draw,
+      )}
     </span>
   );
 }

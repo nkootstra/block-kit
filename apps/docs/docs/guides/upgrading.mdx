@@ -820,12 +820,19 @@ and a modal still shows every row.
 A test that looks for row 11 or later, or clicks a link in the table, has to open it first: press "Open full
 table", or call `ui.openTable()` of the [testing helpers](/guides/testing#interact), which gives the dialog.
 
-#### A line break in a table's rich text cell starts a new line
+#### A line break in a table's cell starts a new line
 
-A `\n` in the text of a `rich_text` cell of a [`table`](/blocks/table) now starts a new line, as in Slack, so
-such a row gets higher. It was drawn as a space. Two or more in a row, or one at the start
-of the cell, leave a small gap. In the text of a link it's still a space. Copy table still gives a space for
-each, and Download table the line breaks. A [`data_table`](/blocks/data-table) doesn't change.
+A `\n` in a `raw_text` or `rich_text` cell of a [`table`](/blocks/table) now starts a new line, as in Slack,
+so such a row gets higher. It was drawn as a space, and in the text of a link it still is. Copy table still
+gives a space for a line break, and Download table keeps it. A [`data_table`](/blocks/data-table) already
+drew them.
+
+#### Three line breaks in a row leave a larger gap
+
+In a [`rich_text`](/blocks/rich-text) block and a `plain_text` object, two line breaks in a row leave a gap of
+8px, and each one more now adds another 8px, as in Slack. Until now three or more left the same gap as two.
+Line breaks at the start of a `rich_text` block, and at the start and end of a `plain_text` object, are left
+out.
 
 #### An image is at most 600px wide and 400px high
 

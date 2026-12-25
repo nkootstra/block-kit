@@ -4,6 +4,7 @@ import { ONE_CHARACTER } from "../data/dataTableCells";
 import { LongTable } from "../data/LongTable";
 import { NumberText } from "../data/NumberText";
 import { RichTextMini, richTextMiniToString } from "../data/richTextMini";
+import { drawLines } from "../emoji/EmojiText";
 import { asArray, asObject } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 
@@ -32,7 +33,7 @@ function Cell({ cell }: { cell: Json }) {
     );
   }
   if (cell && typeof cell === "object" && typeof cell.text === "string") {
-    return <NumberText text={cell.text} />;
+    return <NumberText text={cell.text}>{drawLines(cell.text, (line) => line)}</NumberText>;
   }
   return null;
 }

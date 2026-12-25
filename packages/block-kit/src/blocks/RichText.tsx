@@ -30,6 +30,7 @@ import {
 import { Tooltip } from "../Tooltip";
 import { CodeBlock } from "./CodeBlock";
 import { inlineStyle } from "../inlineStyle";
+import { drawBreaks } from "../lineBreaks";
 
 // Builder-only/undocumented extensions to `@slack/types`' definitions.
 type RichTextListExt = RichTextList & { offset?: number };
@@ -232,7 +233,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
       case "rich_text_section":
         nodes.push(
           <div key={key++} className="sbk-rich-text__section">
-            {renderSectionChildren(el.elements, ctx)}
+            {renderSectionChildren(el.elements, ctx, i === 0 ? "block" : "part")}
           </div>,
         );
         break;
@@ -283,7 +284,11 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
 }
 
 /** A section renders "jumbo" 32px emoji when it consists only of emoji (and whitespace). */
-function renderSectionChildren(value: unknown, ctx: RenderCtx): ReactNode {
+function renderSectionChildren(
+  value: unknown,
+  ctx: RenderCtx,
+  start: TextStart = "part",
+): ReactNode {
   const elements = objectsIn<RichTextElement>(value);
   const isJumbo =
     elements.some((el) => el.type === "emoji") &&
@@ -306,7 +311,7 @@ function renderSectionChildren(value: unknown, ctx: RenderCtx): ReactNode {
   }
 
   return mergeTextRuns(elements).map((el, i) => (
-    <Fragment key={i}>{renderLeaf(el, ctx, 22, i === 0)}</Fragment>
+    <Fragment key={i}>{renderLeaf(el, ctx, 22, i === 0 ? start : undefined)}</Fragment>
   ));
 }
 
@@ -403,7 +408,7 @@ export function renderLeaf(
   el: Leaf,
   ctx: RenderCtx,
   emojiSize: number,
-  isFirst = false,
+  start?: TextStart,
 ): ReactNode {
   let content: ReactNode;
   const shown = leafText(el, ctx);
@@ -411,7 +416,7 @@ export function renderLeaf(
   switch (el.type) {
     case "text":
       if (typeof el.text !== "string") return null;
-      content = renderTextWithBreaks(el.text, isFirst);
+      content = renderTextWithBreaks(el.text, start);
       break;
     case "link":
       content = (
@@ -674,31 +679,22 @@ export function applyStyle(
   return node;
 }
 
+/** Where a text starts: as the first of its block, or of a later part of it. */
+export type TextStart = "block" | "part";
+
 /**
- * A run of 2+ `\n`s (a paragraph gap) always collapses to a small fixed-height spacer, regardless
- * of where it sits. A single `\n` renders as a literal `<br/>` — which, left to normal browser
- * layout, already does the right thing at both ends: a *trailing* `<br/>` (nothing after it in the
- * section) naturally contributes no extra height, and a *mid-content* one (real content before and
- * after) inserts a full line break. The one case the browser gets "wrong" for our purposes is a
- * *leading* single `\n` (nothing meaningful before it): natively that reserves a whole blank line,
- * but the Builder instead shows the same small spacer used for multi-`\n` gaps — so that one case
- * is special-cased explicitly.
+ * A text with its line breaks drawn ({@link drawBreaks}). Slack leaves them out at the very start of a
+ * block or a table's cell; one at the start of a later section leaves a gap.
  */
-export function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
-  const parts = value.split(/(\n+)/);
-  // `split` on a capturing regex leaves an empty "" entry wherever the match sits at the very
-  // start of the string, so the real leading run lives at index 1, not index 0.
-  const firstNonEmpty = parts.findIndex((p) => p !== "");
-  return parts.map((part, i) => {
-    if (part === "") return null;
-    if (/^\n+$/.test(part)) {
-      const isLeading = isFirst && i === firstNonEmpty;
-      if (part.length === 1 && !isLeading) return <br key={i} />;
-      // The breaks it stands for, which a copied or downloaded table keeps.
-      return <span key={i} className="sbk-rich-text__br" data-text={part} />;
-    }
-    return <Fragment key={i}>{part}</Fragment>;
-  });
+export function renderTextWithBreaks(value: string, start?: TextStart): ReactNode {
+  const text = start === "block" ? value.replace(/^\n+/, "") : value;
+  return text
+    .split(/(\n+)/)
+    .map((part, i, parts) => (
+      <Fragment key={i}>
+        {i % 2 === 0 ? part : drawBreaks(part, start === "part" && i === 1 && parts[0] === "")}
+      </Fragment>
+    ));
 }
 
 /**
