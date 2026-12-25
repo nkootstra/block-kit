@@ -752,8 +752,8 @@ describe("<Markdown>", () => {
   it("ends an open comment at a blank line with Windows line endings, also in a quote", () => {
     const shown = (text: string) =>
       render(<Markdown block={block(text)} blockId="b1" index={0} />).container.textContent;
-    expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Beforeafterlast");
-    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
+    expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Before\n\nafter\nlast");
+    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafter\nlast");
   });
 
   it.each([
@@ -766,7 +766,7 @@ describe("<Markdown>", () => {
     const { container } = render(
       <Markdown block={block(`${before}\n\n<!-- note\n\nafter\n\nmore`)} blockId="b1" index={0} />,
     );
-    expect(container.textContent).toMatch(/aftermore$/);
+    expect(container.textContent).toMatch(/after\nmore$/);
     expect(container.textContent).not.toContain("note");
     expect(container.querySelector("pre")?.textContent ?? "").not.toContain("after");
   });
@@ -792,7 +792,7 @@ describe("<Markdown>", () => {
     const { container } = render(
       <Markdown block={block("> <!-- a\n>b\n>\n>c\n\nd")} blockId="b1" index={0} />,
     );
-    expect(container.textContent).toBe("cd");
+    expect(container.textContent).toBe("c\nd");
   });
 
   it.each([

@@ -32,6 +32,7 @@
 .sbk-rich-text__br-copy {
   position: absolute;
   opacity: 0;
+  white-space: pre;
 }
 
 /* Only Firefox copies an empty line after a quote, a code block or a list by itself, so there the first
