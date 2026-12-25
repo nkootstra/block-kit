@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "hover": {
+        "role": "button",
+        "name": "Open full table"
+      }
+    },
+    {
+      "snapshot": "table-hover"
+    }
+  ]
+}

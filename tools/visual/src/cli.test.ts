@@ -1,5 +1,6 @@
 // Runs changes.ts and merge-baseline.ts as CI does, on files in a temporary directory, and checks the
-// names visual.yml looks a recording up by.
+// names visual.yml looks a recording up by, which jobs a label starts and
+// when the required check passes.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -155,12 +156,156 @@ describe("merge-baseline.ts", () => {
 });
 
 describe("visual.yml", () => {
-  it("looks up the last recording by a job and a step it has", async () => {
-    const file = join(import.meta.dir, "../../../.github/workflows/visual.yml");
-    interface Workflow {
-      jobs: Record<string, { name?: string; steps: { name?: string; run?: string }[] }>;
-    }
-    const { jobs } = Bun.YAML.parse(await Bun.file(file).text()) as Workflow;
+  interface Workflow {
+    jobs: Record<
+      string,
+      {
+        name: string;
+        if?: string;
+        needs?: string | string[];
+        strategy?: { matrix: Record<string, string[]> };
+        steps: { id?: string; name?: string; run?: string; env?: Record<string, string> }[];
+      }
+    >;
+  }
+  const file = join(import.meta.dir, "../../../.github/workflows/visual.yml");
+  const { jobs } = Bun.YAML.parse(readFileSync(file, "utf8")) as Workflow;
+
+  describe("the required check `compare`", () => {
+    /** Whether its step passes after these results of the jobs it needs. */
+    const passes = (changes: string, visual: string, slices: string) => {
+      const { needs, steps } = jobs.compare!;
+      const results: Record<string, string> = {
+        "needs.changes.result": changes,
+        "needs.changes.outputs.visual": visual,
+        "needs.compare-shard.result": slices,
+      };
+      // As on GitHub, the result of a job that isn't in `needs` is empty.
+      const value = (expression: string) =>
+        [needs].flat().includes(expression.split(".")[1]) ? results[expression]! : "";
+      const env = Object.entries(steps[0]!.env!).map(([name, text]) => [
+        name,
+        text.replace(/\$\{\{ (.+?) \}\}/g, (_, expression: string) => value(expression)),
+      ]);
+      const { exitCode } = Bun.spawnSync(["bash", "-e", "-c", steps[0]!.run!], {
+        env: { PATH: process.env.PATH, ...Object.fromEntries(env) },
+      });
+      return exitCode === 0;
+    };
+
+    it.each([
+      ["every slice passed", "success", "true", "success", true],
+      ["there is nothing to compare", "success", "false", "skipped", true],
+      ["a slice failed", "success", "true", "failure", false],
+      ["a slice was cancelled", "success", "true", "cancelled", false],
+      [
+        "the slices never ran, though there is something to compare",
+        "success",
+        "true",
+        "skipped",
+        false,
+      ],
+      ["the decision failed", "failure", "", "skipped", false],
+      ["the decision failed after it was written", "failure", "false", "skipped", false],
+      ["the decision was cancelled", "cancelled", "", "skipped", false],
+    ])("when %s", (_, changes, visual, slices, expected) => {
+      expect(passes(changes, visual, slices)).toBe(expected);
+    });
+
+    it("runs also when a job it needs failed, as GitHub counts a skipped check as passed", () => {
+      expect(jobs.compare!.if).toBe("${{ !cancelled() }}");
+    });
+
+    it("decides nothing when the changed files can't be read", () => {
+      const step = jobs.changes!.steps.find(({ id }) => id === "diff")!.run!;
+      writeFileSync(join(dir, "git"), "#!/bin/bash\nexit 128\n", { mode: 0o755 });
+      writeFileSync(join(dir, "output"), "");
+      const { exitCode } = Bun.spawnSync(["bash", "-e", "-c", step], {
+        cwd: dir,
+        env: {
+          PATH: `${dir}:${process.env.PATH}`,
+          GITHUB_EVENT_NAME: "pull_request",
+          GITHUB_OUTPUT: join(dir, "output"),
+          BASE_SHA: "a",
+          HEAD_SHA: "b",
+        },
+      });
+      expect(exitCode).toBe(128);
+      expect(readFileSync(join(dir, "output"), "utf8")).toBe("");
+    });
+  });
+
+  describe("a label's run", () => {
+    /** The names of a job's checks, one for each value of its matrix. */
+    const checksOf = (job: string) => {
+      const { name, strategy } = jobs[job]!;
+      const [values] = Object.values(strategy?.matrix ?? {});
+      return values?.map((value) => name.replace(/\$\{\{.*?\}\}/, value)) ?? [name];
+    };
+    type Check = { name: string; conclusion: string | null; app: { slug: string } };
+    const check = (name: string, conclusion: string | null = "success", slug = "github-actions") =>
+      ({ name, conclusion, app: { slug } }) as Check;
+    const passed = ["browser-tests", "compare-hinted", "behavior", "render-diff"]
+      .flatMap(checksOf)
+      .map((name) => check(name));
+
+    /** The jobs the step `passed` starts for a commit with these checks, with `gh` faked. */
+    const started = (checks: Check[]) => {
+      writeFileSync(join(dir, "checks.json"), JSON.stringify({ check_runs: checks }));
+      writeFileSync(join(dir, "output"), "");
+      writeFileSync(join(dir, "gh"), '#!/bin/bash\njq -r "${@: -1}" checks.json\n', {
+        mode: 0o755,
+      });
+      const step = jobs.changes!.steps.find(({ id }) => id === "passed")!.run!;
+      const { exitCode } = Bun.spawnSync(["bash", "-e", "-c", step], {
+        cwd: dir,
+        env: {
+          PATH: `${dir}:${process.env.PATH}`,
+          GITHUB_REPOSITORY: "owner/repo",
+          GITHUB_OUTPUT: join(dir, "output"),
+          HEAD_SHA: "abc",
+        },
+      });
+      expect(exitCode).toBe(0);
+      const lines = readFileSync(join(dir, "output"), "utf8").trim().split("\n");
+      expect(lines).toHaveLength(4);
+      return lines.filter((line) => line.endsWith("=true")).map((line) => line.split("=")[0]);
+    };
+    const ALL = ["browser", "hinted", "behavior", "render"];
+
+    it("starts every job when it cancelled the run of a pull request opened with a label", () => {
+      const names = ["browser-tests", "compare-hinted", "behavior", "render-diff"];
+      expect(started(names.map((job) => check(jobs[job]!.name, "cancelled")))).toEqual(ALL);
+    });
+
+    it("starts none that passed, also after another label skipped them", () => {
+      const skipped = ["Recorded behavior", "Render changed fixtures"];
+      expect(started(passed)).toEqual([]);
+      expect(started([...passed, ...skipped.map((name) => check(name, "skipped"))])).toEqual([]);
+    });
+
+    it.each(["failure", "timed_out", "cancelled", null])(
+      "starts a job again that has the result %p in one of its checks",
+      (conclusion) => {
+        for (const [job, output] of [
+          ["browser-tests", "browser"],
+          ["compare-hinted", "hinted"],
+          ["behavior", "behavior"],
+          ["render-diff", "render"],
+        ] as const) {
+          const last = checksOf(job).at(-1)!;
+          const checks = passed.map((c) => (c.name === last ? check(last, conclusion) : c));
+          expect(started(checks)).toEqual([output]);
+        }
+      },
+    );
+
+    it("counts no check of another app", () => {
+      expect(started(passed.map(({ name }) => check(name, "success", "other")))).toEqual(ALL);
+    });
+  });
+
+  it("looks up the last recording by a job and a step it has", () => {
     const lookup = jobs.record!.steps.find((step) => step.run?.includes("/jobs?per_page"))!.run!;
     // The jq filter's names: a renamed job or step would make it find nothing, without an error.
     const [job, step, ...others] = [...lookup.matchAll(/\.name == "([^"]+)"/g)].map((m) => m[1]);

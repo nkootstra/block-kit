@@ -93,6 +93,13 @@ const TABLE = `<table style="border-collapse:collapse">${[
 const row = (key = "", column = "") =>
   `<div style="display:flex;width:300px"><span style="flex:1">User One</span><span style="flex:none;margin-left:16px;${column}"><b style="display:inline-grid;justify-items:center;min-width:20px;height:20px;padding:0 4px;border-bottom:1px solid #888;background:#ddd;font:13px/13px sans-serif;${key}">Enter</b></span></div>`;
 
+/** A table's column header: its button fills the column, with the sort caret at the end. */
+const columnHeader = ({ caret = "margin-left:auto", width = 184 } = {}) =>
+  `<div style="display:flex;width:${width}px"><button style="display:flex;width:100%;height:32px;padding:0 12px;margin:0;border:1px solid #1264a3;background:#fff;font:inherit"><span style="flex:none">Region</span><i style="flex:none;width:16px;height:16px;background:#888;${caret}"></i></button></div>`;
+/** A link's card, as wide as its text, with buttons at the end of its top row. */
+const card = (buttons = "") =>
+  `<div style="display:flex"><div style="display:flex;flex:none;flex-direction:column;align-items:flex-start"><div style="display:flex;justify-content:space-between;width:100%"><b>Link</b><i style="flex:none;width:64px;height:20px;background:#888;${buttons}"></i></div><span>The text that sizes the card</span></div></div>`;
+
 describe("a reference's boxes with font hinting on", () => {
   for (const [what, body] of [
     ["a message's name, badge and time", HEADER],
@@ -164,6 +171,26 @@ describe("a difference in ours, on boxes that follow their text", () => {
     const ours = TABLE.replaceAll("padding:4px 8px", "padding:4px 9px");
     expect((await differences(TABLE, ours)).findings).toContain("x|Deals won|0");
   });
+});
+
+describe("a difference in ours, in a row that fills its room", () => {
+  const FIXED = "margin-left:20px";
+  for (const [what, slack, ours] of [
+    ["a column 2px wider", columnHeader(), columnHeader({ width: 186 })],
+    ["a caret 2px from its end", columnHeader(), columnHeader({ caret: "margin:0 2px 0 auto" })],
+    ["a caret beside the label", columnHeader(), columnHeader({ caret: FIXED })],
+    [
+      "a caret at the end, where Slack's is beside the label",
+      columnHeader({ caret: FIXED }),
+      columnHeader(),
+    ],
+    ["buttons 2px from the end of a card's row", card(), card("margin-right:2px")],
+  ] as const) {
+    it(`reports ${what}`, async () => {
+      expect(await differences(slack, slack)).toEqual(SAME);
+      expect((await differences(slack, ours)).samePixels).toBe(false);
+    });
+  }
 });
 
 describe("a difference in ours, on the key in a list's highlighted row", () => {

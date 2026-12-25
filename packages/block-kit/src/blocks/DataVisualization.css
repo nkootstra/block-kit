@@ -201,6 +201,9 @@
   border-radius: 9999px;
   display: inline-block;
   flex-shrink: 0;
+  /* Printed too: without its color an entry doesn't say which line it is. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .sbk-chart__bar,
@@ -308,6 +311,7 @@
 
 .sbk-chart-table {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -393,15 +397,55 @@
   }
 }
 
+/* Nothing at the end: the 28px the table leaves there are for the scrollbar, whatever its width. */
 .sbk-chart-table__content {
   flex: 1 1 auto;
-  padding: 0 28px;
-  overflow: auto;
+  padding-inline-start: 28px;
+  overflow: hidden auto;
 }
 
-/* Inside the side padding and as tall as the table, as Slack's; focused, it keeps the browser's
-   outline (extra/fidelity/chart-table-modal/many-items@table-focus-tab-2). */
+.sbk-chart-table__edges {
+  position: absolute;
+  inset: 70px 0 0;
+  border: solid transparent;
+  border-width: 1px 0;
+  pointer-events: none;
+}
+
+.sbk-chart-table__edges[data-above] {
+  border-top-color: var(--sbk-table-border);
+}
+
+.sbk-chart-table__edges[data-below] {
+  border-bottom-color: var(--sbk-table-border);
+}
+
+/* Slack's scrollbar: an 8px thumb, 4px from the edge (extra/fidelity/table/rows-30@full-table). The
+   browser's own thumb would lose its transparent border from its length; Slack's doesn't.
+   Firefox, touch screens and forced colors keep the platform's own. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  .sbk-chart-table__content::-webkit-scrollbar {
+    width: 16px;
+    background: transparent;
+  }
+
+  .sbk-chart-table__content::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sbk-chart-table__content::-webkit-scrollbar-thumb {
+    min-height: max(36px, calc(var(--sbk-chart-table-thumb, 0px) + 8px));
+    background-color: color-mix(in srgb, var(--sbk-text-body) 52%, transparent);
+    background-clip: padding-box;
+    border: 4px solid transparent;
+    border-radius: 8px;
+  }
+}
+
+/* As wide as the dialog but for 28px on each side, and as tall as the table, as Slack's; focused, it
+   keeps the browser's outline (extra/fidelity/chart-table-modal/many-items@table-focus-tab-2). */
 .sbk-chart-table__scroll {
+  width: calc(100cqi - 56px);
   overflow: auto;
 }
 

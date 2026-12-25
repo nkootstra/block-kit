@@ -3,8 +3,11 @@ import type { Link, PhrasingContent, Text } from "mdast";
 /**
  * What Slack makes no link after: a letter, an emoji or one of these marks
  * (extra/fidelity/markdown/bare-addresses, bare-addresses-edges). After anything else the parser decides.
+ * A letter can end in a mark (`\p{M}`), as in Hindi and Thai, and so can an emoji (a keycap). A flag ends in a
+ * regional indicator or, as Scotland's, in U+E007F.
  */
-const NO_LINK_AFTER = /[\p{L}\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}"'[{,:=/]$/u;
+const NO_LINK_AFTER =
+  /[\p{L}\p{M}\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u{E007F}"'[{,:=/]$/u;
 /** Web addresses in text that the parser took for one link. */
 const ANY_ADDRESS = /(?<=[\s*_~(])(?:(?:https?|ftp):\/\/|www\.)[\p{L}\p{N}][^\s<]*/giu;
 const FTP_ADDRESS = /(?<=[\s*_~(])ftp:\/\/[\p{L}\p{N}][^\s<]*/giu;
@@ -34,6 +37,10 @@ function trimAddress(address: string): string {
 
 const decodeAmpersands = (text: string) => text.replaceAll("&amp;", "&");
 
+/** The characters Slack's three escapes stand for, which are read in any text but not in an address. */
+const decodeEscapes = (text: string) =>
+  decodeAmpersands(text.replaceAll("&lt;", "<").replaceAll("&gt;", ">"));
+
 /** A link to `typed`. Slack writes a `|` in it as `%7C`, in the address and in its text. */
 function linkTo(typed: string): Link {
   const value = typed.replaceAll("|", "%7C");
@@ -56,8 +63,9 @@ function linkText(
   let from = 1;
   for (const match of text.matchAll(pattern)) {
     if (goesOn && match.index + match[0].length === text.length) break;
-    if (match.index > from) nodes.push({ type: "text", value: text.slice(from, match.index) });
     const typed = trimAddress(match[0]);
+    if (WITH_USER.test(typed)) continue;
+    if (match.index > from) nodes.push({ type: "text", value: text.slice(from, match.index) });
     nodes.push(linkTo(typed));
     from = match.index + typed.length;
   }
@@ -102,13 +110,18 @@ export function linkAddresses(nodes: PhrasingContent[], source: string): Phrasin
   for (const [i, node] of nodes.entries()) {
     const next = nodes[i + 1];
     const address = bareAddress(node, source);
-    if (address && /^http/i.test(address.value) && NO_LINK_AFTER.test(before)) {
-      linked.push(...linkText(address.value, before, ANY_ADDRESS));
-    } else if (address) {
+    if (address) {
       const rest = restOf(address.value, node, next, source);
-      linked.push({ ...node, ...linkTo(address.value + rest) });
+      const typed = address.value + rest;
       if (rest && next?.type === "text")
         next.value = next.value.slice(decodeAmpersands(rest).length);
+      if (/^http/i.test(typed) && NO_LINK_AFTER.test(before))
+        linked.push(
+          ...linkText(typed, before, ANY_ADDRESS).map((piece) =>
+            piece.type === "text" ? { ...piece, value: decodeEscapes(piece.value) } : piece,
+          ),
+        );
+      else linked.push({ ...node, ...linkTo(typed) });
     } else if (node.type === "text") {
       linked.push(...linkText(node.value, before, FTP_ADDRESS, next?.type === "link"));
     } else {

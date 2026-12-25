@@ -127,9 +127,11 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /focus\.\w+: Slack missing, ours /,
   },
   {
-    reason: "The Builder's modal and Slack's table keep 8px for a scrollbar.",
-    in: /optional-inputs@submit|table\/long-content|disabled-inputs|modal\/alt-tooltip@/,
-    line: /scroller-1\.(clientWidth|scrollWidth|scrollLeft): Slack \d+, ours \d+$/,
+    reason:
+      "The Builder's screen has two pixels to a CSS pixel, so its table's end is at 1723.5, " +
+      "recorded as 1724; the replay has one, and ends at 1723.",
+    in: /table\/long-content@scroll-scroller-1/,
+    line: /scroller-1\.scrollLeft: Slack 1724, ours 1723$/,
   },
   {
     reason: "Our modal body scrolls once the errors show; the Builder's preview grows.",
@@ -208,9 +210,15 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /menuitem-3\.disabled: Slack missing, ours "true"$/,
   },
   {
-    reason: "Tab stops at the region around our chart's table, at the table itself in Slack.",
-    in: /@table-focus-tab-2/,
-    line: /focus\.(role|name): Slack ("table"|"Series ).*, ours ("region"|"Twelve series")$/,
+    reason: "Tab stops at the region around our full table, at the table itself in Slack.",
+    in: /@table-focus-tab-2|@full-table/,
+    line: /focus\.(role|name): Slack ("table"|"(Series|Row) ).*, ours ("region"|"Twelve series"|"Table")$/,
+  },
+  {
+    reason:
+      "The kind `action` is a message's hover toolbar in ours, and a table's buttons too in Slack.",
+    in: /table\/rows-30@table-focus/,
+    line: /focus\.target: Slack "action-1", ours null$/,
   },
   {
     reason: "Our More actions button shows its tooltip when the closed table gives the focus back.",

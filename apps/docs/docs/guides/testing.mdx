@@ -102,6 +102,7 @@ Every interaction resolves once the handlers it started have settled, with the p
 | `type(target, text, { enter? })`   | `plain_text_input`, `email_text_input`, `url_text_input`, `number_input`                                                                            |
 | `pickDate(target, "YYYY-MM-DD")`   | `datepicker`, and the date in a `datetimepicker`                                                                                                    |
 | `pickTime(target, "HH:mm")`        | `timepicker`, and the time in a `datetimepicker`                                                                                                    |
+| `openTable(target?)`               | a `table`, or a table in a `markdown` block, of more than ten rows                                                                                  |
 | `submit()`                         | the modal's Submit button                                                                                                                           |
 | `close()`                          | the modal's close (X) button, which closes every modal in a stack                                                                                   |
 | `back()`                           | the close button in the modal's footer (its `close` text, or "Close"), which goes back to the modal below                                           |
@@ -130,6 +131,9 @@ A few things behave the way they do in Slack:
 - `type` on an `on_character_entered` input and `select` on an external select wait for Slack's
   pause in typing on the real clock (about 300 ms), so don't fake timers around those calls.
 - `feedback_buttons` takes `"positive"` or `"negative"`, or a button's `value` or text.
+- A message and the Home tab show ten rows of a [longer table](/blocks/table#long-tables), and so does
+  `getText`. `await ui.openTable("tasks")` opens the one in that block, or the only one without a target,
+  and gives the dialog with every row: `expect(dialog.textContent).toContain("Row 12")`.
 - `rich_text_input` and `file_input` aren't supported yet; using one throws.
 - Using an element with [`disabled: true`](/elements#disabled) throws, since nobody can press it.
 

@@ -161,6 +161,9 @@
   vertical-align: -2px;
   background: currentColor;
   mask: var(--sbk-bullet) 0 0 / 22px 15px no-repeat;
+  /* The bullet is a background, which a browser leaves out when it prints. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .sbk-rich-list--bullet:is([data-indent="0"], [data-indent="3"], [data-indent="6"]),
@@ -316,10 +319,12 @@
   align-items: center;
 }
 
+/* The icon's own line would be 0.88px here, and a browser paints one this thin too light. */
 .sbk-rich-text__citation-contents > svg {
   display: block;
   width: 12px;
   height: 12px;
+  stroke-width: 1.59;
 }
 
 /* A hovered entity (canvas, list record, work object) takes a hovered citation's colors

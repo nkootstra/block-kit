@@ -208,11 +208,13 @@ and the APP badge, buttons, table columns, the Enter key in a list's highlighted
 read from the reference alone. Without hinting, a box is let go of its frozen width, and it follows
 its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
 it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
-ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
+ours still shows (`src/hintedSizes.browser.ts`). A box that fills its room keeps filling it, and what
+an automatic margin pushed to the end of a row, such as a column header's caret, stays there. Some
+sizes stay frozen and count as differences: a
 popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
 a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
-short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
-where macOS's label put Slack's.
+short of the edge, so ours measures that label without hinting, as wide as macOS drew it when Slack's
+chart was recorded (`src/hintedCanvas.ts`).
 
 What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
 columns follow their text. Every container recorded at its end, a code block or a chart as well as a
@@ -228,14 +230,16 @@ heights stay as recorded.
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
 by the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
-recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). One no rule
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). If Slack
+marked none, as for a link's card, or several, it is the one those steps left the pointer on. One no rule
 explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
 December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
 at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
-request that runs the comparison, except label changes, on a quarter of the fixtures: `--sample=1/4`
+request that runs the comparison, on a quarter of the fixtures (a label change skips it once it
+passed for that commit): `--sample=1/4`
 keeps a reference when a hash of its name says so (`src/sample.ts`), so adding or removing
 references never moves the others in or out of the sample, and `--shard=1/2` and `2/2` split it into
 two jobs of about 2 minutes, next to the required slices. The job `compare, hinting on` isn't
@@ -893,7 +897,8 @@ instruction not done within `timeout` (120 s) fails the item, and a preview that
 within 60 s fails it with what it last saw. Every wait leaves out the time the tab was hidden,
 counted from `visibilitychange`, since a hidden tab's timers barely run. A tall payload gives the
 preview pane a scrollbar that takes 8px off the message; it's hidden from the start of an item until
-the run ends, so the message keeps its full width and a tooltip or menu is placed at that width.
+the run ends, so the message keeps its full width and a tooltip or menu is placed at that width. It's
+hidden again before each snapshot, for a pane the Builder replaced in the meantime.
 
 A driver can wait for the next instruction instead of polling:
 `await sbkAwaitInstruction(prevSeq, timeoutMs, scale)` resolves with `{ seq, instruction, screen }`

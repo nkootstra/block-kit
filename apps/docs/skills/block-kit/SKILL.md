@@ -153,8 +153,9 @@ a `citation` shows Slack's chip, its `index` and `details.display_name` linked t
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
 icon or hero image; a container's icon draws none, as in Slack) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
-draws a resolved file at the size of an `image_url`, as Slack does, and without a resolver shows its alt-text
-placeholder.
+draws a resolved file at the size of an `image_url`, as Slack does, so return an image at least 600px wide
+(1200px for sharp screens), not a small thumbnail. Without a
+resolver it shows its alt-text placeholder.
 
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
 `language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with
@@ -242,7 +243,7 @@ tab (`renderView(view, options?)`) into the test's DOM (Vitest on jsdom or happy
 not tested in Jest) and uses
 its elements by `action_id`, label or `{ actionId, blockId }`: `click`, `select`/`deselect` (by
 option value or text, or an ID for users/conversations/channels selects), `type(target, text, {
-enter? })`, `pickDate(target, "YYYY-MM-DD")`, `pickTime(target, "HH:mm")`, `submit()`, `close()` (the X, whole stack) and
+enter? })`, `pickDate(target, "YYYY-MM-DD")`, `pickTime(target, "HH:mm")`, `openTable(target?)` (a table of more than ten rows; gives the dialog), `submit()`, `close()` (the X, whole stack) and
 `back()` (the footer's close, one modal back). Each resolves once the handlers settle; assert `ui.lastAction`, `ui.lastPayload`,
 `ui.payloads`, `ui.state`, `ui.errors`, `ui.view` or `ui.getText(target?)`. Compare with
 `toMatchObject`: `action_ts` is the clock. `submit()` resolves with the `view_submission` payload,
@@ -274,7 +275,10 @@ expect(payload.view.state.values).toMatchObject({
 - **Server rendering:** the main entry ships `"use client"`, so import components straight into a
   Next.js Server Component. Always pass `ts` (the message's Slack timestamp) and `timeZone` (such as
   `"Europe/Amsterdam"`) to a server-rendered `<Message>`; without them the component stamps the
-  current time, or shows the server's time zone, and hydration mismatches.
+  current time, or shows the server's time zone, and hydration mismatches. Under a Content Security
+  Policy that forbids inline styles, image block photos, chart colors, data table columns and emoji
+  sizes appear only once the page hydrates; HTML that never hydrates needs
+  `style-src-attr 'unsafe-inline'`.
 - **Theme:** `theme="light" | "dark"` on the provider forces a color scheme; otherwise the page's
   `data-theme` or the system preference applies. Colors are `--sbk-*` CSS custom properties,
   including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colors
@@ -295,8 +299,10 @@ expect(payload.view.state.values).toMatchObject({
   `<https://example.dev>` to be sure of a link, or set `verbatim: true` for none.
 - **Bare URLs in a `markdown` block** are text, as in Slack, right after a letter, an emoji, a quote or one
   of `[ { , : = /`: `"https://example.com"`, `See:https://example.com`. Put a space before one, or write
-  `<https://example.com>`. A `;` at the end is part of the link. `example.com` without `www.` or
-  `https://` is text.
+  `<https://example.com>`. A `;` at the end is part of the link. A `www.` address is a link after a
+  quote or one of those marks too. `example.com` without `www.` or `https://` is text.
+- **Marks inside a link's text in a `markdown` block** (`[**docs**](https://example.com)`) are left out, as in
+  Slack. Put them around the link: `**[docs](https://example.com)**`.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
@@ -306,13 +312,19 @@ expect(payload.view.state.values).toMatchObject({
   image disabled; an image's Copy link and Hide image (which only closes the menu in a
   `container`); a table's Copy table and Download table.
   A `table` block keeps both buttons at the right edge of the message, even for a narrow table.
-  Download chart data and Download table show the same down arrow above a line.
-  Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A data table
-  cell that's cut off expands in place (Expand cell) the same way, without calling `onAction`, and
-  a data table's Search filters its rows in the page. A button in a data table (an `action_cell`) does
-  call `onAction`, with the table's `block_id`. A data table's columns share its width by
-  their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
-  Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
+- **Long tables:** a `table`, or a table in a `markdown` block, of more than ten rows, header
+  included, draws the first ten, also in a server render; a modal draws them all. A click on it or
+  on "Open full table" opens every row in a dialog named "Table", without calling `onAction`; Copy
+  table and Download table give every row. In tests, open the dialog before you look for a later row
+  or a link in a cell: `const dialog = await ui.openTable(target?)` with the testing helpers.
+- **Downloads and data tables:** Download chart data and Download table show the same down arrow
+  above a line. Downloaded files prefix a cell that would run as a spreadsheet formula with `'`. A
+  data table cell that's cut off expands in place (Expand cell) the same way, without calling
+  `onAction`, and a data table's Search filters its rows in the page. A button in a data table (an
+  `action_cell`) does call `onAction`, with the table's `block_id`. A data table's columns share its
+  width by their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its
+  pager is one Tab stop with arrow keys, and `row_header_column_index` picks the column that names
+  each row.
 - **An image block's `alt_text`** shows in Slack's tooltip while the pointer rests on the image; an image
   element, beside a section or in a `context` block, has it as its `title`. A tap or the keyboard doesn't show it.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
@@ -338,6 +350,9 @@ expect(payload.view.state.values).toMatchObject({
   colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
   highlighted rows, pressed formatting buttons, menus, calendars, hover cards and dialogs get an
   outline, and a chosen day or time stays marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
+- **Print:** browsers leave out backgrounds, but image block photos, checked checkboxes, list bullets
+  and the colors of a chart's legend print anyway. Fills of buttons, code and quote bars don't.
+  A table of more than ten rows prints ten, with its "Open full table" button.
 - **A `layout` block** puts up to three blocks beside each other in a row. A row that doesn't fit
   wraps, and then drops the `horizontal_alignment` of all its items, as in Slack. Blocks in it
   without a `block_id` get one numbered across the rows (`<layout's block_id>-0`, `-1`, …). Its

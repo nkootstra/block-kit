@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * Small inline icons shared by the table, plan and carousel blocks. Each is our own drawing, built
@@ -27,10 +28,13 @@ export function SearchSmallIcon() {
   );
 }
 
-/** Two arrows pointing out to opposite corners: Slack's `expand-diagonal`, a data table cell's expand. */
-export function ExpandDiagonalIcon() {
+/**
+ * Two arrows pointing out to opposite corners: Slack's `expand-diagonal`, on a data table cell's
+ * expand button and, at 13px, on a long table's "Open full table".
+ */
+export function ExpandDiagonalIcon({ size = 20 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width={size} height={size} fill="none" aria-hidden="true">
       <path
         d="M13.25 2.24H17.75V6.75M17.47 2.54L11.74 8.23M6.75 17.76H2.25V13.25M2.53 17.46L8.26 11.77"
         stroke="currentColor"
@@ -167,7 +171,7 @@ function StrokeGlyph({
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      style={style}
+      {...inlineStyle(style)}
     >
       {children}
     </svg>

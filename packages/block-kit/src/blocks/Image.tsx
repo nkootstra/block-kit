@@ -10,6 +10,7 @@ import type { BlockProps, Json } from "../types";
 import { NestedContext } from "./containerContext";
 import { useSlackImageSize } from "./imageSize";
 import { MediaCaret } from "./MediaCaret";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * `image_url` renders directly. `slack_file` references a file in a workspace's file store, which
@@ -68,7 +69,9 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const frame = expanded && (
     <div
       className={`sbk-image__frame sbk-hover-actions-host${imageUrl && !sized.style ? " sbk-image__frame--loading" : ""}`}
-      style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
+      {...inlineStyle(
+        imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined,
+      )}
     >
       {imageUrl ? (
         // Slack shows the alt text over an image block, wherever it stands (alt-tooltip). There the image

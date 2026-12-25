@@ -35,6 +35,14 @@ const MAX_RUN = 64;
 const RUN_EDGE = 32;
 const LONG_RUN = new RegExp(`([*_])\\1{${MAX_RUN},}`, "g");
 
+/**
+ * More punctuation in a row than any address has, `&amp;` and the like included. At each mark in an address
+ * the parser reads on to see whether the address ends there, which takes time quadratic in such a run:
+ * 5,000 times `!` and a letter take most of a second.
+ */
+const PUNCTUATION_RUN = /(?:[!"'*),.:;?\]_~]|&[a-z]+;){256}/gi;
+const ADDRESS_START = /https?:\/\/|www\./i;
+
 /** How many list or block quote markers a line keeps before the rest are text. */
 const MAX_MARKERS = 32;
 const MARKER = /[ \t]*(?:(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)|>[ \t]?)/y;
@@ -157,7 +165,7 @@ export function parseMarkdown(text: string, plain = false, slash = text.includes
       lines.push(line);
       continue;
     }
-    const capped = capRuns(capMarkers(line, setAside), setAside);
+    const capped = endAddresses(capRuns(capMarkers(line, setAside), setAside), setAside);
     if (table) {
       // Each cell is parsed on its own, so it has a cap of its own, and the pipes stay.
       lines.push(
@@ -596,6 +604,17 @@ function capRuns(line: string, setAside: (piece: string) => string): string {
     (run) =>
       run.slice(0, RUN_EDGE) + setAside(run.slice(RUN_EDGE, -RUN_EDGE)) + run.slice(-RUN_EDGE),
   );
+}
+
+/**
+ * Ends an address in `line` where a `PUNCTUATION_RUN` in it starts: an empty piece after it reads as the
+ * space that ends an address. All of the text stays, the run and what follows it as text.
+ */
+function endAddresses(line: string, setAside: (piece: string) => string): string {
+  return line.replace(PUNCTUATION_RUN, (run, index: number) => {
+    const word = line.slice(0, index).split(/\s/).at(-1) ?? "";
+    return ADDRESS_START.test(word) ? run + setAside("") : run;
+  });
 }
 
 /** Puts every set-aside piece back into the text fields of `tree`. */

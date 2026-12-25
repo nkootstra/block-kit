@@ -1574,6 +1574,8 @@ async ({
             "reload the Builder, paste snapshot.js and capture.js again, and resume",
         );
     };
+    // The Builder may have replaced the pane since the item started; the new one has its scrollbar.
+    await hideScrollbars();
     reordered("before the snapshot,");
     if (!holds()) throw new Error(`${refName}: the ${held.input} didn't hold until the snapshot`);
     const full = want.full ? await widen() : undefined;

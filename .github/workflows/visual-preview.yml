@@ -21,10 +21,10 @@ env:
 jobs:
   publish:
     name: Publish the render diff
-    # A failing comparison against Slack still produced a render diff worth seeing.
-    if: >-
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion != 'cancelled'
+    # Whatever the run's conclusion: a failing comparison against Slack still produced a render diff
+    # worth seeing, and so did a run that a label cancelled after its render, which the label's run
+    # then skips. Without a render diff, or for a commit no longer the head, nothing is published.
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       actions: read

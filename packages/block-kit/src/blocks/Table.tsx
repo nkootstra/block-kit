@@ -1,7 +1,7 @@
-import { type CSSProperties, useRef } from "react";
+import type { CSSProperties } from "react";
 import { useBlockKitConfig } from "../context";
 import { ONE_CHARACTER } from "../data/dataTableCells";
-import { TableActions } from "../data/HoverActions";
+import { LongTable } from "../data/LongTable";
 import { NumberText } from "../data/NumberText";
 import { RichTextMini, richTextMiniToString } from "../data/richTextMini";
 import { asArray, asObject } from "../payloadValues";
@@ -27,7 +27,7 @@ function Cell({ cell }: { cell: Json }) {
   if (cell && typeof cell === "object" && cell.type === "rich_text") {
     return (
       <NumberText text={richTextMiniToString(cell, config, ONE_CHARACTER)}>
-        <RichTextMini value={cell} />
+        <RichTextMini value={cell} breaks />
       </NumberText>
     );
   }
@@ -42,10 +42,10 @@ function Cell({ cell }: { cell: Json }) {
  * `column_settings[i]` controls per-column alignment and text wrapping.
  */
 export function Table({ block }: BlockProps<TableBlock>) {
-  const rows = Array.isArray(block.rows) ? block.rows : [];
-  const [header, ...body] = rows;
   const settings = asArray(block.column_settings);
-  const tableRef = useRef<HTMLTableElement>(null);
+  const rows = asArray(block.rows).map((row) =>
+    asArray(row).map((cell, i) => <Cell key={i} cell={cell as Json} />),
+  );
 
   const cellStyle = (colIndex: number): CSSProperties | undefined => {
     const setting = asObject<ColumnSetting>(settings[colIndex]);
@@ -58,33 +58,7 @@ export function Table({ block }: BlockProps<TableBlock>) {
 
   return (
     <div className="sbk-table sbk-hover-actions-host">
-      <div className="sbk-table__scroll">
-        <table className="sbk-table__table" ref={tableRef}>
-          {header ? (
-            <thead className="sbk-table__thead">
-              <tr>
-                {asArray(header).map((cell, i) => (
-                  <th key={i} className="sbk-table__th" style={cellStyle(i)}>
-                    <Cell cell={cell as Json} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-          ) : null}
-          <tbody className="sbk-table__tbody">
-            {body.map((row, r) => (
-              <tr key={r}>
-                {asArray(row).map((cell, i) => (
-                  <td key={i} className="sbk-table__td" style={cellStyle(i)}>
-                    <Cell cell={cell as Json} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <TableActions tableRef={tableRef} />
+      <LongTable rows={rows} cellStyle={cellStyle} scrollClassName="sbk-table__scroll" />
     </div>
   );
 }

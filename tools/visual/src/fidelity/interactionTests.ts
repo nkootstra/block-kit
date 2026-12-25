@@ -27,10 +27,13 @@ const TEXT_INPUTS = [
 ];
 
 /**
- * Groups whose facts lie outside the inventory's axes (touch screens, forced colours, an app's own
- * styles): they hold the package to platform conventions, not to a Builder state.
+ * Groups whose facts lie outside the inventory's axes (touch screens, print, forced colours, a page's
+ * security policy, an app's own styles): they hold the package to platform conventions, not to a
+ * Builder state.
  */
 export const OUTSIDE_AXES = [
+  "server-rendered blocks on a page that forbids inline styles",
+  "what a print keeps of backgrounds",
   "the edge of a message's filled buttons in forced colors",
   "the current page of a data table in forced colors",
   "focus in forced-colours mode",
@@ -311,6 +314,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     {
       components: ["static_select", "timepicker", "datepicker", "overflow"],
       states: ["open"],
+      facts: ["behaviour"],
+    },
+  ],
+  "a table of more than ten rows": [
+    {
+      components: ["table"],
+      states: ["hover", "focus-visible", "open"],
       facts: ["behaviour"],
     },
   ],

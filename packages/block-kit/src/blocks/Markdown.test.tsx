@@ -303,12 +303,65 @@ describe("<Markdown>", () => {
     expect(struck).toBe(container.textContent);
   });
 
-  it("keeps the line through a link with its own text in the color of the text around it", () => {
+  // Recorded in a done task (extra/fidelity/markdown/list-items), whose line is the same.
+  it("strikes inline code and bold text through inside them, so the line takes their color", () => {
     const { container } = render(
-      <Markdown block={block("~~a [b](https://example.com/b)~~")} blockId="b1" index={0} />,
+      <Markdown block={block("~~a `code` **bold**~~")} blockId="b1" index={0} />,
     );
+    expect(container.querySelector("code > s")?.textContent).toBe("code");
+    expect(container.querySelector("b > s")?.textContent).toBe("bold");
+    expect(container.querySelector("s code, s b")).toBeNull();
+    const struck = [...container.querySelectorAll("s")].map((s) => s.textContent).join("");
+    expect(struck).toBe("a code bold");
+  });
+
+  // extra/fidelity/markdown/struck-links
+  it.each([
+    ["between ~~", "~~a [b](https://example.com/b)~~"],
+    ["in a done task", "- [x] a [b](https://example.com/b)"],
+  ])("draws the line through a link with its own text in the text's color, %s", (_, text) => {
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
     expect(container.querySelector("s a")?.textContent).toBe("b");
     expect(container.querySelector("a s")).toBeNull();
+  });
+
+  // extra/fidelity/markdown/struck-links
+  it.each(["**docs**", "`docs`", "~~docs~~", "~~**docs**~~", "~~`docs`~~"])(
+    "leaves out the marks in a link's text, as in [%s](url)",
+    (text) => {
+      const { container } = render(
+        <Markdown block={block(`[${text}](https://example.com)`)} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector("a")?.innerHTML).toBe("docs");
+      expect(container.querySelector("s")).toBeNull();
+    },
+  );
+
+  // extra/fidelity/markdown/marked-links
+  it.each([
+    "*read the docs*",
+    "read **the** docs",
+    "read *the* docs",
+    "read `the` docs",
+    "read ~~the~~ docs",
+  ])("makes one plain text of a link's text with marks, as in [%s](url)", (text) => {
+    const { container } = render(
+      <Markdown block={block(`[${text}](https://example.com)`)} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("a")?.innerHTML).toBe("read the docs");
+  });
+
+  // extra/fidelity/markdown/marked-links
+  it("keeps the marks around a link", () => {
+    const { container } = render(
+      <Markdown
+        block={block("**[bold](https://example.com)** *[italic](https://example.com)*")}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(container.querySelector("b a")?.textContent).toBe("bold");
+    expect(container.querySelector("i a")?.textContent).toBe("italic");
   });
 
   it("leaves an address with a user name in it as text", () => {
@@ -1043,4 +1096,28 @@ describe("<Markdown> card on a link", () => {
       expect(screen.getByText("Link text").getAttribute("href")).toBe(address);
     });
   });
+});
+
+// extra/fidelity/markdown/long-table
+it("cuts a table of more than ten rows, and opens and copies all of it", () => {
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  try {
+    const rows = Array.from({ length: 11 }, (_, i) => `| **Row ${i + 1}** | :tada: |`);
+    const text = ["| Name | Mood |", "|---|--:|", ...rows].join("\n");
+    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+    expect(container.querySelectorAll("tr")).toHaveLength(10);
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy table" }));
+    const copied = Array.from({ length: 11 }, (_, i) => `Row ${i + 1}\t:tada:`);
+    expect(writeText).toHaveBeenCalledWith(["Name\tMood", ...copied].join("\n"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Open full table" }));
+    const drawn = [...screen.getByRole("dialog", { name: "Table" }).querySelectorAll("tr")];
+    expect(drawn).toHaveLength(12);
+    expect(drawn[11]!.querySelector("b")?.textContent).toBe("Row 11");
+    expect(drawn[11]!.querySelectorAll("td")[1]!.style.textAlign).toBe("right");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
