@@ -27,6 +27,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /select-confirm@pick-yes/,
     line: /after step [45] .*: focus\.(where|target|role): Slack missing, ours ("preview"|"field-1"|"combobox")$/,
   },
+  {
+    reason:
+      "Slack's time field already shows the new time while its dialog asks; ours shows it after Yes, as both do for a date.",
+    in: /clear-confirm@time-yes/,
+    line: /after step [45] .*: field-3\.value: Slack "12:00 AM", ours "11:00 AM"$/,
+  },
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
@@ -51,7 +57,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "Slack only keeps the rows near the visible ones in the page.",
-    in: /timepicker|static-select\/many-items|clear-confirm@time-open/,
+    in: /timepicker|static-select\/many-items|clear-confirm@time/,
     line: /option-\d+\.selected: Slack missing, ours "false"$/,
   },
   {
@@ -62,7 +68,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The same, so the chosen time has a lower row number in Slack's scrolled list than in ours, or none.",
-    in: /contexts\/datetimepicker|timepicker-on-the-hour|clear-confirm@time-open/,
+    in: /contexts\/datetimepicker|timepicker-on-the-hour|clear-confirm@time/,
     line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true"|missing, ours "true")$/,
   },
   {

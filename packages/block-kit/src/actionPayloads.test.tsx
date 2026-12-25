@@ -270,6 +270,13 @@ const INTERACTIONS: Record<string, () => Promise<void>> = {
   },
   "catalog/section/multi-static-select@pick": () =>
     dialogPick("Select options", /plain_text option 0/),
+  // Slackbot, redacted to U0000001 (PROVIDER), in the conversations select, then Yes in its dialog.
+  // Without a probe: the replay's directory has no Slackbot to search for.
+  "extra/actions/more-confirm@conversation-yes": async () => {
+    fireEvent.click(screen.getByRole("combobox", { name: "Pick a conversation" }));
+    await clickAsync(screen.getByRole("option", { name: /Slackbot/ }));
+    await clickAsync(screen.getByRole("button", { name: "Yes, change it" }));
+  },
   // Slackbot, redacted to U0000001 (PROVIDER), in the conversations select.
   "extra/input/more-selects@pick": async () => {
     fireEvent.click(screen.getByRole("combobox", { name: "Conversation" }));
@@ -566,6 +573,7 @@ const PROVIDER: Record<string, { timeZone?: string; resolvers?: Resolvers }> = {
   "catalog/input/multi-users-select@pick": { resolvers: slackbot },
   "contexts/users_select/actions@pick": { resolvers: slackbot },
   "contexts/conversations_select/actions@pick": { resolvers: slackbot },
+  "extra/actions/more-confirm@conversation-yes": { resolvers: slackbot },
   "contexts/channels_select/actions@pick": { resolvers: workspace },
   "extra/actions/more-elements@pick": { resolvers: workspace },
   "extra/fidelity/channels-select/long-content@pick": { resolvers: workspace },
@@ -636,6 +644,8 @@ const KNOWN_UNSENT: Record<string, string> = {
   "contexts/multi_static_select/modal-input@typed-tab":
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@pointed-tab":
+    "an input block without dispatch_action sends nothing",
+  "contexts/multi_static_select/modal-input@press-chosen":
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@typed-pointed-tab":
     "an input block without dispatch_action sends nothing",

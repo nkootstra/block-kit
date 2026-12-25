@@ -19,7 +19,7 @@ const inActions = (element: object) =>
 describe("an action of an element with a confirm", () => {
   const select = (value: string) => (ui: BlockKitTester) => ui.select("it", value);
   it.each<[string, object, (ui: BlockKitTester) => Promise<unknown>]>([
-    // Recorded: select-confirm@pick-yes and @day-yes, menu-and-radio-confirm@radio-yes.
+    // The date-time picker and the users, channels and external selects aren't recorded.
     ["static_select", { options }, select("bravo")],
     ["datepicker", {}, (ui) => ui.pickDate("it", "2026-01-16")],
     ["radio_buttons", { options }, select("bravo")],

@@ -657,8 +657,9 @@ the list this way can press Escape.
 
 The actions of single selects, radio buttons, overflow menus and date, time and date-time pickers with a
 `confirm` now carry that `confirm` object, as those of buttons and checkboxes do. A multi-select's has
-none, as in Slack, but a static or external one now sends its `initial_options` back. Tests that compare
-such an action as a whole need these fields too.
+none, as in Slack, but a static or external one now sends its `initial_options` back. We recorded this in
+Slack for static and conversations selects, multi static selects, radio buttons, overflow menus and date and
+time pickers, and inferred it for the others. Tests that compare such an action as a whole need these fields too.
 
 #### `select()` needs an option's whole text
 

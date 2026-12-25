@@ -389,10 +389,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // focus, with its ring, where a users, conversations or channels select lets it go
   // (`catalog/actions/all-selects@pick` against `catalog/section/users-select@pick+dark`).
   async function clickItem(item: Item) {
-    // A press on a chosen option leaves it chosen and the list open
+    // A press on a chosen option leaves it chosen and the list open, with no row highlighted
     // (contexts/multi_static_select/modal-input@press-chosen).
     if (fieldTyped && items.some((i) => i.id === item.id)) {
       combo.inputRef.current?.focus();
+      combo.clearHighlight();
       return;
     }
     await selectItem(item);
