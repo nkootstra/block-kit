@@ -310,7 +310,7 @@ inEachEngine((_engine, harness) => {
       ["link card copy", "copy squares", 20, "rgb(69, 68, 71)"],
       ["citation link", "small chain link", 12, "rgb(18, 100, 163)"],
       ["address link", "chain link", 15, "rgb(18, 100, 163)"],
-      ["link card link", "link card chain link", 16, "rgb(29, 28, 29)", "-0.06 0 20 20"],
+      ["link card link", "link card chain link", 16, "rgb(29, 28, 29)", "0.06 0 20 20"],
       ["link card new tab", "new tab arrow", 20, "rgb(69, 68, 71)"],
       ["image open", "open in new window", 20, "rgb(69, 68, 71)"],
       ["image more", "vertical ellipsis", 20, "rgb(69, 68, 71)"],
