@@ -289,6 +289,8 @@
   "contexts/users_select/modal-input@open": [],
   "extra/actions/button-confirm@confirm+dark": [],
   "extra/actions/button-confirm@mobile+dark": [],
+  "extra/actions/clear-confirm@mark-moves": [],
+  "extra/actions/clear-confirm@mark-stays": [],
   "extra/actions/disabled-more": [],
   "extra/actions/disabled-more@dark": [],
   "extra/actions/disabled-pickers": [],
