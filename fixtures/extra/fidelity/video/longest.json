@@ -1,0 +1,48 @@
+{
+  "blocks": [
+    {
+      "type": "video",
+      "title": {
+        "type": "plain_text",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack al"
+      },
+      "title_url": "https://www.youtube.com/watch?v=RRxQQxiM7AA",
+      "description": {
+        "type": "plain_text",
+        "text": "A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack allows here. A long text that goes on for as many characters as Slack al"
+      },
+      "video_url": "https://www.youtube.com/embed/RRxQQxiM7AA?feature=oembed&autoplay=1",
+      "alt_text": "How to use Slack?",
+      "thumbnail_url": "https://cdn.block-kit.dev/samples/video-thumbnail.d894bef5.jpg",
+      "provider_name": "An example provider with a long name",
+      "author_name": "A long text that goes on for as many characters a"
+    },
+    {
+      "type": "data_visualization",
+      "title": "A long text that goes on for as many characters as",
+      "chart": {
+        "type": "bar",
+        "series": [
+          {
+            "name": "Requests in a week",
+            "data": [
+              {
+                "label": "A twenty letter name",
+                "value": 3
+              },
+              {
+                "label": "Another name of 20 c",
+                "value": 5
+              }
+            ]
+          }
+        ],
+        "axis_config": {
+          "categories": ["A twenty letter name", "Another name of 20 c"],
+          "x_label": "A long text that goes on for as many characters as",
+          "y_label": "A long text that goes on for as many characters as"
+        }
+      }
+    }
+  ]
+}
