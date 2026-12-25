@@ -274,8 +274,9 @@ or numbers, and a done task is struck through, as in Slack. A heading, quote, co
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
 draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
 and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A link in a
-heading is now only its text. Text after a nested list now stands
+note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A
+heading is now plain text with emoji, without the bold, code or links in it, and a link without an
+address (`[text]()`) is only its text. Text after a nested list now stands
 above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select

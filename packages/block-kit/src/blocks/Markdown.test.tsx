@@ -325,7 +325,9 @@ describe("<Markdown>", () => {
     const { container } = render(
       <Markdown block={block("# ![Alt](https://example.com/a.png)")} blockId="b1" index={0} />,
     );
-    expect(container.querySelector("h1")?.innerHTML).toBe('<span dir="auto">Alt</span>');
+    expect(container.querySelector("h1")?.innerHTML).toBe(
+      '<span class="sbk-plain-text" dir="auto">Alt</span>',
+    );
   });
 
   it("finds the address of a link or image by reference, wherever it is defined", () => {
@@ -363,6 +365,66 @@ describe("<Markdown>", () => {
     );
     expect(container.querySelector("h1")?.textContent).toBe("A link and another");
     expect(container.querySelector("h1 a")).toBeNull();
+  });
+
+  // extra/fidelity/markdown/heading-marks
+  describe("a heading", () => {
+    const html = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container;
+
+    it.each([
+      ["marks", "**a** *b* ~~c~~ ***d*** `e  f`", "a b c d e f"],
+      ["marks in marks and links", "**a `b` *c*** [**d**](https://example.com)", "a b c d"],
+      ["escaped marks", "\\*a\\* \\_b\\_ \\`c\\`", "*a* _b_ `c`"],
+      ["mentions", "<@U0123456789> <!here> @here", "&lt;@U0123456789&gt; &lt;!here&gt; @here"],
+      ["HTML", "<b>a</b><!-- b --> &copy;", "&lt;b&gt;a&lt;/b&gt; ©"],
+      ["images", '![](https://example.com/a.png)![a](b.png) <img src="c.png">', "a image"],
+    ])("has only the text of %s", (_, text, out) => {
+      for (const level of [1, 2, 3, 4])
+        expect(html(`${"#".repeat(level)} ${text}`).querySelector(`h${level}`)?.innerHTML).toBe(
+          `<span class="sbk-plain-text" dir="auto">${out}</span>`,
+        );
+      expect(html(`- # ${text}`).querySelector("li")?.innerHTML).toBe(out);
+    });
+
+    it("draws every emoji, also in code, a link and after a backslash", () => {
+      const heading = html("# :tada: `:tada:` \\:tada\\: [:tada:](https://example.com)");
+      expect(heading.querySelectorAll("h1 img")).toHaveLength(4);
+      expect(heading.querySelector("h1 code, h1 a")).toBeNull();
+    });
+
+    it("keeps its line breaks", () => {
+      expect(html("a\nb  \nc\n===").querySelector("h1 > span")?.innerHTML).toBe("a<br>b<br>c");
+    });
+
+    it("keeps spaces next to each other, but not in code", () => {
+      expect(html("# a  b `c  d`").querySelector("h1 > span")?.innerHTML).toBe(
+        "a &nbsp;<wbr>b c d",
+      );
+    });
+
+    it("isn't drawn without text", () => {
+      expect(html("#").querySelector("h1")).toBeNull();
+      expect(html("# ![](a.png)").querySelector("h1")).toBeNull();
+    });
+
+    it("is only text with both a list and a quote around it", () => {
+      for (const start of ["> - #", "- > #"]) {
+        const item = html(`${start} a **b** [c](docs) ![](d.png)`).querySelector("li");
+        expect(item?.textContent?.trim()).toBe("a b c");
+        expect(item?.querySelector("b, a")).toBeNull();
+      }
+    });
+
+    it("keeps its marks and links in a quote", () => {
+      const quote = html("> # *a* `b` [c](docs) ![d](e.png)").querySelector("blockquote");
+      expect(quote?.querySelector("b > i")?.textContent).toBe("a");
+      expect(quote?.querySelector("b > code")?.textContent).toBe("b");
+      expect([...(quote?.querySelectorAll("b a") ?? [])].map((a) => a.textContent)).toEqual([
+        "c",
+        "d",
+      ]);
+    });
   });
 
   // extra/fidelity/markdown/html-edges
