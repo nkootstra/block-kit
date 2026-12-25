@@ -143,7 +143,8 @@ Each cell is one of five shapes, picked by `type`:
 Sorting isn't configured through the payload. Clicking a header opens Slack's **Sort** menu with
 Ascending and Descending, and **Clear Sort** once that column is sorted. The sorted column shows an
 arrow after its label, up for ascending and down for descending. The menu takes the focus as
-it opens, and the arrow keys move through it. Picking an item, or Escape, closes it and returns the
+it opens, and the arrow keys move through it. A screen reader announces it as "Sort" and reads the item
+the arrow keys are on. Picking an item, or Escape, closes it and returns the
 focus to the header. With keyboard focus, a header shows its sort caret and Slack's button focus ring (`--sbk-focus-ring`).
 Pagination controls appear automatically once a table has more data rows than `page_size`, which is 5 by default. As in Slack, the pager shows five page buttons at a time, centered on the current page where
 it can, and marks the current one for screen readers (`aria-current="page"`). See [Limits](/reference/limits) for the

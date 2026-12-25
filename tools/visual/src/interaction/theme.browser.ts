@@ -202,7 +202,7 @@ inEachEngine((_engine, harness) => {
         });
 
         // catalog/table/basic-data-table@sorted-open and @sorted-over-clear
-        it("draws Clear Sort in red, on red under the pointer", async () => {
+        it("draws Clear Sort in red, on red under the pointer and the arrow keys", async () => {
           const page = await harness.open({
             ...(await fixture("catalog/table/basic-data-table")),
             theme,
@@ -216,6 +216,13 @@ inEachEngine((_engine, harness) => {
           const item = ".sbk-data-table__sort-item--danger";
           expect(await props(page, item, colors)).toEqual(want.clearSort);
           await page.getByRole("menuitem", { name: "Clear Sort" }).hover();
+          await settle(page);
+          expect(await props(page, item, colors)).toEqual(want.clearSortHighlight);
+          // From Clear Sort to Descending and back, with the pointer still.
+          await page.keyboard.press("ArrowUp");
+          await settle(page);
+          expect(await props(page, item, colors)).toEqual(want.clearSort);
+          await page.keyboard.press("ArrowDown");
           await settle(page);
           expect(await props(page, item, colors)).toEqual(want.clearSortHighlight);
         });

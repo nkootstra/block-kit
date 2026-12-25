@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { ArrowDownIcon, ArrowUpIcon, MenuCheckIcon, SortCaretIcon } from "../data/icons";
 import { Popover } from "../elements/Popover";
 import { useMenuNavigation } from "../elements/useMenuNavigation";
@@ -33,6 +33,7 @@ export function DataTableColumnHeader({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const idPrefix = useId();
   const choices: (SortDirection | null)[] = sorted ? ["asc", "desc", null] : ["asc", "desc"];
 
   function close() {
@@ -85,13 +86,25 @@ export function DataTableColumnHeader({
           // with no item highlighted after a click; the arrow keys then move through it.
           onPlaced={() => listRef.current?.focus()}
         >
-          <div className="sbk-data-table__sort-menu" role="menu" ref={listRef} tabIndex={-1}>
-            <div className="sbk-data-table__sort-heading" role="presentation">
+          <div
+            className="sbk-data-table__sort-menu"
+            role="menu"
+            ref={listRef}
+            tabIndex={-1}
+            aria-labelledby={`${idPrefix}-heading`}
+            aria-activedescendant={nav.active >= 0 ? `${idPrefix}-${nav.active}` : undefined}
+          >
+            <div
+              id={`${idPrefix}-heading`}
+              className="sbk-data-table__sort-heading"
+              role="presentation"
+            >
               Sort
             </div>
             {DIRECTIONS.map(({ direction, label: itemLabel, icon }, i) => (
               <div
                 key={direction}
+                id={`${idPrefix}-${i}`}
                 role="menuitemradio"
                 aria-checked={sorted === direction}
                 className="sbk-data-table__sort-item"
@@ -111,6 +124,7 @@ export function DataTableColumnHeader({
               <>
                 <div className="sbk-data-table__sort-separator" role="separator" />
                 <div
+                  id={`${idPrefix}-2`}
                   role="menuitem"
                   className="sbk-data-table__sort-item sbk-data-table__sort-item--danger"
                   onClick={() => choose(null)}
