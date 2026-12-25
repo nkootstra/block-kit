@@ -64,6 +64,16 @@
     "reference": "5aaae6df84f186362457f053c927e196e80fffc8608fd49b36ae93ffbb151882",
     "captured": "2026-12-17"
   },
+  "@dialog-hover-deny-1": {
+    "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
+    "reference": "867256087323d7afb8f985fbb6c5c6c668c5cbf1ed1fc5ca5a1f13dbbc53881e",
+    "captured": "2026-12-25"
+  },
+  "@dialog-hover-deny-1+dark": {
+    "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
+    "reference": "e12d34c2bb1134922940a70346cb41f2907ae0b7cbd7a7e25860d0e23ab60ad0",
+    "captured": "2026-12-25"
+  },
   "@dialog+dark": {
     "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
     "reference": "e91a3bb8ea610e831a1e16d17a436c3a45002fb94893aea993724c1a4afa40ce",

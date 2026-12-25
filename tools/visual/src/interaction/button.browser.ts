@@ -543,6 +543,47 @@ inEachEngine((engine, harness) => {
       await expectSlackButtonTransition(page, ".sbk-modal__button");
     });
 
+    // contexts/multi_static_select/accessory@dialog-hover-deny-1 and
+    // extra/modal/input-confirm@hover-cancel-1: gray like every outline button.
+    describe("Cancel under the pointer", () => {
+      const text = plain("Body");
+      const modal = {
+        type: "modal",
+        title: plain("Title"),
+        submit: plain("Submit"),
+        close: plain("Cancel"),
+        blocks: [{ type: "section", text }],
+      };
+      const accessory = { type: "multi_static_select", action_id: "m", options: [option("Alpha")] };
+      it.each([
+        ["a modal", { view: modal }, undefined, ".sbk-modal__footer"],
+        [
+          "a selection dialog",
+          { blocks: [{ type: "section", text, accessory }] },
+          ".sbk-select__control",
+          ".sbk-select-dialog__footer",
+        ],
+      ] as const)("turns gray in %s, also while pressed", async (_, mount, opener, footer) => {
+        const page = await harness.open(mount as unknown as Mount);
+        if (opener) await page.click(opener);
+        const cancel = page.locator(`${footer} .sbk-modal__button`).filter({ hasText: "Cancel" });
+        const primary = page.locator(`${footer} .sbk-modal__button--primary`);
+        const fill = async (el: typeof cancel) => {
+          await settle(page);
+          return el.evaluate((e) => getComputedStyle(e).backgroundColor);
+        };
+        expect(await fill(cancel)).toBe("rgb(255, 255, 255)");
+        await cancel.hover();
+        expect(await fill(cancel)).toBe("rgb(248, 248, 248)");
+        await page.mouse.down();
+        expect(await fill(cancel)).toBe("rgb(248, 248, 248)");
+        // The filled button beside it keeps its color.
+        const green = await fill(primary);
+        await primary.hover();
+        expect(await fill(primary)).toBe(green);
+      });
+    });
+
     // Since December 2026 the carousel's buttons are Slack's outline icon buttons, which ease colour,
     // background and border over 80ms; the cards slide by `transform`, easing out
     // (catalog/card-and-carousel/carousel's meta records both).
