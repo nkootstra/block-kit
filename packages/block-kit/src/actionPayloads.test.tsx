@@ -469,10 +469,13 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
       if ("click" in step) {
         const el = probeTarget(step.click);
         // A click focuses what it lands on, or a label's control (ours wraps a time picker's
-        // input in its label); jsdom does neither.
+        // input in its label); jsdom does neither. A multi-select's field focuses its input, not
+        // the "x" of its first chip.
         const focusable = el.matches(TABBABLE)
           ? el
-          : (el.querySelector<HTMLElement>(TABBABLE) ?? el);
+          : (el.querySelector<HTMLElement>('input[role="combobox"]') ??
+            el.querySelector<HTMLElement>(TABBABLE) ??
+            el);
         focusable.focus();
         await clickAsync(el);
       } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));

@@ -2011,6 +2011,99 @@ describe("<Select> with a confirm dialog", () => {
   });
 });
 
+// extra/actions/clear-confirm@backspace-asks, @backspace-twice and @backspace-yes.
+describe("removing a chip of a multi-select in an input block", () => {
+  const confirm = {
+    title: { type: "plain_text", text: "Change the stage?" },
+    confirm: { type: "plain_text", text: "Change it" },
+    deny: { type: "plain_text", text: "Keep it" },
+  };
+  function renderField(more: object = {}) {
+    const onAction = vi.fn();
+    const element = {
+      type: "multi_static_select",
+      action_id: "a1",
+      options: [opt("a", "Alpha"), opt("b", "Bravo"), opt("c", "Charlie")],
+      initial_options: [opt("a", "Alpha"), opt("b", "Bravo")],
+      ...more,
+    };
+    const label = { type: "plain_text", text: "Stages" };
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Message blocks={[{ type: "input", dispatch_action: true, label, element }] as never} />
+      </BlockKitProvider>,
+    );
+    const chips = () =>
+      screen
+        .queryAllByRole("button", { name: /^Remove / })
+        .map((chip) => chip.getAttribute("aria-label"));
+    return { onAction, chips, field: screen.getByRole("combobox") };
+  }
+  const removeBravo = () => clickAsync(screen.getByRole("button", { name: "Remove Bravo" }));
+
+  it("asks first, and keeps the chip when the reader says no", async () => {
+    const { onAction, chips, field } = renderField({ confirm });
+    await removeBravo();
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+
+    await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    expect(onAction).not.toHaveBeenCalled();
+    // Slack puts the focus on the field, which opens its list.
+    expect(document.activeElement).toBe(field);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  it("removes it and sends one action once the reader says yes", async () => {
+    const { onAction, chips } = renderField({ confirm });
+    await removeBravo();
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    // A multi-select doesn't send its `confirm` back, as other elements do.
+    expect(onAction.mock.calls[0]?.[0]).not.toHaveProperty("confirm");
+  });
+
+  it("asks for the last chip on the second Backspace in the empty field", async () => {
+    const { onAction, chips, field } = renderField({ confirm });
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+
+    await keyDownAsync(field, "Backspace");
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    await clickAsync(screen.getByRole("button", { name: "Change it" }));
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("removes the last chip at once without a confirm, only by two Backspaces in a row", async () => {
+    const { onAction, chips, field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the chips while Backspace deletes what's typed", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    fireEvent.change(field, { target: { value: "ch" } });
+    await keyDownAsync(field, "Backspace");
+    fireEvent.change(field, { target: { value: "c" } });
+    await keyDownAsync(field, "Backspace");
+    fireEvent.change(field, { target: { value: "" } });
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+  });
+});
+
 // extra/fidelity/static-select/no-search and no-search-modal.
 describe("<Select> static_select with show_search_input: false", () => {
   const options = [

@@ -1,5 +1,5 @@
 import type { OptionGroup, PlainTextOption } from "@slack/types";
-import { type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
 import {
@@ -27,6 +27,7 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
+import { isComposing } from "./isComposing";
 import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useButtonSelectKeys } from "./useButtonSelectKeys";
 import { useCombobox } from "./useCombobox";
@@ -327,19 +328,23 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   /**
    * What Slack echoes back in the action besides the value. A static select sends its placeholder
-   * and a single one its initial_option; a users, conversations or channels select sends its
+   * and its initial_option or initial_options; a users, conversations or channels select sends its
    * initial_user, initial_conversations and so on, and no placeholder.
    */
   function echoed() {
+    // Not a multi-select's (extra/actions/select-confirm@pick-yes, clear-confirm@backspace-yes).
+    const confirm = !multi && element.confirm ? { confirm: element.confirm } : {};
     if (source === "users" || source === "conversations" || source === "channels") {
       const one = { users: "user", conversations: "conversation", channels: "channel" }[source];
       const key = `initial_${one}${multi ? "s" : ""}`;
       const initial = element[key as keyof SelectElement];
-      return initial === undefined ? {} : { [key]: initial };
+      return { ...(initial === undefined ? {} : { [key]: initial }), ...confirm };
     }
     return {
       ...(!multi && element.initial_option ? { initial_option: element.initial_option } : {}),
+      ...(multi && element.initial_options ? { initial_options: element.initial_options } : {}),
       ...(element.placeholder ? { placeholder: element.placeholder } : {}),
+      ...confirm,
     };
   }
 
@@ -391,7 +396,37 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   }
 
   async function removeItem(id: string) {
-    await commit(items.filter((i) => i.id !== id));
+    const rest = items.filter((i) => i.id !== id);
+    if (!element.confirm) return commit(rest);
+    setOpen(false);
+    setQuery("");
+    if (await ask()) await commit(rest);
+    // Either answer leaves Slack's focus on the field, with the list open
+    // (extra/actions/clear-confirm@backspace-twice and @backspace-yes).
+    if (fieldTyped) {
+      combo.inputRef.current?.focus();
+      combo.openUnhighlighted();
+    }
+  }
+
+  // The first Backspace in Slack's empty field only closes the list, and the next one takes the last
+  // chip (extra/actions/clear-confirm@backspace-yes; one after an Escape takes none either:
+  // contexts/multi_static_select/modal-input@add-remove).
+  const backspaced = useRef(false);
+  /** Whether the key was a Backspace for the chips. */
+  function backspace(e: KeyboardEvent<HTMLInputElement>) {
+    const last = items.at(-1);
+    const forChips = e.key === "Backspace" && query === "" && last && !disabled && !isComposing(e);
+    if (!forChips) {
+      backspaced.current = false;
+      return false;
+    }
+    // Holding the key to empty the field stops there.
+    if (e.repeat) return true;
+    if (backspaced.current) void removeItem(last.id);
+    else combo.setOpen(false);
+    backspaced.current = !backspaced.current;
+    return true;
   }
 
   const matches = (o: PlainTextOption) => matchesQuery(o.text.text, query);
@@ -891,6 +926,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         <div
           className="sbk-select__control"
           onMouseDown={(e) => {
+            backspaced.current = false;
             const at = e.target as Element;
             const input = combo.inputRef.current;
             if (!input || at.closest(".sbk-select__chip-remove")) return;
@@ -918,13 +954,16 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 aria-disabled={false}
                 {...disabled}
                 className="sbk-select__input"
+                onKeyDown={(e) => {
+                  if (!backspace(e)) combo.onKeyDown(e);
+                }}
                 // Focus arriving from outside opens the list: by a press as a click does, by Tab with
                 // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
                 onFocus={(e) => {
                   const byPress = pressed.current;
                   pressed.current = false;
                   const from = e.relatedTarget as Element | null;
-                  if (disabled || !inInputBlock || open) return;
+                  if (disabled || !inInputBlock || open || dialog) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
                   if (byPress) combo.openAsClicked();
@@ -933,6 +972,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // What Escape left in the field goes once the focus does
                 // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
                 onBlur={(e) => {
+                  backspaced.current = false;
                   // Switching to another window leaves the field the document's active element.
                   const input = e.currentTarget;
                   if (!open && input.ownerDocument.activeElement !== input) setQuery("");

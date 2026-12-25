@@ -124,6 +124,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
       ...(element.initial_date_time !== undefined
         ? { initial_date_time: element.initial_date_time }
         : {}),
+      ...(element.confirm ? { confirm: element.confirm } : {}),
     });
   }
 
