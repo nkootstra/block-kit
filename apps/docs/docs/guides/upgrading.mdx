@@ -16,6 +16,20 @@ Most apps need only a few of these. Each note stands once, in the first group th
 one under [Your code](#your-code) can mention your tests or a new look too. Read the first three groups,
 and [Your tests](#your-tests) if you have tests that render blocks. The last two need no change to your app.
 
+If you have ten minutes, check these first:
+
+- **Content Security Policy:** allow `cdn.jsdelivr.net` in `img-src`, because
+  [typed emoji are images](#emoji-typed-as-characters-are-images) now.
+- **Promises from `onAction` and `onPayload`:** make sure each one settles. Until it does, its
+  [button sends nothing](#a-second-press-on-a-button-sends-nothing-for-a-second-or-while-your-promise-is-pending).
+- **State in your handlers:** it holds the values of
+  [one message or view](#an-actions-state-holds-only-its-own-message-or-view), no longer of all of them.
+- **`disabled: true` in your payloads:** those elements
+  [no longer send an action](#elements-with-disabled-true-are-disabled).
+- **Slack files:** `resolvers.slackFile` should return an image
+  [at least 600px wide](#slack-files-in-context-blocks-cards-and-containers).
+- **Fonts:** import `fonts.css` [instead of `@fontsource/lato`](#the-package-is-bigger-because-it-ships-lato).
+
 ### Your code
 
 Handlers, resolvers, state and settings that may need a change.
@@ -108,6 +122,19 @@ handle it if your payloads have this block.
 An `action_cell` of a [`data_table`](/blocks/data-table) was an empty cell. It now shows its button, and
 a click calls `onAction` with the table's `block_id`. If your handler assumes that actions only come
 from other blocks, handle the buttons of your tables there too.
+
+#### A users, conversations or channels select no longer sends what you search for
+
+With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
+an ID: a misspelled name, or "gr" after a click on its match. Enter now takes typed text only when
+nothing in the list matches it, and it is an ID the directory lists or looks like a Slack ID, such as
+`U0123456789`. Anything else stays in the field and sends nothing. Picking a row works as before,
+and without a directory Enter still takes whatever is typed. If people type IDs of another form, add those
+to the directory.
+
+The [testing helpers](/guides/testing) follow: `select()` throws for a value the directory doesn't
+list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
+entry to the directory or use an ID such as `U0123456789`.
 
 #### Links to a phone number work
 
@@ -426,8 +453,8 @@ Each has another property that now does its work:
 The [theming guide](/guides/theming) never listed any of the four, so this matters only if you took one
 from the stylesheet.
 
-"Clear Sort" in a data table's Sort menu no longer takes its color from `--sbk-code-text`, and
-`--sbk-danger` now colors its highlight.
+"Clear Sort" in a data table's Sort menu now takes its text color from `--sbk-menu-danger-text` instead of
+`--sbk-code-text`, and its highlight from `--sbk-danger`.
 
 #### A data table's page arrows are no longer `disabled`
 
@@ -455,6 +482,15 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+#### A carousel shows one card at a time
+
+A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
+a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
+clicks a button on one of them has to press "Next slide" first.
+
+The classes `sbk-carousel__scroller`, `sbk-carousel__arrow--left`, `sbk-carousel__arrow--right` and
+`sbk-carousel__arrow--hidden` are gone, so CSS of yours for them no longer does anything.
 
 #### Long words break, and options stay on one line
 
@@ -573,18 +609,6 @@ A `static_select` with [`show_search_input: false`](/elements/select-menus#witho
 button that opens a plain list, as in Slack. Before, the field was ignored and you could type in the
 select. Nothing changes for a select that leaves the field out. If your tests type in such a select,
 click it and pick an option instead.
-
-#### A users, conversations or channels select no longer sends what you search for
-
-With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
-an ID: a misspelled name, or "gr" after a click on its match. Enter now takes typed text only when
-nothing in the list matches it, and it is an ID the directory lists or looks like a Slack ID, such as
-`U0123456789`. Anything else stays in the field and sends nothing. Picking a row works as before,
-and without a directory Enter still takes whatever is typed.
-
-The [testing helpers](/guides/testing) follow: `select()` throws for a value the directory doesn't
-list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
-entry to the directory or use an ID such as `U0123456789`.
 
 #### Clicking another select first closes the open one
 
@@ -721,12 +745,6 @@ A `context` block that comes first in a container has 4px less space above it.
 
 A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
 Home tab an `input` block has 12px more space above and below it.
-
-#### A carousel shows one card at a time
-
-A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
-a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
-clicks a button on one of them has to press "Next slide" first.
 
 #### Rich text in tables shows every element
 
