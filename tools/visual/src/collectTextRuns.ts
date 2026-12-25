@@ -176,10 +176,13 @@ export function collectTextRuns(selector: string): TextRun[] {
   };
 
   // Whether Chromium may place the text in an element apart from the page around it: a transform
-  // that is announced, runs, or was left by an animation (which can read as "none").
+  // that is announced, runs, or was left by an animation (which can read as "none"), or an element
+  // whose contents can't paint outside it, as in the video overlay.
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
   const paintsApart = (el: Element, s: CSSStyleDeclaration): boolean =>
     /transform|scale|rotate/.test(s.willChange) ||
+    /paint|content|strict/.test(s.contain) ||
+    s.contentVisibility === "auto" ||
     el
       .getAnimations()
       .some(
@@ -194,20 +197,30 @@ export function collectTextRuns(selector: string): TextRun[] {
 
   // Chromium paints a line of text on a whole pixel, half a pixel rounded up. Both sides' roots start
   // at the same fraction of a pixel (subpixel.ts alignRoot), so the difference is a whole number. It
-  // puts an element with a transform on a whole pixel before it moves it, and an <svg> before the
-  // text in it, so there the place says nothing about the pixel, unless the move is a whole number
-  // of pixels up or down.
+  // puts an element with a transform on a whole pixel before it moves it, so there the place says
+  // nothing about the pixel, unless the move is a whole number of pixels up or down. An <svg> goes
+  // on a whole pixel too, and then the text at its place in it, however it got there (a chart's
+  // labels), unless it is turned or scaled.
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
   const placeOf = (rect: DOMRect, el: Element, own: CSSStyleDeclaration = getComputedStyle(el)) => {
-    let unknown = movesOffPixel(own);
+    const drawn = el instanceof SVGGraphicsElement;
+    const matrix = drawn ? el.getScreenCTM() : null;
+    let unknown = drawn
+      ? !matrix || matrix.a !== 1 || matrix.b !== 0 || matrix.c !== 0 || matrix.d !== 1
+      : movesOffPixel(own);
+    let start = 0;
     for (let e: Element | null = el; e && !unknown; e = e.parentElement) {
       const s = getComputedStyle(e);
-      unknown = e instanceof SVGElement || movesOffPixel(s) || paintsApart(e, s);
+      const inSvg = e instanceof SVGElement && e.ownerSVGElement !== null;
+      unknown = paintsApart(e, s) || (!inSvg && movesOffPixel(s));
+      if (e instanceof SVGSVGElement && !inSvg) start = e.getBoundingClientRect().top;
     }
     return {
       x: rect.x - origin.x,
       y: rect.y - origin.y,
-      ...(!unknown && { paintedY: Math.round(rect.y) - origin.y }),
+      ...(!unknown && {
+        paintedY: Math.round(start) + Math.round(rect.y - start) - origin.y,
+      }),
     };
   };
 
