@@ -1,6 +1,6 @@
 import { classModifier } from "../payloadValues";
 import type { ConfirmationDialog } from "@slack/types";
-import { type KeyboardEvent, type RefObject, useEffect, useId, useRef } from "react";
+import { type KeyboardEvent, type Ref, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { shortcodeText, typedText } from "../emoji/EmojiText";
@@ -41,7 +41,7 @@ export function ConfirmActions({
   denyRef,
   onConfirm,
   onDeny,
-}: ConfirmDialogProps & { denyRef?: RefObject<HTMLButtonElement | null> }) {
+}: ConfirmDialogProps & { denyRef?: Ref<HTMLButtonElement> }) {
   const confirmStyle = classModifier(confirm.style) ?? "primary";
   return (
     <div className="sbk-confirm__actions">
