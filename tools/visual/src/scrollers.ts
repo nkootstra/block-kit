@@ -53,19 +53,20 @@ export function diffScrollers(slack: Scroller[], ours: Scroller[]): string[] {
  *
  * With `hinting`, one that Slack had scrolled to its end goes to its end. Its content follows the
  * hinted text (hintedSizes.ts), so a table can be 4px wider than the one Slack scrolled, and at the
- * recorded offset it stops short of the end where ours stands.
+ * recorded offset it stops short of the end where ours stands. In a right-to-left container the
+ * offsets count down from 0.
  */
 export function restoreScroll(page: Page, scrollers: Scroller[], hinting = false): Promise<void> {
   const list = scrollers.map(({ ref, scrollWidth, clientWidth, scrollLeft }) => ({
     ref,
     scrollLeft,
-    toEnd: hinting && scrollLeft >= scrollWidth - clientWidth,
+    toEnd: hinting && Math.abs(scrollLeft) >= scrollWidth - clientWidth,
   }));
   return page.evaluate((all) => {
     for (const { ref, scrollLeft, toEnd } of all)
-      if (ref && scrollLeft > 0) {
+      if (ref && scrollLeft !== 0) {
         const el = document.querySelector(`#sbk-reference [data-ref="${ref}"]`);
-        if (el) el.scrollLeft = toEnd ? el.scrollWidth : scrollLeft;
+        if (el) el.scrollLeft = toEnd ? Math.sign(scrollLeft) * el.scrollWidth : scrollLeft;
       }
   }, list);
 }

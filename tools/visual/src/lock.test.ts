@@ -212,6 +212,22 @@ describe("verify", () => {
     ]);
   });
 
+  it("flags a reference at rest whose container still hides what a focus scrolled past", () => {
+    const scrolled = `<script type="application/json" id="sbk-reference-meta">{"hiddenScrollers":[{"ref":"3","scrollWidth":600,"clientWidth":460,"scrollLeft":138}]}</script>${html}`;
+    const result = run(
+      { divider: { ...entry, reference: sha256(scrolled) } },
+      [["divider", scrolled]],
+      [["divider", payload]],
+    );
+    expect(result.problems).toEqual([
+      {
+        name: "divider",
+        message:
+          "captured scrolled, as an earlier item left it: a scroll container isn't at its start; recapture it in Block Kit Builder",
+      },
+    ]);
+  });
+
   it("flags references missing from the lock, and lock entries without a reference", () => {
     const result = run({ gone: entry }, [["divider", html]], [["divider", payload]]);
     expect(result.problems.map((p) => p.name)).toEqual(["divider", "gone"]);
