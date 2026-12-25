@@ -34,6 +34,8 @@ const TEXT_INPUTS = [
 export const OUTSIDE_AXES = [
   "the badge of an app's message",
   "server-rendered blocks on a page that forbids inline styles",
+  "a server-rendered chart before it hydrates",
+  "chart first paint",
   "what a print keeps of backgrounds",
   "the edge of a message's filled buttons in forced colors",
   "the current page of a data table in forced colors",

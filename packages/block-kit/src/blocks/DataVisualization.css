@@ -144,7 +144,8 @@
   direction: ltr;
   display: block;
   width: 100%;
-  height: auto;
+  /* Slack's charts are this tall at any width, also before ours has measured its own. */
+  height: 360px;
 }
 
 .sbk-chart__tick {

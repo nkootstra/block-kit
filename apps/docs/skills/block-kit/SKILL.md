@@ -301,7 +301,8 @@ expect(payload.view.state.values).toMatchObject({
   `timezone` is shown in that zone instead. Under a Content Security
   Policy that forbids inline styles, image block photos, chart colors, data table columns and emoji
   sizes appear only once the page hydrates; HTML that never hydrates needs
-  `style-src-attr 'unsafe-inline'`.
+  `style-src-attr 'unsafe-inline'`. A chart has its final height in the server's HTML; a bar, line
+  or area chart takes its real width when the page hydrates.
 - **Theme:** `theme="light" | "dark"` on the provider forces a color scheme; otherwise the page's
   `data-theme` or the system preference applies. Colors are `--sbk-*` CSS custom properties,
   including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colors
