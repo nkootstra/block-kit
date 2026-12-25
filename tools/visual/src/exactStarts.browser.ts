@@ -159,6 +159,27 @@ describe("exactStarts", () => {
     expect(narrowed).toBe(apart(frozen, same, 0.5).length);
   });
 
+  // Wider than its place, so the column that wraps is as wide as its longest word.
+  const wrapping = LABELS.map(
+    (label, i) =>
+      `<div style="width:60px;overflow:hidden"><table style="border-spacing:0;font:15px/22px sans-serif"><tr><td style="padding:4px 12px"><b id="b${i}">${label.replaceAll(" ", "")}</b> a b c d</td><td id="t${i}" style="padding:4px 12px;white-space:nowrap">Healthy and on its way</td></tr></table></div>`,
+  ).join("");
+
+  it("starts the columns of a table that wraps and doesn't fit where ours start", async () => {
+    const { frozen, exact, narrowed } = await reference(withHair(await capture(wrapping)));
+    const same = await ours(wrapping, HAIR);
+    const starts = (places: Places) => places.filter(({ id }) => id.startsWith("t"));
+    expect(apart(starts(frozen), starts(same), 0.5).length).toBeGreaterThan(0);
+    expect(apart(starts(exact), starts(same), 0.5)).toEqual([]);
+    expect(narrowed).toBe(apart(starts(frozen), starts(same), 0.5).length);
+  });
+
+  it("still shows a wrapping column 1px wider in ours", async () => {
+    const { exact } = await reference(withHair(await capture(wrapping)));
+    const wide = await ours(wrapping.replaceAll('4px 12px"><b', '4px 13px 4px 12px"><b'), HAIR);
+    expect(apart(exact, wide, 6)).toEqual(LABELS.map((_, i) => `t${i}`));
+  });
+
   it("leaves a table with a column Slack gave a width of its own", async () => {
     // As wide as the label and a bit, so nothing says how it was rounded.
     const html = withHair(await capture(columns("padding-right:20.0078125px")));
