@@ -10,6 +10,12 @@
       "click": "menuitem-2"
     },
     {
+      "hover": {
+        "role": "link",
+        "name": ""
+      }
+    },
+    {
       "wait": 300
     }
   ],

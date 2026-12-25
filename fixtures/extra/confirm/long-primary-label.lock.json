@@ -6,8 +6,8 @@
   },
   "@confirm": {
     "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
-    "reference": "af4efe6aa0e99f015e6a1a3f41cabe7feac4a07d138169ea6c34769ac06465f1",
-    "captured": "2026-12-24"
+    "reference": "2bbf6576d19fa82df4ce71315cedcb7765de1b37020a3d9fb7f56e1f8c0ed320",
+    "captured": "2026-12-25"
   },
   "@confirm-hover-confirm-1": {
     "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
@@ -21,8 +21,8 @@
   },
   "@confirm+dark": {
     "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
-    "reference": "ac0faff40533efd970b3d878165e5230b426294f0297cdc3ab24b95fe9eacdd8",
-    "captured": "2026-12-24"
+    "reference": "777cbc8e0df1ef346d07f3b92f3c8f47364c29bea11f4fac37dd951bebae8b89",
+    "captured": "2026-12-25"
   },
   "@dark": {
     "payload": "73c064cdd6ffc83ec3667eece2a65b05aa50ea73cd3aeb74b653da13bb1a53e2",
