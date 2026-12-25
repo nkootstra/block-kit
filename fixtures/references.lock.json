@@ -11665,14 +11665,14 @@
     "captured": "2026-12-24"
   },
   "extra/section/urls-in-code": {
-    "payload": "a93bfc500c29e41c529779ff7612a9daa2eac9b4f7a0b0314eaed5877d97ff34",
-    "reference": "5a3c05d27c8ad113f57016a639f372f03aaa71336ead21caddec0a6f71c29286",
-    "captured": "2026-12-24"
+    "payload": "2421a36d5388fde10bd601511c9f2daa691ae3dabc77f8fa3fc8a15f9cab5887",
+    "reference": "bcd25ed30cd4c9802642222378d336af05695547d06627046e10abde836ff84f",
+    "captured": "2026-12-25"
   },
   "extra/section/urls-in-code@dark": {
-    "payload": "a93bfc500c29e41c529779ff7612a9daa2eac9b4f7a0b0314eaed5877d97ff34",
-    "reference": "af46e529cdd618c0191f7d784be7cf3aaa64ab3a2d383eecb44df51c33d21f8e",
-    "captured": "2026-12-24"
+    "payload": "2421a36d5388fde10bd601511c9f2daa691ae3dabc77f8fa3fc8a15f9cab5887",
+    "reference": "dc156e27617f4666f28be1823775c1acaf18c95c8c549a32f67fab8e79cb4e7b",
+    "captured": "2026-12-25"
   },
   "interactive/open-modal": {
     "payload": "50e15c206623a86d8b7d4ac34b9e9be6fb194f58883bd6df14b5af74fd3aca55",
