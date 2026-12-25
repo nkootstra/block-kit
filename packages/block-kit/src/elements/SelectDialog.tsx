@@ -273,6 +273,7 @@ export function SelectDialog({
                       )}
                     </div>
                   ))}
+                  {combo.listRoom}
                 </div>
               </Popover>
             )}
