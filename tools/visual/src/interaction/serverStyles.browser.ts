@@ -11,7 +11,6 @@ import { fixture, inEachEngine } from "./helpers";
 
 setDefaultTimeout(30_000);
 
-const SITE = "https://app.invalid/";
 /** Styles from the site's own files only: a browser then ignores every `style` attribute. */
 const POLICY = "style-src 'self'";
 
@@ -32,41 +31,58 @@ const PROPERTIES = [
 inEachEngine((engine) => {
   describe("a server-rendered message on a page that forbids inline styles", () => {
     let browser: Browser;
-    let script: string;
-    let style: string;
+    /** The site: a server's HTML in its page, and the package in files of its own. */
+    let site: ReturnType<typeof Bun.serve>;
+    const pages = new Map<string, { html: string; policy?: string }>();
     /** Where a server's HTML comes from: a page without a message of its own. */
     let server: Page;
     beforeAll(async () => {
-      [script, style] = await Promise.all([
+      const [script, style] = await Promise.all([
         bundle(join(import.meta.dir, "serverPage.tsx"), PACKAGE, { grammars: false }),
         bundle(join(import.meta.dir, "../render/page.css"), PACKAGE).then(inlineFonts),
       ]);
+      const file = (body: string, type: string) =>
+        new Response(body, { headers: { "content-type": type } });
+      site = Bun.serve({
+        port: 0,
+        hostname: "127.0.0.1",
+        fetch(request) {
+          const { pathname } = new URL(request.url);
+          if (pathname === "/block-kit.js") return file(script, "text/javascript");
+          if (pathname === "/block-kit.css") return file(style, "text/css");
+          const page = pages.get(pathname);
+          if (!page) return new Response(null, { status: 404 });
+          const response = file(
+            `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/block-kit.css"><div id="root">${page.html}</div><script src="/block-kit.js"></script>`,
+            "text/html",
+          );
+          if (page.policy) response.headers.set("content-security-policy", page.policy);
+          return response;
+        },
+      });
       browser = await ENGINES[engine].launch();
       server = await visit("");
     });
-    afterAll(() => browser?.close());
+    afterAll(async () => {
+      await browser?.close();
+      await site?.stop(true);
+    });
 
-    /** The site, with a server's HTML in its page and the package in files of its own. */
+    /** Opens a page of the site with this HTML in it. */
     async function visit(html: string, policy?: string): Promise<Page> {
       const page = await browser.newPage({
         viewport: { width: 600, height: 700 },
         locale: "en-US",
       });
-      await page.route(/^https?:/, (route) => route.fulfill({ status: 404, body: "" }));
+      // Nothing comes from the network but the site itself; a sample image is its committed copy.
+      await page.route(
+        (url) => url.origin !== site.url.origin,
+        (route) => route.fulfill({ status: 404, body: "" }),
+      );
       await routeSamples(page);
-      await page.route(`${SITE}**`, (route) => {
-        const file = new URL(route.request().url()).pathname;
-        if (file === "/block-kit.js")
-          return route.fulfill({ contentType: "text/javascript", body: script });
-        if (file === "/block-kit.css")
-          return route.fulfill({ contentType: "text/css", body: style });
-        return route.fulfill({
-          contentType: "text/html",
-          headers: policy ? { "content-security-policy": policy } : {},
-          body: `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/block-kit.css"><div id="root">${html}</div><script src="/block-kit.js"></script>`,
-        });
-      });
-      await page.goto(SITE);
+      const path = `/${pages.size}`;
+      pages.set(path, { html, policy });
+      await page.goto(new URL(path, site.url).href);
       return page;
     }
 
