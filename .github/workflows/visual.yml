@@ -45,7 +45,7 @@ concurrency:
   # Baseline commits to main queue up: a run on main is never cancelled once it started, though a
   # newer push replaces one still waiting, and `record` then picks up the PRs it skipped. A pull
   # request only needs its latest run, whichever event started it; a label's run that cancels one
-  # before its browser tests finished runs them itself (`changes`, step `browser`).
+  # runs the jobs that hadn't finished itself (`changes`, step `finished`).
   group: visual-${{ github.event_name == 'push' && 'main' || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -58,11 +58,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # To see whether the browser tests already ran for this head (step `browser`).
+      # To see which jobs already ran for this head (step `finished`).
       checks: read
     outputs:
       visual: ${{ steps.diff.outputs.visual }}
-      browser: ${{ steps.browser.outputs.browser }}
+      # Only a label's run sets these, to `false` for each job it can skip.
+      browser: ${{ steps.finished.outputs.browser }}
+      hinted: ${{ steps.finished.outputs.hinted }}
+      behavior: ${{ steps.finished.outputs.behavior }}
+      render: ${{ steps.finished.outputs.render }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
@@ -85,31 +89,35 @@ jobs:
             echo "Nothing the comparison renders changed; skipping it."
             echo "visual=false" >> "$GITHUB_OUTPUT"
           fi
-      # A label doesn't change what renders, so a label's run skips the browser tests, unless they
+      # A label doesn't change what renders, so a label's run skips every job but `compare`, unless it
       # never finished for this head. A pull request opened with a label fires `opened` and `labeled`
-      # together; the labeled run cancels the opened one (concurrency, above), browser tests and
-      # all, and the pull request was left with no browser test results (#548).
-      - id: browser
+      # together; the labeled run cancels the opened one (concurrency, above) with all its jobs, and
+      # the pull request was left without their results (#548, #989).
+      - id: finished
         if: >-
           github.event_name == 'pull_request' &&
           contains(fromJSON('["labeled","unlabeled"]'), github.event.action)
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        # Counts the engines, not the runs, with a result from this workflow's jobs: a re-run of one
-        # engine can't stand in for another that never finished, nor can a check of the same name
-        # from another app.
+        # Counts the checks by name, not the runs, with a result from this workflow's jobs: a re-run
+        # of one engine can't stand in for another that never finished, nor can a check of the same
+        # name from another app. A skipped or cancelled job has no result.
         run: |
           finished=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?per_page=100" \
-            --jq '.check_runs[] | select(.app.slug == "github-actions" and (.name | startswith("Browser tests (")) and (.conclusion == "success" or .conclusion == "failure" or .conclusion == "timed_out")) | .name' \
-            | sort -u | wc -l | tr -d ' ')
-          if [ "$finished" -ge 3 ]; then
-            echo "The browser tests already finished for $HEAD_SHA; skipping them."
-            echo "browser=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Only $finished of the 3 browser test engines finished for $HEAD_SHA; running them."
-            echo "browser=true" >> "$GITHUB_OUTPUT"
-          fi
+            --jq '.check_runs[] | select(.app.slug == "github-actions" and (.conclusion == "success" or .conclusion == "failure" or .conclusion == "timed_out")) | .name' \
+            | sort -u)
+          # decide <output> <how many checks the job has> <their names>
+          decide() {
+            count=$(grep -cE "$3" <<< "$finished" || true)
+            if [ "$count" -ge "$2" ]; then run=false; else run=true; fi
+            echo "$1: $count of $2 finished for $HEAD_SHA, run=$run"
+            echo "$1=$run" >> "$GITHUB_OUTPUT"
+          }
+          decide browser 3 '^Browser tests \('
+          decide hinted 2 '^compare, hinting on \('
+          decide behavior 1 '^Recorded behavior$'
+          decide render 1 '^Render changed fixtures$'
 
   compare-shard:
     name: compare (${{ matrix.shard }})
@@ -214,15 +222,15 @@ jobs:
   # moved against the base branch's copy of that file goes to the step summary, and nothing fails on
   # a regression. Not a required check. About 2 minutes a slice.
   # It never fails the workflow either (continue-on-error): a timeout or a crash here mustn't turn a
-  # run red that recorded the main baseline. Label changes don't change what renders, so a label's
-  # run skips it.
+  # run red that recorded the main baseline. A label's run skips it once it finished for this head
+  # (the `finished` step in `changes`).
   compare-hinted:
     name: compare, hinting on (${{ matrix.shard }})
     needs: changes
     if: >-
       needs.changes.outputs.visual == 'true' &&
       github.event_name != 'workflow_dispatch' &&
-      !contains(fromJSON('["labeled","unlabeled"]'), github.event.action)
+      needs.changes.outputs.hinted != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     continue-on-error: true
@@ -443,13 +451,11 @@ jobs:
   browser-tests:
     name: Browser tests (${{ matrix.engine }})
     needs: changes
-    # Label changes don't change what renders, so a label's run skips them, unless they never
-    # finished for this head (the `browser` step in `changes`).
+    # A label's run skips them once they finished for this head (the `finished` step in `changes`).
     if: >-
       needs.changes.outputs.visual == 'true' &&
       github.event_name == 'pull_request' &&
-      (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) ||
-        needs.changes.outputs.browser == 'true')
+      needs.changes.outputs.browser != 'false'
     runs-on: ubuntu-latest
     # Each runs its files four at a time and takes about 5 minutes; a hang fails fast instead of
     # holding a runner for six hours.
@@ -477,14 +483,11 @@ jobs:
 
   # Replays every behaviour recording on our rendering (probes.ts) and fails when ours does something
   # else than Slack did, other than what knownBehavior.ts explains. About 2 minutes. Not a required
-  # check.
+  # check. A label's run skips it once it finished for this head (the `finished` step in `changes`).
   behavior:
     name: Recorded behavior
     needs: changes
-    if: >-
-      needs.changes.outputs.visual == 'true' &&
-      (github.event_name != 'pull_request' ||
-        !contains(fromJSON('["labeled","unlabeled"]'), github.event.action))
+    if: needs.changes.outputs.visual == 'true' && needs.changes.outputs.behavior != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: mcr.microsoft.com/playwright:v1.66.1-noble
@@ -513,11 +516,11 @@ jobs:
   render-diff:
     name: Render changed fixtures
     needs: changes
-    # Label changes don't change what renders.
+    # A label's run skips it once it finished for this head (the `finished` step in `changes`).
     if: >-
       needs.changes.outputs.visual == 'true' &&
       github.event_name == 'pull_request' &&
-      !contains(fromJSON('["labeled","unlabeled"]'), github.event.action)
+      needs.changes.outputs.render != 'false'
     runs-on: ubuntu-latest
     # A run takes about 2 minutes; a hang fails fast instead of holding a runner for six hours.
     timeout-minutes: 20
