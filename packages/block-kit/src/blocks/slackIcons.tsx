@@ -34,15 +34,15 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   calendar: (
     <>
       <rect
-        x="3.2"
+        x="3.25"
         y="3.15"
-        width="13.6"
+        width="13.5"
         height="13.55"
         rx="1.45"
         stroke="currentColor"
         strokeWidth="1.5"
       />
-      <rect x="3.2" y="6.05" width="13.6" height="1.4" fill="currentColor" />
+      <rect x="3.25" y="6.05" width="13.5" height="1.45" fill="currentColor" />
       <rect x="9.37" y="8.64" width="1.26" height="1.26" fill="currentColor" />
       <rect x="12.6" y="8.64" width="1.26" height="1.26" fill="currentColor" />
       <rect x="6.14" y="11.14" width="1.26" height="1.26" fill="currentColor" />
