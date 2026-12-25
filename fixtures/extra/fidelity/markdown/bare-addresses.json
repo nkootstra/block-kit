@@ -1,0 +1,8 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "\"https://example.com/a\"\n\n(https://example.com/a) and [https://example.com/a]\n\n[\"https://example.com/a\",\"https://example.com/b\"]\n\n{\"u\":\"https://example.com/a\"}\n\nfetch(\"https://example.com/a\").then(r)\n\nhttps://example.com/a,https://example.com/b\n\nhttps://example.com/a, https://example.com/b. https://example.com/c! https://example.com/d?\n\nhttps://example.com/a; https://example.com/b: https://example.com/c\n\nhttps://example.com/a|b\n\nhttps://example.com,b\n\nexample.com and sub.example.co.uk/a\n\nexample.com, example.nl.\n\nname@example.com, name@example.com.\n\n(name@example.com)\n\nwww.example.com/a and www.example.dev\n\nREADME.md and main.rs\n\nftp://example.com/a"
+    }
+  ]
+}
