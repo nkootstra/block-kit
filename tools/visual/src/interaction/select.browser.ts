@@ -874,6 +874,26 @@ inEachEngine((_engine, harness) => {
     }
 
     // Measured in Block Kit Builder: Slack's menus cover the field's bottom 4px.
+    // Slack counts 30px for each row it hasn't drawn yet, so its list is a little taller inside until
+    // you scroll: 628px of rows in extra/fidelity/option-group/many-items@open and 562px in
+    // extra/fidelity/static-select/many-items@open, whose list-end stops at 320.
+    for (const [name, fixtureName, height, rows] of [
+      ["three groups", "extra/fidelity/option-group/many-items", 652, 620],
+      ["twenty options", "extra/fidelity/static-select/many-items", 586, 560],
+    ] as const) {
+      it(`opens a list of ${name} ${height}px tall inside, and ends it at the last row`, async () => {
+        const page = await harness.open(await fixture(fixtureName));
+        await page.locator(".sbk-select__control").first().click();
+        const list = page.locator(".sbk-select__menu");
+        await becomes(() => list.evaluate((el) => el.scrollHeight), height);
+        await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+        await becomes(
+          () => list.evaluate((el) => [el.scrollHeight, el.scrollTop]),
+          [rows + 24, rows + 24 - 264],
+        );
+      });
+    }
+
     it("opens over the field's bottom 4px", async () => {
       const page = await harness.open(select);
       await page.click(".sbk-select__control");

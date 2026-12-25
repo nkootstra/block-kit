@@ -638,7 +638,8 @@
   background: var(--sbk-surface-sec);
   border-radius: 4px;
   box-shadow: var(--sbk-select-list-shadow);
-  padding: 12px 0;
+  /* With the room Slack keeps for the rows it hasn't drawn yet (useUndrawnRows.ts). */
+  padding: 12px 0 calc(12px + var(--sbk-list-undrawn, 0px));
 }
 
 /* Forced-colors mode drops the shadow; a line in the system color shows where the list ends. */

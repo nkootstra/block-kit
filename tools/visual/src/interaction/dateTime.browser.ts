@@ -31,6 +31,24 @@ inEachEngine((_engine, harness) => {
       ],
     };
 
+    // contexts/timepicker/actions@open: Slack's 24 times take 682px, as it counts 30px for each of the
+    // five it hasn't drawn yet, and 706px with the padding. Opened on a time further down, two are
+    // left (extra/actions/timepicker-on-the-hour@open: 676px).
+    for (const [time, height] of [
+      [undefined, 706],
+      ["11:00", 700],
+    ] as const) {
+      it(`opens the list ${height}px tall inside, as Slack does, and ends at its last time`, async () => {
+        const element = { type: "timepicker", action_id: "t", initial_time: time };
+        const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+        await page.locator(".sbk-timepicker__control").click();
+        const list = page.locator(".sbk-timepicker__menu");
+        await becomes(() => list.evaluate((el) => el.scrollHeight), height);
+        await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+        await becomes(() => list.evaluate((el) => [el.scrollHeight, el.scrollTop]), [696, 432]);
+      });
+    }
+
     // catalog/actions/timepicker@focus-field-1+dark: tabbed into, Slack's field selects its time, and
     // the selection shows over the time drawn above the field's transparent text.
     it("selects the chosen time when tabbed into, with the list closed", async () => {

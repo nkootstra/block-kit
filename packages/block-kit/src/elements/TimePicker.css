@@ -136,7 +136,8 @@
   width: 212px;
   max-height: 264px;
   overflow-y: auto;
-  padding: 12px 0;
+  /* With the room Slack keeps for the times it hasn't drawn yet (useUndrawnRows.ts). */
+  padding: 12px 0 calc(12px + var(--sbk-list-undrawn, 0px));
   /* A highlighted time scrolled into view keeps the 12px padding below or above it, as Slack's
      does (contexts/datetimepicker/modal-input@submit). */
   scroll-padding-block: 12px;
