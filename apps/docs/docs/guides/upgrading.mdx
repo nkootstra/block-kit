@@ -41,6 +41,12 @@ An alias in [`emoji.custom`](/guides/emoji#custom-emoji) that points at a standa
 standard emoji's name showed the standard emoji of that name. If a test looks for the text `:shipit:`,
 look for the image with that alt text.
 
+### A shortcode that isn't an emoji stays as you typed it
+
+A `:name:` that is no emoji, standard or in [`emoji.custom`](/guides/emoji#custom-emoji), keeps its
+capitals and its skin tone in the text: `:Nope::skin-tone-3:` showed as `:nope:` before. It's also one
+text node with the text around it, so a test can find the whole line at once.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
