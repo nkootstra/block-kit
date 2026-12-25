@@ -102,6 +102,7 @@ import { compareOptions } from "./compareOptions";
 import { emojiWidth, useSelectorEmoji } from "./emojiWidth";
 import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
+import { measureWithoutHinting } from "./hintedCanvas";
 import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
@@ -438,6 +439,7 @@ interface Worker {
 
 async function openWorker(): Promise<Worker> {
   const context = await openContext(await chromium.launch(options.launch));
+  if (options.hinting) await measureWithoutHinting(context);
   const sharedPage = await context.newPage();
   if (!options.hinting) return { context, sharedPage };
   const plain = await openContext(await chromium.launch(launchOptions()));

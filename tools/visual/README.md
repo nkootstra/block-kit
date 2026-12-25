@@ -211,8 +211,8 @@ it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so on
 ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
 popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
 a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
-short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
-where macOS's label put Slack's.
+short of the edge, so ours measures that label without hinting, as wide as macOS drew it when Slack's
+chart was recorded (`src/hintedCanvas.ts`).
 
 What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
 columns follow their text. Every container recorded at its end, a code block or a chart as well as a
