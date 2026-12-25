@@ -47,58 +47,6 @@ inEachEngine((engine, harness) => {
     });
   });
 
-  // extra/rich-text/more-styles, light and dark
-  describe("client_highlight", () => {
-    for (const [theme, tint, text, link] of [
-      ["light", "rgba(255, 198, 0, 0.18)", "rgb(29, 28, 29)", "rgb(18, 100, 163)"],
-      ["dark", "rgba(160, 115, 0, 0.18)", "rgb(222, 167, 0)", "rgb(43, 165, 206)"],
-    ] as const) {
-      it(`has Slack's yellow behind it, and none of a mention's own tint, in ${theme}`, async () => {
-        const highlighted = { client_highlight: true };
-        const page = await harness.open({
-          theme,
-          users: { U0123456789: "Ada Lovelace" },
-          blocks: [
-            {
-              type: "rich_text",
-              elements: [
-                {
-                  type: "rich_text_section",
-                  elements: [
-                    { type: "text", text: "Text", style: highlighted },
-                    { type: "link", url: "https://example.com", text: "link", style: highlighted },
-                    { type: "user", user_id: "U0123456789", style: highlighted },
-                  ],
-                },
-              ],
-            },
-          ],
-        });
-        await settle(page);
-        const looks = await page.$$eval(
-          ".sbk-rich-text__highlight, .sbk-rich-text__highlight :is(.sbk-link, .sbk-mention)",
-          (els) =>
-            els.map((el) => {
-              const { backgroundColor, color } = getComputedStyle(el);
-              return [backgroundColor, color];
-            }),
-        );
-        const none = "rgba(0, 0, 0, 0)";
-        expect(looks).toEqual([
-          [tint, text],
-          [tint, text],
-          [none, link],
-          [tint, text],
-          [none, link],
-        ]);
-        const mention = ".sbk-rich-text__highlight .sbk-mention";
-        await page.hover(mention);
-        await settle(page);
-        expect((await style(page, mention)).backgroundColor).toBe(none);
-      });
-    }
-  });
-
   // catalog/rich-text/emoji: Slack aligns them to the top of their line.
   describe("a message of only emoji", () => {
     const height = async (count: number) => {
@@ -1040,6 +988,58 @@ inEachEngine((engine, harness) => {
           };
         });
         expect(swatch).toEqual({ below: 1, border });
+      });
+    }
+  });
+
+  // extra/rich-text/more-styles, light and dark
+  describe("client_highlight", () => {
+    for (const [theme, tint, text, link] of [
+      ["light", "rgba(255, 198, 0, 0.18)", "rgb(29, 28, 29)", "rgb(18, 100, 163)"],
+      ["dark", "rgba(160, 115, 0, 0.18)", "rgb(222, 167, 0)", "rgb(43, 165, 206)"],
+    ] as const) {
+      it(`has Slack's yellow behind it, and none of a mention's own tint, in ${theme}`, async () => {
+        const highlighted = { client_highlight: true };
+        const page = await harness.open({
+          theme,
+          users: { U0123456789: "Ada Lovelace" },
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_section",
+                  elements: [
+                    { type: "text", text: "Text", style: highlighted },
+                    { type: "link", url: "https://example.com", text: "link", style: highlighted },
+                    { type: "user", user_id: "U0123456789", style: highlighted },
+                  ],
+                },
+              ],
+            },
+          ],
+        });
+        await settle(page);
+        const looks = await page.$$eval(
+          ".sbk-rich-text__highlight, .sbk-rich-text__highlight :is(.sbk-link, .sbk-mention)",
+          (els) =>
+            els.map((el) => {
+              const { backgroundColor, color } = getComputedStyle(el);
+              return [backgroundColor, color];
+            }),
+        );
+        const none = "rgba(0, 0, 0, 0)";
+        expect(looks).toEqual([
+          [tint, text],
+          [tint, text],
+          [none, link],
+          [tint, text],
+          [none, link],
+        ]);
+        const mention = ".sbk-rich-text__highlight .sbk-mention";
+        await page.hover(mention);
+        await settle(page);
+        expect((await style(page, mention)).backgroundColor).toBe(none);
       });
     }
   });

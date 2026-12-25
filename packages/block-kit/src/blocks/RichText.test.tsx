@@ -25,30 +25,6 @@ describe("<RichText>", () => {
     expect(screen.getByText("italic").tagName).toBe("I");
   });
 
-  // extra/rich-text/more-styles
-  it("highlights a text, a link, an emoji or a mention with client_highlight, and nothing else", () => {
-    const elements = [
-      { type: "text", text: "text", style: { client_highlight: true } },
-      { type: "link", url: "https://example.com", text: "link", style: { client_highlight: true } },
-      { type: "emoji", name: "wave", style: { client_highlight: true } },
-      { type: "user", user_id: "U0123456789", style: { client_highlight: true, bold: true } },
-      { type: "text", text: "not this", style: { highlight: true, unlink: true } },
-    ];
-    const block = { type: "rich_text", elements: [{ type: "rich_text_section", elements }] };
-    const { container } = render(
-      <BlockKitProvider resolvers={{ user: () => "Ada Lovelace" }}>
-        <RichText block={block as never} blockId="b1" index={0} />
-      </BlockKitProvider>,
-    );
-    const highlighted = [...container.querySelectorAll(".sbk-rich-text__highlight")];
-    expect(highlighted.map((el) => el.textContent || el.querySelector("img")?.alt)).toEqual([
-      "text",
-      "link",
-      ":wave:",
-      "@Ada Lovelace",
-    ]);
-  });
-
   it("shows an unresolved channel's locked pill only for an id long enough to be one", () => {
     const block = {
       type: "rich_text",
@@ -895,6 +871,30 @@ describe("text nodes, as Slack writes them", () => {
   const block = (elements: unknown[]) => ({
     type: "rich_text",
     elements: [{ type: "rich_text_section", elements }],
+  });
+
+  // extra/rich-text/more-styles
+  it("highlights a text, a link, an emoji or a mention with client_highlight, and nothing else", () => {
+    const elements = [
+      { type: "text", text: "text", style: { client_highlight: true } },
+      { type: "link", url: "https://example.com", text: "link", style: { client_highlight: true } },
+      { type: "emoji", name: "wave", style: { client_highlight: true } },
+      { type: "user", user_id: "U0123456789", style: { client_highlight: true, bold: true } },
+      { type: "text", text: "not this", style: { highlight: true, unlink: true } },
+    ];
+    const block = { type: "rich_text", elements: [{ type: "rich_text_section", elements }] };
+    const { container } = render(
+      <BlockKitProvider resolvers={{ user: () => "Ada Lovelace" }}>
+        <RichText block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    const highlighted = [...container.querySelectorAll(".sbk-rich-text__highlight")];
+    expect(highlighted.map((el) => el.textContent || el.querySelector("img")?.alt)).toEqual([
+      "text",
+      "link",
+      ":wave:",
+      "@Ada Lovelace",
+    ]);
   });
 
   it("joins consecutive text elements with the same style into one text node", () => {
