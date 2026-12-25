@@ -262,6 +262,9 @@ A blank line in a [`mrkdwn` text](/guides/mrkdwn) now draws a gap of 8px, as in 
 high as a line of text, so messages with blank lines get shorter. Blank lines at the start and the end of
 a text no longer show. In a quote or a code block a blank line is still a whole line, and so is a line
 with only a space in it.
+In mrkdwn, plain text, rich text and `markdown` blocks, `textContent` now has line breaks where blank
+lines are, which a test that reads it directly can notice. [`getText()`](/guides/testing) gives the same
+as before.
 If you use `parse` from `@nkootstra/block-kit/mrkdwn`: the text next to a quote or a code block now has
 all line breaks between the two when there is a blank line there. Until now one was missing. If you draw
 the nodes yourself, leave out one line break on each side of a quote or code block where the text has one,
