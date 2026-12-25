@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BlockKitProvider } from "./context";
 import { Message, type SlackMessageLike } from "./Message";
 
 afterEach(cleanup);
@@ -81,6 +82,30 @@ describe("an attachment with more than five blocks", () => {
     // It stays closed when its block is back in view.
     fireEvent.click(screen.getByRole("button", { name: "Show more" }));
     expect(document.body.textContent).not.toContain("Archive");
+  });
+
+  it("closes the profile card of a mention when an update hides its block", () => {
+    const four = names(4).map((text) => ({ ...button(text), block_id: text }));
+    const last = {
+      type: "section",
+      block_id: "last",
+      text: { type: "mrkdwn", text: "Ask <@U0123456789>" },
+    };
+    const withNames = (blocks: unknown[]) => (
+      <BlockKitProvider resolvers={{ user: () => "Ada Lovelace" }}>
+        {message(blocks)}
+      </BlockKitProvider>
+    );
+    const { rerender } = render(withNames([...four, last]));
+    fireEvent.click(screen.getByRole("button", { name: "@Ada Lovelace" }));
+    screen.getByRole("dialog", { name: "Ada Lovelace" });
+
+    rerender(withNames([{ type: "divider", block_id: "new" }, ...four, last]));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    // It stays closed when its block is back in view.
+    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("keeps the dialog of a multi-select working when an update hides its block", () => {

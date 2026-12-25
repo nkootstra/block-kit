@@ -265,6 +265,24 @@ describe("an action as its surface appears", () => {
   });
 });
 
+// Until then a list opened by a click looks like one opened by the keyboard: gray, with an Enter key,
+// and the first arrow key stays on its row.
+it("opens a select clicked as it appears on the highlight of a click", async () => {
+  const options = [option("Alpha"), option("Bravo")];
+  const select = { type: "static_select", action_id: "pick", options };
+  const blocks = [{ type: "actions", elements: [select] }, moment()];
+  const field = () => within(host).getByRole("combobox");
+  const active = () => document.querySelector("[data-active]")?.textContent;
+  await pressAsItAppears(
+    draw({}, <Message blocks={blocks as never} ts="1700000000.000100" />),
+    () => fireEvent.click(field()),
+  );
+  expect(active()).toBe("Alpha");
+  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await idle();
+  expect(active()).toBe("Bravo");
+});
+
 it.each([
   ["Submit", "onSubmit", "Send", 0],
   ["the X", "onClose", "Close", 0],
