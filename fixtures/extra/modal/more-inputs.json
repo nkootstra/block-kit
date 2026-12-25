@@ -1,0 +1,181 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Number"
+      },
+      "element": {
+        "action_id": "number",
+        "type": "number_input",
+        "is_decimal_allowed": false,
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Between 1 and 9"
+        },
+        "min_value": "1",
+        "max_value": "9"
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Address"
+      },
+      "element": {
+        "action_id": "address",
+        "type": "url_text_input",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "https://example.com"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Long placeholder"
+      },
+      "element": {
+        "action_id": "long_placeholder",
+        "type": "plain_text_input",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "A placeholder that is as long as Slack allows, which is a hundred and fifty characters, so that it does not fit on the one line that this field has"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Long placeholder in lines"
+      },
+      "element": {
+        "action_id": "long_placeholder_in_lines",
+        "type": "plain_text_input",
+        "multiline": true,
+        "placeholder": {
+          "type": "plain_text",
+          "text": "A placeholder that is as long as Slack allows, which is a hundred and fifty characters, so that it does not fit on the one line that this field has"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Three to four lines"
+      },
+      "element": {
+        "action_id": "three_to_four_lines",
+        "type": "rich_text_input",
+        "min_lines": 3,
+        "max_lines": 4
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "One stage"
+      },
+      "element": {
+        "action_id": "one_stage",
+        "type": "multi_static_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick one"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "max_selected_items": 1,
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Stage"
+      },
+      "element": {
+        "action_id": "stage",
+        "type": "static_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "A placeholder that is as long as Slack allows, which is a hundred and fifty characters, so that it does not fit on the one line that this field has"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "show_search_input": true
+      }
+    }
+  ]
+}
