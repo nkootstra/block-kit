@@ -823,8 +823,9 @@ table", or call `ui.openTable()` of the [testing helpers](/guides/testing#intera
 #### A line break in a table's rich text cell starts a new line
 
 A `\n` in the text of a `rich_text` cell of a [`table`](/blocks/table) now starts a new line, as in Slack, so
-such a row gets higher. It was drawn as a space. Copy table still gives a space for it, and Download table
-the line break. A [`data_table`](/blocks/data-table) doesn't change.
+such a row gets higher. It was drawn as a space. Two or more in a row, or one at the start
+of the cell, leave a small gap. In the text of a link it's still a space. Copy table still gives a space for
+each, and Download table the line breaks. A [`data_table`](/blocks/data-table) doesn't change.
 
 #### An image is at most 600px wide and 400px high
 

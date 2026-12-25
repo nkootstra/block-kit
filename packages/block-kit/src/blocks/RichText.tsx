@@ -694,7 +694,8 @@ export function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode
     if (/^\n+$/.test(part)) {
       const isLeading = isFirst && i === firstNonEmpty;
       if (part.length === 1 && !isLeading) return <br key={i} />;
-      return <span key={i} className="sbk-rich-text__br" />;
+      // The breaks it stands for, which a copied or downloaded table keeps.
+      return <span key={i} className="sbk-rich-text__br" data-text={part} />;
     }
     return <Fragment key={i}>{part}</Fragment>;
   });
