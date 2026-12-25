@@ -76,6 +76,13 @@ no resolver) renders Slack's documented fallback: a placeholder box with the `al
 :::
 
 :::note
+While the pointer rests on the image, its `alt_text` shows in a tooltip, as in Slack. In Slack the image
+is also a link to the file, so the keyboard reaches it and shows the tooltip too. Ours isn't: the
+**Open in new window** button beside it does what the link does, and a screen reader reads the
+`alt_text` from the image.
+:::
+
+:::note
 Slack also captions an `image_url` with its size, measured from the image it downloads (the
 payload's `image_bytes` doesn't change it). block-kit doesn't download images to measure them, so
 the caption shows only when you pass `resolvers.imageSize`, which returns the size in bytes for a
@@ -155,7 +162,7 @@ A title is as wide as the other blocks, or as the image when that's wider.
 ### In a container
 
 In a [container](/blocks/container) of a message the title stands above the image without the file size
-and the caret, as in Slack. The `alt_text` shows in a tooltip while the pointer rests on the image.
+and the caret, as in Slack.
 
 The buttons over an image narrower than they are, about 80px, stick out to the left of it. As in Slack,
 a container cuts off what doesn't fit beside the image; Tab still reaches both buttons. A

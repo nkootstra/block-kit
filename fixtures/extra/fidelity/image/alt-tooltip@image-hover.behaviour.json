@@ -1,0 +1,99 @@
+{
+  "steps": [
+    {
+      "hover": {
+        "role": "link",
+        "name": ""
+      }
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "snapshot": "tooltip-over-image"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        },
+        "expand-2": {
+          "expanded": "true"
+        }
+      }
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "A laptop",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        },
+        "expand-2": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "A laptop",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        },
+        "expand-2": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "A laptop",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        },
+        "expand-2": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    }
+  ]
+}

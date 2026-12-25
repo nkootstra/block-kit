@@ -87,6 +87,10 @@ elementComponents.rating = Rating;
 
 The element works in `actions`, `input` and section accessories, and its clicks reach `onAction` like any built-in element's. For an input, call `setValue(blockId, element.action_id, { type: "rating", value })` (also from `useBlockKit()`) on change so the value appears in `state` and the `view_submission` payload.
 
+An element that starts with a value reports it the same way as it mounts. Do that in a
+`useLayoutEffect`, as the built-in elements do: a `useEffect` can run after someone has already pressed
+Submit, and the value is then missing from what your app gets.
+
 ## Replace a built-in
 
 Assign over an existing entry, keeping the original to fall back to:

@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "hover": {
+        "role": "img",
+        "name": "A cat looking up"
+      }
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "snapshot": "tooltip-over-accessory"
+    }
+  ]
+}

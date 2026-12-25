@@ -292,7 +292,7 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
 }
 
 /** Code as running text: its indent stays, and a blank line is a paragraph break. */
-function renderCodeText(value: string, struck: boolean): ReactNode {
+function renderCodeText(value: string, struck: Look["struck"]): ReactNode {
   return value.split(/(\n+)/).map((part, i) => {
     if (part === "\n") return <br key={i} />;
     if (part.startsWith("\n")) return <span key={i} className="sbk-rich-text__br" />;
@@ -301,7 +301,8 @@ function renderCodeText(value: string, struck: boolean): ReactNode {
   });
 }
 
-const strike = (text: ReactNode, struck: boolean): ReactNode => (struck ? <s>{text}</s> : text);
+const strike = (text: ReactNode, struck: Look["struck"]): ReactNode =>
+  struck ? <s>{text}</s> : text;
 
 function renderTable(table: Table, key: number): ReactNode {
   return <MarkdownTable key={key} table={table} />;
@@ -357,10 +358,11 @@ interface Look {
    */
   typed: boolean;
   /**
-   * Strike the text through, as a done task's is. Slack strikes each piece on its own, so the line
-   * through inline code has the code's color.
+   * Strike the text through: a done task's, or text between `~~` ("deleted"). Slack strikes each
+   * piece on its own, so the line through inline code has the code's color. Only a deleted link with
+   * its own text is struck as a whole, in the color of the text around it.
    */
-  struck: boolean;
+  struck: boolean | "deleted";
 }
 const PLAIN: Look = { typed: true, struck: false };
 const IN_TABLE: Look = { typed: false, struck: false };
@@ -413,7 +415,9 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     case "emphasis":
       return <i>{renderInline(node.children, depth + 1, look)}</i>;
     case "delete":
-      return <s>{renderInline(node.children, depth + 1, look)}</s>;
+      // Slack strikes each part through on its own, so the line through an address has the color of
+      // its chip (extra/fidelity/markdown/links).
+      return renderInline(node.children, depth + 1, { ...look, struck: look.struck || "deleted" });
     case "inlineCode":
       // The code keeps every space, so a line break has to become one.
       return (
@@ -446,12 +450,15 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
           </span>
         );
       }
-      return (
+      const around = look.struck === "deleted";
+      const inside = { typed: false, struck: around ? false : look.struck };
+      return strike(
         <LinkHoverCard url={link.url} whenDropped>
           <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-            {renderInline(link.children, depth + 1, { ...look, typed: false })}
+            {renderInline(link.children, depth + 1, inside)}
           </TextLink>
-        </LinkHoverCard>
+        </LinkHoverCard>,
+        around,
       );
     }
     case "break":

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { brotliDecompressSync } from "node:zlib";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
@@ -74,6 +77,34 @@ function sortBy(column: string, item: "Ascending" | "Descending" | "Clear Sort")
     screen.getByRole(item === "Clear Sort" ? "menuitem" : "menuitemradio", { name: item }),
   );
 }
+
+describe("<DataTable> Sort menu against Slack's", () => {
+  const file = (path: string) => readFileSync(join(__dirname, "../../../../fixtures", path));
+  /** The items of the menu open in `root`, from top to bottom: role, text and whether it's checked. */
+  const itemsOf = (root: ParentNode) =>
+    [...root.querySelectorAll('[role="menu"] [role^="menuitem"]')].map((item) =>
+      [item.getAttribute("role"), item.textContent, item.getAttribute("aria-checked")].join(" "),
+    );
+
+  // The replayed behavior compares the menu's name, which holds Slack's items but not ours.
+  it.each([
+    ["sort-open", undefined, 2],
+    ["sorted-open", "Descending", 3],
+  ] as const)("has the items of @%s", (state, sorted, count) => {
+    const name = "catalog/table/basic-data-table";
+    const slack = document.implementation.createHTMLDocument("");
+    slack.body.innerHTML = brotliDecompressSync(
+      file(`${name}@${state}.reference.html.br`),
+    ).toString();
+    const { blocks } = JSON.parse(file(`${name}.json`).toString());
+    render(<DataTable block={asDataTableBlock(blocks[0])} blockId="b1" index={0} />);
+    const column = screen.getAllByRole("columnheader")[0]!.textContent!;
+    if (sorted) sortBy(column, sorted);
+    fireEvent.click(screen.getByRole("button", { name: column }));
+    expect(itemsOf(slack)).toHaveLength(count);
+    expect(itemsOf(document)).toEqual(itemsOf(slack));
+  });
+});
 
 describe("<DataTable> sorting", () => {
   it("renders rows in their original order before any sort", () => {
@@ -1232,6 +1263,19 @@ describe("<DataTable> column widths", () => {
         [rawText("1"), rawNumber(2)],
       ])[0],
     ).toBe("minmax(120px, 8fr) minmax(120px, 8fr)");
+  });
+
+  it("keeps the longest cell's weight next to emoji of many code points", () => {
+    // Each family is 11 characters in JavaScript and one to a reader, so the emoji cell shows 3.
+    const families = rawText("\u{1f468}\u200d\u{1f469}\u200d\u{1f467}\u200d\u{1f466}".repeat(3));
+    const longest = rawText("Twenty characters \u2713.");
+    const header = [rawText("Text")];
+    expect(columnTemplates([header, [longest], [families]])[0]).toBe("minmax(120px, 20fr)");
+    expect(columnTemplates([header, [families], [longest]])[0]).toBe("minmax(120px, 20fr)");
+    // One character short of the most a column weighs, and past it.
+    const almost = rawText("\u2713".repeat(39));
+    const past = rawText("\u2713".repeat(85));
+    expect(columnTemplates([header, [almost], [past], [families]])[0]).toBe("minmax(120px, 40fr)");
   });
 
   it("caps a column's weight at 40, however long its text runs", () => {

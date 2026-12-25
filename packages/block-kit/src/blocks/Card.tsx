@@ -86,12 +86,12 @@ export function Card({ block, blockId }: BlockProps) {
                   {/* Emoji here are as large as the text (extra/fidelity/text-object/emoji-in-blocks). */}
                   {title && (
                     <div className="sbk-card__title">
-                      <Text text={title} emojiSize={15} lineBreaks={false} />
+                      <Text text={title} emojiSize={15} />
                     </div>
                   )}
                   {subtitle && (
                     <div className="sbk-card__subtitle">
-                      <Text text={subtitle} emojiSize={13} lineBreaks={false} />
+                      <Text text={subtitle} emojiSize={13} />
                     </div>
                   )}
                 </div>
@@ -100,12 +100,12 @@ export function Card({ block, blockId }: BlockProps) {
           )}
           {body && (
             <div className="sbk-card__body">
-              <Text text={body} lineBreaks={false} />
+              <Text text={body} />
             </div>
           )}
           {subtext && (
             <div className="sbk-card__subtext">
-              <Text text={subtext} lineBreaks={false} />
+              <Text text={subtext} />
             </div>
           )}
           {actions.length > 0 && (

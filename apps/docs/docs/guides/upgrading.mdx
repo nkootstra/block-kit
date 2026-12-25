@@ -98,6 +98,14 @@ still off the page.
 The [testing helpers](/guides/testing) now open the collapsed containers around an element before they
 use it, in messages too, where they threw an error before.
 
+### Inputs report their first values before the page is painted
+
+An input that starts with a value now reports it as soon as it is on the page, so a very quick Submit
+or action has it too. `onStateChange` is called that early as well, before your own `useEffect`s run.
+If your handler uses something you set up in a `useEffect`, set it up in the render or in a
+`useLayoutEffect`. A custom element that reports a first value should do so in a `useLayoutEffect`
+([Custom blocks](/reference/custom-blocks#add-an-element)).
+
 ### An error your app returned goes when its field changes
 
 An error from `response_action: "errors"` now goes as soon as the person changes that field. Before, it
@@ -144,6 +152,17 @@ so a landscape one is now larger in a message wider than 400px. If you compare s
 As in Slack, the `hero_image` of a [`card`](/blocks/card) now fills a 4:3 box, also while it loads. An
 image of another shape is cropped around its middle, where the card used to take the image's own
 height. If a part near the edge matters, make the image 4:3.
+
+### An image shows its alt text under the pointer
+
+As in Slack, an [`image`](/blocks/image) block now shows its `alt_text` in a tooltip while the pointer
+rests on the image, wherever the block stands. An [`image` element](/elements/image-element), beside a
+section or in a `context` block, now has its `alt_text` as its `title`, which the browser shows. If
+your tests look for a tooltip or a title, or compare markup, check them again.
+
+A tap no longer shows any of the package's tooltips in Safari, where one stayed until a tap elsewhere.
+In an app that doesn't set `box-sizing` itself, a tooltip with a long text is now 200px wide, as in
+Slack, instead of 224px.
 
 ### Hide image leaves an image in a container
 
@@ -195,7 +214,9 @@ such a link kept its text but had no `href`, and a button with one opened nothin
 
 A line break in a [`plain_text` object](/guides/mrkdwn) now starts a new line, as in Slack: in a
 section, header, context, alert, button, option, label or hint, in an image's title and a confirm
-dialog's text, and in a modal's title and buttons. Until now it was a space. If your texts have line breaks that shouldn't show, replace them with spaces.
+dialog's text, in a card's body and subtext, in a video's title and description, and in a modal's title
+and buttons. Until now it was a space. If your texts have line breaks that shouldn't show, replace them
+with spaces.
 A test that looks up such a text by its content has to expect the two lines.
 
 ### A bare URL takes in the mark right after it
@@ -237,6 +258,19 @@ one in a code block of a `mrkdwn` text. If you call
 `parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` or `preformatted` node with a
 link, mention or date in it now has `children`, the parts Slack shows. Its `value` stays the code as
 typed. An unknown `<!name>` is a `code` node with `isCommand: true`.
+
+### Addresses without `http://` are links
+
+In a [`mrkdwn` text](/guides/mrkdwn), also in code and in a confirm dialog, `example.com/a` is now a link to
+`http://example.com/a` and `name@example.com` one to `mailto:name@example.com`, as in Slack. So is
+`<example.com|label>`. Slack goes by the ending: `.com`, `.nl`, `.io` and `.app` are links, for example,
+while `.dev`, `.zip`, `README.md` and `node.js` stay text. That goes for `www.` addresses too:
+`www.example.dev` is no longer a link. Write `<https://example.dev>` to link one of those.
+
+An address with `ftp://` before it looks like a link and has the hover card, but a click opens nothing.
+
+To keep an address as text, set `verbatim: true` on the text object, or write it in a `plain_text` one.
+If you call `parse` yourself, expect `link` nodes for these addresses.
 
 ### A confirm dialog shows its text without formatting
 

@@ -64,6 +64,56 @@ describe("a line break in plain text", () => {
     expect(dialog.querySelectorAll("br")).toHaveLength(1);
   });
 
+  // extra/fidelity/card/line-breaks
+  it("starts a new line in a card's title, subtitle, body and subtext", () => {
+    const text = plain("One\nTwo");
+    const container = show({
+      type: "card",
+      title: text,
+      subtitle: text,
+      body: text,
+      subtext: text,
+    });
+    for (const part of ["title", "subtitle", "body", "subtext"])
+      expect(linesOf(container, `.sbk-card__${part}`)).toEqual(["One", "Two"]);
+  });
+
+  // extra/fidelity/video/line-breaks
+  it.each([undefined, "https://example.com/watch"])(
+    "starts a new line in a video's title and description, not in its author (title_url: %s)",
+    (title_url) => {
+      const container = show({
+        type: "video",
+        title: plain("Title one\nTitle two"),
+        title_url,
+        description: plain("One\nTwo"),
+        author_name: "Author one\nAuthor two",
+        alt_text: "A video",
+        video_url: "https://example.com/embed",
+        thumbnail_url: "https://example.com/thumbnail.png",
+      });
+      expect(linesOf(container, ".sbk-video__title .sbk-plain-text")).toEqual([
+        "Title one",
+        "Title two",
+      ]);
+      expect(linesOf(container, ".sbk-video__description")).toEqual(["One", "Two"]);
+      expect(container.querySelectorAll("br")).toHaveLength(2);
+    },
+  );
+
+  // extra/fidelity/container/line-breaks
+  it("stays a space in a container's title and subtitle", () => {
+    const container = show({
+      type: "container",
+      title: plain("Title one\nTitle two"),
+      subtitle: plain("Subtitle one\nSubtitle two"),
+      child_blocks: [{ type: "divider" }],
+    });
+    expect(container.textContent).toContain("Title one\nTitle two");
+    expect(container.textContent).toContain("Subtitle one\nSubtitle two");
+    expect(container.querySelector("br")).toBeNull();
+  });
+
   it("starts a new line in an option group's label", () => {
     const group = {
       label: plain("One\nTwo"),

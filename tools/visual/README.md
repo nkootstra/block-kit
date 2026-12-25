@@ -224,11 +224,13 @@ as ours does (`src/hintedHeights.ts`). The same proof applies: only a box whose 
 without anything moving when there is no hinting. Everywhere else, and in popovers and dialogs,
 heights stay as recorded.
 
-A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`), by
-the rule that placed it without hinting: its middle over its control's, or its right edge on its
-control's, on a whole pixel. One no rule explains, such as a tooltip the window's edge pushed aside,
-keeps its width and place. Captures from December 2026 on record where the window's edges were (the
-meta's `room`), so a tooltip that stands at one stays frozen even if it was hardly pushed.
+A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
+by the rule that placed it without hinting: its middle over its control's, or its right edge on its
+control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). One no rule
+explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
+December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
+at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
@@ -480,7 +482,9 @@ select, whose options come from an app's options URL that Block Kit Builder does
 control through the screenshot, or the control gets focus the way the capture gave it (a scripted
 focus, after one Tab press when that isn't keyboard focus). In the Builder the capture always asks
 for that Tab: Slack draws a button's focus halo (`c-button--focus-visible`) only for focus that
-follows a key press it saw, and its own clicks between items undo that. A Tab into a text field
+follows a key press it saw, and its own clicks between items undo that. The focus then scrolls the
+control into view as the browser does for a user's Tab, on both sides, and every item, so each theme
+too, starts from an unscrolled preview. A Tab into a text field
 selects its value, and the snapshot records that selection (`data-sbk-selection`); a scripted focus
 selects nothing, so `compare.ts` selects the same text in our focused field when it has none. A held reference records
 the input in its meta (`input`), its controls' `data-ref`s (`targets`) and, as every snapshot does,
