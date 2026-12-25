@@ -55,10 +55,13 @@ plain GitHub-flavored markdown, parsed by Slack on render.
 :::
 
 Raw HTML is never rendered as HTML. As in Slack, tags show as text, as they were typed, and comments
-don't show. There are two exceptions: `<img>` is a link to the image that reads its `alt`, or "image"
-without one, and `<details>` shows its `<summary>` in bold with the rest below it, always open. Slack
-has no footnotes: `[^1]` and its note show as typed, unless the note is a single word. Then the note
-goes, and `[^1]` is a link that reads "^1", with that word as its address.
+don't show. One that is never closed ends at the next blank line; past the first 10 of those in a block,
+the rest shows as typed. There are two exceptions: `<img>` is a link to the image that reads its `alt`,
+or "image" without one, and `<details>` shows its `<summary>` in bold with the rest below it, always
+open. Keep blank lines out of the `<summary>`: with them, it shows between `**` instead of in bold.
+
+Slack has no footnotes: `[^1]` and its note show as typed, unless the note is a single word. Then the
+note goes, and `[^1]` is a link that reads "^1", with that word as its address.
 
 Links keep only http, https, mailto, slack and relative URLs and open in a new tab with
 `rel="noopener noreferrer"`; any other scheme loses its `href`. An address with a port needs `http://` or

@@ -95,7 +95,7 @@ describe("toImport after the pixel check", () => {
         name: "broken",
         captured: "2026-01-01",
         changes: [],
-        pixels: { name: "broken", before: 100, after: 100, gained: [], error: "not compared" },
+        pixels: { name: "broken", gained: [], error: "not compared" },
       },
     ],
     markupOnly: ["markup"],

@@ -5,10 +5,7 @@ import { compareAll } from "./workers";
 const result = (name: string, error?: string): Result => ({
   name,
   reference: { width: 1, height: 1 },
-  actual: { width: 1, height: 1 },
-  mismatch: 0,
-  ratio: 0,
-  ...(error && { error }),
+  error: error ?? "",
 });
 
 /** Runs `names` with stand-in browsers, numbered as they open, that `compare` draws in. */
