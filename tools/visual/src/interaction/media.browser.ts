@@ -484,6 +484,84 @@ inEachEngine((engine, harness) => {
       expect((await box(page, ".sbk-image__frame")).left).toBe(before.left);
     });
 
+    // Nothing else could: there is no scrollbar, and a wheel or a finger doesn't move the tab.
+    describe.each(["ltr", "rtl"])(
+      "on a narrow Home tab, %s, scrolled to an image's buttons",
+      (dir) => {
+        const scrolled = async () => {
+          const page = await harness.open(
+            { view: { type: "home", blocks: [picture, caption] } },
+            { viewport: { width: 360, height: 700 } },
+          );
+          await page.evaluate((value) => void (document.documentElement.dir = value), dir);
+          const start = (await box(page, ".sbk-image__frame")).left;
+          await page.getByLabel("More actions", { exact: true }).focus();
+          const left = async () => (await box(page, ".sbk-image__frame")).left;
+          expect(Math.abs((await left()) - start)).toBeGreaterThan(200);
+          return { page, start, left };
+        };
+        const settled = (page: Page) => page.waitForTimeout(100);
+
+        it("goes back when a click takes the focus away", async () => {
+          const { page, start, left } = await scrolled();
+          await page.mouse.click(180, 600);
+          await settled(page);
+          expect(await left()).toBe(start);
+        });
+
+        it("goes back when the button loses the focus without a click", async () => {
+          const { page, start, left } = await scrolled();
+          await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+          await settled(page);
+          expect(await left()).toBe(start);
+        });
+
+        it("stays while the button's menu is open and when Escape closes that", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await page.keyboard.press("Enter");
+          await page.getByRole("menu").waitFor();
+          await settled(page);
+          expect(await left()).toBe(there);
+          await page.keyboard.press("Escape");
+          await settled(page);
+          expect(await left()).toBe(there);
+        });
+
+        // Safari takes the focus away on pressing a button and gives it to none.
+        it("stays until the mouse is up, so a click on a button still counts", async () => {
+          const { page, left } = await scrolled();
+          const there = await left();
+          await page.evaluate(() =>
+            addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              (document.activeElement as HTMLElement).blur();
+            }),
+          );
+          await page.getByLabel("More actions", { exact: true }).hover();
+          await page.mouse.down();
+          await settled(page);
+          expect(await left()).toBe(there);
+          await page.mouse.up();
+          await page.getByRole("menu").waitFor();
+        });
+      },
+    );
+
+    it("keeps a container on the Home tab scrolled when the focus leaves it, as Slack does", async () => {
+      const page = await harness.open(
+        { view: { type: "home", blocks: [container] } },
+        { viewport: { width: 360, height: 700 } },
+      );
+      const start = (await box(page, ".sbk-image__frame")).left;
+      await page.getByLabel("More actions", { exact: true }).focus();
+      const there = (await box(page, ".sbk-image__frame")).left;
+      expect(there).toBeLessThan(start);
+      await page.mouse.click(180, 600);
+      await page.waitForTimeout(100);
+      expect((await box(page, ".sbk-image__frame")).left).toBe(there);
+    });
+
     it("keeps the buttons 10px from the edge of an image that fits", async () => {
       const lake = {
         ...picture,
