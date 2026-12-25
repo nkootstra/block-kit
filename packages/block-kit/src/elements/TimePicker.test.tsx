@@ -425,6 +425,22 @@ describe("<TimePicker>", () => {
       );
     });
 
+    // extra/actions/timepicker-on-the-hour@type-after-pick: after a pick with Enter the text goes
+    // behind the chosen time, and Slack takes the first time with the last AM or PM.
+    it.each([
+      ["1:00 AM4:15 pm", "13:00", "1:00 PM"],
+      ["1:00 PM4:15 am", "01:00", "1:00 AM"],
+    ])("reads %j, typed behind the chosen time, as %s", async (typed, sent, shown) => {
+      const { input, onAction } = renderPicker(vi.fn(), "13:00");
+      fireEvent.change(input, { target: { value: typed } });
+      await keyDownAsync(input, "Enter");
+      expect(onAction).toHaveBeenCalledWith(
+        expect.objectContaining({ selected_time: sent }),
+        expect.anything(),
+      );
+      expect(input.value).toBe(shown);
+    });
+
     it("moves through the list with the arrow keys and picks with Enter", async () => {
       const { input, onAction } = renderPicker();
       fireEvent.click(input);
