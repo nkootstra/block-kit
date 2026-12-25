@@ -503,6 +503,21 @@ inEachEngine((engine, harness) => {
       expect((await box(page, ".sbk-image__frame")).left).toBe(before.left);
     });
 
+    /** Focuses the image's menu button and waits for the scroll, which WebKit does a while later. */
+    const scrollToMenu = async (page: Page, scroller: string) => {
+      await page.getByLabel("More actions", { exact: true }).first().focus();
+      await page.waitForFunction(
+        (selector) => Math.abs(document.querySelector(selector)!.scrollLeft) > 100,
+        scroller,
+      );
+    };
+    const TAB = ".sbk-home__content";
+    /** Waits until the tab is back at its start; one that stays scrolled fails the test. */
+    const tabIsBack = (page: Page) =>
+      page.waitForFunction((selector) => document.querySelector(selector)!.scrollLeft === 0, TAB, {
+        timeout: 5_000,
+      });
+
     // Nothing else could: there is no scrollbar, and a wheel or a finger doesn't move the tab.
     describe.each(["ltr", "rtl"])(
       "on a narrow Home tab, %s, scrolled to an image's buttons",
@@ -514,9 +529,8 @@ inEachEngine((engine, harness) => {
           );
           await page.evaluate((value) => void (document.documentElement.dir = value), dir);
           const start = (await box(page, ".sbk-image__frame")).left;
-          await page.getByLabel("More actions", { exact: true }).focus();
+          await scrollToMenu(page, TAB);
           const left = async () => (await box(page, ".sbk-image__frame")).left;
-          expect(Math.abs((await left()) - start)).toBeGreaterThan(200);
           return { page, start, left };
         };
         const settled = (page: Page) => page.waitForTimeout(100);
@@ -524,14 +538,14 @@ inEachEngine((engine, harness) => {
         it("goes back when a click takes the focus away", async () => {
           const { page, start, left } = await scrolled();
           await page.mouse.click(180, 600);
-          await settled(page);
+          await tabIsBack(page);
           expect(await left()).toBe(start);
         });
 
         it("goes back when the button loses the focus without a click", async () => {
           const { page, start, left } = await scrolled();
           await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-          await settled(page);
+          await tabIsBack(page);
           expect(await left()).toBe(start);
         });
 
@@ -556,7 +570,7 @@ inEachEngine((engine, harness) => {
           const { page, start, left } = await scrolled();
           await openMenu(page);
           await page.mouse.click(180, 600);
-          await settled(page);
+          await tabIsBack(page);
           expect(await page.getByRole("menu").count()).toBe(0);
           expect(await left()).toBe(start);
         });
@@ -601,12 +615,12 @@ inEachEngine((engine, harness) => {
       const image = page.locator(".sbk-image__frame").last();
       const left = () => image.evaluate((el) => el.getBoundingClientRect().left);
       const start = await left();
-      await page.getByLabel("More actions", { exact: true }).first().focus();
+      await scrollToMenu(page, TAB);
       await page.keyboard.press("Enter");
       await page.getByRole("menu").waitFor();
       expect(await left()).toBeLessThan(start);
       await page.evaluate((mount) => window.mountBlockKit(mount), home(second!));
-      await page.waitForTimeout(100);
+      await tabIsBack(page);
       expect(await page.locator(".sbk-image__frame").count()).toBe(1);
       expect(await page.getByRole("menu").count()).toBe(0);
       expect(await left()).toBe(start);
@@ -618,7 +632,7 @@ inEachEngine((engine, harness) => {
         { viewport: { width: 360, height: 700 } },
       );
       const start = (await box(page, ".sbk-image__frame")).left;
-      await page.getByLabel("More actions", { exact: true }).focus();
+      await scrollToMenu(page, ".sbk-container__body");
       const there = (await box(page, ".sbk-image__frame")).left;
       expect(there).toBeLessThan(start);
       await page.mouse.click(180, 600);

@@ -15,7 +15,14 @@ const hasFocus = (box: HTMLElement) =>
  */
 export function useScrollBack() {
   const stop = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => stop.current?.(), []);
+  // Cleared too: StrictMode and Activity run the cleanup and keep the component.
+  useEffect(
+    () => () => {
+      stop.current?.();
+      stop.current = undefined;
+    },
+    [],
+  );
 
   return {
     onFocus: ({ currentTarget }: FocusEvent<HTMLElement>) => {
