@@ -94,7 +94,7 @@
   color: var(--sbk-muted);
 }
 
-/* Legacy attachments: colour bar, pretext, title, fields, footer, or raw blocks. The frame is Slack's
+/* Legacy attachments: color bar, pretext, title, fields, footer, or raw blocks. The frame is Slack's
    (extra/fidelity/message-attachments): a bar as tall as the content, and no box. */
 .sbk-attachment {
   display: flex;

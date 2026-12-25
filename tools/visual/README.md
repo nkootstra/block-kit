@@ -1143,7 +1143,7 @@ past the limit, as evidence.
 
 Package bugs and harness gaps noticed while gathering facts go in `src/fidelity/findings.ts` and
 show in `inventory.md` under "Findings (to fix later)": every fact is gathered before anything is
-fixed.
+fixed. One with the status `kept` is a difference we want, with the reason.
 
 A disabled state applies to what Block Kit can disable: an interactive element (`disabled: true`), a
 modal's submit (`submit_disabled`) and a chart menu's Copy as image. For anything else it's not

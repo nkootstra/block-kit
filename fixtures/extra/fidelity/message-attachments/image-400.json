@@ -1,0 +1,14 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/mountain-lake.d12ac6fc.jpg",
+          "alt_text": "Lake"
+        }
+      ]
+    }
+  ]
+}
