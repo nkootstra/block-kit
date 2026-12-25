@@ -1,4 +1,13 @@
-import type { Definition, Html, Nodes, Paragraph, PhrasingContent, Root, Table, Text } from "mdast";
+import type {
+  Definition,
+  Heading,
+  Nodes,
+  Paragraph,
+  PhrasingContent,
+  Root,
+  Table,
+  Text,
+} from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -185,7 +194,7 @@ export function parseMarkdown(text: string, plain = false, slash = text.includes
   let source = lines.join("\n");
   let tree = parseSource(source);
   // Slack reads a comment as text that shows nothing, so what is right above or below it is the same
-  // paragraph (extra/fidelity/markdown/hidden-html): an empty piece takes its place.
+  // paragraph (extra/fidelity/markdown/hidden-html and blank-lines): an empty piece takes its place.
   const comments = blockComments(tree);
   if (comments.length > 0) {
     let end = 0;
@@ -201,6 +210,7 @@ export function parseMarkdown(text: string, plain = false, slash = text.includes
   codeBelowDefinitions(tree, source.split("\n"));
   const blankLines = blankLinesBetween(tree, source.split("\n"));
   if (pieces.length > 0) restore(tree, pieces);
+  trimTitles(tree);
   simplify(tree, blankLines, slash);
   return tree;
 }
@@ -212,44 +222,64 @@ const parseSource = (source: string) =>
   });
 
 /**
- * Where the comments start and end that are blocks of their own, not part of a line of text. One right
- * next to a block that isn't text, such as a list or a divider, isn't among them: as text it would
- * join that block or change it, and no recording shows what Slack does there.
+ * Where the comments start and end that are blocks of their own, not part of a line of text. No
+ * recording shows what Slack does with one between a table and what is right next to it, so two aren't
+ * among them: one right below a table, which would be a row of it, and one between a list or quote and
+ * a table, which would go on with that list or quote and take the table along.
  */
 function blockComments(tree: Root): [from: number, to: number][] {
   const found: [number, number][] = [];
   walk(tree, (parent) => {
     if (!BLOCK_PARENTS.has(parent.type) || !("children" in parent)) return;
-    const blocks = parent.children as Nodes[];
-    for (let i = 0; i < blocks.length; i++) {
-      const first = i;
-      // Those on lines right below each other go together.
-      while (isComment(blocks[i]) && isComment(blocks[i + 1]) && isRightBelow(blocks, i + 1)) i++;
-      if (!isComment(blocks[i])) continue;
-      const besideText =
-        (!isRightBelow(blocks, first) || TEXT_BLOCKS.has(blocks[first - 1]?.type)) &&
-        (!isRightBelow(blocks, i + 1) || TEXT_BLOCKS.has(blocks[i + 1]?.type));
-      if (!besideText) continue;
-      for (const node of blocks.slice(first, i + 1) as Html[]) {
-        // Text after the comment, on its last line, stays.
-        const after = node.value.replace(FIRST_COMMENT, "").trimStart();
-        const { start, end } = node.position ?? {};
-        if (start?.offset !== undefined && end?.offset !== undefined)
-          found.push([start.offset, end.offset - after.length]);
-      }
+    let above: Nodes | undefined;
+    /** How many of `found` there were before the comments and text right below a list or quote. */
+    let belowList: number | undefined;
+    for (const node of parent.children) {
+      const { start, end } = node.position ?? {};
+      const rightBelow = above?.position?.end.line === (start?.line ?? 0) - 1;
+      const comment = node.type === "html" && node.value.startsWith("<!--");
+      if (!rightBelow) belowList = undefined;
+      else if (above?.type === "list" || above?.type === "blockquote") belowList = found.length;
+      if (node.type === "table" && belowList !== undefined) found.length = belowList;
+      if (!comment && node.type !== "paragraph") belowList = undefined;
+      // In a list or quote a table shows as it was typed, so there a comment does go on with it.
+      const inTable = rightBelow && above?.type === "table" && parent.type === "root";
+      // The next comment right below this one isn't in the table either.
+      if (!inTable || !comment) above = node;
+      else above = { ...above, position: node.position } as Nodes;
+      if (!comment || inTable || start?.offset === undefined || end?.offset === undefined) continue;
+      // Text after the comment, on its last line, stays.
+      const after = node.value.replace(FIRST_COMMENT, "").trimStart();
+      found.push([start.offset, end.offset - after.length]);
     }
   });
   return found.sort(([a], [b]) => a - b);
 }
 
-const TEXT_BLOCKS = new Set<string | undefined>(["paragraph", "definition"]);
-const isComment = (node: Nodes | undefined) =>
-  node?.type === "html" && node.value.startsWith("<!--");
-/** Whether the block at `i` is on the line right below the one before it. */
-const isRightBelow = (blocks: Nodes[], i: number) => {
-  const above = blocks[i - 1]?.position?.end.line;
-  return above !== undefined && blocks[i]?.position?.start.line === above + 1;
-};
+/**
+ * Takes the empty lines that comments leave off the edges of underlined titles. A line of dashes that
+ * then underlines nothing is an empty paragraph in Slack (extra/fidelity/markdown/blank-lines).
+ */
+function trimTitles(tree: Root): void {
+  walk(tree, (parent) => {
+    if (!("children" in parent)) return;
+    const blocks = parent.children as Nodes[];
+    for (const [i, node] of blocks.entries()) {
+      if (node.type !== "heading" || node.position?.start.line === node.position?.end.line)
+        continue;
+      const empty = node.children.every(
+        (child) =>
+          (child.type === "text" || child.type === "html") &&
+          /^[ \n]*$/.test(child.value.replace(COMMENT, "")),
+      );
+      if (empty) blocks[i] = { ...paragraph([text("")]), position: node.position };
+      else {
+        trimStart(node);
+        trimEnd(node);
+      }
+    }
+  });
+}
 
 /**
  * In Slack an indented line right below a link's definition is code, also without a blank line
@@ -268,24 +298,14 @@ function codeBelowDefinitions(tree: Root, lines: string[]): void {
   }
 }
 
-/**
- * How many blank lines there are below each block of `tree`, up to the next one. Several count as one
- * next to any other block than text: only those between text are recorded
- * (extra/fidelity/markdown/hidden-html).
- */
+/** How many blank lines there are below each block of `tree`, up to the next one or the end. */
 function blankLinesBetween(tree: Root, lines: string[]): number[] {
   return tree.children.map((node, i) => {
-    const next = tree.children[i + 1];
-    if (!next?.position) return 0;
-    const between = lines.slice(node.position?.end.line, next.position.start.line - 1);
-    const blank = between.filter((line) => !line.trim()).length;
-    // A comment still in the tree is right next to another block.
-    const betweenText = [node, next].every((n) => COUNTED.has(n.type) && !isComment(n));
-    return betweenText ? blank : Math.min(1, blank);
+    const next = tree.children[i + 1]?.position?.start.line;
+    const between = lines.slice(node.position?.end.line, next && next - 1);
+    return between.filter((line) => !line.trim()).length;
   });
 }
-
-const COUNTED = new Set<Nodes["type"]>(["paragraph", "definition", "html"]);
 
 const breaksBelow = new WeakMap<Nodes, number>();
 
@@ -302,7 +322,7 @@ export const breaksAfter = (node: Nodes): number => breaksBelow.get(node) ?? 0;
 function layOut(nodes: Nodes[], shown: Nodes[][], blankLines: number[]): Nodes[] {
   const blocks: Nodes[] = [];
   let lines = 0;
-  let tags = 0;
+  let endsBlank = false;
   for (const [i, node] of nodes.entries()) {
     const [before, after] = node.type === "html" ? tagLines(node.value) : [0, 0];
     lines += before;
@@ -315,12 +335,11 @@ function layOut(nodes: Nodes[], shown: Nodes[][], blankLines: number[]): Nodes[]
       lines = 0;
     }
     lines += after + (blankLines[i] ?? 0);
-    tags = before + after;
+    endsBlank = before + after + (blankLines[i] ?? 0) > 0;
   }
   const last = blocks.at(-1);
-  // The last line has nothing below it, so a tag there leaves no blank line.
-  if (last && !NO_ROOM_AFTER.has(last.type))
-    breaksBelow.set(last, lines - Math.min(1, tags, lines));
+  // The last line has no line end, so it is no blank line when it is empty or only a tag.
+  if (last && !NO_ROOM_AFTER.has(last.type)) breaksBelow.set(last, endsBlank ? lines - 1 : lines);
   return blocks;
 }
 
@@ -334,8 +353,18 @@ function tagLines(html: string): [before: number, after: number] {
   return [first, after];
 }
 
+/** Takes the empty lines and comments off the end of `block`. */
+function trimEnd(block: Heading): void {
+  for (let last = block.children.at(-1); last; last = block.children.at(-1)) {
+    if (last.type === "text") last.value = last.value.replace(/\n\s*$/, "");
+    else if (last.type !== "html") break;
+    if (last.value.replace(COMMENT, "").trim()) break;
+    block.children.pop();
+  }
+}
+
 /** Takes the empty lines and comments off the start of `block`. Whether there is anything left. */
-function trimStart(block: Paragraph): boolean {
+function trimStart(block: Paragraph | Heading): boolean {
   for (let first = block.children[0]; first; first = block.children[0]) {
     if (first.type === "text") first.value = first.value.replace(/^\s*\n/, "");
     else if (first.type !== "html") break;
@@ -525,10 +554,11 @@ function keepTableSources(tree: Root, source: string, asWritten: (text: string) 
   for (let node = stack.pop(); node; node = stack.pop()) {
     if (node.type === "table") {
       const rows = source.slice(node.position?.start.offset, node.position?.end.offset).split("\n");
-      // The rows after the first still have the item's indent or the quote's marks in front.
+      // The rows after the first still have the item's indent or the quote's marks in front. Not `\s`, which
+      // takes the mark of a placeholder too.
       tableSources.set(
         node,
-        rows.map((row) => asWritten(row.replace(/^[\s>]+/, "")).trimEnd()),
+        rows.map((row) => asWritten(row.replace(/^[ \t>]+/, "")).trimEnd()),
       );
     } else if ("children" in node) stack.push(...node.children);
   }

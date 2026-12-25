@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "hover": "option-2"
+    },
+    {
+      "snapshot": "open-hover-option-2"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
