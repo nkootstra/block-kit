@@ -23,6 +23,9 @@ export interface Rest {
 
 export type DrawnNode = MrkdwnNode | Rest;
 
+/** Slack leaves no space before the dots (extra/fidelity/message-attachments/long-content). */
+const withDots = (text: string): Text => ({ type: "text", value: `${text.trimEnd()}…` });
+
 /** What the text shown so far has taken. */
 class Room {
   characters = 0;
@@ -36,16 +39,19 @@ class Room {
   /** Ends the shown part at a node, of which it still shows `head`. */
   stop(node: MrkdwnNode, head = ""): Rest {
     this.stopped = true;
-    const shown: Text | undefined =
-      this.lines < MAX_LINES ? { type: "text", value: `${head.trimEnd()}…` } : undefined;
-    return { type: "rest", children: [node], shown };
+    return {
+      type: "rest",
+      children: [node],
+      shown: this.lines < MAX_LINES ? withDots(head) : undefined,
+    };
   }
   take(characters: number) {
     this.characters += characters;
     this.lineStart = false;
   }
+  /** Empty lines don't count. */
   endLine() {
-    this.lines++;
+    if (!this.lineStart) this.lines++;
     this.lineStart = true;
   }
 }
@@ -69,7 +75,16 @@ export function cutText(
         out.push({ type: "rest", children: from.slice(i) });
         break;
       }
-      out.push(...one(node, breaks));
+      const drawn = one(node, breaks);
+      const [first] = drawn;
+      const before = out.at(-1);
+      // Cut in front of the node: the dots go in one text with what stands before them.
+      if (first?.type === "rest" && first.shown && before?.type === "text") {
+        out.pop();
+        first.children.unshift(before);
+        first.shown = withDots(before.value + first.shown.value.slice(0, -1));
+      }
+      out.push(...drawn);
     }
     return out;
   }
@@ -80,14 +95,14 @@ export function cutText(
   function one(node: MrkdwnNode, breaks: boolean): DrawnNode[] {
     if (node.type === "text") return text(node.value, breaks);
     const isBlock = node.type === "preformatted" || node.type === "quote";
-    if (isBlock && !room.lineStart) room.endLine();
+    if (isBlock) room.endLine();
     if (room.full()) return [room.stop(node)];
     switch (node.type) {
       case "preformatted":
       case "quote": {
         const parts = node.type === "quote" ? node.children : codeParts(node);
         const children = inside(parts, true);
-        if (!room.lineStart) room.endLine();
+        room.endLine();
         return [{ ...node, children }];
       }
       case "bold":
@@ -118,7 +133,6 @@ export function cutText(
       const isBreak = breaks && part.endsWith("\n");
       if (room.lines >= MAX_LINES || (!isBreak && room.full())) {
         const head = value.slice(0, at);
-        // Slack leaves no space before the dots (long-content).
         if (room.lines < MAX_LINES) return [room.stop({ type: "text", value }, head)];
         return [{ type: "text", value: head }, room.stop({ type: "text", value: value.slice(at) })];
       }
@@ -137,8 +151,7 @@ const codeParts = (node: { value: string; children?: InlineNode[] }): InlineNode
   node.children ?? [{ type: "text", value: node.value }];
 
 /**
- * A text's characters, with an emoji as one. So is a run of line breaks: empty lines belong to the end
- * of the line above them (extra/fidelity/message-attachments/lines-blank).
+ * A text's characters, with an emoji as one. So is a run of line breaks, which is never cut in two.
  */
 function partsOf(text: string, breaks: boolean): string[] {
   return splitTypedEmoji(text).flatMap((piece) => {

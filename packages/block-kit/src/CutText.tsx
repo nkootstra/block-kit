@@ -1,7 +1,7 @@
 import type { PlainTextElement } from "@slack/types";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useBlockKitConfig } from "./context";
-import { cutText, type Rest } from "./textLimits";
+import { cutText } from "./textLimits";
 import { drawEmojiNodes, drawLines, drawTypedEmoji, EMOJI_SIZE } from "./emoji/EmojiText";
 import { isEmojiIn } from "./emoji/lookup";
 import { trimBreaks } from "./lineBreaks";

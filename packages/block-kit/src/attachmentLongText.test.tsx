@@ -154,6 +154,61 @@ describe("long text of a section in an attachment", () => {
     expect(seen()).not.toContain("Line 6");
   });
 
+  it.each(["mrkdwn", "plain_text"])("doesn't count empty lines at the start of %s", (type) => {
+    render(message(section({ type, text: `\n\n${lines(5)}` })));
+    expect(seen()).toContain(lines(5));
+    expect(button()).toBeUndefined();
+  });
+
+  it.each([
+    ["a mention", "<@U0123456789> did it"],
+    ["bold text", "*and more*"],
+    ["a link", "<https://example.com|and more>"],
+  ])("leaves no space between the text and the dots in front of %s", (_, next) => {
+    render(message(section(mrkdwn(`${letters(299)} ${next}`))));
+    expect(seen()).toBe(`${letters(299)}…`);
+  });
+
+  it("counts a mention as the name it shows, and never cuts it in two", () => {
+    const text = (before: number) => section(mrkdwn(`${letters(before)} <@U0123456789> after`));
+    const { rerender } = render(message(text(287)));
+    // 287 letters, a space and the 12 characters of "@U0123456789".
+    expect(seen()).toBe(`${letters(287)} @U0123456789…`);
+    rerender(message(text(288)));
+    expect(seen()).toBe(`${letters(288)}…`);
+  });
+
+  it("counts a date as its fallback text", () => {
+    const date = `<!date^1392734382^{date_long}|${"f".repeat(20)}>`;
+    const { rerender } = render(message(section(mrkdwn(`${letters(278)} ${date}`))));
+    expect(button()).toBeUndefined();
+    rerender(message(section(mrkdwn(`${letters(280)} ${date}`))));
+    expect(seen()).toBe(`${letters(280)}…`);
+  });
+
+  it.each([
+    ["a quote", "> Quoted", "blockquote"],
+    ["a code block", "```Code```", "pre"],
+  ])("starts and ends a line with %s", (_, block, selector) => {
+    // Four lines, the block as the fifth, and one more.
+    render(message(section(mrkdwn(`${lines(4)}\n${block}\nLine 6`))));
+    expect(seen(`.sbk-section__text ${selector}`)).toMatch(/^(Quoted|Code)$/);
+    expect(seen()).not.toContain("Line 6");
+    cleanup();
+    // The block right after a text on the same line stands on the next one.
+    render(message(section(mrkdwn(`${lines(5)} \`\`\`Code\`\`\``))));
+    expect(seen()).not.toContain("Code");
+    expect(button()).toBe("Show more");
+  });
+
+  it("counts only the characters of plain text without emoji, whose line breaks are spaces", () => {
+    render(message(section({ type: "plain_text", emoji: false, text: lines(8) })));
+    expect(button()).toBeUndefined();
+    cleanup();
+    render(message(section({ type: "plain_text", emoji: false, text: letters(320) })));
+    expect(seen()).toBe(`${letters(300)}…`);
+  });
+
   it("shows all of a text with expand", () => {
     render(message(section(mrkdwn(lines(8)), { expand: true })));
     expect(seen()).toBe(lines(8));
