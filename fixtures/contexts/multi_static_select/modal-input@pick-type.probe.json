@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "type": "o"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "pick-type"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}
