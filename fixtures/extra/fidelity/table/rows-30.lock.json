@@ -1,0 +1,47 @@
+{
+  "": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "e23199afab3b1ac787da43a5bd90297a15b905c67f832759f15d2ed406a4e7e2",
+    "captured": "2026-12-25"
+  },
+  "@dark": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "5cd5f6b1a05f4794fda6953a343af6db68eec3e1593c21fb3b61cbcfd3a0a0b9",
+    "captured": "2026-12-25"
+  },
+  "@full-table": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "051570b31e6f713008bce57215c7bb475a055a2ef6ef88deb05cf929470cbe0c",
+    "captured": "2026-12-25"
+  },
+  "@full-table-close": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "8f3b55c97390a0ae06b32e130f86d72ab798ab31ddf20cca9587ff1804836a2f",
+    "captured": "2026-12-25"
+  },
+  "@full-table-close+dark": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "c174b298e25097b106a99eb6094d825852a8fde9b52467b56779de616033b420",
+    "captured": "2026-12-25"
+  },
+  "@full-table+dark": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "79ec5199af8ab6b91c3e5cae4abd5968cb5fe94ec0d918f0495974922553ff3a",
+    "captured": "2026-12-25"
+  },
+  "@mobile": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "bc56a8295a5c145b2e3522d50b2e32d2254896bfe9de1ad7236e30673cd55312",
+    "captured": "2026-12-25"
+  },
+  "@table-hover": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "127574a24b091bf4d7c1269d93fa849b87ddf1f35df74cd20965e7e54495dcbb",
+    "captured": "2026-12-25"
+  },
+  "@table-hover+dark": {
+    "payload": "dca50f3572739a9983fe07cf53353e527897ad613b541384b84581be32add3bf",
+    "reference": "87ab928728d1f3644db7597e190ad2c7b8dc4261cb3bb2cf2cd0877d4fc85cde",
+    "captured": "2026-12-25"
+  }
+}
