@@ -107,6 +107,13 @@
           }
         ]
       ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "<example.com|a label>\n<example.com>\n<example.dev|a label>\n<example.com/a|a label>\n<user@example.com|a label>\n<README.md|a label>"
+      }
     }
   ]
 }
