@@ -1160,6 +1160,25 @@ inEachEngine((engine, harness) => {
       expect(await edges.getAttribute("data-above")).not.toBeNull();
     });
 
+    if (engine === "chromium") {
+      it("gives the dialog's scrollbar a thumb as long as Slack's", async () => {
+        const page = await harness.open(long);
+        await tabTo(page, BUTTON);
+        await page.keyboard.press("Enter");
+        const thumb = () =>
+          page.locator(".sbk-chart-table__content").evaluate((el) => {
+            const { minHeight } = getComputedStyle(el, "::-webkit-scrollbar-thumb");
+            // Its border of 4px on each side is transparent.
+            const drawn = parseFloat(minHeight) - 8;
+            return drawn - el.clientHeight ** 2 / el.scrollHeight;
+          });
+        expect(await thumb()).toBeCloseTo(0, 1);
+        await page.setViewportSize({ width: 1000, height: 500 });
+        await settle(page);
+        expect(await thumb()).toBeCloseTo(0, 1);
+      });
+    }
+
     it("gives the focus to the button when a click on a cell opened the table", async () => {
       const page = await harness.open(long);
       const cell = (await page.getByText("Task 3", { exact: true }).boundingBox())!;
