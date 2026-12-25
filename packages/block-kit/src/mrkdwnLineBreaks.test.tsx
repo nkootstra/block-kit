@@ -29,6 +29,8 @@ describe("an empty line in mrkdwn", () => {
     ["one break is a new line", "a\nb", "a/b"],
     ["each empty line is a gap", "a\n\nb\n\n\nc\n\n\n\nd", "a~b~~c~~~d"],
     ["breaks of Windows count alike", "a\r\nb\r\n\r\nc", "a/b~c"],
+    ["and around a quote", "a\r\n\r\n> q\r\n\r\nb", "a~[q]~b"],
+    ["and around a code block", "a\r\n\r\n```c```\r\n\r\nb", "a~[c]~b"],
     ["none shows at the start and the end", "\n\na\n\n", "a"],
     ["nor a single one there", "\na\n", "a"],
     ["nor one before or after a mark", "\n*a*\n\n", "a"],

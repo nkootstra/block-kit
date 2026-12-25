@@ -263,7 +263,10 @@ high as a line of text, so messages with blank lines get shorter. Blank lines at
 a text no longer show. In a quote or a code block a blank line is still a whole line, and so is a line
 with only a space in it.
 If you use `parse` from `@nkootstra/block-kit/mrkdwn`: the text next to a quote or a code block now has
-all line breaks between the two when there is a blank line there. Until now one was missing.
+all line breaks between the two when there is a blank line there. Until now one was missing. If you draw
+the nodes yourself, leave out one line break on each side of a quote or code block where the text has one,
+because the block already starts and ends its own line. `parse` does this only for `\n`, so replace `\r\n`
+with `\n` in your texts first.
 
 #### A bare URL takes in the mark right after it
 

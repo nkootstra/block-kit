@@ -25,6 +25,13 @@
 .sbk-rich-text__br {
   display: block;
   height: 8px;
+  line-height: 8px;
+}
+
+/* Out of the flow, or Firefox leaves its line break out of copied text. */
+.sbk-rich-text__br-copy {
+  position: absolute;
+  opacity: 0;
 }
 
 .sbk-rich-text__jumbo-emoji {

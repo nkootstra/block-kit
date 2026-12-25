@@ -13,7 +13,13 @@ export function drawBreaks(run: string, opens = false): ReactNode {
   const count = run.split("\n").length - 1;
   if (count === 1 && !opens) return <br />;
   return Array.from({ length: Math.max(count - 1, 1) }, (_, i) => (
-    <span key={i} className="sbk-rich-text__br" data-text={i === 0 && count > 1 ? "\n\n" : "\n"} />
+    <span key={i} className="sbk-rich-text__br" data-text={i === 0 && count > 1 ? "\n\n" : "\n"}>
+      {/* Keeps the blank line in text a reader selects and copies, as in Slack. In a `<span>` instead of
+          this `<i>`, Firefox copies one line break too few. */}
+      <i className="sbk-rich-text__br-copy">
+        <br />
+      </i>
+    </span>
   ));
 }
 

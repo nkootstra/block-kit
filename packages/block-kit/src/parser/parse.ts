@@ -196,9 +196,14 @@ function parseQuotes(
 
   const flushPlain = (blockFollows: boolean) => {
     if (plain.length === 0) return;
-    const above = plain[0] === "" && (afterBlock || nodes.length > 0) ? "\n" : "";
-    const below = plain.at(-1) === "" && blockFollows ? "\n" : "";
-    nodes.push(...parseInline(above + plain.join("\n") + below, options));
+    const blockBefore = afterBlock || nodes.length > 0;
+    const text = plain.join("\n");
+    // With a block on one side only, a single empty line is the break at the start or end of the text.
+    if (text !== "" || (blockBefore && blockFollows)) {
+      const above = plain[0] === "" && blockBefore ? "\n" : "";
+      const below = plain.at(-1) === "" && blockFollows ? "\n" : "";
+      nodes.push(...parseInline(above + text + below, options));
+    }
     plain = [];
   };
   const flushQuoted = () => {

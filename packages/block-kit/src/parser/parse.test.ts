@@ -62,6 +62,16 @@ describe("parse", () => {
     ]);
   });
 
+  // The output an app that draws the nodes itself has always had.
+  it.each([
+    ["after a quote", "> q\n", { type: "quote", children: [{ type: "text", value: "q" }] }],
+    ["before a quote", "\n> q", { type: "quote", children: [{ type: "text", value: "q" }] }],
+    ["before a code block", "\n```c```", { type: "preformatted", value: "c" }],
+    ["after a code block", "```c```\n", { type: "preformatted", value: "c" }],
+  ])("leaves out a single line break %s at either end of the text", (_, text, block) => {
+    expect(inline(text)).toEqual([block]);
+  });
+
   it("groups quote lines and supports >>>", () => {
     expect(inline("&gt; one\n> two\nthree")).toEqual([
       { type: "quote", children: [{ type: "text", value: "one\ntwo" }] },
