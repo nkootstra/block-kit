@@ -1486,4 +1486,23 @@ inEachEngine((_engine, harness) => {
       });
     }
   });
+
+  // extra/actions/disabled-pickers: Slack lines a row up at the bottom, where a time picker keeps
+  // 1.5px free. On a phone each picker has a row of its own.
+  it.each([
+    ["beside a time picker", 800, [9.5, 8, 45.5]],
+    ["alone on its row", 400, [8, 44, 81.5]],
+  ])("places a disabled date picker %s as Slack does", async (_, width, tops) => {
+    const page = await harness.open(await fixture("extra/actions/disabled-pickers"), {
+      viewport: { width, height: 700 },
+    });
+    await page.addStyleTag({ content: `.sbk-block { width: ${width === 400 ? 320 : 432}px }` });
+    const found = await page.evaluate(() => {
+      const top = document.querySelector(".sbk-actions")!.getBoundingClientRect().top;
+      return [".sbk-datepicker", ".sbk-timepicker", ".sbk-datetimepicker"].map(
+        (s) => document.querySelector(s)!.getBoundingClientRect().top - top,
+      );
+    });
+    expect(found).toEqual(tops);
+  });
 });

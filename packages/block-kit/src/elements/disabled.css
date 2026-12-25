@@ -16,14 +16,10 @@
   --sbk-select-border: var(--sbk-button-border);
 }
 
-/* In an actions block, Slack's selects and time pickers leave 1.5px under them and its date pickers
-   1.5px above, so what stands beside them moves too (extra/actions/disabled-pickers). */
+/* In an actions block, Slack's selects and time pickers leave 1.5px under them, so what stands
+   beside them moves down (extra/actions/disabled-pickers). */
 .sbk-actions .sbk-disabled:has(> :is(.sbk-select, .sbk-timepicker)) {
   margin-bottom: 1.5px;
-}
-
-.sbk-actions .sbk-disabled:has(> .sbk-datepicker) {
-  margin-top: 1.5px;
 }
 
 /* In a modal's actions block an element fills its half of the row, disabled or not. */
