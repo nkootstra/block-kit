@@ -766,6 +766,9 @@ each option its position ("2 of 5"), as Slack's does. The name is the select's p
 | Escape               | A section-accessory multi-select's dialog              | Closes it, keeping the picks without sending them                                                                                                   |
 | Tab                  | A section-accessory multi-select's dialog              | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button                        |
 
+ArrowDown and ArrowUp also open the closed list of a typed-into field, except that ArrowUp does nothing in a
+multi-select in an `input` block, as in Slack.
+
 A select [without search](#without-search) has the keys of a browser's own select, as in Slack:
 ArrowDown, ArrowUp, Enter and Space open its list; the arrow keys stop at the first and last option;
 Enter, Space and Tab pick the highlighted option, and Tab also moves on. A letter goes to the option
