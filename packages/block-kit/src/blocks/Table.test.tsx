@@ -170,7 +170,7 @@ it("shows the card with the address when the pointer rests on a link in a table"
   }
 });
 
-// extra/fidelity/table/rows-9, rows-10, rows-11, rows-12, rows-30, rows-11-tall, rows-8-very-tall
+// extra/fidelity/table/rows-9, rows-10, rows-11, rows-12, rows-30
 describe("<Table> with more than ten rows", () => {
   const raw = (text: string): Json => ({ type: "raw_text", text });
   /** A header and `count - 1` rows below it: "Row 1", "Row 2", … */
@@ -247,18 +247,30 @@ describe("<Table> with more than ten rows", () => {
     expect(document.activeElement).toBe(openButton());
   });
 
-  it("gives the focus back to what had it when a click on the table opened the dialog", () => {
-    const { container } = render(
-      <>
-        <button type="button">Before</button>
-        <Table block={numbered(12)} blockId="b1" index={0} />
-      </>,
-    );
-    const before = screen.getByRole("button", { name: "Before" });
-    before.focus();
+  it("gives the focus to the button after a click elsewhere on the table opened the dialog", () => {
+    const container = show(numbered(12));
     fireEvent.click(container.querySelector(".sbk-table__open-layer")!);
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-    expect(document.activeElement).toBe(before);
+    expect(document.activeElement).toBe(openButton());
+  });
+
+  it("opens on a press that moves a little, and not on a drag over the table", () => {
+    const layer = show(numbered(12)).querySelector(".sbk-table__open-layer")!;
+    const drag = (to: number) => {
+      fireEvent.mouseDown(layer, { clientX: 100, clientY: 40 });
+      fireEvent.click(layer, { clientX: to, clientY: 40, detail: 1 });
+    };
+    drag(160);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    drag(102);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("tells a screen reader how many rows a cut table has", () => {
+    const count = (block: ReturnType<typeof numbered>) =>
+      show(block).querySelector("table")!.getAttribute("aria-rowcount");
+    expect(count(numbered(12))).toBe("12");
+    expect(count(numbered(10))).toBeNull();
   });
 
   it("moves Tab from the rows through their links to the close button, and around", () => {

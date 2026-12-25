@@ -155,6 +155,12 @@ export interface BlockKitTester {
   /** Picks a time (`HH:mm`) in a timepicker or datetimepicker. */
   pickTime(target: Target, time: string, options?: InteractOptions): Promise<InteractionPayload[]>;
   /**
+   * Opens a table of more than ten rows, of which a message and the Home tab show ten, and resolves
+   * with the dialog that has every row. `target` is the `table` or `markdown` block it's in; without
+   * one it's the only such table on the surface. Closes a table that's still open first.
+   */
+  openTable(target?: Target): Promise<HTMLElement>;
+  /**
    * Presses the modal's Submit button and resolves with the `view_submission` payload. Rejects
    * with a {@link SubmitBlockedError} when Slack's own checks (a required input left empty, a
    * value out of bounds) stop it from being sent.
@@ -670,6 +676,31 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     type: (target, text, opts) => interact(target, (ctx) => typeText(ctx, text, opts)),
     pickDate: (target, date, opts) => interact(target, (ctx) => pickDate(ctx, date), opts?.confirm),
     pickTime: (target, time, opts) => interact(target, (ctx) => pickTime(ctx, time), opts?.confirm),
+    openTable: async (target) => {
+      const shown = surface();
+      const where =
+        target === undefined
+          ? shown
+          : await expand(
+              shown,
+              find(shownBlocks(), target, (h) => blockNode(shown, h) !== undefined),
+            );
+      const buttons = [...where.querySelectorAll<HTMLElement>(".sbk-table__open")].filter(
+        (button) => !isCollapsed(button),
+      );
+      if (buttons.length !== 1) {
+        const place = target === undefined ? "on this surface" : `in ${describeTarget(target)}`;
+        throw new Error(
+          buttons.length === 0
+            ? `No table of more than ten rows ${place}: one of ten or fewer, or in a modal, shows every row.`
+            : `${buttons.length} tables of more than ten rows ${place}. Name one by its block_id, or press its "Open full table" button.`,
+        );
+      }
+      const open = document.querySelector<HTMLElement>(".sbk-chart-table__close");
+      if (open) await click(open);
+      await click(buttons[0]!);
+      return document.querySelector<HTMLElement>(".sbk-chart-table")!;
+    },
     submit: async () => {
       const before = payloads.length;
       failures.length = 0;

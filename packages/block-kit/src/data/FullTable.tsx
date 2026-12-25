@@ -54,7 +54,7 @@ export function FullTable({ title, rows, cellStyle, onClose }: FullTableProps) {
     const opener = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
     return () => {
-      if (opener?.isConnected) opener.focus();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
 

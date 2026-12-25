@@ -80,6 +80,21 @@
   }
 }
 
+/* Paper can't open the full table: the button, with its fill, shows that rows are missing. */
+@media print {
+  .sbk-table__cut::after {
+    display: none;
+  }
+
+  .sbk-table__open {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Forced-colors mode drops the fill and the shadow. */
 @media (forced-colors: active) {
   .sbk-table__open {
