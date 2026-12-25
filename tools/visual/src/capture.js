@@ -390,6 +390,15 @@ async ({
       : !payload?.blocks && payload?.attachments?.length > 0
         ? "attachment"
         : "message";
+  // What is captured with the preview at its full width: an attachment, and a message or App Home
+  // whose fixture is in `extra/wide`, for what shows only there (a carousel is at most 460px wide,
+  // more than a message of 512px has room for). A modal is as wide in any window.
+  const wantsFullWidth = () => {
+    const surface = surfaceOf(loaded.payload);
+    return (
+      surface === "attachment" || (surface !== "modal" && loaded.name.startsWith("extra/wide/"))
+    );
+  };
   const preview = () => doc.querySelector(PREVIEWS);
   const popoverOpen = () =>
     [...doc.querySelectorAll(".ReactModalPortal .ReactModal__Content")].some(
@@ -488,7 +497,7 @@ async ({
         await pick("bkb-surface-select-button", LABEL[kind]);
         if (!LABEL[kind].test(surface())) throw new Error(`couldn't switch the Builder to ${kind}`);
       }
-      await splitPanes(kind === "attachment");
+      await splitPanes(wantsFullWidth());
       cm.setValue(JSON.stringify(payload, null, 2));
     },
     // The toggle reads "Switch to dark mode" while the Builder is light.
@@ -664,25 +673,25 @@ async ({
   };
 
   // References are captured with the Builder's panes split at half: a message 512px wide (400px in
-  // the Mobile preview), a modal 520px, App Home 512px. An attachment is captured with the preview at
-  // its full width, 660px (splitPanes, fullWidth). A window a few pixels off 1440 still
+  // the Mobile preview), a modal 520px, App Home 512px. An attachment and a fixture in `extra/wide`
+  // are captured with the preview at its full width, 660px (wantsFullWidth). A window a few pixels off 1440 still
   // gets those, but a narrower one (or DevTools' device mode) squeezes the preview, so each capture
   // is checked against them below rather than the window against an exact width.
-  const PREVIEW_WIDTH = { message: 512, attachment: 660, modal: 520, home: 512 };
+  const PREVIEW_WIDTH = { message: 512, modal: 520, home: 512 };
+  const FULL_WIDTH = 660;
   /** Stops when the preview of the payload it was given isn't as wide as its references are. */
   const checkWidth = (refName, width, mobile) => {
-    const surface = surfaceOf(loaded.payload);
-    const expected = mobile ? 400 : PREVIEW_WIDTH[surface];
+    const wide = wantsFullWidth() && !mobile;
+    const expected = mobile ? 400 : wide ? FULL_WIDTH : PREVIEW_WIDTH[surfaceOf(loaded.payload)];
     if (width === expected) return;
-    const full = surface === "attachment" && !mobile && preview() && fullWidth(preview());
-    const why =
-      surface !== "attachment" || mobile
-        ? "The Builder remembers where its code and preview panes were split: run " +
-          `localStorage.setItem("bkb_layout", JSON.stringify({ codePaneRatio: 0.5 })) and ` +
-          "reload, keep the window 1440px wide (DevTools' device mode off), then capture again"
-        : full === expected
-          ? "The Builder's card can be wider: make the window wider, then capture again"
-          : "Slack changed the card around the preview: measure its full width again";
+    const full = wide && preview() && fullWidth(preview());
+    const why = !wide
+      ? "The Builder remembers where its code and preview panes were split: run " +
+        `localStorage.setItem("bkb_layout", JSON.stringify({ codePaneRatio: 0.5 })) and ` +
+        "reload, keep the window 1440px wide (DevTools' device mode off), then capture again"
+      : full === expected
+        ? "The Builder's card can be wider: make the window wider, then capture again"
+        : "Slack changed the card around the preview: measure its full width again";
     throw new Error(
       `${refName}: the Builder's preview is ${width}px wide, not ${expected}px. ${why}`,
     );
