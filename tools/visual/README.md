@@ -83,7 +83,7 @@ values.
 - `--update-baseline` records the current mismatch in `fixtures/visual-baseline.<platform>.json`
   and the flagged text runs in `fixtures/text-baseline.<platform>.json` ([Text runs](#text-runs));
   `--update-baseline=lower` only adds new fixtures and lowers improved ones. Both also update each
-  fixture's own baseline ([Color pairs](#color-pairs)).
+  fixture's own baseline ([Colors and sizes](#colors-and-sizes)).
 - `bun tools/visual/src/merge-baseline.ts --update-baseline[=lower] <report.json>...` records the
   baselines from the `test-results/visual/report.json` of every slice of a sharded run, as one full
   `--update-baseline` run would. It fails and writes nothing unless the reports hold exactly one
@@ -347,7 +347,7 @@ compared.
 `bun tools/visual/src/inspect.ts <fixture> [--ours]` prints a box-model tree, which is the quickest
 way to read the exact paddings, line heights and colors Slack uses.
 
-## Color pairs
+## Colors and sizes
 
 The pixel diff counts two grays as equal up to about 26 of 255 steps apart, and a line of one pixel is
 less than the tolerance of a whole picture. A border in the wrong gray, a missing line or a button
@@ -368,22 +368,32 @@ A filtered run lists each pair once, with its longest run, and its place in the 
          colors #ffffff>#f2f2f2: 21px across from 112,16
 ```
 
-`<fixture>.<platform>.baseline.json`, next to each fixture, records the pairs of its references, by
+The pictures don't show either that a message is a few pixels too tall: the shorter one is padded with
+the page's background, and ours is taken at the size of Slack's. So the height of the preview, and the
+width and height of a dialog and of each open popover, are compared too, and reported when they are 1px
+or more apart (`src/boxSizes.ts`). The preview's own width isn't, because the playground sets it.
+
+```text
+  0.00%  catalog/rich-text/emoji  ref 512x57  ours 512x62  text 3/3 matched, 0 flagged, 1 sizes differ
+         size preview height 56.5>62
+```
+
+`<fixture>.<platform>.baseline.json`, next to each fixture, records both for its references, by
 what follows the fixture in the reference's name, as the lock files do. One file per fixture, so
 repairs of two fixtures don't change the same file.
 
-- `--check` fails on a pair the reference's baseline doesn't list, and reports the ones that
-  disappeared. A pair is only its two colors: a second line in the same two colors isn't new. A
-  reference without an entry is reported, not failed.
-- `--update-baseline=lower` drops pairs that disappeared and adds new references, but never adds a
-  pair to a reference it already lists; `--update-baseline` rewrites them. CI does this on main, as
+- `--check` fails on a pair or size the reference's baseline doesn't list, and reports the ones that
+  disappeared. A pair is only its two colors: a second line in the same two colors isn't new. A size
+  that changes is new, also when it gets closer. A reference without an entry is reported, not failed.
+- `--update-baseline=lower` drops what disappeared and adds new references, but never adds a pair or
+  size to a reference it already lists; `--update-baseline` rewrites them. CI does this on main, as
   for the other baselines, so a pull request doesn't change these files. What a Mac records stays out
   of git.
 - `--fixture-baselines=<dir>` checks against the files in another directory; CI passes the base
   branch's `fixtures/`.
-- On a pull request, each slice of the comparison writes the new pairs and the ones that disappeared
+- On a pull request, each slice of the comparison writes what is new and what disappeared
   to its step summary (`src/fixtureChanges.ts`).
-- `@submit-errors` references, `--hinting` and `--scale` runs aren't searched.
+- `@submit-errors` references, `--hinting` and `--scale` runs aren't checked.
 
 ## Reference names: states, themes and widths
 

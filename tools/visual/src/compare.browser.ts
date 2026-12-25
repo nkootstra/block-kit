@@ -75,6 +75,13 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
     slack: () => card("#eaeaea", "#ffffff"),
     ours: () => card("#ffffff", "#f8f8f8"),
   },
+  // Ours is taken at the size of Slack's picture, so nothing in it shows that ours ends sooner.
+  "sizes/shorter": {
+    slack: () =>
+      `<div style="height: 40px"><div style="height: 30px; background: #36c"></div></div>`,
+    ours: () =>
+      `<div style="height: 37.5px"><div style="height: 30px; background: #36c"></div></div>`,
+  },
   "image/differs": { slack: good, ours: (images) => img(images, "other.png") },
   "image/slack-failed": { slack: (images) => img(images, "failed.png"), ours: good },
   "image/slack-stalled": { slack: (images) => img(images, "stalled.png"), ours: good },
@@ -261,6 +268,14 @@ describe("compare.ts --workers", () => {
         ],
       },
       { mismatch: 1600, colors: [] },
+    ]);
+  }, 60_000);
+
+  it("reports a preview that is shorter than Slack's, though the pictures are equal", async () => {
+    const { results } = await compare(["demo/a", "sizes/shorter"], 1);
+    expect(results).toMatchObject([
+      { mismatch: 0, sizes: [] },
+      { mismatch: 0, sizes: [{ box: "preview", side: "height", slack: 40, ours: 37.5 }] },
     ]);
   }, 60_000);
 
