@@ -319,6 +319,18 @@
   color: inherit;
 }
 
+/* `<!name>` with a name Slack doesn't know: code in the text's color, without a box of its own in a code
+   block (extra/section/brackets-in-code). */
+.sbk-mrkdwn__code--command {
+  color: var(--sbk-text);
+}
+
+.sbk-mrkdwn__pre .sbk-mrkdwn__code--command {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
 .sbk-mrkdwn__pre {
   display: block;
   font-family: var(--sbk-font-mono);

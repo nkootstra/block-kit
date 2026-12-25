@@ -37,6 +37,13 @@ describe("<Mrkdwn>", () => {
     expect(screen.getByText("@here").closest("code")?.textContent).toBe("@here <b>");
   });
 
+  // extra/section/brackets-in-code
+  it("draws a command it doesn't know as code, and a channel in a code block", () => {
+    const { container } = render(<Mrkdwn text={"<!doctype html> ```a\n<#include>```"} />);
+    expect(container.querySelector("code")?.textContent).toBe("<!doctype html>");
+    expect(container.querySelector("pre")?.textContent).toBe("a\n#include");
+  });
+
   it("shows the locked pill only for a channel id long enough to be one", () => {
     const { container } = render(
       <Mrkdwn text="<#C0123456789> <#C12345678> <#C1234567> <#G0123456789>" />,

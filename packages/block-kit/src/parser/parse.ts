@@ -17,6 +17,12 @@ type Marker = "*" | "_" | "~";
 
 const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
+/**
+ * What `<...>` links to. `<std::vector>` and `<a:b>` are no links in Slack
+ * (extra/section/brackets-in-code); that every scheme with `//` is one is inferred, and so is `tel:`.
+ */
+const LINK_TARGET_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:)/i;
+
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
 /**
  * A URL typed without `<` and `>`. Its host starts with a letter, a digit, `_` or an IPv6 address:
@@ -75,7 +81,13 @@ function parseBlocks(input: string, options: ParseOptions): MrkdwnNode[] {
     if (open > 0) nodes.push(...parseQuotes(stripTrailingNewline(rest.slice(0, open)), options));
     const value = rest.slice(open + 3, close);
     // Slack drops a single newline directly after the opening and before the closing fence.
-    nodes.push({ type: "preformatted", value: decodeEntities(trimFenceNewlines(value)) });
+    const code = trimFenceNewlines(value);
+    const children = parseCodeParts(code, options, false);
+    nodes.push({
+      type: "preformatted",
+      value: decodeEntities(code),
+      ...(children ? { children } : {}),
+    });
     rest = stripLeadingNewline(rest.slice(close + 3));
   }
 
@@ -258,12 +270,22 @@ function bareLink(typed: string): InlineNode {
   };
 }
 
-/**
- * Code keeps what's in it as typed, but bare URLs are links, and `<...>` is what it is outside code: a
- * link, a mention or a date (extra/fidelity/confirm/bare-links, extra/section/urls-in-code).
- */
 function parseCode(text: string, options: ParseOptions): InlineNode {
-  const value = decodeEntities(text);
+  const children = parseCodeParts(text, options, !options.verbatim);
+  return { type: "code", value: decodeEntities(text), ...(children ? { children } : {}) };
+}
+
+/**
+ * Code keeps what's in it as typed, but `<...>` is what it is outside code: a link, a mention or a date
+ * (extra/section/urls-in-code, brackets-in-code). In inline code bare URLs are links too
+ * (extra/fidelity/confirm/bare-links); in a code block that isn't recorded, so they stay as typed.
+ * Undefined when nothing in it is more than text.
+ */
+function parseCodeParts(
+  text: string,
+  options: ParseOptions,
+  bareUrls: boolean,
+): InlineNode[] | undefined {
   const children: InlineNode[] = [];
   const nextIndex = indexFinder(text);
   let from = 0;
@@ -281,13 +303,13 @@ function parseCode(text: string, options: ParseOptions): InlineNode {
       i = end === -1 ? i + 1 : end + 1;
       continue;
     }
-    const url = options.verbatim ? "" : bareUrlAt(text, i);
+    const url = bareUrls ? bareUrlAt(text, i) : "";
     if (url && !followsEscapedBracket(text, i)) add(bareLink(url), i, i + url.length);
     i += url.length || 1;
   }
-  if (children.length === 0) return { type: "code", value };
+  if (children.length === 0) return undefined;
   if (from < text.length) pushText(children, decodeEntities(text.slice(from)));
-  return { type: "code", value, children };
+  return children;
 }
 
 /** Parses the inside of `<...>`. Returns null when it isn't recognized markup. */
@@ -309,7 +331,7 @@ function parseAngle(inner: string, options: ParseOptions): InlineNode | null {
   if (target.startsWith("!")) {
     return parseSpecial(target.slice(1), label);
   }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(target)) {
+  if (LINK_TARGET_RE.test(target)) {
     const url = decodeEntities(target);
     return label
       ? { type: "link", url, children: parseInline(label, { ...options, verbatim: true }) }
@@ -327,6 +349,11 @@ function parseSpecial(command: string, label: string | undefined): InlineNode | 
   if (command.startsWith("subteam^")) {
     const id = command.slice("subteam^".length);
     return id ? { type: "usergroup", id, ...withLabel } : null;
+  }
+  if (!/^(?:date|subteam)\^/.test(command)) {
+    // Slack draws a command it doesn't know as code (extra/section/brackets-in-code).
+    const typed = label === undefined ? command : `${command}|${label}`;
+    return command ? { type: "code", value: `<!${decodeEntities(typed)}>`, isCommand: true } : null;
   }
   if (command.startsWith("date^")) {
     const [, ts, format, url] = command.split("^");

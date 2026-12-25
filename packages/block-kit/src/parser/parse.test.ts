@@ -210,6 +210,33 @@ describe("parse", () => {
     expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
   });
 
+  // extra/section/brackets-in-code
+  it.each(["<std::vector>", "Map<string, number>", "<div>", "<a:b>", "<foo|bar>", "<@>"])(
+    "keeps %s as typed, in code, a code block and plain text",
+    (value) => {
+      expect(inline(value)).toEqual([{ type: "text", value }]);
+      expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
+      expect(inline(`\`\`\`${value}\`\`\``)).toEqual([{ type: "preformatted", value }]);
+    },
+  );
+
+  // extra/section/brackets-in-code
+  it("reads <...> in a code block", () => {
+    const value = "a <#include>\n<!doctype html>";
+    expect(inline(`\`\`\`\n${value}\n\`\`\``)).toEqual([
+      {
+        type: "preformatted",
+        value,
+        children: [
+          { type: "text", value: "a " },
+          { type: "channel", id: "include" },
+          { type: "text", value: "\n" },
+          { type: "code", value: "<!doctype html>", isCommand: true },
+        ],
+      },
+    ]);
+  });
+
   it("reads mentions, dates and mail links in code", () => {
     const value = "<!here> <@U0123456789> <!date^0^{date}|then> <mailto:a@example.com|mail>";
     expect(inline(`\`${value}\``)).toMatchObject([

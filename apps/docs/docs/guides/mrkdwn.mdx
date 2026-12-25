@@ -67,11 +67,15 @@ in both kinds of text, except in buttons, open option lists and select values, w
     "*bold*": { type: "Bold", description: "*text* → <b>text</b>" },
     _italic_: { type: "Italic", description: "_text_ → <i>text</i>" },
     "~strike~": { type: "Strike", description: "~text~ → <s>text</s>" },
-    "`code`": { type: "Inline code", description: "Monospace, no other formatting parsed inside." },
+    "`code`": {
+      type: "Inline code",
+      description:
+        "Monospace. Links, mentions and dates work inside; other formatting shows as typed.",
+    },
     "```pre```": {
       type: "Preformatted block",
       description:
-        "Fenced block, shown verbatim; a single newline right after the opening fence or before the closing one is dropped, matching Slack.",
+        "Fenced block, shown as typed except for links, mentions and dates written as <...>; a single newline right after the opening fence or before the closing one is dropped, matching Slack.",
     },
     "> quote": { type: "Quote", description: "One or more consecutive lines starting with >." },
     ">>> quote": {
@@ -97,6 +101,10 @@ in both kinds of text, except in buttons, open option lists and select values, w
     "<!here> / <!channel> / <!everyone>": {
       type: "Special mention",
       description: "Broadcasts to online members, the channel, or everyone.",
+    },
+    "<!name>": {
+      type: "Unknown command",
+      description: "A name Slack doesn't know shows as code, brackets included.",
     },
     "<!date^ts^fmt^url|fallback>": { type: "Date", description: "See below." },
     ":shortcode:": { type: "Emoji", description: "See the emoji guide." },
@@ -196,7 +204,7 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
     parse: {
       type: "(input: string, options?: { verbatim?: boolean }) => Root",
       description:
-        "Parses a mrkdwn string into an AST (MrkdwnNode[]). Never throws: malformed markup is kept as plain text. A `code` node with a URL in it has `children`, the text and link nodes Slack shows; its `value` is the code as typed.",
+        "Parses a mrkdwn string into an AST (MrkdwnNode[]). Never throws: malformed markup is kept as plain text. A `code` or `preformatted` node with a link, mention or date in it has `children`, the parts Slack shows; its `value` is the code as typed. `<!name>` with a name Slack doesn't know is a `code` node with `isCommand: true`.",
     },
     decodeEntities: {
       type: "(text: string) => string",

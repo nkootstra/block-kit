@@ -141,9 +141,17 @@ before it: `&lt;https://example.com/a&gt;`, in code or outside it. A URL right a
 without a space, is no link either, nor is one whose host starts with a mark or an emoji, such as
 `https://*.example.com`.
 
+A code block reads `<...>` too: links, mentions and dates in it are drawn. To show such text as typed,
+escape its bracket: `&lt;!here>`. A bare URL in a code block stays plain text.
+
+`<a:b>` and `<std::vector>` are no links anymore, in code or outside it: `<...>` links an address with
+`//`, `mailto:` or `tel:`. `<!name>` with a name Slack doesn't know, such as `<!doctype html>`, is drawn
+as code, with its brackets.
+
 A link in inline code has the code's color instead of blue, also in a `rich_text` block. If you call
-`parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` node with a URL in it now has `children`,
-the text and links Slack shows. Its `value` stays the code as typed.
+`parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` or `preformatted` node with a
+link, mention or date in it now has `children`, the parts Slack shows. Its `value` stays the code as
+typed. An unknown `<!name>` is a `code` node with `isCommand: true`.
 
 ### A confirm dialog shows its text without formatting
 
