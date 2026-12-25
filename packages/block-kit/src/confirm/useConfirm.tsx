@@ -1,5 +1,5 @@
 import type { ConfirmationDialog } from "@slack/types";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { useCloseWhenDisabled } from "../elements/disabled";
 
@@ -9,6 +9,8 @@ import { useCloseWhenDisabled } from "../elements/disabled";
  * resolves once the user picks confirm or deny. Render the returned `dialog` next to the
  * element so it can appear when open. An open dialog keeps the texts it was opened with: the answer
  * goes to the element that was pressed, also when an update puts another one in its place meanwhile.
+ * `closed()` resolves once the answered dialog is gone and has handed back the focus, for an element
+ * that moves the focus itself.
  */
 export function useConfirm(confirm: ConfirmationDialog | undefined) {
   const [open, setOpen] = useState<{
@@ -16,8 +18,19 @@ export function useConfirm(confirm: ConfirmationDialog | undefined) {
     resolve: (ok: boolean) => void;
   } | null>(null);
 
+  const closing = useRef<{ promise: Promise<void>; done: () => void }>(undefined);
+  // After the dialog's own cleanup, which hands back the focus.
+  useEffect(() => {
+    if (!open) closing.current?.done();
+  }, [open]);
+  useEffect(() => () => closing.current?.done(), []);
+  const closed = useCallback(() => closing.current?.promise ?? Promise.resolve(), []);
+
   const ask = useCallback(() => {
     if (!confirm) return Promise.resolve(true);
+    let done = () => {};
+    const promise = new Promise<void>((resolve) => (done = resolve));
+    closing.current = { promise, done };
     return new Promise<boolean>((resolve) => setOpen({ confirm, resolve }));
   }, [confirm]);
 
@@ -40,5 +53,5 @@ export function useConfirm(confirm: ConfirmationDialog | undefined) {
     />
   ) : null;
 
-  return { ask, dialog };
+  return { ask, closed, dialog };
 }

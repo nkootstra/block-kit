@@ -125,7 +125,8 @@ button's own color and the dialog's confirm button agree.
 ### Confirm on a select
 
 Any `*_select` (and its `multi_` variant) accepts `confirm`. It fires each time the value changes,
-before the new selection is committed.
+before the new selection is committed. Removing a chip of a multi-select asks too, and the chip stays
+until the reader confirms. After the answer the focus is on the field, with its list open.
 
 <Preview
   payload={{

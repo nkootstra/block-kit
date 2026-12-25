@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "field-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "date-open"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

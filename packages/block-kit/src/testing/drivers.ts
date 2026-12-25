@@ -429,6 +429,8 @@ export async function deselectOptions(ctx: DriverContext, values: string[]): Pro
       );
     }
     await click(chip);
+    // The selection dialog asks once, on its Confirm.
+    if (!dialog) await answerConfirm(ctx);
   }
   if (dialog) await confirmDialog(ctx, dialog);
 }
