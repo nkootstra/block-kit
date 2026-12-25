@@ -7539,6 +7539,46 @@
     "reference": "34c025eef1e8923a41d2a9255b0242bc9c710eb0ecb2731ae6e6950a13702d14",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/layout/aligned-blocks": {
+    "payload": "aed38fd5e2c913721008628fabfcdcdac76b8f774535a289378136e58e45a7c3",
+    "reference": "6f7ce405126a42973baf4aa75712107eb6a54ff245db99a1724dcf2e0443be95",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/layout/aligned-blocks@dark": {
+    "payload": "aed38fd5e2c913721008628fabfcdcdac76b8f774535a289378136e58e45a7c3",
+    "reference": "d05eef07d0e640fcc4fc8b217112f803b904e7fee096ef4687d9bffed5f6e3b0",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/layout/aligned-blocks@mobile": {
+    "payload": "aed38fd5e2c913721008628fabfcdcdac76b8f774535a289378136e58e45a7c3",
+    "reference": "76cb9d54ce06d0ff7bab6d5509a658451bce6be9232f8933515dccff7ce092bc",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/layout/aligned-blocks@mobile+dark": {
+    "payload": "aed38fd5e2c913721008628fabfcdcdac76b8f774535a289378136e58e45a7c3",
+    "reference": "2fabf871441404a78b943d3bc6cc031920f0639ebe4aaa6f3743a25730239246",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/layout/aligned-data": {
+    "payload": "7892062363ed91556c0767dc98cf00a82450b1bf085048721977bc6d39c39f46",
+    "reference": "3ad7b6c1cc088b7c16726d2a3444c179b6f60857e94d09a9d714653f6c01a89d",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/layout/aligned-data@dark": {
+    "payload": "7892062363ed91556c0767dc98cf00a82450b1bf085048721977bc6d39c39f46",
+    "reference": "ccbef09731c1e03208e09795a2e4e8badcd5b36129331fae584cf11daf428c8d",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/layout/aligned-data@mobile": {
+    "payload": "7892062363ed91556c0767dc98cf00a82450b1bf085048721977bc6d39c39f46",
+    "reference": "24407fe312f3bc53d1bb001eaeb5eee4cd7b9091590f5bd4d2a0012f2148819e",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/layout/aligned-data@mobile+dark": {
+    "payload": "7892062363ed91556c0767dc98cf00a82450b1bf085048721977bc6d39c39f46",
+    "reference": "6dbb20791a31d384b20d339a6a132cc409a1e0f243ec484ccfea8394dc02b78a",
+    "captured": "2026-12-25"
+  },
   "extra/fidelity/markdown/after-nested": {
     "payload": "7dbf4bc56de947e968f614880df2288d1487279c08b73f63974d815a9f945bcb",
     "reference": "84edda6d9006032e4e70c1ad66d46373a6ac15be0068ceefe9459ec2a157586c",
