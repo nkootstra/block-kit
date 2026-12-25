@@ -607,19 +607,21 @@ export function renderLeaf(
       const part = (from: number, to?: number) =>
         ctx.mark ? ctx.mark(shown.slice(from, to), from) : shown.slice(from, to);
       content = (
-        <Link
-          className="sbk-link sbk-rich-text__citation"
-          href={el.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span className="sbk-rich-text__citation-contents">
-            <b>{part(0, at)}</b>
-            {part(at, at + CITATION_DOT.length)}
-            <LinkIcon />
-            {part(at + CITATION_DOT.length)}
-          </span>
-        </Link>
+        <CitationHoverCard details={el.details}>
+          <Link
+            className="sbk-link sbk-rich-text__citation"
+            href={el.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="sbk-rich-text__citation-contents">
+              <b>{part(0, at)}</b>
+              {part(at, at + CITATION_DOT.length)}
+              <LinkIcon />
+              {part(at + CITATION_DOT.length)}
+            </span>
+          </Link>
+        </CitationHoverCard>
       );
       break;
     }
@@ -628,6 +630,32 @@ export function renderLeaf(
   }
 
   return applyStyle(content, el.style);
+}
+
+/**
+ * A citation in Slack's hover card: the source's title, name and snippet
+ * (extra/fidelity/rich-text-citation/default@hover-link-1).
+ */
+function CitationHoverCard({ details, children }: { details: unknown; children: ReactNode }) {
+  const { title, display_name, snippet } = (
+    details && typeof details === "object" ? details : {}
+  ) as Record<string, unknown>;
+  const [titled, name, quoted] = [asString(title), asString(display_name), asString(snippet)];
+  if (!titled && !name && !quoted) return children;
+  return (
+    <HoverCard
+      className="sbk-citation-card"
+      content={
+        <>
+          {titled && <b className="sbk-citation-card__title">{titled}</b>}
+          {name && <span className="sbk-citation-card__source">{name}</span>}
+          {quoted && <span className="sbk-citation-card__snippet">{quoted}</span>}
+        </>
+      }
+    >
+      <span>{children}</span>
+    </HoverCard>
+  );
 }
 
 /**
