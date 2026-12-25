@@ -265,6 +265,16 @@
   box-sizing: border-box;
 }
 
+/* The room below the last row of a long list (elements/useUndrawnRows.tsx). */
+.sbk-list-room {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Text for screen readers only, such as a task's status, which the page shows as an icon. Taken
    out of the flow, so it never moves what is on screen. */
 .sbk-visually-hidden {

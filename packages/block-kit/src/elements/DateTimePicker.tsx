@@ -308,6 +308,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
                 {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
+            {combo.listRoom}
           </div>
         </Popover>
       )}
