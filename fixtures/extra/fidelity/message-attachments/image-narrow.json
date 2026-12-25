@@ -1,0 +1,18 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/cat.da842b96.jpg",
+          "alt_text": "Cat",
+          "title": {
+            "type": "plain_text",
+            "text": "Cat"
+          }
+        }
+      ]
+    }
+  ]
+}

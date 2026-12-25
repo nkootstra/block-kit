@@ -308,6 +308,11 @@ export function limitsSection(): string[] {
   ];
 }
 
+const FINDING_STATUS = {
+  verified: " (verified: not a gap)",
+  kept: " (kept: ours differs on purpose)",
+};
+
 /** Package bugs and harness gaps noticed along the way, recorded to fix later. */
 export function findingsSection(): string[] {
   return [
@@ -316,7 +321,7 @@ export function findingsSection(): string[] {
     "Noticed while gathering facts; nothing is fixed until every fact is in.",
     "",
     ...FINDINGS.flatMap((f) => [
-      `### ${f.title}${f.status === "verified" ? " (verified: not a gap)" : ""}`,
+      `### ${f.title}${f.status ? FINDING_STATUS[f.status] : ""}`,
       "",
       ...f.evidence.map((e) => `- ${e}`),
       ...f.suspect.map((x) => `- Suspected: ${x}`),

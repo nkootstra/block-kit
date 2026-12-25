@@ -1,0 +1,87 @@
+{
+  "steps": [
+    {
+      "hover": {
+        "role": "link",
+        "name": ""
+      }
+    },
+    {
+      "wait": 600
+    },
+    {
+      "snapshot": "image-hover"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      }
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Cat",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Cat",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "Cat",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    }
+  ]
+}

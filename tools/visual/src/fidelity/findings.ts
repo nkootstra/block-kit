@@ -13,8 +13,11 @@ export interface Finding {
   /** What would settle it. */
   next: string;
   components: string[];
-  /** `verified`: a capture showed it isn't a gap after all. Open otherwise. */
-  status?: "verified";
+  /**
+   * `verified`: a capture showed it isn't a gap after all. `kept`: ours differs on purpose, as the
+   * maintainer decided. Open otherwise.
+   */
+  status?: "verified" | "kept";
 }
 
 export const FINDINGS: Finding[] = [
@@ -278,6 +281,21 @@ export const FINDINGS: Finding[] = [
     ],
     next: "Check a real modal with focus_on_load before changing ours.",
     components: ["rich_text_input"],
+  },
+  {
+    id: "attachment-wide-image",
+    title: "Slack doesn't fit a wide image in an attachment to its column; ours stays inside it",
+    status: "kept",
+    evidence: [
+      "Attachment Preview at full width (an attachment of 604px, a column of 588px): an image keeps the size of Slack's 600 x 400 box. A 640 x 434 photo is 589 x 400 and a 1000 x 666 one 600 x 399, up to 12px more than the column, and the texts beside it get as wide as the image.",
+      "Mobile preview (an attachment of 344px): the same sizes, cut off at the edge of the preview, about 40% of the picture. An image of 400 x 300 is cut off too.",
+      "The recordings of these are left out: extra/fidelity/message-attachments/image and image-with-text, and image-400 on mobile. An image that fits is recorded: image-narrow and image-tall, and image-400 on desktop.",
+    ],
+    suspect: [
+      "Not a package bug. Ours shrinks the image, so that all of it shows on a narrow screen and a message never scrolls sideways: our message has no space of its own on the right, and an image 1px too wide already makes a scrolling box around it scroll.",
+    ],
+    next: "Nothing, unless Slack starts to fit the image to the column.",
+    components: ["message-attachments", "image"],
   },
   {
     id: "replay-observation-noise",
