@@ -367,10 +367,26 @@ function isBareUrl({ url, children }: Link): boolean {
 
 /** Slack leaves a bare address with a user name in it as text (extra/fidelity/markdown/short-links). */
 const URL_WITH_USER = /^https?:\/\/[^/?#]*@/i;
+const staysText = (link: Link) => isBareUrl(link) && URL_WITH_USER.test(link.url);
 
 function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactNode {
   if (depth >= MAX_DEPTH) return strike(nodes.map(plainText).join(""), look.struck);
-  return nodes.map((node, i) => <Fragment key={i}>{renderInlineNode(node, depth, look)}</Fragment>);
+  return joinText(nodes).map((node, i) => (
+    <Fragment key={i}>{renderInlineNode(node, depth, look)}</Fragment>
+  ));
+}
+
+/** The nodes with an address that stays text joined to the text around it, as Slack draws them. */
+function joinText(nodes: PhrasingContent[]): PhrasingContent[] {
+  const joined: PhrasingContent[] = [];
+  for (const node of nodes) {
+    const text = node.type === "text" || (node.type === "link" && staysText(node));
+    const last = joined.at(-1);
+    if (text && last?.type === "text")
+      joined[joined.length - 1] = { type: "text", value: last.value + plainText(node) };
+    else joined.push(text ? { type: "text", value: plainText(node) } : node);
+  }
+  return joined;
 }
 
 function renderInlineNode(node: PhrasingContent, depth: number, look: Look): ReactNode {
@@ -399,7 +415,6 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       if (look.heading || !link.url)
         return renderInline(link.children, depth + 1, { ...look, typed: false });
       if (isBareUrl(link)) {
-        if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
         return (
           // The icon isn't part of the link, nor of what the hover card is centered on.
           <span className="sbk-rich-text__slug sbk-rich-text__slug--url">

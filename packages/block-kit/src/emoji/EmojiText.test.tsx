@@ -509,15 +509,16 @@ describe("a custom alias to a standard emoji", () => {
   });
 });
 
+/** The pieces of text the browser lays out, one string per text node. */
+const pieces = (container: HTMLElement) => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const found: string[] = [];
+  while (walker.nextNode()) found.push((walker.currentNode as Text).data);
+  return found;
+};
+
 describe("a shortcode that isn't an emoji", () => {
   const LINE = "Go :Nope::skin-tone-3: today";
-  /** The pieces of text the browser lays out, one string per text node. */
-  const pieces = (container: HTMLElement) => {
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-    const found: string[] = [];
-    while (walker.nextNode()) found.push((walker.currentNode as Text).data);
-    return found;
-  };
   const label = { type: "plain_text", text: LINE };
 
   it.each<[string, unknown]>([
@@ -538,4 +539,10 @@ describe("a shortcode that isn't an emoji", () => {
     expect(pieces(container)).toEqual(["a :nope: ", " b :nope: "]);
     expect(emoji(container)).toEqual([":parrot:", ":tada:"]);
   });
+});
+
+// extra/fidelity/markdown/short-links
+it("an address that stays text in a markdown block is one piece with the text around it", () => {
+  const text = "User: https://ada@example.com/docs and on";
+  expect(pieces(draw({ type: "markdown", text }))).toEqual([text]);
 });
