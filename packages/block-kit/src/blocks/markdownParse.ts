@@ -257,7 +257,9 @@ function simplify(tree: Root): void {
     if (!("children" in parent)) return;
     const inBlocks = BLOCK_PARENTS.has(parent.type);
     const image = (url: string, label: string): PhrasingContent =>
-      within ? text(label) : { type: "link", url, children: [text(label)] };
+      within === "heading" || within === "link"
+        ? text(label)
+        : { type: "link", url, children: [text(label)] };
     const withImages = (html: string): PhrasingContent[] =>
       html.split(IMG_TAG).flatMap((part, i) => {
         const src = i % 2 === 1 && attribute(part, "src");
@@ -354,10 +356,11 @@ function attribute(tag: string, name: string): string | undefined {
 }
 
 /**
- * What a node is or is in that only has text in place of an image. A heading in a quote isn't one, as
- * it keeps its links (extra/fidelity/markdown/heading-marks).
+ * What a node is or is in. A heading and a link only have text in place of an image, but a heading in
+ * a quote isn't a "heading", as it keeps its links, unless there is a list around it too
+ * (extra/fidelity/markdown/heading-marks).
  */
-type Within = "heading" | "link" | undefined;
+type Within = "heading" | "link" | "list" | undefined;
 
 /** Calls `visit` for every node, a parent before its children. */
 function walk(tree: Root, visit: (node: Nodes, within: Within) => void): void {
@@ -368,9 +371,14 @@ function walk(tree: Root, visit: (node: Nodes, within: Within) => void): void {
     if ("children" in node)
       for (let i = node.children.length - 1; i >= 0; i--) {
         const child = node.children[i] as Nodes;
-        const heading = child.type === "heading" && node.type !== "blockquote";
-        const own = heading ? "heading" : child.type === "link" ? "link" : undefined;
-        stack.push([child, within ?? own]);
+        let own = within;
+        if (within === undefined || within === "list") {
+          if (child.type === "link") own = "link";
+          else if (child.type === "listItem") own = "list";
+          else if (child.type === "heading" && (within === "list" || node.type !== "blockquote"))
+            own = "heading";
+        }
+        stack.push([child, own]);
       }
   }
 }

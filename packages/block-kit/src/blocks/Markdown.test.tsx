@@ -408,6 +408,14 @@ describe("<Markdown>", () => {
       expect(html("# ![](a.png)").querySelector("h1")).toBeNull();
     });
 
+    it("is only text with both a list and a quote around it", () => {
+      for (const start of ["> - #", "- > #"]) {
+        const item = html(`${start} a **b** [c](docs) ![](d.png)`).querySelector("li");
+        expect(item?.textContent?.trim()).toBe("a b c");
+        expect(item?.querySelector("b, a")).toBeNull();
+      }
+    });
+
     it("keeps its marks and links in a quote", () => {
       const quote = html("> # *a* `b` [c](docs) ![d](e.png)").querySelector("blockquote");
       expect(quote?.querySelector("b > i")?.textContent).toBe("a");
