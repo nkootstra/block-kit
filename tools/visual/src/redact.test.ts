@@ -1,5 +1,11 @@
 import { describe, expect, it } from "bun:test";
-import { leaks, redact, SLACK_FILE_PLACEHOLDER, sightings } from "./redact";
+import {
+  LANDSCAPE_FILE_PLACEHOLDER,
+  leaks,
+  redact,
+  SLACK_FILE_PLACEHOLDER,
+  sightings,
+} from "./redact";
 
 const meta = (payload: unknown) =>
   `<script type="application/json" id="sbk-reference-meta">${JSON.stringify({
@@ -149,6 +155,19 @@ describe("redact, on Slack files", () => {
     expect(out).toContain(encodeURIComponent(SLACK_FILE_PLACEHOLDER));
     expect(out).toContain("https://workspace.slack.com/archives/");
     expect(out).toContain("F0123456789");
+    expect(out).toContain("F0123456789");
+    expect(leaks(out)).toEqual([]);
+    expect(redact(out)).toBe(out);
+  });
+
+  it("gives the landscape sample its own placeholder, for the file, its thumbnail and a proxy", () => {
+    const base = "https://files.slack.com/files-pri/T0EXAMPLE01-F0EXAMPLE05/dinner-table.b8f41094";
+    const out = redact(
+      `<img src="${base}.jpg"><img src="${base}_720.jpg"><img src="https://slack-imgs.com/?url=${encodeURIComponent(`${base}.jpg`)}">`,
+    );
+    expect(out).toBe(
+      `<img src="${LANDSCAPE_FILE_PLACEHOLDER}"><img src="${LANDSCAPE_FILE_PLACEHOLDER}"><img src="https://slack-imgs.com/?url=${encodeURIComponent(LANDSCAPE_FILE_PLACEHOLDER)}">`,
+    );
     expect(leaks(out)).toEqual([]);
     expect(redact(out)).toBe(out);
   });

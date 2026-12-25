@@ -790,7 +790,10 @@ A fixture that needs a real workspace file (`slack_file`) carries the placeholde
 (`https://files.slack.com/files-pri/T0000001-F0000001/file`). Map it to the file's link in
 `tools/visual/capture.local.json` (`{ "<placeholder>": "<link>" }`, ignored by git) and pass
 that object as `substitute`: only the Builder sees the link, and `import.ts` redacts it again.
-The file is the beagle sample (`fixtures/assets/samples/beagle.e3711bc4.jpg`), uploaded to the
+A landscape file has a placeholder of its own (`…/T0000001-F0000002/file`), for the dinner table
+sample (`fixtures/assets/samples/dinner-table.b8f41094.jpg`), mapped and served the same way; a
+capture recognizes it by that file name (`SLACK_FILE_SAMPLES` in `redact.ts`).
+The other file is the beagle sample (`fixtures/assets/samples/beagle.e3711bc4.jpg`), uploaded to the
 owner's own direct message, and the comparison serves that sample for the placeholder
 to both sides.
 
