@@ -427,6 +427,19 @@ describe("<Markdown>", () => {
     });
   });
 
+  // extra/fidelity/markdown/note-in-item
+  it("leaves the room of an empty paragraph where a link's address is defined", () => {
+    const breaks = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container.querySelectorAll(
+        ".sbk-rich-text__br",
+      ).length;
+    const definition = "[1]: https://example.com/docs";
+    expect(breaks(`Item [a][1]\n\n${definition}\n\n    code`)).toBe(2);
+    expect(breaks(`Item [a][1]\n\n${definition}`)).toBe(1);
+    expect(breaks(`- Item [a][1]\n\n${definition}`)).toBe(1);
+    expect(breaks(`- Item [a][1]\n\n  ${definition}\n\n  Text`)).toBe(0);
+  });
+
   // extra/fidelity/markdown/html-edges
   it("decodes entities in the description and address of an image, and keeps one in a summary", () => {
     const image = 'src="https://example.com/a.png?b&amp;c"';
