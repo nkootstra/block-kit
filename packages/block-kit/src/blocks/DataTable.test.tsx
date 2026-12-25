@@ -210,6 +210,27 @@ describe("<DataTable> sorting", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Amount" }));
   });
 
+  it("names the Sort menu after its heading", () => {
+    render(<DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />);
+    fireEvent.click(screen.getByRole("button", { name: "Amount" }));
+    expect(screen.getByRole("menu", { name: "Sort" })).toBeTruthy();
+  });
+
+  it("tells a screen reader which item of the Sort menu the arrow keys are on", () => {
+    render(<DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />);
+    sortBy("Amount", "Ascending");
+    fireEvent.click(screen.getByRole("button", { name: "Amount" }));
+    const menu = screen.getByRole("menu");
+    const active = () =>
+      document.getElementById(menu.getAttribute("aria-activedescendant") ?? "")?.textContent;
+    expect(active()).toBeUndefined();
+    const seen = ["ArrowDown", "ArrowDown", "ArrowDown"].map((key) => {
+      fireEvent.keyDown(menu, { key });
+      return active();
+    });
+    expect(seen).toEqual(["Ascending", "Descending", "Clear Sort"]);
+  });
+
   it("picks a direction from the keyboard", () => {
     const { container } = render(
       <DataTable block={asDataTableBlock(numericBlock)} blockId="b1" index={0} />,
