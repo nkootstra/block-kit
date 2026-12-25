@@ -1,4 +1,4 @@
-import { type CSSProperties, type RefObject, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 interface Size {
@@ -28,10 +28,7 @@ function fitImage({ width, height }: Size, box: Size): Size {
  * as in Slack: a browser rounds that otherwise than the height it derives from an image's sides, and
  * the text below would be painted a pixel lower (extra/fidelity/layout/outer-lines).
  */
-export function useSlackImageSize(
-  url: string | undefined,
-  inModal: boolean,
-): { ref: RefObject<HTMLImageElement | null>; onLoad: () => void; style?: CSSProperties } {
+export function useSlackImageSize(url: string | undefined, inModal: boolean) {
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState<Size & { url?: string }>();
   const measure = () => {
