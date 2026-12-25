@@ -82,9 +82,11 @@ export function Video({ block }: BlockProps) {
         aria-label={altText}
       >
         {thumbnailUrl && <img className="sbk-video__thumb" src={thumbnailUrl} alt="" />}
-        <span className="sbk-video__play">
-          <PlayIcon />
-          <span className="sbk-video__play-label">Video</span>
+        <span className="sbk-video__overlay">
+          <span className="sbk-video__play">
+            <PlayIcon />
+            <span className="sbk-video__play-label">Video</span>
+          </span>
         </span>
       </Link>
     </div>
