@@ -252,6 +252,9 @@
   "contexts/multi_static_select/modal-input": [],
   "contexts/multi_static_select/modal-input@dark": [],
   "contexts/multi_static_select/modal-input@open": [],
+  "contexts/multi_static_select/modal-input@pick-type": [
+    "y|o|0"
+  ],
   "contexts/multi_users_select/accessory": [],
   "contexts/multi_users_select/accessory@dark": [],
   "contexts/multi_users_select/accessory@dialog": [],
