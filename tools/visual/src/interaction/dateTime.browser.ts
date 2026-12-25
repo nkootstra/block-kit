@@ -2,7 +2,17 @@
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle } from "./harness";
-import { BLUE, CONTENT_SEC, fixture, focused, inEachEngine, plain, style, TEXT } from "./helpers";
+import {
+  becomes,
+  BLUE,
+  CONTENT_SEC,
+  fixture,
+  focused,
+  inEachEngine,
+  plain,
+  style,
+  TEXT,
+} from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -349,6 +359,25 @@ inEachEngine((_engine, harness) => {
       await page.click(TIME);
       await settle(page);
       expect(await gap()).toBe(12);
+    });
+
+    // extra/actions/timepicker-on-the-hour@keyboard: a time picker's list opens on the chosen time as
+    // well (scrollTop 96), without highlighting it, and the first ArrowDown goes to the top.
+    it("opens a time picker's list on the chosen time, and goes to the top on ArrowDown", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [{ type: "timepicker", action_id: "t", initial_time: "11:00" }],
+          },
+        ],
+      });
+      const scrolled = () =>
+        page.evaluate(() => document.querySelector(".sbk-timepicker__menu")?.scrollTop);
+      await page.click(".sbk-timepicker input");
+      await becomes(scrolled, 96);
+      await page.keyboard.press("ArrowDown");
+      await becomes(scrolled, 0);
     });
 
     it("fills the time and sends the action as soon as a day is picked", async () => {
