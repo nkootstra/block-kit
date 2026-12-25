@@ -1,28 +1,26 @@
 import { type CSSProperties, type RefObject, useRef, useState } from "react";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
-/** Slack draws no image higher than this (catalog/image/title, extra/home/common-blocks). */
-const MAX_HEIGHT = 400;
-
-export interface Size {
+interface Size {
   width: number;
   height: number;
 }
 
+/** What Slack fits an image into: in a message and on the Home tab, and in a modal. */
+const BOX: Size = { width: 600, height: 400 };
+const MODAL_BOX: Size = { width: 464, height: 464 };
+
 /**
- * The size Slack gives an image before its column makes it narrower: never larger than it is, at
- * most 400px high and `maxWidth` wide, each step in whole pixels. So 640 x 434 becomes 589 x 400.
+ * The size Slack gives an image before a narrower column scales it down: one scale for both sides,
+ * never enlarged, each rounded down to a whole pixel. 640 x 434 is 589 x 400 in a message, and 600 x
+ * 800 is 348 x 463 in a modal, where 800 * (464 / 800) comes out just under 464 (tall-images).
  */
-export function slackImageSize({ width, height }: Size, maxWidth = Infinity): Size {
-  if (height > MAX_HEIGHT) {
-    width = Math.floor((width * MAX_HEIGHT) / height);
-    height = MAX_HEIGHT;
-  }
-  if (width > maxWidth) {
-    height = Math.floor((height * maxWidth) / width);
-    width = maxWidth;
-  }
-  return { width: Math.max(1, width), height: Math.max(1, height) };
+function fitImage({ width, height }: Size, box: Size): Size {
+  const scale = Math.min(1, box.width / width, box.height / height);
+  return {
+    width: Math.max(1, Math.floor(width * scale)),
+    height: Math.max(1, Math.floor(height * scale)),
+  };
 }
 
 /**
@@ -32,7 +30,7 @@ export function slackImageSize({ width, height }: Size, maxWidth = Infinity): Si
  */
 export function useSlackImageSize(
   url: string | undefined,
-  maxWidth?: number,
+  inModal: boolean,
 ): { ref: RefObject<HTMLImageElement | null>; onLoad: () => void; style?: CSSProperties } {
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState<Size & { url?: string }>();
@@ -46,7 +44,7 @@ export function useSlackImageSize(
   useClientLayoutEffect(measure, [url]);
 
   if (!loaded || loaded.url !== url) return { ref, onLoad: measure };
-  const { width, height } = slackImageSize(loaded, maxWidth);
+  const { width, height } = fitImage(loaded, inModal ? MODAL_BOX : BOX);
   return {
     ref,
     onLoad: measure,

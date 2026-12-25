@@ -407,7 +407,7 @@ inEachEngine((engine, harness) => {
   // extra/fidelity/text-object/emoji-in-blocks, catalog/image/title and extra/modal/untitled-images.
   // Those are in steps of 1/128px, from a screen with two pixels per CSS pixel. A browser under test
   // lays out in 1/64px, so 275.992px is 275.984px here, as it is when the reference is drawn.
-  describe("the height of an image", () => {
+  describe("the size of an image", () => {
     const sample = (file: string) => ({
       type: "image",
       image_url: `https://cdn.block-kit.dev/samples/${file}`,
@@ -432,15 +432,36 @@ inEachEngine((engine, harness) => {
       [KITTEN, 432, 287.984375],
       [TACOS, 320, 217.3125],
       [TACOS, 432, 293.375],
-    ])("is Slack's, for %o at %dpx", async (image, width, height) => {
+    ])("has Slack's height, for %o at %dpx", async (image, width, height) => {
       const measured = await heightOf({ blocks: [image] }, width);
       expect(Math.abs(measured - height)).toBeLessThan(within);
     });
 
-    it("is in whole pixels in a modal", async () => {
-      const title = { type: "plain_text", text: "Pets" };
-      expect(await heightOf({ view: { type: "modal", title, blocks: [KITTEN] } })).toBe(309);
-    });
+    // extra/fidelity/image/tall-images, extra/home/tall-images and extra/modal/tall-images
+    it.each([
+      ["palm-tree.3fcaecef.jpg", [300, 400], [348, 463]],
+      ["tacos.271c2dbf.jpg", [589, 400], [464, 314]],
+      ["beagle.e3711bc4.jpg", [400, 400], [464, 464]],
+      ["dinner-table.b8f41094.jpg", [600, 399], [464, 309]],
+      ["mountain-lake.d12ac6fc.jpg", [400, 300], [400, 300]],
+    ])(
+      "of %s fits 600 x 400 on the Home tab, and 464 x 464 in a modal",
+      async (file, home, modal) => {
+        const blocks = [sample(file)];
+        const title = { type: "plain_text", text: "Pets" };
+        const views = [
+          { type: "home", blocks },
+          { type: "modal", title, blocks },
+        ];
+        const sizes = [];
+        for (const view of views) {
+          const page = await harness.open({ view }, { viewport: { width: 900, height: 700 } });
+          const { width, height } = (await page.locator(".sbk-image__frame").boundingBox())!;
+          sizes.push([width, height]);
+        }
+        expect(sizes).toEqual([home, modal]);
+      },
+    );
   });
 
   describe("images in a view", () => {

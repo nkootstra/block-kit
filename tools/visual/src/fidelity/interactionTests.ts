@@ -179,7 +179,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   videos: [{ components: ["video"], states: ["focus-visible"], facts: ["styles"] }],
   "video icon drawings": [{ components: ["video"], states: ["default"], facts: ["styles"] }],
   "calendar arrow drawings": [{ components: ["datepicker"], states: ["open"], facts: ["styles"] }],
-  "the height of an image": [{ components: ["image"], states: ["default"], facts: ["styles"] }],
+  "the size of an image": [{ components: ["image"], states: ["default"], facts: ["styles"] }],
   "images in a view": [
     { components: ["image", "context"], states: ["default"], facts: ["styles"] },
   ],
