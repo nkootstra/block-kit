@@ -77,6 +77,7 @@ inEachEngine((_engine, harness) => {
           "box-shadow":
             "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px",
         },
+        menuHighlight: { "background-color": "rgb(18, 100, 163)", color: "rgb(255, 255, 255)" },
         selectedDay: {
           "background-color": "rgb(18, 100, 163)",
           color: "rgb(255, 255, 255)",
@@ -105,6 +106,8 @@ inEachEngine((_engine, harness) => {
           "box-shadow":
             "rgba(232, 232, 232, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.098) 0px 4px 6px -4px, rgba(0, 0, 0, 0.098) 0px 10px 15px -3px",
         },
+        // contexts/overflow/actions@open-hover-menuitem-2+dark
+        menuHighlight: { "background-color": "rgb(10, 119, 167)", color: "rgb(248, 248, 248)" },
         // Every dark `@open` reference with a selected day since November 2026 fills it #0a77a7
         // (contexts/datetimepicker/actions@open+dark, catalog/input/datepicker@open+dark).
         selectedDay: {
@@ -165,6 +168,33 @@ inEachEngine((_engine, harness) => {
           expect(
             await props(page, ".sbk-overflow__menu", ["background-color", "box-shadow"]),
           ).toEqual(want.menu);
+        });
+
+        // contexts/overflow/actions@open-hover-menuitem-2
+        it("highlights the overflow option under the pointer in Slack's colors", async () => {
+          const page = await harness.open(page_(theme));
+          await page.click(".sbk-overflow__button");
+          await page.getByRole("menuitem", { name: "Two" }).hover();
+          await settle(page);
+          expect(
+            await props(page, ".sbk-overflow__option[data-active]", ["background-color", "color"]),
+          ).toEqual(want.menuHighlight);
+        });
+
+        it("highlights the sort menu's item under the pointer in the same colors", async () => {
+          const page = await harness.open({
+            ...(await fixture("catalog/table/numeric-sort-data-table")),
+            theme,
+          });
+          await page.getByRole("button", { name: "Amount" }).click();
+          await page.getByRole("menuitemradio", { name: "Descending" }).hover();
+          await settle(page);
+          expect(
+            await props(page, ".sbk-data-table__sort-item[data-active]", [
+              "background-color",
+              "color",
+            ]),
+          ).toEqual(want.menuHighlight);
         });
 
         it("opens the data table's sort menu on the same surface", async () => {

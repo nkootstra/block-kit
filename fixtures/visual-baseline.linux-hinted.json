@@ -393,6 +393,7 @@
   "extra/fidelity/layout/item-parts@dark": 0,
   "extra/fidelity/layout/item-widths@mobile+dark": 0,
   "extra/fidelity/markdown/after-nested@mobile+dark": 0,
+  "extra/fidelity/markdown/blank-lines@mobile+dark": 0,
   "extra/fidelity/markdown/bold-in-bold@mobile": 0,
   "extra/fidelity/markdown/comments@mobile+dark": 0,
   "extra/fidelity/markdown/definitions-after-comment@mobile": 0,

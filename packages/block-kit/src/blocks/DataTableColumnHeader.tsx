@@ -102,7 +102,7 @@ export function DataTableColumnHeader({
                   </span>
                 ) : null}
                 <span className="sbk-data-table__sort-icon">{icon}</span>
-                {itemLabel}
+                <span className="sbk-data-table__sort-label">{itemLabel}</span>
               </div>
             ))}
             {sorted ? (
@@ -114,7 +114,7 @@ export function DataTableColumnHeader({
                   onClick={() => choose(null)}
                   {...nav.itemProps(2)}
                 >
-                  Clear Sort
+                  <span className="sbk-data-table__sort-label">Clear Sort</span>
                 </div>
               </>
             ) : null}

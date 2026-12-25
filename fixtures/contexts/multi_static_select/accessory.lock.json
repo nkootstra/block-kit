@@ -14,6 +14,16 @@
     "reference": "f1d7bf82211c51c4c209b456368644d92d66477336ad6b02a3a9ffb909692aa2",
     "captured": "2026-12-17"
   },
+  "@dialog-chosen-option-1": {
+    "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
+    "reference": "e3c8f2dcc9c389990996ce5350a619be7dcfb5b5709afe9b337c3769667d61de",
+    "captured": "2026-12-24"
+  },
+  "@dialog-chosen-option-1+dark": {
+    "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
+    "reference": "3d8805151c018897e96ae0bbe0794a7d4c641f8f3c23f371492e9d554b544251",
+    "captured": "2026-12-24"
+  },
   "@dialog-focus-tab-3": {
     "payload": "65166b80e794568e4636b04a2ff1c41efe0a77865da22c12775e1a327d7866fc",
     "reference": "b732157b07c3131ebb835c4b844cd55ef5308ceb00baa4b4bce36c7b8c2c1486",
