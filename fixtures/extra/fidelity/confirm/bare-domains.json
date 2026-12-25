@@ -1,0 +1,54 @@
+{
+  "blocks": [
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "example.com/a\nexample.nl\nREADME.md\n1.2.3.4\nuser@example.com\nSee example.com."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "text": "example.com/a\n\nexample.nl\n\nREADME.md\n\n1.2.3.4\n\nuser@example.com\n\nSee example.com."
+    },
+    {
+      "type": "actions",
+      "block_id": "cov_bd",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "cov_bd_1",
+          "text": {
+            "type": "plain_text",
+            "text": "Open the notes"
+          },
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Open the notes?"
+            },
+            "text": {
+              "type": "mrkdwn",
+              "text": "example.com/a\nexample.nl\nREADME.md\n1.2.3.4\nuser@example.com\nSee example.com."
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Open"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "Cancel"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
