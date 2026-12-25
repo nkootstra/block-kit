@@ -9274,6 +9274,36 @@
     "reference": "fe5824dba5a3e3d82aefac8331693f19af113596180c5dc8d98fd6a60d4838d9",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/plan/link-details": {
+    "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
+    "reference": "01a5cd7a45ea6ff825162f2439e51bce17954c8999ebc6ab90a9245ea1f7e7e5",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/plan/link-details@dark": {
+    "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
+    "reference": "8785e44ef4f063e98c2ed3cd3079d189ac2d0ecc2f1a6acfb269397948916ba0",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/plan/link-details@details": {
+    "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
+    "reference": "65bbf0f5c61ebc665d44483319139316cdec918bb69c5118f3d786f07c30cdbd",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/plan/link-details@details+dark": {
+    "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
+    "reference": "966c58403de99046759854277d3a26ca93c286815761a3cb1a0c0cd8079363ce",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/plan/link-details@link-card": {
+    "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
+    "reference": "f3dfb3607aceccf78a539d334e33192568f88aaeb65b431aeaf932997b4bcbdd",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/plan/link-details@link-card+dark": {
+    "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
+    "reference": "7548bd0c5c80e397eb12f0714f5a2f1ba259afa41b2d99565332fbfaf317f67d",
+    "captured": "2026-12-25"
+  },
   "extra/fidelity/plan/long-content": {
     "payload": "2ee151e961f9a6437d10814eeb2adfbb9049cef6a3c393691f8dc170ee9804ef",
     "reference": "e5895c3fddcde23891c4490ba97ee81de15db5a8e2660ae71347c17ecd724644",
