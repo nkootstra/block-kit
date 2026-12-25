@@ -61,6 +61,12 @@ export const KNOWN_CUTS: KnownCut[] = [
     line: /cut off sideways by \.sbk-data-table__cell-action$/,
   },
   {
+    reason:
+      "An opened cell is as wide as its column, and the bar that stands in for a person's name while it loads is wider, so the cell scrolls to it.",
+    in: /^extra\/fidelity\/data-table\/mixed$/,
+    line: /^\.sbk-data-table__cell-popover scrolls sideways$/,
+  },
+  {
     reason: "The calendar is wider than a window under 364px.",
     line: /^\.sbk-calendar__.* past the window's right edge$/,
     until: "#1066",

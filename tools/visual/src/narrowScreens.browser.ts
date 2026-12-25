@@ -18,7 +18,13 @@ const HEIGHT = 568;
 const PAGES = 8;
 /** Every element in each block it can be in, and one of each other thing that opens. */
 const OPENED =
-  /^contexts\/|^catalog\/(data-visualization\/bar-multi-series|table\/basic-data-table|actions\/all-selects)$|^extra\/(modal\/form|confirm\/.*|fidelity\/table\/rows-30|fidelity\/static-select\/no-search.*)$/;
+  /^contexts\/|^catalog\/(data-visualization\/bar-multi-series|table\/basic-data-table|actions\/all-selects)$|^extra\/(modal\/form|confirm\/.*|fidelity\/table\/rows-30|fidelity\/data-table\/mixed|fidelity\/static-select\/no-search.*)$/;
+
+/** People and channels for the selects that list them, with names longer than a list is wide. */
+const DIRECTORY: Mount["directory"] = [
+  { type: "user", id: "U0123456789", name: "Ada Lovelace", realName: "Ada Lovelace ".repeat(4) },
+  { type: "channel", id: "C0123456789", name: "a-channel-with-a-long-name-".repeat(3) },
+];
 
 let browser: Browser;
 beforeAll(async () => {
@@ -64,8 +70,8 @@ async function draw(page: Page, payload: unknown): Promise<void> {
   const read = readPayload(JSON.stringify(payload));
   if (!read.ok) throw new Error(read.error);
   const mount = (read.surface === "message"
-    ? { blocks: read.blocks, attachments: read.attachments }
-    : { view: read.view }) as unknown as Mount;
+    ? { blocks: read.blocks, attachments: read.attachments, directory: DIRECTORY }
+    : { view: read.view, directory: DIRECTORY }) as unknown as Mount;
   // Off the page, so that no tooltip shows where the last press was.
   await page.mouse.move(-10, -10);
   await page.evaluate(async (m) => {
@@ -87,7 +93,7 @@ const expand = (page: Page) =>
     // A plan's tasks only show once the plan is open.
     for (let depth = 0; depth < 3; depth++) {
       const closed = document.querySelectorAll<HTMLElement>(
-        // A cut-off cell of a data table opens over the table, so it isn't a part of the page.
+        // A cut-off cell of a data table opens in a layer; eachLayer presses that button.
         "#sbk-render [aria-expanded=false]:not([aria-haspopup], [role=combobox], .sbk-data-table__expand)",
       );
       if (!closed.length) break;
@@ -194,6 +200,7 @@ describe("every fixture on a narrow screen", () => {
       ".sbk-overflow__button",
       ".sbk-hover-actions__button",
       ".sbk-table__open",
+      ".sbk-data-table__expand",
     ];
     expect(openers.filter((opener) => !result.opened.has(opener))).toEqual([]);
   });
