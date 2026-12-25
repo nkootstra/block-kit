@@ -18,5 +18,9 @@
   "@open+dark": {
     "colors": [],
     "sizes": []
+  },
+  "@time-open": {
+    "colors": [],
+    "sizes": []
   }
 }

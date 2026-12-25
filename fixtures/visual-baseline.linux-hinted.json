@@ -680,6 +680,7 @@
   "extra/media/video@mobile": 0,
   "extra/modal/actions-blocks": 0,
   "extra/modal/actions-blocks@dark": 0,
+  "extra/modal/actions-pickers@open+dark": 0,
   "extra/modal/actions-rich-text": 0,
   "extra/modal/actions-rich-text@dark": 0,
   "extra/modal/alt-tooltip@tooltip-over-image+dark": 0,
