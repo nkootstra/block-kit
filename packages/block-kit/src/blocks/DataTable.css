@@ -375,7 +375,7 @@
 }
 
 .sbk-data-table__sort-item[data-active] {
-  color: var(--sbk-menu-highlight-text);
+  color: var(--sbk-on-highlight);
   background: var(--sbk-menu-highlight-bg);
 }
 

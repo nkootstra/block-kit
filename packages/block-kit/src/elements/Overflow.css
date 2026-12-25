@@ -83,9 +83,10 @@
   top: 3px;
 }
 
-/* Highlighted (pointer or keyboard) `c-menu_item__button`: white on blue. */
+/* Highlighted (pointer or keyboard) `c-menu_item__button`: white on blue, off-white on teal in
+   dark (contexts/overflow/actions@open-hover-menuitem-2). */
 .sbk-overflow__option[data-active] {
-  color: var(--sbk-menu-highlight-text);
+  color: var(--sbk-on-highlight);
   background: var(--sbk-menu-highlight-bg);
 }
 
