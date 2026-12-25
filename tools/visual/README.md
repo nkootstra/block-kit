@@ -137,9 +137,11 @@ to the font size (`src/emojiWidth.ts`). It reads the two numbers from the font f
 stops when it can't. The rule also gives the font the ascent and descent of Apple's, constants in
 that file, because they set how high a line is where the line height is `normal`: the label of a
 button with an emoji is 17px high in the references and was 16px on Linux. Only the system emoji's
-size changes: another character, font size or place of ours is still reported. Characters that are
-text unless U+FE0F follows (⚠️, ❤️) keep the width Linux gives them, also when joined with another
-emoji or a skin tone (👩‍⚕️, ☝🏽), as do emoji in code. A local run on a Mac gets no rule and draws as
+size changes: another character, font size or place of ours is still reported. A character that is
+text unless U+FE0F follows (⚠️, ❤️), or that is joined with another emoji or a skin tone (👩‍⚕️, ☝🏽),
+gets the same width through a font of its own, on both sides alike. In an element that also has one
+as text (a bare ⚠) all of these keep the width Linux gives them, as do that bare character, whose
+width on a Mac isn't Linux's either, and emoji in code. A local run on a Mac gets no rule and draws as
 before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the
 references have it, so `extra/fidelity/data-table/typed-emoji` and
 `extra/fidelity/text-object/emoji-false` differ there.

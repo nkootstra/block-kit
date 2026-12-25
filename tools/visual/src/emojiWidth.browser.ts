@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type Browser, chromium } from "playwright";
 import type { Compared } from "./baseline";
-import { emojiWidth } from "./emojiWidth";
+import { emojiWidth, useSelectorEmoji } from "./emojiWidth";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { FIXTURES, ROOT } from "./paths";
@@ -69,6 +69,46 @@ onLinux("emojiWidth", () => {
       "☝🏽",
     ]);
     expect(adjusted).toEqual(without);
+  });
+
+  /** How wide each element with an id is once its emoji have their family. */
+  async function selectorWidths(html: string) {
+    const page = await browser.newPage();
+    await page.setContent(
+      `<!doctype html><meta charset="utf-8"><style>${SLACK_LOGO}${await emojiWidth("linux")} body { font: 20px appleLogo, sans-serif }</style>${html}`,
+    );
+    const measure = () =>
+      page.$$eval("[id]", (all) =>
+        Object.fromEntries(all.map((el) => [el.id, el.getBoundingClientRect().width])),
+      );
+    const without = await measure();
+    await useSelectorEmoji(page, "linux");
+    const once = await measure();
+    await useSelectorEmoji(page, "linux");
+    const twice = await measure();
+    await page.close();
+    return { without, once, twice };
+  }
+
+  it("makes a character that is an emoji only with a selector, a joiner or a skin tone as wide", async () => {
+    const { once, twice } = await selectorWidths(
+      '<b id="sign">⚠️</b><br><i id="three">©️❤️⚠️</i><br><span id="joined">👩‍⚕️</span><br><span id="tone">☝🏽</span>',
+    );
+    // Three in a row may come out 1/32px short, as layout works in 64ths.
+    expect(Object.entries(once).map(([id, width]) => [id, Math.round(width * 10) / 10])).toEqual([
+      ["sign", 20],
+      ["three", 60],
+      ["joined", 20],
+      ["tone", 20],
+    ]);
+    expect(twice).toEqual(once);
+  });
+
+  it("leaves the text form, a keycap and text beside an emoji as wide as they were", async () => {
+    const { without, once } = await selectorWidths(
+      '<span id="bare">⚠ ❤ ©</span><br><span id="keycap">1️⃣</span><br><span id="both">⚠ ⚠️</span><br><div>⚠️<span id="inside">⚠</span><span id="word">Healthy 100%</span></div>',
+    );
+    expect(once).toEqual(without);
   });
 
   // The only references with a system emoji in a line of normal height. When a later macOS has
@@ -145,6 +185,21 @@ const ERRORS: Record<string, (draw: Draw) => string> = {
   "half-a-pixel-low": (draw) => draw("✅🚀", { top: 0.5 }),
 };
 
+/**
+ * A data table's cell, one line that breaks at any letter: what doesn't fit the first line is cut
+ * off. Slack's is frozen at the width of its two emoji on a Mac.
+ */
+const cell = (style: string, content = "⚠️❤️") =>
+  box(
+    `<span style="display: block; height: 22px; overflow: hidden; word-break: break-all; ${style}">${content}</span>`,
+  );
+const CELLS: Record<string, string> = {
+  none: cell("width: max-content"),
+  "cut-off": cell("width: 29px"),
+  "without-selector": cell("width: max-content", "⚠❤️"),
+  "font-size": cell("width: max-content; font-size: 16px"),
+};
+
 onLinux("compare.ts and a system emoji", () => {
   let work: string;
   let playground: ReturnType<typeof Bun.serve>;
@@ -155,21 +210,29 @@ onLinux("compare.ts and a system emoji", () => {
       port: 0,
       fetch(req) {
         const [place, error] = (new URL(req.url).searchParams.get("render") ?? "").split("/");
-        const ours = PLACES[place!] && ERRORS[error!]?.(PLACES[place!]!.ours);
+        const ours =
+          place === "cell"
+            ? CELLS[error!]
+            : PLACES[place!] && ERRORS[error!]?.(PLACES[place!]!.ours);
         return new Response(
           `<!doctype html><meta charset="utf-8"><body><div id="sbk-render">${ours}</div></body>`,
           { headers: { "content-type": "text/html" } },
         );
       },
     });
-    for (const [place, { slack }] of Object.entries(PLACES))
-      for (const error of Object.keys(ERRORS))
-        await writeReference(
-          join(work, "references"),
-          `${place}/${error}`,
-          `<!doctype html><meta charset="utf-8"><body><div id="sbk-reference">${slack}</div>
+    const references = [
+      ...Object.entries(PLACES).flatMap(([place, { slack }]) =>
+        Object.keys(ERRORS).map((error) => ({ name: `${place}/${error}`, slack })),
+      ),
+      ...Object.keys(CELLS).map((error) => ({ name: `cell/${error}`, slack: cell("width: 30px") })),
+    ];
+    for (const { name, slack } of references)
+      await writeReference(
+        join(work, "references"),
+        name,
+        `<!doctype html><meta charset="utf-8"><body><div id="sbk-reference">${slack}</div>
 <script type="application/json" id="sbk-reference-meta">{"width":200,"height":40}</script></body>`,
-        );
+      );
     const child = Bun.spawn(
       [
         "bun",
@@ -188,6 +251,21 @@ onLinux("compare.ts and a system emoji", () => {
   afterAll(async () => {
     playground.stop(true);
     await rm(work, { recursive: true, force: true });
+  });
+
+  it("cuts nothing off a cell whose emoji have a selector", () => {
+    const { mismatch, text } = results.get("cell/none")!;
+    expect({ mismatch, findings: text?.findings }).toEqual({ mismatch: 0, findings: [] });
+  });
+
+  it.each([
+    ["cut-off", ["missing|⚠️❤️|0", "extra|⚠️|0"]],
+    ["without-selector", ["missing|⚠️❤️|0", "extra|⚠❤️|0"]],
+    ["font-size", ["width|⚠️❤️|0", "font-size|⚠️❤️|0"]],
+  ])("reports a cell of ours that is wrong: %s", (error, findings) => {
+    const { mismatch, text } = results.get(`cell/${error}`)!;
+    expect(mismatch).toBeGreaterThan(0);
+    expect(text?.findings).toEqual(expect.arrayContaining(findings));
   });
 
   for (const place of Object.keys(PLACES)) {
