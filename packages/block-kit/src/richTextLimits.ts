@@ -53,7 +53,7 @@ export function cutRichText(
   function take(text: string): { at: number; atLine: boolean } {
     let at = 0;
     for (const piece of partsOf(text, true)) {
-      for (const one of piece.endsWith("\n") ? piece.split(/(?<=\n)/) : [piece]) {
+      for (const one of piece.match(/\r?\n/g) ?? [piece]) {
         const isBreak = one.endsWith("\n");
         if (isBreak && lines === MAX_LINES) return { at, atLine: true };
         if (!isBreak && characters + one.length > MAX_CHARACTERS) return { at, atLine: false };
