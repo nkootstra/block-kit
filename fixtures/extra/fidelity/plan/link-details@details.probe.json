@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "snapshot": "details"
+    },
+    {
+      "hover": "link-1"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "snapshot": "link-card"
+    }
+  ]
+}
