@@ -65,6 +65,9 @@
   background-position: 50% 50%;
   background-repeat: no-repeat;
   background-size: contain;
+  /* A browser leaves backgrounds out when it prints, and this one is the photo. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 /* The limits of imageSize.ts, for an image that is still loading. */
@@ -92,4 +95,7 @@
   padding: 16px;
   border-radius: inherit;
   text-align: center;
+  /* Not the frame's `exact`: in the dark theme this text would print light, on white paper. */
+  -webkit-print-color-adjust: economy;
+  print-color-adjust: economy;
 }

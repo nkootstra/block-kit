@@ -497,6 +497,12 @@ it off (`pointerFocus.ts`; Slack's radio, `catalog/actions/radio-buttons@pick`).
 `compare.ts` cuts off the text of the field the meta names instead (`focusedField.ts`; Slack's open
 select, `extra/fidelity/static-select/long-content@open`). A field without that record keeps its "…".
 
+Slack leaves the drawing of its radio to the browser, which also draws its focus ring and makes it
+darker under the pointer. The frozen copy can hold neither: it has the ring in the color of the macOS
+it was captured on, and no pointer. `compare.ts` gives that one color back to the browser and rests
+the pointer on the copy too (`nativeControl.ts`; `catalog/actions/radio-buttons@focus-radio-1` and
+`@hover-radio-1`). A ring in any other color and a control Slack draws itself stay as recorded.
+
 ### Wide content
 
 A data visualization's card is at least 400px wide; in the 320px of the Builder's Mobile preview

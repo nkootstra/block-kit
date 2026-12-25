@@ -153,8 +153,9 @@ a `citation` shows Slack's chip, its `index` and `details.display_name` linked t
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
 icon or hero image; a container's icon draws none, as in Slack) to a
 loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobytes); an image block
-draws a resolved file at the size of an `image_url`, as Slack does, and without a resolver shows its alt-text
-placeholder.
+draws a resolved file at the size of an `image_url`, as Slack does, so return an image at least 600px wide
+(1200px for sharp screens), not a small thumbnail. Without a
+resolver it shows its alt-text placeholder.
 
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
 `language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with
@@ -296,6 +297,10 @@ expect(payload.view.state.values).toMatchObject({
 - **Addresses without `http://`** in mrkdwn (`example.com/a`, `name@example.com`) are links when Slack
   links their ending: `.com`, `.nl`, `.io` and `.app` do, `.dev`, `.zip` and `README.md` don't. Write
   `<https://example.dev>` to be sure of a link, or set `verbatim: true` for none.
+- **Bare URLs in a `markdown` block** are text, as in Slack, right after a letter, an emoji, a quote or one
+  of `[ { , : = /`: `"https://example.com"`, `See:https://example.com`. Put a space before one, or write
+  `<https://example.com>`. A `;` at the end is part of the link. `example.com` without `www.` or
+  `https://` is text.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
@@ -337,6 +342,8 @@ expect(payload.view.state.values).toMatchObject({
   colors (high contrast), focused controls, primary and danger buttons, a data table's current page,
   highlighted rows, pressed formatting buttons, menus, calendars, hover cards and dialogs get an
   outline, and a chosen day or time stays marked. A desktop message looks the same either way. Details: https://docs.block-kit.dev/guides/theming.md
+- **Print:** browsers leave out backgrounds, but image block photos, checked checkboxes, list bullets
+  and the colors of a chart's legend print anyway. Fills of buttons, code and quote bars don't.
 - **A `layout` block** puts up to three blocks beside each other in a row. A row that doesn't fit
   wraps, and then drops the `horizontal_alignment` of all its items, as in Slack. Blocks in it
   without a `block_id` get one numbered across the rows (`<layout's block_id>-0`, `-1`, …). Its
