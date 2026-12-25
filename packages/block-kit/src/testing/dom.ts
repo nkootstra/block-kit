@@ -99,6 +99,11 @@ const INLINE = new Set([
   "U",
 ]);
 
+/** A payload's text as {@link textOf} reads it once it's drawn: each run of whitespace is one space. */
+export function asRead(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
 /**
  * The text a user reads in `node`, with whitespace collapsed: text in separate boxes (blocks,
  * buttons, cells) is spaced apart, where `textContent` would run it together. Hidden content is
@@ -134,5 +139,5 @@ export function textOf(node: Node, { named = false } = {}): string {
     if (!inline) parts.push(" ");
   };
   walk(node);
-  return parts.join("").replace(/\s+/g, " ").trim();
+  return asRead(parts.join(""));
 }

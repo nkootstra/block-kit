@@ -242,7 +242,8 @@ These props, and `resolvers`, are functions:
 tab (`renderView(view, options?)`) into the test's DOM (Vitest on jsdom or happy-dom; React 18.3+;
 not tested in Jest) and uses
 its elements by `action_id`, label or `{ actionId, blockId }`: `click`, `select`/`deselect` (by
-option value or text, or an ID for users/conversations/channels selects), `type(target, text, {
+option value or text, or an ID for users/conversations/channels selects; a label or text is written as in the payload
+or as `getText()` reads it, with a line break as a space), `type(target, text, {
 enter? })`, `pickDate(target, "YYYY-MM-DD")`, `pickTime(target, "HH:mm")`, `openTable(target?)` (a table of more than ten rows; gives the dialog), `submit()`, `close()` (the X, whole stack) and
 `back()` (the footer's close, one modal back). Each resolves once the handlers settle; assert `ui.lastAction`, `ui.lastPayload`,
 `ui.payloads`, `ui.state`, `ui.errors`, `ui.view` or `ui.getText(target?)`. Compare with

@@ -129,7 +129,8 @@ export interface BlockKitTester {
   /** Presses a button (`button`, `workflow_button`, `icon_button`). Resolves with the payloads it sent. */
   click(target: Target, options?: InteractOptions): Promise<InteractionPayload[]>;
   /**
-   * Picks options by `value` (or by their text, or a user or channel ID for those selects): in a
+   * Picks options by `value` (or by their text, as in the payload or as it's drawn, or a user or
+   * channel ID for those selects): in a
    * select, multi-select, overflow menu, radio buttons or checkboxes. A multi-select or checkboxes
    * adds them to what's selected. Feedback buttons take `"positive"` or `"negative"`.
    */
@@ -584,7 +585,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     const before = payloads.length;
     failures.length = 0;
     const shown = surface();
-    const hit = find(shownBlocks(), target, (h) => blockNode(shown, h) !== undefined);
+    const hit = find(shownBlocks(), target, shown);
     if (!hit.element) throw new Error(`${describeTarget(target)} names a block, not an element.`);
     if (hit.element.disabled === true) {
       throw new Error(
@@ -618,7 +619,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
 
   const locate = (target: Target): { hit: Hit; node?: HTMLElement } => {
     const shown = surface();
-    const hit = find(shownBlocks(), target, (h) => blockNode(shown, h) !== undefined);
+    const hit = find(shownBlocks(), target, shown);
     return { hit, node: nodeOf(shown, hit) };
   };
 
@@ -679,12 +680,7 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
     openTable: async (target) => {
       const shown = surface();
       const where =
-        target === undefined
-          ? shown
-          : await expand(
-              shown,
-              find(shownBlocks(), target, (h) => blockNode(shown, h) !== undefined),
-            );
+        target === undefined ? shown : await expand(shown, find(shownBlocks(), target, shown));
       const buttons = [...where.querySelectorAll<HTMLElement>(".sbk-table__open")].filter(
         (button) => !isCollapsed(button),
       );
