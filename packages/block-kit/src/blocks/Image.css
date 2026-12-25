@@ -65,6 +65,9 @@
   background-position: 50% 50%;
   background-repeat: no-repeat;
   background-size: contain;
+  /* A browser leaves backgrounds out when it prints, and this one is the photo. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 /* The limits of imageSize.ts, for an image that is still loading. */
