@@ -247,7 +247,8 @@ function simplify(tree: Root): void {
         }
         case "definition": {
           const above = (parent.children as Nodes[])[i - 1];
-          const before = children.at(-1);
+          // A comment that shows nothing is no text above it; that is inferred, not recorded.
+          const before = children.filter((child) => child.type !== "html").at(-1);
           if (parent.type !== "root") children.push(node);
           else if (before && !NO_ROOM_AFTER.has(before.type) && !isNextDefinition(above, node))
             children.push(paragraph([]));
@@ -293,7 +294,10 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
   return joined;
 }
 
-/** What Slack draws as a block of its own, not as part of the text. */
+/**
+ * What Slack draws as a block of its own, not as part of the text. Only a heading is recorded; that a
+ * divider and a table work the same is inferred.
+ */
 const NO_ROOM_AFTER = new Set<Nodes["type"]>(["heading", "thematicBreak", "table"]);
 const isNextDefinition = (above: Nodes | undefined, node: Nodes) =>
   above?.type === "definition" && isNextLine(above, node);

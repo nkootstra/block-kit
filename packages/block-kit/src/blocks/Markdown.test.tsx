@@ -445,6 +445,10 @@ describe("<Markdown>", () => {
     // There is no room at the start or after a heading.
     expect(breaks(`${definition}\n\n[2]: b\n\nText [a][1]`)).toBe(0);
     expect(breaks(`# Heading\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    // A comment that shows nothing isn't text above it either.
+    expect(breaks(`<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`# Heading\n\n<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`Item [a][1]\n\n<!-- b -->\n\n${definition}\n\nText`)).toBe(2);
   });
 
   // extra/fidelity/markdown/html-edges
