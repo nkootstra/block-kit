@@ -163,8 +163,8 @@ describe("<Image>", () => {
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
 
-    it("shows no tooltip for an image without alt text", () => {
-      rest(show(""));
+    it.each(["", "  "])("shows no tooltip for an image without alt text (%j)", (alt) => {
+      rest(show(alt));
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
   });
