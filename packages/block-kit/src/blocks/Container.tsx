@@ -70,7 +70,11 @@ export function Container({ block, blockId }: BlockProps) {
         {subtitle && (
           <span className="sbk-container__subtitle">
             {/* Only a mrkdwn one takes its own direction (extra/fidelity/text-object/emoji-in-blocks). */}
-            <TextKeepingEmoji text={subtitle} ownDirection={subtitle.type === "mrkdwn"} />
+            <TextKeepingEmoji
+              text={subtitle}
+              ownDirection={subtitle.type === "mrkdwn"}
+              lineBreaks={false}
+            />
           </span>
         )}
       </div>

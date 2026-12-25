@@ -646,9 +646,9 @@
 .sbk-select__group-label {
   display: flex;
   align-items: center;
-  min-height: 28px;
+  height: 28px;
   padding: 0 24px;
-  font: 15px / 1.46668 var(--sbk-font);
+  font: 15px / 1.5 var(--sbk-font);
   color: var(--sbk-menu-secondary-text);
 }
 
@@ -677,7 +677,8 @@
   width: var(--sbk-list-width);
   display: flex;
   align-items: center;
-  min-height: 28px;
+  /* Slack's rows keep this height, also around a text of two lines (extra/actions/plain-line-breaks). */
+  height: 28px;
   padding: 0 24px;
   font: 15px / 1.5 var(--sbk-font);
   color: var(--sbk-text);

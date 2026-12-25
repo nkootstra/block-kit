@@ -11,7 +11,7 @@ import {
   PADLOCK,
   SearchIcon,
 } from "../icons";
-import { characterText, shortcodeText } from "../emoji/EmojiText";
+import { characterText, drawLines, shortcodeText } from "../emoji/EmojiText";
 import type { OptionsResponse } from "../payloads";
 import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadValues";
 import { imageUrl } from "../safeUrl";
@@ -657,7 +657,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 <div className="sbk-select__group" key={gi}>
                   {gi > 0 && <div className="sbk-select__divider" role="separator" />}
                   <div className="sbk-select__group-label">
-                    <span dir="auto">{group.label}</span>
+                    <span dir="auto">{drawLines(group.label, (line) => line)}</span>
                   </div>
                   {rows}
                 </div>

@@ -28,7 +28,7 @@
 .sbk-modal__header {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   flex: 0 0 auto;
   padding: 16px 24px;
@@ -211,6 +211,10 @@
 /* Modal buttons render bigger than message buttons in Slack; sized here since it's chrome, not
    the shared button component (agent B owns elements/Button.css). */
 .sbk-modal__button {
+  /* Two lines are taller than the button; Slack lets them stick out as far above as below. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 36px;
   min-width: 80px;
   padding: 0 12px 1px;
