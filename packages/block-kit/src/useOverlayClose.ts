@@ -12,6 +12,8 @@ export function useOverlayClose(onClose: () => void, listOpen = false) {
   const onOverlay = (event: MouseEvent) => event.target === event.currentTarget;
   return {
     onMouseDown: (event: MouseEvent) => {
+      // The focus would go to the page's body, where the dialog no longer hears Escape.
+      if (onOverlay(event)) event.preventDefault();
       keeps.current = listOpen || !onOverlay(event);
     },
     onMouseUp: (event: MouseEvent) => {
