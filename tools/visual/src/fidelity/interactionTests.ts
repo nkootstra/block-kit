@@ -36,6 +36,7 @@ export const OUTSIDE_AXES = [
   "server-rendered blocks on a page that forbids inline styles",
   "a server-rendered chart before it hydrates",
   "chart first paint",
+  "chart in the accessibility tree",
   "what a print keeps of backgrounds",
   "the edge of a message's filled buttons in forced colors",
   "the current page of a data table in forced colors",
