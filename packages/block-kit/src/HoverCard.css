@@ -38,6 +38,18 @@
   padding: 12px;
 }
 
+@keyframes sbk-citation-card-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sbk-citation-card {
+    animation: sbk-citation-card-in 80ms linear;
+  }
+}
+
 .sbk-citation-card__title,
 .sbk-citation-card__snippet {
   display: -webkit-box;

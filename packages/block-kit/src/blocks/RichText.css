@@ -343,6 +343,7 @@
 /* The icon's own line would be 0.88px here, and a browser paints one this thin too light. */
 .sbk-rich-text__citation-contents > svg {
   display: block;
+  flex: none;
   width: 12px;
   height: 12px;
   stroke-width: 1.59;

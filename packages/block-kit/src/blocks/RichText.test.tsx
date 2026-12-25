@@ -725,41 +725,71 @@ describe("<RichText>", () => {
 
     // extra/fidelity/rich-text-citation/default@hover-link-1
     describe("the card of a citation", () => {
-      const citation = (details?: object) =>
+      const citation = (details?: object, url = "https://example.com/source") =>
         renderEntity({
           type: "citation",
-          url: "https://example.com/source",
+          url,
           text: "Source",
           index: 1,
           details: details && { citation_type: "web", ...details },
         });
-      const lines = () => {
-        fireEvent.mouseEnter(screen.getByRole("link").parentElement!);
-        act(() => vi.advanceTimersByTime(300));
-        const card = document.querySelector(".sbk-citation-card");
-        return card && Array.from(card.children, (line) => line.textContent);
+      const details = {
+        display_name: "example.com",
+        title: "A cited page",
+        snippet: "A snippet of the page",
       };
+      const anchor = () => screen.getByRole("link").parentElement!;
+      const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+      const card = () => document.querySelector(".sbk-citation-card");
       beforeEach(() => vi.useFakeTimers());
       afterEach(() => vi.useRealTimers());
 
-      it("shows the title, the source's name and the snippet", () => {
-        citation({
-          display_name: "example.com",
-          title: "A cited page",
-          snippet: "A snippet of the page",
-        });
-        expect(document.querySelector(".sbk-citation-card")).toBeNull();
-        expect(lines()).toEqual(["A cited page", "example.com", "A snippet of the page"]);
+      // extra/fidelity/rich-text-citation/cards@hover-link-6 and @hover-link-7
+      it("shows the title, the link's host and the snippet, as they were typed", () => {
+        citation({ ...details, display_name: "A source", title: "A *cited* page :wave:" });
+        fireEvent.mouseEnter(anchor());
+        pass(500);
+        expect(Array.from(card()!.children, (line) => line.textContent)).toEqual([
+          "A *cited* page :wave:",
+          "example.com",
+          "A snippet of the page",
+        ]);
       });
 
-      it("leaves out the snippet when there is none", () => {
-        citation({ display_name: "example.com", title: "A cited page" });
-        expect(lines()).toEqual(["A cited page", "example.com"]);
+      it("shows the source's name when its link has no host", () => {
+        citation({ ...details, display_name: "A source" }, "/source");
+        fireEvent.mouseEnter(anchor());
+        pass(500);
+        expect(card()!.children[1]!.textContent).toBe("A source");
       });
 
-      it("ignores details that aren't text", () => {
-        citation({ display_name: "example.com", title: { a: 1 }, snippet: 5 });
-        expect(() => lines()).not.toThrow();
+      it("opens after 350 ms under the pointer and closes 250 ms after it left", () => {
+        citation(details);
+        fireEvent.mouseEnter(anchor());
+        pass(349);
+        expect(card()).toBeNull();
+        pass(1);
+        expect(card()).not.toBeNull();
+        fireEvent.mouseLeave(anchor());
+        pass(249);
+        expect(card()).not.toBeNull();
+        pass(1);
+        expect(card()).toBeNull();
+      });
+
+      // extra/fidelity/rich-text-citation/cards@hover-link-3, @hover-link-4 and @hover-link-5
+      it.each([
+        ["without a snippet", { ...details, snippet: undefined }],
+        ["without a title", { ...details, title: undefined }],
+        ["with only a name", { display_name: "example.com" }],
+        ["with an empty snippet", { ...details, snippet: "" }],
+        ["with a title that isn't text", { ...details, title: { a: 1 } }],
+        ["without details", undefined],
+      ])("has none %s", (_, given) => {
+        citation(given);
+        fireEvent.mouseEnter(anchor());
+        pass(1000);
+        expect(card()).toBeNull();
       });
     });
 

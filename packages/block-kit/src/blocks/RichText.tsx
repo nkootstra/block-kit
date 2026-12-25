@@ -607,7 +607,7 @@ export function renderLeaf(
       const part = (from: number, to?: number) =>
         ctx.mark ? ctx.mark(shown.slice(from, to), from) : shown.slice(from, to);
       content = (
-        <CitationHoverCard details={el.details}>
+        <CitationHoverCard url={el.url} details={el.details}>
           <Link
             className="sbk-link sbk-rich-text__citation"
             href={el.url}
@@ -633,29 +633,52 @@ export function renderLeaf(
 }
 
 /**
- * A citation in Slack's hover card: the source's title, name and snippet
- * (extra/fidelity/rich-text-citation/default@hover-link-1).
+ * A citation with Slack's card: the source's title, the host of its link and its snippet, as typed. Without a title or a
+ * snippet Slack shows none (extra/fidelity/rich-text-citation/cards). Its times and its room above were
+ * measured in Block Kit Builder on 25 December 2026. Like Slack's other hover cards it follows only the
+ * pointer.
  */
-function CitationHoverCard({ details, children }: { details: unknown; children: ReactNode }) {
-  const { title, display_name, snippet } = (
-    details && typeof details === "object" ? details : {}
-  ) as Record<string, unknown>;
-  const [titled, name, quoted] = [asString(title), asString(display_name), asString(snippet)];
-  if (!titled && !name && !quoted) return children;
+function CitationHoverCard({
+  url,
+  details,
+  children,
+}: {
+  url: unknown;
+  details: unknown;
+  children: ReactNode;
+}) {
+  const given = (details && typeof details === "object" ? details : {}) as Record<string, unknown>;
+  const title = asString(given.title);
+  const snippet = asString(given.snippet);
+  if (!title || !snippet) return children;
   return (
     <HoverCard
       className="sbk-citation-card"
+      showDelay={350}
+      hideDelay={250}
+      topEdge={10}
       content={
         <>
-          {titled && <b className="sbk-citation-card__title">{titled}</b>}
-          {name && <span className="sbk-citation-card__source">{name}</span>}
-          {quoted && <span className="sbk-citation-card__snippet">{quoted}</span>}
+          <b className="sbk-citation-card__title">{title}</b>
+          <span className="sbk-citation-card__source">
+            {hostOf(url) ?? asString(given.display_name)}
+          </span>
+          <span className="sbk-citation-card__snippet">{snippet}</span>
         </>
       }
     >
       <span>{children}</span>
     </HoverCard>
   );
+}
+
+/** The host of a full address. */
+function hostOf(url: unknown): string | undefined {
+  try {
+    return new URL(String(url)).hostname || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
