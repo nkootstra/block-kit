@@ -679,7 +679,10 @@ async ({
   // is checked against them below rather than the window against an exact width.
   const PREVIEW_WIDTH = { message: 512, modal: 520, home: 512 };
   const FULL_WIDTH = 660;
-  /** Stops when the preview of the payload it was given isn't as wide as its references are. */
+  /**
+   * Stops when the preview of the payload it was given isn't as wide as its references are. The
+   * replay of a probe draws ours at the same widths (probes.ts, replayWidth).
+   */
   const checkWidth = (refName, width, mobile) => {
     const wide = wantsFullWidth() && !mobile;
     const expected = mobile ? 400 : wide ? FULL_WIDTH : PREVIEW_WIDTH[surfaceOf(loaded.payload)];

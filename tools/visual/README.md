@@ -604,7 +604,8 @@ refused before anything is captured:
 - The context bypasses the Builder's CSP, and an init script puts `snapshot.js`, `capture.js` and
   `observe.js` on the page before Slack's own scripts, so nothing is pasted. The script also sets
   the Builder's pane split to half (`bkb_layout`), which a 512px message preview needs, and the
-  window is 1440px wide. An attachment moves the split itself.
+  window is 1440px wide. An attachment and a fixture in
+  `extra/wide` move the split themselves.
 - `--profile=<dir>` uses another profile directory. The session file of an unfinished run
   (below) is kept next to it, as `capture-session.json`.
 - Chromium runs with background throttling and occlusion detection off, and Playwright emulates
