@@ -87,7 +87,7 @@
    dark (contexts/overflow/actions@open-hover-menuitem-2). */
 .sbk-overflow__option[data-active] {
   color: var(--sbk-on-highlight);
-  background: var(--sbk-menu-highlight-bg);
+  background: var(--sbk-highlight);
 }
 
 /* Forced-colors mode repaints the highlight; an outline inside the row shows it there. */
