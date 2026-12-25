@@ -383,7 +383,8 @@ describe("visual.yml", () => {
         "D\tfixtures/a/deleted.linux.baseline.json",
       ].join("\n"),
     );
-  });
+    // A dozen git commands, which a busy machine doesn't finish in the usual five seconds.
+  }, 30_000);
 
   it("looks up the last recording by a job and a step it has", () => {
     const lookup = jobs.record!.steps.find((step) => step.run?.includes("/jobs?per_page"))!.run!;
