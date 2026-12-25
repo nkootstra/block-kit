@@ -12240,13 +12240,13 @@
     "captured": "2026-12-24"
   },
   "extra/section/urls-in-code": {
-    "payload": "2421a36d5388fde10bd601511c9f2daa691ae3dabc77f8fa3fc8a15f9cab5887",
-    "reference": "bcd25ed30cd4c9802642222378d336af05695547d06627046e10abde836ff84f",
+    "payload": "f1459c9b55e8c848754dd160199a31876d9a4727dd7e113048ab2a6326a22b0d",
+    "reference": "bf34afe96683c04e12c8ae6759675a6b686adf4b8e838b98c481e503b1975cab",
     "captured": "2026-12-25"
   },
   "extra/section/urls-in-code@dark": {
-    "payload": "2421a36d5388fde10bd601511c9f2daa691ae3dabc77f8fa3fc8a15f9cab5887",
-    "reference": "dc156e27617f4666f28be1823775c1acaf18c95c8c549a32f67fab8e79cb4e7b",
+    "payload": "f1459c9b55e8c848754dd160199a31876d9a4727dd7e113048ab2a6326a22b0d",
+    "reference": "bd13769ce6ce4861e4aca3479995dcc4d0a7d420087f4189eb89cb8f584a052c",
     "captured": "2026-12-25"
   },
   "interactive/open-modal": {

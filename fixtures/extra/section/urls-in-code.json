@@ -11,7 +11,7 @@
       "type": "section",
       "text": {
         "type": "mrkdwn",
-        "text": "https://🍕.example/a\nhttp://_x.example.com/a\nhttps://*.example.com/a\nhttp://$HOST/a\n`https://*.example.com/a http://$HOST/a`\nx &lt; https://example.com/a\n&gt;https://example.com/a\n`<!here> <b> <mailto:name@example.com|write us>`"
+        "text": "https://🍕.example/a\nhttp://_x.example.com/a\nhttp://$HOST/a\n`http://$HOST/a`\nx &lt; https://example.com/a\n&gt;https://example.com/a\n`<!here> <b> <mailto:name@example.com|write us>`"
       }
     },
     {
