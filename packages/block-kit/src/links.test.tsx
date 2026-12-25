@@ -372,6 +372,60 @@ describe("mentionHref", () => {
   });
 });
 
+describe("links to a phone number", () => {
+  const phone = "tel:+15550100";
+
+  it("follows them in mrkdwn, rich text and markdown", () => {
+    render(
+      <Message
+        blocks={[
+          { type: "section", text: { type: "mrkdwn", text: `<${phone}|mrkdwn call>` } },
+          {
+            type: "rich_text",
+            elements: [
+              {
+                type: "rich_text_section",
+                elements: [{ type: "link", url: phone, text: "rich call" }],
+              },
+            ],
+          },
+          { type: "markdown", text: `[markdown call](${phone})` },
+        ]}
+      />,
+    );
+    const links = screen.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["mrkdwn call", "tel:+15550100"],
+      ["rich call", "tel:+15550100"],
+      ["markdown call", "tel:+15550100"],
+    ]);
+  });
+
+  it("opens one from a button", async () => {
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    render(
+      <Message
+        blocks={[
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "button",
+                action_id: "call",
+                text: { type: "plain_text", text: "Call" },
+                url: phone,
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    await clickAsync(screen.getByRole("button", { name: "Call" }));
+    expect(openSpy.mock.calls.map(([url]) => url)).toEqual(["tel:+15550100"]);
+    openSpy.mockRestore();
+  });
+});
+
 describe("unsafe URLs from the payload", () => {
   const unsafe = "javascript:alert(document.domain)";
 

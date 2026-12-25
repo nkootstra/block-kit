@@ -149,6 +149,12 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### Links to a phone number work
+
+A `tel:` URL, such as `tel:+15550100`, is now followed in every block, like a `mailto:` one. Until now
+such a link kept its text but had no `href`, and a button with one opened nothing. If you pass a
+`linkComponent`, it now gets these URLs too.
+
 ### A bare URL takes in the mark right after it
 
 A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends where Slack ends it. In
