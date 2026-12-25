@@ -22,6 +22,8 @@
     "@types/pngjs": "^6.0.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "emoji-datasource-apple": "16.0.0",
+    "emoji-datasource-google": "16.0.0",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.66.1",
     "pngjs": "^7.0.0",

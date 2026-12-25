@@ -493,6 +493,35 @@ describe("<TextInput>", () => {
       expect(input.getAttribute("aria-invalid")).toBeNull();
     });
 
+    // extra/modal/emoji-length@count-*: what Slack shows for each kind with a max_length of 10.
+    it.each([
+      ["a plain emoji", "🎉", "8"],
+      ["a joined emoji", "👩‍⚕️", "5"],
+      ["a flag", "🇳🇱", "6"],
+      ["an emoji with a skin tone", "👍🏽", "6"],
+    ])("counts %s as Slack does", (_, emoji, left) => {
+      const input = limited({ max_length: 10 });
+      fireEvent.change(input, { target: { value: emoji } });
+      expect(counter()).toBe(left);
+      expect(screen.getByText(`${left} characters remaining`)).toBeTruthy();
+    });
+
+    it("holds an emoji to both limits by that length, and keeps it whole past the last one", () => {
+      const onAction = vi.fn();
+      const input = limited({ min_length: 2, max_length: 3 }, onAction);
+      const enter = (value: string) => {
+        fireEvent.change(input, { target: { value } });
+        fireEvent.keyDown(input, { key: "Enter" });
+        return input.getAttribute("aria-invalid");
+      };
+      expect(enter("🎉")).toBeNull();
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(enter("🎉🎉")).toBe("true");
+      expect(counter()).toBe("-1");
+      expect(input.value).toBe("🎉🎉");
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
     it("counts below zero past max_length and marks the field invalid", () => {
       const input = limited({ max_length: 3 });
       fireEvent.change(input, { target: { value: "abcde" } });

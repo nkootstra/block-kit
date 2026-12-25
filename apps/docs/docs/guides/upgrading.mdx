@@ -111,12 +111,18 @@ its title below the image, and no longer has the file size, the caret that hides
 **Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On the
 Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
 or of the [`container`](/blocks/container) it's in. If your tests look for the "Image preview" button
-there, or compare screenshots, change them. Images in messages stay the same.
+there, or compare screenshots, change them. Images in messages stay the same, except in a container.
 
 A `context` block that comes first in a container has 4px less space above it.
 
 A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
 Home tab an `input` block has 12px more space above and below it.
+
+### An image in a container shows its title
+
+An [`image`](/blocks/image) block with a `title` in a [`container`](/blocks/container) of a message now
+shows that title above the image, as in Slack. It was hidden before. An image that isn't the first block
+in its container has 8px above it.
 
 ### An actions block in a modal has two columns
 
@@ -128,17 +134,38 @@ pickers there are 28px tall instead of 36px, and the block no longer adds 8px be
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
 
+### A bare URL takes in the mark right after it
+
+A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends where Slack ends it. In
+`*https://example.com/a*` the asterisks stay as typed and the last one is part of the link, and a URL
+in `` `code` `` is a link too. To format a URL, or to keep a mark out of its address, write it as
+`<https://example.com/a>`.
+
+In code, `<https://example.com/a|label>` is a link too, and its brackets no longer show. To show a URL
+without a link, escape the bracket before it: `&lt;https://example.com/a&gt;`, in code or outside it.
+
+A link in inline code has the code's color instead of blue, also in a `rich_text` block. If you call
+`parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` node with a URL in it now has `children`,
+the text and links Slack shows. Its `value` stays the code as typed.
+
 ### A confirm dialog shows its text without formatting
 
 In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,
 code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
 and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
 
-### A select closes its list when its confirm dialog opens
+### A select or overflow menu closes when its confirm dialog opens
 
-Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
-before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
-list behind the dialog, or pick again without opening it, need to open it first.
+Picking an option in a select or overflow menu with a [`confirm`](/elements/confirmation-dialogs) now
+closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. Tests
+that look for the list behind the dialog, or pick again without opening it, need to open it first.
+
+### A date picker's calendar closes when its confirm dialog opens
+
+Picking a day in a `datepicker` with a [`confirm`](/elements/confirmation-dialogs) now closes the
+calendar before the dialog asks, as in Slack. So does typing a date, there and in a
+`datetimepicker`. The calendar stays closed, with the old date, if the reader says no. Tests that
+pick again after a no need to open the calendar first.
 
 ### Every modal has a footer
 
@@ -225,7 +252,8 @@ or numbers, and a done task is struck through, as in Slack. A heading, quote, co
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
 draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
 and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` becomes "^1". Text after a nested list now stands
+note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A link in a
+heading is now only its text. Text after a nested list now stands
 above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
@@ -407,7 +435,7 @@ instead of standing below it. When the two don't fit, the line is cut off.
 
 A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table) left out emoji,
 channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
-when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
+when you sort, copy or download, and for the width of a column. If your tests read a cell's
 text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### Styled links and code in tables look like Slack's
@@ -415,7 +443,19 @@ text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 A bold, italic, struck-through or code link in a `rich_text` cell of a [`table`](/blocks/table) or
 [`data_table`](/blocks/data-table) now shows that style; it was left out. Links in a `table` are
 underlined, as they already were in a data table. Inline code in a cell now looks as it does in a
-[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
+[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. Code
+in a cell also keeps its spaces and line breaks, so a line break in it makes the row taller.
+If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
+
+Resting the pointer on a link in a cell now opens Slack's card with the address, as it does in a
+`rich_text` block.
+
+### Searching a data table skips the names of people and channels
+
+As in Slack, the search box of a [`data_table`](/blocks/data-table) no longer finds a user in a
+`rich_text` cell by name, and doesn't find a channel either. It does find dates, `@here`, user groups
+and emoji, but doesn't highlight a date. If your readers search for a person or a channel, put the
+name in a `raw_text` cell.
 
 ### A number input is a number field
 

@@ -5,6 +5,7 @@ import { skinToneOf } from "../emoji/lookup";
 import { asString, objectsIn } from "../payloadValues";
 import type { Json } from "../types";
 import { markText, type TextMark } from "./textMark";
+import { LinkHoverCard } from "../HoverCard";
 import { Link } from "../Link";
 
 /** What the text of a cell depends on besides the payload. */
@@ -70,14 +71,16 @@ function RichTextMiniLeaf({
   const style = (element as unknown as Leaf).style;
   if (element.type === "link") {
     return applyStyle(
-      <Link
-        className="sbk-rtmini__link"
-        href={typeof element.url === "string" ? element.url : undefined}
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        {marked}
-      </Link>,
+      <LinkHoverCard url={asString(element.url)}>
+        <Link
+          className="sbk-rtmini__link"
+          href={asString(element.url)}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          {marked}
+        </Link>
+      </LinkHoverCard>,
       style,
     );
   }
@@ -116,14 +119,23 @@ function cellText(element: Json, config: TextConfig, emojiText?: string): string
 
 /**
  * The text of a rich_text value, for sorting, filtering, copying and measuring table cells.
- * `emojiText` stands in for each emoji's shortcode.
+ * `emojiText` stands in for each emoji's shortcode. An element whose type is in `blank` counts as
+ * many characters as it shows, but none that a term can match.
  */
-export function richTextMiniToString(value: Json, config: TextConfig, emojiText?: string): string {
+export function richTextMiniToString(
+  value: Json,
+  config: TextConfig,
+  emojiText?: string,
+  blank: readonly string[] = [],
+): string {
   if (!value || typeof value !== "object") return "";
   return objectsIn<Json>(value.elements)
     .map((section) =>
       objectsIn<Json>(section.elements)
-        .map((leaf) => cellText(leaf, config, emojiText))
+        .map((leaf) => {
+          const text = cellText(leaf, config, emojiText);
+          return blank.includes(asString(leaf.type) ?? "") ? "\0".repeat(text.length) : text;
+        })
         .join(""),
     )
     .join(SECTION_BREAK);

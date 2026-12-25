@@ -8,16 +8,25 @@ import { parseReferenceName } from "./names";
 import { listReferenceNames } from "./referenceFile";
 import { type TextBaseline, type TextRunReport, updateTextBaseline } from "./textRuns";
 
-export interface Result {
+/** A row of report.json: a reference that was compared, or why it couldn't be. */
+export type Result = Compared | Failed;
+
+/** No mismatch, so that nothing reads a failure as a number. */
+export interface Failed {
+  name: string;
+  reference: { width: number; height: number };
+  error: string;
+}
+
+export interface Compared {
   name: string;
   reference: { width: number; height: number };
   actual: { width: number; height: number };
   mismatch: number;
   ratio: number;
-  /** Set when our side failed to render; the fixture then counts as a 100% mismatch. */
-  error?: string;
-  /** The text-run comparison; absent when our side failed to render. */
-  text?: TextRunReport;
+  error?: undefined;
+  /** The text-run comparison. */
+  text: TextRunReport;
   /** Where our controls' state styles differ from Slack's (stateStyles.ts); reported only. */
   stateStyles?: string[];
   /** Where our scroll containers differ from Slack's (scrollers.ts); reported only. */
@@ -37,7 +46,9 @@ export async function referenceNames(fixtures: string): Promise<string[]> {
   return listReferenceNames(fixtures);
 }
 
-export const percent = (r: Result) => Math.round(r.ratio * 10_000) / 100;
+export const hasPixels = (r: Result): r is Compared => r.error === undefined;
+
+export const percent = (r: Compared) => Math.round(r.ratio * 10_000) / 100;
 
 /**
  * Whether a reference's pixel mismatch counts: recorded in the visual baseline, checked against it
@@ -49,7 +60,9 @@ export const scoresPixels = (name: string) =>
 
 /** The text-run findings of every fixture that rendered. */
 export const textFindingsOf = (results: readonly Result[]): TextBaseline =>
-  Object.fromEntries(results.flatMap((r) => (r.text ? [[r.name, r.text.findings] as const] : [])));
+  Object.fromEntries(
+    results.flatMap((r) => (hasPixels(r) ? [[r.name, r.text.findings] as const] : [])),
+  );
 
 /**
  * How far, in percentage points, a fixture's mismatch may move before it counts as a regression or
@@ -71,7 +84,7 @@ export function updateBaselines(
 ): Baselines {
   const next = full && !lowerOnly ? {} : { ...before.visual };
   for (const r of results) {
-    if (r.error) continue;
+    if (!hasPixels(r)) continue;
     if (!scoresPixels(r.name)) {
       delete next[r.name];
       continue;
@@ -163,7 +176,7 @@ export function changesAgainst(
 ): Changes {
   const changes: Changes = { worse: [], better: [], failed: [], unrecorded: [], compared: 0 };
   for (const r of results) {
-    if (r.error) {
+    if (!hasPixels(r)) {
       changes.failed.push(r.name);
       continue;
     }

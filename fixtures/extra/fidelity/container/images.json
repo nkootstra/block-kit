@@ -1,0 +1,53 @@
+{
+  "blocks": [
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Under other blocks"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Under a section"
+          }
+        },
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+          "alt_text": "A bot",
+          "title": {
+            "type": "plain_text",
+            "text": "Mascot"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Under an image"
+          }
+        },
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+          "alt_text": "A bot"
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "image",
+          "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+          "alt_text": "A bot",
+          "title": {
+            "type": "plain_text",
+            "text": "Under a divider"
+          }
+        }
+      ]
+    }
+  ]
+}

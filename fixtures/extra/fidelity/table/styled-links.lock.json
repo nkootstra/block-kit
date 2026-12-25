@@ -8,5 +8,15 @@
     "payload": "3b87ed2244157ff4051c768a28ea9e5090b8d17a0ceb5036193b0d85ff0e9271",
     "reference": "05ee89e42a2c7bfb42ace1c0098020dfe6247d49155e8e8e6391f78d5f34b15b",
     "captured": "2026-12-24"
+  },
+  "@hover-link-1": {
+    "payload": "3b87ed2244157ff4051c768a28ea9e5090b8d17a0ceb5036193b0d85ff0e9271",
+    "reference": "87d28d1afbc627631c3c4f57c3b6d1e3a839ee57a37da8aad81b375687b6d73f",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-1+dark": {
+    "payload": "3b87ed2244157ff4051c768a28ea9e5090b8d17a0ceb5036193b0d85ff0e9271",
+    "reference": "e1792c627a950020709328dff58280a92b614352ecb92bc5f0e7a712ae579c57",
+    "captured": "2026-12-25"
   }
 }

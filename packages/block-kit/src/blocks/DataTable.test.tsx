@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { cssRule } from "../cssRule";
 import type { Json } from "../types";
@@ -731,13 +731,40 @@ describe("<DataTable> text of rich cells", () => {
     );
   });
 
-  it("filters by a date or a channel's name", () => {
+  // extra/fidelity/data-table/filter-mentions
+  it("filters by a date, without highlighting it", () => {
     const container = renderRich(richCells);
     filterBy("jan 1");
     expect(bodyRowsText(container)).toEqual([[" Healthy", "@here due Jan 1, 2026"]]);
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "#gen" } });
-    expect(bodyRowsText(container)).toEqual([["First lineSecond line", "#general"]]);
+    expect(container.querySelector(".sbk-data-table__match")).toBeNull();
   });
+
+  it("highlights the term in the text after a date that has it too", () => {
+    const date = { type: "date", timestamp: 1767261600, format: "{date_short}" };
+    const cell = richCell([date, { type: "text", text: " or later in Jan" }]);
+    const container = renderRich({ type: "data_table", rows: [[rawText("Due")], [cell]] });
+    filterBy("jan");
+    const marked = container.querySelector(".sbk-data-table__match");
+    expect(marked?.textContent).toBe("Jan");
+    expect(marked?.previousSibling?.textContent).toBe(" or later in ");
+  });
+
+  it.each([
+    ["channel's name", { type: "channel", channel_id: "C0123456789" }, "general"],
+    ["private channel", { type: "channel", channel_id: "C0999999999" }, "private"],
+    ["user's name", { type: "user", user_id: "U0123456789" }, "ada"],
+  ] as [string, Json, string][])(
+    "doesn't find a %s, only the text around it",
+    (_, element, term) => {
+      const cell = richCell([{ type: "text", text: "Ask in " }, element]);
+      const container = someChannels({ type: "data_table", rows: [[rawText("Item")], [cell]] });
+      filterBy(term);
+      expect(screen.getByText("No results found.")).toBeTruthy();
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "ask" } });
+      expect(bodyRowsText(container)).toHaveLength(1);
+      expect(container.querySelector(".sbk-data-table__match")?.textContent).toBe("Ask");
+    },
+  );
 
   it("highlights the term where it stands, after an emoji and in a second section", () => {
     const container = renderRich(richCells);
@@ -801,11 +828,7 @@ describe("<DataTable> text of rich cells", () => {
 
   it.each([
     ["a link without text", { type: "link", url: "https://example.com" }, "example"],
-    ["a user", { type: "user", user_id: "U0123456789" }, "Ada"],
-    ["a channel", { type: "channel", channel_id: "C0123456789" }, "gen"],
-    ["a private channel", { type: "channel", channel_id: "C0999999999" }, "Private"],
     ["@here", { type: "broadcast", range: "here" }, "her"],
-    ["a date", { type: "date", timestamp: 1767261600, format: "{date_short}" }, "Jan 1"],
     ["a private canvas", { type: "canvas", file_id: "F0123456789" }, "canvas"],
   ] as [string, Json, string][])("highlights the term in %s", (_, element, term) => {
     const container = someChannels(single({ type: "text", text: "none" }, element));
@@ -930,6 +953,62 @@ describe("<DataTable> expanding a cell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand cell" }));
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole("dialog", { name: "Cell content" })).toBeNull();
+  });
+
+  describe("with a link", () => {
+    const address = "https://example.com/release-notes";
+    const cell: Json = {
+      type: "rich_text",
+      elements: [
+        {
+          type: "rich_text_section",
+          elements: [{ type: "link", url: address, text: "The release notes" }],
+        },
+      ],
+    };
+    const linked = { type: "data_table", rows: [[rawText("Notes")], [cell]] };
+    const card = () => document.querySelector(".sbk-link-card__url")?.textContent;
+    const dialog = () => screen.queryByRole("dialog", { name: "Cell content" });
+    const restOnLink = () => {
+      const links = screen.getAllByRole("link", { name: "The release notes" });
+      fireEvent.mouseEnter(links.at(-1)!);
+      act(() => void vi.advanceTimersByTime(1000));
+    };
+    beforeEach(() => {
+      layOut();
+      vi.useFakeTimers();
+      render(<DataTable block={asDataTableBlock(linked)} blockId="t" index={0} />);
+    });
+    afterEach(() => void vi.useRealTimers());
+
+    // extra/fidelity/data-table/styled-links@hover-link-1
+    it("shows the card with the address when the pointer rests on the link in the cell", () => {
+      restOnLink();
+      expect(card()).toBe(address);
+    });
+
+    it("copies the address from the card over the expanded cell, which stays open", () => {
+      const writeText = vi.fn(() => Promise.resolve());
+      Object.assign(navigator, { clipboard: { writeText } });
+      fireEvent.click(screen.getByRole("button", { name: "Expand cell" }));
+      restOnLink();
+      fireEvent.mouseDown(screen.getByRole("button", { name: "Copy link" }));
+      expect(dialog()).not.toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+      expect(writeText).toHaveBeenCalledWith(address);
+      fireEvent.mouseDown(document.body);
+      expect(dialog()).toBeNull();
+    });
+
+    it("closes the card on Escape, and the expanded cell on the next", () => {
+      fireEvent.click(screen.getByRole("button", { name: "Expand cell" }));
+      restOnLink();
+      fireEvent.keyDown(dialog()!, { key: "Escape" });
+      expect(card()).toBeUndefined();
+      expect(dialog()).not.toBeNull();
+      fireEvent.keyDown(dialog()!, { key: "Escape" });
+      expect(dialog()).toBeNull();
+    });
   });
 });
 
@@ -1275,6 +1354,6 @@ describe("<DataTable> links with a style", () => {
     );
     const drawn = screen.getByRole("link", { name: "The notes" });
     expect(drawn.getAttribute("href")).toBe("https://example.com/docs");
-    expect(drawn.parentElement?.tagName).toBe(tag);
+    expect(drawn.closest(tag)).not.toBeNull();
   });
 });

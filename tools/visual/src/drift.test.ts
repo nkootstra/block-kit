@@ -368,18 +368,19 @@ describe("pixelChanges", () => {
   // goes on: such a reference has no pixels to compare, so it can't count as markup only.
   it("lists a fixture that fails to render on both sides", () => {
     const failed = {
-      ...result("a", 100),
+      name: "a",
+      reference: { width: 0, height: 0 },
       error: "Target page, context or browser has been closed",
     };
     expect(pixelChanges([failed], [failed])).toEqual([
-      { name: "a", before: 100, after: 100, gained: [], error: failed.error },
+      { name: "a", gained: [], error: failed.error },
     ]);
   });
 
   it("lists a fixture that renders on one side only", () => {
-    const failed = { ...result("a", 100), error: "timeout" };
+    const failed = { name: "a", reference: { width: 0, height: 0 }, error: "timeout" };
     expect(pixelChanges([result("a", 0.5)], [failed])).toEqual([
-      { name: "a", before: 0.5, after: 100, gained: [], error: "timeout" },
+      { name: "a", before: 0.5, gained: [], error: "timeout" },
     ]);
   });
 });
@@ -412,9 +413,7 @@ describe("withPixels", () => {
   });
 
   it("says how many references weren't compared because one side failed to render", () => {
-    const failed = withPixels(report, [
-      { name: "demo/moved", before: 100, after: 100, gained: [], error: "not compared" },
-    ]);
+    const failed = withPixels(report, [{ name: "demo/moved", gained: [], error: "not compared" }]);
     expect(formatText(failed)).toContain(
       "failed    1 drifted reference failed to render or wasn't compared: its pixels are unknown, so it counts as drifted",
     );
@@ -430,13 +429,11 @@ describe("withPixels", () => {
   });
 
   it("lists a reference it couldn't compare in its own section, off the checklist", () => {
-    const failed = withPixels(report, [
-      { name: "demo/moved", before: 100, after: 100, gained: [], error: "not compared" },
-    ]);
+    const failed = withPixels(report, [{ name: "demo/moved", gained: [], error: "not compared" }]);
     const markdown = formatMarkdown(failed);
     expect(markdown).not.toContain("- [ ] `demo/moved`");
     expect(markdown).toContain(
-      "## Not compared: pixels unknown, never imported (1)\n\n- `demo/moved` (captured 2026-10-01): 100.00% -> 100.00%, one side failed to render: not compared; meta: rects",
+      "## Not compared: pixels unknown, never imported (1)\n\n- `demo/moved` (captured 2026-10-01): one side failed to render: not compared; meta: rects",
     );
   });
 });
@@ -446,8 +443,8 @@ describe("pixelResults", () => {
     const stored = [result("demo/a", 0.5), result("demo/b", 0.5), result("demo/open", 0.5)];
     const fresh = [result("demo/a", 0.5), result("demo/open", 9)];
     expect(pixelResults(["demo/a", "demo/b", "demo/c"], stored, fresh)).toEqual([
-      { name: "demo/b", before: 100, after: 100, gained: [], error: "not compared" },
-      { name: "demo/c", before: 100, after: 100, gained: [], error: "not compared" },
+      { name: "demo/b", gained: [], error: "not compared" },
+      { name: "demo/c", gained: [], error: "not compared" },
     ]);
   });
 });

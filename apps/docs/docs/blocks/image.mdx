@@ -139,12 +139,24 @@ the caret does). They stay in the page: none of them calls `onAction`.
 
 Slack leaves out the row above the image there: the title stands below it, centered in a modal and
 on the left on the Home tab, and there is no file size, no caret and no **Hide image** in the menu.
-In a modal the image is at most as wide as the modal's blocks, and a smaller one stands in the
+In a modal the image is at most 464px wide, about as wide as the modal's blocks, and stands in the
 middle. On the Home tab it's up to 600px wide, also where the column is narrower: the part that
 doesn't fit is cut off at the edge of the tab, and the buttons over the image stay in sight. In a
 [container](/blocks/container) on the Home tab an image looks the same, cut off at the container's
 border. An image in a [callout](/blocks/callout) or a [layout](/blocks/layout) looks as it does
 there in a message.
+
+A title is as wide as the other blocks, or as the image when that's wider.
+
+### In a container
+
+In a [container](/blocks/container) of a message the title stands above the image without the file size
+and the caret, as in Slack.
+
+The buttons over an image narrower than they are, about 80px, stick out to the left of it. As in Slack,
+a container cuts off what doesn't fit beside the image; Tab still reaches both buttons. In a
+[callout](/blocks/callout) and straight on the Home tab they start at the image instead, which isn't
+recorded from Slack.
 
 ### Slack files
 
