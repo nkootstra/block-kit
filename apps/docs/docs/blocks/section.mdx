@@ -58,7 +58,7 @@ alongside as an `accessory`.
     expand: {
       type: "boolean",
       description:
-        "Whether the text always renders in full in Slack's apps. Block Kit Builder shows section text in full either way, and so does this renderer, so it changes nothing here.",
+        "Whether a long text always renders in full. It matters in an attachment, where Slack cuts it otherwise. Elsewhere Block Kit Builder shows section text in full either way, and so does this renderer.",
       default: "false",
     },
     block_id: {
@@ -258,6 +258,10 @@ Buttons, selects, and other elements sit to the right of the text. `checkboxes` 
 
 Section text renders in full, up to Slack's 3,000-character limit, with no "Show more" toggle.
 Block Kit Builder draws it the same way, with or without `expand`.
+
+In the `blocks` of an [attachment](/surfaces#attachments) it is cut, as in Slack: after five lines, or
+after 300 characters with "…". A **Show more** button below it shows the rest. That goes for the `text`
+and for each of the `fields`, and `expand: true` turns it off. A print has all of the text.
 
 <Preview
   payload={{

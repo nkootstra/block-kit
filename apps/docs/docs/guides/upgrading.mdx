@@ -849,6 +849,13 @@ As in Slack, an [attachment](/surfaces#attachments) with more than five `blocks`
 five, with a **Show more** button below them. The others are on the page but hidden, so a test that
 looks for one by its role has to press the button first. Their images load with the message.
 
+#### An attachment cuts long section text
+
+As in Slack, the text and the fields of a [`section`](/blocks/section#long-text) in an attachment's
+`blocks` now stop after five lines or 300 characters, with a **Show more** button below them. To
+keep all of a text in view, give the block `expand: true`. The rest is on the page but hidden, so a
+test that reads the page's text may find the start of it twice.
+
 #### An image in a container shows its title
 
 An [`image`](/blocks/image) block with a `title` in a [`container`](/blocks/container) of a message now
