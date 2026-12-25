@@ -8,7 +8,8 @@ import type { BrowserContext } from "playwright";
  * it. The label itself is still drawn with hinting, as Slack's is.
  *
  * The package keeps measuring with the browser's own hinting, which fits the label that browser draws.
- * So in a browser with full hinting its points stand up to a pixel from where this comparison has them.
+ * So in a browser with full hinting its points stand to the side of where this comparison has them. How
+ * far depends on the label: with "2026-12-25" it is 2.3px.
  */
 export async function measureWithoutHinting(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {

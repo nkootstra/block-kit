@@ -215,7 +215,8 @@ tooltips and cards below, most heights, how far a list was scrolled, and a chart
 or area chart ends half its last label's width short of the edge, so ours measures that label
 without hinting, as wide as macOS drew it when Slack's chart was recorded (`src/hintedCanvas.ts`).
 Only the comparison does: in a browser with full hinting the package takes the hinted width, which
-fits the label drawn there, so its points stand up to a pixel from these.
+fits the label drawn there, so its points stand a little to the side of these. How far depends on the
+label: with "2026-12-25" it is 2.3px.
 
 What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
 columns follow their text. Every container recorded at its end, a code block or a chart as well as a
