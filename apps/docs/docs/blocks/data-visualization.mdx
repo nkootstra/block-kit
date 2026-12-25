@@ -126,6 +126,12 @@ inside the block: the plot keeps its spacing, a pie keeps its size, and the last
 of view until the reader scrolls to it. The **More actions** button sits on the card, so it starts
 out of view too and scrolls in with it. The page itself doesn't scroll sideways.
 
+## Size
+
+The drawing is 360px tall at any width, from the first paint on, so a chart doesn't move what stands
+below it when it is drawn or resized. In HTML from a server too: see
+[charts before hydration](/guides/server-rendering#charts-before-hydration).
+
 ## Hover and actions
 
 As in Slack, pointing at a chart shows its values. Over a bar, line or area chart, a dashed line

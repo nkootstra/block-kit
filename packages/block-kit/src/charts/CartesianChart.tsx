@@ -145,6 +145,9 @@ export function CartesianChart({
         width={width}
         height={HEIGHT}
         viewBox={`0 0 ${width} ${HEIGHT}`}
+        // Until the width is measured (a server's HTML), the drawing keeps its proportions and its
+        // place at the left, so its text isn't stretched and the axis stays where it will be.
+        preserveAspectRatio="xMinYMid meet"
         role="img"
         aria-label="Chart"
         onPointerMove={onPointerMove}

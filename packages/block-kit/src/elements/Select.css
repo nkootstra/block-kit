@@ -254,6 +254,12 @@
   color: var(--sbk-text);
 }
 
+/* The drawing's own 1.5 is 0.975px on the screen at 13px, and a browser paints a line under 1px much
+   lighter. Slack's is as dark as one of 1px (TextInput.css has the same). */
+.sbk-select--button:not(.sbk-select--medium) .sbk-select__chevron > path {
+  stroke-width: 1.55;
+}
+
 .sbk-select--medium.sbk-select--button .sbk-select__chevron {
   width: 20px;
   height: 20px;
