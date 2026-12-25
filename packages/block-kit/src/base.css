@@ -326,6 +326,13 @@
   color: var(--sbk-text);
 }
 
+/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Ours are
+   see-through and would add up, so only the lines at its sides are drawn. */
+.sbk-mrkdwn__code .sbk-mrkdwn__code--command {
+  background: none;
+  border-block-color: transparent;
+}
+
 .sbk-mrkdwn__pre .sbk-mrkdwn__code--command {
   padding: 0;
   background: none;
