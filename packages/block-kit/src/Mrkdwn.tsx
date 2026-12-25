@@ -65,7 +65,7 @@ function renderNodes(
 /** Slack straightens curly quotes in code (extra/section/url-ends). */
 const straightQuotes = (code: string) => code.replace(/[“”]/g, '"');
 
-/** Inline code keeps every space, so a line break has to become one. */
+/** Code keeps every space, so the line break an unknown `<!name>` can hold has to become one. */
 const onOneLine = (code: string) => straightQuotes(code).replace(/\r?\n/g, " ");
 
 function renderNode(

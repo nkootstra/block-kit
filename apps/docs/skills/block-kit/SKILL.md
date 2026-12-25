@@ -286,7 +286,8 @@ expect(payload.view.state.values).toMatchObject({
 - **Bare URLs in mrkdwn** take in a `*`, `_` or `~` typed right after their path, as in Slack, so
   `*https://example.com/a*` isn't bold. Write `*<https://example.com/a>*`. A URL is a link in inline code
   and code blocks too, bare or in `<...>`; one right after an escaped `&lt;` isn't. Mentions and
-  dates are drawn there as well. Escape `<` as `&lt;` to show it as typed.
+  dates are drawn there as well. Escape `<` as `&lt;` to show it as typed. Inline code stays on one
+  line: with a line break between its backticks, it shows as typed.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
