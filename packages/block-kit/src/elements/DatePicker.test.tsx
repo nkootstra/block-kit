@@ -5,6 +5,7 @@ import { BlockKitProvider, type StateValues } from "../context";
 import { Input } from "../blocks/Input";
 import { cssRule } from "../cssRule";
 import { DatePicker } from "./DatePicker";
+import { DateTimePicker } from "./DateTimePicker";
 import { blurAsync, clickAsync, keyDownAsync } from "./test-utils";
 
 afterEach(cleanup);
@@ -85,6 +86,39 @@ describe("<DatePicker> with a confirm dialog", () => {
     expect(input.value).toBe("10/16/2026");
     expect(onAction).not.toHaveBeenCalled();
   });
+
+  // Inferred from the picked day.
+  it.each([
+    ["datepicker", "Enter", DatePicker, { initial_date: "2026-10-16" }],
+    ["datepicker", "Tab", DatePicker, { initial_date: "2026-10-16" }],
+    ["datetimepicker", "Enter", DateTimePicker, { initial_date_time: 1792152000 }],
+    ["datetimepicker", "Tab", DateTimePicker, { initial_date_time: 1792152000 }],
+  ])(
+    "closes the calendar of a %s for a date typed and taken with %s",
+    async (type, key, Picker, more) => {
+      const onAction = vi.fn();
+      const element = { type, action_id: "a1", ...more, confirm };
+      render(
+        <BlockKitProvider onAction={onAction}>
+          <Picker element={element as never} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      const input = screen.getByRole<HTMLInputElement>("textbox");
+      act(() => input.focus());
+      fireEvent.click(input);
+      fireEvent.change(input, { target: { value: "10/20/2026" } });
+      expect(calendarOpen()).toBe(true);
+      if (key === "Enter") await keyDownAsync(input, "Enter");
+      else await blurAsync(input);
+      const dialog = screen.getByRole("alertdialog");
+      expect(calendarOpen()).toBe(false);
+
+      await keyDownAsync(dialog, "Escape");
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(calendarOpen()).toBe(false);
+      expect(onAction).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("<DatePicker>", () => {

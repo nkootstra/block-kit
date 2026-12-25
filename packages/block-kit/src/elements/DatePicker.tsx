@@ -51,7 +51,10 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
     focusOnLoad: element.focus_on_load,
     display: date ? formatDate(date, inInputBlock) : "",
     onType: async (next) => {
-      if (next !== date && (await ask())) commit(next);
+      if (next === date) return;
+      // Inferred from a picked day: the calendar makes way for the dialog. Without one it stays open.
+      if (element.confirm) field.setOpen(false);
+      if (await ask()) commit(next);
     },
   });
 

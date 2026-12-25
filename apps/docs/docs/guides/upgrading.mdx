@@ -104,8 +104,9 @@ list behind the dialog, or pick again without opening it, need to open it first.
 ### A date picker's calendar closes when its confirm dialog opens
 
 Picking a day in a `datepicker` with a [`confirm`](/elements/confirmation-dialogs) now closes the
-calendar before the dialog asks, as in Slack. It stays closed, with the old date, if the reader says
-no. Tests that pick again after a no need to open the calendar first.
+calendar before the dialog asks, as in Slack. So does typing a date, there and in a
+`datetimepicker`. The calendar stays closed, with the old date, if the reader says no. Tests that
+pick again after a no need to open the calendar first.
 
 ### Every modal has a footer
 
