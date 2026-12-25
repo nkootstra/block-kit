@@ -1,0 +1,133 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "snapshot": "tasks"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "Every task status",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-1": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-2": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-3": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-4": {
+          "expanded": "true",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "Every task status",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-1": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-2": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-3": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-4": {
+          "expanded": "true",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "Every task status",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "task-1": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-2": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-3": {
+          "expanded": "true",
+          "disabled": "true"
+        },
+        "task-4": {
+          "expanded": "true",
+          "disabled": "true"
+        }
+      },
+      "action": null
+    }
+  ]
+}
