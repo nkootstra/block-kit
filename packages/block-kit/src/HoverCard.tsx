@@ -81,10 +81,17 @@ export function HoverCard({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // A press on the card's text takes the focus from what had it. That gets it back once the card
-  // closes: sooner, WebKit would drop the text the press selects.
+  // closes: sooner, WebKit would drop the text the press selects. After a press elsewhere it doesn't,
+  // since that one took the focus away too.
   const heldFocus = useRef<Element | null>(null);
   useEffect(() => {
-    if (open) return;
+    if (open) {
+      const onDown = (e: Event) => {
+        if (!cardRef.current?.contains(e.target as Node)) heldFocus.current = null;
+      };
+      document.addEventListener("mousedown", onDown, true);
+      return () => document.removeEventListener("mousedown", onDown, true);
+    }
     const held = heldFocus.current;
     heldFocus.current = null;
     if (held instanceof HTMLElement && document.activeElement === document.body)
