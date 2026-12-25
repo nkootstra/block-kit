@@ -128,7 +128,7 @@
 
 /* A format at the caret, dim like the rest until the editor has focus. */
 .sbk-rich-text-input__tool[aria-pressed="true"] {
-  color: var(--sbk-text-body);
+  color: var(--sbk-text);
   background: var(--sbk-composer-tool-pressed-bg);
 }
 
@@ -376,6 +376,8 @@
 
 .sbk-rich-text-input__editor .sbk-mrkdwn__code {
   color: var(--sbk-composer-code-text);
+  background: var(--sbk-surface-sec);
+  border-color: var(--sbk-outline-ter);
 }
 
 /* Slack's `ql-placeholder`: a line of text over the empty editor, cut off with an ellipsis. */
