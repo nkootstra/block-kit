@@ -1096,8 +1096,9 @@ Package bugs and harness gaps noticed while gathering facts go in `src/fidelity/
 show in `inventory.md` under "Findings (to fix later)": every fact is gathered before anything is
 fixed.
 
-Disabled states are not applicable (Block Kit can't disable an element) except a modal's
-`submit_disabled` and a chart menu's Copy as image; they're left out of the totals.
+A disabled state applies to what Block Kit can disable: an interactive element (`disabled: true`), a
+modal's submit (`submit_disabled`) and a chart menu's Copy as image. For anything else it's not
+applicable and left out of the totals.
 
 `+mobile+dark` cells are captured like any other reference: the Builder's theme toggle and its
 Desktop/Mobile select are independent. They keep a `verify` flag until the first such capture

@@ -17,14 +17,9 @@
   display: block;
 }
 
-/* A container's title, which cuts one line off with an ellipsis. Slack's bold is 700 there too, not
-   the browser's step up from the title's own 700 (extra/fidelity/container/rich-text-title). */
+/* A container's title, which cuts one line off with an ellipsis. */
 .sbk-rich-text--inline .sbk-rich-text__section {
   display: inline;
-}
-
-.sbk-rich-text--inline b {
-  font-weight: 700;
 }
 
 .sbk-rich-text__br {
@@ -319,10 +314,6 @@
   display: flex;
   gap: 4px;
   align-items: center;
-}
-
-.sbk-rich-text__citation-contents > b {
-  font-weight: 700;
 }
 
 .sbk-rich-text__citation-contents > svg {

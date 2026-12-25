@@ -7,6 +7,7 @@ import { asString, objectsIn } from "../payloadValues";
 import type { ElementProps } from "../types";
 import { useInputLabelId, useRequiredProps } from "./inputBlockContext";
 import { useFocusOnLoad } from "./useFocusOnLoad";
+import { useDisabled } from "./disabled";
 
 /** Two options are "the same" option when their values match, as Slack compares them. */
 function sameOption(a: Option, b: Option) {
@@ -23,6 +24,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
   const required = useRequiredProps();
   const labelId = useInputLabelId();
   const focusRef = useFocusOnLoad<HTMLInputElement>(element);
+  const disabled = useDisabled();
 
   useEffect(() => {
     setValue(blockId, actionId, { type: "checkboxes", selected_options: selected });
@@ -59,6 +61,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
               checked={checked}
               onChange={() => toggle(option)}
               {...required}
+              {...disabled}
             />
             {checked && <CheckboxMark />}
             <span className="sbk-checkboxes__body">

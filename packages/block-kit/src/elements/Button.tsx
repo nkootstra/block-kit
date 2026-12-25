@@ -7,6 +7,7 @@ import { useBlockKitConfig } from "../context";
 import { drawLabel, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { safeUrl } from "../safeUrl";
 import type { ElementProps } from "../types";
+import { useDisabled } from "./disabled";
 import { BUTTON_LABEL_MAX, truncate } from "./truncate";
 
 /**
@@ -56,6 +57,7 @@ function usePressRest(identity: string) {
 export function Button({ element, blockId }: ElementProps<ButtonElement>) {
   const { dispatch } = useBlockKitConfig();
   const { ask, dialog } = useConfirm(element.confirm);
+  const disabled = useDisabled();
   // The element keeps its place on the page, and with it the focus, when another button takes it.
   const identity = buttonIdentity(element);
   const { resting, press } = usePressRest(identity);
@@ -109,6 +111,7 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         // Not `disabled`, which would take the focus away.
         aria-disabled={resting || undefined}
         aria-label={element.accessibility_label}
+        {...disabled}
       >
         <span className="sbk-button__label">
           <span dir="auto">

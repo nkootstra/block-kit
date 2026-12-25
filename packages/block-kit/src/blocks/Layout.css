@@ -68,6 +68,12 @@
   text-align: end;
 }
 
+/* A section or a divider takes the whole width of an aligned item, so its fields and its line stay
+   where they are; other blocks are as wide as their content (extra/fidelity/layout/aligned-lines). */
+.sbk-layout__item > :is(.sbk-block--section, .sbk-block--divider) {
+  width: 100%;
+}
+
 /* Slack's image holds on to its width: an item with one isn't narrower than the image unless it has
    the line to itself, so a large one sends the next item to a line of its own (outer-lines). */
 .sbk-layout__item > .sbk-block--image {

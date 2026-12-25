@@ -87,6 +87,72 @@ Any element can carry a [`confirm`](/elements/confirmation-dialogs) object, whic
 confirmation dialog before the action goes through.
 :::
 
+## Disabled
+
+Every interactive element takes `disabled`, and `disabled_reason` to say why. A disabled element
+stays in its place, grayed out, and does nothing: no press, key or typed text gets through, no
+`confirm` dialog opens, and no action reaches your app.
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "actions",
+        elements: [
+          {
+            type: "button",
+            text: { type: "plain_text", text: "Deploy" },
+            style: "primary",
+            action_id: "deploy",
+            disabled: true,
+            disabled_reason: {
+              type: "plain_text",
+              text: "Only the release owner can deploy",
+            },
+          },
+          {
+            type: "button",
+            text: { type: "plain_text", text: "View changes" },
+            action_id: "changes",
+          },
+        ],
+      },
+    ],
+  }}
+  actions
+/>
+
+<TypeTable
+  type={{
+    disabled: {
+      type: "boolean",
+      description: "`true` grays the element out and stops it from being used.",
+      default: "false",
+    },
+    disabled_reason: {
+      type: "PlainTextElement",
+      description:
+        "Why it's disabled: a tooltip on hover and keyboard focus, and the control's description for screen readers.",
+      default: '"This action isn’t available"',
+    },
+  }}
+/>
+
+As in Slack, most disabled controls have `aria-disabled` instead of the `disabled` attribute, so they
+stay in the tab order and a keyboard user can reach the reason. Tab skips three of them: a date field
+and radio buttons, which have `disabled`, and the editor of a `rich_text_input`, which can't be edited
+then. Checkboxes show the reason on hover only.
+Without a reason, the tooltip says "This action isn’t available". A disabled text field shows its
+value but no placeholder.
+
+A disabled field keeps its value, and a modal still sends it with the others on submit. When an update
+disables an element, or enables it again, what the user entered stays, as long as its `block_id` and
+`action_id` do. Only a date or time that is still being typed may be lost. A list, calendar or dialog
+the element had open closes.
+
+Disabling an element only changes what people can do on screen. Your server still has to check who
+may do what: see [Untrusted input](/guides/untrusted-input).
+
 ## Related
 
 <CardGroup cols={2}>
