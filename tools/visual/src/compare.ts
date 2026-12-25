@@ -124,7 +124,15 @@ import { RemoteFonts } from "./remoteFonts";
 import { fetchImage, waitForImages } from "./remoteImages";
 import { routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
-import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
+import {
+  diffScrollers,
+  expandOurs,
+  ourScrollers,
+  restoreScroll,
+  restoreScrollDown,
+  type ScrolledDown,
+  type Scroller,
+} from "./scrollers";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
 import { stateFor } from "./states";
 import { alignRoot, rootOrigin } from "./subpixel";
@@ -193,6 +201,8 @@ interface Meta {
   scrollers?: Scroller[];
   /** The containers with `overflow: hidden` that the focus had scrolled (snapshot.js). */
   hiddenScrollers?: Scroller[];
+  /** What was scrolled down, layers included. */
+  scrolledDown?: ScrolledDown[];
   /** When the reference was captured (snapshot.js). */
   capturedAt?: string;
   payload?: unknown;
@@ -656,6 +666,7 @@ async function compareOne(
   await page.evaluate(exactStarts);
   const scrolled = [...(meta.scrollers ?? []), ...(meta.hiddenScrollers ?? [])];
   await restoreScroll(page, scrolled, options.hinting);
+  await restoreScrollDown(page, meta.scrolledDown, options.hinting);
   if (dialog) await snapDialog(page);
   if (parsed.interaction && !state)
     console.warn(`  no STATES entry for ${name}; comparing its initial state`);
@@ -684,6 +695,7 @@ async function compareOne(
     await refPage.evaluate(undoRowAllowance);
     await refPage.evaluate(exactStarts);
     await restoreScroll(refPage, scrolled, options.hinting);
+    await restoreScrollDown(refPage, meta.scrolledDown, options.hinting);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);

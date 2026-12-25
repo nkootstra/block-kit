@@ -228,6 +228,22 @@ describe("verify", () => {
     ]);
   });
 
+  it("flags a reference at rest with a container an earlier item left scrolled down", () => {
+    const scrolled = `<script type="application/json" id="sbk-reference-meta">{"scrolledDown":[{"ref":"3","scrollHeight":200,"clientHeight":40,"scrollTop":60}]}</script>${html}`;
+    const result = run(
+      {
+        divider: { ...entry, reference: sha256(scrolled) },
+        "divider@open": { ...entry, reference: sha256(scrolled) },
+      },
+      [
+        ["divider", scrolled],
+        ["divider@open", scrolled],
+      ],
+      [["divider", payload]],
+    );
+    expect(result.problems.map((p) => p.name)).toEqual(["divider"]);
+  });
+
   it("flags references missing from the lock, and lock entries without a reference", () => {
     const result = run({ gone: entry }, [["divider", html]], [["divider", payload]]);
     expect(result.problems.map((p) => p.name)).toEqual(["divider", "gone"]);

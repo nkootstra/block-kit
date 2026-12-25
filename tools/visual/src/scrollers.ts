@@ -71,6 +71,36 @@ export function restoreScroll(page: Page, scrollers: Scroller[], hinting = false
   }, list);
 }
 
+/** A container that was scrolled down, in the preview or in a layer (the meta's `scrolledDown`). */
+export interface ScrolledDown {
+  ref: string;
+  scrollHeight: number;
+  clientHeight: number;
+  scrollTop: number;
+}
+
+/**
+ * Scrolls the reference's frozen containers down to where Slack's were. With `hinting`, one that
+ * Slack had scrolled to its end goes to its end, as in `restoreScroll`.
+ */
+export function restoreScrollDown(
+  page: Page,
+  containers: ScrolledDown[] = [],
+  hinting = false,
+): Promise<void> {
+  const list = containers.map(({ ref, scrollHeight, clientHeight, scrollTop }) => ({
+    ref,
+    scrollTop,
+    toEnd: hinting && scrollTop >= scrollHeight - clientHeight,
+  }));
+  return page.evaluate((all) => {
+    for (const { ref, scrollTop, toEnd } of all) {
+      const el = document.querySelector(`#sbk-reference [data-ref="${ref}"]`);
+      if (el) el.scrollTop = toEnd ? el.scrollHeight : scrollTop;
+    }
+  }, list);
+}
+
 /**
  * `+full` on ours: the page already renders at the reference's widened width; any container that
  * still overflows is expanded to its content, as capture.js expands Slack's.
