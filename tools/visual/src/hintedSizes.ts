@@ -40,6 +40,22 @@ export function contentSizes(): Release[] {
     return same;
   };
 
+  // An automatic margin is recorded as the room it took. It has the fraction of a pixel that the text
+  // beside it left of a whole number, which no margin Slack wrote in its CSS has.
+  // It goes first: with that room frozen, the box around it looks sized by its text, and isn't.
+  const whole = (px: number) => Math.abs(px - Math.round(px)) < 0.03;
+  for (const el of all) {
+    const margin = Number.parseFloat(el.style?.marginLeft);
+    if (!(margin > 0) || whole(margin * 2)) continue;
+    const { display: around, flexDirection } = getComputedStyle(el.parentElement!);
+    if (!around.endsWith("flex") || flexDirection !== "row") continue;
+    const widths = [...el.parentElement!.children].map(
+      (item) => frozen.get(item as HTMLElement)!.width,
+    );
+    if (whole(widths.reduce((sum, width) => sum + width, margin)))
+      release([el], "margin-left:auto");
+  }
+
   const CONTENT = "width:max-content;flex-basis:auto";
   const REST = "width:auto;flex:1 1 0";
   for (const el of all.toReversed()) {
@@ -66,7 +82,12 @@ export function contentSizes(): Release[] {
     const alone = [...parent.children].every(
       (other) => other === el || !frozen.get(other as HTMLElement)!.width,
     );
-    const tries = !inRow ? ["width:auto", CONTENT] : alone ? [REST, CONTENT] : [CONTENT, REST];
+    // `width:100%` for a box that fills a column whose items don't stretch by themselves.
+    const tries = !inRow
+      ? ["width:auto", CONTENT, "width:100%"]
+      : alone
+        ? [REST, CONTENT]
+        : [CONTENT, REST];
     tries.some((css) => release([el], css));
   }
   // Each step looked no further than a box's children: if anything else moved, free nothing.

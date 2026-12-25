@@ -244,7 +244,8 @@ function LinkCard({ url, href }: { url: string; href: string | undefined }) {
     <div className="sbk-link-card">
       <div className="sbk-link-card__header">
         <div className="sbk-link-card__label">
-          <LinkIcon />
+          {/* Fitted to Slack's pixels at 16px: a slightly thinner line, 0.05px to the left. */}
+          <LinkIcon strokeWidth="1.43" viewBox="0.06 0 20 20" />
           Link
         </div>
         {/* A press on a button would move the focus into the card, and lose it when the card closes. */}

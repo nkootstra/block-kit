@@ -102,6 +102,10 @@ inEachEngine((_engine, harness) => {
         mount: "extra/fidelity/rich-text-citation/default",
         svg: ".sbk-rich-text__citation svg",
       },
+      "address link": {
+        mount: "extra/fidelity/markdown/links",
+        svg: ".sbk-rich-text__slug--url > svg",
+      },
       "link card link": {
         mount: "catalog/card-and-carousel/card-image-and-text",
         svg: ".sbk-link-card__label svg",
@@ -231,7 +235,16 @@ inEachEngine((_engine, harness) => {
         ["stroke 1.51 butt", "stroke 1.51 butt"],
       ],
       "chain link": [
-        [0.872, 0.847, 19.128, 19.153],
+        [0.67, 0.67, 19.33, 19.33],
+        ["stroke 1.46 round", "stroke 1.46 round"],
+      ],
+      "link card chain link": [
+        [0.67, 0.67, 19.33, 19.33],
+        ["stroke 1.43 round", "stroke 1.43 round"],
+      ],
+      // A line under 1px on the screen is painted lighter, so 12px has a thicker one.
+      "small chain link": [
+        [0.67, 0.67, 19.33, 19.33],
         ["stroke 1.59 round", "stroke 1.59 round"],
       ],
       "new tab arrow": [
@@ -275,9 +288,9 @@ inEachEngine((_engine, harness) => {
       ],
     };
     // Where each drawing shows: the spot, the drawing, its size in CSS pixels and the color the
-    // consumer gives it in the light theme. An icon that resizes, rescales its 20-unit box, takes
+    // consumer gives it in the light theme, and its box when that is shifted. An icon that resizes, rescales its 20-unit box, takes
     // another color or stops being hidden from screen readers fails.
-    const SHOWN: [string, string, number, string][] = [
+    const SHOWN: [string, string, number, string, string?][] = [
       ["trash", "trash", 20, "rgb(69, 68, 71)"],
       ["thumbs up", "thumbs up", 20, "rgb(69, 68, 71)"],
       ["thumbs down", "thumbs down", 20, "rgb(69, 68, 71)"],
@@ -295,8 +308,9 @@ inEachEngine((_engine, harness) => {
       ["code copy", "copy squares", 16, "rgb(69, 68, 71)"],
       ["rich text code copy", "copy squares", 20, "rgb(69, 68, 71)"],
       ["link card copy", "copy squares", 20, "rgb(69, 68, 71)"],
-      ["citation link", "chain link", 12, "rgb(18, 100, 163)"],
-      ["link card link", "chain link", 16, "rgb(29, 28, 29)"],
+      ["citation link", "small chain link", 12, "rgb(18, 100, 163)"],
+      ["address link", "chain link", 15, "rgb(18, 100, 163)"],
+      ["link card link", "link card chain link", 16, "rgb(29, 28, 29)", "0.06 0 20 20"],
       ["link card new tab", "new tab arrow", 20, "rgb(69, 68, 71)"],
       ["image open", "open in new window", 20, "rgb(69, 68, 71)"],
       ["image more", "vertical ellipsis", 20, "rgb(69, 68, 71)"],
@@ -312,7 +326,7 @@ inEachEngine((_engine, harness) => {
       ["private message", "message bubble", 15, "rgb(29, 28, 29)"],
       ["Home tab", "house", 15, "rgb(29, 28, 29)"],
     ];
-    for (const [spot, drawing, size, color] of SHOWN) {
+    for (const [spot, drawing, size, color, viewBox = "0 0 20 20"] of SHOWN) {
       it(`draws the ${drawing} at ${size}px in the ${spot}'s color`, async () => {
         const [extents, paints] = DRAWINGS[drawing]!;
         const drawn = await (
@@ -361,7 +375,7 @@ inEachEngine((_engine, harness) => {
         }, SHAPES);
         expect({ ...drawn, extents: undefined }).toEqual({
           size: [size, size],
-          viewBox: "0 0 20 20",
+          viewBox,
           hidden: "true",
           color,
           extents: undefined,
@@ -382,44 +396,22 @@ inEachEngine((_engine, harness) => {
     const halfTurn = (pairs: number[][]) => pairs.map((p) => p.map((v) => 20 - v));
     const mirrored = (pairs: number[][]) => pairs.map(([a, b, c, e]) => [20 - a!, b!, 20 - c!, e!]);
     const CHAIN: number[][] = [
-      [10.68, 5.29, 10.83, 5.41],
-      [9.6, 4.41, 9.44, 4.28],
-      [11.47, 4.51, 11.6, 4.66],
-      [10.52, 3.49, 10.39, 3.34],
-      [11.72, 4.31, 11.81, 4.41],
-      [10.71, 3.27, 10.61, 3.17],
-      [11.93, 4.1, 12.03, 4.2],
-      [10.93, 3.06, 10.83, 2.96],
-      [12.15, 3.89, 12.25, 3.99],
-      [11.14, 2.85, 11.05, 2.75],
-      [12.92, 3.29, 13.01, 3.47],
-      [12.32, 2.04, 12.23, 1.86],
-      [15.29, 3.2, 15.17, 3.47],
-      [15.8, 2.01, 15.92, 1.74],
-      [16.08, 3.77, 15.94, 3.92],
-      [17.03, 2.75, 17.17, 2.61],
-      [16.66, 4.54, 16.49, 4.63],
-      [17.9, 3.9, 18.08, 3.81],
-      [16.91, 6.67, 16.62, 6.59],
-      [18.14, 7.05, 18.43, 7.13],
-      [16.42, 7.52, 16.26, 7.4],
-      [17.54, 8.35, 17.7, 8.47],
-      [15.86, 8.07, 15.76, 7.97],
-      [16.86, 9.11, 16.96, 9.21],
-      [13.9, 9.96, 13.8, 9.86],
-      [14.91, 11, 15.01, 11.1],
-      [11.95, 11.84, 11.85, 11.74],
-      [12.95, 12.89, 13.05, 12.99],
-      [11.44, 11.98, 11.46, 11.78],
-      [11.3, 13.37, 11.28, 13.57],
-      [10.45, 11.75, 10.52, 11.56],
-      [9.95, 13.05, 9.88, 13.23],
-      [9.55, 11.26, 9.67, 11.1],
-      [8.73, 12.39, 8.61, 12.55],
-      [7.99, 10.71, 7.85, 10.57],
-      [9.55, 5.65, 9.43, 5.81],
-      [12.07, 13.42, 12.08, 13.56],
-      [11.73, 11.97, 11.73, 11.83],
+      [9.47, 5.453, 9.328, 5.595],
+      [10.318, 3.671, 10.219, 3.572],
+      [11.252, 4.605, 11.351, 4.704],
+      [12.552, 3.326, 12.667, 3.489],
+      [11.829, 2.293, 11.715, 2.13],
+      [16.343, 3.657, 16.201, 3.799],
+      [17.234, 2.766, 17.375, 2.625],
+      [16.674, 7.448, 16.511, 7.333],
+      [17.707, 8.171, 17.87, 8.285],
+      [14.193, 9.951, 14.094, 9.852],
+      [15.127, 10.884, 15.226, 10.983],
+      [11.835, 11.842, 11.783, 11.649],
+      [12.161, 13.059, 12.213, 13.252],
+      [10.002, 11.681, 10.086, 11.5],
+      [9.469, 12.823, 9.385, 13.005],
+      [8.081, 10.685, 7.964, 10.524],
     ];
     const STROKE: number[][] = [
       [3.73, 4.69, 3.63, 4.79],

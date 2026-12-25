@@ -1727,9 +1727,9 @@ const FROM_SCRATCH: Record<string, { payload: Obj; incomplete?: string }> = {
       blocks: [{ type: "section", text: { type: "mrkdwn", text: `${LONG} ${LONG} ${LONG}` } }],
     },
   },
+  // Without blocks beside it: the Builder previews an attachment on its own.
   "message-attachments": {
     payload: {
-      blocks: [{ type: "section", text: { type: "mrkdwn", text: "A message with an attachment" } }],
       attachments: [
         {
           color: "#2eb886",

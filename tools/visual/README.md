@@ -208,7 +208,9 @@ and the APP badge, buttons, table columns, the Enter key in a list's highlighted
 read from the reference alone. Without hinting, a box is let go of its frozen width, and it follows
 its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
 it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
-ours still shows (`src/hintedSizes.browser.ts`). Some sizes stay frozen and count as differences: a
+ours still shows (`src/hintedSizes.browser.ts`). A box that fills its room keeps filling it, and what
+an automatic margin pushed to the end of a row, such as a column header's caret, stays there. Some
+sizes stay frozen and count as differences: a
 popover's or dialog's own width and place, except the tooltips and cards below, most heights, how far
 a list was scrolled, and a chart's drawing. A line or area chart ends half its last label's width
 short of the edge, so ours, which measures the hinted label, draws every point up to half a pixel from
@@ -228,7 +230,8 @@ heights stay as recorded.
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
 by the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
-recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). One no rule
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`), or the one
+those steps left the pointer on: Slack doesn't mark the link of a card. One no rule
 explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
 December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
 at one stays frozen even if it was hardly pushed.
@@ -448,7 +451,7 @@ either rendering, and legacy attachments' links are `link`s on ours. The Builder
 in a preview of its own (Attachment Preview): only the first one, without the message's blocks, and
 only its `blocks` (it rejects an attachment without them). So a fixture for an attachment has one
 attachment and no `blocks` of its own; `capture.js` and the playground's render page then draw just
-that. With `blocks` beside it, both leave the attachment out.
+that. `capture.js` refuses `blocks` beside it, which the Builder would draw without the attachment.
 
 A tooltip doesn't take the pointer (ours has `pointer-events: none`), so hovering one never
 matches `:hover`: hover its trigger, then address the tooltip (`tooltip-1`) to snapshot or observe

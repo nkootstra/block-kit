@@ -181,7 +181,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
           if (again && window.unmarks) list().setAttribute("aria-label", "tried " + left);
           if (again) return setTimeout(ask, 150, left - 1);
           if (answer.ok)
-            list().innerHTML = payload.blocks
+            list().innerHTML = (payload.blocks ?? payload.attachments[0].blocks)
               .filter((b) => b.type !== "ghost")
               .map((b) => '<div class="p-bkb_preview__block"><div data-qa="bkb_block_name">' + JSON.stringify(b) + "</div>" + (b.type === "alert" ? '<div class="c-alert c-alert--level_error">Heads up</div>' : "") + "</div>")
               .join("");
@@ -509,13 +509,15 @@ describe("capture.js against the real Builder's controls", () => {
     ]);
   });
 
-  it("captures a message with blocks and an attachment in the message preview", async () => {
+  it("refuses blocks with an attachment, which the Builder leaves out", async () => {
     const blocks = [{ type: "divider" }];
     const { error, log } = await runReal([
       { name: "extra/message/both", payload: { blocks, attachments: [{ blocks }] } },
     ]);
-    expect(error).toBeUndefined();
-    expect(log).toEqual(["snap p-bkb_preview__message 512px"]);
+    expect(error).toMatch(
+      /extra\/message\/both: the Builder leaves out the attachments of a message with blocks/,
+    );
+    expect(log.some((l) => l.startsWith("snap"))).toBe(false);
   });
 
   it("refuses several attachments, of which the Builder previews the first", async () => {
@@ -888,6 +890,22 @@ describe("capture.js with a payload the Builder doesn't draw", () => {
         return [XMLHttpRequest.prototype.open === open, XMLHttpRequest.prototype.send === send];
       }),
     ).toEqual([true, true]);
+  });
+
+  it("stops on an attachment the Builder accepts and draws none of the blocks of", async () => {
+    const { error } = await runReal(
+      [
+        {
+          name: "extra/ghost/attachment",
+          payload: { attachments: [{ blocks: [{ type: "ghost" }] }] },
+        },
+      ],
+      strict,
+    );
+    expect(error).toBe(
+      "Error: extra/ghost/attachment: the Builder drew none of the payload's blocks",
+    );
+    expect(await kept()).toEqual([]);
   });
 
   it("stops on a payload the Builder accepts and draws none of the blocks of", async () => {

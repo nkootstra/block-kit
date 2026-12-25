@@ -623,6 +623,7 @@ async function compareOne(
   await markChartScrollers(page);
   await settle(page, "Slack's");
   await useSelectorEmoji(page, process.platform);
+  const state = stateFor(name, probes);
   // The control a tooltip or a card opened over.
   const anchor = meta.input && meta.targets?.[meta.input.target];
   let sizes: Release[] = [];
@@ -642,6 +643,10 @@ async function compareOne(
     await fitHeights(page, plainPage);
     if (popovers && !dialog) {
       tipControl = await plainPage.evaluate(tooltipControl, anchor);
+      // Slack marks the control of a tooltip, but not the link of a card. After recorded steps that
+      // is the one they left the pointer on (catalog/agents/task-card@link-card).
+      const hovered = state?.hovered && meta.targets?.[state.hovered];
+      if (!tipControl && hovered) tipControl = `[data-ref="${hovered}"]`;
       tooltip = await plainPage.evaluate(tooltipRule, [tipControl, sizes, meta.room] as const);
     }
   }
@@ -653,7 +658,6 @@ async function compareOne(
   const scrolled = [...(meta.scrollers ?? []), ...(meta.hiddenScrollers ?? [])];
   await restoreScroll(page, scrolled, options.hinting);
   if (dialog) await snapDialog(page);
-  const state = stateFor(name, probes);
   if (parsed.interaction && !state)
     console.warn(`  no STATES entry for ${name}; comparing its initial state`);
   if (state?.reference) await state.reference(page);
