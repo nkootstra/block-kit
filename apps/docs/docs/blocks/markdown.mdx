@@ -167,9 +167,12 @@ without an address (`[text]()`) a link is only its text. Pointing at any link sh
 the whole address.
 
 The address of a link can stand apart from it, as in `[docs][1]` with `[1]: https://example.com` below.
-Such lines don't show, but as in Slack they leave the room of an empty paragraph, except at the start,
-after a heading, divider or table, and in a list item or a quote. Several right below each other count as
-one. An HTML comment on lines of its own leaves the same room.
+Such a line doesn't show, but the blank lines around it do.
+
+As in Slack, every blank line between paragraphs, lists, quotes and code draws a gap of 8px, so three in a
+row draw three. A line with only a `<details>` or `</details>` tag is a blank line too, and one with only
+an HTML comment is an empty line of text. There is no gap at the start, or after a heading, divider or
+table.
 
 An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
 with its description as the text, or a chip if it has no description. The image's title is left out.

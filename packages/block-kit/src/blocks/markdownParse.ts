@@ -181,15 +181,135 @@ export function parseMarkdown(text: string, plain = false): Root {
     lines.push(capped.slice(0, cut) + setAside(asWritten(capped.slice(cut))));
     rest = pieces.length - 1;
   }
-  const source = lines.join("\n");
-  const tree = fromMarkdown(source, {
+  let source = lines.join("\n");
+  let tree = parseSource(source);
+  // Slack reads a comment as text that shows nothing, so what is right above or below it is the same
+  // paragraph (extra/fidelity/markdown/hidden-html): an empty piece takes its place.
+  const comments = blockComments(tree);
+  if (comments.length > 0) {
+    let end = 0;
+    const kept = comments.map(([from, to, belowTable]) => {
+      const before = source.slice(end, from);
+      end = to;
+      // A table would take it for a row.
+      return before + (belowTable ? "\n" : "") + setAside("");
+    });
+    source = kept.join("") + source.slice(end);
+    tree = parseSource(source);
+  }
+  keepTableSources(tree, source, asWritten);
+  codeBelowDefinitions(tree, source.split("\n"));
+  const breaks = blankLinesBetween(tree, source.split("\n"));
+  if (pieces.length > 0) restore(tree, pieces);
+  simplify(tree, breaks);
+  return tree;
+}
+
+const parseSource = (source: string) =>
+  fromMarkdown(source, {
     extensions: [gfm(), NO_FOOTNOTES, COMMENTS],
     mdastExtensions: [gfmFromMarkdown()],
   });
-  keepTableSources(tree, source, asWritten);
-  if (pieces.length > 0) restore(tree, pieces);
-  simplify(tree);
-  return tree;
+
+/** Where the comments start and end that are blocks of their own, not part of a line of text. */
+function blockComments(tree: Root): [from: number, to: number, belowTable: boolean][] {
+  const found: [number, number, boolean][] = [];
+  walk(tree, (parent) => {
+    if (!BLOCK_PARENTS.has(parent.type) || !("children" in parent)) return;
+    for (const [i, node] of parent.children.entries()) {
+      const from = node.position?.start.offset;
+      const to = node.position?.end.offset;
+      if (node.type !== "html" || from === undefined || to === undefined) continue;
+      if (!node.value.startsWith("<!--")) continue;
+      // Text after the comment, on its last line, stays.
+      const after = node.value.replace(FIRST_COMMENT, "").trimStart();
+      found.push([from, to - after.length, parent.children[i - 1]?.type === "table"]);
+    }
+  });
+  return found.sort(([a], [b]) => a - b);
+}
+
+/**
+ * In Slack an indented line right below a link's definition is code, also without a blank line
+ * between them (extra/fidelity/markdown/notes-with-blocks).
+ */
+function codeBelowDefinitions(tree: Root, lines: string[]): void {
+  for (const [i, node] of tree.children.entries()) {
+    const above = tree.children[i - 1];
+    if (node.type !== "paragraph" || above?.type !== "definition" || !node.position) continue;
+    const { start, end } = node.position;
+    const own = lines.slice(start.line - 1, end.line);
+    if (start.line !== (above.position?.end.line ?? 0) + 1 || !own.every((l) => INDENT.test(l)))
+      continue;
+    const value = own.map((line) => line.replace(INDENT, "")).join("\n");
+    tree.children[i] = { type: "code", value, position: node.position };
+  }
+}
+
+/** How many blank lines there are below each block of `tree`, up to the next one. */
+function blankLinesBetween(tree: Root, lines: string[]): number[] {
+  return tree.children.map((node, i) => {
+    const next = tree.children[i + 1]?.position?.start.line;
+    if (next === undefined) return 0;
+    return lines.slice(node.position?.end.line, next - 1).filter((line) => !line.trim()).length;
+  });
+}
+
+const breaksBelow = new WeakMap<Nodes, number>();
+
+/** How many paragraph breaks Slack draws below a block of a `markdown` block's text. */
+export const breaksAfter = (node: Nodes): number => breaksBelow.get(node) ?? 0;
+
+/**
+ * The top level blocks, from what each of `nodes` shows and the blank lines below it, with their
+ * {@link breaksAfter}: one for each blank line up to the next block that shows, and at least one. A
+ * line with only a `<details>` tag is blank, as Slack takes those tags out first
+ * (extra/fidelity/markdown/hidden-html). There are none at the start of the text, nor below a block
+ * that isn't text (extra/fidelity/markdown/definitions-after-comment).
+ */
+function layOut(nodes: Nodes[], shown: Nodes[][], blankLines: number[]): Nodes[] {
+  const blocks: Nodes[] = [];
+  let lines = 0;
+  let tags = 0;
+  for (const [i, node] of nodes.entries()) {
+    const [before, after] = node.type === "html" ? tagLines(node.value) : [0, 0];
+    lines += before;
+    for (const block of shown[i] ?? []) {
+      const above = blocks.at(-1);
+      const starts = !above || NO_ROOM_AFTER.has(above.type);
+      if (starts && block.type === "paragraph" && !trimStart(block)) continue;
+      if (above && !starts) breaksBelow.set(above, Math.max(1, lines));
+      blocks.push(block);
+      lines = 0;
+    }
+    lines += after + (blankLines[i] ?? 0);
+    tags = before + after;
+  }
+  const last = blocks.at(-1);
+  // The last line has nothing below it, so a tag there leaves no blank line.
+  if (last && !NO_ROOM_AFTER.has(last.type))
+    breaksBelow.set(last, lines - Math.min(1, tags, lines));
+  return blocks;
+}
+
+/** How many lines at the start and the end of `html` hold only `<details>` tags. */
+function tagLines(html: string): [before: number, after: number] {
+  const lines = html.split("\n").map((line) => line.replace(DETAILS_TAG, "").trim());
+  const first = lines.findIndex(Boolean);
+  if (first === -1) return [lines.length, 0];
+  let after = 0;
+  while (!lines[lines.length - 1 - after]) after++;
+  return [first, after];
+}
+
+/** Takes the empty lines off the start of `block`. Whether there is anything left. */
+function trimStart(block: Paragraph): boolean {
+  for (let first = block.children[0]; first?.type === "text"; first = block.children[0]) {
+    first.value = first.value.replace(/^\s*\n/, "");
+    if (first.value) break;
+    block.children.shift();
+  }
+  return block.children.length > 0;
 }
 
 /**
@@ -197,16 +317,13 @@ export function parseMarkdown(text: string, plain = false): Root {
  * - An image is a link to it (extra/fidelity/markdown/images), with its description as text, or its
  *   address without one. In a link only that text is left. In a heading only its description is, so
  *   nothing of one without. An `<img>` is one too, but reads "image" without a description.
- * - A link or image by reference gets the address of the first definition with its name. Those
- *   on lines below each other leave one empty paragraph, but not at the start or after a block that
- *   isn't text (extra/fidelity/markdown/definitions).
+ * - A link or image by reference gets the address of the first definition with its name.
  * - HTML is text as it was typed, without its comments and with its entities decoded, and a
- *   `<summary>` is bold above the details (extra/fidelity/markdown/html). A block of it with nothing
- *   left leaves an empty paragraph, as a definition does (extra/fidelity/markdown/definitions-after-comment).
+ *   `<summary>` is bold above the details (extra/fidelity/markdown/html).
  * - Slack turns the tags of a `<summary>` into `**` before it parses the text, so with blank lines
  *   between them those show as typed (extra/fidelity/markdown/html-edges).
  */
-function simplify(tree: Root): void {
+function simplify(tree: Root, blankLines: number[]): void {
   const definitions = new Map<string, Definition>();
   walk(tree, (node) => {
     if (node.type === "definition" && !definitions.has(node.identifier))
@@ -227,60 +344,42 @@ function simplify(tree: Root): void {
         return part ? [text(decode(part))] : [];
       });
 
-    const children: Nodes[] = [];
-    /** The empty paragraph of a block that doesn't show, if there is text above it. */
-    const leaveRoom = () => {
-      const above = children.at(-1);
-      if (above && !NO_ROOM_AFTER.has(above.type)) children.push(paragraph([]));
-    };
-    for (const [i, node] of (parent.children as Nodes[]).entries()) {
+    const shown = (parent.children as Nodes[]).map((node): Nodes[] => {
       switch (node.type) {
         case "image":
-          children.push(image(node.url, node.alt || (within === "heading" ? "" : node.url)));
-          break;
+          return [image(node.url, node.alt || (within === "heading" ? "" : node.url))];
         case "imageReference": {
           const url = definitions.get(node.identifier)?.url;
-          children.push(
-            url === undefined ? node : image(url, node.alt || (within === "heading" ? "" : url)),
-          );
-          break;
+          if (url === undefined) return [node];
+          return [image(url, node.alt || (within === "heading" ? "" : url))];
         }
         case "linkReference": {
           const url = definitions.get(node.identifier)?.url;
-          children.push(url === undefined ? node : { type: "link", url, children: node.children });
-          break;
+          return [url === undefined ? node : { type: "link", url, children: node.children }];
         }
         case "definition":
-          if (parent.type !== "root") children.push(node);
-          else if (!isNextDefinition((parent.children as Nodes[])[i - 1], node)) leaveRoom();
-          break;
+          return parent.type === "root" ? [] : [node];
         case "html": {
           const html = node.value.replace(COMMENT, "").trim();
-          if (!inBlocks) children.push(...withImages(html));
-          else if (isOpenComment(node.value)) {
-            // It leaves an empty paragraph, or an empty line of the paragraph right above it.
-            const above = (parent.children as Nodes[])[i - 1];
-            if (above?.type === "paragraph" && isNextLine(above, node))
-              above.children.push({ type: "break" });
-            else children.push(paragraph([]));
-          } else {
-            const shown = html.replace(DETAILS_TAG, "").trim();
-            const inline = shown.split(SUMMARY).flatMap((part, place): PhrasingContent[] => {
-              if (place % 2 === 0) return withImages(part.replace(SUMMARY_TAG, "**"));
-              const summary = withImages(part.trim());
-              return summary.length > 0 ? [{ type: "strong", children: summary }] : [];
-            });
-            if (inline.length > 0) children.push(paragraph(inline));
-            else if (parent.type === "root") leaveRoom();
-            else children.push({ ...node, value: "" });
-          }
-          break;
+          if (!inBlocks) return withImages(html);
+          const left = html.replace(DETAILS_TAG, "").trim();
+          const inline = left.split(SUMMARY).flatMap((part, place): PhrasingContent[] => {
+            if (place % 2 === 0) return withImages(part.replace(SUMMARY_TAG, "**"));
+            const summary = withImages(part.trim());
+            return summary.length > 0 ? [{ type: "strong", children: summary }] : [];
+          });
+          if (inline.length > 0) return [paragraph(inline)];
+          return parent.type === "root" ? [] : [{ ...node, value: "" }];
         }
         default:
-          children.push(node);
+          return [node];
       }
-    }
-    parent.children = joinTexts(children) as typeof parent.children;
+    });
+    const children =
+      parent.type === "root"
+        ? layOut(parent.children as Nodes[], shown, blankLines)
+        : joinTexts(shown.flat());
+    parent.children = children as typeof parent.children;
   });
 }
 
@@ -301,14 +400,11 @@ function joinTexts(nodes: Nodes[]): Nodes[] {
  * (extra/fidelity/markdown/definitions and definitions-after-comment).
  */
 const NO_ROOM_AFTER = new Set<Nodes["type"]>(["heading", "thematicBreak", "table"]);
-const isNextDefinition = (above: Nodes | undefined, node: Nodes) =>
-  above?.type === "definition" && isNextLine(above, node);
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
 const COMMENT = /<!--(?:[\s\S]*?-->|-?>|[\s\S]*$)/g;
-/** A comment that a blank line ends before its `-->` (extra/fidelity/markdown/comments). */
-const isOpenComment = (html: string) => /^\s*<!--/.test(html) && !html.includes("-->");
-const isNextLine = (above: Nodes, below: Nodes) =>
-  below.position?.start.line === (above.position?.end.line ?? 0) + 1;
+const FIRST_COMMENT = new RegExp(`^(?:${COMMENT.source})`);
+/** The indent that makes a line code. */
+const INDENT = /^(?: {4}| {0,3}\t)/;
 const SUMMARY = /<summary(?=[\s>])[^<>]*>([\s\S]*?)<\/summary>/i;
 /** One without the other, which a blank line between them leaves. */
 const SUMMARY_TAG = /<summary(?=[\s>])[^<>]*>|<\/summary>/gi;

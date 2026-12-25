@@ -427,32 +427,61 @@ describe("<Markdown>", () => {
     });
   });
 
-  // extra/fidelity/markdown/note-in-item, definitions and definitions-after-comment
-  it("leaves the room of an empty paragraph for a link's definition and a comment", () => {
-    const breaks = (text: string) =>
-      render(<Markdown block={block(text)} blockId="b1" index={0} />).container.querySelectorAll(
-        ".sbk-rich-text__br",
-      ).length;
-    const definition = "[1]: https://example.com/docs";
-    expect(breaks(`Item [a][1]\n\n${definition}\n\n    code`)).toBe(2);
-    expect(breaks(`Item [a][1]\n\n${definition}`)).toBe(1);
-    expect(breaks(`- Item [a][1]\n\n${definition}`)).toBe(1);
-    expect(breaks(`- Item [a][1]\n\n  ${definition}\n\n  Text`)).toBe(0);
-    expect(breaks(`- Item [a][1]\n\n${definition}\n\nText`)).toBe(2);
-    // Two lines of them are one, unless there is a blank line between.
-    expect(breaks(`Item [a][1]\n\n${definition}\n[2]: b\n\nText`)).toBe(2);
-    expect(breaks(`Item [a][1]\n\n${definition}\n\n[2]: b\n\nText`)).toBe(3);
-    // There is no room at the start or after a heading.
-    expect(breaks(`${definition}\n\n[2]: b\n\nText [a][1]`)).toBe(0);
-    expect(breaks(`# Heading\n\n${definition}\n\nText [a][1]`)).toBe(0);
-    // A comment that shows nothing takes room in the same way.
-    expect(breaks(`<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
-    expect(breaks(`# Heading\n\n<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
-    expect(breaks(`Item [a][1]\n\n<!-- b -->\n\n${definition}\n\nText`)).toBe(3);
-    expect(breaks("Text\n\n<!-- b -->\n\nText")).toBe(2);
-    expect(breaks("# Heading\n\n<!-- b -->\n\nText")).toBe(0);
-    expect(breaks("Text\n\n---\n\n<!-- b -->\n\nText")).toBe(1);
-    expect(breaks("Text\n\n<!-- b -->")).toBe(1);
+  // extra/fidelity/markdown/hidden-html, definitions, definitions-after-comment and notes-with-blocks
+  describe("a blank line", () => {
+    /** The text of a block with `~` for each paragraph break and `/` for each line break. */
+    const drawn = (text: string) => {
+      const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      for (const br of container.querySelectorAll(".sbk-rich-text__br")) br.append("~");
+      for (const br of container.querySelectorAll("br")) br.replaceWith("/");
+      return container.textContent;
+    };
+    const D = "[1]: https://example.com/docs";
+    const DETAILS = "<details>\n<summary>S</summary>\n\nHidden\n\n</details>";
+
+    it.each([
+      ["between paragraphs", "A\n\nB", "A~B"],
+      ["and two more", "A\n\n\n\nB", "A~~~B"],
+      ["with spaces in it, on Windows", "A\r\n  \r\n\r\nB", "A~~B"],
+      ["around a comment", "A\n\n<!-- c -->\n\nB", "A~~B"],
+      ["only above a comment", "A\n\n<!-- c -->\nB", "A~/B"],
+      ["only below a comment", "A\n<!-- c -->\n\nB", "A/~B"],
+      ["around two comments", "A\n\n<!-- c -->\n<!-- d -->\n\nB", "A~/~B"],
+      ["above a last comment", "A\n\n<!-- c -->", "A~"],
+      ["around a comment below a list", "- A\n\n<!-- c -->\n\nB", "A~~B"],
+      ["around a definition", `[A][1]\n\n${D}\n\nB`, "A~~B"],
+      ["around two definitions", `[A][1]\n\n${D}\n[2]: b\n\nB`, "A~~B"],
+      ["between two definitions", `[A][1]\n\n${D}\n\n[2]: b\n\nB`, "A~~~B"],
+      ["only above a definition", `[A][1]\n\n${D}\nB`, "A~B"],
+      ["above a last definition", `[A][1]\n\n${D}`, "A~"],
+      ["around a definition and a comment", `A\n\n${D}\n<!-- c -->\n\n[B][1]`, "A~~B"],
+      ["around a definition in a list item", `- [A][1]\n\n  ${D}\n\n  B`, "A/B"],
+      ["around details", `A\n\n${DETAILS}\n\nB`, "A~~S~Hidden~~~B"],
+      ["between details", `${DETAILS}\n\n${DETAILS}`, "S~Hidden~~~~S~Hidden~"],
+      ["after details", `${DETAILS}\n${DETAILS}`, "S~Hidden~~~S~Hidden~"],
+    ])("draws a break, %s", (_, text, expected) => {
+      expect(drawn(text)).toBe(expected);
+    });
+
+    it.each([
+      ["without one around a comment", "A\n<!-- c -->\nB", "A//B"],
+      ["at the start", `<!-- c -->\n\n${D}\n\n[B][1]`, "B"],
+      ["below a heading", `# A\n\n<!-- c -->\n\n${D}\n\n[B][1]`, "AB"],
+      ["below a divider", "---\n\n<!-- c -->\n\nB", "B"],
+    ])("draws none, %s", (_, text, expected) => {
+      expect(drawn(text)).toBe(expected);
+    });
+
+    it("keeps a definition right below a comment as text", () => {
+      expect(drawn(`<!-- c -->\n${D}\n\n[A][1]`)).toBe("[1]: example.com/docs~[A][1]");
+    });
+
+    it("draws an indented line right below a definition as code", () => {
+      const { container } = render(
+        <Markdown block={block(`[A][1]\n\n${D}\n    **code**`)} blockId="b1" index={0} />,
+      );
+      expect(container.querySelector("pre")?.textContent).toBe("**code**");
+    });
   });
 
   // extra/fidelity/markdown/html-edges
@@ -596,7 +625,7 @@ describe("<Markdown>", () => {
       ["leaves out a comment over two lines", "a <!-- b\nc --> d", "a  d"],
       ["goes on after a comment that closes on the next line", "<!-- a\nb --> c\n\nd", "c|d"],
       ["ends a comment right below a line", "a\n<!-- b\n\nc", "a<br>|c"],
-      ["ends a comment below a table", "| a |\n| - |\n<!-- b\n\nc", "|c"],
+      ["ends a comment below a table", "| a |\n| - |\n<!-- b\n\nc", "c"],
       ["ends an open comment at a blank line", "a\n\n<!-- b\nc\n\n*d*", "a||<i>d</i>"],
       [
         "ends each open comment at its own blank line",
