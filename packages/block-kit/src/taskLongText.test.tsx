@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TaskRichText } from "./blocks/RichText";
 import { BlockKitProvider } from "./context";
+import * as typed from "./emoji/typed";
 import { Message } from "./Message";
 
 afterEach(cleanup);
@@ -171,6 +172,77 @@ describe("long details and output of a task", () => {
     cleanup();
     mention(250);
     expect(seen()).toBe(`${letters(250)}…`);
+  });
+
+  it("keeps a letter and the accent typed after it together", () => {
+    draw(section(text(`${letters(249)}e\u0301${letters(20)}`)));
+    expect(seen()).toBe(`${letters(249)}…`);
+    cleanup();
+    draw(section(text(`${letters(248)}e\u0301${letters(20)}`)));
+    expect(seen()).toBe(`${letters(248)}e\u0301…`);
+  });
+
+  it("puts the dots right after the text before a mention that doesn't fit", () => {
+    draw(section(text(`${letters(249)} `), { type: "user", user_id: "U0123456789" }));
+    expect(seen()).toBe(`${letters(249)}…`);
+  });
+
+  it("counts a section of only emoji, and never cuts it", () => {
+    const tada = (count: number) =>
+      Array.from({ length: count }, () => ({ type: "emoji", name: "tada" }));
+    const { container } = draw(section(...tada(260)), section(text("After")));
+    const images = [...container.querySelectorAll("img")];
+    expect(images.filter((image) => !image.closest("[hidden]"))).toHaveLength(260);
+    expect(seen()).not.toContain("After");
+    cleanup();
+    draw(section(...tada(10)), section(text(letters(300))));
+    expect(seen()).toBe(`${letters(240)}…`);
+  });
+
+  it("leaves no empty lines above the button", () => {
+    draw(section(text(`${lines(2)}\n\n${lines(3)}`)));
+    expect(document.querySelector(".sbk-rest-shown")!.lastChild!.textContent).toBe("Line 2");
+  });
+
+  it("counts a link without a text as its address", () => {
+    draw(section(text(letters(240)), link()));
+    expect(seen()).toBe(`${letters(240)}${"https://example.com/a".slice(0, 10)}…`);
+  });
+
+  it("cuts code with a language, and holds all of it for paper", () => {
+    const { container } = draw(code(lines(5), { language: "js" }));
+    expect(seen()).toContain("Line 3");
+    expect(seen()).not.toContain("Line 4");
+    expect(container.querySelector(".sbk-rest")?.textContent).toContain("Line 5");
+  });
+
+  it("hides a list of which nothing shows, with its place in the one before it", () => {
+    const { container } = draw(
+      list(["1", "2", "3"]),
+      list(["4"], { indent: 1 }),
+      list(["5"]),
+      section(text("After")),
+    );
+    expect(seen()).toBe("1\n2\n3");
+    const nested = container.querySelector("ul ul")!;
+    expect(nested.textContent).toBe("4");
+    expect((nested as HTMLElement).hidden).toBe(true);
+    // The list after it goes on in the first one.
+    expect(container.querySelectorAll("ul")).toHaveLength(2);
+  });
+
+  it("doesn't count a text again when it didn't change", () => {
+    const split = vi.spyOn(typed, "splitTypedEmoji");
+    const long = section(text(letters(300)));
+    const value = rich(long);
+    const { rerender } = render(<TaskRichText value={value} />);
+    const calls = () => split.mock.calls.filter(([of]) => of.length === 300).length;
+    const first = calls();
+    rerender(<TaskRichText value={value} />);
+    const again = calls() - first;
+    rerender(<TaskRichText value={rich(long)} />);
+    expect(calls() - first - again).toBeGreaterThan(again);
+    split.mockRestore();
   });
 
   it("numbers on in the hidden items of a list, which stay in it", () => {

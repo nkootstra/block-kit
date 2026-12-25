@@ -10,7 +10,7 @@ import type {
 } from "@slack/types";
 import { DateText } from "../DateText";
 import { formatSlackDate } from "../parser";
-import { Fragment, type HTMLAttributes, type ReactNode, useState } from "react";
+import { Fragment, type HTMLAttributes, type ReactNode, useMemo, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
 import { skinToneOf } from "../emoji/lookup";
@@ -143,10 +143,13 @@ export function TaskRichText({ value }: { value: unknown }) {
   const { resolvers, timeZone } = useBlockKitConfig();
   const [expanded, setExpanded] = useState(false);
   const ctx: RenderCtx = { resolvers, timeZone };
-  const parts = objectsIn<RichTextBlockElement>(asObject<RichTextBlock>(value)?.elements).map(
-    knownPart,
-  );
-  const { shown, rest, cut } = cutRichText(parts, (leaf) => leafText(leaf, ctx));
+  // Counting its characters takes the most time, so an update of another task doesn't do it again.
+  const { parts, shown, rest, cut } = useMemo(() => {
+    const parts = objectsIn<RichTextBlockElement>(asObject<RichTextBlock>(value)?.elements).map(
+      knownPart,
+    );
+    return { parts, ...cutRichText(parts, (leaf) => leafText(leaf, { resolvers, timeZone })) };
+  }, [value, resolvers, timeZone]);
   return (
     <div className="sbk-rich-text sbk-task-rich-text" dir="auto">
       {renderTopLevel(cut && !expanded ? shown : parts, ctx)}

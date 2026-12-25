@@ -1,6 +1,6 @@
 import type { RichTextBlockElement, RichTextElement, RichTextSection } from "@slack/types";
 import { asString, objectsIn } from "./payloadValues";
-import { partsOf } from "./textLimits";
+import { splitTypedEmoji } from "./emoji/typed";
 
 /**
  * How much of a task's details or output Slack shows at first (extra/fidelity/task-card/long-details,
@@ -9,6 +9,13 @@ import { partsOf } from "./textLimits";
  */
 const MAX_CHARACTERS = 250;
 const MAX_LINES = 3;
+/**
+ * No more of a text than this is split into characters: what can show, its line breaks, and an emoji
+ * after them in one piece.
+ */
+const ENOUGH = MAX_CHARACTERS + 150;
+/** A letter with the accents typed after it, which stay with it. */
+const LETTERS = /\P{M}\p{M}*|\p{M}+/gu;
 
 /** What is left of a section, or of another part, behind Show more. */
 export interface RestLeaf {
@@ -36,6 +43,14 @@ const isText = (el: RichTextElement | undefined): el is TextLeaf =>
 const textIn = (el: TextLeaf) =>
   asString(el.text) || (el.type === "link" ? asString(el.url) : "") || "";
 
+/** The emoji, letters and line breaks of a text, each whole. */
+const splitText = (text: string): string[] =>
+  splitTypedEmoji(text).flatMap((piece) =>
+    typeof piece === "string"
+      ? piece.split(/(\r?\n)/).flatMap((part, i) => (i % 2 ? part : (part.match(LETTERS) ?? [])))
+      : piece.text,
+  );
+
 /**
  * A task's text up to the limits, the parts after that, and whether anything is left out. In the part
  * where it stops, a {@link RestLeaf} holds what follows, and later items of a list are `hidden`.
@@ -52,15 +67,13 @@ export function cutRichText(
   /** Takes as much of a text as fits, and returns where that ends and whether a line does too. */
   function take(text: string): { at: number; atLine: boolean } {
     let at = 0;
-    for (const piece of partsOf(text, true)) {
-      for (const one of piece.match(/\r?\n/g) ?? [piece]) {
-        const isBreak = one.endsWith("\n");
-        if (isBreak && lines === MAX_LINES) return { at, atLine: true };
-        if (!isBreak && characters + one.length > MAX_CHARACTERS) return { at, atLine: false };
-        if (isBreak) lines++;
-        else characters += one.length;
-        at += one.length;
-      }
+    for (const one of splitText(text.slice(0, ENOUGH))) {
+      const isBreak = one.endsWith("\n");
+      if (isBreak && lines === MAX_LINES) return { at, atLine: true };
+      if (!isBreak && characters + one.length > MAX_CHARACTERS) return { at, atLine: false };
+      if (isBreak) lines++;
+      else characters += one.length;
+      at += one.length;
     }
     return { at, atLine: false };
   }

@@ -153,7 +153,7 @@ const codeParts = (node: { value: string; children?: InlineNode[] }): InlineNode
 /**
  * A text's characters, with an emoji as one. So is a run of line breaks, which is never cut in two.
  */
-export function partsOf(text: string, breaks: boolean): string[] {
+function partsOf(text: string, breaks: boolean): string[] {
   return splitTypedEmoji(text).flatMap((piece) => {
     if (typeof piece !== "string") return piece.text;
     if (!breaks) return [...piece];
