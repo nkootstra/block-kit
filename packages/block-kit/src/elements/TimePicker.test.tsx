@@ -300,6 +300,16 @@ describe("<TimePicker>", () => {
       expect(options.at(-1)).toBe("11:00 PM");
     });
 
+    // extra/actions/timepicker-on-the-hour@open
+    it("ticks the chosen time alone", () => {
+      const { input } = renderPicker(vi.fn(), "15:00");
+      fireEvent.click(input);
+      const ticked = screen
+        .getAllByRole("option")
+        .filter((option) => option.querySelector(".sbk-select__check"));
+      expect(ticked.map((option) => option.textContent)).toEqual(["3:00 PM"]);
+    });
+
     // Measured in Block Kit Builder: typing neither filters, highlights nor scrolls Slack's list.
     it("keeps every hour listed, with nothing highlighted, while typing", () => {
       const { input } = renderPicker();
