@@ -12239,6 +12239,16 @@
     "reference": "0c945409aeea0cbbc051266352a028e68945e613f60e72fdb044c936ffd9acaf",
     "captured": "2026-12-25"
   },
+  "extra/section/brackets-in-code": {
+    "payload": "3ddf080964b523f52448bd541fb3cc95497287bfaf619ef3c02631a013ed3bd3",
+    "reference": "899dc910863b14cefa755f211635985beb35681b677f01807ec004d14546b9f6",
+    "captured": "2026-12-25"
+  },
+  "extra/section/brackets-in-code@dark": {
+    "payload": "3ddf080964b523f52448bd541fb3cc95497287bfaf619ef3c02631a013ed3bd3",
+    "reference": "1baea48d14bfd34ddcae6b739d9022269b34b78d80ef12c9b161fbb0989f555b",
+    "captured": "2026-12-25"
+  },
   "extra/section/cjk-text": {
     "payload": "0afb40ee2bf8d6f641292f429f25315d402ef3cc9e4dacc03a43999f35d8a5f9",
     "reference": "6b1d0a41e5211690946fb181839025ea12ddc1cf41ce664d4075702d5bf81f59",

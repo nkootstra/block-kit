@@ -1,0 +1,25 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "`<std::vector>`\n`Map<string, number>`\n`<div>`\n`<a:b>`\n`<foo|bar>`\n`<#include>`\n`<@>`\n`<!doctype html>`"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "```\n<std::vector>\nMap<string, number>\n<div>\n<a:b>\n<foo|bar>\n<#include>\n<@>\n<!doctype html>\n```"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "<std::vector>\nMap<string, number>\n<div>\n<a:b>\n<foo|bar>\n<#include>\n<@>\n<!doctype html>"
+      }
+    }
+  ]
+}
