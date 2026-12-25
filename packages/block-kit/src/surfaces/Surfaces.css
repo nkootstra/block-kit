@@ -11,7 +11,7 @@
   border-radius: 8px;
   /* Slack's `.c-sk-modal`: a hairline ring and a deep, soft drop shadow. */
   box-shadow:
-    0 0 0 1px var(--sbk-border),
+    0 0 0 1px var(--sbk-dialog-ring),
     0 18px 48px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   /* An opened modal takes the focus itself, without a ring, as Slack's confirm dialog does. */
@@ -32,6 +32,12 @@
   justify-content: space-between;
   flex: 0 0 auto;
   padding: 16px 24px;
+  /* As in Slack, the dialog's background and corners once more, on top of its own. Inherited, so an
+     app's style on the dialog shows here too. */
+  background-color: inherit;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .sbk-modal__title-row {
@@ -199,13 +205,17 @@
 }
 
 .sbk-modal__footer {
+  background-color: inherit;
+  border-radius: inherit;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
   flex: 0 0 auto;
   padding: 20px 24px;
-  border-top: 1px solid var(--sbk-border);
+  border-top: 1px solid var(--sbk-menu-divider);
 }
 
 /* Modal buttons render bigger than message buttons in Slack; sized here since it's chrome, not
@@ -307,7 +317,7 @@
   display: flex;
   align-items: flex-end;
   height: 40px;
-  border-bottom: 1px solid var(--sbk-border);
+  border-bottom: 1px solid var(--sbk-outline-ter);
 }
 
 .sbk-home__tab {

@@ -1,0 +1,153 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "click": "pill-2"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "opened"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "Only an emoji",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-2",
+        "role": "button",
+        "name": "An emoji alone between two sections",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-2",
+        "role": "button",
+        "name": "An emoji alone between two sections",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-2",
+        "role": "button",
+        "name": "An emoji alone between two sections",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-2",
+        "role": "button",
+        "name": "An emoji alone between two sections",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}

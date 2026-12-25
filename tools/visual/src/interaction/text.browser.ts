@@ -8,11 +8,11 @@ import { BLUE, fixture, inEachEngine, option, plain, style, TEXT } from "./helpe
 setDefaultTimeout(30_000);
 
 inEachEngine((engine, harness) => {
-  // Every reference with a quote: rgb(221, 221, 221) in light, rgb(185, 186, 189) in dark
+  // Every reference with a quote: rgb(234, 234, 234) in light, rgb(185, 186, 189) in dark
   // (extra/fidelity/rich-text-rich-text-quote/long-content@dark).
   describe("quote bars", () => {
     for (const [theme, bar] of [
-      ["light", "rgb(221, 221, 221)"],
+      ["light", "rgb(234, 234, 234)"],
       ["dark", "rgb(185, 186, 189)"],
     ] as const) {
       it(`draws a rich text and a mrkdwn quote's bar in Slack's grey (${theme})`, async () => {
@@ -34,6 +34,49 @@ inEachEngine((engine, harness) => {
         expect(bars).toEqual([bar, bar]);
       });
     }
+  });
+
+  // Every recording with a badge: its line of text and padding would make it 14.5px.
+  describe("the badge of an app's message", () => {
+    it("is 14px tall", async () => {
+      const page = await harness.open(await fixture("message/mrkdwn"));
+      const height = await page
+        .locator(".sbk-message__badge")
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(height).toBe(14);
+    });
+  });
+
+  // catalog/rich-text/emoji: Slack aligns them to the top of their line.
+  describe("a message of only emoji", () => {
+    const height = async (count: number) => {
+      const emoji = { type: "emoji", name: "basketball" };
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "rich_text",
+            elements: [
+              { type: "rich_text_section", elements: Array.from({ length: count }, () => emoji) },
+            ],
+          },
+        ],
+      });
+      return page.locator(".sbk-rich-text__section").evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        overflow: el.scrollWidth - el.clientWidth,
+        sizes: [
+          ...new Set([...el.querySelectorAll("img")].map((img) => `${img.width}x${img.height}`)),
+        ],
+      }));
+    };
+
+    it("is as tall as the emoji", async () => {
+      expect(await height(3)).toEqual({ height: 32, overflow: 0, sizes: ["32x32"] });
+    });
+
+    it("goes on to a second line", async () => {
+      expect(await height(20)).toEqual({ height: 64, overflow: 0, sizes: ["32x32"] });
+    });
   });
 
   describe("copied text", () => {
@@ -464,6 +507,111 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // Measured in Block Kit Builder, 25 December 2026 (extra/fidelity/rich-text-citation/default).
+  describe("the card of a citation", () => {
+    const CHIP = ".sbk-rich-text__citation";
+    const CARD = ".sbk-citation-card";
+    const box = (page: Page, selector: string) =>
+      page.$eval(selector, (el) => {
+        const { top, bottom, left, right, width } = el.getBoundingClientRect();
+        return { top, bottom, left, right, width };
+      });
+    /** Opens the card of a citation moved to `at` in the window. */
+    const openAt = async (at: { top?: number; left?: number; right?: number }) => {
+      const page = await harness.open(await fixture("extra/fidelity/rich-text-citation/default"));
+      await page.$eval(
+        CHIP,
+        (el, to) => {
+          const now = el.getBoundingClientRect();
+          const root = document.getElementById("root")!;
+          root.style.position = "relative";
+          const top = to.top === undefined ? 200 - now.top : to.top - now.top;
+          const left =
+            to.left !== undefined
+              ? to.left - now.left
+              : to.right !== undefined
+                ? innerWidth - to.right - now.right
+                : 0;
+          root.style.top = `${top}px`;
+          root.style.left = `${left}px`;
+        },
+        at,
+      );
+      await page.hover(CHIP);
+      await page.waitForSelector(CARD);
+      await settle(page);
+      return { page, chip: await box(page, CHIP), card: await box(page, CARD) };
+    };
+
+    it("is above the citation down to 10px from the top of the window, else below it", async () => {
+      const above = await openAt({ top: 120 });
+      expect(Math.round(above.card.top)).toBe(10);
+      expect(Math.round(above.chip.top - above.card.bottom)).toBe(11);
+      const below = await openAt({ top: 118 });
+      // The other engines end the citation on a fraction of a pixel.
+      const gap = Math.round(below.card.top - below.chip.bottom);
+      expect(Math.abs(gap - 11)).toBeLessThanOrEqual(engine === "chromium" ? 0 : 1);
+    });
+
+    it("is centered on the citation", async () => {
+      const { chip, card } = await openAt({ left: 300 });
+      const middle = (chip.left + chip.right) / 2;
+      expect(Math.abs((card.left + card.right) / 2 - middle)).toBeLessThanOrEqual(1);
+    });
+
+    // Not measured: the Builder can't bring a citation to either side of the window.
+    it("stays inside the window at the left and right edge", async () => {
+      expect((await openAt({ left: 5 })).card.left).toBe(8);
+      const { page, card } = await openAt({ right: 5 });
+      expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(card.right + 8);
+    });
+
+    it("cuts the title after two lines and the snippet after three", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/rich-text-citation/cards"));
+      const height = async (chip: number, line: string) => {
+        await page.mouse.move(0, 0);
+        await page.waitForSelector(CARD, { state: "detached" });
+        await page.locator(CHIP).nth(chip).hover();
+        await page.waitForSelector(CARD);
+        return page.$eval(`${CARD}__${line}`, (el) => el.getBoundingClientRect().height);
+      };
+      expect(await height(0, "title")).toBe(45);
+      expect(await height(1, "snippet")).toBe(67.5);
+    });
+
+    it("fades in, and closes on Escape or a click on the citation", async () => {
+      const { page } = await openAt({});
+      expect(await page.$eval(CARD, (el) => getComputedStyle(el).animationDuration)).toBe("0.08s");
+      await page.keyboard.press("Escape");
+      expect(await page.locator(CARD).count()).toBe(0);
+      const again = await openAt({});
+      await again.page.$eval(CHIP, (el) =>
+        el.addEventListener("click", (event) => event.preventDefault()),
+      );
+      await again.page.click(CHIP);
+      expect(await again.page.locator(CARD).count()).toBe(0);
+    });
+
+    it("doesn't open with the keyboard focus", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/rich-text-citation/default"));
+      await tabTo(page, CHIP);
+      await page.waitForTimeout(600);
+      expect(await page.locator(CARD).count()).toBe(0);
+    });
+
+    // extra/fidelity/rich-text-citation/default@focus-link-1
+    it("keeps the citation's 2px corners inside the focus ring", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/rich-text-citation/default"));
+      await tabTo(page, CHIP);
+      const s = await style(page, CHIP);
+      expect(s.boxShadow.startsWith(`${BLUE} 0px 0px 0px 1px`)).toBe(true);
+      const radius = await page
+        .locator(CHIP)
+        .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+      expect(radius).toBe("2px");
+    });
+  });
+
   // Measured from Block Kit Builder's dark references (the @dark captures): Slack draws message
   // text a little softer (#d1d2d3) than cards, charts, data tables, container titles and alerts
   // (#f8f8f8), and secondary text (timestamp, context, image titles, video bylines) in #ababad.
@@ -619,6 +767,25 @@ inEachEngine((engine, harness) => {
           expect(await prop(page, c.selector, c.property)).toBe(c[theme]);
         });
       }
+    }
+
+    // extra/fidelity/data-table/filter-mentions@loaded and extra/fidelity/task-card/long-rich@opened
+    for (const [theme, tint] of [
+      ["light", "rgba(54, 197, 240, 0.13)"],
+      ["dark", "rgba(3, 102, 150, 0.25)"],
+    ] as const) {
+      it(`draws a member mention as a chip with 2px corners in ${theme}`, async () => {
+        const page = await harness.open({
+          theme,
+          users: { U0123456789: "Ada Lovelace" },
+          blocks: [{ type: "section", text: { type: "mrkdwn", text: "Ask <@U0123456789>" } }],
+        });
+        await settle(page);
+        const look = ["background-color", "padding", "border-radius"].map((property) =>
+          prop(page, ".sbk-mention", property),
+        );
+        expect(await Promise.all(look)).toEqual([tint, "1px 2px", "2px"]);
+      });
     }
 
     it("draws a private channel mention in Slack's dark grey on its dark tint", async () => {

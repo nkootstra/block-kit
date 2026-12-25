@@ -1,0 +1,107 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "stage",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Stage"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "stage",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage?"
+          },
+          "text": {
+            "type": "mrkdwn",
+            "text": "This changes the *release plan* for everyone."
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Yes, change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "day",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Day"
+      },
+      "element": {
+        "type": "datepicker",
+        "action_id": "day",
+        "initial_date": "2026-01-15",
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage?"
+          },
+          "text": {
+            "type": "mrkdwn",
+            "text": "This changes the *release plan* for everyone."
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Yes, change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    }
+  ]
+}

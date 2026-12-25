@@ -382,6 +382,32 @@ inEachEngine((_engine, harness) => {
       await becomes(scrolled, 0);
     });
 
+    // Enter opens the closed list (contexts/timepicker/actions@enter-opens, contexts/datetimepicker's),
+    // and typing in the closed field replaces the chosen time (@space-opens).
+    for (const [type, initial, content] of [
+      ["timepicker", { initial_time: "11:00" }, ".sbk-timepicker__content"],
+      ["datetimepicker", { initial_date_time: 1767261600 }, ".sbk-datetimepicker__content-text"],
+    ] as const)
+      it(`takes a time typed right after tabbing to a ${type}, and opens it with Enter`, async () => {
+        const page = await harness.open({
+          blocks: [{ type: "actions", elements: [{ type, action_id: "t", ...initial }] }],
+        });
+        const field = page.getByRole("combobox").last();
+        const open = () => page.locator(".sbk-timepicker__menu").count();
+        // Focused with its text selected, as Tab does.
+        await field.evaluate((el) => (el as HTMLInputElement).select());
+        await page.keyboard.press("Enter");
+        await becomes(open, 1);
+        await page.keyboard.press("Escape");
+        await becomes(open, 0);
+        await field.evaluate((el) => (el as HTMLInputElement).select());
+        await page.keyboard.type("3:15 pm");
+        expect(await field.inputValue()).toBe("3:15 pm");
+        await page.keyboard.press("Enter");
+        await becomes(open, 0);
+        expect(await page.locator(content).last().textContent()).toBe("3:15 PM");
+      });
+
     it("fills the time and sends the action as soon as a day is picked", async () => {
       const page = await harness.open(picker());
       await page.click(DATE);

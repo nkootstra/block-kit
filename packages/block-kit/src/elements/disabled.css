@@ -57,7 +57,12 @@
   border-color: transparent;
 }
 
-.sbk-disabled :is(.sbk-button, .sbk-overflow__button):not(:focus-visible) {
+.sbk-disabled
+  :is(
+    .sbk-button,
+    .sbk-overflow__button,
+    .sbk-section__accessory .sbk-select--multi .sbk-select__control
+  ):not(:focus-visible) {
   box-shadow: none;
 }
 

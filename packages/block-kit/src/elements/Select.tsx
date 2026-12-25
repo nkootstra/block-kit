@@ -183,7 +183,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const { setValue, dispatch, resolvers, loadOptions, emoji } = useBlockKitConfig();
   // Independent of the multi-select bump below.
   const sizeClass = useMediumField() ? " sbk-select--medium" : "";
-  const { ask, closed, dialog } = useConfirm(element.confirm);
+  const { ask, closed, dialog, echo } = useConfirm(element.confirm);
   const { source, multi } = parseType(element.type);
   const actionId = element.action_id ?? "";
 
@@ -273,12 +273,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const isTypedId = (typed: string) => !listed || entryById.has(typed) || SLACK_ID.test(typed);
 
   /** Slack's own Builder preview can't resolve a fabricated id against the real directory, and
-   * never shows the raw id: a channel becomes a "Private channel" pill, a user stays a loading
-   * skeleton, and a conversation stays blank. */
+   * never shows the raw id: a channel becomes a "Private channel" pill, a user a name bar, and
+   * a conversation stays blank. */
   const isUnresolved = ({ id, label }: { id: string; label?: string }) =>
     !label &&
     (source === "users" || source === "channels" || source === "conversations") &&
     resolveLabel(id) === id;
+
+  // As a mention (UserMention.tsx): without a `resolvers.user` the lookup counts as pending, and the
+  // person is Slack's grey skeleton (`c-missing_text--unknown`). With one, they don't exist: an empty
+  // outline with nothing in the avatar's place (`c-missing_text--non-existent`).
+  const missingUser = resolvers.user ? " sbk-select__skeleton--missing" : "";
 
   const privateChannel = (className: string) => (
     <span className={className}>
@@ -297,7 +302,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       privateChannel("sbk-select__value sbk-select__entity")
     ) : source === "users" ? (
       // An image named by the ID, so a row or button holding it is named by it too.
-      <span className="sbk-select__value sbk-select__skeleton" role="img" aria-label={id}>
+      <span
+        className={`sbk-select__value sbk-select__skeleton${missingUser}`}
+        role="img"
+        aria-label={id}
+      >
         <span className="sbk-select__skeleton-avatar" />
         <span className="sbk-select__skeleton-name" />
       </span>
@@ -336,19 +345,17 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
    * initial_user, initial_conversations and so on, and no placeholder.
    */
   function echoed() {
-    // Not a multi-select's (extra/actions/select-confirm@pick-yes, clear-confirm@backspace-yes).
-    const confirm = !multi && element.confirm ? { confirm: element.confirm } : {};
     if (source === "users" || source === "conversations" || source === "channels") {
       const one = { users: "user", conversations: "conversation", channels: "channel" }[source];
       const key = `initial_${one}${multi ? "s" : ""}`;
       const initial = element[key as keyof SelectElement];
-      return { ...(initial === undefined ? {} : { [key]: initial }), ...confirm };
+      return { ...(initial === undefined ? {} : { [key]: initial }), ...echo };
     }
     return {
       ...(!multi && element.initial_option ? { initial_option: element.initial_option } : {}),
       ...(multi && element.initial_options ? { initial_options: element.initial_options } : {}),
       ...(element.placeholder ? { placeholder: element.placeholder } : {}),
-      ...confirm,
+      ...echo,
     };
   }
 
@@ -742,12 +749,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       // (extra/fidelity/multi-conversations-select/initial-value@dialog).
       if (source === "channels" || (source === "conversations" && dialogMode))
         return privateChannel("sbk-select__chip-label sbk-select__chip-entity");
-      // A person it can't resolve stays a loading skeleton in its chip too, never its ID
+      // A person it can't resolve is a name bar in its chip too, never its ID
       // (extra/fidelity/multi-users-select/initial-value).
       if (source === "users")
         return (
           <span
-            className="sbk-select__chip-label sbk-select__chip-label--member sbk-select__chip-skeleton"
+            className={`sbk-select__chip-label sbk-select__chip-label--member sbk-select__chip-skeleton${missingUser}`}
             role="img"
             aria-label={item.id}
           >
@@ -879,7 +886,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     const display = unresolved ? undefined : closedLabel;
     // Slack keeps the chosen option in the input but draws it in a layer over the field
     // (`c-select_input__content`), hiding the input's own text, until the list opens for typing.
-    // An ID it can't resolve shows its "Private channel" pill or loading skeleton there instead, and
+    // An ID it can't resolve shows its "Private channel" pill or name bar there instead, and
     // a person or channel the directory lists shows as its list row does (`more-selects@pick`).
     const overlay = (display !== undefined || unresolved) && !open && !query;
     const chosenEntry = items[0] ? entryById.get(items[0].id) : undefined;

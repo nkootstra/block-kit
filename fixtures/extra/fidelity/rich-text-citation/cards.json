@@ -1,0 +1,182 @@
+{
+  "blocks": [
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/source-1",
+              "text": "Source 1",
+              "index": 1,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com",
+                "title": "A cited page with a title that is far too long for one line and goes on for so many words that it does not fit on a second line of the card either",
+                "snippet": "A snippet of the page"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/source-2",
+              "text": "Source 2",
+              "index": 2,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com",
+                "title": "A cited page",
+                "snippet": "A snippet of the page that goes on for many words. A snippet of the page that goes on for many words. A snippet of the page that goes on for many words. A snippet of the page that goes on for many words. A snippet of the page that goes on for many words. A snippet of the page that goes on for many words. A snippet of the page that goes on for many words. A snippet of the page that goes on for many words."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/source-3",
+              "text": "Source 3",
+              "index": 3,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com",
+                "title": "A cited page"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/source-4",
+              "text": "Source 4",
+              "index": 4,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com",
+                "snippet": "A snippet of the page"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/source-5",
+              "text": "Source 5",
+              "index": 5,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/source-6",
+              "text": "Source 6",
+              "index": 6,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com",
+                "title": "A *cited* page :wave:",
+                "snippet": "Line 1\nLine 2\n\nLine 3 with *bold* and :tada:"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/source-7",
+              "text": "Source 7",
+              "index": 7,
+              "details": {
+                "citation_type": "web",
+                "display_name": "a-very-long-name-of-a-source-a-very-long-name-of-a-source-a-very-long-name-of-a-source-a-very-long-name-of-a-source-example.com",
+                "title": "AverylongwordwithoutanyspacesAverylongwordwithoutanyspacesAverylongwordwithoutanyspacesAverylongwordwithoutanyspaces",
+                "snippet": "AverylongwordwithoutanyspacesAverylongwordwithoutanyspacesAverylongwordwithoutanyspacesAverylongwordwithoutanyspacesAverylongwordwithoutanyspacesAverylongwordwithoutanyspaces"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

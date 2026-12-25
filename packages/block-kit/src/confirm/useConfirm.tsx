@@ -2,6 +2,7 @@ import type { ConfirmationDialog } from "@slack/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { useCloseWhenDisabled } from "../elements/disabled";
+import { useInInputBlock } from "../elements/inputBlockContext";
 
 /**
  * Wires up a confirm-before-acting flow for an element's `confirm` object. `ask()` resolves
@@ -10,7 +11,10 @@ import { useCloseWhenDisabled } from "../elements/disabled";
  * element so it can appear when open. An open dialog keeps the texts it was opened with: the answer
  * goes to the element that was pressed, also when an update puts another one in its place meanwhile.
  * `closed()` resolves once the answered dialog is gone and has handed back the focus, for an element
- * that moves the focus itself.
+ * that moves the focus itself. `echo` is what the element's action sends back: the `confirm`, but in an
+ * `input` block nothing. Recorded for a static select, a date picker and a date-time picker
+ * (extra/modal/input-confirm, datetime-confirm) in a modal; inferred for the others, and for input
+ * blocks of a message or App Home.
  */
 export function useConfirm(confirm: ConfirmationDialog | undefined) {
   const [open, setOpen] = useState<{
@@ -53,5 +57,8 @@ export function useConfirm(confirm: ConfirmationDialog | undefined) {
     />
   ) : null;
 
-  return { ask, closed, dialog };
+  const inInputBlock = useInInputBlock();
+  const echo = confirm && !inInputBlock ? { confirm } : {};
+
+  return { ask, closed, dialog, echo };
 }

@@ -812,4 +812,21 @@ inEachEngine((_engine, harness) => {
       expect(spaces).toEqual([true, true]);
     });
   });
+
+  // catalog/card-and-carousel/card and its @dark
+  it.each([
+    ["light", "rgba(94, 93, 96, 0.13)"],
+    ["dark", "rgba(121, 124, 129, 0.3)"],
+  ] as const)("draws a card's edge as Slack does in %s", async (theme, color) => {
+    const page = await harness.open({
+      ...(await fixture("catalog/card-and-carousel/card")),
+      theme,
+    });
+    const edge = await page
+      .locator(".sbk-card__box")
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderTopColor);
+    // WebKit rounds the alpha of a hex color to steps of 1/255.
+    expect(edge.replace(/0\.30\d+/, "0.3")).toBe(color);
+  });
 });

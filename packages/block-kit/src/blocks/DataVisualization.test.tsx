@@ -76,6 +76,40 @@ describe("<DataVisualization>", () => {
     expect(screen.getByText("Messages")).toBeTruthy();
   });
 
+  // extra/fidelity/data-visualization/area-order for areas; extra/fidelity/chart-table-modal/many-items
+  // for lines, which keep the payload's order.
+  it.each([
+    ["area", ["Peak", "Same", "Steady"]],
+    ["line", ["Steady", "Peak", "Same"]],
+  ] as const)("paints the series of a chart of type %s in Slack's order", (type, order) => {
+    const data = { Steady: [60, 60], Peak: [5, 90], Same: [90, 30] };
+    const names = Object.keys(data);
+    const block = {
+      type: "data_visualization",
+      title: "Order",
+      chart: {
+        type,
+        series: Object.entries(data).map(([name, values]) => ({
+          name,
+          data: values.map((value, i) => ({ label: `W${i + 1}`, value })),
+        })),
+        axis_config: { categories: ["W1", "W2"] },
+      },
+    };
+    const { container } = render(
+      <DataVisualization block={asDataVizBlock(block)} blockId="b1" index={0} />,
+    );
+    // A series keeps the color of its place in the payload, in its area and in its line.
+    const seriesOf = (color: string) => names[Number(/(\d+)\)/.exec(color)![1]) - 1];
+    const paths = [...container.querySelectorAll<SVGPathElement>(".sbk-dataviz__body svg path")];
+    const lines = paths.filter((path) => path.getAttribute("fill") === "none");
+    expect(lines.map((path) => seriesOf(path.style.stroke))).toEqual([...order]);
+    const areas = paths.filter((path) => path.getAttribute("fill") !== "none");
+    expect(areas.map((path) => seriesOf(path.style.fill))).toEqual(
+      type === "area" ? [...order] : [],
+    );
+  });
+
   // extra/fidelity/data-visualization/mixed: Slack's SVG holds every area, then every line. An area
   // painted after a line washes the line out where they overlap.
   it("paints every area of an area chart below all of its lines", () => {

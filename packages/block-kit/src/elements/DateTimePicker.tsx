@@ -65,7 +65,7 @@ function initialTimestamp(value: unknown): number | undefined {
  */
 export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker>) {
   const { setValue, dispatch, timeZone } = useBlockKitConfig();
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, dialog, echo } = useConfirm(element.confirm);
   // Slack offers "Clear selection" in an actions block, and in an input block only where the
   // value may be left empty (contexts/datetimepicker/modal-input@open has none).
   const inInputBlock = useInInputBlock();
@@ -124,7 +124,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
       ...(element.initial_date_time !== undefined
         ? { initial_date_time: element.initial_date_time }
         : {}),
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
   }
 
@@ -153,7 +153,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
   const [query, setQuery] = useState("");
   // "Clear selection" leads the list once a time is chosen, until something else is typed.
   const showClear =
-    clearable && value !== undefined && (query === "" || query === formatTime(value.time));
+    clearable && value !== undefined && (query.trim() === "" || query === formatTime(value.time));
   const rows = [...(showClear ? [CLEAR] : []), ...TIMES];
   const combo = useCombobox({
     query,
@@ -161,11 +161,12 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     count: rows.length,
     // As in the time picker, Slack opens the list with nothing highlighted, even with a time from it
     // chosen, so the first ArrowDown goes to the top: "Clear selection" in a message, 12:00 AM in a
-    // modal (contexts/datetimepicker/actions@keyboard and modal-input@submit, 25 December 2026). Both
-    // open it with a click; that it's the same when the keyboard opens it is inferred.
+    // modal (contexts/datetimepicker/actions@keyboard and modal-input@submit, 25 December 2026). The
+    // same when a key opens it (actions@enter-opens, @space-opens and @arrow-opens).
     initialIndex: -1,
     // Recorded in the time picker, whose list this is.
     wheelClears: true,
+    enterOpens: true,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
@@ -182,10 +183,11 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
 
   // As in the timepicker, the open field holds the chosen time as text, selected, so typing
   // replaces it (contexts/datetimepicker/actions@keyboard). The text is selected once it's in
-  // the field, a render after the query is set.
+  // the field, a render after the query is set. A key typed in the closed field has replaced the
+  // time already (actions@space-opens).
   const selectOnOpen = useRef(false);
   useEffect(() => {
-    if (!combo.open || !value) return;
+    if (!combo.open || !value || combo.wasEdited()) return;
     selectOnOpen.current = true;
     setQuery(formatTime(value.time));
     // eslint-disable-next-line react-hooks/exhaustive-deps
