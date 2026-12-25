@@ -571,7 +571,9 @@ describe("<Markdown>", () => {
       it("so it goes on with a list item or quote above it", () => {
         const item = (text: string) => drawnHtml(text).querySelector("li")?.textContent;
         expect(item("- a\n<!-- c -->\nb")).toMatch(/^a\s*b$/);
-        expect(item("- a\n\n  | b |\n  | - |\n  | c |\n  <!-- d -->\n  e")).toMatch(/e$/);
+        expect(item("- a\n\n  | b |\n  | - |\n  | c |\n  <!-- d -->\n  e")).toBe(
+          "a| b || - || c |e",
+        );
         expect(drawnHtml("> a\n<!-- c -->\nb").querySelector("blockquote")?.textContent).toMatch(
           /^a\s*b$/,
         );

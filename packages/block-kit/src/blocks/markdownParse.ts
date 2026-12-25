@@ -512,10 +512,11 @@ function keepTableSources(tree: Root, source: string, asWritten: (text: string) 
   for (let node = stack.pop(); node; node = stack.pop()) {
     if (node.type === "table") {
       const rows = source.slice(node.position?.start.offset, node.position?.end.offset).split("\n");
-      // The rows after the first still have the item's indent or the quote's marks in front.
+      // The rows after the first still have the item's indent or the quote's marks in front. Not `\s`, which
+      // takes the mark of a placeholder too.
       tableSources.set(
         node,
-        rows.map((row) => asWritten(row.replace(/^[\s>]+/, "")).trimEnd()),
+        rows.map((row) => asWritten(row.replace(/^[ \t>]+/, "")).trimEnd()),
       );
     } else if ("children" in node) stack.push(...node.children);
   }
