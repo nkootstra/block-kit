@@ -96,7 +96,7 @@ const SALESFORCE_CLOUD: [number, number, number][] = [
 type Resolvers = ReturnType<typeof useBlockKitConfig>["resolvers"];
 
 export interface RenderCtx {
-  /** A task draws a section of only emoji at their usual size (extra/fidelity/task-card/long-exact). */
+  /** A task draws a section of only emoji at their usual size (extra/fidelity/task-card/emoji-alone). */
   smallEmoji?: boolean;
   resolvers: Resolvers;
   timeZone?: string | undefined;
