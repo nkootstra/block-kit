@@ -122,7 +122,7 @@ describe("parse", () => {
   });
 
   it.each([
-    ["&lt;https://e.com/a&gt;", ["<", "https://e.com/a", ">"]],
+    ["&lt;br&gt;https://e.com/a&gt;", ["<br>", "https://e.com/a", ">"]],
     ['&lt;b href="https://e.com/a"&gt;', ['<b href="', "https://e.com/a", '">']],
     ["https://e.com/a?x=1&amp;y=2&lt;br&gt;", ["", "https://e.com/a?x=1&y=2", "<br>"]],
     ["https://e.com/a&amp; b", ["", "https://e.com/a&", " b"]],
@@ -139,14 +139,41 @@ describe("parse", () => {
     ]);
   });
 
-  it.each([
-    "<https://www.e.com/a>",
-    "<http://www.e.com|www.e.com>",
-    '<a href="https://e.com/a">',
-    "<@U0123456789>",
-  ])("keeps %j in code as typed", (value) => {
-    expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
+  it("doesn't link a URL right after an escaped <, in code and outside it", () => {
+    for (const url of ["https://e.com/a", "https://www.e.com/a", "www.e.com"]) {
+      const shown = `<${url}> b`;
+      expect(inline(`&lt;${url}&gt; b`)).toEqual([{ type: "text", value: shown }]);
+      expect(inline(`\`&lt;${url}&gt; b\``)).toEqual([{ type: "code", value: shown }]);
+    }
   });
+
+  it.each([true, false])("links <url> and <url|label> in code, with verbatim %s", (verbatim) => {
+    const value = "a <https://www.e.com/a> <http://www.e.com|www.e.com> b";
+    expect(inline(`\`${value}\``, verbatim)).toEqual([
+      {
+        type: "code",
+        value,
+        children: [
+          { type: "text", value: "a " },
+          { type: "link", url: "https://www.e.com/a" },
+          { type: "text", value: " " },
+          {
+            type: "link",
+            url: "http://www.e.com",
+            children: [{ type: "text", value: "www.e.com" }],
+          },
+          { type: "text", value: " b" },
+        ],
+      },
+    ]);
+  });
+
+  it.each(['<a href="https://e.com/a">', "<@U0123456789>", "<b>"])(
+    "keeps %j in code as typed",
+    (value) => {
+      expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
+    },
+  );
 
   it.each(["www.", "http://", "https://"])("doesn't link %j without a host", (start) => {
     expect(inline(`*${start}*`)).toEqual([
@@ -155,15 +182,20 @@ describe("parse", () => {
     expect(inline(`\`${start}*\``)).toEqual([{ type: "code", value: `${start}*` }]);
   });
 
-  it("links a URL whose host is an IPv6 address or has other letters than a to z", () => {
-    for (const url of ["http://[::1]:8080/a", "https://ünï.example/a"]) {
-      expect(inline(url)).toMatchObject([{ type: "link", url }]);
-    }
+  it.each([
+    "http://[::1]:8080/a",
+    "https://ünï.example/a",
+    "https://🍕.example",
+    "http://_x.example.com",
+    "https://*.example.com",
+    "http://$HOST/a",
+  ])("links %s, whose host isn't only marks", (url) => {
+    expect(inline(url)).toMatchObject([{ type: "link", url }]);
   });
 
   it("splits code into children that together are its value", () => {
     const parts =
-      'https://e.com/a http://[ www. www.e.com &lt; &gt; &amp; & ; < > | * _ . , ) ] ( " a'.split(
+      'https://e.com/a http://[ www. www.e.com &lt; &gt; &amp; & ; > | * _ . , ) ] ( " a'.split(
         " ",
       );
     parts.push(" ");
@@ -277,6 +309,9 @@ describe("parse on hostile input", () => {
     "bare URLs after unclosed markers": (n) => "*a http://b ".repeat(Math.floor(n / 12)),
     "a long bare URL after a marker": (n) => `*http://${"a*".repeat(n / 2)}`,
     "bare URLs in code": (n) => `\`${"http://b ".repeat(Math.floor(n / 9))}\``,
+    "hosts of only marks": (n) => "http://* ".repeat(Math.floor(n / 9)),
+    "a long host of only marks": (n) => `http://${"*".repeat(n)}`,
+    "links in code": (n) => `\`${"<http://b>".repeat(Math.floor(n / 10))}\``,
     "unclosed <": (n) => "<".repeat(n),
     "unclosed < in code": (n) => `\`${"<".repeat(n)}\``,
     "escaped < after bare URLs": (n) => "http://a&lt;".repeat(Math.floor(n / 12)),

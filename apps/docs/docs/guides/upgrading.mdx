@@ -96,9 +96,12 @@ A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends wh
 in `` `code` `` is a link too. To format a URL, or to keep a mark out of its address, write it as
 `<https://example.com/a>`.
 
+In code, `<https://example.com/a|label>` is a link too, and its brackets no longer show. To show a URL
+without a link, escape the bracket before it: `&lt;https://example.com/a&gt;`, in code or outside it.
+
 A link in inline code has the code's color instead of blue, also in a `rich_text` block. If you call
 `parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` node with a URL in it now has `children`,
-the text and links it's made of. Its `value` stays the whole text.
+the text and links Slack shows. Its `value` stays the code as typed.
 
 ### A confirm dialog shows its text without formatting
 

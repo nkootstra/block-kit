@@ -277,7 +277,8 @@ expect(payload.view.state.values).toMatchObject({
   in Slack. A `confirm` dialog takes the focus and gives it back to its button.
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
 - **Bare URLs in mrkdwn** take in a `*`, `_` or `~` typed right after them, as in Slack, so
-  `*https://example.com*` isn't bold. Write `*<https://example.com>*`.
+  `*https://example.com*` isn't bold. Write `*<https://example.com>*`. A URL is a link in inline code
+  too, bare or in `<...>`; one right after an escaped `&lt;` isn't.
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image; a table's Copy table and Download table.

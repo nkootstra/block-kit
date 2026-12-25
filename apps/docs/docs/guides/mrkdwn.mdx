@@ -196,7 +196,7 @@ import { parse, decodeEntities, parsePlainTextEmoji } from "@nkootstra/block-kit
     parse: {
       type: "(input: string, options?: { verbatim?: boolean }) => Root",
       description:
-        "Parses a mrkdwn string into an AST (MrkdwnNode[]). Never throws: malformed markup is kept as plain text. A `code` node with a bare URL in it has `children`, the same text split into text and link nodes; its `value` is always the whole text.",
+        "Parses a mrkdwn string into an AST (MrkdwnNode[]). Never throws: malformed markup is kept as plain text. A `code` node with a URL in it has `children`, the text and link nodes Slack shows; its `value` is the code as typed.",
     },
     decodeEntities: {
       type: "(text: string) => string",

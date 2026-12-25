@@ -19,13 +19,15 @@ const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
 /**
- * A URL typed without `<` and `>`. Its host starts with a letter, a digit or an IPv6 address, so
- * `*www.*` is no link. Slack wants a `<` or `>` in a text as `&lt;` or `&gt;`, and those end it too.
+ * A URL typed without `<` and `>`. Its host has a letter, a digit or an emoji in it, so `*www.*` is
+ * no link (extra/section/urls-in-code). Slack wants a `<` or `>` in a text as `&lt;` or `&gt;`, and
+ * those end it too.
  */
-const BARE_URL_RE = /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>])+/iu;
+const BARE_URL_RE =
+  /^(?:https?:\/\/|www\.)(?=[^\s<>/?#&]*[\p{L}\p{N}\p{Extended_Pictographic}])(?:(?!&[lg]t;)[^\s<>])+/iu;
 /** The same where code isn't formatted: a backtick still ends the URL, a `*` or `_` doesn't. */
 const UNFORMATTED_URL_RE =
-  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>`])+/iu;
+  /^(?:https?:\/\/|www\.)(?=[^\s<>/?#&]*[\p{L}\p{N}\p{Extended_Pictographic}])(?:(?!&[lg]t;)[^\s<>`])+/iu;
 /** Punctuation a bare URL doesn't end with: `see https://slack.com.` links without the period. */
 const TRAILING_PUNCTUATION = new Set([".", ",", ";", ":", "!", "?", "'", '"', ")", "]"]);
 
@@ -200,8 +202,11 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
 
     const url = options.verbatim ? "" : bareUrlAt(text, i, formatting);
     if (url) {
-      flush();
-      nodes.push(bareLink(url));
+      if (followsEscapedLt(text, i)) buffer += url;
+      else {
+        flush();
+        nodes.push(bareLink(url));
+      }
       i += url.length;
       continue;
     }
@@ -223,6 +228,11 @@ function bareUrlAt(text: string, i: number, formatting = true): string {
   return trimTrailingPunctuation(match?.[0] ?? "");
 }
 
+/** Slack links no URL right after an escaped `<` (extra/section/urls-in-code). */
+function followsEscapedLt(text: string, i: number): boolean {
+  return text.startsWith("&lt;", i - 4);
+}
+
 function bareLink(typed: string): InlineNode {
   const url = decodeEntities(typed);
   return {
@@ -233,27 +243,31 @@ function bareLink(typed: string): InlineNode {
 }
 
 /**
- * Code keeps everything in it as typed, `<...>` too, but its bare URLs are links
- * (extra/fidelity/confirm/bare-links).
+ * Code keeps what's in it as typed, but bare URLs and `<https://example.com|label>` are links
+ * (extra/fidelity/confirm/bare-links, extra/section/urls-in-code).
  */
 function parseCode(text: string, options: ParseOptions): InlineNode {
   const value = decodeEntities(text);
-  if (options.verbatim) return { type: "code", value };
   const children: InlineNode[] = [];
   const nextIndex = indexFinder(text);
   let from = 0;
-  for (let i = 0; i < text.length; i++) {
+  const addLink = (link: InlineNode, start: number, end: number) => {
+    if (start > from) pushText(children, decodeEntities(text.slice(from, start)));
+    children.push(link);
+    from = end;
+  };
+  let i = 0;
+  while (i < text.length) {
     if (text[i] === "<") {
       const end = nextIndex(">", i + 1);
-      if (end !== -1) i = end;
+      const node = end === -1 ? null : parseAngle(text.slice(i + 1, end), options);
+      if (node?.type === "link") addLink(node, i, end + 1);
+      i = end === -1 ? i + 1 : end + 1;
       continue;
     }
-    const url = bareUrlAt(text, i);
-    if (!url) continue;
-    if (i > from) pushText(children, decodeEntities(text.slice(from, i)));
-    children.push(bareLink(url));
-    from = i + url.length;
-    i = from - 1;
+    const url = options.verbatim ? "" : bareUrlAt(text, i);
+    if (url && !followsEscapedLt(text, i)) addLink(bareLink(url), i, i + url.length);
+    i += url.length || 1;
   }
   if (children.length === 0) return { type: "code", value };
   if (from < text.length) pushText(children, decodeEntities(text.slice(from)));

@@ -22,6 +22,15 @@ describe("<Mrkdwn>", () => {
     expect(link.closest("code")?.textContent).toBe("see https://e.com/a");
   });
 
+  // extra/section/urls-in-code
+  it("links <url> and <url|label> in code, without the brackets", () => {
+    render(<Mrkdwn text={"`<https://e.com/a> <https://e.com/b|notes>`"} />);
+    expect(screen.getByRole("link", { name: "notes" }).getAttribute("href")).toBe(
+      "https://e.com/b",
+    );
+    expect(document.querySelector("code")?.textContent).toBe("https://e.com/a notes");
+  });
+
   it("shows the locked pill only for a channel id long enough to be one", () => {
     const { container } = render(
       <Mrkdwn text="<#C0123456789> <#C12345678> <#C1234567> <#G0123456789>" />,
