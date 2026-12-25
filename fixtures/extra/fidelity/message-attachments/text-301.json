@@ -1,0 +1,16 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Deploying the checkout service moves customer traffic between regions while engineers follow dashboards, compare latency, review errors and confirm payments. Everything returned to normal within minutes, although several background queues needed additional workers before catching so so so so internat"
+          }
+        }
+      ]
+    }
+  ]
+}
