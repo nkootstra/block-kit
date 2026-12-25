@@ -189,7 +189,9 @@ such a link kept its text but had no `href`, and a button with one opened nothin
 
 A line break in a [`plain_text` object](/guides/mrkdwn) now starts a new line, as in Slack: in a
 section, header, context, alert, button, option, label or hint, in an image's title and a confirm
-dialog's text, and in a modal's title and buttons. Until now it was a space. If your texts have line breaks that shouldn't show, replace them with spaces.
+dialog's text, in a card's body and subtext, in a video's title and description, and in a modal's title
+and buttons. Until now it was a space. If your texts have line breaks that shouldn't show, replace them
+with spaces.
 A test that looks up such a text by its content has to expect the two lines.
 
 ### A bare URL takes in the mark right after it

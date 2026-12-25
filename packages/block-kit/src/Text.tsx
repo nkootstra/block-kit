@@ -14,9 +14,9 @@ export interface TextProps {
    */
   ownDirection?: boolean;
   /**
-   * Whether a line break in a `plain_text` object starts a new line. Slack does that in its own plain
-   * text element. A card, a video and a container's subtitle have another one, and no recording shows
-   * a line break there, so in those it stays a space.
+   * Whether a line break in a `plain_text` object starts a new line. Slack does that nearly
+   * everywhere; a container's title and subtitle keep it a space
+   * (extra/fidelity/container/line-breaks).
    */
   lineBreaks?: boolean;
 }

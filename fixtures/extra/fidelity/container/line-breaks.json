@@ -1,0 +1,24 @@
+{
+  "blocks": [
+    {
+      "type": "container",
+      "title": {
+        "type": "plain_text",
+        "text": "Title one\nTitle two"
+      },
+      "subtitle": {
+        "type": "plain_text",
+        "text": "Subtitle one\nSubtitle two"
+      },
+      "child_blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "plain_text",
+            "text": "Child one\nChild two"
+          }
+        }
+      ]
+    }
+  ]
+}
