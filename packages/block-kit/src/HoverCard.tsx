@@ -38,8 +38,13 @@ type AnchorProps = {
 export interface HoverCardProps {
   /** The card's content. */
   content: ReactNode;
-  /** A single element to anchor to; it receives the pointer handlers. */
-  children: ReactElement<AnchorProps>;
+  /**
+   * A single element to anchor to; it receives the pointer handlers. As a function it gets the open
+   * card's id, for an anchor around the element the card describes.
+   */
+  children:
+    | ReactElement<AnchorProps>
+    | ((describedBy: string | undefined) => ReactElement<AnchorProps>);
   /** Extra class on the card. */
   className?: string;
   /**
@@ -153,8 +158,10 @@ export function HoverCard({
     if (open) timer.current = setTimeout(() => setOpen(false), hideDelay);
   }
 
-  const props = children.props;
-  const anchor = cloneElement(children, {
+  const describedBy = open && describes ? id : undefined;
+  const given = typeof children === "function" ? children(describedBy) : children;
+  const props = given.props;
+  const anchor = cloneElement(given, {
     onMouseEnter: (e: MouseEvent) => {
       props.onMouseEnter?.(e);
       show(e.currentTarget);
@@ -170,7 +177,10 @@ export function HoverCard({
       clearTimeout(timer.current);
       setOpen(false);
     },
-    "aria-describedby": open && describes ? id : props["aria-describedby"],
+    "aria-describedby":
+      typeof children === "function"
+        ? props["aria-describedby"]
+        : (describedBy ?? props["aria-describedby"]),
   });
 
   const card =

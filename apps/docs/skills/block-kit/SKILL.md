@@ -201,7 +201,8 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
   `"usergroup"`: channel and user group mentions become links; a user mention keeps opening its
   profile card, whose name links to the URL. Unresolved mentions stay unlinked.
 - `linkComponent` renders every link from the payload (and linked mentions). It receives
-  `LinkProps` (`href`, `className`, `children`, `target`, `rel`); pass `className` on.
+  `LinkProps` (`href`, `className`, `children`, `target`, `rel`, and `aria-describedby` while a citation's card
+  is open); pass them on.
 - Payload URLs are filtered: links, link buttons and overflow options only follow `http`, `https`,
   `mailto`, `tel`, `slack` or relative URLs; `javascript:`, `data:` and other schemes render without an
   `href` and open nothing. `linkComponent` only gets URLs that passed, so don't re-add a check there,
@@ -222,8 +223,7 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
 import { Link } from "react-router"; // TanStack: "@tanstack/react-router". Next.js: next/link, with href.
 import type { LinkProps } from "@nkootstra/block-kit";
 
-function AppLink({ href, className, target, rel, children }: LinkProps) {
-  const props = { className, target, rel, children };
+function AppLink({ href, ...props }: LinkProps) {
   return href.startsWith("/") ? <Link to={href} {...props} /> : <a href={href} {...props} />;
 }
 ```
@@ -344,7 +344,7 @@ expect(payload.view.state.values).toMatchObject({
 - **Hover cards on links, citations and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
-  `linkComponent` needn't forward them), but not a link in a `rich_text_input` field. A `markdown` link to a host name with a port (`localhost:3000`) has the card but opens nothing: write `http://` in front. Nor does a mrkdwn or `markdown` link with `//` after a scheme that isn't followed (`ftp://example.com`) open anything, though it has the card. `javascript:`, `data:` and `vbscript:` addresses have none; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
+  `linkComponent` needn't forward them), but not a link or citation in a `rich_text_input` field. A `markdown` link to a host name with a port (`localhost:3000`) has the card but opens nothing: write `http://` in front. Nor does a mrkdwn or `markdown` link with `//` after a scheme that isn't followed (`ftp://example.com`) open anything, though it has the card. `javascript:`, `data:` and `vbscript:` addresses have none; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
   `message_mention` says why the message can't be shown.
 - **Charts** are never narrower than 400px, as in Slack: in a narrower message the card scrolls
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).

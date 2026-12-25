@@ -337,4 +337,38 @@ describe("long details and output of a task", () => {
     act(() => root.unmount());
     error.mockRestore();
   });
+
+  it("keeps the card of a citation that shows, cut and in full", () => {
+    vi.useFakeTimers();
+    try {
+      const citation = (index: number): Part => ({
+        type: "citation",
+        url: "https://example.com/source",
+        text: "Source",
+        index,
+        details: {
+          citation_type: "web",
+          display_name: "example.com",
+          title: `Page ${index}`,
+          snippet: "A snippet of the page",
+        },
+      });
+      const title = (name: RegExp) => {
+        const anchor = screen.getByRole("link", { name }).parentElement!;
+        fireEvent.mouseEnter(anchor);
+        act(() => void vi.advanceTimersByTime(350));
+        const shown = document.querySelector(".sbk-citation-card__title")?.textContent;
+        fireEvent.mouseLeave(anchor);
+        act(() => void vi.advanceTimersByTime(250));
+        return shown;
+      };
+      draw(section(citation(1), text(` ${letters(320)} `), citation(2)));
+      expect(title(/^1/)).toBe("Page 1");
+      fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+      expect(title(/^1/)).toBe("Page 1");
+      expect(title(/^2/)).toBe("Page 2");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
