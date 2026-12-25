@@ -353,6 +353,9 @@ expect(payload.view.state.values).toMatchObject({
 - **Print:** browsers leave out backgrounds, but image block photos, checked checkboxes, list bullets,
   attachment color bars and the colors of a chart's legend print anyway. Fills of buttons, code and quote bars don't.
   A table of more than ten rows prints ten, with its "Open full table" button.
+- **Attachments** of a `message` object show a color bar and, of more than five `blocks`, the first five
+  with a "Show more" button. The rest are on the page but `hidden`, so a test by role presses the
+  button first. A print has them all.
 - **A `layout` block** puts up to three blocks beside each other in a row. A row that doesn't fit
   wraps, and then drops the `horizontal_alignment` of all its items, as in Slack. Blocks in it
   without a `block_id` get one numbered across the rows (`<layout's block_id>-0`, `-1`, …). Its
