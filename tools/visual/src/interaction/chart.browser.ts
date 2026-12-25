@@ -10,6 +10,93 @@ setDefaultTimeout(30_000);
 inEachEngine((_engine, harness) => {
   // extra/charts/area-twelve-series and pie-twelve-segments: Slack gives each of twelve series a
   // colour of its own, and each area its own tint, in either theme.
+  // A chart measures its room before it is first drawn: whatever stands below it would otherwise
+  // jump, and its labels would change size. The server's drawing is in serverStyles.browser.ts.
+  describe("chart first paint", () => {
+    const TYPES = ["bar", "line", "area", "pie"] as const;
+    const blocks = TYPES.map((type) => ({
+      type: "data_visualization",
+      title: "Sales",
+      chart:
+        type === "pie"
+          ? {
+              type,
+              segments: [
+                { label: "Free", value: 1 },
+                { label: "Paid", value: 2 },
+              ],
+            }
+          : {
+              type,
+              series: [
+                {
+                  name: "2026",
+                  data: ["Mon", "Tue", "Wed"].map((label, i) => ({ label, value: i + 1 })),
+                },
+              ],
+            },
+    }));
+    // Neither is the 406px of a desktop message, which a chart assumes until it has measured.
+    const HOSTS = [
+      ["a phone's message", { width: 390, height: 844 }, { blocks }, 374],
+      ["App Home", undefined, { view: { type: "home", blocks } }, 524],
+    ] as const;
+
+    it.each(HOSTS.map((host) => [host[0], host] as const))(
+      "shows each chart of %s as it stays",
+      async (_name, [, viewport, mount, width]) => {
+        const page = await harness.open({ blocks: [] }, { viewport });
+        const { first, last } = await page.evaluate(
+          async (mount) => {
+            const drawings = () =>
+              [...document.querySelectorAll(".sbk-chart__svg")].map((svg) => ({
+                html: svg.outerHTML,
+                width: svg.getBoundingClientRect().width,
+                height: svg.getBoundingClientRect().height,
+              }));
+            // A frame callback runs right before the paint, so the first to find a chart is its first.
+            const painted = new Promise<ReturnType<typeof drawings>>((done) => {
+              const frame = () => {
+                const now = drawings();
+                if (now.length > 0) done(now);
+                else requestAnimationFrame(frame);
+              };
+              requestAnimationFrame(frame);
+            });
+            await window.mountBlockKit(mount);
+            return { first: await painted, last: drawings() };
+          },
+          mount as unknown as Mount,
+        );
+        await page.close();
+        expect(first.map((svg) => [Math.round(svg.width), svg.height])).toEqual(
+          TYPES.map(() => [width, 360]),
+        );
+        expect(first).toEqual(last);
+      },
+    );
+
+    it("keeps a chart's height in every frame while its room changes", async () => {
+      const page = await harness.open({ view: { type: "home", blocks } });
+      const heights = await page.evaluate(async () => {
+        const root = document.getElementById("sbk-render")!;
+        const seen = new Set<number>();
+        for (const width of [440, 520, 400, 600]) {
+          root.style.width = `${width}px`;
+          for (let frame = 0; frame < 5; frame++) {
+            for (const svg of document.querySelectorAll(".sbk-chart__svg")) {
+              seen.add(svg.getBoundingClientRect().height);
+            }
+            await new Promise(requestAnimationFrame);
+          }
+        }
+        return [...seen];
+      });
+      await page.close();
+      expect(heights).toEqual([360]);
+    });
+  });
+
   describe("chart palette", () => {
     const SLACK = {
       light: {

@@ -84,8 +84,9 @@
   height: 13px;
   color: var(--sbk-content-sec);
   pointer-events: none;
-  /* At 13px Slack's envelope is a little flatter than ours at 15px, and higher. */
-  transform: translateY(-0.17px) scaleY(0.97);
+  /* Slack's envelope is a little flatter than our drawing at both sizes, and a fraction of a pixel
+     off the box: set where it covers Slack's pixels best at one and at two device pixels per pixel. */
+  transform: translateY(-0.2px) scaleY(0.97);
 }
 
 .sbk-text-input__icon--medium {
@@ -94,7 +95,7 @@
   top: 11px;
   width: 15px;
   height: 15px;
-  transform: none;
+  transform: translateY(0.22px) scaleY(0.98);
 }
 
 /* The link is drawn in the glyph's own box. That snaps to whole pixels from 7.5px and 10.5px down

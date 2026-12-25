@@ -2,6 +2,7 @@ import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } f
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
 import { CloseIcon } from "../icons";
+import { useOverlayClose } from "../useOverlayClose";
 import { TableGrid, type TableGridProps } from "./TableGrid";
 
 export interface FullTableProps extends Pick<TableGridProps, "rows" | "cellStyle"> {
@@ -28,6 +29,7 @@ export function FullTable({ title, rows, cellStyle, onClose }: FullTableProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const overlay = useOverlayClose(onClose);
   const [above, setAbove] = useState(false);
   const [below, setBelow] = useState(false);
   const name = title === undefined ? { "aria-label": "Table" } : { "aria-labelledby": titleId };
@@ -84,7 +86,7 @@ export function FullTable({ title, rows, cellStyle, onClose }: FullTableProps) {
       className="sbk-root sbk-chart-table-layer"
       data-theme={theme}
       role="presentation"
-      onClick={onClose}
+      {...overlay}
     >
       {/* A modal dialog handles its own keys: Escape closes it and Tab stays inside it. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
@@ -96,8 +98,6 @@ export function FullTable({ title, rows, cellStyle, onClose }: FullTableProps) {
         {...name}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        // Stop the overlay's onClick (close) from firing for clicks inside the dialog.
-        onClick={(event) => event.stopPropagation()}
       >
         <div className="sbk-chart-table__header">
           {title === undefined ? null : (

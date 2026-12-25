@@ -10,7 +10,6 @@ import { hhmmValue, timeZoneLabel } from "./dateFormat";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInClearableInput,
-  useInInputBlock,
   useInputFieldId,
   useInputLabelId,
   useInvalidProps,
@@ -81,7 +80,6 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   const invalid = useInvalidProps();
   const disabled = useDisabled();
   const required = useRequiredProps();
-  const inInputBlock = useInInputBlock();
   const clearable = useInClearableInput();
   const actionId = element.action_id ?? "";
   const timeZone = asString(element.timezone);
@@ -212,7 +210,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
           gap={MENU_GAP}
         >
           <div
-            className={`sbk-timepicker__menu${inInputBlock ? " sbk-timepicker__menu--input" : ""}`}
+            className="sbk-timepicker__menu"
             {...combo.listProps({ label: labelId ? "Options" : name })}
             ref={listRef}
           >

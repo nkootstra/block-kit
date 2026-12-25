@@ -389,11 +389,15 @@ const OPENERS = {
   dialog: ".sbk-section__accessory .sbk-select__control",
 } as const;
 
-/** Whether the reference's first field (outside its popovers) was captured with a focus ring. */
+/**
+ * Whether the reference's first field (outside its popovers) was captured with a focus ring. A
+ * checkbox or radio button before it isn't the field that was opened.
+ */
 function referenceFieldFocused(reference: Page): Promise<boolean> {
   return reference.evaluate(() => {
     const field = [...document.querySelectorAll<HTMLInputElement>("#sbk-reference input")].find(
-      (input) => !input.closest("[data-sbk-layer]"),
+      (input) =>
+        !input.closest("[data-sbk-layer]") && input.type !== "checkbox" && input.type !== "radio",
     );
     return !!field && getComputedStyle(field).boxShadow !== "none";
   });
