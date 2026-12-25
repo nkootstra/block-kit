@@ -443,8 +443,11 @@ The other kinds cover what isn't a form control:
 `scroller` isn't a class: it's any element whose content overflows the way it scrolls
 (`overflow-x` or `-y` `auto` or `scroll`), found by its computed style on both sides, which is what
 a data table and a wide table or chart have in common (and a carousel, until December 2026). A file block has no actions in
-either rendering, and legacy attachments' links are `link`s on ours; no reference shows Slack's
-attachments yet.
+either rendering, and legacy attachments' links are `link`s on ours. The Builder draws an attachment
+in a preview of its own (Attachment Preview): only the first one, without the message's blocks, and
+only its `blocks` (it rejects an attachment without them). So a fixture for an attachment has one
+attachment and no `blocks` of its own; `capture.js` and the playground's render page then draw just
+that. With `blocks` beside it, both leave the attachment out.
 
 A tooltip doesn't take the pointer (ours has `pointer-events: none`), so hovering one never
 matches `:hover`: hover its trigger, then address the tooltip (`tooltip-1`) to snapshot or observe
