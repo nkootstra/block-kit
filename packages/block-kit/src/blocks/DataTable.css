@@ -349,7 +349,7 @@
 
 .sbk-data-table__sort-heading {
   padding: 4px 24px;
-  font: 13px / 18px var(--sbk-font);
+  font: 13px / 16.25px var(--sbk-font);
   color: var(--sbk-content-sec);
 }
 
@@ -385,6 +385,12 @@
     outline: 2px solid;
     outline-offset: -2px;
   }
+}
+
+/* Slack's `c-menu_item__label`: the text sits 1px above its row's middle. */
+.sbk-data-table__sort-label {
+  position: relative;
+  top: -1px;
 }
 
 /* Slack's 16px glyphs sit at the start of their 20px boxes. */
