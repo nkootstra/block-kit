@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "./context";
 import { copyText } from "./data/HoverActions";
 import { CopyIcon, LinkIcon, NewWindowIcon } from "./icons";
-import { safeUrl } from "./safeUrl";
+import { safeUrl, trimUrl } from "./safeUrl";
 import { Tooltip } from "./Tooltip";
 import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
@@ -229,7 +229,7 @@ export function LinkHoverCard({
   if (url === undefined) return children;
   if (href === undefined && !(whenDropped && CARD_WHEN_DROPPED.test(url))) return children;
   return (
-    <HoverCard content={<LinkCard url={url.trim()} href={href} />} describes={false}>
+    <HoverCard content={<LinkCard url={trimUrl(url)} href={href} />} describes={false}>
       <span className="sbk-link-hover">{children}</span>
     </HoverCard>
   );

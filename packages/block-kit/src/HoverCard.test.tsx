@@ -380,6 +380,36 @@ describe("<HoverCard>", () => {
     expect(card()?.querySelector(".sbk-link-card__url")?.textContent).toBe("tel:+15550100");
   });
 
+  // `safeUrl` reads a no-break space as part of the address, so the link is a relative URL. Without
+  // that space the card would show, and copy, another address than the link has.
+  it.each([
+    ["\u00a0javascript://x", "\u00a0javascript://x"],
+    ["\ufeffjavascript://x", "\ufeffjavascript://x"],
+    ["\u2028javascript://x", "\u2028javascript://x"],
+    ["https://example.com/\u00a0", "https://example.com/\u00a0"],
+    [" \u0001\thttps://example.com/a b\n ", "https://example.com/a b"],
+  ])("shows and copies %j as the link has it", (url, shown) => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    render(
+      <Message
+        blocks={[
+          {
+            type: "rich_text",
+            elements: [
+              { type: "rich_text_section", elements: [{ type: "link", url, text: "Open" }] },
+            ],
+          },
+        ]}
+      />,
+    );
+    fireEvent.mouseEnter(screen.getByText("Open"));
+    act(() => vi.advanceTimersByTime(300));
+    expect(card()?.querySelector(".sbk-link-card__url")?.textContent).toBe(shown);
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(writeText).toHaveBeenCalledWith(shown);
+  });
+
   it("gives a link it won't follow no card", () => {
     render(
       <Message
