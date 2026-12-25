@@ -4,6 +4,7 @@
  * fixtures it ran, and merge-baseline.ts, which updates them from the reports of a sharded run.
  */
 import { join } from "node:path";
+import type { SizeDifference } from "./boxSizes";
 import type { ColorPair } from "./colorPairs";
 import { parseReferenceName } from "./names";
 import { listReferenceNames } from "./referenceFile";
@@ -30,6 +31,8 @@ export interface Compared {
   text: TextRunReport;
   /** Slack's colors that ours draws in another (colorPairs.ts); absent when that wasn't checked. */
   colors?: ColorPair[];
+  /** Boxes larger or smaller than Slack's (boxSizes.ts); absent when that wasn't checked. */
+  sizes?: SizeDifference[];
   /** Where our controls' state styles differ from Slack's (stateStyles.ts); reported only. */
   stateStyles?: string[];
   /** Where our scroll containers differ from Slack's (scrollers.ts); reported only. */

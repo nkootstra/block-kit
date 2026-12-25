@@ -1,0 +1,42 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@asks": {
+    "colors": [],
+    "sizes": []
+  },
+  "@asks+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@menu": {
+    "colors": [],
+    "sizes": []
+  },
+  "@menu+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

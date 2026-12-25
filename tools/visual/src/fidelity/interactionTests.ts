@@ -185,6 +185,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   bullets: [{ components: ["rich_text"], states: ["default"], facts: ["styles"] }],
   "inline code": [{ components: ["markdown", "section"], states: ["default"], facts: ["styles"] }],
+  "a truncated link": [
+    {
+      components: ["rich_text.link"],
+      states: ["default"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   links: [
     { components: ["rich_text.link"], states: ["focus-visible"], facts: ["styles"] },
     {

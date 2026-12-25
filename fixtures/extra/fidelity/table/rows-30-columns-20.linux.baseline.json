@@ -1,0 +1,20 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@full-table": {
+    "colors": [
+      "#898989>#ffffff"
+    ],
+    "sizes": []
+  },
+  "@table-hover": {
+    "colors": [],
+    "sizes": []
+  }
+}

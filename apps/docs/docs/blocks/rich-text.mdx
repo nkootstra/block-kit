@@ -319,6 +319,9 @@ not on keyboard focus; clicking the link or pressing Escape closes it, and Tab n
 it. A URL the renderer won't follow (such as `javascript:`)
 gets no card.
 
+A link with `truncated: true` is a blue chip with a link icon, as Slack draws a shortened address. It shows
+the `text` as you wrote it. In a table's cell and in a `rich_text_input` it stays a plain link.
+
 A `link` element keeps only `http`, `https`, `mailto`, `tel`, `slack` and relative URLs; any other scheme
 loses its `href` and shows as plain text. A relative URL resolves against your page, not Slack.
 [Untrusted input](/guides/untrusted-input) lists what the renderer checks and what your server

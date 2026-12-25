@@ -1,0 +1,38 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@expanded": {
+    "colors": [],
+    "sizes": []
+  },
+  "@link-card": {
+    "colors": [],
+    "sizes": []
+  },
+  "@link-card+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@source-card": {
+    "colors": [],
+    "sizes": []
+  },
+  "@source-card+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

@@ -455,14 +455,30 @@ export function renderLeaf(
       if (typeof el.text !== "string") return null;
       content = renderTextWithBreaks(el.text, start);
       break;
-    case "link":
+    case "link": {
+      // `truncated` makes it a chip whose text alone is the link (extra/rich-text/more-styles), as an
+      // address in a markdown block. An editor keeps it a link that can be typed in.
+      const chip = "truncated" in el && el.truncated === true && !ctx.withoutLinkCards;
       content = (
-        <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
+        <Link
+          className={chip ? "sbk-link sbk-rich-text__entity-link" : "sbk-link"}
+          href={el.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {label}
         </Link>
       );
       if (!ctx.withoutLinkCards) content = <LinkHoverCard url={el.url}>{content}</LinkHoverCard>;
+      if (chip)
+        content = (
+          <span className="sbk-rich-text__slug sbk-rich-text__slug--url">
+            <LinkIcon />
+            {content}
+          </span>
+        );
       break;
+    }
     case "emoji": {
       const emoji = el as RichTextEmojiExt;
       if (typeof emoji.name !== "string") return null;

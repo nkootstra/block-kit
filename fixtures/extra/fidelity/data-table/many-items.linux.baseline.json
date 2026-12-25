@@ -1,0 +1,28 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@second-page": {
+    "colors": [
+      "#006e51>#007a5a"
+    ],
+    "sizes": []
+  },
+  "@second-page+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}
