@@ -926,7 +926,7 @@ inEachEngine((_engine, harness) => {
         await page.addStyleTag({ content: ".sbk-modal .sbk-blocks { width: 464px }" });
         const row = page.locator(".sbk-actions").nth(index);
         const tall = (await row.locator(field).boundingBox())!;
-        const button = (await row.locator(".sbk-actions__action > .sbk-button").boundingBox())!;
+        const button = (await row.locator(".sbk-actions__action .sbk-button").boundingBox())!;
         expect([tall.width, button.width, button.height].map(Math.round)).toEqual([224, 224, 28]);
         expect(Math.round(button.x - tall.x)).toBe(232);
         expect(Math.round(tall.y + tall.height - (button.y + button.height))).toBe(0);

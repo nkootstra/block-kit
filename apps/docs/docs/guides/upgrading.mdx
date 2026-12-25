@@ -12,6 +12,17 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
+### Elements with `disabled: true` are disabled
+
+An element with [`disabled: true`](/elements#disabled) is now grayed out and does nothing when
+pressed, as in Slack. Until now the field was ignored, so the element worked and sent its action. If
+your tests press such an element, they now have to expect no action; the
+[testing helpers](/guides/testing) throw on one.
+
+Every element also has a `<span class="sbk-element">` around it now. It takes no space, but CSS of
+yours that selects an element as a direct child, such as `.sbk-actions__action > .sbk-button`, no
+longer matches: leave out the `>`.
+
 ### The package is bigger, because it ships Lato
 
 The package now contains the build of Lato that Slack serves, with the letters of Latin-script

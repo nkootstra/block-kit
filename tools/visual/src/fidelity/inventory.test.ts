@@ -189,6 +189,8 @@ describe("payloadStates", () => {
     ).toEqual(["default", "mixed", "long-content"]);
     const options = Array.from({ length: 6 }, (_, i) => ({ value: `${i}` }));
     expect(payloadStates({ type: "checkboxes", options })).toContain("many-items");
+    expect(payloadStates({ type: "button", disabled: true })).toEqual(["default", "disabled"]);
+    expect(payloadStates({ type: "button", disabled: false })).toEqual(["default"]);
   });
 });
 

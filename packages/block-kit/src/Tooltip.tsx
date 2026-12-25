@@ -39,6 +39,10 @@ export interface TooltipProps {
    * anchor's, as Slack's `top-right` tooltips do.
    */
   align?: Align;
+  /** Pixels between the anchor and the bubble. Defaults to 8. */
+  gap?: number;
+  /** Whether keyboard focus shows it too. Defaults to true. */
+  focus?: boolean;
 }
 
 /**
@@ -46,7 +50,14 @@ export interface TooltipProps {
  * after a short hover or on keyboard focus. It appears and disappears without animation, as in
  * Slack. Portalled to `<body>` so scroll containers and `overflow: hidden` can't clip it.
  */
-export function Tooltip({ label, children, placement = "top", align = "center" }: TooltipProps) {
+export function Tooltip({
+  label,
+  children,
+  placement = "top",
+  align = "center",
+  gap = 8,
+  focus = true,
+}: TooltipProps) {
   const { theme } = useBlockKitConfig();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -92,7 +103,6 @@ export function Tooltip({ label, children, placement = "top", align = "center" }
     if (!anchor || !tip) return;
     const a = anchor.getBoundingClientRect();
     const t = tip.getBoundingClientRect();
-    const gap = 8;
     const fitsAbove = a.top - gap - t.height >= 0;
     const fitsBelow = a.bottom + gap + t.height <= window.innerHeight;
     const side: Placement =
@@ -114,9 +124,16 @@ export function Tooltip({ label, children, placement = "top", align = "center" }
       left: Math.round(left),
       side,
     });
-  }, [open, placement, align, label]);
+  }, [open, placement, align, gap, label]);
 
-  if (isEmpty) return children;
+  // In the same place as with a label, so an anchor that gets or loses its tooltip isn't built again.
+  if (isEmpty)
+    return (
+      <>
+        {children}
+        {null}
+      </>
+    );
 
   function show(e: { currentTarget: Element }, immediate: boolean) {
     anchorRef.current = e.currentTarget;
@@ -142,7 +159,8 @@ export function Tooltip({ label, children, placement = "top", align = "center" }
     },
     onFocus: (e: FocusEvent) => {
       props.onFocus?.(e);
-      if ((e.currentTarget as Element).matches?.(":focus-visible")) show(e, true);
+      // The control in a disabled element's wrapper gets the focus, not the wrapper itself.
+      if (focus && (e.target as Element).matches?.(":focus-visible")) show(e, true);
     },
     onBlur: (e: FocusEvent) => {
       props.onBlur?.(e);

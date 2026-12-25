@@ -1,0 +1,217 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release plan"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "cov_di1",
+      "label": {
+        "type": "plain_text",
+        "text": "Name"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_di1a",
+        "initial_value": "Release 4.2",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_di2",
+      "label": {
+        "type": "plain_text",
+        "text": "Stage"
+      },
+      "element": {
+        "type": "static_select",
+        "action_id": "cov_di2a",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick a stage"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "Planning"
+          },
+          "value": "planning"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_di3",
+      "label": {
+        "type": "plain_text",
+        "text": "Date"
+      },
+      "element": {
+        "type": "datepicker",
+        "action_id": "cov_di3a",
+        "initial_date": "2026-01-15",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_di4",
+      "label": {
+        "type": "plain_text",
+        "text": "Checks"
+      },
+      "element": {
+        "type": "checkboxes",
+        "action_id": "cov_di4a",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          }
+        ],
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_di5",
+      "label": {
+        "type": "plain_text",
+        "text": "Owner"
+      },
+      "element": {
+        "type": "radio_buttons",
+        "action_id": "cov_di5a",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "Planning"
+          },
+          "value": "planning"
+        },
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_di6",
+      "label": {
+        "type": "plain_text",
+        "text": "Notes"
+      },
+      "element": {
+        "type": "rich_text_input",
+        "action_id": "cov_di6a",
+        "disabled": true,
+        "disabled_reason": {
+          "type": "plain_text",
+          "text": "Only the release owner can change this"
+        }
+      }
+    }
+  ]
+}
