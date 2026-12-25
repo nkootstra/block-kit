@@ -520,6 +520,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
   ],
   "a pressed button": [{ components: ["button"], states: ["focus-visible"], facts: ["behaviour"] }],
+  "carousel width": [{ components: ["carousel"], states: ["default"], facts: ["styles"] }],
   "carousel arrows": [
     {
       components: ["carousel"],

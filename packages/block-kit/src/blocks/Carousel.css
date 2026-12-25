@@ -1,6 +1,9 @@
 /* Slack's carousel (December 2026): one card at a time between a Previous and a Next slide button.
-   The 12px above the row is the empty heading Slack leaves room for. */
+   The 12px above the row is the empty heading Slack leaves room for. It ends where its widest card
+   does, 340px, with an arrow of 36px and a space of 24px on both sides, so in a wider message the
+   next arrow stays beside the card. */
 .sbk-carousel {
+  max-width: 460px;
   padding-top: 12px;
 }
 

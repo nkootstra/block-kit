@@ -6,6 +6,7 @@ import {
   type Observation,
   parseProbe,
   probeSnapshots,
+  replayWidth,
 } from "./probes";
 
 const rest: Observation = {
@@ -185,5 +186,32 @@ describe("probes", () => {
         ["x/y@end", [{ click: "button-1" }]],
       ]),
     );
+  });
+});
+
+describe("replayWidth", () => {
+  const blocks = [{ type: "divider" }];
+
+  it("replays a message and App Home at the 512px they are recorded at", () => {
+    expect(replayWidth("extra/section/a", { blocks })).toBe(512);
+    expect(replayWidth("extra/home/a", { type: "home", blocks })).toBe(512);
+  });
+
+  it("replays a message and App Home in extra/wide at the preview's full width", () => {
+    expect(replayWidth("extra/wide/carousel", { blocks })).toBe(660);
+    expect(replayWidth("extra/wide/home", { type: "home", blocks })).toBe(660);
+  });
+
+  it("replays an attachment at the preview's full width, in any folder", () => {
+    expect(replayWidth("extra/a/attachment", { attachments: [{ blocks }] })).toBe(660);
+  });
+
+  it("takes a message with blocks and attachments for a message, as the Builder does", () => {
+    expect(replayWidth("extra/a/both", { blocks, attachments: [{ blocks }] })).toBe(512);
+  });
+
+  it("replays a modal at 520px, also one in extra/wide", () => {
+    expect(replayWidth("extra/modal/a", { type: "modal", blocks })).toBe(520);
+    expect(replayWidth("extra/wide/modal", { type: "modal", blocks })).toBe(520);
   });
 });

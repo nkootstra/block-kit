@@ -120,7 +120,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
           const cls = { modal: "p-bkb_preview_modal", home: "p-bkb_app_home" }[payload.type] ?? "p-bkb_preview__message";
           const mobile = window.mobile && cls === "p-bkb_preview__message";
           document.getElementById("stage").innerHTML =
-            '<div class="' + cls + '" style="width:' + (mobile ? 400 : cls === "p-bkb_preview__message" ? parseInt(document.getElementById("card").style.width) - 40 : cls === "p-bkb_preview_modal" ? 520 : 512) + 'px">' + v + "</div>";
+            '<div class="' + cls + '" style="width:' + (mobile ? 400 : cls === "p-bkb_preview_modal" ? 520 : parseInt(document.getElementById("card").style.width) - 40) + 'px">' + v + "</div>";
           // Like Slack, a contact card shows a placeholder for its member while it looks them up,
           // here for longer than the runner's settle time, then shows what it found.
           // Like the Builder, an image's hidden state outlives the payload: its toggle keeps
@@ -278,7 +278,7 @@ const REAL_BUILDER = `<!doctype html><html><body>
       document.body.append(dialog);
     });
     window.snap = async () => {
-      const p = document.querySelector(".p-bkb_preview__message, .p-bkb_preview_modal");
+      const p = document.querySelector(".p-bkb_preview__message, .p-bkb_preview_modal, .p-bkb_app_home");
       const code = p.querySelector("pre.shiki");
       if (code) window.log.push("snap shows " + code.textContent);
       window.log.push("snap " + p.className + " " + p.style.width);
@@ -517,6 +517,27 @@ describe("capture.js against the real Builder's controls", () => {
       "snap p-bkb_preview__message 660px",
       "snap p-bkb_preview__message 512px",
       "snap p-bkb_preview__message 400px",
+    ]);
+  });
+
+  it("captures a fixture in extra/wide at the preview's full width, and the one after it at 512px", async () => {
+    const blocks = [{ type: "divider" }];
+    const { error, log } = await runReal([
+      { name: "extra/wide/section", payload: { blocks } },
+      { name: "extra/section/a", payload: { blocks } },
+      { name: "extra/wide/home", payload: { type: "home", blocks } },
+      { name: "extra/home/a", payload: { type: "home", blocks } },
+      { name: "extra/wide/section@mobile", payload: { blocks } },
+      { name: "extra/wide/modal", payload: { type: "modal", blocks } },
+    ]);
+    expect(error).toBeUndefined();
+    expect(log.filter((l) => l.startsWith("snap"))).toEqual([
+      "snap p-bkb_preview__message 660px",
+      "snap p-bkb_preview__message 512px",
+      "snap p-bkb_app_home 660px",
+      "snap p-bkb_app_home 512px",
+      "snap p-bkb_preview__message 400px",
+      "snap p-bkb_preview_modal 520px",
     ]);
   });
 
