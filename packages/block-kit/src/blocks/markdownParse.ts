@@ -11,6 +11,7 @@ import type {
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
+import { linkAddresses } from "./markdownAddresses";
 import { COMMENTS } from "./markdownComment";
 
 /*
@@ -211,6 +212,12 @@ export function parseMarkdown(text: string, plain = false, slash = text.includes
   const blankLines = blankLinesBetween(tree, source.split("\n"));
   if (pieces.length > 0) restore(tree, pieces);
   trimTitles(tree);
+  walk(tree, (node, within) => {
+    // A title has no links: its addresses stay as typed.
+    if (within === "heading" || within === "link" || !INLINE_PARENTS.has(node.type)) return;
+    const parent = node as Paragraph;
+    parent.children = linkAddresses(parent.children, source);
+  });
   simplify(tree, blankLines, slash);
   return tree;
 }
@@ -472,6 +479,13 @@ const NO_ROOM_AFTER = new Set<Nodes["type"]>(["heading", "thematicBreak", "table
  * (extra/fidelity/markdown/one-word-hash); `?` and `:` are inferred from single trials in Slack.
  */
 const SINGLE_WORD = /^[^/#?:]+$/;
+const INLINE_PARENTS = new Set<Nodes["type"]>([
+  "paragraph",
+  "strong",
+  "emphasis",
+  "delete",
+  "tableCell",
+]);
 const BLOCK_PARENTS = new Set<Nodes["type"]>(["root", "blockquote", "listItem"]);
 const COMMENT = /<!--(?:[\s\S]*?-->|-?>|[\s\S]*$)/g;
 const FIRST_COMMENT = new RegExp(`^(?:${COMMENT.source})`);
