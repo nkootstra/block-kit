@@ -321,6 +321,7 @@ export function collectTextRuns(selector: string): TextRun[] {
       ...(empty && !placeholderColorKnown(field) && { colorUnknown: true }),
       opacity: Number(style.opacity),
       background: style.backgroundColor,
+      linkCard: false,
       motion: motionOf(field, root),
     });
   };
@@ -375,6 +376,8 @@ export function collectTextRuns(selector: string): TextRun[] {
           color: style.color,
           opacity,
           background: `rgb(${background.map(Math.round).join(", ")})`,
+          // Slack's mark on a link with a card, and ours (LinkHoverCard).
+          linkCard: el.closest('[data-qa="mrkdwn-link-url-hover-card"], .sbk-link-hover') !== null,
           motion: motionOf(el, root),
         });
       }

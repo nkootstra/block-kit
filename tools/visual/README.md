@@ -276,6 +276,9 @@ text-run check (`src/textRuns.ts`):
 3. Each pair is compared by position and width (±0.5px), font size, weight and style, and color as
    painted: the color, faded by the opacity of the element and its ancestors, blended over the
    background behind it. `rgba(29, 28, 29, 0.7)` on white and `#616061` count as the same color.
+   Whether the run is in a link that shows a card with its address on hover is compared too
+   (`link-card`): Slack marks those links in its markup, also at rest. What the card says and where
+   it opens only shows in a reference with the card open.
 
 Each line of the output ends with `text <matched>/<reference runs> matched, <n> flagged`, where every
 differing property and every run only one side has counts once. A filtered run lists the flagged runs:
