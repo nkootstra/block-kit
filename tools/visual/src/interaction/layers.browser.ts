@@ -355,6 +355,103 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/confirm/long-primary-label@confirm, contexts/file_input/modal-input. Slack rounds the dialog,
+  // its header and its footer, each with a background: where they lie on each other, the soft edge of a
+  // corner is more solid.
+  describe("a dialog's edge", () => {
+    const corners = (page: Page, selector: string) =>
+      page.locator(selector).evaluate((el) => {
+        const { borderRadius, backgroundColor } = getComputedStyle(el);
+        return { borderRadius, backgroundColor };
+      });
+    const surface = (borderRadius: string) => ({
+      borderRadius,
+      backgroundColor: "rgb(255, 255, 255)",
+    });
+
+    const asks = {
+      blocks: [
+        {
+          type: "actions",
+          elements: [
+            {
+              type: "button",
+              action_id: "b",
+              text: plain("Ask"),
+              confirm: { title: plain("Sure?"), text: plain("Really?") },
+            },
+          ],
+        },
+      ],
+    };
+
+    it("rounds the header and the footer of a confirm dialog", async () => {
+      const page = await harness.open(asks);
+      await page.click(".sbk-button");
+      expect(await corners(page, ".sbk-confirm__header")).toEqual(surface("8px 8px 0px 0px"));
+      expect(await corners(page, ".sbk-confirm__actions")).toEqual(surface("0px 0px 8px 8px"));
+    });
+
+    it("rounds the header and the footer of a modal", async () => {
+      const view = { type: "modal", title: plain("Entry"), blocks: [{ type: "divider" }] };
+      const page = await harness.open({ view });
+      expect(await corners(page, ".sbk-modal__header")).toEqual(surface("8px 8px 0px 0px"));
+      expect(await corners(page, ".sbk-modal__footer")).toEqual(surface("0px 0px 8px 8px"));
+    });
+
+    // An app's own style on the dialog shows in all of it. A gradient isn't drawn again in each part.
+    it.each([
+      ["modal", ".sbk-modal", "footer"],
+      ["confirm dialog", ".sbk-confirm", "actions"],
+    ])(
+      "lets the header and the footer of a %s follow its own style",
+      async (name, dialog, footer) => {
+        const view = { type: "modal", title: plain("Entry"), blocks: [{ type: "divider" }] };
+        const page = await harness.open(name === "modal" ? { view } : asks);
+        if (name !== "modal") await page.click(".sbk-button");
+        const parts = async (css: string) => {
+          const tag = await page.addStyleTag({ content: `${dialog} { ${css} }` });
+          const drawn = await page.evaluate(
+            (selectors) =>
+              selectors.map((selector) => {
+                const { backgroundColor, backgroundImage, borderRadius } = getComputedStyle(
+                  document.querySelector(selector)!,
+                );
+                return { backgroundColor, backgroundImage, borderRadius };
+              }),
+            [`${dialog}__header`, `${dialog}__${footer}`],
+          );
+          await tag.evaluate((el) => (el as Element).remove());
+          return drawn;
+        };
+        const [top, bottom] = ["24px 24px 0px 0px", "0px 0px 24px 24px"];
+        const pink = { backgroundColor: "rgb(255, 224, 240)", backgroundImage: "none" };
+        expect(await parts("background: #ffe0f0; border-radius: 24px")).toEqual([
+          { ...pink, borderRadius: top! },
+          { ...pink, borderRadius: bottom! },
+        ]);
+        const clear = { backgroundColor: "rgba(0, 0, 0, 0)", backgroundImage: "none" };
+        expect(await parts("background: linear-gradient(red, blue); border-radius: 24px")).toEqual([
+          { ...clear, borderRadius: top! },
+          { ...clear, borderRadius: bottom! },
+        ]);
+      },
+    );
+
+    it.each([
+      ["light", "rgba(29, 28, 29, 0.13)"],
+      ["dark", "rgba(232, 232, 232, 0.13)"],
+    ] as const)("draws the edge around both as Slack does in %s", async (theme, color) => {
+      const shadow = `${color} 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 18px 48px 0px`;
+      const confirm = await harness.open({ ...asks, theme });
+      await confirm.click(".sbk-button");
+      expect((await style(confirm, ".sbk-confirm")).boxShadow).toBe(shadow);
+      const view = { type: "modal", title: plain("Entry"), blocks: [{ type: "divider" }] };
+      const modal = await harness.open({ view, theme });
+      expect((await style(modal, ".sbk-modal")).boxShadow).toBe(shadow);
+    });
+  });
+
   describe("confirm dialog", () => {
     const withConfirm: Mount = {
       blocks: [

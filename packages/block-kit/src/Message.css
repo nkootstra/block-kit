@@ -47,6 +47,8 @@
 }
 
 .sbk-message__badge {
+  box-sizing: border-box;
+  height: 14px;
   margin-inline-end: 4px;
   padding: 1px 3px;
   border-radius: 2px;
@@ -319,8 +321,8 @@
     --sbk-block-error-text: #9a9b9e;
     --sbk-link: #2ba5ce;
     --sbk-code-text: #e8912d;
-    --sbk-code-bg: rgba(232, 232, 232, 0.04);
-    --sbk-code-border: rgba(232, 232, 232, 0.13);
+    --sbk-code-bg: #1a1d21;
+    --sbk-code-border: rgba(121, 124, 129, 0.3);
     --sbk-quote-bar: #b9babd;
     --sbk-skeleton-bg: #35373b;
     --sbk-missing-border: #35373b;
@@ -394,7 +396,9 @@
     --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
     --sbk-menu-secondary-text: #b9babd;
     --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
-    --sbk-select-list-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 5px 10px rgba(0, 0, 0, 0.12);
+    --sbk-select-list-shadow:
+      0 0 0 1px var(--sbk-outline-ter), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+      0 10px 15px -3px rgba(0, 0, 0, 0.098);
     --sbk-select-border: #797c81;
     --sbk-spinner-track: #9a9b9e;
     --sbk-tooltip-bg: #212428;
@@ -521,8 +525,8 @@
   --sbk-block-error-text: #9a9b9e;
   --sbk-link: #2ba5ce;
   --sbk-code-text: #e8912d;
-  --sbk-code-bg: rgba(232, 232, 232, 0.04);
-  --sbk-code-border: rgba(232, 232, 232, 0.13);
+  --sbk-code-bg: #1a1d21;
+  --sbk-code-border: rgba(121, 124, 129, 0.3);
   --sbk-quote-bar: #b9babd;
   --sbk-skeleton-bg: #35373b;
   --sbk-missing-border: #35373b;
@@ -596,7 +600,9 @@
   --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
   --sbk-menu-secondary-text: #b9babd;
   --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
-  --sbk-select-list-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 5px 10px rgba(0, 0, 0, 0.12);
+  --sbk-select-list-shadow:
+    0 0 0 1px var(--sbk-outline-ter), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+    0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-select-border: #797c81;
   --sbk-spinner-track: #9a9b9e;
   --sbk-tooltip-bg: #212428;

@@ -1,0 +1,56 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@focus-arrow-1": {
+    "colors": []
+  },
+  "@focus-arrow-2+dark": {
+    "colors": []
+  },
+  "@focus-arrow-2+mobile": {
+    "colors": []
+  },
+  "@focus-arrow-2+mobile+dark": {
+    "colors": []
+  },
+  "@full": {
+    "colors": []
+  },
+  "@full+dark": {
+    "colors": []
+  },
+  "@hover-arrow-2+dark": {
+    "colors": []
+  },
+  "@hover-arrow-2+mobile": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@mobile+full": {
+    "colors": []
+  },
+  "@mobile+full+dark": {
+    "colors": []
+  },
+  "@scrolled": {
+    "colors": []
+  },
+  "@scrolled+dark": {
+    "colors": []
+  },
+  "@scrolled+mobile": {
+    "colors": []
+  },
+  "@scrolled+mobile+dark": {
+    "colors": []
+  }
+}

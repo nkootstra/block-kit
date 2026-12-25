@@ -1,0 +1,24 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@second-page": {
+    "colors": [
+      "#006e51>#007a5a"
+    ]
+  },
+  "@second-page+dark": {
+    "colors": []
+  },
+  "@third-page": {
+    "colors": [
+      "#006e51>#007a5a"
+    ]
+  },
+  "@third-page+dark": {
+    "colors": []
+  }
+}

@@ -1,8 +1,12 @@
 /* Slack's `c-date_picker_calendar`: room for six weeks whatever the month, so the popup keeps its
-   size as the month turns. Its `c-mini_calendar` is at most 300px wide (301px before November 2026). */
+   size as the month turns. Its `c-mini_calendar` is at most 300px wide (301px before November 2026).
+   In a window under 364px wide the popup, 348px with its 16px padding, is as wide as the room the
+   Popover leaves it, and the month's padding and the days' columns give way. Slack isn't recorded
+   there. */
 .sbk-calendar {
+  --sbk-calendar-room: var(--sbk-popover-room, 348px);
   box-sizing: border-box;
-  width: 316px;
+  width: min(316px, var(--sbk-calendar-room) - 32px);
   min-height: 340px;
   padding: 8px;
   font-family: var(--sbk-font);
@@ -24,7 +28,8 @@
 .sbk-calendar__label {
   flex: 1 0 0;
   overflow: hidden;
-  padding: 0 10px;
+  padding-block: 0;
+  padding-inline: clamp(0px, (var(--sbk-calendar-room) - 328px) / 2, 10px);
   font-weight: 700;
   line-height: 22.5px;
   text-align: center;
@@ -36,7 +41,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  /* In a narrow window they leave the month a third more than its longest name takes in Lato, as text
+     is wider in some systems and fonts. They stay 24px wide to press. */
+  width: clamp(24px, (var(--sbk-calendar-room) - 196px) / 4, 32px);
   height: 32px;
   padding: 0;
   border: none;
@@ -61,7 +68,7 @@
 .sbk-calendar__grid {
   display: grid;
   /* 44px cells whose 1px borders overlap their neighbours (Slack's `margin: -1px`). */
-  grid-template-columns: repeat(7, 43px);
+  grid-template-columns: repeat(7, min(43px, (var(--sbk-calendar-room) - 47px) / 7));
   text-align: center;
 }
 

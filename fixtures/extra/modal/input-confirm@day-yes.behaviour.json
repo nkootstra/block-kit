@@ -1,0 +1,240 @@
+{
+  "steps": [
+    {
+      "click": "field-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Friday, January 16th, 2026"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Yes, change it"
+      }
+    },
+    {
+      "wait": 1200
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "textbox",
+        "name": "Date",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "grid",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "textbox",
+        "name": "Date",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "grid",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Change the stage?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Change the stage?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "January 15th, 2026"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "January 16th, 2026"
+        }
+      },
+      "action": {
+        "type": "block_actions",
+        "user": {
+          "id": "U00000000",
+          "username": "user",
+          "name": "user",
+          "team_id": "T00000000"
+        },
+        "api_app_id": "<api_app_id>",
+        "token": "<token>",
+        "container": {
+          "type": "message",
+          "text": "The contents of the original message where the action originated"
+        },
+        "trigger_id": "<trigger_id>",
+        "team": {
+          "id": "T00000000",
+          "domain": "workspace"
+        },
+        "enterprise": null,
+        "is_enterprise_install": false,
+        "state": {
+          "values": {
+            "stage": {
+              "stage": {
+                "type": "static_select",
+                "selected_option": null
+              }
+            },
+            "day": {
+              "day": {
+                "type": "datepicker",
+                "selected_date": "2026-01-16"
+              }
+            }
+          }
+        },
+        "response_url": "<response_url>",
+        "actions": [
+          {
+            "type": "datepicker",
+            "block_id": "day",
+            "action_id": "day",
+            "selected_date": "2026-01-16",
+            "initial_date": "2026-01-15",
+            "action_ts": "<action_ts>"
+          }
+        ]
+      }
+    },
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "value": "January 16th, 2026"
+        }
+      },
+      "action": null
+    }
+  ]
+}

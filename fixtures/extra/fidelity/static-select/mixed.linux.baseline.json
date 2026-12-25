@@ -1,0 +1,22 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": [
+      "#e4e4e4>#dddddd"
+    ]
+  },
+  "@open+dark": {
+    "colors": []
+  }
+}

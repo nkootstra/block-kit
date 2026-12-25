@@ -5,6 +5,7 @@
 /fixtures/**/*.lock.json @nkootstra
 /fixtures/visual-baseline.*.json @nkootstra
 /fixtures/text-baseline.*.json @nkootstra
+/fixtures/**/*.baseline.json @nkootstra
 /fixtures/**/*.actions.json @nkootstra
 /fixtures/**/*.behaviour.json @nkootstra
 /tools/visual/ @nkootstra

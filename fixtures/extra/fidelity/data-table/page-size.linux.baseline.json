@@ -1,0 +1,22 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@last-page": {
+    "colors": [
+      "#006e51>#007a5a"
+    ]
+  },
+  "@last-page+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}
