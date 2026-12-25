@@ -11,7 +11,11 @@ import { readPayloads } from "./lock";
 // as capture.browser.ts does. Lint can't catch this: its matcher rules don't know `bun:test`.
 describe("browser tests", () => {
   it("never wait on a promise through .rejects or .resolves", async () => {
-    const files = [...new Bun.Glob("**/*.browser.ts").scanSync(import.meta.dir)].sort();
+    // The replays wait in replay.ts, which the browser tests next to it only call.
+    const files = ["**/*.browser.ts", "snapshotReplay/replay.ts"]
+      .flatMap((pattern) => [...new Bun.Glob(pattern).scanSync(import.meta.dir)])
+      .toSorted();
+    expect(files).toContain("snapshotReplay/replay.ts");
     const found: string[] = [];
     for (const file of files) {
       const lines = (await readFile(join(import.meta.dir, file), "utf8")).split("\n");
