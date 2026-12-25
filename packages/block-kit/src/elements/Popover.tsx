@@ -160,11 +160,14 @@ export function Popover({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed]);
 
+  // The last press inside it. That includes one in a layer opened from its content, such as a link's
+  // card: that is portaled out of this one, but React's events still come through here.
+  const pressedInside = useRef<Event | null>(null);
   useEffect(() => {
     const outside = (target: Node) =>
       !anchorRef.current?.contains(target) && !layerRef.current?.contains(target);
     function onDocDown(e: MouseEvent) {
-      if (outside(e.target as Node)) dismiss.current();
+      if (e !== pressedInside.current && outside(e.target as Node)) dismiss.current();
     }
     // On the way down, before the control's own handlers and the focus the press would give it.
     function onAbsorbedDown(e: MouseEvent) {
@@ -202,6 +205,9 @@ export function Popover({
       className="sbk-root sbk-popover"
       data-theme={theme}
       style={position ?? { top: 0, left: 0, visibility: "hidden" }}
+      onMouseDown={(e) => {
+        pressedInside.current = e.nativeEvent;
+      }}
     >
       {children}
     </div>,

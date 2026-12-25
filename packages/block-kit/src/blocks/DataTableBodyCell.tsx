@@ -114,7 +114,8 @@ export function DataTableBodyCell({
             aria-label="Cell content"
             tabIndex={-1}
             onKeyDown={(e) => {
-              if (e.key !== "Escape") return;
+              // A link's card takes the first Escape.
+              if (e.key !== "Escape" || e.defaultPrevented) return;
               e.stopPropagation();
               close(true);
             }}
