@@ -34,6 +34,16 @@
     "reference": "fc3ddf4f6e456722638a21d6e9617ddb7f820b04e996264eced8e561a0c651e2",
     "captured": "2026-12-25"
   },
+  "@pick-yes": {
+    "payload": "064f576451daa8944df6924ae5e27f58d1d7e91327bd6645c052dc3468ceb94f",
+    "reference": "75f25a351b721ae11edfe4485cf96b1912765f674f4acf7406b712557ff759fe",
+    "captured": "2026-12-25"
+  },
+  "@pick-yes+dark": {
+    "payload": "064f576451daa8944df6924ae5e27f58d1d7e91327bd6645c052dc3468ceb94f",
+    "reference": "fc1f9bc2f0f73175acb2bab543ece34a24f1f985965a8d84fa33c113410e3c4a",
+    "captured": "2026-12-25"
+  },
   "@time-open": {
     "payload": "064f576451daa8944df6924ae5e27f58d1d7e91327bd6645c052dc3468ceb94f",
     "reference": "1e8684096996bc17aab0769086be148312927d198018734465604d2effe8cac8",

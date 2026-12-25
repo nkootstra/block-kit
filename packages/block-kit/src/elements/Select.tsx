@@ -375,6 +375,15 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const [markedId, setMarkedId] = useState<string>();
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
 
+  /** Back from the confirm dialog, before the action is sent: the app may open a modal for it, which takes the focus. */
+  async function backToList() {
+    await closed();
+    if (isDisabled.current) return;
+    combo.inputRef.current?.focus();
+    // Drawn before that modal, which then closes it (Popover).
+    flushSync(() => combo.openAsClicked());
+  }
+
   async function selectItem(item: Item) {
     if (multi && (full || items.some((i) => i.id === item.id))) return;
     if (element.confirm) {
@@ -382,7 +391,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       setOpen(false);
       setQuery("");
     }
-    if (!(await ask())) return;
+    const confirmed = await ask();
+    if (asksOverField) await backToList();
+    if (!confirmed) return;
     if (multi) {
       await commit([...items, item]);
       setQuery("");
@@ -407,6 +418,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       return;
     }
     await selectItem(item);
+    if (asksOverField) return;
     if (multi) {
       combo.setOpen(false);
       (fieldTyped ? combo.inputRef : triggerRef).current?.focus();
@@ -425,15 +437,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       setQuery("");
     }
     const confirmed = await ask();
-    // Either answer leaves Slack's focus on the field, with the list open
-    // (extra/actions/clear-confirm@backspace-twice and @backspace-yes). Before the action is sent:
-    // the app may open a modal for it, which takes the focus.
-    await closed();
-    if (fieldTyped && !isDisabled.current) {
-      combo.inputRef.current?.focus();
-      // Drawn before that modal, which then closes it (Popover).
-      flushSync(() => combo.openUnhighlighted());
-    }
+    if (asksOverField) await backToList();
     if (confirmed) await commit(rest);
   }
 
@@ -537,6 +541,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // multi-selects are the same field (`contexts/multi_users_select/modal-input`,
   // `extra/fidelity/multi-channels-select/empty`).
   const fieldTyped = multi && !inAccessory;
+  /**
+   * Whether a confirm dialog comes between the field and a pick or a removal. Either answer leaves
+   * Slack's focus on the field, with the list open (extra/actions/clear-confirm@backspace-twice,
+   * @backspace-yes, @pick-yes and @pick-no).
+   */
+  const asksOverField = fieldTyped && !!element.confirm;
   const directory = source === "users" || source === "conversations" || source === "channels";
   /** An item as a dialog option: a directory id becomes an option labelled as it's shown. */
   const itemToOption = (item: Item): PlainTextOption =>
@@ -592,6 +602,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       // Enter on an option the field already has leaves it picked, and the list open.
       if (!option || outdated || (fieldTyped && isSelected(option))) return;
       await selectItem(optionToItem(option));
+      if (asksOverField) return;
       // After Enter picks an option, Slack's multi-select list closes and its field keeps the
       // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
       // accessory's external select keeps its list open until Slack's is measured.
@@ -607,7 +618,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     onSubmitQuery: async (typed) => {
       if (showSearchOnly && !remote && flatOptions.length === 0 && isTypedId(typed)) {
         await selectItem({ id: typed, label: resolveLabel(typed) });
-        if (fieldTyped) combo.setOpen(false);
+        if (fieldTyped && !asksOverField) combo.setOpen(false);
       }
     },
     listRef,

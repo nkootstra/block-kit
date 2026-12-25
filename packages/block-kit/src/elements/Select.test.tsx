@@ -2010,23 +2010,24 @@ describe("<Select> with a confirm dialog", () => {
       </BlockKitProvider>,
     );
 
-  // extra/actions/select-confirm@pick-asks: Slack's list is gone once the dialog asks.
-  it.each(["static_select", "multi_static_select"])(
-    "closes the list of a %s while it asks, and leaves it closed when denied",
-    async (type) => {
-      const onAction = vi.fn();
-      renderSelect(type, onAction);
-      await clickAsync(screen.getByRole("combobox"));
-      await clickAsync(screen.getByRole("option", { name: "In review" }));
-      expect(screen.getByText("Change the stage?")).toBeTruthy();
-      expect(screen.queryByRole("listbox")).toBeNull();
+  // extra/actions/select-confirm@pick-asks: Slack's list is gone once the dialog asks. A
+  // multi-select's comes back with either answer (extra/actions/clear-confirm@pick-no).
+  it.each([
+    ["static_select", "leaves it closed", 0],
+    ["multi_static_select", "opens it again", 1],
+  ])("closes the list of a %s while it asks, and %s when denied", async (type, _, lists) => {
+    const onAction = vi.fn();
+    renderSelect(type, onAction);
+    await clickAsync(screen.getByRole("combobox"));
+    await clickAsync(screen.getByRole("option", { name: "In review" }));
+    expect(screen.getByText("Change the stage?")).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
 
-      await clickAsync(screen.getByRole("button", { name: "Keep it" }));
-      expect(screen.queryByText("Change the stage?")).toBeNull();
-      expect(screen.queryByRole("listbox")).toBeNull();
-      expect(onAction).not.toHaveBeenCalled();
-    },
-  );
+    await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(screen.queryAllByRole("listbox")).toHaveLength(lists);
+    expect(onAction).not.toHaveBeenCalled();
+  });
 
   it("still picks the option once confirmed", async () => {
     const onAction = vi.fn();
@@ -2111,6 +2112,20 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(document.activeElement).toBe(field);
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  // clear-confirm@pick-yes and @pick-no.
+  it.each([
+    ["Change it", ["Remove Alpha", "Remove Bravo", "Remove Charlie"]],
+    ["Keep it", ["Remove Alpha", "Remove Bravo"]],
+  ])("goes back to the open list after a pick that is answered %s", async (answer, left) => {
+    const { chips, field } = renderField({ confirm });
+    await clickAsync(field);
+    await clickAsync(screen.getByRole("option", { name: "Charlie" }));
+    await clickAsync(screen.getByRole("button", { name: answer }));
+    expect(chips()).toEqual(left);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(document.activeElement).toBe(field);
   });
 
   it("doesn't ask for an option more than max_selected_items allows", async () => {
