@@ -19,7 +19,7 @@ const inActions = (element: object) =>
 describe("an action of an element with a confirm", () => {
   const select = (value: string) => (ui: BlockKitTester) => ui.select("it", value);
   it.each<[string, object, (ui: BlockKitTester) => Promise<unknown>]>([
-    // The date-time picker and the users, channels and external selects aren't recorded.
+    // The users, channels and external selects aren't recorded.
     ["static_select", { options }, select("bravo")],
     ["datepicker", {}, (ui) => ui.pickDate("it", "2026-01-16")],
     ["radio_buttons", { options }, select("bravo")],
@@ -36,6 +36,26 @@ describe("an action of an element with a confirm", () => {
     });
     await use(ui);
     expect(ui.lastAction).toMatchObject({ type, confirm });
+  });
+
+  // A select, a date picker and a date-time picker are recorded (extra/modal/input-confirm and
+  // datetime-confirm), the others inferred.
+  it.each<[string, object, (ui: BlockKitTester) => Promise<unknown>]>([
+    ["static_select", { options }, select("bravo")],
+    ["datepicker", {}, (ui) => ui.pickDate("it", "2026-01-16")],
+    ["datetimepicker", {}, (ui) => ui.pickTime("it", "11:00")],
+    ["timepicker", {}, (ui) => ui.pickTime("it", "11:00")],
+    ["radio_buttons", { options }, select("bravo")],
+    ["checkboxes", { options }, select("bravo")],
+    ["users_select", {}, select("U0123456789")],
+  ])("leaves it out for a %s in an input block", async (type, more, use) => {
+    const element = { type, action_id: "it", ...more, confirm };
+    const ui = renderBlocks([
+      { type: "input", dispatch_action: true, label: text("It"), element },
+    ] as AnyBlock[]);
+    await use(ui);
+    expect(ui.lastAction).toMatchObject({ type, action_id: "it" });
+    expect(ui.lastAction).not.toHaveProperty("confirm");
   });
 
   it.each(["multi_static_select", "multi_external_select"])(

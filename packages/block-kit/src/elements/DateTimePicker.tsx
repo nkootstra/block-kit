@@ -65,7 +65,7 @@ function initialTimestamp(value: unknown): number | undefined {
  */
 export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker>) {
   const { setValue, dispatch, timeZone } = useBlockKitConfig();
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, dialog, echo } = useConfirm(element.confirm);
   // Slack offers "Clear selection" in an actions block, and in an input block only where the
   // value may be left empty (contexts/datetimepicker/modal-input@open has none).
   const inInputBlock = useInInputBlock();
@@ -124,7 +124,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
       ...(element.initial_date_time !== undefined
         ? { initial_date_time: element.initial_date_time }
         : {}),
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
   }
 

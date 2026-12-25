@@ -24,8 +24,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "Slack leaves nothing focused after Yes; ours goes back to the field, for a keyboard and a screen reader.",
-    in: /select-confirm@pick-yes/,
-    line: /after step [45] .*: focus\.(where|target|role): Slack missing, ours ("preview"|"field-1"|"combobox")$/,
+    in: /(select|input)-confirm@pick-yes/,
+    line: /after step [4-6] .*: focus\.(where|target|role): Slack missing, ours ("preview"|"field-1"|"combobox")$/,
   },
   {
     reason:
@@ -63,7 +63,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "Slack only keeps the rows near the visible ones in the page.",
-    in: /timepicker|static-select\/many-items|clear-confirm@time/,
+    in: /timepicker|static-select\/many-items|(clear|more|datetime)-confirm@time/,
     line: /option-\d+\.selected: Slack missing, ours "false"$/,
   },
   {
@@ -74,7 +74,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The same, so the chosen time has a lower row number in Slack's scrolled list than in ours, or none.",
-    in: /contexts\/datetimepicker|timepicker-on-the-hour|clear-confirm@time/,
+    in: /contexts\/datetimepicker|timepicker-on-the-hour|(clear|more|datetime)-confirm@time/,
     line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true"|missing, ours "true")$/,
   },
   {
@@ -138,6 +138,17 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "Slack empties a disabled select's input under the chosen text; ours keeps it readable.",
     in: /disabled-inputs/,
     line: /field-1\.value: Slack "", ours "Planning"$/,
+  },
+  {
+    reason: "The same for a select in a modal once its choice is confirmed.",
+    in: /input-confirm@pick-yes/,
+    line: /after step [56] .*: field-1\.value: Slack "", ours "In review"$/,
+  },
+  {
+    reason:
+      "Slack sends the value of a date-time picker with a confirm at once. Ours asks first, as Slack's docs describe: a dialog that appears after a time is selected.",
+    in: /more-confirm@(day|time)-pick|datetime-confirm@/,
+    line: /after step [345] .*: (focus\.(where|target|role|name)|layers|field-[12]\.value): Slack .*, ours (null|"layer"|"alertdialog"|"Change the stage\?"|\["dialog alertdialog"\]|"January 15th, 2026"|"11:00 AM")$/,
   },
   {
     reason:

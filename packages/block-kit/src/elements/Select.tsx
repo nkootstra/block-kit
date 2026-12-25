@@ -183,7 +183,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const { setValue, dispatch, resolvers, loadOptions, emoji } = useBlockKitConfig();
   // Independent of the multi-select bump below.
   const sizeClass = useMediumField() ? " sbk-select--medium" : "";
-  const { ask, closed, dialog } = useConfirm(element.confirm);
+  const { ask, closed, dialog, echo } = useConfirm(element.confirm);
   const { source, multi } = parseType(element.type);
   const actionId = element.action_id ?? "";
 
@@ -337,7 +337,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
    */
   function echoed() {
     // Not a multi-select's (extra/actions/select-confirm@pick-yes, clear-confirm@backspace-yes).
-    const confirm = !multi && element.confirm ? { confirm: element.confirm } : {};
+    const confirm = multi ? {} : echo;
     if (source === "users" || source === "conversations" || source === "channels") {
       const one = { users: "user", conversations: "conversation", channels: "channel" }[source];
       const key = `initial_${one}${multi ? "s" : ""}`;

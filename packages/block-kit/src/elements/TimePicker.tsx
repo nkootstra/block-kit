@@ -68,7 +68,7 @@ const CLEAR = "clear";
 export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   const { setValue, dispatch } = useBlockKitConfig();
   const medium = useMediumField();
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, dialog, echo } = useConfirm(element.confirm);
   // A malformed initial_time is left out, as any field of the wrong shape is: the field starts empty.
   const initialTime = hhmmValue(element.initial_time);
   const [time, setTime] = useState<string | undefined>(initialTime);
@@ -99,7 +99,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
       selected_time: next,
       // Slack echoes the element's initial_time back in the action, but not its placeholder.
       ...(initialTime !== undefined ? { initial_time: initialTime } : {}),
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
   }
 
@@ -115,7 +115,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
       block_id: blockId,
       selected_time: null,
       ...(initialTime !== undefined ? { initial_time: initialTime } : {}),
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
   }
 
