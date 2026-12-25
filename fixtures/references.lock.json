@@ -11089,6 +11089,16 @@
     "reference": "c0a8ce138d9bd8afadd0050a0f48e267560b7a3dcd38493b0d0c6769e6421035",
     "captured": "2026-12-24"
   },
+  "extra/home/common-blocks@focus-menu-1": {
+    "payload": "42645a4f04555c11be7f2cb73975383a02263e3d5bc67208bc573660813b006c",
+    "reference": "15e6364ce434835a974ea54d1f4f3bafd7014ee679f7d917392cfe46e297f730",
+    "captured": "2026-12-25"
+  },
+  "extra/home/common-blocks@focus-menu-1+dark": {
+    "payload": "42645a4f04555c11be7f2cb73975383a02263e3d5bc67208bc573660813b006c",
+    "reference": "b05997b59d907a351e40c9832a28c3e2a0416a0b4261c6d214de763d39e995d9",
+    "captured": "2026-12-25"
+  },
   "extra/home/container-images": {
     "payload": "59c84919104f089469afa24f89f1df2244b8654a0cedc1da09425b623fe8c134",
     "reference": "032b9b087f27745a8211b9fd61c56086159aea5f97816545c64f9b4d28ba5ec7",
@@ -11099,6 +11109,16 @@
     "reference": "fe49c546a0cbabf77ae249ce712d7becf775824f4963bae0ed2ca1561394055a",
     "captured": "2026-12-24"
   },
+  "extra/home/container-images@hover-menu-1": {
+    "payload": "59c84919104f089469afa24f89f1df2244b8654a0cedc1da09425b623fe8c134",
+    "reference": "822c9cfd06a70bd553cfbfed7b106a1b017ea124599c1559a965c7d2e90d8a01",
+    "captured": "2026-12-25"
+  },
+  "extra/home/container-images@hover-menu-1+dark": {
+    "payload": "59c84919104f089469afa24f89f1df2244b8654a0cedc1da09425b623fe8c134",
+    "reference": "7bdf553f55a171326fb9699a2ad9ae9661bd93af0c4dc6ad7ac9a160ae2de167",
+    "captured": "2026-12-25"
+  },
   "extra/home/container-media": {
     "payload": "cb4ff70539a80518a764a9c2e3757387cc5091096e199e2b5313ab2738d11f38",
     "reference": "db7ad194a091fb819141a257c49b4c9db1dbbb6c9b04c7bb0fe9f87bf54cc930",
@@ -11108,6 +11128,16 @@
     "payload": "cb4ff70539a80518a764a9c2e3757387cc5091096e199e2b5313ab2738d11f38",
     "reference": "b195f1f0456084c7a2f5a292c157376d807a330c448feef58f5b99798d265b37",
     "captured": "2026-12-24"
+  },
+  "extra/home/container-media@focus-menu-1": {
+    "payload": "cb4ff70539a80518a764a9c2e3757387cc5091096e199e2b5313ab2738d11f38",
+    "reference": "f39780d99c3dd9ac0bbb72c612e7c77e04c0ef599c23288d0a65c9542fbbb9d9",
+    "captured": "2026-12-25"
+  },
+  "extra/home/container-media@focus-menu-1+dark": {
+    "payload": "cb4ff70539a80518a764a9c2e3757387cc5091096e199e2b5313ab2738d11f38",
+    "reference": "397373c4ac299219782fe5d7c332dcbc26276b41c660b4e9c19704d4d083037f",
+    "captured": "2026-12-25"
   },
   "extra/home/dashboard": {
     "payload": "78200e62c138bd03ac51c4a0f9845d3709e1b2485e289403d901cfb80fb8146c",
