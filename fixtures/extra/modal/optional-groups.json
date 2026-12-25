@@ -1,0 +1,134 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Optional"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Checkboxes"
+      },
+      "element": {
+        "type": "checkboxes",
+        "action_id": "a",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "First"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Second"
+            },
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Radio buttons"
+      },
+      "element": {
+        "type": "radio_buttons",
+        "action_id": "b",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "First"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Second"
+            },
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Date"
+      },
+      "element": {
+        "type": "datepicker",
+        "action_id": "c"
+      }
+    },
+    {
+      "type": "input",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Date and time"
+      },
+      "element": {
+        "type": "datetimepicker",
+        "action_id": "d"
+      }
+    },
+    {
+      "type": "input",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Time"
+      },
+      "element": {
+        "type": "timepicker",
+        "action_id": "e"
+      }
+    },
+    {
+      "type": "input",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Rich text"
+      },
+      "element": {
+        "type": "rich_text_input",
+        "action_id": "f"
+      }
+    },
+    {
+      "type": "input",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Number"
+      },
+      "element": {
+        "type": "number_input",
+        "is_decimal_allowed": false,
+        "action_id": "g"
+      }
+    }
+  ]
+}
