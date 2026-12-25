@@ -337,6 +337,33 @@ describe("<Markdown>", () => {
     },
   );
 
+  // extra/fidelity/markdown/marked-links
+  it.each([
+    "*read the docs*",
+    "read **the** docs",
+    "read *the* docs",
+    "read `the` docs",
+    "read ~~the~~ docs",
+  ])("makes one plain text of a link's text with marks, as in [%s](url)", (text) => {
+    const { container } = render(
+      <Markdown block={block(`[${text}](https://example.com)`)} blockId="b1" index={0} />,
+    );
+    expect(container.querySelector("a")?.innerHTML).toBe("read the docs");
+  });
+
+  // extra/fidelity/markdown/marked-links
+  it("keeps the marks around a link", () => {
+    const { container } = render(
+      <Markdown
+        block={block("**[bold](https://example.com)** *[italic](https://example.com)*")}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    expect(container.querySelector("b a")?.textContent).toBe("bold");
+    expect(container.querySelector("i a")?.textContent).toBe("italic");
+  });
+
   it("leaves an address with a user name in it as text", () => {
     const { container } = render(
       <Markdown block={block("See https://ada@example.com/docs now")} blockId="b1" index={0} />,

@@ -456,7 +456,7 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
         );
       }
       // Slack leaves out the marks in a link's text, such as bold, and strikes only around the link
-      // (extra/fidelity/markdown/struck-links).
+      // (extra/fidelity/markdown/marked-links and struck-links).
       return strike(
         <LinkHoverCard url={link.url} whenDropped>
           <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
