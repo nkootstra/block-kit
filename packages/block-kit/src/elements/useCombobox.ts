@@ -178,7 +178,7 @@ export function useCombobox({
     noneStop: true,
     wheelClears,
   });
-  useUndrawnRows(open, count, listRef);
+  useUndrawnRows(open, listRef);
 
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {

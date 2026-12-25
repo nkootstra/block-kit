@@ -894,6 +894,44 @@ inEachEngine((_engine, harness) => {
       });
     }
 
+    // The room for rows not drawn yet is measured from the rows, so other rows need another
+    // measurement, also when there are as many options as before.
+    it("ends the list at its last row when a search gives as many options in fewer groups", async () => {
+      const labels = (word: string) => Array.from({ length: 30 }, (_, i) => `${word} ${i + 1}`);
+      const element = {
+        type: "static_select",
+        action_id: "s",
+        placeholder: plain("Pick"),
+        option_groups: [
+          ...labels("Red").map((text) => ({ label: plain(`${text}s`), options: [option(text)] })),
+          { label: plain("Blues"), options: labels("Blue").map(option) },
+        ],
+      };
+      const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+      const field = page.locator(".sbk-select__control input");
+      await field.click();
+      const list = page.locator(".sbk-select__menu");
+      const options = () => list.locator(".sbk-select__option-label").allTextContents();
+      await field.fill("Red");
+      await becomes(options, labels("Red"));
+      await field.fill("Blue");
+      await becomes(options, labels("Blue"));
+      await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      // The label, 30 options and the padding.
+      await becomes(
+        () => list.evaluate((el) => [el.scrollHeight, el.scrollTop]),
+        [31 * 28 + 24, 31 * 28 + 24 - 264],
+      );
+    });
+
+    it("keeps the padding below the last row when a page's own CSS makes rows taller", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/static-select/many-items"));
+      await page.addStyleTag({ content: ".sbk-select__option { height: 56px !important; }" });
+      await page.locator(".sbk-select__control").first().click();
+      const list = page.locator(".sbk-select__menu");
+      await becomes(() => list.evaluate((el) => el.scrollHeight), 20 * 56 + 24);
+    });
+
     it("opens over the field's bottom 4px", async () => {
       const page = await harness.open(select);
       await page.click(".sbk-select__control");
