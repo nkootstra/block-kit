@@ -777,6 +777,17 @@ describe("<RichText>", () => {
         expect(card()).toBeNull();
       });
 
+      it("describes the link, not the span around it, while it is open", () => {
+        citation(details);
+        const link = screen.getByRole("link");
+        const span = anchor();
+        expect(link.hasAttribute("aria-describedby")).toBe(false);
+        fireEvent.mouseEnter(span);
+        pass(350);
+        expect(link.getAttribute("aria-describedby")).toBe(card()!.id);
+        expect(span.hasAttribute("aria-describedby")).toBe(false);
+      });
+
       // extra/fidelity/rich-text-citation/cards@hover-link-3, @hover-link-4 and @hover-link-5
       it.each([
         ["without a snippet", { ...details, snippet: undefined }],

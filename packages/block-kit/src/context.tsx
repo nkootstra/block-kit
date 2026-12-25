@@ -259,6 +259,8 @@ export interface LinkProps {
   className?: string;
   target?: string;
   rel?: string;
+  /** The open card of a citation, which describes its link. */
+  "aria-describedby"?: string | undefined;
   children?: ReactNode;
 }
 
