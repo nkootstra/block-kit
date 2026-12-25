@@ -427,6 +427,30 @@ describe("<Markdown>", () => {
     });
   });
 
+  // extra/fidelity/markdown/note-in-item and definitions
+  it("leaves the room of an empty paragraph where a link's address is defined", () => {
+    const breaks = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container.querySelectorAll(
+        ".sbk-rich-text__br",
+      ).length;
+    const definition = "[1]: https://example.com/docs";
+    expect(breaks(`Item [a][1]\n\n${definition}\n\n    code`)).toBe(2);
+    expect(breaks(`Item [a][1]\n\n${definition}`)).toBe(1);
+    expect(breaks(`- Item [a][1]\n\n${definition}`)).toBe(1);
+    expect(breaks(`- Item [a][1]\n\n  ${definition}\n\n  Text`)).toBe(0);
+    expect(breaks(`- Item [a][1]\n\n${definition}\n\nText`)).toBe(2);
+    // Two lines of them are one, unless there is a blank line between.
+    expect(breaks(`Item [a][1]\n\n${definition}\n[2]: b\n\nText`)).toBe(2);
+    expect(breaks(`Item [a][1]\n\n${definition}\n\n[2]: b\n\nText`)).toBe(3);
+    // There is no room at the start or after a heading.
+    expect(breaks(`${definition}\n\n[2]: b\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`# Heading\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    // A comment that shows nothing isn't text above it either.
+    expect(breaks(`<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`# Heading\n\n<!-- b -->\n\n${definition}\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`Item [a][1]\n\n<!-- b -->\n\n${definition}\n\nText`)).toBe(2);
+  });
+
   // extra/fidelity/markdown/html-edges
   it("decodes entities in the description and address of an image, and keeps one in a summary", () => {
     const image = 'src="https://example.com/a.png?b&amp;c"';

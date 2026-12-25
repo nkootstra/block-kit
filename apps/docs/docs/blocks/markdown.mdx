@@ -161,6 +161,10 @@ of a query after the second. A link with a text of its own and a mail address ar
 without an address (`[text]()`) a link is only its text. Pointing at any link shows Slack's card with
 the whole address.
 
+The address of a link can stand apart from it, as in `[docs][1]` with `[1]: https://example.com` below.
+Such lines don't show, but as in Slack they leave the room of an empty paragraph, except at the start,
+after a heading, and in a list item or a quote. Several right below each other count as one.
+
 An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
 with its description as the text, or a chip if it has no description. The image's title is left out.
 An image inside a link shows its description and keeps that link's address, and one in a heading is

@@ -1,0 +1,44 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "block_id": "p0",
+      "text": "See [a][1]\n\n[1]: https://example.com/docs\n\nA paragraph"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p1",
+      "text": "See [a][1] and [b][2]\n\n[1]: https://example.com/docs\n[2]: https://example.com/guide\n\nA paragraph"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p2",
+      "text": "See [a][1] and [b][2]\n\n[1]: https://example.com/docs\n\n[2]: https://example.com/guide\n\nA paragraph"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p3",
+      "text": "[1]: https://example.com/docs\n\nSee [a][1]"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p4",
+      "text": "# Heading\n\n[1]: https://example.com/docs\n\nSee [a][1]"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p5",
+      "text": "- See [a][1]\n\n[1]: https://example.com/docs\n\nA paragraph"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p6",
+      "text": "> See [a][1]\n>\n> [1]: https://example.com/docs\n>\n> In the quote"
+    },
+    {
+      "type": "markdown",
+      "block_id": "p7",
+      "text": "See [a][1] and [b][2]\n\n[1]: https://example.com/docs\n[2]: https://example.com/guide"
+    }
+  ]
+}
