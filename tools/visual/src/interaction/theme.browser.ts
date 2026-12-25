@@ -295,6 +295,7 @@ inEachEngine((_engine, harness) => {
             { type: "timepicker", action_id: "t", initial_time: "13:00" },
             { type: "datepicker", action_id: "d" },
             { type: "button", action_id: "b", text: plain("Go") },
+            { type: "datetimepicker", action_id: "dt" },
           ],
         },
       ],
@@ -350,11 +351,18 @@ inEachEngine((_engine, harness) => {
       const want = EXPECTED[theme];
 
       describe(theme, () => {
-        it("draws the select field's border", async () => {
+        // contexts/datetimepicker/home and its @dark for the date-time picker's own time field.
+        it("draws the border of a select, time and date-time field", async () => {
           const page = await harness.open(controls(theme));
-          expect(await read(page, ".sbk-select__control", ["border-top-color"])).toEqual({
-            "border-top-color": want.selectBorder,
-          });
+          for (const field of [
+            ".sbk-select__control",
+            ".sbk-timepicker__control",
+            ".sbk-datetimepicker__control--time",
+          ])
+            expect([field, await read(page, field, ["border-top-color"])]).toEqual([
+              field,
+              { "border-top-color": want.selectBorder },
+            ]);
         });
 
         it("opens the select list on Slack's surface, ring and highlight", async () => {
