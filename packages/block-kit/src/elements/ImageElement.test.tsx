@@ -23,6 +23,7 @@ describe("<ImageElement>", () => {
     };
     expect(show("a widget")).toBe("a widget");
     expect(show("")).toBeNull();
+    expect(show("  ")).toBeNull();
   });
 
   it.each([null, undefined])("shows its Slack file when image_url is %s", (image_url) => {

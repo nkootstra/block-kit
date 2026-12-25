@@ -728,6 +728,7 @@ a.sbk-mention {
 .sbk-tooltip {
   position: fixed;
   z-index: 1100;
+  box-sizing: border-box;
   max-width: 200px;
   padding: 8px 12px;
   font-family: var(--sbk-font);

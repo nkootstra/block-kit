@@ -146,6 +146,10 @@ rests on the image, wherever the block stands. An [`image` element](/elements/im
 section or in a `context` block, now has its `alt_text` as its `title`, which the browser shows. If
 your tests look for a tooltip or a title, or compare markup, check them again.
 
+A tap no longer shows any of the package's tooltips in Safari, where one stayed until a tap elsewhere.
+In an app that doesn't set `box-sizing` itself, a tooltip with a long text is now 200px wide, as in
+Slack, instead of 224px.
+
 ### Hide image leaves an image in a container
 
 **Hide image**, in the menu of an [`image`](/blocks/image) in a [`container`](/blocks/container) of a

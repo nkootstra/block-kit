@@ -31,11 +31,12 @@ describe("<Context>", () => {
       elements: [
         { ...image, alt_text: "Warning" },
         { ...image, alt_text: "" },
+        { ...image, alt_text: "  " },
       ],
     };
     const { container } = render(<Context block={block as never} blockId="b1" index={0} />);
     const titles = [...container.querySelectorAll("img")].map((img) => img.getAttribute("title"));
-    expect(titles).toEqual(["Warning", null]);
+    expect(titles).toEqual(["Warning", null, null]);
   });
 
   it("renders images, mrkdwn and plain_text elements in order", () => {

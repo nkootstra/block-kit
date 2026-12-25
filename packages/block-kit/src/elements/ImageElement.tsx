@@ -14,7 +14,7 @@ export function ImageElement({ element }: ElementProps<ImageElementType>) {
       src={imageUrl(source(element as unknown as Json))}
       alt={alt}
       // As Slack's, instead of the tooltip an image block has (extra/fidelity/image/small-alt).
-      title={alt || undefined}
+      title={alt?.trim() ? alt : undefined}
     />
   );
 }

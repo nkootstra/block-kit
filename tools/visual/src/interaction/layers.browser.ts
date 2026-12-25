@@ -597,6 +597,15 @@ inEachEngine((_engine, harness) => {
       expect({ above, fromCenter }).toEqual({ above: 6, fromCenter: 0 });
     });
 
+    // The page has no `box-sizing` of its own, unlike the playground the references are compared in.
+    it("is 200px wide with a long text, like Slack's, in an app without a reset", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/image/long-alt"));
+      await page.hover(".sbk-image__img");
+      const tip = page.getByRole("tooltip");
+      await tip.waitFor();
+      expect((await tip.boundingBox())!.width).toBe(200);
+    });
+
     // Not recorded: Slack's highest is 130px (extra/fidelity/image/long-alt). An alt text can have 2,000
     // characters, which are higher than this window.
     it("starts a text that fits neither above nor below in the window, without an arrow", async () => {

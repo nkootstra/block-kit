@@ -17,7 +17,7 @@ export function Context({ block }: BlockProps<ContextBlock>) {
             src={imageUrl(source(el as unknown as Json))}
             alt={asString(el.alt_text)}
             // As Slack's, instead of the tooltip an image block has (extra/fidelity/image/small-alt).
-            title={asString(el.alt_text) || undefined}
+            title={asString(el.alt_text)?.trim() ? asString(el.alt_text) : undefined}
           />
         ) : (
           <span key={i} className="sbk-context__text">
