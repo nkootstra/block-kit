@@ -109,7 +109,7 @@ export async function createHarness(engine: Engine): Promise<Harness> {
           Math.abs(svg.parentElement!.clientWidth - Number(svg.getAttribute("width"))) < 1;
         return (
           [...document.querySelectorAll(".sbk-image__frame--loading > img")].every(broken) &&
-          [...document.querySelectorAll(".sbk-chart > svg")].every(fitted)
+          [...document.querySelectorAll(".sbk-chart > svg[viewBox]")].every(fitted)
         );
       });
       // Park the pointer where nothing is, so no state starts out hovered.
