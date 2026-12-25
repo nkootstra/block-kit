@@ -50,7 +50,14 @@ describe('dir="auto"', () => {
         timeZone="Europe/Amsterdam"
         resolvers={{ slackFile: ({ url }) => (url ? { url } : undefined) }}
       >
-        {payload.type ? <View view={payload as AnyView} /> : <Message blocks={payload.blocks} />}
+        {payload.type ? (
+          <View view={payload as AnyView} />
+        ) : payload.blocks ? (
+          <Message blocks={payload.blocks} />
+        ) : (
+          // The Builder previews an attachment on its own, without the message's blocks.
+          <Message message={payload} />
+        )}
       </BlockKitProvider>,
     );
     expect(ownDirection(ours)).toEqual(ownDirection(slack));

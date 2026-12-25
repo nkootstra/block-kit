@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Open full table"
+      }
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "key": "Shift+Tab"
+    },
+    {
+      "snapshot": "table-focus"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

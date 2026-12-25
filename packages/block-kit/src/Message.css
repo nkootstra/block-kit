@@ -405,6 +405,7 @@
     --sbk-hover-actions-shadow:
       0 0 0 1px rgba(232, 232, 232, 0.13), 0 1px 2px 0 rgba(0, 0, 0, 0.047);
     --sbk-table-border: #797c814d;
+    --sbk-table-open-text: #f8f8f8;
     --sbk-dataviz-border: #797c814d;
     --sbk-dataviz-tick: #9a9b9e;
     /* Slack's dark chart colours, measured in Block Kit Builder, and their lifted hover colours. */
@@ -601,6 +602,7 @@
   --sbk-hover-actions-icon: #ababad;
   --sbk-hover-actions-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 1px 2px 0 rgba(0, 0, 0, 0.047);
   --sbk-table-border: #797c814d;
+  --sbk-table-open-text: #f8f8f8;
   --sbk-dataviz-border: #797c814d;
   --sbk-dataviz-tick: #9a9b9e;
   /* Slack's dark chart colours, measured in Block Kit Builder, and their lifted hover colours. */

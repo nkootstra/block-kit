@@ -97,6 +97,6 @@ describe("SSR", () => {
     );
     const styles = html.match(/style="[^"]*"/g) ?? [];
     expect(styles.filter((style) => style.includes("position"))).toEqual([]);
-    expect(html).toContain("border-left-color:#2eb886");
+    expect(html).toContain("background-color:#2eb886");
   });
 });

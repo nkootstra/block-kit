@@ -210,9 +210,15 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /menuitem-3\.disabled: Slack missing, ours "true"$/,
   },
   {
-    reason: "Tab stops at the region around our chart's table, at the table itself in Slack.",
-    in: /@table-focus-tab-2/,
-    line: /focus\.(role|name): Slack ("table"|"Series ).*, ours ("region"|"Twelve series")$/,
+    reason: "Tab stops at the region around our full table, at the table itself in Slack.",
+    in: /@table-focus-tab-2|@full-table/,
+    line: /focus\.(role|name): Slack ("table"|"(Series|Row) |"<member>").*, ours ("region"|"Twelve series"|"Table")$/,
+  },
+  {
+    reason:
+      "The kind `action` is a message's hover toolbar in ours, and a table's buttons too in Slack.",
+    in: /table\/rows-30@table-focus/,
+    line: /focus\.target: Slack "action-1", ours null$/,
   },
   {
     reason: "Our More actions button shows its tooltip when the closed table gives the focus back.",

@@ -1097,6 +1097,108 @@ inEachEngine((engine, harness) => {
     }
   });
 
+  // extra/fidelity/table/rows-30@table-hover, @full-table.
+  describe("a table of more than ten rows", () => {
+    const raw = (text: string) => ({ type: "raw_text", text });
+    const long: Mount = {
+      blocks: [
+        {
+          type: "table",
+          rows: Array.from({ length: 60 }, (_, i) => [raw(`Row ${i}`), raw(`Task ${i}`)]),
+        },
+      ],
+    };
+    const BUTTON = ".sbk-table__open";
+    const shown = (page: Page) =>
+      page.locator(BUTTON).evaluate((el) => {
+        const { opacity, transform } = getComputedStyle(el);
+        return { opacity, transform };
+      });
+
+    it("shows the button in its middle with the pointer on it, and hides it again", async () => {
+      const page = await harness.open(long);
+      expect(await shown(page)).toEqual({ opacity: "0", transform: "matrix(1, 0, 0, 1, 0, -12)" });
+      await page.locator(".sbk-table").hover({ position: { x: 20, y: 60 } });
+      await settle(page);
+      expect(await shown(page)).toEqual({ opacity: "1", transform: "none" });
+      const table = (await page.locator(".sbk-table").boundingBox())!;
+      const button = (await page.locator(BUTTON).boundingBox())!;
+      expect(button.height).toBe(24);
+      const middle = (box: Box) => [box.x + box.width / 2, box.y + box.height / 2];
+      middle(button).forEach((at, i) =>
+        expect(Math.abs(at - middle(table)[i]!)).toBeLessThanOrEqual(0.5),
+      );
+      await page.mouse.move(0, 0);
+      await settle(page);
+      expect((await shown(page)).opacity).toBe("0");
+    });
+
+    it("shows the button to the keyboard, and Enter opens every row", async () => {
+      const page = await harness.open(long);
+      await tabTo(page, BUTTON);
+      await settle(page);
+      expect((await shown(page)).opacity).toBe("1");
+      expect((await style(page, BUTTON)).boxShadow).toContain("0px 0px 0px 5px");
+      expect((await style(page, ".sbk-hover-actions")).opacity).toBe("0");
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog", { name: "Table" });
+      expect(await dialog.locator("tr").count()).toBe(60);
+      await page.keyboard.press("Escape");
+      expect(await dialog.count()).toBe(0);
+      expect(await page.locator(BUTTON).evaluate((el) => el === document.activeElement)).toBe(true);
+    });
+
+    it("opens on a click on a cell, and scrolls to the last row", async () => {
+      const page = await harness.open(long);
+      const cell = (await page.getByText("Task 3", { exact: true }).boundingBox())!;
+      await page.mouse.click(cell.x + 4, cell.y + 4);
+      const last = page.getByRole("dialog").getByText("Task 59", { exact: true });
+      await last.scrollIntoViewIfNeeded();
+      await settle(page);
+      const edges = page.locator(".sbk-chart-table__edges");
+      expect((await last.boundingBox())!.height).toBeGreaterThan(0);
+      expect(await edges.getAttribute("data-above")).not.toBeNull();
+    });
+
+    it("gives the focus to the button when a click on a cell opened the table", async () => {
+      const page = await harness.open(long);
+      const cell = (await page.getByText("Task 3", { exact: true }).boundingBox())!;
+      await page.mouse.click(cell.x + 4, cell.y + 4);
+      expect(await page.getByRole("dialog").count()).toBe(1);
+      await page.keyboard.press("Escape");
+      expect(await page.getByRole("dialog").count()).toBe(0);
+      expect(await page.locator(BUTTON).evaluate((el) => el === document.activeElement)).toBe(true);
+    });
+
+    it("stays closed after a drag over the table", async () => {
+      const page = await harness.open(long);
+      const cell = (await page.getByText("Task 3", { exact: true }).boundingBox())!;
+      await page.mouse.move(cell.x + 4, cell.y + 4);
+      await page.mouse.down();
+      await page.mouse.move(cell.x + 40, cell.y + 40, { steps: 4 });
+      await page.mouse.up();
+      expect(await page.getByRole("dialog").count()).toBe(0);
+    });
+
+    it("goes back to its first column when the focus leaves a link in a hidden one", async () => {
+      const cell = (row: number, column: number) => {
+        const link = { type: "link", url: "https://example.com", text: "Notes" };
+        return row === 1 && column === 19
+          ? { type: "rich_text", elements: [{ type: "rich_text_section", elements: [link] }] }
+          : raw(`Cell ${row}-${column}`);
+      };
+      const rows = Array.from({ length: 12 }, (_, r) =>
+        Array.from({ length: 20 }, (_, c) => cell(r, c)),
+      );
+      const page = await harness.open({ blocks: [{ type: "table", rows }] });
+      const scrolled = () => page.locator(".sbk-table__cut").evaluate((el) => el.scrollLeft);
+      await page.getByRole("link", { name: "Notes" }).focus();
+      expect(await scrolled()).toBeGreaterThan(0);
+      await page.locator(BUTTON).focus();
+      expect(await scrolled()).toBe(0);
+    });
+  });
+
   // No reference shows a right-to-left page: these hold ours to what a reader needs there.
   describe("on a right-to-left page", () => {
     const raw = (text: string) => ({ type: "raw_text", text });

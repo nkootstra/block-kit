@@ -72,6 +72,14 @@ inEachEngine((engine, harness) => {
         },
       ],
     };
+    const cutTable: Mount = {
+      blocks: [
+        {
+          type: "table",
+          rows: Array.from({ length: 11 }, (_, i) => [{ type: "raw_text", text: `Row ${i}` }]),
+        },
+      ],
+    };
     const chart = () => fixture("catalog/data-visualization/area-multi-series");
 
     // Only Chromium prints to a file.
@@ -115,6 +123,15 @@ inEachEngine((engine, harness) => {
         const { colors } = await printed(page);
         expect(colors.size).toBeGreaterThan(0);
         expect(colors).not.toContain(onScreen);
+      });
+
+      it("prints the button of a cut table, so a reader sees that rows are missing", async () => {
+        const page = await harness.open(cutTable);
+        // A color of its own tells it from the text.
+        await page.addStyleTag({
+          content: ".sbk-table__open { background: rgb(10, 200, 30) !important }",
+        });
+        expect((await printed(page)).colors).toContain("10,200,30");
       });
 
       it("prints the colors of a chart's legend", async () => {
@@ -175,6 +192,20 @@ inEachEngine((engine, harness) => {
       expect(await seen()).toEqual([...blocks(5), "Show more"]);
       await page.emulateMedia({ media: "print" });
       expect(await seen()).toEqual(blocks(8));
+    });
+
+    it("prints a cut table with its button in place and without the fade", async () => {
+      const page = await harness.open(cutTable);
+      await page.emulateMedia({ media: "print" });
+      const { opacity, transform } = await page.locator(".sbk-table__open").evaluate((el) => {
+        const { opacity, transform } = getComputedStyle(el);
+        return { opacity, transform };
+      });
+      expect({ opacity, transform }).toEqual({ opacity: "1", transform: "none" });
+      const fade = await page
+        .locator(".sbk-table__cut")
+        .evaluate((el) => getComputedStyle(el, "::after").display);
+      expect(fade).toBe("none");
     });
 
     // The gradient that sweeps over it is a background, and its own fill is transparent meanwhile.

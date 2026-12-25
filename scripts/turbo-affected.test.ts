@@ -93,6 +93,12 @@ describe("turbo --affected", () => {
     expect(tasks).toContain("@block-kit/visual#test");
   }, 30_000);
 
+  // cli.test.ts runs the workflow's steps.
+  it("runs the tools/visual tests for a pull request that only changes visual.yml", () => {
+    const tasks = affectedBy((path) => appendFileSync(path(".github/workflows/visual.yml"), "\n"));
+    expect(tasks).toContain("@block-kit/visual#test");
+  }, 30_000);
+
   it("leaves the package's tests out for a reference change, which they don't read", () => {
     const reference = tracked("fixtures", ".reference.html.br");
     const tasks = affectedBy((path) => appendFileSync(path(reference), "x"));
