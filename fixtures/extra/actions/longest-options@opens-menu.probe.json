@@ -1,0 +1,3 @@
+{
+  "steps": [{ "click": "overflow-1" }, { "wait": 300 }, { "snapshot": "menu" }]
+}

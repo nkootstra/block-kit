@@ -1,0 +1,69 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "static_select",
+          "action_id": "s",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick one"
+          },
+          "option_groups": [
+            {
+              "label": {
+                "type": "plain_text",
+                "text": "A group with a long name for its options. A group with a long name for its."
+              },
+              "options": [
+                {
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Option 1 with a text that is as long as Slack allows for it to be. Option 1"
+                  },
+                  "value": "1",
+                  "description": {
+                    "type": "plain_text",
+                    "text": "Its description is just as long as that text. Its description is just as lo"
+                  }
+                },
+                {
+                  "text": {
+                    "type": "plain_text",
+                    "text": "Option 2 with a text that is as long as Slack allows for it to be. Option 2"
+                  },
+                  "value": "2",
+                  "description": {
+                    "type": "plain_text",
+                    "text": "Its description is just as long as that text. Its description is just as lo"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "overflow",
+          "action_id": "o",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Option 1 with a text that is as long as Slack allows for it to be. Option 1"
+              },
+              "value": "1"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Option 2 with a text that is as long as Slack allows for it to be. Option 2"
+              },
+              "value": "2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
