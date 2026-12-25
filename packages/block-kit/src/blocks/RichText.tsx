@@ -186,17 +186,35 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
   let key = 0;
   /** What the quote around the next bordered list holds so far. */
   let bordered: ReactNode[] = [];
+  const closeQuote = (quoted: ReactNode[] = []) => {
+    if (bordered.length === 0) return;
+    nodes.push(
+      <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
+        {bordered}
+        {quoted}
+      </blockquote>,
+    );
+    bordered = [];
+  };
   /** Takes the quotes in a row from here on. */
   const takeQuotes = (): RichTextQuote[] => {
     const start = i;
     while (elements[i]?.type === "rich_text_quote") i++;
     return elements.slice(start, i) as RichTextQuote[];
   };
-  const quoteText = (quote: RichTextQuote) => (
-    <div key={key++} className="sbk-rich-text__quote-text">
-      {renderSectionChildren(quote.elements, ctx)}
-    </div>
-  );
+  // One with a border has a bar of its own next to that of the quote it stands in
+  // (extra/rich-text/more-styles).
+  const quoteText = (quote: RichTextQuote) => {
+    const Tag = quote.border ? "blockquote" : "div";
+    return (
+      <Tag
+        key={key++}
+        className={quote.border ? "sbk-rich-text__quote-bordered" : "sbk-rich-text__quote-text"}
+      >
+        {renderSectionChildren(quote.elements, ctx)}
+      </Tag>
+    );
+  };
   while (i < elements.length) {
     const el = elements[i];
     if (!el) {
@@ -206,8 +224,10 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
     if (el.type === "rich_text_quote") {
       const quotes = takeQuotes();
       const next = elements[i] as RichTextListExt | undefined;
-      if (next?.type === "rich_text_list" && next.border) {
+      const joined = next?.type === "rich_text_list" && next.border;
+      if (joined || quotes.some((quote) => quote.border)) {
         bordered = quotes.map(quoteText);
+        if (!joined) closeQuote();
         continue;
       }
       for (const quote of quotes)
@@ -228,16 +248,6 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
       // right before and after it join that same quote: one bar down the side, one 4px margin above
       // and below the group (extra/fidelity/rich-text-rich-text-quote/in-a-row). A list without a
       // border stands outside it.
-      const closeQuote = (quoted: ReactNode[] = []) => {
-        if (bordered.length === 0) return;
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
-            {bordered}
-            {quoted}
-          </blockquote>,
-        );
-        bordered = [];
-      };
       for (const group of buildListForest(run)) {
         if (!group.border) closeQuote();
         (group.border ? bordered : nodes).push(renderListGroup(group, ctx, key++, 0));
