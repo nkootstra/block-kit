@@ -92,9 +92,11 @@
   max-width: 100%;
 }
 
-/* A card is 340px wide, or as wide as its item when that's narrower (aligned-blocks@mobile). */
+/* A card is 340px wide, or as wide as its item when that's narrower (aligned-blocks@mobile), but not
+   below 180px: cards that don't fit beside each other wrap. */
 .sbk-layout__item > .sbk-block--card {
   width: 100%;
+  min-width: 180px;
   max-width: 340px;
 }
 

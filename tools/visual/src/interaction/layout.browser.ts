@@ -927,6 +927,31 @@ inEachEngine((_engine, harness) => {
       expect(Math.round(box.width)).toBe(expected);
     });
 
+    // Slack's card is 180 to 340px wide (extra/fidelity/layout/aligned-blocks), so three of them share
+    // a line only where each keeps 180px.
+    it.each([
+      [800, [262, 262, 340]],
+      [420, [340, 340, 340]],
+    ])("wraps three cards in a page of %ipx, none narrower than 180px", async (width, expected) => {
+      const card = { type: "card", body: { type: "plain_text", text: "Short" } };
+      const page = await harness.open(
+        {
+          blocks: [
+            {
+              type: "layout",
+              label: "Cards",
+              rows: [{ items: [1, 2, 3].map(() => ({ width: "narrow", block: card })) }],
+            },
+          ],
+        },
+        { viewport: { width, height: 700 } },
+      );
+      const widths = await page
+        .locator(".sbk-card__box")
+        .evaluateAll((cards) => cards.map((el) => Math.round(el.getBoundingClientRect().width)));
+      expect(widths).toEqual(expected);
+    });
+
     // extra/fidelity/layout/aligned-blocks, aligned-data
     describe("the text in a centered item", () => {
       const plain = (text: string) => ({ type: "plain_text", text });
