@@ -21,12 +21,12 @@
   },
   "@link-card": {
     "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
-    "reference": "f3dfb3607aceccf78a539d334e33192568f88aaeb65b431aeaf932997b4bcbdd",
+    "reference": "b7e77812e605d5b37a1567ae960dd15698e4cd8778c1aa4da779aedf7c2d35dc",
     "captured": "2026-12-25"
   },
   "@link-card+dark": {
     "payload": "b8b7060faf4cf1581dacd88f28b32c151ad520d3ca5df533c2226f63a55aa62c",
-    "reference": "7548bd0c5c80e397eb12f0714f5a2f1ba259afa41b2d99565332fbfaf317f67d",
+    "reference": "f799a0f797519970c58effb143d107f4ed5ace8bb2488e8ecd21ee3ffc09ad83",
     "captured": "2026-12-25"
   }
 }
