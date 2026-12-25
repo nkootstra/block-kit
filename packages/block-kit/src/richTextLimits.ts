@@ -1,16 +1,21 @@
 import type { RichTextBlockElement, RichTextElement, RichTextSection } from "@slack/types";
 import { asString, objectsIn } from "./payloadValues";
-import { dotted, Room } from "./textLimits";
+import { partsOf } from "./textLimits";
 
-/** In a task's details or output (extra/fidelity/task-card/long-details). */
-const TASK = { characters: 250, lines: 3 };
+/**
+ * How much of a task's details or output Slack shows at first (extra/fidelity/task-card/long-details,
+ * long-rich). It counts otherwise than in an attachment: a character typed as an emoji has the length
+ * JavaScript gives it, and an empty line is a line, also one after the last line break.
+ */
+const MAX_CHARACTERS = 250;
+const MAX_LINES = 3;
 
 /** What is left of a section, or of another part, behind Show more. */
 export interface RestLeaf {
   type: "rest";
   elements: RichTextElement[];
-  /** What stands there until then when the text stops in the middle of a line: its start and "…". */
-  shown?: RichTextElement;
+  /** What stands there until then: as much as fits of the first element, and "…". */
+  shown: RichTextElement[];
 }
 
 /** An item of a list that waits behind Show more. */
@@ -25,11 +30,14 @@ export const isJumbo = (elements: RichTextElement[]) =>
       (el.type === "text" && (typeof el.text !== "string" || el.text.trim() === "")),
   );
 
-const isEmpty = (elements: RichTextElement[]) =>
-  elements.every((el) => el.type === "text" && !asString(el.text)?.trim());
+type TextLeaf = Extract<RichTextElement, { type: "text" | "link" }>;
+const isText = (el: RichTextElement | undefined): el is TextLeaf =>
+  el?.type === "text" || el?.type === "link";
+const textIn = (el: TextLeaf) =>
+  asString(el.text) || (el.type === "link" ? asString(el.url) : "") || "";
 
 /**
- * A task's text up to the limits, the parts after that, and whether it needs a button. In the part
+ * A task's text up to the limits, the parts after that, and whether anything is left out. In the part
  * where it stops, a {@link RestLeaf} holds what follows, and later items of a list are `hidden`.
  * `textOf` gives the text a mention or a date shows; neither is cut in two.
  */
@@ -37,76 +45,86 @@ export function cutRichText(
   parts: RichTextBlockElement[],
   textOf: (leaf: RichTextElement) => string,
 ): { shown: RichTextBlockElement[]; rest: RichTextBlockElement[]; cut: boolean } {
-  const room = new Room(TASK);
+  let characters = 0;
+  let lines = 0;
+  let stopped = false;
 
-  function leaves(elements: RichTextElement[]): RichTextElement[] {
-    const out: RichTextElement[] = [];
-    for (const [i, el] of elements.entries()) {
-      const text = el.type === "text" || el.type === "link" ? shownText(el) : undefined;
-      const at = text === undefined ? 0 : room.takeText(text, true);
-      if (text === undefined) {
-        // An emoji is one character, and so is what shows no text, such as an unknown person.
-        if (room.takeWhole(Math.max([...textOf(el)].length, 1))) {
-          out.push(el);
-          continue;
-        }
-      } else if (at === text.length) {
-        out.push(el);
-        continue;
+  /** Takes as much of a text as fits, and returns where that ends and whether a line does too. */
+  function take(text: string): { at: number; atLine: boolean } {
+    let at = 0;
+    for (const piece of partsOf(text, true)) {
+      for (const one of piece.endsWith("\n") ? piece.split(/(?<=\n)/) : [piece]) {
+        const isBreak = one.endsWith("\n");
+        if (isBreak && lines === MAX_LINES) return { at, atLine: true };
+        if (!isBreak && characters + one.length > MAX_CHARACTERS) return { at, atLine: false };
+        if (isBreak) lines++;
+        else characters += one.length;
+        at += one.length;
       }
-      room.stopped = true;
-      const rest: RestLeaf = { type: "rest", elements: elements.slice(i) };
-      const head = text?.slice(0, at) ?? "";
-      if (room.outOfLines()) {
-        // The break after the last line goes with what follows it.
-        const line = head.replace(/(\r?\n)+$/, "");
-        if (line) {
-          out.push({ ...el, text: line } as RichTextElement);
-          rest.elements = [
-            { ...el, text: text!.slice(line.length) } as RichTextElement,
-            ...elements.slice(i + 1),
-          ];
-        }
-      } else if (head) {
-        rest.shown = { ...el, text: dotted(head) } as RichTextElement;
-      } else {
-        // Cut in front of the element: the dots go in one text with what stands before them.
-        const before = out.at(-1);
-        if (before?.type === "text") {
-          out.pop();
-          rest.elements.unshift(before);
-        }
-        rest.shown =
-          before?.type === "text"
-            ? { ...before, text: dotted(before.text) }
-            : { type: "text", text: "…" };
-      }
-      // Only what draws a section knows of a rest.
-      out.push(rest as unknown as RichTextElement);
-      break;
     }
-    return out;
+    return { at, atLine: false };
   }
 
-  /** One section, item, quote or code block: a line, and more with breaks in it. */
+  function cutLeaves(elements: RichTextElement[]): RichTextElement[] {
+    for (const [i, el] of elements.entries()) {
+      if (!isText(el)) {
+        // Shown whole when it starts within the limit. What has no text, such as an emoji, is one.
+        if (characters < MAX_CHARACTERS) {
+          characters += Math.max(textOf(el).length, 1);
+          continue;
+        }
+        return stop(elements, i);
+      }
+      const text = textIn(el);
+      const { at, atLine } = take(text);
+      if (at < text.length) return stop(elements, i, text.slice(0, at), atLine);
+    }
+    return elements;
+  }
+
+  /** The elements up to the one at `i`, of which `head` still shows. */
+  function stop(elements: RichTextElement[], i: number, head = "", atLine = false) {
+    stopped = true;
+    let from = i;
+    let start = head;
+    // Cut in front of it: what stands before it is what the dots follow.
+    const before = elements[i - 1];
+    if (!start && !atLine && isText(before)) {
+      from = i - 1;
+      start = textIn(before);
+    }
+    // A cut after a whole line has no dots. Others replace the spaces and periods before them.
+    start = start.replace(atLine ? /(\r?\n)+$/ : /[\s.]+$/, "");
+    const rest: RestLeaf = {
+      type: "rest",
+      elements: elements.slice(from),
+      shown: [
+        ...(start ? [{ ...elements[from], text: start } as RichTextElement] : []),
+        ...(atLine ? [] : [{ type: "text" as const, text: "…" }]),
+      ],
+    };
+    // Only what draws a section knows of a rest.
+    return [...elements.slice(0, from), rest as unknown as RichTextElement];
+  }
+
+  /** A section, item, quote or code block: a line, and more with breaks in it. */
   function part<T extends { elements: unknown[] }>(from: T): T | undefined {
-    const elements = objectsIn<RichTextElement>(from.elements);
-    if (isEmpty(elements)) return from;
-    if (room.stopped || room.full()) {
-      room.stopped = true;
+    if (stopped || lines === MAX_LINES) {
+      stopped = true;
       return undefined;
     }
-    const cut = isJumbo(elements) ? elements : leaves(elements);
-    if (cut === elements) for (const _ of elements) room.take(1);
-    room.endLine();
-    return { ...from, elements: cut };
+    lines++;
+    const elements = objectsIn<RichTextElement>(from.elements);
+    if (!isJumbo(elements)) return { ...from, elements: cutLeaves(elements) };
+    characters += elements.length;
+    return from;
   }
 
   const shown: RichTextBlockElement[] = [];
   for (const [i, from] of parts.entries()) {
     // Lists after each other are drawn as one, so all of them stay in place.
     const continues = from.type === "rich_text_list" && shown.at(-1)?.type === "rich_text_list";
-    if (room.stopped && !continues) return { shown, rest: parts.slice(i), cut: true };
+    if (stopped && !continues) return { shown, rest: parts.slice(i), cut: true };
     if (from.type === "rich_text_list") {
       const elements = objectsIn<RichTextSection>(from.elements).map(
         (item): RestItem => part(item) ?? { ...item, hidden: true },
@@ -118,8 +136,5 @@ export function cutRichText(
     if (!drawn) return { shown, rest: parts.slice(i), cut: true };
     shown.push(drawn as RichTextBlockElement);
   }
-  return { shown, rest: [], cut: room.cut() };
+  return { shown, rest: [], cut: stopped };
 }
-
-const shownText = (el: { text?: unknown; url?: unknown }) =>
-  asString(el.text) || asString(el.url) || "";

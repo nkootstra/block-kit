@@ -266,9 +266,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
               {leaves.some((leaf) => leaf.type === "rest") ? (
                 <>
                   <div className="sbk-rest-shown">
-                    {block(
-                      leaves.flatMap((leaf) => (leaf.type === "rest" ? (leaf.shown ?? []) : leaf)),
-                    )}
+                    {block(leaves.flatMap((leaf) => (leaf.type === "rest" ? leaf.shown : leaf)))}
                   </div>
                   <div className="sbk-rest" hidden>
                     {block(leaves.flatMap((leaf) => (leaf.type === "rest" ? leaf.elements : leaf)))}
@@ -332,19 +330,19 @@ function renderSectionChildren(
     );
   }
 
-  return mergeTextRuns(elements).map((el: RichTextElement | RestLeaf, i) => (
-    <Fragment key={i}>
-      {el.type === "rest" ? (
-        <RestText shown={el.shown && renderLeaf(el.shown, ctx, 22)}>
-          {mergeTextRuns(el.elements).map((leaf, j) => (
-            <Fragment key={j}>{renderLeaf(leaf, ctx, 22)}</Fragment>
-          ))}
-        </RestText>
-      ) : (
-        renderLeaf(el, ctx, 22, i === 0 ? start : undefined)
-      )}
-    </Fragment>
-  ));
+  const leaves = (from: RichTextElement[], first?: TextStart): ReactNode =>
+    mergeTextRuns(from).map((el: RichTextElement | RestLeaf, i) => (
+      <Fragment key={i}>
+        {el.type === "rest" ? (
+          <RestText shown={leaves(el.shown, i === 0 ? first : undefined)}>
+            {leaves(el.elements, i === 0 ? first : undefined)}
+          </RestText>
+        ) : (
+          renderLeaf(el, ctx, 22, i === 0 ? first : undefined)
+        )}
+      </Fragment>
+    ));
+  return leaves(elements, start);
 }
 
 /**
@@ -749,7 +747,7 @@ function renderPreformattedLines(value: unknown): ReactNode {
   return objectsIn<PreformattedLeaf>(value).map((el, i) => {
     if (el.type === "rest")
       return (
-        <RestText key={i} shown={el.shown && renderPreformattedLines([el.shown])}>
+        <RestText key={i} shown={renderPreformattedLines(el.shown)}>
           {renderPreformattedLines(el.elements)}
         </RestText>
       );

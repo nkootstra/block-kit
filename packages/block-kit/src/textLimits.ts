@@ -3,16 +3,12 @@ import { BREAKS } from "./lineBreaks";
 import type { InlineNode, MrkdwnNode, Text } from "./parser";
 
 /**
- * How much of a text Slack shows at first. Both count what is shown: not the marks of mrkdwn or a
- * link's address, and a line break isn't a character.
+ * How much of a text Slack shows in an attachment at first
+ * (extra/fidelity/message-attachments/text-301, lines-6). Both count what is shown: not the marks of
+ * mrkdwn or a link's address, and a line break isn't a character.
  */
-interface Limits {
-  characters: number;
-  lines: number;
-}
-
-/** In an attachment (extra/fidelity/message-attachments/text-301, lines-6). */
-const ATTACHMENT: Limits = { characters: 300, lines: 5 };
+const MAX_CHARACTERS = 300;
+const MAX_LINES = 5;
 
 /** What is left of a text, or of a piece of it, behind Show more. */
 export interface Rest {
@@ -28,48 +24,17 @@ export interface Rest {
 export type DrawnNode = MrkdwnNode | Rest;
 
 /** Slack leaves no space before the dots (extra/fidelity/message-attachments/long-content). */
-export const dotted = (text: string) => `${text.trimEnd()}…`;
-const withDots = (text: string): Text => ({ type: "text", value: dotted(text) });
+const withDots = (text: string): Text => ({ type: "text", value: `${text.trimEnd()}…` });
 
 /** What the text shown so far has taken. */
-export class Room {
+class Room {
   characters = 0;
   lines = 0;
   lineStart = true;
   stopped = false;
-  constructor(private limits: Limits) {}
 
-  /** Whether the text ends after a whole line, and so without dots. */
-  outOfLines() {
-    return this.lines >= this.limits.lines;
-  }
-  outOfCharacters() {
-    return this.characters >= this.limits.characters;
-  }
   full() {
-    return this.outOfCharacters() || this.outOfLines();
-  }
-  /** Whether the text needs a button. */
-  cut() {
-    return this.stopped || this.outOfCharacters();
-  }
-  /** Takes something that is never cut in two, such as a mention, if it fits. */
-  takeWhole(characters: number): boolean {
-    if (this.full() || this.characters + characters > this.limits.characters) return false;
-    this.take(characters);
-    return true;
-  }
-  /** Takes as much of a text as fits, and returns where that ends. */
-  takeText(value: string, breaks: boolean): number {
-    let at = 0;
-    for (const part of partsOf(value, breaks)) {
-      const isBreak = breaks && part.endsWith("\n");
-      if (this.outOfLines() || (!isBreak && this.outOfCharacters())) return at;
-      if (isBreak) this.endLine();
-      else this.take(1);
-      at += part.length;
-    }
-    return at;
+    return this.characters >= MAX_CHARACTERS || this.lines >= MAX_LINES;
   }
   /** Ends the shown part at a node, of which it still shows `head`. */
   stop(node: MrkdwnNode, head = ""): Rest {
@@ -77,7 +42,7 @@ export class Room {
     return {
       type: "rest",
       children: [node],
-      shown: this.outOfLines() ? undefined : withDots(head),
+      shown: this.lines < MAX_LINES ? withDots(head) : undefined,
     };
   }
   take(characters: number) {
@@ -101,7 +66,7 @@ export function cutText(
   nameOf: (node: InlineNode) => string,
   { lineBreaks = true }: { lineBreaks?: boolean } = {},
 ): { nodes: DrawnNode[]; cut: boolean } {
-  const room = new Room(ATTACHMENT);
+  const room = new Room();
 
   function list(from: MrkdwnNode[], breaks: boolean): DrawnNode[] {
     const out: DrawnNode[] = [];
@@ -155,21 +120,31 @@ export function cutText(
         ];
       default: {
         const length = node.type === "emoji" ? 1 : [...nameOf(node)].length;
-        return room.takeWhole(length) ? [node] : [room.stop(node)];
+        if (room.characters + length > MAX_CHARACTERS) return [room.stop(node)];
+        room.take(length);
+        return [node];
       }
     }
   }
 
   function text(value: string, breaks: boolean): DrawnNode[] {
-    const at = room.takeText(value, breaks);
-    if (at === value.length) return [{ type: "text", value }];
-    const head = value.slice(0, at);
-    if (!room.outOfLines()) return [room.stop({ type: "text", value }, head)];
-    return [{ type: "text", value: head }, room.stop({ type: "text", value: value.slice(at) })];
+    let at = 0;
+    for (const part of partsOf(value, breaks)) {
+      const isBreak = breaks && part.endsWith("\n");
+      if (room.lines >= MAX_LINES || (!isBreak && room.full())) {
+        const head = value.slice(0, at);
+        if (room.lines < MAX_LINES) return [room.stop({ type: "text", value }, head)];
+        return [{ type: "text", value: head }, room.stop({ type: "text", value: value.slice(at) })];
+      }
+      if (isBreak) room.endLine();
+      else room.take(1);
+      at += part.length;
+    }
+    return [{ type: "text", value }];
   }
 
   const drawn = list(nodes, lineBreaks);
-  return { nodes: drawn, cut: room.cut() };
+  return { nodes: drawn, cut: room.stopped || room.characters >= MAX_CHARACTERS };
 }
 
 const codeParts = (node: { value: string; children?: InlineNode[] }): InlineNode[] =>
@@ -178,7 +153,7 @@ const codeParts = (node: { value: string; children?: InlineNode[] }): InlineNode
 /**
  * A text's characters, with an emoji as one. So is a run of line breaks, which is never cut in two.
  */
-function partsOf(text: string, breaks: boolean): string[] {
+export function partsOf(text: string, breaks: boolean): string[] {
   return splitTypedEmoji(text).flatMap((piece) => {
     if (typeof piece !== "string") return piece.text;
     if (!breaks) return [...piece];

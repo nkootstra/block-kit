@@ -65,7 +65,7 @@ describe("long details and output of a task", () => {
   });
 
   it.each<[string, Part[], string, string | undefined]>([
-    ["249 characters whole", [section(text(letters(249)))], letters(249), undefined],
+    ["250 characters whole", [section(text(letters(250)))], letters(250), undefined],
     [
       "no space before the dots",
       [section(text(`${letters(249)} and more`))],
@@ -73,19 +73,30 @@ describe("long details and output of a task", () => {
       "Show more",
     ],
     ["three lines whole", [section(text(lines(3)))], lines(3), undefined],
-    ["three lines and a break whole", [section(text(`${lines(3)}\n`))], lines(3), undefined],
+    [
+      "a button for a break after the third line",
+      [section(text(`${lines(3)}\n`))],
+      lines(3),
+      "Show more",
+    ],
+    [
+      "empty lines as lines",
+      [section(text(lines(5).replaceAll("\n", "\n\n")))],
+      "Line 1\nLine 2",
+      "Show more",
+    ],
+    [
+      "no period before the dots",
+      [section(text(`${letters(249)}..`))],
+      `${letters(249)}…`,
+      "Show more",
+    ],
     ["three lines of four, without dots", [section(text(lines(4)))], lines(3), "Show more"],
     [
       "three sections of four",
       [1, 2, 3, 4].map((i) => section(text(`Line ${i}`))),
       lines(3),
       "Show more",
-    ],
-    [
-      "three sections and an empty one whole",
-      [...[1, 2, 3].map((i) => section(text(`Line ${i}`))), section(text(""))],
-      lines(3),
-      undefined,
     ],
     [
       "250 characters of two sections",
@@ -115,21 +126,26 @@ describe("long details and output of a task", () => {
 
   it("keeps the style and the link of a text it cuts", () => {
     const { container } = draw(section(text(letters(240)), text(letters(20), { bold: true })));
-    expect(seen(container.querySelector("b")!)).toBe(`${letters(10)}…`);
+    expect(seen()).toBe(`${letters(240)}${letters(10)}…`);
+    expect(seen(container.querySelector("b")!)).toBe(letters(10));
     cleanup();
     draw(section(text(letters(240)), link(letters(20))));
     const cut = screen.getByRole("link");
-    expect(cut.textContent).toBe(`${letters(10)}…`);
+    expect(seen()).toBe(`${letters(240)}${letters(10)}…`);
+    expect(cut.textContent).toBe(letters(10));
     expect(cut.getAttribute("href")).toBe("https://example.com/a");
   });
 
-  it("counts an emoji as one character, and a mention as the name it shows", () => {
+  it("counts an emoji as one character, one that is typed as its length, and shows a mention whole", () => {
     const tada = Array.from({ length: 5 }, () => ({ type: "emoji", name: "tada" }));
     draw(section(text(letters(100)), ...tada, text(letters(200))));
     expect(seen()).toBe(`${letters(100)}${letters(145)}…`);
     cleanup();
-    draw(section(text(`${letters(248)}👩‍💻👩‍💻👩‍💻`)));
-    expect(seen()).toBe(`${letters(248)}👩‍💻👩‍💻…`);
+    draw(section(text(`${letters(100)}🚀🚀🚀🚀🚀${letters(200)}`)));
+    expect(seen()).toBe(`${letters(100)}🚀🚀🚀🚀🚀${letters(140)}…`);
+    cleanup();
+    draw(section(text(`${letters(243)}👩‍💻👩‍💻`)));
+    expect(seen()).toBe(`${letters(243)}👩‍💻…`);
     cleanup();
 
     const mention = (before: number) =>
@@ -147,11 +163,14 @@ describe("long details and output of a task", () => {
         </BlockKitProvider>,
       );
     // "@Ada Lovelace" has 13 characters.
-    mention(237);
-    expect(seen()).toBe(`${letters(237)}@Ada Lovelace…`);
+    mention(235);
+    expect(seen()).toBe(`${letters(235)}@Ada Lovelace d…`);
     cleanup();
-    mention(238);
-    expect(seen()).toBe(`${letters(238)}…`);
+    mention(245);
+    expect(seen()).toBe(`${letters(245)}@Ada Lovelace…`);
+    cleanup();
+    mention(250);
+    expect(seen()).toBe(`${letters(250)}…`);
   });
 
   it("numbers on in the hidden items of a list, which stay in it", () => {
