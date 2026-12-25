@@ -86,6 +86,16 @@ export const STATES: Record<string, State> = {
       await p.getByRole("menuitemradio", { name: "Ascending" }).click();
     },
   },
+  // The pointer stays where the menu item was, now over a row, and Slack shows that row's expand
+  // button.
+  "catalog/table/basic-data-table@sort-desc": {
+    keepPointer: true,
+    ours: (p) =>
+      runSteps(p, [
+        { click: "column-1" },
+        { click: { role: "menuitemradio", name: "Descending" } },
+      ]),
+  },
   // The interactions recorded with Actions Preview, the same clicks and keys as the package's
   // payload test (actionPayloads.test.tsx INTERACTIONS); the reference was frozen after them. The
   // test's workspace has Slackbot and private-one where the redacted references, and the

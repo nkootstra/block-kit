@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "column-1"
+    },
+    {
+      "click": {
+        "role": "menuitemradio",
+        "name": "Descending"
+      }
+    },
+    {
+      "snapshot": "sort-desc"
+    }
+  ]
+}
