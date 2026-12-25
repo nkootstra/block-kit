@@ -427,7 +427,7 @@ describe("<Markdown>", () => {
     });
   });
 
-  // extra/fidelity/markdown/note-in-item
+  // extra/fidelity/markdown/note-in-item and definitions
   it("leaves the room of an empty paragraph where a link's address is defined", () => {
     const breaks = (text: string) =>
       render(<Markdown block={block(text)} blockId="b1" index={0} />).container.querySelectorAll(
@@ -438,6 +438,13 @@ describe("<Markdown>", () => {
     expect(breaks(`Item [a][1]\n\n${definition}`)).toBe(1);
     expect(breaks(`- Item [a][1]\n\n${definition}`)).toBe(1);
     expect(breaks(`- Item [a][1]\n\n  ${definition}\n\n  Text`)).toBe(0);
+    expect(breaks(`- Item [a][1]\n\n${definition}\n\nText`)).toBe(2);
+    // Two lines of them are one, unless there is a blank line between.
+    expect(breaks(`Item [a][1]\n\n${definition}\n[2]: b\n\nText`)).toBe(2);
+    expect(breaks(`Item [a][1]\n\n${definition}\n\n[2]: b\n\nText`)).toBe(3);
+    // There is no room at the start or after a heading.
+    expect(breaks(`${definition}\n\n[2]: b\n\nText [a][1]`)).toBe(0);
+    expect(breaks(`# Heading\n\n${definition}\n\nText [a][1]`)).toBe(0);
   });
 
   // extra/fidelity/markdown/html-edges
