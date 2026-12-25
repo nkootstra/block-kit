@@ -684,7 +684,7 @@ export function applyStyle(
  * but the Builder instead shows the same small spacer used for multi-`\n` gaps — so that one case
  * is special-cased explicitly.
  */
-function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
+export function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
   const parts = value.split(/(\n+)/);
   // `split` on a capturing regex leaves an empty "" entry wherever the match sits at the very
   // start of the string, so the real leading run lives at index 1, not index 0.
@@ -694,7 +694,8 @@ function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
     if (/^\n+$/.test(part)) {
       const isLeading = isFirst && i === firstNonEmpty;
       if (part.length === 1 && !isLeading) return <br key={i} />;
-      return <span key={i} className="sbk-rich-text__br" />;
+      // The breaks it stands for, which a copied or downloaded table keeps.
+      return <span key={i} className="sbk-rich-text__br" data-text={part} />;
     }
     return <Fragment key={i}>{part}</Fragment>;
   });

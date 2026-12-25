@@ -94,6 +94,54 @@ describe("<Table>", () => {
     ]);
   });
 
+  // extra/fidelity/table/rows-8-very-tall
+  it("draws a line break in a rich text cell as a new line, and copies it", () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    try {
+      const rows = [[richText("Task")], [richText("Line 1\nLine 2", true)]];
+      const block = asTableBlock({ type: "table", rows });
+      const { container } = render(<Table block={block} blockId="b1" index={0} />);
+      const cell = container.querySelector("td")!;
+      expect(cell.innerHTML).toContain("Line 1<br>Line 2");
+      fireEvent.click(screen.getByRole("button", { name: "Copy table" }));
+      expect(writeText).toHaveBeenCalledWith("Task\nLine 1 Line 2");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each([
+    ["one line break", "a\nb"],
+    ["two line breaks in a row", "a\n\nb"],
+    ["three line breaks in a row", "a\n\n\nb"],
+  ])("keeps %s in the downloaded table", async (_count, text) => {
+    const files: Blob[] = [];
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static override createObjectURL = (file: Blob) => (files.push(file), "blob:table");
+        static override revokeObjectURL = () => {};
+      },
+    );
+    const press = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    try {
+      const block = asTableBlock({ type: "table", rows: [[richText("Task")], [richText(text)]] });
+      render(<Table block={block} blockId="b1" index={0} />);
+      fireEvent.click(screen.getByRole("button", { name: "Download table" }));
+      expect(files).toHaveLength(1);
+      const saved = await new Promise((done) => {
+        const reader = new FileReader();
+        reader.onload = () => done(reader.result);
+        reader.readAsText(files[0]!);
+      });
+      expect(saved).toBe(`Task\n"${text}"`);
+    } finally {
+      press.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("renders nothing when there are no rows", () => {
     const block = { type: "table", rows: [] };
     const { container } = render(<Table block={asTableBlock(block)} blockId="b1" index={0} />);

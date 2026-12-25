@@ -33,6 +33,16 @@ describe("states", () => {
     expect(keeps([{ key: "Tab" }])).toBe(false);
   });
 
+  it("names the control recorded steps left the pointer on", () => {
+    const hovered = (...steps: Step[]) =>
+      stateFor("x/y@shot", new Map([["x/y@shot", { steps, snapshot: true }]]))?.hovered;
+    // catalog/agents/task-card@link-card, whose card compare.ts places over that link.
+    expect(hovered({ click: "pill-1" }, { hover: "link-1" }, { wait: 1500 })).toBe("link-1");
+    expect(hovered({ hover: "link-1" }, { hover: "link-2" })).toBe("link-2");
+    expect(hovered({ hover: "link-1" }, { click: "pill-1" })).toBeUndefined();
+    expect(hovered({ hover: { role: "link", name: "Docs" } })).toBeUndefined();
+  });
+
   it("uses a fixture's own replay when it has one", () => {
     expect(stateFor("catalog/agents/plan@expanded")).toBe(STATES["catalog/agents/plan@expanded"]);
   });

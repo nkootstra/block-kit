@@ -27,7 +27,7 @@ function Cell({ cell }: { cell: Json }) {
   if (cell && typeof cell === "object" && cell.type === "rich_text") {
     return (
       <NumberText text={richTextMiniToString(cell, config, ONE_CHARACTER)}>
-        <RichTextMini value={cell} />
+        <RichTextMini value={cell} breaks />
       </NumberText>
     );
   }

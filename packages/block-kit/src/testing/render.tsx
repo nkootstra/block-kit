@@ -692,7 +692,11 @@ function mount(model: Model, options: RenderBlocksOptions): BlockKitTester {
         const place = target === undefined ? "on this surface" : `in ${describeTarget(target)}`;
         throw new Error(
           buttons.length === 0
-            ? `No table of more than ten rows ${place}: one of ten or fewer, or in a modal, shows every row.`
+            ? `No table of more than ten rows ${place}: one of ten or fewer, or in a modal, shows every row.${
+                target === undefined
+                  ? " Name one in a collapsed container by its block_id to open that too."
+                  : ""
+              }`
             : `${buttons.length} tables of more than ten rows ${place}. Name one by its block_id, or press its "Open full table" button.`,
         );
       }

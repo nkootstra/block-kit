@@ -1027,7 +1027,9 @@ describe("openTable", () => {
       default_collapsed: true,
       child_blocks: [table("tasks", 12)],
     };
-    const dialog = await long(container).openTable("tasks");
+    const ui = long(container);
+    await expect(ui.openTable()).rejects.toThrow("Name one in a collapsed container");
+    const dialog = await ui.openTable("tasks");
     expect(dialog.querySelectorAll("tr")).toHaveLength(12);
   });
 

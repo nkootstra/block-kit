@@ -1,4 +1,11 @@
-import { applyStyle, type Leaf, leafText, type RenderCtx, renderLeaf } from "../blocks/RichText";
+import {
+  applyStyle,
+  type Leaf,
+  leafText,
+  type RenderCtx,
+  renderLeaf,
+  renderTextWithBreaks,
+} from "../blocks/RichText";
 import { useBlockKitConfig } from "../context";
 import { emojiImage } from "../emoji/Emoji";
 import { skinToneOf } from "../emoji/lookup";
@@ -28,9 +35,17 @@ const EMOJI_SIZE = 22;
  * Renderer for the `rich_text` objects embedded as table cells
  * (`{type:"rich_text", elements:[{type:"rich_text_section", elements:[...]}]}`), with `mark` (a
  * filter's match) highlighted. Every element but text and links is drawn as the `rich_text` block
- * draws it.
+ * draws it. With `breaks`, a line break in its text starts a new line, and nothing is marked in it.
  */
-export function RichTextMini({ value, mark }: { value: Json; mark?: TextMark }) {
+export function RichTextMini({
+  value,
+  mark,
+  breaks,
+}: {
+  value: Json;
+  mark?: TextMark;
+  breaks?: boolean;
+}) {
   const config = useBlockKitConfig();
   if (!value || typeof value !== "object") return null;
   // Each leaf's offset into the text richTextMiniToString reads, so a mark lands on the right leaf.
@@ -45,7 +60,14 @@ export function RichTextMini({ value, mark }: { value: Json; mark?: TextMark }) 
               const from = offset;
               offset += cellText(el, config).length;
               return (
-                <RichTextMiniLeaf key={j} element={el} from={from} mark={mark} config={config} />
+                <RichTextMiniLeaf
+                  key={j}
+                  element={el}
+                  from={from}
+                  mark={mark}
+                  breaks={breaks}
+                  config={config}
+                />
               );
             })}
           </span>
@@ -59,11 +81,13 @@ function RichTextMiniLeaf({
   element,
   from = 0,
   mark,
+  breaks,
   config,
 }: {
   element: Json;
   from?: number;
   mark?: TextMark;
+  breaks?: boolean;
   config: TextConfig;
 }) {
   const text = cellText(element, config);
@@ -98,7 +122,7 @@ function RichTextMiniLeaf({
       </>
     );
   }
-  return applyStyle(marked, style);
+  return applyStyle(breaks ? renderTextWithBreaks(text, from === 0) : marked, style);
 }
 
 const renderCellLeaf = (element: Json, ctx: RenderCtx) =>
