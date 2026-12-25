@@ -34,6 +34,20 @@ function drawPiece({ tones, text, ...emoji }: TypedEmoji, size: number): ReactNo
 }
 
 /**
+ * Plain text with its line breaks drawn, as Slack's `p-plain_text_element` does: one starts a new line,
+ * and two or more in a row leave a gap of 8px (extra/fidelity/text-object/plain-line-breaks). `draw`
+ * renders the text of each line.
+ */
+export function drawLines(text: string, draw: (line: string) => ReactNode): ReactNode {
+  if (!text.includes("\n")) return draw(text);
+  return text.split(/((?:\r?\n)+)/).map((part, i) => {
+    if (i % 2 === 0) return <Fragment key={i}>{draw(part)}</Fragment>;
+    if (part === "\n" || part === "\r\n") return <br key={i} />;
+    return <span key={i} className="sbk-rich-text__br" />;
+  });
+}
+
+/**
  * Whether a link's label is its own URL, which stays as it's written: `https://example.com/✅` keeps
  * its character. A bare `www.` address links to itself with `http://` in front.
  */
@@ -81,7 +95,7 @@ function EmojiText({
 
 /**
  * The label of a control: a `plain_text` object's text, cut by `cut`, with its emoji at `size`.
- * `emoji: false` keeps the characters as they are, as it does in any other plain text.
+ * `emoji: false` keeps the characters as they are, line breaks too, as it does in any other plain text.
  */
 export function drawLabel(
   text: PlainTextElement | undefined,
@@ -89,7 +103,8 @@ export function drawLabel(
   cut: (text: string) => string = (value) => value,
 ): ReactNode {
   const value = cut(asString(text?.text) ?? "");
-  return text?.emoji === false ? value : drawEmoji(value, size);
+  if (text?.emoji === false) return value;
+  return drawEmoji(value, size, (part) => drawLines(part, (line) => drawTypedEmoji(line, size)));
 }
 
 /** The shortcode Slack writes for a typed emoji, e.g. `:+1::skin-tone-4:`. */

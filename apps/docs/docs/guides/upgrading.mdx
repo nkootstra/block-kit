@@ -185,6 +185,13 @@ A `tel:` URL, such as `tel:+15550100`, is now followed in every block, like a `m
 such a link kept its text but had no `href`, and a button with one opened nothing. If you pass a
 `linkComponent`, it now gets these URLs too.
 
+### A line break in plain text starts a new line
+
+A line break in a [`plain_text` object](/guides/mrkdwn) now starts a new line, as in Slack: in a
+section, header, context, alert, button, option, label or hint, in an image's title and a confirm
+dialog's text, and in a modal's title and buttons. Until now it was a space. If your texts have line breaks that shouldn't show, replace them with spaces.
+A test that looks up such a text by its content has to expect the two lines.
+
 ### A bare URL takes in the mark right after it
 
 A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends where Slack ends it. In

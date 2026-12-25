@@ -56,9 +56,14 @@ import { Text } from "@nkootstra/block-kit";
 <Text text={{ type: "plain_text", text: "Hello :wave:" }} />;
 ```
 
+A line break in a `plain_text` object starts a new line, and a blank line leaves a small gap, as in
+Slack. It stays a space with `emoji: false`, in a confirm dialog's title and buttons, and in the texts
+of a card, a video and a container's title and subtitle. `<Text lineBreaks={false}>` keeps it a space
+too.
+
 A `plain_text` object has no formatting beyond emoji: no bold, links or mentions, since
 that's what Slack itself restricts it to. A word that is wider than its line breaks,
-in both kinds of text, except in buttons, open option lists and select values, which stay on one line.
+in both kinds of text, except in buttons, open option lists and select values, which don't wrap.
 
 ## Supported syntax
 

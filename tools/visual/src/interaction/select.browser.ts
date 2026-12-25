@@ -693,6 +693,52 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // extra/modal/plain-line-breaks@open, extra/fidelity/static-select/mixed@open: Slack's label has
+  // `white-space: nowrap`, `overflow: hidden` and `text-overflow: ellipsis`.
+  describe("option group labels", () => {
+    const label = async (text: string) => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [
+              {
+                type: "static_select",
+                action_id: "s",
+                option_groups: [{ label: plain(text), options: [option("Alpha")] }],
+              },
+            ],
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      return page.$eval(".sbk-select__group-label", (row) => {
+        const text = row.firstElementChild as HTMLElement;
+        return {
+          row: row.getBoundingClientRect().height,
+          text: text.getBoundingClientRect().height,
+          cutOff: text.scrollWidth > text.clientWidth,
+          ellipsis: getComputedStyle(text).textOverflow,
+        };
+      });
+    };
+
+    it("keeps a long label on one line, cut off with an ellipsis", async () => {
+      expect(
+        await label("Projects that the design and research teams share with everyone else"),
+      ).toEqual({ row: 28, text: 22.5, cutOff: true, ellipsis: "ellipsis" });
+    });
+
+    it("draws both lines of a label with a line break", async () => {
+      expect(await label("One\nTwo")).toEqual({
+        row: 28,
+        text: 45,
+        cutOff: false,
+        ellipsis: "ellipsis",
+      });
+    });
+  });
+
   describe("static select list", () => {
     const select: Mount = {
       blocks: [

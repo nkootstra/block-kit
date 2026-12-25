@@ -283,6 +283,8 @@ expect(payload.view.state.values).toMatchObject({
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
   in Slack. A `confirm` dialog takes the focus and gives it back to its button.
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
+- **Line breaks in `plain_text`** start a new line, as in Slack, and a blank line leaves a small gap.
+  With `emoji: false` they stay a space.
 - **Bare URLs in mrkdwn** take in a `*`, `_` or `~` typed right after their path, as in Slack, so
   `*https://example.com/a*` isn't bold. Write `*<https://example.com/a>*`. A URL is a link in inline code
   and code blocks too, bare or in `<...>`; one right after an escaped `&lt;` isn't. Mentions and

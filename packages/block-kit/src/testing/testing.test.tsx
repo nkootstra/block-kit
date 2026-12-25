@@ -634,6 +634,13 @@ describe("renderBlocks", () => {
     expect(ui.lastAction).toMatchObject({ action_id: "deep", block_id: "inner" });
   });
 
+  it("reads a line break and a blank line in plain text as a space", () => {
+    const ui = renderBlocks([
+      { type: "header", text: { type: "plain_text", text: "One\nTwo\n\nThree" } },
+    ]);
+    expect(ui.getText()).toBe("One Two Three");
+  });
+
   it("reads the text on the surface, a block or an element", () => {
     const ui = renderBlocks(approval);
     expect(ui.getText()).toBe("Deploy to production?\nApprove Deny");

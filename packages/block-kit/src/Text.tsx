@@ -1,5 +1,5 @@
 import type { MrkdwnElement, PlainTextElement } from "@slack/types";
-import { drawEmoji } from "./emoji/EmojiText";
+import { drawEmoji, drawLines, drawTypedEmoji } from "./emoji/EmojiText";
 import { MrkdwnSpan } from "./Mrkdwn";
 
 export type TextObject = PlainTextElement | MrkdwnElement;
@@ -13,6 +13,12 @@ export interface TextProps {
    * every text object does in Slack (`dir="auto"`). A container's title and `plain_text` subtitle don't.
    */
   ownDirection?: boolean;
+  /**
+   * Whether a line break in a `plain_text` object starts a new line. Slack does that in its own plain
+   * text element. A card, a video and a container's subtitle have another one, and no recording shows
+   * a line break there, so in those it stays a space.
+   */
+  lineBreaks?: boolean;
 }
 
 /**
@@ -36,6 +42,7 @@ function TextWithEmoji({
   text,
   emojiSize = 22,
   ownDirection = true,
+  lineBreaks = true,
   typedEmoji = true,
 }: TextProps & { typedEmoji?: boolean }) {
   if (typeof text !== "object" || text === null || typeof text.text !== "string") return null;
@@ -52,7 +59,8 @@ function TextWithEmoji({
     );
   }
 
-  // plain_text draws `:name:` shortcodes and typed emoji as images; `emoji: false` opts out.
+  // plain_text draws `:name:` shortcodes and typed emoji as images; `emoji: false` opts out, and
+  // with it a line break stays a space.
   const emoji = (text as PlainTextElement).emoji ?? true;
   if (!emoji)
     return (
@@ -61,9 +69,10 @@ function TextWithEmoji({
       </span>
     );
 
+  const draw = (line: string) => (typedEmoji ? drawTypedEmoji(line, emojiSize) : line);
   return (
     <span className="sbk-plain-text" dir={dir}>
-      {drawEmoji(text.text, emojiSize, typedEmoji ? undefined : (value) => value)}
+      {drawEmoji(text.text, emojiSize, lineBreaks ? (part) => drawLines(part, draw) : draw)}
     </span>
   );
 }

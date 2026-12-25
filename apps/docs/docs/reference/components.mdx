@@ -43,8 +43,9 @@ These render parts of a surface. Reach for them when you build your own layout a
         "Slack's mrkdwn: bold, italics, links, mentions, dates, emoji and code. Bare URLs become links unless `verbatim` is set, like Slack's `verbatim` flag.",
     },
     "<Text text />": {
-      type: "{ text: TextObject; emojiSize?: number }",
-      description: "A `plain_text` or `mrkdwn` text object.",
+      type: "{ text: TextObject; emojiSize?: number; ownDirection?: boolean; lineBreaks?: boolean }",
+      description:
+        "A `plain_text` or `mrkdwn` text object. `ownDirection={false}` takes the page's text direction instead of the text's own. `lineBreaks={false}` draws a line break in a `plain_text` object as a space.",
     },
     "<UserMention id name />": {
       type: "{ id: string; name?: string }",
