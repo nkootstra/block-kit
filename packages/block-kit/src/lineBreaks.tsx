@@ -6,7 +6,8 @@ export const BREAKS = /((?:\r?\n)+)/;
 /**
  * A run of line breaks as Slack draws it: one starts a new line, and of more each after the first
  * leaves a gap of 8px (extra/fidelity/rich-text/line-breaks, extra/section/blank-lines). With `opens`,
- * at the start of a later section, one leaves a gap too. `starts`: whether its text starts with it.
+ * at the start of a later section, one leaves a gap too. What a gap stands for is in its `data-text`,
+ * so that a table that is copied or downloaded keeps it. `starts`: whether its text starts with the run.
  */
 export function drawBreaks(
   run: string,
@@ -14,29 +15,30 @@ export function drawBreaks(
 ): ReactNode {
   const count = run.split("\n").length - 1;
   if (count === 1 && !opens) return <br />;
-  return Array.from({ length: Math.max(count - 1, 1) }, (_, i) => (
-    <Gap key={i} text={i === 0 && count > 1 ? "\n\n" : "\n"} starts={starts && i === 0} />
+  const gaps = Math.max(count - 1, 1);
+  const className = "sbk-rich-text__br";
+  return Array.from({ length: gaps }, (_, i) => (
+    <span
+      key={i}
+      className={starts && i === 0 ? `${className} ${className}--start` : className}
+      data-text={i === 0 && count > 1 ? "\n\n" : "\n"}
+    >
+      {i === 0 && <CopiedBreaks count={starts ? 1 : gaps} />}
+      {i === 1 && starts && <CopiedBreaks count={gaps - 1} />}
+    </span>
   ));
 }
 
 /**
- * The gap of a blank line. `text` is what it stands for, so that a table that is copied or downloaded
- * keeps it. Its hidden line break keeps the blank line in text a reader selects and copies: Slack has it
- * in mrkdwn and plain text, and in rich text it is our own. In a `<span>` instead of this `<i>`, Firefox
- * copies one line break too few. Where the gap `starts` a text, RichText.css looks at what is before it.
+ * Keeps the blank lines of a run of gaps in text a reader selects and copies. Slack has a line break in
+ * the gaps of mrkdwn and plain text for it; in rich text, where its gaps are empty, it is our own. All
+ * in one element: a `<br>` in every gap made a text of very many blank lines slow to draw. Only a gap
+ * that starts a text has its own, which RichText.css leaves out in Firefox after a quote, a code block
+ * or a list. In a `<span>` instead of this `<i>`, Firefox copies one line break too few.
  */
-function Gap({ text, starts }: { text: string; starts: boolean }) {
-  return (
-    <span
-      className={`sbk-rich-text__br${starts ? " sbk-rich-text__br--start" : ""}`}
-      data-text={text}
-    >
-      <i className="sbk-rich-text__br-copy">
-        <br />
-      </i>
-    </span>
-  );
-}
+const CopiedBreaks = ({ count }: { count: number }) => (
+  <i className="sbk-rich-text__br-copy">{"\n".repeat(count)}</i>
+);
 
 /** Plain text without the line breaks at its start and end, which Slack leaves out. */
 export function trimBreaks(text: string): string {

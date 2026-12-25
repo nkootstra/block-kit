@@ -478,6 +478,8 @@
   "extra/fidelity/message-attachments/lines-6": [],
   "extra/fidelity/message-attachments/lines-6@dark": [],
   "extra/fidelity/message-attachments/lines-8@show-more-hover": [],
+  "extra/fidelity/message-attachments/lines-blank": [],
+  "extra/fidelity/message-attachments/lines-blank@dark": [],
   "extra/fidelity/message-attachments/lines-long": [],
   "extra/fidelity/message-attachments/lines-long@dark": [],
   "extra/fidelity/message-attachments/long-content@mobile": [],
@@ -705,6 +707,8 @@
   "extra/rich-text/typed-emoji": [],
   "extra/rich-text/typed-emoji-selector@mobile": [],
   "extra/rich-text/typed-emoji@dark": [],
+  "extra/section/blank-lines-fields": [],
+  "extra/section/blank-lines-fields@dark": [],
   "extra/section/cjk-text": [
     "y|確認する|0"
   ],
