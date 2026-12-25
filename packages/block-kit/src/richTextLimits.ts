@@ -94,7 +94,10 @@ export function cutRichText(
       start = textIn(before);
     }
     // A cut after a whole line has no dots. Others replace the spaces and periods before them.
-    start = start.replace(atLine ? /(\r?\n)+$/ : /[\s.]+$/, "");
+    const dropped = atLine ? /[\r\n]/ : /[\s.]/;
+    let end = start.length;
+    while (end > 0 && dropped.test(start.charAt(end - 1))) end--;
+    start = start.slice(0, end);
     const rest: RestLeaf = {
       type: "rest",
       elements: elements.slice(from),
