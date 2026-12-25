@@ -334,17 +334,17 @@ export function WorkflowIcon(props: SVGProps<SVGSVGElement>) {
 }
 /**
  * A down arrow above a line: a table's "Download table" action (18px), a data table's menu item
- * (16px) and a chart's "Download chart data" menu item (15px). Our own drawing, matched against
- * Slack's at all three sizes.
+ * (16px) and a chart's "Download chart data" menu item (15px). Our own drawing, fitted to Slack's
+ * pixels at these sizes (`tools/visual/src/iconFit`).
  */
 export function DownloadIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
       <path
-        d="M10 4v7.25 M6 9l4 4 4-4 M6 16h8"
+        d="M10 4V13.03M6 8.98L10 13.03L14 8.98M5.99 16H14.01"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.49"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -353,14 +353,14 @@ export function DownloadIcon(props: SVGProps<SVGSVGElement>) {
 }
 /**
  * Two stacked rounded squares: the front one whole, the back one showing its left and bottom
- * edges. Our own drawing, tuned against Slack's.
+ * edges. Our own drawing, fitted to Slack's pixels (`tools/visual/src/iconFit`).
  */
 export function CopyIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.51" strokeLinejoin="round">
-        <rect x="6.25" y="2.25" width="11.5" height="11.51" rx="1.5" />
-        <path d="M3.92 6.27A1.68 1.68 0 0 0 2.24 7.95V16.04A1.68 1.68 0 0 0 3.92 17.72H12.2A1.68 1.68 0 0 0 13.88 16.04" />
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+        <rect x="6.25" y="2.26" width="11.5" height="11.5" rx="1.5" />
+        <path d="M4 6.16A1.75 1.75 0 0 0 2.25 7.91V16.3A1.46 1.46 0 0 0 3.71 17.76H12.1A1.75 1.75 0 0 0 13.85 16.01" />
       </g>
     </svg>
   );
@@ -394,7 +394,8 @@ export function LinkIcon(props: SVGProps<SVGSVGElement>) {
 
 /**
  * A task's checkbox in a Markdown list: a rounded frame, or a filled one with a check left out of it.
- * Our own drawing, from two boxes and a stroke through three points measured from Slack's.
+ * Our own drawing: the filled box and the stroke through three points are fitted to Slack's pixels
+ * (`tools/visual/src/iconFit`).
  */
 export function CheckboxIcon({ checked }: { checked: boolean }) {
   const check = useId();
@@ -412,20 +413,20 @@ export function CheckboxIcon({ checked }: { checked: boolean }) {
           <mask id={check}>
             <rect width="20" height="20" fill="white" />
             <path
-              d="M6.75 10L8.75 12.75L13.25 7.25"
+              d="M6.74 9.98L8.74 12.76L13.27 7.23"
               fill="none"
               stroke="black"
-              strokeWidth="1.5"
+              strokeWidth="1.48"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </mask>
           <rect
-            x="1.5"
-            y="1.5"
-            width="17"
-            height="17"
-            rx="3"
+            x="1.51"
+            y="1.51"
+            width="16.98"
+            height="16.98"
+            rx="2.99"
             fill="currentColor"
             mask={`url(#${check})`}
           />
@@ -446,13 +447,16 @@ export function CheckboxIcon({ checked }: { checked: boolean }) {
   );
 }
 
-/** "Open in new tab": an open-cornered box with an arrow leaving it. Our own drawing, tuned against Slack's. */
+/**
+ * "Open in new tab": an open-cornered box with an arrow leaving it. Our own drawing, fitted to Slack's
+ * pixels (`tools/visual/src/iconFit`).
+ */
 export function NewWindowIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
       <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M8.25 4.73H5.75A3 3 0 0 0 2.75 7.73V14.22A3 3 0 0 0 5.75 17.22H12.25A3 3 0 0 0 15.25 14.22V11.81" />
-        <path d="M12.75 2.8H17.25V7.28M17.25 2.8L8.74 11.27" />
+        <path d="M8.25 4.76H5.75A3 3 0 0 0 2.75 7.76V14.26A3 3 0 0 0 5.75 17.26H12.25A3 3 0 0 0 15.25 14.26V11.76" />
+        <path d="M12.75 2.76H17.25V7.26M17.25 2.76L8.74 11.27" />
       </g>
     </svg>
   );
@@ -571,16 +575,17 @@ export function EyeClosedIcon(props: SVGProps<SVGSVGElement>) {
 }
 /**
  * A warning sign before "user not found": a triangle with round corners around an exclamation mark. Our
- * own drawing: a circle of radius 1.9 at each corner, joined by the straight lines that touch them.
+ * own drawing, a circle at each corner joined by the straight lines that touch them, fitted to Slack's
+ * pixels (`tools/visual/src/iconFit`).
  */
 export function WarningIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
       <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M8.37 3.93A1.9 1.9 0 0 1 11.63 3.93L17.73 14.13A1.9 1.9 0 0 1 16.1 17H3.9A1.9 1.9 0 0 1 2.27 14.13Z" />
-        <path d="M10 7.5V11" />
+        <path d="M8.382 3.8826A1.88 1.88 0 0 1 11.618 3.8826L17.748 14.2426A1.88 1.88 0 0 1 16.13 17.08H3.87A1.88 1.88 0 0 1 2.252 14.2426Z" />
+        <path d="M10 7.53V11" />
       </g>
-      <circle cx="10" cy="13.75" r="1" fill="currentColor" />
+      <circle cx="10" cy="13.81" r="1" fill="currentColor" />
     </svg>
   );
 }

@@ -17,6 +17,7 @@ afterAll(() => browser.close());
 
 /** A dot of any size at any place: a shape with few numbers. */
 const DOT: Shape = {
+  known: "construction",
   units: 20,
   numbers: { x: [0, 20], y: [0, 20], radius: [0.5, 8] },
   draw: ({ x, y, radius }) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="currentColor"/>`,
@@ -31,13 +32,14 @@ async function pictureOf(drawing: string, scale = 1): Promise<Sample> {
     `<body style="margin:0;color:${color};background:${background}"><svg viewBox="0 0 20 20" fill="none" style="position:absolute;left:0;top:0.5px;width:20px;height:20px">${drawing}</svg>`,
   );
   const clip = { x: 0, y: 0, width: 21, height: 21 };
-  const { data } = PNG.sync.read(await page.screenshot({ clip }));
+  const picture = PNG.sync.read(await page.screenshot({ clip }));
+  const { data } = picture;
   await page.close();
   const pixels = Array.from(
     { length: data.length / 4 },
     (_, i) => (data[i * 4]! + data[i * 4 + 1]! + data[i * 4 + 2]!) / 3,
   );
-  return { name: "drawn", scale, size: 20, left: 0, top: 0.5, color, background, pixels };
+  return { name: "drawn", scale, size: 20, left: 0, top: 0.5, color, background, pixels, picture };
 }
 
 describe("search", () => {
@@ -45,11 +47,11 @@ describe("search", () => {
     const { draw } = SHAPES["chevron-down"]!;
     const picture = await pictureOf(draw({ middle: 9, half: 5, ends: 6, point: 13, line: 2 }), 2);
     const { numbers } = await search(browser, SHAPES["chevron-down"]!, [picture], 1);
-    expect(numbers.middle).toBeCloseTo(9, 1);
-    expect(numbers.half).toBeCloseTo(5, 1);
-    expect(numbers.ends).toBeCloseTo(6, 1);
-    expect(numbers.point).toBeCloseTo(13, 1);
-    expect(numbers.line).toBeCloseTo(2, 1);
+    expect(numbers.middle).toBeCloseTo(9, 2);
+    expect(numbers.half).toBeCloseTo(5, 2);
+    expect(numbers.ends).toBeCloseTo(6, 2);
+    expect(numbers.point).toBeCloseTo(13, 2);
+    expect(numbers.line).toBeCloseTo(2, 2);
   });
 });
 
@@ -57,13 +59,7 @@ describe("round", () => {
   it("ends at two decimals whose picture is the same", async () => {
     const picture = await pictureOf(DOT.draw({ x: 9.37, y: 11.24, radius: 4.15 }));
     const near = { x: 9.4312, y: 11.1874, radius: 4.1031 };
-    const fit = await round(
-      browser,
-      DOT,
-      [picture],
-      { numbers: near, distance: 1, steps: 99, differ: 9 },
-      1,
-    );
+    const fit = await round(browser, DOT, [picture], { numbers: near }, 1);
     expect(fit.differ).toBe(0);
     for (const value of Object.values(fit.numbers)) expect(value).toBe(Number(value.toFixed(2)));
   });
@@ -78,6 +74,25 @@ async function differ(scale: number) {
   await page.close();
   return found.map((fit) => fit.differ);
 }
+
+describe("round, with a limit", () => {
+  // One dot can't be both: without a limit it ends between them.
+  it("lets no more be off in a picture than may be", async () => {
+    const pictures = [
+      await pictureOf(DOT.draw({ x: 10, y: 10, radius: 4 })),
+      await pictureOf(DOT.draw({ x: 10, y: 10, radius: 4.4 })),
+    ];
+    const [none, any] = [
+      { differ: 0, scored: 0 },
+      { differ: 99, scored: 99 },
+    ];
+    const between = { numbers: { x: 10, y: 10, radius: 4.2 } };
+    const limited = await round(browser, DOT, pictures, between, 1, [none, any]);
+    expect(limited.each[0]!.differ).toBe(0);
+    const other = await round(browser, DOT, pictures, between, 1, [any, none]);
+    expect(other.each[1]!.differ).toBe(0);
+  });
+});
 
 describe("compare", () => {
   it("counts the pixels that differ on an ordinary screen only", async () => {

@@ -1,0 +1,65 @@
+/** The fitted icons as the package draws them, to check them against their records and pictures. */
+import { join } from "node:path";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+  CheckboxIcon,
+  ChevronDownIcon,
+  CopyIcon,
+  DownloadIcon,
+  NewWindowIcon,
+  WarningIcon,
+} from "../../../../packages/block-kit/src/icons";
+
+import { SLACK_ICONS } from "../../../../packages/block-kit/src/blocks/slackIcons";
+
+export interface Drawn {
+  /** The side of the drawing's box, in its own units. */
+  units: number;
+  /** What is in the svg. */
+  content: string;
+}
+
+function drawn(icon: ReactElement): Drawn {
+  const [, attributes, content] = /^<svg([^>]*)>(.*)<\/svg>$/.exec(renderToStaticMarkup(icon))!;
+  return {
+    units: Number(/viewBox="0 0 (\d+) \1"/.exec(attributes!)![1]),
+    // React names a mask by where it is in the page.
+    content: content!.replace(/(mask id="|url\(#)[^")]*/g, "$1mask"),
+  };
+}
+
+const selectStyles = await Bun.file(
+  join(import.meta.dir, "../../../../packages/block-kit/src/elements/Select.css"),
+).text();
+const [, smallLine] = /\.sbk-select__chevron > path \{\s*stroke-width: ([\d.]+);/.exec(
+  selectStyles,
+)!;
+const arrow = drawn(<ChevronDownIcon />);
+
+/** By their names in `shapes.ts`. */
+export const DRAWN: Record<string, Drawn> = {
+  "chevron-down": arrow,
+  "chevron-down-13px": {
+    ...arrow,
+    content: arrow.content.replace(/stroke-width="[^"]*"/, `stroke-width="${smallLine}"`),
+  },
+  download: drawn(<DownloadIcon />),
+  "checkbox-checked": drawn(<CheckboxIcon checked />),
+  copy: drawn(<CopyIcon />),
+  warning: drawn(<WarningIcon />),
+  "new-window": drawn(<NewWindowIcon />),
+};
+
+const inCard = (name: string) =>
+  drawn(
+    <svg viewBox="0 0 20 20" fill="none">
+      {SLACK_ICONS[name]}
+    </svg>,
+  );
+
+/** The card's own drawings of some of them, which its recordings are compared with. */
+export const IN_CARD: Record<string, Drawn> = {
+  download: inCard("download"),
+  copy: inCard("copy"),
+};
