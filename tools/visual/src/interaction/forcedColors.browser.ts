@@ -80,6 +80,7 @@ const notChosen = (el: Element) => {
   el.querySelector(".sbk-select__check")!.remove();
 };
 const notPressed = (el: Element) => el.setAttribute("aria-pressed", "false");
+const withoutBar = (el: Element) => ((el as HTMLElement).style.visibility = "hidden");
 const notFocused = () => (document.activeElement as HTMLElement).blur();
 
 interface State {
@@ -96,11 +97,27 @@ interface State {
    * a color of its own, not the text's.
    */
   palettes?: ("light" | "dark")[];
+  /** Told apart from the page's background, which only an engine that repaints it takes along. */
+  repainted?: boolean;
 }
 
 // In forced colors (Windows' contrast themes) the system repaints text and backgrounds and drops
 // shadows, so a state that only those show is lost. Each has to show some other way there.
 const STATES: Record<string, State> = {
+  "the bar of an attachment without a color": {
+    palettes: ["light", "dark"],
+    mount: { attachments: [{ text: "Deploy finished" }] },
+    selector: ".sbk-attachment__bar",
+    leave: withoutBar,
+    repainted: true,
+  },
+  "the bar of an attachment in the color of the page": {
+    palettes: ["dark"],
+    mount: { attachments: [{ color: "#000000", text: "Deploy finished" }] },
+    selector: ".sbk-attachment__bar",
+    leave: withoutBar,
+    repainted: true,
+  },
   "the chosen day in a calendar": {
     palettes: ["light", "dark"],
     mount: calendar("2026-05-14"),
@@ -487,15 +504,18 @@ inEachEngine((engine, harness) => {
     const cases = Object.entries(STATES).flatMap(([what, state]) =>
       (state.palettes ?? ["light"]).map((colorScheme) => [what, state, colorScheme] as const),
     );
-    for (const [what, { mount, enter, selector, leave, least = 10 }, colorScheme] of cases) {
+    // Playwright's WebKit matches the media query but repaints nothing.
+    const repaints = engine !== "webkit";
+    for (const [what, state, colorScheme] of cases) {
+      const { mount, enter, selector, leave, least = 10 } = state;
+      if (state.repainted && !repaints) continue;
       it(`shows ${what} at the same size, with a ${colorScheme} palette`, async () => {
         const page = await forced(harness, { mount, enter, selector }, colorScheme);
         if (page) expect(await pixelsOf(page, selector, leave)).toBeGreaterThan(least);
       });
     }
     for (const [what, popup] of Object.entries(POPUPS)) {
-      // Playwright's WebKit matches the media query but repaints nothing.
-      if (popup.repainted && engine === "webkit") continue;
+      if (popup.repainted && !repaints) continue;
       it(`draws a line around ${what} at the same size`, async () => {
         const page = await forced(harness, popup, "light");
         if (!page) return;

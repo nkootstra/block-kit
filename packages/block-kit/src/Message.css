@@ -107,6 +107,13 @@
   forced-color-adjust: none;
 }
 
+/* The gray of a bar without a color, or a dark color, is lost on the system's background. */
+@media (forced-colors: active) {
+  .sbk-attachment__bar {
+    outline: 1px solid CanvasText;
+  }
+}
+
 .sbk-attachment__body {
   flex: 1 1 0;
   min-width: 0;
