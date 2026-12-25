@@ -135,42 +135,5 @@
         "text": "Section below"
       }
     }
-  ],
-  "attachments": [
-    {
-      "color": "#1264a3",
-      "blocks": [
-        {
-          "type": "section",
-          "block_id": "t1",
-          "text": {
-            "type": "mrkdwn",
-            "text": "First section in the attachment"
-          }
-        },
-        {
-          "type": "section",
-          "block_id": "t2",
-          "text": {
-            "type": "mrkdwn",
-            "text": "Second section in the attachment"
-          }
-        },
-        {
-          "type": "divider",
-          "block_id": "t3"
-        },
-        {
-          "type": "context",
-          "block_id": "t4",
-          "elements": [
-            {
-              "type": "mrkdwn",
-              "text": "Context in the attachment"
-            }
-          ]
-        }
-      ]
-    }
   ]
 }
