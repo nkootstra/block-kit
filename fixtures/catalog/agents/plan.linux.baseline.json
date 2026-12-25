@@ -1,0 +1,56 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@expanded": {
+    "colors": []
+  },
+  "@expanded-focus-tab-1": {
+    "colors": []
+  },
+  "@expanded-focus-tab-1+dark": {
+    "colors": []
+  },
+  "@expanded-focus-tab-1+mobile": {
+    "colors": []
+  },
+  "@expanded-focus-tab-1+mobile+dark": {
+    "colors": []
+  },
+  "@expanded-focus-tab-3": {
+    "colors": []
+  },
+  "@expanded-focus-tab-3+dark": {
+    "colors": []
+  },
+  "@expanded-focus-tab-3+mobile": {
+    "colors": []
+  },
+  "@expanded-focus-tab-3+mobile+dark": {
+    "colors": []
+  },
+  "@expanded-hover-source-1": {
+    "colors": []
+  },
+  "@expanded-hover-source-1+dark": {
+    "colors": []
+  },
+  "@expanded-hover-source-1+mobile": {
+    "colors": []
+  },
+  "@expanded-hover-source-1+mobile+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@tasks-collapsed": {
+    "colors": []
+  }
+}

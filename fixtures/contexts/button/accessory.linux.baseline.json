@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": []
+  },
+  "@click-button-1": {
+    "colors": []
+  },
+  "@click-button-1+dark": {
+    "colors": []
+  },
+  "@click-button-1+mobile": {
+    "colors": []
+  },
+  "@click-button-1+mobile+dark": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}

@@ -67,7 +67,8 @@ function absorbClick() {
  * and keeps the popover pinned to its anchor as the page scrolls or resizes, or the anchor or its
  * content does.
  * Where keeping its alignment would run it past the window's left or right edge (a narrow phone
- * screen), it shifts just enough to stay inside.
+ * screen), it shifts just enough to stay inside. `--sbk-popover-room` has the width between those
+ * edges, for content that is wider than a narrow window and has to give way.
  * The layer is as wide as the anchor, so a child sized `width: 100%` matches the control it opened
  * from. `--sbk-anchor-width` has the same width for a list's rows, whose own 100% leaves out the
  * list's scrollbar.
@@ -105,6 +106,9 @@ export function Popover({
       const layer = layerRef.current;
       if (!anchor || !layer) return;
       const a = anchor.getBoundingClientRect();
+      const windowWidth = document.documentElement.clientWidth;
+      // Before anything is measured, as the content's width can follow it.
+      layer.style.setProperty("--sbk-popover-room", `${windowWidth - 2 * EDGE}px`);
       const height = (layer.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
       const below = a.bottom + gap;
       const above = a.top - gap - height;
@@ -127,7 +131,7 @@ export function Popover({
         // Keep Slack's alignment while it fits; otherwise shift just enough to stay in the window,
         // the left edge winning when the content is wider than the window.
         const contentLeft = left + content.left - layerLeft;
-        const room = document.documentElement.clientWidth - EDGE;
+        const room = windowWidth - EDGE;
         const shift = Math.max(
           EDGE - contentLeft,
           Math.min(0, room - (contentLeft + content.width)),

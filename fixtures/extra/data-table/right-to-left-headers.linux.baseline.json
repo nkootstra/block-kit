@@ -1,0 +1,20 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@hover-column-1": {
+    "colors": []
+  },
+  "@hover-column-1+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}

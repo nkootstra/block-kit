@@ -1,0 +1,29 @@
+{
+  "": {
+    "colors": []
+  },
+  "@change-single": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@keyboard-single": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": []
+  },
+  "@open+dark": {
+    "colors": []
+  },
+  "@pick-accessory": {
+    "colors": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@menu": {
+    "colors": []
+  },
+  "@menu-hide": {
+    "colors": []
+  },
+  "@menu-hide+dark": {
+    "colors": []
+  },
+  "@menu+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}

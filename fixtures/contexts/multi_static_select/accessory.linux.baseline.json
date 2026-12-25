@@ -1,0 +1,95 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@dialog": {
+    "colors": []
+  },
+  "@dialog-chosen-option-1": {
+    "colors": []
+  },
+  "@dialog-chosen-option-1+dark": {
+    "colors": []
+  },
+  "@dialog-focus-tab-3": {
+    "colors": []
+  },
+  "@dialog-focus-tab-3+dark": {
+    "colors": []
+  },
+  "@dialog-focus-tab-3+mobile": {
+    "colors": []
+  },
+  "@dialog-focus-tab-3+mobile+dark": {
+    "colors": []
+  },
+  "@dialog-hover-confirm-1": {
+    "colors": []
+  },
+  "@dialog-hover-confirm-1+dark": {
+    "colors": []
+  },
+  "@dialog-hover-confirm-1+mobile": {
+    "colors": []
+  },
+  "@dialog-hover-confirm-1+mobile+dark": {
+    "colors": []
+  },
+  "@dialog+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": []
+  },
+  "@open-focus-option-1": {
+    "colors": []
+  },
+  "@open-focus-option-1+dark": {
+    "colors": []
+  },
+  "@open-focus-option-1+mobile": {
+    "colors": []
+  },
+  "@open-hover-option-1": {
+    "colors": []
+  },
+  "@open-hover-option-1+dark": {
+    "colors": []
+  },
+  "@open-hover-option-1+mobile": {
+    "colors": []
+  },
+  "@open-hover-option-1+mobile+dark": {
+    "colors": []
+  },
+  "@open-pick-option-1": {
+    "colors": []
+  },
+  "@open-pick-option-1+dark": {
+    "colors": []
+  },
+  "@open-pick-option-1+mobile": {
+    "colors": []
+  },
+  "@open-pick-option-1+mobile+dark": {
+    "colors": []
+  },
+  "@open+dark": {
+    "colors": []
+  },
+  "@pick+mobile": {
+    "colors": []
+  },
+  "@pick+mobile+dark": {
+    "colors": []
+  }
+}

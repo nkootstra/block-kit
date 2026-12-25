@@ -26,6 +26,8 @@ If you have ten minutes, check these first:
   [one message or view](#an-actions-state-holds-only-its-own-message-or-view), no longer of all of them.
   Values of [blocks an update removed](#values-of-blocks-an-update-removed-are-no-longer-sent) are no longer
   sent, so a modal with steps can lose the answers of earlier ones without a sign.
+- **A `confirm` on a `datetimepicker`:** it
+  [no longer asks](#a-date-time-pickers-confirm-no-longer-asks), so the value is sent at once.
 - **`disabled: true` in your payloads:** those elements
   [no longer send an action](#elements-with-disabled-true-are-disabled).
 - **Slack files:** `resolvers.slackFile` should return an image
@@ -219,6 +221,14 @@ When you update a view or message, an element now keeps what the user entered on
 `block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
 keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
 If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
+
+#### A date-time picker's `confirm` no longer asks
+
+A [`datetimepicker`](/elements/datetime-picker) with a `confirm` now sends a picked date or time at once, in a
+message and in a modal. Until now it showed the dialog first. Slack's docs describe that dialog, but Slack
+shows none (Block Kit Builder, 25 December 2026). If your app relied on the question, ask it yourself before
+you act on the value, for example in a modal. In the [testing helpers](/guides/testing), `{ confirm: false }`
+no longer holds the value back.
 
 #### Message times follow the provider's timeZone
 
@@ -487,6 +497,8 @@ from the stylesheet.
 
 "Clear Sort" in a data table's Sort menu now takes its text color from `--sbk-menu-danger-text` instead of
 `--sbk-code-text`, and its highlight from `--sbk-danger`.
+
+The edge of an open select or time list now takes its color from `--sbk-outline-ter` too.
 
 The button of a multi-select beside a section now takes its border from `--sbk-button-border`, like every
 other outline button, and its background on hover from `--sbk-button-hover-bg`.
@@ -786,9 +798,8 @@ that look for the list behind the dialog, or pick again without opening it, need
 #### A date picker's calendar closes when its confirm dialog opens
 
 Picking a day in a `datepicker` with a [`confirm`](/elements/confirmation-dialogs) now closes the
-calendar before the dialog asks, as in Slack. So does typing a date, there and in a
-`datetimepicker`. The calendar stays closed, with the old date, if the reader says no. Tests that
-pick again after a no need to open the calendar first.
+calendar before the dialog asks, as in Slack. So does typing a date. The calendar stays closed, with the
+old date, if the reader says no. Tests that pick again after a no need to open the calendar first.
 
 #### An error your app returned goes when its field changes
 

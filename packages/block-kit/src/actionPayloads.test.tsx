@@ -705,18 +705,6 @@ function Surface({ name }: { name: string }) {
   return json.type === "modal" ? <Modal view={json} /> : <Message blocks={fixtureBlocks(name)} />;
 }
 
-/**
- * Recordings of a date-time picker with a `confirm`. Slack sends the value at once; ours shows the
- * dialog that Slack's docs describe, so it's confirmed here before the actions are compared.
- */
-const ONLY_OURS_ASKS = /more-confirm@(day|time)-pick$|datetime-confirm@/;
-
-async function interact(name: string) {
-  await interactionFor(name)!();
-  if (ONLY_OURS_ASKS.test(name))
-    await clickAsync(screen.getByRole("button", { name: "Yes, change it" }));
-}
-
 /** The compared part of a payload, with Slack's generated block ids and timestamps masked. */
 function comparable(
   payload: Record<string, unknown>,
@@ -820,7 +808,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
           <Surface name={name} />
         </BlockKitProvider>,
       );
-      await interact(name);
+      await interactionFor(name)!();
       expect(payload, "no block_actions payload was dispatched").toBeDefined();
 
       const slackActions = slack.actions as { block_id: string }[];
@@ -851,7 +839,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
           <Surface name={name} />
         </BlockKitProvider>,
       );
-      await interact(name);
+      await interactionFor(name)!();
       expect(action).toEqual(payload?.actions[0]);
     });
   }

@@ -1,0 +1,29 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@expanded": {
+    "colors": []
+  },
+  "@link-card": {
+    "colors": []
+  },
+  "@link-card+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@source-card": {
+    "colors": []
+  },
+  "@source-card+dark": {
+    "colors": []
+  }
+}

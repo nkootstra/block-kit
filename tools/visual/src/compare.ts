@@ -78,10 +78,11 @@
  * new fixtures), --update-baseline rewrites them. --text-baseline compares against another file.
  *
  * Every picture is also searched for lines, borders and fills that Slack draws in another color than
- * we do, which the pixel diff's threshold hides (colorPairs.ts). `<fixture>.<platform>.baseline.json`
- * next to each fixture records them (fixtureBaseline.ts), and --check and --update-baseline treat
- * them as they do text findings. --fixture-baselines reads those files from another directory.
- * --hinting and --scale leave this check out.
+ * we do, which the pixel diff's threshold hides (colorPairs.ts), and the boxes it shows are compared
+ * by size, which padding hides (boxSizes.ts). `<fixture>.<platform>.baseline.json` next to each
+ * fixture records them (fixtureBaseline.ts), and --check and --update-baseline treat them as they do
+ * text findings. --fixture-baselines reads those files from another directory. --hinting and --scale
+ * leave these checks out.
  */
 import { readsClock, referenceClock } from "./clock";
 import { existsSync } from "node:fs";
@@ -102,6 +103,7 @@ import {
   TOLERANCE,
   updateBaselines,
 } from "./baseline";
+import { type SizeDifference, sizeDifferences, sizeKey } from "./boxSizes";
 import { type ColorPair, colorPairKey, findColorPairs } from "./colorPairs";
 import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
@@ -133,7 +135,15 @@ import { RemoteFonts } from "./remoteFonts";
 import { fetchImage, waitForImages } from "./remoteImages";
 import { routeSamples } from "./samples";
 import { heldSnapshots, readProbes } from "./probes";
-import { diffScrollers, expandOurs, ourScrollers, restoreScroll, type Scroller } from "./scrollers";
+import {
+  diffScrollers,
+  expandOurs,
+  ourScrollers,
+  restoreScroll,
+  restoreScrollDown,
+  type ScrolledDown,
+  type Scroller,
+} from "./scrollers";
 import { compareStateStyles, type StateStyles } from "./stateStyles";
 import { stateFor } from "./states";
 import { alignRoot, rootOrigin } from "./subpixel";
@@ -193,8 +203,8 @@ const TEXT_BASELINE = files.text;
 const checkTextBaselineArg = option(args, "text-baseline");
 const CHECK_TEXT_BASELINE = checkTextBaselineArg ? resolve(checkTextBaselineArg) : TEXT_BASELINE;
 const CHECK_FIXTURES = resolve(option(args, "fixture-baselines") ?? FIXTURES);
-/** Whether to look for color pairs: their lengths and colors are recorded at 1x without hinting. */
-const findsColors = scale === 1 && !options.hinting;
+/** Whether to look for color pairs and sizes: they are recorded at 1x without hinting. */
+const checksFixtures = scale === 1 && !options.hinting;
 
 interface Meta {
   width: number;
@@ -211,6 +221,8 @@ interface Meta {
   scrollers?: Scroller[];
   /** The containers with `overflow: hidden` that the focus had scrolled (snapshot.js). */
   hiddenScrollers?: Scroller[];
+  /** What was scrolled down, layers included. */
+  scrolledDown?: ScrolledDown[];
   /** When the reference was captured (snapshot.js). */
   capturedAt?: string;
   payload?: unknown;
@@ -674,6 +686,7 @@ async function compareOne(
   await page.evaluate(exactStarts);
   const scrolled = [...(meta.scrollers ?? []), ...(meta.hiddenScrollers ?? [])];
   await restoreScroll(page, scrolled, options.hinting);
+  await restoreScrollDown(page, meta.scrolledDown, options.hinting);
   if (dialog) await snapDialog(page);
   if (parsed.interaction && !state)
     console.warn(`  no STATES entry for ${name}; comparing its initial state`);
@@ -701,23 +714,25 @@ async function compareOne(
     await refPage.evaluate(cutFocusedField, focused);
     await refPage.evaluate(undoRowAllowance);
     await refPage.evaluate(exactStarts);
-    await restoreScroll(refPage, scrolled, options.hinting);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
+    // After the list is laid over the dialog: an element that moves in the page is back at its top.
+    await restoreScroll(refPage, scrolled, options.hinting);
+    await restoreScrollDown(refPage, meta.scrolledDown, options.hinting);
     if (tooltip && tipControl)
       await refPage.evaluate(placeTooltip, [tooltip.align, tipControl] as const);
     await refPage.evaluate(followResizedBars, anchor);
   }
   await drawNativeControl(refPage, browserDrawn);
-  const refBoxes = popovers ? await boxesOf(refPage, refTarget) : [];
+  const refBoxes = await boxesOf(refPage, refTarget);
   const refSelection = await recordedSelection(refPage);
   let reference = popovers ? undefined : await shot(page, refTarget);
   const referenceRuns: TextRun[] = await refPage.evaluate(collectTextRuns, refTarget);
   const referenceOrigin = await refPage.evaluate(rootOrigin, refTarget);
-  const checksColors = findsColors && scoresPixels(name);
-  const referencePictures = checksColors ? await refPage.evaluate(pictureBoxes, refTarget) : [];
+  const checked = checksFixtures && scoresPixels(name);
+  const referencePictures = checked ? await refPage.evaluate(pictureBoxes, refTarget) : [];
 
   const url = new URL(base);
   url.searchParams.set("render", parsed.fixture);
@@ -765,6 +780,7 @@ async function compareOne(
   let actual: PNG;
   let ourRuns: TextRun[];
   let ourPictures: Box[] = [];
+  let ourBoxes: Box[];
   let crop: Box;
   let stateStyles: string[] | undefined;
   let scrollers: string[] | undefined;
@@ -801,8 +817,9 @@ async function compareOne(
     // Start our root at the same fraction of a pixel as the reference's, with or without
     // popovers (subpixel.ts alignRoot).
     await alignRoot(page, ourTarget, referenceOrigin);
+    ourBoxes = await boxesOf(page, ourTarget);
     if (popovers) {
-      crop = cropBox(refBoxes, await boxesOf(page, ourTarget));
+      crop = cropBox(refBoxes, ourBoxes);
       reference = await shotBox(refPage, refTarget, crop);
       actual = await shotBox(page, ourTarget, crop);
     } else {
@@ -812,10 +829,10 @@ async function compareOne(
       const ref = reference
         ? [{ x: 0, y: 0, width: reference.width, height: reference.height }]
         : [];
-      crop = cropBox(ref, await boxesOf(page, ourTarget));
+      crop = cropBox(ref, ourBoxes);
       actual = await shotBox(page, ourTarget, crop);
     }
-    if (checksColors) ourPictures = await page.evaluate(pictureBoxes, ourTarget);
+    if (checked) ourPictures = await page.evaluate(pictureBoxes, ourTarget);
     ourRuns = await page.evaluate(collectTextRuns, ourTarget);
     if (meta.stateStyles && !state) stateStyles = await compareStateStyles(page, meta.stateStyles);
   } catch (err) {
@@ -862,11 +879,14 @@ async function compareOne(
     x: box.x - crop.x + fraction(referenceOrigin.x + crop.x),
     y: box.y - crop.y + fraction(referenceOrigin.y + crop.y),
   });
-  const colors: ColorPair[] | undefined = checksColors
+  const colors: ColorPair[] | undefined = checked
     ? findColorPairs(a, b, {
         slack: referencePictures.map(inPicture),
         ours: ourPictures.map(inPicture),
       })
+    : undefined;
+  const boxSizes: SizeDifference[] | undefined = checked
+    ? sizeDifferences(refBoxes, ourBoxes, { dialog })
     : undefined;
 
   const result: Compared = {
@@ -877,12 +897,13 @@ async function compareOne(
     ratio: mismatch / (width * height),
     text: compareTextRuns(referenceRuns, ourRuns),
     ...(colors && { colors }),
+    ...(boxSizes && { sizes: boxSizes }),
     ...(stateStyles && { stateStyles }),
     ...(scrollers && { scrollers }),
   };
   const text = result.text;
   console.log(
-    `${(result.ratio * 100).toFixed(2).padStart(6)}%  ${name}  ref ${reference.width}x${reference.height}  ours ${actual.width}x${actual.height}  text ${text.matched}/${referenceRuns.length} matched, ${text.findings.length} flagged${text.motion.length > 0 ? `, ${text.motion.length} moving differently` : ""}${colors?.length ? `, ${colors.length} color pairs` : ""}${stateStyles?.length ? `, ${stateStyles.length} state styles differ` : ""}${scrollers?.length ? `, ${scrollers.length} scroll differences` : ""}${scoresPixels(name) ? "" : ", pixels not scored"}`,
+    `${(result.ratio * 100).toFixed(2).padStart(6)}%  ${name}  ref ${reference.width}x${reference.height}  ours ${actual.width}x${actual.height}  text ${text.matched}/${referenceRuns.length} matched, ${text.findings.length} flagged${text.motion.length > 0 ? `, ${text.motion.length} moving differently` : ""}${colors?.length ? `, ${colors.length} color pairs` : ""}${boxSizes?.length ? `, ${boxSizes.length} sizes differ` : ""}${stateStyles?.length ? `, ${stateStyles.length} state styles differ` : ""}${scrollers?.length ? `, ${scrollers.length} scroll differences` : ""}${scoresPixels(name) ? "" : ", pixels not scored"}`,
   );
   // A filtered run is for iterating on a few fixtures, so it lists what the text check flagged.
   if (prefixes.length > 0) {
@@ -891,6 +912,7 @@ async function compareOne(
       console.log(
         `         colors ${colorPairKey(pair)}: ${pair.length}px ${pair.direction} from ${pair.x},${pair.y}`,
       );
+    for (const size of boxSizes ?? []) console.log(`         size ${sizeKey(size)}`);
     for (const line of stateStyles ?? []) console.log(`         state ${line}`);
     for (const line of scrollers ?? []) console.log(`         scroll ${line}`);
   }
@@ -957,7 +979,7 @@ if (updateBaseline) {
   console.log(`baseline: ${BASELINE}`);
   await writeFile(TEXT_BASELINE, `${JSON.stringify(next.text, null, 2)}\n`);
   console.log(`text baseline: ${TEXT_BASELINE}`);
-  if (findsColors) {
+  if (checksFixtures) {
     const recorded = await readFixtureBaselines(FIXTURES, process.platform);
     await writeFixtureBaselines(
       updateFixtureBaselines(recorded, results, { full: prefixes.length === 0, lowerOnly }),
@@ -1008,31 +1030,33 @@ if (check) {
     }
     (allowIncrease ? increased : failures).push(...text.failures);
   }
-  const colorChanges = changesAgainstFixtures(
+  const fixtureChanges = changesAgainstFixtures(
     results,
     await readFixtureBaselines(CHECK_FIXTURES, process.platform),
   );
-  if (colorChanges.unrecorded.length > 0) {
-    console.log(`\nNo color baseline entry yet for ${colorChanges.unrecorded.length} fixtures.`);
+  if (fixtureChanges.unrecorded.length > 0) {
+    console.log(
+      `\nNo entry in a fixture's own baseline yet for ${fixtureChanges.unrecorded.length} references.`,
+    );
   }
-  if (colorChanges.gone.length > 0) {
-    const gone = colorChanges.gone.map((c) => `${c.name}: ${c.finding}`);
-    console.log(`\nColor pairs that disappeared:\n  ${gone.join("\n  ")}`);
+  if (fixtureChanges.gone.length > 0) {
+    const gone = fixtureChanges.gone.map((c) => `${c.name}: ${c.finding}`);
+    console.log(`\nColor pairs and sizes that disappeared:\n  ${gone.join("\n  ")}`);
   }
   (allowIncrease ? increased : failures).push(
-    ...colorChanges.added.map((c) => `${c.name}: new color pair ${c.finding} (${c.detail})`),
+    ...fixtureChanges.added.map((c) => `${c.name}: new difference ${c.finding} (${c.detail})`),
   );
   if (increased.length > 0) {
     console.log(`\nAllowed to regress:\n  ${increased.join("\n  ")}`);
   }
   if (failures.length > 0) {
     console.error(
-      `\nVisual regressions (tolerance ${tolerance} points, none for text runs and colors):\n  ${failures.join("\n  ")}`,
+      `\nVisual regressions (tolerance ${tolerance} points, none for text runs, colors and sizes):\n  ${failures.join("\n  ")}`,
     );
     process.exit(1);
   }
   console.log(
-    `\nNo visual regressions (tolerance ${tolerance} points, none for text runs and colors).`,
+    `\nNo visual regressions (tolerance ${tolerance} points, none for text runs, colors and sizes).`,
   );
 }
 
