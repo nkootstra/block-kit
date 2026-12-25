@@ -1,4 +1,4 @@
-import type { Definition, Html, Nodes, Paragraph, PhrasingContent, Root, Table, Text } from "mdast";
+import type { Definition, Nodes, Paragraph, PhrasingContent, Root, Table, Text } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -18,6 +18,8 @@ import { gfm } from "micromark-extension-gfm";
 
 const MARK = "\u2000";
 const PLACEHOLDER = /\u2000(\d+)\u2000/g;
+/** The same, with the line break before it. */
+const SET_ASIDE = /(\n?)\u2000(\d+)\u2000/g;
 
 /** A `*` or `_` run longer than this keeps its first and last `RUN_EDGE` characters. */
 const MAX_RUN = 64;
@@ -108,6 +110,9 @@ export function parseMarkdown(text: string, plain = false): Root {
   /** The open code fence's marker. Its lines are set aside one at a time, never folded together. */
   let fence: string | undefined;
   let table = false;
+  /** The pieces that are a line of a comment, and whether it is the comment's first. */
+  const comments = new Map<number, boolean>();
+  let comment = { end: -1, cut: false };
   const sourceLines = text.replaceAll(MARK, setAside).split("\n");
   for (const [index, line] of sourceLines.entries()) {
     const fenceLine = FENCE.exec(line);
@@ -137,6 +142,23 @@ export function parseMarkdown(text: string, plain = false): Root {
     // is folded into another.
     if (line.includes("|") && TABLE_DELIMITER_ROW.test(sourceLines[index + 1] ?? "")) table = true;
     if (paragraphStart || table || fence !== undefined || BLOCK_START.test(line)) rest = -1;
+    /*
+     * Slack ends a comment at its first blank line, also one that closes later, where the parser goes on
+     * to its end (extra/fidelity/markdown/comments). So each line up to the blank one is set aside.
+     */
+    const opening =
+      index >= comment.end && fence === undefined ? COMMENT_START.exec(line)?.[1] : undefined;
+    if (opening !== undefined) comment = commentEnd(sourceLines, index, opening);
+    if (comment.cut && index < comment.end) {
+      const first = opening !== undefined;
+      const start = opening ?? INDENT.exec(line)?.[0] ?? "";
+      // Below a table it would be a row of it.
+      if (first && table) lines.push(start.trimEnd());
+      if (first) table = false;
+      lines.push(start + setAside(asWritten(line.slice(start.length))));
+      comments.set(pieces.length - 1, first);
+      continue;
+    }
     if (rest !== -1) {
       pieces[rest] += `\n${asWritten(line)}`;
       continue;
@@ -180,58 +202,44 @@ export function parseMarkdown(text: string, plain = false): Root {
     lines.push(capped.slice(0, cut) + setAside(asWritten(capped.slice(cut))));
     rest = pieces.length - 1;
   }
-  let source = lines.join("\n");
-  let tree = parse(source);
-  let comments = openComments(tree, source);
-  for (let i = 0; comments[0] && i < MAX_OPEN_COMMENTS; i++) {
-    const [{ start, end }] = comments;
-    // Slack keeps an empty paragraph in its place.
-    source = source.slice(0, start) + setAside("") + source.slice(end);
-    tree = parse(source);
-    comments = openComments(tree, source);
-  }
-  for (const { node } of comments)
-    Object.assign(node, paragraph([{ type: "text", value: node.value }]));
+  const source = lines.join("\n");
+  const tree = fromMarkdown(source, {
+    extensions: [gfm(), NO_FOOTNOTES],
+    mdastExtensions: [gfmFromMarkdown()],
+  });
   keepTableSources(tree, source, asWritten);
-  if (pieces.length > 0) restore(tree, pieces);
+  if (pieces.length > 0) restore(tree, pieces, comments);
   simplify(tree);
   return tree;
 }
 
-const parse = (source: string): Root =>
-  fromMarkdown(source, {
-    extensions: [gfm(), NO_FOOTNOTES],
-    mdastExtensions: [gfmFromMarkdown()],
-  });
+/** A comment that starts a line, after any indentation, quote or list markers. */
+const COMMENT_START = /^((?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*[ \t]*)<!--/;
+const INDENT = /^[ \t>]*/;
+const BLANK = /^[ \t>]*\r?$/;
+
+const LIST_ITEM = /^[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|\r?$)/;
 
 /**
- * Ending an open comment costs a parse of the whole text, so only this many end. The rest of the
- * text then shows as typed.
+ * The line that ends the comment at line `index`, after `prefix`, and whether a blank line cuts it off
+ * there. If not, it closes there, or its quote or list item ends.
  */
-const MAX_OPEN_COMMENTS = 10;
-const BLANK_LINE = /\r?\n[ \t>]*(?=\r?\n)/;
-
-interface OpenComment {
-  node: Html;
-  start: number;
-  end: number;
-}
-
-/**
- * The comments that never close and have a blank line after them, each from its start to that line.
- * To the parser one runs to the end of the quote, list item or text it is in, while Slack ends it at
- * the blank line (extra/fidelity/markdown/html-edges).
- */
-function openComments(tree: Root, source: string): OpenComment[] {
-  const found: OpenComment[] = [];
-  walk(tree, (node) => {
-    if (node.type !== "html") return;
-    if (!node.value.startsWith("<!--") || node.value.includes("-->")) return;
-    const start = node.position?.start.offset ?? 0;
-    const blank = BLANK_LINE.exec(source.slice(start, node.position?.end.offset));
-    if (blank) found.push({ node, start, end: start + blank.index });
-  });
-  return found;
+function commentEnd(lines: string[], index: number, prefix: string): { end: number; cut: boolean } {
+  const quotes = (text: string) => text.split(">").length;
+  const inItem = /[^ \t>]/.test(prefix);
+  // The space after a quote's mark is optional.
+  const width = prefix.replace(/> $/, ">").length;
+  // `<!-->` closes too.
+  if (lines[index]?.includes("-->", prefix.length + 2)) return { end: index, cut: false };
+  for (let end = index + 1; end < lines.length; end++) {
+    const line = lines[end] ?? "";
+    const indent = INDENT.exec(line)?.[0] ?? "";
+    if (quotes(indent) < quotes(prefix)) return { end, cut: false };
+    if (BLANK.test(line)) return { end, cut: true };
+    if (indent.length < width && (inItem || LIST_ITEM.test(line))) return { end, cut: false };
+    if (line.includes("-->")) return { end, cut: false };
+  }
+  return { end: lines.length, cut: false };
 }
 
 /**
@@ -408,18 +416,23 @@ function capRuns(line: string, setAside: (piece: string) => string): string {
   );
 }
 
-/** Puts every set-aside piece back into the text fields of `tree`. */
-function restore(tree: Root, pieces: string[]): void {
+/**
+ * Puts every set-aside piece back into the text fields of `tree`. A line of a comment is only put back
+ * in code and HTML. In text it is left out, so a comment on its own leaves an empty paragraph.
+ */
+function restore(tree: Root, pieces: string[], comments: Map<number, boolean>): void {
   const stack: Nodes[] = [tree];
   for (let node = stack.pop(); node; node = stack.pop()) {
     const fields = node as unknown as Record<string, unknown>;
+    const inText = node.type === "text";
     for (const field of TEXT_FIELDS) {
       const value = fields[field];
       if (typeof value === "string" && value.includes(MARK)) {
-        fields[field] = value.replace(
-          PLACEHOLDER,
-          (_, index: string) => pieces[Number(index)] ?? "",
-        );
+        fields[field] = value.replace(SET_ASIDE, (_, lineBreak: string, index: string) => {
+          const first = inText ? comments.get(Number(index)) : undefined;
+          if (first !== undefined) return first ? lineBreak : "";
+          return lineBreak + (pieces[Number(index)] ?? "");
+        });
       }
     }
     if ("children" in node) stack.push(...node.children);

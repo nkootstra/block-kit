@@ -390,6 +390,10 @@ describe("<Markdown>", () => {
       <Markdown block={block("```\n<!-- a\n\nb\n```")} blockId="b1" index={0} />,
     );
     expect(container.querySelector("pre")?.textContent).toContain("<!-- a\n\nb");
+    for (const code of ["    <!-- a\n    b\n\nc", "> ```\n> <!-- a\n> b\n>\n> c\n> ```"])
+      expect(
+        render(<Markdown block={block(code)} blockId="b1" index={0} />).container.textContent,
+      ).toContain("<!-- a\nb");
   });
 
   it("ends an open comment at a blank line with Windows line endings, also in a quote", () => {
@@ -399,24 +403,29 @@ describe("<Markdown>", () => {
     expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
   });
 
-  it("shows what follows the last open comment it ends as typed", () => {
-    const text = Array.from({ length: 11 }, (_, i) => `<!-- c${i}\n\ntext *${i}*`).join("\n\n");
-    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
-    expect(container.textContent).toBe(
-      `${Array.from({ length: 10 }, (_, i) => `text ${i}`).join("")}<!-- c10text *10*`,
+  it("ends a comment where its list item or quote ends", () => {
+    expect(listItems("- <!-- a\n- b\n\n  <!-- c\n- d").map((item) => item.textContent)).toEqual([
+      "\u00a0",
+      "b",
+      "d",
+    ]);
+    const { container } = render(
+      <Markdown block={block("> <!-- a\n>b\n>\n>c\n\nd")} blockId="b1" index={0} />,
     );
+    expect(container.textContent).toBe("cd");
   });
 
   it.each([
-    ["quotes", (i: number) => `> <!-- c${i}.\n>\n> text ${i}.\n\nBetween.`],
-    ["list items", (i: number) => `- <!-- c${i}.\n\n  text ${i}.`],
-  ])("keeps the text after every open comment in more than ten %s", (_, part) => {
-    const all = Array.from({ length: 13 }, (__, i) => i);
+    ["paragraphs", (i: number) => `<!-- c${i}.\n\ntext *${i}*.`],
+    ["quotes", (i: number) => `> <!-- c${i}.\n>\n> text *${i}*.\n\nBetween.`],
+    ["list items", (i: number) => `- <!-- c${i}.\n\n  text *${i}*.`],
+  ])("ends every comment at a blank line, however many %s have one", (_, part) => {
+    const all = Array.from({ length: 50 }, (__, i) => i);
     const { container } = render(
       <Markdown block={block(all.map(part).join("\n\n"))} blockId="b1" index={0} />,
     );
     expect(all.filter((i) => !container.textContent?.includes(`text ${i}.`))).toEqual([]);
-    expect(all.filter((i) => container.textContent?.includes(`<!-- c${i}.`))).toEqual([10, 11, 12]);
+    expect(container.textContent).not.toMatch(/c\d/);
   });
 
   it("gives an image no unsafe address", () => {
@@ -461,6 +470,16 @@ describe("<Markdown>", () => {
         '&lt;img-x src="https://example.com/a.png"&gt;|&lt;details-menu&gt;<br>hello<br>&lt;/details-menu&gt;|&lt;div&gt;&lt;summary-x&gt;a&lt;/summary-x&gt;&lt;/div&gt;',
       ],
       ["ends a comment at its first `-->`", "<!--> kept? -->\n\nafter", "after"],
+      // extra/fidelity/markdown/comments
+      [
+        "ends a comment that is closed later at a blank line too",
+        "a\n\n<!-- b\n\nc\n\nd --> e",
+        "a||c|d --&gt; e",
+      ],
+      ["leaves out a comment over two lines", "a <!-- b\nc --> d", "a  d"],
+      ["goes on after a comment that closes on the next line", "<!-- a\nb --> c\n\nd", "c|d"],
+      ["ends a comment right below a line", "a\n<!-- b\n\nc", "a<br>|c"],
+      ["ends a comment below a table", "| a |\n| - |\n<!-- b\n\nc", "|c"],
       ["ends an open comment at a blank line", "a\n\n<!-- b\nc\n\n*d*", "a||<i>d</i>"],
       [
         "ends each open comment at its own blank line",
