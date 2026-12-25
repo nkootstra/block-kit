@@ -1020,6 +1020,13 @@ A [`timepicker`](/elements/time-picker) or [`datetimepicker`](/elements/datetime
 list, such as 11:00 AM, now opens the list scrolled to that time, as in Slack. Before, it opened at the top.
 No row is highlighted, so ArrowDown still starts at the top: at "Clear selection" where that is offered.
 
+#### A time field takes what you type while its list is closed
+
+When you tabbed to the time field of a [`timepicker`](/elements/time-picker) or
+[`datetimepicker`](/elements/datetime-picker) with a time chosen and started typing, the first character opened
+the list and was lost: "3:15 pm" became ":15 pm". It now stays. Enter on the closed field now opens the list,
+as in Slack.
+
 #### Overlapping calls in the testing helpers leave later tests alone
 
 In the [testing helpers](/guides/testing), calls that overlapped, as in

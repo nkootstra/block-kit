@@ -377,6 +377,32 @@ describe("<TimePicker>", () => {
       expect(onAction).toHaveBeenCalledTimes(1);
     });
 
+    // contexts/timepicker/actions@enter-opens.
+    it("opens on Enter with nothing highlighted, keeping the chosen time in the field", async () => {
+      const { input, onAction } = renderPicker(vi.fn(), "13:37");
+      input.focus();
+      expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      expect(input.value).toBe("1:37 PM");
+      expect(input.getAttribute("aria-activedescendant")).toBeNull();
+      await keyDownAsync(input, "Enter");
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    // A space replaces the chosen time in contexts/timepicker/actions@space-opens.
+    it("keeps the character that opens the list, so a typed time is whole", async () => {
+      const { input, onAction } = renderPicker(vi.fn(), "13:37");
+      fireEvent.change(input, { target: { value: "3" } });
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      expect(input.value).toBe("3");
+      fireEvent.change(input, { target: { value: "3:15 pm" } });
+      await keyDownAsync(input, "Enter");
+      expect(onAction).toHaveBeenCalledWith(
+        expect.objectContaining({ selected_time: "15:15" }),
+        expect.anything(),
+      );
+    });
+
     it("moves through the list with the arrow keys and picks with Enter", async () => {
       const { input, onAction } = renderPicker();
       fireEvent.click(input);

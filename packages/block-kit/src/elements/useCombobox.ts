@@ -40,6 +40,7 @@ export function useCombobox({
   tabPicks,
   chosenAsPlaceholder = true,
   wheelClears,
+  enterOpens = false,
 }: {
   /** What's typed; the owner filters its rows by it, so it owns the state. */
   query: string;
@@ -121,6 +122,8 @@ export function useCombobox({
   chosenAsPlaceholder?: boolean;
   /** Whether scrolling with the wheel leaves no row highlighted, as in Slack's time list. */
   wheelClears?: boolean;
+  /** Whether Enter opens the closed list, as in Slack's time list (contexts/timepicker/actions@enter-opens). */
+  enterOpens?: boolean;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -188,6 +191,11 @@ export function useCombobox({
         return;
       }
       if (open) setOpen(false);
+      return;
+    }
+    if (!open && enterOpens && e.key === "Enter" && !isShortcut(e)) {
+      e.preventDefault();
+      setOpenState(true);
       return;
     }
     // Typing highlights the first row, and with no rows left an effect takes that back: Enter right
@@ -320,6 +328,8 @@ export function useCombobox({
   return {
     open,
     setOpen,
+    /** Whether something was typed since the list opened, or typing is what opened it. */
+    wasEdited: () => edited.current,
     /** Opens the list as a click on the input does: a press on the field around it. */
     openAsClicked() {
       pointerOpen.current = true;
