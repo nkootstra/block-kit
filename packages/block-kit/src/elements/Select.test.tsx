@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider, type DirectoryEntry, type StateValues } from "../context";
 import { Message } from "../Message";
 import { cssRule } from "../cssRule";
+import { Modal } from "../surfaces/Modal";
 import { InputBlockContext } from "./inputBlockContext";
 import { Select, type SelectElement } from "./Select";
 import { clickAsync, keyDownAsync } from "./test-utils";
@@ -2236,6 +2237,56 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toEqual(["Remove Alpha"]);
     expect((field as HTMLInputElement).value).toBe("ch");
     expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
+
+  describe("the list under the dialog, after typing over the marked chip", () => {
+    const element = {
+      type: "multi_static_select",
+      action_id: "a1",
+      options: [opt("a", "Alpha"), opt("b", "Bravo")],
+      initial_options: [opt("b", "Bravo")],
+      confirm,
+    };
+    const label = { type: "plain_text", text: "Stages" };
+    const block = { type: "input", block_id: "b", label, element };
+    const typeOverMark = async () => {
+      const field = screen.getByRole("combobox") as HTMLInputElement;
+      await clickAsync(field);
+      await keyDownAsync(field, "Backspace");
+      await act(async () => void fireEvent.change(field, { target: { value: "a" } }));
+      expect(screen.getByText("Change the stage?")).toBeTruthy();
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      return field;
+    };
+
+    it("closes when an update hides the block behind Show more", async () => {
+      const above = Array.from({ length: 5 }, (_, i) => ({ type: "divider", block_id: `d${i}` }));
+      const tree = (blocks: object[]) => (
+        <BlockKitProvider>
+          <Message message={{ attachments: [{ blocks }] } as never} />
+        </BlockKitProvider>
+      );
+      const { rerender } = render(tree([block]));
+      await typeOverMark();
+      await act(async () => rerender(tree([...above, block])));
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("stays, with what is typed, on a press on the dialog and on Escape in a modal", async () => {
+      const view = { type: "modal", title: { type: "plain_text", text: "Plan" }, blocks: [block] };
+      render(
+        <BlockKitProvider>
+          <Modal view={view as never} />
+        </BlockKitProvider>,
+      );
+      const field = await typeOverMark();
+      await act(async () => void fireEvent.mouseDown(screen.getByText("Change the stage?")));
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      await keyDownAsync(document.activeElement as HTMLElement, "Escape");
+      expect(screen.queryByText("Change the stage?")).toBeNull();
+      expect(field.value).toBe("a");
+      expect(screen.getByRole("listbox")).toBeTruthy();
+    });
   });
 
   it("leaves the marked chip alone while text is composed, and takes it at the end", async () => {

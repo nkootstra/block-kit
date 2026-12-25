@@ -683,9 +683,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     <Popover
       anchorRef={rootRef}
       // It stays under a confirm dialog that opens over it (extra/actions/clear-confirm@mark-typed).
-      onDismiss={() => {
-        if (!dialog) combo.setOpen(false);
-      }}
+      staysOnPress={!!dialog}
+      onDismiss={() => combo.setOpen(false)}
       // With a list open, Slack's press on another select only closes it, and the focus stays
       // (`extra/payloads/selects@outside-click`). Its calendar lets the press through
       // (`contexts/datetimepicker/actions@keyboard`); for other controls it isn't recorded.
