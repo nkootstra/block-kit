@@ -1,4 +1,5 @@
 import { splitTypedEmoji } from "./emoji/typed";
+import { BREAKS } from "./lineBreaks";
 import type { InlineNode, MrkdwnNode, Text } from "./parser";
 
 /**
@@ -113,20 +114,17 @@ export function cutText(
 
   function text(value: string, breaks: boolean): DrawnNode[] {
     let at = 0;
-    for (const piece of splitTypedEmoji(value)) {
-      for (const character of typeof piece === "string" ? piece : [piece.text]) {
-        if (breaks && character === "\n" && room.lines < MAX_LINES) room.endLine();
-        else if (room.full()) {
-          const head = value.slice(0, at);
-          // Slack leaves no space before the dots (long-content).
-          if (room.lines < MAX_LINES) return [room.stop({ type: "text", value }, head)];
-          return [
-            { type: "text", value: head },
-            room.stop({ type: "text", value: value.slice(at) }),
-          ];
-        } else room.take(1);
-        at += character.length;
+    for (const part of partsOf(value, breaks)) {
+      const isBreak = breaks && part.endsWith("\n");
+      if (room.lines >= MAX_LINES || (!isBreak && room.full())) {
+        const head = value.slice(0, at);
+        // Slack leaves no space before the dots (long-content).
+        if (room.lines < MAX_LINES) return [room.stop({ type: "text", value }, head)];
+        return [{ type: "text", value: head }, room.stop({ type: "text", value: value.slice(at) })];
       }
+      if (isBreak) room.endLine();
+      else room.take(1);
+      at += part.length;
     }
     return [{ type: "text", value }];
   }
@@ -137,3 +135,15 @@ export function cutText(
 
 const codeParts = (node: { value: string; children?: InlineNode[] }): InlineNode[] =>
   node.children ?? [{ type: "text", value: node.value }];
+
+/**
+ * A text's characters, with an emoji as one. So is a run of line breaks: empty lines belong to the end
+ * of the line above them (extra/fidelity/message-attachments/lines-blank).
+ */
+function partsOf(text: string, breaks: boolean): string[] {
+  return splitTypedEmoji(text).flatMap((piece) => {
+    if (typeof piece !== "string") return piece.text;
+    if (!breaks) return [...piece];
+    return piece.split(BREAKS).flatMap((part, i) => (i % 2 ? part : [...part]));
+  });
+}

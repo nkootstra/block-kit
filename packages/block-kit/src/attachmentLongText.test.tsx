@@ -144,6 +144,16 @@ describe("long text of a section in an attachment", () => {
     expect(seen(".sbk-section__field:nth-child(3)")).toBe(`${lines(5)}\n`);
   });
 
+  it.each(["mrkdwn", "plain_text"])("counts empty lines of %s with the line above them", (type) => {
+    const blank = (count: number) => lines(count).replaceAll("\n", "\n\n");
+    const { rerender } = render(message(section({ type, text: blank(5) })));
+    expect(button()).toBeUndefined();
+    rerender(message(section({ type, text: blank(6).replaceAll("\n", "\r\n") })));
+    expect(button()).toBe("Show more");
+    expect(seen()).toContain("Line 5");
+    expect(seen()).not.toContain("Line 6");
+  });
+
   it("shows all of a text with expand", () => {
     render(message(section(mrkdwn(lines(8)), { expand: true })));
     expect(seen()).toBe(lines(8));
