@@ -573,6 +573,12 @@ each `<li>`, in `data-level`. They no longer have the `sbk-rich-list` classes, s
 for those doesn't reach the field anymore. When someone edits a pasted nested list, its value in
 `state.values` now has the items in the order they stand; the deeper ones used to come last.
 
+#### A card's border follows `--sbk-outline-ter`
+
+The border of a [`card`](/blocks/card), also in a carousel, is lighter in dark, as in Slack. It takes its
+color from `--sbk-outline-ter`, like the borders of images and containers, so it changes along if you set
+that property.
+
 #### Text takes its own direction
 
 As in Slack, a Hebrew or Arabic text now runs from right to left on any page, so its period or
