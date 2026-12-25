@@ -4,7 +4,12 @@ import { renderToString } from "react-dom/server";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { blockComponents } from "./blocks/index";
-import { BlockKitProvider, type BlockKitProviderProps, useBlockKit } from "./context";
+import {
+  BlockKitProvider,
+  type BlockKitProviderProps,
+  useBlockKit,
+  type ViewsApi,
+} from "./context";
 import { Message } from "./Message";
 import { HomeTab } from "./surfaces/HomeTab";
 import { Modal, type ModalView } from "./surfaces/Modal";
@@ -48,6 +53,12 @@ afterEach(async () => {
   delete blockComponents.moment;
   scope.IS_REACT_ACT_ENVIRONMENT = acting;
 });
+
+/** Hands the test the provider's `views`. */
+function Views({ give }: { give: (views: ViewsApi) => void }) {
+  give(useBlockKit().views);
+  return null;
+}
 
 /** Lets React finish everything it has planned. */
 async function idle() {
@@ -176,14 +187,10 @@ describe("Submit as a modal appears", () => {
       response_action: "push" as const,
       view: modal(input(name("Grace"), { optional: true }), moment()),
     }));
-    let open = () => {};
-    function Opener() {
-      const { views } = useBlockKit();
-      open = () => void views.open(modal(input(name("Ada"), { optional: true }), moment()));
-      return null;
-    }
-    draw({ onSubmit }, <Opener />)();
+    let views!: ViewsApi;
+    draw({ onSubmit }, <Views give={(given) => (views = given)} />)();
     await idle();
+    const open = () => void views.open(modal(input(name("Ada"), { optional: true }), moment()));
     await pressAsItAppears(open, click("Send"));
     expect(sent(onSubmit)).toMatchObject({ value: "Ada" });
 
@@ -208,20 +215,16 @@ describe("Submit as a modal appears", () => {
     ],
   ])("sends the first value of %s", async (_, before, blocks, value) => {
     const onSubmit = vi.fn();
-    let update = () => {};
-    function Updater() {
-      const { views } = useBlockKit();
-      update = () => views.update(modal(...blocks, moment("updated")));
-      return null;
-    }
+    let views!: ViewsApi;
     draw(
       { onSubmit },
       <>
         <Modal view={modal(...before, moment())} />
-        <Updater />
+        <Views give={(given) => (views = given)} />
       </>,
     )();
     await idle();
+    const update = () => views.update(modal(...blocks, moment("updated")));
     await pressAsItAppears(update, click("Send"));
     expect(sent(onSubmit)).toMatchObject(value);
   });
