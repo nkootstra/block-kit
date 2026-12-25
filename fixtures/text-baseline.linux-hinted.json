@@ -88,9 +88,7 @@
   "catalog/container/with-callout": [],
   "catalog/container/with-callout@dark": [],
   "catalog/container/with-image@menu": [],
-  "catalog/container/with-image@menu-hide+dark": [
-    "x|A sample landscape image|0"
-  ],
+  "catalog/container/with-image@menu-hide+dark": [],
   "catalog/data-visualization/area-multi-series@mobile": [],
   "catalog/data-visualization/area-multi-series@mobile+full": [],
   "catalog/data-visualization/area-single-series@mobile+dark": [],
@@ -619,6 +617,8 @@
   "extra/modal/shortcode-emoji@dark": [],
   "extra/modal/small-images": [],
   "extra/modal/small-images@dark": [],
+  "extra/modal/tall-images": [],
+  "extra/modal/tall-images@dark": [],
   "extra/payloads/accessory-multi-selects": [],
   "extra/payloads/accessory-multi-selects@dark": [],
   "extra/payloads/accessory-multi-selects@dialog": [],

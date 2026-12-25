@@ -65,7 +65,9 @@ note goes, and `[^1]` reads "^1": a link with that word as its address, or only 
 anywhere in the message.
 
 Links keep only http, https, mailto, tel, slack and relative URLs and open in a new tab with
-`rel="noopener noreferrer"`; any other scheme loses its `href`. An address with a port needs `http://` or
+`rel="noopener noreferrer"`; any other scheme loses its `href`. One with `//` after it, such as
+`ftp://example.com`, keeps Slack's card with the address, but the link and the card's Open in new tab
+button open nothing. An address with a port needs `http://` or
 `https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. Without it, the link
 opens nothing. Pointing at it still shows Slack's card with the address, but the card's Open in new tab
 button opens nothing either. An IP address with a port, such as `127.0.0.1:3000`, can't be read as a scheme:

@@ -827,7 +827,7 @@ describe("<Markdown> card on a link", () => {
 
   // Slack draws the card on every link, also one a browser doesn't follow
   // (extra/fidelity/markdown/link-addresses@hover-link-8).
-  describe("whose address is a host with a port", () => {
+  describe("whose address isn't followed", () => {
     beforeEach(() => void vi.useFakeTimers());
     afterEach(() => void vi.useRealTimers());
 
@@ -860,6 +860,22 @@ describe("<Markdown> card on a link", () => {
         expect(pointAt(address)).toBeUndefined();
       },
     );
+
+    it.each(["ftp://example.com/a", "foo://bar"])("shows %s, as in mrkdwn", (address) => {
+      expect(pointAt(address)).toBe(address);
+      expect(screen.getByText("Link text").hasAttribute("href")).toBe(false);
+    });
+
+    it.each([
+      "javascript://example.com/",
+      "JAVASCRIPT://example.com/",
+      "java&#115;cript://example.com/",
+      "javascript&colon;//example.com/",
+      "data://text/html,x",
+      "vbscript://example.com/",
+    ])("shows no card for %s", (address) => {
+      expect(pointAt(address)).toBeUndefined();
+    });
 
     it.each(["tel:123", "mailto:name@example.com"])("still follows %s", (address) => {
       expect(pointAt(address)).toBe(address);
