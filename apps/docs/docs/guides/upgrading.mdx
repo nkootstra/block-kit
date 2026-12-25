@@ -726,11 +726,10 @@ removes such a chip has to press the dialog's button; `deselect()` in the
 
 In the empty field of a multi-select in an input block, the first Backspace now closes the list, and a
 second one removes the last chip and sends the action, as in Slack. Backspace used to do nothing
-there. This holds for every such multi-select, also without a `confirm`, though we recorded it only with
-one.
+there. This holds for every such multi-select, with or without a `confirm`.
 
 The first Backspace marks the chip in blue. It stays marked through ArrowDown, Escape and a pick, so a Backspace
-after those removes it too. ArrowLeft marks a chip as well, and Delete or typing removes the marked one.
+after those removes it too. A pick that a `confirm` asks about takes the mark away. ArrowLeft marks a chip as well, and Delete or typing removes the marked one.
 
 #### A click on a chosen option leaves a multi-select's list open
 
