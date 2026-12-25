@@ -534,6 +534,50 @@ inEachEngine((_engine, harness) => {
         expect(await drawing()).toEqual(rest);
       }
     });
+
+    // A slice takes the pointer on its edge, 1px over its neighbor. If it gave that up once hovered,
+    // the two would take turns with every move of a hand that rests on the line.
+    it("stays on one slice while the pointer rests on the line between two", async () => {
+      const page = await harness.open(
+        await fixture("catalog/data-visualization/pie-multi-segment"),
+      );
+      const open = page.locator(".sbk-chart-tooltip--open");
+      const name = open.locator(".sbk-chart-tooltip__name");
+      // Whole pixels on both sides of each line, near the pie's middle, halfway and near its rim.
+      const spots = await page.locator(".sbk-chart__slice").evaluateAll((slices) =>
+        slices.flatMap((el) => {
+          const slice = el as SVGGeometryElement;
+          const at = slice.getScreenCTM()!;
+          return [48, 96, 132].flatMap((radius) => {
+            // The outline starts in the middle and runs along one of the slice's lines.
+            const { x, y } = slice.getPointAtLength(radius);
+            const steep = Math.abs(y - 180) > Math.abs(x);
+            return [-1, 0, 1].map((aside) => ({
+              x: Math.round(x + at.e) + (steep ? aside : 0),
+              y: Math.round(y + at.f) + (steep ? 0 : aside),
+            }));
+          });
+        }),
+      );
+      expect(spots.length).toBe(4 * 3 * 3);
+      const switched: unknown[] = [];
+      for (const { x, y } of spots) {
+        await page.mouse.move(5, 5);
+        await open.waitFor({ state: "detached" });
+        await page.mouse.move(x, y);
+        const names = [await name.textContent()];
+        for (let move = 0; move < 3; move++) {
+          await page.mouse.move(x, y);
+          // Time for React to draw what the move changed.
+          await page.evaluate(
+            () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+          );
+          names.push(await name.textContent());
+        }
+        if (new Set(names).size > 1) switched.push({ x, y, names });
+      }
+      expect(switched).toEqual([]);
+    });
   });
 
   // Slack's charts are ECharts, whose tooltip shows at once the first time (see "draws the tooltip
