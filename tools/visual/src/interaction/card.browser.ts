@@ -175,7 +175,8 @@ inEachEngine((_engine, harness) => {
           const same = box.every((v, k) => Math.abs(v - tuned[k]!) < 0.02);
           return [name, same ? tuned : box];
         });
-        expect(drawn).toEqual([...icons]);
+        // By name, so a failure says which icon it is.
+        expect(Object.fromEntries(drawn)).toEqual(Object.fromEntries(icons));
       });
     }
 

@@ -103,6 +103,10 @@ The header row (icon, title, subtitle) only renders when at least one of those t
 An entirely empty card renders just its `hero_image`.
 :::
 
+The fields above are wider than Slack's own types: in `@slack/types`, `title`, `subtitle` and `body` take
+only `mrkdwn`, and `actions` only buttons. A `plain_text` or another element is drawn here, but we
+haven't recorded whether Slack accepts it.
+
 ## Examples
 
 ### With and without a hero image
