@@ -23,6 +23,13 @@ a browser then fetches only the files whose characters a page uses. If you load 
 `@fontsource/lato`, import `fonts.css` instead, so text is as wide as in Slack;
 [Installation](/installation) shows how. Without that change your page keeps the Lato it has.
 
+### Custom aliases to standard emoji are followed
+
+An alias in [`emoji.custom`](/guides/emoji#custom-emoji) that points at a standard emoji, such as
+`shipit: "alias:rocket"`, now shows that emoji. Before, `:shipit:` stayed text, and an alias with a
+standard emoji's name showed the standard emoji of that name. If a test looks for the text `:shipit:`,
+look for the image with that alt text.
+
 ### `show_search_input: false` draws a select without search
 
 A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
@@ -48,6 +55,23 @@ check them again.
 A view with a [`markdown`](/blocks/markdown) block has less space between all its blocks, as Slack
 draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of the Home
 tab in between. Messages stay the same.
+
+### Submit checks inputs inside other blocks
+
+An empty required input, or one with an invalid value, now also stops Submit when it's in a
+[`container`](/blocks/container), a [`callout`](/blocks/callout), a `condition` or a `fallback`. Before,
+such a modal was submitted. A collapsed container opens when there's an error in it, also one your app
+returns, and the person can close it again. That it opens is our own choice, not
+recorded: Slack refuses a container in a modal.
+
+The values of the inputs, selects and other elements in a collapsed container are now in the view's
+state from the start; before, they were there once the container had been open. For that, a modal and
+the Home tab keep the content of a collapsed container on the page, hidden. If your app's own tests
+expect not to find a field there, check that it isn't visible instead. In a message the content is
+still off the page.
+
+The [testing helpers](/guides/testing) now open the collapsed containers around an element before they
+use it, in messages too, where they threw an error before.
 
 ### Slack files in context blocks, cards and containers
 
@@ -248,11 +272,11 @@ with the arrow keys, and never removes a pick. With nothing typed it picks nothi
 Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
 then does nothing: type for the next option first.
 
-### Cards draw 23 more of Slack's icons
+### Cards draw all of Slack's icons
 
-A card's `slack_icon` now draws 29 of the 54 names Slack documents, listed under
-[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the other 23 showed a gray badge
-with the name in a tooltip. The remaining 25 names still show that badge.
+A card's `slack_icon` now draws all 54 names Slack documents, listed under
+[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the others showed a gray badge with
+the name in a tooltip. Any other name still shows that badge.
 
 An image in a card's `icon` now has Slack's light gray square behind it. You see it around an image
 that isn't square and through a transparent one.
@@ -380,6 +404,13 @@ A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-
 channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
 when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
 text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
+
+### Styled links and code in tables look like Slack's
+
+A bold, italic, struck-through or code link in a `rich_text` cell of a [`table`](/blocks/table) or
+[`data_table`](/blocks/data-table) now shows that style; it was left out. Links in a `table` are
+underlined, as they already were in a data table. Inline code in a cell now looks as it does in a
+[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
 
 ### A number input is a number field
 

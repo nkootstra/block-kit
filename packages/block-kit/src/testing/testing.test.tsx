@@ -60,6 +60,16 @@ const goButton = (label: string) => ({
   elements: [{ type: "button", action_id: "go", text: text(label) }],
 });
 
+/** A container that starts collapsed. */
+const collapsed = (block_id: string, ...child_blocks: object[]) => ({
+  type: "container",
+  block_id,
+  title: text(block_id),
+  is_collapsible: true,
+  default_collapsed: true,
+  child_blocks,
+});
+
 /** A card with an Open button whose action_id is `<id>_open`. */
 const openCard = (id: string, label: string) => ({
   type: "card",
@@ -438,6 +448,33 @@ describe("renderBlocks", () => {
     await ui.click("b5");
     expect(ui.lastAction).toMatchObject({ action_id: "b5" });
     expect(ui.getText("b5")).toBe("Button 5");
+  });
+
+  it("opens the collapsed containers around an element, as a user would", async () => {
+    const ui = renderBlocks([
+      collapsed("outer", collapsed("inner", goButton("Go"))),
+    ] as unknown as AnyBlock[]);
+    expect(ui.findElement("go")).toBeNull();
+    await ui.click("go");
+    expect(ui.actions).toMatchObject([{ action_id: "go", block_id: "inner-0" }]);
+    expect(ui.getText("go")).toBe("Go");
+  });
+
+  it("finds the branch a condition block renders in a collapsed container", async () => {
+    const ui = renderBlocks([
+      collapsed("details", {
+        type: "condition",
+        cases: [
+          {
+            conditions: [{ type: "client", op: "=", value: "mobile" }],
+            blocks: [goButton("Mobile")],
+          },
+        ],
+        default: [goButton("Default")],
+      }),
+    ] as unknown as AnyBlock[]);
+    await ui.click("go");
+    expect(ui.lastAction?.text).toMatchObject({ text: "Default" });
   });
 
   it("finds the element in the branch a condition block renders", async () => {
@@ -851,6 +888,65 @@ describe("renderView", () => {
     await ui.click("refresh");
     expect(ui.lastPayload).toMatchObject({ view: { type: "home" } });
     expect(ui.getText()).toBe("Refreshed");
+  });
+
+  describe("a collapsed container", () => {
+    const name = {
+      type: "input",
+      block_id: "name_block",
+      label: text("Name"),
+      element: { type: "plain_text_input", action_id: "name" },
+    };
+    const views = [
+      ["a modal", "modal"],
+      ["the Home tab", "home"],
+    ] as const;
+    const viewOf = (type: "modal" | "home", ...blocks: object[]) =>
+      ({
+        type,
+        ...(type === "modal" ? { title: text("Ticket"), submit: text("Save") } : {}),
+        blocks,
+      }) as unknown as ViewLike;
+
+    it.each(views)("in %s hides what's in it from the queries", (_, type) => {
+      const ui = renderView(viewOf(type, collapsed("details", name, goButton("Go"))));
+      expect(ui.findElement("go")).toBeNull();
+      expect(ui.findElement("name")).toBeNull();
+      expect(ui.findElement({ blockId: "name_block" })).toBeNull();
+      expect(ui.findElement({ blockId: "details" })).not.toBeNull();
+      expect(() => ui.getElement("go")).toThrow(`"go" isn't rendered: its block isn't.`);
+    });
+
+    it.each(views)("in %s opens before its button is pressed", async (_, type) => {
+      const ui = renderView(viewOf(type, collapsed("details", name, goButton("Go"))));
+      await ui.click("go");
+      expect(ui.lastAction).toMatchObject({ action_id: "go", block_id: "details-1" });
+      // Only what's in sight is in the surface's text.
+      expect(ui.getText()).toBe("details Name Go");
+    });
+
+    it.each(views)("in %s opens before its field is filled in", async (_, type) => {
+      const ui = renderView(viewOf(type, collapsed("outer", collapsed("inner", name))));
+      await ui.type("Name", "Ada Lovelace");
+      expect(ui.getText()).toBe("outer inner Name Ada Lovelace");
+    });
+
+    it("comes after an element in sight with the same action_id", async () => {
+      const ui = renderView(
+        viewOf("modal", collapsed("details", name, goButton("Hidden")), goButton("Shown")),
+      );
+      await ui.click("go");
+      expect(ui.lastAction?.text).toMatchObject({ text: "Shown" });
+      expect(ui.getText()).toBe("details\nShown");
+    });
+
+    it("keeps an error in it out of `errors` once it's closed again", async () => {
+      const ui = renderView(viewOf("modal", collapsed("details", name)));
+      await expect(ui.submit()).rejects.toBeInstanceOf(SubmitBlockedError);
+      expect(ui.errors).toEqual({ name_block: "Please complete this required field." });
+      await press(ui.getElement({ blockId: "details" }).querySelector("button")!);
+      expect(ui.errors).toEqual({});
+    });
   });
 });
 

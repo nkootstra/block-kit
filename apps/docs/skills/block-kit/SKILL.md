@@ -59,7 +59,8 @@ export function Preview() {
 
 Emoji, as a `:shortcode:` or typed as a character (outside rich text, tables and options), are drawn as images from `cdn.jsdelivr.net`, so a
 Content Security Policy needs it in `img-src`, or point `emoji.imageUrl` on the provider at another
-host. In a test, find one by its alt text, the shortcode. Confirm dialog titles and
+host. Workspace emoji go in `emoji.custom`, a name to image URL map as Slack's `emoji.list` returns it;
+`shipit: "alias:rocket"` points at another custom or standard emoji. In a test, find one by its alt text, the shortcode. Confirm dialog titles and
 buttons, container titles and text field placeholders show the shortcode as text instead.
 
 ## Handle actions
@@ -99,7 +100,10 @@ async function handleAction(action: BlockAction, { message }: ActionContext) {
 
 A modal opened through `views` is a dialog: it takes the focus, keeps Tab inside and closes on Escape
 as its X does. A `<Modal>` you render yourself is a still that does none of this.
-Modal submissions arrive through `onSubmit`. To send interactions to a real Slack app's request URL
+Modal submissions arrive through `onSubmit`. Submit also checks the inputs in containers, callouts and
+other blocks that hold blocks, and a collapsed container with an error in it opens (our own choice, not
+recorded: Slack refuses a container in a modal). In a modal and on the Home tab
+a collapsed container's content stays on the page, hidden, and its values are in the state. To send interactions to a real Slack app's request URL
 instead, see https://docs.block-kit.dev/guides/connecting-your-app.md: `httpTransport({ url, token? })`
 in the browser, `createInteractionRelay({ requestUrl, signingSecret, token? })` on the server. The
 relay is development and preview tooling (it signs whatever it's sent): keep the signing secret on
@@ -242,8 +246,9 @@ enter? })`, `pickDate(target, "YYYY-MM-DD")`, `pickTime(target, "HH:mm")`, `subm
 `back()` (the footer's close, one modal back). Each resolves once the handlers settle; assert `ui.lastAction`, `ui.lastPayload`,
 `ui.payloads`, `ui.state`, `ui.errors`, `ui.view` or `ui.getText(target?)`. Compare with
 `toMatchObject`: `action_ts` is the clock. `submit()` resolves with the `view_submission` payload,
-or rejects with `SubmitBlockedError` (`.errors`) when Slack's own checks stop it. Input-block
-elements send no action without `dispatch_action`. Options take `onAction`, `onSubmit` (return a
+or rejects with `SubmitBlockedError` (`.errors`) when Slack's own checks stop it. Interactions
+open the collapsed containers around an element first; `findElement` returns `null`
+for it until then. Input-block elements send no action without `dispatch_action`. Options take `onAction`, `onSubmit` (return a
 `response_action`), `onOptions`, `identity`, `resolvers`; `boltTransport(app)` runs a Bolt app's
 listeners in process instead, and `sendToBolt(app, payload)` returns what one acked. Call
 `cleanup()` after each test unless the runner has a global `afterEach` (importing the entry
@@ -293,11 +298,9 @@ expect(payload.view.state.values).toMatchObject({
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. In a modal, on the Home tab and in a container there is no caret. A video's caret
   looks the same but is decoration: there is no player to expand.
-- **A card's `slack_icon`** draws 29 of the 54 icons Slack documents (`archive`, `book`, `bot`, `bug`,
-  `calendar`, `check`, `clipboard`, `code`, `email`, `file`, `flag`, `folder`, `gear`, `globe`,
-  `heart`, `info`, `key`, `lightbulb`, `link`, `pin`, `plus`, `refresh`, `rocket`, `sparkle`, `star`,
-  `star-filled`, `tag`, `trash`, `warning`) with the package's own drawings at Slack's size; any
-  other name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over
+- **A card's `slack_icon`** draws all 54 icons Slack documents, listed at
+  https://docs.block-kit.dev/blocks/card.md, with the package's own drawings at Slack's size; any other
+  name shows a neutral badge with the name in a tooltip. An `icon` image takes precedence over
   `slack_icon`.
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab

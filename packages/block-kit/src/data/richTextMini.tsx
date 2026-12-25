@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { type Leaf, leafText, type RenderCtx, renderLeaf } from "../blocks/RichText";
+import { applyStyle, type Leaf, leafText, type RenderCtx, renderLeaf } from "../blocks/RichText";
 import { useBlockKitConfig } from "../context";
 import { emojiImage } from "../emoji/Emoji";
 import { skinToneOf } from "../emoji/lookup";
@@ -68,8 +67,9 @@ function RichTextMiniLeaf({
 }) {
   const text = cellText(element, config);
   const marked = markText(text, from, mark);
+  const style = (element as unknown as Leaf).style;
   if (element.type === "link") {
-    return (
+    return applyStyle(
       <Link
         className="sbk-rtmini__link"
         href={typeof element.url === "string" ? element.url : undefined}
@@ -77,7 +77,8 @@ function RichTextMiniLeaf({
         rel="noreferrer noopener"
       >
         {marked}
-      </Link>
+      </Link>,
+      style,
     );
   }
   if (element.type === "emoji" && marked !== text) {
@@ -94,13 +95,7 @@ function RichTextMiniLeaf({
       </>
     );
   }
-  const style = (element.style ?? {}) as Json;
-  let node: ReactNode = marked;
-  if (style.code) node = <code className="sbk-rtmini__code">{node}</code>;
-  if (style.bold) node = <b>{node}</b>;
-  if (style.italic) node = <i>{node}</i>;
-  if (style.strike) node = <s>{node}</s>;
-  return <>{node}</>;
+  return applyStyle(marked, style);
 }
 
 const renderCellLeaf = (element: Json, ctx: RenderCtx) =>

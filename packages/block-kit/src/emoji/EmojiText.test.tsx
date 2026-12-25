@@ -462,3 +462,49 @@ describe("emoji typed in the other places a payload has text", () => {
     expect(readText(draw(container({ title: plain("A 🚀 title 👍🏽") })))).toBe("A 🚀 title 👍🏽");
   });
 });
+
+describe("a custom alias to a standard emoji", () => {
+  const custom = { shipit: "alias:rocket" };
+  const label = { type: "plain_text", text: "Go :shipit:" };
+  const button = (extra: object = {}) => ({
+    type: "actions",
+    elements: [{ type: "button", action_id: "a", text: label, ...extra }],
+  });
+  const options = [{ text: label, value: "a" }];
+  const open = (role: string) => () => fireEvent.click(screen.getByRole(role));
+
+  it.each<[string, unknown, (() => void)?]>([
+    ["mrkdwn text", section("Go :shipit:")],
+    ["plain text", { type: "header", text: label }],
+    ["a markdown block", { type: "markdown", text: "Go :shipit:" }],
+    ["rich text", richText({ type: "emoji", name: "shipit" })],
+    ["a context block", { type: "context", elements: [label] }],
+    ["a button", button()],
+    [
+      "a table",
+      {
+        type: "table",
+        rows: [[{ type: "raw_text", text: "Go" }, richText({ type: "emoji", name: "shipit" })]],
+      },
+    ],
+    [
+      "an overflow menu",
+      { type: "actions", elements: [{ type: "overflow", action_id: "a", options }] },
+      open("button"),
+    ],
+    [
+      "a select's options",
+      { type: "actions", elements: [{ type: "static_select", action_id: "a", options }] },
+      open("combobox"),
+    ],
+  ])("is that emoji's image in %s", (_place, block, act) => {
+    render(
+      <BlockKitProvider emoji={{ custom }}>
+        <Blocks blocks={[block] as AnyBlock[]} />
+      </BlockKitProvider>,
+    );
+    act?.();
+    const images = screen.getAllByAltText<HTMLImageElement>(":shipit:");
+    expect(images.map((img) => img.src.replace(/.*\//, ""))).toEqual(["1f680.png"]);
+  });
+});
