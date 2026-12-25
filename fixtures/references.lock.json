@@ -7899,6 +7899,26 @@
     "reference": "547fd4f859ab689444d5e388949d0839241839934fd82d9b50a0792a27b79ef4",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/markdown/heading-marks": {
+    "payload": "186e21fbf7acb20a9557ab9b9791b55bcfd0548eec60449031d4face09268507",
+    "reference": "5b0be9969a5b2e9925882dc56977c05b0289ea4733167e1d67f44b57d66d05f9",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/heading-marks@dark": {
+    "payload": "186e21fbf7acb20a9557ab9b9791b55bcfd0548eec60449031d4face09268507",
+    "reference": "5e04b132c2b29d860e085080d098cb34411e80a8a5e010ea1fd766663cef09d0",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/heading-marks@mobile": {
+    "payload": "186e21fbf7acb20a9557ab9b9791b55bcfd0548eec60449031d4face09268507",
+    "reference": "269e459efb1e7a7252c197de143bf9b4be41be1de1884e8eb2de98b352d67d41",
+    "captured": "2026-12-25"
+  },
+  "extra/fidelity/markdown/heading-marks@mobile+dark": {
+    "payload": "186e21fbf7acb20a9557ab9b9791b55bcfd0548eec60449031d4face09268507",
+    "reference": "08efee9f06162056062666688c0fc15d0f16ae98968fa8961c56e4896132c557",
+    "captured": "2026-12-25"
+  },
   "extra/fidelity/markdown/html": {
     "payload": "cfea3dd44fe88291a636b155c050a757d20997ab19f64dde6fe7a22f58677192",
     "reference": "1c41a6f73d9aebfd434bb171acf66450b5a85a96825614572e0e9a6b4a03b339",
