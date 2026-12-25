@@ -3,11 +3,11 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type RefObject,
-  useEffect,
   useId,
   useRef,
   useState,
 } from "react";
+import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import { useCloseWhenDisabled } from "./disabled";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
@@ -137,10 +137,11 @@ export function useCombobox({
   const unhighlighted = useRef(false);
   // Set by typing until the list closes. Typing can also be what opens it.
   const edited = useRef(false);
-  useEffect(() => {
+  // Before the page is painted: later, its first run, for the closed list, could come after a click and
+  // forget that click.
+  useClientLayoutEffect(() => {
     if (open) {
       setTyped(pointerOpen.current ? clickedTyped : keyOpenTyped);
-      // Not while still closed: a field can get the focus before this runs for the first time.
       unhighlighted.current = false;
     } else {
       pointerOpen.current = false;

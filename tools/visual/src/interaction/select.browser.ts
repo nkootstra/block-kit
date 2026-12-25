@@ -855,9 +855,13 @@ inEachEngine((_engine, harness) => {
       });
       await page.click(".sbk-select__control");
       await settle(page);
+      const highlighted = () => page.locator(".sbk-select__option[data-active]").innerText();
+      await becomes(highlighted, "Option 1");
       const scrollTops: number[] = [];
       for (let i = 0; i < 12; i++) {
         await page.keyboard.press("ArrowDown");
+        // The list scrolls in the same task of React's that draws the highlight.
+        await becomes(highlighted, `Option ${i + 2}`);
         scrollTops.push(await page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop));
       }
       expect(scrollTops).toEqual([0, 0, 0, 0, 0, 0, 0, 12, 40, 68, 96, 124]);
@@ -1188,6 +1192,8 @@ inEachEngine((_engine, harness) => {
     it("opens on the blue highlight, without the key, when clicked", async () => {
       const page = await harness.open(select);
       await page.click(".sbk-select__control");
+      // Its first drawing has no highlight, and only then does it get the one for a click.
+      await becomes(() => page.locator(".sbk-select__option[data-active]").count(), 1);
       await settle(page);
       expect(await page.locator(".sbk-select__keycap").count()).toBe(0);
       expect(
