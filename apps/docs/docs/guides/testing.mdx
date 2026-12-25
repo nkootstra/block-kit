@@ -80,6 +80,16 @@ Every interaction takes a target:
 - an object, when an `action_id` appears in more than one block:
   `ui.click({ actionId: "approve", blockId: "deploy_42" })`.
 
+A label, and the text of an option in `select` and `deselect`, can be written in two ways:
+
+- as in the payload: `ui.click("Send\nnow")`;
+- as it's drawn, which is what `getText()` returns: `ui.click("Send now")`. Line breaks and other
+  whitespace read as one space, and not at all at the start and end. A `button`'s long label ends in
+  "…" after 40 characters, and a `mrkdwn` option of radio buttons or checkboxes has no formatting marks.
+
+The payload's text goes first. Text that fits two elements or two options only as it's drawn throws, so
+name one by its `action_id` or `value`, or by its text in the payload.
+
 A target that matches nothing, or more than one element, throws and lists what's on the surface.
 When the same `action_id` sits in several branches of a `condition` block, the branch that renders
 is the one used. An element past the fifth in an `actions` block is reached through its "+ N more"
@@ -109,7 +119,8 @@ Every interaction resolves once the handlers it started have settled, with the p
 
 A few things behave the way they do in Slack:
 
-- `select` picks options by `value` or by their text. A users, conversations or channels select
+- `select` picks options by `value` or by their [text](#name-an-element), all of it: "Slow" doesn't pick
+  "Slow lane". A users, conversations or channels select
   takes an ID; with `resolvers.directory` it picks the row, and an ID the directory doesn't list, or
   any without a directory, is typed and taken with Enter. A name the directory doesn't list throws.
   A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.

@@ -1,4 +1,4 @@
-import { click, textOf as shownText } from "./dom";
+import { asRead, click, textOf as shownText } from "./dom";
 
 /** A block or element in a payload: any JSON object. */
 export type Json = Record<string, unknown>;
@@ -9,7 +9,8 @@ export type Json = Record<string, unknown>;
  * then as a `block_id`. `{ blockId }` alone names the whole block.
  *
  * A label is what the user reads on the element: a button's text, its `accessibility_label`, an
- * input block's label or a select's placeholder.
+ * input block's label or a select's placeholder. It's written as in the payload, or as it's drawn,
+ * the way `getText()` reads it.
  */
 export type Target = string | { actionId?: string; blockId?: string; label?: string };
 
@@ -194,6 +195,39 @@ function labelsOf(hit: Hit): string[] {
   ].filter((label): label is string => label !== undefined);
 }
 
+/** The names an element shows on the page: a button's cut text, a field's label and placeholder. */
+function drawnLabels(root: HTMLElement, hit: Hit): string[] {
+  const node = hit.element && nodeOf(root, hit);
+  if (!node) return [];
+  const button = node.matches(".sbk-button") ? node : node.querySelector(".sbk-button");
+  const field = node.querySelector<HTMLInputElement>("input[placeholder], textarea[placeholder]");
+  const label =
+    hit.slot?.kind === "input"
+      ? own(blockNode(root, hit)!, ".sbk-input__label")[0]
+      : node.querySelector(".sbk-select__placeholder");
+  return [button && shownText(button), field?.placeholder, label && shownText(label)]
+    .filter((text) => typeof text === "string")
+    .map(asRead);
+}
+
+/**
+ * The hits `label` names: those with that text in the payload, else those that read the same, else
+ * those that show it on the page.
+ */
+function labelled(hits: Hit[], label: string, root: HTMLElement): Hit[] {
+  const read = asRead(label);
+  if (read === "") return hits.filter((h) => labelsOf(h).includes(label));
+  for (const matches of [
+    (h: Hit) => labelsOf(h).includes(label),
+    (h: Hit) => labelsOf(h).some((own) => asRead(own) === read),
+    (h: Hit) => drawnLabels(root, h).includes(read),
+  ]) {
+    const found = hits.filter(matches);
+    if (found.length > 0) return found;
+  }
+  return [];
+}
+
 function describe(hit: Hit): string {
   const where = `block ${hit.path.join(" > ")}`;
   if (!hit.element) return `the ${String(hit.block.type)} ${where}`;
@@ -209,15 +243,11 @@ export function describeTarget(target: Target): string {
 }
 
 /**
- * The one block or element `target` names in `blocks`. When several match, only the rendered
- * ones (by `rendered`) count, or else those a user can bring in sight: a condition block often
+ * The one block or element `target` names in `blocks`, drawn in `root`. When several match, only the
+ * rendered ones count, or else those a user can bring in sight: a condition block often
  * repeats an element in a case and its default. Throws when nothing matches or more than one thing does, listing what it found.
  */
-export function find(
-  blocks: unknown,
-  target: Target,
-  rendered: (hit: Hit) => boolean = () => true,
-): Hit {
+export function find(blocks: unknown, target: Target, root: HTMLElement): Hit {
   const hits = walk(blocks);
   const elements = hits.filter((h) => h.element);
   let matches: Hit[];
@@ -225,6 +255,8 @@ export function find(
     matches = elements.filter((h) => h.element?.action_id === target);
     if (matches.length === 0) matches = elements.filter((h) => labelsOf(h).includes(target));
     if (matches.length === 0) matches = hits.filter((h) => !h.element && h.path.at(-1) === target);
+    // Last, so that a block_id is never taken for text that only reads the same.
+    if (matches.length === 0) matches = labelled(elements, target, root);
   } else {
     const { actionId, blockId, label } = target;
     if (actionId === undefined && label === undefined) {
@@ -233,13 +265,13 @@ export function find(
       matches = elements.filter(
         (h) =>
           (actionId === undefined || h.element?.action_id === actionId) &&
-          (blockId === undefined || h.path.at(-1) === blockId) &&
-          (label === undefined || labelsOf(h).includes(label)),
+          (blockId === undefined || h.path.at(-1) === blockId),
       );
+      if (label !== undefined) matches = labelled(matches, label, root);
     }
   }
   if (matches.length > 1) {
-    const shown = matches.filter(rendered);
+    const shown = matches.filter((h) => blockNode(root, h) !== undefined);
     const reachable = matches.filter((h) => !h.hidden);
     if (shown.length > 0) matches = shown;
     else if (reachable.length > 0) matches = reachable;
@@ -348,9 +380,12 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
     case "input":
       return own(block, ".sbk-input__element")[0];
     case "card": {
-      // A card reorders its buttons by style, so they're told apart by their text.
-      const text = textOf(hit.element?.text)?.replace(/\s+/g, " ").trim();
-      return own(block, ".sbk-card__actions button").find((b) => shownText(b) === text);
+      // As blocks/Card.tsx orders them; this entry can't import the renderer's modules.
+      const place = ({ style }: Json) => (style === "danger" ? 0 : style === "primary" ? 2 : 1);
+      const drawn = objects(hit.block.actions)
+        .filter(({ type }) => type === "button" || type === "workflow_button")
+        .sort((a, b) => place(a) - place(b));
+      return own(block, ".sbk-card__actions .sbk-button")[drawn.indexOf(hit.element!)];
     }
     case "cell":
       return own(

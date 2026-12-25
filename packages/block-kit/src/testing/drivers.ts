@@ -1,5 +1,5 @@
 import type { DirectoryEntry, OptionsResponse, Resolvers } from "@nkootstra/block-kit";
-import { click, focus, keyDown, textOf, typeInto, wait } from "./dom";
+import { asRead, click, focus, keyDown, textOf, typeInto, wait } from "./dom";
 import type { Hit, Json } from "./locate";
 
 // How each element type is used, the way a user would: pressing, picking from its list, typing.
@@ -111,19 +111,39 @@ function responseOptions(response: OptionsResponse | undefined): Json[] {
   ];
 }
 
-/** The option a value names: by its `value`, else by its text. */
-function optionFor(options: Json[], value: string): Json | undefined {
-  return (
-    options.find((o) => o.value === value) ?? options.find((o) => textOfObject(o.text) === value)
-  );
+/**
+ * The option a value names: by its `value`, by its text in the payload, or by its text as drawn.
+ * `drawn` is what each option shows, where that isn't its text with the whitespace collapsed.
+ * Throws when two options are drawn with that text.
+ */
+function optionFor(options: Json[], value: string, drawn?: string[]): Json | undefined {
+  const written =
+    options.find((o) => o.value === value) ?? options.find((o) => textOfObject(o.text) === value);
+  const read = asRead(value);
+  if (written || read === "") return written;
+  const alike = options.filter((o, i) => optionText(o) === read || drawn?.[i] === read);
+  if (alike.length > 1) {
+    throw new Error(
+      `${alike.length} options read "${read}": name one by its value, ${alike.map((o) => `"${String(o.value)}"`).join(", ")}.`,
+    );
+  }
+  return alike[0];
+}
+
+/** An option's text as its row shows it. */
+function optionText(option: Json): string {
+  return asRead(textOfObject(option.text) ?? "");
+}
+
+/** The options a select or menu lists, in the order of its rows. */
+function listedOptions(ctx: DriverContext): Json[] {
+  const own = staticOptions(element(ctx));
+  return own.length > 0 ? own : responseOptions(ctx.suggestions());
 }
 
 /** What a user reads on the row for `value`: the option's text, or a directory entry's name. */
-function labelsFor(ctx: DriverContext, value: string): string[] {
-  const json = element(ctx);
-  const option =
-    optionFor(staticOptions(json), value) ?? optionFor(responseOptions(ctx.suggestions()), value);
-  const labels = [textOfObject(option?.text)];
+function labelsFor(ctx: DriverContext, value: string, option?: Json): string[] {
+  const labels = [option && textOfObject(option.text)];
   labels.push(directoryOf(ctx)?.find((e) => e.id === value)?.name);
   labels.push(value);
   return [...new Set(labels.filter((l): l is string => l !== undefined && l !== ""))];
@@ -134,14 +154,36 @@ function named(row: Element): string {
   return textOf(row, { named: true });
 }
 
-/** The row in `list` a user would pick for `labels`: exact text first, then the start of it. */
-function findRow(list: ParentNode, selector: string, labels: string[]): HTMLElement | undefined {
+/** An option's own text in its row, without its description. */
+const OPTION_TEXT = ".sbk-select__option-text, .sbk-overflow__label";
+
+/**
+ * The row in `list` a user would pick: the option's, or else the one with one of `labels`. A person's
+ * row can have more after the name, such as a status.
+ */
+function findRow(
+  list: ParentNode,
+  selector: string,
+  { options, option, labels }: { options: Json[]; option?: Json; labels: string[] },
+): HTMLElement | undefined {
   const rows = [...list.querySelectorAll<HTMLElement>(selector)].filter(
     (row) => row.getAttribute("aria-disabled") !== "true",
   );
-  for (const label of labels) {
+  if (option) {
+    // Options that are drawn alike are in the order of the payload.
+    const text = optionText(option);
+    const alike = options.filter((o) => optionText(o) === text);
+    const row = rows.filter((r) => {
+      const own = r.querySelector(OPTION_TEXT);
+      return own !== null && textOf(own) === text;
+    })[alike.indexOf(option)];
+    if (row) return row;
+  }
+  const people = rows.filter((r) => !r.querySelector(OPTION_TEXT));
+  for (const label of labels.map(asRead)) {
     const row =
-      rows.find((r) => named(r) === label) ?? rows.find((r) => named(r).startsWith(`${label} `));
+      people.find((r) => named(r) === label) ??
+      people.find((r) => named(r).startsWith(`${label} `));
     if (row) return row;
   }
   return undefined;
@@ -206,7 +248,7 @@ async function pickFromList(
   // An external select asks the app for options as the user types: the query (the value itself
   // unless one is given) goes in the field, and the app's answer fills the list.
   if (field && remote) {
-    const query = options.query ?? value;
+    const query = options.query ?? asRead(value);
     const min =
       typeof element(ctx).min_query_length === "number"
         ? (element(ctx).min_query_length as number)
@@ -220,9 +262,11 @@ async function pickFromList(
     await wait(SUGGESTION_DELAY);
     await ctx.flush();
   }
-  const labels = labelsFor(ctx, value);
+  const listed = listedOptions(ctx);
+  const option = optionFor(listed, value);
+  const labels = labelsFor(ctx, value, option);
   const list = listOf(field);
-  const row = list && findRow(list, '[role="option"]', labels);
+  const row = list && findRow(list, '[role="option"]', { options: listed, option, labels });
   if (row) {
     await click(row);
     return;
@@ -298,8 +342,10 @@ async function pickOverflow(ctx: DriverContext, values: string[]): Promise<void>
   if (values.length !== 1) throw new Error("An overflow menu takes one value.");
   await click(within(ctx.node, ".sbk-overflow__button"));
   const menu = lastInDocument('[role="menu"]');
-  const labels = labelsFor(ctx, values[0]!);
-  const item = menu && findRow(menu, '[role="menuitem"]', labels);
+  const options = listedOptions(ctx);
+  const option = optionFor(options, values[0]!);
+  const labels = labelsFor(ctx, values[0]!, option);
+  const item = menu && findRow(menu, '[role="menuitem"]', { options, option, labels });
   if (!item) {
     throw new Error(
       `No option ${labels.map((l) => `"${l}"`).join(" or ")} in the overflow menu. It shows ${rowNames(menu, '[role="menuitem"]')}.`,
@@ -317,10 +363,13 @@ async function pickFeedback(ctx: DriverContext, values: string[]): Promise<void>
   if (values.length !== 1) throw new Error("Feedback buttons take one value.");
   const value = values[0]!;
   const kinds = ["positive", "negative"] as const;
-  const index = kinds.findIndex((kind) => {
-    const button = element(ctx)[`${kind}_button`] as Json | undefined;
-    return kind === value || button?.value === value || textOfObject(button?.text) === value;
-  });
+  const named = optionFor(
+    kinds.map((kind) => (element(ctx)[`${kind}_button`] as Json | undefined) ?? {}),
+    value,
+  );
+  const index = kinds.findIndex(
+    (kind) => kind === value || (named && element(ctx)[`${kind}_button`] === named),
+  );
   const button = ctx.node.querySelectorAll<HTMLElement>("button")[index];
   if (index < 0 || !button) {
     throw new Error(
@@ -338,8 +387,12 @@ async function setChoices(ctx: DriverContext, values: string[], checked: boolean
   }
   const options = objects(element(ctx).options);
   const inputs = ctx.node.querySelectorAll<HTMLInputElement>("input");
+  // Their text can be `mrkdwn`, drawn without its marks.
+  const drawn = [
+    ...ctx.node.querySelectorAll(".sbk-radio-buttons__text, .sbk-checkboxes__text"),
+  ].map((text) => textOf(text));
   for (const value of values) {
-    const option = optionFor(options, value);
+    const option = optionFor(options, value, drawn);
     const input = option ? inputs[options.indexOf(option)] : undefined;
     if (!input) {
       throw new Error(
@@ -361,15 +414,16 @@ export async function deselectOptions(ctx: DriverContext, values: string[]): Pro
   const dialog = await openDialog(ctx);
   const scope = dialog ?? ctx.node;
   for (const value of values) {
-    const labels = labelsFor(ctx, value);
+    const labels = labelsFor(ctx, value, optionFor(listedOptions(ctx), value));
     const chips = [...scope.querySelectorAll<HTMLElement>('[aria-label^="Remove "]')];
-    const chip = labels
-      .map((label) => chips.find((c) => c.getAttribute("aria-label") === `Remove ${label}`))
-      .find(Boolean);
+    const name = (chip: HTMLElement) => chip.getAttribute("aria-label")!.slice("Remove ".length);
+    const chip =
+      labels.map((label) => chips.find((c) => name(c) === label)).find(Boolean) ??
+      labels.map((label) => chips.find((c) => asRead(name(c)) === asRead(label))).find(Boolean);
     if (!chip) {
       throw new Error(
         `"${value}" isn't selected in ${type} "${String(element(ctx).action_id)}". Selected: ${
-          chips.map((c) => `"${c.getAttribute("aria-label")!.slice(7)}"`).join(", ") || "none"
+          chips.map((c) => `"${asRead(name(c))}"`).join(", ") || "none"
         }.`,
       );
     }

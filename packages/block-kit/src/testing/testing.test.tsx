@@ -1052,6 +1052,278 @@ describe("openTable", () => {
   });
 });
 
+describe("a name", () => {
+  // Slack draws one line break as a new line, leaves a gap for more, and drops the ones at the edges.
+  const written = "\nFast\n\n\nlane\n";
+  const drawn = "Fast lane";
+  const lanes = [option("Slow lane", "slow"), option(written, "fast")];
+  const element = (type: string, more: object = {}) =>
+    [
+      { type: "actions", elements: [{ type, action_id: "lane", options: lanes, ...more }] },
+    ] as unknown as AnyBlock[];
+  /** The value of the option in the last action, or the values of all of them. */
+  const picked = (action: unknown) => {
+    const { selected_option, selected_options } = action as {
+      selected_option?: { value: string };
+      selected_options?: { value: string }[];
+    };
+    return selected_option?.value ?? selected_options?.map((o) => o.value).join();
+  };
+  const names = [
+    ["its value", "fast"],
+    ["its text in the payload", written],
+    ["its text as drawn", drawn],
+  ];
+
+  describe.each([
+    "static_select",
+    "multi_static_select",
+    "overflow",
+    "radio_buttons",
+    "checkboxes",
+  ])("in %s", (type) => {
+    it.each(names)("picks an option with line breaks by %s", async (_, name) => {
+      const ui = renderBlocks(element(type));
+      await ui.select("lane", name);
+      expect(picked(ui.lastAction)).toBe("fast");
+    });
+
+    it("tells options that are drawn alike apart by their value and their text", async () => {
+      const options = [option("Fast lane", "one"), option("Fast\nlane", "two")];
+      for (const [name, value] of [
+        ["one", "one"],
+        ["two", "two"],
+        ["Fast lane", "one"],
+        ["Fast\nlane", "two"],
+      ]) {
+        const ui = renderBlocks(element(type, { options }));
+        await ui.select("lane", name!);
+        expect(picked(ui.lastAction)).toBe(value);
+        ui.unmount();
+      }
+    });
+
+    it("throws for text that two options are drawn with", async () => {
+      const options = [option("Fast\nlane", "one"), option("Fast  lane", "two")];
+      const ui = renderBlocks(element(type, { options }));
+      await expect(ui.select("lane", "Fast lane")).rejects.toThrow(
+        /2 options read "Fast lane".*"one", "two"/,
+      );
+      expect(ui.actions).toHaveLength(0);
+    });
+  });
+
+  it.each(["static_select", "overflow"])(
+    "picks the option itself in %s, not an earlier one that starts with its text",
+    async (type) => {
+      const options = [
+        option("Fast lane", "long"),
+        { ...option("Fast", "short"), description: text("Today") },
+      ];
+      const ui = renderBlocks(element(type, { options }));
+      await ui.select("lane", "short");
+      expect(picked(ui.lastAction)).toBe("short");
+    },
+  );
+
+  it("doesn't take the start of an option's text for its name", async () => {
+    const ui = renderBlocks(element("static_select"));
+    await expect(ui.select("lane", "Slow")).rejects.toThrow(
+      /No option "Slow".*Its list shows "Slow lane", "Fast lane"/,
+    );
+  });
+
+  it.each(["radio_buttons", "checkboxes"])(
+    "takes the text of %s with or without its formatting marks",
+    async (type) => {
+      const options = [
+        { text: { type: "mrkdwn", text: "*Fast* &amp; `safe`" }, value: "fast" },
+        option("Slow", "slow"),
+      ];
+      for (const name of ["*Fast* &amp; `safe`", "Fast & safe"]) {
+        const ui = renderBlocks(element(type, { options }));
+        await ui.select("lane", name);
+        expect(picked(ui.lastAction)).toBe("fast");
+        ui.unmount();
+      }
+    },
+  );
+
+  describe.each([
+    ["a field", (el: object) => ({ type: "actions", elements: [el] })],
+    [
+      "a selection dialog",
+      (accessory: object) => ({ type: "section", text: text("Lanes"), accessory }),
+    ],
+  ])("of a chip in %s", (_, block) => {
+    it.each(names)("deselects an option with line breaks by %s", async (_, name) => {
+      const lane = {
+        type: "multi_static_select",
+        action_id: "lane",
+        options: lanes,
+        initial_options: lanes,
+      };
+      const ui = renderBlocks([block(lane) as unknown as AnyBlock]);
+      await ui.deselect("lane", name);
+      expect(picked(ui.lastAction)).toBe("slow");
+    });
+  });
+
+  it("deselects an option the app hasn't listed by its text as drawn", async () => {
+    const more = { options: undefined, initial_options: lanes };
+    const ui = renderBlocks(element("multi_external_select", more));
+    await ui.deselect("lane", drawn);
+    expect(picked(ui.lastAction)).toBe("slow");
+  });
+
+  it("asks the app for an external select's options with the text as drawn", async () => {
+    const onOptions = vi.fn(() => ({ options: lanes }));
+    const ui = renderBlocks(element("external_select", { options: undefined }), { onOptions });
+    await ui.select("lane", written);
+    expect(onOptions).toHaveBeenLastCalledWith(expect.objectContaining({ value: drawn }));
+    expect(picked(ui.lastAction)).toBe("fast");
+  });
+
+  it.each([
+    ["its text in the payload", written],
+    ["its text as drawn", drawn],
+  ])("presses a feedback button by %s", async (_, name) => {
+    const ui = renderBlocks([
+      {
+        type: "context_actions",
+        elements: [
+          {
+            type: "feedback_buttons",
+            action_id: "rating",
+            positive_button: { text: text("Good"), value: "good" },
+            negative_button: { text: text(written), value: "bad" },
+          },
+        ],
+      } as unknown as AnyBlock,
+    ]);
+    await ui.select("rating", name);
+    expect(ui.lastAction).toMatchObject({ value: "bad" });
+  });
+
+  const long = "Send the release notes to everyone in the workspace";
+  const cut = "Send the release notes to everyone in th…";
+
+  it.each([
+    ["with line breaks, by its text in the payload", written, written],
+    ["with line breaks, by its text as drawn", written, drawn],
+    ["with a long label, by its text in the payload", long, long],
+    ["with a long label, by its text as drawn", long, cut],
+  ])("presses a button %s", async (_, label, name) => {
+    const button = { type: "button", action_id: "go", text: text(label) };
+    for (const block of [
+      { type: "actions", elements: [button] },
+      { type: "section", text: text("Release"), accessory: button },
+      { type: "card", body: text("Release"), actions: [button] },
+    ]) {
+      const ui = renderBlocks([block as unknown as AnyBlock]);
+      await ui.click(name);
+      await ui.click({ label: name });
+      expect(ui.actions.map((a) => a.action_id)).toEqual(["go", "go"]);
+      expect(ui.getText(name)).toBe(ui.getText("go"));
+      ui.unmount();
+    }
+  });
+
+  it("reaches a button behind + N more by its text as drawn", async () => {
+    const elements = [1, 2, 3, 4, 5, 6].map((n) => ({
+      type: "button",
+      action_id: `b${n}`,
+      text: text(`Step\n${n}`),
+    }));
+    const ui = renderBlocks([{ type: "actions", elements } as unknown as AnyBlock]);
+    await ui.click("Step 6");
+    expect(ui.lastAction).toMatchObject({ action_id: "b6" });
+  });
+
+  it("presses the card button it names when two are drawn alike", async () => {
+    const actions = ["primary", undefined, "danger", undefined].map((style, i) => ({
+      type: "button",
+      action_id: `b${i}`,
+      text: text(`${long} ${i}`),
+      style,
+    }));
+    const ui = renderBlocks([
+      { type: "card", body: text("Release"), actions } as unknown as AnyBlock,
+    ]);
+    for (const { action_id } of actions) {
+      await ui.click(action_id);
+      expect(ui.lastAction).toMatchObject({ action_id });
+    }
+    await expect(ui.click(cut)).rejects.toThrow(/4 elements match/);
+  });
+
+  it("prefers the button whose text in the payload it is, and throws when none is", async () => {
+    const buttons = (...labels: string[]) => [
+      {
+        type: "actions",
+        elements: labels.map((label, i) => ({
+          type: "button",
+          action_id: `b${i}`,
+          text: text(label),
+        })),
+      } as unknown as AnyBlock,
+    ];
+    const one = renderBlocks(buttons("Fast\nlane", "Fast lane"));
+    for (const target of ["Fast lane", { label: "Fast lane" }]) {
+      await one.click(target);
+      expect(one.lastAction).toMatchObject({ action_id: "b1" });
+    }
+    const none = renderBlocks(buttons("Fast\nlane", "Fast  lane"));
+    await expect(none.click("Fast lane")).rejects.toThrow(/2 elements match "Fast lane"/);
+  });
+
+  it("still means a block when it's a block_id, whatever is drawn elsewhere", () => {
+    const ui = renderBlocks([
+      { type: "section", block_id: "Fast lane", text: text("The block") },
+      ...element("overflow"),
+      goButton("Fast\nlane") as unknown as AnyBlock,
+    ]);
+    expect(ui.getText("Fast lane")).toBe("The block");
+  });
+
+  it("finds a field by its label and a select by its placeholder, as drawn", async () => {
+    const ui = renderView({
+      type: "modal",
+      title: text("Trip"),
+      blocks: [
+        {
+          type: "input",
+          block_id: "name",
+          optional: true,
+          label: text("Your\nname"),
+          element: { type: "plain_text_input", action_id: "name", placeholder: text("Ada 🚀") },
+        },
+        {
+          type: "actions",
+          block_id: "more",
+          elements: [
+            {
+              type: "static_select",
+              action_id: "lane",
+              placeholder: text("Pick 🚀\na lane"),
+              options: lanes,
+            },
+          ],
+        },
+      ],
+    } as unknown as ViewLike);
+    await ui.type("Your name", "Ada");
+    expect(ui.state.name?.name?.value).toBe("Ada");
+    await ui.type("Your name (optional)", "Grace");
+    expect(ui.state.name?.name?.value).toBe("Grace");
+    // A text field shows an emoji typed in its placeholder as the shortcode.
+    await ui.type("Ada :rocket:", "Alan");
+    expect(ui.state.name?.name?.value).toBe("Alan");
+    await ui.select("Pick 🚀 a lane", "fast");
+    expect(ui.state.more?.lane).toMatchObject({ selected_option: { value: "fast" } });
+  });
+});
+
 describe("Bolt round trip", () => {
   it("runs the app's action listener with the payload", async () => {
     const app = boltApp();
