@@ -61,7 +61,8 @@ has no footnotes: `[^1]` and its note show as typed, unless the note is a single
 goes, and `[^1]` is a link that reads "^1", with that word as its address.
 
 Links keep only http, https, mailto, slack and relative URLs and open in a new tab with
-`rel="noopener noreferrer"`; any other scheme loses its `href`. See [Untrusted input](/guides/untrusted-input).
+`rel="noopener noreferrer"`; any other scheme loses its `href`. An address with a port needs `http://` or
+`https://` in front: the part before the `:` in `localhost:3000` reads as a scheme. See [Untrusted input](/guides/untrusted-input).
 
 A paragraph keeps its first 500 runs of `*`, `_` or `~` and brackets (a `**` is one run: 250 bold
 words) as markdown; from the next one on, the rest of the paragraph shows as written. Text built to
@@ -92,6 +93,9 @@ view, as in Slack: they stand against each other, with only their own margins be
 />
 
 ### Headings and dividers
+
+A heading is plain text with emoji, as in Slack: bold, italic, struck text, code and links in it show
+only their text, and an image only its description. In a quote it keeps them.
 
 Headings past `###` still render at the same size as `###`. A line of `---` renders as a divider.
 
@@ -150,8 +154,8 @@ A web address on its own, typed bare, as `<https://example.com>` or as the text 
 as a chip with a link icon, as in Slack. The chip shortens the address: no `https://`, `www.`, port or
 last slash, and "…" for what follows a `#`, the middle of a path of five steps or more and the values
 of a query after the second. Pointing at it shows the whole address. A link
-with a text of its own and a mail address are plain links, and in a heading, or without an
-address (`[text]()`), a link is only its text.
+with a text of its own and a mail address are plain links, and without an address
+(`[text]()`) a link is only its text.
 
 An image isn't drawn, as in Slack: `![Diagram](https://example.com/diagram.png)` is a link to the image
 with its description as the text, or a chip if it has no description. The image's title is left out.

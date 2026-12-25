@@ -195,8 +195,8 @@ export function parseMarkdown(text: string, plain = false): Root {
 /**
  * Rewrites what Slack doesn't draw as such into plain paragraphs, links and text:
  * - An image is a link to it (extra/fidelity/markdown/images), with its description as text, or its
- *   address without one. In a link or a heading only that text is left. An `<img>` is one too, but
- *   reads "image" without a description.
+ *   address without one. In a link only that text is left. In a heading only its description is, so
+ *   nothing of one without. An `<img>` is one too, but reads "image" without a description.
  * - A link or image by reference gets the address of the first definition with its name.
  * - HTML is text as it was typed, without its comments, and a `<summary>` is bold above the details
  *   (extra/fidelity/markdown/html). A block of it with nothing left stays, empty, as Slack keeps the
@@ -209,11 +209,11 @@ function simplify(tree: Root): void {
       definitions.set(node.identifier, node);
   });
 
-  walk(tree, (parent, inText) => {
+  walk(tree, (parent, within) => {
     if (!("children" in parent)) return;
     const inBlocks = BLOCK_PARENTS.has(parent.type);
     const image = (url: string, label: string): PhrasingContent =>
-      inText ? text(label) : { type: "link", url, children: [text(label)] };
+      within ? text(label) : { type: "link", url, children: [text(label)] };
     const withImages = (html: string): PhrasingContent[] =>
       html.split(IMG_TAG).flatMap((part, i) => {
         const src = i % 2 === 1 && attribute(part, "src");
@@ -225,11 +225,13 @@ function simplify(tree: Root): void {
     for (const node of parent.children as Nodes[]) {
       switch (node.type) {
         case "image":
-          children.push(image(node.url, node.alt || node.url));
+          children.push(image(node.url, node.alt || (within === "heading" ? "" : node.url)));
           break;
         case "imageReference": {
           const url = definitions.get(node.identifier)?.url;
-          children.push(url === undefined ? node : image(url, node.alt || url));
+          children.push(
+            url === undefined ? node : image(url, node.alt || (within === "heading" ? "" : url)),
+          );
           break;
         }
         case "linkReference": {
@@ -293,16 +295,25 @@ function attribute(tag: string, name: string): string | undefined {
   return undefined;
 }
 
-/** Calls `visit` for every node, a parent before its children; `inText` is in a link or heading. */
-function walk(tree: Root, visit: (node: Nodes, inText: boolean) => void): void {
-  const stack: [Nodes, boolean][] = [[tree, false]];
+/**
+ * What a node is or is in that only has text in place of an image. A heading in a quote isn't one, as
+ * it keeps its links (extra/fidelity/markdown/heading-marks).
+ */
+type Within = "heading" | "link" | undefined;
+
+/** Calls `visit` for every node, a parent before its children. */
+function walk(tree: Root, visit: (node: Nodes, within: Within) => void): void {
+  const stack: [Nodes, Within][] = [[tree, undefined]];
   for (let next = stack.pop(); next; next = stack.pop()) {
     const [node, within] = next;
-    const inText = within || node.type === "link" || node.type === "heading";
-    visit(node, inText);
+    visit(node, within);
     if ("children" in node)
-      for (let i = node.children.length - 1; i >= 0; i--)
-        stack.push([node.children[i] as Nodes, inText]);
+      for (let i = node.children.length - 1; i >= 0; i--) {
+        const child = node.children[i] as Nodes;
+        const heading = child.type === "heading" && node.type !== "blockquote";
+        const own = heading ? "heading" : child.type === "link" ? "link" : undefined;
+        stack.push([child, within ?? own]);
+      }
   }
 }
 
