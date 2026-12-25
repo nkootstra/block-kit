@@ -21,6 +21,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /message-attachments\/lines-8@show-more|task-card\/long-details@open-all/,
     line: /focus\.(where|target|role): Slack missing, ours ("preview"|null|"button")$/,
   },
+  {
+    reason:
+      'Slack makes a plan\'s task with nothing to reveal a disabled button that is marked as expanded. A screen reader would read "expanded" where nothing opened, and stop twice at every such task, whose list item already takes the focus and has its name and status. Ours is a plain header.',
+    in: /plan\/mixed@tasks/,
+    line: /: task-\d+\.(expanded|disabled): Slack "true", ours missing$/,
+  },
   // How the two sides are observed.
   {
     reason:

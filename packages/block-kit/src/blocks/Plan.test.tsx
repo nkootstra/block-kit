@@ -213,7 +213,7 @@ describe("<Plan>", () => {
     expect(screen.getByText("Retrieving data")).toBeTruthy();
   });
 
-  it("shows a task with nothing to reveal as a plain header, not a button, like Slack", () => {
+  it("shows a task with nothing to reveal as a plain header, not as a button that says it is expanded", () => {
     render(<Plan block={asPlanBlock(block)} blockId="b1" index={0} />);
     fireEvent.click(screen.getByRole("button", { name: /Demonstrating Plan/ }));
     expect(screen.queryByRole("button", { name: /Organizing tasks/ })).toBeNull();
