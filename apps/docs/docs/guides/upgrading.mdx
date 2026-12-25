@@ -784,6 +784,12 @@ a cell of such a table opens the dialog; the link works there. If a test looks f
 link in the table, let it press "Open full table" first. Tables of ten rows or fewer don't change, and a
 modal still shows every row.
 
+#### A line break in a table's rich text cell starts a new line
+
+A `\n` in the text of a `rich_text` cell of a [`table`](/blocks/table) now starts a new line, as in Slack, so
+such a row gets higher. It was drawn as a space. Copy table still gives a space for it, and Download table
+the line break. A [`data_table`](/blocks/data-table) doesn't change.
+
 #### An image is at most 600px wide and 400px high
 
 As in Slack, an [`image`](/blocks/image) now fits 600 x 400 in a message and on the

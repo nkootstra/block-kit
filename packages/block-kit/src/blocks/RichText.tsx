@@ -683,7 +683,7 @@ export function applyStyle(
  * but the Builder instead shows the same small spacer used for multi-`\n` gaps — so that one case
  * is special-cased explicitly.
  */
-function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
+export function renderTextWithBreaks(value: string, isFirst: boolean): ReactNode {
   const parts = value.split(/(\n+)/);
   // `split` on a capturing regex leaves an empty "" entry wherever the match sits at the very
   // start of the string, so the real leading run lives at index 1, not index 0.
