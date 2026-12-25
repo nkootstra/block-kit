@@ -139,16 +139,9 @@
   }
 }
 
-/* Builder omits the image title/caret row when an `image` block is a direct child of a
-   container (Callout.css does the same for one nested in a callout there). */
-.sbk-container__body > .sbk-block--image .sbk-image:not(.sbk-image--view) .sbk-image__title {
-  display: none;
-}
-
-/* Builder's reference for an `image` block directly inside a container drops the block's own
-   top margin (only the bottom margin remains) — the container's body padding provides the top
-   spacing instead. */
-.sbk-container__body > .sbk-block--image .sbk-image {
+/* Builder drops the top margin of an image that comes first in a container
+   (catalog/container/with-image); after another block it keeps it (extra/fidelity/container/images). */
+.sbk-container__body > .sbk-block--image:first-child .sbk-image {
   margin-top: 0;
 }
 

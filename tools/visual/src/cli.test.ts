@@ -7,15 +7,13 @@ import { join } from "node:path";
 import type { Result } from "./baseline";
 import { sample } from "./sample";
 
-const result = (name: string, percent: number, error?: string): Result => ({
+const result = (name: string, percent: number): Result => ({
   name,
   reference: { width: 1, height: 1 },
   actual: { width: 1, height: 1 },
   mismatch: 0,
   ratio: percent / 100,
-  ...(error
-    ? { error }
-    : { text: { matched: 0, differences: [], motion: [], missing: [], extra: [], findings: [] } }),
+  text: { matched: 0, differences: [], motion: [], missing: [], extra: [], findings: [] },
 });
 
 let dir: string;
@@ -35,7 +33,11 @@ const write = (name: string, value: unknown) => {
 
 describe("changes.ts", () => {
   it("compares the reports against the baseline it's given, with its tolerance", () => {
-    const report = write("report.json", [result("a", 1.3), result("b", 0.5), result("c", 9, "x")]);
+    const report = write("report.json", [
+      result("a", 1.3),
+      result("b", 0.5),
+      { name: "c", reference: { width: 0, height: 0 }, error: "x" },
+    ]);
     const baseline = write("baseline.json", { a: 1, b: 1 });
     const loose = run("changes.ts", [
       "--title=T",
