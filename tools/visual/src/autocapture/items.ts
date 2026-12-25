@@ -1,9 +1,9 @@
 /** What `bun run capture` asks capture.js to capture. */
 import { payloadName } from "../lock";
 import { isReferenceName, parseReferenceName } from "../names";
-import { FILE_PLACEHOLDER, needsFileSubstitute } from "../fidelity/plan";
+import { needsFileSubstitute } from "../fidelity/plan";
 import type { Probe, Step } from "../probes";
-import { SLACK_FILE_PLACEHOLDER } from "../redact";
+import { SLACK_FILE_PLACEHOLDER, SLACK_FILE_SAMPLES } from "../redact";
 
 export interface Item {
   name: string;
@@ -111,23 +111,26 @@ export function needsPerson(item: Item): boolean {
 /**
  * The items `bun run capture` holds back, each with its give-up: those whose payload shows a real
  * workspace file (`needsFileSubstitute`) while `substitute` (tools/visual/capture.local.json) maps
- * no file to the placeholder. The Builder can't load the placeholder: it draws nothing for it or
+ * no file to the placeholder it names. The Builder can't load the placeholder: it draws nothing for it or
  * keeps the previous payload, which a capture would record as Slack's rendering.
  */
 export function holdForFile(
   items: Item[],
   substitute: Record<string, string>,
 ): Map<string, string> {
-  const mapped = Object.entries(substitute).some(
-    ([from, to]) => from.includes(FILE_PLACEHOLDER) && to,
-  );
-  if (mapped) return new Map();
-  return new Map(
-    items
-      .filter((item) => needsFileSubstitute(item.payload))
-      .map((item) => [
-        item.name,
-        `Error: ${item.name}: needs a workspace file: tools/visual/capture.local.json maps no file to ${SLACK_FILE_PLACEHOLDER}`,
-      ]),
-  );
+  const held = new Map<string, string>();
+  for (const { name, payload } of items) {
+    if (!needsFileSubstitute(payload)) continue;
+    const text = JSON.stringify(payload);
+    const named = Object.keys(SLACK_FILE_SAMPLES).filter((p) => text.includes(p));
+    const missing = (named.length > 0 ? named : [SLACK_FILE_PLACEHOLDER]).find(
+      (p) => !substitute[p],
+    );
+    if (missing)
+      held.set(
+        name,
+        `Error: ${name}: needs a workspace file: tools/visual/capture.local.json maps no file to ${missing}`,
+      );
+  }
+  return held;
 }

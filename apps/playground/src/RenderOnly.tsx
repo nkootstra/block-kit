@@ -21,14 +21,16 @@ import { parsePayload } from "./payload";
  */
 /**
  * The `slack_file` references show a file uploaded to the Builder's workspace: the beagle sample
- * (fixtures/assets/samples/beagle.e3711bc4.jpg, 207,759 bytes). A reference's file URLs are
- * redacted to this placeholder on import (tools/visual/src/redact.ts, SLACK_FILE_PLACEHOLDER), the
- * fixtures name it, and the comparison serves the sample for it to both sides, so they draw the
- * same pixels. The
- * render resolves it as an app would resolve a real file through `resolvers.slackFile`.
+ * (207,759 bytes) or, for a landscape one, the dinner table (305,371 bytes as Slack keeps it), both
+ * in fixtures/assets/samples/. A reference's file URLs are redacted to these placeholders on import
+ * (tools/visual/src/redact.ts, SLACK_FILE_SAMPLES), the fixtures name them, and the comparison
+ * serves the sample to both sides, so they draw the same pixels. The render resolves them as an app
+ * would resolve a real file through `resolvers.slackFile`.
  */
-const SLACK_FILE_PLACEHOLDER = "https://files.slack.com/files-pri/T0000001-F0000001/file";
-const SLACK_FILE_SIZE = 207_759;
+const SLACK_FILE_SIZES: Record<string, number> = {
+  "https://files.slack.com/files-pri/T0000001-F0000001/file": 207_759,
+  "https://files.slack.com/files-pri/T0000001-F0000002/file": 305_371,
+};
 /**
  * Block Kit Builder captions an image block's `image_url` with the size of the image it downloaded,
  * so the render gives the sizes of the sample images (fixtures/assets/samples/; a sample's name
@@ -56,8 +58,8 @@ const SAMPLE_BYTES: Record<string, number> = {
 };
 const BUILDER_SAMPLE_FILES: Resolvers = {
   slackFile: (file) =>
-    file.url === SLACK_FILE_PLACEHOLDER
-      ? { url: SLACK_FILE_PLACEHOLDER, size: SLACK_FILE_SIZE }
+    file.url && file.url in SLACK_FILE_SIZES
+      ? { url: file.url, size: SLACK_FILE_SIZES[file.url] }
       : undefined,
   imageSize: (url) =>
     url.startsWith(SAMPLE_BASE) ? SAMPLE_BYTES[url.slice(SAMPLE_BASE.length)] : undefined,
