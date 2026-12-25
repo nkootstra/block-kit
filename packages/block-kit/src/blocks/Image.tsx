@@ -8,6 +8,7 @@ import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import type { BlockProps, Json } from "../types";
 import { NestedContext } from "./containerContext";
+import { useSlackImageSize } from "./imageSize";
 import { MediaCaret } from "./MediaCaret";
 
 /**
@@ -21,8 +22,9 @@ import { MediaCaret } from "./MediaCaret";
  * (`slackFile` for a workspace file, `imageSize` for an `image_url`); we don't download the image
  * to measure it, so without one the row keeps its height and spacing without the caption.
  *
- * Slack draws a workspace file from its 800px thumbnail at 2x, so a resolved `slack_file` shows at
- * most 400 x 400; an `image_url` fills the message's width.
+ * An image is at most 600 x 400 in a message and on the Home tab, and 464 x 464 in a modal
+ * (imageSize.ts). Slack draws a workspace file from its 800px thumbnail at 2x, so a resolved
+ * `slack_file` is at most 400 x 400.
  *
  * The caret is a toggle, as in Slack: pressing it hides the image (instantly, no animation) and
  * leaves only the title row, and pressing it again brings the image back.
@@ -47,17 +49,20 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const [expanded, setExpanded] = useState(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
   // "Hide image" in the hover menu does what the caret does; the menu goes with the image, so focus
-  // moves to the caret that brings it back.
+  // moves to the caret that brings it back. A container has no caret, and there Slack leaves the image
+  // and gives the focus back to the button of the menu (catalog/container/with-image@menu-hide).
+  const inContainer = parent === "container";
   const hide = () => {
+    if (inContainer) return;
     setExpanded(false);
     toggleRef.current?.focus();
   };
   const isFile = directUrl === undefined && imageUrl !== undefined;
+  const sized = useSlackImageSize(
+    imageUrl,
+    isFile ? "file" : inView && surface === "modal" ? "modal" : "image",
+  );
   const size = directUrl !== undefined ? resolvers.imageSize?.(directUrl) : resolved?.size;
-
-  // In a container of a message Slack leaves out the row's size and caret, and the row of an image
-  // without a title (extra/fidelity/container/images, catalog/container/with-image).
-  const inContainer = parent === "container";
 
   const title = block.title && (
     <span className="sbk-image__title-text">
@@ -73,8 +78,8 @@ export function Image({ block }: BlockProps<ImageBlock>) {
       {imageUrl ? (
         // Slack shows the alt text over an image in a container of a message
         // (catalog/container/with-image@menu-hide). Elsewhere that isn't recorded.
-        <Tooltip label={inContainer && !inView ? altText : undefined}>
-          <img className="sbk-image__img" src={imageUrl} alt={altText} />
+        <Tooltip label={inContainer && !inView && altText?.trim() ? altText : undefined}>
+          <img {...sized} className="sbk-image__img" src={imageUrl} alt={altText} />
         </Tooltip>
       ) : (
         <div className="sbk-image__fallback" role="img" aria-label={altText}>
@@ -91,6 +96,8 @@ export function Image({ block }: BlockProps<ImageBlock>) {
     <figure
       className={`sbk-image${isFile ? " sbk-image--file" : ""}${inView ? " sbk-image--view" : ""}`}
     >
+      {/* In a container of a message Slack leaves out the row's size and caret, and the row of an image
+          without a title (extra/fidelity/container/images, catalog/container/with-image). */}
       {imageUrl && inContainer && !inView && title && (
         <div className="sbk-image__title">{title}</div>
       )}
