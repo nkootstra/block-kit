@@ -34,26 +34,13 @@ inEachEngine((engine, harness) => {
         expect(bars).toEqual([bar, bar]);
       });
     }
-  });
 
-  // Every recording with a badge: its line of text and padding would make it 14.5px.
-  describe("the badge of an app's message", () => {
-    it("is 14px tall", async () => {
-      const page = await harness.open(await fixture("message/mrkdwn"));
-      const height = await page
-        .locator(".sbk-message__badge")
-        .evaluate((el) => el.getBoundingClientRect().height);
-      expect(height).toBe(14);
-    });
-  });
-
-  // extra/rich-text/more-styles, light and dark
-  describe("a quote with a border", () => {
+    // extra/rich-text/more-styles, light and dark
     for (const [theme, color] of [
       ["light", "rgb(221, 221, 221)"],
       ["dark", "rgb(209, 210, 211)"],
     ] as const) {
-      it(`has a second bar 15px in, 12px before its text, in ${theme}`, async () => {
+      it(`draws the second bar of a quote with a border 15px in, 12px before its text (${theme})`, async () => {
         const page = await harness.open({
           theme,
           blocks: [
@@ -88,6 +75,17 @@ inEachEngine((engine, harness) => {
         });
       });
     }
+  });
+
+  // Every recording with a badge: its line of text and padding would make it 14.5px.
+  describe("the badge of an app's message", () => {
+    it("is 14px tall", async () => {
+      const page = await harness.open(await fixture("message/mrkdwn"));
+      const height = await page
+        .locator(".sbk-message__badge")
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(height).toBe(14);
+    });
   });
 
   // catalog/rich-text/emoji: Slack aligns them to the top of their line.

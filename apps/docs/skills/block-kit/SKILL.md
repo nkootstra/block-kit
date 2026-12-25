@@ -142,9 +142,6 @@ Slack's empty outline instead, as a `contact_card` shows its "could not be displ
 
 A `canvas_user_mention` is resolved and drawn like a `user` mention.
 
-A `rich_text_quote` or `rich_text_list` with `border: 1` is drawn inside a quote, which the quotes and
-bordered lists beside it join.
-
 Rich text elements that point at something only Slack can look up have no resolver: a
 `workflow_mention`, `message_mention`, `file`, `canvas` or `list_record` shows Slack's pill for
 something the viewer can't open ("Deleted workflow", "Private message", "Hidden file", "Private
@@ -161,6 +158,9 @@ loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobyt
 draws a resolved file at the size of an `image_url`, as Slack does, so return an image at least 600px wide
 (1200px for sharp screens), not a small thumbnail. Without a
 resolver it shows its alt-text placeholder.
+
+A `rich_text_quote` or `rich_text_list` with `border: 1` is drawn inside a quote, which the quotes and
+bordered lists beside it join.
 
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
 `language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with
