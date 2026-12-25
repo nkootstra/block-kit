@@ -12,8 +12,9 @@ import { writeReference } from "./referenceFile";
 const BOX = `<div style="width: 100px; height: 40px; background: #36c"></div>`;
 const reference = (
   content: string,
-) => `<!doctype html><body><div id="sbk-reference">${content}</div>
-<script type="application/json" id="sbk-reference-meta">{"width":100,"height":40}</script></body>`;
+  { layer = "", ...meta }: { layer?: string; [key: string]: unknown } = {},
+) => `<!doctype html><body><div id="sbk-reference">${content}</div>${layer}
+<script type="application/json" id="sbk-reference-meta">${JSON.stringify({ width: 100, height: 40, ...meta })}</script></body>`;
 
 /** What each fixture's page does besides drawing the reference's box, by the fixture's name. */
 const SCRIPTS: Record<string, string> = {
@@ -97,6 +98,30 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
   },
 };
 
+/**
+ * A link's card, which the steps of this fixture's probe open: they click a pill and hover the link.
+ * The link's middle is at 74.5px, so the card, 100px wide, belongs at 24.5px. That is recorded as
+ * 24px and drawn at 25px, a difference that placing Slack's card by its rule takes away. It does so
+ * only if it knows which link the steps left the pointer on, as Slack marks none.
+ */
+const LINK_CARD = "catalog/agents/task-card@link-card";
+const message = (card = "") =>
+  `<div style="position: relative; width: 200px; height: 120px"><button class="sbk-task-card__pill" data-ref="1" style="position: absolute; left: 0; top: 100px; width: 20px; height: 20px; padding: 0; border: 0"></button><a class="sbk-link" data-ref="2" style="position: absolute; left: 50px; top: 100px; width: 49px; height: 20px; background: #888"></a>${card}<style>body { margin: 0; }</style></div>`;
+const linkCard = (left: number, attribute: string) =>
+  `<div ${attribute} style="position: absolute; left: ${left}px; top: 40px"><div style="box-sizing: border-box; width: 100px; height: 40px; background: #36c; color: #36c"><span style="display: inline-block; min-width: 100px; height: 40px">Card</span></div></div>`;
+const POPOVERS: Record<string, { reference: string; ours: string }> = {
+  [LINK_CARD]: {
+    reference: reference(message(), {
+      width: 200,
+      height: 120,
+      layer: linkCard(24, 'data-sbk-layer="popover"'),
+      layers: [{ kind: "popover", x: 24, y: 40, width: 100, height: 40 }],
+      targets: { "pill-1": "1", "link-1": "2" },
+    }),
+    ours: message(linkCard(25, 'class="sbk-popover"')),
+  },
+};
+
 const png = (red: number) => {
   const image = new PNG({ width: 40, height: 40 });
   for (let i = 0; i < image.data.length; i += 4) image.data.set([red, 0, 0, 255], i);
@@ -149,7 +174,7 @@ beforeAll(async () => {
       if (name === "demo/crashes") killPages(running);
       const script = SCRIPTS[name] ?? "";
       return new Response(
-        `<!doctype html><body><div id="sbk-render">${SIDES[name]?.ours?.(images()) ?? BOX}</div><script>${script}</script></body>`,
+        `<!doctype html><body><div id="sbk-render">${POPOVERS[`${name}@link-card`]?.ours ?? SIDES[name]?.ours?.(images()) ?? BOX}</div><script>${script}</script></body>`,
         { headers: { "content-type": "text/html" } },
       );
     },
@@ -179,12 +204,16 @@ function killPages(pid: number): void {
 }
 
 /** Runs compare.ts on references named `names`, and reads what it wrote. */
-async function compare(names: string[], workers: number) {
+async function compare(names: string[], workers: number, options: string[] = []) {
   const dir = await mkdtemp(join(work, "run-"));
   asked = {};
   for (const name of names) {
     const content = SIDES[name]?.slack?.(images()) ?? BOX;
-    await writeReference(join(dir, "references"), name, reference(content));
+    await writeReference(
+      join(dir, "references"),
+      name,
+      POPOVERS[name]?.reference ?? reference(content),
+    );
   }
   const child = Bun.spawn(
     [
@@ -195,6 +224,7 @@ async function compare(names: string[], workers: number) {
       `--base=http://localhost:${playground.port}`,
       `--workers=${workers}`,
       "--timeout=10",
+      ...options,
     ],
     { stdout: "pipe", stderr: "pipe" },
   );
@@ -249,6 +279,16 @@ describe("compare.ts --workers", () => {
     });
     expect(exitCode).toBe(1);
     expect(stderr).toContain(`demo/crashes: ${error}`);
+  }, 60_000);
+});
+
+describe("compare.ts --hinting", () => {
+  it("places the card of the link that recorded steps left the pointer on by its rule", async () => {
+    const plain = await compare([LINK_CARD], 1);
+    const hinted = await compare([LINK_CARD], 1, ["--hinting"]);
+    // Where it was recorded, a column of pixels differs on both sides of the card.
+    expect(plain.results[0]!.mismatch).toBeGreaterThan(40);
+    expect(hinted.rows).toEqual([[LINK_CARD, 0]]);
   }, 60_000);
 });
 
