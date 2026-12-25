@@ -350,6 +350,9 @@ export async function runStep(page: Page, step: Step, before?: Step): Promise<vo
       page,
       "hover" in step ? step.hover : "press" in step ? step.press : step.click,
     );
+    // capture.js brings the control into view as little as it can before pointing at it; Playwright's
+    // own scroll goes further (catalog/data-visualization/area-multi-series@menu+mobile).
+    await el.evaluate((node) => node.scrollIntoView({ block: "nearest", inline: "nearest" }));
     await reveal(el);
     if ("hover" in step) return el.hover();
     if ("press" in step) {
