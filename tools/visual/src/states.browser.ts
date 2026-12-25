@@ -58,7 +58,7 @@ const NARROW_CHART = (
   <div id="scroller" style="overflow:${overflow}">
     <div style="width:400px;position:relative;height:60px">
       <div class="sbk-hover-actions sbk-hover-actions--chart" style="position:absolute;top:12px;right:12px;opacity:0">
-        <span class="sbk-hover-actions__menu-root"><button class="sbk-hover-actions__button">More actions</button></span>
+        <span class="sbk-hover-actions__menu-root"><button class="sbk-hover-actions__button" aria-label="More actions" style="box-sizing:border-box;width:28px;height:28px;padding:0"></button></span>
       </div>
     </div>
   </div>
@@ -67,10 +67,12 @@ const NARROW_CHART = (
 /** A button in view and one out of view in a 300px container, after a button to click first. */
 const TWO_BUTTONS = `<!doctype html><body>
   <button id="first">First</button>
-  <div id="scroller" style="position:relative;width:300px;height:60px;overflow:hidden">
-    <div style="width:600px;height:40px"></div>
-    <button class="sbk-button" style="position:absolute;top:0;left:240px;width:40px">In</button>
-    <button class="sbk-button" style="position:absolute;top:0;left:540px;width:40px">Out</button>
+  <div id="sbk-render">
+    <div id="scroller" style="position:relative;width:300px;height:60px;overflow:hidden">
+      <div style="width:600px;height:40px"></div>
+      <button class="sbk-button" style="position:absolute;top:0;left:240px;width:40px">In</button>
+      <button class="sbk-button" style="position:absolute;top:0;left:540px;width:40px">Out</button>
+    </div>
   </div>
   <script>
     document.addEventListener("keydown", (e) => (document.body.dataset.pressed = e.key));
