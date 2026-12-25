@@ -212,6 +212,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     },
     { components: ["select-dialog"], states: ["open", "selected"], facts: ["behaviour"] },
   ],
+  "option group labels": [{ components: ["option_group"], states: ["open"], facts: ["styles"] }],
   "static select list": [{ components: ["static_select"], states: ["open"], facts: ["styles"] }],
   "select list states": [
     { components: SELECTS, states: ["open"], facts: ["styles", "behaviour"] },
