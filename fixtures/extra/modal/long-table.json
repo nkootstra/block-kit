@@ -1,0 +1,134 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Tasks"
+  },
+  "blocks": [
+    {
+      "type": "table",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Row"
+          },
+          {
+            "type": "raw_text",
+            "text": "Task"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 1"
+          },
+          {
+            "type": "raw_text",
+            "text": "Write the outline"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 2"
+          },
+          {
+            "type": "raw_text",
+            "text": "Collect the figures"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 3"
+          },
+          {
+            "type": "raw_text",
+            "text": "Review the draft"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 4"
+          },
+          {
+            "type": "raw_text",
+            "text": "Update the charts"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 5"
+          },
+          {
+            "type": "raw_text",
+            "text": "Check the totals"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 6"
+          },
+          {
+            "type": "raw_text",
+            "text": "Send the summary"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 7"
+          },
+          {
+            "type": "raw_text",
+            "text": "Plan the workshop"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 8"
+          },
+          {
+            "type": "raw_text",
+            "text": "Book the venue"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 9"
+          },
+          {
+            "type": "raw_text",
+            "text": "Order the badges"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 10"
+          },
+          {
+            "type": "raw_text",
+            "text": "Print the handouts"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Row 11"
+          },
+          {
+            "type": "raw_text",
+            "text": "Write the outline"
+          }
+        ]
+      ]
+    }
+  ]
+}
