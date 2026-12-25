@@ -106,7 +106,7 @@ const { messages = [] } = await slack.conversations.history({ channel: "C0RELEAS
 
 ### Attachments
 
-Legacy [attachments](https://docs.slack.dev/messaging/formatting-message-text#when-to-use-attachments) render with their color bar, author, title, fields, image and footer. The bar's `color` is `good`, `warning`, `danger` or a hex color, with or without the `#`, as [Slack documents](https://docs.slack.dev/legacy/legacy-messaging/legacy-secondary-message-attachments/); any other value, or none, draws the default gray bar. Block Kit Builder draws a hex color too, but shows no bar for the three names or without a color, so there its preview differs from ours. An attachment can also hold `blocks`.
+Legacy [attachments](https://docs.slack.dev/messaging/formatting-message-text#when-to-use-attachments) render with their color bar, author, title, fields, image and footer. The bar's `color` is `good`, `warning`, `danger` or a hex color, with or without the `#`, as [Slack documents](https://docs.slack.dev/legacy/legacy-messaging/legacy-secondary-message-attachments/); any other value, or none, draws the default gray bar. Block Kit Builder draws a hex color too, but shows no bar for the three names or without a color, so there its preview differs from ours. An attachment can also hold `blocks`. Of more than five, it shows the first five and a **Show more** button for the rest, as in Slack; a print has them all.
 
 <Preview
   payload={{

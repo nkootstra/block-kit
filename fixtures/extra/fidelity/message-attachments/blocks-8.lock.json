@@ -1,0 +1,47 @@
+{
+  "": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "120d9879905e4f9a914dc1af0d87f47d1d2105f73845080645861c241ce243fd",
+    "captured": "2026-12-25"
+  },
+  "@dark": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "f904e04919b6f0f34f0a2a2ea6800baa6af59a0b82b1c596ae20bc238ac18099",
+    "captured": "2026-12-25"
+  },
+  "@mobile": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "7946d5c3634157327606197b4751ecc469c1fbe44534deb346124517612b4b5c",
+    "captured": "2026-12-25"
+  },
+  "@show-more-focus": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "a3ef17455d23cf76e657eb248760c450f892cbd9bc51233d1357f32fdc5593ec",
+    "captured": "2026-12-25"
+  },
+  "@show-more-focus+dark": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "9a7d99d05bb761af39f4a705e339a98a1590d9fe14f42e03ebaafa9e011978ad",
+    "captured": "2026-12-25"
+  },
+  "@show-more-hover": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "8923f8950c83fab641c37da24624d4d109c46196601299c4ff9f76c1321abe05",
+    "captured": "2026-12-25"
+  },
+  "@show-more-hover+dark": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "f8a5abda01b2c722068bb5080dd0ccc195ce5283de4630a8dad3fc27b1f115e1",
+    "captured": "2026-12-25"
+  },
+  "@show-more-open": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "062b835cee58ed3c5c1423ae1c1ec99622e72070a57e29768d96357459cc3128",
+    "captured": "2026-12-25"
+  },
+  "@show-more-open+dark": {
+    "payload": "3523477ea682b996071f0fa405729cba2bc00022ebcc9758c5272873306df398",
+    "reference": "dbfa6d77dbf70071eb31734748b03318b312ff9204c5b0ea583420ba91688fbf",
+    "captured": "2026-12-25"
+  }
+}

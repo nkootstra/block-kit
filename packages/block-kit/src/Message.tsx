@@ -10,7 +10,7 @@ import {
 import { imageUrl } from "./safeUrl";
 import type { AnyBlock } from "@slack/types";
 import { useMemo, useState } from "react";
-import { Blocks } from "./Blocks";
+import { AttachmentBlocks, Blocks } from "./Blocks";
 import { ParentIdContext } from "./blocks/Block";
 import {
   actionTs,
@@ -403,7 +403,7 @@ function Attachment({ attachment: raw, index }: { attachment: SlackAttachment; i
         )}
         {blocks.length > 0 && (
           <ParentIdContext.Provider value={attachmentId(index)}>
-            <Blocks blocks={blocks as AnyBlock[]} />
+            <AttachmentBlocks blocks={blocks as AnyBlock[]} />
           </ParentIdContext.Provider>
         )}
         {attachment.footer && (

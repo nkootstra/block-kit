@@ -1,7 +1,7 @@
 import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
-import { OpenLayersContext } from "../openLayers";
+import { HiddenBlockContext, OpenLayersContext } from "../openLayers";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /** Space between the anchor and the popover, as in Slack's menus. */
@@ -91,6 +91,13 @@ export function Popover({
   useClientLayoutEffect(() => {
     dismiss.current = onDismiss;
   });
+
+  // A message update can hide the block it opened from. Before the next paint, or it would be seen in
+  // the corner of the page: a hidden anchor has no place.
+  const anchorHidden = useContext(HiddenBlockContext);
+  useClientLayoutEffect(() => {
+    if (anchorHidden) dismiss.current();
+  }, [anchorHidden]);
 
   useClientLayoutEffect(() => {
     function place() {

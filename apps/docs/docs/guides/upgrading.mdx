@@ -850,6 +850,12 @@ as the border of `.sbk-attachment`, style the background of `.sbk-attachment__ba
 of 8px below each `.sbk-attachment`, the last one too, and no longer a `gap` of 4px on
 `.sbk-attachments`.
 
+#### An attachment shows five blocks
+
+As in Slack, an [attachment](/surfaces#attachments) with more than five `blocks` now shows the first
+five, with a **Show more** button below them. The others are on the page but hidden, so a test that
+looks for one by its role has to press the button first. Their images load with the message.
+
 #### An image in a container shows its title
 
 An [`image`](/blocks/image) block with a `title` in a [`container`](/blocks/container) of a message now
