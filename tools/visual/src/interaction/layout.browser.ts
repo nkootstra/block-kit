@@ -821,6 +821,37 @@ inEachEngine((_engine, harness) => {
       expect((await items(page)).map((item) => item.atEnd)).toEqual([true, true]);
     });
 
+    // extra/fidelity/layout/aligned-lines
+    it.each(["start", "center", "end"])(
+      "gives a section and a divider aligned to the %s the whole width of their item",
+      async (horizontal_alignment) => {
+        const text = { type: "mrkdwn", text: "Short" };
+        const blocks = [
+          { type: "section", fields: [text, text] },
+          { type: "divider" },
+          { type: "context", elements: [text] },
+        ];
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "layout",
+              label: "Widths",
+              rows: [{ items: blocks.map((block) => ({ horizontal_alignment, block })) }],
+            },
+          ],
+        });
+        const free = await page.locator(".sbk-layout__item").evaluateAll((items) =>
+          items.map((item) => {
+            const block = item.firstElementChild!.getBoundingClientRect();
+            return Math.round(item.getBoundingClientRect().width - block.width);
+          }),
+        );
+        // What's left is the item's padding, 8px on both sides. A context block is as wide as its text.
+        expect(free.slice(0, 2)).toEqual([16, 16]);
+        expect(free[2]).toBeGreaterThan(50);
+      },
+    );
+
     it("stays without alignment when a wrapped row's blocks get new IDs", async () => {
       const row = (ids: string[]) => ({
         blocks: [
@@ -926,7 +957,7 @@ inEachEngine((_engine, harness) => {
         await page.addStyleTag({ content: ".sbk-modal .sbk-blocks { width: 464px }" });
         const row = page.locator(".sbk-actions").nth(index);
         const tall = (await row.locator(field).boundingBox())!;
-        const button = (await row.locator(".sbk-actions__action > .sbk-button").boundingBox())!;
+        const button = (await row.locator(".sbk-actions__action .sbk-button").boundingBox())!;
         expect([tall.width, button.width, button.height].map(Math.round)).toEqual([224, 224, 28]);
         expect(Math.round(button.x - tall.x)).toBe(232);
         expect(Math.round(tall.y + tall.height - (button.y + button.height))).toBe(0);

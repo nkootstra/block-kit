@@ -1,4 +1,4 @@
-import { layoutBlocks } from "./blocks/layoutItems";
+import { heldBlocks } from "./blocks/heldBlocks";
 import type { ElementState, StateValues } from "./context";
 import { asObject, asString, blockIdOf, MAX_BLOCK_DEPTH, objectsIn, own } from "./payloadValues";
 import type { Json } from "./types";
@@ -114,7 +114,7 @@ export function validateView(
   const validate = (block: Json, index: number, depth: number, parentId?: string) => {
     if (depth >= MAX_BLOCK_DEPTH) return;
     const blockId = blockIdOf(block, index, parentId);
-    layoutBlocks(block).forEach((child, i) => validate(child, i, depth + 1, blockId));
+    heldBlocks(block).forEach((child, i) => validate(child, i, depth + 1, blockId));
     const element = asObject<Json>(block.element);
     if (block.type !== "input" || !element) return;
     const row = asObject<Record<string, ElementState>>(own(state, blockId));

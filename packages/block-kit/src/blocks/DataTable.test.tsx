@@ -1244,6 +1244,20 @@ describe("<DataTable> column widths", () => {
     expect(columnTemplates(rows)[0]).toBe("minmax(120px, 15fr)");
   });
 
+  // extra/fidelity/data-table/action-cells-emoji-label
+  it("counts a shortcode in a button's label by its characters", () => {
+    const button: Json = {
+      type: "action_cell",
+      element: {
+        type: "button",
+        action_id: "approve",
+        text: { type: "plain_text", text: ":tada: Approve the request", emoji: true },
+      },
+      fallback: rawText("Approve this one"),
+    };
+    expect(columnTemplates([[rawText("Action")], [button]])[0]).toBe("minmax(120px, 26fr)");
+  });
+
   it("keeps the weights while a filter hides the rows that set them", () => {
     const rows = [
       [rawText("Name")],
@@ -1257,5 +1271,33 @@ describe("<DataTable> column widths", () => {
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "short" } });
     const row = container.querySelector<HTMLElement>(".sbk-data-table__row");
     expect(row?.style.gridTemplateColumns).toBe("minmax(120px, 29fr)");
+  });
+});
+
+// extra/fidelity/data-table/styled-links
+describe("<DataTable> links with a style", () => {
+  it.each([
+    ["bold", "B"],
+    ["italic", "I"],
+    ["code", "CODE"],
+    ["underline", "U"],
+    ["strike", "S"],
+  ])("draws a %s link in a <%s>", (style, tag) => {
+    const link: Json = { type: "link", url: "https://example.com/docs", text: "The notes" };
+    const cell: Json = {
+      type: "rich_text",
+      elements: [{ type: "rich_text_section", elements: [{ ...link, style: { [style]: true } }] }],
+    };
+    const rows = [[{ type: "raw_text", text: "Link" }], [cell]];
+    render(
+      <DataTable
+        block={asDataTableBlock({ type: "data_table", caption: "Links", rows })}
+        blockId="b1"
+        index={0}
+      />,
+    );
+    const drawn = screen.getByRole("link", { name: "The notes" });
+    expect(drawn.getAttribute("href")).toBe("https://example.com/docs");
+    expect(drawn.parentElement?.tagName).toBe(tag);
   });
 });

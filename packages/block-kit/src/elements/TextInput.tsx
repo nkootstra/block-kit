@@ -14,6 +14,7 @@ import {
   useRequiredProps,
 } from "./inputBlockContext";
 import { isComposing } from "./isComposing";
+import { useDisabled } from "./disabled";
 
 export interface TextInputElement extends Json {
   type: "plain_text_input" | "email_text_input" | "url_text_input" | "number_input";
@@ -104,6 +105,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   // Slack counts only once the text has been edited: an untouched initial_value shows no count.
   const [edited, setEdited] = useState(false);
   const invalid = useInvalidProps();
+  const disabled = useDisabled();
   const required = useRequiredProps();
   const focusRef = useFocusOnLoad<HTMLInputElement & HTMLTextAreaElement>(
     element as { focus_on_load?: boolean },
@@ -205,11 +207,14 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
 
   // Slack's Builder preview shows a default placeholder for any text-like input that doesn't
   // specify its own, rather than leaving the field visually empty.
-  const placeholder = shortcodeText(element.placeholder) ?? DEFAULT_PLACEHOLDER[element.type];
+  // Slack leaves a disabled field's out, its own too (extra/modal/disabled-more-inputs).
+  const placeholder = disabled
+    ? ""
+    : (shortcodeText(element.placeholder) ?? DEFAULT_PLACEHOLDER[element.type]);
 
   const labelId = useInputLabelId();
   const fieldId = useInputFieldId();
-  const invalidDescribed = invalid["aria-describedby"];
+  const described = [disabled?.["aria-describedby"], invalid["aria-describedby"]].filter(Boolean);
   const commonProps = {
     id: fieldId,
     className: `sbk-text-input${sizeClass}${remaining !== undefined ? " sbk-text-input--counted" : ""}`,
@@ -221,10 +226,11 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     ...(labelId ? { "aria-labelledby": labelId } : { "aria-label": element.action_id }),
     ...required,
     ...invalid,
+    ...(disabled && { ...disabled, readOnly: true, "aria-describedby": described.join(" ") }),
     ...(outOfBounds ? { "aria-invalid": true as const } : {}),
     ...(remaining !== undefined
       ? {
-          "aria-describedby": [invalidDescribed, countId].filter(Boolean).join(" "),
+          "aria-describedby": [...described, countId].join(" "),
           style: countWidth !== undefined ? { paddingInlineEnd: countWidth } : undefined,
         }
       : {}),

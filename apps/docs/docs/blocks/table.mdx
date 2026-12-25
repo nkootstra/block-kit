@@ -101,7 +101,7 @@ Each cell is one of three shapes, picked by `type`:
     rich_text: {
       type: "RichTextBlock",
       description:
-        "A Slack rich text node: styled text, links, emoji, mentions, channels, `@here` and dates, drawn as in a [`rich_text` block](/blocks/rich-text). Several sections stay on one line with nothing between them, as in Slack. Slack refuses a payload with a list in a cell, so a list there isn't drawn.",
+        "A Slack rich text node: styled text, links (underlined, as in Slack), emoji, mentions, channels, `@here` and dates, drawn as in a [`rich_text` block](/blocks/rich-text). Several sections stay on one line with nothing between them, as in Slack. Slack refuses a payload with a list in a cell, so a list there isn't drawn.",
     },
     raw_text: {
       type: '{ type: "raw_text", text: string }',

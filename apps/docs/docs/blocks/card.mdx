@@ -63,7 +63,7 @@ text, and buttons) inside a bordered box. It's a library-invented block, not par
     slack_icon: {
       type: '{ type: "icon"; name: string }',
       description:
-        "One of Slack's icons, by name. A name that isn't [drawn yet](#slack-icons) shows a neutral badge with the name in a tooltip.",
+        "One of Slack's icons, by name. A name that isn't [one of these](#slack-icons) shows a neutral badge with the name in a tooltip.",
     },
     title: {
       type: "PlainTextElement | MrkdwnElement",
@@ -241,11 +241,14 @@ An entirely empty card renders just its `hero_image`.
   }}
 />
 
-Slack documents 54 icon names. These 29 have their icon: `archive`, `book`, `bot`, `bug`, `calendar`, `check`,
-`clipboard`, `code`, `email`, `file`, `flag`, `folder`, `gear`, `globe`, `heart`, `info`, `key`,
-`lightbulb`, `link`, `pin`, `plus`, `refresh`, `rocket`, `sparkle`, `star`, `star-filled`, `tag`,
-`trash` and `warning`. They're our own drawings, at Slack's size and place. The other 25, such as
-`bookmark`, `comment` and `user`, show the neutral badge until they're drawn too.
+All 54 icon names Slack documents are drawn: `archive`, `book`, `bookmark`, `bot`, `bug`, `calendar`,
+`call`, `caret-left`, `caret-right`, `check`, `clipboard`, `code`, `comment`, `compass`, `copy`,
+`cube`, `download`, `edit`, `email`, `eye-closed`, `eye-open`, `file`, `flag`, `folder`, `gear`,
+`globe`, `heart`, `help`, `image`, `info`, `key`, `lightbulb`, `link`, `map`, `mobile`, `new-window`,
+`pin`, `plus`, `refine`, `refresh`, `rocket`, `save`, `screen`, `share`, `sparkle`, `star`,
+`star-filled`, `tag`, `thumbs-down`, `thumbs-up`, `trash`, `upload`, `user` and `warning`. They're our
+own drawings, at Slack's size and place. As in Slack, `clipboard` and `copy` look the same, and `cube`
+is a building block. Any other name shows a neutral badge with the name in a tooltip.
 
 ### With and without a subtitle
 

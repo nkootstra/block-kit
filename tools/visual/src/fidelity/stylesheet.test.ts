@@ -166,12 +166,12 @@ describe("the inventory with a stylesheet", () => {
   it("adds the states only the stylesheets show as builder-css cells", () => {
     const inventory = buildInventory(button, {
       ...base,
-      stylesheet: [rule(".c-button--disabled"), rule(".c-button:hover")],
+      stylesheet: [rule(".c-button--loading"), rule(".c-button:hover")],
     });
-    expect(inventory.stylesheet!.added).toEqual([{ component: "button", states: ["disabled"] }]);
-    const disabled = inventory.cells.filter((c) => c.state === "disabled");
-    expect(disabled.length).toBeGreaterThan(0);
-    expect(disabled.every((c) => c.origin === "builder-css")).toBe(true);
+    expect(inventory.stylesheet!.added).toEqual([{ component: "button", states: ["loading"] }]);
+    const loading = inventory.cells.filter((c) => c.state === "loading");
+    expect(loading.length).toBeGreaterThan(0);
+    expect(loading.every((c) => c.origin === "builder-css")).toBe(true);
     const hover = inventory.cells.find((c) => c.state === "hover" && c.fact === "styles")!;
     expect(hover).toMatchObject({ origin: "curated", rules: 1 });
     expect(hover.capture!.how).toContain("1 Builder stylesheet rules style it");

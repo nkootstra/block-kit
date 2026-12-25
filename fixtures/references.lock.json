@@ -5664,6 +5664,66 @@
     "reference": "8c300ed77c286b53a523a071f5eaa09f141a6fb54e95c8321feee103c8c303f1",
     "captured": "2026-12-24"
   },
+  "extra/actions/disabled": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "89db1ce658ccc638f35c9a5098ecdbaf79e2280d50c96f8ff9a5f223686f6099",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled-more": {
+    "payload": "067a064eed2cdda37d6a6c94045f3206617e5ff1b913c8e240e5138fdf6092d7",
+    "reference": "b9a1d8852cf5facb4ef93d980cadce6af4d146aa2f68a482c85a4ffcd78bf8e2",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled-more@dark": {
+    "payload": "067a064eed2cdda37d6a6c94045f3206617e5ff1b913c8e240e5138fdf6092d7",
+    "reference": "e336b74a95e7f1ffe57fdb8f92639484679b2c18d66afa9619dffb14c74a2268",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled-pickers": {
+    "payload": "4f81ca7db94714c8a1ea0045843be459e4a46695e0dc7e5effdd9943abc3946c",
+    "reference": "67f7c3a0439ef8c67e2ee41168e1ab2ac8ba4c0f77572e6330725edc064a9866",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled-pickers@dark": {
+    "payload": "4f81ca7db94714c8a1ea0045843be459e4a46695e0dc7e5effdd9943abc3946c",
+    "reference": "88105043059eb4817e7eda91b0f52af600946f076a8f6357aed68b6770bebbb6",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled@dark": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "c75d2deb63cf64f2cbc88dad44a42ccf4750a735bea5ca51680f51b130a0692c",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled@focus-button-1": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "76b0db45bc5f94f2d86bb0051d2099b692da0517100d5dfe7370e91071412a62",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled@focus-field-1": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "15afc907b1e30edfb345b1d3407de041ca1d4e164545b7b9ebf04d63ca0b871e",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled@mobile": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "069eb32a0b8d1185893daaef5533357755dde8ed0cabc2659f65557ae30ee4c2",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled@mobile+dark": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "151a7be5999ebc30149ac6cf257acce17230f3a0ba65d056e648b179b8d093b3",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled@why": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "8d8a4fce676068375556cf584812c5ebd5573be4312efa36344e47264e1f803d",
+    "captured": "2026-12-24"
+  },
+  "extra/actions/disabled@why+dark": {
+    "payload": "334d8905d2bac3aee92395ec2b371f84bd18512aacdadb67a4a5f8b410af0b04",
+    "reference": "f0af515aca2577f283d63e2b82067fd6b2a10813a71032721f09d408fc0822bc",
+    "captured": "2026-12-24"
+  },
   "extra/actions/more-elements": {
     "payload": "5a16c03ab22f5fd94766ddb53ac6733b8dddbb1b702abbcf0d5b9efda3c582a9",
     "reference": "e2b277fdfaba47967f8e54b4daff160b5b252b961f5946ac5151c941f7f5e35a",
@@ -6249,6 +6309,26 @@
     "reference": "9f3f96f52bb3cd8970ff306ab57e9c2e9e38606a0b8bfc1a1eaa78553ae6df4c",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/card/slack-icons-more": {
+    "payload": "c62b0364b8995b63339c508d588d91a2ed05fa952ca5d563ed7ee9e2fa22c3be",
+    "reference": "43046513c49b9ffb40ac2e765452d9bc4a4e95577ee4d2e6ccdc394e5b7e23a6",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/card/slack-icons-more@dark": {
+    "payload": "c62b0364b8995b63339c508d588d91a2ed05fa952ca5d563ed7ee9e2fa22c3be",
+    "reference": "da377e4216e228bfe59c11399bfb635a5960fe8a62d038e6f71d4f5433e95ad8",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/card/slack-icons-more@mobile": {
+    "payload": "c62b0364b8995b63339c508d588d91a2ed05fa952ca5d563ed7ee9e2fa22c3be",
+    "reference": "947fb4debb248a7ff55168d6193fc18b05a294e48ed8b0e72f179a18c2057f95",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/card/slack-icons-more@mobile+dark": {
+    "payload": "c62b0364b8995b63339c508d588d91a2ed05fa952ca5d563ed7ee9e2fa22c3be",
+    "reference": "bd795bf1f3c0882861d8eb2eec085e507c1a120a84b9d4147d6b261376d6fdf4",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/card/slack-icons@dark": {
     "payload": "b9d8c162ba595a47ace7742efe3c041103f877308160ee528d297b638bb18407",
     "reference": "a946e1b3f8a6320816d1e6135f3ec424c11691725513fc6a8f5109bbca5dd190",
@@ -6679,6 +6759,26 @@
     "reference": "10929e9b00cabf4eb25e294ba8dd9db4f6d5e5f9d94be9a3904b87625881c7fa",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/data-table/action-cells-emoji-label": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "a14061aef9582466107e928bc1c877805f5d74fc762fc02b2c8ae1b152c20b4c",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@dark": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "5d10d5563aaadadb1fd0ab2ffd9fd4c7d355d516c879575f23831b471fe9f6ce",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@mobile": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "b8302fcd1ee4c5002d99d38f82b79ef8e349f59eaa017f9cd2c286f62c7e2cfd",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/action-cells-emoji-label@mobile+dark": {
+    "payload": "f42f55c250ca9e186b61d252c180a1896021c2ce6cb61d45971a577233c48a4d",
+    "reference": "584f0c5a83e91d2be70ef1d0fa0ae409c5ddccfe0ff0e0bdf81eebbf9f2dfe12",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/data-table/action-cells@dark": {
     "payload": "b6ef7974ec7634f8c956040725b36accecdf4868585484a7780482faf997b89d",
     "reference": "12f5e3acee12fa36aba2e5904256cc2dd0c2bf9eada54589dcec72a350194a05",
@@ -6957,6 +7057,16 @@
   "extra/fidelity/data-table/rich-cells@mobile+full": {
     "payload": "46c5b20ac0238dcae5537c03de54edd7586c0b4772bc83c7e5b646c4af0dfc57",
     "reference": "a5662957f5be1dfa0502fbd4d60bea807c328424b7c237dfcc24e238762292c1",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/styled-links": {
+    "payload": "a155454ebca7495c739628d1a89b91d197a563d779ae28bb07807555eae43d5b",
+    "reference": "d34a5d642b49d928eacb5c4a33ee826185cabd272c18848aaed09c603f0146b2",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/data-table/styled-links@dark": {
+    "payload": "a155454ebca7495c739628d1a89b91d197a563d779ae28bb07807555eae43d5b",
+    "reference": "4fb7db59ef8b949ee7715292f3250e92c5359a385f623d0d8de853842d7f372d",
     "captured": "2026-12-24"
   },
   "extra/fidelity/data-visualization/many-items": {
@@ -7517,6 +7627,26 @@
   "extra/fidelity/markdown/images@mobile+dark": {
     "payload": "585689b4da2a9cdf5685dcc0181c82b8640adf03468bfc4b2e0083d54fb97cec",
     "reference": "5a66b3a5911b3981512d631c8cfedd7888f4e90d9947f242fff069ab735ed6df",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/aligned-lines": {
+    "payload": "83708d651c5dbb0e2a752a6c60d69fcff47f10632e07ff8ffe10946b6980257c",
+    "reference": "34b2f5d558f2975002fd0da3bf6d4e2370d61a015965ff7dc30755e610e9b176",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/aligned-lines@dark": {
+    "payload": "83708d651c5dbb0e2a752a6c60d69fcff47f10632e07ff8ffe10946b6980257c",
+    "reference": "410713b8468cc634d4a8a4b32d235522f84b1f9ce51c93016af61fe684b83eac",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/aligned-lines@mobile": {
+    "payload": "83708d651c5dbb0e2a752a6c60d69fcff47f10632e07ff8ffe10946b6980257c",
+    "reference": "3a46966bec71e07e886773fb794375d6d5d3cddbb1195e52c21bf741705ab5af",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/layout/aligned-lines@mobile+dark": {
+    "payload": "83708d651c5dbb0e2a752a6c60d69fcff47f10632e07ff8ffe10946b6980257c",
+    "reference": "e711c9c43498cff87386854471f715447218c2aaa26a854fb4014ff869ee8e91",
     "captured": "2026-12-24"
   },
   "extra/fidelity/markdown/links": {
@@ -10139,6 +10269,16 @@
     "reference": "ad72cea637ed40254b9c9c5d78248d3eb48257cccd14e98da323254d8240c739",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/table/styled-links": {
+    "payload": "3b87ed2244157ff4051c768a28ea9e5090b8d17a0ceb5036193b0d85ff0e9271",
+    "reference": "f768d96e4cf7aa9b9b2abd76f7d706f69263dc93ab7d299983fd2bbcc12b8308",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/table/styled-links@dark": {
+    "payload": "3b87ed2244157ff4051c768a28ea9e5090b8d17a0ceb5036193b0d85ff0e9271",
+    "reference": "05ee89e42a2c7bfb42ace1c0098020dfe6247d49155e8e8e6391f78d5f34b15b",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/table/typed-emoji": {
     "payload": "b08a1dd23cae848d9c7a56f2f0e8fffd8083fd9d498fe6bc71f7d3d0e55eaf43",
     "reference": "4ca2ad70c26a0add771e59de86246c67d6f421df3dd77c012abdef9fd0aef1d9",
@@ -10899,6 +11039,46 @@
     "reference": "547c4887fc41a629ba2d4dbe27f699d30a71bb2e56f3f5d798b250fb9560aac1",
     "captured": "2026-12-24"
   },
+  "extra/modal/disabled-inputs": {
+    "payload": "90c2311d1c28faed5c63910dd72f1cdc92cfbbe9b40f3691e4565600c1e9360b",
+    "reference": "3855afb1e4abbd67017db641b16daab25329b45913f06bab354c70ade92a397b",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/disabled-inputs@dark": {
+    "payload": "90c2311d1c28faed5c63910dd72f1cdc92cfbbe9b40f3691e4565600c1e9360b",
+    "reference": "4e91ba0fe88601fda76fe48245fc51700432f8f416be6f67fb8f0db1ef06678b",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/disabled-inputs@focus-checkbox-1": {
+    "payload": "90c2311d1c28faed5c63910dd72f1cdc92cfbbe9b40f3691e4565600c1e9360b",
+    "reference": "68a627b53942567f3e14d431e93fede6f86e65a813454a25a2752dfb929729b4",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/disabled-inputs@focus-input-1": {
+    "payload": "90c2311d1c28faed5c63910dd72f1cdc92cfbbe9b40f3691e4565600c1e9360b",
+    "reference": "d5e9e445f804673c31389a03f35fec138d7e9001d36fe743d7af7708ac1758f6",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/disabled-inputs@hover-field-1": {
+    "payload": "90c2311d1c28faed5c63910dd72f1cdc92cfbbe9b40f3691e4565600c1e9360b",
+    "reference": "a55c3f619ac833a8371726e450af33b22aedfacfd8b3c7cd759e6b493f132385",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/disabled-inputs@hover-input-1": {
+    "payload": "90c2311d1c28faed5c63910dd72f1cdc92cfbbe9b40f3691e4565600c1e9360b",
+    "reference": "fd334e3d5270f71ca3e9d2928f930bddb5d3b2dd327b96671db1b75f159155ca",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/disabled-more-inputs": {
+    "payload": "9fb674e66d0d27a0ffee688be05de5fc8f0f69053ab8ff994ce41f900c3bcdae",
+    "reference": "946091149cf8701cebbfa03aa64602ef47fac3bd9e9d8c39ca7c3382d42f17ba",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/disabled-more-inputs@dark": {
+    "payload": "9fb674e66d0d27a0ffee688be05de5fc8f0f69053ab8ff994ce41f900c3bcdae",
+    "reference": "fb6342e4eef3766d4ae8d7cddf13619d2254dd5693b0fdac0c77a8e37bfe68b7",
+    "captured": "2026-12-24"
+  },
   "extra/modal/dispatch-rich-text": {
     "payload": "219d654c9c2789b13b941a1303a478db5f47ffd6d81c9f8e1bcd9d90f78702e2",
     "reference": "6ce163c9031dec226eb5379501eca09c6a95b6c5a9b950fbb93ad85a6a40190b",
@@ -11028,6 +11208,16 @@
     "payload": "c8cdab183a093ef3fa7d4d3f8ec34ce03cb86f5ff3094ba281c66323da3dab91",
     "reference": "d6ae0cf26a048ca7671f36e2f5707890d82ca95ecb53977a45e3b4f6f1207e98",
     "captured": "2026-12-18"
+  },
+  "extra/modal/required-disabled": {
+    "payload": "f5c175a8ebd14e22df18d1bf40f8b5d324c84b3fc01b397d6e5ae15ed0b29874",
+    "reference": "5d6fb6ebce75d5d51d4c6641bf9216670f629cc5d6768d988a200b55273084bd",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/required-disabled@dark": {
+    "payload": "f5c175a8ebd14e22df18d1bf40f8b5d324c84b3fc01b397d6e5ae15ed0b29874",
+    "reference": "05531aa1383e3ca9fbf8e2564b8e4b03ff462ba80a06832e60e0a158c507342f",
+    "captured": "2026-12-24"
   },
   "extra/modal/required-multi-selects": {
     "payload": "69a0e6e0957771f7dd97512d9d6c4479616209b466f55469cc5cfeb0a7d1d808",
