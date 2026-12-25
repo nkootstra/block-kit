@@ -134,15 +134,16 @@ describe("turbo --affected", () => {
   }, 30_000);
 
   it("leaves a build of the playground out of those inputs, so it doesn't miss the cache", () => {
-    const dist = join(tree, "apps/playground/dist");
-    mkdirSync(dist);
+    const written = ["dist/index.html", ".turbo/turbo-build.log"];
+    const folders = ["dist", ".turbo"].map((name) => join(tree, "apps/playground", name));
     try {
-      writeFileSync(join(dist, "index.html"), "");
+      for (const folder of folders) mkdirSync(folder);
+      for (const file of written) writeFileSync(join(tree, "apps/playground", file), "");
       const playground = inputs().filter((file) => file.includes("apps/playground/"));
       expect(playground).toContain("../../apps/playground/src/RenderOnly.tsx");
-      expect(playground).not.toContain("../../apps/playground/dist/index.html");
+      for (const file of written) expect(playground).not.toContain(`../../apps/playground/${file}`);
     } finally {
-      rmSync(dist, { recursive: true });
+      for (const folder of folders) rmSync(folder, { recursive: true, force: true });
     }
   }, 30_000);
 

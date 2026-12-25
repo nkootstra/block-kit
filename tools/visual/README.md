@@ -228,7 +228,8 @@ heights stay as recorded.
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
 by the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
-recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). One no rule
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`), or the one
+those steps left the pointer on: Slack doesn't mark the link of a card. One no rule
 explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
 December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
 at one stays frozen even if it was hardly pushed.
