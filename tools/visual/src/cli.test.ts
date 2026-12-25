@@ -233,7 +233,7 @@ describe("visual.yml", () => {
           name?: string;
           run?: string;
           env?: Record<string, string>;
-          with?: Record<string, string>;
+          with?: Record<string, string | number | boolean>;
         }[];
       }
     >;
@@ -306,57 +306,50 @@ describe("visual.yml", () => {
   });
 
   it("compares a pull request with the baseline of the main it was merged into, not a newer one", () => {
+    const origin = join(dir, "origin");
+    const work = join(dir, "work");
     const git = (...args: string[]) => {
-      const proc = Bun.spawnSync(["git", "-C", join(dir, "origin"), ...args]);
+      const proc = Bun.spawnSync(["git", "-C", origin, ...args]);
       if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
-      return proc.stdout.toString().trim();
     };
-    const commit = (message: string) => {
-      git("commit", "--quiet", "--no-verify", "--allow-empty", "-m", message);
-      return git("rev-parse", "HEAD");
+    /** Commits what the baselines say, and with it a file the comparison doesn't need. */
+    const commit = (says: string) => {
+      for (const file of ["visual-baseline.linux", "text-baseline.linux", "a/plan.linux.baseline"])
+        writeFileSync(join(origin, `fixtures/${file}.json`), says);
+      writeFileSync(join(origin, "fixtures/a/plan.json"), says);
+      git("add", "fixtures");
+      git("commit", "--quiet", "--no-verify", "-m", says);
     };
-    mkdirSync(join(dir, "origin"));
+    mkdirSync(join(origin, "fixtures/a"), { recursive: true });
     git("init", "--quiet", "--initial-branch=main");
     git("config", "user.name", "Ada Lovelace");
     git("config", "user.email", "name@example.com");
     git("config", "commit.gpgsign", "false");
-    commit("start");
+    commit("before");
     git("switch", "--quiet", "--create", "change");
-    commit("the pull request");
+    git("commit", "--quiet", "--no-verify", "--allow-empty", "-m", "the pull request");
     git("switch", "--quiet", "main");
-    const base = commit("main when the run was created");
+    commit("when the run was created");
     git("switch", "--quiet", "--create", "merge");
     git("merge", "--quiet", "--no-ff", "--no-verify", "-m", "Merge change into main", "change");
     git("switch", "--quiet", "main");
-    commit("a repair that landed since");
-    // Without history, as actions/checkout does it.
-    const origin = `file://${join(dir, "origin")}`;
-    const clone = Bun.spawnSync(
-      ["git", "clone", "--quiet", "--depth=1", "--branch=merge", origin, join(dir, "work")],
-      { stderr: "pipe" },
-    );
-    expect(clone.exitCode).toBe(0);
+    commit("after a repair that landed since");
 
-    const steps = jobs["compare-shard"]!.steps;
-    writeFileSync(join(dir, "output"), "");
-    const { exitCode } = Bun.spawnSync(
-      ["sh", "-e", "-c", steps.find(({ id }) => id === "base")!.run!],
-      {
-        cwd: join(dir, "work"),
-        env: {
-          PATH: process.env.PATH,
-          HOME: dir,
-          GITHUB_WORKSPACE: join(dir, "work"),
-          GITHUB_OUTPUT: join(dir, "output"),
-        },
-      },
-    );
+    const { steps } = jobs["compare-shard"]!;
+    const depth = steps[0]!.with!["fetch-depth"];
+    const clone = ["git", "clone", "--quiet", `--depth=${depth}`, "--branch=merge"];
+    expect(Bun.spawnSync([...clone, `file://${origin}`, work]).exitCode).toBe(0);
+    const step = steps.find(({ id }) => id === "base")!.run!;
+    const { exitCode } = Bun.spawnSync(["sh", "-e", "-c", step], {
+      cwd: work,
+      env: { PATH: process.env.PATH, HOME: dir, GITHUB_WORKSPACE: work },
+    });
     expect(exitCode).toBe(0);
-    expect(readFileSync(join(dir, "output"), "utf8")).toBe(`sha=${base}\n`);
-    expect(steps.find(({ with: w }) => w?.path === "base")!.with!.ref).toBe(
-      "${{ steps.base.outputs.sha }}",
-    );
-    // A dozen git commands, which are slow on a busy machine.
+    const base = join(work, "base/fixtures");
+    for (const file of ["visual-baseline.linux", "text-baseline.linux", "a/plan.linux.baseline"])
+      expect(readFileSync(join(base, `${file}.json`), "utf8")).toBe("when the run was created");
+    expect(existsSync(join(base, "a/plan.json"))).toBe(false);
+    // About twenty git commands, which are slow on a busy machine.
   }, 30_000);
 
   describe("a label's run", () => {

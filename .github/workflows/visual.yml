@@ -148,6 +148,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit and its parents, for the baseline below.
+          fetch-depth: 2
       # The Playwright image has no unzip for setup-bun; see the action.
       - uses: ./.github/actions/install-bun
       - run: bun install --frozen-lockfile
@@ -167,28 +169,19 @@ jobs:
           exit 1
 
       # The pictures come from the pull request merged into main as it was when this run was created.
-      # The baseline has to be that main's: once a repair has landed since, the newer one no longer
-      # lists what these pictures still show. The checkout has no history, so the parent's name is
-      # read from the merge commit itself.
-      - name: Find the main this was merged into
+      # The baseline has to be that main's, the merge commit's first parent: once a repair has landed
+      # since, the newest one no longer lists what these pictures still show.
+      - name: Take the baseline of the main this was merged into
         id: base
         if: github.event_name == 'pull_request'
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          base=$(git cat-file commit HEAD | sed -n 's/^parent //p' | head -n 1)
-          [ -n "$base" ]
-          echo "sha=$base" >> "$GITHUB_OUTPUT"
-      - name: Check out that main's baseline
-        if: github.event_name == 'pull_request'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ steps.base.outputs.sha }}
-          path: base
-          sparse-checkout: |
-            fixtures/visual-baseline.linux.json
-            fixtures/text-baseline.linux.json
-            fixtures/**/*.linux.baseline.json
-          sparse-checkout-cone-mode: false
+          git worktree add --quiet --no-checkout --detach base HEAD^1
+          git -C base sparse-checkout set --no-cone \
+            /fixtures/visual-baseline.linux.json \
+            /fixtures/text-baseline.linux.json \
+            '/fixtures/**/*.linux.baseline.json'
+          git -C base checkout --quiet
       - name: Compare
         if: github.event_name == 'pull_request'
         env:
