@@ -89,6 +89,13 @@
   overflow: hidden;
 }
 
+/* In a modal and on App Home, Slack leaves out the 360px, and the box is a hair taller: 440 x 346.13
+   and 438 x 344.56 (extra/modal/more-blocks, extra/home/more-blocks). */
+:is(.sbk-modal, .sbk-home) .sbk-video__frame {
+  width: calc(100% - 24px);
+  aspect-ratio: 300 / 236;
+}
+
 /* Slack's p-video_overlay--controls: a bottom gradient fades in while hovered or focused. */
 .sbk-video__frame::before {
   content: "";
