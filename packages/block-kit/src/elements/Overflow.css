@@ -14,6 +14,7 @@
   height: 28px;
   padding: 0 7px 1px;
   background: var(--sbk-bg);
+  background-clip: padding-box;
   border: 1px solid var(--sbk-button-border);
   border-radius: 4px;
   color: var(--sbk-text);
@@ -23,7 +24,7 @@
 /* The trigger is a small outline `c-button` in Slack, so it shares Button.css's hover. */
 @media (hover: hover) and (pointer: fine) {
   .sbk-overflow__button:hover {
-    background: var(--sbk-button-hover-bg);
+    background-color: var(--sbk-button-hover-bg);
     box-shadow: var(--sbk-button-hover-shadow);
   }
 }

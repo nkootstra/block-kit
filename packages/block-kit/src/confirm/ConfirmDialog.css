@@ -153,6 +153,7 @@
   border-radius: 8px;
   border: 1px solid var(--sbk-button-border);
   background: var(--sbk-bg);
+  background-clip: padding-box;
   color: var(--sbk-text);
   font: 700 15px var(--sbk-font);
   cursor: pointer;
