@@ -13,7 +13,8 @@ import { useInInputBlock } from "../elements/inputBlockContext";
  * `closed()` resolves once the answered dialog is gone and has handed back the focus, for an element
  * that moves the focus itself. `echo` is what the element's action sends back: the `confirm`, but in an
  * `input` block nothing. Recorded for a static select, a date picker and a date-time picker
- * (extra/modal/input-confirm, datetime-confirm); inferred for the others.
+ * (extra/modal/input-confirm, datetime-confirm) in a modal; inferred for the others, and for input
+ * blocks of a message or App Home.
  */
 export function useConfirm(confirm: ConfirmationDialog | undefined) {
   const [open, setOpen] = useState<{
