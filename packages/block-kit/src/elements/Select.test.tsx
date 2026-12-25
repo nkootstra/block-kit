@@ -462,6 +462,33 @@ describe("<Select> users_select / channels_select", () => {
     expect(container.querySelector(".sbk-select__skeleton")).toBeTruthy();
   });
 
+  // Slack's c-missing_text--unknown while its lookup runs, --non-existent once it found nobody
+  // (extra/fidelity/users-select/long-content@dark, multi-users-select/initial-value). As with a
+  // mention, no `resolvers.user` counts as still looking.
+  it.each(["users_select", "multi_users_select"])(
+    "draws a person a %s looks up and doesn't find as an empty outline",
+    (type) => {
+      const element = {
+        type,
+        action_id: "a1",
+        ...(type === "users_select" ? { initial_user: "U0" } : { initial_users: ["U0"] }),
+      } as SelectElement;
+      const drawn = () => container.querySelector('[aria-label="U0"]')!.className;
+      const { container, rerender } = render(
+        <BlockKitProvider>
+          <Select element={element} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      expect(drawn()).not.toContain("--missing");
+      rerender(
+        <BlockKitProvider resolvers={{ user: () => undefined }}>
+          <Select element={element} blockId="b1" />
+        </BlockKitProvider>,
+      );
+      expect(drawn()).toContain("--missing");
+    },
+  );
+
   it("gives a screen reader the ID behind an unresolved initial_user, but never shows it", () => {
     render(
       <BlockKitProvider>
