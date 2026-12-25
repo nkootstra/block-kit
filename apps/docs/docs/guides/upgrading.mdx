@@ -337,6 +337,12 @@ Resting the pointer on any link in a `markdown` block now opens Slack's card wit
 buttons to copy and download a table are at the right edge of the message, as in a `table` block, so
 they no longer cover a narrow table.
 
+#### Marks inside a link's text are left out in a `markdown` block
+
+`[**docs**](https://example.com)` in a [`markdown`](/blocks/markdown) block is now a link without bold, as in
+Slack, and the same goes for italic, struck and code marks inside a link's text. Put them around the link to
+keep them: `**[docs](https://example.com)**`.
+
 #### Every blank line between the blocks of a markdown text draws a gap
 
 In a [`markdown`](/blocks/markdown) block, each blank line between paragraphs, lists, quotes and other blocks
@@ -734,6 +740,12 @@ A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-
 channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
 when you sort, copy or download, and for the width of a column. If your tests read a cell's
 text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
+
+#### Struck text in a `markdown` block can be several elements
+
+Text between `~~` with a bare address, inline code, bold or italic text in it is now several `<s>` elements
+instead of one, as Slack strikes each part through on its own. Tests that look for the whole struck
+text in one element have to look for its parts.
 
 #### Numbers and times read in order on a right-to-left page
 
