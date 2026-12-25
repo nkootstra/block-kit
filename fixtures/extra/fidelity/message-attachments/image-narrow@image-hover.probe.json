@@ -1,0 +1,7 @@
+{
+  "steps": [
+    { "hover": { "role": "link", "name": "" } },
+    { "wait": 600 },
+    { "snapshot": "image-hover" }
+  ]
+}
