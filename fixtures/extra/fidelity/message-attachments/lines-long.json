@@ -1,0 +1,16 @@
+{
+  "attachments": [
+    {
+      "color": "#2eb886",
+      "blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Deploying the checkout service moves customer traffic between regions while engineers foll\now dashboards, compare latency, review errors and confirm payments. Everything returned to\nnormal within minutes, although several background queues needed additional workers befor\ne catching so so so so internationalization follows tomorrow. Afterwards the team writes a\nLine 5\nLine 6\nLine 7"
+          }
+        }
+      ]
+    }
+  ]
+}
