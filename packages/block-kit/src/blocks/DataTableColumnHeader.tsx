@@ -35,8 +35,13 @@ export function DataTableColumnHeader({
   const listRef = useRef<HTMLDivElement>(null);
   const choices: (SortDirection | null)[] = sorted ? ["asc", "desc", null] : ["asc", "desc"];
 
-  function choose(direction: SortDirection | null) {
+  function close() {
     setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function choose(direction: SortDirection | null) {
+    close();
     onSort(direction);
   }
 
@@ -44,10 +49,7 @@ export function DataTableColumnHeader({
     open,
     count: choices.length,
     onChoose: (i) => choose(choices[i] ?? null),
-    onClose: () => {
-      setOpen(false);
-      triggerRef.current?.focus();
-    },
+    onClose: close,
     onOpen: () => setOpen(true),
     listRef,
   });
