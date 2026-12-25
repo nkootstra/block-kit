@@ -222,32 +222,27 @@ const parseSource = (source: string) =>
   });
 
 /**
- * Where the comments start and end that are blocks of their own, not part of a line of text. No
- * recording shows what Slack does with one between a table and what is right next to it, so two aren't
- * among them: one right below a table, which would be a row of it, and one between a list or quote and
- * a table, which would go on with that list or quote and take the table along.
+ * Where the comments start and end that are blocks of their own, not part of a line of text. One right
+ * below a table isn't among them: as text it would be a row, and no recording shows what Slack does.
  */
 function blockComments(tree: Root): [from: number, to: number][] {
   const found: [number, number][] = [];
   walk(tree, (parent) => {
     if (!BLOCK_PARENTS.has(parent.type) || !("children" in parent)) return;
-    let above: Nodes | undefined;
-    /** How many of `found` there were before the comments and text right below a list or quote. */
-    let belowList: number | undefined;
+    /** The last line of a table and the comments right below it. */
+    let tableEnd: number | undefined;
     for (const node of parent.children) {
       const { start, end } = node.position ?? {};
-      const rightBelow = above?.position?.end.line === (start?.line ?? 0) - 1;
-      const comment = node.type === "html" && node.value.startsWith("<!--");
-      if (!rightBelow) belowList = undefined;
-      else if (above?.type === "list" || above?.type === "blockquote") belowList = found.length;
-      if (node.type === "table" && belowList !== undefined) found.length = belowList;
-      if (!comment && node.type !== "paragraph") belowList = undefined;
-      // In a list or quote a table shows as it was typed, so there a comment does go on with it.
-      const inTable = rightBelow && above?.type === "table" && parent.type === "root";
-      // The next comment right below this one isn't in the table either.
-      if (!inTable || !comment) above = node;
-      else above = { ...above, position: node.position } as Nodes;
-      if (!comment || inTable || start?.offset === undefined || end?.offset === undefined) continue;
+      if (node.type !== "html" || !node.value.startsWith("<!--")) {
+        // In a list or quote a table shows as it was typed, so there a comment does go on with it.
+        tableEnd = node.type === "table" && parent.type === "root" ? end?.line : undefined;
+        continue;
+      }
+      if (start?.offset === undefined || end?.offset === undefined) continue;
+      if (start.line - 1 === tableEnd) {
+        tableEnd = end.line;
+        continue;
+      }
       // Text after the comment, on its last line, stays.
       const after = node.value.replace(FIRST_COMMENT, "").trimStart();
       found.push([start.offset, end.offset - after.length]);
@@ -258,7 +253,8 @@ function blockComments(tree: Root): [from: number, to: number][] {
 
 /**
  * Takes the empty lines that comments leave off the edges of underlined titles. A line of dashes that
- * then underlines nothing is an empty paragraph in Slack (extra/fidelity/markdown/blank-lines).
+ * then underlines nothing is an empty paragraph in Slack (extra/fidelity/markdown/blank-lines and
+ * table-after-comment).
  */
 function trimTitles(tree: Root): void {
   walk(tree, (parent) => {
