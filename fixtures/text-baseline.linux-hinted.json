@@ -429,6 +429,7 @@
     "extra|word in a smaller heading|0"
   ],
   "extra/fidelity/markdown/html": [],
+  "extra/fidelity/markdown/html-edges@mobile+dark": [],
   "extra/fidelity/markdown/html@dark": [],
   "extra/fidelity/markdown/images@mobile+dark": [],
   "extra/fidelity/markdown/link-addresses": [],
@@ -564,6 +565,7 @@
   "extra/fidelity/static-select/no-search@mobile+dark": [],
   "extra/fidelity/static-select/no-search@open+mobile": [],
   "extra/fidelity/static-select/no-search@pick": [],
+  "extra/fidelity/table/header-links@hover-link-1": [],
   "extra/fidelity/table/long-content@mobile": [],
   "extra/fidelity/table/long-content@mobile+full": [],
   "extra/fidelity/table/many-items@mobile": [],
