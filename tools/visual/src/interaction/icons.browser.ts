@@ -139,6 +139,7 @@ inEachEngine((_engine, harness) => {
           // Its color is the highlighted row's. The menu opens under the resting pointer here, and
           // when a browser notices that varies (WebKit takes a timer), so point at the row.
           ["hover", '[role="menuitem"]:has-text("View as table")'],
+          ["wait", '[role="menuitem"][data-active]:has-text("View as table")'],
         ],
       },
       "chart image": {

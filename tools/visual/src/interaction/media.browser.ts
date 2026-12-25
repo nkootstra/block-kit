@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeou
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { settle, tabTo } from "./harness";
-import { BLUE, fixture, greenExtent, inEachEngine, style } from "./helpers";
+import { becomes, BLUE, fixture, greenExtent, inEachEngine, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -487,7 +487,8 @@ inEachEngine((engine, harness) => {
     // The browser knows the sides, and draws the image, long before the last byte.
     describe("while it loads", () => {
       const samples = join(import.meta.dir, "../../../../fixtures/assets/samples");
-      // One for each test: it may open before the browser has asked for the image.
+      // Each test opens its own gate, once the browser has asked for the image.
+      let asked = Promise.withResolvers<void>();
       let rest = Promise.withResolvers<void>();
       let server: ReturnType<typeof Bun.serve>;
       beforeAll(() => {
@@ -500,6 +501,7 @@ inEachEngine((engine, harness) => {
             const body = new ReadableStream({
               async start(controller) {
                 controller.enqueue(bytes.slice(0, bytes.length / 2));
+                asked.resolve();
                 await promise;
                 controller.enqueue(bytes.slice(bytes.length / 2));
                 controller.close();
@@ -512,6 +514,7 @@ inEachEngine((engine, harness) => {
         });
       });
       beforeEach(() => {
+        asked = Promise.withResolvers();
         rest = Promise.withResolvers();
       });
       afterAll(() => server.stop(true));
@@ -523,25 +526,62 @@ inEachEngine((engine, harness) => {
       const modal = (image: object) => ({
         view: { type: "modal", title: { type: "plain_text", text: "Pets" }, blocks: [image] },
       });
-      it("keeps the size of a tall image when its address changes", async () => {
-        const page = await harness.open(message(sample(PALM)));
-        const url = `http://localhost:${server.port}/${PALM}`;
+      const open = async (mount: object, name: string, width = 900) => {
+        const page = await harness.open(mount, { viewport: { width, height: 700 } });
+        const url = `http://localhost:${server.port}/${name}`;
         await page.route(url, (route) => route.continue());
-        const size = () =>
-          page.locator(".sbk-image__frame").evaluate((el) => {
-            const { width, height } = el.getBoundingClientRect();
-            return [Math.round(width), Math.round(height)];
-          });
-        const mount = message({ ...sample(PALM), image_url: url });
+        return { page, url };
+      };
+      /** Notes every place and size the page draws the image at, from here on. */
+      const watch = async (page: Page) => {
+        await page.evaluate(() => {
+          const seen: number[][] = [];
+          Object.assign(window, { seen });
+          const look = () => {
+            const frame = document.querySelector(".sbk-image__frame")?.getBoundingClientRect();
+            const now = frame && [frame.x, frame.width, frame.height];
+            if (now && now[2]! > 0 && String(now) !== String(seen.at(-1))) seen.push(now);
+            requestAnimationFrame(look);
+          };
+          look();
+        });
+        return () => page.evaluate(() => (window as unknown as { seen: number[][] }).seen);
+      };
+      /** Draws `mount` and waits until half of its image has come. */
+      const drawHalf = async (page: Page, mount: object) => {
         await page.evaluate((next) => window.mountBlockKit(next), mount);
-        await page.waitForTimeout(200);
+        await asked.promise;
         expect(await page.evaluate(() => document.querySelector("img")!.complete)).toBe(false);
-        // Firefox and WebKit may draw nothing until the new image comes.
-        const loading = await size();
-        if (loading[1]! > 0) expect(loading).toEqual([300, 400]);
+      };
+      /** Whether the image has come, and the frame around it has its size: Slack's, as here. */
+      const drawn = (page: Page) => async () =>
+        page.evaluate(() => {
+          const { width, height } = document
+            .querySelector(".sbk-image__frame")!
+            .getBoundingClientRect();
+          return {
+            complete: document.querySelector("img")!.complete,
+            size: [Math.round(width), Math.round(height)],
+          };
+        });
+
+      it("keeps the size of a tall image when its address changes", async () => {
+        const { page, url } = await open(message(sample(PALM)), PALM);
+        const seen = await watch(page);
+        await drawHalf(page, message({ ...sample(PALM), image_url: url }));
+        const half = () =>
+          page.evaluate((url) => {
+            const { currentSrc, naturalWidth, complete } = document.querySelector("img")!;
+            return currentSrc === url && naturalWidth > 0 && !complete;
+          }, url);
+        // Firefox and WebKit keep the old image, or none, until the new one is complete.
+        if (engine === "chromium") await becomes(half, true);
+        await settle(page);
         rest.resolve();
-        await page.waitForFunction(() => document.querySelector("img")!.complete);
-        expect(await size()).toEqual([300, 400]);
+        await becomes(drawn(page), { complete: true, size: [300, 400] });
+        await settle(page);
+        const sizes = (await seen()).map(([, ...size]) => size.map(Math.round));
+        expect(sizes.filter((size) => String(size) !== "300,400")).toEqual([]);
       });
 
       it.each([
@@ -551,68 +591,37 @@ inEachEngine((engine, harness) => {
         ["a landscape file in a message", message, DINNER, true, [400, 266]],
         ["a landscape file on the Home tab", home, DINNER, true, [400, 266]],
       ] as const)("keeps the size and place of %s", async (_, mount, name, isFile, size) => {
-        const page = await harness.open(
-          { blocks: [] },
-          {
-            viewport: { width: 900, height: 700 },
-          },
-        );
-        const url = `http://localhost:${server.port}/${name}`;
-        await page.route(url, (route) => route.continue());
-        await page.evaluate(() => {
-          const seen: number[][] = [];
-          Object.assign(window, { seen });
-          const look = () => {
-            const frame = document.querySelector(".sbk-image__frame")?.getBoundingClientRect();
-            const now = frame && [frame.x, frame.width, frame.height];
-            if (now && String(now) !== String(seen.at(-1))) seen.push(now);
-            requestAnimationFrame(look);
-          };
-          look();
-        });
-        const seen = () => page.evaluate(() => (window as unknown as { seen: number[][] }).seen);
+        const { page, url } = await open({ blocks: [] }, name);
+        const seen = await watch(page);
         const image = isFile
           ? { type: "image", slack_file: { id: "F1" }, alt_text: "A sample" }
           : { ...sample(name), image_url: url };
-        const slackFiles = { F1: { url } };
-        await page.evaluate((next) => window.mountBlockKit(next), { ...mount(image), slackFiles });
-        const sides = () => document.querySelector("img")!.naturalWidth > 0;
+        await drawHalf(page, { ...mount(image), slackFiles: { F1: { url } } });
         // WebKit draws an image once it is complete.
-        if (engine !== "webkit") {
-          await page.waitForFunction(sides);
-          await page.waitForTimeout(100);
-          expect(await page.evaluate(() => document.querySelector("img")!.complete)).toBe(false);
-        }
+        if (engine !== "webkit") await becomes(async () => (await seen()).length > 0, true);
         rest.resolve();
-        await page.waitForFunction(() => document.querySelector("img")!.complete);
-        await page.waitForTimeout(100);
-        const drawn = (await seen()).filter(([, , height]) => height! > 0);
-        const last = drawn.at(-1)!;
-        expect(last.slice(1).map(Math.round)).toEqual([...size]);
+        await becomes(drawn(page), { complete: true, size: [...size] });
+        await settle(page);
+        const all = await seen();
+        const last = all.at(-1)!;
         // The browser's own height isn't in whole pixels, and Slack's 463 is a pixel under it, or in
         // Firefox 1.017.
-        for (const now of drawn)
+        for (const now of all)
           now.forEach((value, i) => expect(Math.abs(value - last[i]!)).toBeLessThan(1.05));
       });
 
       it("leaves the frame as high as the image, once loaded in a narrow modal", async () => {
-        const page = await harness.open({ blocks: [] }, { viewport: { width: 340, height: 700 } });
-        const url = `http://localhost:${server.port}/${PALM}`;
-        await page.route(url, (route) => route.continue());
-        const mount = modal({ ...sample(PALM), image_url: url });
-        await page.evaluate((next) => window.mountBlockKit(next), mount);
-        await page.waitForSelector(".sbk-image__img", { state: "attached" });
-        await page.waitForTimeout(200);
+        const { page, url } = await open({ blocks: [] }, PALM, 340);
+        await drawHalf(page, modal({ ...sample(PALM), image_url: url }));
         rest.resolve();
-        await page.waitForFunction(() => document.querySelector("img")!.complete);
-        await page.waitForTimeout(100);
-        const [frame, image] = await page.evaluate(() =>
-          [".sbk-image__frame", ".sbk-image__img"].map(
-            (selector) => document.querySelector(selector)!.getBoundingClientRect().height,
-          ),
-        );
-        expect(image!).toBeGreaterThan(300);
-        expect(frame).toBe(image!);
+        const heights = () =>
+          page.evaluate(() => {
+            const [frame, image] = [".sbk-image__frame", ".sbk-image__img"].map(
+              (selector) => document.querySelector(selector)!.getBoundingClientRect().height,
+            );
+            return { image: Math.floor(image!), frameIsHigherBy: frame! - image! };
+          });
+        await becomes(heights, { image: 388, frameIsHigherBy: 0 });
       });
     });
   });
@@ -689,15 +698,14 @@ inEachEngine((engine, harness) => {
       const cut = await box(page, edge);
       const heading = await box(page, ".sbk-home__menu");
       for (const name of ["Open in new window", "More actions"]) {
-        await page.keyboard.press("Tab");
+        await tabTo(page, `[aria-label="${name}"]`, 1);
         const button = page.getByLabel(name, { exact: true });
-        expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
-        const { left, right } = await button.evaluate((el) => {
-          const { left, right } = el.getBoundingClientRect();
-          return { left, right };
-        });
-        expect(left).toBeGreaterThanOrEqual(cut.left);
-        expect(right).toBeLessThanOrEqual(cut.right);
+        const inSight = () =>
+          button.evaluate((el, cut) => {
+            const { left, right } = el.getBoundingClientRect();
+            return left >= cut.left && right <= cut.right;
+          }, cut);
+        await becomes(inSight, true);
       }
       // Neither the tab's own row nor the page moves.
       expect(await box(page, ".sbk-home__menu")).toEqual(heading);
@@ -710,11 +718,11 @@ inEachEngine((engine, harness) => {
         { viewport: { width: 360, height: 700 } },
       );
       const before = await box(page, ".sbk-image__frame");
-      for (let i = 0; i < 2; i++) await page.keyboard.press("Tab");
-      expect((await box(page, ".sbk-image__frame")).left).toBeLessThan(before.left);
-      await page.keyboard.press("Tab");
-      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Notes");
-      expect((await box(page, ".sbk-image__frame")).left).toBe(before.left);
+      await tabTo(page, '[aria-label="More actions"]', 2);
+      const left = async () => (await box(page, ".sbk-image__frame")).left;
+      await becomes(async () => (await left()) < before.left, true);
+      await tabTo(page, ".sbk-section a", 1);
+      await becomes(left, before.left);
     });
 
     /** Focuses the image's menu button and waits for the scroll, which WebKit does a while later. */

@@ -394,6 +394,38 @@ describe("parse", () => {
     },
   );
 
+  // extra/fidelity/text-object/code-line-break
+  it("keeps the backticks as typed when a line break comes before the second one", () => {
+    const value = "Run `the first line\nand the second line` before the release";
+    expect(inline(value)).toEqual([{ type: "text", value }]);
+  });
+
+  it("keeps the second backtick out of a URL right before it", () => {
+    expect(inline("`see\nhttps://e.com/a`")).toEqual([
+      { type: "text", value: "`see\n" },
+      {
+        type: "link",
+        url: "https://e.com/a",
+        children: [{ type: "text", value: "https://e.com/a" }],
+      },
+      { type: "text", value: "`" },
+    ]);
+  });
+
+  it("reads code on the next line after a backtick that doesn't close on its own", () => {
+    expect(inline("a ` b\n`c`")).toEqual([
+      { type: "text", value: "a ` b\n" },
+      { type: "code", value: "c" },
+    ]);
+  });
+
+  it("closes bold after a backtick that doesn't close on its line", () => {
+    expect(inline("*a ` b*\n`")).toEqual([
+      { type: "bold", children: [{ type: "text", value: "a ` b" }] },
+      { type: "text", value: "\n`" },
+    ]);
+  });
+
   // extra/section/code-block-links
   it("links a bare URL in a code block unless verbatim", () => {
     const value = "a\nhttps://example.com/a\nb";
@@ -688,6 +720,7 @@ describe("parse on hostile input", () => {
     "bare URLs in code": (n) => `\`${"http://b ".repeat(Math.floor(n / 9))}\``,
     "hosts of only marks": (n) => "http://* ".repeat(Math.floor(n / 9)),
     "a long host of only marks": (n) => `http://${"*".repeat(n)}`,
+    "backticks that don't close on their line": (n) => "`a\n".repeat(Math.floor(n / 3)),
     "links in code": (n) => `\`${"<http://b>".repeat(Math.floor(n / 10))}\``,
     "unclosed <": (n) => "<".repeat(n),
     "unclosed < in code": (n) => `\`${"<".repeat(n)}\``,

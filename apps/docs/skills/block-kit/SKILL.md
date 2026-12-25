@@ -286,7 +286,8 @@ expect(payload.view.state.values).toMatchObject({
 - **Bare URLs in mrkdwn** take in a `*`, `_` or `~` typed right after their path, as in Slack, so
   `*https://example.com/a*` isn't bold. Write `*<https://example.com/a>*`. A URL is a link in inline code
   and code blocks too, bare or in `<...>`; one right after an escaped `&lt;` isn't. Mentions and
-  dates are drawn there as well. Escape `<` as `&lt;` to show it as typed.
+  dates are drawn there as well. Escape `<` as `&lt;` to show it as typed. Inline code stays on one
+  line: with a line break between its backticks, it shows as typed.
 - **Addresses without `http://`** in mrkdwn (`example.com/a`, `name@example.com`) are links when Slack
   links their ending: `.com`, `.nl`, `.io` and `.app` do, `.dev`, `.zip` and `README.md` don't. Write
   `<https://example.dev>` to be sure of a link, or set `verbatim: true` for none.

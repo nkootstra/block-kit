@@ -156,6 +156,12 @@ inEachEngine((_engine, harness) => {
       return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
     };
 
+    /** Moves the pointer to a place in the chart and waits until React has drawn what is there. */
+    const point = async (page: Page, x: number, y: number) => {
+      await page.mouse.move(x, y);
+      await page.locator(".sbk-chart-tooltip--open").waitFor();
+    };
+
     for (const theme of ["light", "dark"] as const) {
       const { base, lift } = PALETTE[theme];
       describe(theme, () => {
@@ -173,7 +179,7 @@ inEachEngine((_engine, harness) => {
           const page = await harness.open(await chart("bar-multi-series", theme));
           // Bars are in series order, then category order: Wednesday's first bar is the third.
           const at = await center(page, ".sbk-chart__bar", 2);
-          await page.mouse.move(at.x, at.y);
+          await point(page, at.x, at.y);
           await settle(page);
           const bars = await paint(page, ".sbk-chart__bar", "fill");
           const pointer = await page.locator(".sbk-chart__pointer").evaluate((el) => ({
@@ -203,7 +209,7 @@ inEachEngine((_engine, harness) => {
           const page = await harness.open(await chart("line-multi-series", theme));
           const box = (await page.locator(".sbk-chart__svg").boundingBox())!;
           // Just right of the middle of the plot: Wednesday is the nearest of five categories.
-          await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.9);
+          await point(page, box.x + box.width * 0.6, box.y + box.height * 0.9);
           await settle(page);
           expect({
             lines: await paint(page, ".sbk-chart__line", "stroke"),
@@ -215,7 +221,7 @@ inEachEngine((_engine, harness) => {
         it("keeps an area chart's colours while it shows the pointer and tooltip", async () => {
           const page = await harness.open(await chart("area-multi-series", theme));
           const box = (await page.locator(".sbk-chart__svg").boundingBox())!;
-          await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.9);
+          await point(page, box.x + box.width * 0.6, box.y + box.height * 0.9);
           await settle(page);
           expect({
             lines: await paint(page, ".sbk-chart__line", "stroke"),
@@ -240,7 +246,7 @@ inEachEngine((_engine, harness) => {
           const page = await harness.open(await chart("pie-multi-segment", theme));
           const before = (await page.locator(".sbk-chart__slice").first().boundingBox())!;
           const at = await center(page, ".sbk-chart__slice");
-          await page.mouse.move(at.x, at.y);
+          await point(page, at.x, at.y);
           const after = (await page.locator(".sbk-chart__slice[data-hovered]").boundingBox())!;
           // The pie is drawn at its own size (radius 144) in a plot as wide as the card.
           expect({
@@ -259,7 +265,7 @@ inEachEngine((_engine, harness) => {
         it("draws the tooltip on Slack's surface, 20px right of and below the pointer", async () => {
           const page = await harness.open(await chart("bar-multi-series", theme));
           const at = await center(page, ".sbk-chart__bar", 0);
-          await page.mouse.move(at.x, at.y);
+          await point(page, at.x, at.y);
           const tip = page.locator(".sbk-chart-tooltip");
           const box = (await tip.boundingBox())!;
           const surface = await tip.evaluate((el) => {
@@ -294,7 +300,7 @@ inEachEngine((_engine, harness) => {
           const page = await harness.open(await chart("bar-multi-series", theme));
           // Friday's second bar, at the plot's right edge.
           const at = await center(page, ".sbk-chart__bar", 9);
-          await page.mouse.move(at.x, at.y);
+          await point(page, at.x, at.y);
           const box = (await page.locator(".sbk-chart-tooltip").boundingBox())!;
           expect(Math.round(at.x - (box.x + box.width))).toBe(20);
         });
@@ -302,10 +308,10 @@ inEachEngine((_engine, harness) => {
         it("clears the hover when the pointer leaves the chart", async () => {
           const page = await harness.open(await chart("bar-multi-series", theme));
           const at = await center(page, ".sbk-chart__bar", 2);
-          await page.mouse.move(at.x, at.y);
+          await point(page, at.x, at.y);
           await page.mouse.move(5, 5);
           // The tooltip fades out (0.2s) rather than vanish.
-          await page.waitForTimeout(300);
+          await page.locator(".sbk-chart-tooltip").waitFor({ state: "hidden" });
           expect({
             bars: await paint(page, ".sbk-chart__bar", "fill"),
             pointer: await page.locator(".sbk-chart__pointer").count(),
