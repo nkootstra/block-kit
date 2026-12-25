@@ -18,7 +18,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "Slack replaces the button below a cut text by another one when it's pressed, so the focus is lost. Ours stays, for a keyboard and a screen reader, as Slack's own does below cut blocks.",
-    in: /message-attachments\/lines-8@show-more/,
+    in: /message-attachments\/lines-8@show-more|task-card\/long-details@open-all/,
     line: /focus\.(where|target|role): Slack missing, ours ("preview"|null|"button")$/,
   },
   {
@@ -35,7 +35,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      'Slack makes a plan\'s task with nothing to reveal a disabled button that is marked as expanded. A screen reader would read "expanded" where nothing opened, and stop twice at every such task, whose list item already takes the focus and has its name and status. Ours is a plain header.',
+      'Slack makes a plan\'s task with nothing to reveal a disabled button that is marked as expanded. A screen reader would meet every such task twice, the second time as "expanded" where nothing opened: its list item already has its name and status. In Slack only the first task and its button are in the Tab order; in ours every task is, so each button would add a stop. Ours is a plain header.',
     in: /plan\/mixed@tasks/,
     line: /: task-\d+\.(expanded|disabled): Slack "true", ours missing$/,
   },
@@ -282,6 +282,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "Slack's file input opens its Add file dialog; ours opens the system's file picker (file-input-slack-dialog).",
     in: /file_input\/modal-input@poke-file-1/,
     line: /(focus\.\w+|layers|tooltip): Slack /,
+  },
+  {
+    reason:
+      "A confirm dialog that opens from a multi-select's own dialog starts on its Cancel button in Slack; ours starts on the dialog, as both do for a confirm opened from anywhere else.",
+    in: /multi-confirm@side-yes/,
+    line: /after step (9|10) .*: focus\.(role|name): Slack "(button|Keep it)", ours "(alertdialog|Change the stage\?)"$/,
   },
   {
     reason:

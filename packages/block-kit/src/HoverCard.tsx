@@ -18,7 +18,7 @@ import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
 /** How long the pointer rests on an anchor before its card shows, as for a tooltip. */
 const SHOW_DELAY_MS = 300;
-/** How long the card stays after the pointer leaves, so it can cross the gap into the card. */
+/** How long it stays after the pointer leaves. */
 const HIDE_DELAY_MS = 150;
 /**
  * Space between the anchor and the card (extra/fidelity/rich-text-channel/mixed@hover-mention-1,
@@ -38,8 +38,13 @@ type AnchorProps = {
 export interface HoverCardProps {
   /** The card's content. */
   content: ReactNode;
-  /** A single element to anchor to; it receives the pointer handlers. */
-  children: ReactElement<AnchorProps>;
+  /**
+   * A single element to anchor to; it receives the pointer handlers. As a function it gets the open
+   * card's id, for an anchor around the element the card describes.
+   */
+  children:
+    | ReactElement<AnchorProps>
+    | ((describedBy: string | undefined) => ReactElement<AnchorProps>);
   /** Extra class on the card. */
   className?: string;
   /**
@@ -53,6 +58,12 @@ export interface HoverCardProps {
    * (extra/fidelity/rich-text-message-mention/default@hover-entity-1).
    */
   align?: "center" | "start";
+  /** How long the pointer rests on the anchor before the card shows, in milliseconds. */
+  showDelay?: number;
+  /** How long the card stays after the pointer leaves, so it can cross the gap into the card. */
+  hideDelay?: number;
+  /** The least space above the card: with less it goes below its anchor. */
+  topEdge?: number;
 }
 
 /**
@@ -69,6 +80,9 @@ export function HoverCard({
   className,
   describes = true,
   align = "center",
+  showDelay = SHOW_DELAY_MS,
+  hideDelay = HIDE_DELAY_MS,
+  topEdge = 0,
 }: HoverCardProps) {
   const { theme } = useBlockKitConfig();
   const id = useId();
@@ -108,18 +122,18 @@ export function HoverCard({
     if (!anchor || !card) return;
     const a = anchor.getBoundingClientRect();
     const c = card.getBoundingClientRect();
-    const above = a.top - GAP - c.height;
+    // Slack places its cards on whole pixels.
+    const above = Math.round(a.top - GAP - c.height);
     const top =
-      above >= 0 || a.bottom + GAP + c.height > window.innerHeight ? above : a.bottom + GAP;
+      above >= topEdge || a.bottom + GAP + c.height > window.innerHeight ? above : a.bottom + GAP;
     const room = document.documentElement.clientWidth - EDGE - c.width;
     // Slack centres the card on the anchor and places it on a whole pixel: a link at x=119.421875 and
     // 82.296875px wide gets a 280px card at 21 (catalog/card-and-carousel/card-image-and-text@hover-link-1,
     // recaptured December 2026), where rounding its left edge and half width apart would give 20.
     const from = align === "start" ? Math.round(a.left) : a.left + a.width / 2 - c.width / 2;
     const left = Math.max(EDGE, Math.min(room, from));
-    // Slack places its cards on whole pixels.
     setPosition({ top: Math.round(top), left: Math.round(left) });
-  }, [open, align]);
+  }, [open, align, topEdge]);
 
   useEffect(() => {
     if (!open) return;
@@ -136,16 +150,18 @@ export function HoverCard({
   function show(anchor?: Element) {
     if (anchor) anchorRef.current = anchor;
     clearTimeout(timer.current);
-    if (!open) timer.current = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
+    if (!open) timer.current = setTimeout(() => setOpen(true), showDelay);
   }
 
   function hide() {
     clearTimeout(timer.current);
-    if (open) timer.current = setTimeout(() => setOpen(false), HIDE_DELAY_MS);
+    if (open) timer.current = setTimeout(() => setOpen(false), hideDelay);
   }
 
-  const props = children.props;
-  const anchor = cloneElement(children, {
+  const describedBy = open && describes ? id : undefined;
+  const given = typeof children === "function" ? children(describedBy) : children;
+  const props = given.props;
+  const anchor = cloneElement(given, {
     onMouseEnter: (e: MouseEvent) => {
       props.onMouseEnter?.(e);
       show(e.currentTarget);
@@ -161,7 +177,10 @@ export function HoverCard({
       clearTimeout(timer.current);
       setOpen(false);
     },
-    "aria-describedby": open && describes ? id : props["aria-describedby"],
+    "aria-describedby":
+      typeof children === "function"
+        ? props["aria-describedby"]
+        : (describedBy ?? props["aria-describedby"]),
   });
 
   const card =

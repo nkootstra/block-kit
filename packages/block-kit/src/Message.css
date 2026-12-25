@@ -47,6 +47,8 @@
 }
 
 .sbk-message__badge {
+  box-sizing: border-box;
+  height: 14px;
   margin-inline-end: 4px;
   padding: 1px 3px;
   border-radius: 2px;
@@ -170,6 +172,15 @@
 
   .sbk-rest[hidden] {
     display: inline;
+  }
+
+  /* The later parts of a task's text. */
+  :is(div, ul, ol).sbk-rest[hidden] {
+    display: block;
+  }
+
+  li.sbk-rest[hidden] {
+    display: list-item;
   }
 
   .sbk-rest-shown,
@@ -473,9 +484,13 @@
     --sbk-alert-default-bg: #212428;
     --sbk-alert-default-border: #797c8180;
     --sbk-alert-default-icon: #9a9b9e;
+    --sbk-alert-info-bg: rgba(3, 102, 150, 0.25);
     --sbk-alert-info-icon: #2ba5ce;
-    --sbk-alert-warning-icon: #e8a723;
-    --sbk-alert-error-icon: #d94c75;
+    --sbk-alert-warning-bg: rgba(160, 115, 0, 0.18);
+    --sbk-alert-warning-icon: #dea700;
+    --sbk-alert-error-bg: rgba(180, 21, 65, 0.25);
+    --sbk-alert-error-icon: #de678a;
+    --sbk-alert-success-bg: rgba(16, 111, 77, 0.33);
     --sbk-alert-success-icon: #3daa7c;
     --sbk-callout-border: #797c8180;
     --sbk-callout-green-bg: #152203;
@@ -670,9 +685,13 @@
   --sbk-alert-default-bg: #212428;
   --sbk-alert-default-border: #797c8180;
   --sbk-alert-default-icon: #9a9b9e;
+  --sbk-alert-info-bg: rgba(3, 102, 150, 0.25);
   --sbk-alert-info-icon: #2ba5ce;
-  --sbk-alert-warning-icon: #e8a723;
-  --sbk-alert-error-icon: #d94c75;
+  --sbk-alert-warning-bg: rgba(160, 115, 0, 0.18);
+  --sbk-alert-warning-icon: #dea700;
+  --sbk-alert-error-bg: rgba(180, 21, 65, 0.25);
+  --sbk-alert-error-icon: #de678a;
+  --sbk-alert-success-bg: rgba(16, 111, 77, 0.33);
   --sbk-alert-success-icon: #3daa7c;
   --sbk-callout-border: #797c8180;
   --sbk-callout-green-bg: #152203;

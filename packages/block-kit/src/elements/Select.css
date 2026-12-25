@@ -135,16 +135,32 @@
 .sbk-section__accessory .sbk-select--multi .sbk-select__control {
   padding: 0 12px 1px;
   font-weight: 700;
-  border-color: rgba(94, 93, 96, 0.45);
+  border-color: var(--sbk-button-border);
   border-radius: 4px;
+  background-clip: padding-box;
+}
+
+/* Same `c-button` hover model as elements/Button.css
+   (catalog/section/multi-conversations-select@hover-field-1). The focus ring outlasts it. */
+@media (hover: hover) and (pointer: fine) {
+  .sbk-section__accessory .sbk-select--multi .sbk-select__control:hover {
+    background-color: var(--sbk-button-hover-bg);
+  }
+
+  .sbk-section__accessory
+    .sbk-select--multi
+    .sbk-select__control:hover:where(:not(:focus-visible, [aria-expanded="true"], :active)) {
+    box-shadow: var(--sbk-button-hover-shadow);
+  }
 }
 
 /* Keyboard-focused, it is an outline button with `c-button--focus-visible`: a transparent border
    under the ring, keeping its 4px corners (catalog/section/multi-conversations-select@focus-field-1;
    rounded to 8px until December 2026). The border colour above outranks the shared focus rule, so
-   it is cleared here. */
+   it is cleared here, and the fill is painted under it so that the ring does not show through. */
 .sbk-section__accessory .sbk-select--multi .sbk-select__control:focus-visible {
   border-color: transparent;
+  background-clip: border-box;
 }
 
 .sbk-section__accessory .sbk-select--multi .sbk-select__placeholder {
@@ -548,6 +564,21 @@
   border-radius: 1000px;
 }
 
+/* A person the lookup didn't find, in the field and in a chip: Slack's `c-missing_text--non-existent`,
+   an empty outline, with nothing in the avatar's place (extra/fidelity/users-select/long-content@dark,
+   multi-users-select/initial-value). */
+.sbk-select__skeleton--missing
+  :is(.sbk-select__skeleton-avatar, .sbk-select__chip-skeleton-avatar) {
+  background: none;
+}
+
+.sbk-select__skeleton--missing .sbk-select__skeleton-name::before,
+.sbk-select__skeleton--missing .sbk-select__chip-text > .sbk-select__chip-skeleton-name {
+  box-sizing: border-box;
+  background: none;
+  border: 1px solid var(--sbk-missing-border);
+}
+
 /* Slack's `c-token_channel`: the 18px hash or lock, 2px before the name. */
 .sbk-select__chip-icon {
   flex: 0 0 18px;
@@ -765,6 +796,8 @@
 /* An app's bot user, e.g. "AGENT": the same small badge as a message's "APP". */
 .sbk-select__member-badge {
   display: inline-block;
+  box-sizing: border-box;
+  height: 14px;
   margin-inline-start: 4px;
   padding: 1px 3px;
   border-radius: 2px;

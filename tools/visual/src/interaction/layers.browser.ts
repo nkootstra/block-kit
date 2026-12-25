@@ -662,4 +662,29 @@ inEachEngine((_engine, harness) => {
       expect({ below, fromRight }).toEqual({ below: 6, fromRight: 16 });
     });
   });
+
+  // extra/home/dashboard and extra/modal/alert, and their @dark
+  it.each([
+    ["light", "rgba(94, 93, 96, 0.13)", "rgb(221, 221, 221)"],
+    ["dark", "rgba(121, 124, 129, 0.3)", "rgb(53, 55, 59)"],
+  ] as const)(
+    "draws the lines of a Home tab and a modal as Slack does in %s",
+    async (theme, home, footer) => {
+      const line = async (view: Mount["view"], selector: string, side: "top" | "bottom") => {
+        const page = await harness.open({ theme, view });
+        const color = await page
+          .locator(selector)
+          .evaluate(
+            (el, name) => getComputedStyle(el).getPropertyValue(name),
+            `border-${side}-color`,
+          );
+        return color.replace(/0\.30\d+/, "0.3");
+      };
+      const blocks = [{ type: "divider" }];
+      expect(await line({ type: "home", blocks }, ".sbk-home__menu", "bottom")).toBe(home);
+      expect(
+        await line({ type: "modal", title: plain("Entry"), blocks }, ".sbk-modal__footer", "top"),
+      ).toBe(footer);
+    },
+  );
 });

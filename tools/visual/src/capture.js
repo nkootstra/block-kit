@@ -560,8 +560,8 @@ async ({
   };
 
   // Waits until the preview's HTML stops changing, its images have loaded and its contact cards
-  // have found their members. When it gives up it says what it last saw, so a stuck load can be
-  // told from a preview that keeps changing.
+  // and mentions have found their members. When it gives up it says what it last saw, so a stuck
+  // load can be told from a preview that keeps changing.
   const settled = async (before) => {
     let html = "";
     let since = 0;
@@ -621,6 +621,12 @@ async ({
           root.querySelector('[data-qa="bk_contact_card_block"] [data-qa="member_name__missing"]')
         ) {
           why = "a contact card never finished looking up its member";
+          continue;
+        }
+        // A mention or a select of a member is a loading bar until Slack knows them, or knows that
+        // they don't exist (`c-missing_text--non-existent`).
+        if (root.querySelector(".c-missing_text--unknown")) {
+          why = "a member was never found or given up on";
           continue;
         }
         if ([...root.querySelectorAll("img")].every((i) => i.complete)) return;

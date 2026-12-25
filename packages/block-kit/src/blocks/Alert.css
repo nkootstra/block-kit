@@ -1,6 +1,5 @@
-/* Measured from the Builder's modal preview (`c-alert--boxed`). Of the dark values (Message.css) the
-   default level's are measured (extra/modal/alert@dark); the others reuse the dark palette's
-   matching hues. */
+/* Slack's `c-alert--boxed` (extra/modal/alert); its dark values (extra/modal/alert@dark) are in
+   Message.css. */
 :root,
 [data-theme="light"] {
   --sbk-alert-default-bg: rgb(234, 234, 234);

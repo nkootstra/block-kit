@@ -48,10 +48,13 @@
   }
 }
 
+/* On the baseline the line would be 5.5px taller than the emoji (catalog/rich-text/emoji). */
 .sbk-rich-text__jumbo-emoji {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  column-gap: 4px;
+  vertical-align: top;
 }
 
 .sbk-rich-text__quote {
@@ -334,6 +337,12 @@
   border-radius: 2px;
 }
 
+/* Under the focus ring it keeps its corners, where a link's become 4px
+   (extra/fidelity/rich-text-citation/default@focus-link-1). */
+.sbk-link.sbk-rich-text__citation:focus-visible {
+  border-radius: 2px;
+}
+
 .sbk-rich-text__citation-contents {
   display: flex;
   gap: 4px;
@@ -343,6 +352,7 @@
 /* The icon's own line would be 0.88px here, and a browser paints one this thin too light. */
 .sbk-rich-text__citation-contents > svg {
   display: block;
+  flex: none;
   width: 12px;
   height: 12px;
   stroke-width: 1.59;
