@@ -347,6 +347,12 @@ describe("<Markdown>", () => {
     ).toEqual(["a /docs", "b docs", "c #d", "e ?i=j", "f g.png", "^1 Note"]);
   });
 
+  it("shows a link with an empty address as text", () => {
+    const { container } = render(<Markdown block={block("[a]() b")} blockId="b1" index={0} />);
+    expect(container.textContent).toBe("a b");
+    expect(container.querySelector("a")).toBeNull();
+  });
+
   it("shows a link in a heading as text", () => {
     const { container } = render(
       <Markdown

@@ -395,7 +395,9 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       );
     case "link": {
       const link = node as Link;
-      if (look.heading) return renderInline(link.children, depth + 1, { ...look, typed: false });
+      // Slack also shows one without an address as text (extra/fidelity/markdown/link-addresses).
+      if (look.heading || !link.url)
+        return renderInline(link.children, depth + 1, { ...look, typed: false });
       if (isBareUrl(link)) {
         if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
         return (
