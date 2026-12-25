@@ -284,6 +284,26 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  describe("a person's profile card", () => {
+    // The page has no `box-sizing` of its own, and the card has 20px of padding on each side.
+    it("is 300px wide in an app without a reset", async () => {
+      const mention = { type: "user", user_id: "U0123456789" };
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "rich_text",
+            elements: [{ type: "rich_text_section", elements: [mention] }],
+          },
+        ],
+        users: { U0123456789: "Ada" },
+      });
+      await page.click(".sbk-mention--user");
+      const card = page.getByRole("dialog", { name: "Ada" });
+      await card.waitFor();
+      expect((await card.boundingBox())!.width).toBe(300);
+    });
+  });
+
   describe("modal overlay", () => {
     // A button whose action opens a modal through `views.open`, as an app would.
     const opener = (): Mount => ({
