@@ -6,6 +6,7 @@ import { CloseIcon } from "../icons";
 import { TextKeepingEmoji } from "../Text";
 import { isComposing } from "./isComposing";
 import { HiddenBlockContext } from "../openLayers";
+import { useOverlayClose } from "../useOverlayClose";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
@@ -16,7 +17,7 @@ const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
  * Slack's selection dialog, which a multi-select in a section accessory opens instead of an inline
  * menu, titled with the select's placeholder. The option list stays open while choosing, and each
  * pick reaches the accessory's button at once (`onChange`), as in the Slack client; nothing is sent
- * until Confirm. Escape and the close button keep the picks (`onClose`); Cancel goes back to what
+ * until Confirm. Escape, the close button and a click on the overlay keep the picks (`onClose`); Cancel goes back to what
  * the dialog opened with (`onCancel`). Tab stays inside the dialog, and the field opens its list when it takes the focus. A users, conversations or channels select lists its `resolvers.directory` entries, and
  * `matches` says which of them the typed text finds. `addTyped` turns a typed id no entry matches
  * into a chip on Enter; while an entry matches, what's typed is a search and Enter adds nothing. `rowLabel` draws a person's or a channel's row, and `chipLabel` what a chip
@@ -52,7 +53,7 @@ export function SelectDialog({
   onConfirm: (selected: PlainTextOption[]) => void;
   /** Cancel: back to the picks the dialog opened with. */
   onCancel: () => void;
-  /** Escape or the close button: the picks stay, unsent. */
+  /** Escape, the close button or a click on the overlay: the picks stay, unsent. */
   onClose: () => void;
   /** Every change to the picks, as it happens. */
   onChange?: (selected: PlainTextOption[]) => void;
@@ -112,6 +113,8 @@ export function SelectDialog({
     listRef,
   });
 
+  const overlay = useOverlayClose(onClose, combo.open);
+
   // Set by a press on the field, so its focus event opens the list as a click does.
   const pressed = useRef(false);
 
@@ -146,7 +149,12 @@ export function SelectDialog({
   return createPortal(
     // It stays open when a message update hides the block it was opened from, and so does its list.
     <HiddenBlockContext.Provider value={false}>
-      <div className="sbk-root sbk-select-dialog__overlay" data-theme={theme}>
+      <div
+        className="sbk-root sbk-select-dialog__overlay"
+        role="presentation"
+        data-theme={theme}
+        {...overlay}
+      >
         <div
           ref={dialogRef}
           className="sbk-select-dialog"
