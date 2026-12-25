@@ -72,8 +72,7 @@ const inCard = (name: string) =>
     </svg>,
   );
 
-/** The card's own drawings of some of them, which its recordings are compared with. */
+/** The card's own drawing of some of them, which its recordings are compared with. */
 export const IN_CARD: Record<string, Drawn> = {
-  download: inCard("download"),
   copy: inCard("copy"),
 };

@@ -16,12 +16,14 @@ export interface Recording {
   mostScale?: number;
 }
 
+type Known = "its construction" | "its numbers" | "that its numbers were equal or close to Slack's";
+
 export interface Shape {
   /**
-   * What whoever wrote this had seen of the icon we had, besides Slack's pixels: how it was built, or
-   * its numbers too. The search uses neither, but the choice of the construction can.
+   * What whoever wrote this knew of the icon we had, besides Slack's pixels. The search uses none of
+   * it, but the choice of the construction can.
    */
-  known: "construction" | "construction and numbers";
+  known: Known[];
   /** The side of the drawing's box, in its own units. */
   units: number;
   /** Each open number, with the lowest and highest value the search may start from and reach. */
@@ -78,7 +80,7 @@ export const SHAPES: Record<string, Shape> = {
    * corner, the same on the left as on the right.
    */
   "chevron-down": {
-    known: "construction and numbers",
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [0, 20],
@@ -109,7 +111,7 @@ export const SHAPES: Record<string, Shape> = {
    * (`Select.css`). The points stay where they are.
    */
   "chevron-down-13px": {
-    known: "construction and numbers",
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: { line: [0.5, 4] },
     draw: ({ line }) => chevron({ ...fits["chevron-down"].numbers, line: line! }),
@@ -123,7 +125,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A line down to the point of two arms, above another line. */
   download: {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [5, 15],
@@ -141,12 +143,11 @@ export const SHAPES: Record<string, Shape> = {
       { reference: "catalog/data-visualization/area-multi-series@menu", selector: qa("download") },
       { reference: "catalog/table/basic-data-table@menu+mobile", selector: qa("download") },
       { reference: "extra/fidelity/table/rows-30@table-hover", selector: qa("download") },
-      { reference: "extra/fidelity/card/slack-icons-more", selector: qa("download") },
     ],
   },
   /** A filled square with round corners and a line through three points left out of it. */
   "checkbox-checked": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       edge: [0, 5],
@@ -175,7 +176,7 @@ export const SHAPES: Record<string, Shape> = {
    * behind is the same on both sides of the diagonal through its corner, and turns in at its ends.
    */
   copy: {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       left: [3, 11],
@@ -214,7 +215,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** Three circles joined by the lines that touch them, around a line and a dot. */
   warning: {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [7, 13],
@@ -248,7 +249,7 @@ export const SHAPES: Record<string, Shape> = {
    * same on both sides of the diagonal the arrow is on.
    */
   "new-window": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       left: [0, 7],
@@ -281,7 +282,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** A line up to the point of two arms. */
   "arrow-up": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [5, 15],
@@ -299,7 +300,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** The same, pointing down. */
   "arrow-down": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: {
       middle: [5, 15],
@@ -317,7 +318,7 @@ export const SHAPES: Record<string, Shape> = {
   },
   /** An arrow to the upper right corner, and the same one turned to the opposite corner. */
   "expand-diagonal": {
-    known: "construction",
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
     units: 20,
     numbers: { corner: [13, 20], arm: [1, 9], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
     draw: (numbers) => turned(numbers, [0, 180]),

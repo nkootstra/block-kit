@@ -17,7 +17,7 @@ afterAll(() => browser.close());
 
 /** A dot of any size at any place: a shape with few numbers. */
 const DOT: Shape = {
-  known: "construction",
+  known: ["its construction"],
   units: 20,
   numbers: { x: [0, 20], y: [0, 20], radius: [0.5, 8] },
   draw: ({ x, y, radius }) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="currentColor"/>`,
