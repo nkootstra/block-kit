@@ -51,6 +51,14 @@
     "colors": [],
     "sizes": []
   },
+  "@dialog-hover-deny-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-hover-deny-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
   "@dialog+dark": {
     "colors": [],
     "sizes": []

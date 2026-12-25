@@ -241,6 +241,7 @@
   "contexts/file_input/modal-input@dark": [],
   "contexts/file_input/modal-input@focus-file-1+dark": [],
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": [],
+  "contexts/multi_static_select/accessory@dialog-hover-deny-1": [],
   "contexts/multi_static_select/accessory@mobile": [],
   "contexts/multi_static_select/accessory@open-focus-option-1+mobile": [],
   "contexts/multi_static_select/accessory@open-hover-option-1+dark": [],
