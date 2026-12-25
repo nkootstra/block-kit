@@ -770,6 +770,27 @@ inEachEngine((engine, harness) => {
       expect(await dots({ view: { type: "home", blocks } })).toEqual({ size: 15, ...drawing });
     });
 
+    // extra/actions/longest-options@menu
+    it("keeps an option's long label on one line, cut off without an ellipsis", async () => {
+      const long = "Archive this message for everyone in the channel";
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "actions",
+            elements: [{ type: "overflow", action_id: "o", options: [option(long)] }],
+          },
+        ],
+      });
+      await page.click(".sbk-overflow__button");
+      const label = await page.locator(".sbk-overflow__label").evaluate((el) => ({
+        width: el.getBoundingClientRect().width,
+        height: el.getBoundingClientRect().height,
+        cutOff: el.scrollWidth > el.clientWidth,
+        ellipsis: getComputedStyle(el).textOverflow,
+      }));
+      expect(label).toEqual({ width: 202, height: 28, cutOff: true, ellipsis: "clip" });
+    });
+
     // Captured in Block Kit Builder (`catalog/section/overflow@open`): each option's label
     // (`c-menu_item__label`) sits 1px above its 28px row.
     it("raises each option's label 1px in its row", async () => {

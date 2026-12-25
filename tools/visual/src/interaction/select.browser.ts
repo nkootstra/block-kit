@@ -805,10 +805,11 @@ inEachEngine((_engine, harness) => {
       });
     };
 
-    it("keeps a long label on one line, cut off with an ellipsis", async () => {
+    // extra/actions/longest-options@open
+    it("keeps a long label on one line, cut off without an ellipsis", async () => {
       expect(
         await label("Projects that the design and research teams share with everyone else"),
-      ).toEqual({ row: 28, text: 22.5, cutOff: true, ellipsis: "ellipsis" });
+      ).toEqual({ row: 28, text: 22.5, cutOff: true, ellipsis: "clip" });
     });
 
     it("draws both lines of a label with a line break", async () => {
@@ -816,7 +817,7 @@ inEachEngine((_engine, harness) => {
         row: 28,
         text: 45,
         cutOff: false,
-        ellipsis: "ellipsis",
+        ellipsis: "clip",
       });
     });
   });

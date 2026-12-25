@@ -69,14 +69,14 @@
   cursor: pointer;
 }
 
-/* Slack's `c-menu_item__label`: one line, cut off with an ellipsis, 1px above its row. */
+/* Slack's `c-menu_item__label`: one line, 1px above its row, cut off without an ellipsis
+   (extra/actions/longest-options@menu). */
 .sbk-overflow__label {
   position: relative;
   top: -1px;
   display: block;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 /* Slack centers an emoji on its line; this one is 28px high, 6px more than the emoji. */
