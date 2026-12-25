@@ -1,0 +1,118 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "action_id": "lb_button",
+          "text": {
+            "type": "plain_text",
+            "text": "Button one\nButton two"
+          },
+          "value": "button",
+          "confirm": {
+            "title": {
+              "type": "plain_text",
+              "text": "Confirm one\nConfirm two"
+            },
+            "text": {
+              "type": "plain_text",
+              "text": "Text one\nText two"
+            },
+            "confirm": {
+              "type": "plain_text",
+              "text": "Yes one\nYes two"
+            },
+            "deny": {
+              "type": "plain_text",
+              "text": "No one\nNo two"
+            }
+          }
+        },
+        {
+          "type": "static_select",
+          "action_id": "lb_select",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Pick one\nPick two"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Alpha one\nAlpha two"
+              },
+              "description": {
+                "type": "plain_text",
+                "text": "Alpha info one\nAlpha info two"
+              },
+              "value": "alpha"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Bravo"
+              },
+              "value": "bravo"
+            }
+          ]
+        },
+        {
+          "type": "overflow",
+          "action_id": "lb_overflow",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Menu one\nMenu two"
+              },
+              "value": "menu"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Copy"
+              },
+              "value": "copy"
+            }
+          ]
+        },
+        {
+          "type": "checkboxes",
+          "action_id": "lb_check",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Check one\nCheck two"
+              },
+              "description": {
+                "type": "plain_text",
+                "text": "Check info one\nCheck info two"
+              },
+              "value": "check"
+            }
+          ]
+        },
+        {
+          "type": "radio_buttons",
+          "action_id": "lb_radio",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Radio one\nRadio two"
+              },
+              "description": {
+                "type": "plain_text",
+                "text": "Radio info one\nRadio info two"
+              },
+              "value": "radio"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
