@@ -1036,9 +1036,8 @@ inEachEngine((engine, harness) => {
   });
 
   // extra/modal/more-blocks: in Block Kit Builder's modal, with 464px for its blocks, 440 x 346.13.
-  it.each(["modal", "home"])(
-    "makes a video in a view (%s) as wide as the view less 24px",
-    async (type) => {
+  describe.each(["modal", "home"])("a video in a view (%s)", (type) => {
+    const frame = async (css = "") => {
       const video = {
         type: "video",
         title: plain("A video"),
@@ -1047,9 +1046,19 @@ inEachEngine((engine, harness) => {
         thumbnail_url: "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
       };
       const page = await harness.open({ view: { type, title: plain("Title"), blocks: [video] } });
-      await page.addStyleTag({ content: ".sbk-blocks, .sbk-block { width: 464px }" });
-      const frame = (await page.locator(".sbk-video__frame").boundingBox())!;
-      expect([frame.width, Math.round(frame.height * 10) / 10]).toEqual([440, 346.1]);
-    },
-  );
+      await page.addStyleTag({ content: `.sbk-blocks, .sbk-block { width: 464px } ${css}` });
+      const { width, height } = (await page.locator(".sbk-video__frame").boundingBox())!;
+      return [width, Math.round(height * 10) / 10];
+    };
+
+    it("is as wide as the view less 24px", async () => {
+      expect(await frame()).toEqual([440, 346.1]);
+    });
+
+    it("takes the size an app gives it", async () => {
+      expect(await frame(".sbk-video__frame { width: 240px; aspect-ratio: 16 / 9 }")).toEqual([
+        240, 135,
+      ]);
+    });
+  });
 });
