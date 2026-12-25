@@ -18,8 +18,8 @@ type Marker = "*" | "_" | "~";
 const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
 /**
- * What `<...>` links to. `<std::vector>` and `<a:b>` are no links in Slack
- * (extra/section/brackets-in-code); that every scheme with `//` is one is inferred, and so is `tel:`.
+ * What `<...>` links to: any scheme with `//`, `mailto:` and `tel:`, not `<std::vector>`, `<a:b>` or
+ * `<javascript:...>` (extra/section/brackets-in-code, link-schemes).
  */
 const LINK_TARGET_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:)/i;
 
@@ -326,6 +326,9 @@ function parseAngle(inner: string, options: ParseOptions): InlineNode | null {
   }
   if (target.startsWith("#")) {
     const id = target.slice(1);
+    // `<#include>` shows as #include, but `<#random|label>` as typed (extra/section/brackets-in-code,
+    // link-schemes). That capitals and digits make an id is inferred.
+    if (label !== undefined && !/^[A-Z0-9]+$/.test(id)) return null;
     return id ? { type: "channel", id, ...withLabel } : null;
   }
   if (target.startsWith("!")) {

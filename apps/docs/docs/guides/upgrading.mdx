@@ -150,9 +150,10 @@ without a space, is no link either, nor is one whose host starts with a mark or 
 A code block reads `<...>` too: links, mentions and dates in it are drawn. To show such text as typed,
 escape its bracket: `&lt;!here>`. A bare URL in a code block stays plain text.
 
-`<a:b>` and `<std::vector>` are no links anymore, in code or outside it: `<...>` links an address with
-`//`, `mailto:` or `tel:`. `<!name>` with a name Slack doesn't know, such as `<!doctype html>`, is drawn
-as code, with its brackets.
+`<...>` links an address with `//`, `mailto:` or `tel:`. Anything else with a colon, such as `<a:b>`,
+`<std::vector>` or `<javascript:...|label>`, shows as typed, in code or outside it, and so does
+`<#name|label>` when the name isn't a channel's id. `<!name>` with a name Slack doesn't know, such as
+`<!doctype html>`, is drawn as code, with its brackets.
 
 A link in inline code has the code's color instead of blue, also in a `rich_text` block. If you call
 `parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` or `preformatted` node with a

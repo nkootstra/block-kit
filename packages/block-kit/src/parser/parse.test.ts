@@ -220,6 +220,37 @@ describe("parse", () => {
     },
   );
 
+  // extra/section/link-schemes
+  it.each([
+    "<a:b|a label>",
+    "<javascript:alert(1)|a label>",
+    "<javascript:alert(1)>",
+    "<//example.com/a>",
+    "</a/b|a label>",
+    "<#random|a label>",
+  ])("keeps %s as typed, in code and outside it", (value) => {
+    expect(inline(value)).toEqual([{ type: "text", value }]);
+    expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
+  });
+
+  // extra/section/link-schemes
+  it.each(["tel:+15555550123", "ftp://example.com/a", "foo://bar", "slack://open"])(
+    "links <%s>, with and without a label",
+    (url) => {
+      expect(inline(`<${url}>`)).toEqual([{ type: "link", url }]);
+      expect(inline(`<${url}|a label>`)).toEqual([
+        { type: "link", url, children: [{ type: "text", value: "a label" }] },
+      ]);
+    },
+  );
+
+  // extra/section/link-schemes
+  it("keeps the label of a command it doesn't know", () => {
+    expect(inline("<!doctype|label>")).toEqual([
+      { type: "code", value: "<!doctype|label>", isCommand: true },
+    ]);
+  });
+
   // extra/section/brackets-in-code
   it("reads <...> in a code block", () => {
     const value = "a <#include>\n<!doctype html>";
