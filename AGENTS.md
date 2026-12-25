@@ -8,7 +8,7 @@ pull requests. The commit hook checks the message. Their errors say what to fix.
 check:
 
 - **Slack is the reference.** The files that record what Slack renders, sends and does
-  (`fixtures/**/*.reference.html.br`, `references.lock.json`, the visual and text baselines,
+  (`fixtures/**/*.reference.html.br`, `*.lock.json`, the visual and text baselines,
   `*.actions.json`, `*.behaviour.json`) change only through the capture tooling in `tools/visual`,
   run by a maintainer. Never edit them by hand or to make a check pass; add or change fixture
   payloads and probes instead.

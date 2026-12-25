@@ -1,0 +1,52 @@
+{
+  "": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "4ebf9231f7d312975f2100e8ef1196bab76cccea0ea9a6dd0c1767edd1ad0ed1",
+    "captured": "2026-12-18"
+  },
+  "@dark": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "fc1ecb744b3707fab5d3b17746d00876a38205492e1901ee6102109d9ba86d4a",
+    "captured": "2026-12-18"
+  },
+  "@dialog": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "fe99a5749eada8e654f19faf62525395ce11b3be0ef4fd6e7c52215c5c127226",
+    "captured": "2026-12-18"
+  },
+  "@dialog+dark": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "f962ada3532661152edf653eca795ebd930ff49287610d5cd5466f66fe9b01a4",
+    "captured": "2026-12-18"
+  },
+  "@mobile": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "5f746b14d17e9e0f656ae3eb2ae579178fd91360f3067bdd4a6ef409064964d5",
+    "captured": "2026-12-18"
+  },
+  "@mobile+dark": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "de02fa7997a60faa52e655d2b0f209af3dacbab924a8d35ecb4b971f758689a1",
+    "captured": "2026-12-18"
+  },
+  "@open": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "8689a8723d086370d684e6b832f9035ac6f4736a6ea43c4de53989f8514c7c0f",
+    "captured": "2026-12-19"
+  },
+  "@open+dark": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "ab6c951f3850ce2fafbc5bb7639f2a7cc8a547106b1035a954a627898ae0558b",
+    "captured": "2026-12-19"
+  },
+  "@pick+mobile": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "7a141c020064364f09b819599d095ab9d37a2e5b5e9b5447c81a86b1871a6858",
+    "captured": "2026-12-19"
+  },
+  "@pick+mobile+dark": {
+    "payload": "5057310aed1172399b025c526cfd247a33c246f47e60bb2b6e318872d692f4f6",
+    "reference": "8489a58fd67556f9681a2dd0d21d719ae93236c30e0d1e2da40b530f6001c08b",
+    "captured": "2026-12-19"
+  }
+}

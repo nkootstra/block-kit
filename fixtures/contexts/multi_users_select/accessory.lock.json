@@ -1,0 +1,92 @@
+{
+  "": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "6ad56680ba116e17e7a994b04d5631ead0f09035a115ccd2e53c4074726ba5b7",
+    "captured": "2026-12-18"
+  },
+  "@dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "7591cc065688ec4258467c334fb708fea78ba1e745826bfada9a2c2bfa1bc918",
+    "captured": "2026-12-18"
+  },
+  "@dialog": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "b4b6e712db86f0e0b89889f6bdff7099b22eeb7c12e2d35071c12338dc3fa3a9",
+    "captured": "2026-12-18"
+  },
+  "@dialog-found-user": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "fd0ff07a09b40550efc159d6567d5a9a8af233fd557fd2010621621a3c5cd606",
+    "captured": "2026-12-23"
+  },
+  "@dialog-found-user+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "ee0ee0ad743fe3d33c3586ad0c34f5ce3084d5bca591e9b45599e5802c997661",
+    "captured": "2026-12-23"
+  },
+  "@dialog-found-user+mobile": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "4e8c6ae44cc0133a8490af63cd14a07749a8afc1cf11bb0a802c89ea6776deb7",
+    "captured": "2026-12-23"
+  },
+  "@dialog-found-user+mobile+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "49c17ec43bd1c2c3d8e4626f9258b62a40d17c99d5a0baf3fa8e860cc77a50e4",
+    "captured": "2026-12-23"
+  },
+  "@dialog-picked-user": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "00008503add54060516a6aa20ecd4b75636baa83a685fa3530017f29dce45ec6",
+    "captured": "2026-12-23"
+  },
+  "@dialog-picked-user+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "8544d82f9e960c4ee3da89789e1d1626eee4f98319e97240c1788ad7a703a9ce",
+    "captured": "2026-12-23"
+  },
+  "@dialog-picked-user+mobile": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "067f06edf418a4908355aa2d37547c1371e464566cb9bfbbff47e8e1746d05ec",
+    "captured": "2026-12-23"
+  },
+  "@dialog-picked-user+mobile+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "016b615cfcd6f7e847b084abd69ea9a77f4550227fc36110ae41cd0c9ac0758e",
+    "captured": "2026-12-23"
+  },
+  "@dialog+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "43d9a27aca8759e946bc4d9db81d8c3aac8f61f996c4c20e9162b9ae3b6282fc",
+    "captured": "2026-12-18"
+  },
+  "@mobile": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "55481e304da2135892425d94b6a3486949ba05d1703f65f65d1176cf0909ddd5",
+    "captured": "2026-12-18"
+  },
+  "@mobile+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "702936fe090c13c6ffd259df49c99234f2cf5612ecb5c92ba8486c4fde40e89c",
+    "captured": "2026-12-18"
+  },
+  "@open": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "da36a14d2789ae50c02a23639f494e7ce834bcc47fa63811c37e0b11b4ba4dbf",
+    "captured": "2026-12-19"
+  },
+  "@open+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "26a19161472f19639fbaa575f119498126dd30b9748b4bca5c144b6a2a923d62",
+    "captured": "2026-12-19"
+  },
+  "@pick+mobile": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "8d2bfc6179764f9b4a6212d2351ac9cce69ab6a80b98f77ad35c529d79a22c6b",
+    "captured": "2026-12-19"
+  },
+  "@pick+mobile+dark": {
+    "payload": "8284b568186a0327b4e7879837c1fa6697693023e904438027c3f464c0f90ded",
+    "reference": "b8e7470b082ba6cf0fab4d1489c08dc5df6b1cea687e71d5478c5dbc02a4851c",
+    "captured": "2026-12-19"
+  }
+}

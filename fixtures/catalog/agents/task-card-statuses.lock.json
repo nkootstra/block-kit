@@ -1,0 +1,62 @@
+{
+  "": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "58085f02d1fe40fdc95f724d79e2c5538b471e1981c555f7bfb0cd853d7ab5c5",
+    "captured": "2026-12-23"
+  },
+  "@dark": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "0a9ba72157f5d6c2404c5d27b151462d2266777201a48cd8e3979de7d3ae33a0",
+    "captured": "2026-12-23"
+  },
+  "@expanded+dark": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "bae8da2292c41c75eea155384bdf07dd9657f7711231d8c0d320d7771bed2dd0",
+    "captured": "2026-12-23"
+  },
+  "@expanded+mobile": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "831078680ab343b7e54b43c2f537cc238d3589763272ca871af2a3052386cd57",
+    "captured": "2026-12-23"
+  },
+  "@expanded+mobile+dark": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "33a091a87b7ebdf949b19b6d4781c96ed3be46c08ea69a98015a485b0fb7c76a",
+    "captured": "2026-12-23"
+  },
+  "@focus-pill-1+dark": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "ea7d93a9522eed2f88211bd1caf644fb3f031fe799a67ac71ff85e50e4a985e9",
+    "captured": "2026-12-23"
+  },
+  "@focus-pill-1+mobile": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "7d1a115d2126653c233c908f4fca5fb76f84037868c4c4b7f57204c0a6a8940d",
+    "captured": "2026-12-23"
+  },
+  "@hover-pill-1+dark": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "e4c86a5f858aa1c78b5590b764060eb99c11f0057df625d7ed6541458838e408",
+    "captured": "2026-12-23"
+  },
+  "@hover-pill-1+mobile": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "ff4ef036fb740429fa2cbe11517327c20dd785ba5bd3909e37e5991b15792aa2",
+    "captured": "2026-12-23"
+  },
+  "@hover-pill-1+mobile+dark": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "32d13251bcb3135b2fdfd1f4829ab85a6f1fac4bffb934d5ac4fa7610e594326",
+    "captured": "2026-12-23"
+  },
+  "@mobile": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "3825bf1346c332d614ba6a4bd9c80db72297c881a9e97ba2d9cd0d9ba3bdd0f3",
+    "captured": "2026-12-23"
+  },
+  "@mobile+dark": {
+    "payload": "4c236610820278b4d2b8664b256fd31b1ea26932a4ed72b912e009654c994a62",
+    "reference": "6f704d59ee1bdcfc4f67297b812700d98d82a7b15fcdba6928a17ebe10a6f6e3",
+    "captured": "2026-12-23"
+  }
+}
