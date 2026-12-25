@@ -431,4 +431,38 @@ inEachEngine((_engine, harness) => {
       });
     }
   });
+
+  // extra/modal/alert and its @dark
+  describe("alert colors", () => {
+    const WANT = {
+      light: {
+        default: ["rgb(234, 234, 234)", "rgb(94, 93, 96)"],
+        info: ["rgba(54, 197, 240, 0.13)", "rgb(18, 100, 163)"],
+        warning: ["rgba(255, 198, 0, 0.18)", "rgb(107, 80, 0)"],
+        error: ["rgba(255, 129, 170, 0.13)", "rgb(192, 19, 67)"],
+        success: ["rgba(76, 200, 148, 0.25)", "rgb(0, 122, 90)"],
+      },
+      dark: {
+        default: ["rgb(33, 36, 40)", "rgb(154, 155, 158)"],
+        info: ["rgba(3, 102, 150, 0.25)", "rgb(43, 165, 206)"],
+        warning: ["rgba(160, 115, 0, 0.18)", "rgb(222, 167, 0)"],
+        error: ["rgba(180, 21, 65, 0.25)", "rgb(222, 103, 138)"],
+        success: ["rgba(16, 111, 77, 0.33)", "rgb(61, 170, 124)"],
+      },
+    };
+    it.each(["light", "dark"] as const)("fills each level as Slack does in %s", async (theme) => {
+      const levels = Object.keys(WANT[theme]);
+      const page = await harness.open({
+        theme,
+        blocks: levels.map((level) => ({ type: "alert", level, text: plain(level) })),
+      });
+      const drawn = await page.locator(".sbk-alert").evaluateAll((alerts) =>
+        alerts.map((alert) => {
+          const icon = alert.querySelector(".sbk-alert__icon")!;
+          return [getComputedStyle(alert).backgroundColor, getComputedStyle(icon).color];
+        }),
+      );
+      expect(Object.fromEntries(levels.map((level, i) => [level, drawn[i]!]))).toEqual(WANT[theme]);
+    });
+  });
 });

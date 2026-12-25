@@ -62,6 +62,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "status icon drawings": [
     { components: ["plan", "task_card"], states: ["default"], facts: ["styles"] },
   ],
+  "alert colors": [{ components: ["alert"], states: ["default"], facts: ["styles"], themes: BOTH }],
   "alert icon drawings": [{ components: ["alert"], states: ["default"], facts: ["styles"] }],
   "data table and caret icon drawings": [
     {
@@ -102,6 +103,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "a long label on a dialog's buttons": [
     { components: ["confirm"], states: ["open"], facts: ["styles"] },
     { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
+  ],
+  "a dialog's focused button under the pointer": [
+    { components: ["confirm", "modal-frame"], states: ["focus-visible"], facts: ["styles"] },
   ],
   "directory icon drawings": [{ components: DIRECTORY, states: ["open"], facts: ["styles"] }],
   "redrawn icon drawings": [
@@ -147,6 +151,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   "the card of a citation": [
     { components: ["rich_text.citation"], states: ["hover"], facts: ["behaviour", "styles"] },
+  ],
+  "a message of only emoji": [
+    { components: ["rich_text.emoji"], states: ["default"], facts: ["styles"] },
   ],
   "the weight of bold text": [
     { components: ["markdown", "card"], states: ["mixed"], facts: ["styles"] },

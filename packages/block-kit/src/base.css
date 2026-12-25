@@ -326,8 +326,9 @@
   color: var(--sbk-text);
 }
 
-/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Ours are
-   see-through and would add up, so only the lines at its sides are drawn. */
+/* In inline code Slack's box covers the one around it, but for that one's top and bottom line. Both have
+   the same background, and their see-through borders would add up, so only the lines at its sides are
+   drawn. */
 .sbk-mrkdwn__code .sbk-mrkdwn__code--command {
   background: none;
   border-block-color: transparent;
@@ -709,10 +710,12 @@ a.sbk-mention {
   text-decoration: underline;
 }
 
-/* Keyboard focus shouldn't also paint the pointer's hover shadow on outline buttons. */
+/* A focused button keeps its ring under the pointer: the hover shadow would take its place. */
 @media (hover: hover) and (pointer: fine) {
   .sbk-button:focus-visible:hover,
-  .sbk-overflow__button:focus-visible:hover {
+  .sbk-modal__button:focus-visible:hover,
+  .sbk-overflow__button:focus-visible:hover,
+  .sbk-confirm__button:focus-visible:hover {
     box-shadow: var(--sbk-focus-shadow);
   }
 }

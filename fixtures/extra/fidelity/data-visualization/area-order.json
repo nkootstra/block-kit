@@ -1,0 +1,134 @@
+{
+  "blocks": [
+    {
+      "type": "data_visualization",
+      "title": "Peak or sum",
+      "chart": {
+        "type": "area",
+        "series": [
+          {
+            "name": "Steady",
+            "data": [
+              {
+                "label": "W1",
+                "value": 60
+              },
+              {
+                "label": "W2",
+                "value": 60
+              },
+              {
+                "label": "W3",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "name": "Peak",
+            "data": [
+              {
+                "label": "W1",
+                "value": 5
+              },
+              {
+                "label": "W2",
+                "value": 90
+              },
+              {
+                "label": "W3",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "name": "Same",
+            "data": [
+              {
+                "label": "W1",
+                "value": 90
+              },
+              {
+                "label": "W2",
+                "value": 30
+              },
+              {
+                "label": "W3",
+                "value": 20
+              }
+            ]
+          }
+        ],
+        "axis_config": {
+          "categories": ["W1", "W2", "W3"],
+          "x_label": "Week",
+          "y_label": "Count"
+        }
+      }
+    },
+    {
+      "type": "data_visualization",
+      "title": "Below zero",
+      "chart": {
+        "type": "area",
+        "series": [
+          {
+            "name": "Deep",
+            "data": [
+              {
+                "label": "W1",
+                "value": 10
+              },
+              {
+                "label": "W2",
+                "value": -100
+              },
+              {
+                "label": "W3",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "name": "High",
+            "data": [
+              {
+                "label": "W1",
+                "value": 50
+              },
+              {
+                "label": "W2",
+                "value": 40
+              },
+              {
+                "label": "W3",
+                "value": 50
+              }
+            ]
+          },
+          {
+            "name": "Low",
+            "data": [
+              {
+                "label": "W1",
+                "value": 20
+              },
+              {
+                "label": "W2",
+                "value": -20
+              },
+              {
+                "label": "W3",
+                "value": 30
+              }
+            ]
+          }
+        ],
+        "axis_config": {
+          "categories": ["W1", "W2", "W3"],
+          "x_label": "Week",
+          "y_label": "Count"
+        }
+      }
+    }
+  ]
+}
