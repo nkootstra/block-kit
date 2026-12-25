@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "click": "radio-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "radio-asks"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}
