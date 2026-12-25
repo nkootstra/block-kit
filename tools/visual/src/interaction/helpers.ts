@@ -9,7 +9,7 @@
 // Each file is one component's tests. Four processes share the files; every file gets fresh globals,
 // modules and environment variables, and browsers of its own. A new file needs no listing:
 // package.json's scripts run every *.browser.ts here.
-import { afterAll, afterEach, beforeAll, describe } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect } from "bun:test";
 import { join } from "node:path";
 import type { Page } from "playwright";
 import { FIXTURES } from "../paths";
@@ -61,6 +61,18 @@ export async function style(page: Page, selector: string): Promise<Style> {
     ) as Promise<Style>;
 }
 export const list = (value: string) => value.split(/,\s*/);
+
+/**
+ * Expects what `read` finds in the page to become `expected`. The page can be a moment behind the
+ * pointer, the focus or an image: React draws in a task of its own, and WebKit scrolls to a focused
+ * element later than it focuses it. A page that never gets there fails with what it last showed.
+ */
+export async function becomes<T>(read: () => Promise<T>, expected: T): Promise<void> {
+  const end = Date.now() + 5_000;
+  let found = await read();
+  while (!Bun.deepEquals(found, expected) && Date.now() < end) found = await read();
+  expect<unknown>(found).toEqual(expected);
+}
 
 /** The text of the focused element: a calendar day's number. */
 export const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent);
