@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "```See https://example.com/a and www.example.com/b.\n*https://example.com/c*\n<https://example.com/a|a label>\n<mailto:name@example.com|write us>\n<!here> <@U0123456789> <#C0123456789>\n<!date^1392734382^{date_num}|2014>\nhttps://example.com/a?b=1&amp;c=2\n&lt;https://example.com/d&gt;```"
+      }
+    }
+  ]
+}
