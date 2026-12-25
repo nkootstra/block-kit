@@ -491,6 +491,12 @@ from the stylesheet.
 The button of a multi-select beside a section now takes its border from `--sbk-button-border`, like every
 other outline button, and its background on hover from `--sbk-button-hover-bg`.
 
+#### Code has its own background
+
+Inline code and code blocks without a language now have the same background everywhere: `#f8f8f8`, and
+`#1a1d21` in the dark theme, as in Slack. It was a faint tint over what lay behind it. If you set `--sbk-bg` or
+draw messages on a color of your own, set `--sbk-code-bg` too.
+
 #### A data table's page arrows are no longer `disabled`
 
 At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has
