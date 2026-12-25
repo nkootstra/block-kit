@@ -394,7 +394,9 @@
     --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
     --sbk-menu-secondary-text: #b9babd;
     --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
-    --sbk-select-list-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 5px 10px rgba(0, 0, 0, 0.12);
+    --sbk-select-list-shadow:
+      0 0 0 1px var(--sbk-outline-ter), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+      0 10px 15px -3px rgba(0, 0, 0, 0.098);
     --sbk-select-border: #797c81;
     --sbk-spinner-track: #9a9b9e;
     --sbk-tooltip-bg: #212428;
@@ -596,7 +598,9 @@
   --sbk-hover-actions-separator: rgba(232, 232, 232, 0.13);
   --sbk-menu-secondary-text: #b9babd;
   --sbk-popover-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 4px 12px 0 rgba(0, 0, 0, 0.08);
-  --sbk-select-list-shadow: 0 0 0 1px rgba(232, 232, 232, 0.13), 0 5px 10px rgba(0, 0, 0, 0.12);
+  --sbk-select-list-shadow:
+    0 0 0 1px var(--sbk-outline-ter), 0 4px 6px -4px rgba(0, 0, 0, 0.098),
+    0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-select-border: #797c81;
   --sbk-spinner-track: #9a9b9e;
   --sbk-tooltip-bg: #212428;
