@@ -36,7 +36,8 @@ interface Tooltip {
   label?: string;
   /** Styles on top of Slack's, for the tooltip and its arrow. */
   tip?: string;
-  arrow?: string;
+  /** False for a card, which has none. */
+  arrow?: string | false;
   align?: "center" | "end" | "start";
   /** Pixels between the tooltip and the control. */
   gap?: number;
@@ -44,6 +45,8 @@ interface Tooltip {
   off?: number;
   /** Where the control starts in the message. */
   at?: number;
+  /** Text in front of the control, which moves it when it is wider. */
+  before?: string;
   /**
    * The recording doesn't say which control has the input, as after recorded steps. Slack's own mark
    * is then on the control, on two of them, or on none, as for a link's card.
@@ -57,13 +60,13 @@ interface Tooltip {
 
 /** A message with a tooltip open over its button, laid out the way Slack does it. */
 async function open(page: Page, tooltip: Tooltip, hinting = false): Promise<void> {
-  const { label = "Remove", tip = "", arrow = "", at = 150.25 } = tooltip;
+  const { label = "Remove", tip = "", arrow = "", at = 150.25, before = "" } = tooltip;
   const mark = tooltip.marked ? ' aria-describedby="sk-tooltip-7"' : "";
   const right = tooltip.align === "end" ? "left:auto;right:16px" : "left:50%";
   const html = `<!doctype html><body style="margin:0;background:#fff"><style>*{box-sizing:border-box}</style>
-    <div class="p-bkb_preview__message" style="width:400px;height:200px;padding:120px 0 0 ${at}px;font:15px/22px sans-serif"><button id="control"${mark} style="width:31px;height:28px;padding:0;border:1px solid #888"></button>${tooltip.marked === 2 ? `<b${mark}></b>` : ""}</div>
+    <div class="p-bkb_preview__message" style="width:400px;height:200px;padding:120px 0 0 ${at}px;font:15px/22px sans-serif">${before}<button id="control"${mark} style="width:31px;height:28px;padding:0;border:1px solid #888"></button>${tooltip.marked === 2 ? `<b${mark}></b>` : ""}</div>
     <div class="ReactModalPortal"><div class="ReactModal__Overlay c-popover" style="position:fixed;inset:0"><div class="ReactModal__Content" style="position:absolute">
-      <div id="tip" style="position:relative;display:inline-block;max-width:200px;padding:8px 12px;font:700 13px/16px sans-serif;text-align:center;color:#fff;background:#1d1c1d;${tip}">${label}<i id="arrow" style="position:absolute;bottom:-6px;${right};width:9px;height:9px;background:#1d1c1d;transform-origin:0 100%;transform:rotate(-45deg);${arrow}"></i></div>
+      <div id="tip" style="position:relative;display:inline-block;max-width:200px;padding:8px 12px;font:700 13px/16px sans-serif;text-align:center;color:#fff;background:#1d1c1d;${tip}">${label}${arrow === false ? "" : `<i id="arrow" style="position:absolute;bottom:-6px;${right};width:9px;height:9px;background:#1d1c1d;transform-origin:0 100%;transform:rotate(-45deg);${arrow}"></i>`}</div>
     </div></div></div></body>`;
   await loadReference(page, hinting ? wider(html) : html);
   await page.evaluate(({ align = "center", gap = 8, off = 0, nudged }) => {
@@ -137,6 +140,8 @@ function differing(one: Buffer, other: Buffer): number {
   return count;
 }
 
+/** A card with a width of its own, over a link after some text. */
+const CARD: Tooltip = { tip: "width:160px", arrow: false, before: "See " };
 const PICTURE = `<div style="height:32px"><b style="display:inline-block;width:32px;height:32px;background:#e8912d"></b></div>`;
 const WRAPPED = "The people who can edit this automation will also have access to any files";
 
@@ -150,6 +155,7 @@ describe("a reference's tooltip with font hinting on", () => {
     ["over the control Slack marked, when no input was recorded", { marked: 1 }, "center"],
     ["over the hovered control, when Slack marked none", { marked: 0, hovered: true }, "center"],
     ["over the hovered control, when Slack marked two", { marked: 2, hovered: true }, "center"],
+    ["with a width of its own, a card, over its link", CARD, "center"],
   ] as const satisfies [string, Tooltip, string][]) {
     it(`matches the same tooltip ${what}`, async () => {
       const { align: rule, frozen, followed } = await reference(slack);
@@ -197,6 +203,19 @@ describe("a difference in our tooltip, where the reference's follows its text", 
   });
 });
 
+describe("a difference in our card, where the reference's follows its link", () => {
+  for (const [what, wrong] of [
+    ["the width", { tip: "width:161px" }],
+    ["the card a pixel to the side", { off: 1 }],
+    ["the card a pixel to the other side", { off: -1 }],
+  ] as const satisfies [string, Tooltip][]) {
+    it(`reports ${what}`, async () => {
+      const { followed } = await reference(CARD);
+      expect(differing(followed, await ours({ ...CARD, ...wrong }))).toBeGreaterThan(0);
+    });
+  }
+});
+
 describe("a popover no rule explains", () => {
   for (const [what, slack] of [
     ["a tooltip the window's edge pushed aside", { at: 2 }],
@@ -210,6 +229,9 @@ describe("a popover no rule explains", () => {
     ["a tooltip whose arrow points elsewhere", { arrow: "left:30%" }],
     ["a card along its control's left edge", { align: "start", arrow: "display:none" }],
     ["one with a width of its own", { tip: "width:120px" }],
+    ["a card beside its place", { ...CARD, off: 2 }],
+    ["a card along its link's left edge", { ...CARD, align: "start" }],
+    ["a list as wide as its field", { ...CARD, label: "a", tip: "width:31px" }],
   ] as const satisfies [string, Tooltip][]) {
     it(`keeps ${what} as it was frozen`, async () => {
       const { align, frozen, followed } = await reference(slack);

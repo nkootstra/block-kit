@@ -240,10 +240,11 @@ A tooltip or a link's card that is sized by its text is placed again too (`src/h
 by the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
 recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). If Slack
-marked none, as for a link's card, or several, it is the one those steps left the pointer on. One no rule
-explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
-December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
-at one stays frozen even if it was hardly pushed.
+marked none, as for a link's card, or several, it is the one those steps left the pointer on. A card
+with a width of its own, such as a citation's, keeps that width and only follows its link. One no
+rule explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures
+from December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that
+stands at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
@@ -362,6 +363,12 @@ pixels, in a row or a column, that have one color in Slack and one other color i
 steps apart in a channel (`src/colorPairs.ts`). Lines, borders and fills make such runs. Text, photos
 and smoothed edges change color from pixel to pixel and hardly ever do. A control too small for such
 a run, like the hover tint of a checkbox, isn't found.
+
+A fill can also alternate between two shades one step apart, because the browser spreads a color it
+can't show exactly over its pixels. Slack's hovered confirm button in dark is `#268762` and `#268862`
+by turns, and no 12 equal pixels stand in a row there. So a run may also go up and down by one step,
+if it's 16 or more pixels long and changes at least twice in every 8. A slow gradient doesn't: it goes
+one way. Such a fill is reported once, by the lower value of each channel.
 
 Pixels inside an emoji or image on both sides are left out (`src/pictureBoxes.ts`), because the sides
 draw those from other files. An emoji or image only one side has is still found, and so are icons
