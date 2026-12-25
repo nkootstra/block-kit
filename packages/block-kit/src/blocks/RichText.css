@@ -453,7 +453,7 @@
   stroke-width: 1.59;
 }
 
-/* An app's icon, in place of the link icon (extra/fidelity/rich-text-citation/types). */
+/* An app's icon, in place of the link icon (extra/fidelity/rich-text-citation/known-types). */
 .sbk-rich-text__citation-contents > img {
   flex: none;
   width: 12px;

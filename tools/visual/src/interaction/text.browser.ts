@@ -593,7 +593,7 @@ inEachEngine((engine, harness) => {
     });
   });
 
-  // extra/fidelity/rich-text-citation/types, light and dark
+  // extra/fidelity/rich-text-citation/known-types, light and dark
   describe("citations of an app, a message and a memory", () => {
     for (const [theme, tint, blue, gray, text] of [
       ["light", "rgba(54, 197, 240, 0.13)", "rgb(18, 100, 163)", "rgba(29, 28, 29, 0.06)", TEXT],
@@ -607,13 +607,13 @@ inEachEngine((engine, harness) => {
     ] as const) {
       it(`have Slack's sizes and colors in ${theme}`, async () => {
         const page = await harness.open({
-          ...(await fixture("extra/fidelity/rich-text-citation/types")),
+          ...(await fixture("extra/fidelity/rich-text-citation/known-types")),
           theme,
         });
         await settle(page);
         const chips = () =>
           page.$$eval(".sbk-rich-text__citation", (els) =>
-            els.slice(1, 4).map((el) => {
+            els.slice(0, 3).map((el) => {
               const chip = getComputedStyle(el);
               const { width, height } = el.getBoundingClientRect();
               return [Math.round(width), height, chip.backgroundColor, chip.color];
@@ -629,8 +629,8 @@ inEachEngine((engine, harness) => {
           .evaluate((el) => [el.clientWidth, el.clientHeight, getComputedStyle(el).borderRadius]);
         expect(icon).toEqual([12, 12, "4px"]);
 
-        // types@hover-link-2: under the pointer a message turns out to be one we can't open.
-        await page.locator(".sbk-rich-text__citation").nth(2).hover();
+        // known-types@hover-link-2: under the pointer a message turns out to be one we can't open.
+        await page.locator(".sbk-rich-text__citation").nth(1).hover();
         await page.waitForSelector(".sbk-hover-card--message");
         expect((await chips())[1]).toEqual([35, 20, gray, text]);
       });

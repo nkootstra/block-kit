@@ -852,7 +852,7 @@ describe("<RichText>", () => {
       expect(screen.getByRole("link").textContent).toBe("2·Source");
     });
 
-    // extra/fidelity/rich-text-citation/types
+    // extra/fidelity/rich-text-citation/known-types and not-found
     describe("a citation of another kind of source", () => {
       const citation = (details: object, fields?: object) =>
         renderEntity({
