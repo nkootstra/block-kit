@@ -91,6 +91,16 @@ An element that starts with a value reports it the same way as it mounts. Do tha
 `useLayoutEffect`, as the built-in elements do: a `useEffect` can run after someone has already pressed
 Submit, and the value is then missing from what your app gets.
 
+React 18 logs a warning for each `useLayoutEffect` in a component it renders on a server, where the
+effect never runs; React 19 doesn't. If you render on the server with React 18, choose the hook once,
+outside your components, and use it in place of `useLayoutEffect`:
+
+```tsx
+import { useEffect, useLayoutEffect } from "react";
+
+const useClientLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+```
+
 ## Replace a built-in
 
 Assign over an existing entry, keeping the original to fall back to:

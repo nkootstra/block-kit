@@ -70,6 +70,9 @@ describe("parseMarkdown on hostile input", () => {
     ["mixed unclosed emphasis", (n: number) => fill("*a_", n)],
     ["unclosed strikethrough", (n: number) => fill("~a~", n)],
     ["unclosed brackets on every line", (n: number) => fill("[a\n", n)],
+    // Punctuation in an address, after which the parser looks for the end of the address each time.
+    ["exclamation marks in an address", (n: number) => `https://e.com/${fill("!", n - 15)}a`],
+    ["ampersands in an address", (n: number) => `"https://e.com/${fill("&amp;", n - 16)}a`],
     ["an image tag with a long attribute", (n: number) => `<img ${"a".repeat(n - 6)}>`],
   ])(
     "parses %s in linear time",
@@ -142,6 +145,15 @@ describe("parseMarkdown on hostile input", () => {
     const text = `${"*".repeat(200)}a${"*".repeat(200)}`;
     expect(textOf(parseMarkdown(text)).replaceAll("*", "")).toBe("a");
   });
+
+  it.each(["!", ".", "&amp;", "!&amp;"])(
+    "keeps the text of a long run of %s in an address",
+    (mark) => {
+      const run = mark.repeat(400);
+      const text = textOf(parseMarkdown(`https://e.com/a${run}b and *c*`));
+      expect(text).toBe(`https://e.com/a${run.replaceAll("&amp;", "&")}b and c`);
+    },
+  );
 
   it("keeps the text of deeply nested list items", () => {
     expect(textOf(parseMarkdown(`${"- ".repeat(100)}x`))).toContain("x");
@@ -336,6 +348,22 @@ describe("parseMarkdown links bare web addresses where Slack does", () => {
     ["(ftp://e.com/a(b)).", "(⟦ftp://e.com/a(b)⟧)."],
     ['"ftp://e.com/a"', '"ftp://e.com/a"'],
     ['"https://e.com/a"(https://e.com/b) c', '"https://e.com/a"(⟦https://e.com/b⟧) c'],
+    ['"https://e.com/a"(https://e.com/b); c', '"https://e.com/a"(⟦https://e.com/b);⟧ c'],
+    ['"https://e.com/a"; c', '"https://e.com/a"; c'],
+    [
+      '"https://e.com/a"(https://user:name@example.com/a|b)',
+      '"https://e.com/a"(https://user:name@example.com/a|b)',
+    ],
+    ["(www.e.com); a", "(⟦www.e.com);|http://www.e.com);⟧ a"],
+    ["www.e.com/a|b", "⟦www.e.com/a%7Cb|http://www.e.com/a%7Cb⟧"],
+    ["https://e.com/?a=1&amp;b=2", "⟦https://e.com/?a=1&amp;b=2|https://e.com/?a=1&b=2⟧"],
+    ['"https://e.com/?a=1&amp;b=&lt;2&gt;" c', '"https://e.com/?a=1&b=<2>" c'],
+    ["🇳🇱https://e.com/a", "🇳🇱https://e.com/a"],
+    ["🏴󠁧󠁢󠁥󠁮󠁧󠁿https://e.com/a", "🏴󠁧󠁢󠁥󠁮󠁧󠁿https://e.com/a"],
+    ["1️⃣https://e.com/a", "1️⃣https://e.com/a"],
+    ["हिन्दीhttps://e.com/a", "हिन्दीhttps://e.com/a"],
+    ["ที่https://e.com/a", "ที่https://e.com/a"],
+    ["cafe\u0301https://e.com/a", "cafe\u0301https://e.com/a"],
   ])("reads %j by the same rules", (text, links) => {
     expect(marked(text)).toBe(links);
   });

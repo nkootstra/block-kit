@@ -168,10 +168,15 @@ of a query after the second. A link with a text of its own and a mail address ar
 without an address (`[text]()`) a link is only its text. Pointing at any link shows Slack's card with
 the whole address.
 
-An address typed bare is text, as in Slack, right after a letter, an emoji, a quote or one of `[`, `{`, `,`,
-`:`, `=` and `/`: `{"url":"https://example.com"}`, `[https://example.com]`, `See:https://example.com`. Put a
-space before it, or write `<https://example.com>`. Unlike in a [`mrkdwn` text](/guides/mrkdwn),
-`example.com` alone is text too: write `www.example.com` or `https://example.com`.
+Bold, italic, struck and code marks inside a link's text are left out, as in Slack. Put them around the
+link instead: `**[docs](https://example.com)**`, not `[**docs**](https://example.com)`.
+
+An address typed bare with its `https://` or `http://` is text, as in Slack, right after a letter, an emoji,
+a straight quote or one of `[`, `{`, `,`, `:`, `=` and `/`: `{"url":"https://example.com"}`,
+`[https://example.com]`, `See:https://example.com`. Put a space before it, or write `<https://example.com>`.
+A `www.` address is a link after a quote or one of those marks too. Unlike in a
+[`mrkdwn` text](/guides/mrkdwn), `example.com` alone is text: write `www.example.com` or
+`https://example.com`.
 
 A link to a single word, such as `[docs](docs)` or `[notes](notes.html)`, is only its text when there is
 no `/` anywhere in the message, as in Slack. One slash, also in another block, makes it a link. An
@@ -244,6 +249,9 @@ Standard GFM table syntax renders as a table, right inside the markdown text:
     ],
   }}
 />
+
+Of a table of more than ten rows, the header included, only the first ten show outside a modal. A click on it
+opens all of them, as for a [`table` block](/blocks/table#long-tables).
 
 ## Related
 

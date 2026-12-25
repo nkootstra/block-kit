@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { CartesianChart, type ChartSeries } from "../charts/CartesianChart";
-import { ChartTableModal } from "../charts/ChartTableModal";
 import { PieChart } from "../charts/PieChart";
 import { colorForIndex } from "../charts/palette";
+import { FullTable } from "../data/FullTable";
 import { ChartActions } from "../data/HoverActions";
+import { NumberText } from "../data/NumberText";
 import { asArray, asObject, asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
+import { inlineStyle } from "../inlineStyle";
 
 interface AxisConfig {
   categories?: string[];
@@ -155,7 +157,7 @@ export function DataVisualization({ block }: BlockProps<DataVisualizationBlock>)
                   <span key={entry.name} className="sbk-dataviz__legend-entry">
                     <span
                       className="sbk-dataviz__legend-dot"
-                      style={{ backgroundColor: entry.color }}
+                      {...inlineStyle({ backgroundColor: entry.color })}
                     />
                     {entry.name}
                   </span>
@@ -167,7 +169,11 @@ export function DataVisualization({ block }: BlockProps<DataVisualizationBlock>)
         </div>
       </div>
       {tableOpen ? (
-        <ChartTableModal title={title} rows={rows()} onClose={() => setTableOpen(false)} />
+        <FullTable
+          title={title ?? ""}
+          rows={rows().map((row) => row.map((cell, i) => <NumberText key={i} text={cell} />))}
+          onClose={() => setTableOpen(false)}
+        />
       ) : null}
     </>
   );

@@ -12,12 +12,10 @@ import type {
   PhrasingContent,
   RootContent,
   Table,
-  TableCell,
-  TableRow,
   Text,
 } from "mdast";
-import { Fragment, type ReactNode, useContext, useRef } from "react";
-import { TableActions } from "../data/HoverActions";
+import { Fragment, type ReactNode, useContext } from "react";
+import { LongTable } from "../data/LongTable";
 import { NumberText } from "../data/NumberText";
 import { CheckboxIcon, LinkIcon } from "../icons";
 import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
@@ -31,6 +29,7 @@ import { MarkdownBudget } from "./markdownBudget";
 import { breaksAfter, parseMarkdown, tableSource } from "./markdownParse";
 import { shortUrl } from "./shortUrl";
 import { LinkHoverCard } from "../HoverCard";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * Renders the (Builder-only) `markdown` block: a GitHub-flavored-markdown string that the Builder
@@ -235,7 +234,7 @@ function renderList(list: List, key: number, depth: number): ReactNode {
       className={`sbk-rich-list sbk-rich-list--${style}`}
       start={ordered ? (list.start ?? 1) : undefined}
       data-indent={ordered ? undefined : depth}
-      style={ordered ? { listStyleType: "decimal" } : undefined}
+      {...inlineStyle(ordered ? { listStyleType: "decimal" } : undefined)}
     >
       {list.children.map((item, i) => renderListItem(item, i, depth, tasks))}
     </Tag>
@@ -309,43 +308,22 @@ function renderTable(table: Table, key: number): ReactNode {
 }
 
 function MarkdownTable({ table }: { table: Table }) {
-  const [headerRow, ...bodyRows] = table.children;
   const align = table.align ?? [];
-  const tableRef = useRef<HTMLTableElement>(null);
 
   return (
     <div className="sbk-hover-actions-host">
-      <div className="sbk-markdown__table-wrap">
-        <table className="sbk-markdown__table" ref={tableRef}>
-          {headerRow && (
-            <thead>
-              <tr>
-                {headerRow.children.map((cell, i) => (
-                  <th key={i} style={{ textAlign: align[i] ?? undefined }}>
-                    <NumberText text={plainText(cell)}>
-                      {renderInline(cell.children, 0, IN_TABLE)}
-                    </NumberText>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-          )}
-          <tbody>
-            {bodyRows.map((row: TableRow, i) => (
-              <tr key={i}>
-                {row.children.map((cell: TableCell, j) => (
-                  <td key={j} style={{ textAlign: align[j] ?? undefined }}>
-                    <NumberText text={plainText(cell)}>
-                      {renderInline(cell.children, 0, IN_TABLE)}
-                    </NumberText>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <TableActions tableRef={tableRef} />
+      <LongTable
+        rows={table.children.map((row) =>
+          row.children.map((cell, i) => (
+            <NumberText key={i} text={plainText(cell)}>
+              {renderInline(cell.children, 0, IN_TABLE)}
+            </NumberText>
+          )),
+        )}
+        cellStyle={(column) => ({ textAlign: align[column] ?? undefined })}
+        className="sbk-markdown__table"
+        scrollClassName="sbk-markdown__table-wrap"
+      />
     </div>
   );
 }
@@ -358,11 +336,11 @@ interface Look {
    */
   typed: boolean;
   /**
-   * Strike the text through: a done task's, or text between `~~` ("deleted"). Slack strikes each
-   * piece on its own, so the line through inline code has the code's color. Only a deleted link with
-   * its own text is struck as a whole, in the color of the text around it.
+   * Strike the text through: a done task's, or text between `~~`. Slack strikes each piece on its
+   * own, so the line through inline code has the code's color. Only a link with its own text is
+   * struck as a whole, in the color of the text around it (extra/fidelity/markdown/struck-links).
    */
-  struck: boolean | "deleted";
+  struck: boolean;
 }
 const PLAIN: Look = { typed: true, struck: false };
 const IN_TABLE: Look = { typed: false, struck: false };
@@ -422,7 +400,7 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
     case "delete":
       // Slack strikes each part through on its own, so the line through an address has the color of
       // its chip (extra/fidelity/markdown/links).
-      return renderInline(node.children, depth + 1, { ...look, struck: look.struck || "deleted" });
+      return renderInline(node.children, depth + 1, { ...look, struck: true });
     case "inlineCode":
       // The code keeps every space, so a line break has to become one.
       return (
@@ -455,15 +433,15 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
           </span>
         );
       }
-      const around = look.struck === "deleted";
-      const inside = { typed: false, struck: around ? false : look.struck };
+      // Slack leaves out the marks in a link's text, such as bold, and strikes only around the link
+      // (extra/fidelity/markdown/marked-links and struck-links).
       return strike(
         <LinkHoverCard url={link.url} whenDropped>
           <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-            {renderInline(link.children, depth + 1, inside)}
+            {drawText(plainText(link), false)}
           </TextLink>
         </LinkHoverCard>,
-        around,
+        look.struck,
       );
     }
     case "break":

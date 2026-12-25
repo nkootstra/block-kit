@@ -1,5 +1,6 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import type { Json } from "../types";
@@ -150,4 +151,195 @@ it("shows the card with the address when the pointer rests on a link in a table"
   } finally {
     vi.useRealTimers();
   }
+});
+
+// extra/fidelity/table/rows-9, rows-10, rows-11, rows-12, rows-30
+describe("<Table> with more than ten rows", () => {
+  const raw = (text: string): Json => ({ type: "raw_text", text });
+  /** A header and `count - 1` rows below it: "Row 1", "Row 2", … */
+  const numbered = (count: number, extra: object = {}) =>
+    asTableBlock({
+      type: "table",
+      rows: Array.from({ length: count }, (_, i) => [raw(i === 0 ? "Name" : `Row ${i}`)]),
+      ...extra,
+    });
+  const show = (block: ComponentProps<typeof Table>["block"]) =>
+    render(<Table block={block} blockId="b1" index={0} />).container;
+  const texts = (root: Element) => Array.from(root.querySelectorAll("tr"), (tr) => tr.textContent);
+  const openButton = () => screen.getByRole("button", { name: "Open full table" });
+  const FIRST_TEN = ["Name", ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `Row ${n}`)];
+
+  it("draws all ten rows of a table of ten, without a button", () => {
+    const container = show(numbered(10));
+    expect(texts(container)).toEqual(FIRST_TEN);
+    expect(screen.queryByRole("button", { name: "Open full table" })).toBeNull();
+  });
+
+  it("draws the first ten rows of a table of eleven, header included, and a button", () => {
+    const container = show(numbered(11));
+    expect(texts(container)).toEqual(FIRST_TEN);
+    expect(openButton()).toBeTruthy();
+  });
+
+  it("gives a server render the same cut", () => {
+    const html = renderToString(<Table block={numbered(12)} blockId="b1" index={0} />);
+    const page = document.createElement("div");
+    page.innerHTML = html;
+    expect(texts(page)).toEqual(FIRST_TEN);
+    expect(page.querySelector("button")?.textContent).toBe("Open full table");
+  });
+
+  it("opens every row in a dialog called Table, which takes the focus", () => {
+    show(numbered(12));
+    fireEvent.click(openButton());
+    const dialog = screen.getByRole("dialog", { name: "Table" });
+    expect(texts(dialog)).toEqual([...FIRST_TEN, "Row 10", "Row 11"]);
+    expect(document.activeElement).toBe(dialog);
+    expect(within(dialog).queryByRole("heading")).toBeNull();
+  });
+
+  it("opens the dialog on a click anywhere on the table", () => {
+    const container = show(numbered(12));
+    fireEvent.click(container.querySelector(".sbk-table__open-layer")!);
+    expect(screen.getByRole("dialog", { name: "Table" })).toBeTruthy();
+  });
+
+  it("keeps the alignment, wrapping and rich text of the cells in the dialog", () => {
+    const block = numbered(11, { column_settings: [{ align: "right", is_wrapped: true }] });
+    block.rows[10] = [richText("Last", true)];
+    show(block);
+    fireEvent.click(openButton());
+    const cell = within(screen.getByRole("dialog")).getByText("Last");
+    expect(cell.closest("b")).toBeTruthy();
+    expect(cell.closest("td")?.style.textAlign).toBe("right");
+    expect(cell.closest("td")?.style.whiteSpace).toBe("normal");
+  });
+
+  it.each([
+    ["Escape", () => fireEvent.keyDown(document.activeElement!, { key: "Escape" })],
+    ["the close button", () => fireEvent.click(screen.getByRole("button", { name: "Close" }))],
+    [
+      "a click outside it",
+      () => fireEvent.click(document.querySelector(".sbk-chart-table-layer")!),
+    ],
+  ])("closes with %s and gives the focus back to the button", (_, close) => {
+    show(numbered(12));
+    fireEvent.click(openButton());
+    close();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(openButton());
+  });
+
+  it("gives the focus to the button after a click elsewhere on the table opened the dialog", () => {
+    const container = show(numbered(12));
+    fireEvent.click(container.querySelector(".sbk-table__open-layer")!);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(document.activeElement).toBe(openButton());
+  });
+
+  it("opens on a press that moves a little, and not on a drag over the table", () => {
+    const layer = show(numbered(12)).querySelector(".sbk-table__open-layer")!;
+    const drag = (to: number) => {
+      fireEvent.mouseDown(layer, { clientX: 100, clientY: 40 });
+      fireEvent.click(layer, { clientX: to, clientY: 40, detail: 1 });
+    };
+    drag(160);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    drag(102);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("tells a screen reader how many rows a cut table has", () => {
+    const count = (block: ReturnType<typeof numbered>) =>
+      show(block).querySelector("table")!.getAttribute("aria-rowcount");
+    expect(count(numbered(12))).toBe("12");
+    expect(count(numbered(10))).toBeNull();
+  });
+
+  it("moves Tab from the rows through their links to the close button, and around", () => {
+    const block = numbered(12);
+    const link = { type: "link", url: "https://example.com/notes", text: "Notes" };
+    block.rows[11] = [
+      { type: "rich_text", elements: [{ type: "rich_text_section", elements: [link] }] },
+    ];
+    show(block);
+    fireEvent.click(openButton());
+    const dialog = screen.getByRole("dialog");
+    const stops = [
+      within(dialog).getByRole("region", { name: "Table" }),
+      within(dialog).getByRole("link", { name: "Notes" }),
+      within(dialog).getByRole("button", { name: "Close" }),
+    ];
+    for (const stop of [...stops, stops[0]!]) {
+      fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+      expect(document.activeElement).toBe(stop);
+    }
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(stops[2]);
+  });
+
+  // extra/fidelity/table/rows-30@full-table
+  it("draws a line at the edges of the dialog where more rows are out of view", () => {
+    const heights = { scrollHeight: 848, clientHeight: 787 };
+    for (const [name, value] of Object.entries(heights))
+      vi.spyOn(HTMLElement.prototype, name as "scrollHeight", "get").mockReturnValue(value);
+    try {
+      show(numbered(30));
+      fireEvent.click(openButton());
+      const content = document.querySelector(".sbk-chart-table__content")!;
+      const edges = () =>
+        Object.keys(
+          (document.querySelector(".sbk-chart-table__edges") as HTMLElement).dataset,
+        ).sort();
+      expect(edges()).toEqual(["below"]);
+      fireEvent.scroll(content, { target: { scrollTop: 30 } });
+      expect(edges()).toEqual(["above", "below"]);
+      fireEvent.scroll(content, { target: { scrollTop: 61 } });
+      expect(edges()).toEqual(["above"]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("copies every row, also those it doesn't draw", () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    try {
+      const block = numbered(11);
+      block.rows[10] = [
+        {
+          type: "rich_text",
+          elements: [
+            {
+              type: "rich_text_section",
+              elements: [
+                { type: "emoji", name: "warning" },
+                { type: "text", text: " Late" },
+              ],
+            },
+          ],
+        },
+      ];
+      show(block);
+      fireEvent.click(screen.getByRole("button", { name: "Copy table" }));
+      expect(writeText).toHaveBeenCalledWith([...FIRST_TEN, ":warning: Late"].join("\n"));
+      expect(document.querySelectorAll("table")).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // extra/modal/long-table, extra/home/long-table
+  it.each([
+    ["modal", 12, 0],
+    ["home", 10, 1],
+  ] as const)("on a %s draws %i of twelve rows", (surface, drawn, buttons) => {
+    const { container } = render(
+      <BlockKitProvider surface={surface}>
+        <Table block={numbered(12)} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(texts(container)).toHaveLength(drawn);
+    expect(screen.queryAllByRole("button", { name: "Open full table" })).toHaveLength(buttons);
+  });
 });

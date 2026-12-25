@@ -228,14 +228,16 @@ heights stay as recorded.
 A tooltip or a link's card that is sized by its text is placed again too (`src/hintedTooltip.ts`),
 by the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
-recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). One no rule
+recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`), or the one
+those steps left the pointer on: Slack doesn't mark the link of a card. One no rule
 explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
 December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
 at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
-request that runs the comparison, except label changes, on a quarter of the fixtures: `--sample=1/4`
+request that runs the comparison, on a quarter of the fixtures (a label change skips it once it
+passed for that commit): `--sample=1/4`
 keeps a reference when a hash of its name says so (`src/sample.ts`), so adding or removing
 references never moves the others in or out of the sample, and `--shard=1/2` and `2/2` split it into
 two jobs of about 2 minutes, next to the required slices. The job `compare, hinting on` isn't
@@ -890,7 +892,8 @@ instruction not done within `timeout` (120 s) fails the item, and a preview that
 within 60 s fails it with what it last saw. Every wait leaves out the time the tab was hidden,
 counted from `visibilitychange`, since a hidden tab's timers barely run. A tall payload gives the
 preview pane a scrollbar that takes 8px off the message; it's hidden from the start of an item until
-the run ends, so the message keeps its full width and a tooltip or menu is placed at that width.
+the run ends, so the message keeps its full width and a tooltip or menu is placed at that width. It's
+hidden again before each snapshot, for a pane the Builder replaced in the meantime.
 
 A driver can wait for the next instruction instead of polling:
 `await sbkAwaitInstruction(prevSeq, timeoutMs, scale)` resolves with `{ seq, instruction, screen }`
