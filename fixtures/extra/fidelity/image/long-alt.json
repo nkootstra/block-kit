@@ -1,0 +1,22 @@
+{
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Start"
+          },
+          "action_id": "start"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/laptop-icon.4575d6fc.png",
+      "alt_text": "A laptop on a wooden desk next to a cup of coffee, a notebook with a list of things to do this week, a pair of glasses and a small plant, with the morning sun coming in through the window behind it"
+    }
+  ]
+}

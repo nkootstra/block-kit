@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "hover": {
+        "role": "link",
+        "name": ""
+      }
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "snapshot": "tooltip-over-image"
+    }
+  ]
+}
