@@ -62,7 +62,7 @@ function renderNodes(
   ));
 }
 
-/** Inline code keeps every space, so a line break has to become one. */
+/** Code keeps every space, so the line break an unknown `<!name>` can hold has to become one. */
 const onOneLine = (code: string) => code.replace(/\r?\n/g, " ");
 
 function renderNode(
