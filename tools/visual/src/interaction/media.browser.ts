@@ -415,11 +415,14 @@ inEachEngine((engine, harness) => {
     });
     const KITTEN = sample("kitten-tree.6f72129c.jpg");
     const TACOS = sample("tacos.271c2dbf.jpg");
-    const heightOf = async (mount: object, blocksWidth?: number) => {
+    const sizeOf = async (mount: object, blocksWidth?: number) => {
       const page = await harness.open(mount, { viewport: { width: 900, height: 700 } });
       if (blocksWidth)
         await page.addStyleTag({ content: `.sbk-blocks { width: ${blocksWidth}px }` });
-      return page.locator(".sbk-image__frame").evaluate((el) => el.getBoundingClientRect().height);
+      return page.locator(".sbk-image__frame").evaluate((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return { width, height };
+      });
     };
     // Chromium drew the recordings; the others round a length to other fractions of a pixel.
     const within = engine === "chromium" ? 0.0005 : 0.03;
@@ -432,9 +435,10 @@ inEachEngine((engine, harness) => {
       [KITTEN, 432, 287.984375],
       [TACOS, 320, 217.3125],
       [TACOS, 432, 293.375],
-    ])("has Slack's height, for %o at %dpx", async (image, width, height) => {
-      const measured = await heightOf({ blocks: [image] }, width);
-      expect(Math.abs(measured - height)).toBeLessThan(within);
+    ])("has Slack's size, for %o in a column of %dpx", async (image, width, height) => {
+      const measured = await sizeOf({ blocks: [image] }, width);
+      expect(measured.width).toBe(width);
+      expect(Math.abs(measured.height - height)).toBeLessThan(within);
     });
 
     // extra/fidelity/image/tall-images, extra/home/tall-images and extra/modal/tall-images
