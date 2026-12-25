@@ -161,7 +161,7 @@ A plan's tasks share the same shape as a standalone [task card](/blocks/task-car
     sources: {
       type: '{ type: "url"; url: string; text?: string }[]',
       description:
-        'Links shown under the task, opened in a new tab with `rel="noreferrer noopener"`. A `url` with a scheme other than http, https, mailto or slack (such as `javascript:`) renders without a link; relative URLs are kept. `text` is required in the `URLSourceElement` type but optional here: it defaults to the raw URL.',
+        'Links shown under the task, opened in a new tab with `rel="noreferrer noopener"`. A `url` with a scheme other than http, https, mailto, tel or slack (such as `javascript:`) renders without a link; relative URLs are kept. `text` is required in the `URLSourceElement` type but optional here: it defaults to the raw URL.',
     },
   }}
 />

@@ -373,6 +373,13 @@ describe("<HoverCard>", () => {
     );
   });
 
+  it("shows the card on a link to a phone number", () => {
+    render(<Message blocks={[{ type: "markdown", text: "[call us](tel:+15550100)" }]} />);
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "call us" }));
+    act(() => vi.advanceTimersByTime(300));
+    expect(card()?.querySelector(".sbk-link-card__url")?.textContent).toBe("tel:+15550100");
+  });
+
   it("gives a link it won't follow no card", () => {
     render(
       <Message
