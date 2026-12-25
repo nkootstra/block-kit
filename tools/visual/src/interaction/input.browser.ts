@@ -932,7 +932,8 @@ inEachEngine((_engine, harness) => {
     const ICONS = {
       "a message": {
         mount: inMessage,
-        email_text_input: [9.5, 8.5, 13, 13],
+        // At 13px Slack's envelope is a little flatter and higher.
+        email_text_input: [9.5, 8.525, 13, 12.61],
         url_text_input: [9.5, 7.45, 13, 13],
       },
       "a modal": {
@@ -943,7 +944,7 @@ inEachEngine((_engine, harness) => {
     } as const;
     const INK = {
       "a message": {
-        email_text_input: [10.17, 9.98, 20.92, 18.32],
+        email_text_input: [10.17, 9.96, 20.92, 18.05],
         url_text_input: [11.29, 9.24, 20.71, 18.66],
       },
       "a modal": {
@@ -990,8 +991,8 @@ inEachEngine((_engine, harness) => {
     // The parts' strokes, corners and color, which the extents above don't see: the envelope's
     // frame and flap, and the link's two halves, in Slack's secondary content color.
     it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
-      const parts = async (type: string) => {
-        const page = await harness.open(inModal({ type, action_id: "f" }));
+      const parts = async (type: string, mount = inModal) => {
+        const page = await harness.open(mount({ type, action_id: "f" }));
         return page.evaluate(() => {
           const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
           return {
@@ -1020,6 +1021,11 @@ inEachEngine((_engine, harness) => {
           ["path", "1.5px", null],
         ],
       });
+      // As thick on the screen in the 13px of a message, which draws the same 20 units smaller.
+      expect((await parts("url_text_input", inMessage)).shapes).toEqual([
+        ["path", "1.7px", null],
+        ["path", "1.7px", null],
+      ]);
     });
 
     /** The red channel of each screenshot pixel `[x, y]` of the field's icon. */

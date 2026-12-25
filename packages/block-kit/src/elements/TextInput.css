@@ -84,6 +84,8 @@
   height: 13px;
   color: var(--sbk-content-sec);
   pointer-events: none;
+  /* At 13px Slack's envelope is a little flatter than ours at 15px, and higher. */
+  transform: translateY(-0.17px) scaleY(0.97);
 }
 
 .sbk-text-input__icon--medium {
@@ -92,6 +94,7 @@
   top: 11px;
   width: 15px;
   height: 15px;
+  transform: none;
 }
 
 /* The link is drawn in the glyph's own box. That snaps to whole pixels from 7.5px and 10.5px down
@@ -102,6 +105,11 @@
   left: 10px;
   top: 7.5px;
   transform: translate(-0.5px, -0.05px);
+}
+
+/* Slack's line is as thick at 13px as at 15px. */
+.sbk-text-input__icon--link:not(.sbk-text-input__icon--medium) > g {
+  stroke-width: 1.7;
 }
 
 .sbk-text-input__icon--link.sbk-text-input__icon--medium {
