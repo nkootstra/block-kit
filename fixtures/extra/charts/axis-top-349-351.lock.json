@@ -3,5 +3,10 @@
     "payload": "d1665a8b2a10f27e3f190bb02ab0236fa26334f8f6dc1e83f6f26130e4cc3cdc",
     "reference": "4863ffde554fe5a7526e7c29635ed4954992d62034151408f06621748b01e13a",
     "captured": "2026-12-23"
+  },
+  "@dark": {
+    "payload": "d1665a8b2a10f27e3f190bb02ab0236fa26334f8f6dc1e83f6f26130e4cc3cdc",
+    "reference": "5917a68a1e035dba16025f2c8775f8364dea3e973a8dfb282d22d0cce9de6a5f",
+    "captured": "2026-12-25"
   }
 }

@@ -29,6 +29,16 @@
     "reference": "18b2c5525cebb1281c016746e7e25d1f439eaebc9a07568dffff7136d3eeb551",
     "captured": "2026-12-24"
   },
+  "@open": {
+    "payload": "2ca349f2893c5d865b85f42b55e87974b16405f70894048f95c1a08dd1452f8f",
+    "reference": "577ed7d616782f09e9c1d0dbb966bba5ccc06876efcea71baa45958490488291",
+    "captured": "2026-12-25"
+  },
+  "@open+dark": {
+    "payload": "2ca349f2893c5d865b85f42b55e87974b16405f70894048f95c1a08dd1452f8f",
+    "reference": "ef321910b5c88e92bfd3fdc27bd843beb53764f67566a2e6d0281b6b14de775b",
+    "captured": "2026-12-25"
+  },
   "@radio-asks": {
     "payload": "2ca349f2893c5d865b85f42b55e87974b16405f70894048f95c1a08dd1452f8f",
     "reference": "11d716e95ef4b7a8ed5e16e9de0c669816fac30d41e0f95d41b2a8e5888dc0f7",
