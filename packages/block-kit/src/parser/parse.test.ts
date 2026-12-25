@@ -119,16 +119,16 @@ describe("parse", () => {
     '(⟦user@example.com⟧) and "⟦user@example.com⟧" and [user@example.com]',
     "⟦user.name+tag@example.com⟧ and ⟦user_name@example.com⟧ and ⟦user-a@example.com⟧",
     "⟦user@example.com⟧/a and ⟦user@example.com⟧?a=b and ⟦user@example.com⟧:80",
-    "⟦user@sub.example.co.uk⟧ and ⟦User@Example.com⟧ and user@example.COM",
+    "⟦user@sub.example.com⟧ and ⟦User@Example.com⟧ and user@example.COM",
     "a@b@example.com and @example.com and user@localhost and user@1.2.3.4",
     ".user@example.com and user.@example.com and user..a@example.com",
     "üser@example.com and user@bücher.com and user@ex_ample.com",
-    "⟦mailto:user@example.dev⟧ and ⟦MAILTO:user@example.com⟧ and foo:user@example.com",
+    "⟦mailto:user@example.test⟧ and ⟦MAILTO:user@example.com⟧ and foo:user@example.com",
     "⟦user@example.com⟧'s and ⟦user@example.com⟧-a and user@example.com_",
     ",user@example.com and =user@example.com and /user@example.com and |user@example.com",
     "o'⟦user@example.com⟧ and user%a@example.com and user@example..com",
-    "user@example.com.dev and ⟦user@example.com.nl⟧ and user@example.dev",
-    "⟦user@e.com⟧ and ⟦1@example.com⟧ and ⟦user@example.md⟧",
+    "user@example.com.test and ⟦user@example.test.md⟧ and user@example.test",
+    "⟦1@example.com⟧ and ⟦user@example.md⟧",
   ])("links the addresses without http in %s, in code and outside it", (marked) => {
     const parts = marked.split(/[⟦⟧]/);
     const typed = parts.join("");

@@ -205,6 +205,17 @@ const PRIVATE_DATA_ALLOWED: { file: string; value: RegExp; why: string }[] = [
   { file: "SECURITY.md", value: /@/, why: "the maintainer's contact address" },
   { file: "tools/visual/src/redact", value: /.*/, why: "the redaction names what it redacts" },
   {
+    // `\nuser@` in JSON reads as `nuser@`.
+    file: "fixtures/extra/section/domain-e",
+    value: /^n?(user|name)@/,
+    why: "made-up addresses at the endings Slack links and doesn't",
+  },
+  {
+    file: "fixtures/extra/section/email-endings.json",
+    value: /^a@b\.[a-z-]+$/,
+    why: "one made-up address for every ending",
+  },
+  {
     file: "packages/block-kit/src/interactivity/sign.test.ts",
     value: /^(T1DC2JH3J|G8PSS9T3V)$/,
     why: "Slack's published signing example, which the signature is computed over",
