@@ -366,6 +366,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
 
   async function selectItem(item: Item) {
+    if (multi && (full || items.some((i) => i.id === item.id))) return;
     if (element.confirm) {
       // The list makes way for the dialog (extra/actions/select-confirm@pick-asks).
       setOpen(false);
@@ -373,8 +374,6 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     }
     if (!(await ask())) return;
     if (multi) {
-      if (items.some((i) => i.id === item.id)) return;
-      if (full) return;
       await commit([...items, item]);
       setQuery("");
     } else {
@@ -390,6 +389,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // focus, with its ring, where a users, conversations or channels select lets it go
   // (`catalog/actions/all-selects@pick` against `catalog/section/users-select@pick+dark`).
   async function clickItem(item: Item) {
+    // A press on a chosen option leaves it chosen and the list open
+    // (contexts/multi_static_select/modal-input@press-chosen).
+    if (fieldTyped && items.some((i) => i.id === item.id)) {
+      combo.inputRef.current?.focus();
+      return;
+    }
     await selectItem(item);
     if (multi) {
       combo.setOpen(false);

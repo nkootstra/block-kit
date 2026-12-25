@@ -2070,6 +2070,30 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(onAction.mock.calls[0]?.[0]).not.toHaveProperty("confirm");
   });
 
+  // clear-confirm@press-chosen and contexts/multi_static_select/modal-input@press-chosen.
+  it.each([
+    ["with", { confirm }],
+    ["without", {}],
+  ])("does nothing on a press on a chosen option, %s a confirm", async (_, more) => {
+    const { onAction, chips, field } = renderField(more);
+    await clickAsync(field);
+    field.focus();
+    await clickAsync(screen.getByRole("option", { name: "Alpha" }));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("doesn't ask for an option more than max_selected_items allows", async () => {
+    const { onAction, field } = renderField({ confirm, max_selected_items: 2 });
+    await clickAsync(field);
+    await clickAsync(screen.getByRole("option", { name: "Charlie" }));
+    expect(screen.queryByText("Change the stage?")).toBeNull();
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
   const modal = { type: "modal", title: { type: "plain_text", text: "Why?" }, blocks: [] };
 
   it.each([

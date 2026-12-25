@@ -647,6 +647,12 @@ second one in a row removes the last chip and sends the action, as in Slack. Bac
 there. This holds for every such multi-select, also without a `confirm`, though we recorded it only with
 one.
 
+#### A click on a chosen option leaves a multi-select's list open
+
+In the open list of a multi-select in an input block, a click on an option it already has now does nothing,
+as in Slack. It used to close the list, and to ask for the `confirm` without an effect. Tests that close
+the list this way can press Escape.
+
 #### More actions send their `confirm` or `initial_options` back
 
 The actions of single selects, radio buttons, overflow menus and date, time and date-time pickers with a
