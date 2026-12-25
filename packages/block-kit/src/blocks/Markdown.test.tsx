@@ -753,7 +753,9 @@ describe("<Markdown>", () => {
     const shown = (text: string) =>
       render(<Markdown block={block(text)} blockId="b1" index={0} />).container.textContent;
     expect(shown("Before\r\n\r\n<!-- a\r\n\r\nafter\r\n\r\nlast")).toBe("Before\n\nafter\nlast");
-    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafter\nlast");
+    expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe(
+      "Beforeafter\nlast",
+    );
   });
 
   it.each([
