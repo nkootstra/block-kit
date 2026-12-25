@@ -13,5 +13,10 @@
     "payload": "8373533acc7727e133a602884e2f580daa819e19a69216d66c96cb44ae548832",
     "reference": "d3dfdc0d655e25ce2d9750e37b7ce2041fdcc208a5294d91b8d4cdf512ec939c",
     "captured": "2026-12-24"
+  },
+  "@hover-button-1+dark": {
+    "payload": "8373533acc7727e133a602884e2f580daa819e19a69216d66c96cb44ae548832",
+    "reference": "9e0e89e2894ec843bff1369464069e7656994ae8019c342aa14746bd87a76394",
+    "captured": "2026-12-25"
   }
 }
