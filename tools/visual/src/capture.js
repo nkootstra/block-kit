@@ -1252,6 +1252,28 @@ async ({
     return () => focusVisible(el) && !hovers(el);
   };
 
+  // A click leaves the pointer where it clicked, and what opened there (a confirm dialog's button)
+  // or the Builder's block chrome then draws hovered, which the reference's name doesn't say. So
+  // does a pointer an earlier item left. Before a snapshot that holds no hover, it moves off the
+  // preview and off the controls of a dialog or list over it (their overlay covers the window, so
+  // the pointer never leaves that).
+  const LAYER_CONTROLS = [
+    "button",
+    "a",
+    "input",
+    "textarea",
+    '[role^="option"]',
+    '[role^="menuitem"]',
+  ]
+    .map((control) => `.ReactModal__Content ${control}:hover`)
+    .join(", ");
+  const pointed = () => !!preview()?.matches(":hover") || !!doc.querySelector(LAYER_CONTROLS);
+  const pointerAway = async (name) => {
+    if (!pointed()) return;
+    await ask(name, { do: "move-away", target: "preview" }, () => !pointed());
+    await sleep(Math.min(600, settle || 1));
+  };
+
   // A probe step's target: a control address, or `{ role, name }` anywhere in the preview and its
   // open layers (an option in an open list).
   const LAYERS = ".ReactModalPortal";
@@ -1907,6 +1929,7 @@ async ({
       const actionsBefore = sends ? await settleActions() : undefined;
       let holds = () => true;
       let held;
+      let byHand = false;
       if (probe) {
         if (!observe) throw new Error(`${name}: pass observe (observe.js) to record a probe`);
         // A probe run in another theme or width, or with `snapshotOnly`, only takes its
@@ -1917,12 +1940,16 @@ async ({
         const observations = [observe(win, { side: "slack" })];
         const modifiers = name.split("@")[1].split("+").slice(1);
         let hovered;
+        // Whether the pointer rests where a hover step put it: a wait or a key after it leaves it
+        // there, as compare.ts does on ours (states.ts).
+        let resting = false;
         for (const [i, step] of steps.entries()) {
           const before = actionsText();
           if (step.snapshot !== undefined) {
             // A reference mid-probe, named after the step, with the item's theme and width; a
             // hover just before it is held through it.
             const el = hovered;
+            if (!resting) await pointerAway(name);
             await freezeAs([`${want.fixture}@${step.snapshot}`, ...modifiers].join("+"), {
               want: { ...want, interaction: step.snapshot },
               ...(el && {
@@ -1930,7 +1957,11 @@ async ({
                 holds: () => hovers(el),
               }),
             });
-          } else hovered = await runStep(name, step, i, steps.length);
+          } else {
+            hovered = await runStep(name, step, i, steps.length);
+            if (step.hover !== undefined) resting = true;
+            else if (step.click !== undefined || step.scroll !== undefined) resting = false;
+          }
           await sleep(Math.min(400, settle || 1));
           // A held request leaves Actions Preview as it was: nothing to wait for.
           const action = snapshotOnly || releaseActions ? null : await newAction(before);
@@ -1947,7 +1978,7 @@ async ({
           const el = hovered;
           held = { input: "hover", target: describe(steps.at(-1).hover) };
           holds = () => hovers(el);
-        }
+        } else if (probe.snapshot && !resting) await pointerAway(name);
       } else if (input) {
         const t = target(input[2]);
         const el = await found(() => controls(preview(), t.kind)[t.index - 1]);
@@ -2056,21 +2087,14 @@ async ({
           const el = hovered;
           held = { input: "hover", target: describe(last.hover) };
           holds = () => hovers(el);
-        } else if (preview()?.matches(":hover")) {
-          // A click leaves the pointer where it clicked, which can show a tooltip or the Builder's
-          // block chrome (an image's own actions over it) that a reference doesn't show.
-          await ask(
-            name,
-            { do: "move-away", target: "preview" },
-            () => !preview().matches(":hover"),
-          );
-          await sleep(Math.min(600, settle || 1));
         }
       } else if (want.interaction) {
         win.sbkCaptureReady = false;
         win.sbkCaptureSeq = (win.sbkCaptureSeq ?? 0) + 1;
         win.sbkCaptureWaiting = name;
         await waitFor(name, () => win.sbkCaptureReady);
+        // Performed by a person, who may be holding a hover the name means.
+        byHand = true;
       }
       win.sbkCaptureWaiting = undefined;
       // A rest capture shows no focus: the Builder can leave a control focused when a payload
@@ -2101,12 +2125,7 @@ async ({
             `${name}: a list an earlier item opened is still open; reload the Builder and resume`,
           );
       }
-      // Nor any hover: a pointer an earlier item left on the preview makes the Builder draw its
-      // block chrome (a drag handle, a shadowed card) and hovers whatever control is under it.
-      if (!probe && !input && !want.interaction && preview()?.matches(":hover")) {
-        await ask(name, { do: "move-away", target: "preview" }, () => !preview().matches(":hover"));
-        await sleep(Math.min(600, settle || 1));
-      }
+      if (!probe && !held && !byHand) await pointerAway(name);
       if (sends && !probe && want.interaction !== "submit-errors") {
         const action = await newAction(actionsBefore);
         if (action) record("actions", actionKey, action);

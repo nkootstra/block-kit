@@ -783,7 +783,9 @@ runner automates, and it still works where the runner can't go.
    payload; then the run stops: reload the Builder and resume. A rest capture also starts from no
    hover: when the pointer rests on the preview (left there by the item before), it asks for the
    pointer to move away first, so the Builder's block chrome and a control's hover don't get in.
-   And it starts with no list open: a select list or menu an earlier item left open is closed with
+   So does every other capture whose name holds no hover: a click leaves the pointer where it
+   clicked, where a confirm dialog's button can open under it. A probe's snapshot keeps the pointer
+   only after a hover step. A rest capture also starts with no list open: a select list or menu an earlier item left open is closed with
    Escape, and when it stays open the run stops with "a list an earlier item opened is still open;
    reload the Builder and resume", which `bun run capture` does by itself. Nor does a rest or hover
    capture start with an earlier item's keyboard focus marked: Slack keeps its `--focus-visible`
