@@ -87,6 +87,10 @@
   "catalog/container/media-preview@mobile": [],
   "catalog/container/with-callout": [],
   "catalog/container/with-callout@dark": [],
+  "catalog/container/with-image@menu": [],
+  "catalog/container/with-image@menu-hide+dark": [
+    "x|A sample landscape image|0"
+  ],
   "catalog/data-visualization/area-multi-series@mobile": [],
   "catalog/data-visualization/area-multi-series@mobile+full": [],
   "catalog/data-visualization/area-single-series@mobile+dark": [],
@@ -414,8 +418,10 @@
   "extra/fidelity/markdown/images@mobile+dark": [],
   "extra/fidelity/markdown/link-addresses": [],
   "extra/fidelity/markdown/link-addresses@dark": [],
+  "extra/fidelity/markdown/link-addresses@hover-link-8": [],
   "extra/fidelity/markdown/link-cards@hover-link-3": [],
   "extra/fidelity/markdown/link-cards@hover-link-7": [],
+  "extra/fidelity/markdown/links-in-items@mobile+dark": [],
   "extra/fidelity/markdown/links@mobile": [],
   "extra/fidelity/markdown/list-items": [],
   "extra/fidelity/markdown/list-items@dark": [],
