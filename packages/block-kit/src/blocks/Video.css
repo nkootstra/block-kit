@@ -8,6 +8,7 @@
 
 .sbk-video__byline {
   color: var(--sbk-video-byline);
+  overflow-wrap: break-word;
 }
 
 .sbk-video__provider-icon {
