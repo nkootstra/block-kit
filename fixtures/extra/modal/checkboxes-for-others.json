@@ -1,0 +1,123 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "For others"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Checkboxes for someone else"
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Boxes"
+      },
+      "element": {
+        "type": "checkboxes",
+        "action_id": "a",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "First"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Second"
+            },
+            "value": "2"
+          }
+        ],
+        "visible_to_user_ids": ["USLACKBOT"]
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "With a hint"
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Boxes that are optional"
+      },
+      "element": {
+        "type": "checkboxes",
+        "action_id": "b",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "First"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Second"
+            },
+            "value": "2"
+          }
+        ],
+        "visible_to_user_ids": ["USLACKBOT"]
+      },
+      "optional": true
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Boxes for everyone"
+      },
+      "element": {
+        "type": "checkboxes",
+        "action_id": "c",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "First"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Second"
+            },
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Title"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "d"
+      }
+    }
+  ]
+}

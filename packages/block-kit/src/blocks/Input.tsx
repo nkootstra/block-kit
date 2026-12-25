@@ -63,6 +63,12 @@ const ONE_FIELD = new Set([
 ]);
 
 /**
+ * The elements Slack names with a `legend`, which has a space before "(optional)" as well as the
+ * margin that sets it off in a `label` (extra/modal/optional-inputs, extra/modal/optional-groups).
+ */
+const HAS_LEGEND = new Set(["file_input", "checkboxes", "radio_buttons"]);
+
+/**
  * Slack's form field wrapper: label (+"(optional)" suffix), the element itself, an optional hint
  * below it, and a validation error (from `errors[block_id]`, as returned by `response_action:
  * "errors"`) shown in red beneath everything. Without `dispatch_action` the element sends no
@@ -93,9 +99,7 @@ export function Input({ block, blockId }: BlockProps<InputBlock>) {
   // (an `input` block there only ever appears inside a workflow step, where it's implied); it
   // only renders it for a modal/Home tab form.
   const showOptional = block.optional && surface !== "message";
-  // Slack labels most fields with a `label`, where only a margin sets "(optional)" off, and a file
-  // input with a `legend`, which has a space there as well (extra/modal/optional-inputs).
-  const spaceBeforeOptional = elementType === "file_input";
+  const spaceBeforeOptional = HAS_LEGEND.has(elementType);
 
   return (
     <div className={`sbk-input${error ? " sbk-input--error" : ""}`}>

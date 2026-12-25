@@ -33,6 +33,33 @@ const hints = (theme: "light" | "dark"): Mount => ({
 });
 
 inEachEngine((_engine, harness) => {
+  // Slack names checkboxes, radio buttons and a file input with a `legend`, where a space comes on
+  // top of the margin before "(optional)". In a `label` there's only the margin.
+  it("sets (optional) as far from each kind of label as Slack does", async () => {
+    const page = await harness.open({
+      view: (await fixture("extra/modal/optional-groups")) as Mount["view"],
+    });
+    const gaps = await page.$$eval(".sbk-input__label", (labels) =>
+      labels.map((label) => {
+        const optional = label.querySelector(".sbk-input__optional")!;
+        const range = document.createRange();
+        range.selectNodeContents(label.firstElementChild!);
+        const text = range.getBoundingClientRect();
+        const gap = optional.getBoundingClientRect().left - text.right;
+        return `${label.textContent} ${Math.round(gap)}px`;
+      }),
+    );
+    expect(gaps).toEqual([
+      "Checkboxes (optional) 8px",
+      "Radio buttons (optional) 8px",
+      "Date (optional) 4px",
+      "Date and time (optional) 4px",
+      "Time (optional) 4px",
+      "Rich text (optional) 4px",
+      "Number (optional) 4px",
+    ]);
+  });
+
   describe("input hints", () => {
     it("colours hints, the dispatch hint and its return icon with Slack's tertiary grey", async () => {
       const page = await harness.open(hints("light"));
