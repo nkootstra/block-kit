@@ -368,7 +368,7 @@ inEachEngine((engine, harness) => {
 
   // Measured from Block Kit Builder's slack_file references: Slack draws a workspace file from its
   // 800px thumbnail at 2x, so a 1254px square logo shows at 400 x 400 in a 432px-wide message and
-  // fills the width (320 x 320) on mobile, while an image_url of the same size fills the message.
+  // fills the width (320 x 320) on mobile. An image_url is at most 400px high as well.
   describe("image block sizes", () => {
     const FILE = "https://files.slack.com/files-pri/T0000001-F0000001/file";
     const image = (source: object) => [{ type: "image", ...source, alt_text: "logo" }];
@@ -396,9 +396,9 @@ inEachEngine((engine, harness) => {
         expect(Math.abs(width - height)).toBeLessThanOrEqual(1);
       });
 
-      it(`${theme}: lets an image_url fill the message`, async () => {
+      it(`${theme}: caps an image_url at 400px high`, async () => {
         const page = await harness.open({ blocks: image({ image_url: GREEN_SQUARE }), theme });
-        expect((await greenExtent(page, ".sbk-image__frame")).width).toBeGreaterThan(400);
+        expect(await greenExtent(page, ".sbk-image__frame")).toEqual({ width: 400, height: 400 });
       });
     }
   });

@@ -22,8 +22,8 @@ import { MediaCaret } from "./MediaCaret";
  * (`slackFile` for a workspace file, `imageSize` for an `image_url`); we don't download the image
  * to measure it, so without one the row keeps its height and spacing without the caption.
  *
- * Slack draws a workspace file from its 800px thumbnail at 2x, so a resolved `slack_file` shows at
- * most 400 x 400; an `image_url` fills the message's width.
+ * An image is at most 400px high, and in a message as wide as fits (imageSize.ts). Slack draws a
+ * workspace file from its 800px thumbnail at 2x, so a resolved `slack_file` is at most 400px wide too.
  *
  * The caret is a toggle, as in Slack: pressing it hides the image (instantly, no animation) and
  * leaves only the title row, and pressing it again brings the image back.
