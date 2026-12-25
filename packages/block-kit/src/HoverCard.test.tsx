@@ -279,6 +279,43 @@ describe("<HoverCard>", () => {
     open.mockRestore();
   });
 
+  describe("after a press on the address, which takes the focus from a field", () => {
+    const pressAddress = () => {
+      render(
+        <>
+          <input aria-label="Reply" />
+          <Message
+            blocks={[
+              { type: "section", text: { type: "mrkdwn", text: "By <https://example.com|Ada>" } },
+            ]}
+          />
+        </>,
+      );
+      const field = screen.getByRole("textbox", { name: "Reply" });
+      field.focus();
+      fireEvent.mouseEnter(screen.getByRole("link", { name: "Ada" }));
+      act(() => vi.advanceTimersByTime(300));
+      fireEvent.mouseDown(document.querySelector(".sbk-link-card__url")!);
+      field.blur();
+      return field;
+    };
+
+    it("gives the focus back when the card closes", () => {
+      const field = pressAddress();
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(card()).toBeNull();
+      expect(document.activeElement).toBe(field);
+    });
+
+    it("leaves the focus alone when the last press was outside the card", () => {
+      pressAddress();
+      fireEvent.mouseDown(document.body);
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(card()).toBeNull();
+      expect(document.activeElement).toBe(document.body);
+    });
+  });
+
   // catalog/agents/task-card@link-card and @source-card
   it("shows the card on a link in a task card's details, but not on a source", () => {
     const url = "https://example.com/steps";

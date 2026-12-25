@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Markdown } from "./Markdown";
 
 afterEach(cleanup);
@@ -599,5 +599,45 @@ describe("<Markdown> deep nesting", () => {
     const out = html(`${"*".repeat(500)}a${"*".repeat(500)}`);
     expect(out).toContain("a");
     expect(out.match(/<[bi]>/g)?.length).toBeLessThanOrEqual(32);
+  });
+});
+
+// Slack's HTML marks every link in a markdown block that has the card (`mrkdwn-link-url-hover-card`).
+describe("<Markdown> card on a link", () => {
+  it.each([
+    [
+      "with a text of its own",
+      "[Guide](https://example.com/guide)",
+      "Guide",
+      "https://example.com/guide",
+    ],
+    [
+      "for an image",
+      "![Chart](https://example.com/chart.png)",
+      "Chart",
+      "https://example.com/chart.png",
+    ],
+    [
+      "in a table",
+      "| [Cell](https://example.com/cell) |\n| - |",
+      "Cell",
+      "https://example.com/cell",
+    ],
+    [
+      "in a quote in a list",
+      "- > [Item](https://example.com/item)",
+      "Item",
+      "https://example.com/item",
+    ],
+  ])("shows the address of a link %s", (_, text, name, address) => {
+    vi.useFakeTimers();
+    try {
+      render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      fireEvent.mouseEnter(screen.getByRole("link", { name }));
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(document.querySelector(".sbk-link-card__url")?.textContent).toBe(address);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

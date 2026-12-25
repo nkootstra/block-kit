@@ -1383,6 +1383,10 @@ inEachEngine((engine, harness) => {
     await dialog.getByRole("link").hover();
     await page.getByRole("button", { name: "Open in new tab" }).click();
     expect(await page.title()).toBe(url);
+    // A press on the address selects in it, and leaves the focus in the cell too.
+    const address = page.locator(".sbk-link-card__url");
+    await address.dblclick();
+    expect(await page.evaluate(() => String(getSelection()).length)).toBeGreaterThan(0);
     await page.keyboard.press("Escape");
     expect(await page.locator(".sbk-link-card").count()).toBe(0);
     expect(await dialog.count()).toBe(1);
