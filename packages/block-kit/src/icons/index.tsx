@@ -366,19 +366,26 @@ export function CopyIcon(props: SVGProps<SVGSVGElement>) {
 }
 /**
  * Two interlocking chain links on a diagonal, as the link hover card's heading and a rich text
- * link draw them. Our own drawing, tuned against Slack's; one link turned half a turn is the other.
+ * link draw them. Our own drawing, one link turned half a turn being the other: a straight end, a half
+ * circle, a longer straight side and a hook that leaves it smoothly. The lengths and radii were fitted
+ * to the pixels of Slack's at 12, 15 and 16px. A citation's 12px has a thicker line (`RichText.css`).
  */
-const CHAIN_LINK = (
-  <path d="M11.97 3.2A4.86 4.86 0 0 1 13.33 3.14H14.66A3.52 3.52 0 0 1 14.66 10.17H8.25A4.55 4.55 0 0 1 6.64 6.58" />
-);
-
 export function LinkIcon(props: SVGProps<SVGSVGElement>) {
+  const link = "M13.47 6.41H16.01a3.59 3.59 0 0 1 0 7.18H11.34A3.32 3.32 0 0 1 8.06 9.75";
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.59" strokeLinecap="round" strokeLinejoin="round">
-        <g transform="rotate(-43.98 13.3 6.64)">{CHAIN_LINK}</g>
-        <g transform="rotate(180 10 10) rotate(-43.98 13.3 6.64)">{CHAIN_LINK}</g>
-      </g>
+    <svg
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.46"
+      strokeLinecap="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d={link} transform="rotate(-45 10 10)" />
+      <path d={link} transform="rotate(135 10 10)" />
     </svg>
   );
 }
