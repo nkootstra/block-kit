@@ -1,0 +1,1753 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "snapshot": "list-end"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 1",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 2",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 3",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 4",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 5",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 6",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 7",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "Option 8",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 12
+        }
+      ],
+      "activeOption": "Option 9",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 40
+        }
+      ],
+      "activeOption": "Option 10",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        },
+        "option-20": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 68
+        }
+      ],
+      "activeOption": "Option 11",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        },
+        "option-19": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 96
+        }
+      ],
+      "activeOption": "Option 12",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        },
+        "option-18": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 124
+        }
+      ],
+      "activeOption": "Option 13",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        },
+        "option-17": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 152
+        }
+      ],
+      "activeOption": "Option 14",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        },
+        "option-16": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 180
+        }
+      ],
+      "activeOption": "Option 15",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 208
+        }
+      ],
+      "activeOption": "Option 16",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 236
+        }
+      ],
+      "activeOption": "Option 17",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 264
+        }
+      ],
+      "activeOption": "Option 18",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 292
+        }
+      ],
+      "activeOption": "Option 19",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 320
+        }
+      ],
+      "activeOption": "Option 20",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colours",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 320
+        }
+      ],
+      "activeOption": "Option 20",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}
