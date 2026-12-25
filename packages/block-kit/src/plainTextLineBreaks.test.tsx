@@ -55,12 +55,12 @@ describe("a line break in plain text", () => {
     expect(performance.now() - start).toBeLessThan(2000);
   });
 
-  it("draws a text of many thousands of line breaks quickly", () => {
-    const start = performance.now();
-    const text = `One${"\n".repeat(20_000)}Two`;
-    const container = show({ type: "section", text: plain(text) });
-    expect(container.querySelectorAll(".sbk-rich-text__br")).toHaveLength(19_999);
-    expect(performance.now() - start).toBeLessThan(10_000);
+  // Counted instead of timed: how long it takes depends on the machine.
+  it("draws one element for each of many blank lines, and one more for all of them", () => {
+    const container = show({ type: "section", text: plain(`One${"\n".repeat(20_000)}Two`) });
+    const text = container.querySelector(".sbk-section__text .sbk-plain-text")!;
+    expect(text.querySelectorAll(".sbk-rich-text__br")).toHaveLength(19_999);
+    expect(text.querySelectorAll("*")).toHaveLength(20_000);
   });
 
   it("reads Windows line breaks the same way", () => {

@@ -32,6 +32,7 @@
 .sbk-rich-text__br-copy {
   position: absolute;
   opacity: 0;
+  white-space: pre;
 }
 
 .sbk-rich-text__jumbo-emoji {
