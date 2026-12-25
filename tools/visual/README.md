@@ -240,10 +240,11 @@ A tooltip or a link's card that is sized by its text is placed again too (`src/h
 by the rule that placed it without hinting: its middle over its control's, or its right edge on its
 control's, on a whole pixel. Its control is the one that had the recorded input, or else, as after
 recorded steps, the only one that Slack marked with a tooltip's id (`aria-describedby`). If Slack
-marked none, as for a link's card, or several, it is the one those steps left the pointer on. One no rule
-explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures from
-December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that stands
-at one stays frozen even if it was hardly pushed.
+marked none, as for a link's card, or several, it is the one those steps left the pointer on. A card
+with a width of its own, such as a citation's, keeps that width and only follows its link. One no
+rule explains, such as a tooltip the window's edge pushed aside, keeps its width and place. Captures
+from December 2026 on record where the window's edges were (the meta's `room`), so a tooltip that
+stands at one stays frozen even if it was hardly pushed.
 
 Text that Slack wrapped can still break at another word, and hinted glyphs land elsewhere than in
 ours by a fraction of a pixel, so the score measures changes, not fidelity. CI runs it on every pull
