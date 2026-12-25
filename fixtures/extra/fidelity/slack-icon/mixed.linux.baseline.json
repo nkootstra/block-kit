@@ -1,0 +1,34 @@
+{
+  "": {
+    "colors": [
+      "#1d1c1d>#292829",
+      "#ffffff>#f1f1f1",
+      "#ffffff>#f2f2f2"
+    ],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [
+      "#1a1d21>#26292d",
+      "#1a1d21>#272a2e",
+      "#f8f8f8>#ebebeb"
+    ],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [
+      "#1d1c1d>#292829",
+      "#ffffff>#f1f1f1",
+      "#ffffff>#f2f2f2"
+    ],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [
+      "#1a1d21>#26292d",
+      "#1a1d21>#272a2e",
+      "#f8f8f8>#ebebeb"
+    ],
+    "sizes": []
+  }
+}

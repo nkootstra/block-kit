@@ -14,6 +14,7 @@
   height: 28px;
   padding: 0 7px 1px;
   background: var(--sbk-bg);
+  background-clip: padding-box;
   border: 1px solid var(--sbk-button-border);
   border-radius: 4px;
   color: var(--sbk-text);
@@ -23,7 +24,7 @@
 /* The trigger is a small outline `c-button` in Slack, so it shares Button.css's hover. */
 @media (hover: hover) and (pointer: fine) {
   .sbk-overflow__button:hover {
-    background: var(--sbk-button-hover-bg);
+    background-color: var(--sbk-button-hover-bg);
     box-shadow: var(--sbk-button-hover-shadow);
   }
 }
@@ -68,14 +69,14 @@
   cursor: pointer;
 }
 
-/* Slack's `c-menu_item__label`: one line, cut off with an ellipsis, 1px above its row. */
+/* Slack's `c-menu_item__label`: one line, 1px above its row, cut off without an ellipsis
+   (extra/actions/longest-options@menu). */
 .sbk-overflow__label {
   position: relative;
   top: -1px;
   display: block;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 /* Slack centers an emoji on its line; this one is 28px high, 6px more than the emoji. */

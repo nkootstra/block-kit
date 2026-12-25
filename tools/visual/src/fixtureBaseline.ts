@@ -1,28 +1,32 @@
 /**
  * `<fixture>.<platform>.baseline.json`, next to a fixture, records the differences of its references
- * that the pixel score can't see: the color pairs of colorPairs.ts. A finding that isn't recorded
- * fails --check. One file per fixture, like the lock files (lock.ts), so that recording the repairs
- * of two fixtures never touches the same file. Shared by compare.ts, which checks and updates them,
- * merge-baseline.ts, which updates them from a sharded run, and fixtureChanges.ts.
+ * that the pixel score can't see: the color pairs of colorPairs.ts and the sizes of boxSizes.ts. A
+ * finding that isn't recorded fails --check. One file per fixture, like the lock files (lock.ts), so
+ * that recording the repairs of two fixtures never touches the same file. Shared by compare.ts,
+ * which checks and updates them, merge-baseline.ts, which updates them from a sharded run, and
+ * fixtureChanges.ts.
  */
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Glob } from "bun";
 import { hasPixels, type Result } from "./baseline";
-import { colorPairKey } from "./colorPairs";
+import { type SizeDifference, sizeKey } from "./boxSizes";
+import { type ColorPair, colorPairKey } from "./colorPairs";
 import { FIXTURE_BASELINE_SUFFIX, payloadName } from "./lock";
 
 /** The findings of one reference, a list per check; a check that never ran on it has none. */
 export interface FixtureFindings {
   /** Color pairs, `#eaeaea>#ffffff` (colorPairs.ts). */
   colors?: string[];
+  /** Box sizes, `preview height 56.5>62` (boxSizes.ts). */
+  sizes?: string[];
 }
 
 /** The findings of every reference, by its name. */
 export type FixtureBaselines = Record<string, FixtureFindings>;
 
-const CHECKS = ["colors"] as const satisfies (keyof FixtureFindings)[];
+const CHECKS = ["colors", "sizes"] as const satisfies (keyof FixtureFindings)[];
 
 interface Finding {
   key: string;
@@ -33,10 +37,21 @@ interface Finding {
 /** What a check found in a reference; undefined when it didn't run. */
 function findingsOf(result: Result, check: (typeof CHECKS)[number]): Finding[] | undefined {
   if (!hasPixels(result)) return undefined;
-  return result[check]?.map((pair) => ({
-    key: colorPairKey(pair),
-    detail: `${pair.length}px ${pair.direction} from ${pair.x},${pair.y}`,
-  }));
+  return check === "colors" ? result.colors?.map(ofColors) : result.sizes?.map(ofSizes);
+}
+
+const ofColors = (pair: ColorPair): Finding => ({
+  key: colorPairKey(pair),
+  detail: `${pair.length}px ${pair.direction} from ${pair.x},${pair.y}`,
+});
+
+function ofSizes(size: SizeDifference): Finding {
+  const more = size.ours - size.slack;
+  const how = size.side === "height" ? ["taller", "shorter"] : ["wider", "narrower"];
+  return {
+    key: sizeKey(size),
+    detail: `ours ${Math.round(Math.abs(more) * 100) / 100}px ${more > 0 ? how[0] : how[1]}`,
+  };
 }
 
 export interface FixtureChange {
@@ -50,11 +65,11 @@ export interface FixtureChanges {
   added: FixtureChange[];
   /** In the baseline, but not found any more. */
   gone: FixtureChange[];
-  /** References without an entry. */
+  /** References without an entry, or without one for a check that is new. */
   unrecorded: string[];
   /** What was found in those, which nothing was compared with. */
   unseen: FixtureChange[];
-  /** References compared against an entry. */
+  /** Checks of references compared against an entry. */
   compared: number;
 }
 
@@ -71,7 +86,7 @@ export function changesAgainstFixtures(
       if (!findings) continue;
       const before = baselines[name]?.[check];
       if (!before) {
-        changes.unrecorded.push(name);
+        if (changes.unrecorded.at(-1) !== name) changes.unrecorded.push(name);
         changes.unseen.push(...findings.map(({ key, detail }) => ({ name, finding: key, detail })));
         continue;
       }
@@ -203,15 +218,15 @@ export function fixtureChangesMarkdown(
   if (added.length > 0)
     lines.push(
       "",
-      "**New color differences**",
+      "**New differences**",
       "",
       ...(recording ? [LANDED, ""] : []),
-      "| Fixture | Slack > ours | Longest run |",
+      "| Fixture | Slack > ours | Where |",
       "| --- | --- | --- |",
       ...added.map((c) => `| ${code(c.name)} | ${code(c.finding)} | ${c.detail} |`),
     );
   if (gone.length > 0)
-    lines.push("", "**Color differences that disappeared**", "", ...byFindingTable(gone));
+    lines.push("", "**Differences that disappeared**", "", ...byFindingTable(gone));
   if (unrecorded.length > 0)
     lines.push(
       "",

@@ -1,4 +1,12 @@
-import { asArray, asObject, asString, classModifier, hexColor, objectsIn } from "../payloadValues";
+import {
+  asArray,
+  asObject,
+  asString,
+  classModifier,
+  hexColor,
+  knownTimeZone,
+  objectsIn,
+} from "../payloadValues";
 import { imageUrl } from "../safeUrl";
 import type {
   RichTextBlock,
@@ -42,13 +50,26 @@ type RichTextEmojiExt = Extract<RichTextElement, { type: "emoji" }> & { skin_ton
 type RichTextPreformattedExt = Extract<RichTextBlockElement, { type: "rich_text_preformatted" }> & {
   language?: string;
 };
-/** A coloured label, e.g. `{ type: "tag", text: "In progress", color: "blue" }`. */
+/** A colored label, e.g. `{ type: "tag", text: "In progress", color: "blue" }`. */
 interface RichTextTag {
   type: "tag";
   text: string;
   color?: string;
   style?: RichTextElement["style"];
 }
+
+/** The colors of a tag, each a class in RichText.css. */
+const TAG_COLORS = new Set<unknown>([
+  "gray",
+  "brown",
+  "purple",
+  "indigo",
+  "blue",
+  "green",
+  "yellow",
+  "orange",
+  "red",
+]);
 
 /** A field of a Salesforce record, e.g. `{ type: "salesforce_data_field", salesforce_record_id,
  * salesforce_field_label: "Amount" }`. */
@@ -185,19 +206,43 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
   const nodes: ReactNode[] = [];
   let i = 0;
   let key = 0;
-  /** What the quote around the next bordered list holds so far. */
-  let bordered: ReactNode[] = [];
-  /** Takes the quotes in a row from here on. */
-  const takeQuotes = (): RichTextQuote[] => {
-    const start = i;
-    while (elements[i]?.type === "rich_text_quote") i++;
-    return elements.slice(start, i) as RichTextQuote[];
+  // One with a border has a bar of its own next to that of the quote it stands in
+  // (extra/rich-text/more-styles).
+  const quoteText = (quote: RichTextQuote) => {
+    const Tag = quote.border ? "blockquote" : "div";
+    return (
+      <Tag
+        key={key++}
+        className={quote.border ? "sbk-rich-text__quote-bordered" : "sbk-rich-text__quote-text"}
+      >
+        {renderSectionChildren(quote.elements, ctx)}
+      </Tag>
+    );
   };
-  const quoteText = (quote: RichTextQuote) => (
-    <div key={key++} className="sbk-rich-text__quote-text">
-      {renderSectionChildren(quote.elements, ctx)}
-    </div>
-  );
+  /** The quotes and bordered lists in a row up to here, not drawn yet. */
+  let row: (RichTextQuote | ListGroup)[] = [];
+  // Slack draws a list or a quote with `border: 1` inside a quote, and the bordered lists and the
+  // quotes right before and after it join that same quote: one bar down the side, one 4px margin
+  // above and below the group (extra/fidelity/rich-text-rich-text-quote/in-a-row,
+  // extra/rich-text/bordered-quote-between-lists). Quotes alone, none with a border, are one each.
+  const drawRow = () => {
+    if (row.some((member) => member.border))
+      nodes.push(
+        <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
+          {row.map((member) =>
+            "type" in member ? quoteText(member) : renderListGroup(member, ctx, key++, 0),
+          )}
+        </blockquote>,
+      );
+    else
+      for (const quote of row as RichTextQuote[])
+        nodes.push(
+          <blockquote key={key++} className="sbk-rich-text__quote">
+            {renderSectionChildren(quote.elements, ctx)}
+          </blockquote>,
+        );
+    row = [];
+  };
   while (i < elements.length) {
     const el = elements[i];
     if (!el) {
@@ -205,18 +250,8 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
       continue;
     }
     if (el.type === "rich_text_quote") {
-      const quotes = takeQuotes();
-      const next = elements[i] as RichTextListExt | undefined;
-      if (next?.type === "rich_text_list" && next.border) {
-        bordered = quotes.map(quoteText);
-        continue;
-      }
-      for (const quote of quotes)
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote">
-            {renderSectionChildren(quote.elements, ctx)}
-          </blockquote>,
-        );
+      row.push(el);
+      i++;
       continue;
     }
     if (el.type === "rich_text_list") {
@@ -225,28 +260,18 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
         run.push(elements[i] as RichTextListExt);
         i++;
       }
-      // Slack draws a list with `border: 1` inside a quote, and the bordered lists and the quotes
-      // right before and after it join that same quote: one bar down the side, one 4px margin above
-      // and below the group (extra/fidelity/rich-text-rich-text-quote/in-a-row). A list without a
-      // border stands outside it.
-      const closeQuote = (quoted: ReactNode[] = []) => {
-        if (bordered.length === 0) return;
-        nodes.push(
-          <blockquote key={key++} className="sbk-rich-text__quote sbk-rich-text__quote--group">
-            {bordered}
-            {quoted}
-          </blockquote>,
-        );
-        bordered = [];
-      };
+      // A list without a border stands outside the quote.
       for (const group of buildListForest(run)) {
-        if (!group.border) closeQuote();
-        (group.border ? bordered : nodes).push(renderListGroup(group, ctx, key++, 0));
+        if (group.border) {
+          row.push(group);
+          continue;
+        }
+        drawRow();
+        nodes.push(renderListGroup(group, ctx, key++, 0));
       }
-      if (bordered.length === 0) continue;
-      closeQuote(takeQuotes().map(quoteText));
       continue;
     }
+    drawRow();
     switch (el.type) {
       case "rich_text_section":
         nodes.push(
@@ -310,6 +335,7 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
     }
     i++;
   }
+  drawRow();
   return nodes;
 }
 
@@ -348,6 +374,12 @@ function renderSectionChildren(
   return leaves(elements, start);
 }
 
+const USER_NOT_FOUND = "user not found";
+
+/** Whether a mention with `from_llm` is of someone `resolvers.user` was asked for and doesn't know. */
+const llmMadeUp = (el: object, resolvers: Resolvers) =>
+  "from_llm" in el && el.from_llm === true && resolvers.user !== undefined;
+
 /**
  * Slack writes consecutive `text` elements with the same style as one text node ("item 2: " and
  * "this is a list item" become "item 2: this is a list item"), so they render, wrap and select as
@@ -372,20 +404,19 @@ function mergeTextRuns(elements: RichTextElement[]): RichTextElement[] {
   return merged;
 }
 
-const USER_NOT_FOUND = "user not found";
-
-/** Whether a mention with `from_llm` is of someone `resolvers.user` was asked for and doesn't know. */
-const llmMadeUp = (el: object, resolvers: Resolvers) =>
-  "from_llm" in el && el.from_llm === true && resolvers.user !== undefined;
-
 const CITATION_DOT = "·";
+
+/** The zone a date is shown in: its own (extra/rich-text/more-styles), or the reader's. */
+const zoneOf = (date: object, { timeZone }: RenderCtx) =>
+  ("timezone" in date && knownTimeZone(date.timezone)) || timeZone;
 
 /**
  * The text {@link renderLeaf} shows for an element, and so what counts as a table cell's text. A
  * user or user group no resolver names shows none, only the outline of a name, and neither does an
  * emoji, which is an image.
  */
-export function leafText(el: Leaf, { resolvers, timeZone }: RenderCtx): string {
+export function leafText(el: Leaf, ctx: RenderCtx): string {
+  const { resolvers } = ctx;
   switch (el.type) {
     case "text":
     case "tag":
@@ -412,7 +443,8 @@ export function leafText(el: Leaf, { resolvers, timeZone }: RenderCtx): string {
     case "date":
       // An invalid timestamp formats as "", and Slack shows the fallback instead.
       return (
-        formatSlackDate(el.timestamp, el.format, { timeZone }) || (asString(el.fallback) ?? "")
+        formatSlackDate(el.timestamp, el.format, { timeZone: zoneOf(el, ctx) }) ||
+        (asString(el.fallback) ?? "")
       );
     case "color":
       return asString(el.value) ?? "";
@@ -457,14 +489,30 @@ export function renderLeaf(
       if (typeof el.text !== "string") return null;
       content = renderTextWithBreaks(el.text, start);
       break;
-    case "link":
+    case "link": {
+      // `truncated` makes it a chip whose text alone is the link (extra/rich-text/more-styles), as an
+      // address in a markdown block. An editor keeps it a link that can be typed in.
+      const chip = "truncated" in el && el.truncated === true && !ctx.withoutLinkCards;
       content = (
-        <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
+        <Link
+          className={chip ? "sbk-link sbk-rich-text__entity-link" : "sbk-link"}
+          href={el.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {label}
         </Link>
       );
       if (!ctx.withoutLinkCards) content = <LinkHoverCard url={el.url}>{content}</LinkHoverCard>;
+      if (chip)
+        content = (
+          <span className="sbk-rich-text__slug sbk-rich-text__slug--url">
+            <LinkIcon />
+            {content}
+          </span>
+        );
       break;
+    }
     case "emoji": {
       const emoji = el as RichTextEmojiExt;
       if (typeof emoji.name !== "string") return null;
@@ -534,7 +582,7 @@ export function renderLeaf(
           format={el.format}
           fallback={asString(el.fallback)}
           url={el.url}
-          timeZone={ctx.timeZone}
+          timeZone={zoneOf(el, ctx)}
         />
       );
       break;
@@ -557,10 +605,19 @@ export function renderLeaf(
     case "team":
       return null;
     case "tag":
-      // extra/fidelity/rich-text-tag/default: Slack's `tag-span`, a 24px pill in the tag's colour.
-      // Blue is the only colour captured so far; any other draws as blue until it is.
-      content = <span className="sbk-rich-text__tag">{label}</span>;
-      break;
+      // extra/rich-text/tag-colors: a pill with its text's styles inside it, plain without a color. A
+      // color Slack doesn't have is drawn plain too, which isn't recorded.
+      return (
+        <span
+          className={
+            TAG_COLORS.has(el.color)
+              ? `sbk-rich-text__tag sbk-rich-text__tag--${el.color}`
+              : "sbk-rich-text__tag"
+          }
+        >
+          {applyStyle(label, el.style)}
+        </span>
+      );
     case "salesforce_data_field":
       // extra/fidelity/rich-text-salesforce-data-field/default: a renderer outside Slack can't
       // read the record, so the field shows as Slack shows a record it can't reach, a greyed
@@ -772,13 +829,16 @@ export function applyStyle(
   content: ReactNode,
   style: RichTextElement["style"] | undefined,
 ): ReactNode {
-  if (!style) return content;
+  // Payloads are untyped JSON: a string has a `bold` and a `strike` of its own, its methods.
+  if (!style || typeof style !== "object") return content;
   let node = content;
   if (style.underline) node = <u>{node}</u>;
   if (style.strike) node = <s>{node}</s>;
   if (style.italic) node = <i>{node}</i>;
   if (style.bold) node = <b>{node}</b>;
   if (style.code) node = <code className="sbk-mrkdwn__code">{node}</code>;
+  if ("client_highlight" in style && style.client_highlight)
+    node = <span className="sbk-rich-text__highlight">{node}</span>;
   return node;
 }
 

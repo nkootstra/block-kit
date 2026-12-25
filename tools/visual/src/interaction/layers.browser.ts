@@ -573,6 +573,27 @@ inEachEngine((_engine, harness) => {
       expect(height).toBe(lines * 22.5);
     });
 
+    // `extra/confirm/longest@confirm`: a 256.5px dialog, whose title ends 6px before the close button.
+    it("keeps a long title on one line, cut off with an ellipsis", async () => {
+      const long = structuredClone(withConfirm);
+      const button = (long.blocks![0] as { elements: { confirm: { title: unknown } }[] })
+        .elements[0]!;
+      button.confirm.title = plain(
+        "Do you really want to delete this message for all of us? ".repeat(2),
+      );
+      const page = await harness.open(long);
+      await page.click(".sbk-button");
+      await page.waitForSelector(".sbk-confirm");
+      await settle(page);
+      const title = await page.locator(".sbk-confirm__title").evaluate((el) => ({
+        width: el.getBoundingClientRect().width,
+        height: el.getBoundingClientRect().height,
+        cutOff: el.scrollWidth > el.clientWidth,
+        ellipsis: getComputedStyle(el).textOverflow,
+      }));
+      expect(title).toEqual({ width: 438, height: 30, cutOff: true, ellipsis: "ellipsis" });
+    });
+
     it("draws Slack's 36px dialog buttons", async () => {
       const page = await open();
       await settle(page);

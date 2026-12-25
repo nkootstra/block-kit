@@ -34,18 +34,6 @@ export const FINDINGS: Finding[] = [
     components: ["rich_text"],
   },
   {
-    id: "llm-user-not-found",
-    title: "A user from an LLM is not found only when the resolver doesn't know them",
-    evidence: [
-      'extra/rich-text/more-styles: Slack looks up a `user` element with `from_llm`, and shows a gray "user not found" with a warning sign for one it can\'t find. Block Kit Builder finds nobody, not even Slackbot.',
-      "Ours asks `resolvers.user`. One it knows is an ordinary mention, as for the playground's Slackbot; without a resolver the mention shows the gray loading bar, as any other.",
-    ],
-    suspect: ["packages/block-kit/src/blocks/RichText.tsx, `llmMadeUp`."],
-    next: "Nothing: kept on purpose. The more-styles pictures differ in that one mention.",
-    components: ["rich_text.user"],
-    status: "kept",
-  },
-  {
     id: "icon-button-icons",
     title: "Icon buttons: Slack offers only trash; ours draws ten names",
     evidence: [
@@ -56,6 +44,18 @@ export const FINDINGS: Finding[] = [
     ],
     next: "Capture extra/fidelity/icon-button/mixed (now two trash buttons, one with a confirm) and the slack-icon fixtures.",
     components: ["icon_button", "slack_icon"],
+  },
+  {
+    id: "llm-user-not-found",
+    title: "A user from an LLM is not found only when the resolver doesn't know them",
+    evidence: [
+      'extra/rich-text/more-styles: Slack looks up a `user` element with `from_llm`, and shows a gray "user not found" with a warning sign for one it can\'t find. Block Kit Builder finds nobody, not even Slackbot.',
+      "Ours asks `resolvers.user`. One it knows is an ordinary mention, as for the playground's Slackbot; without a resolver the mention shows the gray loading bar, as any other.",
+    ],
+    suspect: ["packages/block-kit/src/blocks/RichText.tsx, `llmMadeUp`."],
+    next: "Nothing: kept on purpose. The more-styles pictures differ in that one mention.",
+    components: ["rich_text.user"],
+    status: "kept",
   },
   {
     id: "chart-mobile-scroll",

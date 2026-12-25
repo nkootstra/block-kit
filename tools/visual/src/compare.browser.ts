@@ -75,6 +75,13 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
     slack: () => card("#eaeaea", "#ffffff"),
     ours: () => card("#ffffff", "#f8f8f8"),
   },
+  // Ours is taken at the size of Slack's picture, so nothing in it shows that ours ends sooner.
+  "sizes/shorter": {
+    slack: () =>
+      `<div style="height: 40px"><div style="height: 30px; background: #36c"></div></div>`,
+    ours: () =>
+      `<div style="height: 37.5px"><div style="height: 30px; background: #36c"></div></div>`,
+  },
   "image/differs": { slack: good, ours: (images) => img(images, "other.png") },
   "image/slack-failed": { slack: (images) => img(images, "failed.png"), ours: good },
   "image/slack-stalled": { slack: (images) => img(images, "stalled.png"), ours: good },
@@ -117,6 +124,15 @@ const message = (card = "") =>
   `<div style="position: relative; width: 200px; height: 120px"><button class="sbk-task-card__pill" data-ref="1" style="position: absolute; left: 0; top: 100px; width: 20px; height: 20px; padding: 0; border: 0"></button><a class="sbk-link" data-ref="2" style="position: absolute; left: 50px; top: 100px; width: 49px; height: 20px; background: #888"></a>${card}<style>body { margin: 0; }</style></div>`;
 const linkCard = (left: number, attribute: string) =>
   `<div ${attribute} style="position: absolute; left: ${left}px; top: 40px"><div style="box-sizing: border-box; width: 100px; height: 40px; background: #36c; color: #36c"><span style="display: inline-block; min-width: 100px; height: 40px">Card</span></div></div>`;
+/** A dialog with a scrolled body, and over it a scrolled list with a strip scrolled sideways. */
+const SCROLLED_LIST = "demo/scrolled-list";
+const grays = (n: number, size: string) =>
+  Array.from({ length: n }, (_, i) => {
+    const gray = 20 + i * 11;
+    return `<div style="flex: none; ${size}; background: rgb(${gray}, ${gray}, ${gray})"></div>`;
+  }).join("");
+const DIALOG = `<div class="sbk-confirm" data-ref="3" style="width: 160px; height: 120px; overflow: hidden">${grays(20, "height: 28px")}</div>`;
+const LIST = `<div style="width: 100px"><div data-ref="1" class="down" style="height: 60px; overflow: hidden">${grays(20, "height: 28px")}</div><div data-ref="2" class="sideways" style="display: flex; height: 20px; overflow: hidden">${grays(20, "width: 28px")}</div></div>`;
 const POPOVERS: Record<string, { reference: string; ours: string }> = {
   [LINK_CARD]: {
     reference: reference(message(), {
@@ -127,6 +143,27 @@ const POPOVERS: Record<string, { reference: string; ours: string }> = {
       targets: { "pill-1": "1", "link-1": "2" },
     }),
     ours: message(linkCard(25, 'class="sbk-popover"')),
+  },
+  [SCROLLED_LIST]: {
+    reference: `<!doctype html><body><div id="sbk-reference" style="position: relative; width: 200px"><div data-sbk-layer="popover" style="position: absolute; left: 30px; top: 20px">${LIST}</div></div><div data-sbk-layer="dialog" style="width: max-content">${DIALOG}</div>
+<script type="application/json" id="sbk-reference-meta">${JSON.stringify({
+      width: 200,
+      height: 200,
+      layers: [
+        { kind: "popover", x: 30, y: 20, width: 100, height: 80 },
+        { kind: "dialog", x: 0, y: 0, width: 160, height: 120 },
+      ],
+      scrolledDown: [
+        { ref: "1", scrollHeight: 560, clientHeight: 60, scrollTop: 252 },
+        { ref: "3", scrollHeight: 560, clientHeight: 120, scrollTop: 150 },
+      ],
+      hiddenScrollers: [{ ref: "2", scrollWidth: 560, clientWidth: 100, scrollLeft: 140 }],
+    })}</script></body>`,
+    ours: `<div style="position: relative">${DIALOG}<div class="sbk-popover" style="position: absolute; left: 30px; top: 20px">${LIST}</div></div><style>body { margin: 0; }</style><script>
+      document.querySelector(".sbk-confirm").scrollTop = 150;
+      document.querySelector(".down").scrollTop = 252;
+      document.querySelector(".sideways").scrollLeft = 140;
+    </script>`,
   },
 };
 
@@ -182,7 +219,7 @@ beforeAll(async () => {
       if (name === "demo/crashes") killPages(running);
       const script = SCRIPTS[name] ?? "";
       return new Response(
-        `<!doctype html><body><div id="sbk-render">${POPOVERS[`${name}@link-card`]?.ours ?? SIDES[name]?.ours?.(images()) ?? BOX}</div><script>${script}</script></body>`,
+        `<!doctype html><body><div id="sbk-render">${(POPOVERS[name] ?? POPOVERS[`${name}@link-card`])?.ours ?? SIDES[name]?.ours?.(images()) ?? BOX}</div><script>${script}</script></body>`,
         { headers: { "content-type": "text/html" } },
       );
     },
@@ -264,6 +301,14 @@ describe("compare.ts --workers", () => {
     ]);
   }, 60_000);
 
+  it("reports a preview that is shorter than Slack's, though the pictures are equal", async () => {
+    const { results } = await compare(["demo/a", "sizes/shorter"], 1);
+    expect(results).toMatchObject([
+      { mismatch: 0, sizes: [] },
+      { mismatch: 0, sizes: [{ box: "preview", side: "height", slack: 40, ours: 37.5 }] },
+    ]);
+  }, 60_000);
+
   it("fails a reference whose page hangs, during or after its screenshot, and draws the rest", async () => {
     const { exitCode, stderr, rows } = await compare(
       ["demo/a", "demo/b", "demo/hangs", "demo/hangs-later", "demo/x", "demo/y"],
@@ -311,6 +356,13 @@ describe("compare.ts --hinting", () => {
     // Where it was recorded, a column of pixels differs on both sides of the card.
     expect(Number(plain.rows[0]![1])).toBeGreaterThan(40);
     expect(hinted.rows).toEqual([[LINK_CARD, 0]]);
+  }, 60_000);
+});
+
+describe("compare.ts and a scrolled list over a scrolled dialog", () => {
+  it("shows both scrolled to where Slack's were", async () => {
+    const { rows, stderr } = await compare([SCROLLED_LIST], 1);
+    expect({ rows, stderr }).toEqual({ rows: [[SCROLLED_LIST, 0]], stderr: "" });
   }, 60_000);
 });
 

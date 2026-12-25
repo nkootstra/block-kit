@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
-import { type Mount, settle } from "./harness";
+import { type Mount, settle, tabTo } from "./harness";
 import {
   becomes,
   BLUE,
@@ -363,6 +363,35 @@ inEachEngine((_engine, harness) => {
       await becomes(scrolled, 0);
     });
 
+    // extra/actions/timepicker-on-the-hour@open, extra/actions/clear-confirm@time-open: as in a select's
+    // list, the check starts 18px before the time.
+    it.each([
+      { type: "timepicker", action_id: "t", initial_time: "11:00" },
+      { type: "datetimepicker", action_id: "dt", initial_date_time: 1767261600 },
+    ])("ticks the chosen time in the list of a $type, 18px before it", async (element) => {
+      const page = await harness.open({ blocks: [{ type: "actions", elements: [element] }] });
+      await page.locator('input[role="combobox"]').last().click();
+      await settle(page);
+      const chosen = page.locator('.sbk-timepicker__option[aria-selected="true"]');
+      const { gap, middle } = await chosen.evaluate((row) => {
+        const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect();
+        const check = box(".sbk-select__check");
+        const { top, height } = row.getBoundingClientRect();
+        return {
+          gap: box("[dir=ltr]").left - check.left,
+          middle: check.top + check.height / 2 - (top + height / 2),
+        };
+      });
+      expect({ gap, middle }).toEqual({ gap: 18, middle: 0 });
+      expect(await page.locator(".sbk-select__check").count()).toBe(1);
+      // White on the blue highlight, like the time.
+      await chosen.hover();
+      await settle(page);
+      expect(await style(page, ".sbk-select__check")).toMatchObject({
+        color: "rgb(255, 255, 255)",
+      });
+    });
+
     // extra/actions/timepicker-on-the-hour@keyboard: a time picker's list opens on the chosen time as
     // well (scrollTop 96), without highlighting it, and the first ArrowDown goes to the top.
     it("opens a time picker's list on the chosen time, and goes to the top on ArrowDown", async () => {
@@ -379,6 +408,18 @@ inEachEngine((_engine, harness) => {
       await page.click(".sbk-timepicker input");
       await becomes(scrolled, 96);
       await page.keyboard.press("ArrowDown");
+      await becomes(scrolled, 0);
+    });
+
+    // extra/actions/timepicker-on-the-hour@space-opens and @type-after-escape.
+    it("opens on the chosen time as you type, and goes to the top as you type on", async () => {
+      const page = await harness.open(await fixture("extra/actions/timepicker-on-the-hour"));
+      const scrolled = () =>
+        page.evaluate(() => document.querySelector(".sbk-timepicker__menu")?.scrollTop);
+      await tabTo(page, ".sbk-timepicker__input");
+      await page.keyboard.type("4");
+      await becomes(scrolled, 96);
+      await page.keyboard.type(":");
       await becomes(scrolled, 0);
     });
 
@@ -818,6 +859,55 @@ inEachEngine((_engine, harness) => {
         "sbk-datepicker__input",
       );
     });
+
+    // The calendar is 348px wide with 8px kept free on both sides, so it needs a window of 364px. In
+    // a narrower one the days' columns and the arrows give way. 305px is a 320px window with a
+    // scrollbar. September is the longest month, and text is wider in some systems and fonts, so its
+    // name has a fifth to spare.
+    for (const width of [364, 320, 305]) {
+      it(`keeps every day in a window ${width}px wide`, async () => {
+        const page = await harness.open(
+          {
+            blocks: [
+              {
+                type: "actions",
+                elements: [{ type: "datepicker", action_id: "d", initial_date: "2026-09-16" }],
+              },
+            ],
+          },
+          { viewport: { width, height: 568 } },
+        );
+        await page.click(".sbk-datepicker__toggle");
+        await settle(page);
+        const got = await page.evaluate(() => {
+          const popup = document.querySelector(".sbk-datepicker__popup")!.getBoundingClientRect();
+          const label = document.querySelector(".sbk-calendar__label")!;
+          const name = document.createRange();
+          name.selectNodeContents(label);
+          const { paddingLeft, paddingRight } = getComputedStyle(label);
+          const room = label.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+          const buttons = [...document.querySelectorAll(".sbk-datepicker__popup button")];
+          const boxes = buttons.map((button) => button.getBoundingClientRect());
+          return {
+            popup: [popup.left, popup.right],
+            outside: boxes.filter((box) => box.left < popup.left || box.right > popup.right).length,
+            narrowest: Math.min(...boxes.map((box) => box.width)) >= 24,
+            month: label.textContent,
+            monthHasRoom: room >= 1.2 * name.getBoundingClientRect().width,
+          };
+        });
+        expect(got).toEqual({
+          popup: [8, width - 8],
+          outside: 0,
+          narrowest: true,
+          month: "September 2026",
+          monthHasRoom: true,
+        });
+        // A Saturday, in the last column.
+        await page.click('[data-date="2026-09-19"]');
+        expect(await page.locator(".sbk-datepicker__input").inputValue()).toBe("09/19/2026");
+      });
+    }
   });
 
   describe("calendar arrow drawings", () => {

@@ -523,6 +523,31 @@ inEachEngine((_engine, harness) => {
         });
         expect(got).toEqual({ ...SURFACES[theme], box: [...SURFACES[theme].box] });
       });
+
+      // extra/fidelity/rich-text-input/mixed, whose text starts bold and has inline code.
+      it(`paints a pressed format button and inline code in Slack's ${theme} colors`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/fidelity/rich-text-input/mixed")),
+          theme,
+        });
+        const colors = async (selector: string) => {
+          const s = await style(page, selector);
+          return [s.color, s.backgroundColor, s.borderTopColor];
+        };
+        const bold = await colors('.sbk-rich-text-input__tool[aria-pressed="true"]');
+        const code = await colors(".sbk-rich-text-input__editor .sbk-mrkdwn__code");
+        expect({ bold: bold.slice(0, 2), code }).toEqual(
+          theme === "light"
+            ? {
+                bold: ["rgb(29, 28, 29)", "rgb(234, 234, 234)"],
+                code: ["rgb(192, 19, 67)", "rgb(248, 248, 248)", "rgba(94, 93, 96, 0.13)"],
+              }
+            : {
+                bold: ["rgb(248, 248, 248)", "rgb(33, 36, 40)"],
+                code: ["rgb(204, 119, 31)", "rgb(26, 29, 33)", "rgba(121, 124, 129, 0.3)"],
+              },
+        );
+      });
     }
   });
 

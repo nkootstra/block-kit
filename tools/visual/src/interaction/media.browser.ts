@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeou
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { becomes, BLUE, fixture, greenExtent, inEachEngine, style } from "./helpers";
+import { becomes, BLUE, fixture, greenExtent, inEachEngine, plain, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -1032,6 +1032,33 @@ inEachEngine((engine, harness) => {
       const buttons = await box(page, ".sbk-hover-actions--image");
       expect(Math.round(image.right - buttons.right)).toBe(10);
       expect(buttons.left).toBeGreaterThan(body.right);
+    });
+  });
+
+  // extra/modal/more-blocks: in Block Kit Builder's modal, with 464px for its blocks, 440 x 346.13.
+  describe.each(["modal", "home"])("a video in a view (%s)", (type) => {
+    const frame = async (css = "") => {
+      const video = {
+        type: "video",
+        title: plain("A video"),
+        alt_text: "A video",
+        video_url: "https://example.com/embed/video",
+        thumbnail_url: "https://cdn.block-kit.dev/samples/warning-icon.491cc33b.png",
+      };
+      const page = await harness.open({ view: { type, title: plain("Title"), blocks: [video] } });
+      await page.addStyleTag({ content: `.sbk-blocks, .sbk-block { width: 464px } ${css}` });
+      const { width, height } = (await page.locator(".sbk-video__frame").boundingBox())!;
+      return [width, Math.round(height * 10) / 10];
+    };
+
+    it("is as wide as the view less 24px", async () => {
+      expect(await frame()).toEqual([440, 346.1]);
+    });
+
+    it("takes the size an app gives it", async () => {
+      expect(await frame(".sbk-video__frame { width: 240px; aspect-ratio: 16 / 9 }")).toEqual([
+        240, 135,
+      ]);
     });
   });
 });

@@ -1,0 +1,62 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-copy-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-copy-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-copy-1+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-copy-1+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@full": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-copy-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-copy-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-copy-1+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@hover-copy-1+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+full": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+full+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

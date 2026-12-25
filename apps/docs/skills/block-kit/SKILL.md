@@ -143,6 +143,12 @@ With `from_llm: true` on the mention it reads "user not found" on gray in place 
 
 A `canvas_user_mention` is resolved and drawn like a `user` mention.
 
+A rich text `tag` is a label in its `color` (`gray`, `brown`, `purple`, `indigo`, `blue`, `green`, `yellow`,
+`orange` or `red`), or a light gray one without it.
+
+In rich text, `style.client_highlight` draws an element on yellow; `style.highlight` and `style.unlink`
+draw nothing, as in Slack.
+
 Rich text elements that point at something only Slack can look up have no resolver: a
 `workflow_mention`, `message_mention`, `file`, `canvas` or `list_record` shows Slack's pill for
 something the viewer can't open ("Deleted workflow", "Private message", "Hidden file", "Private
@@ -151,7 +157,8 @@ its `text`; a `work_object_mention` (behind its app's icon from `app: (id) => ({
 placeholder square without it) and an `attachment_mention` show their `text` linked to `url`,
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url` (and, with both
 `details.title` and `details.snippet`, a card with them and the host under the pointer), and a
-`team` mention draws nothing, as in Slack.
+`team` mention draws nothing, as in Slack. A `link` with `truncated: true` is drawn as a blue chip with
+a link icon.
 
 `slackFile: (file) => ({ url, size })` resolves a `slack_file` image (image block or element, or a card's
 icon or hero image; a container's icon draws none, as in Slack) to a
@@ -159,6 +166,9 @@ loadable URL and its size in bytes (shown as Slack's "(400 kB)", decimal kilobyt
 draws a resolved file at the size of an `image_url`, as Slack does, so return an image at least 600px wide
 (1200px for sharp screens), not a small thumbnail. Without a
 resolver it shows its alt-text placeholder.
+
+A `rich_text_quote` or `rich_text_list` with `border: 1` is drawn inside a quote, which the quotes and
+bordered lists beside it join.
 
 A code block that names its language (a Markdown fence, or `rich_text_preformatted` with Slack's
 `language`) is highlighted as Slack does it, with Shiki, which the package imports only then, with
@@ -280,7 +290,8 @@ expect(payload.view.state.values).toMatchObject({
 - **Server rendering:** the main entry ships `"use client"`, so import components straight into a
   Next.js Server Component. Always pass `ts` (the message's Slack timestamp) and `timeZone` (such as
   `"Europe/Amsterdam"`) to a server-rendered `<Message>`; without them the component stamps the
-  current time, or shows the server's time zone, and hydration mismatches. Under a Content Security
+  current time, or shows the server's time zone, and hydration mismatches. A rich text `date` with a
+  `timezone` is shown in that zone instead. Under a Content Security
   Policy that forbids inline styles, image block photos, chart colors, data table columns and emoji
   sizes appear only once the page hydrates; HTML that never hydrates needs
   `style-src-attr 'unsafe-inline'`.

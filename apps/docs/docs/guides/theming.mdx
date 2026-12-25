@@ -127,7 +127,12 @@ value (a hex color, say) before you write it into a `--sbk-*` property: a CSS va
     },
     "--sbk-tag-bg": {
       type: "color",
-      description: "A rich text `tag` label's background; `--sbk-tag-text` is its text.",
+      description: "A blue rich text `tag`'s background; `--sbk-tag-text` is its text.",
+    },
+    "--sbk-tag-gray-bg": {
+      type: "color",
+      description:
+        "A gray `tag`'s background; `--sbk-tag-gray-text` is its text. `brown`, `purple`, `indigo`, `green`, `yellow`, `orange` and `red` have the same two, and `plain` is a tag without a color.",
     },
     "--sbk-video-byline": {
       type: "color",
@@ -164,7 +169,7 @@ value (a hex color, say) before you write it into a `--sbk-*` property: a CSS va
     "--sbk-primary-hover-tint": {
       type: "color",
       description:
-        "The tint over a hovered primary button, blended as Slack does: darkening in light, lightening in dark. `--sbk-primary-pressed-tint`, `--sbk-danger-hover-tint` and `--sbk-danger-pressed-tint` do the same for a pressed primary button and a danger button.",
+        "The tint over a hovered primary button, and over the current page's button in a data table while hovered or focused, blended as Slack does: darkening in light, lightening in dark. `--sbk-primary-pressed-tint`, `--sbk-danger-hover-tint` and `--sbk-danger-pressed-tint` do the same for a pressed primary button and a danger button.",
     },
     "--sbk-border": { type: "color", description: "Default hairline border color." },
     "--sbk-divider": { type: "color", description: "Divider block color." },

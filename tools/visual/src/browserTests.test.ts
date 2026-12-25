@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, normalize } from "node:path";
+import { readPayloads } from "./lock";
 
 // Bun's `expect(promise).rejects` and `.resolves` wait for the promise in a way its test timeout
 // can't end. Under load a Playwright call they wait for can stall for good: a realInput.browser.ts
@@ -10,7 +11,11 @@ import { join, normalize } from "node:path";
 // as capture.browser.ts does. Lint can't catch this: its matcher rules don't know `bun:test`.
 describe("browser tests", () => {
   it("never wait on a promise through .rejects or .resolves", async () => {
-    const files = [...new Bun.Glob("**/*.browser.ts").scanSync(import.meta.dir)].sort();
+    // The replays wait in replay.ts, which the browser tests next to it only call.
+    const files = ["**/*.browser.ts", "snapshotReplay/replay.ts"]
+      .flatMap((pattern) => [...new Bun.Glob(pattern).scanSync(import.meta.dir)])
+      .toSorted();
+    expect(files).toContain("snapshotReplay/replay.ts");
     const found: string[] = [];
     for (const file of files) {
       const lines = (await readFile(join(import.meta.dir, file), "utf8")).split("\n");
@@ -46,16 +51,26 @@ describe("browser tests", () => {
   });
 
   it("have each interaction test once", async () => {
-    const names = await interactionTests();
+    const names = await testsIn("interaction");
     expect(names.size).toBeGreaterThan(0);
     const twice = [...names].filter(([, files]) => files.length > 1);
     expect(twice.map(([name, files]) => `${name}: ${files.join(", ")}`)).toEqual([]);
   });
+
+  // The replays are dealt out over the files in snapshotReplay/. A file that goes missing, or two
+  // that take the same part, would leave fixtures out without any test failing.
+  it("replay the snapshot of every fixture once", async () => {
+    const files = await testsIn("snapshotReplay");
+    const replayed = [...files].flatMap(([name, where]) => where.map(() => name.split(" > ")[1]!));
+    const fixtures = [...(await readPayloads()).keys()];
+    expect(fixtures.length).toBeGreaterThan(0);
+    expect(replayed.toSorted()).toEqual(fixtures.toSorted());
+  });
 });
 
-/** The full name of every interaction test, with the files that hold it. Runs none of them. */
-async function interactionTests(): Promise<Map<string, string[]>> {
-  const dir = join(import.meta.dir, "interaction");
+/** The full name of every browser test in a folder, with the files that hold it. Runs none of them. */
+async function testsIn(folder: string): Promise<Map<string, string[]>> {
+  const dir = join(import.meta.dir, folder);
   const files = [...new Bun.Glob("**/*.browser.ts").scanSync(dir)].toSorted();
   const out = await mkdtemp(join(tmpdir(), "browser-tests-"));
   try {

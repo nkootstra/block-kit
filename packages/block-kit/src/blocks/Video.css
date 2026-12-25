@@ -8,7 +8,7 @@
 
 .sbk-video__byline {
   color: var(--sbk-video-byline);
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .sbk-video__provider-icon {
@@ -87,6 +87,14 @@
   aspect-ratio: 360 / 283;
   background: #000;
   overflow: hidden;
+}
+
+/* In a modal and on App Home, Slack leaves out the 360px, and the box is a hair taller: 440 x 346.13
+   and 438 x 344.56 (extra/modal/more-blocks, extra/home/more-blocks). An app's own rule for the frame
+   stays the stronger one. */
+:where(.sbk-modal, .sbk-home) .sbk-video__frame {
+  width: calc(100% - 24px);
+  aspect-ratio: 300 / 236;
 }
 
 /* Slack's p-video_overlay--controls: a bottom gradient fades in while hovered or focused. */

@@ -34,6 +34,92 @@ inEachEngine((engine, harness) => {
         expect(bars).toEqual([bar, bar]);
       });
     }
+
+    // extra/rich-text/more-styles, light and dark
+    for (const [theme, color] of [
+      ["light", "rgb(221, 221, 221)"],
+      ["dark", "rgb(209, 210, 211)"],
+    ] as const) {
+      it(`draws the second bar of a quote with a border 15px in, 12px before its text (${theme})`, async () => {
+        const page = await harness.open({
+          theme,
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_quote",
+                  border: 1,
+                  elements: [{ type: "text", text: "Two bars" }],
+                },
+                { type: "rich_text_quote", elements: [{ type: "text", text: "One bar" }] },
+              ],
+            },
+          ],
+        });
+        const look = await page.locator("blockquote blockquote").evaluate((quote) => {
+          const bar = getComputedStyle(quote, "::before");
+          const outer = quote.parentElement!;
+          return {
+            bar: [bar.backgroundColor, bar.width, bar.height, bar.borderRadius],
+            barLeft: parseFloat(bar.left) + parseFloat(bar.marginLeft),
+            text: getComputedStyle(quote).paddingLeft,
+            height: outer.getBoundingClientRect().height,
+          };
+        });
+        expect(look).toEqual({
+          bar: [color, "4px", "22.5px", "8px"],
+          barLeft: 15,
+          text: "31px",
+          height: 49,
+        });
+      });
+    }
+  });
+
+  // extra/rich-text/tag-colors, light and dark: background and text.
+  describe("tags", () => {
+    const LOOKS = {
+      light: [
+        ["Gray", "rgb(234, 234, 234)", "rgb(38, 36, 38)"],
+        ["Brown", "rgb(236, 222, 204)", "rgb(120, 76, 31)"],
+        ["Purple", "rgb(244, 218, 255)", "rgb(131, 56, 138)"],
+        ["Indigo", "rgb(220, 227, 250)", "rgb(40, 64, 169)"],
+        ["Blue", "rgb(197, 246, 247)", "rgb(13, 106, 123)"],
+        ["Green", "rgb(215, 245, 200)", "rgb(19, 119, 0)"],
+        ["Yellow", "rgb(255, 244, 184)", "rgb(139, 104, 0)"],
+        ["Orange", "rgb(253, 226, 190)", "rgb(134, 67, 0)"],
+        ["Red", "rgb(255, 214, 228)", "rgb(192, 19, 67)"],
+        ["No color", "rgba(29, 28, 29, 0.06)", "rgb(29, 28, 29)"],
+      ],
+      dark: [
+        ["Gray", "rgb(26, 29, 33)", "rgb(224, 224, 224)"],
+        ["Brown", "rgb(56, 32, 10)", "rgb(186, 155, 119)"],
+        ["Purple", "rgb(67, 19, 73)", "rgb(207, 161, 222)"],
+        ["Indigo", "rgb(10, 22, 90)", "rgb(137, 155, 220)"],
+        ["Blue", "rgb(3, 49, 58)", "rgb(102, 190, 196)"],
+        ["Green", "rgb(18, 49, 17)", "rgb(129, 188, 105)"],
+        ["Yellow", "rgb(76, 52, 0)", "rgb(230, 209, 110)"],
+        ["Orange", "rgb(75, 34, 0)", "rgb(225, 178, 123)"],
+        ["Red", "rgb(83, 2, 15)", "rgb(230, 139, 167)"],
+        ["No color", "rgba(248, 248, 248, 0.06)", "rgb(248, 248, 248)"],
+      ],
+    };
+    for (const theme of ["light", "dark"] as const) {
+      it(`have Slack's ten looks in the ${theme} theme`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/rich-text/tag-colors")),
+          theme,
+        });
+        const looks = await page.$$eval(".sbk-rich-text__tag", (tags) =>
+          tags.slice(0, 10).map((tag) => {
+            const { backgroundColor, color } = getComputedStyle(tag);
+            return [tag.textContent, backgroundColor, color];
+          }),
+        );
+        expect(looks).toEqual(LOOKS[theme]);
+      });
+    }
   });
 
   // Every recording with a badge: its line of text and padding would make it 14.5px.
@@ -505,6 +591,39 @@ inEachEngine((engine, harness) => {
       const hovered = await style(page, pill);
       expect([hovered.color, hovered.backgroundColor]).toEqual([rest.color, rest.backgroundColor]);
     });
+  });
+
+  // extra/rich-text/more-styles, light and dark
+  describe("a truncated link", () => {
+    for (const [theme, tint, blue] of [
+      ["light", "rgba(54, 197, 240, 0.13)", "rgb(18, 100, 163)"],
+      ["dark", "rgba(3, 102, 150, 0.25)", "rgb(43, 165, 206)"],
+    ] as const) {
+      it(`is Slack's blue chip with a link icon in ${theme}`, async () => {
+        const link = { type: "link", url: "https://example.com", text: "A page", truncated: true };
+        const page = await harness.open({
+          theme,
+          blocks: [
+            { type: "rich_text", elements: [{ type: "rich_text_section", elements: [link] }] },
+          ],
+        });
+        const look = await page.locator(".sbk-rich-text__slug").evaluate((chip) => {
+          const of = (el: Element) => getComputedStyle(el);
+          const text = of(chip.querySelector("a")!);
+          const icon = of(chip.querySelector("svg")!);
+          return {
+            chip: [of(chip).backgroundColor, of(chip).padding, of(chip).borderRadius],
+            text: [text.color, text.textDecorationLine],
+            icon: [icon.color, icon.width, icon.marginRight],
+          };
+        });
+        expect(look).toEqual({
+          chip: [tint, "1px 2px", "2px"],
+          text: [blue, "none"],
+          icon: [blue, "15px", "4px"],
+        });
+      });
+    }
   });
 
   // Measured in Block Kit Builder, 25 December 2026 (extra/fidelity/rich-text-citation/default).
@@ -988,6 +1107,61 @@ inEachEngine((engine, harness) => {
           };
         });
         expect(swatch).toEqual({ below: 1, border });
+      });
+    }
+  });
+
+  // extra/rich-text/more-styles, light and dark
+  describe("client_highlight", () => {
+    for (const [theme, tint, text, link] of [
+      ["light", "rgba(255, 198, 0, 0.18)", "rgb(29, 28, 29)", "rgb(18, 100, 163)"],
+      ["dark", "rgba(160, 115, 0, 0.18)", "rgb(222, 167, 0)", "rgb(43, 165, 206)"],
+    ] as const) {
+      it(`has Slack's yellow behind it, and none of a mention's own tint, in ${theme}`, async () => {
+        const highlighted = { client_highlight: true };
+        const page = await harness.open({
+          theme,
+          users: { U0123456789: "Ada Lovelace" },
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_section",
+                  elements: [
+                    { type: "text", text: "Text", style: highlighted },
+                    { type: "link", url: "https://example.com", text: "link", style: highlighted },
+                    { type: "user", user_id: "U0123456789", style: highlighted },
+                    { type: "broadcast", range: "here", style: highlighted },
+                  ],
+                },
+              ],
+            },
+          ],
+        });
+        await settle(page);
+        const looks = await page.$$eval(
+          ".sbk-rich-text__highlight, .sbk-rich-text__highlight :is(.sbk-link, .sbk-mention, .sbk-mention--broadcast)",
+          (els) =>
+            els.map((el) => {
+              const { backgroundColor, color } = getComputedStyle(el);
+              return [backgroundColor, color];
+            }),
+        );
+        const none = "rgba(0, 0, 0, 0)";
+        expect(looks).toEqual([
+          [tint, text],
+          [tint, text],
+          [none, link],
+          [tint, text],
+          [none, link],
+          [tint, text],
+          [none, text],
+        ]);
+        const mention = ".sbk-rich-text__highlight .sbk-mention";
+        await page.hover(mention);
+        await settle(page);
+        expect((await style(page, mention)).backgroundColor).toBe(none);
       });
     }
   });

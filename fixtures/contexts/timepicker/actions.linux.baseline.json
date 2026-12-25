@@ -1,0 +1,38 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@click-pick": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-hover-option-2": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open-hover-option-2+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

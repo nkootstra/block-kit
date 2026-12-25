@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@second-page": {
+    "colors": [],
+    "sizes": []
+  },
+  "@second-page+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@third-page": {
+    "colors": [],
+    "sizes": []
+  },
+  "@third-page+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

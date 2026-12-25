@@ -1,0 +1,54 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-field-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open": {
+    "colors": [],
+    "sizes": []
+  },
+  "@open+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-arrow": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-arrow+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-option": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-option+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-options": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-options+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

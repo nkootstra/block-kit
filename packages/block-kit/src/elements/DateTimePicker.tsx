@@ -1,6 +1,6 @@
 import type { DateTimepicker } from "@slack/types";
 import { useEffect, useId, useRef, useState } from "react";
-import { useConfirm } from "../confirm/useConfirm";
+import { useConfirmEcho } from "../confirm/useConfirm";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import { useBlockKitConfig } from "../context";
 import { ChevronDownIcon, ClockIcon } from "../icons";
@@ -21,6 +21,7 @@ import { useChosenInView } from "./useChosenInView";
 import { useCombobox } from "./useCombobox";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useDisabled } from "./disabled";
+import { SelectCheck } from "./SelectCheck";
 
 /** A day and a time of day, as the user sees them in the configured zone. */
 interface WallClock {
@@ -65,7 +66,10 @@ function initialTimestamp(value: unknown): number | undefined {
  */
 export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker>) {
   const { setValue, dispatch, timeZone } = useBlockKitConfig();
-  const { ask, dialog, echo } = useConfirm(element.confirm);
+  // Slack's docs describe a dialog for this picker's `confirm`, but it shows none: a picked date or
+  // time is sent at once (extra/actions/more-confirm and extra/modal/datetime-confirm, @day-pick and
+  // @time-pick, 25 December 2026). The action still carries the object.
+  const echo = useConfirmEcho(element.confirm);
   // Slack offers "Clear selection" in an actions block, and in an input block only where the
   // value may be left empty (contexts/datetimepicker/modal-input@open has none).
   const inInputBlock = useInInputBlock();
@@ -92,11 +96,9 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     inputRef: dateRef,
     focusOnLoad: element.focus_on_load,
     display: value ? formatDay(value.date, now().date) : "",
-    onType: async (date) => {
+    onType: (date) => {
       if (date === value?.date) return;
-      // As in the datepicker, the calendar makes way for a confirm dialog only.
-      if (element.confirm) dateField.setOpen(false);
-      await change({ date, time: value?.time ?? now().time });
+      change({ date, time: value?.time ?? now().time });
     },
   });
 
@@ -110,8 +112,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function change(next: WallClock | undefined) {
-    if (!(await ask())) return;
+  function change(next: WallClock | undefined) {
     setValueState(next);
     const selected = next ? fromWallClock(next.date, next.time, zone) : null;
     setValue(blockId, actionId, { type: "datetimepicker", selected_date_time: selected });
@@ -294,16 +295,22 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
                 aria-selected={row === value?.time}
                 className={`sbk-timepicker__option${row === CLEAR ? " sbk-timepicker__option--clear" : ""}${row === value?.time ? " sbk-timepicker__option--selected" : ""}`}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => (row === CLEAR ? clear() : pickTime(row))}
+                onClick={() => {
+                  if (row === CLEAR) return clear();
+                  // As in the timepicker, a clicked time leaves nothing focused in Slack, and Enter
+                  // keeps the focus (extra/actions/more-confirm@time-pick, datetime-confirm@time-pick).
+                  combo.inputRef.current?.blur();
+                  pickTime(row);
+                }}
                 {...combo.optionProps(i)}
               >
+                {row === value?.time && <SelectCheck />}
                 {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}
           </div>
         </Popover>
       )}
-      {dialog}
     </div>
   );
 }
