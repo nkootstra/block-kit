@@ -1213,6 +1213,15 @@ describe("<DataTable> column widths", () => {
     ).toBe("minmax(120px, 8fr) minmax(120px, 8fr)");
   });
 
+  it("keeps the longest cell's weight next to emoji of many code points", () => {
+    // Each family is 11 characters in JavaScript and one to a reader, so the emoji cell shows 3.
+    const families = rawText("\u{1f468}\u200d\u{1f469}\u200d\u{1f467}\u200d\u{1f466}".repeat(3));
+    const longest = rawText("Twenty characters \u2713.");
+    const header = [rawText("Text")];
+    expect(columnTemplates([header, [longest], [families]])[0]).toBe("minmax(120px, 20fr)");
+    expect(columnTemplates([header, [families], [longest]])[0]).toBe("minmax(120px, 20fr)");
+  });
+
   it("caps a column's weight at 40, however long its text runs", () => {
     expect(columnTemplates([[rawText("Note")], [rawText("x".repeat(319))]])[0]).toBe(
       "minmax(120px, 40fr)",
