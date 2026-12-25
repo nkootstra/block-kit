@@ -228,6 +228,7 @@ describe("collectTextRuns", () => {
       "rotate:0deg",
       "animation:grow 1ms",
       "contain:layout",
+      "contain:size",
     ])("sees text painted a pixel lower in a box with %s", async (style) => {
       expect(await quarterLower(inBox(style))).toEqual({
         rounded: 1,
@@ -253,13 +254,19 @@ describe("collectTextRuns", () => {
       });
     });
 
+    const label = (at: string) => `<text ${at} style="font:15px Main">H</text>`;
+
     // A chart's label: the <svg> goes on a whole pixel, then the text at its place in it.
     describe.each([
-      ["placed by y", (inner: number) => `y="${inner + 10}"`],
-      ["moved to its place", (inner: number) => `y="10" transform="translate(0 ${inner})"`],
-    ])("in an <svg>, text %s", (_, at) => {
+      ["placed by y", (inner: number) => label(`y="${inner + 10}"`)],
+      ["moved to its place", (inner: number) => label(`y="10" transform="translate(0 ${inner})"`)],
+      [
+        "in an <svg> of its own",
+        (inner: number) => `<svg y="${inner}" overflow="visible">${label('y="10"')}</svg>`,
+      ],
+    ])("in an <svg>, text %s", (_, drawn) => {
       const svg = (inner: number) =>
-        `<svg style="position:absolute;top:29.25px" width="50" height="40"><text ${at(inner)} style="font:15px Main">H</text></svg>`;
+        `<svg style="position:absolute;top:29.25px" width="50" height="40">${drawn(inner)}</svg>`;
 
       it("isn't taken for painted lower where only its rounded place is", async () => {
         expect(await quarterLower(svg)).toEqual({ rounded: 1, painted: 0, findings: [] });
@@ -276,11 +283,30 @@ describe("collectTextRuns", () => {
 
     // From places where rounding as for a label that is only moved sees a pixel that isn't there.
     it.each([
+      // One number of the matrix each.
       [
-        "a turned label",
-        "top:29.25px",
-        'y="0" transform="translate(5 18.25) rotate(-10)"',
-        'y="0" transform="translate(5 18.5) rotate(-10)"',
+        "a wider label",
+        "top:29px",
+        'transform="translate(5 20.5) scale(1.25 1)"',
+        'transform="translate(5 20.75) scale(1.25 1)"',
+      ],
+      [
+        "a taller label",
+        "top:29px",
+        'transform="translate(5 20.0625) scale(1 1.25)"',
+        'transform="translate(5 20.3125) scale(1 1.25)"',
+      ],
+      [
+        "a label skewed down",
+        "top:29px",
+        'transform="translate(5 20.1875) skewY(8)"',
+        'transform="translate(5 20.4375) skewY(8)"',
+      ],
+      [
+        "a label skewed sideways",
+        "top:29px",
+        'transform="translate(5 20) skewX(-20)"',
+        'transform="translate(5 20.25) skewX(-20)"',
       ],
       [
         "a label in an <svg> moved by part of a pixel",
@@ -290,7 +316,7 @@ describe("collectTextRuns", () => {
       ],
     ])("doesn't take %s for painted lower", async (_, svg, slack, ours) => {
       const html = (inner: number) =>
-        `<svg style="position:absolute;overflow:visible;${svg}" width="50" height="40"><text ${inner === 10 ? slack : ours} style="font:15px Main">H</text></svg>`;
+        `<svg style="position:absolute;overflow:visible;${svg}" width="50" height="40">${label(inner === 10 ? slack : ours)}</svg>`;
       expect(await quarterLower(html)).toMatchObject({ painted: 0, findings: [] });
     });
 
