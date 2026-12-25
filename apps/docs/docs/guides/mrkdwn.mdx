@@ -61,6 +61,10 @@ Slack. It stays a space with `emoji: false`, in a confirm dialog's title and but
 container's title and subtitle. A card's title and subtitle show only their first line.
 `<Text lineBreaks={false}>` keeps it a space too.
 
+In mrkdwn a line break always starts a new line, and a blank line leaves the same gap of 8px. In a quote
+or a code block a blank line is as high as a line of text. In both kinds of text, line breaks at the start
+and the end don't show.
+
 A `plain_text` object has no formatting beyond emoji: no bold, links or mentions, since
 that's what Slack itself restricts it to. A word that is wider than its line breaks,
 in both kinds of text, except in buttons, open option lists and select values, which don't wrap.

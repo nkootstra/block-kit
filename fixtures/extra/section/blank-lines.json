@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Line 1\nLine 2\n\nLine 3\n\n\nLine 4\n\n\n\nLine 5"
+      }
+    }
+  ]
+}

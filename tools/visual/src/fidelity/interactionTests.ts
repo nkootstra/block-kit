@@ -27,7 +27,7 @@ const TEXT_INPUTS = [
 ];
 
 /**
- * Groups whose facts lie outside the inventory's axes (touch screens, print, forced colours, a page's
+ * Groups whose facts lie outside the inventory's axes (touch screens, print, copied text, forced colours, a page's
  * security policy, an app's own styles): they hold the package to platform conventions, not to a
  * Builder state.
  */
@@ -47,6 +47,7 @@ export const OUTSIDE_AXES = [
   "on a right-to-left page",
   "the edge of a dialog's filled buttons in forced colors",
   "a person's profile card",
+  "copied text",
 ];
 
 export const INTERACTION_TESTS: Record<string, TestFacts[]> = {

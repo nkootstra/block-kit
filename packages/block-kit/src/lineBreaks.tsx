@@ -5,15 +5,21 @@ export const BREAKS = /((?:\r?\n)+)/;
 
 /**
  * A run of line breaks as Slack draws it: one starts a new line, and of more each after the first
- * leaves a gap of 8px (extra/fidelity/rich-text/line-breaks). With `opens`, at the start of a later
- * section, one leaves a gap too. What a gap stands for is in its `data-text`, so that a table that is
- * copied or downloaded keeps it.
+ * leaves a gap of 8px (extra/fidelity/rich-text/line-breaks, extra/section/blank-lines). With `opens`,
+ * at the start of a later section, one leaves a gap too. What a gap stands for is in its `data-text`,
+ * so that a table that is copied or downloaded keeps it.
  */
 export function drawBreaks(run: string, opens = false): ReactNode {
   const count = run.split("\n").length - 1;
   if (count === 1 && !opens) return <br />;
   return Array.from({ length: Math.max(count - 1, 1) }, (_, i) => (
-    <span key={i} className="sbk-rich-text__br" data-text={i === 0 && count > 1 ? "\n\n" : "\n"} />
+    <span key={i} className="sbk-rich-text__br" data-text={i === 0 && count > 1 ? "\n\n" : "\n"}>
+      {/* Keeps the blank line in text a reader selects and copies, as in Slack. In a `<span>` instead of
+          this `<i>`, Firefox copies one line break too few. */}
+      <i className="sbk-rich-text__br-copy">
+        <br />
+      </i>
+    </span>
   ));
 }
 
