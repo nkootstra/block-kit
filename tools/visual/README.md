@@ -1005,17 +1005,16 @@ payload recording. Real-input states are counted on their own (`@hover-<kind>-1`
 `@focus-<kind>-1` for the first control of each kind), as are behavior probes without a
 recording. CI adds it to the `check` job's summary; it reports and doesn't fail yet.
 
-Some parts of a payload have no reference that says how Slack draws them, because Block Kit Builder
-doesn't show them (seen on 24 and 25 December 2026). A new fixture for one of these adds nothing:
+Some parts of a payload have no reference that shows them as Slack draws them for real content,
+because Block Kit Builder doesn't show that (seen on 24 and 25 December 2026). A new fixture for one of these adds nothing:
 
-- **`auth_provider`:** `connected_identity` and `connected_context` are drawn nowhere, connected or
-  not.
+- **`auth_provider`:** `connected_identity` and `connected_context` are drawn nowhere for a
+  connected account.
 - **`overflow`:** an option's description.
 - **`condition`:** the branches other than the one the Builder picks.
 - **`contact_card`:** a made-up member shows "This content could not be displayed." Slack draws the
   card of Slackbot with its link marked as focused by the keyboard, also after a reload, which
   `capture.js` refuses.
-- **`callout`:** an image in it shows "This content could not be displayed."
 - **Rich text mentions** of a canvas, a file, a list record, a workflow, a Salesforce field or a
   message: only a stand-in text, such as "Private canvas", "Hidden file" or "Deleted workflow". An
   unknown user, user group or team is drawn as nothing, and so is a `canvas_message_unfurl`.
