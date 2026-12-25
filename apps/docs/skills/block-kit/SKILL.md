@@ -59,7 +59,8 @@ export function Preview() {
 
 Emoji, as a `:shortcode:` or typed as a character (outside rich text, tables and options), are drawn as images from `cdn.jsdelivr.net`, so a
 Content Security Policy needs it in `img-src`, or point `emoji.imageUrl` on the provider at another
-host. In a test, find one by its alt text, the shortcode. Confirm dialog titles and
+host. Workspace emoji go in `emoji.custom`, a name to image URL map as Slack's `emoji.list` returns it;
+`shipit: "alias:rocket"` points at another custom or standard emoji. In a test, find one by its alt text, the shortcode. Confirm dialog titles and
 buttons, container titles and text field placeholders show the shortcode as text instead.
 
 ## Handle actions
