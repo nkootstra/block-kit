@@ -72,11 +72,12 @@ links, mentions, emoji, and dates.
     rich_text_list: {
       type: '{ type: "rich_text_list"; style: "bullet" | "ordered"; indent?: number; border?: number; elements: RichTextSection[] }',
       description:
-        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists right after it and the rich_text_quote elements right before and after it join, as Slack does; a list with a border and one without don't continue each other.",
+        "A list. `indent` (0–8) is its nesting level: a list with a deeper `indent` than the list before it nests under that list's last item; consecutive rich_text_list elements merge into one continuous outline. `border: 1` draws the list inside a quote, which the bordered lists and the rich_text_quote elements right before and after it join, as Slack does; a list with a border and one without don't continue each other.",
     },
     rich_text_quote: {
-      type: '{ type: "rich_text_quote"; elements: RichTextElement[] }',
-      description: "A blockquote with a colored left bar.",
+      type: '{ type: "rich_text_quote"; border?: number; elements: RichTextElement[] }',
+      description:
+        "A blockquote with a colored left bar. `border: 1` draws it, with a second bar, inside another quote, which the quotes and bordered lists right before and after it join, as Slack does.",
     },
     rich_text_preformatted: {
       type: '{ type: "rich_text_preformatted"; border?: number; elements: (RichTextText | RichTextLink)[] }',
@@ -91,6 +92,10 @@ Inline (`RichTextElement`) types: `text` (with `style.bold` / `italic` / `strike
 `color`, `canvas_user_mention`, `tag`, `salesforce_data_field`, `workflow_mention`,
 `message_mention`, `file`, `canvas`, `list_record`, `work_object_mention`, `attachment_mention`
 and `citation`.
+
+`style.client_highlight` draws an element on yellow, as Slack marks a match, in the colors of an `@here`
+mention (`--sbk-broadcast-bg` and `--sbk-broadcast-text`). Slack also takes `style.highlight` and
+`style.unlink`, but draws nothing for them, and neither does the renderer.
 
 ## Examples
 
@@ -471,8 +476,9 @@ A `color` element (a Builder/undocumented extension) prints a hex value next to 
 ### Tag
 
 A `tag` element (a Builder/undocumented extension) draws its `text` as a colored label, 24px tall,
-so its line is 2px taller than plain text. Slack's blue is the only color captured so far; every
-`color` draws as blue, from `--sbk-tag-bg` and `--sbk-tag-text`.
+so its line is 2px taller than plain text. `color` is `gray`, `brown`, `purple`, `indigo`, `blue`,
+`green`, `yellow`, `orange` or `red`; without one, or with another, the label is a light gray. To change
+the colors, see [Theming](/guides/theming).
 
 <Preview
   payload={{
@@ -485,6 +491,10 @@ so its line is 2px taller than plain text. Slack's blue is the only color captur
             elements: [
               { type: "text", text: "See " },
               { type: "tag", text: "In progress", color: "blue" },
+              { type: "text", text: ", " },
+              { type: "tag", text: "Done", color: "green" },
+              { type: "text", text: " and " },
+              { type: "tag", text: "Late", color: "red" },
             ],
           },
         ],

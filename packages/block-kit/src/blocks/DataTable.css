@@ -136,7 +136,7 @@
   padding: 0;
   font: inherit;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 16.25px;
   color: var(--sbk-content-ter);
   text-decoration: underline;
   background: none;
@@ -425,7 +425,7 @@
 .sbk-data-table__sort-separator::before {
   content: "";
   display: block;
-  border-top: 1px solid var(--sbk-menu-separator);
+  border-top: 1px solid var(--sbk-outline-ter);
 }
 
 .sbk-data-table__col-label {
@@ -717,15 +717,28 @@
   }
 }
 
-/* Same multiply darkening as a primary button: hover ≈ rgb(20,133,103), pressed ≈ rgb(0,110,81). */
+/* The current page takes the tints of a primary button, and keeps the hover one while it has the
+   focus, after a click too (catalog/table/paginated-data-table, page-2 in its recorded states). */
+.sbk-data-table__page-btn--active:focus,
+.sbk-data-table__page-btn--active:active {
+  background-image: linear-gradient(var(--sbk-button-overlay), var(--sbk-button-overlay));
+  background-blend-mode: var(--sbk-blend-interaction);
+}
+
+.sbk-data-table__page-btn--active:focus {
+  --sbk-button-overlay: var(--sbk-primary-hover-tint);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .sbk-data-table__page-btn--active:hover {
-    background-color: rgb(20, 133, 103);
+    --sbk-button-overlay: var(--sbk-primary-hover-tint);
+    background-image: linear-gradient(var(--sbk-button-overlay), var(--sbk-button-overlay));
+    background-blend-mode: var(--sbk-blend-interaction);
   }
 }
 
 .sbk-data-table__page-btn--active:active {
-  background-color: rgb(0, 110, 81);
+  --sbk-button-overlay: var(--sbk-primary-pressed-tint);
 }
 
 /* A section of rich text in a cell, on one line with the next. Slack's is an inline `div`, which

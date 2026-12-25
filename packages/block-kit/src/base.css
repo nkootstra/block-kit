@@ -18,6 +18,8 @@
   --sbk-skeleton-bg: #eaeaea;
   /* The outline Slack draws for a mention of someone who doesn't exist (c-missing_text--non-existent). */
   --sbk-missing-border: #dddddd;
+  /* The second bar of a rich text quote with a border. */
+  --sbk-quote-inner-bar: #dddddd;
   --sbk-mention-bg: rgba(54, 197, 240, 0.13);
   --sbk-mention-text: #1264a3;
   --sbk-mention-private-bg: rgba(29, 28, 29, 0.13);
@@ -64,7 +66,6 @@
   --sbk-focus-ring: #1264a3;
   --sbk-focus-ring-invalid: #e01e5a;
   --sbk-checkbox-checked: #1264a3;
-  --sbk-checkbox-checked-hover: #122a5921;
   --sbk-checkbox-checked-pressed: #122a5938;
   /* Menus and option lists (`c-menu`, `c-select_options_list`). */
   --sbk-menu-bg: #fff;
@@ -91,10 +92,8 @@
     0 10px 15px -3px rgba(0, 0, 0, 0.098);
   --sbk-menu-selected-text: #1264a3;
   --sbk-menu-danger-text: #c01343;
-  --sbk-menu-separator: rgba(29, 28, 29, 0.13);
-  /* A disabled `c-menu` item ("Copy as image"), and the hover actions menu's `c-menu_separator`. */
+  /* A disabled `c-menu` item ("Copy as image"). */
   --sbk-menu-disabled: #5e5d60;
-  --sbk-hover-actions-separator: rgba(29, 28, 29, 0.13);
   /* A chart's and an image's "More actions" button under the pointer, and an image's pressed one. */
   --sbk-chart-action-hover-bg: rgba(29, 28, 29, 0.04);
   --sbk-image-action-hover-bg: #eaeaea;
@@ -154,7 +153,7 @@
   --sbk-composer-toolbar-bg: #f8f8f8;
   --sbk-composer-tool: rgba(29, 28, 29, 0.7);
   /* A pressed formatting button, and inline code in the editor (its own colour in dark mode). */
-  --sbk-composer-tool-pressed-bg: rgba(29, 28, 29, 0.13);
+  --sbk-composer-tool-pressed-bg: #eaeaea;
   --sbk-composer-code-text: rgb(192, 19, 67);
   /* A calendar day's number, and today's number and ring. */
   --sbk-calendar-day: #1d1c1d;

@@ -185,4 +185,6 @@
    reference shows a modal's own Cancel focused. */
 .sbk-select-dialog__footer .sbk-modal__button:not(.sbk-modal__button--primary):focus-visible {
   border-color: transparent;
+  /* Paint the fill under the transparent border, as base.css does for the other buttons. */
+  background-clip: border-box;
 }

@@ -21,6 +21,7 @@ import { useChosenInView } from "./useChosenInView";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { useDisabled } from "./disabled";
+import { SelectCheck } from "./SelectCheck";
 
 /** Formats `HH:mm` the way Slack's timepicker shows it, e.g. "1:37 PM". */
 export function formatTime(time: string): string {
@@ -35,13 +36,16 @@ const HOURS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")
 
 /**
  * Reads a typed time as `HH:mm`: "2:15 PM", "2:15pm", "2pm", "14:15" or "9". Without AM or PM the
- * hour is read on a 24-hour clock. Slack accepts typed times too; whether it keeps one off the hour
- * (2:15 PM) or rounds it hasn't been verified, so the minutes are kept as typed.
+ * hour is read on a 24-hour clock. The minutes stay as typed, as in Slack
+ * (extra/actions/timepicker-on-the-hour@type-after-escape). A time typed behind the chosen one, as
+ * after a pick with Enter, gives Slack's odd answer: the first time with the last AM or PM, so
+ * "1:00 AM4:15 pm" is 1:00 PM (`@type-after-pick` there).
  */
 export function parseTime(input: string): string | undefined {
-  const match = /^(\d{1,2})(?::?(\d{2}))?\s*([ap])\.?m?\.?$|^(\d{1,2})(?::(\d{2}))?$/i.exec(
-    input.trim(),
-  );
+  const text = input
+    .trim()
+    .replace(/^(\d{1,2}:\d{2} )[AP]M\s*\d{1,2}(?::?\d{2})?\s*([ap])/i, "$1$2");
+  const match = /^(\d{1,2})(?::?(\d{2}))?\s*([ap])\.?m?\.?$|^(\d{1,2})(?::(\d{2}))?$/i.exec(text);
   if (!match) return undefined;
   const meridiem = match[3]?.toLowerCase();
   let hour = Number(match[1] ?? match[4]);
@@ -228,6 +232,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
                 }}
                 {...combo.optionProps(i)}
               >
+                {row === time && <SelectCheck />}
                 {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}

@@ -272,6 +272,9 @@ export function useCombobox({
         setOpenState(true);
         setTyped(true);
         nav.setActive(highlightOnType ? 0 : -1);
+        // Slack's time list opens on the chosen time and goes to its top as you type on
+        // (extra/actions/timepicker-on-the-hour@space-opens, @type-after-escape).
+        if (!highlightOnType && listRef.current) listRef.current.scrollTop = 0;
       },
       onKeyDown,
     };

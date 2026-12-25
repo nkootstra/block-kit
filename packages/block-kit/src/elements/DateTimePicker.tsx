@@ -21,6 +21,7 @@ import { useChosenInView } from "./useChosenInView";
 import { useCombobox } from "./useCombobox";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useDisabled } from "./disabled";
+import { SelectCheck } from "./SelectCheck";
 
 /** A day and a time of day, as the user sees them in the configured zone. */
 interface WallClock {
@@ -303,6 +304,7 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
                 }}
                 {...combo.optionProps(i)}
               >
+                {row === value?.time && <SelectCheck />}
                 {row === CLEAR ? "Clear selection" : <span dir="ltr">{formatTime(row)}</span>}
               </div>
             ))}

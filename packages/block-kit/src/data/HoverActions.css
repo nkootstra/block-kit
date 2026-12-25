@@ -136,7 +136,7 @@ a.sbk-hover-actions__button {
   height: 0;
   margin: 8px 0;
   border: 0;
-  border-top: 1px solid var(--sbk-hover-actions-separator);
+  border-top: 1px solid var(--sbk-outline-ter);
 }
 
 /* Slack's `c-menu_item__button`: the glyph, 15px in a chart's menu and 16px in a data table's, in a

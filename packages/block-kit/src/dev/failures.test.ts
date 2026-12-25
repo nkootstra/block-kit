@@ -22,13 +22,22 @@ afterEach(async () => {
   while (stops.length) await stops.pop()!();
 });
 
-/** A port nothing listens on: bound once, then released. */
+/**
+ * A port nothing listens on. It lies below the ports a system gives out for port 0 (from 32768 on
+ * Linux, 49152 on macOS and Windows): one of those, once released, can go to the emulator or to a
+ * server of another test, which then answers in the place of the app that isn't running.
+ */
 async function closedPort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
-  const { port } = server.address() as AddressInfo;
-  await new Promise<void>((r) => server.close(() => r()));
-  return port;
+  for (let port = 20_000 + (process.pid % 10_000); ; port++) {
+    const server = createServer();
+    const free = await new Promise<boolean>((r) => {
+      server.once("error", () => r(false));
+      server.listen(port, "127.0.0.1", () => r(true));
+    });
+    if (!free) continue;
+    await new Promise<void>((r) => server.close(() => r()));
+    return port;
+  }
 }
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;

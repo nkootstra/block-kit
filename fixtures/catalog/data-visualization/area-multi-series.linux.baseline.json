@@ -24,9 +24,7 @@
     "sizes": []
   },
   "@menu": {
-    "colors": [
-      "#eaeaea>#e2e2e2"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@menu+dark": {

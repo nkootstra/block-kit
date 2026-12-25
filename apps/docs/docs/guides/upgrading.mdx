@@ -348,6 +348,12 @@ In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_ital
 code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
 and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
 
+#### A confirm dialog keeps its title on one line
+
+A long `title` of a [`confirm`](/elements/confirmation-dialogs) is now cut off with an ellipsis, as in Slack,
+where it used to wrap. That starts at about 40 characters, and at about 20 on a phone. Keep the title short, and
+put the rest in the `text`.
+
 #### Dates less than 182 days away have no year
 
 `{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less
@@ -481,7 +487,7 @@ name in a `raw_text` cell.
 
 Only for an app that styles or measures our elements itself, or sets our `--sbk-*` properties.
 
-#### Four color properties are gone
+#### Six color properties are gone
 
 Each has another property that now does its work:
 
@@ -491,17 +497,26 @@ Each has another property that now does its work:
 - `--sbk-calendar-grid` and `--sbk-composer-separator`, the lines in a calendar and in the toolbar of a rich
   text input: set `--sbk-outline-ter`, which also draws the thin lines of images, containers, layouts and
   Markdown tables.
+- `--sbk-menu-separator` and `--sbk-hover-actions-separator`, the line in a data table's Sort menu and in the
+  "More actions" menu of a chart: set `--sbk-outline-ter` too.
 
-The [theming guide](/guides/theming) never listed any of the four, so this matters only if you took one
+The [theming guide](/guides/theming) never listed any of the six, so this matters only if you took one
 from the stylesheet.
 
 "Clear Sort" in a data table's Sort menu now takes its text color from `--sbk-menu-danger-text` instead of
 `--sbk-code-text`, and its highlight from `--sbk-danger`.
 
-The edge of an open select or time list now takes its color from `--sbk-outline-ter` too.
+The edge of an open select or time list now takes its color from `--sbk-outline-ter` too, and so does the line
+between the groups of a select's options, which followed `--sbk-menu-divider`.
+
+The border of a date-time picker's time field now takes its color from `--sbk-select-border`, like that of
+every other field.
 
 The button of a multi-select beside a section now takes its border from `--sbk-button-border`, like every
 other outline button, and its background on hover from `--sbk-button-hover-bg`.
+
+The current page's button in a data table is now tinted with `--sbk-primary-hover-tint` under the pointer and
+while it has the focus, and with `--sbk-primary-pressed-tint` while pressed, like a primary button.
 
 #### Code has its own background
 
@@ -535,6 +550,12 @@ formatting buttons that don't fit into a "More options" button. Select menus and
 pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
 modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
 your tests compare screenshots of modals, check them again.
+
+#### A video in a view is as wide as the view
+
+In a modal and on the Home tab, the frame of a [`video`](/blocks/video) is now as wide as the blocks, less
+24px, as in Slack. It was at most 360px wide, so it can get bigger and move what stands below it. A size of your
+own for `.sbk-video__frame` still works.
 
 #### A carousel shows one card at a time
 
@@ -1027,6 +1048,13 @@ In a `rich_text` block, a `rich_text_quote` right before a list with `border: 1`
 quote around that list, as one after it already was. The two were 4px apart, so such a block is a
 little less tall, and there is one `<blockquote>` where there were two.
 
+#### A quote with a border has a second bar
+
+A `rich_text_quote` with `border: 1` now stands inside another quote, as in Slack: it has a second bar, and its
+text starts 15px further in. There are two `<blockquote>` elements where there was one. The quotes and
+bordered lists right before and after it are part of the outer one, so a quote between two bordered lists no
+longer breaks their bar.
+
 #### Data tables read `page_size`
 
 A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
@@ -1046,6 +1074,12 @@ text. In the same way, an English text there runs from left to right on a right-
 the marks of its lists to its left. Rich text in messages keeps the direction of the page.
 
 A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
+
+#### Tags have their own colors
+
+A rich text `tag` is now drawn in its `color`, and in light gray without one; every tag was blue. `--sbk-tag-bg`
+and `--sbk-tag-text` still set the colors of a blue tag, and each other color has
+[properties of its own](/guides/theming).
 
 #### A citation has a card
 

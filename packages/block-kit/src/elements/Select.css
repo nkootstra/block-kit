@@ -685,10 +685,10 @@
   color: var(--sbk-menu-secondary-text);
 }
 
-/* One line, cut off with an ellipsis, unless the label has a line break of its own. */
+/* One line, cut off without an ellipsis (extra/actions/longest-options@open), unless the label has a
+   line break of its own. */
 .sbk-select__group-label > span {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -706,7 +706,7 @@
 .sbk-select__divider::before {
   content: "";
   flex: 1;
-  border-top: 1px solid var(--sbk-menu-divider);
+  border-top: 1px solid var(--sbk-outline-ter);
 }
 
 /* Slack's `c-select_options_list__option`: 15px rows, 24px side padding, 28px minimum height. A row is

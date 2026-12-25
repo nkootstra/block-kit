@@ -105,6 +105,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["confirm"], states: ["open"], facts: ["styles"] },
     { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
   ],
+  "the fill of an outline button": [
+    {
+      components: ["overflow", "file_input", "confirm", "modal-frame"],
+      states: ["default", "hover", "focus-visible"],
+      facts: ["styles"],
+    },
+  ],
   "a dialog's focused button under the pointer": [
     { components: ["confirm", "modal-frame"], states: ["focus-visible"], facts: ["styles"] },
   ],
@@ -133,6 +140,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
     { components: ["modal-frame"], states: ["default"], facts: ["styles"] },
     { components: ["data_table", "data_visualization"], states: ["open"], facts: ["styles"] },
     { components: ["card"], states: ["hover"], facts: ["styles"] },
+  ],
+  tags: [
+    {
+      components: ["rich_text.tag"],
+      states: ["default"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
   ],
   "color swatches": [
     {
@@ -179,6 +194,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   "lists with a border": [
     { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
+  ],
+  client_highlight: [
+    {
+      components: ["rich_text.text", "rich_text.link", "rich_text.user"],
+      states: ["default"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
   ],
   "numbered lists": [
     { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },

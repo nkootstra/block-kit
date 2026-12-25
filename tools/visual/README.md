@@ -1122,9 +1122,10 @@ lays out like the live page:
   `rgb(117, 117, 117)`, in either theme: a little lighter than Slack's light one, `rgb(94, 93, 96)`,
   and darker than its dark one.
 
-`src/snapshotReplay.browser.ts` checks all of this without the Builder: our own rendering of every
+`src/snapshotReplay/` checks all of this without the Builder: our own rendering of every
 fixture is snapshotted the way the capture loop does it, replayed, and every element must land
-within 0.5px of where it was live. `src/snapshot.browser.ts` holds the small reproductions.
+within 0.5px of where it was live. Its files each take a part of the fixtures, so that they run at the
+same time; a test checks that together they take every fixture once. `src/snapshot.browser.ts` holds the small reproductions.
 
 Snapshots are normalized (`normalize.ts`) so timestamps, avatars and generated ids don't produce
 noise. After adding a normalize rule, run `bun tools/visual/src/renormalize.ts` to rewrite the
@@ -1384,6 +1385,20 @@ don't have.
 `SBK_ENGINES=firefox,webkit` runs only those engines (`bun run test:interaction` runs these
 files alone, or `bun test ./src/interaction/table.browser.ts` one of them). CI runs each engine in its own `Browser tests (<engine>)` job, in the Playwright image that
 has all three browsers: Chromium runs every browser test, Firefox and WebKit only these.
+
+## Narrow screens
+
+The references show Slack in the Builder's previews, 400px wide at the least. `narrowScreens.browser.ts`
+draws every fixture in windows of 320px and 768px and fails on what can't be reached there: content or
+a control past the window's edge, content cut off by a box that doesn't scroll, and a page, message or
+dialog that scrolls sideways itself. A table, a chart and a code block may, in their own scroller. At
+320px it also opens every collapsed part, and, for each element in each of its blocks and a few
+others, the list, menu, calendar or dialog behind each control. It says nothing about looks. It runs
+with the other browser tests in Chromium and takes about 25 seconds in CI.
+
+`KNOWN_CUTS` in `src/narrowScreens.ts` holds what is cut off on purpose, each with its reason and where
+it's recorded: mostly what Slack cuts off too. The test also fails on an entry that nothing needs any
+more. Text that ends in an ellipsis doesn't count.
 
 ## Behaviour probes
 
