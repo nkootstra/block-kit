@@ -116,14 +116,23 @@ function cellText(element: Json, config: TextConfig, emojiText?: string): string
 
 /**
  * The text of a rich_text value, for sorting, filtering, copying and measuring table cells.
- * `emojiText` stands in for each emoji's shortcode.
+ * `emojiText` stands in for each emoji's shortcode. An element whose type is in `blank` counts as
+ * many characters as it shows, but none that a term can match.
  */
-export function richTextMiniToString(value: Json, config: TextConfig, emojiText?: string): string {
+export function richTextMiniToString(
+  value: Json,
+  config: TextConfig,
+  emojiText?: string,
+  blank: readonly string[] = [],
+): string {
   if (!value || typeof value !== "object") return "";
   return objectsIn<Json>(value.elements)
     .map((section) =>
       objectsIn<Json>(section.elements)
-        .map((leaf) => cellText(leaf, config, emojiText))
+        .map((leaf) => {
+          const text = cellText(leaf, config, emojiText);
+          return blank.includes(asString(leaf.type) ?? "") ? "\0".repeat(text.length) : text;
+        })
         .join(""),
     )
     .join(SECTION_BREAK);

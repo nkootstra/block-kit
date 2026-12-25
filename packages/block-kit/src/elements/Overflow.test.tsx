@@ -52,6 +52,32 @@ describe("<Overflow>", () => {
     );
   });
 
+  // extra/actions/menu-and-radio-confirm@menu-asks
+  it("closes its menu for its confirm dialog, and takes the focus back when the reader says no", async () => {
+    const onAction = vi.fn();
+    const confirm = {
+      title: { type: "plain_text", text: "Sure?" },
+      text: { type: "plain_text", text: "This can't be undone." },
+      confirm: { type: "plain_text", text: "Yes" },
+      deny: { type: "plain_text", text: "No" },
+    };
+    render(
+      <BlockKitProvider onAction={onAction}>
+        <Overflow element={element({ confirm })} blockId="b1" />
+      </BlockKitProvider>,
+    );
+    const trigger = screen.getByRole("button", { name: "More options" });
+    fireEvent.click(trigger);
+    await clickAsync(screen.getByText("Delete"));
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    await keyDownAsync(screen.getByRole("alertdialog"), "Escape");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
   it("opens the url for a link option and closes the menu", async () => {
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
     render(

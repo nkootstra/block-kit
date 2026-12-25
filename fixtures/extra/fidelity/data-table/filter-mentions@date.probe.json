@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Search table"
+      }
+    },
+    {
+      "type": "jan"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "filter-date"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

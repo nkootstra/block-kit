@@ -33,8 +33,10 @@ export function Overflow({ element, blockId }: ElementProps<OverflowElement>) {
   }
 
   async function choose(option: PlainTextOption) {
-    if (!(await ask())) return;
+    // The menu makes way for a confirm dialog, which hands the focus back to the button
+    // (extra/actions/menu-and-radio-confirm@menu-asks).
     close();
+    if (!(await ask())) return;
     dispatch({
       type: "overflow",
       action_id: actionId,

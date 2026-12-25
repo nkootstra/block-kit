@@ -387,6 +387,28 @@ describe("an update that disables an element, or enables it again", () => {
     rerender(draw(false));
     expect(document.querySelector(layer)).toBeNull();
   });
+
+  it("closes the confirm dialog of an overflow menu, sends nothing and gives its button the focus", async () => {
+    const onAction = vi.fn();
+    const draw = (disabled: boolean) => (
+      <BlockKitProvider onAction={onAction}>
+        <Element
+          element={{ type: "overflow", action_id: "a1", options, confirm, disabled }}
+          blockId="b1"
+        />
+      </BlockKitProvider>
+    );
+    const { rerender } = render(draw(false));
+    const button = screen.getByRole("button");
+    await clickAsync(button);
+    await clickAsync(screen.getAllByRole("menuitem")[0]!);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    await act(async () => rerender(draw(true)));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(button);
+    expect(onAction).not.toHaveBeenCalled();
+  });
 });
 
 // Tab opens the list of one that works (catalog/input/multi-users-select@focus-field-1).

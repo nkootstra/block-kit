@@ -1,0 +1,69 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Release note"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "cov_el1",
+      "label": {
+        "type": "plain_text",
+        "text": "A plain emoji counts for this many"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_el1a",
+        "max_length": 10
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_el2",
+      "label": {
+        "type": "plain_text",
+        "text": "A joined emoji"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_el2a",
+        "max_length": 10
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_el3",
+      "label": {
+        "type": "plain_text",
+        "text": "A flag"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_el3a",
+        "max_length": 10
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "cov_el4",
+      "label": {
+        "type": "plain_text",
+        "text": "Letters"
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "cov_el4a",
+        "max_length": 10
+      }
+    }
+  ]
+}

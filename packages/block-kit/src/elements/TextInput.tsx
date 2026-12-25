@@ -50,9 +50,9 @@ const HTML_TYPE: Record<TextInputElement["type"], string> = {
 
 let measureContext: OffscreenCanvasRenderingContext2D | null | undefined;
 
-/** The room Slack keeps for a hidden count: the number in the field's font, plus 12px each side.
+/** The room Slack keeps for the count, shown or hidden: the number in the field's font, plus 12px each side.
  * Undefined where there's no canvas to measure with, leaving the stylesheet's 40px. */
-function hiddenCountWidth(field: HTMLElement, remaining: number): number | undefined {
+function countRoom(field: HTMLElement, remaining: number): number | undefined {
   if (measureContext === undefined)
     measureContext =
       typeof OffscreenCanvas === "undefined" ? null : new OffscreenCanvas(0, 0).getContext("2d");
@@ -157,29 +157,27 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   // Slack doesn't cut typing off at max_length: it counts the characters left inside the field,
   // below zero past the limit, and marks the field invalid there or under min_length (once
   // something is typed). Enter sends nothing while the text is out of bounds.
-  const length = [...value].length;
+  // The length is JavaScript's own, as in the check on Submit (validation.ts): a plain emoji takes 2,
+  // one with a skin tone and a flag 4, a joined one more (extra/modal/emoji-length@count-*).
+  const length = value.length;
   const tooLong = element.max_length !== undefined && length > element.max_length;
   const tooShort = element.min_length !== undefined && length > 0 && length < element.min_length;
   const outOfBounds = tooLong || tooShort;
   const remaining =
     element.max_length !== undefined && length > 0 ? element.max_length - length : undefined;
   // Slack reserves the count's room and points aria-describedby at it from the start, but leaves
-  // the count itself (and its "N characters remaining" text) out until the text is edited.
+  // the count itself (and its "N characters remaining" text) out until the text is edited. The
+  // stylesheet hides the count while the field doesn't have the focus.
   const showCount = remaining !== undefined && edited;
-  // Slack widens the field's right padding to the count's width, so text never runs under it.
-  // While the count is hidden it still keeps the room: 12px either side of the number in the
-  // field's own font (41.4px for "20" in a 15px textarea, extra/fidelity/plain-text-input/
-  // long-content), so an untouched value wraps where Slack's does.
-  const countRef = useRef<HTMLSpanElement>(null);
+  // Slack widens the field's right padding to the count's room, so text never runs under it: 12px
+  // either side of the number in the field's own font, with the count shown or not (32.7px for "8" in
+  // a 15px field, extra/modal/emoji-length@count-joined; 41.4px for "20", extra/fidelity/
+  // plain-text-input/long-content), so an untouched value wraps where Slack's does.
   const [countWidth, setCountWidth] = useState<number | undefined>(undefined);
   useClientLayoutEffect(() => {
     const measure = () => {
-      const shown = countRef.current?.getBoundingClientRect().width;
       const field = focusRef.current;
-      setCountWidth(
-        shown ??
-          (remaining !== undefined && field ? hiddenCountWidth(field, remaining) : undefined),
-      );
+      setCountWidth(remaining !== undefined && field ? countRoom(field, remaining) : undefined);
     };
     measure();
     // A canvas measures in a fallback font until the web font arrives.
@@ -188,7 +186,7 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     return () => {
       current = false;
     };
-  }, [remaining, showCount]);
+  }, [remaining]);
   const countId = useId();
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -242,7 +240,6 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
     remaining !== undefined && showCount ? (
       <>
         <span
-          ref={countRef}
           className={`sbk-text-input__count${remaining < 0 ? " sbk-text-input__count--over" : ""}`}
           aria-hidden="true"
         >
