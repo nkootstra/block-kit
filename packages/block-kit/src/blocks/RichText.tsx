@@ -96,7 +96,7 @@ const SALESFORCE_CLOUD: [number, number, number][] = [
 type Resolvers = ReturnType<typeof useBlockKitConfig>["resolvers"];
 
 export interface RenderCtx {
-  /** A task draws a section of only emoji at their usual size (extra/fidelity/task-card/long-exact). */
+  /** A task draws a section of only emoji at their usual size (extra/fidelity/task-card/emoji-alone). */
   smallEmoji?: boolean;
   resolvers: Resolvers;
   timeZone?: string | undefined;
@@ -639,19 +639,21 @@ export function renderLeaf(
       const part = (from: number, to?: number) =>
         ctx.mark ? ctx.mark(shown.slice(from, to), from) : shown.slice(from, to);
       content = (
-        <Link
-          className="sbk-link sbk-rich-text__citation"
-          href={el.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span className="sbk-rich-text__citation-contents">
-            <b>{part(0, at)}</b>
-            {part(at, at + CITATION_DOT.length)}
-            <LinkIcon />
-            {part(at + CITATION_DOT.length)}
-          </span>
-        </Link>
+        <CitationHoverCard url={el.url} details={el.details}>
+          <Link
+            className="sbk-link sbk-rich-text__citation"
+            href={el.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="sbk-rich-text__citation-contents">
+              <b>{part(0, at)}</b>
+              {part(at, at + CITATION_DOT.length)}
+              <LinkIcon />
+              {part(at + CITATION_DOT.length)}
+            </span>
+          </Link>
+        </CitationHoverCard>
       );
       break;
     }
@@ -660,6 +662,55 @@ export function renderLeaf(
   }
 
   return applyStyle(content, el.style);
+}
+
+/**
+ * A citation with Slack's card: the source's title, the host of its link and its snippet, as typed.
+ * Without a title or a snippet Slack shows none (extra/fidelity/rich-text-citation/cards). Its times and
+ * its room above were measured in Block Kit Builder on 25 December 2026. Like the card of a link it
+ * follows only the pointer, not the keyboard focus (default@focus-link-1).
+ */
+function CitationHoverCard({
+  url,
+  details,
+  children,
+}: {
+  url: unknown;
+  details: unknown;
+  children: ReactNode;
+}) {
+  const given = (details && typeof details === "object" ? details : {}) as Record<string, unknown>;
+  const title = asString(given.title);
+  const snippet = asString(given.snippet);
+  if (!title || !snippet) return children;
+  return (
+    <HoverCard
+      className="sbk-citation-card"
+      showDelay={350}
+      hideDelay={250}
+      topEdge={10}
+      content={
+        <>
+          <b className="sbk-citation-card__title">{title}</b>
+          <span className="sbk-citation-card__source">
+            {hostOf(url) ?? asString(given.display_name)}
+          </span>
+          <span className="sbk-citation-card__snippet">{snippet}</span>
+        </>
+      }
+    >
+      <span>{children}</span>
+    </HoverCard>
+  );
+}
+
+/** The host of a full address. */
+function hostOf(url: unknown): string | undefined {
+  try {
+    return new URL(String(url)).hostname || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

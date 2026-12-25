@@ -31,6 +31,51 @@
   padding: 12px;
 }
 
+/* A citation's card: 340px wide with 12px padding, the title at most two lines and the snippet three
+   (extra/fidelity/rich-text-citation/default@hover-link-1). */
+.sbk-citation-card {
+  width: 340px;
+  padding: 12px;
+}
+
+@keyframes sbk-citation-card-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sbk-citation-card {
+    animation: sbk-citation-card-in 80ms linear;
+  }
+}
+
+.sbk-citation-card__title,
+.sbk-citation-card__snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  word-break: break-word;
+  white-space: break-spaces;
+  -webkit-box-orient: vertical;
+}
+
+.sbk-citation-card__title {
+  margin-bottom: 4px;
+  -webkit-line-clamp: 2;
+}
+
+.sbk-citation-card__source {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--sbk-menu-secondary-text);
+}
+
+.sbk-citation-card__snippet {
+  -webkit-line-clamp: 3;
+}
+
 /* A link's card (`urlHoverCardContainer`, message/mrkdwn@hover-link-1): as wide as its content
    between 280px and 400px, a 28px heading row over the URL, 8px apart. */
 .sbk-link-card {
