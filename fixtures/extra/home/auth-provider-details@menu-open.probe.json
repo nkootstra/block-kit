@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "click": {
+        "role": "button",
+        "name": "More options for Example Tracker"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "menu-open"
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

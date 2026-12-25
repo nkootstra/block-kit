@@ -28,8 +28,8 @@
       activeOption: ".c-select_options_list__option--active",
       kinds: {
         button:
-          'button.c-button:not([aria-label="More options"]):not(.p-bkb_preview_modal__submit):not(.p-bkb_preview_modal__cancel):not(.c-fieldset > button):not(:has([data-qa="bk-multi_select_input"]))',
-        overflow: 'button[aria-label="More options"]',
+          'button.c-button:not([aria-label^="More options"]):not(.p-bkb_preview_modal__submit):not(.p-bkb_preview_modal__cancel):not(.c-fieldset > button):not(:has([data-qa="bk-multi_select_input"]))',
+        overflow: 'button[aria-label^="More options"]',
         field:
           '.c-select_input, [role="combobox"], .c-date_picker_input, button.c-button:has([data-qa="bk-multi_select_input"])',
         checkbox: "input.c-input_checkbox",

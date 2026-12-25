@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import { useCloseWhenDisabled } from "./disabled";
+import { useUndrawnRows } from "./useUndrawnRows";
 import { useMenuNavigation } from "./useMenuNavigation";
 import { isComposing } from "./isComposing";
 import { isShortcut } from "./isShortcut";
@@ -177,6 +178,7 @@ export function useCombobox({
     noneStop: true,
     wheelClears,
   });
+  const listRoom = useUndrawnRows(open, listRef);
 
   /** Keys for the input, or for a container around a button trigger and its list. */
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
@@ -357,6 +359,8 @@ export function useCombobox({
     inputRef,
     inputProps,
     listProps,
+    /** Goes last in the list: the room it keeps for the rows Slack hasn't drawn yet. */
+    listRoom,
     optionProps,
     active: nav.active,
     /** Highlights the row at an index. */

@@ -20,6 +20,8 @@ export interface PopoverProps {
    * that nothing else has taken.
    */
   onDismiss: () => void;
+  /** Whether a press outside it leaves it open: under a dialog, which takes the press. */
+  staysOnPress?: boolean;
   /**
    * Controls outside it, as a selector, whose plain left press only dismisses the popover: it neither
    * reaches the control nor moves the focus. Any other press outside does both.
@@ -76,6 +78,7 @@ function absorbClick() {
 export function Popover({
   anchorRef,
   onDismiss,
+  staysOnPress = false,
   absorbs,
   gap = DEFAULT_GAP,
   offsetX = 0,
@@ -89,8 +92,10 @@ export function Popover({
   );
   // The latest onDismiss, for the listeners below without re-adding them on every render.
   const dismiss = useRef(onDismiss);
+  const stays = useRef(staysOnPress);
   useClientLayoutEffect(() => {
     dismiss.current = onDismiss;
+    stays.current = staysOnPress;
   });
 
   // A message update can hide the block it opened from. Before the next paint, or it would be seen in
@@ -178,12 +183,13 @@ export function Popover({
     const outside = (target: Node) =>
       !anchorRef.current?.contains(target) && !layerRef.current?.contains(target);
     function onDocDown(e: MouseEvent) {
+      if (stays.current) return;
       if (e !== pressedInside.current && outside(e.target as Node)) dismiss.current();
     }
     // On the way down, before the control's own handlers and the focus the press would give it.
     function onAbsorbedDown(e: MouseEvent) {
       // Only a plain left press ends in a click; others open the context menu, or do nothing here.
-      if (e.button !== 0 || e.ctrlKey) return;
+      if (stays.current || e.button !== 0 || e.ctrlKey) return;
       const target = e.target as Element;
       if (!absorbs || !outside(target) || !target.closest?.(absorbs)) return;
       e.preventDefault();

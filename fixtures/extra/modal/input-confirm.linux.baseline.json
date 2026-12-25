@@ -6,5 +6,9 @@
   "@dark": {
     "colors": [],
     "sizes": []
+  },
+  "@hover-cancel-1": {
+    "colors": [],
+    "sizes": []
   }
 }

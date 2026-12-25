@@ -8,5 +8,10 @@
     "payload": "9829fa8ab3fa4cbe4db6fc1bbf945cbba33aafd72f2396680ea1a494bf5bf8fe",
     "reference": "c21df1538acbba960192910e2e0ab4d6a7f98b80dce8c6acb8399ba30ba6a7f7",
     "captured": "2026-12-25"
+  },
+  "@hover-cancel-1": {
+    "payload": "9829fa8ab3fa4cbe4db6fc1bbf945cbba33aafd72f2396680ea1a494bf5bf8fe",
+    "reference": "f3bdb9394e6d1cbf5d7bc77d8a5d49a04d49e80f4c4983e9d3464586a2bd91d6",
+    "captured": "2026-12-25"
   }
 }
