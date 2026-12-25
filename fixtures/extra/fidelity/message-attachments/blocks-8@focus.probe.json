@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "click": {
+        "role": "button",
+        "name": "Show more"
+      }
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Show less"
+      }
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "key": "Shift+Tab"
+    },
+    {
+      "snapshot": "show-more-focus"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Show less"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "hover": {
+        "role": "button",
+        "name": "Show more"
+      }
+    },
+    {
+      "snapshot": "show-more-hover"
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Show more"
+      }
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "snapshot": "show-more-open"
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Show less"
+      }
+    }
+  ]
+}

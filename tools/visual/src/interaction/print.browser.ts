@@ -174,6 +174,46 @@ inEachEngine((engine, harness) => {
       expect(adjust).toBe("exact");
     });
 
+    it("prints every block of an attachment, and no Show more button", async () => {
+      const section = (i: number) => ({
+        type: "section",
+        text: { type: "mrkdwn", text: `Block ${i}` },
+      });
+      const page = await harness.open({
+        attachments: [{ blocks: [1, 2, 3, 4, 5, 6, 7, 8].map(section) }],
+      });
+      const seen = () =>
+        page
+          .locator(".sbk-block, .sbk-show-more")
+          .evaluateAll((els) =>
+            els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent),
+          );
+      const blocks = (count: number) => Array.from({ length: count }, (_, i) => `Block ${i + 1}`);
+      expect(await seen()).toEqual([...blocks(5), "Show more"]);
+      await page.emulateMedia({ media: "print" });
+      expect(await seen()).toEqual(blocks(8));
+    });
+
+    it("prints a cut attachment with the space it has once opened", async () => {
+      const section = (text: string) => ({ type: "section", text: { type: "mrkdwn", text } });
+      const page = await harness.open({
+        attachments: [
+          { blocks: [...["1", "2", "3", "4", "5"].map(section), { type: "markdown", text: "6" }] },
+        ],
+      });
+      const tops = () =>
+        page.locator(".sbk-block").evaluateAll((els) => {
+          const [first, ...rest] = els.map((el) => el.getBoundingClientRect().top);
+          return rest.map((top) => top - first!);
+        });
+      await page.emulateMedia({ media: "print" });
+      const cut = await tops();
+      await page.emulateMedia({ media: "screen" });
+      await page.getByRole("button", { name: "Show more" }).click();
+      await page.emulateMedia({ media: "print" });
+      expect(cut).toEqual(await tops());
+    });
+
     it("prints a cut table with its button in place and without the fade", async () => {
       const page = await harness.open(cutTable);
       await page.emulateMedia({ media: "print" });
