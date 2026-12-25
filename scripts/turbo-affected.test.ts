@@ -1,5 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { appendFileSync, copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  appendFileSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -93,19 +100,50 @@ describe("turbo --affected", () => {
     expect(tasks).toContain("@block-kit/visual#test");
   }, 30_000);
 
+  // cli.test.ts runs the workflow's steps.
+  it("runs the tools/visual tests for a pull request that only changes visual.yml", () => {
+    const tasks = affectedBy((path) => appendFileSync(path(".github/workflows/visual.yml"), "\n"));
+    expect(tasks).toContain("@block-kit/visual#test");
+  }, 30_000);
+
+  // samples.test.ts reads RenderOnly.tsx, and playground.test.ts builds the playground.
+  it("runs the tools/visual tests for a pull request that only changes the playground", () => {
+    const file = "apps/playground/src/RenderOnly.tsx";
+    const tasks = affectedBy((path) => appendFileSync(path(file), "\n"));
+    expect(tasks).toContain("@block-kit/visual#test");
+  }, 30_000);
+
   it("leaves the package's tests out for a reference change, which they don't read", () => {
     const reference = tracked("fixtures", ".reference.html.br");
     const tasks = affectedBy((path) => appendFileSync(path(reference), "x"));
     expect(tasks).not.toContain("@nkootstra/block-kit#test");
   }, 30_000);
 
-  it("keeps tools/visual's own files among its test inputs, so an edit to them misses the cache", () => {
+  /** The files that decide whether the tools/visual tests come from the cache. */
+  const inputs = () => {
     const dry = run([turbo, "run", "test", "--filter=@block-kit/visual", "--dry=json"], tree);
     const task = (
       JSON.parse(dry) as { tasks: { taskId: string; inputs: Record<string, string> }[] }
     ).tasks.find((t) => t.taskId === "@block-kit/visual#test");
     if (!task) throw new Error("turbo planned no @block-kit/visual#test");
-    expect(Object.keys(task.inputs)).toContain("src/drift.ts");
+    return Object.keys(task.inputs);
+  };
+
+  it("keeps tools/visual's own files among its test inputs, so an edit to them misses the cache", () => {
+    expect(inputs()).toContain("src/drift.ts");
+  }, 30_000);
+
+  it("leaves a build of the playground out of those inputs, so it doesn't miss the cache", () => {
+    const dist = join(tree, "apps/playground/dist");
+    mkdirSync(dist);
+    try {
+      writeFileSync(join(dist, "index.html"), "");
+      const playground = inputs().filter((file) => file.includes("apps/playground/"));
+      expect(playground).toContain("../../apps/playground/src/RenderOnly.tsx");
+      expect(playground).not.toContain("../../apps/playground/dist/index.html");
+    } finally {
+      rmSync(dist, { recursive: true });
+    }
   }, 30_000);
 
   it("leaves the tools/visual tests out for a change to the repository docs", () => {

@@ -6,8 +6,9 @@ name: CI
 # fixture files it lists affect every workspace. Its affectedUsingTaskInputs future flag also
 # counts a task's declared inputs outside its workspace, so the rest of fixtures/ runs the
 # tools/visual tests and the docs, playground and CSP builds that read it
-# (scripts/turbo-affected.test.ts). Other files outside the workspaces (.github/, docs/) affect
-# none. Format, lint and the reference check always run. Pushes to main run
+# (scripts/turbo-affected.test.ts). So does .github/workflows/visual.yml, whose steps the
+# tools/visual tests run. Other files outside the workspaces (the rest of .github/, docs/) affect
+# none. Format, lint, the reference check and the tests in scripts/ always run. Pushes to main run
 # everything, because the Release workflow requires this workflow to have passed on the commit it
 # publishes.
 #
