@@ -141,9 +141,13 @@ it is frozen rounded up. Where two of them fill a row, the row comes out 1/64px 
 button after a section's text starts that much late. `compare.ts` takes it back from the box that
 fills the row (`src/exactStarts.ts`), and only where the reference itself shows the rounding: the
 exact width, twice the `transform-origin` or the newer captures' `data-sbk-width`, ends on a half,
-and the row is too long by exactly those halves. A table's columns and a row of columns that shrank
-stay as they were frozen (`extra/fidelity/table/long-content`, `catalog/reference/fallback-canary`),
-as nothing in the reference tells which way each one was rounded.
+and the row is too long by exactly those halves. A table gives a unit back where a column that ends
+on a half is that much narrower when the reference's own table is laid out without its frozen
+widths, as with an emoji, which Linux draws 14.998px wide at 15px
+(`extra/fidelity/table/typed-emoji`). A table with widths of Slack's own and a row of columns that
+shrank stay as they were frozen (`extra/fidelity/table/long-content`,
+`catalog/reference/fallback-canary`), as nothing in the reference tells which way each one was
+rounded.
 
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the
@@ -153,12 +157,14 @@ to the font size (`src/emojiWidth.ts`). It reads the two numbers from the font f
 stops when it can't. The rule also gives the font the ascent and descent of Apple's, constants in
 that file, because they set how high a line is where the line height is `normal`: the label of a
 button with an emoji is 17px high in the references and was 16px on Linux. Only the system emoji's
-size changes: another character, font size or place of ours is still reported. Characters that are
-text unless U+FE0F follows (⚠️, ❤️) keep the width Linux gives them, also when joined with another
-emoji or a skin tone (👩‍⚕️, ☝🏽), as do emoji in code. A local run on a Mac gets no rule and draws as
-before: at one device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the
-references have it, so `extra/fidelity/data-table/typed-emoji` and
-`extra/fidelity/text-object/emoji-false` differ there.
+size changes: another character, font size or place of ours is still reported. A character that is
+text unless U+FE0F follows (⚠️, ❤️), or that is joined with another emoji or a skin tone (👩‍⚕️, ☝🏽),
+gets the same width through a font of its own, on both sides alike and in code too. In an element
+that also has one as text (a bare ⚠) all of these keep the width Linux gives them, as do that bare
+character, whose width on a Mac isn't Linux's either, a keycap (1️⃣), and in code an emoji like ✅
+that no such character stands beside. A local run on a Mac gets no rule and draws as before: at one
+device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the references have it, so
+`extra/fidelity/data-table/typed-emoji` and `extra/fidelity/text-object/emoji-false` differ there.
 
 The photo in `extra/fidelity/text-object/emoji-in-blocks` differs by about 2,500 pixels on desktop,
 because our box for it is 1/64px taller. Slack reserves a photo's height with a percentage padding,
@@ -266,7 +272,9 @@ text-run check (`src/textRuns.ts`):
    Neither is visually hidden text (`clip-path: inset(50%)`, a collapsed `clip`, a box of 1px or
    less that hides its overflow) or text whose opacity multiplies to 0. A field reads its value,
    or its placeholder in the `::placeholder` color while it's empty, laid out in the field's box:
-   on one line for an `<input>`, which never wraps whatever its `white-space` says. A reference
+   on one line for an `<input>`, which never wraps whatever its `white-space` says, and at the height
+   of the baseline a copy of the field has, since an `<input>` places an emoji differently than a
+   box with the same line height does. A reference
    captured before snapshots kept placeholder colors paints them in the browser's gray, so their
    color isn't compared.
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one

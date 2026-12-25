@@ -99,7 +99,7 @@ import { collectTextRuns } from "./collectTextRuns";
 import { directoryOrder } from "./directoryOrder";
 import { followResizedBars } from "./followBars";
 import { compareOptions } from "./compareOptions";
-import { emojiWidth } from "./emojiWidth";
+import { emojiWidth, useSelectorEmoji } from "./emojiWidth";
 import { exactStarts } from "./exactStarts";
 import { cutFocusedField } from "./focusedField";
 import { fitTitles, keepLines } from "./hintedLines";
@@ -235,14 +235,17 @@ const names = options.select(
 // references were captured again with overlay scrollbars (December 2026): Slack's frozen box ends
 // at its last line, and a 15px track made ours 15px taller (catalog/rich-text/preformatted).
 /**
- * Marks each chart's scroller in a reference, the block's outermost element around the chart, for
+ * Marks each chart's scroller in a reference, the block's outermost element around the chart (a
+ * layout holds its blocks in items: extra/fidelity/layout/aligned-data@mobile), for
  * SCROLLBAR_CSS: the Builder hashes the class it had (`scrollContainer__…`), and a `:has()` rule
  * would change when Chromium restyles our data table's hover-only scrollbar.
  */
 const markChartScrollers = (page: Page) =>
   page.evaluate(() => {
     for (const chart of document.querySelectorAll('[aria-label*=" chart: "]')) {
-      const wrapper = chart.closest(".p-block_kit_renderer__block_wrapper");
+      const wrapper = chart.closest(
+        '.p-block_kit_renderer__block_wrapper, [data-qa="bk_layout_item"]',
+      );
       const scroller = wrapper && [...wrapper.children].find((child) => child.contains(chart));
       scroller?.setAttribute("data-sbk-chart-scroller", "");
     }
@@ -605,6 +608,7 @@ async function compareOne(
   await page.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
   await markChartScrollers(page);
   await settle(page, "Slack's");
+  await useSelectorEmoji(page, process.platform);
   // The control a tooltip or a card opened over.
   const anchor = meta.input && meta.targets?.[meta.input.target];
   let sizes: Release[] = [];
@@ -615,6 +619,7 @@ async function compareOne(
     await plainPage.addStyleTag({ content: fontPools.faces() + BOTH_SIDES_CSS });
     await markChartScrollers(plainPage);
     await settle(plainPage, "Slack's");
+    await useSelectorEmoji(plainPage, process.platform);
     await keepLines(page, plainPage);
     await fitTitles(page, plainPage);
     sizes = await plainPage.evaluate(contentSizes);
@@ -645,6 +650,7 @@ async function compareOne(
     });
     await markChartScrollers(refPage);
     await settle(refPage, "Slack's");
+    await useSelectorEmoji(refPage, process.platform);
     if (plainPage) {
       await keepLines(refPage, plainPage);
       await fitTitles(refPage, plainPage);
@@ -726,6 +732,7 @@ async function compareOne(
       });
     await page.waitForSelector("#sbk-render > *", { timeout: 10_000 });
     await settle(page, "our");
+    await useSelectorEmoji(page, process.platform);
     if (!parsed.full && !state && meta.scrollers)
       scrollers = diffScrollers(meta.scrollers, await ourScrollers(page));
     if (state) {
@@ -740,7 +747,10 @@ async function compareOne(
     }
     if (parsed.full) await expandOurs(page);
     // What the state opened may show images and use fonts of its own.
-    if (state || parsed.full) await filesLoaded(page, "our");
+    if (state || parsed.full) {
+      await filesLoaded(page, "our");
+      await useSelectorEmoji(page, process.platform);
+    }
     // Start our root at the same fraction of a pixel as the reference's, with or without
     // popovers (subpixel.ts alignRoot).
     await alignRoot(page, ourTarget, referenceOrigin);

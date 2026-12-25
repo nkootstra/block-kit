@@ -1393,18 +1393,8 @@
   "extra/fidelity/data-table/action-cells@hover-button-1": [],
   "extra/fidelity/data-table/action-cells@mobile": [],
   "extra/fidelity/data-table/action-cells@mobile+dark": [],
-  "extra/fidelity/data-table/emoji-column-widths": [
-    "missing|👩‍⚕️ on call since Monda|0",
-    "missing|⚠️ on call since Monda|0",
-    "extra|👩‍⚕️ on call since Monday|0",
-    "extra|⚠️ on call since Monday|0"
-  ],
-  "extra/fidelity/data-table/emoji-column-widths@dark": [
-    "missing|👩‍⚕️ on call since Monda|0",
-    "missing|⚠️ on call since Monda|0",
-    "extra|👩‍⚕️ on call since Monday|0",
-    "extra|⚠️ on call since Monday|0"
-  ],
+  "extra/fidelity/data-table/emoji-column-widths": [],
+  "extra/fidelity/data-table/emoji-column-widths@dark": [],
   "extra/fidelity/data-table/emoji-column-widths@mobile": [],
   "extra/fidelity/data-table/emoji-column-widths@mobile+dark": [],
   "extra/fidelity/data-table/empty": [],
@@ -1450,34 +1440,18 @@
   "extra/fidelity/data-table/styled-links@dark": [],
   "extra/fidelity/data-table/styled-links@hover-link-1": [],
   "extra/fidelity/data-table/styled-links@hover-link-1+dark": [],
-  "extra/fidelity/data-table/typed-emoji": [
-    "missing|⚠️ Slow since Monday toda|0",
-    "extra|⚠️ Slow since Monday today|0"
-  ],
-  "extra/fidelity/data-table/typed-emoji-selector": [
-    "missing|©️ ❤️|0",
-    "extra|©️ ❤️ ⚠️|0"
-  ],
-  "extra/fidelity/data-table/typed-emoji-selector@dark": [
-    "missing|©️ ❤️|0",
-    "extra|©️ ❤️ ⚠️|0"
-  ],
+  "extra/fidelity/data-table/typed-emoji": [],
+  "extra/fidelity/data-table/typed-emoji-selector": [],
+  "extra/fidelity/data-table/typed-emoji-selector@dark": [],
   "extra/fidelity/data-table/typed-emoji-selector@mobile": [
     "missing|Kind of text ⚠ her|0",
-    "missing|©️ ❤️|0",
-    "extra|Kind of text ⚠ here|0",
-    "extra|©️ ❤️ ⚠️|0"
+    "extra|Kind of text ⚠ here|0"
   ],
   "extra/fidelity/data-table/typed-emoji-selector@mobile+dark": [
     "missing|Kind of text ⚠ her|0",
-    "missing|©️ ❤️|0",
-    "extra|Kind of text ⚠ here|0",
-    "extra|©️ ❤️ ⚠️|0"
+    "extra|Kind of text ⚠ here|0"
   ],
-  "extra/fidelity/data-table/typed-emoji@dark": [
-    "missing|⚠️ Slow since Monday toda|0",
-    "extra|⚠️ Slow since Monday today|0"
-  ],
+  "extra/fidelity/data-table/typed-emoji@dark": [],
   "extra/fidelity/data-table/typed-emoji@mobile": [],
   "extra/fidelity/data-table/typed-emoji@mobile+dark": [],
   "extra/fidelity/data-visualization/many-items": [],
@@ -1606,10 +1580,26 @@
   "extra/fidelity/input/long-content@mobile+dark": [],
   "extra/fidelity/input/long-content@open": [],
   "extra/fidelity/input/long-content@open+dark": [],
+  "extra/fidelity/layout/aligned-blocks": [],
+  "extra/fidelity/layout/aligned-blocks@dark": [],
+  "extra/fidelity/layout/aligned-blocks@mobile": [],
+  "extra/fidelity/layout/aligned-blocks@mobile+dark": [],
+  "extra/fidelity/layout/aligned-data": [],
+  "extra/fidelity/layout/aligned-data@dark": [],
+  "extra/fidelity/layout/aligned-data@mobile": [],
+  "extra/fidelity/layout/aligned-data@mobile+dark": [],
+  "extra/fidelity/layout/aligned-ends": [],
+  "extra/fidelity/layout/aligned-ends@dark": [],
+  "extra/fidelity/layout/aligned-ends@mobile": [],
+  "extra/fidelity/layout/aligned-ends@mobile+dark": [],
   "extra/fidelity/layout/aligned-lines": [],
   "extra/fidelity/layout/aligned-lines@dark": [],
   "extra/fidelity/layout/aligned-lines@mobile": [],
   "extra/fidelity/layout/aligned-lines@mobile+dark": [],
+  "extra/fidelity/layout/cards-beside": [],
+  "extra/fidelity/layout/cards-beside@dark": [],
+  "extra/fidelity/layout/cards-beside@mobile": [],
+  "extra/fidelity/layout/cards-beside@mobile+dark": [],
   "extra/fidelity/layout/columns": [],
   "extra/fidelity/layout/columns@dark": [],
   "extra/fidelity/layout/columns@mobile": [],
@@ -1618,6 +1608,10 @@
   "extra/fidelity/layout/item-alignment@dark": [],
   "extra/fidelity/layout/item-alignment@mobile": [],
   "extra/fidelity/layout/item-alignment@mobile+dark": [],
+  "extra/fidelity/layout/item-parts": [],
+  "extra/fidelity/layout/item-parts@dark": [],
+  "extra/fidelity/layout/item-parts@mobile": [],
+  "extra/fidelity/layout/item-parts@mobile+dark": [],
   "extra/fidelity/layout/item-widths": [],
   "extra/fidelity/layout/item-widths@dark": [],
   "extra/fidelity/layout/item-widths@mobile": [],
@@ -1630,46 +1624,18 @@
   "extra/fidelity/markdown/after-nested@dark": [],
   "extra/fidelity/markdown/after-nested@mobile": [],
   "extra/fidelity/markdown/after-nested@mobile+dark": [],
-  "extra/fidelity/markdown/bold-in-bold": [
-    "missing|A bold word in a heading|0",
-    "missing|A bold word in a smaller heading|0",
-    "extra|A|0",
-    "extra|bold|0",
-    "extra|word in a heading|0",
-    "extra|A|1",
-    "extra|bold|1",
-    "extra|word in a smaller heading|0"
-  ],
-  "extra/fidelity/markdown/bold-in-bold@dark": [
-    "missing|A bold word in a heading|0",
-    "missing|A bold word in a smaller heading|0",
-    "extra|A|0",
-    "extra|bold|0",
-    "extra|word in a heading|0",
-    "extra|A|1",
-    "extra|bold|1",
-    "extra|word in a smaller heading|0"
-  ],
-  "extra/fidelity/markdown/bold-in-bold@mobile": [
-    "missing|A bold word in a heading|0",
-    "missing|A bold word in a smaller heading|0",
-    "extra|A|0",
-    "extra|bold|0",
-    "extra|word in a heading|0",
-    "extra|A|1",
-    "extra|bold|1",
-    "extra|word in a smaller heading|0"
-  ],
-  "extra/fidelity/markdown/bold-in-bold@mobile+dark": [
-    "missing|A bold word in a heading|0",
-    "missing|A bold word in a smaller heading|0",
-    "extra|A|0",
-    "extra|bold|0",
-    "extra|word in a heading|0",
-    "extra|A|1",
-    "extra|bold|1",
-    "extra|word in a smaller heading|0"
-  ],
+  "extra/fidelity/markdown/bold-in-bold": [],
+  "extra/fidelity/markdown/bold-in-bold@dark": [],
+  "extra/fidelity/markdown/bold-in-bold@mobile": [],
+  "extra/fidelity/markdown/bold-in-bold@mobile+dark": [],
+  "extra/fidelity/markdown/comments": [],
+  "extra/fidelity/markdown/comments@dark": [],
+  "extra/fidelity/markdown/comments@mobile": [],
+  "extra/fidelity/markdown/comments@mobile+dark": [],
+  "extra/fidelity/markdown/heading-marks": [],
+  "extra/fidelity/markdown/heading-marks@dark": [],
+  "extra/fidelity/markdown/heading-marks@mobile": [],
+  "extra/fidelity/markdown/heading-marks@mobile+dark": [],
   "extra/fidelity/markdown/html": [],
   "extra/fidelity/markdown/html-edges": [],
   "extra/fidelity/markdown/html-edges@dark": [],
@@ -1686,6 +1652,18 @@
   "extra/fidelity/markdown/link-addresses@dark": [],
   "extra/fidelity/markdown/link-addresses@mobile": [],
   "extra/fidelity/markdown/link-addresses@mobile+dark": [],
+  "extra/fidelity/markdown/link-cards": [],
+  "extra/fidelity/markdown/link-cards@dark": [],
+  "extra/fidelity/markdown/link-cards@hover-link-1": [],
+  "extra/fidelity/markdown/link-cards@hover-link-1+dark": [],
+  "extra/fidelity/markdown/link-cards@hover-link-2": [],
+  "extra/fidelity/markdown/link-cards@hover-link-3": [],
+  "extra/fidelity/markdown/link-cards@hover-link-4": [],
+  "extra/fidelity/markdown/link-cards@hover-link-5": [],
+  "extra/fidelity/markdown/link-cards@hover-link-6": [],
+  "extra/fidelity/markdown/link-cards@hover-link-7": [],
+  "extra/fidelity/markdown/link-cards@hover-link-8": [],
+  "extra/fidelity/markdown/link-cards@hover-link-9": [],
   "extra/fidelity/markdown/links": [],
   "extra/fidelity/markdown/links@dark": [],
   "extra/fidelity/markdown/links@hover-link-1": [],
@@ -1918,6 +1896,10 @@
   "extra/fidelity/plain-text-input/long-content@dark": [],
   "extra/fidelity/plain-text-input/long-content@mobile": [],
   "extra/fidelity/plain-text-input/long-content@mobile+dark": [],
+  "extra/fidelity/plan/link-details": [],
+  "extra/fidelity/plan/link-details@dark": [],
+  "extra/fidelity/plan/link-details@details": [],
+  "extra/fidelity/plan/link-details@details+dark": [],
   "extra/fidelity/plan/long-content": [],
   "extra/fidelity/plan/long-content@dark": [],
   "extra/fidelity/plan/long-content@mobile": [],
@@ -2043,6 +2025,8 @@
   "extra/fidelity/rich-text-input/many-lines@dark": [],
   "extra/fidelity/rich-text-input/mixed": [],
   "extra/fidelity/rich-text-input/mixed@dark": [],
+  "extra/fidelity/rich-text-input/mixed@link-hovered": [],
+  "extra/fidelity/rich-text-input/mixed@link-hovered+dark": [],
   "extra/fidelity/rich-text-input/nested-lists": [],
   "extra/fidelity/rich-text-input/nested-lists@dark": [],
   "extra/fidelity/rich-text-list-record/default": [],
@@ -2325,6 +2309,10 @@
   "extra/fidelity/users-select/long-content@open": [],
   "extra/fidelity/users-select/long-content@open+dark": [],
   "extra/fidelity/users-select/long-content@pick": [],
+  "extra/fidelity/video/bylines": [],
+  "extra/fidelity/video/bylines@dark": [],
+  "extra/fidelity/video/bylines@mobile": [],
+  "extra/fidelity/video/bylines@mobile+dark": [],
   "extra/fidelity/video/long-content": [],
   "extra/fidelity/video/long-content@dark": [],
   "extra/fidelity/video/long-content@mobile": [],
@@ -2397,30 +2385,13 @@
   "extra/modal/dispatch-rich-text": [],
   "extra/modal/dispatch-rich-text@dark": [],
   "extra/modal/emoji-length": [],
-  "extra/modal/emoji-length@count-flag": [
-    "y|🎉|0",
-    "y|🇳🇱|0"
-  ],
-  "extra/modal/emoji-length@count-joined": [
-    "y|🎉|0"
-  ],
-  "extra/modal/emoji-length@count-plain": [
-    "y|🎉|0"
-  ],
-  "extra/modal/emoji-length@count-skin-tone": [
-    "y|🎉|0",
-    "y|🇳🇱|0",
-    "y|👍🏽|0"
-  ],
+  "extra/modal/emoji-length@count-flag": [],
+  "extra/modal/emoji-length@count-joined": [],
+  "extra/modal/emoji-length@count-plain": [],
+  "extra/modal/emoji-length@count-skin-tone": [],
   "extra/modal/emoji-length@dark": [],
-  "extra/modal/emoji-length@typed": [
-    "y|🎉|0",
-    "y|🇳🇱|0"
-  ],
-  "extra/modal/emoji-length@typed+dark": [
-    "y|🎉|0",
-    "y|🇳🇱|0"
-  ],
+  "extra/modal/emoji-length@typed": [],
+  "extra/modal/emoji-length@typed+dark": [],
   "extra/modal/form": [],
   "extra/modal/form@dark": [],
   "extra/modal/form@open": [],
@@ -2476,18 +2447,10 @@
   "extra/modal/small-images@dark": [],
   "extra/modal/submit-only": [],
   "extra/modal/submit-only@dark": [],
-  "extra/modal/typed-emoji": [
-    "y|Pick a stage 🌱|0"
-  ],
-  "extra/modal/typed-emoji@dark": [
-    "y|Pick a stage 🌱|0"
-  ],
-  "extra/modal/typed-emoji@open": [
-    "y|Pick a stage 🌱|0"
-  ],
-  "extra/modal/typed-emoji@open+dark": [
-    "y|Pick a stage 🌱|0"
-  ],
+  "extra/modal/typed-emoji": [],
+  "extra/modal/typed-emoji@dark": [],
+  "extra/modal/typed-emoji@open": [],
+  "extra/modal/typed-emoji@open+dark": [],
   "extra/modal/untitled-images": [],
   "extra/modal/untitled-images@dark": [],
   "extra/payloads/accessory-multi-selects": [],

@@ -200,7 +200,7 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
 - `linkComponent` renders every link from the payload (and linked mentions). It receives
   `LinkProps` (`href`, `className`, `children`, `target`, `rel`); pass `className` on.
 - Payload URLs are filtered: links, link buttons and overflow options only follow `http`, `https`,
-  `mailto`, `slack` or relative URLs; `javascript:`, `data:` and other schemes render without an
+  `mailto`, `tel`, `slack` or relative URLs; `javascript:`, `data:` and other schemes render without an
   `href` and open nothing. `linkComponent` only gets URLs that passed, so don't re-add a check there,
   and never bypass it by rendering a payload URL into your own `<a>` or `window.open`.
 - Relative link and image URLs resolve against the host page, not Slack: a relative `image_url`
@@ -312,7 +312,7 @@ expect(payload.view.state.values).toMatchObject({
 - **Hover cards on links and unresolved mentions**, as in Slack, open on pointer hover only (not
   keyboard focus) and close on Escape. A mrkdwn or rich text link shows its URL with Open in new tab
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
-  `linkComponent` needn't forward them); an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
+  `linkComponent` needn't forward them), but not a link in a `rich_text_input` field; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
   `message_mention` says why the message can't be shown.
 - **Charts** are never narrower than 400px, as in Slack: in a narrower message the card scrolls
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).

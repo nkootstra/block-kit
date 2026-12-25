@@ -852,6 +852,203 @@ inEachEngine((_engine, harness) => {
       },
     );
 
+    // extra/fidelity/layout/aligned-blocks, aligned-data
+    it.each(["start", "center", "end"])(
+      "gives blocks with a frame or lines of their own, aligned to the %s, the whole width of their item",
+      async (horizontal_alignment) => {
+        const plain = (text: string) => ({ type: "plain_text", text });
+        const rows = [
+          [
+            { type: "raw_text", text: "Service" },
+            { type: "raw_text", text: "Status" },
+          ],
+          [
+            { type: "raw_text", text: "Search" },
+            { type: "raw_text", text: "Healthy" },
+          ],
+        ];
+        const richText = {
+          type: "rich_text",
+          elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Short" }] }],
+        };
+        const section = { type: "section", text: plain("Short") };
+        const fill = [
+          { type: "input", label: plain("Name"), element: { type: "plain_text_input" } },
+          { type: "table", rows },
+          { type: "data_table", caption: "Services", rows },
+          { type: "container", title: plain("Notes"), child_blocks: [section] },
+          { type: "header", text: plain("Title") },
+          richText,
+          { type: "video", title: plain("Demo"), alt_text: "Demo" },
+          { type: "carousel", elements: [{ type: "card", body: plain("Short") }] },
+        ];
+        const content = [
+          { type: "alert", text: plain("Saved") },
+          { type: "card", body: plain("Short") },
+        ];
+        const page = await harness.open({
+          blocks: [fill.slice(0, 5), [...fill.slice(5), ...content]].map((blocks) => ({
+            type: "layout",
+            label: "Widths",
+            rows: blocks.map((block) => ({ items: [{ horizontal_alignment, block }] })),
+          })),
+        });
+        const free = await page.locator(".sbk-layout__item").evaluateAll((items) =>
+          items.map((item) => {
+            const block = item.firstElementChild!.getBoundingClientRect();
+            return Math.round(item.getBoundingClientRect().width - block.width);
+          }),
+        );
+        // What's left is the item's padding, 8px on both sides.
+        expect(free.slice(0, 8)).toEqual([16, 16, 16, 16, 16, 16, 16, 16]);
+        expect(free).toHaveLength(10);
+        expect(Math.min(...free.slice(8))).toBeGreaterThan(50);
+      },
+    );
+
+    // extra/fidelity/layout/aligned-blocks@mobile: at most 340px, and never wider than the item.
+    it.each([
+      [800, 340],
+      // The item is 276px there, with 8px of padding on both sides.
+      [320, 260],
+    ])("draws a centered card in a page of %ipx %ipx wide", async (width, expected) => {
+      const card = { type: "card", body: { type: "plain_text", text: "Short" } };
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "layout",
+            label: "Card",
+            rows: [{ items: [{ horizontal_alignment: "center", block: card }] }],
+          },
+        ],
+      });
+      await page.setViewportSize({ width, height: 700 });
+      const box = (await page.locator(".sbk-card__box").boundingBox())!;
+      expect(Math.round(box.width)).toBe(expected);
+    });
+
+    // Slack's card is 180 to 340px wide (extra/fidelity/layout/aligned-blocks), so three of them share
+    // a line only where each keeps 180px.
+    it.each([
+      [800, [262, 262, 340]],
+      [420, [340, 340, 340]],
+    ])("wraps three cards in a page of %ipx, none narrower than 180px", async (width, expected) => {
+      const card = { type: "card", body: { type: "plain_text", text: "Short" } };
+      const page = await harness.open(
+        {
+          blocks: [
+            {
+              type: "layout",
+              label: "Cards",
+              rows: [{ items: [1, 2, 3].map(() => ({ width: "narrow", block: card })) }],
+            },
+          ],
+        },
+        { viewport: { width, height: 700 } },
+      );
+      const widths = await page
+        .locator(".sbk-card__box")
+        .evaluateAll((cards) => cards.map((el) => Math.round(el.getBoundingClientRect().width)));
+      expect(widths).toEqual(expected);
+    });
+
+    // extra/fidelity/layout/aligned-blocks, aligned-data
+    describe("the text in a centered item", () => {
+      const plain = (text: string) => ({ type: "plain_text", text });
+      const section = { type: "section", text: plain("Text") };
+      const richText = {
+        type: "rich_text",
+        elements: [{ type: "rich_text_section", elements: [{ type: "text", text: "Short" }] }],
+      };
+      const input = {
+        type: "input",
+        label: plain("Name"),
+        element: { type: "plain_text_input" },
+        hint: plain("As on your badge"),
+      };
+      const dataTable = {
+        type: "data_table",
+        caption: "Services",
+        rows: [[{ type: "raw_text", text: "Service" }], [{ type: "raw_text", text: "Search" }]],
+      };
+      const inside = (...child_blocks: object[]) => ({
+        type: "container",
+        title: plain("Notes"),
+        child_blocks,
+      });
+
+      /** The free space before and after `text` in the only item, in whole pixels. */
+      const around = async (block: object, text: string) => {
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "layout",
+              label: "Text",
+              rows: [{ items: [{ horizontal_alignment: "center", block }] }],
+            },
+          ],
+        });
+        const item = (await page.locator(".sbk-layout__item").boundingBox())!;
+        const box = await page.getByText(text, { exact: true }).evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const { left, right } = range.getBoundingClientRect();
+          return { left, right };
+        });
+        return {
+          before: Math.round(box.left - item.x),
+          after: Math.round(item.x + item.width - box.right),
+        };
+      };
+
+      it.each([
+        ["a rich text", richText, "Short", 8],
+        ["an input's label", input, "Name", 8],
+        ["a data table's caption", dataTable, "Services", 12],
+        // extra/fidelity/layout/item-parts: 13px further, for the container's line and padding.
+        ["a rich text in a container", { ...inside(richText), width: "full" }, "Short", 21],
+        ["an input's label in a container", { ...inside(input), width: "full" }, "Name", 21],
+      ])("leaves %s at the start", async (_name, block, text, start) => {
+        expect((await around(block, text)).before).toBe(start);
+      });
+
+      it.each([
+        ["a container's title", inside(section), "Notes"],
+        ["the hint of an input in a container", inside(input), "As on your badge."],
+      ])("centers %s", async (_name, block, text) => {
+        const { before, after } = await around(block, text);
+        expect(before).toBeGreaterThan(100);
+        expect(Math.abs(before - after)).toBeLessThanOrEqual(1);
+      });
+
+      // extra/fidelity/layout/item-parts
+      const options = [{ text: plain("One"), value: "one" }];
+      it.each([
+        ["button", ".sbk-button", { type: "button", text: plain("Open"), action_id: "a" }],
+        ["overflow", ".sbk-overflow__button", { type: "overflow", options, action_id: "a" }],
+        ["datepicker", ".sbk-datepicker", { type: "datepicker", action_id: "a" }],
+        [
+          "image",
+          "img",
+          { type: "image", image_url: "https://cdn.block-kit.dev/x.png", alt_text: "Bot" },
+        ],
+      ])("leaves 4px behind the %s beside a section's text", async (_type, control, accessory) => {
+        const page = await harness.open({
+          blocks: [
+            {
+              type: "layout",
+              label: "Accessory",
+              rows: [{ items: [{ block: { ...section, accessory } }] }],
+            },
+          ],
+        });
+        const item = (await page.locator(".sbk-layout__item").boundingBox())!;
+        const box = (await page.locator(`.sbk-section__accessory ${control}`).boundingBox())!;
+        // The item's 8px of padding and Slack's 4px.
+        expect(Math.round(item.x + item.width - box.x - box.width)).toBe(12);
+      });
+    });
+
     it("stays without alignment when a wrapped row's blocks get new IDs", async () => {
       const row = (ids: string[]) => ({
         blocks: [

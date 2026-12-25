@@ -71,7 +71,11 @@ export function Image({ block }: BlockProps<ImageBlock>) {
       style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
     >
       {imageUrl ? (
-        <img className="sbk-image__img" src={imageUrl} alt={altText} />
+        // Slack shows the alt text over an image in a container of a message
+        // (catalog/container/with-image@menu-hide). Elsewhere that isn't recorded.
+        <Tooltip label={inContainer && !inView ? altText : undefined}>
+          <img className="sbk-image__img" src={imageUrl} alt={altText} />
+        </Tooltip>
       ) : (
         <div className="sbk-image__fallback" role="img" aria-label={altText}>
           <span className="sbk-image__fallback-text">
@@ -130,10 +134,12 @@ export function Image({ block }: BlockProps<ImageBlock>) {
 }
 
 /**
- * Slack's file-size caption: whole decimal kilobytes, as measured ("(400 kB)" for 400,401 bytes).
+ * Slack's file-size caption: whole decimal kilobytes, as measured ("(400 kB)" for 400,401 bytes),
+ * and bytes below one ("(598 B)", extra/fidelity/layout/aligned-blocks).
  * Larger files read in megabytes with one decimal; no Builder sample shows that case.
  */
 function formatFileSize(bytes: number): string {
+  if (bytes < 1000) return `${bytes} B`;
   const kb = bytes / 1000;
   return kb < 1000 ? `${Math.round(kb)} kB` : `${(kb / 1000).toFixed(1)} MB`;
 }

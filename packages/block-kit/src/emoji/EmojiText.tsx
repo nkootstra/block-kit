@@ -1,9 +1,10 @@
 import type { PlainTextElement } from "@slack/types";
 import { Fragment, type ReactNode } from "react";
+import { useBlockKitConfig } from "../context";
 import { asString } from "../payloadValues";
 import { parsePlainTextEmoji } from "../parser";
 import { Emoji, InlineEmoji } from "./Emoji";
-import { resolveEmoji } from "./lookup";
+import { isEmojiIn, resolveEmoji } from "./lookup";
 import { splitTypedEmoji, type TypedEmoji } from "./typed";
 
 /** Slack's emoji sizes: 22px in 15px text, 16px in 13px text (a context block, a button). */
@@ -47,9 +48,27 @@ export function isOwnUrl(label: string, url: unknown): boolean {
 export function drawEmoji(
   text: string,
   size = EMOJI_SIZE,
-  draw: (text: string) => ReactNode = (value) => drawTypedEmoji(value, size),
+  draw?: (text: string) => ReactNode,
 ): ReactNode {
-  return parsePlainTextEmoji(text).map((node, i) => (
+  return <EmojiText text={text} size={size} draw={draw} />;
+}
+
+/**
+ * {@link drawEmoji} as a component, which knows the custom emoji. A `:name:` that isn't an emoji is
+ * one piece with the text around it: the browser places the letters of separate pieces a little
+ * differently than Slack's (extra/fidelity/markdown/heading-marks).
+ */
+function EmojiText({
+  text,
+  size,
+  draw = (value) => drawTypedEmoji(value, size),
+}: {
+  text: string;
+  size: number;
+  draw?: (text: string) => ReactNode;
+}) {
+  const { custom } = useBlockKitConfig().emoji;
+  return parsePlainTextEmoji(text, isEmojiIn(custom)).map((node, i) => (
     <Fragment key={i}>
       {node.type === "emoji" ? (
         <Emoji name={node.name} skinTone={node.skinTone} size={size} />
@@ -121,7 +140,7 @@ export function characterText(
 ): string | undefined {
   const value = asString(text?.text);
   if (value === undefined || text?.emoji === false) return value;
-  return parsePlainTextEmoji(value)
+  return parsePlainTextEmoji(value, isEmojiIn(custom))
     .map((node) => {
       if (node.type !== "emoji") return node.value;
       const emoji = resolveEmoji(node.name, node.skinTone, custom);

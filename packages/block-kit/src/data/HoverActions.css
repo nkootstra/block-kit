@@ -1,14 +1,10 @@
 /* Slack's `c-message_actions__group` as used on tables, images and charts: a white pill of 32px
    icon buttons pinned to the host's top-right corner, invisible until the host is hovered or
-   holds focus. Offsets per host come from the Builder (table 12px, image 10px, chart 16px). */
+   holds focus. Offsets per host come from the Builder (table 12px, image 10px, chart 16px).
+   A table's host is as wide as the message, in a markdown block too, so they stand beside a narrow one
+   (extra/fidelity/markdown/link-cards@hover-link-7). */
 .sbk-hover-actions-host {
   position: relative;
-}
-
-/* Markdown tables keep the actions over the grid. A table block uses the full message width. */
-.sbk-hover-actions-host--fit {
-  width: fit-content;
-  max-width: 100%;
 }
 
 .sbk-hover-actions {

@@ -1,0 +1,40 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "[Own text](https://example.com/own)"
+    },
+    {
+      "type": "markdown",
+      "text": "name@example.com"
+    },
+    {
+      "type": "markdown",
+      "text": "[![Diagram](https://example.com/diagram.png)](https://example.com/around)"
+    },
+    {
+      "type": "markdown",
+      "text": "![Chart](https://example.com/chart.png)"
+    },
+    {
+      "type": "markdown",
+      "text": "- [List item](https://example.com/item)"
+    },
+    {
+      "type": "markdown",
+      "text": "> [Quote](https://example.com/quote)"
+    },
+    {
+      "type": "markdown",
+      "text": "| [Header](https://example.com/header) |\n| - |\n| [Cell](https://example.com/cell) |"
+    },
+    {
+      "type": "markdown",
+      "text": "[Relative](/docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "# [Heading](https://example.com/heading)"
+    }
+  ]
+}
