@@ -172,7 +172,7 @@ export function collectTextRuns(selector: string): TextRun[] {
 
   // A field's value has no text node, so it's laid out in a stand-in box with the field's own
   // geometry and font (single-line fields centre their line; a textarea starts at the top) and
-  // measured there. Slack shows some values in an <input> where we draw text, and the other way
+  // measured there; a single-line field's height on the page comes from inputTextTop below. Slack shows some values in an <input> where we draw text, and the other way
   // round; this way both read as the same run.
   const FIELD_STYLES = [
     "box-sizing",
@@ -202,6 +202,37 @@ export function collectTextRuns(selector: string): TextRun[] {
     "text-transform",
     "white-space",
   ];
+  // Where a single-line field's text starts from the top. A box can't stand in for that: an <input>
+  // ignores a line height near its font's own, and a character from a fallback font (an emoji) moves
+  // its value but not its placeholder. So a copy of the field says where its baseline is, through a
+  // text aligned to it.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const inputTextTop = (field: HTMLInputElement): number => {
+    const style = getComputedStyle(field);
+    const row = document.createElement("div");
+    row.style.cssText =
+      "position:fixed;left:0;top:0;display:flex;align-items:baseline;visibility:hidden";
+    const copy = document.createElement("input");
+    const aligned = document.createElement("span");
+    // The page's own rules for an <input> or a <span> don't reach them.
+    copy.style.cssText = aligned.style.cssText = "all:initial";
+    for (const prop of FIELD_STYLES) {
+      copy.style.setProperty(prop, style.getPropertyValue(prop));
+      if (prop.startsWith("font-")) aligned.style.setProperty(prop, style.getPropertyValue(prop));
+    }
+    copy.style.flexShrink = "0";
+    copy.style.appearance = "none";
+    copy.value = field.value;
+    copy.placeholder = field.placeholder;
+    aligned.style.lineHeight = "0";
+    aligned.textContent = "x";
+    row.append(copy, aligned);
+    document.body.append(row);
+    range.selectNodeContents(aligned);
+    const top = range.getBoundingClientRect().top - copy.getBoundingClientRect().top;
+    row.remove();
+    return field.getBoundingClientRect().top + top;
+  };
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
   const fieldValueRect = (field: HTMLInputElement | HTMLTextAreaElement, text: string) => {
     const style = getComputedStyle(field);
@@ -230,7 +261,8 @@ export function collectTextRuns(selector: string): TextRun[] {
     range.selectNodeContents(textNode);
     const rect = range.getBoundingClientRect();
     standIn.remove();
-    return rect;
+    if (field.localName === "textarea") return rect;
+    return new DOMRect(rect.x, inputTextTop(field as HTMLInputElement), rect.width, rect.height);
   };
 
   // A reference keeps each placeholder's colour in a `[data-ref="…"]::placeholder` rule; one
