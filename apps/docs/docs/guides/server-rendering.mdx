@@ -87,6 +87,14 @@ stored for a while, the date is corrected right after hydration; pass `timeZone`
 change. If you call `formatSlackDate` yourself, give both sides the same `timeZone` and `now`. See
 [mrkdwn](/guides/mrkdwn).
 
+## Content Security Policy
+
+A policy whose `style-src` has no `'unsafe-inline'` works: the package sets the inline styles the
+browser ignored in the server's HTML again when it hydrates. Until then an image block's photo is
+missing, charts have no colors, data tables no columns, and emoji cover the text beside them, so HTML
+that never hydrates (`renderToStaticMarkup`, or a page without scripts) needs `style-src-attr
+'unsafe-inline'`.
+
 ## Theme before hydration
 
 If you use `<html data-theme="dark">` (see [Theming](/guides/theming)) driven by something only known

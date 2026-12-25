@@ -333,8 +333,9 @@ can change a snapshot of the markup.
 `"https://example.com"` and `[https://example.com]` in a [`markdown`](/blocks/markdown) block are text, as
 in Slack, and so are the URLs in `["https://example.com/a","https://example.com/b"]`. So is a URL right after
 a letter, an emoji, `{`, `,`, `:`, `=` or `/`, such as `See:https://example.com`. That also counts in a
-language without spaces: a URL right after a Chinese or Japanese word is text. Put a space before it, or
-write `<https://example.com>`.
+language without spaces: a URL right after a Chinese, Japanese or Thai word is text. Put a space before it, or
+write `<https://example.com>`. A `www.` address is a link after a quote, a bracket or another of those marks
+too.
 
 A `;` at the end of a URL is now part of the link, with what stands before it: write a space before the
 `;` in `(https://example.com/a);`. A `|` in a URL is written as `%7C`, and a bare `ftp://` address looks like a
@@ -911,6 +912,19 @@ it back.
 Without `onOptions`, an `external_select` or `multi_external_select` takes what is typed on Enter, but
 its action and `state.values` had no `selected_option`. They now carry an option with the typed text
 as its `text` and `value`.
+
+#### Photos, checkmarks and bullets are printed
+
+A browser leaves out backgrounds when it prints, and with them went the photo of an image block, a
+checked checkbox, the bullets of a list, the colors of a chart's legend and the title of a running
+plan or task. They now print. See [Theming](/guides/theming).
+
+#### Server-rendered pages can forbid inline styles
+
+Under a Content Security Policy without `'unsafe-inline'` for styles, a server-rendered page stayed
+without the photos of image blocks, the colors of charts, the columns of data tables and the size of
+emoji. They now appear once the page hydrates. See
+[Content Security Policy](/guides/server-rendering#content-security-policy).
 
 ## 0.10
 

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { inlineStyle } from "../inlineStyle";
 
 /**
  * Small inline icons shared by the table, plan and carousel blocks. Each is our own drawing, built
@@ -170,7 +171,7 @@ function StrokeGlyph({
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      style={style}
+      {...inlineStyle(style)}
     >
       {children}
     </svg>

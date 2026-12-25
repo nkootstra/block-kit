@@ -2,6 +2,7 @@ import { useBlockKitConfig } from "../context";
 import { imageUrl } from "../safeUrl";
 import { Tooltip } from "../Tooltip";
 import { defaultEmojiImageUrl, resolveEmoji } from "./lookup";
+import { inlineStyle } from "../inlineStyle";
 
 export interface EmojiProps {
   /** Shortcode without colons, e.g. `"+1"` or `"basketball"`. */
@@ -72,14 +73,14 @@ export function InlineEmoji({ name, skinTone, size = 22, text }: EmojiProps & { 
 
   return (
     <Tooltip label={tip}>
-      <span className="sbk-emoji" data-text={text} style={{ width: size, height: size }}>
+      <span className="sbk-emoji" data-text={text} {...inlineStyle({ width: size, height: size })}>
         <img
           className="sbk-emoji__img"
           src={imageUrl(src)}
           alt={label}
           aria-label={spokenName(name, skinTone)}
           draggable={false}
-          style={{ width: size, height: size, top: size / 2, marginTop: -size / 2 }}
+          {...inlineStyle({ width: size, height: size, top: size / 2, marginTop: -size / 2 })}
         />
       </span>
     </Tooltip>
