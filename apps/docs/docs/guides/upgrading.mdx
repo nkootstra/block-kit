@@ -731,6 +731,10 @@ there. This holds for every such multi-select, with or without a `confirm`.
 The first Backspace marks the chip in blue. It stays marked through ArrowDown, Escape and a pick, so a Backspace
 after those removes it too. A pick that a `confirm` asks about takes the mark away. ArrowLeft marks a chip as well, and Delete or typing removes the marked one.
 
+A screen reader hears which chip is marked and that one was removed. For that, the field now has a hidden
+element with `role="status"`: a test that expects one `getByRole("status")`, or a snapshot of the markup,
+can notice it.
+
 #### A click on a chosen option leaves a multi-select's list open
 
 In the open list of a multi-select in an input block, a click on an option it already has now does nothing,
@@ -840,7 +844,8 @@ rely on that action, pick a row or type a time first.
 #### A select or overflow menu closes when its confirm dialog opens
 
 Picking an option in a select or overflow menu with a [`confirm`](/elements/confirmation-dialogs) now
-closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. Tests
+closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. The list of a
+multi-select in an input block opens again after either answer. Tests
 that look for the list behind the dialog, or pick again without opening it, need to open it first.
 
 #### A multi-select's confirm dialog can start on its deny button
