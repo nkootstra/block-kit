@@ -1,0 +1,28 @@
+{
+  "blocks": [
+    {
+      "type": "context_actions",
+      "elements": [
+        {
+          "type": "feedback_buttons",
+          "action_id": "f",
+          "positive_button": {
+            "text": {
+              "type": "plain_text",
+              "text": "Good"
+            },
+            "value": "p"
+          },
+          "negative_button": {
+            "text": {
+              "type": "plain_text",
+              "text": "Bad"
+            },
+            "value": "n"
+          },
+          "visible_to_user_ids": ["USLACKBOT"]
+        }
+      ]
+    }
+  ]
+}
