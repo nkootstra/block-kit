@@ -35,6 +35,8 @@ describe("safeUrl", () => {
     "data:text/html,<script>alert(1)</script>",
     "vbscript:msgbox(1)",
     "file:///etc/passwd",
+    "telnet://example.com",
+    "tels:+15550100",
     "",
     "  ",
   ])("drops %j", (url) => {

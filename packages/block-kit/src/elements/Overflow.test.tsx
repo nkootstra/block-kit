@@ -107,6 +107,24 @@ describe("<Overflow>", () => {
     openSpy.mockRestore();
   });
 
+  it("opens a link option's phone number", async () => {
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    render(
+      <Overflow
+        element={element({
+          options: [
+            { value: "a", text: { type: "plain_text", text: "Call us" }, url: "tel:+15550100" },
+          ],
+        })}
+        blockId="b1"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    await clickAsync(screen.getByText("Call us"));
+    expect(openSpy.mock.calls.map(([url]) => url)).toEqual(["tel:+15550100"]);
+    openSpy.mockRestore();
+  });
+
   it("doesn't open a link option's javascript: URL", async () => {
     const onAction = vi.fn();
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
