@@ -390,9 +390,6 @@ async ({
       : !payload?.blocks && payload?.attachments?.length > 0
         ? "attachment"
         : "message";
-  // A reference from before that was known, which shows only the blocks. Remove it when the fixture
-  // has just the attachment.
-  const ATTACHMENT_LEFT_OUT = /^extra\/fidelity\/message-attachments\/long-content(@|$)/;
   const preview = () => doc.querySelector(PREVIEWS);
   const popoverOpen = () =>
     [...doc.querySelectorAll(".ReactModalPortal .ReactModal__Content")].some(
@@ -1780,12 +1777,7 @@ async ({
         await waitFor(name, () => doc.hasFocus());
         win.sbkCaptureWaiting = undefined;
       }
-      if (
-        !adapter &&
-        payload.blocks &&
-        payload.attachments?.length > 0 &&
-        !ATTACHMENT_LEFT_OUT.test(name)
-      )
+      if (!adapter && payload.blocks && payload.attachments?.length > 0)
         throw new Error(
           `${name}: the Builder leaves out the attachments of a message with blocks; give the attachment a fixture without them`,
         );

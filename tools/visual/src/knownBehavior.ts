@@ -15,6 +15,12 @@ export interface KnownDifference {
 const PEOPLE = /(users|conversations|channels)[-_]select|optional-inputs|multi-selects@pick/;
 
 export const KNOWN_DIFFERENCES: KnownDifference[] = [
+  {
+    reason:
+      "Slack replaces the button below a cut text by another one when it's pressed, so the focus is lost. Ours stays, for a keyboard and a screen reader, as Slack's own does below cut blocks.",
+    in: /message-attachments\/lines-8@show-more/,
+    line: /focus\.(where|target|role): Slack missing, ours ("preview"|null|"button")$/,
+  },
   // How the two sides are observed.
   {
     reason:

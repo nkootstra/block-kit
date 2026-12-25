@@ -2,8 +2,10 @@ import type { PlainTextElement } from "@slack/types";
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "../context";
 import { BREAKS, drawBreaks, trimBreaks } from "../lineBreaks";
+import type { DrawnNode } from "../textLimits";
 import { asString } from "../payloadValues";
 import { parsePlainTextEmoji } from "../parser";
+import { RestText } from "../RestText";
 import { Emoji, InlineEmoji } from "./Emoji";
 import { isEmojiIn, resolveEmoji } from "./lookup";
 import { splitTypedEmoji, type TypedEmoji } from "./typed";
@@ -81,13 +83,26 @@ function EmojiText({
   draw?: (text: string) => ReactNode;
 }) {
   const { custom } = useBlockKitConfig().emoji;
-  return parsePlainTextEmoji(text, isEmojiIn(custom)).map((node, i) => (
+  return drawEmojiNodes(parsePlainTextEmoji(text, isEmojiIn(custom)), size, draw);
+}
+
+/** The nodes of a plain text: its text and emoji, and what an attachment cuts off. */
+export function drawEmojiNodes(
+  nodes: DrawnNode[],
+  size: number,
+  draw: (text: string) => ReactNode,
+): ReactNode {
+  return nodes.map((node, i) => (
     <Fragment key={i}>
       {node.type === "emoji" ? (
         <Emoji name={node.name} skinTone={node.skinTone} size={size} />
-      ) : (
+      ) : node.type === "rest" ? (
+        <RestText shown={node.shown && draw(node.shown.value)}>
+          {drawEmojiNodes(node.children, size, draw)}
+        </RestText>
+      ) : node.type === "text" ? (
         draw(node.value)
-      )}
+      ) : null}
     </Fragment>
   ));
 }

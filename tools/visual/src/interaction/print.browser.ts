@@ -194,6 +194,17 @@ inEachEngine((engine, harness) => {
       expect(await seen()).toEqual(blocks(8));
     });
 
+    it("prints all of a cut text, once, and no Show more button", async () => {
+      const text = `${"Deployed to every region. ".repeat(14)}*All of it is done.*`;
+      const page = await harness.open({
+        attachments: [{ blocks: [{ type: "section", text: { type: "mrkdwn", text } }] }],
+      });
+      const seen = () => page.locator(".sbk-section").innerText();
+      expect(await seen()).toMatch(/…\s*Show more$/);
+      await page.emulateMedia({ media: "print" });
+      expect(await seen()).toBe(text.replaceAll("*", ""));
+    });
+
     it("prints a cut attachment with the space it has once opened", async () => {
       const section = (text: string) => ({ type: "section", text: { type: "mrkdwn", text } });
       const page = await harness.open({

@@ -1,5 +1,6 @@
 import type { AnyBlock } from "@slack/types";
 import { useContext, useState } from "react";
+import { AttachmentContext } from "./attachmentContext";
 import { ListedBlock } from "./blocks/Block";
 import { MarkdownBudget, readPayload } from "./blocks/markdownBudget";
 import { asString, inert, objectsIn } from "./payloadValues";
@@ -18,10 +19,10 @@ export function AttachmentBlocks({ blocks }: { blocks: readonly (AnyBlock | Json
   const [expanded, setExpanded] = useState(false);
   const cut = objectsIn(blocks).length > MAX_ATTACHMENT_BLOCKS;
   return (
-    <>
+    <AttachmentContext.Provider value={true}>
       <BlockList blocks={blocks} shown={cut && !expanded ? MAX_ATTACHMENT_BLOCKS : undefined} />
       {cut && <ShowMore expanded={expanded} onToggle={() => setExpanded(!expanded)} />}
-    </>
+    </AttachmentContext.Provider>
   );
 }
 

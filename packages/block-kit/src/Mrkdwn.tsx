@@ -1,6 +1,7 @@
-import { type InlineNode, type MrkdwnNode, parse } from "./parser";
+import { type InlineNode, parse } from "./parser";
 import { Fragment, type ReactNode } from "react";
 import { useBlockKitConfig } from "./context";
+import type { DrawnNode } from "./textLimits";
 import { DateText } from "./DateText";
 import { Emoji } from "./emoji";
 import { drawTypedEmoji, isOwnUrl } from "./emoji/EmojiText";
@@ -8,6 +9,7 @@ import { isEmojiIn } from "./emoji/lookup";
 import { LockFilledIcon } from "./icons";
 import { HoverCard, LinkHoverCard } from "./HoverCard";
 import { Link, MentionLink } from "./Link";
+import { RestText } from "./RestText";
 import { UnavailableUsergroup, UserMention } from "./UserMention";
 
 export interface MrkdwnProps {
@@ -31,7 +33,8 @@ export function Mrkdwn(props: MrkdwnProps) {
 
 /**
  * {@link Mrkdwn} with what only `Text` and a confirm dialog set: a `dir` for its span, whether emoji
- * typed as characters are images, and `formatting` off for a dialog (ParseOptions).
+ * typed as characters are images, and `formatting` off for a dialog (ParseOptions). `nodes` are those
+ * of the text when an attachment cuts it.
  */
 export function MrkdwnSpan({
   text,
@@ -40,19 +43,26 @@ export function MrkdwnSpan({
   typedEmoji = true,
   dir,
   formatting,
-}: MrkdwnProps & { typedEmoji?: boolean; dir?: "auto"; formatting?: boolean }) {
+  nodes,
+}: MrkdwnProps & {
+  typedEmoji?: boolean;
+  dir?: "auto";
+  formatting?: boolean;
+  nodes?: DrawnNode[];
+}) {
   const { resolvers, timeZone, emoji } = useBlockKitConfig();
   if (typeof text !== "string") return null;
-  const root = parse(text, { verbatim, formatting, isEmoji: isEmojiIn(emoji.custom) });
+  const drawn =
+    nodes ?? parse(text, { verbatim, formatting, isEmoji: isEmojiIn(emoji.custom) }).children;
   return (
     <span className="sbk-mrkdwn" dir={dir}>
-      {renderNodes(root.children, resolvers, timeZone, { size: emojiSize, typed: typedEmoji })}
+      {renderNodes(drawn, resolvers, timeZone, { size: emojiSize, typed: typedEmoji })}
     </span>
   );
 }
 
 function renderNodes(
-  nodes: MrkdwnNode[],
+  nodes: DrawnNode[],
   resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
   timeZone: string | undefined,
   emoji: EmojiStyle,
@@ -69,12 +79,33 @@ const straightQuotes = (code: string) => code.replace(/[“”]/g, '"');
 const onOneLine = (code: string) => straightQuotes(code).replace(/\r?\n/g, " ");
 
 function renderNode(
-  node: MrkdwnNode,
+  node: DrawnNode,
   resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
   timeZone: string | undefined,
   emoji: EmojiStyle,
 ): ReactNode {
+  const renderCode = (parts: DrawnNode[], draw: (code: string) => string): ReactNode[] =>
+    parts.map((part, i) => (
+      <Fragment key={i}>
+        {part.type === "text" ? (
+          draw(part.value)
+        ) : part.type === "rest" ? (
+          <RestText shown={part.shown && draw(part.shown.value)}>
+            {renderCode(part.children, draw)}
+          </RestText>
+        ) : (
+          renderNode(part, resolvers, timeZone, emoji)
+        )}
+      </Fragment>
+    ));
+
   switch (node.type) {
+    case "rest":
+      return (
+        <RestText shown={node.shown && renderText(node.shown.value, emoji)}>
+          {renderNodes(node.children, resolvers, timeZone, emoji)}
+        </RestText>
+      );
     case "text":
       return renderText(node.value, emoji);
     case "bold":
@@ -86,29 +117,13 @@ function renderNode(
     case "code":
       return (
         <code className={`sbk-mrkdwn__code${node.isCommand ? " sbk-mrkdwn__code--command" : ""}`}>
-          {node.children
-            ? node.children.map((part, i) => (
-                <Fragment key={i}>
-                  {part.type === "text"
-                    ? onOneLine(part.value)
-                    : renderNode(part, resolvers, timeZone, emoji)}
-                </Fragment>
-              ))
-            : onOneLine(node.value)}
+          {node.children ? renderCode(node.children, onOneLine) : onOneLine(node.value)}
         </code>
       );
     case "preformatted":
       return (
         <pre className="sbk-mrkdwn__pre">
-          {node.children
-            ? node.children.map((part, i) => (
-                <Fragment key={i}>
-                  {part.type === "text"
-                    ? straightQuotes(part.value)
-                    : renderNode(part, resolvers, timeZone, emoji)}
-                </Fragment>
-              ))
-            : straightQuotes(node.value)}
+          {node.children ? renderCode(node.children, straightQuotes) : straightQuotes(node.value)}
         </pre>
       );
     case "quote":
@@ -177,6 +192,32 @@ function renderNode(
       );
     case "emoji":
       return <Emoji name={node.name} skinTone={node.skinTone} size={emoji.size} />;
+  }
+}
+
+/**
+ * The text a mention or a date takes in a cut text. A date counts as its fallback: what it shows
+ * depends on the reader's zone, and a server has to cut at the same place.
+ */
+export function nameOf(
+  node: InlineNode,
+  resolvers: ReturnType<typeof useBlockKitConfig>["resolvers"],
+): string {
+  switch (node.type) {
+    case "user":
+      return `@${resolvers.user?.(node.id) ?? node.id}`;
+    case "usergroup":
+      return `@${resolvers.usergroup?.(node.id) ?? ""}`;
+    case "channel": {
+      const name = resolvers.channel?.(node.id) ?? node.label;
+      return name ? `#${name}` : unresolvedChannelText(node.id);
+    }
+    case "broadcast":
+      return `@${node.range}`;
+    case "date":
+      return node.fallback || node.format;
+    default:
+      return "";
   }
 }
 

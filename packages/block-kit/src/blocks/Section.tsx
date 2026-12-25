@@ -1,6 +1,9 @@
 import { asObject, classModifier, objectsIn } from "../payloadValues";
 import type { SectionBlock } from "@slack/types";
+import { useContext } from "react";
+import { AttachmentContext } from "../attachmentContext";
 import { TrackActions } from "../context";
+import { CutText } from "../CutText";
 import { SectionAccessoryContext } from "../elements/accessoryContext";
 import { Element } from "../elements/Element";
 import { Text, type TextObject } from "../Text";
@@ -11,6 +14,10 @@ import type { BlockProps, Json } from "../types";
 const STACKED_ACCESSORIES = new Set(["checkboxes", "radio_buttons"]);
 
 export function Section({ block, blockId }: BlockProps<SectionBlock>) {
+  // Slack cuts a long text in an attachment, unless the block has `expand`
+  // (message-attachments/expand). Elsewhere Block Kit Builder draws all of it, however long
+  // (section/long-content, show-more), and `expand` changes nothing.
+  const SectionText = useContext(AttachmentContext) && block.expand !== true ? CutText : Text;
   const accessory = asObject<Json>(block.accessory);
   const stacked = accessory !== undefined && STACKED_ACCESSORIES.has(accessory.type as string);
 
@@ -19,18 +26,16 @@ export function Section({ block, blockId }: BlockProps<SectionBlock>) {
       className={`sbk-section${accessory ? " sbk-section--has-accessory" : ""}${stacked ? " sbk-section--stacked" : ""}`}
     >
       <div className="sbk-section__content">
-        {/* All of the text, however long, as Block Kit Builder draws it (section/long-content,
-            show-more); `expand` changes nothing there, so it's ignored here. */}
         {block.text && (
           <div className="sbk-section__text">
-            <Text text={block.text} />
+            <SectionText text={block.text} />
           </div>
         )}
         {block.fields && (
           <div className="sbk-section__fields">
             {objectsIn<TextObject>(block.fields).map((field, i) => (
               <div key={i} className="sbk-section__field">
-                <Text text={field} />
+                <SectionText text={field} />
               </div>
             ))}
           </div>
