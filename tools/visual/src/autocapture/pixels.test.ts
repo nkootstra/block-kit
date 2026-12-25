@@ -24,8 +24,6 @@ const captured = new Map([
 const movedA: PixelChange = { name: "a", before: 0.5, after: 1, gained: [] };
 const brokenB: PixelChange = {
   name: "b",
-  before: 100,
-  after: 100,
   gained: [],
   error: "not compared",
 };

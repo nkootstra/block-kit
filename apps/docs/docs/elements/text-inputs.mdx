@@ -66,12 +66,12 @@ they don't appear in an `actions` block or as a section accessory.
     min_length: {
       type: "number",
       description:
-        "`plain_text_input` only. Minimum number of characters required. Below it (once something is typed) the field turns invalid, with the red focus ring, and Enter sends no action. Maximum value is 3000.",
+        "`plain_text_input` only. Minimum number of characters required. Below it (once something is typed) the field turns invalid, with the red focus ring, and Enter sends no action. An emoji takes 2 or more, as in `max_length`. Maximum value is 3000.",
     },
     max_length: {
       type: "number",
       description:
-        "`plain_text_input` only. Maximum number of characters allowed. As in Slack, typing isn't cut off: once the text is edited, the field counts the characters left on its right (an untouched `initial_value` shows no count, but its text still wraps clear of where the count goes), below zero and in red past the limit, turns invalid there, and Enter sends no action.",
+        "`plain_text_input` only. Maximum number of characters allowed. As in Slack, typing isn't cut off: once the text is edited, the field counts the characters left on its right while it has the focus (an untouched `initial_value` shows no count, but its text still wraps clear of where the count goes), below zero and in red past the limit, turns invalid there, and Enter sends no action. The length is that of the string in JavaScript, as in Slack: a plain emoji takes 2, a flag or an emoji with a skin tone 4, a joined one such as 👩‍⚕️ 5 or more.",
     },
     is_decimal_allowed: {
       type: "boolean",

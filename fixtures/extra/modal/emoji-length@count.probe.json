@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "click": "input-1"
+    },
+    {
+      "type": "🎉"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "count-plain"
+    },
+    {
+      "click": "input-2"
+    },
+    {
+      "type": "👩‍⚕️"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "count-joined"
+    },
+    {
+      "click": "input-3"
+    },
+    {
+      "type": "🇳🇱"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "count-flag"
+    },
+    {
+      "click": "input-4"
+    },
+    {
+      "type": "👍🏽"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "count-skin-tone"
+    }
+  ]
+}

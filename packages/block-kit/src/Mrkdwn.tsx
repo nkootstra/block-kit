@@ -78,7 +78,17 @@ function renderNode(
       return <s>{renderNodes(node.children, resolvers, timeZone, emoji)}</s>;
     case "code":
       // The code keeps every space, so a line break has to become one.
-      return <code className="sbk-mrkdwn__code">{node.value.replace(/\r?\n/g, " ")}</code>;
+      return (
+        <code className="sbk-mrkdwn__code">
+          {(node.children ?? [node]).map((part, i) =>
+            part.type === "code" || part.type === "text" ? (
+              part.value.replace(/\r?\n/g, " ")
+            ) : (
+              <Fragment key={i}>{renderNode(part, resolvers, timeZone, emoji)}</Fragment>
+            ),
+          )}
+        </code>
+      );
     case "preformatted":
       return <pre className="sbk-mrkdwn__pre">{node.value}</pre>;
     case "quote":

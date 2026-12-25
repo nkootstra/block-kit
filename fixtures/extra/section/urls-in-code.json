@@ -1,0 +1,44 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "`&lt;https://example.com/a&gt;`\n`&lt;b href=\"https://example.com/a\"&gt;`\n&lt;https://example.com/a&gt; b\n`https://example.com/a?x=1&amp;y=2`\n`<https://www.example.com/a>`\n`<http://www.example.com|www.example.com>`\n*www.* and *http://*\n`www.* http://*`"
+      }
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Read "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/a",
+              "text": "the notes",
+              "style": {
+                "code": true
+              }
+            },
+            {
+              "type": "text",
+              "text": " or "
+            },
+            {
+              "type": "link",
+              "url": "https://example.com/a",
+              "style": {
+                "code": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

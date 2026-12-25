@@ -61,7 +61,8 @@
 /* Slack's Clear link sits beside the box, over its end, rather than inside it. */
 .sbk-data-table__filter-wrap {
   position: relative;
-  flex: 0 1 212px;
+  /* A long caption gives way, not the box (extra/fidelity/data-table/filter-mentions@filter-date). */
+  flex: 0 0 212px;
   max-width: 50%;
 }
 
@@ -515,8 +516,10 @@
   padding: 0 12px;
 }
 
-/* A button in a cell. As in Slack, the box is as tall as the button and cuts off the focus ring except
-   on the right. That it also cuts off a button wider than the column is inferred. */
+/* A button in a cell. As in Slack, the box is as tall as the button and starts at its edge, and cuts
+   off the focus ring except on the right (extra/fidelity/data-table/action-cells-long-label@focus-button-1).
+   That it also cuts off a button wider than the column is inferred: Slack shortens a label to 40
+   characters, which fit in that table. */
 .sbk-data-table__cell-action {
   flex: 1 1 0;
   min-width: 0;
@@ -740,8 +743,9 @@
 
 /* Slack underlines a link in the rich text cell of a table (`c-link--underline`,
    extra/fidelity/table/styled-links) and of a data table (extra/fidelity/data-table/styled-links),
-   and the expanded cell shows the same rich text. No reference shows a `url` cell or a link in a data
-   table's header, so those keep the hover underline. */
+   and the expanded cell shows the same rich text. No reference shows a link in a header or a
+   `url` cell: a table's header underlines it like its cells, and a data table's header and `url` cells
+   keep the hover underline. */
 .sbk-table .sbk-rtmini__link,
 .sbk-data-table__body .sbk-rtmini__link:not(.sbk-data-table__url-link),
 .sbk-data-table__cell-popover .sbk-rtmini__link:not(.sbk-data-table__url-link) {

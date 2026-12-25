@@ -57,7 +57,10 @@ export interface Strike {
 
 export interface Code {
   type: "code";
+  /** The code as typed. */
   value: string;
+  /** The code as Slack shows it, with its links: `<url|label>` is its label. Absent without links. */
+  children?: InlineNode[];
 }
 
 /** `<https://example.com|label>` or an auto-linked bare URL. */

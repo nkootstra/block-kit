@@ -1,0 +1,128 @@
+{
+  "blocks": [
+    {
+      "type": "data_table",
+      "caption": "Release tasks to finish",
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Task"
+          },
+          {
+            "type": "raw_text",
+            "text": "Notes"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Channel"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Posted in "
+                  },
+                  {
+                    "type": "channel",
+                    "channel_id": "C0123456789"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Date"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Due on "
+                  },
+                  {
+                    "type": "date",
+                    "timestamp": 1767261600,
+                    "format": "{date_short}",
+                    "fallback": "Jan 1, 2026"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "User"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Owned by "
+                  },
+                  {
+                    "type": "user",
+                    "user_id": "U0123456789"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Bot"
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Owned by "
+                  },
+                  {
+                    "type": "user",
+                    "user_id": "USLACKBOT"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "Text"
+          },
+          {
+            "type": "raw_text",
+            "text": "Private notes of Jan"
+          }
+        ]
+      ]
+    }
+  ]
+}

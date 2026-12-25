@@ -6,7 +6,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type Browser, chromium } from "playwright";
-import type { Result } from "./baseline";
+import type { Compared } from "./baseline";
 import { emojiWidth } from "./emojiWidth";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
@@ -148,7 +148,7 @@ const ERRORS: Record<string, (draw: Draw) => string> = {
 onLinux("compare.ts and a system emoji", () => {
   let work: string;
   let playground: ReturnType<typeof Bun.serve>;
-  let results: Map<string, Result>;
+  let results: Map<string, Compared>;
   beforeAll(async () => {
     work = await mkdtemp(join(tmpdir(), "emoji-"));
     playground = Bun.serve({
@@ -182,7 +182,7 @@ onLinux("compare.ts and a system emoji", () => {
       { stdout: "ignore", stderr: "inherit" },
     );
     await child.exited;
-    const report = (await Bun.file(join(work, "out/report.json")).json()) as Result[];
+    const report = (await Bun.file(join(work, "out/report.json")).json()) as Compared[];
     results = new Map(report.map((result) => [result.name, result]));
   });
   afterAll(async () => {

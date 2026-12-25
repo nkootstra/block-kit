@@ -50,9 +50,13 @@ values.
   CI checks a pull request in eight slices at once; a slice can't update the baseline.
 - `--workers=4` compares four references at a time, each in a browser of its own, with the same
   result as one at a time. CI does this. A browser that crashes, or takes longer than two minutes
-  over a reference (`--timeout=<seconds>`), fails that reference with an error in the report. The
+  over a reference (`--timeout=<seconds>`), fails that reference: its row in the report has an error
+  and no mismatch. The
   rest is still compared, and the run ends with exit code 1, also without `--check`.
-- Fonts, and images on another site such as Slack's app icon and emoji, are fetched once per run. One
+- The emoji we draw come from the installed `emoji-datasource-apple` and `-google`, the files the CDN
+  serves to users, so the comparison doesn't ask the CDN for them. When the package moves to another
+  version of a set, move the one in `tools/visual/package.json` too; a test fails until you do.
+- Fonts, and images on another site such as Slack's app icon and its emoji, are fetched once per run. One
   that the network drops or cuts short is asked for up to three times, and the log shows each try. If
   it still doesn't load, on either side, the reference fails with an error that names the side, the
   file and what's wrong with it, because a comparison without it says nothing.

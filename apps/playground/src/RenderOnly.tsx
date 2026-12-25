@@ -186,7 +186,11 @@ const builderDirectory = (
  * by the comparison) lists the placeholders in that order, with those channels private; names it
  * leaves out follow, as above. `icon` is the Builder's default app icon (the message's, `&icon=`).
  */
-function builderResolvers(listed: string[], icon: string | undefined): Resolvers {
+function builderResolvers(
+  listed: string[],
+  icon: string | undefined,
+  slackbot: boolean,
+): Resolvers {
   const order = listed.map((entry) => entry.split(":")[0]!);
   // A list that shows members shows the ones its rows describe; one that shows none keeps the
   // Builder workspace's four.
@@ -212,8 +216,9 @@ function builderResolvers(listed: string[], icon: string | undefined): Resolvers
     ...BUILDER_SAMPLE_FILES,
     // The Builder's workspace has none of the fixtures' made-up members: once its lookup settles, a
     // contact card for one shows "This content could not be displayed.", as a renderer does when its
-    // user resolver doesn't know the id.
-    user: () => undefined,
+    // user resolver doesn't know the id. Every workspace has Slackbot, whose name can still be loading
+    // in a reference (`&slackbot` says that it shows it).
+    user: (id) => (slackbot && id === "USLACKBOT" ? "Slackbot" : undefined),
     // Nor does it know their apps, so a work object shows its default app icon.
     app: () => (icon ? { iconUrl: icon } : undefined),
     directory: (source) =>
@@ -242,6 +247,7 @@ export function RenderOnly({ params }: { params: URLSearchParams }) {
   const resolvers = builderResolvers(
     params.get("directory")?.split(",") ?? [],
     params.get("icon") ?? undefined,
+    params.has("slackbot"),
   );
   if (!fixture) return <p>Unknown fixture {name}</p>;
 

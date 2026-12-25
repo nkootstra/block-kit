@@ -1,0 +1,37 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Pets"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/bot-avatar.3d9f1d46.png",
+      "alt_text": "A bot"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Under a small image"
+      }
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/kitten-tree.6f72129c.jpg",
+      "alt_text": "A kitten in a tree"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Under a wide image"
+      }
+    }
+  ]
+}
