@@ -1,0 +1,225 @@
+{
+  "steps": [
+    {
+      "click": "overflow-1"
+    },
+    {
+      "click": "menuitem-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Yes, change it"
+      }
+    },
+    {
+      "wait": 1200
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "menu",
+        "name": "Archive Share",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "menu",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Use this action?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Use this action?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "overflow-1",
+        "role": "button",
+        "name": "More options",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": {
+        "type": "block_actions",
+        "user": {
+          "id": "U00000000",
+          "username": "user",
+          "name": "user",
+          "team_id": "T00000000"
+        },
+        "api_app_id": "<api_app_id>",
+        "token": "<token>",
+        "container": {
+          "type": "message",
+          "text": "The contents of the original message where the action originated"
+        },
+        "trigger_id": "<trigger_id>",
+        "team": {
+          "id": "T00000000",
+          "domain": "workspace"
+        },
+        "enterprise": null,
+        "is_enterprise_install": false,
+        "state": {
+          "values": {}
+        },
+        "response_url": "<response_url>",
+        "actions": [
+          {
+            "type": "overflow",
+            "block_id": "cov_mr",
+            "action_id": "cov_mr_1",
+            "confirm": {
+              "title": {
+                "type": "plain_text",
+                "text": "Use this action?",
+                "emoji": true
+              },
+              "text": {
+                "type": "mrkdwn",
+                "text": "This changes the *release plan* for everyone.",
+                "verbatim": false
+              },
+              "confirm": {
+                "type": "plain_text",
+                "text": "Yes, change it",
+                "emoji": true
+              },
+              "deny": {
+                "type": "plain_text",
+                "text": "Keep it",
+                "emoji": true
+              }
+            },
+            "selected_option": {
+              "text": {
+                "type": "plain_text",
+                "text": "Archive",
+                "emoji": true
+              },
+              "value": "archive"
+            },
+            "action_ts": "<action_ts>"
+          }
+        ]
+      }
+    },
+    {
+      "focus": {
+        "target": "overflow-1",
+        "role": "button",
+        "name": "More options",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    }
+  ]
+}

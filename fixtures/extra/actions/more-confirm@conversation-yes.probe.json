@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "click": "field-3"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "type": "slackbot"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Yes, change it"
+      }
+    },
+    {
+      "wait": 1200
+    }
+  ]
+}
