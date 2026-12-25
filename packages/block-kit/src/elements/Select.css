@@ -765,6 +765,8 @@
 /* An app's bot user, e.g. "AGENT": the same small badge as a message's "APP". */
 .sbk-select__member-badge {
   display: inline-block;
+  box-sizing: border-box;
+  height: 14px;
   margin-inline-start: 4px;
   padding: 1px 3px;
   border-radius: 2px;
