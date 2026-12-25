@@ -7699,6 +7699,26 @@
     "reference": "5a66b3a5911b3981512d631c8cfedd7888f4e90d9947f242fff069ab735ed6df",
     "captured": "2026-12-24"
   },
+  "extra/fidelity/markdown/link-addresses": {
+    "payload": "b59aa4e8e2b7a5473a0037a71ca8211d189364997469137796dd3b538a022c7d",
+    "reference": "449a3d2d4fcb0019ec69e133ae114534efb0311e66ab99e436d958236a6d8528",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/link-addresses@dark": {
+    "payload": "b59aa4e8e2b7a5473a0037a71ca8211d189364997469137796dd3b538a022c7d",
+    "reference": "e632ef2b77ebe08f04810be6d7ed4d1bff8d00876d087dc03d7796dcbc8ba402",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/link-addresses@mobile": {
+    "payload": "b59aa4e8e2b7a5473a0037a71ca8211d189364997469137796dd3b538a022c7d",
+    "reference": "ef953b93b5f293f7d0715ce4875ca8a2bd86fc521bcf14de16042978a9e67948",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/link-addresses@mobile+dark": {
+    "payload": "b59aa4e8e2b7a5473a0037a71ca8211d189364997469137796dd3b538a022c7d",
+    "reference": "ceb347725d0cc5fd90934fb969d8045737c9af89437108f9b8bfb37c3c457ccd",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/layout/aligned-lines": {
     "payload": "83708d651c5dbb0e2a752a6c60d69fcff47f10632e07ff8ffe10946b6980257c",
     "reference": "34b2f5d558f2975002fd0da3bf6d4e2370d61a015965ff7dc30755e610e9b176",
@@ -7914,6 +7934,26 @@
     "reference": "c5be229cdc58f00273ae73336a052f825677841aab299f5a77c750e8f993cb2c",
     "captured": "2026-12-23"
   },
+  "extra/fidelity/markdown/one-word-addresses": {
+    "payload": "c8f76c9146577047315235e162a62c318d119b65317af9219bacffe116b7d5c3",
+    "reference": "9bb03ca822342f29d6177b425b2e13a7c38c2b3fbe173862a0a3b4464237f397",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/one-word-addresses@dark": {
+    "payload": "c8f76c9146577047315235e162a62c318d119b65317af9219bacffe116b7d5c3",
+    "reference": "db97766d8a9441e80785861c33377cf12ddf0a3c262660d216c43a9947ad25cc",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/one-word-addresses@mobile": {
+    "payload": "c8f76c9146577047315235e162a62c318d119b65317af9219bacffe116b7d5c3",
+    "reference": "fb8b5f09ff7db3ef07b97057420d2d8e22e56d2a34450fa107e9dec2a38be0bc",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/one-word-addresses@mobile+dark": {
+    "payload": "c8f76c9146577047315235e162a62c318d119b65317af9219bacffe116b7d5c3",
+    "reference": "d8d411f44cf24bd1c81f2cd19d33fcd8b38bebe1ab4bef8203c749ec671d6f4d",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/markdown/quote-in-item": {
     "payload": "a5d78a54b90860772523e0c3f5bfa2d0ae4e99ccf38887d2e2fd7484a50cd636",
     "reference": "b1a7ec57a25c403eccb0a70e86cd8e8e12d24c55d291a695e4b71321982539de",
@@ -7972,6 +8012,26 @@
   "extra/fidelity/markdown/quotes@mobile+dark": {
     "payload": "aef6eda2e76d374a340243fe75b5ed651037a38396bc42a60860cba527fdaf6c",
     "reference": "789fa8dd6c9a9a2ef5be61f1c73955030b466bb50c007ca4762a66410e5ace8b",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/relative-in-blocks": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "2d0add2ec3754ff7c834777c30eaa2a93c9812e4044c15f8f3b8a60f97825781",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/relative-in-blocks@dark": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "abbd03a83f6da0a20c330bd62227b596a7fe1d99be689718ce85cb0538f5eb7a",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/relative-in-blocks@mobile": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "0c57cf61ddb1d284eddcaefddcf04837178a699dfab3bda089941362822faa8d",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/markdown/relative-in-blocks@mobile+dark": {
+    "payload": "1f8b653ddce7a5627aef186b3da21cd4d4f4893e0b35ddf7310c7f96c46dee97",
+    "reference": "93f3eb637f3752fa457c69c2684840142aa7905beb0bb7d95e3d9068a4e97843",
     "captured": "2026-12-24"
   },
   "extra/fidelity/markdown/short-links": {
