@@ -153,8 +153,8 @@
   background: var(--sbk-broadcast-bg);
 }
 
-/* Only the highlight tints a mention in it, also under the pointer. */
-.sbk-rich-text__highlight .sbk-mention {
+/* Only the highlight tints a mention or an @here in it, also under the pointer. */
+.sbk-rich-text__highlight :is(.sbk-mention, .sbk-mention--broadcast) {
   background: none;
 }
 

@@ -1013,6 +1013,7 @@ inEachEngine((engine, harness) => {
                     { type: "text", text: "Text", style: highlighted },
                     { type: "link", url: "https://example.com", text: "link", style: highlighted },
                     { type: "user", user_id: "U0123456789", style: highlighted },
+                    { type: "broadcast", range: "here", style: highlighted },
                   ],
                 },
               ],
@@ -1021,7 +1022,7 @@ inEachEngine((engine, harness) => {
         });
         await settle(page);
         const looks = await page.$$eval(
-          ".sbk-rich-text__highlight, .sbk-rich-text__highlight :is(.sbk-link, .sbk-mention)",
+          ".sbk-rich-text__highlight, .sbk-rich-text__highlight :is(.sbk-link, .sbk-mention, .sbk-mention--broadcast)",
           (els) =>
             els.map((el) => {
               const { backgroundColor, color } = getComputedStyle(el);
@@ -1035,6 +1036,8 @@ inEachEngine((engine, harness) => {
           [none, link],
           [tint, text],
           [none, link],
+          [tint, text],
+          [none, text],
         ]);
         const mention = ".sbk-rich-text__highlight .sbk-mention";
         await page.hover(mention);
