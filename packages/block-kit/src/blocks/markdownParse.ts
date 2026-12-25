@@ -270,7 +270,7 @@ function codeBelowDefinitions(tree: Root, lines: string[]): void {
 
 /**
  * How many blank lines there are below each block of `tree`, up to the next one. Several count as one
- * next to a heading, list, quote or code block: only those between text are recorded
+ * next to any other block than text: only those between text are recorded
  * (extra/fidelity/markdown/hidden-html).
  */
 function blankLinesBetween(tree: Root, lines: string[]): number[] {
@@ -279,7 +279,9 @@ function blankLinesBetween(tree: Root, lines: string[]): number[] {
     if (!next?.position) return 0;
     const between = lines.slice(node.position?.end.line, next.position.start.line - 1);
     const blank = between.filter((line) => !line.trim()).length;
-    return COUNTED.has(node.type) && COUNTED.has(next.type) ? blank : Math.min(1, blank);
+    // A comment still in the tree is right next to another block.
+    const betweenText = [node, next].every((n) => COUNTED.has(n.type) && !isComment(n));
+    return betweenText ? blank : Math.min(1, blank);
   });
 }
 

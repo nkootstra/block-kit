@@ -530,6 +530,8 @@ describe("<Markdown>", () => {
       ["a list", "A\n\n\n\n- B\n\n\n\nC", "A~B~C"],
       ["a quote", "A\n\n\n\n> B\n\n\n\nC", "A~B~C"],
       ["code", "A\n\n\n\n```\nB\n```\n\n\n\nC", "A~B~C"],
+      ["a list with a comment right above it", "A\n\n\n\n<!-- c -->\n- B", "A~B"],
+      ["a list with a comment right below it", "- A\n<!-- c -->\n\n\n\nB", "A~B"],
     ])("draws one for several around %s", (_, text, expected) => {
       expect(drawn(text)).toBe(expected);
     });
