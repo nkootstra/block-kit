@@ -337,6 +337,18 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // catalog/agents/task-card@expanded, extra/fidelity/task-card/rich-details@details
+  it("sets the dot of a task card 8px below its details, as Slack does", async () => {
+    const page = await harness.open(await fixture("catalog/agents/task-card"));
+    await page.click(".sbk-task-card__pill");
+    await settle(page);
+    const top = await page.locator(".sbk-task-card__dot svg").evaluate((dot) => {
+      const step = dot.closest(".sbk-task-card__step")!;
+      return dot.getBoundingClientRect().top - step.getBoundingClientRect().top;
+    });
+    expect(top).toBe(8);
+  });
+
   describe("plan tasks", () => {
     // extra/fidelity/plan/mixed@tasks: how far each icon starts below the top of its 8px box. The dot
     // stands on a line of text, whose baseline each engine rounds its own way; Slack is recorded in
@@ -359,6 +371,29 @@ inEachEngine((engine, harness) => {
         tops.forEach((top, i) => expect(Math.abs(top - slack[i]!)).toBeLessThan(0.02));
       },
     );
+
+    // The comparison with Slack leaves out a line this thin. catalog/agents/plan@expanded has it,
+    // plan@tasks-collapsed and extra/fidelity/plan/mixed@tasks don't.
+    it("draws the line beside the last task only while its details show", async () => {
+      const page = await harness.open(await fixture("catalog/agents/plan"));
+      await page.click(".sbk-plan__pill");
+      await settle(page);
+      const line = () =>
+        page
+          .locator(".sbk-plan__line--bottom")
+          .last()
+          .evaluate((el) => {
+            const { width, bottom } = el.getBoundingClientRect();
+            const below = el.closest("li")!.getBoundingClientRect().bottom - bottom;
+            return { width, below, color: getComputedStyle(el).backgroundColor };
+          });
+      expect(await line()).toEqual({ width: 1, below: 0, color: "rgb(234, 234, 234)" });
+      const last = page.locator(".sbk-plan__task-header").last();
+      await last.click();
+      expect(await line()).toEqual({ width: 1, below: 0, color: "rgba(0, 0, 0, 0)" });
+      await last.click();
+      expect((await line()).color).toBe("rgb(234, 234, 234)");
+    });
 
     // catalog/agents/plan@expanded: Slack's toggle is its title's full 22.5px line, and the first
     // task starts right below it.

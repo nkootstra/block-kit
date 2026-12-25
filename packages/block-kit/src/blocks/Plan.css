@@ -235,7 +235,9 @@
   flex: 1 1 auto;
 }
 
-.sbk-plan__task:last-child .sbk-plan__line--bottom {
+/* It leads to the next task, and beside the details of the last one it stands too
+   (catalog/agents/plan@expanded, plan@tasks-collapsed). */
+.sbk-plan__task:last-child:not(:has(.sbk-plan__task-body)) .sbk-plan__line--bottom {
   background: transparent;
 }
 
