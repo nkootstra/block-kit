@@ -12,9 +12,27 @@
     "steps": 28.3,
     "differ": 6,
     "searches": [
-      [9.998, 3.751, 7.974, 11.773, 1.486],
-      [9.999, 3.75, 7.967, 11.775, 1.483],
-      [10, 3.751, 7.971, 11.773, 1.488]
+      [
+        9.998,
+        3.751,
+        7.974,
+        11.773,
+        1.486
+      ],
+      [
+        9.999,
+        3.75,
+        7.967,
+        11.775,
+        1.483
+      ],
+      [
+        10,
+        3.751,
+        7.971,
+        11.773,
+        1.488
+      ]
     ],
     "from": [
       "extra/fidelity/static-select/no-search-modal, 20px at 1x",
@@ -33,7 +51,17 @@
     "distance": 0.0305,
     "steps": 24.3,
     "differ": 14,
-    "searches": [[1.54], [1.544], [1.542]],
+    "searches": [
+      [
+        1.54
+      ],
+      [
+        1.544
+      ],
+      [
+        1.542
+      ]
+    ],
     "from": [
       "extra/fidelity/static-select/no-search, 13px at 1x",
       "extra/fidelity/static-select/no-search@dark, 13px at 1x"
@@ -57,9 +85,42 @@
     "steps": 34,
     "differ": 8,
     "searches": [
-      [9.994, 4.878, 6.123, 15.197, 1.88, 7.585, 11.048, 13.778, 1, 1.507],
-      [9.994, 4.877, 6.138, 15.198, 1.876, 7.591, 11.009, 13.798, 1.004, 1.518],
-      [9.993, 4.875, 6.127, 15.195, 1.879, 7.589, 11.03, 13.783, 1.002, 1.517]
+      [
+        9.994,
+        4.878,
+        6.123,
+        15.197,
+        1.88,
+        7.585,
+        11.048,
+        13.778,
+        1,
+        1.507
+      ],
+      [
+        9.994,
+        4.877,
+        6.138,
+        15.198,
+        1.876,
+        7.591,
+        11.009,
+        13.798,
+        1.004,
+        1.518
+      ],
+      [
+        9.993,
+        4.875,
+        6.127,
+        15.195,
+        1.879,
+        7.589,
+        11.03,
+        13.783,
+        1.002,
+        1.517
+      ]
     ],
     "from": [
       "extra/rich-text/more-styles, 15px at 1x",
@@ -86,9 +147,42 @@
     "steps": 61,
     "differ": 68,
     "searches": [
-      [6.248, 2.252, 11.504, 1.511, 2.247, 6.173, 17.754, 1.491, 1.746, 1.5],
-      [6.252, 2.259, 11.498, 1.512, 2.247, 6.169, 17.75, 1.492, 1.746, 1.5],
-      [6.249, 2.257, 11.503, 1.508, 2.246, 6.167, 17.751, 1.462, 1.743, 1.499]
+      [
+        6.248,
+        2.252,
+        11.504,
+        1.511,
+        2.247,
+        6.173,
+        17.754,
+        1.491,
+        1.746,
+        1.5
+      ],
+      [
+        6.252,
+        2.259,
+        11.498,
+        1.512,
+        2.247,
+        6.169,
+        17.75,
+        1.492,
+        1.746,
+        1.5
+      ],
+      [
+        6.249,
+        2.257,
+        11.503,
+        1.508,
+        2.246,
+        6.167,
+        17.751,
+        1.462,
+        1.743,
+        1.499
+      ]
     ],
     "from": [
       "catalog/markdown/code, 16px at 1x",
@@ -125,9 +219,36 @@
     "steps": 57,
     "differ": 39,
     "searches": [
-      [10, 4.007, 13.011, 4.002, 8.987, 16.01, 4.001, 1.506],
-      [10.002, 4.008, 13.005, 4.004, 8.987, 16.006, 3.996, 1.503],
-      [10, 4.007, 13.003, 4.007, 8.987, 16.007, 3.996, 1.503]
+      [
+        10,
+        4.007,
+        13.011,
+        4.002,
+        8.987,
+        16.01,
+        4.001,
+        1.506
+      ],
+      [
+        10.002,
+        4.008,
+        13.005,
+        4.004,
+        8.987,
+        16.006,
+        3.996,
+        1.503
+      ],
+      [
+        10,
+        4.007,
+        13.003,
+        4.007,
+        8.987,
+        16.007,
+        3.996,
+        1.503
+      ]
     ],
     "from": [
       "catalog/data-visualization/area-multi-series@menu, 15px at 1x",
@@ -165,9 +286,39 @@
     "steps": 22,
     "differ": 8,
     "searches": [
-      [2.752, 4.759, 8.258, 2.991, 17.244, 2.766, 4.497, 8.506, 1.499],
-      [2.752, 4.758, 8.259, 3.004, 17.249, 2.759, 4.497, 8.516, 1.5],
-      [2.751, 4.769, 8.263, 2.978, 17.247, 2.773, 4.495, 8.502, 1.5]
+      [
+        2.752,
+        4.759,
+        8.258,
+        2.991,
+        17.244,
+        2.766,
+        4.497,
+        8.506,
+        1.499
+      ],
+      [
+        2.752,
+        4.758,
+        8.259,
+        3.004,
+        17.249,
+        2.759,
+        4.497,
+        8.516,
+        1.5
+      ],
+      [
+        2.751,
+        4.769,
+        8.263,
+        2.978,
+        17.247,
+        2.773,
+        4.495,
+        8.502,
+        1.5
+      ]
     ],
     "from": [
       "extra/fidelity/data-table/styled-links@hover-link-1, 20px at 1x",
@@ -193,15 +344,229 @@
     "steps": 55,
     "differ": 13,
     "searches": [
-      [1.499, 3.142, 6.745, 9.992, 8.754, 12.759, 13.249, 7.238, 1.494],
-      [1.494, 3.142, 6.748, 9.998, 8.752, 12.762, 13.246, 7.244, 1.49],
-      [1.501, 3.019, 6.753, 9.984, 8.763, 12.761, 13.249, 7.233, 1.487]
+      [
+        1.499,
+        3.142,
+        6.745,
+        9.992,
+        8.754,
+        12.759,
+        13.249,
+        7.238,
+        1.494
+      ],
+      [
+        1.494,
+        3.142,
+        6.748,
+        9.998,
+        8.752,
+        12.762,
+        13.246,
+        7.244,
+        1.49
+      ],
+      [
+        1.501,
+        3.019,
+        6.753,
+        9.984,
+        8.763,
+        12.761,
+        13.249,
+        7.233,
+        1.487
+      ]
     ],
     "from": [
       "extra/fidelity/markdown/lists, 16px at 1x",
       "extra/fidelity/markdown/lists@dark, 16px at 1x",
       "extra/fidelity/markdown/lists, 16px at 2x",
       "extra/fidelity/markdown/lists@dark, 16px at 2x"
+    ]
+  },
+  "arrow-up": {
+    "known": "construction",
+    "numbers": {
+      "middle": 10,
+      "end": 16.24,
+      "point": 3.76,
+      "half": 5.25,
+      "arms": 9.26,
+      "line": 1.5
+    },
+    "distance": 0.3108,
+    "steps": 29,
+    "differ": 24,
+    "searches": [
+      [
+        9.999,
+        16.241,
+        3.757,
+        5.251,
+        9.256,
+        1.501
+      ],
+      [
+        9.999,
+        16.247,
+        3.746,
+        5.252,
+        9.284,
+        1.496
+      ],
+      [
+        10,
+        16.228,
+        3.751,
+        5.252,
+        9.262,
+        1.502
+      ]
+    ],
+    "from": [
+      "catalog/table/basic-data-table@sort-open, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-asc+mobile, 16px at 1x",
+      "catalog/table/basic-data-table@sort-asc+mobile+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open, 16px at 2x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 2x",
+      "catalog/table/basic-data-table@sort-asc+mobile, 16px at 2x",
+      "catalog/table/basic-data-table@sort-asc+mobile+dark, 16px at 2x"
+    ]
+  },
+  "arrow-down": {
+    "known": "construction",
+    "numbers": {
+      "middle": 10,
+      "end": 3.77,
+      "point": 16.26,
+      "half": 5.26,
+      "arms": 10.73,
+      "line": 1.49
+    },
+    "distance": 0.2735,
+    "steps": 28,
+    "differ": 26,
+    "searches": [
+      [
+        10,
+        3.766,
+        16.259,
+        5.249,
+        10.746,
+        1.502
+      ],
+      [
+        10,
+        3.731,
+        16.28,
+        5.248,
+        10.729,
+        1.501
+      ],
+      [
+        10,
+        3.744,
+        16.255,
+        5.248,
+        10.745,
+        1.502
+      ]
+    ],
+    "from": [
+      "catalog/table/basic-data-table@sort-open, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-desc, 16px at 1x",
+      "catalog/table/basic-data-table@sort-desc+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open, 16px at 2x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 2x",
+      "catalog/table/basic-data-table@sort-desc, 16px at 2x",
+      "catalog/table/basic-data-table@sort-desc+dark, 16px at 2x"
+    ]
+  },
+  "expand": {
+    "known": "construction",
+    "numbers": {
+      "corner": 17.76,
+      "arm": 5.01,
+      "inset": 1.29,
+      "shaft": 5.49,
+      "line": 1.5
+    },
+    "distance": 0.2288,
+    "steps": 32.3,
+    "differ": 8,
+    "searches": [
+      [
+        17.75,
+        4.999,
+        1.28,
+        5.48,
+        1.5
+      ],
+      [
+        17.75,
+        4.999,
+        1.28,
+        5.48,
+        1.5
+      ],
+      [
+        17.75,
+        4.999,
+        1.28,
+        5.48,
+        1.5
+      ]
+    ],
+    "from": [
+      "catalog/table/basic-data-table, 20px at 1x",
+      "catalog/table/basic-data-table@dark, 20px at 1x",
+      "catalog/table/basic-data-table, 20px at 2x",
+      "catalog/table/basic-data-table@dark, 20px at 2x"
+    ]
+  },
+  "expand-diagonal": {
+    "known": "construction",
+    "numbers": {
+      "corner": 17.76,
+      "arm": 4.51,
+      "inset": 1.29,
+      "shaft": 6.01,
+      "line": 1.5
+    },
+    "distance": 0.0711,
+    "steps": 27,
+    "differ": 0,
+    "searches": [
+      [
+        17.751,
+        4.5,
+        1.282,
+        6.001,
+        1.499
+      ],
+      [
+        17.751,
+        4.5,
+        1.282,
+        6.001,
+        1.499
+      ],
+      [
+        17.751,
+        4.5,
+        1.281,
+        6.001,
+        1.499
+      ]
+    ],
+    "from": [
+      "catalog/table/basic-data-table@hover-cell-1+mobile, 20px at 1x",
+      "extra/fidelity/table/rows-30@table-hover, 13px at 2x",
+      "extra/fidelity/table/rows-30@table-hover+dark, 13px at 2x",
+      "catalog/table/basic-data-table@hover-cell-1+mobile, 20px at 2x"
     ]
   }
 }

@@ -51,7 +51,7 @@ describe("data table and caret icons", () => {
     ["previous page", () => <PageCaretIcon direction="left" />, 20, "stroke 1.6", ["path"]],
     ["next page", () => <PageCaretIcon direction="right" />, 18, "stroke 1.45", ["path"]],
     ["arrow up", () => <ArrowUpIcon />, 16, "stroke 1.5", ["path"]],
-    ["arrow down", () => <ArrowDownIcon />, 16, "stroke 1.5", ["path"]],
+    ["arrow down", () => <ArrowDownIcon />, 16, "stroke 1.49", ["path"]],
     ["check", () => <MenuCheckIcon />, 16, "stroke 1.5", ["path"]],
   ] as const)("draws the %s icon with its own glyph", (_name, icon, size, paint, shapes) => {
     const svg = svgOf(icon());
