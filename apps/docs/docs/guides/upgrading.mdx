@@ -612,6 +612,15 @@ any page, which can change a snapshot of the markup.
 
 The app itself needs no change for these, but a test that finds or presses one of these elements may.
 
+#### Unchecking a checkbox asks for its `confirm`
+
+[Checkboxes](/elements/checkboxes) with a `confirm` now show the dialog when a box is unchecked too, as in
+Slack. The box stays checked, and no action is sent, until the reader confirms. Unchecking used to send its
+action at once. The actions of checkboxes with a `confirm` now carry that `confirm` object back, as
+Slack's do. A test that unchecks such a box has to press the dialog's button. The
+[testing helpers](/guides/testing) do so themselves: `deselect()` accepts the dialog, or denies it with
+`{ confirm: false }`.
+
 #### `select()` needs an option's whole text
 
 In the [testing helpers](/guides/testing#name-an-element), `select("priority", "High")` used to pick "High
