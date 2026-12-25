@@ -6,6 +6,7 @@ import { colorForIndex } from "../charts/palette";
 import { ChartActions } from "../data/HoverActions";
 import { asArray, asObject, asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
+import { inlineStyle } from "../inlineStyle";
 
 interface AxisConfig {
   categories?: string[];
@@ -155,7 +156,7 @@ export function DataVisualization({ block }: BlockProps<DataVisualizationBlock>)
                   <span key={entry.name} className="sbk-dataviz__legend-entry">
                     <span
                       className="sbk-dataviz__legend-dot"
-                      style={{ backgroundColor: entry.color }}
+                      {...inlineStyle({ backgroundColor: entry.color })}
                     />
                     {entry.name}
                   </span>

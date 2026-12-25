@@ -274,7 +274,10 @@ expect(payload.view.state.values).toMatchObject({
 - **Server rendering:** the main entry ships `"use client"`, so import components straight into a
   Next.js Server Component. Always pass `ts` (the message's Slack timestamp) and `timeZone` (such as
   `"Europe/Amsterdam"`) to a server-rendered `<Message>`; without them the component stamps the
-  current time, or shows the server's time zone, and hydration mismatches.
+  current time, or shows the server's time zone, and hydration mismatches. Under a Content Security
+  Policy that forbids inline styles, image block photos, chart colors, data table columns and emoji
+  sizes appear only once the page hydrates; HTML that never hydrates needs
+  `style-src-attr 'unsafe-inline'`.
 - **Theme:** `theme="light" | "dark"` on the provider forces a color scheme; otherwise the page's
   `data-theme` or the system preference applies. Colors are `--sbk-*` CSS custom properties,
   including callout backgrounds (`--sbk-callout-<color>-bg`), chart series colors
