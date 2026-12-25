@@ -2,6 +2,7 @@
   "blocks": [
     {
       "type": "rich_text",
+      "block_id": "cov_bd_rich_text",
       "elements": [
         {
           "type": "rich_text_section",
@@ -16,6 +17,7 @@
     },
     {
       "type": "markdown",
+      "block_id": "cov_bd_markdown",
       "text": "example.com/a\n\nexample.nl\n\nREADME.md\n\n1.2.3.4\n\nuser@example.com\n\nSee example.com."
     },
     {
