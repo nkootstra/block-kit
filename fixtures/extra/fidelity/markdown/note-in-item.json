@@ -1,0 +1,36 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "- Item[^1]\n\n  [^1]: Note\n\n      indented"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item[^1]\n\n  [^1]: https://example.com/docs\n\n      indented"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item [a][1]\n\n  [1]: https://example.com/docs\n\n      indented"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item [a][1]\n\n  [1]: https://example.com/docs\n\n  A paragraph"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item [a][1]\n\n      indented\n\n[1]: https://example.com/docs"
+    },
+    {
+      "type": "markdown",
+      "text": "Item [a][1]\n\n[1]: https://example.com/docs\n\n    indented"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item [a](https://example.com/docs) and [b][1]\n\n  [1]: https://example.com/docs\n\n      indented"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item[^1]\n\n  [^1]: Note\n\n      - indented\n- Next"
+    }
+  ]
+}

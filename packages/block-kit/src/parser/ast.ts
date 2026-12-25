@@ -8,10 +8,13 @@ export interface Root {
 
 export type BlockNode = Preformatted | Quote;
 
-/** A ``` fenced block. Content is shown verbatim, only HTML entities are decoded. */
+/** A ``` fenced block. */
 export interface Preformatted {
   type: "preformatted";
+  /** The code as typed, with HTML entities decoded. */
   value: string;
+  /** The code as Slack shows it, with its links, mentions and dates. Absent when it has none. */
+  children?: InlineNode[];
 }
 
 /** Lines starting with `>`, or everything after `>>>`. */
@@ -59,8 +62,10 @@ export interface Code {
   type: "code";
   /** The code as typed. */
   value: string;
-  /** The code as Slack shows it, with its links: `<url|label>` is its label. Absent without links. */
+  /** The code as Slack shows it, with its links, mentions and dates. Absent when it has none. */
   children?: InlineNode[];
+  /** Set for `<!name>` with a name Slack doesn't know, which it draws as code: `value` is all of it. */
+  isCommand?: true;
 }
 
 /** `<https://example.com|label>` or an auto-linked bare URL. */
