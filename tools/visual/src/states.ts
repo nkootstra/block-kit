@@ -38,6 +38,11 @@ export const STATES: Record<string, State> = {
   "catalog/container/collapsible@collapsed": {
     ours: (p) => p.click(".sbk-container__header--button"),
   },
+  // The pointer stays where the menu item was, on the image, and Slack shows its alt text there.
+  "catalog/container/with-image@menu-hide": {
+    keepPointer: true,
+    ours: (p) => runSteps(p, [{ click: "menu-1" }, { wait: 300 }, { click: "menuitem-2" }]),
+  },
   "catalog/data-visualization/area-multi-series@menu": {
     ours: (p) => runSteps(p, [{ click: "menu-1" }]),
   },

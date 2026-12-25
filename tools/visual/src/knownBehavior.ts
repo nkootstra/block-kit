@@ -213,6 +213,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /focus\.(role|name): Slack ("table"|"Series ).*, ours ("region"|"Twelve series")$/,
   },
   {
+    reason: "Slack shows the alt text of an image in a container while the pointer is on it.",
+    in: /container\/with-image@menu-hide/,
+    line: /tooltip: Slack "A sample landscape image", ours null$/,
+    until: "#939",
+  },
+  {
     reason: "Our More actions button shows its tooltip when the closed table gives the focus back.",
     in: /@table-hover-close-1/,
     line: /tooltip: Slack null, ours "More actions"$/,
