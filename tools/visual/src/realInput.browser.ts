@@ -445,6 +445,23 @@ describe("capture.js performing a fixture-specific interaction from its steps", 
     await page.close();
   });
 
+  it("finds an image by its alt text", async () => {
+    const { page, seen } = await capture(
+      BUILDER,
+      [
+        {
+          name: "catalog/actions/colours@over",
+          payload: {},
+          steps: [{ hover: { role: "img", name: "Warning" } }],
+        },
+      ],
+      {},
+      (page) => appendToMessage(page, '<img alt="Warning" width="20" height="20">'),
+    );
+    expect(seen.map((s) => [s.do, s.target])).toContainEqual(["hover", 'img "Warning"']);
+    await page.close();
+  });
+
   it("fails an item whose steps don't open the dialog its name says", async () => {
     // Approve opens nothing: an @confirm reference without its dialog would be wrong.
     const items = [

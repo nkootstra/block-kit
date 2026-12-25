@@ -139,6 +139,13 @@ Home tab, and 464 x 464 in a modal, so a tall or square one no longer fills the 
 from before by less than a pixel. A landscape `slack_file` in a message wider than 400px now stands at the start
 of the message instead of in the middle of a wider frame. If you compare screenshots, update them.
 
+### An image shows its alt text under the pointer
+
+As in Slack, an [`image`](/blocks/image) block now shows its `alt_text` in a tooltip while the pointer
+rests on the image, wherever the block stands. An [`image` element](/elements/image-element), beside a
+section or in a `context` block, now has its `alt_text` as its `title`, which the browser shows. If
+your tests look for a tooltip or a title, or compare markup, check them again.
+
 ### Hide image leaves an image in a container
 
 **Hide image**, in the menu of an [`image`](/blocks/image) in a [`container`](/blocks/container) of a

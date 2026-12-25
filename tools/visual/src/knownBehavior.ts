@@ -128,7 +128,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "The Builder's modal and Slack's table keep 8px for a scrollbar.",
-    in: /optional-inputs@submit|table\/long-content|disabled-inputs/,
+    in: /optional-inputs@submit|table\/long-content|disabled-inputs|modal\/alt-tooltip@/,
     line: /scroller-1\.(clientWidth|scrollWidth|scrollLeft): Slack \d+, ours \d+$/,
   },
   {

@@ -58,6 +58,24 @@ describe("<Tooltip>", () => {
     expect(taken).toEqual([true, false]);
   });
 
+  // Safari sends a tap the events of a mouse too, and no leave until a tap elsewhere.
+  it("doesn't show for a tap, and does for a mouse after it", () => {
+    render(
+      <Tooltip label="Details">
+        <button type="button">i</button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button");
+    const enter = (pointerType: string) => {
+      fireEvent.pointerEnter(button, { pointerType });
+      fireEvent.mouseEnter(button);
+      act(() => vi.advanceTimersByTime(300));
+      return screen.queryByRole("tooltip")?.textContent;
+    };
+    expect(enter("touch")).toBeUndefined();
+    expect(enter("mouse")).toBe("Details");
+  });
+
   it("never shows when the pointer leaves before the delay", () => {
     render(
       <Tooltip label="Copy table">

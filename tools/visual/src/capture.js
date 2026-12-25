@@ -1280,7 +1280,9 @@ async ({
     const name = spec.role === "button" ? dayName(spec.name) : spec.name;
     const scopes = [preview(), ...doc.querySelectorAll(LAYERS)].filter(Boolean);
     const text = (el) =>
-      (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
+      (el.getAttribute("aria-label") || el.getAttribute("alt") || el.textContent || "")
+        .replace(/\s+/g, " ")
+        .trim();
     return scopes
       .flatMap((scope) => [...scope.querySelectorAll(roleSelector(spec.role))])
       .find((el) => el.getClientRects().length > 0 && text(el) === name);
@@ -1302,6 +1304,7 @@ async ({
     checkbox: 'input[type="checkbox"]',
     radio: 'input[type="radio"]',
     textbox: 'textarea, input:not([type]), input[type="text"]',
+    img: "img[alt]",
   };
   const roleSelector = (role) =>
     [`[role="${role}"]`, IMPLICIT_ROLES[role]].filter(Boolean).join(", ");

@@ -14,6 +14,17 @@ describe("<ImageElement>", () => {
     expect(img.alt).toBe("a widget");
   });
 
+  // extra/fidelity/image/small-alt: Slack shows it in the browser's own tooltip.
+  it("has its alt_text as its title, and none without one", () => {
+    const show = (alt_text: string) => {
+      const element = { type: "image", image_url: "https://example.com/a.png", alt_text };
+      const { container } = render(<ImageElement element={element as never} blockId="b1" />);
+      return container.querySelector("img")!.getAttribute("title");
+    };
+    expect(show("a widget")).toBe("a widget");
+    expect(show("")).toBeNull();
+  });
+
   it.each([null, undefined])("shows its Slack file when image_url is %s", (image_url) => {
     const element = { type: "image", image_url, slack_file: { id: "F0000001" }, alt_text: "file" };
     render(

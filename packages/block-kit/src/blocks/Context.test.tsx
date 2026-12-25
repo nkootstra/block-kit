@@ -23,6 +23,21 @@ describe("<Context>", () => {
     );
   });
 
+  // extra/fidelity/image/small-alt: Slack shows it in the browser's own tooltip.
+  it("gives an image its alt_text as its title, and none without one", () => {
+    const image = { type: "image", image_url: "https://example.com/a.png" };
+    const block = {
+      type: "context",
+      elements: [
+        { ...image, alt_text: "Warning" },
+        { ...image, alt_text: "" },
+      ],
+    };
+    const { container } = render(<Context block={block as never} blockId="b1" index={0} />);
+    const titles = [...container.querySelectorAll("img")].map((img) => img.getAttribute("title"));
+    expect(titles).toEqual(["Warning", null]);
+  });
+
   it("renders images, mrkdwn and plain_text elements in order", () => {
     const block = {
       type: "context",

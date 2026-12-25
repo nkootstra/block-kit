@@ -371,6 +371,7 @@ const IMPLICIT_ROLES: Record<string, string> = {
   checkbox: 'input[type="checkbox"]',
   radio: 'input[type="radio"]',
   textbox: 'textarea, input:not([type]), input[type="text"]',
+  img: "img[alt]",
 };
 
 type ProbeTarget = string | { role: string; name: string };
@@ -397,8 +398,9 @@ function probeTarget(target: ProbeTarget): HTMLElement {
   const selector = `[role="${target.role}"]${implicit ? `, ${implicit}` : ""}`;
   const el = [...document.querySelectorAll<HTMLElement>(selector)].find(
     (e) =>
-      (e.getAttribute("aria-label") || e.textContent || "").replace(/\s+/g, " ").trim() ===
-      target.name,
+      (e.getAttribute("aria-label") || e.getAttribute("alt") || e.textContent || "")
+        .replace(/\s+/g, " ")
+        .trim() === target.name,
   );
   if (!el) throw new Error(`no ${target.role} "${target.name}"`);
   return el;

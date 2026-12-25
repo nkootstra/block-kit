@@ -597,6 +597,32 @@ inEachEngine((_engine, harness) => {
       expect({ above, fromCenter }).toEqual({ above: 6, fromCenter: 0 });
     });
 
+    // Not recorded: Slack's highest is 130px (extra/fidelity/image/long-alt). An alt text can have 2,000
+    // characters, which are higher than this window.
+    it("starts a text that fits neither above nor below in the window, without an arrow", async () => {
+      const image = {
+        type: "image",
+        image_url: "https://cdn.block-kit.dev/samples/cat.da842b96.jpg",
+        alt_text: "A cat looking up at a bird. ".repeat(70),
+      };
+      const page = await harness.open({ blocks: [image] });
+      await page.hover(".sbk-image__img");
+      const tip = page.getByRole("tooltip");
+      await tip.waitFor();
+      expect((await tip.boundingBox())!.y).toBe(4);
+      expect(await tip.locator(".sbk-tooltip__arrow").count()).toBe(0);
+    });
+
+    // Safari sends a tap the events of a mouse too, and no leave until a tap elsewhere.
+    it("stays away when an image is tapped", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/image/alt-tooltip"), {
+        touch: true,
+      });
+      await page.locator(".sbk-image__img").first().tap();
+      await page.waitForTimeout(600);
+      expect(await page.getByRole("tooltip").count()).toBe(0);
+    });
+
     // catalog/callout/callout@hover-menu-1: Slack's `top-right` tooltip.
     it("points it 6px below an image's tooltip, 16px from its right edge", async () => {
       const page = await harness.open(await fixture("catalog/image/title"));

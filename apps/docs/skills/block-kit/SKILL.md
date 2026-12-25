@@ -303,6 +303,8 @@ expect(payload.view.state.values).toMatchObject({
   call `onAction`, with the table's `block_id`. A data table's columns share its width by
   their longest cell (8 to 40 characters' weight, never under 120px), not equally. Its pager is one
   Tab stop with arrow keys, and `row_header_column_index` picks the column that names each row.
+- **An image block's `alt_text`** shows in Slack's tooltip while the pointer rests on the image; an image
+  element, beside a section or in a `context` block, has it as its `title`. A tap or the keyboard doesn't show it.
 - **An image's caret** is a 24px icon button with a 16px glyph, named "Image preview", as Slack names it (it used to
   be "image"), with `aria-expanded` and Slack's tooltip of the same name. Pressing it hides and
   shows the image. In a modal, on the Home tab and in a container there is no caret. A video's caret
