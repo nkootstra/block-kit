@@ -21,6 +21,7 @@ import { TableActions } from "../data/HoverActions";
 import { NumberText } from "../data/NumberText";
 import { CheckboxIcon, LinkIcon } from "../icons";
 import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
+import { splitTypedEmoji } from "../emoji/typed";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
 import type { BlockProps } from "../types";
@@ -374,10 +375,31 @@ function isBareUrl({ url, children }: Link): boolean {
 
 /** Slack leaves a bare address with a user name in it as text (extra/fidelity/markdown/short-links). */
 const URL_WITH_USER = /^https?:\/\/[^/?#]*@/i;
+/** Such an address without a colon or a typed emoji, so drawing it as text finds no emoji in it. */
+const joinsText = (link: Link) =>
+  isBareUrl(link) &&
+  URL_WITH_USER.test(link.url) &&
+  !link.url.includes(":", link.url.indexOf(":") + 1) &&
+  splitTypedEmoji(plainText(link)).every((piece) => typeof piece === "string");
 
 function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactNode {
   if (depth >= MAX_DEPTH) return strike(nodes.map(plainText).join(""), look.struck);
-  return nodes.map((node, i) => <Fragment key={i}>{renderInlineNode(node, depth, look)}</Fragment>);
+  return joinText(nodes).map((node, i) => (
+    <Fragment key={i}>{renderInlineNode(node, depth, look)}</Fragment>
+  ));
+}
+
+/** The nodes with an address that stays text joined to the text around it, as Slack draws them. */
+function joinText(nodes: PhrasingContent[]): PhrasingContent[] {
+  const joined: PhrasingContent[] = [];
+  for (const node of nodes) {
+    const text = node.type === "text" || (node.type === "link" && joinsText(node));
+    const last = joined.at(-1);
+    if (text && last?.type === "text")
+      joined[joined.length - 1] = { type: "text", value: last.value + plainText(node) };
+    else joined.push(text ? { type: "text", value: plainText(node) } : node);
+  }
+  return joined;
 }
 
 function renderInlineNode(node: PhrasingContent, depth: number, look: Look): ReactNode {

@@ -74,7 +74,11 @@ export function Image({ block }: BlockProps<ImageBlock>) {
       style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
     >
       {imageUrl ? (
-        <img {...sized} className="sbk-image__img" src={imageUrl} alt={altText} />
+        // Slack shows the alt text over an image in a container of a message
+        // (catalog/container/with-image@menu-hide). Elsewhere that isn't recorded.
+        <Tooltip label={inContainer && !inView ? altText : undefined}>
+          <img {...sized} className="sbk-image__img" src={imageUrl} alt={altText} />
+        </Tooltip>
       ) : (
         <div className="sbk-image__fallback" role="img" aria-label={altText}>
           <span className="sbk-image__fallback-text">

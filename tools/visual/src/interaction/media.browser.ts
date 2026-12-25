@@ -464,6 +464,25 @@ inEachEngine((engine, harness) => {
     );
   });
 
+  // catalog/container/with-image, with the pointer on the image
+  describe("the alt text of an image in a container of a message", () => {
+    it("shows in a tooltip centered above the image, and not over its buttons", async () => {
+      const page = await harness.open(await fixture("catalog/container/with-image"));
+      const frame = page.locator(".sbk-image__frame");
+      await frame.hover();
+      const tip = page.getByRole("tooltip");
+      await tip.waitFor();
+      const [image, bubble] = [(await frame.boundingBox())!, (await tip.boundingBox())!];
+      expect(await tip.textContent()).toBe("A sample landscape image");
+      expect(Math.round(image.y - (bubble.y + bubble.height))).toBe(8);
+      const center = (box: { x: number; width: number }) => box.x + box.width / 2;
+      expect(Math.abs(center(image) - center(bubble))).toBeLessThanOrEqual(1);
+      await page.getByLabel("More actions", { exact: true }).hover();
+      await tip.filter({ hasText: "More actions" }).waitFor();
+      expect(await tip.count()).toBe(1);
+    });
+  });
+
   describe("images in a view", () => {
     const picture = {
       type: "image",

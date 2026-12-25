@@ -1,5 +1,5 @@
 /** The schemes a payload URL may use. Anything else (`javascript:`, `data:`, `vbscript:`, ...) is dropped. */
-const ALLOWED_SCHEMES = new Set(["http", "https", "mailto", "slack"]);
+const ALLOWED_SCHEMES = new Set(["http", "https", "mailto", "tel", "slack"]);
 
 /** A space or C0 control character, which browsers trim from both ends of a URL. */
 const isTrimmed = (code: number) => code <= 0x20;
@@ -81,6 +81,8 @@ function keptScheme(scheme: string): string | undefined {
       return "https:";
     case "mailto":
       return "mailto:";
+    case "tel":
+      return "tel:";
     case "slack":
       return "slack:";
     case "blob":
