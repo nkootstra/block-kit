@@ -1,5 +1,6 @@
 // Interaction tests, run in every engine: see helpers.ts.
-import { describe, expect, it, setDefaultTimeout } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
+import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { settle, tabTo } from "./harness";
 import { BLUE, fixture, greenExtent, inEachEngine, style } from "./helpers";
@@ -461,11 +462,135 @@ inEachEngine((engine, harness) => {
         for (const view of views) {
           const page = await harness.open({ view }, { viewport: { width: 900, height: 700 } });
           const { width, height } = (await page.locator(".sbk-image__frame").boundingBox())!;
-          sizes.push([width, height]);
+          sizes.push([Math.round(width), Math.round(height)]);
         }
         expect(sizes).toEqual([home, modal]);
       },
     );
+
+    // Slack's thumbnail of a file is 800px at 2x; only a square one is recorded (catalog/image/slack-image).
+    it("of a landscape file is at most 400px wide, and of a square one too in a modal", async () => {
+      const [LANDSCAPE, SQUARE] = ["dinner-table.b8f41094.jpg", "beagle.e3711bc4.jpg"];
+      const file = (name: string) => ({ type: "image", slack_file: { id: name }, alt_text: "A" });
+      const slackFiles = Object.fromEntries(
+        [LANDSCAPE!, SQUARE!].map((name) => [name, { url: sample(name).image_url }]),
+      );
+      const title = { type: "plain_text", text: "Pets" };
+      const modal = { view: { type: "modal", title, blocks: [file(SQUARE!)] } };
+      expect(await sizeOf({ blocks: [file(LANDSCAPE!)], slackFiles })).toEqual({
+        width: 400,
+        height: 266,
+      });
+      expect(await sizeOf({ ...modal, slackFiles })).toEqual({ width: 400, height: 400 });
+    });
+
+    // The browser knows the sides, and draws the image, long before the last byte.
+    describe("while it loads", () => {
+      const samples = join(import.meta.dir, "../../../../fixtures/assets/samples");
+      let release = () => {};
+      let server: ReturnType<typeof Bun.serve>;
+      beforeAll(() => {
+        server = Bun.serve({
+          port: 0,
+          async fetch(request) {
+            const name = new URL(request.url).pathname.slice(1);
+            const bytes = await Bun.file(join(samples, name)).bytes();
+            const rest = new Promise<void>((resolve) => (release = resolve));
+            const body = new ReadableStream({
+              async start(controller) {
+                controller.enqueue(bytes.slice(0, bytes.length / 2));
+                await rest;
+                controller.enqueue(bytes.slice(bytes.length / 2));
+                controller.close();
+              },
+            });
+            return new Response(body, {
+              headers: { "content-type": "image/jpeg", "cache-control": "no-store" },
+            });
+          },
+        });
+      });
+      afterAll(() => server.stop(true));
+
+      const PALM = "palm-tree.3fcaecef.jpg";
+      const DINNER = "dinner-table.b8f41094.jpg";
+      const message = (image: object) => ({ blocks: [image] });
+      const home = (image: object) => ({ view: { type: "home", blocks: [image] } });
+      const modal = (image: object) => ({
+        view: { type: "modal", title: { type: "plain_text", text: "Pets" }, blocks: [image] },
+      });
+      it("keeps the size of a tall image when its address changes", async () => {
+        const page = await harness.open(message(sample(PALM)));
+        const url = `http://localhost:${server.port}/${PALM}`;
+        await page.route(url, (route) => route.continue());
+        const size = () =>
+          page.locator(".sbk-image__frame").evaluate((el) => {
+            const { width, height } = el.getBoundingClientRect();
+            return [Math.round(width), Math.round(height)];
+          });
+        const mount = message({ ...sample(PALM), image_url: url });
+        await page.evaluate((next) => window.mountBlockKit(next), mount);
+        await page.waitForTimeout(200);
+        expect(await page.evaluate(() => document.querySelector("img")!.complete)).toBe(false);
+        // Firefox and WebKit may draw nothing until the new image comes.
+        const loading = await size();
+        if (loading[1]! > 0) expect(loading).toEqual([300, 400]);
+        release();
+        await page.waitForFunction(() => document.querySelector("img")!.complete);
+        expect(await size()).toEqual([300, 400]);
+      });
+
+      it.each([
+        ["a tall image in a message", message, PALM, false, [300, 400]],
+        ["a tall image on the Home tab", home, PALM, false, [300, 400]],
+        ["a tall image in a modal", modal, PALM, false, [348, 463]],
+        ["a landscape file in a message", message, DINNER, true, [400, 266]],
+        ["a landscape file on the Home tab", home, DINNER, true, [400, 266]],
+      ] as const)("keeps the size and place of %s", async (_, mount, name, isFile, size) => {
+        const page = await harness.open(
+          { blocks: [] },
+          {
+            viewport: { width: 900, height: 700 },
+          },
+        );
+        const url = `http://localhost:${server.port}/${name}`;
+        await page.route(url, (route) => route.continue());
+        await page.evaluate(() => {
+          const seen: number[][] = [];
+          Object.assign(window, { seen });
+          const look = () => {
+            const frame = document.querySelector(".sbk-image__frame")?.getBoundingClientRect();
+            const now = frame && [frame.x, frame.width, frame.height];
+            if (now && String(now) !== String(seen.at(-1))) seen.push(now);
+            requestAnimationFrame(look);
+          };
+          look();
+        });
+        const seen = () => page.evaluate(() => (window as unknown as { seen: number[][] }).seen);
+        const image = isFile
+          ? { type: "image", slack_file: { id: "F1" }, alt_text: "A sample" }
+          : { ...sample(name), image_url: url };
+        const slackFiles = { F1: { url } };
+        await page.evaluate((next) => window.mountBlockKit(next), { ...mount(image), slackFiles });
+        const sides = () => document.querySelector("img")!.naturalWidth > 0;
+        // WebKit draws an image once it is complete.
+        if (engine !== "webkit") {
+          await page.waitForFunction(sides);
+          await page.waitForTimeout(100);
+          expect(await page.evaluate(() => document.querySelector("img")!.complete)).toBe(false);
+        }
+        release();
+        await page.waitForFunction(() => document.querySelector("img")!.complete);
+        await page.waitForTimeout(100);
+        const drawn = (await seen()).filter(([, , height]) => height! > 0);
+        const last = drawn.at(-1)!;
+        expect(last.slice(1).map(Math.round)).toEqual([...size]);
+        // The browser's own height isn't in whole pixels, and Slack's 463 is a pixel under it, or in
+        // Firefox 1.017.
+        for (const now of drawn)
+          now.forEach((value, i) => expect(Math.abs(value - last[i]!)).toBeLessThan(1.05));
+      });
+    });
   });
 
   // catalog/container/with-image, with the pointer on the image

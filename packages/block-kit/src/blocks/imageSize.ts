@@ -6,9 +6,16 @@ interface Size {
   height: number;
 }
 
-/** What Slack fits an image into: in a message and on the Home tab, and in a modal. */
-const BOX: Size = { width: 600, height: 400 };
-const MODAL_BOX: Size = { width: 464, height: 464 };
+/**
+ * What Slack fits an image into: in a message and on the Home tab, in a modal, and a workspace file
+ * anywhere (catalog/image/slack-image; one that isn't square isn't recorded). Image.css and
+ * Surfaces.css have the same limits, so an image doesn't jump once it has loaded.
+ */
+const BOXES = {
+  image: { width: 600, height: 400 },
+  modal: { width: 464, height: 464 },
+  file: { width: 400, height: 400 },
+} satisfies Record<string, Size>;
 
 /**
  * The size Slack gives an image before a narrower column scales it down: one scale for both sides,
@@ -28,12 +35,12 @@ function fitImage({ width, height }: Size, box: Size): Size {
  * as in Slack: a browser rounds that otherwise than the height it derives from an image's sides, and
  * the text below would be painted a pixel lower (extra/fidelity/layout/outer-lines).
  */
-export function useSlackImageSize(url: string | undefined, inModal: boolean) {
+export function useSlackImageSize(url: string | undefined, box: keyof typeof BOXES) {
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState<Size & { url?: string }>();
   const measure = () => {
     const img = ref.current;
-    // An SVG without sides of its own has none here either.
+    // A broken image has no sides.
     if (img?.complete && img.naturalWidth > 0 && img.naturalHeight > 0)
       setLoaded({ url, width: img.naturalWidth, height: img.naturalHeight });
   };
@@ -41,7 +48,7 @@ export function useSlackImageSize(url: string | undefined, inModal: boolean) {
   useClientLayoutEffect(measure, [url]);
 
   if (!loaded || loaded.url !== url) return { ref, onLoad: measure };
-  const { width, height } = fitImage(loaded, inModal ? MODAL_BOX : BOX);
+  const { width, height } = fitImage(loaded, BOXES[box]);
   return {
     ref,
     onLoad: measure,
