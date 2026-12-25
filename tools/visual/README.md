@@ -364,6 +364,12 @@ steps apart in a channel (`src/colorPairs.ts`). Lines, borders and fills make su
 and smoothed edges change color from pixel to pixel and hardly ever do. A control too small for such
 a run, like the hover tint of a checkbox, isn't found.
 
+A fill can also alternate between two shades one step apart, because the browser spreads a color it
+can't show exactly over its pixels. Slack's hovered confirm button in dark is `#268762` and `#268862`
+by turns, and no 12 equal pixels stand in a row there. So a run may also go up and down by one step,
+if it's 16 or more pixels long and changes at least twice in every 8. A slow gradient doesn't: it goes
+one way. Such a fill is reported once, by the lower value of each channel.
+
 Pixels inside an emoji or image on both sides are left out (`src/pictureBoxes.ts`), because the sides
 draw those from other files. An emoji or image only one side has is still found, and so are icons
 drawn as SVG. Of what lies over an image, such as a menu, only the part beside the image is searched.
