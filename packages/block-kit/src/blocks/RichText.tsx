@@ -377,8 +377,8 @@ function renderSectionChildren(
 const USER_NOT_FOUND = "user not found";
 
 /** Whether a mention with `from_llm` is of someone `resolvers.user` was asked for and doesn't know. */
-const llmMadeUp = (el: object, resolvers: Resolvers) =>
-  "from_llm" in el && el.from_llm === true && resolvers.user !== undefined;
+const llmMadeUp = (el: Leaf, resolvers: Resolvers) =>
+  el.type === "user" && "from_llm" in el && el.from_llm === true && resolvers.user !== undefined;
 
 /**
  * Slack writes consecutive `text` elements with the same style as one text node ("item 2: " and
